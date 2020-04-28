@@ -316,6 +316,14 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "launch SDK subbuilds",
+    "~followup_annotations": [
+      "@@@STEP_LINK@sdk-core-linux-arm64-build_only@https://ci.chromium.org/b/123@@@",
+      "@@@STEP_LINK@sdk-core-linux-x64-build_only@https://ci.chromium.org/b/456@@@"
+    ]
+  },
+  {
     "cmd": [
       "bb",
       "batch",
@@ -323,9 +331,10 @@
       "cr-buildbucket.appspot.com"
     ],
     "infra_step": true,
-    "name": "schedule sdk builds",
-    "stdin": "{\"requests\": [{\"scheduleBuild\": {\"builder\": {\"bucket\": \"try\", \"builder\": \"sdk-core-linux-arm64-build_only\", \"project\": \"project\"}, \"experimental\": \"NO\", \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", \"gerritChanges\": [{\"change\": \"123456\", \"host\": \"chromium-review.googlesource.com\", \"patchset\": \"7\", \"project\": \"project\"}], \"properties\": {\"parent_id\": \"8945511751514863184\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-000000001337\", \"tags\": [{\"key\": \"cq_experimental\", \"value\": \"false\"}, {\"key\": \"user_agent\", \"value\": \"recipe\"}]}}, {\"scheduleBuild\": {\"builder\": {\"bucket\": \"try\", \"builder\": \"sdk-core-linux-x64-build_only\", \"project\": \"project\"}, \"experimental\": \"NO\", \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", \"gerritChanges\": [{\"change\": \"123456\", \"host\": \"chromium-review.googlesource.com\", \"patchset\": \"7\", \"project\": \"project\"}], \"properties\": {\"parent_id\": \"8945511751514863184\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-00000000133a\", \"tags\": [{\"key\": \"cq_experimental\", \"value\": \"false\"}, {\"key\": \"user_agent\", \"value\": \"recipe\"}]}}]}",
+    "name": "launch SDK subbuilds.schedule",
+    "stdin": "{\"requests\": [{\"scheduleBuild\": {\"builder\": {\"bucket\": \"try\", \"builder\": \"sdk-core-linux-arm64-build_only\", \"project\": \"project\"}, \"experimental\": \"NO\", \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", \"gerritChanges\": [{\"change\": \"123456\", \"host\": \"chromium-review.googlesource.com\", \"patchset\": \"7\", \"project\": \"project\"}], \"properties\": {\"$recipe_engine/source_manifest\": {\"debug_dir\": null}, \"manifest\": \"fuchsia/topaz/topaz\", \"parent_id\": \"8945511751514863184\", \"project\": \"integration\", \"remote\": \"https://fuchsia.googlesource.com/integration\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-000000001337\", \"tags\": [{\"key\": \"cq_experimental\", \"value\": \"false\"}, {\"key\": \"user_agent\", \"value\": \"recipe\"}]}}, {\"scheduleBuild\": {\"builder\": {\"bucket\": \"try\", \"builder\": \"sdk-core-linux-x64-build_only\", \"project\": \"project\"}, \"experimental\": \"NO\", \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", \"gerritChanges\": [{\"change\": \"123456\", \"host\": \"chromium-review.googlesource.com\", \"patchset\": \"7\", \"project\": \"project\"}], \"properties\": {\"$recipe_engine/source_manifest\": {\"debug_dir\": null}, \"manifest\": \"fuchsia/topaz/topaz\", \"parent_id\": \"8945511751514863184\", \"project\": \"integration\", \"remote\": \"https://fuchsia.googlesource.com/integration\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-00000000133a\", \"tags\": [{\"key\": \"cq_experimental\", \"value\": \"false\"}, {\"key\": \"user_agent\", \"value\": \"recipe\"}]}}]}",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"responses\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
@@ -335,7 +344,7 @@
       "@@@STEP_LOG_LINE@json.output@          \"builder\": \"sdk-core-linux-arm64-build_only\", @@@",
       "@@@STEP_LOG_LINE@json.output@          \"project\": \"project\"@@@",
       "@@@STEP_LOG_LINE@json.output@        }, @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"id\": \"8922054662172514000\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"id\": \"123\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    }, @@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
@@ -345,7 +354,7 @@
       "@@@STEP_LOG_LINE@json.output@          \"builder\": \"sdk-core-linux-x64-build_only\", @@@",
       "@@@STEP_LOG_LINE@json.output@          \"project\": \"project\"@@@",
       "@@@STEP_LOG_LINE@json.output@        }, @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"id\": \"8922054662172514001\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"id\": \"456\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  ]@@@",
@@ -371,7 +380,13 @@
       "@@@STEP_LOG_LINE@request@          }@@@",
       "@@@STEP_LOG_LINE@request@        ], @@@",
       "@@@STEP_LOG_LINE@request@        \"properties\": {@@@",
-      "@@@STEP_LOG_LINE@request@          \"parent_id\": \"8945511751514863184\"@@@",
+      "@@@STEP_LOG_LINE@request@          \"$recipe_engine/source_manifest\": {@@@",
+      "@@@STEP_LOG_LINE@request@            \"debug_dir\": null@@@",
+      "@@@STEP_LOG_LINE@request@          }, @@@",
+      "@@@STEP_LOG_LINE@request@          \"manifest\": \"fuchsia/topaz/topaz\", @@@",
+      "@@@STEP_LOG_LINE@request@          \"parent_id\": \"8945511751514863184\", @@@",
+      "@@@STEP_LOG_LINE@request@          \"project\": \"integration\", @@@",
+      "@@@STEP_LOG_LINE@request@          \"remote\": \"https://fuchsia.googlesource.com/integration\"@@@",
       "@@@STEP_LOG_LINE@request@        }, @@@",
       "@@@STEP_LOG_LINE@request@        \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-000000001337\", @@@",
       "@@@STEP_LOG_LINE@request@        \"tags\": [@@@",
@@ -404,7 +419,13 @@
       "@@@STEP_LOG_LINE@request@          }@@@",
       "@@@STEP_LOG_LINE@request@        ], @@@",
       "@@@STEP_LOG_LINE@request@        \"properties\": {@@@",
-      "@@@STEP_LOG_LINE@request@          \"parent_id\": \"8945511751514863184\"@@@",
+      "@@@STEP_LOG_LINE@request@          \"$recipe_engine/source_manifest\": {@@@",
+      "@@@STEP_LOG_LINE@request@            \"debug_dir\": null@@@",
+      "@@@STEP_LOG_LINE@request@          }, @@@",
+      "@@@STEP_LOG_LINE@request@          \"manifest\": \"fuchsia/topaz/topaz\", @@@",
+      "@@@STEP_LOG_LINE@request@          \"parent_id\": \"8945511751514863184\", @@@",
+      "@@@STEP_LOG_LINE@request@          \"project\": \"integration\", @@@",
+      "@@@STEP_LOG_LINE@request@          \"remote\": \"https://fuchsia.googlesource.com/integration\"@@@",
       "@@@STEP_LOG_LINE@request@        }, @@@",
       "@@@STEP_LOG_LINE@request@        \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-00000000133a\", @@@",
       "@@@STEP_LOG_LINE@request@        \"tags\": [@@@",
@@ -422,13 +443,20 @@
       "@@@STEP_LOG_LINE@request@  ]@@@",
       "@@@STEP_LOG_LINE@request@}@@@",
       "@@@STEP_LOG_END@request@@@",
-      "@@@STEP_LINK@8922054662172514000@https://cr-buildbucket.appspot.com/build/8922054662172514000@@@",
-      "@@@STEP_LINK@8922054662172514001@https://cr-buildbucket.appspot.com/build/8922054662172514001@@@"
+      "@@@STEP_LINK@123@https://cr-buildbucket.appspot.com/build/123@@@",
+      "@@@STEP_LINK@456@https://cr-buildbucket.appspot.com/build/456@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "collect sdk build results"
+    "name": "collect SDK subbuilds"
+  },
+  {
+    "cmd": [],
+    "name": "collect SDK subbuilds.collect",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -438,14 +466,14 @@
       "cr-buildbucket.appspot.com",
       "-interval",
       "60s",
-      "8922054662172514000",
-      "8922054662172514001"
+      "123",
+      "456"
     ],
     "infra_step": true,
-    "name": "collect sdk build results.wait",
-    "timeout": 3600,
+    "name": "collect SDK subbuilds.collect.wait",
+    "timeout": 86400,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -456,22 +484,22 @@
       "cr-buildbucket.appspot.com"
     ],
     "infra_step": true,
-    "name": "collect sdk build results.get",
-    "stdin": "{\"requests\": [{\"getBuild\": {\"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", \"id\": \"8922054662172514000\"}}, {\"getBuild\": {\"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", \"id\": \"8922054662172514001\"}}]}",
+    "name": "collect SDK subbuilds.collect.get",
+    "stdin": "{\"requests\": [{\"getBuild\": {\"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", \"id\": \"123\"}}, {\"getBuild\": {\"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", \"id\": \"456\"}}]}",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"responses\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"getBuild\": {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"builder\": {@@@",
       "@@@STEP_LOG_LINE@json.output@          \"bucket\": \"try\", @@@",
-      "@@@STEP_LOG_LINE@json.output@          \"builder\": \"builder\", @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"builder\": \"sdk-core-linux-arm64-build_only\", @@@",
       "@@@STEP_LOG_LINE@json.output@          \"project\": \"project\"@@@",
       "@@@STEP_LOG_LINE@json.output@        }, @@@",
       "@@@STEP_LOG_LINE@json.output@        \"createTime\": \"2018-05-25T23:50:17Z\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"createdBy\": \"user:commit-bot@chromium.org\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"id\": \"8945511751514863184\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"id\": \"123\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"infra\": {@@@",
       "@@@STEP_LOG_LINE@json.output@          \"swarming\": {@@@",
       "@@@STEP_LOG_LINE@json.output@            \"priority\": 30@@@",
@@ -505,12 +533,12 @@
       "@@@STEP_LOG_LINE@json.output@      \"getBuild\": {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"builder\": {@@@",
       "@@@STEP_LOG_LINE@json.output@          \"bucket\": \"try\", @@@",
-      "@@@STEP_LOG_LINE@json.output@          \"builder\": \"builder\", @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"builder\": \"sdk-core-linux-x64-build_only\", @@@",
       "@@@STEP_LOG_LINE@json.output@          \"project\": \"project\"@@@",
       "@@@STEP_LOG_LINE@json.output@        }, @@@",
       "@@@STEP_LOG_LINE@json.output@        \"createTime\": \"2018-05-25T23:50:17Z\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"createdBy\": \"user:commit-bot@chromium.org\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"id\": \"8945511751514863184\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"id\": \"456\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"infra\": {@@@",
       "@@@STEP_LOG_LINE@json.output@          \"swarming\": {@@@",
       "@@@STEP_LOG_LINE@json.output@            \"priority\": 30@@@",
@@ -548,31 +576,40 @@
       "@@@STEP_LOG_LINE@request@    {@@@",
       "@@@STEP_LOG_LINE@request@      \"getBuild\": {@@@",
       "@@@STEP_LOG_LINE@request@        \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", @@@",
-      "@@@STEP_LOG_LINE@request@        \"id\": \"8922054662172514000\"@@@",
+      "@@@STEP_LOG_LINE@request@        \"id\": \"123\"@@@",
       "@@@STEP_LOG_LINE@request@      }@@@",
       "@@@STEP_LOG_LINE@request@    }, @@@",
       "@@@STEP_LOG_LINE@request@    {@@@",
       "@@@STEP_LOG_LINE@request@      \"getBuild\": {@@@",
       "@@@STEP_LOG_LINE@request@        \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", @@@",
-      "@@@STEP_LOG_LINE@request@        \"id\": \"8922054662172514001\"@@@",
+      "@@@STEP_LOG_LINE@request@        \"id\": \"456\"@@@",
       "@@@STEP_LOG_LINE@request@      }@@@",
       "@@@STEP_LOG_LINE@request@    }@@@",
       "@@@STEP_LOG_LINE@request@  ]@@@",
       "@@@STEP_LOG_LINE@request@}@@@",
       "@@@STEP_LOG_END@request@@@",
-      "@@@STEP_LINK@8945511751514863184@https://cr-buildbucket.appspot.com/build/8945511751514863184@@@"
+      "@@@STEP_LINK@123@https://cr-buildbucket.appspot.com/build/123@@@",
+      "@@@STEP_LINK@456@https://cr-buildbucket.appspot.com/build/456@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "display sdk builds"
+    "name": "display SDK subbuilds"
   },
   {
     "cmd": [],
-    "name": "display sdk builds.builder",
+    "name": "display SDK subbuilds.sdk-core-linux-x64-build_only",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@8945511751514863184@https://cr-buildbucket.appspot.com/build/8945511751514863184@@@"
+      "@@@STEP_LINK@456@https://cr-buildbucket.appspot.com/build/456@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "display SDK subbuilds.sdk-core-linux-arm64-build_only",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@123@https://cr-buildbucket.appspot.com/build/123@@@"
     ]
   },
   {
@@ -581,7 +618,7 @@
   },
   {
     "cmd": [],
-    "name": "fetch sdk artifacts.builder",
+    "name": "fetch sdk artifacts.456",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -596,17 +633,17 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/fuchsia/archives/builder"
+      "[START_DIR]/fuchsia/archives/456"
     ],
     "infra_step": true,
-    "name": "fetch sdk artifacts.builder.makedirs",
+    "name": "fetch sdk artifacts.456.makedirs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "fetch sdk artifacts.builder.ensure isolated",
+    "name": "fetch sdk artifacts.456.ensure isolated",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -625,7 +662,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "fetch sdk artifacts.builder.ensure isolated.ensure_installed",
+    "name": "fetch sdk artifacts.456.ensure isolated.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -651,10 +688,53 @@
       "-isolated",
       "###HASH###",
       "-output-dir",
-      "[START_DIR]/fuchsia/archives/builder"
+      "[START_DIR]/fuchsia/archives/456"
     ],
     "infra_step": true,
-    "name": "fetch sdk artifacts.builder.download builder archive",
+    "name": "fetch sdk artifacts.456.download 456 archive",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "fetch sdk artifacts.123",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/fuchsia/archives/123"
+    ],
+    "infra_step": true,
+    "name": "fetch sdk artifacts.123.makedirs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/isolated_client/isolated",
+      "download",
+      "-verbose",
+      "-isolate-server",
+      "https://example.isolateserver.appspot.com",
+      "-isolated",
+      "###HASH###",
+      "-output-dir",
+      "[START_DIR]/fuchsia/archives/123"
+    ],
+    "infra_step": true,
+    "name": "fetch sdk artifacts.123.download 123 archive",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -673,8 +753,8 @@
     "infra_step": true,
     "name": "get_sdk_paths",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@glob@[START_DIR]/fuchsia/archives/sdk-core-linux-arm64-build_only/core.tar.gz@@@",
-      "@@@STEP_LOG_LINE@glob@[START_DIR]/fuchsia/archives/sdk-core-linux-x64-build_only/core.tar.gz@@@",
+      "@@@STEP_LOG_LINE@glob@[START_DIR]/fuchsia/archives/123/core.tar.gz@@@",
+      "@@@STEP_LOG_LINE@glob@[START_DIR]/fuchsia/archives/456/core.tar.gz@@@",
       "@@@STEP_LOG_END@glob@@@"
     ]
   },
@@ -686,7 +766,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[START_DIR]/fuchsia/archives/sdk-core-linux-arm64-build_only/core.tar.gz",
+      "[START_DIR]/fuchsia/archives/123/core.tar.gz",
       "[CLEANUP]/merged_sdk_archive.tar.gz"
     ],
     "infra_step": true,
@@ -698,13 +778,13 @@
       "-u",
       "[START_DIR]/fuchsia/scripts/sdk/merger/merge.py",
       "--first-archive",
-      "[START_DIR]/fuchsia/archives/sdk-core-linux-x64-build_only/core.tar.gz",
+      "[START_DIR]/fuchsia/archives/456/core.tar.gz",
       "--second-archive",
       "[CLEANUP]/merged_sdk_archive.tar.gz",
       "--output-archive",
       "[CLEANUP]/merged_sdk_archive.tar.gz"
     ],
-    "name": "merge [START_DIR]/fuchsia/archives/sdk-core-linux-x64-build_only/core.tar.gz"
+    "name": "merge [START_DIR]/fuchsia/archives/456/core.tar.gz"
   },
   {
     "cmd": [

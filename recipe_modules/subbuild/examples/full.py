@@ -47,7 +47,7 @@ def RunSteps(api, builder_names, extra_properties):
 
 
 def GenTests(api):
-  subbuild1 = api.subbuild.ci_build_message(
+  ci_subbuild1 = api.subbuild.ci_build_message(
       build_id=8945511751514863184,
       builder='builder-subbuild1',
       output_props={
@@ -55,8 +55,24 @@ def GenTests(api):
       },
       status='SUCCESS',
   )
-  subbuild2 = api.subbuild.ci_build_message(
+  ci_subbuild2 = api.subbuild.ci_build_message(
       build_id=8945511751514863185,
+      builder='builder-subbuild2',
+      output_props={
+          'test_orchestration_inputs_hash': 'abc',
+      },
+      status='SUCCESS',
+  )
+  try_subbuild1 = api.subbuild.try_build_message(
+      build_id=8945511751514863186,
+      builder='builder-subbuild1',
+      output_props={
+          'test_orchestration_inputs_hash': 'abc',
+      },
+      status='SUCCESS',
+  )
+  try_subbuild2 = api.subbuild.try_build_message(
+      build_id=8945511751514863187,
       builder='builder-subbuild2',
       output_props={
           'test_orchestration_inputs_hash': 'abc',
@@ -71,7 +87,7 @@ def GenTests(api):
       'launch_builds_ci',
       steps=[
           api.subbuild.child_build_steps(
-              builds=[subbuild1, subbuild2],
+              builds=[ci_subbuild1, ci_subbuild2],
               launch_step='launch builds',
               collect_step='collect builds',
           ),
@@ -91,7 +107,7 @@ def GenTests(api):
       steps=[
           api.subbuild.child_led_steps(
               api=api,
-              builds=[subbuild1, subbuild2],
+              builds=[ci_subbuild1, ci_subbuild2],
               launch_step='launch builds',
               collect_step='collect builds',
               props={
@@ -115,7 +131,7 @@ def GenTests(api):
       steps=[
           api.subbuild.child_led_steps(
               api=api,
-              builds=[subbuild1, subbuild2],
+              builds=[try_subbuild1, try_subbuild2],
               launch_step='launch builds',
               collect_step='collect builds',
               props={

@@ -32,6 +32,7 @@ class SubbuildApi(recipe_api.RecipeApi):
       builder_names,
       presentation,
       extra_properties=None,
+      set_swarming_parent_run_id=True,
   ):
     """Launches builds with buildbucket or led.
 
@@ -44,6 +45,8 @@ class SubbuildApi(recipe_api.RecipeApi):
       extra_properties (dict): The extra set of properties to launch the
         builders with. These will override the parent properties that will be
         passed to the children by default.
+      set_swarming_parent_run_id (bool): Whether to set swarming parent run
+        ID on buildbucket builds.
 
     Returns:
       launched_builds (dict): The launched_builds is a map from builder name
@@ -77,7 +80,10 @@ class SubbuildApi(recipe_api.RecipeApi):
     if self.m.led.launched_by_led:
       builds = self._launch_with_led(builder_names, properties)
     else:
-      builds = self._launch_with_buildbucket(builder_names, properties)
+      builds = self._launch_with_buildbucket(
+          builder_names,
+          properties,
+          set_swarming_parent_run_id=set_swarming_parent_run_id)
     for builder, build in builds.iteritems():
       presentation.links[builder] = build.url
     return builds
@@ -111,14 +117,18 @@ class SubbuildApi(recipe_api.RecipeApi):
           builder=builder_name, build_id=task_id, url=build_url)
     return builds
 
-  def _launch_with_buildbucket(self, builder_names, properties):
+  def _launch_with_buildbucket(self,
+                               builder_names,
+                               properties,
+                               set_swarming_parent_run_id=True):
     reqs = []
+    swarming_parent_run_id = self.m.swarming.task_id if set_swarming_parent_run_id else None
     for builder_name in builder_names:
       reqs.append(
           self.m.buildbucket.schedule_request(
               builder=builder_name,
               properties=properties,
-              swarming_parent_run_id=self.m.swarming.task_id,
+              swarming_parent_run_id=swarming_parent_run_id,
               priority=None,  # Leave unset to avoid overriding priority from configs.
           ))
     scheduled_builds = self.m.buildbucket.schedule(reqs, step_name='schedule')

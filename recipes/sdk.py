@@ -19,6 +19,7 @@ DEPS = [
     'fuchsia/release',
     'fuchsia/tar',
     'fuchsia/sso',
+    'fuchsia/subbuild',
     'fuchsia/upload',
     'recipe_engine/buildbucket',
     'recipe_engine/context',
@@ -95,14 +96,15 @@ PROPERTIES = {
 def fetch_sdk_artifacts(api, checkout_root, builds):
   with api.step.nest('fetch sdk artifacts'):
     isolated_output_path = checkout_root.join('archives')
-    for build in builds.values():
-      with api.step.nest(build.builder.builder):
-        isolated_output = build.output.properties[ISOLATED_OUTPUT_KEY].strip(
-            '"')
-        output_dir = isolated_output_path.join(build.builder.builder)
+    for build_id, build in builds.iteritems():
+      build_id = str(build_id)
+      with api.step.nest(build_id):
+        isolated_output = build.build_proto.output.properties[
+            ISOLATED_OUTPUT_KEY].strip('"')
+        output_dir = isolated_output_path.join(build_id)
         api.file.ensure_directory('makedirs', dest=output_dir)
         api.isolated.download(
-            step_name='download %s archive' % build.builder.builder,
+            step_name='download %s archive' % build_id,
             isolated_hash=isolated_output,
             output_dir=output_dir)
 
@@ -119,7 +121,7 @@ def relocate_artifacts(api, builds, companion_images, sdk_id):
         unauthenticated_url=False)
 
   with api.step.nest('relocate sdk image(s)'):
-    for build in builds.values():
+    for build in builds:
       image_name, image_bucket = next(
           (image['name'], image['bucket'])
           for image in companion_images
@@ -186,54 +188,43 @@ def RunSteps(api, manifest, remote, gcs_bucket, sdk_name, cipd_root,
     if update_ref:
       update_refs.append(update_ref)
 
-  subbuild_properties = {'parent_id': sdk_id}
-  subbuilders = [
-      'sdk-%s-%s-%s-build_only' % (sdk_name, api.platform.name, target)
-      for target in TARGETS
-  ]
-  sdk_schedule_reqs = [
-      api.buildbucket.schedule_request(
-          builder=subbuilder,
-          properties=subbuild_properties,
-          # Leave unset to avoid overriding priority from configs.
-          priority=None,
-          # TODO(olivernewman): Swarming currently breaks if many builds are
-          # launched simultaneously with the same swarming_parent_run_id. Set
-          # the swarming_parent_run_id param here after that bug is fixed.
-      ) for subbuilder in subbuilders
-  ]
-  sdk_builds = api.buildbucket.schedule(
-      schedule_build_requests=sdk_schedule_reqs,
-      step_name='schedule sdk builds')
+  with api.step.nest('launch SDK subbuilds') as presentation:
+    sdk_builds = api.subbuild.launch(
+        builder_names=[
+            'sdk-%s-%s-%s-build_only' % (sdk_name, api.platform.name, target)
+            for target in TARGETS
+        ],
+        presentation=presentation,
+        extra_properties={'parent_id': sdk_id},
+        # TODO(olivernewman): Swarming currently breaks if many builds
+        # are launched simultaneously with the same
+        # swarming_parent_run_id. Set the swarming_parent_run_id param
+        # here after that bug is fixed.
+        set_swarming_parent_run_id=False)
 
-  image_builds = []
-  image_properties = {'sdk_id': sdk_id}
+  image_builds = {}
   if companion_images:
-    image_schedule_reqs = [
-        api.buildbucket.schedule_request(
-            builder=image_builder,
-            properties=image_properties,
-            # Leave unset to avoid overriding priority from configs.
-            priority=None,
-            # TODO(olivernewman): Swarming currently breaks if many builds
-            # are launched simultaneously with the same
-            # swarming_parent_run_id. Set the swarming_parent_run_id param
-            # here after that bug is fixed.
-        ) for image_builder in [i['builder'] for i in companion_images]
-    ]
-    image_builds = api.buildbucket.schedule(
-        schedule_build_requests=image_schedule_reqs,
-        step_name='schedule image builds')
+    with api.step.nest('launch image subbuilds') as presentation:
+      image_builds = api.subbuild.launch(
+          builder_names=[i['builder'] for i in companion_images],
+          presentation=presentation,
+          extra_properties={'sdk_id': sdk_id},
+          # TODO(olivernewman): Swarming currently breaks if many builds
+          # are launched simultaneously with the same
+          # swarming_parent_run_id. Set the swarming_parent_run_id param
+          # here after that bug is fixed.
+          set_swarming_parent_run_id=False)
 
-  sdk_builds = api.buildbucket.collect_builds(
-      build_ids=[sdk_build.id for sdk_build in sdk_builds],
-      step_name='collect sdk build results',
-      timeout=subbuild_collect_timeout_secs)
+  with api.step.nest('collect SDK subbuilds') as presentation:
+    sdk_builds = api.subbuild.collect(
+        build_ids=[b.build_id for b in sdk_builds.itervalues()],
+        presentation=presentation)
 
+  sdk_build_protos = [b.build_proto for b in sdk_builds.itervalues()]
   # Display SDK builds status and show failures on UI, if any.
   api.buildbucket_util.display_builds(
-      step_name='display sdk builds',
-      builds=sdk_builds.values(),
+      step_name='display SDK subbuilds',
+      builds=sdk_build_protos,
       raise_on_failure=True)
 
   # Download the individual SDK archives
@@ -248,7 +239,7 @@ def RunSteps(api, manifest, remote, gcs_bucket, sdk_name, cipd_root,
       'get_sdk_paths',
       sdk_archives_dir,
       '*/*.tar.gz',
-      test_data=['%s/core.tar.gz' % subbuilder for subbuilder in subbuilders])
+      test_data=['%s/core.tar.gz' % b for b in sdk_builds])
   api.file.move('create merged_sdk_archive.tar.gz', sdk_archives_paths[0],
                 full_archive_path)
 
@@ -335,14 +326,15 @@ def RunSteps(api, manifest, remote, gcs_bucket, sdk_name, cipd_root,
     api.python('run gn tests', test_workspace_dir.join('run.py'))
 
   if image_builds:
-    image_builds = api.buildbucket.collect_builds(
-        build_ids=[image_build.id for image_build in image_builds],
-        step_name='collect image build results')
+    with api.step.nest('collect image subbuilds') as presentation:
+      image_builds = api.subbuild.collect(
+          build_ids=[b.build_id for b in image_builds.itervalues()],
+          presentation=presentation)
 
     # Display SDK builds status and show failures on UI, if any.
     api.buildbucket_util.display_builds(
-        step_name='display image builds',
-        builds=image_builds.values(),
+        step_name='display image subbuilds',
+        builds=[b.build_proto for b in image_builds.itervalues()],
         raise_on_failure=True,
     )
 
@@ -365,7 +357,8 @@ def RunSteps(api, manifest, remote, gcs_bucket, sdk_name, cipd_root,
   if image_builds:
     # Relocate the image build outputs into a well-known location based on
     # sdk_id.
-    relocate_artifacts(api, image_builds, companion_images, sdk_id)
+    relocate_artifacts(api, [b.build_proto for b in image_builds.itervalues()],
+                       companion_images, sdk_id)
 
   # Publish core
   gcs_archive_path = 'development/%s/sdk/%s-amd64/%s.tar.gz' % (
@@ -507,64 +500,90 @@ def GenTests(api):
 
   topaz_local_cq = topaz_properties + api.buildbucket.try_build()
 
-  ci_subbuilds = api.buildbucket.simulated_collect_output(
-      builds=[
-          add_hash_property(api.buildbucket.ci_build_message(status='SUCCESS')),
-          add_hash_property(api.buildbucket.ci_build_message(status='SUCCESS'))
-      ],
-      step_name='collect sdk build results')
-  ci_subbuilds_infra_failure = api.buildbucket.simulated_collect_output(
+  ci_subbuilds = api.subbuild.child_build_steps(
       builds=[
           add_hash_property(
-              api.buildbucket.ci_build_message(status='INFRA_FAILURE')),
+              api.subbuild.ci_build_message(
+                  build_id=123,
+                  builder='sdk-core-linux-arm64-build_only',
+                  status='SUCCESS')),
           add_hash_property(
-              api.buildbucket.ci_build_message(status='INFRA_FAILURE'))
+              api.subbuild.ci_build_message(
+                  build_id=456,
+                  builder='sdk-core-linux-x64-build_only',
+                  status='SUCCESS'))
       ],
-      step_name='collect sdk build results')
-  ci_subbuilds_failure = api.buildbucket.simulated_collect_output(
-      builds=[
-          add_hash_property(api.buildbucket.ci_build_message(status='FAILURE')),
-          add_hash_property(api.buildbucket.ci_build_message(status='FAILURE'))
-      ],
-      step_name='collect sdk build results')
-  cq_subbuilds = api.buildbucket.simulated_collect_output(
+      launch_step='launch SDK subbuilds',
+      collect_step='collect SDK subbuilds')
+  ci_subbuilds_infra_failure = api.subbuild.child_build_steps(
       builds=[
           add_hash_property(
-              api.buildbucket.try_build_message(status='SUCCESS')),
+              api.subbuild.ci_build_message(
+                  build_id=123,
+                  builder='sdk-core-linux-arm64-build_only',
+                  status='INFRA_FAILURE')),
           add_hash_property(
-              api.buildbucket.try_build_message(status='SUCCESS'))
+              api.subbuild.ci_build_message(
+                  build_id=456,
+                  builder='sdk-core-linux-x64-build_only',
+                  status='INFRA_FAILURE'))
       ],
-      step_name='collect sdk build results')
-  ci_subbuilds_with_images = api.buildbucket.simulated_collect_output(
+      launch_step='launch SDK subbuilds',
+      collect_step='collect SDK subbuilds')
+  ci_subbuilds_failure = api.subbuild.child_build_steps(
       builds=[
-          add_hash_property(api.buildbucket.ci_build_message(status='SUCCESS')),
-          add_hash_property(api.buildbucket.ci_build_message(status='SUCCESS')),
-          add_hash_property(api.buildbucket.ci_build_message(status='SUCCESS')),
-          add_hash_property(api.buildbucket.ci_build_message(status='SUCCESS'))
+          add_hash_property(
+              api.subbuild.ci_build_message(
+                  build_id=123,
+                  builder='sdk-core-linux-arm64-build_only',
+                  status='FAILURE')),
+          add_hash_property(
+              api.subbuild.ci_build_message(
+                  build_id=456,
+                  builder='sdk-core-linux-x64-build_only',
+                  status='FAILURE'))
       ],
-      step_name='collect sdk build results')
+      launch_step='launch SDK subbuilds',
+      collect_step='collect SDK subbuilds')
+  cq_subbuilds = api.subbuild.child_build_steps(
+      builds=[
+          add_hash_property(
+              api.subbuild.try_build_message(
+                  build_id=123,
+                  builder='sdk-core-linux-arm64-build_only',
+                  status='SUCCESS')),
+          add_hash_property(
+              api.subbuild.try_build_message(
+                  build_id=456,
+                  builder='sdk-core-linux-x64-build_only',
+                  status='SUCCESS'))
+      ],
+      launch_step='launch SDK subbuilds',
+      collect_step='collect SDK subbuilds')
 
-  image_build = api.buildbucket.ci_build_message(
+  image_build = api.subbuild.ci_build_message(
       builder='###SDK_IMAGE_BUILDER###', status='SUCCESS', build_id=123456789)
   image_build.output.properties['gcs_bucket'] = '###BUCKET###'
-  other_image_build = api.buildbucket.ci_build_message(
+  other_image_build = api.subbuild.ci_build_message(
       builder='###OTHER_SDK_IMAGE_BUILDER###',
       status='SUCCESS',
       build_id=9876543210)
   other_image_build.output.properties['gcs_bucket'] = '###BUCKET###'
 
-  ci_image_builds = api.buildbucket.simulated_collect_output(
+  ci_image_builds = api.subbuild.child_build_steps(
       builds=[image_build, other_image_build],
-      step_name='collect image build results')
-  ci_image_builds_failure = api.buildbucket.simulated_collect_output(
+      launch_step='launch image subbuilds',
+      collect_step='collect image subbuilds')
+  ci_image_builds_failure = api.subbuild.child_build_steps(
       builds=[
-          api.buildbucket.ci_build_message(
+          api.subbuild.ci_build_message(
               builder='###SDK_IMAGE_BUILDER###',
               status='FAILURE',
               build_id=123456789),
           other_image_build,
       ],
-      step_name='collect image build results')
+      launch_step='launch image subbuilds',
+      collect_step='collect image subbuilds')
 
   tags = [
       'releases/0.20191019.0.1',

@@ -11,7 +11,7 @@ from PB.go.chromium.org.luci.buildbucket.proto import rpc as rpc_pb2
 class SubbuildTestApi(recipe_test_api.RecipeTestApi):
 
   def ci_build_message(self, builder, output_props=None, **kwargs):
-    """Generates a Buildbucket Build message.
+    """Generates a CI Buildbucket Build message.
 
     Args:
       builder (str): The builder name.
@@ -21,6 +21,20 @@ class SubbuildTestApi(recipe_test_api.RecipeTestApi):
     See BuildBucketTestApi.ci_build_message for full parameter documentation.
     """
     msg = self.m.buildbucket.ci_build_message(builder=builder, **kwargs)
+    msg.output.properties.update(output_props if output_props else {})
+    return msg
+
+  def try_build_message(self, builder, output_props=None, **kwargs):
+    """Generates a try Buildbucket Build message.
+
+    Args:
+      builder (str): The builder name.
+      output_props (Dict): Output properties to set on the build.
+      kwargs: Forwarded to BuildbucketApi.try_build_message.
+
+    See BuildBucketTestApi.try_build_message for full parameter documentation.
+    """
+    msg = self.m.buildbucket.try_build_message(builder=builder, **kwargs)
     msg.output.properties.update(output_props if output_props else {})
     return msg
 
