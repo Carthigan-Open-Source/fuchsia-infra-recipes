@@ -46,7 +46,7 @@
       "init",
       "-vv",
       "-time",
-      "-j=50",
+      "-j=25",
       "-analytics-opt=false",
       "-rewrite-sso-to-https=true",
       "-cache",
@@ -66,7 +66,7 @@
       "import",
       "-vv",
       "-time",
-      "-j=50",
+      "-j=25",
       "-name",
       "integration",
       "other/dependency",
@@ -85,7 +85,7 @@
       "import",
       "-vv",
       "-time",
-      "-j=50",
+      "-j=25",
       "-name",
       "integration",
       "fuchsia/flower",
@@ -104,7 +104,7 @@
       "update",
       "-vv",
       "-time",
-      "-j=50",
+      "-j=25",
       "-autoupdate=false",
       "-attempts=3",
       "-run-hooks=false"
@@ -122,7 +122,7 @@
       "run-hooks",
       "-vv",
       "-time",
-      "-j=50",
+      "-j=25",
       "-attempts=3"
     ],
     "env": {
@@ -138,7 +138,7 @@
       "package",
       "-vv",
       "-time",
-      "-j=50",
+      "-j=25",
       "-json-output",
       "/path/to/tmp/json",
       "flutter/dependent/${platform}"
@@ -274,7 +274,7 @@
       "package",
       "-vv",
       "-time",
-      "-j=50",
+      "-j=25",
       "-json-output",
       "/path/to/tmp/json",
       "flutter/fuchsia"
@@ -303,7 +303,7 @@
       "project",
       "-vv",
       "-time",
-      "-j=50",
+      "-j=25",
       "-json-output",
       "/path/to/tmp/json",
       "dart/sdk"

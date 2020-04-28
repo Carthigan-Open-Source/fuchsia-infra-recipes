@@ -321,7 +321,7 @@
       "init",
       "-vv",
       "-time",
-      "-j=50",
+      "-j=25",
       "-analytics-opt=false",
       "-rewrite-sso-to-https=true",
       "-cache",
@@ -343,7 +343,7 @@
       "update",
       "-vv",
       "-time",
-      "-j=50",
+      "-j=25",
       "-autoupdate=false",
       "-attempts=3",
       "[CLEANUP]/snapshot_repo/snapshot"
@@ -364,7 +364,7 @@
       "source-manifest",
       "-vv",
       "-time",
-      "-j=50",
+      "-j=25",
       "/path/to/tmp/json"
     ],
     "env": {
@@ -418,7 +418,7 @@
       "manifest",
       "-vv",
       "-time",
-      "-j=50",
+      "-j=25",
       "-element",
       "topaz",
       "-template",

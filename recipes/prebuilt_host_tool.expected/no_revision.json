@@ -46,7 +46,7 @@
       "init",
       "-vv",
       "-time",
-      "-j=50",
+      "-j=25",
       "-analytics-opt=false",
       "-rewrite-sso-to-https=true",
       "-cache",
@@ -69,7 +69,7 @@
       "import",
       "-vv",
       "-time",
-      "-j=50",
+      "-j=25",
       "-name",
       "integration",
       "-revision",
@@ -93,7 +93,7 @@
       "override",
       "-vv",
       "-time",
-      "-j=50",
+      "-j=25",
       "-revision",
       "c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
       "build",
@@ -115,7 +115,7 @@
       "update",
       "-vv",
       "-time",
-      "-j=50",
+      "-j=25",
       "-autoupdate=false",
       "-attempts=3",
       "-run-hooks=false"
@@ -137,7 +137,7 @@
       "run-hooks",
       "-vv",
       "-time",
-      "-j=50",
+      "-j=25",
       "-attempts=3"
     ],
     "env": {
@@ -156,7 +156,7 @@
       "source-manifest",
       "-vv",
       "-time",
-      "-j=50",
+      "-j=25",
       "/path/to/tmp/json"
     ],
     "env": {
@@ -186,7 +186,7 @@
       "snapshot",
       "-vv",
       "-time",
-      "-j=50",
+      "-j=25",
       "[CLEANUP]/jiri.snapshot"
     ],
     "env": {

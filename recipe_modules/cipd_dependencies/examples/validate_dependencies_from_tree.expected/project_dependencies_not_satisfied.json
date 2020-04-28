@@ -39,7 +39,7 @@
       "project",
       "-vv",
       "-time",
-      "-j=50",
+      "-j=25",
       "-json-output",
       "/path/to/tmp/json",
       "abc/dependency"

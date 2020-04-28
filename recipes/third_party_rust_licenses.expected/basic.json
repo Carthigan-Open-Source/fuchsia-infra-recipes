@@ -39,7 +39,7 @@
       "init",
       "-vv",
       "-time",
-      "-j=50",
+      "-j=25",
       "-analytics-opt=false",
       "-rewrite-sso-to-https=true",
       "-cache",
@@ -58,7 +58,7 @@
       "import",
       "-vv",
       "-time",
-      "-j=50",
+      "-j=25",
       "flower",
       "https://fuchsia.googlesource.com/integration"
     ],
@@ -75,7 +75,7 @@
       "update",
       "-vv",
       "-time",
-      "-j=50",
+      "-j=25",
       "-autoupdate=false",
       "-attempts=3"
     ],

@@ -5,7 +5,7 @@
 from recipe_engine import recipe_api
 
 # Flags added to all jiri commands.
-COMMON_FLAGS = ['-vv', '-time', '-j=50']
+COMMON_FLAGS = ['-vv', '-time', '-j=25']
 
 # Pinned jiri version.
 JIRI_VERSION = 'git_revision:0cbbddb6bfe904d236a9a533f7b0e6be8f335120'
