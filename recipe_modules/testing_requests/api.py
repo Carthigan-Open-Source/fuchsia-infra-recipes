@@ -436,7 +436,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                                swarming_expiration_timeout_secs=18000,
                                swarming_io_timeout_secs=5 * 60,
                                default_service_account=None,
-                               zircon_args=[]):
+                               zircon_args=()):
     """Returns a swarming task request for testing in the deprecated way.
 
     Args:
@@ -588,7 +588,6 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         build_results,
         # To take advantage of KVM, we execute QEMU-arm tasks on arm hardware.
         test_bot_cpu=build_results.target,
-        legacy_qemu=True,
     )
 
     cmd.extend(zircon_args)
@@ -777,7 +776,6 @@ class TestingRequestsApi(recipe_api.RecipeApi):
       build_results,
       shard=None,
       test_bot_cpu='x64',
-      legacy_qemu=False,
   ):
     """Populates a tree with build artifacts and isolates it.
 
@@ -792,8 +790,6 @@ class TestingRequestsApi(recipe_api.RecipeApi):
       build_results (FuchsiaBuildResults): The result of a fuchsia build.
       shard (api.testsharder.Shard or None): A test shard.
       test_bot_cpu (str or None): The host cpu of the bot running the test task.
-      legacy_qemu (bool): Whether to only isolate the images needed to run QEMU
-        alone.
 
     Returns:
       The isolated hash that may be used to reference and download the
