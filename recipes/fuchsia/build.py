@@ -3,8 +3,6 @@
 # found in the LICENSE file.
 """Recipe for building Fuchsia and isolating build artifacts."""
 
-from google.protobuf import text_format
-
 from PB.infra.fuchsia import Fuchsia
 from recipe_engine.recipe_api import Property
 
@@ -86,11 +84,10 @@ def RunSteps(api, parent_id, spec_remote, spec_revision, perfcompare):
 
   # Load test multipliers before building so we can fail fast if the JSON is
   # malformed, which avoids wasting a build.
-  multipliers_path = None
+  multipliers = []
   if bb_input.gerrit_changes and spec.test.test_in_shards:
-    multipliers_path = api.path.mkstemp()
     with api.step.nest('test multipliers'):
-      write_multipliers(api, multipliers_path, bb_input, checkout)
+      multipliers = read_multipliers(api, bb_input, checkout)
 
   # Give SDK subbuilds their own namespaces for upload, so they do not clobber
   # in the case of multiple subbuilds.
@@ -139,7 +136,7 @@ def RunSteps(api, parent_id, spec_remote, spec_revision, perfcompare):
       upload_namespace,
       checkout,
       bb_input,
-      multipliers_path,
+      multipliers,
       without_cl=False)
   if perfcompare:
     with api.step.nest('build without CL'):
@@ -161,12 +158,12 @@ def RunSteps(api, parent_id, spec_remote, spec_revision, perfcompare):
           upload_namespace,
           checkout,
           bb_input,
-          multipliers_path,
+          multipliers,
           without_cl=True)
 
 
 def run_build_steps(api, spec, parent_id, upload_namespace, checkout, bb_input,
-                    multipliers_path, without_cl):
+                    multipliers, without_cl):
   collect_build_metrics = False
   if spec.build.upload_results:
     assert spec.gcs_bucket, (
@@ -263,7 +260,7 @@ def run_build_steps(api, spec, parent_id, upload_namespace, checkout, bb_input,
           max_shard_size=spec.test.max_shard_size,
           target_duration_secs=spec.test.target_shard_duration_secs,
           max_shards_per_env=spec.test.max_shards_per_env,
-          multipliers=multipliers_path,
+          multipliers=multipliers,
           tags=spec.build.environment_tags,
       )
       task_requests = api.testing_requests.task_requests(
@@ -313,7 +310,7 @@ def run_build_steps(api, spec, parent_id, upload_namespace, checkout, bb_input,
     api.artifacts.upload('upload artifacts', build)
 
 
-def write_multipliers(api, multipliers_path, bb_input, checkout):
+def read_multipliers(api, bb_input, checkout):
   # Get project dir for gerrit change from source manifest
   gerrit_change = bb_input.gerrit_changes[0]
   project_dir = checkout.root_dir
@@ -328,9 +325,8 @@ def write_multipliers(api, multipliers_path, bb_input, checkout):
 
   with api.context(cwd=project_dir):
     commit_msg = api.git.get_commit_message(name='get commit msg')
-  multipliers = api.jsonutil.extract_from_text(
-      'extract', text=commit_msg, key=TEST_MULTIPLIER_KEY, default_contents=[])
-  api.file.write_json('write', multipliers_path, multipliers, indent=2)
+  with api.step.nest('extract'):
+    return api.testsharder.extract_multipliers(commit_msg)
 
 
 def GenTests(api):

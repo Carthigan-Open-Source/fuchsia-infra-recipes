@@ -11,6 +11,8 @@ Testsharder tool:
 https://fuchsia.googlesource.com/fuchsia/+/refs/heads/master/tools/integration/testsharder/cmd/
 """
 
+import re
+
 import attr
 
 from recipe_engine import recipe_api
@@ -205,6 +207,16 @@ class Shard(object):
     return ret
 
 
+@attr.s(frozen=True)
+class TestMultiplier(object):
+  name = attr.ib(type=str)
+  os = attr.ib(type=str, converter=lambda x: x or '')
+  total_runs = attr.ib(type=int, converter=lambda x: int(x) if x else 0)
+
+  def render_to_jsonish(self):
+    return attr.asdict(self)
+
+
 class TestsharderApi(recipe_api.RecipeApi):
   """Module for interacting with the Testsharder tool.
 
@@ -249,8 +261,9 @@ class TestsharderApi(recipe_api.RecipeApi):
         be used.
         See https://fuchsia.googlesource.com/fuchsia/+/master/tools/integration/testsharder/mode.go
         for more details
-      multipliers (Path or None): path of a json manifest specifying tests to run
-        multiple times; if supplied, new shards will be created to run them.
+      multipliers (list(TestMultiplier)): the test multipliers specifying
+        tests to run multiple times; if supplied, new shards will be created
+        to run them.
       output_file (Path): optional file path to leak output to.
       tags (list(str)): tags on which to filter test specs.
 
@@ -278,10 +291,39 @@ class TestsharderApi(recipe_api.RecipeApi):
       # from testsharder into the specs, and unconditionally set this flag.
       cmd += ['-max-shards-per-env', max_shards_per_env]
     if multipliers:
-      cmd += ['-multipliers', multipliers]
+      input_json = [m.render_to_jsonish() for m in multipliers]
+      cmd += ['-multipliers', self.m.json.input(input_json)]
     for tag in tags:
       cmd += ['-tag', tag]
     if mode:
       cmd += ['-mode', mode]
     result = self.m.step(step_name, cmd).json.output
     return [Shard.from_jsonish(shard) for shard in result]
+
+  def extract_multipliers(self, commit_message):
+    """Extracts the value of the "Multiply/MULTIPLY" footer.
+
+    Args:
+      commit_message (str): The commit message in which to search for the footer.
+
+    Returns:
+      A list of `TestMultiplier`, which will be empty if the commit message
+      doesn't contain the footer.
+    """
+    multipliers = []
+
+    prefix = r'^\s*(MULTIPLY|Multiply)\s*[:=]\s*'
+    json_regex = prefix + r'[\s\n]*`(?P<json>(.|\n)*?)`'
+    json_match = re.search(json_regex, commit_message, re.MULTILINE)
+    if json_match:
+      multiplier_json = self.m.jsonutil.permissive_loads(
+          json_match.group('json'))
+      for raw_multiplier in multiplier_json:
+        try:
+          multiplier = TestMultiplier(**raw_multiplier)
+        except (ValueError, TypeError):
+          raise self.m.step.StepFailure('invalid test multiplier: %s' %
+                                        self.m.json.dumps(raw_multiplier))
+        multipliers.append(multiplier)
+
+    return multipliers

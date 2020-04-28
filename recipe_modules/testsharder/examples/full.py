@@ -2,26 +2,29 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
+
+from RECIPE_MODULES.fuchsia.testsharder.api import TestMultiplier
 
 DEPS = [
     'fuchsia/status_check',
     'fuchsia/testsharder',
     'recipe_engine/path',
     'recipe_engine/properties',
+    'recipe_engine/step',
 ]
 
 PROPERTIES = {
-    'multipliers':
-        Property(
-            kind=str,
-            help='path to the json file that specifies how many times to run a test',
-            default=None),
+    'multiplied_tests':
+        Property(kind=List(str), help='tests to multiply', default=()),
 }
 
 
-def RunSteps(api, multipliers):
-  # Run the test sharder.
+def RunSteps(api, multiplied_tests):
+  multiplier_unittests(api)
+
+  # Run the testsharder.
   shards = api.testsharder.execute(
       'shard test specs',
       testsharder_path='path/to/testsharder',
@@ -33,7 +36,7 @@ def RunSteps(api, multipliers):
       target_duration_secs=10 * 60,
       max_shards_per_env=8,
       mode='restricted',
-      multipliers=multipliers,
+      multipliers=[TestMultiplier(t, '', 0) for t in multiplied_tests],
       output_file=api.path['start_dir'].join('leak_output_here'),
       tags=('one-tag', 'two-tag', 'red-tag', 'blue-tag'),
   )
@@ -59,6 +62,45 @@ def RunSteps(api, multipliers):
   # pylint: enable=pointless-statement
 
 
+def multiplier_unittests(api):
+  cases = {
+      # Raw JSON
+      '''MULTIPLY: `[
+        {
+          "name": "testsharder_tests",
+          "os": "linux",
+          "total_runs": 5
+        }
+      ]`''': [TestMultiplier('testsharder_tests', 'linux', 5),],
+      # Equals instead of colon
+      '''MULTIPLY = `[
+        {
+          "name": "testsharder_tests",
+          "os": "linux",
+          "total_runs": 5
+        }
+      ]`''': [TestMultiplier('testsharder_tests', 'linux', 5),],
+      # Invalid field names
+      '''MULTIPLY: `[
+        {
+          "name": "sometest",
+          "foo": "testsharder_tests",
+          "bar": "linux",
+        }
+      ]`''':
+          api.step.StepFailure,
+  }
+  for multiply_input, expected_result in cases.items():
+    try:
+      multipliers = api.testsharder.extract_multipliers(multiply_input)
+    except Exception as e:
+      assert isinstance(e, expected_result), ('bad exception %s, expected %s' %
+                                              type(e), expected_result)
+    else:
+      assert multipliers == expected_result, '%r != %r' % (multipliers,
+                                                           expected_result)
+
+
 def GenTests(api):
 
   def step_data(name, multiply=False):
@@ -80,7 +122,9 @@ def GenTests(api):
             netboot=True,
         ),
     ]
+    properties = {}
     if multiply:
+      properties['multiplied_tests'] = ['test1', 'test2']
       shards += [
           api.testsharder.shard(
               name='QEMU - test1',
@@ -95,10 +139,10 @@ def GenTests(api):
               dimensions=dict(os='Linux'),
           ),
       ]
-    return api.testsharder.execute(step_name=name, shards=shards)
+    return (api.testsharder.execute(step_name=name, shards=shards) +
+            api.properties(**properties))
 
   yield (api.status_check.test('basic') + step_data('shard test specs'))
 
   yield (api.status_check.test('shard_with_multiplied_tests') +
-         api.properties(multipliers='test_multipliers.json') +
          step_data('shard test specs', multiply=True))
