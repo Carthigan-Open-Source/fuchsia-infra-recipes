@@ -80,6 +80,12 @@ def multiplier_unittests(api):
           "total_runs": 5
         }
       ]`''': [TestMultiplier('testsharder_tests', 'linux', 5),],
+      # No total_runs or os
+      '''MULTIPLY = `[
+        {
+          "name": "testsharder_tests",
+        }
+      ]`''': [TestMultiplier('testsharder_tests', '', 0),],
       # Invalid field names
       '''MULTIPLY: `[
         {
@@ -150,7 +156,7 @@ def multiplier_unittests(api):
       multipliers = api.testsharder.extract_multipliers(multiply_input)
     except Exception as e:
       assert isinstance(e, expected_result), ('bad exception %s, expected %s' %
-                                              type(e), expected_result)
+                                              (type(e), expected_result))
     else:
       assert multipliers == expected_result, '%r != %r' % (multipliers,
                                                            expected_result)
