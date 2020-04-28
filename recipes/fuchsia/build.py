@@ -86,8 +86,10 @@ def RunSteps(api, parent_id, spec_remote, spec_revision, perfcompare):
   # malformed, which avoids wasting a build.
   multipliers = []
   if bb_input.gerrit_changes and spec.test.test_in_shards:
-    with api.step.nest('test multipliers'):
+    with api.step.nest('test multipliers') as presentation:
       multipliers = read_multipliers(api, bb_input, checkout)
+      presentation.logs['multipliers'] = api.json.dumps(
+          [m.render_to_jsonish() for m in multipliers], indent=2)
 
   # Give SDK subbuilds their own namespaces for upload, so they do not clobber
   # in the case of multiple subbuilds.
@@ -325,8 +327,7 @@ def read_multipliers(api, bb_input, checkout):
 
   with api.context(cwd=project_dir):
     commit_msg = api.git.get_commit_message(name='get commit msg')
-  with api.step.nest('extract'):
-    return api.testsharder.extract_multipliers(commit_msg)
+  return api.testsharder.extract_multipliers(commit_msg)
 
 
 def GenTests(api):

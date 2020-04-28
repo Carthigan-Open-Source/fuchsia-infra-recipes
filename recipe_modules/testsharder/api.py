@@ -303,6 +303,18 @@ class TestsharderApi(recipe_api.RecipeApi):
   def extract_multipliers(self, commit_message):
     """Extracts the value of the "Multiply/MULTIPLY" footer.
 
+    We support two multiply syntaxes:
+    1. Raw JSON:
+      Multiply: `[
+        {
+          "name": "test_name",
+          "os": "linux",
+          "total_runs": 123
+        }
+      ]`
+    2. "Friendly":
+      Multiply: testsharder_tests (linux): 123, foo_tests (fuchsia): 5
+
     Args:
       commit_message (str): The commit message in which to search for the footer.
 
@@ -313,8 +325,8 @@ class TestsharderApi(recipe_api.RecipeApi):
     multipliers = []
 
     prefix = r'^\s*(MULTIPLY|Multiply)\s*[:=]\s*'
-    json_regex = prefix + r'[\s\n]*`(?P<json>(.|\n)*?)`'
-    json_match = re.search(json_regex, commit_message, re.MULTILINE)
+    json_multiplier_regex = prefix + r'[\s\n]*`(?P<json>(.|\n)*?)`'
+    json_match = re.search(json_multiplier_regex, commit_message, re.MULTILINE)
     if json_match:
       multiplier_json = self.m.jsonutil.permissive_loads(
           json_match.group('json'))
@@ -325,5 +337,46 @@ class TestsharderApi(recipe_api.RecipeApi):
           raise self.m.step.StepFailure('invalid test multiplier: %s' %
                                         self.m.json.dumps(raw_multiplier))
         multipliers.append(multiplier)
+      return multipliers
+
+    friendly_multiplier_regex = re.compile(
+        r'''
+        # Required name. It cannot contain commas, spaces, or parentheses, and
+        # must not end with a colon.
+        \s*
+        (?P<name>[^,\(\s]+)(?<!:)
+        \s*
+        # Optional "os" in parentheses
+        (
+          \(
+            \s*
+            (?P<os>\w*)
+            \s*
+          \)
+        )?
+        \s*
+        # Optional "total_runs" integer, preceded by a colon and at least one
+        # space (to distinguish this colon from any colons in "name").
+        (
+          :\s+
+          (?P<total_runs>\d+)
+        )?
+        \s*
+        ''', re.VERBOSE)
+
+    for line in commit_message.splitlines():
+      line = line.strip()
+      footer_match = re.match(prefix, line)
+      if not footer_match:
+        continue
+
+      raw_multipliers = line[footer_match.end():].strip(' ,').split(',')
+      for raw_multiplier in raw_multipliers:
+        raw_multiplier = raw_multiplier.strip()
+        match = friendly_multiplier_regex.match(raw_multiplier)
+        if not match:
+          raise self.m.step.StepFailure('invalid multiplier %r' %
+                                        raw_multiplier)
+        multipliers.append(TestMultiplier(**match.groupdict()))
 
     return multipliers

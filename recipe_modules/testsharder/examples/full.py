@@ -89,6 +89,61 @@ def multiplier_unittests(api):
         }
       ]`''':
           api.step.StepFailure,
+      # Friendly format
+      'MULTIPLY: testsharder_tests (linux): 123': [
+          TestMultiplier('testsharder_tests', 'linux', 123),
+      ],
+      # Titlecase "Multiply"
+      'Multiply: testsharder_tests (linux): 123': [
+          TestMultiplier('testsharder_tests', 'linux', 123),
+      ],
+      # No total_runs
+      'Multiply: testsharder_tests (linux)': [
+          TestMultiplier('testsharder_tests', 'linux', 0),
+      ],
+      # No os
+      'Multiply: testsharder_tests: 5': [
+          TestMultiplier('testsharder_tests', '', 5),
+      ],
+      # No total_runs or os
+      'Multiply: testsharder_tests': [
+          TestMultiplier('testsharder_tests', '', 0),
+      ],
+      # Non-letter characters in name
+      'Multiply: fuchsia-pkg://fuchsia.com/tests/foo-test': [
+          TestMultiplier('fuchsia-pkg://fuchsia.com/tests/foo-test', '', 0),
+      ],
+      # Non-letter characters in name with count
+      'Multiply: fuchsia-pkg://fuchsia.com/tests/foo-test: 123': [
+          TestMultiplier('fuchsia-pkg://fuchsia.com/tests/foo-test', '', 123),
+      ],
+      # Non-letter characters in name with os and count
+      'Multiply: fuchsia-pkg://fuchsia.com/tests/foo-test (linux): 123': [
+          TestMultiplier('fuchsia-pkg://fuchsia.com/tests/foo-test', 'linux',
+                         123),
+      ],
+      # Multiple tests on one line
+      'Multiply: testsharder_tests, other_tests': [
+          TestMultiplier('testsharder_tests', '', 0),
+          TestMultiplier('other_tests', '', 0),
+      ],
+      # Multiple tests on one line with fields set and a trailing comma
+      'Multiply: testsharder_tests (linux), other_tests: 456,': [
+          TestMultiplier('testsharder_tests', 'linux', 0),
+          TestMultiplier('other_tests', '', 456),
+      ],
+      # Multiple lines
+      '''
+      Multiply: testsharder_tests, foo_tests
+      Multiply: other_tests: 123
+      ''': [
+          TestMultiplier('testsharder_tests', '', 0),
+          TestMultiplier('foo_tests', '', 0),
+          TestMultiplier('other_tests', '', 123),
+      ],
+      # Invalid multiplier
+      'Multiply: (foo), testsharder_tests':
+          api.step.StepFailure,
   }
   for multiply_input, expected_result in cases.items():
     try:
