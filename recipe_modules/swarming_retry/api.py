@@ -363,11 +363,18 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
     """
     summary = []
 
+    def summary_entry(list_name, task_list):
+      if len(task_list) == 1:
+        count_or_name = task_list[0].name
+      else:
+        count_or_name = len(task_list)
+      return '%s %s' % (count_or_name, list_name)
+
     to_launch = [task for task in tasks if task.should_launch()]
     if to_launch:
       with self.m.step.nest('launch'):
         self._launch(to_launch)
-      summary.append('%d launched' % len(to_launch))
+      summary.append(summary_entry('launched', to_launch))
 
     results = []
     task_ids = [x.attempts[-1].task_id for x in tasks if x.in_progress]
@@ -429,7 +436,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
         with self.m.step.nest('%s tasks' % list_name) as list_step:
           for task in task_list:
             task.present_status(list_step, task.attempts[-1])
-        summary.append('%d %s' % (len(task_list), list_name))
+        summary.append(summary_entry(list_name, task_list))
 
     if incomplete_tasks and present:
       with self.m.step.nest('incomplete tasks') as list_step_presentation:
@@ -437,7 +444,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
           # Always do minimal presentation of in-progress Attempts.
           name = '%s (%s)' % (task.name, task.attempts[-1].name)
           list_step_presentation.links[name] = task.attempts[-1].task_ui_link
-      summary.append('%d incomplete' % len(incomplete_tasks))
+      summary.append(summary_entry('incomplete', incomplete_tasks))
 
     to_be_relaunched = [x for x in tasks if x.should_launch()]
 
@@ -448,8 +455,8 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
             len(x.attempts) >= x.max_attempts)
     ]  # yapf: disable
     if failed_after_max_attempts:
-      summary.append('%d failed after max attempts' %
-                     len(failed_after_max_attempts))
+      summary.append(
+          summary_entry('failed after max attempts', failed_after_max_attempts))
 
     if present:
       summary_presentation.step_summary_text = ', '.join(summary)

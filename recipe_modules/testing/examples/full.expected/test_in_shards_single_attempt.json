@@ -1462,7 +1462,7 @@
     "name": "launch/collect.0",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_SUMMARY_TEXT@1 launched, 1 failed, 1 failed after max attempts@@@"
+      "@@@STEP_SUMMARY_TEXT@multiplied:fuchsia-0000 launched, multiplied:fuchsia-0000 failed, multiplied:fuchsia-0000 failed after max attempts@@@"
     ]
   },
   {
