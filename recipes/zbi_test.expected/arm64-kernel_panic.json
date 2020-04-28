@@ -2170,7 +2170,7 @@
     "name": "launch/collect.0",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_SUMMARY_TEXT@3 launched, 3 failed@@@"
+      "@@@STEP_SUMMARY_TEXT@3 failed@@@"
     ]
   },
   {
@@ -2528,7 +2528,7 @@
     "name": "launch/collect.1",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_SUMMARY_TEXT@3 launched, 3 failed, 3 failed after max attempts@@@"
+      "@@@STEP_SUMMARY_TEXT@3 failed, 3 failed after max attempts@@@"
     ]
   },
   {

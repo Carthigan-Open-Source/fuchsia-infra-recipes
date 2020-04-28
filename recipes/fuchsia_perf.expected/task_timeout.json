@@ -2013,7 +2013,7 @@
     "name": "launch/collect.0",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_SUMMARY_TEXT@all tests launched, all tests failed, all tests failed after max attempts@@@"
+      "@@@STEP_SUMMARY_TEXT@all tests failed, all tests failed after max attempts@@@"
     ]
   },
   {

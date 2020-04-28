@@ -374,7 +374,6 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
     if to_launch:
       with self.m.step.nest('launch'):
         self._launch(to_launch)
-      summary.append(summary_entry('launched', to_launch))
 
     results = []
     task_ids = [x.attempts[-1].task_id for x in tasks if x.in_progress]

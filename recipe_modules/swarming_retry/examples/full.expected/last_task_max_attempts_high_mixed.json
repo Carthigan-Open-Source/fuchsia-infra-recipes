@@ -8,7 +8,7 @@
     "name": "launch/collect.0",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_SUMMARY_TEXT@6 launched, 6 failed, 5 failed after max attempts@@@"
+      "@@@STEP_SUMMARY_TEXT@6 failed, 5 failed after max attempts@@@"
     ]
   },
   {
@@ -313,7 +313,7 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@something failed@@@",
       "@@@STEP_LOG_LINE@exception@Traceback (most recent call last):@@@",
-      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/api.py\", line 412, in _launch_and_collect@@@",
+      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/api.py\", line 411, in _launch_and_collect@@@",
       "@@@STEP_LOG_LINE@exception@    task.process_result()@@@",
       "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/examples/full.py\", line 111, in process_result@@@",
       "@@@STEP_LOG_LINE@exception@    raise self._api.step.StepFailure('something failed')@@@",
@@ -328,7 +328,7 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@something failed@@@",
       "@@@STEP_LOG_LINE@exception@Traceback (most recent call last):@@@",
-      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/api.py\", line 412, in _launch_and_collect@@@",
+      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/api.py\", line 411, in _launch_and_collect@@@",
       "@@@STEP_LOG_LINE@exception@    task.process_result()@@@",
       "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/examples/full.py\", line 111, in process_result@@@",
       "@@@STEP_LOG_LINE@exception@    raise self._api.step.StepFailure('something failed')@@@",
@@ -343,7 +343,7 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@something failed@@@",
       "@@@STEP_LOG_LINE@exception@Traceback (most recent call last):@@@",
-      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/api.py\", line 412, in _launch_and_collect@@@",
+      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/api.py\", line 411, in _launch_and_collect@@@",
       "@@@STEP_LOG_LINE@exception@    task.process_result()@@@",
       "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/examples/full.py\", line 111, in process_result@@@",
       "@@@STEP_LOG_LINE@exception@    raise self._api.step.StepFailure('something failed')@@@",
@@ -358,7 +358,7 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@something failed@@@",
       "@@@STEP_LOG_LINE@exception@Traceback (most recent call last):@@@",
-      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/api.py\", line 412, in _launch_and_collect@@@",
+      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/api.py\", line 411, in _launch_and_collect@@@",
       "@@@STEP_LOG_LINE@exception@    task.process_result()@@@",
       "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/examples/full.py\", line 111, in process_result@@@",
       "@@@STEP_LOG_LINE@exception@    raise self._api.step.StepFailure('something failed')@@@",
@@ -373,7 +373,7 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@something failed@@@",
       "@@@STEP_LOG_LINE@exception@Traceback (most recent call last):@@@",
-      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/api.py\", line 412, in _launch_and_collect@@@",
+      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/api.py\", line 411, in _launch_and_collect@@@",
       "@@@STEP_LOG_LINE@exception@    task.process_result()@@@",
       "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/examples/full.py\", line 111, in process_result@@@",
       "@@@STEP_LOG_LINE@exception@    raise self._api.step.StepFailure('something failed')@@@",
@@ -388,7 +388,7 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@something failed@@@",
       "@@@STEP_LOG_LINE@exception@Traceback (most recent call last):@@@",
-      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/api.py\", line 412, in _launch_and_collect@@@",
+      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/api.py\", line 411, in _launch_and_collect@@@",
       "@@@STEP_LOG_LINE@exception@    task.process_result()@@@",
       "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/examples/full.py\", line 111, in process_result@@@",
       "@@@STEP_LOG_LINE@exception@    raise self._api.step.StepFailure('something failed')@@@",
@@ -421,7 +421,7 @@
     "name": "launch/collect.1",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_SUMMARY_TEXT@fail_long launched, fail_long failed, 5 failed after max attempts@@@"
+      "@@@STEP_SUMMARY_TEXT@fail_long failed, 5 failed after max attempts@@@"
     ]
   },
   {
@@ -504,7 +504,7 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@something failed@@@",
       "@@@STEP_LOG_LINE@exception@Traceback (most recent call last):@@@",
-      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/api.py\", line 412, in _launch_and_collect@@@",
+      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/api.py\", line 411, in _launch_and_collect@@@",
       "@@@STEP_LOG_LINE@exception@    task.process_result()@@@",
       "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/examples/full.py\", line 111, in process_result@@@",
       "@@@STEP_LOG_LINE@exception@    raise self._api.step.StepFailure('something failed')@@@",
@@ -532,7 +532,7 @@
     "name": "launch/collect.2",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_SUMMARY_TEXT@fail_long launched, fail_long failed, 5 failed after max attempts@@@"
+      "@@@STEP_SUMMARY_TEXT@fail_long failed, 5 failed after max attempts@@@"
     ]
   },
   {
@@ -615,7 +615,7 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@something failed@@@",
       "@@@STEP_LOG_LINE@exception@Traceback (most recent call last):@@@",
-      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/api.py\", line 412, in _launch_and_collect@@@",
+      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/api.py\", line 411, in _launch_and_collect@@@",
       "@@@STEP_LOG_LINE@exception@    task.process_result()@@@",
       "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/examples/full.py\", line 111, in process_result@@@",
       "@@@STEP_LOG_LINE@exception@    raise self._api.step.StepFailure('something failed')@@@",
@@ -643,7 +643,7 @@
     "name": "launch/collect.3",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_SUMMARY_TEXT@fail_long launched, fail_long failed, 5 failed after max attempts@@@"
+      "@@@STEP_SUMMARY_TEXT@fail_long failed, 5 failed after max attempts@@@"
     ]
   },
   {
@@ -726,7 +726,7 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@something failed@@@",
       "@@@STEP_LOG_LINE@exception@Traceback (most recent call last):@@@",
-      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/api.py\", line 412, in _launch_and_collect@@@",
+      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/api.py\", line 411, in _launch_and_collect@@@",
       "@@@STEP_LOG_LINE@exception@    task.process_result()@@@",
       "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/examples/full.py\", line 111, in process_result@@@",
       "@@@STEP_LOG_LINE@exception@    raise self._api.step.StepFailure('something failed')@@@",
@@ -754,7 +754,7 @@
     "name": "launch/collect.4",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_SUMMARY_TEXT@fail_long launched, fail_long failed, 6 failed after max attempts@@@"
+      "@@@STEP_SUMMARY_TEXT@fail_long failed, 6 failed after max attempts@@@"
     ]
   },
   {
@@ -837,7 +837,7 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@something failed@@@",
       "@@@STEP_LOG_LINE@exception@Traceback (most recent call last):@@@",
-      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/api.py\", line 412, in _launch_and_collect@@@",
+      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/api.py\", line 411, in _launch_and_collect@@@",
       "@@@STEP_LOG_LINE@exception@    task.process_result()@@@",
       "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/examples/full.py\", line 111, in process_result@@@",
       "@@@STEP_LOG_LINE@exception@    raise self._api.step.StepFailure('something failed')@@@",

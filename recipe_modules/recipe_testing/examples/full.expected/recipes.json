@@ -365,7 +365,7 @@
     "name": "launch/collect.0",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_SUMMARY_TEXT@fuchsia/try/recipes launched, fuchsia/try/recipes passed@@@"
+      "@@@STEP_SUMMARY_TEXT@fuchsia/try/recipes passed@@@"
     ]
   },
   {

@@ -8,7 +8,7 @@
     "name": "launch/collect.0",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_SUMMARY_TEXT@task launched, task failed@@@"
+      "@@@STEP_SUMMARY_TEXT@task failed@@@"
     ]
   },
   {
@@ -140,7 +140,7 @@
     "name": "launch/collect.1",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_SUMMARY_TEXT@task launched, task passed@@@"
+      "@@@STEP_SUMMARY_TEXT@task passed@@@"
     ]
   },
   {
