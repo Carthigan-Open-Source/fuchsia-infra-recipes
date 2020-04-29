@@ -332,8 +332,7 @@ def read_multipliers(api, bb_input, checkout):
 
 def GenTests(api):
 
-  def spec_data(use_snapshot=False,
-                build_type='debug',
+  def spec_data(build_type='debug',
                 ninja_targets=(),
                 sdk_subbuild=False,
                 variants=(),
@@ -370,7 +369,6 @@ def GenTests(api):
             project='integration',
             remote='https://fuchsia.googlesource.com/manifest',
             upload_results=bool(gcs_bucket),
-            use_snapshot=use_snapshot,
         ),
         build=Fuchsia.Build(
             variants=variants,

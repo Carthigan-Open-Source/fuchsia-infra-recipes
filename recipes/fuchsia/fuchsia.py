@@ -344,8 +344,7 @@ def GenTests(api):
         ]) + api.testing.test_step_data(
             shard_name=shard_name, legacy_qemu=legacy_qemu))
 
-  def spec_data(use_snapshot=False,
-                variants=(),
+  def spec_data(variants=(),
                 device_type='QEMU',
                 run_tests=True,
                 test_in_shards=True,
@@ -371,7 +370,6 @@ def GenTests(api):
                 manifest='manifest',
                 remote='remote',
                 upload_results=bool(gcs_bucket),
-                use_snapshot=use_snapshot,
             ),
             build=Fuchsia.Build(
                 variants=variants,
