@@ -3,12 +3,13 @@
 # found in the LICENSE file.
 """Recipe for testing LUCI configs."""
 
-import difflib
+from recipe_engine import post_process
 from recipe_engine.recipe_api import Property
 
 DEPS = [
     'fuchsia/checkout',
     'fuchsia/jiri',
+    'fuchsia/status_check',
     'recipe_engine/buildbucket',
     'recipe_engine/context',
     'recipe_engine/file',
@@ -64,7 +65,7 @@ def RunSteps(api, config_project, manifest, remote, starlark_paths):
   lucicfg_path = api.path['start_dir'].join(prebuilt_jiri_project['path'],
                                             'tools', 'lucicfg')
 
-  with api.step.nest('validate'):
+  with api.step.nest('validate'), api.step.defer_results():
     for relative_path in starlark_paths:
       abs_path = api.path['start_dir'].join(config_jiri_project['path'],
                                             relative_path)
@@ -92,8 +93,16 @@ def GenTests(api):
           'remote': 'https://fuchsia.googlesource.com/infra/prebuilt'
       }]))
 
-  yield (api.test('starlark') + properties + jiri_projects)
+  yield (api.status_check.test('starlark') + properties + jiri_projects)
+
+  # The second file should be validated even if the first one fails.
+  yield (api.status_check.test('first_file_invalid', status='failure') +
+         properties + jiri_projects +
+         api.step_data('validate.main.star', retcode=1) +
+         api.post_process(post_process.MustRun, 'validate.dev.star'))
 
   del properties_dict['starlark_paths']
   properties = api.properties(**properties_dict)
-  yield (api.test('starlark_paths_not_set') + properties)
+  yield (
+      api.status_check.test('starlark_paths_not_set', status='infra_failure') +
+      properties)
