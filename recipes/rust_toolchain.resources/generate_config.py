@@ -10,7 +10,7 @@ import platform
 import sys
 
 EXTRA_TOOLS = ['cargo', 'rls', 'rustfmt', 'cargo-fmt', 'clippy', 'miri']
-DEFAULT_TOOLS = ['cargo', 'rls', 'rustfmt', 'cargo-fmt', 'src']
+DEFAULT_TOOLS = ['cargo', 'rls', 'rustfmt', 'cargo-fmt', 'clippy', 'src']
 
 FUCHSIA_TRIPLE_TO_ARCH = {
     'x86_64-fuchsia': 'x64',
@@ -47,6 +47,12 @@ codegen-units-std = 1
 channel = "nightly"
 lld = true
 llvm-libunwind = true
+
+# Enable full debuginfo for libstd.
+#
+# For now we only link libstd statically, so this won't affect any DSOs we
+# ship.
+debuginfo-level-std = 2
 
 [dist]
 """
