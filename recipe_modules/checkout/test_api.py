@@ -12,7 +12,6 @@ class CheckoutTestApi(recipe_test_api.RecipeTestApi):
            tryjob=True,
            properties=None,
            patchfile=None,
-           paths=(),
            status='success'):
     """Creates a CheckoutApi test case
 
@@ -58,8 +57,5 @@ class CheckoutTestApi(recipe_test_api.RecipeTestApi):
       # whatever nesting this step is
       ret += self.step_data('checkout.read patches-json',
                             self.m.json.output(patchfile))
-
-    if paths:
-      ret += self.m.path.exists(*paths)
 
     return ret

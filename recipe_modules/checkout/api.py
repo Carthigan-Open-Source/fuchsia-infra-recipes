@@ -212,25 +212,16 @@ class CheckoutApi(recipe_api.RecipeApi):
       # properties.
       build.input.gitiles_commit.CopyFrom(self._gitiles_commit)
     checkout_root = self.m.path['start_dir'].join('fuchsia')
-    if checkout_spec.use_snapshot:
-      if self.m.buildbucket_util.is_tryjob:
-        assert len(build.input.gerrit_changes) == 1
-        checkout = self.from_patchset_snapshot(
-            path=checkout_root, gerrit_change=build.input.gerrit_changes[0])
-      else:
-        checkout = self.from_commit_snapshot(
-            path=checkout_root, gitiles_commit=build.input.gitiles_commit)
-    else:
-      assert checkout_spec.manifest
-      assert checkout_spec.remote
-      checkout = self.fuchsia_with_options(
-          path=checkout_root,
-          build=build,
-          manifest=checkout_spec.manifest,
-          remote=checkout_spec.remote,
-          attributes=checkout_spec.attributes,
-          is_release_version=checkout_spec.is_release_version,
-      )
+    assert checkout_spec.manifest
+    assert checkout_spec.remote
+    checkout = self.fuchsia_with_options(
+        path=checkout_root,
+        build=build,
+        manifest=checkout_spec.manifest,
+        remote=checkout_spec.remote,
+        attributes=checkout_spec.attributes,
+        is_release_version=checkout_spec.is_release_version,
+    )
 
     return checkout
 
@@ -434,150 +425,6 @@ class CheckoutApi(recipe_api.RecipeApi):
           is_release_version=is_release_version,
           source_manifest=source_manifest,
       )
-
-  @_nest
-  def from_commit_snapshot(self, path, gitiles_commit, attributes=()):
-    """Uses Jiri to check out Fuchsia from a Jiri snapshot and Gitiles commit.
-
-    The root of the checkout is returned via CheckoutResults.root_dir.
-
-    Args:
-      path (Path): The Fuchsia checkout root.
-      gitiles_commit (buildbucket.common_pb2.GitilesCommit): A Gitiles commit.
-      attributes (seq(str)): A list of jiri manifest attributes; projects or
-        packages with matching attributes - otherwise regarded as optional -
-        will be downloaded.
-
-    Returns:
-      A CheckoutResults containing details of the checkout.
-    """
-    repository = 'https://%s/%s' % (
-        gitiles_commit.host,
-        gitiles_commit.project,
-    )
-    revision = gitiles_commit.id
-
-    with self.m.context(infra_steps=True):
-      snapshot_repo_dir = self.m.path['cleanup'].join('snapshot_repo')
-
-      # Without any patch information, we just want to fetch whatever we're
-      # told via repository and revision.
-      self.m.git.checkout(
-          url=repository,
-          ref=revision,
-          path=snapshot_repo_dir,
-          cache=False,
-      )
-
-      return self._checkout_snapshot(
-          path=path, snapshot_repo_dir=snapshot_repo_dir, attributes=attributes)
-
-  @_nest
-  def from_patchset_snapshot(self, path, gerrit_change, attributes=()):
-    """Uses Jiri to check out Fuchsia from a Jiri snapshot from a Gerrit patch.
-    The root of the checkout is returned via CheckoutResults.root_dir.
-
-    Args:
-      path (Path): The Fuchsia checkout root.
-      gerrit_change (buildbucket.common_pb2.GerritChange): A Gerrit change.
-      attributes (seq(str)): A list of jiri manifest attributes; projects or
-        packages with matching attributes - otherwise regarded as optional -
-        will be downloaded.
-
-    Returns:
-      A CheckoutResults containing details of the checkout.
-    """
-    with self.m.context(infra_steps=True):
-      snapshot_repo_dir = self.m.path['cleanup'].join('snapshot_repo')
-
-      # 1) Check out the patch from Gerrit (initializing the repo also).
-      # 2) Learn the destination branch for the Gerrit change.
-      # 3) Fetch and rebase the patch against the destination branch.
-      #
-      # Firstly, we want to rebase on top of the upstream branch because when
-      # we're testing, we want to test the rebased change to make the tryjob as
-      # accurate as possible before submitting.
-      #
-      # Secondly, we need to fetch the destination branch for a Gerrit change
-      # via the Gerrit recipe module because CQ does not provide this
-      # information. This is the canonical way in which other Chrome Infra
-      # tryjob recipes are able to rebase onto the destination branch.
-      details = self._get_change_details(gerrit_change)
-      current_revision = self._get_current_revision(gerrit_change, details)
-
-      self.m.git.checkout(
-          url='https://%s/%s' % (gerrit_change.host, gerrit_change.project),
-          ref=current_revision['ref'],
-          path=snapshot_repo_dir,
-          cache=False,
-      )
-
-      with self.m.context(cwd=snapshot_repo_dir):
-        git_host = gerrit_change.host
-        gs_suffix = '-review.googlesource.com'
-        assert git_host.endswith(gs_suffix)
-        git_host = '%s.googlesource.com' % git_host[:-len(gs_suffix)]
-        self.m.git(
-            'fetch',
-            'https://%s/%s' % (git_host, gerrit_change.project),
-            details['branch'],
-        )
-        self.m.git('rebase', 'FETCH_HEAD')
-
-      return self._checkout_snapshot(
-          path=path, snapshot_repo_dir=snapshot_repo_dir, attributes=attributes)
-
-  def _checkout_snapshot(self, path, snapshot_repo_dir, attributes=()):
-    # Read the snapshot so it shows up in the step presentation.
-    snapshot_file = snapshot_repo_dir.join('snapshot')
-    cherrypick_file = snapshot_repo_dir.join('cherrypick.json')
-
-    # Create a checkout from the snapshot.
-    self.m.jiri.init(attributes=attributes)
-    # Hooks must be run during update for a snapshot, otherwise it will be
-    # impossible to run them later. It's impossible because jiri doesn't record
-    # the hooks anywhere when it updates from a snapshot, so the only way to
-    # run hooks inside of the snapshot is to re-run update, which is redundant.
-    self.m.jiri.update(
-        run_hooks=True,
-        snapshot=snapshot_file,
-        timeout=None,
-        # If attributes are set, override snapshot's current configuration.
-        override_optional=bool(attributes))
-    source_manifest = self.m.jiri.emit_source_manifest()
-
-    # Perform cherrypicks if there is a cherrypick file.
-    if self.m.path.exists(cherrypick_file):
-      # Get the cherrypick json
-      cherrypick_json = self.m.file.read_raw('read cherrypick file',
-                                             cherrypick_file,
-                                             '{\"topaz\":[\"test\"]}')
-      cherrypick_dict = self.m.json.loads(cherrypick_json)
-
-      for project, cherrypicks in cherrypick_dict.items():
-        # Get the project relative checkout path and join it to the path.
-        # path always exists in the snapshot file, so we don't need to check for its existance.
-        manifest_element = self.m.jiri.read_manifest_element(
-            manifest=snapshot_file,
-            element_type='project',
-            element_name=project)
-
-        if manifest_element['path'] == '.':
-          project_path = path
-        else:
-          project_path = path.join(*manifest_element['path'].split('/'))
-
-        for cherrypick in cherrypicks:
-          self.m.git('-C', project_path, 'cherry-pick', cherrypick,
-                     '--keep-redundant-commits')
-
-    return self.finalize_checkout(
-        path=path,
-        snapshot_file=snapshot_file,
-        is_from_snapshot=True,
-        is_release_version=False,
-        source_manifest=source_manifest,
-    )
 
   def _apply_patchfile(self, path, gerrit_change):
     """Parses and applies the PatchFile for the given gerrit change."""

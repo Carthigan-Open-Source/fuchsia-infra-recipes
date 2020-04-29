@@ -36,8 +36,6 @@ PROPERTIES = {
             kind=str,
             help='The name of the manifest to import from the integration repo',
             default='minimal'),
-    'use_snapshot':
-        Property(kind=bool, help='Checkout from snapshot', default=False),
     'is_release_version':
         Property(
             kind=bool,
@@ -52,13 +50,11 @@ PROPERTIES = {
 }
 
 
-def RunSteps(api, project, remote, manifest, use_snapshot, is_release_version,
-             attributes):
+def RunSteps(api, project, remote, manifest, is_release_version, attributes):
   checkout_spec = Fuchsia.Checkout(
       project=project,
       remote=remote,
       manifest=manifest,
-      use_snapshot=use_snapshot,
       is_release_version=is_release_version,
       attributes=attributes,
   )
@@ -192,54 +188,6 @@ def GenTests(api):
       }]) + api.step_data('checkout.jiri project', api.json.output([]))
 
   yield api.checkout.test(
-      'from_snapshot_tryjob',
-      properties=dict(
-          project='garnet',
-          use_snapshot=True,
-          attributes=['attr1', 'attr2'],
-      ),
-      paths=[api.path['cleanup'].join('snapshot_repo', 'cherrypick.json')],
-  ) + api.jiri.read_manifest_element(
-      api=api,
-      manifest=api.path['cleanup'].join('snapshot_repo', 'snapshot'),
-      element_type='project',
-      element_name='topaz',
-      test_output={'path': 'topaz'},
-      nesting='checkout')
-
-  yield api.checkout.test(
-      'from_snapshot_dot_path',
-      properties=dict(
-          project='garnet',
-          use_snapshot=True,
-      ),
-      paths=[api.path['cleanup'].join('snapshot_repo', 'cherrypick.json')],
-  ) + api.jiri.read_manifest_element(
-      api=api,
-      manifest=api.path['cleanup'].join('snapshot_repo', 'snapshot'),
-      element_type='project',
-      element_name='topaz',
-      test_output={'path': '.'},
-      nesting='checkout')
-
-  yield api.checkout.test(
-      'from_snapshot_not_tryjob',
-      tryjob=False,
-      properties=dict(
-          project='garnet',
-          use_snapshot=True,
-          attributes=['attr1', 'attr2'],
-      ),
-      paths=[api.path['cleanup'].join('snapshot_repo', 'cherrypick.json')],
-  ) + api.jiri.read_manifest_element(
-      api=api,
-      manifest=api.path['cleanup'].join('snapshot_repo', 'snapshot'),
-      element_type='project',
-      element_name='topaz',
-      test_output={'path': 'topaz'},
-      nesting='checkout')
-
-  yield api.checkout.test(
       'sso_manifest_remote',
       properties=dict(
           remote='sso://manifest-host/manifest')) + api.buildbucket.ci_build(
@@ -264,14 +212,4 @@ def GenTests(api):
       properties={
           'checkout.buildset':
               'commit/gitiles/fuchsia.googlesource.com/foo/+/deadbeef',
-      })
-
-  yield api.checkout.test(
-      'use_gitiles_commit_from_properties_with_snapshot',
-      tryjob=False,
-      properties={
-          'checkout.buildset':
-              'commit/gitiles/fuchsia.googlesource.com/foo/+/deadbeef',
-          'use_snapshot':
-              True,
       })
