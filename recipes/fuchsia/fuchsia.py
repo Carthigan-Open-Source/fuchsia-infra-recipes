@@ -170,10 +170,26 @@ def run_build_steps(api, presentation, child_build_id, spec_revision,
         pres.properties['child_build_id'] = str(build_id)
     builds = api.subbuild.collect([build_id], presentation)
     output_build = builds[build_id].build_proto
-  if output_build.status == common_pb2.INFRA_FAILURE:
-    raise api.step.InfraFailure('[build](%s) raised infra failure' % build_url)
-  elif output_build.status != common_pb2.SUCCESS:
-    raise api.step.StepFailure('[build](%s) failed' % build_url)
+
+  if output_build.status != common_pb2.SUCCESS:
+    if output_build.status == common_pb2.INFRA_FAILURE:
+      exception_type = api.step.InfraFailure
+      description = 'raised infra failure'
+    else:
+      exception_type = api.step.StepFailure
+      description = 'failed'
+
+    # Copy the child summary markdown into the parent summary markdown to
+    # better propagate error messages. If the child summary is multiple lines,
+    # start it on a new line.
+    subbuild_summary = output_build.summary_markdown
+    raise exception_type('[build](%s) %s:%s%s' % (
+        build_url,
+        description,
+        '\n\n' if '\n' in subbuild_summary else ' ',
+        subbuild_summary,
+    ))
+
   return output_build
 
 
@@ -403,6 +419,16 @@ def GenTests(api):
       },
       status='FAILURE',
   )
+  failed_child_build.summary_markdown = 'failed to build fuchsia'
+  infra_failure_child_build = api.subbuild.ci_build_message(
+      builder='builder-subbuild',
+      output_props={
+          'integration-revision-count': 1,
+          'test_orchestration_inputs_hash': 'abc',
+      },
+      status='INFRA_FAILURE',
+  )
+  infra_failure_child_build.summary_markdown = 'checkout timed out\nafter 30m'
 
   yield api.fuchsia.test(
       'successful_build_and_test',
@@ -506,16 +532,7 @@ def GenTests(api):
       'build_infra_failure',
       status='infra_failure',
       steps=[
-          api.subbuild.child_build_steps(builds=[
-              api.subbuild.ci_build_message(
-                  builder='builder-subbuild',
-                  output_props={
-                      'integration-revision-count': 1,
-                      'test_orchestration_inputs_hash': 'abc',
-                  },
-                  status='INFRA_FAILURE',
-              )
-          ]),
+          api.subbuild.child_build_steps(builds=[infra_failure_child_build]),
       ]) + spec_data(
           gcs_bucket='gcs-bucket', variants=('profile',))
 

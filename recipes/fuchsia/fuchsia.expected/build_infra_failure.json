@@ -310,7 +310,8 @@
       "@@@STEP_LOG_LINE@json.output@            \"test_orchestration_inputs_hash\": \"abc\"@@@",
       "@@@STEP_LOG_LINE@json.output@          }@@@",
       "@@@STEP_LOG_LINE@json.output@        }, @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"status\": \"INFRA_FAILURE\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"status\": \"INFRA_FAILURE\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"summaryMarkdown\": \"checkout timed out\\nafter 30m\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  ]@@@",
@@ -332,7 +333,7 @@
   },
   {
     "failure": {
-      "humanReason": "[build](https://ci.chromium.org/b/8945511751514863184) raised infra failure"
+      "humanReason": "[build](https://ci.chromium.org/b/8945511751514863184) raised infra failure:\n\ncheckout timed out\nafter 30m"
     },
     "name": "$result"
   }

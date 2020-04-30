@@ -176,6 +176,7 @@
       "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@      \"priority\": 30@@@",
       "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@    }@@@",
       "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@  }, @@@",
+      "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@  \"summaryMarkdown\": \"failed to build fuchsia\", @@@",
       "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@  \"id\": \"8945511751514863184\"@@@",
       "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@}@@@",
       "@@@STEP_LOG_END@8945511751514863184-build.proto.json@@@",
@@ -431,6 +432,7 @@
       "@@@STEP_LOG_LINE@build.proto.json@      \"priority\": 30@@@",
       "@@@STEP_LOG_LINE@build.proto.json@    }@@@",
       "@@@STEP_LOG_LINE@build.proto.json@  }, @@@",
+      "@@@STEP_LOG_LINE@build.proto.json@  \"summaryMarkdown\": \"failed to build fuchsia\", @@@",
       "@@@STEP_LOG_LINE@build.proto.json@  \"id\": \"8945511751514863184\"@@@",
       "@@@STEP_LOG_LINE@build.proto.json@}@@@",
       "@@@STEP_LOG_END@build.proto.json@@@"
@@ -439,7 +441,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "[build](https://ci.chromium.org/swarming/task/8945511751514863184?server=chromium-swarm.appspot.com) failed"
+      "humanReason": "[build](https://ci.chromium.org/swarming/task/8945511751514863184?server=chromium-swarm.appspot.com) failed: failed to build fuchsia"
     },
     "name": "$result"
   }

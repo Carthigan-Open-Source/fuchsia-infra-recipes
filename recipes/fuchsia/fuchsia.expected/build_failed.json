@@ -310,7 +310,8 @@
       "@@@STEP_LOG_LINE@json.output@            \"test_orchestration_inputs_hash\": \"abc\"@@@",
       "@@@STEP_LOG_LINE@json.output@          }@@@",
       "@@@STEP_LOG_LINE@json.output@        }, @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"status\": \"FAILURE\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"status\": \"FAILURE\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"summaryMarkdown\": \"failed to build fuchsia\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  ]@@@",
@@ -333,7 +334,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "[build](https://ci.chromium.org/b/8945511751514863184) failed"
+      "humanReason": "[build](https://ci.chromium.org/b/8945511751514863184) failed: failed to build fuchsia"
     },
     "name": "$result"
   }
