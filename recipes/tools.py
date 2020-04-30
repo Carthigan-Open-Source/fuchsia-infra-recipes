@@ -95,7 +95,7 @@ def RunSteps(api, project, manifest, remote, output_name_map, publish):
     # do the building and a build error might confusingly be presented as a
     # test error.
     api.go('build', '-v', './...')
-    api.go('test', '-v', './...')
+    api.go('test', '-v', '-race', './...')
 
     for pkg in list_main_packages(api, './...'):
       with api.step.nest(pkg):
