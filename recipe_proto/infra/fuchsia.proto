@@ -61,8 +61,7 @@ message Fuchsia {
     // skipped unless one or more of the attribute values are specified here.
     repeated string attributes = 1;
 
-    // Whether to checkout from a Jiri snapshot.
-    bool use_snapshot = 2;
+    reserved 2;
 
     // The name of the manifest to import from the integration repository.
     string manifest = 4;
