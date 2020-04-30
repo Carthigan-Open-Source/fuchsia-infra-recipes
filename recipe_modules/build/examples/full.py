@@ -76,11 +76,6 @@ PROPERTIES = {
             kind=str,
             help='GCS bucket for uploading checkout, build, and test results',
             default=''),
-    'checkout_snapshot':
-        Property(
-            kind=bool,
-            help='Whether the checkout is from snapshot.',
-            default=False),
     'export_compdb':
         Property(
             kind=bool,
@@ -123,14 +118,12 @@ PROPERTIES = {
 
 def RunSteps(api, target, build_type, packages, universe_packages, variants,
              gn_args, ninja_targets, board, product, gcs_bucket,
-             checkout_snapshot, release_version, extract_artifacts,
-             include_breakpad_symbols, exclude_images, sdk_id, include_archives,
-             pave):
+             release_version, extract_artifacts, include_breakpad_symbols,
+             exclude_images, sdk_id, include_archives, pave):
   checkout = api.checkout.CheckoutResults(
       api=api,
       root_dir=api.path['start_dir'],
       snapshot_file=api.path['start_dir'].join('snapshot'),
-      is_from_snapshot=checkout_snapshot,
       release_version=release_version,
       source_manifest=api.jiri.test_api.example_source_manifest,
   )

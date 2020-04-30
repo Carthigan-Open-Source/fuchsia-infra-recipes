@@ -61,7 +61,6 @@ def RunSteps(api, project, remote, manifest, is_release_version, attributes):
   checkout = api.checkout.from_spec(checkout_spec)
   assert checkout.root_dir
   assert checkout.snapshot_file
-  checkout.checkout_snapshot  # pylint: disable=pointless-statement
   checkout.release_version  # pylint: disable=pointless-statement
   checkout.upload_results('gcs_bucket')
 

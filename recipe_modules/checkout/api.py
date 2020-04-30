@@ -21,12 +21,11 @@ REVISION_COUNT_PROPERTY = 'integration-revision-count'
 class CheckoutResults(object):
   """Represents a Fuchsia source checkout."""
 
-  def __init__(self, api, root_dir, snapshot_file, is_from_snapshot,
-               release_version, source_manifest):
+  def __init__(self, api, root_dir, snapshot_file, release_version,
+               source_manifest):
     self._api = api
     self._root_dir = root_dir
     self._snapshot_file = snapshot_file
-    self._is_from_snapshot = is_from_snapshot
     self._release_version = release_version
     self.source_manifest = source_manifest
 
@@ -39,11 +38,6 @@ class CheckoutResults(object):
   def snapshot_file(self):
     """The path to the jiri snapshot file."""
     return self._snapshot_file
-
-  @property
-  def checkout_snapshot(self):
-    """Whether this checkout result is a result of checkout from snapshot"""
-    return self._is_from_snapshot
 
   @property
   def release_version(self):
@@ -421,7 +415,6 @@ class CheckoutApi(recipe_api.RecipeApi):
       return self.finalize_checkout(
           path=path,
           snapshot_file=snapshot_file,
-          is_from_snapshot=False,
           is_release_version=is_release_version,
           source_manifest=source_manifest,
       )
@@ -518,14 +511,13 @@ class CheckoutApi(recipe_api.RecipeApi):
     ]
     return release_version_str
 
-  def finalize_checkout(self, path, snapshot_file, is_from_snapshot,
-                        is_release_version, source_manifest):
+  def finalize_checkout(self, path, snapshot_file, is_release_version,
+                        source_manifest):
     """Finalizes a checkout; constructs a CheckoutResults object.
 
     Args:
       path (Path): The Fuchsia checkout root.
       snapshot_file (Path): Path to the snapshot file.
-      is_from_snapshot (bool): Whether this checkout is from snapshot.
       is_release_version (bool): Whether this checkout is a release version.
       source_manifest (dict): A Python dictionary representing the source manifest.
 
@@ -547,7 +539,6 @@ class CheckoutApi(recipe_api.RecipeApi):
         api=self,
         root_dir=path,
         snapshot_file=snapshot_file,
-        is_from_snapshot=is_from_snapshot,
         release_version=release_version,
         source_manifest=source_manifest,
     )
