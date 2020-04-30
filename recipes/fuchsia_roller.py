@@ -420,13 +420,14 @@ def RunSteps(api, project, manifest, remote, roll_type, import_in, import_from,
     )
 
     # If we're rolling a single commit, override the author with the original
-    # change's author, except append -roller onto the email username, so we
-    # don't truly attribute the change to the author.
+    # change's author, except prepend fuchsia.infra.roller. onto the email
+    # domain, so we don't truly attribute the change to the author.
     author_override = None
     if len(log) == 1:
       author_override = log[0]['author']
       username, domain = author_override['email'].split('@')
-      author_override['email'] = '%s-roller@%s' % (username, domain)
+      author_override['email'] = '%s@fuchsia.infra.roller.%s' % (username,
+                                                                 domain)
 
     # Land the changes.
     change = api.auto_roller.attempt_roll(
