@@ -298,8 +298,11 @@ class TestsharderApi(recipe_api.RecipeApi):
       cmd += ['-tag', tag]
     if mode:
       cmd += ['-mode', mode]
-    result = self.m.step(step_name, cmd).json.output
-    return [Shard.from_jsonish(shard) for shard in result]
+    try:
+      step = self.m.step(step_name, cmd, stdout=self.m.raw_io.output_text())
+    finally:
+      self.m.step.active_result.presentation.step_summary_text = step.stdout
+    return [Shard.from_jsonish(shard) for shard in step.json.output]
 
   def extract_multipliers(self, commit_message):
     """Extracts the value of the "Multiply/MULTIPLY" footer.

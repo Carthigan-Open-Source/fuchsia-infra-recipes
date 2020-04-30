@@ -12,6 +12,7 @@ DEPS = [
     'fuchsia/testsharder',
     'recipe_engine/path',
     'recipe_engine/properties',
+    'recipe_engine/raw_io',
     'recipe_engine/step',
 ]
 
@@ -164,7 +165,7 @@ def multiplier_unittests(api):
 
 def GenTests(api):
 
-  def step_data(name, multiply=False):
+  def step_data(name='shard test specs', multiply=False, stdout=None):
     shards = [
         api.testsharder.shard(
             name='QEMU',
@@ -200,10 +201,11 @@ def GenTests(api):
               dimensions=dict(os='Linux'),
           ),
       ]
-    return (api.testsharder.execute(step_name=name, shards=shards) +
-            api.properties(**properties))
+    return (
+        api.testsharder.execute(step_name=name, shards=shards, stdout=stdout) +
+        api.properties(**properties))
 
-  yield (api.status_check.test('basic') + step_data('shard test specs'))
+  yield (api.status_check.test('basic') + step_data(stdout='success'))
 
   yield (api.status_check.test('shard_with_multiplied_tests') +
-         step_data('shard test specs', multiply=True))
+         step_data(multiply=True))
