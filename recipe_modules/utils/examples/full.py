@@ -2,14 +2,16 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+from datetime import timedelta
+
+from RECIPE_MODULES.fuchsia.utils import memoize, nice_duration, pluralize
+
 DEPS = [
     'fuchsia/utils',
     'fuchsia/status_check',
     'recipe_engine/python',
     'recipe_engine/step',
 ]
-
-from RECIPE_MODULES.fuchsia.utils import memoize, pluralize
 
 
 def test_retry(api):
@@ -66,6 +68,19 @@ def test_memoize(api):
   assert unique_call_count['count'] == 2
 
 
+def test_nice_duration():
+  test_cases = {
+      timedelta(seconds=0): '0s',
+      timedelta(seconds=0.5): '0.5s',
+      timedelta(seconds=1): '1s',
+      timedelta(hours=5, seconds=1): '5h 1s',
+      timedelta(days=5, minutes=25): '5d 25m',
+  }
+  for td, expected in test_cases.items():
+    actual = nice_duration(td.total_seconds())
+    assert actual == expected, '%s != %s' % (actual, expected)
+
+
 def test_pluralize():
   assert pluralize('cat', 2) == '2 cats'
   assert pluralize('cat', 1) == '1 cat'
@@ -77,6 +92,7 @@ def test_pluralize():
 def RunSteps(api):
   test_retry(api)
   test_memoize(api)
+  test_nice_duration()
   test_pluralize()
 
 

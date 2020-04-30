@@ -4,6 +4,7 @@
 
 import collections
 import functools
+import operator
 
 DEPS = [
     'recipe_engine/step',
@@ -56,3 +57,36 @@ def pluralize(singular, items_or_count, plural=None):
   else:
     noun = plural if plural else singular + 's'
   return '%d %s' % (count, noun)
+
+
+def product(nums):
+  return reduce(operator.mul, nums)
+
+
+def nice_duration(seconds):
+  """Returns a human-readable duration given a number of seconds.
+
+  For example: 3605 seconds => '1h 5s'
+  """
+  units = [
+      ('d', 24),
+      ('h', 60),
+      ('m', 60),
+      ('s', 1),
+  ]
+
+  result_parts = []
+  divisor = product(unit_size for _, unit_size in units)
+  for i, (unit_abbrev, unit_size) in enumerate(units):
+    count, seconds = divmod(seconds, divisor)
+    if count > 0:
+      result_parts.append('%d%s' % (count, unit_abbrev))
+    elif i == len(units) - 1 and not result_parts:
+      seconds = round(seconds, 1)
+      if seconds == 0:
+        result_parts.append('0%s' % unit_abbrev)
+      else:
+        result_parts.append('%.1f%s' % (seconds, unit_abbrev))
+    divisor /= unit_size
+
+  return ' '.join(result_parts)

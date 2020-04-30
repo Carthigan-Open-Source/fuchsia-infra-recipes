@@ -2,8 +2,6 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-import operator
-
 import attr
 import re
 
@@ -11,7 +9,7 @@ from recipe_engine import recipe_api
 from recipe_engine.config_types import Path
 
 from RECIPE_MODULES.fuchsia.swarming_retry import api as swarming_retry_api
-from RECIPE_MODULES.fuchsia.utils import pluralize
+from RECIPE_MODULES.fuchsia.utils import nice_duration, pluralize
 
 # List of available targets.
 TARGETS = ['x64', 'arm64']
@@ -268,7 +266,7 @@ class BaseTask(swarming_retry_api.TriggeredTask):
     first attempt can fail but the retry passed.
     """
     if attempt.result.duration_secs:
-      presentation.step_text = nice_time(attempt.result.duration_secs)
+      presentation.step_text = nice_duration(attempt.result.duration_secs)
 
     presentation.presentation.links['swarming task'] = attempt.task_ui_link
     if attempt.task_outputs_link:
@@ -1037,35 +1035,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     for s in failure_strings:
       if s in output:
         return s
-    for re in SPECIAL_FAILURE_LOG_PATTERNS:  # pragma: nocover
-      match = re.search(output)
+    for regex in SPECIAL_FAILURE_LOG_PATTERNS:  # pragma: nocover
+      match = regex.search(output)
       if match:
         return match.group(0)
     return None
-
-
-def product(nums):
-  return reduce(operator.mul, nums)
-
-
-def nice_time(seconds):
-  """Returns a human-readable duration given a number of seconds.
-
-  For example: 3605 seconds => '1h 5s'
-  """
-  units = [
-      ('d', 24),
-      ('h', 60),
-      ('m', 60),
-      ('s', 1),
-  ]
-
-  result_parts = []
-  divisor = product(unit_size for _, unit_size in units)
-  for unit_abbrev, unit_size in units:
-    count, seconds = divmod(seconds, divisor)
-    if count > 0:
-      result_parts.append('%d%s' % (count, unit_abbrev))
-    divisor /= unit_size
-
-  return ' '.join(result_parts)
