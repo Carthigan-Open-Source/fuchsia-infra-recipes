@@ -43,7 +43,7 @@
     ],
     "cwd": "[START_DIR]/src/fonts",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "fonts.git init",
@@ -61,7 +61,7 @@
     ],
     "cwd": "[START_DIR]/src/fonts",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "fonts.git remote",
@@ -103,7 +103,7 @@
     ],
     "cwd": "[CACHE]/git/github.com-google-fonts",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "fonts.cache.git init",
@@ -120,7 +120,7 @@
     ],
     "cwd": "[CACHE]/git/github.com-google-fonts",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "fonts.cache.remote set-url",
@@ -139,7 +139,7 @@
     ],
     "cwd": "[CACHE]/git/github.com-google-fonts",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "fonts.cache.git config",
@@ -157,7 +157,7 @@
     ],
     "cwd": "[CACHE]/git/github.com-google-fonts",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "fonts.cache.git fetch",
@@ -213,7 +213,7 @@
     ],
     "cwd": "[START_DIR]/src/fonts",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "fonts.git fetch",
@@ -230,7 +230,7 @@
     ],
     "cwd": "[START_DIR]/src/fonts",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "fonts.git checkout",
@@ -246,7 +246,7 @@
     ],
     "cwd": "[START_DIR]/src/fonts",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "fonts.git rev-parse",
@@ -264,7 +264,7 @@
     ],
     "cwd": "[START_DIR]/src/fonts",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "fonts.git clean",
@@ -287,7 +287,7 @@
     ],
     "cwd": "[START_DIR]/src/fonts",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "fonts.submodule.git submodule sync",
@@ -304,7 +304,7 @@
     ],
     "cwd": "[START_DIR]/src/fonts",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "fonts.submodule.git submodule update",
@@ -1053,7 +1053,7 @@
     ],
     "cwd": "[START_DIR]/src/material-design-icons",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "material-design-icons.git init",
@@ -1071,7 +1071,7 @@
     ],
     "cwd": "[START_DIR]/src/material-design-icons",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "material-design-icons.git remote",
@@ -1113,7 +1113,7 @@
     ],
     "cwd": "[CACHE]/git/github.com-google-material--design--icons",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "material-design-icons.cache.git init",
@@ -1130,7 +1130,7 @@
     ],
     "cwd": "[CACHE]/git/github.com-google-material--design--icons",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "material-design-icons.cache.remote set-url",
@@ -1149,7 +1149,7 @@
     ],
     "cwd": "[CACHE]/git/github.com-google-material--design--icons",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "material-design-icons.cache.git config",
@@ -1167,7 +1167,7 @@
     ],
     "cwd": "[CACHE]/git/github.com-google-material--design--icons",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "material-design-icons.cache.git fetch",
@@ -1223,7 +1223,7 @@
     ],
     "cwd": "[START_DIR]/src/material-design-icons",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "material-design-icons.git fetch",
@@ -1240,7 +1240,7 @@
     ],
     "cwd": "[START_DIR]/src/material-design-icons",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "material-design-icons.git checkout",
@@ -1256,7 +1256,7 @@
     ],
     "cwd": "[START_DIR]/src/material-design-icons",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "material-design-icons.git rev-parse",
@@ -1274,7 +1274,7 @@
     ],
     "cwd": "[START_DIR]/src/material-design-icons",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "material-design-icons.git clean",
@@ -1297,7 +1297,7 @@
     ],
     "cwd": "[START_DIR]/src/material-design-icons",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "material-design-icons.submodule.git submodule sync",
@@ -1314,7 +1314,7 @@
     ],
     "cwd": "[START_DIR]/src/material-design-icons",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "material-design-icons.submodule.git submodule update",
@@ -1410,7 +1410,7 @@
     ],
     "cwd": "[START_DIR]/src/noto-cjk",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "noto-cjk.git init",
@@ -1428,7 +1428,7 @@
     ],
     "cwd": "[START_DIR]/src/noto-cjk",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "noto-cjk.git remote",
@@ -1470,7 +1470,7 @@
     ],
     "cwd": "[CACHE]/git/github.com-googlei18n-noto--cjk",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "noto-cjk.cache.git init",
@@ -1487,7 +1487,7 @@
     ],
     "cwd": "[CACHE]/git/github.com-googlei18n-noto--cjk",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "noto-cjk.cache.remote set-url",
@@ -1506,7 +1506,7 @@
     ],
     "cwd": "[CACHE]/git/github.com-googlei18n-noto--cjk",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "noto-cjk.cache.git config",
@@ -1524,7 +1524,7 @@
     ],
     "cwd": "[CACHE]/git/github.com-googlei18n-noto--cjk",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "noto-cjk.cache.git fetch",
@@ -1580,7 +1580,7 @@
     ],
     "cwd": "[START_DIR]/src/noto-cjk",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "noto-cjk.git fetch",
@@ -1597,7 +1597,7 @@
     ],
     "cwd": "[START_DIR]/src/noto-cjk",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "noto-cjk.git checkout",
@@ -1613,7 +1613,7 @@
     ],
     "cwd": "[START_DIR]/src/noto-cjk",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "noto-cjk.git rev-parse",
@@ -1631,7 +1631,7 @@
     ],
     "cwd": "[START_DIR]/src/noto-cjk",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "noto-cjk.git clean",
@@ -1654,7 +1654,7 @@
     ],
     "cwd": "[START_DIR]/src/noto-cjk",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "noto-cjk.submodule.git submodule sync",
@@ -1671,7 +1671,7 @@
     ],
     "cwd": "[START_DIR]/src/noto-cjk",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "noto-cjk.submodule.git submodule update",

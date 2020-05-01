@@ -39,7 +39,7 @@
       "init",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-analytics-opt=false",
       "-rewrite-sso-to-https=true",
       "-cache",
@@ -49,7 +49,7 @@
       "dir"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "jiri init"
@@ -60,7 +60,7 @@
       "import",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-name",
       "manifest",
       "-overwrite=true",
@@ -70,7 +70,7 @@
       "https://fuchsia.googlesource.com"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "jiri import"
@@ -81,7 +81,7 @@
       "import",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-name",
       "manifest",
       "-overwrite=true",
@@ -91,7 +91,7 @@
       "https://fuchsia.googlesource.com"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "jiri import (2)"
@@ -102,7 +102,7 @@
       "update",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-autoupdate=false",
       "-attempts=3",
       "-gc=true",
@@ -111,7 +111,7 @@
       "snapshot"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "jiri update",
@@ -123,7 +123,7 @@
       "edit",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-json-output",
       "/path/to/tmp/json",
       "-import",
@@ -139,7 +139,7 @@
       "minimal"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "jiri edit",
@@ -192,7 +192,7 @@
       "resolve",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-local-manifest=True",
       "-enable-project-lock=True",
       "-enable-package-lock=True",
@@ -201,7 +201,7 @@
       "topaz/topaz"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "jiri resolve",
@@ -221,7 +221,7 @@
       "manifest",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-element",
       "test/project",
       "-template",
@@ -229,7 +229,7 @@
       "minimal"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "read_manifest_test/project.jiri manifest",
@@ -257,7 +257,7 @@
       "manifest",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-element",
       "test/import",
       "-template",
@@ -265,7 +265,7 @@
       "minimal"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "read_manifest_test/import.jiri manifest",
@@ -293,7 +293,7 @@
       "manifest",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-element",
       "test/package",
       "-template",
@@ -301,7 +301,7 @@
       "minimal"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "read_manifest_test/package.jiri manifest",
@@ -325,14 +325,14 @@
       "update",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-autoupdate=false",
       "-attempts=3",
       "-rebase-tracked",
       "-run-hooks=false"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "jiri update (2)"
@@ -343,12 +343,12 @@
       "run-hooks",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-attempts=3",
       "-local-manifest=true"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "jiri run-hooks"
@@ -359,14 +359,14 @@
       "update",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-autoupdate=false",
       "-attempts=3",
       "-rebase-tracked",
       "-fetch-packages=false"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "jiri update (3)"
@@ -377,12 +377,12 @@
       "fetch-packages",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-attempts=3",
       "-local-manifest=true"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "jiri fetch-packages"
@@ -393,11 +393,11 @@
       "snapshot",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "/path/to/tmp/"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "jiri snapshot"
@@ -408,11 +408,11 @@
       "snapshot",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "[CLEANUP]/tmp_tmp_1"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "jiri snapshot (2)"
@@ -423,11 +423,11 @@
       "snapshot",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "[CLEANUP]/tmp_tmp_2"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "jiri snapshot (3)"
@@ -438,14 +438,14 @@
       "diff",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-max-cls",
       "5",
       "[CLEANUP]/tmp_tmp_1",
       "[CLEANUP]/tmp_tmp_2"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "jiri diff"
@@ -456,11 +456,11 @@
       "source-manifest",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "/path/to/tmp/json"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "jiri source-manifest",
@@ -484,11 +484,11 @@
       "source-manifest",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "/path/to/tmp/json"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "jiri source-manifest (2)",
@@ -512,13 +512,13 @@
       "project",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-json-output",
       "/path/to/tmp/json",
       "test"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "jiri project",
@@ -544,14 +544,14 @@
       "project",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-json-output",
       "/path/to/tmp/json",
       "-list-remote-projects",
       "remote-test-project"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "jiri project (2)",
@@ -578,13 +578,13 @@
       "package",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-json-output",
       "/path/to/tmp/json",
       "test/package"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "jiri package",
@@ -606,7 +606,7 @@
       "patch",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-project",
@@ -616,7 +616,7 @@
       "refs/changes/1/2/3"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "jiri patch"
@@ -627,11 +627,11 @@
       "project",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-clean-all"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "jiri project clean"

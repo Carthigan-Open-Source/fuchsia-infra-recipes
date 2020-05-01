@@ -71,7 +71,7 @@
     ],
     "cwd": "[START_DIR]/aemu/src/external/qemu",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "git config"
@@ -84,7 +84,7 @@
     ],
     "cwd": "[START_DIR]/aemu/src/external/qemu",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "git rev-parse"

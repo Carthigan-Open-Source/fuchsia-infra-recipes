@@ -21,7 +21,7 @@
     ],
     "cwd": "[START_DIR]/config",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "git init"
@@ -36,7 +36,7 @@
     ],
     "cwd": "[START_DIR]/config",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "git remote"
@@ -51,7 +51,7 @@
     ],
     "cwd": "[START_DIR]/config",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "git fetch"
@@ -65,7 +65,7 @@
     ],
     "cwd": "[START_DIR]/config",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "git checkout"
@@ -78,7 +78,7 @@
     ],
     "cwd": "[START_DIR]/config",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "git rev-parse"
@@ -93,7 +93,7 @@
     ],
     "cwd": "[START_DIR]/config",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "git clean"
@@ -1241,7 +1241,7 @@
     ],
     "cwd": "[START_DIR]/config",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "git add"
@@ -1253,7 +1253,7 @@
     ],
     "cwd": "[START_DIR]/config",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "git diff"
@@ -1266,7 +1266,7 @@
     ],
     "cwd": "[START_DIR]/config",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "git hash-object"
@@ -1279,7 +1279,7 @@
     ],
     "cwd": "[START_DIR]/config",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "git add (2)"
@@ -1293,7 +1293,7 @@
     ],
     "cwd": "[START_DIR]/config",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "git commit"
@@ -1319,7 +1319,7 @@
     ],
     "cwd": "[START_DIR]/config",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "git push"

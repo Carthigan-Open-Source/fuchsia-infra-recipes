@@ -46,7 +46,7 @@
       "init",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-analytics-opt=false",
       "-rewrite-sso-to-https=true",
       "-cache",
@@ -54,7 +54,7 @@
       "-enable-lockfile=true"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,
@@ -66,14 +66,14 @@
       "import",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-name",
       "integration",
       "minimal",
       "https://fuchsia.googlesource.com"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,
@@ -85,13 +85,13 @@
       "update",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-autoupdate=false",
       "-attempts=3",
       "-run-hooks=false"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,
@@ -103,11 +103,11 @@
       "run-hooks",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-attempts=3"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,
@@ -270,7 +270,7 @@
       "edit",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-json-output",
       "/path/to/tmp/json",
       "-package",
@@ -283,7 +283,7 @@
     ],
     "cwd": "[START_DIR]/integration",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "jiri edit",
@@ -318,7 +318,7 @@
       "resolve",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-local-manifest=True",
       "-enable-project-lock=False",
       "-enable-package-lock=True",
@@ -328,7 +328,7 @@
     ],
     "cwd": "[START_DIR]/integration",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "jiri resolve",
@@ -347,7 +347,7 @@
     ],
     "cwd": "[START_DIR]/integration",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "check for no-op commit",
@@ -363,7 +363,7 @@
     ],
     "cwd": "[START_DIR]/integration",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "git diff"
@@ -376,7 +376,7 @@
     ],
     "cwd": "[START_DIR]/integration",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "git hash-object"
@@ -391,7 +391,7 @@
     ],
     "cwd": "[START_DIR]/integration",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "git commit"
@@ -405,7 +405,7 @@
     ],
     "cwd": "[START_DIR]/integration",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "git push",

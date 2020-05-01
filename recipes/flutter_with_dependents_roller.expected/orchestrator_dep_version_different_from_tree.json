@@ -57,7 +57,7 @@
       "init",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-analytics-opt=false",
       "-rewrite-sso-to-https=true",
       "-cache",
@@ -65,7 +65,7 @@
       "-enable-lockfile=true"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,
@@ -80,14 +80,14 @@
       "import",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-name",
       "integration",
       "other/dependency",
       "sso://fuchsia/integration"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,
@@ -102,14 +102,14 @@
       "import",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-name",
       "integration",
       "fuchsia/flower",
       "sso://fuchsia/integration"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,
@@ -124,13 +124,13 @@
       "update",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-autoupdate=false",
       "-attempts=3",
       "-run-hooks=false"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,
@@ -145,11 +145,11 @@
       "run-hooks",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-attempts=3"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,
@@ -164,13 +164,13 @@
       "package",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-json-output",
       "/path/to/tmp/json",
       "fuchsia/orchestrator"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "jiri package",
@@ -296,13 +296,13 @@
       "package",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-json-output",
       "/path/to/tmp/json",
       "flutter/fuchsia"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "jiri package (2)",
@@ -328,7 +328,7 @@
       "edit",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-json-output",
       "/path/to/tmp/json",
       "-project",
@@ -336,7 +336,7 @@
       "fuchsia/prebuilts"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "edit jiri manifests.dart/sdk",
@@ -364,7 +364,7 @@
       "edit",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-json-output",
       "/path/to/tmp/json",
       "-project",
@@ -372,7 +372,7 @@
       "fuchsia/prebuilts"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "edit jiri manifests.skia",
@@ -400,7 +400,7 @@
       "edit",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-json-output",
       "/path/to/tmp/json",
       "-package",
@@ -408,7 +408,7 @@
       "fuchsia/prebuilts"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "edit jiri manifests.flutter/fuchsia",
@@ -434,7 +434,7 @@
       "edit",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-json-output",
       "/path/to/tmp/json",
       "-package",
@@ -442,7 +442,7 @@
       "fuchsia/prebuilts"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "edit jiri manifests.fuchsia/orchestrator",
@@ -472,13 +472,13 @@
       "project",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-json-output",
       "/path/to/tmp/json",
       "dart/sdk"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "dart sdk checkout.jiri project",
@@ -524,7 +524,7 @@
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_2/dart",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "dart sdk checkout.git init",
@@ -542,7 +542,7 @@
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_2/dart",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "dart sdk checkout.git remote",
@@ -584,7 +584,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-dart-sdk",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "dart sdk checkout.cache.git init",
@@ -601,7 +601,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-dart-sdk",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "dart sdk checkout.cache.remote set-url",
@@ -620,7 +620,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-dart-sdk",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "dart sdk checkout.cache.git config",
@@ -638,7 +638,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-dart-sdk",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "dart sdk checkout.cache.git fetch",
@@ -695,7 +695,7 @@
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_2/dart",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "dart sdk checkout.git fetch",
@@ -712,7 +712,7 @@
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_2/dart",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "dart sdk checkout.git checkout",
@@ -728,7 +728,7 @@
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_2/dart",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "dart sdk checkout.git rev-parse",
@@ -746,7 +746,7 @@
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_2/dart",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "dart sdk checkout.git clean",
@@ -769,7 +769,7 @@
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_2/dart",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "dart sdk checkout.submodule.git submodule sync",
@@ -786,7 +786,7 @@
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_2/dart",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "dart sdk checkout.submodule.git submodule update",
@@ -825,7 +825,7 @@
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "third-party dart packages.git fetch",
@@ -841,7 +841,7 @@
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "third-party dart packages.git checkout",
@@ -857,7 +857,7 @@
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "third-party dart packages.git rev-parse",
@@ -889,7 +889,7 @@
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "third-party dart packages.check for no-op commit",
@@ -908,7 +908,7 @@
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "third-party dart packages.git add",
@@ -923,7 +923,7 @@
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "third-party dart packages.git diff",
@@ -939,7 +939,7 @@
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "third-party dart packages.git hash-object",
@@ -957,7 +957,7 @@
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "third-party dart packages.git commit",
@@ -974,7 +974,7 @@
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "third-party dart packages.git push",
@@ -1063,7 +1063,7 @@
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "third-party dart packages.git rev-parse (2)",
@@ -1079,7 +1079,7 @@
       "edit",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-json-output",
       "/path/to/tmp/json",
       "-project",
@@ -1087,7 +1087,7 @@
       "integration/fuchsia/topaz/dart"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "third-party dart packages.third_party/dart-pkg",
@@ -1119,7 +1119,7 @@
       "resolve",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-local-manifest=True",
       "-enable-project-lock=False",
       "-enable-package-lock=True",
@@ -1128,7 +1128,7 @@
       "a/b"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "update jiri lock files.jiri resolve",
@@ -1148,7 +1148,7 @@
     ],
     "cwd": "[START_DIR]/integration",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "check for no-op commit",
@@ -1164,7 +1164,7 @@
     ],
     "cwd": "[START_DIR]/integration",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "git diff"
@@ -1177,7 +1177,7 @@
     ],
     "cwd": "[START_DIR]/integration",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "git hash-object"
@@ -1192,7 +1192,7 @@
     ],
     "cwd": "[START_DIR]/integration",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "git commit"
@@ -1206,7 +1206,7 @@
     ],
     "cwd": "[START_DIR]/integration",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "git push",

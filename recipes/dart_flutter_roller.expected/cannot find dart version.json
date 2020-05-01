@@ -39,14 +39,14 @@
       "init",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-analytics-opt=false",
       "-rewrite-sso-to-https=true",
       "-cache",
       "[CACHE]/git"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,
@@ -58,14 +58,14 @@
       "import",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-name",
       "integration",
       "topaz/topaz",
       "https://fuchsia.googlesource.com/integration"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,
@@ -77,13 +77,13 @@
       "update",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-autoupdate=false",
       "-attempts=3",
       "-run-hooks=false"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,
@@ -106,7 +106,7 @@
       "manifest",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-element",
       "external/github.com/flutter/flutter",
       "-template",
@@ -114,7 +114,7 @@
       "[START_DIR]/integration/topaz/flutter"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,
@@ -133,7 +133,7 @@
       "edit",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-json-output",
       "/path/to/tmp/json",
       "-project",
@@ -141,7 +141,7 @@
       "[START_DIR]/integration/topaz/flutter"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,
@@ -323,7 +323,7 @@
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,
@@ -342,7 +342,7 @@
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,
@@ -385,7 +385,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-flutter",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,
@@ -403,7 +403,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-flutter",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,
@@ -423,7 +423,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-flutter",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,
@@ -442,7 +442,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-flutter",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,
@@ -500,7 +500,7 @@
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,
@@ -518,7 +518,7 @@
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,
@@ -535,7 +535,7 @@
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,
@@ -554,7 +554,7 @@
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,
@@ -578,7 +578,7 @@
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,
@@ -596,7 +596,7 @@
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,
@@ -653,7 +653,7 @@
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,
@@ -672,7 +672,7 @@
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,
@@ -715,7 +715,7 @@
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-external-github.com-flutter-engine",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,
@@ -733,7 +733,7 @@
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-external-github.com-flutter-engine",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,
@@ -753,7 +753,7 @@
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-external-github.com-flutter-engine",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,
@@ -772,7 +772,7 @@
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-external-github.com-flutter-engine",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,
@@ -830,7 +830,7 @@
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,
@@ -848,7 +848,7 @@
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,
@@ -865,7 +865,7 @@
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,
@@ -884,7 +884,7 @@
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,
@@ -908,7 +908,7 @@
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,
@@ -926,7 +926,7 @@
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,
@@ -941,7 +941,7 @@
       "edit",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-json-output",
       "/path/to/tmp/json",
       "-package",
@@ -949,7 +949,7 @@
       "[START_DIR]/integration/fuchsia/prebuilts"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,
@@ -973,7 +973,7 @@
       "edit",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-json-output",
       "/path/to/tmp/json",
       "-package",
@@ -981,7 +981,7 @@
       "[START_DIR]/integration/fuchsia/prebuilts"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,
@@ -1005,7 +1005,7 @@
       "edit",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-json-output",
       "/path/to/tmp/json",
       "-package",
@@ -1013,7 +1013,7 @@
       "[START_DIR]/integration/fuchsia/prebuilts"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,
@@ -1037,7 +1037,7 @@
       "edit",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-json-output",
       "/path/to/tmp/json",
       "-package",
@@ -1045,7 +1045,7 @@
       "[START_DIR]/integration/fuchsia/prebuilts"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,

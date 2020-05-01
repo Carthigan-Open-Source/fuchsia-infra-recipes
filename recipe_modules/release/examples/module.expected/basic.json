@@ -9,7 +9,7 @@
     ],
     "cwd": "[CLEANUP]/tmp_tmp_1",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "git describe"
@@ -28,7 +28,7 @@
     ],
     "cwd": "[CLEANUP]/tmp_tmp_1",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "get release versions on foo.git --no-pager",
@@ -50,7 +50,7 @@
     ],
     "cwd": "[CLEANUP]/tmp_tmp_1",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "get release versions on foo (2).git --no-pager",
@@ -72,7 +72,7 @@
     ],
     "cwd": "[CLEANUP]/tmp_tmp_1",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "get release versions on foo (3).git --no-pager",
@@ -94,7 +94,7 @@
     ],
     "cwd": "[CLEANUP]/tmp_tmp_1",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "get release versions on foo (4).git --no-pager",

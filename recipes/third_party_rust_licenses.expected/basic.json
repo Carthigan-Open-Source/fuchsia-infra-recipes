@@ -39,14 +39,14 @@
       "init",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-analytics-opt=false",
       "-rewrite-sso-to-https=true",
       "-cache",
       "[CACHE]/git"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,
@@ -58,12 +58,12 @@
       "import",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "flower",
       "https://fuchsia.googlesource.com/integration"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,
@@ -75,12 +75,12 @@
       "update",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-autoupdate=false",
       "-attempts=3"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,

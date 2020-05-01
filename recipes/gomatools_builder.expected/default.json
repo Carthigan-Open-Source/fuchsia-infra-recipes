@@ -49,7 +49,7 @@
     ],
     "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "git init"
@@ -64,7 +64,7 @@
     ],
     "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "git remote"
@@ -100,7 +100,7 @@
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-infra-goma-server",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "cache.git init",
@@ -117,7 +117,7 @@
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-infra-goma-server",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "cache.remote set-url",
@@ -136,7 +136,7 @@
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-infra-goma-server",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "cache.git config",
@@ -154,7 +154,7 @@
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-infra-goma-server",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "cache.git fetch",
@@ -211,7 +211,7 @@
     ],
     "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "git fetch"
@@ -225,7 +225,7 @@
     ],
     "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "git checkout"
@@ -238,7 +238,7 @@
     ],
     "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "git rev-parse"
@@ -253,7 +253,7 @@
     ],
     "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "git clean"
@@ -270,7 +270,7 @@
     ],
     "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "submodule.git submodule sync",
@@ -287,7 +287,7 @@
     ],
     "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "submodule.git submodule update",

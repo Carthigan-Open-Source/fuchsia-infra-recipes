@@ -21,7 +21,7 @@
     ],
     "cwd": "[START_DIR]/garnet",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "git init"
@@ -36,7 +36,7 @@
     ],
     "cwd": "[START_DIR]/garnet",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "git remote"
@@ -72,7 +72,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-garnet",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "cache.git init",
@@ -89,7 +89,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-garnet",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "cache.remote set-url",
@@ -108,7 +108,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-garnet",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "cache.git config",
@@ -126,7 +126,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-garnet",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "cache.git fetch",
@@ -183,7 +183,7 @@
     ],
     "cwd": "[START_DIR]/garnet",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "git fetch"
@@ -197,7 +197,7 @@
     ],
     "cwd": "[START_DIR]/garnet",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "git checkout"
@@ -210,7 +210,7 @@
     ],
     "cwd": "[START_DIR]/garnet",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "git rev-parse"
@@ -225,7 +225,7 @@
     ],
     "cwd": "[START_DIR]/garnet",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "git clean"
@@ -242,7 +242,7 @@
     ],
     "cwd": "[START_DIR]/garnet",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "submodule.git submodule sync",
@@ -259,7 +259,7 @@
     ],
     "cwd": "[START_DIR]/garnet",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "submodule.git submodule update",
@@ -277,7 +277,7 @@
     ],
     "cwd": "[START_DIR]/garnet",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "check for no-op commit",
@@ -293,7 +293,7 @@
     ],
     "cwd": "[START_DIR]/garnet",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "git diff"
@@ -306,7 +306,7 @@
     ],
     "cwd": "[START_DIR]/garnet",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "git hash-object"
@@ -321,7 +321,7 @@
     ],
     "cwd": "[START_DIR]/garnet",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "git commit"
@@ -335,7 +335,7 @@
     ],
     "cwd": "[START_DIR]/garnet",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "git push",
@@ -457,7 +457,7 @@
       "manifest",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-element",
       "project_name",
       "-template",
@@ -465,7 +465,7 @@
       "manifest"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "read_manifest_project_name.jiri manifest",
@@ -483,7 +483,7 @@
       "edit",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-json-output",
       "/path/to/tmp/json",
       "-project",
@@ -491,7 +491,7 @@
       "manifest"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "jiri edit project_name",
@@ -509,7 +509,7 @@
       "edit",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-json-output",
       "/path/to/tmp/json",
       "-package",
@@ -517,7 +517,7 @@
       "manifest"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "jiri edit package_name",

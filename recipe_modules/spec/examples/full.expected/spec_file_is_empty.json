@@ -97,7 +97,7 @@
     ],
     "cwd": "[CLEANUP]/build_init_workspace_tmp_1",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,

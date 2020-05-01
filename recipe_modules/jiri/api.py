@@ -5,7 +5,7 @@
 from recipe_engine import recipe_api
 
 # Flags added to all jiri commands.
-COMMON_FLAGS = ['-vv', '-time', '-j=25']
+COMMON_FLAGS = ['-vv', '-time', '-j=16']
 
 # Pinned jiri version.
 JIRI_VERSION = 'git_revision:0cbbddb6bfe904d236a9a533f7b0e6be8f335120'
@@ -38,7 +38,7 @@ class JiriApi(recipe_api.RecipeApi):
     # bytes/second for GIT_HTTP_LOW_SPEED_TIME seconds then such request will be
     # aborted. Otherwise, it would wait for global timeout to be reached.
     env = {
-        'GIT_HTTP_LOW_SPEED_LIMIT': '1024000',  # in bytes/second
+        'GIT_HTTP_LOW_SPEED_LIMIT': '2048000',  # in bytes/second
         'GIT_HTTP_LOW_SPEED_TIME': '60',  # in seconds
     }
     with self.m.context(env=env):

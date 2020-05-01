@@ -46,7 +46,7 @@
       "init",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-analytics-opt=false",
       "-rewrite-sso-to-https=true",
       "-cache",
@@ -54,7 +54,7 @@
       "[START_DIR]/fuchsia"
     ],
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "checkout.jiri init",
@@ -139,7 +139,7 @@
       "import",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-name",
       "integration",
       "-remote-branch",
@@ -149,7 +149,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "checkout.jiri import",
@@ -163,7 +163,7 @@
       "update",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-autoupdate=false",
       "-attempts=3",
       "-run-hooks=false",
@@ -171,7 +171,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "checkout.jiri update",
@@ -186,7 +186,7 @@
       "patch",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-host",
       "https://chromium-review.googlesource.com",
       "-project",
@@ -196,7 +196,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "checkout.jiri patch",
@@ -210,13 +210,13 @@
       "run-hooks",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-attempts=3",
       "-local-manifest=true"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "checkout.jiri run-hooks",
@@ -230,13 +230,13 @@
       "fetch-packages",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "-attempts=3",
       "-local-manifest=true"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "checkout.jiri fetch-packages",
@@ -250,12 +250,12 @@
       "source-manifest",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "checkout.jiri source-manifest",
@@ -280,12 +280,12 @@
       "snapshot",
       "-vv",
       "-time",
-      "-j=25",
+      "-j=16",
       "[CLEANUP]/jiri.snapshot"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,
