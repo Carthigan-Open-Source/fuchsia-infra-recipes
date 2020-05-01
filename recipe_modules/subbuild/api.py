@@ -176,12 +176,14 @@ class SubbuildApi(recipe_api.RecipeApi):
     return builds
 
   def _collect_from_buildbucket(self, build_ids):
+    bb_fields = self.m.buildbucket.DEFAULT_FIELDS.union({'summary_markdown'})
     # As of 2019-11-18, timeout defaults to something too short.
     # We never want this step to time out. We'd rather the whole build time out.
     builds = self.m.buildbucket.collect_builds(
         [int(build_id) for build_id in build_ids],
         timeout=24 * 60 * 60,
-        step_name='collect')
+        step_name='collect',
+        fields=bb_fields)
     for build_id, build in builds.iteritems():
       builds[build_id] = SubbuildResult(
           builder=build.builder.builder, build_id=build_id, build_proto=build)
