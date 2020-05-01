@@ -102,7 +102,7 @@
     },
     "infra_step": true,
     "name": "build_init",
-    "stdin": "CNDsgNmu8bWSfBIWCgdwcm9qZWN0EgJjaRoHYnVpbGRlciIvdXNlcjpsdWNpLXNjaGVkdWxlckBhcHBzcG90LmdzZXJ2aWNlYWNjb3VudC5jb20yBgi5wqLYBXpDEkEKGGZ1Y2hzaWEuZ29vZ2xlc291cmNlLmNvbRIHcHJvamVjdBoJZGVhZGJlZWYxIhFyZWZzL2hlYWRzL21hc3RlcpIBBBICIB4=",
+    "stdin": "CNDsgNmu8bWSfBIWCgdwcm9qZWN0EgJjaRoHYnVpbGRlciIvdXNlcjpsdWNpLXNjaGVkdWxlckBhcHBzcG90LmdzZXJ2aWNlYWNjb3VudC5jb20yBgi5wqLYBXpDEkEKGGZ1Y2hzaWEuZ29vZ2xlc291cmNlLmNvbRIHcHJvamVjdBoJZGVhZGJlZWYxIhFyZWZzL2hlYWRzL21hc3RlcpIBLRICIB4qJxIlaW52b2NhdGlvbnMvYnVpbGQ6ODk0NTUxMTc1MTUxNDg2MzE4NA==",
     "timeout": 600
   },
   {

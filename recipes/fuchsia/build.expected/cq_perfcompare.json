@@ -213,7 +213,7 @@
     },
     "infra_step": true,
     "name": "load spec.build_init",
-    "stdin": "CNDsgNmu8bWSfBIXCgdwcm9qZWN0EgN0cnkaB2J1aWxkZXIiHHVzZXI6Y29tbWl0LWJvdEBjaHJvbWl1bS5vcmcyBgi5wqLYBXqWARJRChhmdWNoc2lhLmdvb2dsZXNvdXJjZS5jb20SGHRoaXJkX3BhcnR5L2V4YW1wbGVfcmVwbxoIZGVhZGJlZWYiEXJlZnMvaGVhZHMvbWFzdGVyGkEKH2Z1Y2hzaWEtcmV2aWV3Lmdvb2dsZXNvdXJjZS5jb20SGHRoaXJkX3BhcnR5L2V4YW1wbGVfcmVwbxjAxAcgB5IBBBICIB6aARgKD2NxX2V4cGVyaW1lbnRhbBIFZmFsc2U=",
+    "stdin": "CNDsgNmu8bWSfBIXCgdwcm9qZWN0EgN0cnkaB2J1aWxkZXIiHHVzZXI6Y29tbWl0LWJvdEBjaHJvbWl1bS5vcmcyBgi5wqLYBXqWARJRChhmdWNoc2lhLmdvb2dsZXNvdXJjZS5jb20SGHRoaXJkX3BhcnR5L2V4YW1wbGVfcmVwbxoIZGVhZGJlZWYiEXJlZnMvaGVhZHMvbWFzdGVyGkEKH2Z1Y2hzaWEtcmV2aWV3Lmdvb2dsZXNvdXJjZS5jb20SGHRoaXJkX3BhcnR5L2V4YW1wbGVfcmVwbxjAxAcgB5IBLRICIB4qJxIlaW52b2NhdGlvbnMvYnVpbGQ6ODk0NTUxMTc1MTUxNDg2MzE4NJoBGAoPY3FfZXhwZXJpbWVudGFsEgVmYWxzZQ==",
     "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

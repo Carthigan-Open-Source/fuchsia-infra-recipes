@@ -207,7 +207,7 @@
     },
     "infra_step": true,
     "name": "load spec.build_init",
-    "stdin": "CNDsgNmu8bWSfBIXCgdmdWNoc2lhEgN0cnkaB2J1aWxkZXIiHHVzZXI6Y29tbWl0LWJvdEBjaHJvbWl1bS5vcmcyBgi5wqLYBXp0EkAKGGZ1Y2hzaWEuZ29vZ2xlc291cmNlLmNvbRIHZnVjaHNpYRoIZGVhZGJlZWYiEXJlZnMvaGVhZHMvbWFzdGVyGjAKH2Z1Y2hzaWEtcmV2aWV3Lmdvb2dsZXNvdXJjZS5jb20SB2Z1Y2hzaWEYwMQHIAeSAQQSAiAemgEYCg9jcV9leHBlcmltZW50YWwSBWZhbHNl",
+    "stdin": "CNDsgNmu8bWSfBIXCgdmdWNoc2lhEgN0cnkaB2J1aWxkZXIiHHVzZXI6Y29tbWl0LWJvdEBjaHJvbWl1bS5vcmcyBgi5wqLYBXp0EkAKGGZ1Y2hzaWEuZ29vZ2xlc291cmNlLmNvbRIHZnVjaHNpYRoIZGVhZGJlZWYiEXJlZnMvaGVhZHMvbWFzdGVyGjAKH2Z1Y2hzaWEtcmV2aWV3Lmdvb2dsZXNvdXJjZS5jb20SB2Z1Y2hzaWEYwMQHIAeSAS0SAiAeKicSJWludm9jYXRpb25zL2J1aWxkOjg5NDU1MTE3NTE1MTQ4NjMxODSaARgKD2NxX2V4cGVyaW1lbnRhbBIFZmFsc2U=",
     "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -243,6 +243,9 @@
       "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@  \"infra\": {@@@",
       "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@    \"swarming\": {@@@",
       "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@      \"priority\": 30@@@",
+      "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@    }, @@@",
+      "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@    \"resultdb\": {@@@",
+      "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@      \"invocation\": \"invocations/build:8945511751514863184\"@@@",
       "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@    }@@@",
       "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@  }, @@@",
       "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@  \"summaryMarkdown\": \"failed to build fuchsia\", @@@",
@@ -539,6 +542,9 @@
       "@@@STEP_LOG_LINE@build.proto.json@  \"infra\": {@@@",
       "@@@STEP_LOG_LINE@build.proto.json@    \"swarming\": {@@@",
       "@@@STEP_LOG_LINE@build.proto.json@      \"priority\": 30@@@",
+      "@@@STEP_LOG_LINE@build.proto.json@    }, @@@",
+      "@@@STEP_LOG_LINE@build.proto.json@    \"resultdb\": {@@@",
+      "@@@STEP_LOG_LINE@build.proto.json@      \"invocation\": \"invocations/build:8945511751514863184\"@@@",
       "@@@STEP_LOG_LINE@build.proto.json@    }@@@",
       "@@@STEP_LOG_LINE@build.proto.json@  }, @@@",
       "@@@STEP_LOG_LINE@build.proto.json@  \"summaryMarkdown\": \"failed to build fuchsia\", @@@",
