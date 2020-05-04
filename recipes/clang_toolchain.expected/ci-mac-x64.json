@@ -1692,11 +1692,11 @@
       "python",
       "-u",
       "RECIPE[fuchsia::clang_toolchain].resources/runtimes.py",
+      "--resource-dir=clang/8.0.0",
       "--dir",
       "[CLEANUP]/clang_tmp_1/clang-darwin",
       "--readelf",
       "[START_DIR]/cipd/bin/llvm-readelf",
-      "--resource-dir=clang/8.0.0",
       "--target",
       "x86_64-unknown-fuchsia",
       "--alias",
@@ -1712,42 +1712,6 @@
       "@@@STEP_LOG_LINE@json.output[runtime.json] (read error)@  [CLEANUP]/clang_tmp_1/clang-darwin/lib/runtime.json@@@",
       "@@@STEP_LOG_END@json.output[runtime.json] (read error)@@@"
     ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE[fuchsia::clang_toolchain].resources/runtimes.py",
-      "--dir",
-      "[CLEANUP]/clang_tmp_1/clang-darwin",
-      "--readelf",
-      "[START_DIR]/cipd/bin/llvm-readelf",
-      "--resource-dir=clang/8.0.0",
-      "--manifest",
-      "--target",
-      "x86_64-unknown-fuchsia",
-      "--alias",
-      "x86_64-fuchsia"
-    ],
-    "name": "generate x86_64-fuchsia.manifest"
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE[fuchsia::clang_toolchain].resources/runtimes.py",
-      "--dir",
-      "[CLEANUP]/clang_tmp_1/clang-darwin",
-      "--readelf",
-      "[START_DIR]/cipd/bin/llvm-readelf",
-      "--resource-dir=clang/8.0.0",
-      "--manifest",
-      "--target",
-      "aarch64-unknown-fuchsia",
-      "--alias",
-      "aarch64-fuchsia"
-    ],
-    "name": "generate aarch64-fuchsia.manifest"
   },
   {
     "cmd": [

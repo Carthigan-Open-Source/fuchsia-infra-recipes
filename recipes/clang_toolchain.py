@@ -171,6 +171,8 @@ def RunSteps(api, repository, revision, platform):
   }[api.platform.arch][api.platform.bits])
   target_platform = platform or host_platform
 
+  use_breakpad = host_platform == 'linux-amd64'
+
   manifest = Manifest()
 
   with api.step.nest('ensure_packages'):
@@ -191,6 +193,9 @@ def RunSteps(api, repository, revision, platform):
       pkgs.add_package('fuchsia/sysroot/linux-amd64', 'latest', 'linux-amd64')
       pkgs.add_package('fuchsia/sysroot/linux-arm64', 'latest', 'linux-arm64')
       pkgs.add_package('fuchsia/sysroot/linux-armv6l', 'latest', 'linux-armhf')
+      if use_breakpad:
+        pkgs.add_package('fuchsia/tools/breakpad/${platform}', 'latest',
+                         'breakpad')
       ensured = api.cipd.ensure(cipd_dir, pkgs)
       for subdir, pins in ensured.iteritems():
         directory = manifest.directories[str(cipd_dir.join(subdir))]
@@ -472,7 +477,18 @@ def RunSteps(api, repository, revision, platform):
 
   # TODO(TC-366): Ideally this would be done by the cmake build itself.
   # //zircon/public/gn/toolchain/clang.gni:clang_runtime sets the JSON schema.
-  resource_dir_switch = '--resource-dir=clang/%s' % clang_version
+  runtimes_args = [
+      '--resource-dir=clang/%s' % clang_version,
+      '--dir',
+      pkg_dir,
+      '--readelf',
+      cipd_dir.join('bin', 'llvm-readelf'),
+  ]
+  if use_breakpad:
+    runtimes_args += [
+        '--dump_syms',
+        cipd_dir.join('breakpad', 'dump_syms', 'dump_syms')
+    ]
   runtime_targets = [[
       '--target',
       '%s-unknown-fuchsia' % arch,
@@ -482,23 +498,9 @@ def RunSteps(api, repository, revision, platform):
   api.python(
       'generate runtimes.json',
       script=api.resource('runtimes.py'),
-      args=[
-          '--dir', pkg_dir, '--readelf',
-          cipd_dir.join('bin', 'llvm-readelf'), resource_dir_switch
-      ] + [t for ts in runtime_targets for t in ts],
+      args=runtimes_args + [t for ts in runtime_targets for t in ts],
       stdout=api.json.output(
           leak_to=pkg_dir.join('lib', 'runtime.json'), name='runtime.json'))
-  for target in runtime_targets:
-    api.python(
-        'generate %s.manifest' % target[-1],
-        script=api.resource('runtimes.py'),
-        args=[
-            '--dir', pkg_dir, '--readelf',
-            cipd_dir.join('bin', 'llvm-readelf'), resource_dir_switch,
-            '--manifest'
-        ] + target,
-        stdout=api.raw_io.output(
-            leak_to=pkg_dir.join('lib', '%s.manifest' % target[-1])))
 
   api.python(
       'generate license',
