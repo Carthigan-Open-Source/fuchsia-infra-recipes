@@ -102,7 +102,9 @@ PROPERTIES = {
                   'MULTIPLY footer.')),
 }
 
-COMMIT_MESSAGE = """[roll] Roll {roller} CIPD packages:
+COMMIT_MESSAGE_TITLE = """[{type}] {type_descr} {roller} CIPD packages:"""
+
+COMMIT_MESSAGE = """
 
 {packages}
 
@@ -286,6 +288,37 @@ def _append_urls(packages, old_version, new_version):
   return packages_with_urls
 
 
+def _generate_message(builder_name, packages, old_version, version, build_id,
+                      multiply, divider, dry_run):
+  roller_string = builder_name.replace('-roller', '').replace('-dryrun', '')
+
+  if dry_run:
+    message_title = COMMIT_MESSAGE_TITLE.format(
+        type='dryrun',
+        type_descr='Dry run',
+        roller=roller_string,
+    )
+  else:
+    message_title = COMMIT_MESSAGE_TITLE.format(
+        type='roll',
+        type_descr='Roll',
+        roller=roller_string,
+    )
+
+  message_body = COMMIT_MESSAGE.format(
+      roller=roller_string,
+      packages=packages,
+      old_version=old_version,
+      version=version,
+      builder=builder_name,
+      build_id=build_id,
+      multiply=multiply,
+      divider=divider,
+  )
+
+  return message_title + message_body
+
+
 def RunSteps(api, project, manifest, remote, import_in, packages,
              packages_requiring_ref, debug_symbol_attribute,
              debug_symbol_gcs_paths, lockfiles, dry_run, commit_divider, tag,
@@ -354,15 +387,15 @@ def RunSteps(api, project, manifest, remote, import_in, packages,
       multiply = '\nMULTIPLY: `%s`\n' % api.json.dumps(
           test_multipliers, indent=2)
 
-    message = COMMIT_MESSAGE.format(
-        roller=api.buildbucket.builder_name.replace('-roller', ''),
+    message = _generate_message(
+        builder_name=api.buildbucket.builder_name,
         packages='\n'.join(packages_with_urls),
         old_version=old_version,
         version=version,
-        builder=api.buildbucket.builder_name,
         build_id=api.buildbucket_util.id,
         multiply=multiply,
         divider=commit_divider,
+        dry_run=dry_run,
     )
 
     # Land the changes.
@@ -658,5 +691,16 @@ def GenTests(api):
       + fetch_debug_symbols('pkgC')
       + api.auto_roller.success_step_data()
       + api.buildbucket.ci_build(builder='chromium-roller')
+  )
+
+  yield (
+      api.status_check.test('dry_run')
+      + default_properties
+      + api.properties(dry_run=True)
+      + cipd_describe('pkgA', instance_id='A2', tags=['version:2'])
+      + cipd_describe('pkgB', instance_id='B2', tags=['version:2'])
+      + cipd_describe('pkgC', instance_id='C2', tags=['version:2', 'version:1'])
+      + api.auto_roller.success_step_data()
+      + api.buildbucket.ci_build(builder='chromium-dryrun-roller')
   )
   # yapf: enable
