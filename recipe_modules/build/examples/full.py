@@ -90,11 +90,6 @@ PROPERTIES = {
             kind=bool,
             help='Whether to extract the test input artifacts',
             default=False),
-    'include_breakpad_symbols':
-        Property(
-            kind=bool,
-            help='Whether to build and upload breakpad_symbols',
-            default=False),
     'exclude_images':
         Property(
             param_name='exclude_images',
@@ -118,8 +113,8 @@ PROPERTIES = {
 
 def RunSteps(api, target, build_type, packages, universe_packages, variants,
              gn_args, ninja_targets, board, product, gcs_bucket,
-             release_version, extract_artifacts, include_breakpad_symbols,
-             exclude_images, sdk_id, include_archives, pave):
+             release_version, extract_artifacts, exclude_images, sdk_id,
+             include_archives, pave):
   checkout = api.checkout.CheckoutResults(
       api=api,
       root_dir=api.path['start_dir'],
@@ -143,7 +138,6 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
       run_tests=not exclude_images,
       product=product,
       include_archives=include_archives,
-      include_breakpad_symbols=include_breakpad_symbols,
       exclude_images=exclude_images,
   )
   build = api.build.from_spec(
@@ -314,10 +308,7 @@ def GenTests(api):
   )
   yield api.build.test(
       'board_with_packages',
-      properties={
-          'packages': ['//src/examples:package'],
-          'include_breakpad_symbols': True,
-      },
+      properties={'packages': ['//src/examples:package']},
   )
 
   yield api.build.test(

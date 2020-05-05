@@ -31,7 +31,6 @@ BUILD_TYPES = ['debug', 'release', 'thinlto', 'lto']
 ARCHIVES = [
     'archive',  # Images and scripts for paving/netbooting.
     'packages',  # Package metadata, blobs, and tools.
-    'breakpad_symbols',  # Breakpad symbols.
 ]
 
 # Canonical name for fvm.blk.
@@ -607,8 +606,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       # targets.
       if not build_spec.exclude_images:
         archives_to_build.extend(['archive', 'packages'])
-      if build_spec.include_breakpad_symbols:
-        archives_to_build.append('breakpad_symbols')
     elif not build_spec.exclude_images:
       # This will build the amber-files tree that was included in the
       # packages archive.

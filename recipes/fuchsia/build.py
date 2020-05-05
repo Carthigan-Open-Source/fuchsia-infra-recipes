@@ -379,7 +379,6 @@ def GenTests(api):
             board='boards/x64.gni',
             product='products/core.gni',
             target='x64',
-            include_breakpad_symbols=False,
             enforce_size_limits=enforce_size_limits,
             upload_results=bool(gcs_bucket),
         ),
