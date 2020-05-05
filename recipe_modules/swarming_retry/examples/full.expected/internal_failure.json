@@ -267,7 +267,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "task(s) failed: task"
+      "humanReason": "1 task failed: task"
     },
     "name": "$result"
   }

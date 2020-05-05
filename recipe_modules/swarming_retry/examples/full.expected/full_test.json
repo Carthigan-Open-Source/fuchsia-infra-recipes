@@ -1084,7 +1084,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "task(s) failed: fail, fail_long"
+      "humanReason": "2 tasks failed: fail, fail_long"
     },
     "name": "$result"
   }

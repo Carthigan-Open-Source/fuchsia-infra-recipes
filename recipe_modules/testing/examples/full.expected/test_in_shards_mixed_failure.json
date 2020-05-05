@@ -5427,7 +5427,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "Test failure(s): /pkgfs/packages/path/to/hello, /pkgfs/packages/path/to/goodbye"
+      "humanReason": "2 tests failed: /pkgfs/packages/path/to/hello, /pkgfs/packages/path/to/goodbye"
     },
     "name": "$result"
   }

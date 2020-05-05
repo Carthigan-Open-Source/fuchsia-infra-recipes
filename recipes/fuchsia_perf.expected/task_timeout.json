@@ -2243,7 +2243,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "task(s) failed: all tests"
+      "humanReason": "1 task failed: all tests"
     },
     "name": "$result"
   }

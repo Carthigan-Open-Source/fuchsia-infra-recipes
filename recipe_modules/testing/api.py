@@ -205,8 +205,10 @@ class FuchsiaTestResults(object):
     failed_tests = [t['name'] for t in self.failed_tests]
     if failed_tests:
       # Halt with a step failure.
-      raise self._api.step.StepFailure('Test failure(s): ' +
-                                       ', '.join(failed_tests))
+      raise self._api.step.StepFailure('%s failed: %s' % (
+          pluralize('test', failed_tests),
+          ', '.join(failed_tests),
+      ))
 
 
 class BaseTask(swarming_retry_api.TriggeredTask):

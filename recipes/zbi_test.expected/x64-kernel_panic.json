@@ -2965,7 +2965,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "task(s) failed: zbi-test-x64 - QEMU, zbi-test-x64 - AEMU, zbi-test-x64 - DEVICE_TYPE"
+      "humanReason": "3 tasks failed: zbi-test-x64 - QEMU, zbi-test-x64 - AEMU, zbi-test-x64 - DEVICE_TYPE"
     },
     "name": "$result"
   }

@@ -2051,7 +2051,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "1 out of 1 aggregated steps failed: task(s) failed: Vim2"
+      "humanReason": "1 out of 1 aggregated steps failed: 1 task failed: Vim2"
     },
     "name": "$result"
   }

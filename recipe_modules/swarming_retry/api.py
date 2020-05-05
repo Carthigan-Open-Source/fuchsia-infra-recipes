@@ -9,6 +9,8 @@ import traceback
 import attr
 from recipe_engine import recipe_api
 
+from RECIPE_MODULES.fuchsia.utils import pluralize
+
 DEFAULT_MAX_ATTEMPTS = 2
 
 
@@ -549,5 +551,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
     """
     failed = [x for x in tasks if not x.success]
     if failed:
-      raise self.m.step.StepFailure('task(s) failed: %s' %
-                                    ', '.join(x.name for x in failed))
+      raise self.m.step.StepFailure('%s failed: %s' % (
+          pluralize('task', failed),
+          ', '.join(x.name for x in failed),
+      ))

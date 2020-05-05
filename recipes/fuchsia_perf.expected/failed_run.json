@@ -2556,7 +2556,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "Test failure(s): benchmark.catapult_json"
+      "humanReason": "1 test failed: benchmark.catapult_json"
     },
     "name": "$result"
   }

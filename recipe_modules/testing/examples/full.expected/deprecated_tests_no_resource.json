@@ -1584,7 +1584,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "1 out of 1 aggregated steps failed: task(s) failed: all tests"
+      "humanReason": "1 out of 1 aggregated steps failed: 1 task failed: all tests"
     },
     "name": "$result"
   }
