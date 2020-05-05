@@ -134,6 +134,8 @@ COMMIT_MESSAGE = """[roll] Roll {header}
 
 COMMIT_HEADER = """{project} {old}..{new} ({count} commits)"""
 SINGLE_COMMIT_HEADER = """{project} {original_header}"""
+SINGLE_COMMIT_BODY = """{original_body}
+Original-Revision: {original_revision}"""
 
 CQ_TAGS = """Cq-Cl-Tag: roller-builder:{builder}
 Cq-Cl-Tag: roller-bid:{build_id}
@@ -215,13 +217,17 @@ def write_commit_message(api, log, roll_from_repo, import_from, old_rev,
   # If we're rolling a single change, replace the roll header and body with
   # a sanitized version of the original change's commit message.
   if len(log) == 1:
-    message_lines = log[0]['message'].splitlines()
+    commit = log[0]
+    message_lines = commit['message'].splitlines()
     message_lines = _sanitize_lines(message_lines)
     header = SINGLE_COMMIT_HEADER.format(
         project=import_from,
         original_header=message_lines[0],
     )
-    body = '\n'.join(message_lines[1:])
+    body = SINGLE_COMMIT_BODY.format(
+        original_body='\n'.join(message_lines[1:]),
+        original_revision=commit['id'],
+    )
   else:
     header = COMMIT_HEADER.format(
         project=import_from,
