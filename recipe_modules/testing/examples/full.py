@@ -50,10 +50,7 @@ PROPERTIES = {
             help='Passed through to spec field Fuchsia.Test.test_in_shards',
             default=False),
     'upload_to_catapult':
-        Property(
-            kind=bool,
-            help='Passed through to spec field Fuchsia.Test.upload_to_catapult',
-            default=False),
+        Property(kind=bool, default=False),
     'test_async':
         Property(
             kind=bool,
@@ -107,7 +104,6 @@ def RunSteps(api, gcs_bucket, device_type, pave, test_in_shards,
       pave=pave,
       pool='fuchsia.tests',
       test_in_shards=test_in_shards,
-      upload_to_catapult=upload_to_catapult,
       per_test_timeout_secs=per_test_timeout_secs,
       use_runtests=use_runtests,
       default_service_account='default_service_account',
