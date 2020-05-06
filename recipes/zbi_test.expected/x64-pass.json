@@ -2570,8 +2570,7 @@
     "name": "passes.zbi-test-x64 - QEMU.attempt 0 (pass)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
+      "@@@STEP_LOG_LINE@symbolized log@purple monkey dishwasher@@@",
       "@@@STEP_LOG_END@symbolized log@@@",
       "@@@STEP_LINK@task UI@https://example.swarmingserver.appspot.com/task?id=123@@@"
     ]
@@ -2588,8 +2587,7 @@
     "name": "passes.zbi-test-x64 - AEMU.attempt 0 (pass)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
+      "@@@STEP_LOG_LINE@symbolized log@purple monkey dishwasher@@@",
       "@@@STEP_LOG_END@symbolized log@@@",
       "@@@STEP_LINK@task UI@https://example.swarmingserver.appspot.com/task?id=124@@@"
     ]
@@ -2606,8 +2604,7 @@
     "name": "passes.zbi-test-x64 - DEVICE_TYPE.attempt 0 (pass)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
+      "@@@STEP_LOG_LINE@symbolized log@purple monkey dishwasher@@@",
       "@@@STEP_LOG_END@symbolized log@@@",
       "@@@STEP_LINK@task UI@https://example.swarmingserver.appspot.com/task?id=125@@@"
     ]

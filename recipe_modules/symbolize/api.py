@@ -68,8 +68,7 @@ class SymbolizeApi(recipe_api.RecipeApi):
         symbolize_cmd,
         stdin=self.m.raw_io.input(data=data),
         stdout=self.m.raw_io.output(leak_to=symbolizer_output),
-        step_test_data=lambda: self.m.raw_io.test_api.stream_output(
-            'blah\nblah\n'),
+        step_test_data=lambda: self.m.raw_io.test_api.stream_output(data),
         infra_step=True)
 
-    return symbolize_result.stdout.splitlines()
+    return symbolize_result.stdout

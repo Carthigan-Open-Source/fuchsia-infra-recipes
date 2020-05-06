@@ -1093,8 +1093,7 @@
     "cmd": [],
     "name": "process result for QEMU",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
+      "@@@STEP_LOG_LINE@symbolized log@hello world!@@@",
       "@@@STEP_LOG_END@symbolized log@@@"
     ]
   },
@@ -1159,8 +1158,7 @@
     "cmd": [],
     "name": "process result for QEMU-(2)",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
+      "@@@STEP_LOG_LINE@symbolized log@hello world!@@@",
       "@@@STEP_LOG_END@symbolized log@@@"
     ]
   },

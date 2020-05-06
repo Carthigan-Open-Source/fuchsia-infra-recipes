@@ -24,7 +24,7 @@
     ],
     "infra_step": true,
     "name": "nest.symbolize logs",
-    "stdin": "path/to/data",
+    "stdin": "blah\nblah\n",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

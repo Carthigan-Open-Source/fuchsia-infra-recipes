@@ -11,21 +11,6 @@ DEPS = [
 ]
 
 PROPERTIES = {
-    'symbolize_tool':
-        Property(
-            kind=str,
-            help='Passed through symbolizer.__call__().',
-            default='symbolize-tool'),
-    'llvm_symbolizer':
-        Property(
-            kind=str,
-            help='Passed through symbolizer.__call__().',
-            default='llvm-symbolizer'),
-    'data':
-        Property(
-            kind=str,
-            help='Passed through symbolizer.__call__().',
-            default='path/to/data'),
     'level':
         Property(
             kind=str,
@@ -33,41 +18,28 @@ PROPERTIES = {
             default='up'),
     'build_id_dirs':
         Property(
-            kind=list,
-            help='Passed through symbolizer.__call__().',
+            kind=list, help='Passed through symbolizer.__call__().',
             default=()),
     'debug_symbol_url':
         Property(
             kind=str,
             help='Passed through symbolizer.__call__().',
             default=None),
-    'symbolizer_output':
-        Property(
-            kind=str,
-            help='Passed through symbolizer.__call__().',
-            default=None),
-    'json_output':
-        Property(
-            kind=str,
-            help='Passed through symbolizer.__call__().',
-            default='path/to/symbolizer-output.json'),
-}  # yapf: disable
+}
 
 
-def RunSteps(api, symbolize_tool, llvm_symbolizer, data, level, build_id_dirs,
-             debug_symbol_url, symbolizer_output, json_output):
+def RunSteps(api, level, build_id_dirs, debug_symbol_url):
   # Need to nest because symbolize requires a parent step. (The parent
   # step does not need to be read in but is required nonetheless.)
   with api.step.nest('nest') as presentation:
     presentation.logs['symbolized log'] = api.symbolize(
-        symbolize_tool=symbolize_tool,
-        llvm_symbolizer=llvm_symbolizer,
-        data=data,
+        symbolize_tool='symbolize-tool',
+        llvm_symbolizer='llvm-symbolizer',
+        data='blah\nblah\n',
         level=level,
         build_id_dirs=build_id_dirs,
         debug_symbol_url=debug_symbol_url,
-        symbolizer_output=symbolizer_output,
-        json_output=json_output)
+        json_output='path/to/symbolizer-output.json')
 
 
 def GenTests(api):

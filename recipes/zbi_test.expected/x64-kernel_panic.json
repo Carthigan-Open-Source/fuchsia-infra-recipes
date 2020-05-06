@@ -2932,8 +2932,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_SUMMARY_TEXT@ZIRCON KERNEL PANIC@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
+      "@@@STEP_LOG_LINE@symbolized log@purple monkey dishwasherZIRCON KERNEL PANIC@@@",
       "@@@STEP_LOG_END@symbolized log@@@",
       "@@@STEP_LINK@task UI@https://example.swarmingserver.appspot.com/task?id=123@@@"
     ]
@@ -2944,8 +2943,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_SUMMARY_TEXT@ZIRCON KERNEL PANIC@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
+      "@@@STEP_LOG_LINE@symbolized log@purple monkey dishwasherZIRCON KERNEL PANIC@@@",
       "@@@STEP_LOG_END@symbolized log@@@",
       "@@@STEP_LINK@task UI@https://example.swarmingserver.appspot.com/task?id=124@@@"
     ]
@@ -2964,8 +2962,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_SUMMARY_TEXT@ZIRCON KERNEL PANIC@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
+      "@@@STEP_LOG_LINE@symbolized log@purple monkey dishwasherZIRCON KERNEL PANIC@@@",
       "@@@STEP_LOG_END@symbolized log@@@",
       "@@@STEP_LINK@task UI@https://example.swarmingserver.appspot.com/task?id=125@@@"
     ]
@@ -2976,8 +2973,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_SUMMARY_TEXT@ZIRCON KERNEL PANIC@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
+      "@@@STEP_LOG_LINE@symbolized log@purple monkey dishwasherZIRCON KERNEL PANIC@@@",
       "@@@STEP_LOG_END@symbolized log@@@",
       "@@@STEP_LINK@task UI@https://example.swarmingserver.appspot.com/task?id=126@@@"
     ]
@@ -2996,8 +2992,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_SUMMARY_TEXT@ZIRCON KERNEL PANIC@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
+      "@@@STEP_LOG_LINE@symbolized log@purple monkey dishwasherZIRCON KERNEL PANIC@@@",
       "@@@STEP_LOG_END@symbolized log@@@",
       "@@@STEP_LINK@task UI@https://example.swarmingserver.appspot.com/task?id=127@@@"
     ]
@@ -3008,8 +3003,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_SUMMARY_TEXT@ZIRCON KERNEL PANIC@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
+      "@@@STEP_LOG_LINE@symbolized log@purple monkey dishwasherZIRCON KERNEL PANIC@@@",
       "@@@STEP_LOG_END@symbolized log@@@",
       "@@@STEP_LINK@task UI@https://example.swarmingserver.appspot.com/task?id=128@@@"
     ]
