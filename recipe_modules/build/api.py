@@ -130,10 +130,6 @@ class FuchsiaBuildResults(object):
     return new
 
   @property
-  def ids(self):
-    return self.fuchsia_build_dir.join('ids.txt')
-
-  @property
   def secret_specs(self):
     return self.fuchsia_build_dir.join('secret_specs')
 
@@ -1047,8 +1043,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             for image in gn_results.image_manifest
             if used_for_testing(image)
         }
-        # ids.txt is needed for symbolization.
-        ninja_targets.append('ids.txt')
         # Needed for size checks and tracking.
         ninja_targets.append('build/images:record_filesystem_sizes')
         ninja_targets.append('build/images:system_snapshot')

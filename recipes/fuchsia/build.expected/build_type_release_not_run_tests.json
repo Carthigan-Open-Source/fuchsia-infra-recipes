@@ -1963,7 +1963,6 @@
       "fuchsia.zbi",
       "fvm.blk",
       "gen/prebuilt_binary_manifest.json",
-      "ids.txt",
       "multiboot.bin",
       "netboot.zbi",
       "zedboot.zbi"

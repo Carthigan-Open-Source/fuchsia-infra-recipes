@@ -24,7 +24,6 @@ class TestOrchestrationInputs(object):
       'IsolatedLayout',
       (
           'covargs',
-          'ids',
           'llvm_cov',
           'llvm_profdata',
           'llvm_symbolizer',
@@ -37,7 +36,6 @@ class TestOrchestrationInputs(object):
 
   DEFAULT_ISOLATED_LAYOUT = IsolatedLayout(
       covargs='covargs',
-      ids='ids.txt',
       llvm_cov='llvm_cov',
       llvm_profdata='llvm_profdata',
       llvm_symbolizer='llvm-symbolizer',
@@ -47,8 +45,8 @@ class TestOrchestrationInputs(object):
       task_requests='task_requests.json',
   )
 
-  def __init__(self, covargs, ids, llvm_cov, llvm_profdata, llvm_symbolizer,
-               minfs, perfcompare, symbolize_tool, task_requests):
+  def __init__(self, covargs, llvm_cov, llvm_profdata, llvm_symbolizer, minfs,
+               perfcompare, symbolize_tool, task_requests):
     # TODO(garymm): Take in an API object here rather than in the
     # member functions, and hide this constructor behind a function
     # in build/api.py. That will prevent the calling recipes from
@@ -56,7 +54,6 @@ class TestOrchestrationInputs(object):
     # code. See comment in docstring of TestOrchestrationInputs.isolate()
     # for more on that.
     self.covargs = covargs
-    self.ids = ids
     self.llvm_cov = llvm_cov
     self.llvm_profdata = llvm_profdata
     self.llvm_symbolizer = llvm_symbolizer
@@ -77,11 +74,10 @@ class TestOrchestrationInputs(object):
   @classmethod
   def from_build_results(cls, build_results, task_requests):
     return cls(
-        build_results.tool('covargs'), build_results.ids,
-        build_results.tool('llvm-cov'), build_results.tool('llvm-profdata'),
-        build_results.llvm_symbolizer, build_results.minfs,
-        build_results.tool('perfcompare'), build_results.tool('symbolize'),
-        task_requests)
+        build_results.tool('covargs'), build_results.tool('llvm-cov'),
+        build_results.tool('llvm-profdata'), build_results.llvm_symbolizer,
+        build_results.minfs, build_results.tool('perfcompare'),
+        build_results.tool('symbolize'), task_requests)
 
   @classmethod
   def download(cls, api, isolated_hash):
@@ -153,7 +149,6 @@ class TestOrchestrationInputs(object):
 
       return TestOrchestrationInputs(
           download_dir.join(self._layout.covargs),
-          download_dir.join(self._layout.ids),
           download_dir.join(self._layout.llvm_cov),
           download_dir.join(self._layout.llvm_profdata),
           download_dir.join(self._layout.llvm_symbolizer),
@@ -193,18 +188,6 @@ class TestOrchestrationInputs(object):
       symlink_tree.register_link(
           linkname=root.join(layout.covargs),
           target=inputs.covargs,
-      )
-      # Not all builds produce ids. If missing, upload an empty file.
-      # Currently only the coverage profile builders consume this file,
-      # and those builds always produce ids so this is fine.
-      # An alternative to this approach would be to add logic to
-      # conditionally isolate / download the files that are only needed for
-      # coverage profile builds.
-      if not self._api.path.exists(inputs.ids):
-        self._api.file.write_raw('write empty build ids', inputs.ids, b'')
-      symlink_tree.register_link(
-          linkname=root.join(layout.ids),
-          target=inputs.ids,
       )
       symlink_tree.register_link(
           linkname=root.join(layout.llvm_cov),

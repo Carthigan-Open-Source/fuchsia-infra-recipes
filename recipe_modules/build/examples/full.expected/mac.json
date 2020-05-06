@@ -1576,7 +1576,6 @@
       "fvm.blk",
       "fvm.sparse.blk",
       "gen/prebuilt_binary_manifest.json",
-      "ids.txt",
       "multiboot.bin",
       "path/on/disk/to/test",
       "zedboot.zbi",
