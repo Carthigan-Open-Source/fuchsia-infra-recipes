@@ -191,7 +191,7 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
     built_tools = [
         'artifactory', 'bootserver_new', 'botanist', 'cmc', 'covargs',
         'debroot', 'formatjson5', 'ninjatrace', 'seriallistener',
-        'size_checker', 'symbolize', 'testrunner', 'testsharder'
+        'size_checker', 'symbolize', 'tefmocheck', 'testrunner', 'testsharder'
     ]
 
     def tool_entry(tool_name, os, cpu, path):

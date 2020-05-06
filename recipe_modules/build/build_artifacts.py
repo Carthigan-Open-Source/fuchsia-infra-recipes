@@ -31,6 +31,7 @@ class TestOrchestrationInputs(object):
           'perfcompare',
           'symbolize_tool',
           'task_requests',
+          'tefmocheck',
       ),
   )
 
@@ -43,10 +44,11 @@ class TestOrchestrationInputs(object):
       perfcompare='perfcompare',
       symbolize_tool='symbolize_tool',
       task_requests='task_requests.json',
+      tefmocheck='tefmocheck',
   )
 
   def __init__(self, covargs, llvm_cov, llvm_profdata, llvm_symbolizer, minfs,
-               perfcompare, symbolize_tool, task_requests):
+               perfcompare, symbolize_tool, task_requests, tefmocheck):
     # TODO(garymm): Take in an API object here rather than in the
     # member functions, and hide this constructor behind a function
     # in build/api.py. That will prevent the calling recipes from
@@ -61,6 +63,7 @@ class TestOrchestrationInputs(object):
     self.perfcompare = perfcompare
     self.symbolize_tool = symbolize_tool
     self.task_requests = task_requests
+    self.tefmocheck = tefmocheck
     self._layout = self.DEFAULT_ISOLATED_LAYOUT
     self._task_requests_file = None
 
@@ -77,7 +80,8 @@ class TestOrchestrationInputs(object):
         build_results.tool('covargs'), build_results.tool('llvm-cov'),
         build_results.tool('llvm-profdata'), build_results.llvm_symbolizer,
         build_results.minfs, build_results.tool('perfcompare'),
-        build_results.tool('symbolize'), task_requests)
+        build_results.tool('symbolize'), task_requests,
+        build_results.tool('tefmocheck'))
 
   @classmethod
   def download(cls, api, isolated_hash):
@@ -156,6 +160,7 @@ class TestOrchestrationInputs(object):
           download_dir.join(self._layout.perfcompare),
           download_dir.join(self._layout.symbolize_tool),
           task_requests,
+          download_dir.join(self._layout.tefmocheck),
       )
 
     def isolate(self, inputs):
@@ -216,4 +221,8 @@ class TestOrchestrationInputs(object):
       symlink_tree.register_link(
           linkname=root.join(layout.task_requests),
           target=inputs._task_requests_file,
+      )
+      symlink_tree.register_link(
+          linkname=root.join(layout.tefmocheck),
+          target=inputs.tefmocheck,
       )
