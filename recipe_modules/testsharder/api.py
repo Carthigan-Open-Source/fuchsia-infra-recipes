@@ -37,6 +37,7 @@ class Test(object):
       deps (list(str)): The runtime dependencies of the test given as
         relative paths within the build directory. This field only makes sense
         for Linux and Mac tests.
+      runs (int): The number of time to run the test.
   """
 
   name = attr.ib(validator=attr.validators.instance_of(basestring))
@@ -47,6 +48,7 @@ class Test(object):
   path = attr.ib('', validator=attr.validators.instance_of(basestring))
   command = attr.ib(factory=list, validator=assert_list_of_strings)
   deps = attr.ib(factory=list, validator=assert_list_of_strings)
+  runs = attr.ib(1, type=int)
 
   @classmethod
   def from_jsonish(cls, jsond):
@@ -78,6 +80,7 @@ class Test(object):
         'os': self.os,
         'path': self.path,
         'install_path': self.path,  # TODO(olivernewman): Delete
+        'runs': self.runs,
     }
     if self.command:
       ret['command'] = self.command
