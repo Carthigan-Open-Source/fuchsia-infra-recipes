@@ -511,7 +511,7 @@
       "fetch",
       "--tags",
       "origin",
-      "releases/gcc-9"
+      "releases/gcc-10"
     ],
     "cwd": "[START_DIR]/gcc",
     "env": {
