@@ -198,6 +198,9 @@ class Task(object):
   def launch(self):
     assert False, 'Subclasses must define launch() method.'  # pragma: no cover
 
+  def increase_priority(self, step=1):  # pragma: no cover
+    assert False, 'Subclasses must define increase_priority() method.'
+
   @property
   def result(self):
     assert self.attempts
@@ -224,6 +227,14 @@ class TriggeredTask(Task):
     self.attempts.append(attempt)
     return attempt
 
+  def increase_priority(self, step=1):
+    assert self._request
+    old_priority = self._request.priority
+    self._request = self._request.with_priority(old_priority - step)
+    with self._api.step.nest('increase priority') as pres:
+      pres.step_summary_text = 'from %d to %d' % (old_priority,
+                                                  self._request.priority)
+
 
 class LedTask(Task):
 
@@ -241,6 +252,16 @@ class LedTask(Task):
     )
     self.attempts.append(attempt)
     return attempt
+
+  def increase_priority(self, step=1):
+    assert self._led_data
+    build = self._led_data.result['buildbucket']['bbagent_args']['build']
+    old_priority = build['infra']['swarming']['priority']
+    build['infra']['swarming']['priority'] -= step
+
+    with self._api.step.nest('increase priority') as pres:
+      pres.step_summary_text = 'from %d to %d' % (
+          old_priority, build['infra']['swarming']['priority'])
 
 
 class RetrySwarmingApi(recipe_api.RecipeApi):
@@ -330,6 +351,8 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
     for task in tasks:
       task_name = '%s (attempt %d)' % (task.name, len(task.attempts))
       with self.m.step.nest(task_name) as presentation:
+        if task.attempts:  # Are there previous attempts?
+          task.increase_priority()
         attempt = task.launch()
         assert attempt.task_id not in self._tasks_by_id
         self._tasks_by_id[attempt.task_id] = task

@@ -26,7 +26,7 @@ class FuchsiaSwarmingRetryTestApi(recipe_test_api.RecipeTestApi):
     return 1
 
   def led_data(self, name, task_id, iteration=0, attempt=None):
-    """Mock data for LedResult.then('launch').
+    """Mock data for led('get-build') and LedResult.then('launch').
 
     Args:
       name (str): name of the task
@@ -37,7 +37,6 @@ class FuchsiaSwarmingRetryTestApi(recipe_test_api.RecipeTestApi):
     See FuchsiaSwarmingRetryTestApi._attempt() for details in case
     attempt is None.
     """
-
     attempt = self._attempt(attempt=attempt, iteration=iteration)
 
     step_name = ('launch/collect.{iteration}.launch.{name} (attempt {attempt}).'

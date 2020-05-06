@@ -2,6 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+from google.protobuf import json_format
 from recipe_engine.recipe_api import Property
 
 from RECIPE_MODULES.fuchsia.swarming_retry import api as swarming_retry_api
@@ -9,6 +10,7 @@ from RECIPE_MODULES.fuchsia.swarming_retry import api as swarming_retry_api
 DEPS = [
     'fuchsia/status_check',
     'fuchsia/swarming_retry',
+    'recipe_engine/buildbucket',
     'recipe_engine/json',
     'recipe_engine/led',
     'recipe_engine/properties',
@@ -98,6 +100,9 @@ class Task(swarming_retry_api.Task):
     self.attempts.append(attempt)
     return attempt
 
+  def increase_priority(self, step=1):
+    del step  # Unused.
+
 
 class InternalFailureTask(Task):
 
@@ -186,6 +191,20 @@ def GenTests(api):  # pylint: disable=invalid-name
 
   test_api = api.swarming_retry
 
+  def led_build_data(priority=100):
+    return api.step_data(
+        'led get-build',
+        stdout=api.json.output({
+            'buildbucket': {
+                'bbagent_args': {
+                    'build':
+                        json_format.MessageToDict(
+                            api.buildbucket.ci_build_message(priority=priority)
+                        ),
+                },
+            },
+        }))
+
   yield (
       api.status_check.test('full_test', status='failure') +
       api.properties(full=True) +
@@ -257,6 +276,7 @@ def GenTests(api):  # pylint: disable=invalid-name
   yield (
       api.status_check.test('led_task') +
       api.properties(full=False, task_type='led') +
+      led_build_data() +
       api.swarming_retry.led_data('task', 1, iteration=0) +
       test_api.collect_data([test_api.failed_task('task', 1)], iteration=0) +
       api.swarming_retry.led_data('task', 2, iteration=1) +
@@ -266,14 +286,17 @@ def GenTests(api):  # pylint: disable=invalid-name
   yield (
       api.status_check.test('led_task_hardcoded_attempt') +
       api.properties(full=False, task_type='led') +
+      led_build_data() +
       api.swarming_retry.led_data('task', 1, attempt=0)
   )  # yapf: disable
 
   yield (
       api.status_check.test('triggered_task') +
       api.properties(full=False, task_type='triggered') +
-      api.swarming_retry.trigger_data('task', 1) +
-      test_api.collect_data([test_api.passed_task('task', 1)], iteration=0)
+      api.swarming_retry.trigger_data('task', 1, iteration=0) +
+      test_api.collect_data([test_api.failed_task('task', 1)], iteration=0) +
+      api.swarming_retry.trigger_data('task', 2, iteration=1) +
+      test_api.collect_data([test_api.passed_task('task', 2)], iteration=1)
   )  # yapf: disable
 
   yield (
