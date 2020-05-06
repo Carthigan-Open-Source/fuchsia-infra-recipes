@@ -183,8 +183,7 @@ message Fuchsia {
     // How long to wait until timing out on tests.
     int32 timeout_secs = 9;
 
-    // Whether to upload perf results to Catapult
-    bool upload_to_catapult = 10;
+    reserved 10;
 
     // Target number of tests in a given testing swarming task ("max" name is a
     // historical artifact).
