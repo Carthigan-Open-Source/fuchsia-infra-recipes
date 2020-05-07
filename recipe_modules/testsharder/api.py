@@ -304,7 +304,7 @@ class TestsharderApi(recipe_api.RecipeApi):
     try:
       step = self.m.step(step_name, cmd, stdout=self.m.raw_io.output_text())
     finally:
-      self.m.step.active_result.presentation.step_summary_text = step.stdout
+      self.m.step.active_result.presentation.step_summary_text = self.m.step.active_result.stdout
     return [Shard.from_jsonish(shard) for shard in step.json.output]
 
   def extract_multipliers(self, commit_message):
