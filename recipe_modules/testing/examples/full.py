@@ -51,11 +51,6 @@ PROPERTIES = {
             default=False),
     'upload_to_catapult':
         Property(kind=bool, default=False),
-    'test_async':
-        Property(
-            kind=bool,
-            help='Whether to call the deprecated_test_async method',
-            default=False),
     'per_test_timeout_secs':
         Property(
             kind=int,
@@ -79,8 +74,8 @@ PROPERTIES = {
 
 
 def RunSteps(api, gcs_bucket, device_type, pave, test_in_shards,
-             upload_to_catapult, test_async, per_test_timeout_secs,
-             rerun_budget_secs, use_runtests, variants, max_attempts):
+             upload_to_catapult, per_test_timeout_secs, rerun_budget_secs,
+             use_runtests, variants, max_attempts):
   upload_results = bool(gcs_bucket)
   # Intended to be a minimal amount of code to create a valid FuchsiaBuildResults object.
   checkout_root = api.path['start_dir']
@@ -153,22 +148,14 @@ def RunSteps(api, gcs_bucket, device_type, pave, test_in_shards,
     )
     orchestration_inputs = api.build.TestOrchestrationInputs.from_build_results(
         build_results, task_requests)
-    if test_async:
-      result = api.testing.deprecated_test_async(
-          api.artifacts.debug_symbol_url(),
-          device_type,
-          orchestration_inputs,
-      )()
-      all_results = [result]
-    else:
-      testing_task = api.testing.deprecated_test(
-          api.artifacts.debug_symbol_url(),
-          device_type,
-          orchestration_inputs,
-          max_attempts=test_spec.max_attempts,
-          rerun_budget_secs=spec.test.rerun_budget_secs,
-      )
-      all_results = api.testing.final_results([testing_task])
+    testing_task = api.testing.deprecated_test(
+        api.artifacts.debug_symbol_url(),
+        device_type,
+        orchestration_inputs,
+        max_attempts=test_spec.max_attempts,
+        rerun_budget_secs=spec.test.rerun_budget_secs,
+    )
+    all_results = api.testing.final_results([testing_task])
 
   # Upload test results
   if upload_results:
@@ -589,17 +576,3 @@ def GenTests(api):
       # One less than rerun_budget_secs. Should result in the
       # testing task being run exactly once.
       api.time.step(99))
-
-  # Because deprecated_test_async doesn't go through
-  # swarming_retry.run_tasks, all the step names are different, so we
-  # can't take advantage of much of the code in testing/test_api.py.
-  task_result = api.testing.task_result(on_device=False)
-  yield test(
-      'async',
-      clear_default_steps=True,
-      properties={'test_async': True},
-      steps=[
-          api.step_data('trigger', api.swarming.trigger(['all tests'])),
-          api.testing.task_step_data([task_result]),
-          api.testing.test_step_data(base_name='process results')
-      ])

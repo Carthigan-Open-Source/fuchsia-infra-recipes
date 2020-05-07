@@ -102,21 +102,6 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
     """
     return self.step_data(step_name, self.m.json.output(task_requests))
 
-  def task_step_data(self, task_results):
-    """Returns mock step data for collecting Swarming test tasks.
-
-    This should be only be used when using deprecated_test_async.
-
-    Args:
-      task_results (seq[StepTestData]): step test data to be used for the
-        collect step.
-      iteration (int): The retry index of this task.
-
-    Returns:
-      RecipeTestApi.step_data for the collect step.
-    """
-    return self.step_data('collect', self.m.swarming.collect(task_results))
-
   def task_retry_step_data(self, task_results, iteration=0, attempt=None):
     """Returns mock step data for collecting Swarming test tasks.
 

@@ -555,18 +555,6 @@ class DeprecatedTask(BaseTask):
       output_str = test_results.get_output(output_path)
       presentation.logs[output_name] = output_str.split('\n')
 
-  def collect_and_process(self):
-    """A compatibility shim for the clients that don't use swarming_retry."""
-    attempt = self.attempts[-1]
-    with self._api.context(infra_steps=True):
-      results = self._api.swarming.collect(
-          'collect', tasks=[attempt.task_id], output_dir=self._output_dir)
-      assert len(results) == 1, 'len(%s) != 1' % repr(results)
-    attempt.result = results[0]
-    with self._api.step.nest('process results'):
-      self.process_result()
-    return attempt.test_results
-
   def _analyze_task_result(self, result):
     """Analyzes a swarming.TaskResult and reports results as a step.
 
@@ -929,36 +917,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     if present:
       self.m.swarming_retry.present_tasks(tasks=self._swarming_retry_tasks)
     return task
-
-  def deprecated_test_async(self,
-                            debug_symbol_url,
-                            device_type,
-                            orchestration_inputs,
-                            max_attempts=1):
-    """Launches a swarming task to run Fuchsia tests.
-
-    Args:
-      debug_symbol_url (str): A GCS URL hosting debug symbols.
-      device_type (str): Used as swarming device_type dimension.
-      orchestration_inputs (TestOrchestrationInputs): the bits of data
-          needed to orchestrate testing.
-      max_attempts (int): The tests will be run repeatedly until either
-        max_attempts is hit or all tests pass.
-
-    Returns:
-      A function that, when invoked, waits for the tests to complete and
-      returns a `FuchsiaTestResults` object representing the completed test.
-    """
-    task = DeprecatedTask(
-        self.m,
-        device_type,
-        orchestration_inputs,
-        symbolize_tool=orchestration_inputs.symbolize_tool,
-        llvm_symbolizer=orchestration_inputs.llvm_symbolizer,
-        debug_symbol_url=debug_symbol_url)
-    self._swarming_retry_tasks = [task]
-    task.launch()
-    return task.collect_and_process
 
   def final_results(self, tasks):
     """Returns the FuchsiaTestResults from the final attempt of each Task."""
