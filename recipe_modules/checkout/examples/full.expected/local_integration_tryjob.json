@@ -398,6 +398,43 @@
     ]
   },
   {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "{\"directories\": {\"manifest\": {\"git_checkout\": {\"repo_url\": \"https://fuchsia.googlesource.com/manifest\", \"revision\": \"4c2b0da3c06341db5cebe4d02c78c93c3b2bd78b\"}}}}",
+      "source_manifest.json"
+    ],
+    "infra_step": true,
+    "name": "source_manifest",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@source_manifest.json@{\"directories\": {\"manifest\": {\"git_checkout\": {\"repo_url\": \"https://fuchsia.googlesource.com/manifest\", \"revision\": \"4c2b0da3c06341db5cebe4d02c78c93c3b2bd78b\"}}}}@@@",
+      "@@@STEP_LOG_END@source_manifest.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[START_DIR]/cipd/gsutil/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "source_manifest.json",
+      "gs://gcs_artifact_bucket/builds/8945511751514863184/source_manifest.json"
+    ],
+    "infra_step": true,
+    "name": "upload source_manifest.json to gcs_artifact_bucket",
+    "~followup_annotations": [
+      "@@@STEP_LINK@source_manifest.json@https://storage.cloud.google.com/gcs_artifact_bucket/builds/8945511751514863184/source_manifest.json@@@"
+    ]
+  },
+  {
     "name": "$result"
   }
 ]
