@@ -2172,13 +2172,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "launch/collect.0.process results.task results",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
     "cmd": [
       "[START_DIR]/fuchsia/out/default/linux_x64/symbolize",
       "-llvm-symbolizer-restart-interval",
@@ -2192,13 +2185,20 @@
       "-llvm-symbolizer",
       "[START_DIR]/fuchsia/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer",
       "-json-output",
-      "[CLEANUP]/symbolizer-output.json"
+      "[CLEANUP]/all tests-0-symbolizer-output.json"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.task results.symbolize logs",
+    "name": "launch/collect.0.process results.symbolize infra_and_test_std_and_klog.txt",
     "stdin": "hello world!",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect.0.process results.task results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {

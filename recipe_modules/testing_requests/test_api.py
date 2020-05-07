@@ -3,9 +3,14 @@
 # found in the LICENSE file.
 
 from recipe_engine import recipe_test_api
+from RECIPE_MODULES.fuchsia.testing_requests import api
 
 
 class FuchsiaTestingRequestsTestApi(recipe_test_api.RecipeTestApi):
+
+  SERIAL_LOG_NAME = api.TestingRequestsApi.SERIAL_LOG_NAME
+  SYSLOG_NAME = api.TestingRequestsApi.SYSLOG_NAME
+  TEST_RESULTS_DIR_NAME = api.TestingRequestsApi.TEST_RESULTS_DIR_NAME
 
   EXAMPLE_TESTS_JSON = [
       {

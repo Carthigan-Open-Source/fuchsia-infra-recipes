@@ -221,6 +221,70 @@ class BaseTask(swarming_retry_api.TriggeredTask):
     self._llvm_symbolizer = llvm_symbolizer
     self._debug_symbol_url = debug_symbol_url
 
+  def process_result(self):
+    """Processes the results produced by a test shard."""
+    attempt = self.attempts[-1]
+    assert attempt.result
+    result = attempt.result
+
+    if result.isolated_outputs:
+      attempt.task_outputs_link = result.isolated_outputs.url
+
+    @attr.s
+    class _LogToProcess(object):
+      name = attr.ib(type=str)
+      data = attr.ib(type=str)
+      path = attr.ib(type=Path)
+      symbolizer_json_output = attr.ib(type=Path, default=None)
+
+    # Used by process_coverage in fuchsia.py.
+    # TODO(fxbug.dev/9847): Remove once that code is removed.
+    attempt.symbolizer_json_output = self._api.path['cleanup'].join(
+        '%s-%d-%s' %
+        (self.name, attempt.index, self._api.symbolize.OUTPUT_JSON))
+    to_process = [
+        _LogToProcess(
+            name=TEST_TASK_OUTPUT_FILE,
+            path=result.output_dir.join(TEST_TASK_OUTPUT_FILE),
+            data=result.output,
+            symbolizer_json_output=attempt.symbolizer_json_output)
+    ]
+    for log_name in (self._api.testing_requests.SYSLOG_NAME,
+                     self._api.testing_requests.SERIAL_LOG_NAME):
+      if log_name in result.outputs:
+        to_process.append(
+            _LogToProcess(
+                name=log_name,
+                path=result.outputs[log_name],
+                data=self._api.file.read_text(
+                    'read %s' % log_name,
+                    result.outputs[log_name],
+                    test_data='extra log contents')))
+
+    for log in to_process:
+      # Symbolize and overwrite so that tefmocheck and logdog see the
+      # symbolized versions.
+      if self._api.testing.task_targets_fuchsia(result):
+        # Non-Fuchsia should already be symbolized, and attempting to use
+        # the symbolizer may fail, if e.g. it was built on Mac and this is
+        # running on Linux.
+        attempt.logs[log.name] = self._api.symbolize(
+            symbolize_tool=self._symbolize_tool,
+            llvm_symbolizer=self._llvm_symbolizer,
+            data=log.data,
+            name='symbolize %s' % log.name,
+            debug_symbol_url=self._debug_symbol_url,
+            symbolizer_output=log.path,
+            json_output=log.symbolizer_json_output,
+        )
+      else:
+        attempt.logs[log.name] = log.data
+        if not self._api.path.exists(log.path):
+          # Ensure it exists on file system even if we didn't symbolize
+          # so that it gets uploaded to GCS later.
+          self._api.file.write_raw(
+              'write %s' % log.name, log.path, log.data, include_log=False)
+
   def present_attempt(self, _, attempt, category=None):
     """Present an Attempt when summarizing results at the end of the run.
 
@@ -291,30 +355,6 @@ class BaseTask(swarming_retry_api.TriggeredTask):
       test_results.present_tests(
           show_failures_in_red=show_failures_in_red, show_passed=show_passed)
 
-    for log_name in [
-        self._api.testing_requests.SYSLOG_NAME,
-        self._api.testing_requests.SERIAL_LOG_NAME
-    ]:
-      if log_name in attempt.result.outputs:
-        self._present_output_file(log_name, attempt.result.outputs[log_name],
-                                  presentation)
-
-  def _present_output_file(self, name, path, presentation):
-    """Records file contents to the test results presentation."""
-    contents = self._api.file.read_text(
-        'read %s' % name,
-        path,
-        test_data='extra log contents',
-    )
-    presentation.logs[name] = self._api.symbolize(
-        symbolize_tool=self._symbolize_tool,
-        llvm_symbolizer=self._llvm_symbolizer,
-        data=contents,
-        name='symbolize %s' % name,
-        debug_symbol_url=self._debug_symbol_url,
-        symbolizer_output=path,
-    )
-
 
 class Task(BaseTask):
 
@@ -333,33 +373,17 @@ class Task(BaseTask):
 
   def process_result(self):
     """Processes the results produced by a test shard."""
-
     attempt = self.attempts[-1]
     assert attempt.result
     result = attempt.result
 
-    if result.isolated_outputs:
-      attempt.task_outputs_link = result.isolated_outputs.url
+    with self._api.step.nest(result.name):
+      super(Task, self).process_result()
 
-    if result.state == self._api.swarming.TaskState.TIMED_OUT:
-      attempt.failure_reason = 'timed out'
+      if result.state == self._api.swarming.TaskState.TIMED_OUT:
+        attempt.failure_reason = 'timed out'
 
-    attempt.test_results = None
-
-    with self._api.step.nest(result.name) as presentation:
-      attempt.symbolizer_json_output = self._api.path['cleanup'].join(
-          '%s-%d-%s' %
-          (self.name, attempt.index, self._api.symbolize.OUTPUT_JSON))
-      # Figure out what happened to the swarming task.
-      if result.output:
-        attempt.logs[
-            TEST_TASK_OUTPUT_FILE] = self._api.testing.symbolize_result(
-                task_result=result,
-                symbolize_tool=self._symbolize_tool,
-                debug_symbol_url=self._debug_symbol_url,
-                llvm_symbolizer=self._llvm_symbolizer,
-                json_output=attempt.symbolizer_json_output,
-            )
+      attempt.test_results = None
 
       special_failure = self._api.testing.match_special_failure(
           result.output, test_output=True)
@@ -369,19 +393,8 @@ class Task(BaseTask):
       self._check_logs_for_failures(attempt)
 
       if result.success:
-        self._process_outputs(attempt)
-
-  def _process_outputs(self, attempt):
-    """Reads the test results and output files of a swarming TaskResult.
-
-    Sets attempt.test_results if successful.
-
-    Args:
-      attempt (swarming_retry.Attempt): the attempt to process
-    """
-    self._parse_test_results(attempt)
-
-    attempt.logs[TEST_SUMMARY_JSON] = attempt.test_results.summary_lines
+        self._parse_test_results(attempt)
+        attempt.logs[TEST_SUMMARY_JSON] = attempt.test_results.summary_lines
 
   def _parse_test_results(self, attempt):
     """Parse test results from attempt into a FuchsiaTestResults object.
@@ -470,6 +483,7 @@ class DeprecatedTask(BaseTask):
 
   def process_result(self):
     """Processes the results archive produced by a test task."""
+    super(DeprecatedTask, self).process_result()
 
     attempt = self.attempts[-1]
     assert attempt.result
@@ -479,39 +493,16 @@ class DeprecatedTask(BaseTask):
       attempt.task_outputs_link = result.isolated_outputs.url
 
     attempt.test_results = None
-    symbolizer_json_output = self._api.path['cleanup'].join(
-        self._api.symbolize.OUTPUT_JSON)
 
     with self._api.step.nest('task results') as presentation:
-      if result.output:
-        attempt.logs[
-            TEST_TASK_OUTPUT_FILE] = self._api.testing.symbolize_result(
-                task_result=result,
-                symbolize_tool=self._symbolize_tool,
-                debug_symbol_url=self._debug_symbol_url,
-                llvm_symbolizer=self._llvm_symbolizer,
-                json_output=symbolizer_json_output)
-      failure_reason = self._analyze_task_result(result)
+      failure_reason = self._analyze_task_result(
+          result, attempt.logs[TEST_TASK_OUTPUT_FILE])
       if failure_reason:
         attempt.failure_reason = failure_reason
 
     presentation = self._api.step.active_result.presentation
 
     with self._api.context(infra_steps=True):
-      # result.outputs contains the file outputs produced by the Swarming
-      # task, returned via isolate. It's a mapping of the 'name' of the
-      # output, represented as its relative path within the isolated it
-      # was returned in, to a Path object pointing to its location on the
-      # local disk. For each of the above tasks, there should be exactly
-      # one output.
-      serial_log_name = self._api.testing_requests.SERIAL_LOG_NAME
-      if serial_log_name in result.outputs:
-        serial_log = result.outputs.pop(serial_log_name)
-
-        serial_log_contents = self._api.file.read_text(
-            'read %s' % serial_log_name, serial_log, test_data=[])
-        attempt.logs[serial_log_name] = serial_log_contents.splitlines()
-
       if attempt.failure_reason:
         # Task failed, likely we don't have any test results to process.
         return
@@ -531,7 +522,7 @@ class DeprecatedTask(BaseTask):
         from_fuchsia=True,
         results_dir=test_results_dir,
         swarming_task_id=result.id,
-        symbolizer_json_output=symbolizer_json_output,
+        symbolizer_json_output=attempt.symbolizer_json_output,
         env_name=result.name,
         legacy_qemu=self._api.emu.is_emulator_type(self._device_type),
         api=self._api,
@@ -555,11 +546,12 @@ class DeprecatedTask(BaseTask):
       output_str = test_results.get_output(output_path)
       presentation.logs[output_name] = output_str.split('\n')
 
-  def _analyze_task_result(self, result):
+  def _analyze_task_result(self, result, task_output):
     """Analyzes a swarming.TaskResult and reports results as a step.
 
     Args:
       result (api.swarming.TaskResult): The swarming task result to analyze.
+      task_output (str): The output of the swarming task.
 
     Returns:
       An error message or None if there was no error.
@@ -567,7 +559,7 @@ class DeprecatedTask(BaseTask):
     # A kernel panic may be present in the logs even if the task timed out, so
     # check for that first.
     special_failure = self._api.testing.match_special_failure(
-        result.output, test_output=True)
+        task_output, test_output=True)
     if special_failure is not None:
       return 'Found %s. See %s for details.' % (special_failure,
                                                 TEST_TASK_OUTPUT_FILE)
@@ -759,45 +751,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     # fuchsia, so this function should always return true.
     name = task_result.name.lower()
     return 'linux' not in name and 'mac' not in name
-
-  def symbolize_result(self, task_result, symbolize_tool, llvm_symbolizer,
-                       debug_symbol_url, json_output):
-    """Symbolizes the task_result output.
-
-    Args:
-      task_result (api.swarming.TaskResult): The task_result to symbolize the output for.
-      symbolize_tool (Path): The path to the symbolize tool.
-      llvm_symbolizer (Path): The path to the llvm_symbolizer tool.
-      debug_symbol_url (str): A GCS URL hosting debug symbols.
-      json_output (Path): The path to save the symbolizer json trigger
-        information to.
-
-    Returns:
-      Symbolizer output, split into lines.
-    """
-    # Down-stream tools expect an output file named like this, so ensure
-    # it's there.
-    dest_path = task_result.output_dir.join(TEST_TASK_OUTPUT_FILE)
-
-    if not self.task_targets_fuchsia(task_result):
-      # Non-Fuchsia should already be symbolized, and attempting to use
-      # the symbolizer may fail, if e.g. it was built on Mac and this is
-      # running on Linux.
-      self.m.file.write_raw(
-          'write %s' % TEST_TASK_OUTPUT_FILE,
-          dest_path,
-          task_result.output,
-          include_log=False)
-      return task_result.output
-
-    return self.m.symbolize(
-        symbolize_tool=symbolize_tool,
-        debug_symbol_url=debug_symbol_url,
-        llvm_symbolizer=llvm_symbolizer,
-        data=task_result.output,
-        symbolizer_output=dest_path,
-        json_output=json_output,
-    )
 
   @property
   def results_dir_on_host(self):

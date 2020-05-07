@@ -141,11 +141,11 @@ def RunSteps(api, spec_remote, profile_builder_names):
           '%s-%s-%s' %
           (build.builder.builder, result.name, api.symbolize.OUTPUT_JSON))
       with api.step.nest('process result for %s' % result.name) as presentation:
-        presentation.logs['symbolized log'] = api.testing.symbolize_result(
-            task_result=result,
+        presentation.logs['symbolized log'] = api.symbolize(
             symbolize_tool=orchestration_inputs.symbolize_tool,
             debug_symbol_url=api.artifacts.debug_symbol_url(),
             llvm_symbolizer=orchestration_inputs.llvm_symbolizer,
+            data=result.output,
             json_output=symbolizer_json_output,
         )
         symbolizer_output_files.append(symbolizer_json_output)

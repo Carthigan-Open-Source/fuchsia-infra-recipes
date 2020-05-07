@@ -231,9 +231,6 @@ def GenTests(api):
           ],
                                            iteration=0),
           api.testing.test_step_data(failure=True, iteration=0),
-          api.step_data(
-              'launch/collect.0.process results.task results.symbolize logs',
-              api.raw_io.stream_output('bt1\nbt2\n')),
       ])
   yield test(
       'deprecated_tests_no_resource',
@@ -276,11 +273,16 @@ def GenTests(api):
       })
 
   # Test cases for testing in shards.
+
   # TODO(fxb/9784): during mass clean-up, move into into api.testing.test_api.
   test_task_outputs = [
-      'syslog.txt',
-      'serial_log.txt',
-      'out/path/to/output_file.txt',
+      api.testing_requests.SYSLOG_NAME,
+      api.testing_requests.SERIAL_LOG_NAME,
+      # We need something under TEST_RESULTS_DIR_NAME so that the code under
+      # test finds summary.json. Because of how we've mocked this,
+      # the file doesn't actually need to be named summary.json.
+      # TODO(garymm): switch to summary.json for clarity.
+      api.testing_requests.TEST_RESULTS_DIR_NAME + '/path/to/output_file.txt',
       'benchmark.catapult_json',
   ]
 
