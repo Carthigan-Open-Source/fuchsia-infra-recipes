@@ -369,6 +369,86 @@
   },
   {
     "cmd": [],
+    "name": "upload source manifest"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "{\"directories\": {\"manifest\": {\"git_checkout\": {\"repo_url\": \"https://fuchsia.googlesource.com/manifest\", \"revision\": \"4c2b0da3c06341db5cebe4d02c78c93c3b2bd78b\"}}}}",
+      "[CLEANUP]/tmp_tmp_2"
+    ],
+    "infra_step": true,
+    "name": "upload source manifest.source_manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@tmp_tmp_2@{\"directories\": {\"manifest\": {\"git_checkout\": {\"repo_url\": \"https://fuchsia.googlesource.com/manifest\", \"revision\": \"4c2b0da3c06341db5cebe4d02c78c93c3b2bd78b\"}}}}@@@",
+      "@@@STEP_LOG_END@tmp_tmp_2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "upload source manifest.ensure gsutil",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd/gsutil",
+      "-ensure-file",
+      "infra/gsutil version:4.41",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "upload source manifest.ensure gsutil.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:4.41----\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/gsutil\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[START_DIR]/cipd/gsutil/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "[CLEANUP]/tmp_tmp_2",
+      "gs://fuchsia-infra-artifacts/builds/8945511751514863184/source_manifest.json"
+    ],
+    "infra_step": true,
+    "name": "upload source manifest.upload source_manifest.json to fuchsia-infra-artifacts",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@source_manifest.json@https://storage.cloud.google.com/fuchsia-infra-artifacts/builds/8945511751514863184/source_manifest.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "validate checkout"
   },
   {
@@ -1831,14 +1911,14 @@
       "/path/to/tmp/json",
       "copy",
       "{\"local_auth\": {\"accounts\": [{\"email\": \"some@example.com\", \"id\": \"test\"}], \"default_account_id\": \"system\"}}",
-      "[CLEANUP]/luci_context._tmp_2"
+      "[CLEANUP]/luci_context._tmp_3"
     ],
     "infra_step": true,
     "name": "build.build fuchsia.ninja.pre_goma.write context",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@luci_context._tmp_2@{\"local_auth\": {\"accounts\": [{\"email\": \"some@example.com\", \"id\": \"test\"}], \"default_account_id\": \"system\"}}@@@",
-      "@@@STEP_LOG_END@luci_context._tmp_2@@@"
+      "@@@STEP_LOG_LINE@luci_context._tmp_3@{\"local_auth\": {\"accounts\": [{\"email\": \"some@example.com\", \"id\": \"test\"}], \"default_account_id\": \"system\"}}@@@",
+      "@@@STEP_LOG_END@luci_context._tmp_3@@@"
     ]
   },
   {
@@ -1854,7 +1934,7 @@
       "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_PING_TIMEOUT_SEC": "100",
-      "LUCI_CONTEXT": "[CLEANUP]/luci_context._tmp_2"
+      "LUCI_CONTEXT": "[CLEANUP]/luci_context._tmp_3"
     },
     "infra_step": true,
     "name": "build.build fuchsia.ninja.pre_goma.start_goma",
@@ -1938,7 +2018,7 @@
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
       "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
-      "LUCI_CONTEXT": "[CLEANUP]/luci_context._tmp_2"
+      "LUCI_CONTEXT": "[CLEANUP]/luci_context._tmp_3"
     },
     "name": "build.build fuchsia.ninja.post_goma.goma_jsonstatus",
     "~followup_annotations": [
@@ -1968,7 +2048,7 @@
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
       "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
-      "LUCI_CONTEXT": "[CLEANUP]/luci_context._tmp_2"
+      "LUCI_CONTEXT": "[CLEANUP]/luci_context._tmp_3"
     },
     "name": "build.build fuchsia.ninja.post_goma.goma_stats",
     "~followup_annotations": [
@@ -1987,7 +2067,7 @@
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
       "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
-      "LUCI_CONTEXT": "[CLEANUP]/luci_context._tmp_2"
+      "LUCI_CONTEXT": "[CLEANUP]/luci_context._tmp_3"
     },
     "name": "build.build fuchsia.ninja.post_goma.stop_goma",
     "~followup_annotations": [

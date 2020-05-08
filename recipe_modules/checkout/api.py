@@ -44,6 +44,18 @@ class CheckoutResults(object):
     """Release version of checkout if applicable, otherwise None."""
     return self._release_version
 
+  def upload_source_manifest(self, gcs_bucket):
+    """Upload the jiri source manifest to GCS"""
+    assert gcs_bucket
+    with self._api.m.step.nest('upload source manifest'):
+      local_manifest_path = self._api.m.path.mkstemp()
+      self._api.m.file.write_json('source_manifest', local_manifest_path,
+                                  self.source_manifest)
+      self._api.m.upload.file_to_gcs(
+          source=local_manifest_path,
+          bucket=gcs_bucket,
+          subpath='source_manifest.json')
+
   def upload_results(self, gcs_bucket, namespace=None):
     """Upload snapshot to a given GCS bucket."""
     assert gcs_bucket
