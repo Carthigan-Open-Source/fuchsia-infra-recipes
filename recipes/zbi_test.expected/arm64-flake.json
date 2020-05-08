@@ -2458,6 +2458,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "launch/collect.0.process results.zbi-test-arm64 - AEMU.zbi-test-arm64 - AEMU",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
     "cmd": [
       "[START_DIR]/fuchsia/out/default/linux_x64/symbolize",
       "-llvm-symbolizer-restart-interval",
@@ -2472,10 +2479,10 @@
       "[START_DIR]/fuchsia/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.zbi-test-arm64 - AEMU.symbolize logs",
+    "name": "launch/collect.0.process results.zbi-test-arm64 - AEMU.zbi-test-arm64 - AEMU.symbolize logs",
     "stdin": "not success",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@5@@@"
     ]
   },
   {
@@ -2486,6 +2493,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "launch/collect.0.process results.zbi-test-arm64 - DEVICE_TYPE.zbi-test-arm64 - DEVICE_TYPE",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
     "cmd": [
       "[START_DIR]/fuchsia/out/default/linux_x64/symbolize",
       "-llvm-symbolizer-restart-interval",
@@ -2500,10 +2514,10 @@
       "[START_DIR]/fuchsia/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.zbi-test-arm64 - DEVICE_TYPE.symbolize logs",
+    "name": "launch/collect.0.process results.zbi-test-arm64 - DEVICE_TYPE.zbi-test-arm64 - DEVICE_TYPE.symbolize logs",
     "stdin": "not success",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@5@@@"
     ]
   },
   {
@@ -2514,6 +2528,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "launch/collect.0.process results.zbi-test-arm64 - QEMU.zbi-test-arm64 - QEMU",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
     "cmd": [
       "[START_DIR]/fuchsia/out/default/linux_x64/symbolize",
       "-llvm-symbolizer-restart-interval",
@@ -2528,10 +2549,10 @@
       "[START_DIR]/fuchsia/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.zbi-test-arm64 - QEMU.symbolize logs",
+    "name": "launch/collect.0.process results.zbi-test-arm64 - QEMU.zbi-test-arm64 - QEMU.symbolize logs",
     "stdin": "not success",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@5@@@"
     ]
   },
   {
@@ -2803,6 +2824,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "launch/collect.1.process results.zbi-test-arm64 - AEMU.zbi-test-arm64 - AEMU",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
     "cmd": [
       "[START_DIR]/fuchsia/out/default/linux_x64/symbolize",
       "-llvm-symbolizer-restart-interval",
@@ -2817,10 +2845,10 @@
       "[START_DIR]/fuchsia/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
     ],
     "infra_step": true,
-    "name": "launch/collect.1.process results.zbi-test-arm64 - AEMU.symbolize logs",
+    "name": "launch/collect.1.process results.zbi-test-arm64 - AEMU.zbi-test-arm64 - AEMU.symbolize logs",
     "stdin": "purple monkey dishwasher",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@5@@@"
     ]
   },
   {
@@ -2831,6 +2859,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "launch/collect.1.process results.zbi-test-arm64 - DEVICE_TYPE.zbi-test-arm64 - DEVICE_TYPE",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
     "cmd": [
       "[START_DIR]/fuchsia/out/default/linux_x64/symbolize",
       "-llvm-symbolizer-restart-interval",
@@ -2845,10 +2880,10 @@
       "[START_DIR]/fuchsia/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
     ],
     "infra_step": true,
-    "name": "launch/collect.1.process results.zbi-test-arm64 - DEVICE_TYPE.symbolize logs",
+    "name": "launch/collect.1.process results.zbi-test-arm64 - DEVICE_TYPE.zbi-test-arm64 - DEVICE_TYPE.symbolize logs",
     "stdin": "purple monkey dishwasher",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@5@@@"
     ]
   },
   {
@@ -2859,6 +2894,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "launch/collect.1.process results.zbi-test-arm64 - QEMU.zbi-test-arm64 - QEMU",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
     "cmd": [
       "[START_DIR]/fuchsia/out/default/linux_x64/symbolize",
       "-llvm-symbolizer-restart-interval",
@@ -2873,10 +2915,10 @@
       "[START_DIR]/fuchsia/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
     ],
     "infra_step": true,
-    "name": "launch/collect.1.process results.zbi-test-arm64 - QEMU.symbolize logs",
+    "name": "launch/collect.1.process results.zbi-test-arm64 - QEMU.zbi-test-arm64 - QEMU.symbolize logs",
     "stdin": "purple monkey dishwasher",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@5@@@"
     ]
   },
   {
