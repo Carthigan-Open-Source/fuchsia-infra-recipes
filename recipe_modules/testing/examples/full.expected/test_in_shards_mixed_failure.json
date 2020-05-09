@@ -2240,13 +2240,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "launch/collect.0.process results.fuchsia-0000.check log infra_and_test_std_and_klog.txt",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
     "cmd": [
       "[START_DIR]/out/default/linux_x64/symbolize",
       "-llvm-symbolizer-restart-interval",
@@ -2263,13 +2256,6 @@
     "infra_step": true,
     "name": "launch/collect.0.process results.fuchsia-0000.symbolize syslog.txt",
     "stdin": "extra log contents",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.0.process results.fuchsia-0000.check log syslog.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -2309,12 +2295,30 @@
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/swarming_tmp_5/610/serial_log.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.fuchsia-0000.check log serial_log.txt.read",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@",
+      "@@@STEP_LOG_END@serial_log.txt@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
       "move",
       "[CLEANUP]/swarming_tmp_5/610/out",
       "[CLEANUP]/test_results/610"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.fuchsia-0000.extract results",
+    "name": "launch/collect.0.process results.fuchsia-0000.extract",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -2361,25 +2365,6 @@
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"gn_label\": \"//path/to/foo_test (1):foo_test (1)(//toolchain)\", \"name\": \"foo_test (1)\", \"output_file\": \"foo_test (1).out\", \"result\": \"PASS\"}, {\"gn_label\": \"//path/to/foo_test (2):foo_test (2)(//toolchain)\", \"name\": \"foo_test (2)\", \"output_file\": \"foo_test (2).out\", \"result\": \"PASS\"}, {\"gn_label\": \"//path/to/foo_test (3):foo_test (3)(//toolchain)\", \"name\": \"foo_test (3)\", \"output_file\": \"foo_test (3).out\", \"result\": \"PASS\"}, {\"gn_label\": \"//path/to/foo_test (4):foo_test (4)(//toolchain)\", \"name\": \"foo_test (4)\", \"output_file\": \"foo_test (4).out\", \"result\": \"PASS\"}, {\"gn_label\": \"//path/to/foo_test (5):foo_test (5)(//toolchain)\", \"name\": \"foo_test (5)\", \"output_file\": \"foo_test (5).out\", \"result\": \"PASS\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/test_results/610/goodbye.txt",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.process results.fuchsia-0000.read goodbye.txt",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@goodbye.txt@output@@@",
-      "@@@STEP_LOG_END@goodbye.txt@@@"
     ]
   },
   {
@@ -2451,13 +2436,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "launch/collect.0.process results.fuchsia-0001.check log infra_and_test_std_and_klog.txt",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
     "cmd": [
       "[START_DIR]/out/default/linux_x64/symbolize",
       "-llvm-symbolizer-restart-interval",
@@ -2474,13 +2452,6 @@
     "infra_step": true,
     "name": "launch/collect.0.process results.fuchsia-0001.symbolize syslog.txt",
     "stdin": "extra log contents",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.0.process results.fuchsia-0001.check log syslog.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -2520,12 +2491,30 @@
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/swarming_tmp_5/710/serial_log.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.fuchsia-0001.check log serial_log.txt.read",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@",
+      "@@@STEP_LOG_END@serial_log.txt@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
       "move",
       "[CLEANUP]/swarming_tmp_5/710/out",
       "[CLEANUP]/test_results/710"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.fuchsia-0001.extract results",
+    "name": "launch/collect.0.process results.fuchsia-0001.extract",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -2569,25 +2558,6 @@
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"name\": \"hello\", \"output_file\": \"hello.out\", \"result\": \"FAIL\"}, {\"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"name\": \"goodbye\", \"output_file\": \"goodbye.out\", \"result\": \"FAIL\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/test_results/710/goodbye.txt",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.process results.fuchsia-0001.read goodbye.txt",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@goodbye.txt@output@@@",
-      "@@@STEP_LOG_END@goodbye.txt@@@"
     ]
   },
   {
@@ -2640,13 +2610,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "launch/collect.0.process results.fuchsia-0002.check log infra_and_test_std_and_klog.txt",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
     "cmd": [
       "[START_DIR]/out/default/linux_x64/symbolize",
       "-llvm-symbolizer-restart-interval",
@@ -2669,9 +2632,27 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.process results.fuchsia-0002.check log syslog.txt",
+    "name": "launch/collect.0.process results.fuchsia-0002.check log serial_log.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/swarming_tmp_5/810/serial_log.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.fuchsia-0002.check log serial_log.txt.read",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@",
+      "@@@STEP_LOG_END@serial_log.txt@@@"
     ]
   },
   {
@@ -2743,13 +2724,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "launch/collect.0.process results.fuchsia-0003.check log infra_and_test_std_and_klog.txt",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
     "cmd": [
       "[START_DIR]/out/default/linux_x64/symbolize",
       "-llvm-symbolizer-restart-interval",
@@ -2766,13 +2740,6 @@
     "infra_step": true,
     "name": "launch/collect.0.process results.fuchsia-0003.symbolize syslog.txt",
     "stdin": "extra log contents",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.0.process results.fuchsia-0003.check log syslog.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -2812,12 +2779,30 @@
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/swarming_tmp_5/910/serial_log.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.fuchsia-0003.check log serial_log.txt.read",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@",
+      "@@@STEP_LOG_END@serial_log.txt@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
       "move",
       "[CLEANUP]/swarming_tmp_5/910/out",
       "[CLEANUP]/test_results/910"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.fuchsia-0003.extract results",
+    "name": "launch/collect.0.process results.fuchsia-0003.extract",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -2861,25 +2846,6 @@
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"name\": \"hello\", \"output_file\": \"hello.out\", \"result\": \"FAIL\"}, {\"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"name\": \"goodbye\", \"output_file\": \"goodbye.out\", \"result\": \"FAIL\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/test_results/910/goodbye.txt",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.process results.fuchsia-0003.read goodbye.txt",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@goodbye.txt@output@@@",
-      "@@@STEP_LOG_END@goodbye.txt@@@"
     ]
   },
   {
@@ -2940,16 +2906,35 @@
       "@@@STEP_LOG_LINE@summary.json@  ]@@@",
       "@@@STEP_LOG_LINE@summary.json@}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
-      "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
       "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@hello world!@@@",
       "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial_log.txt@@@",
+      "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
+      "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=610@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/test_results/610/goodbye.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.passed tasks.fuchsia-0000 (attempt 0).read goodbye.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@goodbye.txt@output@@@",
+      "@@@STEP_LOG_END@goodbye.txt@@@"
     ]
   },
   {
@@ -2994,16 +2979,35 @@
       "@@@STEP_LOG_LINE@summary.json@  ]@@@",
       "@@@STEP_LOG_LINE@summary.json@}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
-      "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
       "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@hello world!@@@",
       "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial_log.txt@@@",
+      "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
+      "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=710@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/test_results/710/goodbye.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.failed tasks.fuchsia-0001 (attempt 0).read goodbye.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@goodbye.txt@output@@@",
+      "@@@STEP_LOG_END@goodbye.txt@@@"
     ]
   },
   {
@@ -3094,16 +3098,35 @@
       "@@@STEP_LOG_LINE@summary.json@  ]@@@",
       "@@@STEP_LOG_LINE@summary.json@}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
-      "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
       "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@hello world!@@@",
       "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial_log.txt@@@",
+      "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
+      "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=910@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/test_results/910/goodbye.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.failed tasks.fuchsia-0003 (attempt 0).read goodbye.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@goodbye.txt@output@@@",
+      "@@@STEP_LOG_END@goodbye.txt@@@"
     ]
   },
   {
@@ -3477,13 +3500,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "launch/collect.1.process results.fuchsia-0001.check log infra_and_test_std_and_klog.txt",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
     "cmd": [
       "[START_DIR]/out/default/linux_x64/symbolize",
       "-llvm-symbolizer-restart-interval",
@@ -3500,13 +3516,6 @@
     "infra_step": true,
     "name": "launch/collect.1.process results.fuchsia-0001.symbolize syslog.txt",
     "stdin": "extra log contents",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.1.process results.fuchsia-0001.check log syslog.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -3546,12 +3555,30 @@
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/swarming_tmp_5/711/serial_log.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.1.process results.fuchsia-0001.check log serial_log.txt.read",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@",
+      "@@@STEP_LOG_END@serial_log.txt@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
       "move",
       "[CLEANUP]/swarming_tmp_5/711/out",
       "[CLEANUP]/test_results/711"
     ],
     "infra_step": true,
-    "name": "launch/collect.1.process results.fuchsia-0001.extract results",
+    "name": "launch/collect.1.process results.fuchsia-0001.extract",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -3595,25 +3622,6 @@
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"name\": \"/pkgfs/packages/path/to/hello\", \"output_file\": \"hello.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/goodbye\", \"output_file\": \"goodbye.out\", \"result\": \"FAIL\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/test_results/711/goodbye.txt",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.1.process results.fuchsia-0001.read goodbye.txt",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@goodbye.txt@output@@@",
-      "@@@STEP_LOG_END@goodbye.txt@@@"
     ]
   },
   {
@@ -3666,13 +3674,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "launch/collect.1.process results.fuchsia-0002.check log infra_and_test_std_and_klog.txt",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
     "cmd": [
       "[START_DIR]/out/default/linux_x64/symbolize",
       "-llvm-symbolizer-restart-interval",
@@ -3695,9 +3696,27 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.1.process results.fuchsia-0002.check log syslog.txt",
+    "name": "launch/collect.1.process results.fuchsia-0002.check log serial_log.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/swarming_tmp_5/811/serial_log.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.1.process results.fuchsia-0002.check log serial_log.txt.read",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@",
+      "@@@STEP_LOG_END@serial_log.txt@@@"
     ]
   },
   {
@@ -3769,13 +3788,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "launch/collect.1.process results.fuchsia-0003.check log infra_and_test_std_and_klog.txt",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
     "cmd": [
       "[START_DIR]/out/default/linux_x64/symbolize",
       "-llvm-symbolizer-restart-interval",
@@ -3792,13 +3804,6 @@
     "infra_step": true,
     "name": "launch/collect.1.process results.fuchsia-0003.symbolize syslog.txt",
     "stdin": "extra log contents",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.1.process results.fuchsia-0003.check log syslog.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -3838,12 +3843,30 @@
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/swarming_tmp_5/911/serial_log.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.1.process results.fuchsia-0003.check log serial_log.txt.read",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@",
+      "@@@STEP_LOG_END@serial_log.txt@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
       "move",
       "[CLEANUP]/swarming_tmp_5/911/out",
       "[CLEANUP]/test_results/911"
     ],
     "infra_step": true,
-    "name": "launch/collect.1.process results.fuchsia-0003.extract results",
+    "name": "launch/collect.1.process results.fuchsia-0003.extract",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -3890,25 +3913,6 @@
     ]
   },
   {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/test_results/911/goodbye.txt",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.1.process results.fuchsia-0003.read goodbye.txt",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@goodbye.txt@output@@@",
-      "@@@STEP_LOG_END@goodbye.txt@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "launch/collect.1.process results.always pass",
     "~followup_annotations": [
@@ -3948,16 +3952,35 @@
       "@@@STEP_LOG_LINE@summary.json@  ]@@@",
       "@@@STEP_LOG_LINE@summary.json@}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
-      "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
       "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@hello world!@@@",
       "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial_log.txt@@@",
+      "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
+      "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=911@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/test_results/911/goodbye.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.1.passed tasks.fuchsia-0003 (attempt 1).read goodbye.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@goodbye.txt@output@@@",
+      "@@@STEP_LOG_END@goodbye.txt@@@"
     ]
   },
   {
@@ -4000,16 +4023,35 @@
       "@@@STEP_LOG_LINE@summary.json@  ]@@@",
       "@@@STEP_LOG_LINE@summary.json@}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
-      "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
       "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@hello world!@@@",
       "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial_log.txt@@@",
+      "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
+      "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=711@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/test_results/711/goodbye.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.1.failed tasks.fuchsia-0001 (attempt 1).read goodbye.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@goodbye.txt@output@@@",
+      "@@@STEP_LOG_END@goodbye.txt@@@"
     ]
   },
   {
@@ -4131,14 +4173,14 @@
       "@@@STEP_LOG_LINE@summary.json@  ]@@@",
       "@@@STEP_LOG_LINE@summary.json@}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
-      "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
       "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@hello world!@@@",
       "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial_log.txt@@@",
+      "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
+      "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=610@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
     ]
@@ -4186,14 +4228,14 @@
       "@@@STEP_LOG_LINE@summary.json@  ]@@@",
       "@@@STEP_LOG_LINE@summary.json@}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
-      "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
       "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@hello world!@@@",
       "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial_log.txt@@@",
+      "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
+      "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=910@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
     ]
@@ -4250,14 +4292,14 @@
       "@@@STEP_LOG_LINE@summary.json@  ]@@@",
       "@@@STEP_LOG_LINE@summary.json@}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
-      "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
       "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@hello world!@@@",
       "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial_log.txt@@@",
+      "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
+      "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=911@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
     ]
@@ -4312,14 +4354,14 @@
       "@@@STEP_LOG_LINE@summary.json@  ]@@@",
       "@@@STEP_LOG_LINE@summary.json@}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
-      "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
       "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@hello world!@@@",
       "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial_log.txt@@@",
+      "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
+      "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=910@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@",
       "@@@STEP_FAILURE@@@"
@@ -4379,14 +4421,14 @@
       "@@@STEP_LOG_LINE@summary.json@  ]@@@",
       "@@@STEP_LOG_LINE@summary.json@}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
-      "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
       "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@hello world!@@@",
       "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial_log.txt@@@",
+      "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
+      "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=911@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
     ]
@@ -4443,14 +4485,14 @@
       "@@@STEP_LOG_LINE@summary.json@  ]@@@",
       "@@@STEP_LOG_LINE@summary.json@}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
-      "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
       "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@hello world!@@@",
       "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial_log.txt@@@",
+      "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
+      "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=710@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@",
       "@@@STEP_FAILURE@@@"
@@ -4509,14 +4551,14 @@
       "@@@STEP_LOG_LINE@summary.json@  ]@@@",
       "@@@STEP_LOG_LINE@summary.json@}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
-      "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
       "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@hello world!@@@",
       "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial_log.txt@@@",
+      "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
+      "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=711@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@",
       "@@@STEP_FAILURE@@@"

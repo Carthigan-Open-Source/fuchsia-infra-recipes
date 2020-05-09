@@ -2113,7 +2113,7 @@
       "-task-output-stdout",
       "json",
       "-output-dir",
-      "[CLEANUP]/swarming_tmp_3",
+      "[CLEANUP]/swarming_tmp_4",
       "-verbose",
       "-eager",
       "0"
@@ -2153,14 +2153,22 @@
     "cmd": [],
     "name": "launch/collect.0.process results",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.0.process results.all tests",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@summary.json@{@@@",
+      "@@@STEP_LOG_LINE@summary.json@  \"outputs\": {@@@",
+      "@@@STEP_LOG_LINE@summary.json@    \"goodbye-txt\": \"goodbye.txt\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@  }, @@@",
+      "@@@STEP_LOG_LINE@summary.json@  \"tests\": [@@@",
+      "@@@STEP_LOG_LINE@summary.json@    {@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"benchmark.catapult_json\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"benchmark.catapult_json\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"PASS\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@    }@@@",
+      "@@@STEP_LOG_LINE@summary.json@  ]@@@",
+      "@@@STEP_LOG_LINE@summary.json@}@@@",
+      "@@@STEP_LOG_END@summary.json@@@",
+      "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
+      "@@@STEP_LOG_END@goodbye-txt@@@"
     ]
   },
   {
@@ -2180,17 +2188,17 @@
       "[CLEANUP]/all tests-0-symbolizer-output.json"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.all tests.symbolize infra_and_test_std_and_klog.txt",
+    "name": "launch/collect.0.process results.symbolize infra_and_test_std_and_klog.txt",
     "stdin": "hello world!",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.process results.all tests.check log infra_and_test_std_and_klog.txt",
+    "name": "launch/collect.0.process results.task results",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2203,26 +2211,26 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/test_results/0"
+      "[CLEANUP]/test_results/target/0"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.all tests.create test results dir",
+    "name": "launch/collect.0.process results.create test results dir",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
     "cmd": [
       "[START_DIR]/fuchsia/out/default.zircon/host-linux-x64/minfs",
-      "[CLEANUP]/swarming_tmp_3/0/output.fs",
+      "[CLEANUP]/swarming_tmp_4/0/output.fs",
       "cp",
       "::",
-      "[CLEANUP]/test_results/0"
+      "[CLEANUP]/test_results/target/0"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.all tests.extract results",
+    "name": "launch/collect.0.process results.extract results",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2233,12 +2241,12 @@
       "--json-output",
       "/path/to/tmp/json",
       "remove",
-      "[CLEANUP]/swarming_tmp_3/0/output.fs"
+      "[CLEANUP]/swarming_tmp_4/0/output.fs"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.all tests.remove output.fs",
+    "name": "launch/collect.0.process results.remove output.fs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2249,15 +2257,15 @@
       "--json-output",
       "/path/to/tmp/json",
       "listdir",
-      "[CLEANUP]/test_results/0"
+      "[CLEANUP]/test_results/target/0"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.all tests.get extracted files",
+    "name": "launch/collect.0.process results.get extracted files",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/0/benchmark.catapult_json@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/0/goodbye.txt@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/0/summary.json@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/target/0/benchmark.catapult_json@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/target/0/goodbye.txt@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/target/0/summary.json@@@",
       "@@@STEP_LOG_END@listdir@@@"
     ]
   },
@@ -2269,13 +2277,13 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/test_results/0/summary.json",
+      "[CLEANUP]/test_results/target/0/summary.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.all tests.read summary.json",
+    "name": "launch/collect.0.process results.read summary.json",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"name\": \"benchmark.catapult_json\", \"output_file\": \"benchmark.catapult_json\", \"result\": \"PASS\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@"
     ]
@@ -2288,13 +2296,13 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/test_results/0/goodbye.txt",
+      "[CLEANUP]/test_results/target/0/goodbye.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.all tests.read goodbye.txt",
+    "name": "launch/collect.0.process results.read goodbye.txt",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@goodbye.txt@output@@@",
       "@@@STEP_LOG_END@goodbye.txt@@@"
     ]
@@ -2310,42 +2318,8 @@
     "cmd": [],
     "name": "launch/collect.0.passed tasks",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.0.passed tasks.all tests (attempt 0)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_TEXT@1m 2s@@@",
-      "@@@STEP_LOG_LINE@summary.json@{@@@",
-      "@@@STEP_LOG_LINE@summary.json@  \"outputs\": {@@@",
-      "@@@STEP_LOG_LINE@summary.json@    \"goodbye-txt\": \"goodbye.txt\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@  }, @@@",
-      "@@@STEP_LOG_LINE@summary.json@  \"tests\": [@@@",
-      "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"benchmark.catapult_json\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"benchmark.catapult_json\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"PASS\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@    }@@@",
-      "@@@STEP_LOG_LINE@summary.json@  ]@@@",
-      "@@@STEP_LOG_LINE@summary.json@}@@@",
-      "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
-      "@@@STEP_LOG_END@goodbye-txt@@@",
-      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@hello world!@@@",
-      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
-      "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=0@@@",
-      "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.0.passed tasks.all tests (attempt 0).all passed tests",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_SUMMARY_TEXT@1 passed test@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@all tests (attempt 0)@https://example.swarmingserver.appspot.com/task?id=0@@@"
     ]
   },
   {
@@ -2368,23 +2342,10 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_TEXT@1m 2s@@@",
-      "@@@STEP_LOG_LINE@summary.json@{@@@",
-      "@@@STEP_LOG_LINE@summary.json@  \"outputs\": {@@@",
-      "@@@STEP_LOG_LINE@summary.json@    \"goodbye-txt\": \"goodbye.txt\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@  }, @@@",
-      "@@@STEP_LOG_LINE@summary.json@  \"tests\": [@@@",
-      "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"benchmark.catapult_json\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"benchmark.catapult_json\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"PASS\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@    }@@@",
-      "@@@STEP_LOG_LINE@summary.json@  ]@@@",
-      "@@@STEP_LOG_LINE@summary.json@}@@@",
-      "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
-      "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@hello world!@@@",
       "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
+      "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
+      "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=0@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
     ]
@@ -2424,7 +2385,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/test_results/0/benchmark.catapult_json",
+      "[CLEANUP]/test_results/target/0/benchmark.catapult_json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2443,7 +2404,7 @@
       "/path/to/tmp/json",
       "copy",
       "output",
-      "[CLEANUP]/swarming_tmp_3/0/benchmark.catapult_json"
+      "[CLEANUP]/swarming_tmp_4/0/benchmark.catapult_json"
     ],
     "infra_step": true,
     "name": "save catapult output for benchmark.catapult_json",
@@ -2465,7 +2426,7 @@
       "/path/to/tmp/json",
       "copy",
       "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"name\": \"benchmark.catapult_json\", \"output_file\": \"benchmark.catapult_json\", \"result\": \"PASS\"}]}",
-      "[CLEANUP]/swarming_tmp_3/0/summary.json"
+      "[CLEANUP]/swarming_tmp_4/0/summary.json"
     ],
     "infra_step": true,
     "name": "upload all tests test results.write summary.json",
@@ -2524,7 +2485,7 @@
       "-m",
       "rsync",
       "-r",
-      "[CLEANUP]/swarming_tmp_3/0",
+      "[CLEANUP]/swarming_tmp_4/0",
       "gs://###fuchsia-build###/builds/led/user_example.com/abc123/all tests/0"
     ],
     "infra_step": true,
@@ -2542,14 +2503,14 @@
       "--json-output",
       "/path/to/tmp/json",
       "glob",
-      "[CLEANUP]/swarming_tmp_3/0",
+      "[CLEANUP]/swarming_tmp_4/0",
       "*.catapult_json"
     ],
     "infra_step": true,
     "name": "upload all tests test results.locate catapult files",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@glob@[CLEANUP]/swarming_tmp_3/0/benchmark.catapult_json@@@",
+      "@@@STEP_LOG_LINE@glob@[CLEANUP]/swarming_tmp_4/0/benchmark.catapult_json@@@",
       "@@@STEP_LOG_END@glob@@@"
     ]
   },
@@ -2605,7 +2566,7 @@
       "https://chromeperf.appspot.com",
       "-timeout",
       "60s",
-      "[CLEANUP]/swarming_tmp_3/0/benchmark.catapult_json"
+      "[CLEANUP]/swarming_tmp_4/0/benchmark.catapult_json"
     ],
     "infra_step": true,
     "name": "upload all tests test results.upload benchmark.catapult_json.catapult upload",

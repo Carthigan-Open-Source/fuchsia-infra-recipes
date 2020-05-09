@@ -89,8 +89,7 @@ class Task(swarming_retry_api.TriggeredTask):
   def __init__(self, api, name, zbi_test, qemu_kernel, checkout_root,
                gn_results, target_cpu, device_type, build_type, product,
                variants, **kwargs):
-    self._request = api.swarming.task_request().with_name(name)
-    super(Task, self).__init__(self._request, api, **kwargs)
+    super(Task, self).__init__(api=api, name=name, request=None, **kwargs)
     self._checkout_root = checkout_root
     self._gn_results = gn_results
 
@@ -201,9 +200,9 @@ class Task(swarming_retry_api.TriggeredTask):
         'test_environment_name': env_name,
         'variants': variants,
     }
-    self._request = self._request.with_tags(
+    request = api.swarming.task_request().with_name(self.name).with_tags(
         api.testing_requests.create_swarming_tags(tags))
-    self._request = self._request.with_slice(0, self._request[0].
+    self._request = request.with_slice(0, request[0].
         with_command(cmd).
         with_isolated(isolated_hash).
         with_dimensions(**dimensions).

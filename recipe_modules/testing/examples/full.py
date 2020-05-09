@@ -215,6 +215,57 @@ def GenTests(api):
                                            iteration=0),
       ])
   yield test(
+      'deprecated_test_device_no_pave',
+      properties={
+          'device_type': 'Intel NUC Kit NUC6i3SYK',
+          'pave': False,
+      },
+  )
+  yield test(
+      'deprecated_tests_test_failure',
+      expect_failure=True,  # Failure steps injected below.
+      steps=[
+          api.testing.task_retry_step_data([
+              api.swarming.task_result(
+                  id='0', name='all tests', outputs=['output.fs'])
+          ],
+                                           iteration=0),
+          api.testing.test_step_data(failure=True, iteration=0),
+      ])
+  yield test(
+      'deprecated_tests_no_resource',
+      expect_failure=True,  # Failure step injected below.
+      steps=[
+          api.testing.task_retry_step_data(
+              [
+                  api.swarming.task_result(
+                      id='0',
+                      name='all tests',
+                      state=api.swarming.TaskState.NO_RESOURCE,
+                  ),
+              ],
+              iteration=0,
+          ),
+      ])
+  yield test(
+      'deprecated_tests_kernel_panic',
+      expect_failure=True,  # Failure step injected below.
+      steps=[
+          api.testing.task_retry_step_data(
+              [
+                  api.swarming.task_result(
+                      id='0',
+                      name='all tests',
+                      state=api.swarming.TaskState.TIMED_OUT,
+                      output='ZIRCON KERNEL PANIC',
+                  ),
+              ],
+              iteration=0,
+          ),
+      ],
+  )
+  # Test case for generating test coverage
+  yield test(
       'upload_test_coverage',
       properties={
           'gcs_bucket': 'fuchsia-build',
@@ -248,32 +299,6 @@ def GenTests(api):
           shard_name=name, legacy_qemu='EMU' in name)
     step_data += api.testing.task_retry_step_data(results, iteration=iteration)
     return step_data
-
-  yield test(
-      'sharded_tooling_failure',
-      clear_default_steps=True,
-      expect_failure=True,  # Failure step injected below.
-      properties={'test_in_shards': True},
-      steps=[
-          api.testsharder.execute(
-              'load test shards',
-              shards=[
-                  api.testsharder.shard(
-                      name='Vim2',
-                      tests=[api.testsharder.test('test', os='linux')],
-                      dimensions=dict(device_type='Khadas Vim2 Max'),
-                  ),
-              ]),
-          api.testing.task_retry_step_data([
-              api.swarming.task_result(
-                  id='1',
-                  name='Vim2',
-                  failure=True,
-              ),
-          ],
-                                           iteration=0),
-      ],
-  )
 
   yield test(
       'sharded_kernel_panic',
@@ -547,8 +572,7 @@ def GenTests(api):
               ],
               iteration=0,
           ),
-          api.testing.test_step_data(
-              iteration=0, failure=True, shard_name='all tests'),
+          api.testing.test_step_data(iteration=0, failure=True),
       ]
   ) + (
       # One less than rerun_budget_secs. Should result in the

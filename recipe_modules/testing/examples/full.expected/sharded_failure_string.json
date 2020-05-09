@@ -1600,7 +1600,7 @@
     "name": "launch/collect.0.process results.Vim2.read serial_log.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@serial_log.txt@ASSERT FAILED@@@",
+      "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial_log.txt@@@"
     ]
   },
@@ -1628,13 +1628,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "launch/collect.0.process results.Vim2.check log infra_and_test_std_and_klog.txt",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
     "cmd": [
       "[START_DIR]/out/default/linux_x64/symbolize",
       "-llvm-symbolizer-restart-interval",
@@ -1656,13 +1649,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "launch/collect.0.process results.Vim2.check log syslog.txt",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
     "cmd": [
       "[START_DIR]/out/default/linux_x64/symbolize",
       "-llvm-symbolizer-restart-interval",
@@ -1678,7 +1664,7 @@
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.Vim2.symbolize serial_log.txt",
-    "stdin": "ASSERT FAILED",
+    "stdin": "extra log contents",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1689,7 +1675,28 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_SUMMARY_TEXT@found \"ASSERT FAILED\"@@@",
+      "@@@STEP_LOG_LINE@serial_log.txt@ASSERT FAILED@@@",
+      "@@@STEP_LOG_END@serial_log.txt@@@",
       "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/swarming_tmp_2/1/serial_log.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.Vim2.check log serial_log.txt.read",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@",
+      "@@@STEP_LOG_LINE@serial_log.txt@ASSERT FAILED@@@",
+      "@@@STEP_LOG_END@serial_log.txt@@@"
     ]
   },
   {
@@ -1704,7 +1711,7 @@
       "[CLEANUP]/test_results/1"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.Vim2.extract results",
+    "name": "launch/collect.0.process results.Vim2.extract",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1751,25 +1758,6 @@
     ]
   },
   {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/test_results/1/goodbye.txt",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.process results.Vim2.read goodbye.txt",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@goodbye.txt@output@@@",
-      "@@@STEP_LOG_END@goodbye.txt@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "launch/collect.0.process results.always pass",
     "~followup_annotations": [
@@ -1810,16 +1798,35 @@
       "@@@STEP_LOG_LINE@summary.json@  ]@@@",
       "@@@STEP_LOG_LINE@summary.json@}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
-      "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
       "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@hello world!@@@",
       "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
-      "@@@STEP_LOG_LINE@serial_log.txt@ASSERT FAILED@@@",
+      "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial_log.txt@@@",
+      "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
+      "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=1@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/test_results/1/goodbye.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.failed tasks.Vim2 (attempt 0).read goodbye.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@goodbye.txt@output@@@",
+      "@@@STEP_LOG_END@goodbye.txt@@@"
     ]
   },
   {
@@ -1887,14 +1894,14 @@
       "@@@STEP_LOG_LINE@summary.json@  ]@@@",
       "@@@STEP_LOG_LINE@summary.json@}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
-      "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
       "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@hello world!@@@",
       "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
-      "@@@STEP_LOG_LINE@serial_log.txt@ASSERT FAILED@@@",
+      "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial_log.txt@@@",
+      "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
+      "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=1@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@",
       "@@@STEP_FAILURE@@@"

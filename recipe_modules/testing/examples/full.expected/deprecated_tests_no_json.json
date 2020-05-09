@@ -1479,7 +1479,7 @@
       "-task-output-stdout",
       "json",
       "-output-dir",
-      "[CLEANUP]/swarming_tmp_2",
+      "[CLEANUP]/swarming_tmp_3",
       "-verbose",
       "-eager",
       "0"
@@ -1523,13 +1523,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "launch/collect.0.process results.all tests",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
     "cmd": [
       "[START_DIR]/out/default/linux_x64/symbolize",
       "-llvm-symbolizer-restart-interval",
@@ -1546,17 +1539,17 @@
       "[CLEANUP]/all tests-0-symbolizer-output.json"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.all tests.symbolize infra_and_test_std_and_klog.txt",
+    "name": "launch/collect.0.process results.symbolize infra_and_test_std_and_klog.txt",
     "stdin": "hello world!",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.process results.all tests.check log infra_and_test_std_and_klog.txt",
+    "name": "launch/collect.0.process results.task results",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1569,26 +1562,26 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/test_results/0"
+      "[CLEANUP]/test_results/target/0"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.all tests.create test results dir",
+    "name": "launch/collect.0.process results.create test results dir",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
     "cmd": [
       "[START_DIR]/out/default.zircon/host-linux-x64/minfs",
-      "[CLEANUP]/swarming_tmp_2/0/output.fs",
+      "[CLEANUP]/swarming_tmp_3/0/output.fs",
       "cp",
       "::",
-      "[CLEANUP]/test_results/0"
+      "[CLEANUP]/test_results/target/0"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.all tests.extract results",
+    "name": "launch/collect.0.process results.extract results",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1599,12 +1592,12 @@
       "--json-output",
       "/path/to/tmp/json",
       "remove",
-      "[CLEANUP]/swarming_tmp_2/0/output.fs"
+      "[CLEANUP]/swarming_tmp_3/0/output.fs"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.all tests.remove output.fs",
+    "name": "launch/collect.0.process results.remove output.fs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1615,12 +1608,12 @@
       "--json-output",
       "/path/to/tmp/json",
       "listdir",
-      "[CLEANUP]/test_results/0"
+      "[CLEANUP]/test_results/target/0"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.all tests.get extracted files",
+    "name": "launch/collect.0.process results.get extracted files",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_END@listdir@@@"
     ]
   },
@@ -1635,28 +1628,8 @@
     "cmd": [],
     "name": "launch/collect.0.failed tasks",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.0.failed tasks.all tests (attempt 0)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_TEXT@1m 2s@@@",
-      "@@@STEP_SUMMARY_TEXT@Test summary JSON not found@@@",
-      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@hello world!@@@",
-      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
-      "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=0@@@",
-      "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.0.failed tasks.all tests (attempt 0).all passed tests",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_SUMMARY_TEXT@0 passed tests@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@all tests (attempt 0)@https://example.swarmingserver.appspot.com/task?id=0@@@"
     ]
   },
   {
@@ -1764,7 +1737,7 @@
       "-m",
       "rsync",
       "-r",
-      "[CLEANUP]/swarming_tmp_2/0",
+      "[CLEANUP]/swarming_tmp_3/0",
       "gs://fuchsia_infra/builds/8945511751514863184/all tests/0"
     ],
     "infra_step": true,

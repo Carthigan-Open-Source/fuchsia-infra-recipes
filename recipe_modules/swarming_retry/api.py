@@ -209,8 +209,8 @@ class Task(object):
 
 class TriggeredTask(Task):
 
-  def __init__(self, request, api, **kwargs):
-    super(TriggeredTask, self).__init__(api, request.name, **kwargs)
+  def __init__(self, request, *args, **kwargs):
+    super(TriggeredTask, self).__init__(*args, **kwargs)
     self._request = request
 
   def launch(self):
@@ -432,21 +432,20 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
     if complete_tasks:
       with self.m.step.nest('process results', status='last'):
         for task in complete_tasks:
-          with self.m.step.nest(task.attempts[-1].result.name):
-            try:
-              task.process_result()
-            except recipe_api.StepFailure as e:
-              error_step = self.m.step('exception', None)
-              error_step.presentation.step_summary_text = str(e)
-              error_step.presentation.logs['exception'] = (
-                  traceback.format_exc().splitlines())
-              task.attempts[-1].failure_reason = (
-                  'exception during result processing')
+          try:
+            task.process_result()
+          except recipe_api.StepFailure as e:
+            error_step = self.m.step('exception', None)
+            error_step.presentation.step_summary_text = str(e)
+            error_step.presentation.logs['exception'] = (
+                traceback.format_exc().splitlines())
+            task.attempts[-1].failure_reason = (
+                'exception during result processing')
 
-            if task.success:
-              passed_tasks.append(task)
-            else:
-              failed_tasks.append(task)
+          if task.success:
+            passed_tasks.append(task)
+          else:
+            failed_tasks.append(task)
 
         # Add passing step at end so parent step always passes (since
         # parent step has status='last'). Any errors will be shown when

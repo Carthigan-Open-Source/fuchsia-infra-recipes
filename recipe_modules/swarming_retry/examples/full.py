@@ -137,7 +137,7 @@ class TriggeredTask(swarming_retry_api.TriggeredTask):
     request = api.swarming.task_request().with_name(name)
     request = request.with_slice(0, request[0].with_dimensions(**dimensions))
 
-    super(TriggeredTask, self).__init__(request, api, **kwargs)
+    super(TriggeredTask, self).__init__(request, api=api, name=name, **kwargs)
 
 
 # pylint: disable=invalid-name

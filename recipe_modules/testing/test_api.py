@@ -20,8 +20,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
            expect_failure=False,
            properties=None,
            status=None,
-           steps=(),
-           shard_name='all tests'):  # pragma: no cover
+           steps=()):  # pragma: no cover
     """Returns a test case appropriate for yielding from GenTests().
 
     Provides default property values for the common cases.
@@ -49,14 +48,14 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
     # Add implicit steps.
     extra_steps = []
     if not clear_default_steps:
-      on_device = properties.get('device_type', 'QEMU') != 'QEMU'
-
       # Don't add these if the test is expected to raise an exception;
       # the recipes engine will complain that these steps aren't consumed.
+      on_device = properties.get('device_type', 'QEMU') != 'QEMU'
+
       if not expect_failure:
-        task_result = self.task_result(on_device, shard_name=shard_name)
+        task_result = self.task_result(on_device)
         extra_steps.append(self.task_retry_step_data([task_result]))
-        extra_steps.append(self.test_step_data(shard_name=shard_name))
+        extra_steps.append(self.test_step_data())
 
     # Assemble the return value.
     if status is None:
@@ -79,11 +78,11 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
       ret += s
     return ret
 
-  def task_result(self, on_device, shard_name='all tests'):
+  def task_result(self, on_device):
     outputs = ['out/path/to/test_output_file.txt', 'serial_log.txt'
               ] if on_device else ['output.fs']
     task_result = self.m.swarming.task_result(
-        id='0', name=shard_name, outputs=outputs)
+        id='0', name='all tests', outputs=outputs)
     # needed for checking serial log
     task_result['output_dir'] = 'output_dir'
     return task_result
@@ -138,7 +137,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
   def task_retry_log_data(self, iteration, task_name, log_name, log_contents):
     return self.step_data(
         'launch/collect.{iteration}.process results.{task_name}.'
-        'read {log_name}'.format(**locals()),
+        'check log {log_name}.read'.format(**locals()),
         self.m.file.read_text(log_contents))
 
   # pylint: enable=unused-argument
