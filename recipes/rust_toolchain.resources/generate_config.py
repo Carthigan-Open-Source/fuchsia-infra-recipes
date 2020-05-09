@@ -136,6 +136,7 @@ def generate_env(args):
         '-C link-arg=-L%s/lib' %
         path.join(args.sdk_dir, 'arch', gn_arch, 'sysroot'),
         '-C link-arg=-L%s' % path.join(args.sdk_dir, 'arch', gn_arch, 'lib'),
+        '-C panic=abort',
     ])
 
   target_sysroots = {
