@@ -881,6 +881,20 @@
   },
   {
     "cmd": [],
+    "name": "launch/collect.0.process results.recipes-cq:fuchsia/try/fuchsia-arm64-debug",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect.0.process results.recipes-cq:fuchsia/try/fuchsia-x64-debug",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "launch/collect.0.process results.always pass",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"

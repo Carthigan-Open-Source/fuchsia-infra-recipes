@@ -32,6 +32,9 @@ _PRIVATE_KEY_PATH = 'private_key'
 CATALYST_CIPD_REVISION = 'git_revision:12ba48e4eea05053e01e834502042a8c710bdc99'
 GCSPROXY_CIPD_REVISION = 'git_revision:0cc1113899f4b755d22fe878723270fb24e65af7'
 
+SERIAL_LOG_NAME = 'serial_log.txt'
+SYSLOG_NAME = 'syslog.txt'
+
 
 class _TaskRequester(object):
   """Creates requests for swarming tasks that run tests."""
@@ -155,17 +158,16 @@ class _TaskRequester(object):
 
       # In the emulator case, serial is redirected to stdio.
       if not is_emu_type:
-        botanist_cmd.extend(
-            ['-serial-log', self._api.testing_requests.SERIAL_LOG_NAME])
-        outputs.append(self._api.testing_requests.SERIAL_LOG_NAME)
+        botanist_cmd.extend(['-serial-log', SERIAL_LOG_NAME])
+        outputs.append(SERIAL_LOG_NAME)
 
       if self._pave:
         botanist_cmd.extend([
-          '-syslog', self._api.testing_requests.SYSLOG_NAME,
+          '-syslog', SYSLOG_NAME,
            '-repo', self._api.artifacts.package_repo_url(host=gcsproxy_host),
           '-blobs', self._api.artifacts.package_blob_url(host=gcsproxy_host),
         ]) # yapf: disable
-        outputs.append(self._api.testing_requests.SYSLOG_NAME)
+        outputs.append(SYSLOG_NAME)
 
         if is_emu_type:
           botanist_cmd.extend(['-ssh', _PRIVATE_KEY_PATH])
@@ -342,8 +344,7 @@ class _TaskRequester(object):
 class TestingRequestsApi(recipe_api.RecipeApi):
   """APIs for constructing Swarming task requests to test Fuchsia."""
 
-  SERIAL_LOG_NAME = 'serial_log.txt'
-  SYSLOG_NAME = 'syslog.txt'
+  SERIAL_LOG_NAME = SERIAL_LOG_NAME
   TEST_RESULTS_MINFS_NAME = 'output.fs'
   TEST_RESULTS_DIR_NAME = 'out'
 
@@ -680,7 +681,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
       '-images', image_manifest,
       '-results-dir', self.results_dir_on_target,
       '-out-dir', self.TEST_RESULTS_DIR_NAME,
-      '-serial-log', self.SERIAL_LOG_NAME,
+      '-serial-log', SERIAL_LOG_NAME,
     ]) # yapf: disable
 
     if not pave:
@@ -730,7 +731,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
       with_expiration_secs(swarming_expiration_timeout_secs).
       with_io_timeout_secs(swarming_io_timeout_secs).
       with_execution_timeout_secs(timeout_secs).
-      with_outputs([self.TEST_RESULTS_DIR_NAME, self.SERIAL_LOG_NAME]).
+      with_outputs([self.TEST_RESULTS_DIR_NAME, SERIAL_LOG_NAME]).
       with_cipd_ensure_file(ensure_file)
     )) #yapf: disable
 

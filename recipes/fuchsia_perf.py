@@ -293,7 +293,8 @@ def GenTests(api):
           api.testing.test_step_data(
               legacy_qemu=not on_device,
               output_dir_contents=output_dir_contents,
-              tests_json=tests_json))
+              tests_json=tests_json,
+              shard_name='all tests'))
     kwargs['steps'] = extra_steps + kwargs.get('steps', [])
     return api.fuchsia.test(*args, **kwargs)
 
@@ -349,7 +350,8 @@ def GenTests(api):
       ),
       steps=[
           buildbucket_get_response,
-          api.testing.test_step_data(failure=True, tests_json=tests_json),
+          api.testing.test_step_data(
+              failure=True, tests_json=tests_json, shard_name='all tests'),
       ],
   )
 

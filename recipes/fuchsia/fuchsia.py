@@ -344,19 +344,18 @@ def GenTests(api):
     )
 
   def test_step_data(test_in_shards=True, id='610'):
+    shard_name = 'QEMU'
     if test_in_shards:
-      shard_name = 'QEMU'
       legacy_qemu = False
       outputs = ['out/path/to/output/file']
     else:
-      shard_name = None
       legacy_qemu = True
       outputs = ['output.fs']
     return download_step_data(legacy_qemu) + (
         api.testing.task_retry_step_data([
             api.swarming.task_result(
                 id=id,
-                name='QEMU',
+                name=shard_name,
                 outputs=outputs,
             ),
         ]) + api.testing.test_step_data(
