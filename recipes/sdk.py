@@ -8,8 +8,8 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
     'fuchsia/build',
-    'fuchsia/buildbucket_util',
     'fuchsia/checkout',
+    'fuchsia/display_util',
     'fuchsia/fuchsia',
     'fuchsia/git',
     'fuchsia/gsutil',
@@ -17,9 +17,9 @@ DEPS = [
     'fuchsia/jiri',
     'fuchsia/macos_sdk',
     'fuchsia/release',
-    'fuchsia/tar',
     'fuchsia/sso',
     'fuchsia/subbuild',
+    'fuchsia/tar',
     'fuchsia/upload',
     'recipe_engine/buildbucket',
     'recipe_engine/context',
@@ -76,7 +76,10 @@ PROPERTIES = {
     'is_release_version':
         Property(
             kind=bool,
-            help='If input is a release version, publish the SDK and its companion images.',
+            help='''
+              If input is a release version, publish the SDK and its
+                companion images.
+            ''',
             default=False),
     'ref_settings':
         Property(
@@ -222,7 +225,7 @@ def RunSteps(api, manifest, remote, gcs_bucket, sdk_name, cipd_root,
 
   sdk_build_protos = [b.build_proto for b in sdk_builds.itervalues()]
   # Display SDK builds status and show failures on UI, if any.
-  api.buildbucket_util.display_builds(
+  api.display_util.display_builds(
       step_name='display SDK subbuilds',
       builds=sdk_build_protos,
       raise_on_failure=True)
@@ -332,7 +335,7 @@ def RunSteps(api, manifest, remote, gcs_bucket, sdk_name, cipd_root,
           presentation=presentation)
 
     # Display SDK builds status and show failures on UI, if any.
-    api.buildbucket_util.display_builds(
+    api.display_util.display_builds(
         step_name='display image subbuilds',
         builds=[b.build_proto for b in image_builds.itervalues()],
         raise_on_failure=True,

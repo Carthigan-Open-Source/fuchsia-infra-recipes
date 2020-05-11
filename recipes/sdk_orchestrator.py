@@ -36,6 +36,7 @@ from recipe_engine.recipe_api import Property
 DEPS = [
     'fuchsia/build_input_resolver',
     'fuchsia/buildbucket_util',
+    'fuchsia/display_util',
     'fuchsia/gitiles',
     'recipe_engine/buildbucket',
     'recipe_engine/properties',
@@ -88,7 +89,7 @@ def RunSteps(api, subbuilders, companion_images, sdk_id):
   archive_subbuilds = api.buildbucket.collect_builds(
       build_ids=[subbuild.id for subbuild in archive_subbuilds],
       step_name='collect archive subbuilds')
-  api.buildbucket_util.display_builds(
+  api.display_util.display_builds(
       step_name='display archive subbuilds',
       builds=archive_subbuilds.values(),
       raise_on_failure=True)

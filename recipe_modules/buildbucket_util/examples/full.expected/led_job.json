@@ -100,42 +100,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "display builds"
-  },
-  {
-    "cmd": [],
-    "name": "display builds.",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@987654321098765432@https://cr-buildbucket.appspot.com/build/987654321098765432@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "display builds. (2)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@112233445566778899@https://cr-buildbucket.appspot.com/build/112233445566778899@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "display builds. (3)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@199887766554433221@https://cr-buildbucket.appspot.com/build/199887766554433221@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "display builds. (4)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@123456789012345678@https://cr-buildbucket.appspot.com/build/123456789012345678@@@"
-    ]
-  },
-  {
     "cmd": [
       "bb",
       "ls",

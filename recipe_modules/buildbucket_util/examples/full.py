@@ -21,11 +21,6 @@ def RunSteps(api):
       112233445566778899,
       199887766554433221,
   ])
-  api.buildbucket_util.display_builds(
-      step_name='display builds',
-      builds=builds.values(),
-      raise_on_failure=True,
-  )
   build = builds.values()[0]
   api.buildbucket_util.last_build(
       build.builder.project,
@@ -51,49 +46,3 @@ def GenTests(api):
           'led_run_id': 'led/user_example.com/abc123'
       },
   }))
-
-  yield (
-      api.status_check.test(
-          'mixed_with_infra_failures', status='infra_failure') +
-      # Exercise all status colors.
-      # Purple failures prioritized over red failures.
-      api.buildbucket.simulated_collect_output([
-          api.buildbucket.ci_build_message(
-              build_id=123456789012345678,
-              status='SUCCESS',
-          ),
-          api.buildbucket.ci_build_message(
-              build_id=987654321098765432,
-              status='INFRA_FAILURE',
-          ),
-          api.buildbucket.ci_build_message(
-              build_id=112233445566778899,
-              status='FAILURE',
-          ),
-          api.buildbucket.ci_build_message(
-              build_id=199887766554433221,
-              status='SCHEDULED',
-          ),
-      ]))
-
-  yield (
-      api.status_check.test('mixed_without_infra_failures', status='failure') +
-      # With just red failures, raise red.
-      api.buildbucket.simulated_collect_output([
-          api.buildbucket.ci_build_message(
-              build_id=123456789012345678,
-              status='SUCCESS',
-          ),
-          api.buildbucket.ci_build_message(
-              build_id=987654321098765432,
-              status='FAILURE',
-          ),
-          api.buildbucket.ci_build_message(
-              build_id=112233445566778899,
-              status='FAILURE',
-          ),
-          api.buildbucket.ci_build_message(
-              build_id=199887766554433221,
-              status='SCHEDULED',
-          ),
-      ]))

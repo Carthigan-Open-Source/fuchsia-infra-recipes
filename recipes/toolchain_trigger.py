@@ -9,8 +9,8 @@ from PB.go.chromium.org.luci.buildbucket.proto import rpc as rpc_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 
 DEPS = [
+    'fuchsia/display_util',
     'fuchsia/status_check',
-    'fuchsia/buildbucket_util',
     'recipe_engine/buildbucket',
     'recipe_engine/json',
     'recipe_engine/properties',
@@ -77,7 +77,7 @@ def RunSteps(api, builders, triggers, bucket, interval, timeout,
       timeout=timeout,
       step_name='schedule builders',
   )
-  api.buildbucket_util.display_builds(
+  api.display_util.display_builds(
       step_name='display builds', builds=build_results, raise_on_failure=True)
 
   properties = {}
