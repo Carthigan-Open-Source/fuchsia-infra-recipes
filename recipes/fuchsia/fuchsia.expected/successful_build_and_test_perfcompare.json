@@ -1034,123 +1034,6 @@
     ]
   },
   {
-    "cmd": [
-      "[CLEANUP]/test-orchestration-inputs_tmp_2/covargs",
-      "-level",
-      "debug",
-      "-json-output",
-      "[CLEANUP]/covargs_tmp_5/covargs-output.json",
-      "-output-dir",
-      "[CLEANUP]/coverage",
-      "-llvm-profdata",
-      "[CLEANUP]/test-orchestration-inputs_tmp_2/llvm_profdata",
-      "-llvm-cov",
-      "[CLEANUP]/test-orchestration-inputs_tmp_2/llvm_cov",
-      "-symbol-server",
-      "gs://gcs-bucket/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-save-temps",
-      "[CLEANUP]/covargs_tmp_5",
-      "-report-dir",
-      "[CLEANUP]/metadata",
-      "-base",
-      "/b/s/w/ir/k/fuchsia",
-      "-summary",
-      "[CLEANUP]/test_results/610/summary.json",
-      "-symbolize-dump",
-      "[CLEANUP]/QEMU-0-symbolizer-output.json"
-    ],
-    "name": "covargs",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@json.output[covargs-output.json] (read error)@JSON file was missing or unreadable:@@@",
-      "@@@STEP_LOG_LINE@json.output[covargs-output.json] (read error)@  [CLEANUP]/covargs_tmp_5/covargs-output.json@@@",
-      "@@@STEP_LOG_END@json.output[covargs-output.json] (read error)@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CACHE]/isolated_client/isolated",
-      "archive",
-      "-verbose",
-      "-isolate-server",
-      "https://example.isolateserver.appspot.com",
-      "-namespace",
-      "default-gzip",
-      "-dump-hash",
-      "/path/to/tmp/",
-      "-dirs",
-      "[CLEANUP]/covargs_tmp_5:."
-    ],
-    "infra_step": true,
-    "name": "isolate",
-    "~followup_annotations": [
-      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[START_DIR]/cipd/gsutil/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "-o",
-      "GSUtil:parallel_process_count=8",
-      "-o",
-      "GSUtil:parallel_thread_count=1",
-      "-m",
-      "rsync",
-      "-r",
-      "-j",
-      "html",
-      "[CLEANUP]/coverage",
-      "gs://gcs-bucket/builds/8945511751514863184/coverage"
-    ],
-    "infra_step": true,
-    "name": "upload coverage",
-    "~followup_annotations": [
-      "@@@STEP_LINK@gsutil.rsync@https://console.cloud.google.com/storage/browser/gcs-bucket/builds/8945511751514863184/coverage@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "coverage report",
-    "~followup_annotations": [
-      "@@@STEP_LINK@index.html@https://storage.googleapis.com/gcs-bucket/builds/8945511751514863184/coverage/index.html@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[START_DIR]/cipd/gsutil/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "-o",
-      "GSUtil:parallel_process_count=8",
-      "-o",
-      "GSUtil:parallel_thread_count=1",
-      "-m",
-      "rsync",
-      "-r",
-      "[CLEANUP]/metadata",
-      "gs://code-coverage-data/postsubmit/fuchsia.googlesource.com/fuchsia/2d72510e447ab60a9728aeea2362d8be2cbd7789/ci/builder/8945511751514863184/metadata"
-    ],
-    "infra_step": true,
-    "name": "upload report",
-    "~followup_annotations": [
-      "@@@STEP_LINK@gsutil.rsync@https://console.cloud.google.com/storage/browser/code-coverage-data/postsubmit/fuchsia.googlesource.com/fuchsia/2d72510e447ab60a9728aeea2362d8be2cbd7789/ci/builder/8945511751514863184/metadata@@@",
-      "@@@SET_BUILD_PROPERTY@coverage_gs_bucket@\"code-coverage-data\"@@@",
-      "@@@SET_BUILD_PROPERTY@coverage_is_presubmit@false@@@",
-      "@@@SET_BUILD_PROPERTY@coverage_metadata_gs_path@\"postsubmit/fuchsia.googlesource.com/fuchsia/2d72510e447ab60a9728aeea2362d8be2cbd7789/ci/builder/8945511751514863184/metadata\"@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "test without CL"
   },
@@ -1224,7 +1107,7 @@
       "-task-output-stdout",
       "json",
       "-output-dir",
-      "[CLEANUP]/swarming_tmp_6",
+      "[CLEANUP]/swarming_tmp_5",
       "-verbose",
       "-eager",
       "611"
@@ -1312,7 +1195,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/swarming_tmp_6/611/out",
+      "[CLEANUP]/swarming_tmp_5/611/out",
       "[CLEANUP]/test_results/611"
     ],
     "infra_step": true,
@@ -1543,7 +1426,7 @@
       "/path/to/tmp/json",
       "copy",
       "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"name\": \"hello\", \"output_file\": \"hello.out\", \"result\": \"PASS\"}, {\"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"name\": \"goodbye\", \"output_file\": \"goodbye.out\", \"result\": \"PASS\"}]}",
-      "[CLEANUP]/swarming_tmp_6/611/summary.json"
+      "[CLEANUP]/swarming_tmp_5/611/summary.json"
     ],
     "infra_step": true,
     "name": "test without CL.upload test results.upload QEMU test results.write summary.json",
@@ -1565,7 +1448,7 @@
       "-m",
       "rsync",
       "-r",
-      "[CLEANUP]/swarming_tmp_6/611",
+      "[CLEANUP]/swarming_tmp_5/611",
       "gs://gcs-bucket/builds/8945511751514863184/QEMU/611"
     ],
     "infra_step": true,
@@ -1573,128 +1456,6 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LINK@QEMU/611@https://console.cloud.google.com/storage/browser/gcs-bucket/builds/8945511751514863184/QEMU/611@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CLEANUP]/test-orchestration-inputs_tmp_3/covargs",
-      "-level",
-      "debug",
-      "-json-output",
-      "[CLEANUP]/covargs_tmp_7/covargs-output.json",
-      "-output-dir",
-      "[CLEANUP]/coverage",
-      "-llvm-profdata",
-      "[CLEANUP]/test-orchestration-inputs_tmp_3/llvm_profdata",
-      "-llvm-cov",
-      "[CLEANUP]/test-orchestration-inputs_tmp_3/llvm_cov",
-      "-symbol-server",
-      "gs://gcs-bucket/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-save-temps",
-      "[CLEANUP]/covargs_tmp_7",
-      "-report-dir",
-      "[CLEANUP]/metadata",
-      "-base",
-      "/b/s/w/ir/k/fuchsia",
-      "-summary",
-      "[CLEANUP]/test_results/611/summary.json",
-      "-symbolize-dump",
-      "[CLEANUP]/QEMU-0-symbolizer-output.json"
-    ],
-    "name": "test without CL.covargs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output[covargs-output.json] (read error)@JSON file was missing or unreadable:@@@",
-      "@@@STEP_LOG_LINE@json.output[covargs-output.json] (read error)@  [CLEANUP]/covargs_tmp_7/covargs-output.json@@@",
-      "@@@STEP_LOG_END@json.output[covargs-output.json] (read error)@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CACHE]/isolated_client/isolated",
-      "archive",
-      "-verbose",
-      "-isolate-server",
-      "https://example.isolateserver.appspot.com",
-      "-namespace",
-      "default-gzip",
-      "-dump-hash",
-      "/path/to/tmp/",
-      "-dirs",
-      "[CLEANUP]/covargs_tmp_7:."
-    ],
-    "infra_step": true,
-    "name": "test without CL.isolate",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[START_DIR]/cipd/gsutil/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "-o",
-      "GSUtil:parallel_process_count=8",
-      "-o",
-      "GSUtil:parallel_thread_count=1",
-      "-m",
-      "rsync",
-      "-r",
-      "-j",
-      "html",
-      "[CLEANUP]/coverage",
-      "gs://gcs-bucket/builds/8945511751514863184/coverage"
-    ],
-    "infra_step": true,
-    "name": "test without CL.upload coverage",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@gsutil.rsync@https://console.cloud.google.com/storage/browser/gcs-bucket/builds/8945511751514863184/coverage@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "test without CL.coverage report",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@index.html@https://storage.googleapis.com/gcs-bucket/builds/8945511751514863184/coverage/index.html@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[START_DIR]/cipd/gsutil/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "-o",
-      "GSUtil:parallel_process_count=8",
-      "-o",
-      "GSUtil:parallel_thread_count=1",
-      "-m",
-      "rsync",
-      "-r",
-      "[CLEANUP]/metadata",
-      "gs://code-coverage-data/postsubmit/fuchsia.googlesource.com/fuchsia/2d72510e447ab60a9728aeea2362d8be2cbd7789/ci/builder/8945511751514863184/metadata"
-    ],
-    "infra_step": true,
-    "name": "test without CL.upload report",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@gsutil.rsync@https://console.cloud.google.com/storage/browser/code-coverage-data/postsubmit/fuchsia.googlesource.com/fuchsia/2d72510e447ab60a9728aeea2362d8be2cbd7789/ci/builder/8945511751514863184/metadata@@@",
-      "@@@SET_BUILD_PROPERTY@coverage_gs_bucket@\"code-coverage-data\"@@@",
-      "@@@SET_BUILD_PROPERTY@coverage_is_presubmit@false@@@",
-      "@@@SET_BUILD_PROPERTY@coverage_metadata_gs_path@\"postsubmit/fuchsia.googlesource.com/fuchsia/2d72510e447ab60a9728aeea2362d8be2cbd7789/ci/builder/8945511751514863184/metadata\"@@@"
     ]
   },
   {
@@ -1755,7 +1516,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copytree",
-      "[CLEANUP]/swarming_tmp_6/611",
+      "[CLEANUP]/swarming_tmp_5/611",
       "[CLEANUP]/perf_dataset/without_cl/by_boot/boot000000"
     ],
     "infra_step": true,

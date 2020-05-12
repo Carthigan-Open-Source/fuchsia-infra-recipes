@@ -241,26 +241,6 @@ def run_test_steps(api, orchestration_inputs, spec, runs_per_shard):
       # Consumed by the google3 results uploader and the coverage recipe.
       presentation.properties['test-swarming-task-ids'] = swarming_task_ids
 
-    # TODO(fxb/9847): Remove once coverage builder is handling this.
-    if 'profile' in spec.build.variants:
-      summary_files = []
-      symbolizer_output_files = []
-      for result in all_results:
-        # TODO(fxb/27336): coverage is only supported for tests on Fuchsia.
-        if result.from_fuchsia:
-          summary_files.append(
-              result.results_dir.join(api.testing.TEST_SUMMARY_JSON))
-          symbolizer_output_files.append(result.symbolizer_json_output)
-      api.testing.process_coverage(
-          covargs_path=orchestration_inputs.covargs,
-          summary_files=summary_files,
-          symbolizer_output_files=symbolizer_output_files,
-          debug_symbol_url=api.artifacts.debug_symbol_url(),
-          llvm_profdata=orchestration_inputs.llvm_profdata,
-          llvm_cov=orchestration_inputs.llvm_cov,
-          gcs_bucket=spec.gcs_bucket,
-      )
-
   # Raise test failures
   with api.step.defer_results():
     api.testing.raise_failures()
