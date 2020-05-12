@@ -18,6 +18,8 @@ import attr
 from recipe_engine import recipe_api
 
 
+# TODO(fxbug.dev/51896): The recipes shouldn't know the schema of tests.json.
+# They should pass the JSON objects straight through with no deserialization.
 class Test(object):
   """Represents a test defined within the Fuchsia project.
 

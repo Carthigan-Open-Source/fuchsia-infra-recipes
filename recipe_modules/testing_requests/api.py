@@ -802,6 +802,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
     is_emu_type = shard and self.m.emu.is_emulator_type(shard.device_type)
 
     if shard:
+      # TODO(fxbug.dev/51896): testsharder takes care of adding `test.path` to
+      # the shard deps now. Delete this for loop after 2019/05/31.
       for test in shard.tests:
         if test.os in ['linux', 'mac']:
           register_link(test.path)
