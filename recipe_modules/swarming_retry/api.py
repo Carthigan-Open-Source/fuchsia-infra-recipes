@@ -201,6 +201,14 @@ class Task(object):
   def increase_priority(self, step=1):  # pragma: no cover
     assert False, 'Subclasses must define increase_priority() method.'
 
+  def should_increase_priority(self):
+    return (
+        # If no prior attempts, increasing priority is premature.
+        self.attempts and
+        # If retrying until deadline instead of success, increasing priority
+        # doesn't make sense.
+        not self._launch_deadline_time)
+
   @property
   def result(self):
     assert self.attempts
@@ -351,7 +359,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
     for task in tasks:
       task_name = '%s (attempt %d)' % (task.name, len(task.attempts))
       with self.m.step.nest(task_name) as presentation:
-        if task.attempts:  # Are there previous attempts?
+        if task.should_increase_priority():
           task.increase_priority()
         attempt = task.launch()
         assert attempt.task_id not in self._tasks_by_id
