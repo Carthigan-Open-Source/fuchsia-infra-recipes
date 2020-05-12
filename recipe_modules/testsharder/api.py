@@ -18,74 +18,38 @@ import attr
 from recipe_engine import recipe_api
 
 
-def assert_list_of_strings(_, __, lst):
-  assert all(isinstance(item, basestring) for item in lst)
-
-
-@attr.s(frozen=True)
 class Test(object):
   """Represents a test defined within the Fuchsia project.
 
     Args:
-      name (str): The name of the test.
-      label (str): The GN label for the test target.
       os (str): The OS on which the test is intended to run.
-      package_url (str): The package URL for the test. This field only makes
-        sense for Fuchsia tests.
-      path (str): The path to the test. If unset, `command` must be set.
-      command (list(str)): The command used to invoke the test.
+      path (str): The path to the test. Only makes sense for Linux and Mac
+        tests.
       deps (list(str)): The runtime dependencies of the test given as
         relative paths within the build directory. This field only makes sense
-        for Linux and Mac tests.
-      runs (int): The number of time to run the test.
+        for Linux and Mac tests, and does not get passed through.
+      other_fields (dict): Fields not used by the recipes that will be passed
+        straight through.
   """
 
-  name = attr.ib(validator=attr.validators.instance_of(basestring))
-  os = attr.ib(validator=attr.validators.in_(('fuchsia', 'linux', 'mac')))
-  # TODO(olivernewman): make label required
-  label = attr.ib('', validator=attr.validators.instance_of(basestring))
-  package_url = attr.ib('', validator=attr.validators.instance_of(basestring))
-  path = attr.ib('', validator=attr.validators.instance_of(basestring))
-  command = attr.ib(factory=list, validator=assert_list_of_strings)
-  deps = attr.ib(factory=list, validator=assert_list_of_strings)
-  runs = attr.ib(1, type=int)
+  def __init__(self, os, path='', deps=(), **other_fields):
+    self.os = os
+    self.path = path
+    self.deps = deps
+    self._other_fields = other_fields
 
   @classmethod
   def from_jsonish(cls, jsond):
-    """Creates a new Test from a JSON-compatible dict."""
-    # TODO(olivernewman): We have to accept install_path and deps_file for
-    # backwards compatibility. Revert change
-    # Ibe606b6e62aad751cd2b43ab4df758d984dc34b7 after backwards compatibility
-    # is no longer needed.
-    deprecated_fields = {
-        'install_path': 'path',
-        'deps_file': 'deps',
-    }
-    for old_field, new_field in deprecated_fields.items():
-      if old_field in jsond:
-        jsond[new_field] = jsond.pop(old_field)
-    valid_kwargs = attr.fields_dict(cls)
-    kwargs = {k: v for k, v in jsond.items() if k in valid_kwargs}
-    return cls(**kwargs)
+    return cls(**jsond)
 
   def render_to_jsonish(self):
     """Returns a JSON-compatible dict representing the Test.
 
     The format follows the format of testsharder.Test found here:
-    https://fuchsia.googlesource.com/fuchsia/+/master/tools/integration/testsharder/test_spec.go
+    https://fuchsia.googlesource.com/fuchsia/+/master/tools/integration/testsharder/test.go
     """
-    ret = {
-        'name': self.name,
-        'label': self.label,
-        'os': self.os,
-        'path': self.path,
-        'install_path': self.path,  # TODO(olivernewman): Delete
-        'runs': self.runs,
-    }
-    if self.command:
-      ret['command'] = self.command
-    if self.package_url:
-      ret['package_url'] = self.package_url
+    ret = {'os': self.os, 'path': self.path}
+    ret.update(self._other_fields)
     return ret
 
 
