@@ -19,7 +19,6 @@ class TestsharderTestApi(recipe_test_api.RecipeTestApi):
         'name': name,
         'os': os,
         'label': '//path/to/%s:%s(//toolchain)' % (name, name),
-        'deps': ['path/to/a/runtime/dep'],
     }
     if os == 'fuchsia':
       package_url = 'fuchsia-pkg://fuchsia.com/%s' % name

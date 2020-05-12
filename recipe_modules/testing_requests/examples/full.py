@@ -115,13 +115,16 @@ def RunSteps(api, build_artifact_hash, device_type, pave, test_in_shards,
     assert len(task_requests) == 1
   else:
     shards = (api.testsharder.Shard(
-        'NAME', (api.testsharder.Test(
-            name='TEST',
-            label='//path/to/test:test(//toolchain)',
-            os='linux',
-            path='/path/to/test',
-            deps=['/path/to/dep'],
-        ),),
+        'NAME',
+        tests=[
+            api.testsharder.Test(
+                name='TEST',
+                label='//path/to/test:test(//toolchain)',
+                os='linux',
+                path='/path/to/test',
+            )
+        ],
+        deps=['path/to/a/dep'],
         dimensions={'device_type': device_type},
         netboot=not pave,
         service_account='foo@bar.com'),)

@@ -473,7 +473,6 @@ def GenTests(api):
   yield api.build.test(
       'extract_build_artifacts',
       properties=dict(extract_artifacts=True),
-      test_deps=['some.dep'],
   ) + download_orchestration_inputs
   yield api.build.test(
       'extract_build_artifacts_with_images',

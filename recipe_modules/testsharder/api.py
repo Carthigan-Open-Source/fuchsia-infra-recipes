@@ -25,17 +25,13 @@ class Test(object):
       os (str): The OS on which the test is intended to run.
       path (str): The path to the test. Only makes sense for Linux and Mac
         tests.
-      deps (list(str)): The runtime dependencies of the test given as
-        relative paths within the build directory. This field only makes sense
-        for Linux and Mac tests, and does not get passed through.
       other_fields (dict): Fields not used by the recipes that will be passed
         straight through.
   """
 
-  def __init__(self, os, path='', deps=(), **other_fields):
+  def __init__(self, os, path='', **other_fields):
     self.os = os
     self.path = path
-    self.deps = deps
     self._other_fields = other_fields
 
   @classmethod
@@ -99,16 +95,7 @@ class Shard(object):
       self._dimensions[k] = str(v)
     self._service_account = service_account
     self._netboot = netboot
-
-    # TODO(fxbug.dev/10411): over the course of this bug, the testsharder will
-    # be refactored to have deps as a top-level field in the shard json.
-    # This synthesizes that for a soft transition; after it is completed, just
-    # set self._deps as deps.
-    aggregated_deps = set(deps)
-    if not deps:
-      for test in tests:
-        aggregated_deps.update(test.deps)
-    self._deps = tuple(aggregated_deps)
+    self._deps = tuple(deps)
 
   @property
   def name(self):
