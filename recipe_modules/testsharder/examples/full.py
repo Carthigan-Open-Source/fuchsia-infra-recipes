@@ -160,7 +160,7 @@ def multiplier_unittests(api):
 
 def GenTests(api):
 
-  def step_data(name='shard test specs', multiply=False, stdout=None):
+  def step_data(name='shard test specs', multiply=False, **kwargs):
     shards = [
         api.testsharder.shard(
             name='QEMU',
@@ -196,11 +196,13 @@ def GenTests(api):
               dimensions=dict(os='Linux'),
           ),
       ]
-    return (
-        api.testsharder.execute(step_name=name, shards=shards, stdout=stdout) +
-        api.properties(**properties))
+    return (api.testsharder.execute(step_name=name, shards=shards, **kwargs) +
+            api.properties(**properties))
 
-  yield (api.status_check.test('basic') + step_data(stdout='success'))
+  yield (api.status_check.test('basic') + step_data())
 
   yield (api.status_check.test('shard_with_multiplied_tests') +
          step_data(multiply=True))
+
+  yield (api.status_check.test('failure', status='failure') + step_data(
+      multiply=True, stdout=api.raw_io.output_text('failed'), retcode=1))

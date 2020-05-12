@@ -252,10 +252,10 @@ class TestsharderApi(recipe_api.RecipeApi):
       cmd += ['-tag', tag]
     if mode:
       cmd += ['-mode', mode]
-    try:
-      step = self.m.step(step_name, cmd, stdout=self.m.raw_io.output_text())
-    finally:
-      self.m.step.active_result.presentation.step_summary_text = self.m.step.active_result.stdout
+    step = self.m.step(
+        step_name, cmd, stdout=self.m.raw_io.output_text(), ok_ret=(0, 1))
+    if step.retcode > 0:
+      raise self.m.step.StepFailure(step.stdout)
     return [Shard.from_jsonish(shard) for shard in step.json.output]
 
   def extract_multipliers(self, commit_message):
