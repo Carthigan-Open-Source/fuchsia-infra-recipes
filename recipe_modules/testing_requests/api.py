@@ -235,16 +235,11 @@ class _TaskRequester(object):
     )
 
     env_name = '%s-%s' % (shard.device_type or shard.os, build_results.target)
-    shard_hash = hashlib.sha256(
-        self._api.json.dumps(
-            shard.render_to_jsonish(), sort_keys=True,
-            separators=(',', ':'))).hexdigest()
     tags = {
         'board': build_results.board,
         'build_type': build_results.build_type,
         'product': build_results.product,
         'role': 'tester',
-        'shard_version': shard_hash,
         'task_name': shard.name,
         'test_environment_name': env_name,
         'variants': list(build_results.variants),
