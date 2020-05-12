@@ -30,15 +30,18 @@ class TestsharderTestApi(recipe_test_api.RecipeTestApi):
     kwargs.update(original_kwargs)
     return Test(**kwargs)
 
-  def execute(self, step_name, shards, **kwargs):
+  def execute(self, step_name, shards, stdout=None):
     """Mocks the result from a call to execute.
 
     Args:
       step_name (str): The name of the step to mock.
       shards (seq[Shard]): A sequence of Shard objects that will be mocked in
         as the result for an execute call.
-      kwargs (dict): Passed through to `step_data()`.
+      stdout (str): The mock stdout of testsharder.
     """
+    kwargs = {}
+    if stdout:
+      kwargs['stdout'] = self.m.raw_io.output_text(stdout)
     return self.step_data(
         step_name,
         self.m.json.output([shard.render_to_jsonish() for shard in shards]),
