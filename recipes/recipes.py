@@ -21,6 +21,7 @@ DEPS = [
     'recipe_engine/file',
     'recipe_engine/path',
     'recipe_engine/properties',
+    'recipe_engine/step',
 ]
 
 PROPERTIES = {
@@ -61,10 +62,11 @@ def RunSteps(api, project, manifest, remote, unittest_only):
 
   recipes_path = api.path['start_dir'].join('infra', 'recipes')
 
-  # TODO(olivernewman): Stop whitelisting pipes after it's no longer used by
-  # gcc_toolchain.
-  api.recipe_testing.run_lint(recipes_path, whitelist=r'^pipes$')
-  api.recipe_testing.run_unit_tests(recipes_path)
+  with api.step.defer_results():
+    # TODO(olivernewman): Stop whitelisting pipes after it's no longer used by
+    # gcc_toolchain.
+    api.recipe_testing.run_lint(recipes_path, whitelist=r'^pipes$')
+    api.recipe_testing.run_unit_tests(recipes_path)
 
   if not unittest_only:
     # TODO(olivernewman): This is an awful hack to get recipes CQ working while
