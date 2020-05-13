@@ -220,6 +220,8 @@ def GenTests(api):  # pylint: disable=invalid-name
           test_api.failed_task('fail', 301),
       ], iteration=1) +
 
+      # `fail` task failed max times so remaining long tasks should only be run
+      # once.
       test_api.collect_data([
           test_api.incomplete_task('pass_long', 400),
           test_api.incomplete_task('flake_long', 500),
@@ -238,18 +240,7 @@ def GenTests(api):  # pylint: disable=invalid-name
 
       test_api.collect_data([
           test_api.failed_task('fail_long', 600),
-      ], iteration=6) +
-
-      test_api.collect_data([], iteration=7) +
-      test_api.collect_data([], iteration=8) +
-
-      test_api.collect_data([
-          test_api.passed_task('flake_long', 501),
-      ], iteration=9) +
-
-      test_api.collect_data([
-          test_api.failed_task('fail_long', 601),
-      ], iteration=10)
+      ], iteration=6)
   )  # yapf: disable
 
   yield (
@@ -323,31 +314,6 @@ def GenTests(api):  # pylint: disable=invalid-name
       test_api.collect_data([test_api.passed_task('task', 102)], iteration=2) +
       test_api.collect_data([test_api.passed_task('task', 103)], iteration=3) +
       test_api.collect_data([test_api.passed_task('task', 104)], iteration=4)
-  )  # yapf: disable
-
-  yield (
-      api.status_check.test(
-          'last_task_max_attempts_high_mixed', status='failure') +
-      api.properties(full=True, task_type='raising', max_attempts=1,
-                     last_task_max_attempts=5) +
-
-      # Names are misleading for this test. Sorry.
-      test_api.collect_data([
-          test_api.failed_task('pass', 100),
-          test_api.failed_task('flake', 200),
-          test_api.failed_task('fail', 300),
-          test_api.failed_task('pass_long', 400),
-          test_api.failed_task('flake_long', 500),
-          test_api.failed_task('fail_long', 600),
-      ], iteration=0) +
-      test_api.collect_data(
-          [test_api.failed_task('fail_long', 601)], iteration=1) +
-      test_api.collect_data(
-          [test_api.failed_task('fail_long', 602)], iteration=2) +
-      test_api.collect_data(
-          [test_api.failed_task('fail_long', 603)], iteration=3) +
-      test_api.collect_data(
-          [test_api.failed_task('fail_long', 604)], iteration=4)
   )  # yapf: disable
 
   yield (api.status_check.test('launch_deadline_time') +

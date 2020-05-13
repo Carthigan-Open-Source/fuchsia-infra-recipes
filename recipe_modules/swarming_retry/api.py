@@ -479,15 +479,18 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
           list_step_presentation.links[name] = task.attempts[-1].task_ui_link
       summary.append(summary_entry('incomplete', incomplete_tasks))
 
-    to_be_relaunched = [x for x in tasks if x.should_launch()]
+    to_be_relaunched = [task for task in tasks if task.should_launch()]
 
     failed_after_max_attempts = [
-        x for x in tasks
-        if (not x.success and
-            not x.in_progress and
-            len(x.attempts) >= x.max_attempts)
+        task for task in tasks
+        if (not task.success and
+            not task.in_progress and
+            len(task.attempts) >= task.max_attempts)
     ]  # yapf: disable
     if failed_after_max_attempts:
+      # Disable retries since the build will fail anyway.
+      for task in tasks:
+        task.max_attempts = 1
       summary.append(
           summary_entry('failed after max attempts', failed_after_max_attempts))
 
