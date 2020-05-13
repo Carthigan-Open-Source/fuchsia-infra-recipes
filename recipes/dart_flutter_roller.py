@@ -472,8 +472,7 @@ def GenTests(api):
       debug_symbol_gcs_paths=[['foo-bucket', ''], ['bar-bucket', 'baz']]) +
          flutter_check_data + flutter_log_data + dart_sdk_check_data +
          third_party_dart_pkg_check_data + noop_edit('dart sdk') +
-         noop_edit('third-party dart packages') +
-         api.auto_roller.success_step_data())
+         noop_edit('third-party dart packages') + api.auto_roller.success())
 
   yield (api.test('cannot find dart version') +
          api.properties(revision='abc123') + flutter_check_data +
@@ -484,12 +483,12 @@ def GenTests(api):
          api.properties(revision='abc123') + flutter_check_data +
          flutter_log_data + dart_sdk_check_data + dart_sdk_log_data +
          third_party_dart_pkg_check_data + third_party_dart_pkg_log_data +
-         api.auto_roller.success_step_data())
+         api.auto_roller.success())
 
   yield (api.test('no revision') + flutter_check_data + flutter_log_data +
          dart_sdk_check_data + dart_sdk_log_data +
          third_party_dart_pkg_check_data + third_party_dart_pkg_log_data +
-         api.auto_roller.success_step_data() +
+         api.auto_roller.success() +
          api.buildbucket.ci_build(revision='321abc'))
 
   yield (api.test('with debug symbols') + api.properties(
@@ -497,5 +496,4 @@ def GenTests(api):
       debug_symbol_gcs_paths=[['foo-bucket', ''], ['bar-bucket', 'baz']]) +
          flutter_check_data + flutter_log_data + dart_sdk_check_data +
          third_party_dart_pkg_check_data + noop_edit('dart sdk') +
-         noop_edit('third-party dart packages') +
-         api.auto_roller.success_step_data())
+         noop_edit('third-party dart packages') + api.auto_roller.success())

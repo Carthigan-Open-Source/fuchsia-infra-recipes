@@ -521,7 +521,7 @@ def GenTests(api):
       + cipd_describe('pkgA', instance_id='A2', tags=['version:2'])
       + cipd_describe('pkgB', instance_id='B2', tags=['version:2'])
       + cipd_describe('pkgC', instance_id='C2', tags=['version:2', 'version:1'])
-      + api.auto_roller.success_step_data()
+      + api.auto_roller.success()
       + api.buildbucket.ci_build(builder='chromium-roller')
   )
 
@@ -547,7 +547,7 @@ def GenTests(api):
       + cipd_search_and_describe('pkgB', tag='version:1', instance_id='201', backtracked=True)
 
       # We succeed in finding such instances, so there should be a roll.
-      + api.auto_roller.success_step_data()
+      + api.auto_roller.success()
       + api.buildbucket.ci_build(builder='tools-roller')
   )
 
@@ -568,7 +568,7 @@ def GenTests(api):
       + cipd_describe('pkgC', instance_id='C2', tags=['version:2'])
       + cipd_search_and_describe('pkgC', tag='version:1', instance_id='C1')
 
-      + api.auto_roller.success_step_data()
+      + api.auto_roller.success()
       + api.buildbucket.ci_build(builder='tools-roller')
   )
 
@@ -579,7 +579,7 @@ def GenTests(api):
       + cipd_describe('pkgA', instance_id='A2', tags=['version:1'])
       + cipd_describe('pkgB', instance_id='B2', tags=['version:1'])
       + cipd_describe('pkgC', instance_id='C1', tags=['version:1'])
-      + api.auto_roller.success_step_data()
+      + api.auto_roller.success()
       + api.buildbucket.ci_build(builder='tools-roller')
   )
 
@@ -647,7 +647,7 @@ def GenTests(api):
       + platform_pkg_properties
       + cipd_describe('pkgM/${platform}', instance_id='M1', tags=['git_revision:a'])
       + cipd_describe('pkgN/${platform}', instance_id='N1', tags=['git_revision:a'])
-      + api.auto_roller.success_step_data()
+      + api.auto_roller.success()
       + api.buildbucket.ci_build(builder='tools-roller')
   )
 
@@ -657,7 +657,7 @@ def GenTests(api):
       + cipd_describe('pkgM/${platform}', instance_id='M1', tags=['git_revision:a'])
       + cipd_describe('pkgN/${platform}', instance_id='N1', tags=['git_revision:a'])
       + api.step_data('jiri resolve', api.raw_io.stream_output(''))
-      + api.auto_roller.success_step_data()
+      + api.auto_roller.success()
       + api.buildbucket.ci_build(builder='tools-roller')
   )
 
@@ -689,7 +689,7 @@ def GenTests(api):
       + fetch_debug_symbols('pkgA')
       + fetch_debug_symbols('pkgB')
       + fetch_debug_symbols('pkgC')
-      + api.auto_roller.success_step_data()
+      + api.auto_roller.success()
       + api.buildbucket.ci_build(builder='chromium-roller')
   )
 
@@ -700,7 +700,7 @@ def GenTests(api):
       + cipd_describe('pkgA', instance_id='A2', tags=['version:2'])
       + cipd_describe('pkgB', instance_id='B2', tags=['version:2'])
       + cipd_describe('pkgC', instance_id='C2', tags=['version:2', 'version:1'])
-      + api.auto_roller.success_step_data()
+      + api.auto_roller.dry_run_success()
       + api.buildbucket.ci_build(builder='chromium-dryrun-roller')
   )
   # yapf: enable

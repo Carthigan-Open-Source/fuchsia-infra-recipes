@@ -272,7 +272,6 @@ def RunSteps(api, project, manifests, locks, orchestrator_ref, owners,
   # Update fuchsia's third-party dart packages, not to be confused with
   # the previous updating of dart's own third-party packages.
   manifest_repo = api.path['start_dir'].join('integration')
-  manifest_path = manifest_repo.join('fuchsia', 'topaz', 'topaz')
   with api.step.nest('third-party dart packages'):
     checkout_root = api.path['start_dir']
     rolled_hash = api.dart_util.update_3p_packages(checkout_root=checkout_root)
@@ -447,10 +446,10 @@ def GenTests(api):
                     api.file.read_json(json_content=package_versions)) +
       api.step_data('jiri package (2)',
                     api.jiri.package(jiri_flutter_package_test_data_no_match)) +
-      api.auto_roller.success_step_data() + api.buildbucket.build(
+      api.buildbucket.build(
           api.buildbucket.ci_build_message(builder='flutter-dependents-roller'))
-      + api.auto_roller.success_step_data(
-          name='third-party dart packages.check for completion.check if done (0)'
+      + api.auto_roller.dry_run_success(
+          name='third-party dart packages.check for completion.check if done ({})'
       ))
 
   # Validate the build and upload debug symbols path.
@@ -465,8 +464,8 @@ def GenTests(api):
                     api.file.read_json(json_content=package_versions)) +
       api.step_data('jiri package (2)',
                     api.jiri.package(jiri_flutter_package_test_data_no_match)) +
-      api.auto_roller.success_step_data() + api.buildbucket.build(
+      api.auto_roller.success() + api.buildbucket.build(
           api.buildbucket.ci_build_message(builder='flutter-dependents-roller'))
-      + api.auto_roller.success_step_data(
+      + api.auto_roller.success(
           name='third-party dart packages.check for completion.check if done (0)'
       ))

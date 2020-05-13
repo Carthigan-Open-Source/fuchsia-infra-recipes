@@ -474,7 +474,7 @@ def RunSteps(api, project, manifest, remote, roll_type, import_in, import_from,
 def GenTests(api):
   # Mock step data intended to be substituted as the result of the first check
   # during polling. It indicates a success, and should end polling.
-  success_step_data = api.auto_roller.success_step_data()
+  success_step_data = api.auto_roller.success()
 
   # Test when the incoming revision is missing.
   yield (api.test('missing_revision') +
@@ -677,7 +677,7 @@ def GenTests(api):
                      revision='fc4dc762688d2263b254208f444f5c0a4b91bc07',
                      dry_run=True) +
       api.gitiles.log('log', 'A', add_change_id=True) +
-      api.auto_roller.dry_run_step_data() +
+      api.auto_roller.dry_run_success() +
       api.jiri.read_manifest_element(api,
           manifest='manifest/garnet',
           element_name='zircon',
@@ -768,7 +768,7 @@ def GenTests(api):
           monorail_cipd_package='fuchsia/monorail',
           tree_closure_bug_components=['TreeClosure']) +
       api.gitiles.log('log', 'A', add_change_id=True) +
-      api.auto_roller.failure_step_data() +
+      api.auto_roller.failure() +
       api.jiri.read_manifest_element(api,
           manifest='manifest/garnet',
           element_name='zircon',
@@ -789,7 +789,7 @@ def GenTests(api):
                      tree_status_host='fuchsia-stem-status.appspot.com',
                      tree_status_password='pa$$w0rd') +
       api.gitiles.log('log', 'A', add_change_id=True) +
-      api.auto_roller.failure_step_data() +
+      api.auto_roller.failure() +
       api.jiri.read_manifest_element(api,
           manifest='manifest/garnet',
           element_name='zircon',

@@ -27,6 +27,5 @@ def RunSteps(api):
 
 
 def GenTests(api):
-  yield api.test('default') + api.auto_roller.dry_run_step_data(
-  ) + api.auto_roller.success_step_data(
-      name='check for completion (2).check if done (0)')
+  yield api.test('default') + api.auto_roller.dry_run_success(
+  ) + api.auto_roller.success(name='check for completion (2).check if done (0)')

@@ -56,4 +56,4 @@ def RunSteps(api, remote, commit_untracked_files, script, dry_run):
 def GenTests(api):
   yield (api.test('basic') + api.properties(
       remote='https://fuchsia.googlesource.com/samples',
-      script='example/script.sh') + api.auto_roller.success_step_data())
+      script='example/script.sh') + api.auto_roller.success())

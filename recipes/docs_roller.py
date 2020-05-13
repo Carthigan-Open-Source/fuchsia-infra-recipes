@@ -174,7 +174,7 @@ def RunSteps(api, manifest, remote, packages, run_gndoc, do_zircon):
 
 
 def GenTests(api):
-  roller_success = api.auto_roller.success_step_data()
+  roller_success = api.auto_roller.success()
 
   def properties(project):
     return api.properties(

@@ -321,7 +321,7 @@ def GenTests(api):
       api.step_data('jiri project', api.jiri.project(project_test_data)) +
       api.step_data('read versions',
                     api.file.read_json(json_content=deps_satisfied)) +
-      api.auto_roller.success_step_data() + api.buildbucket.build(
+      api.auto_roller.success() + api.buildbucket.build(
           api.buildbucket.ci_build_message(builder='flutter-dependent-roller')))
 
   default_properties = api.properties(**properties)
@@ -337,7 +337,7 @@ def GenTests(api):
       api.step_data('jiri project', api.jiri.project(project_test_data)) +
       api.step_data('read versions',
                     api.file.read_json(json_content=deps_satisfied)) +
-      api.auto_roller.dry_run_step_data() + api.buildbucket.build(
+      api.auto_roller.dry_run_success() + api.buildbucket.build(
           api.buildbucket.ci_build_message(builder='flutter-dependent-roller')))
   project_test_data_not_satisfied = [{
       'name': 'dart/sdk',
