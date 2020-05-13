@@ -62,12 +62,9 @@ BUILD_RESULTS_JSON = 'build_results.json'
 CHECKOUT_AUTHORIZED_KEY = '.ssh/authorized_keys'
 CHECKOUT_PRIVATE_KEY = '.ssh/pkey'
 
-# The name of the environment variable that contains the path to a public key
-# used to sign release builds. Only set on release builders.
-RELEASE_PUBKEY_PATH = 'RELEASE_PUBKEY_PATH'
-
-# The default path to the public key.
-DEFAULT_PUBKEY_PATH = '/etc/release_keys/release_key_pub.pem'
+# The path to a public key used to sign release builds. Only set on release
+# builders.
+RELEASE_PUBKEY_PATH = '/etc/release_keys/release_key_pub.pem'
 
 # The name of the public key file uploaded in release builds.
 RELEASE_PUBKEY_FILENAME = 'publickey.pem'
@@ -1092,6 +1089,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       # Try and sign the build archive. If the we are on a release build and the
       # signing script returns a signature, add it to the metadata and
       # upload the public key for verification.
+      # TODO(fxb/51162): Remove once this is no longer used.
       if is_release_version and name == 'archive':
         signature = self._try_sign_archive(path)
         if signature:
@@ -1101,11 +1099,10 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           }
 
           # Upload the public key to GCS.
-          # Note that we should never actually use the DEFAULT_PUBKEY_PATH here,
-          # because a signature should only be generated in the presence of the
-          # RELEASE_PUBKEY_PATH environment variable.
+          # Note that RELEASE_PUBKEY_PATH should always exist because a
+          # signature should only be generated if RELEASE_PUBKEY_PATH exists.
           self.m.upload.file_to_gcs(
-              source=os.getenv(RELEASE_PUBKEY_PATH, DEFAULT_PUBKEY_PATH),
+              source=RELEASE_PUBKEY_PATH,
               bucket=gcs_bucket,
               subpath=RELEASE_PUBKEY_FILENAME,
               namespace=build_id,
