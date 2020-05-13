@@ -1,9 +1,7 @@
 # Copyright 2018 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
-"""Recipe for checking docs are properly formatted.
-Requires topaz source to be present in the manifest.
-"""
+"""Recipe for checking docs are properly formatted."""
 
 from recipe_engine.recipe_api import Property
 
@@ -14,7 +12,6 @@ DEPS = [
     'recipe_engine/context',
     'recipe_engine/file',
     'recipe_engine/path',
-    'recipe_engine/platform',
     'recipe_engine/properties',
     'recipe_engine/step',
 ]
@@ -28,24 +25,24 @@ PROPERTIES = {
 
 
 def RunSteps(api, remote, manifest):
-  checkout_root_dir = api.path['start_dir']
+  checkout_root = api.path['start_dir'].join('fuchsia')
   checkout = api.checkout.fuchsia_with_options(
-      path=checkout_root_dir,
+      path=checkout_root,
       build=api.buildbucket.build,
       manifest=manifest,
       remote=remote,
   )
 
-  fuchsia_build_dir = checkout_root_dir.join('out', 'default')
-  doc_checker_output_path = 'host_x64/dart-tools/doc_checker'
+  fuchsia_build_dir = checkout.root_dir.join('out', 'default')
+  doc_checker_output_path = 'dart-tools/doc-checker'
   with api.step.nest('build'):
     gn_results = api.build.gen(
-        checkout_root=checkout_root_dir,
+        checkout_root=checkout.root_dir,
         fuchsia_build_dir=fuchsia_build_dir,
         # Target doesn't matter since it's a host-side target
         target='x64',
         build_type='debug',
-        packages=['//topaz/packages/tools:doc_checker'],
+        packages=['//tools/doc_checker'],
         # Product doesn't matter; bringup.gni is faster that core.gni
         product='products/bringup.gni',
     )
@@ -64,12 +61,12 @@ def RunSteps(api, remote, manifest):
 
 def GenTests(api):
   yield (api.test('default_ci') + api.buildbucket.ci_build(
-      git_repo='https://fuchsia.googlesource.com/topaz') + api.properties(
+      git_repo='https://fuchsia.googlesource.com/fuchsia') + api.properties(
           manifest='fuchsia',
           remote='https://fuchsia.googlesource.com/manifest',
       ))
   yield (api.test('default_cq') + api.buildbucket.try_build(
-      git_repo='https://fuchsia.googlesource.com/topaz') + api.properties(
+      git_repo='https://fuchsia.googlesource.com/fuchsia') + api.properties(
           manifest='fuchsia',
           remote='https://fuchsia.googlesource.com/manifest',
       ))

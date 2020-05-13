@@ -51,7 +51,7 @@
       "-rewrite-sso-to-https=true",
       "-cache",
       "[CACHE]/git",
-      "[START_DIR]"
+      "[START_DIR]/fuchsia"
     ],
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
@@ -106,7 +106,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"topaz~123456\", \"params\": {\"o\": [\"ALL_REVISIONS\"]}}",
+      "{\"change_id\": \"fuchsia~123456\", \"params\": {\"o\": [\"ALL_REVISIONS\"]}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -147,6 +147,7 @@
       "fuchsia",
       "https://fuchsia.googlesource.com/manifest"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -168,6 +169,7 @@
       "-run-hooks=false",
       "-fetch-packages=false"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -188,10 +190,11 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-project",
-      "topaz",
+      "fuchsia",
       "-rebase=true",
       "refs/changes/00/100/7"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -211,6 +214,7 @@
       "-attempts=3",
       "-local-manifest=true"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -230,6 +234,7 @@
       "-attempts=3",
       "-local-manifest=true"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -248,6 +253,7 @@
       "-j=16",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -277,6 +283,7 @@
       "-j=16",
       "[CLEANUP]/jiri.snapshot"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -298,6 +305,7 @@
       "[CLEANUP]/jiri.snapshot",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.read snapshot",
     "~followup_annotations": [
@@ -350,12 +358,13 @@
   },
   {
     "cmd": [
-      "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
+      "[START_DIR]/fuchsia/prebuilt/third_party/gn/linux-x64/gn",
       "gen",
-      "[START_DIR]/out/default",
+      "[START_DIR]/fuchsia/out/default",
       "--check",
-      "--args=import(\"//products/bringup.gni\")  base_package_labels+=[\"//topaz/packages/tools:doc_checker\"] goma_dir=\"[CACHE]/goma/client\" is_debug=true target_cpu=\"x64\" test_durations_file=\"integration/infra/test_durations/builder.json\" use_goma=true"
+      "--args=import(\"//products/bringup.gni\")  base_package_labels+=[\"//tools/doc_checker\"] goma_dir=\"[CACHE]/goma/client\" is_debug=true target_cpu=\"x64\" test_durations_file=\"integration/infra/test_durations/builder.json\" use_goma=true"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "build.gn gen",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -366,9 +375,10 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/default/zircon.json",
+      "[START_DIR]/fuchsia/out/default/zircon.json",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "build.read zircon ninja instructions",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -387,7 +397,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/default/tool_paths.json",
+      "[START_DIR]/fuchsia/out/default/tool_paths.json",
       "/path/to/tmp/json"
     ],
     "name": "build.read tool_paths manifest",
@@ -1623,12 +1633,12 @@
       "--failure_output",
       "/path/to/tmp/",
       "--",
-      "[START_DIR]/prebuilt/third_party/ninja/linux_x64/ninja",
+      "[START_DIR]/fuchsia/prebuilt/third_party/ninja/linux_x64/ninja",
       "-C",
-      "[START_DIR]/out/default",
+      "[START_DIR]/fuchsia/out/default",
       "-j",
       "80",
-      "host_x64/dart-tools/doc_checker"
+      "dart-tools/doc-checker"
     ],
     "name": "build.ninja.fuchsia",
     "~followup_annotations": [
@@ -1808,9 +1818,10 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/host_x64/dart-tools/doc_checker",
+      "[START_DIR]/fuchsia/out/default/dart-tools/doc-checker",
       "--local-links-only"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "doc_check"
   },
   {
