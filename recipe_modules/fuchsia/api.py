@@ -50,8 +50,9 @@ class FuchsiaApi(recipe_api.RecipeApi):
 
       presentation.logs['textproto'] = text_format.MessageToString(spec).split(
           '\n')
-      # The artifacts tool relies on this output property.
+      # The artifacts tool relies on these output properties.
       # This design has been fragile. Please don't add more dependencies on any
       # additional output properties.
       presentation.properties['gcs_bucket'] = spec.gcs_bucket
+      presentation.properties['artifact_gcs_bucket'] = spec.artifact_gcs_bucket
       return spec, spec_revision
