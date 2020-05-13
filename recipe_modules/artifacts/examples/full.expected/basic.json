@@ -1981,8 +1981,6 @@
       "fuchsia-artifacts",
       "-uuid",
       "8945511751514863184",
-      "-pkey",
-      "/etc/release_keys/release_key.pem",
       "[START_DIR]/out/default/default"
     ],
     "infra_step": true,
