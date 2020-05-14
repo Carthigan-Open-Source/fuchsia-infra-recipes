@@ -137,6 +137,7 @@ def generate_env(args):
         path.join(args.sdk_dir, 'arch', gn_arch, 'sysroot'),
         '-C link-arg=-L%s' % path.join(args.sdk_dir, 'arch', gn_arch, 'lib'),
         '-C panic=abort',
+        '-C force-unwind-tables=yes',
     ])
 
   target_sysroots = {
