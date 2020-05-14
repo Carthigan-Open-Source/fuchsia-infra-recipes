@@ -195,6 +195,8 @@ class Task(swarming_retry_api.TriggeredTask):
     tags = {
         'board': target_cpu,
         'build_type': build_type,
+        'buildbucket_bucket': api.buildbucket.build.builder.bucket,
+        'buildbucket_builder': api.buildbucket.build.builder.builder,
         'product': product,
         'role': 'tester',
         'task_name': self.name,

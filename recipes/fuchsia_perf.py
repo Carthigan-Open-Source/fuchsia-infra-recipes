@@ -201,6 +201,7 @@ def RunSteps(api, manifest, remote, target, build_type, packages, variants,
   api.artifacts.uuid = api.buildbucket_util.id
   task_requests = api.testing_requests.deprecated_task_requests(
       build,
+      api.buildbucket.build,
       test_cmds,
       device_type,
       test_pool,

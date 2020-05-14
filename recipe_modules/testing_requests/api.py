@@ -238,6 +238,8 @@ class _TaskRequester(object):
     tags = {
         'board': build_results.board,
         'build_type': build_results.build_type,
+        'buildbucket_bucket': self._buildbucket_build.builder.bucket,
+        'buildbucket_builder': self._buildbucket_build.builder.builder,
         'product': build_results.product,
         'role': 'tester',
         'task_name': shard.name,
@@ -424,6 +426,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
 
   def deprecated_task_requests(self,
                                build_results,
+                               buildbucket_build,
                                test_cmds,
                                device_type,
                                pool,
@@ -473,6 +476,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
       task = self._construct_legacy_qemu_task_request(
           task_name='all tests',
           build_results=build_results,
+          buildbucket_build=buildbucket_build,
           pool=pool,
           timeout_secs=timeout_secs,
           swarming_expiration_timeout_secs=swarming_expiration_timeout_secs,
@@ -486,6 +490,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
           task_name='all tests',
           device_type=device_type,
           build_results=build_results,
+          buildbucket_build=buildbucket_build,
           pool=pool,
           pave=pave,
           timeout_secs=timeout_secs,
@@ -508,8 +513,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
     """The directory on target to which target test results will be written."""
     return '/tmp/infra-test-output'
 
-  def _construct_legacy_qemu_task_request(self, task_name, build_results, pool,
-                                          timeout_secs,
+  def _construct_legacy_qemu_task_request(self, task_name, build_results,
+                                          buildbucket_build, pool, timeout_secs,
                                           swarming_expiration_timeout_secs,
                                           swarming_io_timeout_secs, qemu_type,
                                           service_account, zircon_args):
@@ -597,6 +602,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
     tags = {
         'board': build_results.board,
         'build_type': build_results.build_type,
+        'buildbucket_bucket': buildbucket_build.builder.bucket,
+        'buildbucket_builder': buildbucket_build.builder.builder,
         'product': build_results.product,
         'role': 'tester',
         'task_name': task_name,
@@ -621,7 +628,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
     )) #yapf: disable
 
   def _construct_device_task_request(self, task_name, device_type,
-                                     build_results, pool, pave, timeout_secs,
+                                     build_results, buildbucket_build, pool,
+                                     pave, timeout_secs,
                                      swarming_expiration_timeout_secs,
                                      swarming_io_timeout_secs, service_account,
                                      zircon_args):
@@ -709,6 +717,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
     tags = {
         'board': build_results.board,
         'build_type': build_results.build_type,
+        'buildbucket_bucket': buildbucket_build.builder.bucket,
+        'buildbucket_builder': buildbucket_build.builder.builder,
         'product': build_results.product,
         'role': 'tester',
         'task_name': task_name,

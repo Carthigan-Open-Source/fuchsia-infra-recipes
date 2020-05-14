@@ -136,6 +136,7 @@ def RunSteps(api, gcs_bucket, device_type, pave, test_in_shards,
   else:
     task_requests = api.testing_requests.deprecated_task_requests(
         build_results,
+        api.buildbucket.build,
         api.testing_requests.deprecated_test_cmds(test_spec),
         test_spec.device_type,
         test_spec.pool,

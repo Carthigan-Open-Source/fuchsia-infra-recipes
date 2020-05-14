@@ -288,6 +288,7 @@ def run_build_steps(api, spec, parent_id, upload_namespace, checkout, bb_input,
     else:
       task_requests = api.testing_requests.deprecated_task_requests(
           build,
+          buildbucket_build,
           api.testing_requests.deprecated_test_cmds(spec.test),
           spec.test.device_type,
           spec.test.pool,

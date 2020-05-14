@@ -104,6 +104,7 @@ def RunSteps(api, build_artifact_hash, device_type, pave, test_in_shards,
   if deprecated:
     task_requests = api.testing_requests.deprecated_task_requests(
         build_results,
+        api.buildbucket.build,
         api.testing_requests.deprecated_test_cmds(test_spec),
         test_spec.device_type,
         test_spec.pool,
