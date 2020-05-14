@@ -10,6 +10,7 @@ DEPS = [
     'fuchsia/jiri',
     'fuchsia/git',
     'fuchsia/gitiles',
+    'fuchsia/status_check',
     'recipe_engine/json',
     'recipe_engine/path',
     'recipe_engine/properties',
@@ -96,164 +97,210 @@ def GenTests(api):
 
   # yapf: disable
   # Test a successful roll of zircon into garnet w/ manifest update.
-  yield (api.test('zircon-manifest-update') + api.properties(
-      project='garnet',
-      remote='https://fuchsia.googlesource.com/garnet',
-      poll_interval_secs=0.001,
-      poll_timeout_secs=0.1) +
-         api.auto_roller.success() +
-         mock_manifest_data + mock_log_data)
+  yield (
+      api.status_check.test('zircon-manifest-update')
+      + api.properties(
+          project='garnet',
+          remote='https://fuchsia.googlesource.com/garnet',
+          poll_interval_secs=0.001,
+          poll_timeout_secs=0.1)
+      + api.auto_roller.success()
+      + mock_manifest_data
+      + mock_log_data)
 
   # Test a successful roll of zircon into garnet w/ no-op manifest update.
-  yield (api.test('zircon-no-manifest-update') + api.properties(
-      project='garnet',
-      remote='https://fuchsia.googlesource.com/garnet',
-      poll_interval_secs=0.001,
-      poll_timeout_secs=0.1) +
-         api.auto_roller.success() +
-         mock_manifest_data + noop_edit)
+  yield (
+      api.status_check.test('zircon-no-manifest-update')
+      + api.properties(
+          project='garnet',
+          remote='https://fuchsia.googlesource.com/garnet',
+          poll_interval_secs=0.001,
+          poll_timeout_secs=0.1)
+      + api.auto_roller.success()
+      + mock_manifest_data
+      + noop_edit)
 
   # Test a successful roll of zircon into garnet w/ no-op package update.
-  yield (api.test('no-package-update') + api.properties(
-      project='garnet',
-      remote='https://fuchsia.googlesource.com/garnet',
-      poll_interval_secs=0.001,
-      poll_timeout_secs=0.1) +
-         api.auto_roller.success() +
-         mock_manifest_data + mock_log_data + noop_package_edit)
+  yield (
+      api.status_check.test('no-package-update')
+      + api.properties(
+          project='garnet',
+          remote='https://fuchsia.googlesource.com/garnet',
+          poll_interval_secs=0.001,
+          poll_timeout_secs=0.1)
+      + api.auto_roller.success()
+      + mock_manifest_data
+      + mock_log_data
+      + noop_package_edit)
 
   # Test a successful roll of zircon into garnet with the default poll
   # configuration.
-  yield (api.test('zircon_default') + api.properties(
-      project='garnet', remote='https://fuchsia.googlesource.com/garnet') +
-         api.auto_roller.success() +
-         mock_manifest_data + mock_log_data)
+  yield (
+      api.status_check.test('zircon_default')
+      + api.properties(
+          project='garnet', remote='https://fuchsia.googlesource.com/garnet')
+      + api.auto_roller.success()
+      + mock_manifest_data
+      + mock_log_data)
 
   # Test a successful roll of zircon into garnet with the default poll
   # configuration, and include untracked files.
-  yield (api.test('zircon_untracked') + api.properties(
-      project='garnet',
-      remote='https://fuchsia.googlesource.com/garnet',
-      commit_untracked_files=True) +
-         api.auto_roller.success() +
-         mock_manifest_data + mock_log_data)
+  yield (
+      api.status_check.test('zircon_untracked')
+      + api.properties(
+          project='garnet',
+          remote='https://fuchsia.googlesource.com/garnet',
+          commit_untracked_files=True)
+      + api.auto_roller.success()
+      + mock_manifest_data
+      + mock_log_data)
 
   # Test a no-op roll of zircon into garnet with the default poll
   # configuration.
-  yield (api.test('zircon_noop') + api.properties(
-      project='garnet', remote='https://fuchsia.googlesource.com/garnet') +
-         api.step_data('check for no-op commit', api.raw_io.stream_output('')) +
-         mock_manifest_data + mock_log_data)
+  yield (
+      api.status_check.test('zircon_noop')
+      + api.properties(
+          project='garnet', remote='https://fuchsia.googlesource.com/garnet')
+      + api.step_data('check for no-op commit', api.raw_io.stream_output(''))
+      + mock_manifest_data
+      + mock_log_data)
 
   # Test a failure to roll zircon into garnet because CQ failed. The
   # Commit-Queue label is unset at the first check during polling.
-  yield (api.test('zircon_cq_failure') + api.properties(
-      project='garnet',
-      remote='https://fuchsia.googlesource.com/garnet',
-      poll_interval_secs=0.001,
-      poll_timeout_secs=0.1) +
-         api.auto_roller.failure())
+  yield (
+      api.status_check.test('zircon_cq_failure', status='failure')
+      + api.properties(
+          project='garnet',
+          remote='https://fuchsia.googlesource.com/garnet',
+          poll_interval_secs=0.001,
+          poll_timeout_secs=0.1)
+      + api.auto_roller.failure())
 
-  yield (api.test('zircon_abandoned') + api.properties(
-      project='garnet',
-      remote='https://fuchsia.googlesource.com/garnet',
-      poll_interval_secs=0.001,
-      poll_timeout_secs=0.1) +
-         api.auto_roller.abandoned())
+  yield (
+      api.status_check.test('zircon_abandoned', status='failure')
+      + api.properties(
+          project='garnet',
+          remote='https://fuchsia.googlesource.com/garnet',
+          poll_interval_secs=0.001,
+          poll_timeout_secs=0.1)
+      + api.auto_roller.abandoned())
 
   # Test a dry-run of the auto-roller for rolling zircon into garnet. We
   # substitute in mock data for the first check that the CQ dry-run completed by
   # unsetting the CQ label to indicate that the CQ dry-run finished.
-  yield (api.test('zircon_dry_run') + api.properties(
-      project='garnet',
-      remote='https://fuchsia.googlesource.com/garnet',
-      dry_run=True,
-      poll_interval_secs=0.001,
-      poll_timeout_secs=0.1) +
-         api.auto_roller.dry_run_success() +
-         mock_manifest_data + mock_log_data)
+  yield (
+      api.status_check.test('zircon_dry_run')
+      + api.properties(
+          project='garnet',
+          remote='https://fuchsia.googlesource.com/garnet',
+          dry_run=True,
+          poll_interval_secs=0.001,
+          poll_timeout_secs=0.1)
+      + api.auto_roller.dry_run_success()
+      + mock_manifest_data
+      + mock_log_data)
 
-  yield (api.test('zircon_dry_run_failure') + api.properties(
-      project='garnet',
-      remote='https://fuchsia.googlesource.com/garnet',
-      dry_run=True,
-      poll_interval_secs=0.001,
-      poll_timeout_secs=0.1) +
-         api.auto_roller.dry_run_failure())
+  yield (
+      api.status_check.test('zircon_dry_run_failure', status='failure')
+      + api.properties(
+          project='garnet',
+          remote='https://fuchsia.googlesource.com/garnet',
+          dry_run=True,
+          poll_interval_secs=0.001,
+          poll_timeout_secs=0.1)
+      + api.auto_roller.dry_run_failure())
 
-  yield (api.test('zircon_dry_run_two_checks') + api.properties(
-      project='garnet',
-      remote='https://fuchsia.googlesource.com/garnet',
-      dry_run=True,
-      poll_interval_secs=0.001,
-      poll_timeout_secs=0.1) +
-         api.auto_roller.dry_run_incomplete(iteration=0) +
-         api.auto_roller.dry_run_success(iteration=1) +
-         mock_manifest_data + mock_log_data)
+  yield (
+      api.status_check.test('zircon_dry_run_two_checks')
+      + api.properties(
+          project='garnet',
+          remote='https://fuchsia.googlesource.com/garnet',
+          dry_run=True,
+          poll_interval_secs=0.001,
+          poll_timeout_secs=0.1)
+      + api.auto_roller.dry_run_incomplete(iteration=0)
+      + api.auto_roller.dry_run_success(iteration=1)
+      + mock_manifest_data
+      + mock_log_data)
 
   # Test force-submitting the roll CL.
-  yield (api.test('zircon_force_submit') + api.properties(
-      project='garnet',
-      remote='https://fuchsia.googlesource.com/garnet',
-      force_submit=True,
-      poll_interval_secs=0.001,
-      poll_timeout_secs=0.1) +
-         mock_manifest_data + mock_log_data)
+  yield (
+      api.status_check.test('zircon_force_submit')
+      + api.properties(
+          project='garnet',
+          remote='https://fuchsia.googlesource.com/garnet',
+          force_submit=True,
+          poll_interval_secs=0.001,
+          poll_timeout_secs=0.1)
+      + mock_manifest_data
+      + mock_log_data)
 
-  yield (api.test('zircon_force_submit_dry_run') + api.properties(
-      project='garnet',
-      remote='https://fuchsia.googlesource.com/garnet',
-      force_submit=True,
-      dry_run=True,
-      poll_interval_secs=0.001,
-      poll_timeout_secs=0.1) +
-         mock_manifest_data + mock_log_data)
+  yield (
+      api.status_check.test('zircon_force_submit_dry_run')
+      + api.properties(
+          project='garnet',
+          remote='https://fuchsia.googlesource.com/garnet',
+          force_submit=True,
+          dry_run=True,
+          poll_interval_secs=0.001,
+          poll_timeout_secs=0.1)
+      + mock_manifest_data
+      + mock_log_data)
 
   # Test a failure to roll zircon because the auto-roller timed out. Sets the
   # poll_timeout to be very close to the poll_interval so only one loop is
   # made. Here, we substitute in mock data that indicates CQ is still running,
   # but since we only try once, we will time out.
-  yield (api.test('zircon_timeout') + api.properties(
-      project='garnet',
-      remote='https://fuchsia.googlesource.com/garnet',
-      poll_interval_secs=0.001,
-      poll_timeout_secs=0.0015) +
-         api.auto_roller.timeout(iteration=0) +
-         api.auto_roller.timeout(iteration=1))
+  yield (
+      api.status_check.test('zircon_timeout', status='failure')
+      + api.properties(
+          project='garnet',
+          remote='https://fuchsia.googlesource.com/garnet',
+          poll_interval_secs=0.001,
+          poll_timeout_secs=0.0015)
+      + api.auto_roller.timeout(iteration=0)
+      + api.auto_roller.timeout(iteration=1))
 
   # Test a successful roll of zircon that passes after the final loop
   # executes. We now check status after the last sleep in case the roll
   # passed at the last second. Otherwise this test is setup as
   # zircon_timeout above.
-  yield (api.test('zircon_pass_last_second') + api.properties(
-      project='garnet',
-      remote='https://fuchsia.googlesource.com/garnet',
-      poll_interval_secs=0.001,
-      poll_timeout_secs=0.0015) +
-         api.auto_roller.timeout(iteration=0) +
-         api.auto_roller.success(iteration=1) +
-         mock_manifest_data + mock_log_data)
-
-  # Test a successful roll of zircon with integral arguments to poll_*_secs.
-  # This tests for any regression in supporting integral values for
-  # polling-related properties.
-  yield (api.test('zircon_integral_poll_secs') + api.properties(
-      project='garnet',
-      remote='https://fuchsia.googlesource.com/garnet',
-      poll_interval_secs=1,
-      poll_timeout_secs=1) +
-         api.auto_roller.success() +
-         mock_manifest_data + mock_log_data)
+  yield (
+      api.status_check.test('zircon_pass_last_second')
+      + api.properties(
+          project='garnet',
+          remote='https://fuchsia.googlesource.com/garnet',
+          poll_interval_secs=0.001,
+          poll_timeout_secs=0.0015)
+      + api.auto_roller.timeout(iteration=0)
+      + api.auto_roller.success(iteration=1)
+      + mock_manifest_data
+      + mock_log_data)
 
   # Test a successful roll of zircon with integral arguments to poll_*_secs.
   # This tests for any regression in supporting integral values for
   # polling-related properties.
   yield (
-    api.test('zircon_existing_roll') +
-    api.properties(
-        project='garnet', remote='https://fuchsia.googlesource.com/garnet') +
-    api.step_data('git push', retcode=1) +
-    api.auto_roller.success() +
-    mock_manifest_data +
-    mock_log_data)
+      api.status_check.test('zircon_integral_poll_secs')
+      + api.properties(
+          project='garnet',
+          remote='https://fuchsia.googlesource.com/garnet',
+          poll_interval_secs=1,
+          poll_timeout_secs=1)
+      + api.auto_roller.success()
+      + mock_manifest_data
+      + mock_log_data)
+
+  # Test a successful roll of zircon with integral arguments to poll_*_secs.
+  # This tests for any regression in supporting integral values for
+  # polling-related properties.
+  yield (
+    api.status_check.test('zircon_existing_roll')
+    + api.properties(
+        project='garnet',
+        remote='https://fuchsia.googlesource.com/garnet')
+    + api.step_data('git push', retcode=1)
+    + api.auto_roller.success()
+    + mock_manifest_data
+    + mock_log_data)
   # yapf: enable

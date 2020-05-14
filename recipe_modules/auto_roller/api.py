@@ -325,9 +325,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
         return None
 
       # Unfortunately the only way to determine whether the dry run has passed
-      # or failed is to check whether CQ has posted a comment on the CL with
-      # a specific string.
-      for message in details.get('messages', []):
+      # or failed is to check whether CQ's most recent dry run comment has a
+      # specific string.
+      for message in reversed(details.get('messages', [])):
         if message.get('tag') != CQ_DRY_RUN_MESSAGE_TAG:
           continue
         if PASSED_DRY_RUN_MESSAGE in message['message']:
@@ -469,11 +469,12 @@ class AutoRollerApi(recipe_api.RecipeApi):
     change.cq_result = self._wait_for_cq(change, dry_run)
 
     # Interpret the result and finish.
-    if change.success:
-      if dry_run:
-        # Only abandon the roll on success if it was a dry-run.
-        self._ensure_abandoned(change, reason='dry run complete')
-    else:
+    if dry_run:
+      # Only abandon the roll on success if it was a dry-run.
+      self._ensure_abandoned(
+          change,
+          reason='dry run %s' % 'passed' if change.success else 'failed')
+    elif not change.success:
       self._ensure_abandoned(change)
 
     if raise_on_failure:
