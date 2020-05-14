@@ -504,7 +504,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
                 max_attempts=0,
                 collect_output_dir=None,
                 present=True):
-    """Launch all tasks, retry until max_attempts reached, return results.
+    """Launch all tasks, retry until max_attempts reached.
 
     Args:
       tasks (seq[Task]): tasks to execute
@@ -514,9 +514,6 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
         api.swarming.collect()
       present (bool): Whether or not to present progress info.
         Setting to False may reduce running time and memory usage.
-
-    Returns:
-      Number of tasks that did not pass.
     """
 
     max_attempts = max_attempts or DEFAULT_MAX_ATTEMPTS
@@ -534,9 +531,6 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
               summary_presentation=presentation,
               present=present):
             break
-
-    failed = [x for x in tasks if not x.success]
-    return len(failed)
 
   def present_tasks(self, tasks, **kwargs):
     """Present results as steps.
