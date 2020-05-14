@@ -8,10 +8,13 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
     'fuchsia/build',
+    'fuchsia/buildbucket_util',
+    'fuchsia/build_input_resolver',
     'fuchsia/checkout',
     'fuchsia/display_util',
     'fuchsia/fuchsia',
     'fuchsia/git',
+    'fuchsia/gitiles',
     'fuchsia/gsutil',
     'fuchsia/hash',
     'fuchsia/jiri',
@@ -73,10 +76,7 @@ PROPERTIES = {
     'is_release_version':
         Property(
             kind=bool,
-            help='''
-              If input is a release version, publish the SDK and its
-                companion images.
-            ''',
+            help='Overwrite SDK version to match the incoming release version.',
             default=False),
     'ref_settings':
         Property(
@@ -164,9 +164,11 @@ def resolve_ref_to_update(api, ref_settings, remote, integration_repo,
 def RunSteps(api, manifest, remote, gcs_bucket, sdk_name, cipd_root,
              is_release_version, companion_images, ref_settings,
              subbuild_collect_timeout_secs):
+  api.build_input_resolver.resolve(
+      default_project_url='https://fuchsia.googlesource.com/fuchsia')
   build = api.buildbucket.build
   revision = build.input.gitiles_commit.id
-  sdk_id = str(build.id)
+  sdk_id = api.buildbucket_util.id
   checkout_root = api.path['start_dir'].join('fuchsia')
   checkout = api.checkout.fuchsia_with_options(
       path=checkout_root, build=build, manifest=manifest, remote=remote)
@@ -351,9 +353,6 @@ def RunSteps(api, manifest, remote, gcs_bucket, sdk_name, cipd_root,
   # |   `-- ${platform}
   # `-- gn
   #     `-- ${platform}
-  if not is_release_version:
-    return
-
   if image_builds:
     # Relocate the image build outputs into a well-known location based on
     # sdk_id.
@@ -373,7 +372,7 @@ def RunSteps(api, manifest, remote, gcs_bucket, sdk_name, cipd_root,
       sdk_name=sdk_name,
       gcs_archive_bucket=gcs_bucket,
       gcs_archive_path=gcs_archive_path,
-      cipd_pkg_name=cipd_pkg_name,
+      cipd_pkg_name=cipd_pkg_name if is_release_version else None,
       archive_path=full_archive_path,
       extra_cipd_tags=extra_cipd_tags,
       update_refs=update_refs,
@@ -395,13 +394,14 @@ def RunSteps(api, manifest, remote, gcs_bucket, sdk_name, cipd_root,
         unauthenticated_url=True)
 
     # Upload GN SDK CIPD.
-    api.upload.cipd_package(
-        '%s/sdk/gn/${platform}' % cipd_root,
-        gn_sdk_dir, [api.upload.DirectoryPath(gn_sdk_dir)],
-        {'git_revision': revision},
-        repository=None,
-        refs=update_refs,
-        extra_tags=extra_cipd_tags)
+    if is_release_version:
+      api.upload.cipd_package(
+          '%s/sdk/gn/${platform}' % cipd_root,
+          gn_sdk_dir, [api.upload.DirectoryPath(gn_sdk_dir)],
+          {'git_revision': revision},
+          repository=None,
+          refs=update_refs,
+          extra_tags=extra_cipd_tags)
 
 
 def upload_core(api, sdk_name, gcs_archive_bucket, gcs_archive_path,
@@ -457,13 +457,14 @@ def upload_core(api, sdk_name, gcs_archive_bucket, gcs_archive_path,
           name='upload %s sdk_id' % update_ref)
 
     # Upload the SDK to CIPD as well.
-    api.upload.cipd_package(
-        cipd_pkg_name,
-        sdk_dir, [api.upload.DirectoryPath(sdk_dir)],
-        {'git_revision': revision},
-        repository=None,
-        refs=update_refs,
-        extra_tags=extra_cipd_tags)
+    if cipd_pkg_name:
+      api.upload.cipd_package(
+          cipd_pkg_name,
+          sdk_dir, [api.upload.DirectoryPath(sdk_dir)],
+          {'git_revision': revision},
+          repository=None,
+          refs=update_refs,
+          extra_tags=extra_cipd_tags)
 
 
 def GenTests(api):
@@ -499,7 +500,10 @@ def GenTests(api):
       bucket='###global-integration-bucket###') + api.properties(
           revision=revision)
 
-  topaz_local_cq = topaz_properties + api.buildbucket.try_build()
+  topaz_local_cq = (
+      topaz_properties + api.buildbucket.try_build() +
+      api.build_input_resolver.set_gerrit_branch() +
+      api.gitiles.refs('refs', ['refs/heads/master', 'deadbeef']))
 
   ci_subbuilds = api.subbuild.child_build_steps(
       builds=[
