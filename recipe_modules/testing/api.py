@@ -36,6 +36,13 @@ SPECIAL_FAILURE_LOG_PATTERNS = (re.compile(r'ERROR: [A-Za-z]+Sanitizer'),)
 # SPECIAL_FAILURE_LOG_STRINGS_POSSIBLY_FOUND_IN_TESTS applies.
 LOG_FILES_WITH_TEST_OUTPUT = (TEST_TASK_OUTPUT_FILE,
                               testing_requests_api.SERIAL_LOG_NAME)
+# Flag names from
+# https://fuchsia.googlesource.com/fuchsia/+/master/tools/testing/tefmocheck/cmd/main.go
+LOG_NAME_TO_TEFMOCHECK_FLAG = {
+    TEST_TASK_OUTPUT_FILE: '-swarming-output',
+    testing_requests_api.SERIAL_LOG_NAME: '-serial-log',
+    testing_requests_api.SYSLOG_NAME: '-syslog',
+}
 
 
 @attr.s
@@ -57,6 +64,7 @@ class FuchsiaTestResults(object):
       runtests (no ssh).
     api (RecipeApi): The api to use for accessing recipe modules from this
       object.
+    summary_bytes (bytes): The contents of TEST_SUMMARY_JSON.
   """
 
   from_fuchsia = attr.ib(type=bool)
@@ -67,6 +75,7 @@ class FuchsiaTestResults(object):
   _env_name = attr.ib(type=str)
   _legacy_qemu = attr.ib(type=bool)
   _api = attr.ib(type=recipe_api.RecipeApi)
+  _summary_bytes = attr.ib(type=bytes)
 
   # A mapping of relative paths to files in the results_dir containing
   # stdout+stderr data to strings containing those contents.
@@ -89,11 +98,6 @@ class FuchsiaTestResults(object):
     return self._summary
 
   @property
-  def summary_lines(self):
-    """Returns a list of the lines of the summary.json file."""
-    return self._api.json.dumps(self.summary, indent=2).splitlines()
-
-  @property
   def passed_tests(self):
     """All entries in |self._outputs| for tests that passed."""
     return self._filter_tests_by_result(self._TEST_RESULT_PASS)
@@ -114,18 +118,18 @@ class FuchsiaTestResults(object):
       the files containing each test's stderr+stdout data.
     """
     return [
-        test for test in self.summary.get('tests', ())
+        # tests may be present but set to None.
+        test
+        for test in (self.summary.get('tests') or ())
         if test['result'] == result
     ]
 
   def _parse_summary(self):
-    summary_path = self.results_dir.join(TEST_SUMMARY_JSON)
-    if not self._api.path.exists(summary_path):
+    if not self._summary_bytes:
       return {}
 
     try:
-      return self._api.file.read_json('read %s' % TEST_SUMMARY_JSON,
-                                      summary_path)
+      return self._api.json.loads(self._summary_bytes)
     except ValueError as e:  # pragma: no cover
       # TODO(olivernewman): JSONDecodeError in python >=3.5
       raise self._api.step.StepFailure('Invalid %s: %s' %
@@ -225,6 +229,7 @@ class Task(swarming_retry_api.TriggeredTask):
                symbolize_tool,
                llvm_symbolizer,
                debug_symbol_url,
+               tefmocheck,
                minfs=None,
                legacy_qemu=False,
                **kwargs):
@@ -232,6 +237,7 @@ class Task(swarming_retry_api.TriggeredTask):
     self._symbolize_tool = symbolize_tool
     self._llvm_symbolizer = llvm_symbolizer
     self._debug_symbol_url = debug_symbol_url
+    self._tefmocheck = tefmocheck
     self._minfs = minfs
     self._legacy_qemu = legacy_qemu
     # Test shards with the 'multiplied:' prefix come from
@@ -258,6 +264,15 @@ class Task(swarming_retry_api.TriggeredTask):
       path = attr.ib(type=Path)
       symbolizer_json_output = attr.ib(type=Path, default=None)
 
+    swarming_summary_path = self._api.path.mkstemp()
+    self._api.file.write_raw('write swarming summary JSON',
+                             swarming_summary_path,
+                             self._api.json.dumps(result.raw))
+
+    tefmocheck_cmd = [
+        self._tefmocheck, '-swarming-summary-json', swarming_summary_path
+    ]
+
     # Used by process_coverage in fuchsia.py.
     # TODO(fxbug.dev/9847): Remove once that code is removed.
     attempt.symbolizer_json_output = self._api.path['cleanup'].join(
@@ -283,6 +298,9 @@ class Task(swarming_retry_api.TriggeredTask):
                     test_data='extra log contents')))
 
     for log in to_process:
+      tefmocheck_flag_name = LOG_NAME_TO_TEFMOCHECK_FLAG.get(log.name)
+      if tefmocheck_flag_name:
+        tefmocheck_cmd.extend((tefmocheck_flag_name, log.path))
       # Symbolize and overwrite so that tefmocheck and logdog see the
       # symbolized versions.
       if self._api.testing.task_targets_fuchsia(result):
@@ -319,28 +337,54 @@ class Task(swarming_retry_api.TriggeredTask):
     if not attempt.failure_reason and not result.success:
       # If the task is in an unknown state or completed, but the executed command returned
       # a non-zero exit code, this points to a tooling failure.
+      # TODO(fxbug.dev/51545): Move this check into tefmocheck.
       if result.state is None or result.state == self._api.swarming.TaskState.COMPLETED:
         attempt.failure_reason = 'tooling failure'
       else:
         attempt.failure_reason = (result.state.name).replace('_', ' ').lower()
 
-    self._parse_test_results(attempt)
-
-  def _parse_test_results(self, attempt):
-    result = attempt.result
     attempt.test_results = None
-    # If task didn't succeed, likely there's no test results.
-    # TODO(fxbug.dev/51293): Remove this check. Tefmocheck will produce
-    # a test summary even if the task failed.
-    if not result.success:
-      return
-
     test_results_dir = self._api.testing.results_dir_on_host.join(result.id)
-    self._api.testing.extract_test_results(
-        step_name='extract results',
-        task_result=result,
-        directory=test_results_dir,
-        minfs_path=self._minfs)
+    summary_json_path = test_results_dir.join(TEST_SUMMARY_JSON)
+    # If the swarming task failed, extracting test results will likely fail.
+    if result.success:
+      self._api.testing.extract_test_results(
+          step_name='extract results',
+          task_result=result,
+          directory=test_results_dir,
+          minfs_path=self._minfs)
+
+    summary_bytes = None
+    if self._api.path.exists(summary_json_path):
+      tefmocheck_cmd.extend(('-test-summary-json', summary_json_path))
+      # TODO(fxbug.dev/52175): remove reading summaryhere once we can always call
+      # tefmocheck
+      summary_bytes = self._api.file.read_raw('read %s' % TEST_SUMMARY_JSON,
+                                              summary_json_path)
+      attempt.logs[TEST_SUMMARY_JSON] = summary_bytes
+
+    # We can't call tefmocheck if the build happened on a mac because
+    # this recipe runs on Linux and the build system can't cross-compile.
+    # TODO(fxbug.dev/52175): Fix and get rid of this logic.
+    file_output = self._api.step(
+        'file tefmocheck',
+        [
+            'file',
+            # fail on errors
+            '-E',
+            # omit file name in output
+            '--brief',
+            self._tefmocheck
+        ],
+        stdout=self._api.raw_io.output(),
+        step_test_data=lambda: self._api.raw_io.test_api.stream_output(
+            'ELF 64-bit LSB executable')).stdout
+    can_run_tefmocheck = file_output.startswith('ELF')
+    if can_run_tefmocheck:
+      summary_bytes = self._api.step(
+          'tefmocheck', tefmocheck_cmd, stdout=self._api.raw_io.output()).stdout
+      attempt.logs[TEST_SUMMARY_JSON] = summary_bytes
+
     test_results = FuchsiaTestResults(
         from_fuchsia=self._api.testing.task_targets_fuchsia(result),
         results_dir=test_results_dir,
@@ -349,14 +393,9 @@ class Task(swarming_retry_api.TriggeredTask):
         env_name=result.name,
         legacy_qemu=self._legacy_qemu,
         api=self._api,
-        output_dir=result.output_dir)
+        output_dir=result.output_dir,
+        summary_bytes=summary_bytes)
     attempt.test_results = test_results
-    # TODO(fxbug.dev/51293): Remove this check. Tefmocheck will produce
-    # a test summary even if the task failed.
-    if not test_results.summary:
-      attempt.failure_reason = 'Test summary JSON not found'
-      return
-    attempt.logs[TEST_SUMMARY_JSON] = test_results.summary_lines
     failed_tests = test_results.failed_tests
     if failed_tests:
       attempt.failure_reason = '%s failed' % pluralize('test', failed_tests)
@@ -455,7 +494,7 @@ class _ShardedTestRunner(object):
 
   def __init__(self, api, debug_symbol_url, llvm_symbolizer, max_attempts,
                rerun_budget_secs, swarming_output_dir, symbolize_tool,
-               task_requests):
+               task_requests, tefmocheck):
     self._api = api
     self._max_attempts = max_attempts
     launch_deadline_time = None
@@ -485,6 +524,7 @@ class _ShardedTestRunner(object):
               symbolize_tool=symbolize_tool,
               llvm_symbolizer=llvm_symbolizer,
               debug_symbol_url=debug_symbol_url,
+              tefmocheck=tefmocheck,
               launch_deadline_time=launch_deadline_time,
           ))
 
@@ -730,6 +770,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         symbolize_tool=orchestration_inputs.symbolize_tool,
         llvm_symbolizer=orchestration_inputs.llvm_symbolizer,
         debug_symbol_url=debug_symbol_url,
+        tefmocheck=orchestration_inputs.tefmocheck,
         minfs=orchestration_inputs.minfs,
         legacy_qemu=self.m.emu.is_emulator_type(device_type),
         launch_deadline_time=launch_deadline_time)
@@ -792,6 +833,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         swarming_output_dir=self.m.path.mkdtemp('swarming'),
         symbolize_tool=orchestration_inputs.symbolize_tool,
         task_requests=orchestration_inputs.task_requests * runs_per_shard,
+        tefmocheck=orchestration_inputs.tefmocheck,
     )
     self._swarming_retry_tasks = test_runner.run_tests()
     return self._swarming_retry_tasks

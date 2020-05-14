@@ -225,13 +225,13 @@ def RunSteps(api, manifest, remote, target, build_type, packages, variants,
       max_attempts=1,  # Don't retry tests in case of failures.
   )
   assert len(testing_task.attempts) == 1, '%d != 1' % len(testing_task.attempts)
-  test_results = testing_task.attempts[0].test_results
-  if not test_results:
+  if not testing_task.attempts[0].result.success:
     # The task failed in such a way that we failed to retrieve test results.
     # This should raise an exception corresponding to the task failure, ending
     # the build.
     api.testing.raise_failures()
 
+  test_results = testing_task.attempts[0].test_results
   # Upload results for all of the benchmarks that ran successfully.
   if not api.buildbucket_util.is_tryjob:
     for test in test_results.passed_tests:

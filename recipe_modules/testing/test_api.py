@@ -174,7 +174,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
       base_name = 'launch/collect.%d.process results' % iteration
       if shard_name:
         base_name = '%s.%s' % (base_name, shard_name)
-    summary_step_name = base_name + '.read summary.json'
+    summary_step_name = base_name + '.tefmocheck'
     extract_step_name = base_name + '.get extracted files'
     if output_dir_contents is None:
       output_dir_contents = self._output_dir_contents(
@@ -184,7 +184,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
     if 'summary.json' in output_dir_contents:
       steps += self.step_data(
           summary_step_name,
-          self.m.file.read_text(output_dir_contents['summary.json']))
+          stdout=self.m.raw_io.output(output_dir_contents['summary.json']))
     return steps
 
   def _output_dir_contents(

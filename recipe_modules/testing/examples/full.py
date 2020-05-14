@@ -202,20 +202,6 @@ def GenTests(api):
 
   # Test cases for deprecated testing functions.
   yield test(
-      'deprecated_tests_no_json',
-      status='failure',
-      # Test a missing summary.json file. Clear the default steps and manage
-      # them manually to avoid providing the file, which is usually done by the
-      # auto-included test_step_data step.
-      clear_default_steps=True,
-      steps=[
-          api.testing.task_retry_step_data([
-              api.swarming.task_result(
-                  id='0', name='all tests', outputs=['output.fs'])
-          ],
-                                           iteration=0),
-      ])
-  yield test(
       'upload_test_coverage',
       properties={
           'gcs_bucket': 'fuchsia-build',

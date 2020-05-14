@@ -2154,6 +2154,25 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
+      "{\"output\": \"hello world!\", \"outputs\": [\"syslog.txt\", \"serial_log.txt\", \"out/path/to/output_file.txt\", \"benchmark.catapult_json\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"exit_code\": 0, \"name\": \"fuchsia-0000\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"COMPLETED\", \"task_id\": \"610\"}}",
+      "[CLEANUP]/tmp_tmp_6"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.fuchsia-0000.write swarming summary JSON",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@tmp_tmp_6@{\"output\": \"hello world!\", \"outputs\": [\"syslog.txt\", \"serial_log.txt\", \"out/path/to/output_file.txt\", \"benchmark.catapult_json\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"exit_code\": 0, \"name\": \"fuchsia-0000\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"COMPLETED\", \"task_id\": \"610\"}}@@@",
+      "@@@STEP_LOG_END@tmp_tmp_6@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
       "[CLEANUP]/swarming_tmp_5/610/syslog.txt",
       "/path/to/tmp/"
     ],
@@ -2326,9 +2345,40 @@
     "infra_step": true,
     "name": "launch/collect.0.process results.fuchsia-0000.read summary.json",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"gn_label\": \"//path/to/foo_test (1):foo_test (1)(//toolchain)\", \"name\": \"foo_test (1)\", \"output_file\": \"foo_test (1).out\", \"result\": \"PASS\"}, {\"gn_label\": \"//path/to/foo_test (2):foo_test (2)(//toolchain)\", \"name\": \"foo_test (2)\", \"output_file\": \"foo_test (2).out\", \"result\": \"PASS\"}, {\"gn_label\": \"//path/to/foo_test (3):foo_test (3)(//toolchain)\", \"name\": \"foo_test (3)\", \"output_file\": \"foo_test (3).out\", \"result\": \"PASS\"}, {\"gn_label\": \"//path/to/foo_test (4):foo_test (4)(//toolchain)\", \"name\": \"foo_test (4)\", \"output_file\": \"foo_test (4).out\", \"result\": \"PASS\"}, {\"gn_label\": \"//path/to/foo_test (5):foo_test (5)(//toolchain)\", \"name\": \"foo_test (5)\", \"output_file\": \"foo_test (5).out\", \"result\": \"PASS\"}]}@@@",
-      "@@@STEP_LOG_END@summary.json@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "file",
+      "-E",
+      "--brief",
+      "[START_DIR]/out/default/linux_x64/tefmocheck"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.fuchsia-0000.file tefmocheck",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/default/linux_x64/tefmocheck",
+      "-swarming-summary-json",
+      "[CLEANUP]/tmp_tmp_6",
+      "-swarming-output",
+      "[CLEANUP]/swarming_tmp_5/610/infra_and_test_std_and_klog.txt",
+      "-syslog",
+      "[CLEANUP]/swarming_tmp_5/610/syslog.txt",
+      "-serial-log",
+      "[CLEANUP]/swarming_tmp_5/610/serial_log.txt",
+      "-test-summary-json",
+      "[CLEANUP]/test_results/610/summary.json"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.fuchsia-0000.tefmocheck",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -2355,6 +2405,25 @@
     "name": "launch/collect.0.process results.fuchsia-0001",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "{\"output\": \"hello world!\", \"outputs\": [\"syslog.txt\", \"serial_log.txt\", \"out/path/to/output_file.txt\", \"benchmark.catapult_json\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"exit_code\": 0, \"name\": \"fuchsia-0001\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"COMPLETED\", \"task_id\": \"710\"}}",
+      "[CLEANUP]/tmp_tmp_7"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.fuchsia-0001.write swarming summary JSON",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@tmp_tmp_7@{\"output\": \"hello world!\", \"outputs\": [\"syslog.txt\", \"serial_log.txt\", \"out/path/to/output_file.txt\", \"benchmark.catapult_json\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"exit_code\": 0, \"name\": \"fuchsia-0001\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"COMPLETED\", \"task_id\": \"710\"}}@@@",
+      "@@@STEP_LOG_END@tmp_tmp_7@@@"
     ]
   },
   {
@@ -2534,9 +2603,40 @@
     "infra_step": true,
     "name": "launch/collect.0.process results.fuchsia-0001.read summary.json",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"name\": \"hello\", \"output_file\": \"hello.out\", \"result\": \"FAIL\"}, {\"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"name\": \"goodbye\", \"output_file\": \"goodbye.out\", \"result\": \"FAIL\"}]}@@@",
-      "@@@STEP_LOG_END@summary.json@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "file",
+      "-E",
+      "--brief",
+      "[START_DIR]/out/default/linux_x64/tefmocheck"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.fuchsia-0001.file tefmocheck",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/default/linux_x64/tefmocheck",
+      "-swarming-summary-json",
+      "[CLEANUP]/tmp_tmp_7",
+      "-swarming-output",
+      "[CLEANUP]/swarming_tmp_5/710/infra_and_test_std_and_klog.txt",
+      "-syslog",
+      "[CLEANUP]/swarming_tmp_5/710/syslog.txt",
+      "-serial-log",
+      "[CLEANUP]/swarming_tmp_5/710/serial_log.txt",
+      "-test-summary-json",
+      "[CLEANUP]/test_results/710/summary.json"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.fuchsia-0001.tefmocheck",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -2563,6 +2663,25 @@
     "name": "launch/collect.0.process results.fuchsia-0002",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "{\"output\": \"hello world!\", \"outputs\": [\"serial.txt\", \"syslog.txt\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"name\": \"fuchsia-0002\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"TIMED_OUT\", \"task_id\": \"810\"}}",
+      "[CLEANUP]/tmp_tmp_8"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.fuchsia-0002.write swarming summary JSON",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@tmp_tmp_8@{\"output\": \"hello world!\", \"outputs\": [\"serial.txt\", \"syslog.txt\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"name\": \"fuchsia-0002\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"TIMED_OUT\", \"task_id\": \"810\"}}@@@",
+      "@@@STEP_LOG_END@tmp_tmp_8@@@"
     ]
   },
   {
@@ -2643,10 +2762,58 @@
     ]
   },
   {
+    "cmd": [
+      "file",
+      "-E",
+      "--brief",
+      "[START_DIR]/out/default/linux_x64/tefmocheck"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.fuchsia-0002.file tefmocheck",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/default/linux_x64/tefmocheck",
+      "-swarming-summary-json",
+      "[CLEANUP]/tmp_tmp_8",
+      "-swarming-output",
+      "[CLEANUP]/swarming_tmp_5/810/infra_and_test_std_and_klog.txt",
+      "-syslog",
+      "[CLEANUP]/swarming_tmp_5/810/syslog.txt"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.fuchsia-0002.tefmocheck",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "launch/collect.0.process results.fuchsia-0003",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "{\"output\": \"hello world!\", \"outputs\": [\"syslog.txt\", \"serial_log.txt\", \"out/path/to/output_file.txt\", \"benchmark.catapult_json\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"exit_code\": 0, \"name\": \"fuchsia-0003\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"COMPLETED\", \"task_id\": \"910\"}}",
+      "[CLEANUP]/tmp_tmp_9"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.fuchsia-0003.write swarming summary JSON",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@tmp_tmp_9@{\"output\": \"hello world!\", \"outputs\": [\"syslog.txt\", \"serial_log.txt\", \"out/path/to/output_file.txt\", \"benchmark.catapult_json\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"exit_code\": 0, \"name\": \"fuchsia-0003\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"COMPLETED\", \"task_id\": \"910\"}}@@@",
+      "@@@STEP_LOG_END@tmp_tmp_9@@@"
     ]
   },
   {
@@ -2826,9 +2993,40 @@
     "infra_step": true,
     "name": "launch/collect.0.process results.fuchsia-0003.read summary.json",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"name\": \"hello\", \"output_file\": \"hello.out\", \"result\": \"FAIL\"}, {\"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"name\": \"goodbye\", \"output_file\": \"goodbye.out\", \"result\": \"FAIL\"}]}@@@",
-      "@@@STEP_LOG_END@summary.json@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "file",
+      "-E",
+      "--brief",
+      "[START_DIR]/out/default/linux_x64/tefmocheck"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.fuchsia-0003.file tefmocheck",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/default/linux_x64/tefmocheck",
+      "-swarming-summary-json",
+      "[CLEANUP]/tmp_tmp_9",
+      "-swarming-output",
+      "[CLEANUP]/swarming_tmp_5/910/infra_and_test_std_and_klog.txt",
+      "-syslog",
+      "[CLEANUP]/swarming_tmp_5/910/syslog.txt",
+      "-serial-log",
+      "[CLEANUP]/swarming_tmp_5/910/serial_log.txt",
+      "-test-summary-json",
+      "[CLEANUP]/test_results/910/summary.json"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.fuchsia-0003.tefmocheck",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -2870,43 +3068,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_TEXT@1m 2s@@@",
-      "@@@STEP_LOG_LINE@summary.json@{@@@",
-      "@@@STEP_LOG_LINE@summary.json@  \"outputs\": {@@@",
-      "@@@STEP_LOG_LINE@summary.json@    \"goodbye-txt\": \"goodbye.txt\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@  }, @@@",
-      "@@@STEP_LOG_LINE@summary.json@  \"tests\": [@@@",
-      "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/foo_test (1):foo_test (1)(//toolchain)\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"foo_test (1)\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"foo_test (1).out\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"PASS\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@    }, @@@",
-      "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/foo_test (2):foo_test (2)(//toolchain)\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"foo_test (2)\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"foo_test (2).out\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"PASS\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@    }, @@@",
-      "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/foo_test (3):foo_test (3)(//toolchain)\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"foo_test (3)\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"foo_test (3).out\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"PASS\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@    }, @@@",
-      "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/foo_test (4):foo_test (4)(//toolchain)\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"foo_test (4)\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"foo_test (4).out\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"PASS\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@    }, @@@",
-      "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/foo_test (5):foo_test (5)(//toolchain)\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"foo_test (5)\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"foo_test (5).out\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"PASS\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@    }@@@",
-      "@@@STEP_LOG_LINE@summary.json@  ]@@@",
-      "@@@STEP_LOG_LINE@summary.json@}@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"gn_label\": \"//path/to/foo_test (1):foo_test (1)(//toolchain)\", \"name\": \"foo_test (1)\", \"output_file\": \"foo_test (1).out\", \"result\": \"PASS\"}, {\"gn_label\": \"//path/to/foo_test (2):foo_test (2)(//toolchain)\", \"name\": \"foo_test (2)\", \"output_file\": \"foo_test (2).out\", \"result\": \"PASS\"}, {\"gn_label\": \"//path/to/foo_test (3):foo_test (3)(//toolchain)\", \"name\": \"foo_test (3)\", \"output_file\": \"foo_test (3).out\", \"result\": \"PASS\"}, {\"gn_label\": \"//path/to/foo_test (4):foo_test (4)(//toolchain)\", \"name\": \"foo_test (4)\", \"output_file\": \"foo_test (4).out\", \"result\": \"PASS\"}, {\"gn_label\": \"//path/to/foo_test (5):foo_test (5)(//toolchain)\", \"name\": \"foo_test (5)\", \"output_file\": \"foo_test (5).out\", \"result\": \"PASS\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
@@ -2942,25 +3104,7 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_TEXT@1m 2s@@@",
       "@@@STEP_SUMMARY_TEXT@2 tests failed@@@",
-      "@@@STEP_LOG_LINE@summary.json@{@@@",
-      "@@@STEP_LOG_LINE@summary.json@  \"outputs\": {@@@",
-      "@@@STEP_LOG_LINE@summary.json@    \"goodbye-txt\": \"goodbye.txt\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@  }, @@@",
-      "@@@STEP_LOG_LINE@summary.json@  \"tests\": [@@@",
-      "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/hello:hello(//toolchain)\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"hello\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"hello.out\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"FAIL\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@    }, @@@",
-      "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"goodbye\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"goodbye.out\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"FAIL\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@    }@@@",
-      "@@@STEP_LOG_LINE@summary.json@  ]@@@",
-      "@@@STEP_LOG_LINE@summary.json@}@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"name\": \"hello\", \"output_file\": \"hello.out\", \"result\": \"FAIL\"}, {\"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"name\": \"goodbye\", \"output_file\": \"goodbye.out\", \"result\": \"FAIL\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
@@ -3027,6 +3171,8 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_TEXT@1m 2s@@@",
       "@@@STEP_SUMMARY_TEXT@timed out@@@",
+      "@@@STEP_LOG_LINE@summary.json@@@@",
+      "@@@STEP_LOG_END@summary.json@@@",
       "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
       "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@hello world!@@@",
@@ -3037,30 +3183,20 @@
   },
   {
     "cmd": [],
+    "name": "launch/collect.0.failed tasks.fuchsia-0002 (attempt 0).all passed tests",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_SUMMARY_TEXT@0 passed tests@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "launch/collect.0.failed tasks.fuchsia-0003 (attempt 0)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_TEXT@1m 2s@@@",
       "@@@STEP_SUMMARY_TEXT@2 tests failed@@@",
-      "@@@STEP_LOG_LINE@summary.json@{@@@",
-      "@@@STEP_LOG_LINE@summary.json@  \"outputs\": {@@@",
-      "@@@STEP_LOG_LINE@summary.json@    \"goodbye-txt\": \"goodbye.txt\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@  }, @@@",
-      "@@@STEP_LOG_LINE@summary.json@  \"tests\": [@@@",
-      "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/hello:hello(//toolchain)\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"hello\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"hello.out\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"FAIL\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@    }, @@@",
-      "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"goodbye\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"goodbye.out\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"FAIL\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@    }@@@",
-      "@@@STEP_LOG_LINE@summary.json@  ]@@@",
-      "@@@STEP_LOG_LINE@summary.json@}@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"name\": \"hello\", \"output_file\": \"hello.out\", \"result\": \"FAIL\"}, {\"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"name\": \"goodbye\", \"output_file\": \"goodbye.out\", \"result\": \"FAIL\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
@@ -3391,6 +3527,25 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
+      "{\"output\": \"hello world!\", \"outputs\": [\"syslog.txt\", \"serial_log.txt\", \"out/path/to/output_file.txt\", \"benchmark.catapult_json\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"exit_code\": 0, \"name\": \"fuchsia-0001\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"COMPLETED\", \"task_id\": \"711\"}}",
+      "[CLEANUP]/tmp_tmp_10"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.1.process results.fuchsia-0001.write swarming summary JSON",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@tmp_tmp_10@{\"output\": \"hello world!\", \"outputs\": [\"syslog.txt\", \"serial_log.txt\", \"out/path/to/output_file.txt\", \"benchmark.catapult_json\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"exit_code\": 0, \"name\": \"fuchsia-0001\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"COMPLETED\", \"task_id\": \"711\"}}@@@",
+      "@@@STEP_LOG_END@tmp_tmp_10@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
       "[CLEANUP]/swarming_tmp_5/711/syslog.txt",
       "/path/to/tmp/"
     ],
@@ -3560,9 +3715,40 @@
     "infra_step": true,
     "name": "launch/collect.1.process results.fuchsia-0001.read summary.json",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"name\": \"/pkgfs/packages/path/to/hello\", \"output_file\": \"hello.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/goodbye\", \"output_file\": \"goodbye.out\", \"result\": \"FAIL\"}]}@@@",
-      "@@@STEP_LOG_END@summary.json@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "file",
+      "-E",
+      "--brief",
+      "[START_DIR]/out/default/linux_x64/tefmocheck"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.1.process results.fuchsia-0001.file tefmocheck",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/default/linux_x64/tefmocheck",
+      "-swarming-summary-json",
+      "[CLEANUP]/tmp_tmp_10",
+      "-swarming-output",
+      "[CLEANUP]/swarming_tmp_5/711/infra_and_test_std_and_klog.txt",
+      "-syslog",
+      "[CLEANUP]/swarming_tmp_5/711/syslog.txt",
+      "-serial-log",
+      "[CLEANUP]/swarming_tmp_5/711/serial_log.txt",
+      "-test-summary-json",
+      "[CLEANUP]/test_results/711/summary.json"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.1.process results.fuchsia-0001.tefmocheck",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -3589,6 +3775,25 @@
     "name": "launch/collect.1.process results.fuchsia-0002",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "{\"output\": \"hello world!\", \"outputs\": [\"serial.txt\", \"syslog.txt\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"name\": \"fuchsia-0002\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"TIMED_OUT\", \"task_id\": \"811\"}}",
+      "[CLEANUP]/tmp_tmp_11"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.1.process results.fuchsia-0002.write swarming summary JSON",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@tmp_tmp_11@{\"output\": \"hello world!\", \"outputs\": [\"serial.txt\", \"syslog.txt\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"name\": \"fuchsia-0002\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"TIMED_OUT\", \"task_id\": \"811\"}}@@@",
+      "@@@STEP_LOG_END@tmp_tmp_11@@@"
     ]
   },
   {
@@ -3669,10 +3874,58 @@
     ]
   },
   {
+    "cmd": [
+      "file",
+      "-E",
+      "--brief",
+      "[START_DIR]/out/default/linux_x64/tefmocheck"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.1.process results.fuchsia-0002.file tefmocheck",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/default/linux_x64/tefmocheck",
+      "-swarming-summary-json",
+      "[CLEANUP]/tmp_tmp_11",
+      "-swarming-output",
+      "[CLEANUP]/swarming_tmp_5/811/infra_and_test_std_and_klog.txt",
+      "-syslog",
+      "[CLEANUP]/swarming_tmp_5/811/syslog.txt"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.1.process results.fuchsia-0002.tefmocheck",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "launch/collect.1.process results.fuchsia-0003",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "{\"output\": \"hello world!\", \"outputs\": [\"syslog.txt\", \"serial_log.txt\", \"out/path/to/output_file.txt\", \"benchmark.catapult_json\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"exit_code\": 0, \"name\": \"fuchsia-0003\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"COMPLETED\", \"task_id\": \"911\"}}",
+      "[CLEANUP]/tmp_tmp_12"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.1.process results.fuchsia-0003.write swarming summary JSON",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@tmp_tmp_12@{\"output\": \"hello world!\", \"outputs\": [\"syslog.txt\", \"serial_log.txt\", \"out/path/to/output_file.txt\", \"benchmark.catapult_json\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"exit_code\": 0, \"name\": \"fuchsia-0003\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"COMPLETED\", \"task_id\": \"911\"}}@@@",
+      "@@@STEP_LOG_END@tmp_tmp_12@@@"
     ]
   },
   {
@@ -3852,9 +4105,40 @@
     "infra_step": true,
     "name": "launch/collect.1.process results.fuchsia-0003.read summary.json",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"name\": \"hello\", \"output_file\": \"hello.out\", \"result\": \"PASS\"}, {\"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"name\": \"goodbye\", \"output_file\": \"goodbye.out\", \"result\": \"PASS\"}]}@@@",
-      "@@@STEP_LOG_END@summary.json@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "file",
+      "-E",
+      "--brief",
+      "[START_DIR]/out/default/linux_x64/tefmocheck"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.1.process results.fuchsia-0003.file tefmocheck",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/default/linux_x64/tefmocheck",
+      "-swarming-summary-json",
+      "[CLEANUP]/tmp_tmp_12",
+      "-swarming-output",
+      "[CLEANUP]/swarming_tmp_5/911/infra_and_test_std_and_klog.txt",
+      "-syslog",
+      "[CLEANUP]/swarming_tmp_5/911/syslog.txt",
+      "-serial-log",
+      "[CLEANUP]/swarming_tmp_5/911/serial_log.txt",
+      "-test-summary-json",
+      "[CLEANUP]/test_results/911/summary.json"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.1.process results.fuchsia-0003.tefmocheck",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -3896,25 +4180,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_TEXT@1m 2s@@@",
-      "@@@STEP_LOG_LINE@summary.json@{@@@",
-      "@@@STEP_LOG_LINE@summary.json@  \"outputs\": {@@@",
-      "@@@STEP_LOG_LINE@summary.json@    \"goodbye-txt\": \"goodbye.txt\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@  }, @@@",
-      "@@@STEP_LOG_LINE@summary.json@  \"tests\": [@@@",
-      "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/hello:hello(//toolchain)\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"hello\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"hello.out\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"PASS\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@    }, @@@",
-      "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"goodbye\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"goodbye.out\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"PASS\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@    }@@@",
-      "@@@STEP_LOG_LINE@summary.json@  ]@@@",
-      "@@@STEP_LOG_LINE@summary.json@}@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"name\": \"hello\", \"output_file\": \"hello.out\", \"result\": \"PASS\"}, {\"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"name\": \"goodbye\", \"output_file\": \"goodbye.out\", \"result\": \"PASS\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
@@ -3950,23 +4216,7 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_TEXT@1m 2s@@@",
       "@@@STEP_SUMMARY_TEXT@2 tests failed@@@",
-      "@@@STEP_LOG_LINE@summary.json@{@@@",
-      "@@@STEP_LOG_LINE@summary.json@  \"outputs\": {@@@",
-      "@@@STEP_LOG_LINE@summary.json@    \"goodbye-txt\": \"goodbye.txt\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@  }, @@@",
-      "@@@STEP_LOG_LINE@summary.json@  \"tests\": [@@@",
-      "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"/pkgfs/packages/path/to/hello\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"hello.out\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"FAIL\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@    }, @@@",
-      "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"/pkgfs/packages/path/to/goodbye\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"goodbye.out\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"FAIL\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@    }@@@",
-      "@@@STEP_LOG_LINE@summary.json@  ]@@@",
-      "@@@STEP_LOG_LINE@summary.json@}@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"name\": \"/pkgfs/packages/path/to/hello\", \"output_file\": \"hello.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/goodbye\", \"output_file\": \"goodbye.out\", \"result\": \"FAIL\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
@@ -4033,12 +4283,22 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_TEXT@1m 2s@@@",
       "@@@STEP_SUMMARY_TEXT@timed out@@@",
+      "@@@STEP_LOG_LINE@summary.json@@@@",
+      "@@@STEP_LOG_END@summary.json@@@",
       "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
       "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@hello world!@@@",
       "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=811@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect.1.failed tasks.fuchsia-0002 (attempt 1).all passed tests",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_SUMMARY_TEXT@0 passed tests@@@"
     ]
   },
   {
@@ -4061,43 +4321,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_TEXT@1m 2s@@@",
-      "@@@STEP_LOG_LINE@summary.json@{@@@",
-      "@@@STEP_LOG_LINE@summary.json@  \"outputs\": {@@@",
-      "@@@STEP_LOG_LINE@summary.json@    \"goodbye-txt\": \"goodbye.txt\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@  }, @@@",
-      "@@@STEP_LOG_LINE@summary.json@  \"tests\": [@@@",
-      "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/foo_test (1):foo_test (1)(//toolchain)\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"foo_test (1)\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"foo_test (1).out\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"PASS\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@    }, @@@",
-      "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/foo_test (2):foo_test (2)(//toolchain)\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"foo_test (2)\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"foo_test (2).out\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"PASS\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@    }, @@@",
-      "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/foo_test (3):foo_test (3)(//toolchain)\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"foo_test (3)\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"foo_test (3).out\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"PASS\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@    }, @@@",
-      "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/foo_test (4):foo_test (4)(//toolchain)\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"foo_test (4)\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"foo_test (4).out\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"PASS\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@    }, @@@",
-      "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/foo_test (5):foo_test (5)(//toolchain)\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"foo_test (5)\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"foo_test (5).out\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"PASS\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@    }@@@",
-      "@@@STEP_LOG_LINE@summary.json@  ]@@@",
-      "@@@STEP_LOG_LINE@summary.json@}@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"gn_label\": \"//path/to/foo_test (1):foo_test (1)(//toolchain)\", \"name\": \"foo_test (1)\", \"output_file\": \"foo_test (1).out\", \"result\": \"PASS\"}, {\"gn_label\": \"//path/to/foo_test (2):foo_test (2)(//toolchain)\", \"name\": \"foo_test (2)\", \"output_file\": \"foo_test (2).out\", \"result\": \"PASS\"}, {\"gn_label\": \"//path/to/foo_test (3):foo_test (3)(//toolchain)\", \"name\": \"foo_test (3)\", \"output_file\": \"foo_test (3).out\", \"result\": \"PASS\"}, {\"gn_label\": \"//path/to/foo_test (4):foo_test (4)(//toolchain)\", \"name\": \"foo_test (4)\", \"output_file\": \"foo_test (4).out\", \"result\": \"PASS\"}, {\"gn_label\": \"//path/to/foo_test (5):foo_test (5)(//toolchain)\", \"name\": \"foo_test (5)\", \"output_file\": \"foo_test (5).out\", \"result\": \"PASS\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
@@ -4134,25 +4358,7 @@
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_TEXT@1m 2s@@@",
       "@@@STEP_SUMMARY_TEXT@2 tests failed@@@",
-      "@@@STEP_LOG_LINE@summary.json@{@@@",
-      "@@@STEP_LOG_LINE@summary.json@  \"outputs\": {@@@",
-      "@@@STEP_LOG_LINE@summary.json@    \"goodbye-txt\": \"goodbye.txt\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@  }, @@@",
-      "@@@STEP_LOG_LINE@summary.json@  \"tests\": [@@@",
-      "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/hello:hello(//toolchain)\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"hello\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"hello.out\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"FAIL\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@    }, @@@",
-      "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"goodbye\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"goodbye.out\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"FAIL\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@    }@@@",
-      "@@@STEP_LOG_LINE@summary.json@  ]@@@",
-      "@@@STEP_LOG_LINE@summary.json@}@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"name\": \"hello\", \"output_file\": \"hello.out\", \"result\": \"FAIL\"}, {\"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"name\": \"goodbye\", \"output_file\": \"goodbye.out\", \"result\": \"FAIL\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
@@ -4198,25 +4404,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_TEXT@1m 2s@@@",
-      "@@@STEP_LOG_LINE@summary.json@{@@@",
-      "@@@STEP_LOG_LINE@summary.json@  \"outputs\": {@@@",
-      "@@@STEP_LOG_LINE@summary.json@    \"goodbye-txt\": \"goodbye.txt\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@  }, @@@",
-      "@@@STEP_LOG_LINE@summary.json@  \"tests\": [@@@",
-      "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/hello:hello(//toolchain)\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"hello\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"hello.out\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"PASS\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@    }, @@@",
-      "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"goodbye\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"goodbye.out\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"PASS\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@    }@@@",
-      "@@@STEP_LOG_LINE@summary.json@  ]@@@",
-      "@@@STEP_LOG_LINE@summary.json@}@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"name\": \"hello\", \"output_file\": \"hello.out\", \"result\": \"PASS\"}, {\"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"name\": \"goodbye\", \"output_file\": \"goodbye.out\", \"result\": \"PASS\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
@@ -4260,25 +4448,7 @@
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_TEXT@1m 2s@@@",
       "@@@STEP_SUMMARY_TEXT@2 tests failed@@@",
-      "@@@STEP_LOG_LINE@summary.json@{@@@",
-      "@@@STEP_LOG_LINE@summary.json@  \"outputs\": {@@@",
-      "@@@STEP_LOG_LINE@summary.json@    \"goodbye-txt\": \"goodbye.txt\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@  }, @@@",
-      "@@@STEP_LOG_LINE@summary.json@  \"tests\": [@@@",
-      "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/hello:hello(//toolchain)\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"hello\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"hello.out\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"FAIL\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@    }, @@@",
-      "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"goodbye\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"goodbye.out\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"FAIL\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@    }@@@",
-      "@@@STEP_LOG_LINE@summary.json@  ]@@@",
-      "@@@STEP_LOG_LINE@summary.json@}@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"name\": \"hello\", \"output_file\": \"hello.out\", \"result\": \"FAIL\"}, {\"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"name\": \"goodbye\", \"output_file\": \"goodbye.out\", \"result\": \"FAIL\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
@@ -4327,25 +4497,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_TEXT@1m 2s@@@",
-      "@@@STEP_LOG_LINE@summary.json@{@@@",
-      "@@@STEP_LOG_LINE@summary.json@  \"outputs\": {@@@",
-      "@@@STEP_LOG_LINE@summary.json@    \"goodbye-txt\": \"goodbye.txt\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@  }, @@@",
-      "@@@STEP_LOG_LINE@summary.json@  \"tests\": [@@@",
-      "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/hello:hello(//toolchain)\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"hello\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"hello.out\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"PASS\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@    }, @@@",
-      "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"goodbye\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"goodbye.out\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"PASS\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@    }@@@",
-      "@@@STEP_LOG_LINE@summary.json@  ]@@@",
-      "@@@STEP_LOG_LINE@summary.json@}@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"name\": \"hello\", \"output_file\": \"hello.out\", \"result\": \"PASS\"}, {\"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"name\": \"goodbye\", \"output_file\": \"goodbye.out\", \"result\": \"PASS\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
@@ -4391,25 +4543,7 @@
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_TEXT@1m 2s@@@",
       "@@@STEP_SUMMARY_TEXT@2 tests failed@@@",
-      "@@@STEP_LOG_LINE@summary.json@{@@@",
-      "@@@STEP_LOG_LINE@summary.json@  \"outputs\": {@@@",
-      "@@@STEP_LOG_LINE@summary.json@    \"goodbye-txt\": \"goodbye.txt\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@  }, @@@",
-      "@@@STEP_LOG_LINE@summary.json@  \"tests\": [@@@",
-      "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/hello:hello(//toolchain)\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"hello\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"hello.out\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"FAIL\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@    }, @@@",
-      "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"goodbye\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"goodbye.out\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"FAIL\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@    }@@@",
-      "@@@STEP_LOG_LINE@summary.json@  ]@@@",
-      "@@@STEP_LOG_LINE@summary.json@}@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"name\": \"hello\", \"output_file\": \"hello.out\", \"result\": \"FAIL\"}, {\"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"name\": \"goodbye\", \"output_file\": \"goodbye.out\", \"result\": \"FAIL\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
@@ -4459,23 +4593,7 @@
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_TEXT@1m 2s@@@",
       "@@@STEP_SUMMARY_TEXT@2 tests failed@@@",
-      "@@@STEP_LOG_LINE@summary.json@{@@@",
-      "@@@STEP_LOG_LINE@summary.json@  \"outputs\": {@@@",
-      "@@@STEP_LOG_LINE@summary.json@    \"goodbye-txt\": \"goodbye.txt\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@  }, @@@",
-      "@@@STEP_LOG_LINE@summary.json@  \"tests\": [@@@",
-      "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"/pkgfs/packages/path/to/hello\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"hello.out\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"FAIL\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@    }, @@@",
-      "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"/pkgfs/packages/path/to/goodbye\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"goodbye.out\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"FAIL\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@    }@@@",
-      "@@@STEP_LOG_LINE@summary.json@  ]@@@",
-      "@@@STEP_LOG_LINE@summary.json@}@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"name\": \"/pkgfs/packages/path/to/hello\", \"output_file\": \"hello.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/goodbye\", \"output_file\": \"goodbye.out\", \"result\": \"FAIL\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
@@ -4533,6 +4651,8 @@
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_TEXT@1m 2s@@@",
       "@@@STEP_SUMMARY_TEXT@timed out@@@",
+      "@@@STEP_LOG_LINE@summary.json@@@@",
+      "@@@STEP_LOG_END@summary.json@@@",
       "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
       "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@hello world!@@@",
@@ -4544,11 +4664,21 @@
   },
   {
     "cmd": [],
+    "name": "failures.fuchsia-0002.attempt 0 (fail).all passed tests",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_SUMMARY_TEXT@0 passed tests@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "failures.fuchsia-0002.attempt 1 (fail)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_TEXT@1m 2s@@@",
       "@@@STEP_SUMMARY_TEXT@timed out@@@",
+      "@@@STEP_LOG_LINE@summary.json@@@@",
+      "@@@STEP_LOG_END@summary.json@@@",
       "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
       "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@hello world!@@@",
@@ -4556,6 +4686,14 @@
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=811@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@",
       "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "failures.fuchsia-0002.attempt 1 (fail).all passed tests",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_SUMMARY_TEXT@0 passed tests@@@"
     ]
   },
   {
@@ -4683,6 +4821,32 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@fuchsia-0001/711@https://console.cloud.google.com/storage/browser/fuchsia_infra/builds/8945511751514863184/fuchsia-0001/711@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "upload fuchsia-0002 test results"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[START_DIR]/cipd/gsutil/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "-m",
+      "rsync",
+      "-r",
+      "[CLEANUP]/swarming_tmp_5/811",
+      "gs://fuchsia_infra/builds/8945511751514863184/fuchsia-0002/811"
+    ],
+    "infra_step": true,
+    "name": "upload fuchsia-0002 test results.upload fuchsia-0002/811 to fuchsia_infra",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@fuchsia-0002/811@https://console.cloud.google.com/storage/browser/fuchsia_infra/builds/8945511751514863184/fuchsia-0002/811@@@"
     ]
   },
   {

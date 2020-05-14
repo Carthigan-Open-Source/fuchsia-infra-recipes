@@ -438,7 +438,7 @@ def GenTests(api):
         'build.download test orchestration inputs (2).load task requests')
     launch_names = [
         'launch/collect.0.launch.QEMU (attempt 0).trigger',
-        'launch/collect.0.process results.QEMU.read summary.json',
+        'launch/collect.0.process results.QEMU.tefmocheck',
         'launch/collect.0.process results.QEMU.get extracted files',
     ]
     for name in launch_names:

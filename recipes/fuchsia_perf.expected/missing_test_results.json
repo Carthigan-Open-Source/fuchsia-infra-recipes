@@ -2040,7 +2040,7 @@
     "name": "launch/collect.0",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_SUMMARY_TEXT@all tests failed, all tests failed after max attempts@@@"
+      "@@@STEP_SUMMARY_TEXT@all tests passed@@@"
     ]
   },
   {
@@ -2187,6 +2187,25 @@
   },
   {
     "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "{\"output\": \"hello world!\", \"outputs\": [\"output.fs\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"exit_code\": 0, \"name\": \"all tests\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"COMPLETED\", \"task_id\": \"0\"}}",
+      "[CLEANUP]/tmp_tmp_4"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.all tests.write swarming summary JSON",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@tmp_tmp_4@{\"output\": \"hello world!\", \"outputs\": [\"output.fs\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"exit_code\": 0, \"name\": \"all tests\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"COMPLETED\", \"task_id\": \"0\"}}@@@",
+      "@@@STEP_LOG_END@tmp_tmp_4@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/fuchsia/out/default/linux_x64/symbolize",
       "-llvm-symbolizer-restart-interval",
       "2",
@@ -2281,6 +2300,33 @@
     ]
   },
   {
+    "cmd": [
+      "file",
+      "-E",
+      "--brief",
+      "[START_DIR]/fuchsia/out/default/linux_x64/tefmocheck"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.all tests.file tefmocheck",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/fuchsia/out/default/linux_x64/tefmocheck",
+      "-swarming-summary-json",
+      "[CLEANUP]/tmp_tmp_4",
+      "-swarming-output",
+      "[CLEANUP]/swarming_tmp_3/0/infra_and_test_std_and_klog.txt"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.all tests.tefmocheck",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "launch/collect.0.process results.always pass",
     "~followup_annotations": [
@@ -2289,18 +2335,19 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.failed tasks",
+    "name": "launch/collect.0.passed tasks",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.failed tasks.all tests (attempt 0)",
+    "name": "launch/collect.0.passed tasks.all tests (attempt 0)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_TEXT@1m 2s@@@",
-      "@@@STEP_SUMMARY_TEXT@Test summary JSON not found@@@",
+      "@@@STEP_LOG_LINE@summary.json@@@@",
+      "@@@STEP_LOG_END@summary.json@@@",
       "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@hello world!@@@",
       "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=0@@@",
@@ -2309,7 +2356,7 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.failed tasks.all tests (attempt 0).all passed tests",
+    "name": "launch/collect.0.passed tasks.all tests (attempt 0).all passed tests",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_SUMMARY_TEXT@0 passed tests@@@"
@@ -2319,7 +2366,36 @@
     "cmd": [],
     "name": "passes",
     "~followup_annotations": [
-      "@@@STEP_SUMMARY_TEXT@0 passed@@@"
+      "@@@STEP_SUMMARY_TEXT@1 passed@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "passes.all tests",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "passes.all tests.attempt 0 (pass)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_TEXT@1m 2s@@@",
+      "@@@STEP_LOG_LINE@summary.json@@@@",
+      "@@@STEP_LOG_END@summary.json@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@hello world!@@@",
+      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
+      "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=0@@@",
+      "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "passes.all tests.attempt 0 (pass).all passed tests",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_SUMMARY_TEXT@0 passed tests@@@"
     ]
   },
   {
@@ -2333,39 +2409,12 @@
     "cmd": [],
     "name": "failures",
     "~followup_annotations": [
-      "@@@STEP_SUMMARY_TEXT@1 failed@@@",
-      "@@@STEP_FAILURE@@@"
+      "@@@STEP_SUMMARY_TEXT@0 failed@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "failures.all tests",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_FAILURE@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "failures.all tests.attempt 0 (fail)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_TEXT@1m 2s@@@",
-      "@@@STEP_SUMMARY_TEXT@Test summary JSON not found@@@",
-      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@hello world!@@@",
-      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
-      "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=0@@@",
-      "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@",
-      "@@@STEP_FAILURE@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "failures.all tests.attempt 0 (fail).all passed tests",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_SUMMARY_TEXT@0 passed tests@@@"
-    ]
+    "name": "all tasks passed"
   },
   {
     "cmd": [],
