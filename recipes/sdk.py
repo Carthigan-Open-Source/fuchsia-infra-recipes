@@ -48,10 +48,7 @@ PROPERTIES = {
     'remote':
         Property(kind=str, help='Remote manifest repository'),
     'gcs_bucket':
-        Property(
-            kind=str,
-            help='GCS bucket for uploading the sdk.',
-            default='fuchsia'),
+        Property(kind=str, help='GCS bucket for uploading the sdk.'),
     'sdk_name':
         Property(
             kind=str,
@@ -363,7 +360,7 @@ def RunSteps(api, manifest, remote, gcs_bucket, sdk_name, cipd_root,
     relocate_artifacts(api, [b.build_proto for b in image_builds.itervalues()],
                        companion_images, sdk_id)
 
-  # Publish core
+  # Publish core.
   gcs_archive_path = 'development/%s/sdk/%s-amd64/%s.tar.gz' % (
       sdk_id, api.platform.name, sdk_name)
   cipd_pkg_name = '%s/sdk/%s/${platform}' % (cipd_root, sdk_name)
@@ -384,9 +381,9 @@ def RunSteps(api, manifest, remote, gcs_bucket, sdk_name, cipd_root,
       revision=revision,
       checkout_root=checkout.root_dir)
 
-  # Publish GN SDK
+  # Publish GN SDK.
   with api.step.nest('publish gn sdk'):
-    # Upload SDK dir to CIPD and tarball to GCS
+    # Upload SDK dir to CIPD and tarball to GCS.
     gcs_path = 'development/%s/sdk/%s-amd64/gn.tar.gz' % (sdk_id,
                                                           api.platform.name)
     api.gsutil.upload(
@@ -397,7 +394,7 @@ def RunSteps(api, manifest, remote, gcs_bucket, sdk_name, cipd_root,
         # Publicly available.
         unauthenticated_url=True)
 
-    # Upload GN SDK CIPD
+    # Upload GN SDK CIPD.
     api.upload.cipd_package(
         '%s/sdk/gn/${platform}' % cipd_root,
         gn_sdk_dir, [api.upload.DirectoryPath(gn_sdk_dir)],
@@ -480,6 +477,7 @@ def GenTests(api):
   topaz_properties = api.properties(
       project='integration',
       manifest='fuchsia/topaz/topaz',
+      gcs_bucket='fuchsia',
       remote='https://fuchsia.googlesource.com/integration',
   )
 
