@@ -313,7 +313,8 @@ def run_build_steps(api, spec, parent_id, upload_namespace, checkout, bb_input,
   # modifies the filesystem images. TODO(garymm,joshuaseaton): once legacy_qemu
   # code paths are removed, remove this comment as it will become false.
   if spec.artifact_gcs_bucket:
-    api.artifacts.upload('upload artifacts', build)
+    api.artifacts.upload(
+        'upload artifacts', build, sign_artifacts=spec.build.sign_artifacts)
 
 
 def read_multipliers(api, bb_input, checkout):
