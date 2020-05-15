@@ -9,7 +9,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/garnet"
+      "[START_DIR]/integration"
     ],
     "infra_step": true,
     "name": "makedirs"
@@ -19,7 +19,7 @@
       "git",
       "init"
     ],
-    "cwd": "[START_DIR]/garnet",
+    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -32,9 +32,9 @@
       "remote",
       "add",
       "origin",
-      "https://fuchsia.googlesource.com/garnet"
+      "https://fuchsia.googlesource.com/integration"
     ],
-    "cwd": "[START_DIR]/garnet",
+    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -55,9 +55,9 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/git/fuchsia.googlesource.com-garnet"
+      "[CACHE]/git/fuchsia.googlesource.com-integration"
     ],
-    "cwd": "[START_DIR]/garnet",
+    "cwd": "[START_DIR]/integration",
     "infra_step": true,
     "name": "cache.makedirs",
     "~followup_annotations": [
@@ -70,7 +70,7 @@
       "init",
       "--bare"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-garnet",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -85,9 +85,9 @@
       "git",
       "config",
       "remote.origin.url",
-      "https://fuchsia.googlesource.com/garnet"
+      "https://fuchsia.googlesource.com/integration"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-garnet",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -106,7 +106,7 @@
       "+refs/heads/*:refs/heads/*",
       "\\+refs/heads/\\*:.*"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-garnet",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -124,7 +124,7 @@
       "--tags",
       "origin"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-garnet",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -144,9 +144,9 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/garnet/.git/objects/info"
+      "[START_DIR]/integration/.git/objects/info"
     ],
-    "cwd": "[START_DIR]/garnet",
+    "cwd": "[START_DIR]/integration",
     "infra_step": true,
     "name": "cache.makedirs object/info",
     "~followup_annotations": [
@@ -161,15 +161,15 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CACHE]/git/fuchsia.googlesource.com-garnet/objects\n",
-      "[START_DIR]/garnet/.git/objects/info/alternates"
+      "[CACHE]/git/fuchsia.googlesource.com-integration/objects\n",
+      "[START_DIR]/integration/.git/objects/info/alternates"
     ],
-    "cwd": "[START_DIR]/garnet",
+    "cwd": "[START_DIR]/integration",
     "infra_step": true,
     "name": "cache.alternates",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-garnet/objects@@@",
+      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-integration/objects@@@",
       "@@@STEP_LOG_END@alternates@@@"
     ]
   },
@@ -181,7 +181,7 @@
       "origin",
       "master"
     ],
-    "cwd": "[START_DIR]/garnet",
+    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -195,7 +195,7 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[START_DIR]/garnet",
+    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -208,7 +208,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/garnet",
+    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -223,7 +223,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[START_DIR]/garnet",
+    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -240,7 +240,7 @@
       "submodule",
       "sync"
     ],
-    "cwd": "[START_DIR]/garnet",
+    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -257,7 +257,7 @@
       "update",
       "--init"
     ],
-    "cwd": "[START_DIR]/garnet",
+    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -275,7 +275,7 @@
       "--deleted",
       "--exclude-standard"
     ],
-    "cwd": "[START_DIR]/garnet",
+    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -291,7 +291,7 @@
       "git",
       "diff"
     ],
-    "cwd": "[START_DIR]/garnet",
+    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -304,7 +304,7 @@
       "hash-object",
       "a diff"
     ],
-    "cwd": "[START_DIR]/garnet",
+    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -319,7 +319,7 @@
       "hello world!\nChange-Id: Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\n",
       "-a"
     ],
-    "cwd": "[START_DIR]/garnet",
+    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -331,9 +331,9 @@
       "git",
       "push",
       "origin",
-      "HEAD:refs/for/master%l=Commit-Queue+1"
+      "HEAD:refs/for/master%l=Commit-Queue+2,l=Code-Review+2"
     ],
-    "cwd": "[START_DIR]/garnet",
+    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -391,7 +391,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"garnet~master~Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\"}",
+      "{\"change_id\": \"integration~master~Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\"}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -401,21 +401,36 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"labels\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"Commit-Queue\": {}@@@",
-      "@@@STEP_LOG_LINE@json.output@  }, @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"messages\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@    {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"message\": \"Dry run: CQ is trying the patch\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"tag\": \"autogenerated:cq:dry-run\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    }, @@@",
-      "@@@STEP_LOG_LINE@json.output@    {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"message\": \"Dry run: builds failed\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"tag\": \"autogenerated:cq:dry-run\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    }, @@@",
-      "@@@STEP_LOG_LINE@json.output@    {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"message\": \"blah\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"Commit-Queue\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"approved\": {}@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  ], @@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"status\": \"NEW\"@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/gerrit/gerrit",
+      "change-detail",
+      "-host",
+      "https://fuchsia-review.googlesource.com",
+      "-input",
+      "{\"change_id\": \"integration~master~Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\"}",
+      "-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "check for completion.check if done (1)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"labels\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"Commit-Queue\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"approved\": {}@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  \"status\": \"NEW\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -428,13 +443,13 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"garnet~master~Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\"}",
+      "{\"change_id\": \"integration~master~Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\"}",
       "-output",
       "/path/to/tmp/json"
     ],
     "name": "abandon roll",
     "~followup_annotations": [
-      "@@@STEP_TEXT@failed@@@",
+      "@@@STEP_TEXT@auto-roller timeout@@@",
       "@@@STEP_LOG_END@json.output (invalid)@@@",
       "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
       "@@@STEP_LOG_END@json.output (exception)@@@",
@@ -445,7 +460,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "Failed to roll changes: CQ failed.\n\n[gerrit link](https://fuchsia-review.googlesource.com/q/Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1)"
+      "humanReason": "Failed to roll changes: auto-roller timeout.\n\n[gerrit link](https://fuchsia-review.googlesource.com/q/Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1)"
     },
     "name": "$result"
   }

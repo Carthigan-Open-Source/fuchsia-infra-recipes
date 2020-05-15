@@ -9,7 +9,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/garnet"
+      "[START_DIR]/integration"
     ],
     "infra_step": true,
     "name": "makedirs"
@@ -19,7 +19,7 @@
       "git",
       "init"
     ],
-    "cwd": "[START_DIR]/garnet",
+    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -32,9 +32,9 @@
       "remote",
       "add",
       "origin",
-      "https://fuchsia.googlesource.com/garnet"
+      "https://fuchsia.googlesource.com/integration"
     ],
-    "cwd": "[START_DIR]/garnet",
+    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -55,9 +55,9 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/git/fuchsia.googlesource.com-garnet"
+      "[CACHE]/git/fuchsia.googlesource.com-integration"
     ],
-    "cwd": "[START_DIR]/garnet",
+    "cwd": "[START_DIR]/integration",
     "infra_step": true,
     "name": "cache.makedirs",
     "~followup_annotations": [
@@ -70,7 +70,7 @@
       "init",
       "--bare"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-garnet",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -85,9 +85,9 @@
       "git",
       "config",
       "remote.origin.url",
-      "https://fuchsia.googlesource.com/garnet"
+      "https://fuchsia.googlesource.com/integration"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-garnet",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -106,7 +106,7 @@
       "+refs/heads/*:refs/heads/*",
       "\\+refs/heads/\\*:.*"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-garnet",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -124,7 +124,7 @@
       "--tags",
       "origin"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-garnet",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -144,9 +144,9 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/garnet/.git/objects/info"
+      "[START_DIR]/integration/.git/objects/info"
     ],
-    "cwd": "[START_DIR]/garnet",
+    "cwd": "[START_DIR]/integration",
     "infra_step": true,
     "name": "cache.makedirs object/info",
     "~followup_annotations": [
@@ -161,15 +161,15 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CACHE]/git/fuchsia.googlesource.com-garnet/objects\n",
-      "[START_DIR]/garnet/.git/objects/info/alternates"
+      "[CACHE]/git/fuchsia.googlesource.com-integration/objects\n",
+      "[START_DIR]/integration/.git/objects/info/alternates"
     ],
-    "cwd": "[START_DIR]/garnet",
+    "cwd": "[START_DIR]/integration",
     "infra_step": true,
     "name": "cache.alternates",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-garnet/objects@@@",
+      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-integration/objects@@@",
       "@@@STEP_LOG_END@alternates@@@"
     ]
   },
@@ -181,7 +181,7 @@
       "origin",
       "master"
     ],
-    "cwd": "[START_DIR]/garnet",
+    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -195,7 +195,7 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[START_DIR]/garnet",
+    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -208,7 +208,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/garnet",
+    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -223,7 +223,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[START_DIR]/garnet",
+    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -240,7 +240,7 @@
       "submodule",
       "sync"
     ],
-    "cwd": "[START_DIR]/garnet",
+    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -257,7 +257,7 @@
       "update",
       "--init"
     ],
-    "cwd": "[START_DIR]/garnet",
+    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -275,148 +275,28 @@
       "--deleted",
       "--exclude-standard"
     ],
-    "cwd": "[START_DIR]/garnet",
+    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "name": "check for no-op commit",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@stdout@hello@@@",
+      "@@@STEP_LOG_LINE@stdout@@@@",
       "@@@STEP_LOG_END@stdout@@@"
     ]
   },
   {
-    "cmd": [
-      "git",
-      "diff"
-    ],
-    "cwd": "[START_DIR]/garnet",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
-    "name": "git diff"
-  },
-  {
-    "cmd": [
-      "git",
-      "hash-object",
-      "a diff"
-    ],
-    "cwd": "[START_DIR]/garnet",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
-    "name": "git hash-object"
-  },
-  {
-    "cmd": [
-      "git",
-      "commit",
-      "-m",
-      "hello world!\nChange-Id: Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\n",
-      "-a"
-    ],
-    "cwd": "[START_DIR]/garnet",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
-    "name": "git commit"
-  },
-  {
-    "cmd": [
-      "git",
-      "push",
-      "origin",
-      "HEAD:refs/for/master%l=Commit-Queue+2,l=Code-Review+2"
-    ],
-    "cwd": "[START_DIR]/garnet",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
-    "name": "git push",
-    "~followup_annotations": [
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1@@@"
-    ]
+    "cmd": [],
+    "name": "no changes to roll"
   },
   {
     "cmd": [],
-    "name": "check for completion"
+    "name": "read_manifest_fuchsia"
   },
   {
     "cmd": [],
-    "name": "check for completion.ensure gerrit",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[START_DIR]/cipd/gerrit",
-      "-ensure-file",
-      "infra/tools/luci/gerrit/${platform} latest",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "name": "check for completion.ensure gerrit.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/gerrit/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd/gerrit/gerrit",
-      "change-detail",
-      "-host",
-      "https://fuchsia-review.googlesource.com",
-      "-input",
-      "{\"change_id\": \"garnet~master~Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\"}",
-      "-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "name": "check for completion.check if done (0)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"labels\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"Commit-Queue\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"approved\": {}@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  }, @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"status\": \"MERGED\"@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "read_manifest_project_name"
-  },
-  {
-    "cmd": [],
-    "name": "read_manifest_project_name.ensure jiri",
+    "name": "read_manifest_fuchsia.ensure jiri",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -435,7 +315,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "read_manifest_project_name.ensure jiri.ensure_installed",
+    "name": "read_manifest_fuchsia.ensure jiri.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -459,20 +339,20 @@
       "-time",
       "-j=16",
       "-element",
-      "project_name",
+      "fuchsia",
       "-template",
       "\n      {\n        \"gerrithost\": \"{{.GerritHost}}\",\n        \"githooks\": \"{{.GitHooks}}\",\n        \"historydepth\": \"{{.HistoryDepth}}\",\n        \"name\": \"{{.Name}}\",\n        \"path\": \"{{.Path}}\",\n        \"remote\": \"{{.Remote}}\",\n        \"remotebranch\": \"{{.RemoteBranch}}\",\n        \"revision\": \"{{.Revision}}\"\n      }\n      ",
-      "manifest"
+      "minimal"
     ],
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
-    "name": "read_manifest_project_name.jiri manifest",
+    "name": "read_manifest_fuchsia.jiri manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"remote\": \"https://fuchsia.googlesource.com/mock/remote\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"remote\": \"https://fuchsia.googlesource.com/fuchsia\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
@@ -487,14 +367,14 @@
       "-json-output",
       "/path/to/tmp/json",
       "-project",
-      "project_name=revision",
-      "manifest"
+      "fuchsia=revision",
+      "minimal"
     ],
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
-    "name": "jiri edit project_name",
+    "name": "jiri edit fuchsia",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"projects\": [@@@",
@@ -547,10 +427,10 @@
       "log",
       "-json-output",
       "/path/to/tmp/json",
-      "https://fuchsia.googlesource.com/mock/remote",
+      "https://fuchsia.googlesource.com/fuchsia",
       "abc123..def456"
     ],
-    "name": "log project_name",
+    "name": "log fuchsia",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
@@ -652,7 +532,7 @@
       "/path/to/tmp/json",
       "-package",
       "package_name=git_revision:revision",
-      "manifest"
+      "minimal"
     ],
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
