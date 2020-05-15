@@ -102,7 +102,9 @@ PROPERTIES = {
                   'MULTIPLY footer.')),
 }
 
-COMMIT_MESSAGE_TITLE = """[{type}] {type_descr} {roller} CIPD packages:"""
+COMMIT_MESSAGE_TITLE = """{prepend}[{type}] {type_descr} {roller} CIPD packages:"""
+
+COMMIT_MESSAGE_DO_NOT_SUBMIT = 'DO NOT SUBMIT '
 
 COMMIT_MESSAGE = """
 
@@ -294,12 +296,14 @@ def _generate_message(builder_name, packages, old_version, version, build_id,
 
   if dry_run:
     message_title = COMMIT_MESSAGE_TITLE.format(
+        prepend=COMMIT_MESSAGE_DO_NOT_SUBMIT,
         type='dryrun',
         type_descr='Dry run',
         roller=roller_string,
     )
   else:
     message_title = COMMIT_MESSAGE_TITLE.format(
+        prepend='',
         type='roll',
         type_descr='Roll',
         roller=roller_string,
@@ -316,7 +320,7 @@ def _generate_message(builder_name, packages, old_version, version, build_id,
       divider=divider,
   )
 
-  return message_title + message_body
+  return ''.join([message_title, message_body])
 
 
 def RunSteps(api, project, manifest, remote, import_in, packages,
