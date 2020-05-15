@@ -242,6 +242,8 @@ def RunSteps(api, spec_remote, profile_builder_names):
         output_dir=api.path.mkdtemp('swarming'),
     )
     for result in results:
+      if not result.success:
+        continue
       if not api.testing.task_targets_fuchsia(result):
         # TODO(fxb/27336): coverage is only supported for tests on Fuchsia.
         continue

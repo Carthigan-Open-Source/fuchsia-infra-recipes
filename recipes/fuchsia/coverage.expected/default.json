@@ -904,71 +904,6 @@
   },
   {
     "cmd": [],
-    "name": "process result for QEMU",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@symbolized log@hello world!@@@",
-      "@@@STEP_LOG_END@symbolized log@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CLEANUP]/test-orchestration-inputs_tmp_2/symbolize_tool",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
-      "gs://fuchsia-infra-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[CLEANUP]/test-orchestration-inputs_tmp_2/llvm-symbolizer",
-      "-json-output",
-      "[CLEANUP]/profile-builder-QEMU-symbolizer-output.json"
-    ],
-    "infra_step": true,
-    "name": "process result for QEMU.symbolize logs",
-    "stdin": "hello world!",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "move",
-      "[CLEANUP]/swarming_tmp_3/710/out",
-      "[CLEANUP]/test_results/710"
-    ],
-    "infra_step": true,
-    "name": "process result for QEMU.extract",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "listdir",
-      "[CLEANUP]/test_results/710"
-    ],
-    "infra_step": true,
-    "name": "process result for QEMU.get extracted files",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_END@listdir@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "process result for QEMU-(2)",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@symbolized log@hello world!@@@",
@@ -1086,11 +1021,7 @@
       "-base",
       "/b/s/w/ir/k/fuchsia",
       "-summary",
-      "[CLEANUP]/test_results/710/summary.json",
-      "-summary",
       "[CLEANUP]/test_results/810/summary.json",
-      "-symbolize-dump",
-      "[CLEANUP]/profile-builder-QEMU-symbolizer-output.json",
       "-symbolize-dump",
       "[CLEANUP]/profile-builder-QEMU-(2)-symbolizer-output.json"
     ],
