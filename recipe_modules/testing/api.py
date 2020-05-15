@@ -21,11 +21,6 @@ BIGQUERY_ARTIFACTS_DATASET = 'artifacts'
 TEST_SUMMARY_JSON = 'summary.json'
 # What to name the file that contains the swarming task output.
 TEST_TASK_OUTPUT_FILE = 'infra_and_test_std_and_klog.txt'
-COVARGS_LOG_LEVEL = 'debug'
-COVARGS_OUTPUT_JSON = 'covargs-output.json'
-CODE_COVERAGE_BUCKET = 'code-coverage-data'
-CODE_COVERAGE_PATH = '{type}/{host}/{project}/{change}/{bucket}/{builder}/{id}/metadata'
-COVERAGE_REPORT_NAME = 'index.html'
 
 SPECIAL_FAILURE_LOG_STRINGS = ('ZIRCON KERNEL PANIC', 'ZIRCON KERNEL OOPS',
                                'DEVICE SUSPEND TIMED OUT', 'ASSERT FAILED')
@@ -57,8 +52,6 @@ class FuchsiaTestResults(object):
       task that ran these tests. Anything that's in this directory will be
       uploaded to GCS when upload_results() is called.
     swarming_task_id (str): The ID of the task that ran these tests.
-    symbolizer_json_output (Path or None): The path to the json trigger
-      information produced by the symbolizer.
     env_name (str): The name of the task that ran these tests.
     legacy_qemu (bool): Whether these tests were run using QEMU with
       runtests (no ssh).
@@ -71,7 +64,6 @@ class FuchsiaTestResults(object):
   results_dir = attr.ib(type=Path)
   output_dir = attr.ib(type=Path)
   swarming_task_id = attr.ib(type=str)
-  symbolizer_json_output = attr.ib(type=Path)
   _env_name = attr.ib(type=str)
   _legacy_qemu = attr.ib(type=bool)
   _api = attr.ib(type=recipe_api.RecipeApi)
@@ -262,7 +254,6 @@ class Task(swarming_retry_api.TriggeredTask):
       name = attr.ib(type=str)
       data = attr.ib(type=str)
       path = attr.ib(type=Path)
-      symbolizer_json_output = attr.ib(type=Path, default=None)
 
     swarming_summary_path = self._api.path.mkstemp()
     self._api.file.write_raw('write swarming summary JSON',
@@ -273,17 +264,11 @@ class Task(swarming_retry_api.TriggeredTask):
         self._tefmocheck, '-swarming-summary-json', swarming_summary_path
     ]
 
-    # Used by process_coverage in fuchsia.py.
-    # TODO(fxbug.dev/9847): Remove once that code is removed.
-    attempt.symbolizer_json_output = self._api.path['cleanup'].join(
-        '%s-%d-%s' %
-        (self.name, attempt.index, self._api.symbolize.OUTPUT_JSON))
     to_process = [
         _LogToProcess(
             name=TEST_TASK_OUTPUT_FILE,
             path=result.output_dir.join(TEST_TASK_OUTPUT_FILE),
-            data=result.output,
-            symbolizer_json_output=attempt.symbolizer_json_output)
+            data=result.output)
     ]
     for log_name in (testing_requests_api.SYSLOG_NAME,
                      testing_requests_api.SERIAL_LOG_NAME):
@@ -314,7 +299,6 @@ class Task(swarming_retry_api.TriggeredTask):
             name='symbolize %s' % log.name,
             debug_symbol_url=self._debug_symbol_url,
             symbolizer_output=log.path,
-            json_output=log.symbolizer_json_output,
         )
       else:
         attempt.logs[log.name] = log.data
@@ -389,7 +373,6 @@ class Task(swarming_retry_api.TriggeredTask):
         from_fuchsia=self._api.testing.task_targets_fuchsia(result),
         results_dir=test_results_dir,
         swarming_task_id=result.id,
-        symbolizer_json_output=attempt.symbolizer_json_output,
         env_name=result.name,
         legacy_qemu=self._legacy_qemu,
         api=self._api,
@@ -554,107 +537,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
   def __init__(self, *args, **kwargs):
     super(FuchsiaTestApi, self).__init__(*args, **kwargs)
     self._swarming_retry_tasks = None
-
-  def process_coverage(self, covargs_path, summary_files,
-                       symbolizer_output_files, debug_symbol_url, llvm_profdata,
-                       llvm_cov, gcs_bucket):
-    # TODO(fxb/49473): Move this function to the coverage recipe once it is no
-    # longer being called by the fuchsia recipe.
-    output_dir = self.m.path['cleanup'].join('coverage')
-    report_dir = self.m.path['cleanup'].join('metadata')
-    temp_dir = self.m.path.mkdtemp('covargs')
-
-    cmd = [
-        covargs_path,
-        '-level',
-        COVARGS_LOG_LEVEL,
-        '-json-output',
-        self.m.json.output(
-            name=COVARGS_OUTPUT_JSON,
-            leak_to=temp_dir.join(COVARGS_OUTPUT_JSON)),
-        '-output-dir',
-        output_dir,
-        '-llvm-profdata',
-        llvm_profdata,
-        '-llvm-cov',
-        llvm_cov,
-        '-symbol-server',
-        debug_symbol_url,
-        '-symbol-cache',
-        self.m.path['cache'].join('symbol'),
-        # TODO: remove this flag when debugging phase is over.
-        '-save-temps',
-        temp_dir,
-        '-report-dir',
-        report_dir,
-        # TODO: is there a way to recover this path?
-        '-base',
-        '/b/s/w/ir/k/fuchsia',
-    ]
-
-    for summary_file in summary_files:
-      cmd.extend(['-summary', summary_file])
-    for output_file in symbolizer_output_files:
-      cmd.extend(['-symbolize-dump', output_file])
-
-    try:
-      self.m.step('covargs', cmd)
-    finally:
-      # TODO: remove this flag when debugging phase is over.
-      result = self.m.step.active_result
-      isolated = self.m.isolated.isolated(temp_dir)
-      isolated.add_dir(temp_dir)
-      isolated_hash = isolated.archive('isolate')
-      result.presentation.properties['isolated'] = isolated_hash
-
-    # TODO: move this into gsutil module/deduplicate this with other GCS logic
-    dst = 'builds/%s/coverage' % self.m.buildbucket_util.id
-    try:
-      self.m.gsutil.rsync(
-          name='upload coverage',
-          src=output_dir,
-          bucket=gcs_bucket,
-          dst=dst,
-          recursive=True,
-          gzip_exts=['html'],
-          options={
-              'parallel_process_count': self.m.platform.cpu_count,
-              'parallel_thread_count': 1,
-          },
-          multithreaded=True)
-    finally:
-      coverage_report_step = self.m.step('coverage report', None)
-      link = self.m.gsutil._http_url(
-          gcs_bucket, self.m.gsutil.join(dst, COVERAGE_REPORT_NAME), True)
-      coverage_report_step.presentation.links[COVERAGE_REPORT_NAME] = link
-
-    gitiles_commit = self.m.buildbucket.build.input.gitiles_commit
-    if gitiles_commit.host and gitiles_commit.project and gitiles_commit.id:
-      dst = CODE_COVERAGE_PATH.format(
-          type='postsubmit',
-          host=gitiles_commit.host,
-          project=gitiles_commit.project,
-          change=gitiles_commit.id,
-          bucket=self.m.buildbucket.build.builder.bucket,
-          builder=self.m.buildbucket.build.builder.builder,
-          id=self.m.buildbucket.build.id,
-      )
-      step_result = self.m.gsutil.rsync(
-          name='upload report',
-          src=report_dir,
-          bucket=CODE_COVERAGE_BUCKET,
-          dst=dst,
-          recursive=True,
-          options={
-              'parallel_process_count': self.m.platform.cpu_count,
-              'parallel_thread_count': 1,
-          },
-          multithreaded=True)
-      step_result.presentation.properties.update({
-          'coverage_metadata_gs_path': dst,
-          'coverage_gs_bucket': CODE_COVERAGE_BUCKET,
-          'coverage_is_presubmit': False,
-      })
 
   def task_targets_fuchsia(self, task_result):
     # Sharded tasks will have the OS environment in the task name.

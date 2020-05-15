@@ -1446,7 +1446,7 @@
       "-server",
       "https://example.swarmingserver.appspot.com",
       "-json-input",
-      "{\"requests\": [{\"name\": \"all tests\", \"priority\": \"200\", \"service_account\": \"default_service_account\", \"tags\": [\"board://boards/foo.gni\", \"build_type:build-type\", \"buildbucket_bucket:ci\", \"buildbucket_builder:builder\", \"product://products/foo.gni\", \"role:tester\", \"task_name:all tests\", \"test_environment_name:QEMU-arm64\", \"variants:profile\"], \"task_slices\": [{\"expiration_secs\": \"0\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"infra/tools/luci-auth/${platform}\", \"path\": \".\", \"version\": \"latest\"}, {\"package_name\": \"fuchsia/third_party/qemu/${platform}\", \"path\": \"qemu\", \"version\": \"git_revision:533bf2563d0213a7e002d9fcde75519d30ffa70f\"}]}, \"command\": [\"./luci-auth\", \"context\", \"--\", \"./botanist\", \"-level\", \"trace\", \"qemu\", \"-type\", \"qemu\", \"-qemu-dir\", \"./qemu/bin\", \"-images\", \"gs://fuchsia-artifacts/builds/8945511751514863184/images/images.json\", \"-arch\", \"arm64\", \"-minfs\", \"output.fs\", \"-pci-addr\", \"06.0\", \"-use-kvm\", \"-memory\", \"8192\", \"zircon.autorun.system=/boot/bin/sh+/boot/infra/runcmds\"], \"containment\": {\"containment_type\": \"NONE\", \"limit_processes\": \"0\", \"limit_total_committed_memory\": \"0\", \"lower_priority\": false}, \"dimensions\": [{\"key\": \"cpu\", \"value\": \"arm64\"}, {\"key\": \"kvm\", \"value\": \"1\"}, {\"key\": \"os\", \"value\": \"Debian\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"env\": [], \"env_prefixes\": [], \"execution_timeout_secs\": \"0\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"0\", \"outputs\": [\"output.fs\"]}}]}]}",
+      "{\"requests\": [{\"name\": \"all tests\", \"priority\": \"200\", \"service_account\": \"default_service_account\", \"tags\": [\"board://boards/foo.gni\", \"build_type:build-type\", \"buildbucket_bucket:ci\", \"buildbucket_builder:builder\", \"product://products/foo.gni\", \"role:tester\", \"task_name:all tests\", \"test_environment_name:QEMU-arm64\"], \"task_slices\": [{\"expiration_secs\": \"0\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"infra/tools/luci-auth/${platform}\", \"path\": \".\", \"version\": \"latest\"}, {\"package_name\": \"fuchsia/third_party/qemu/${platform}\", \"path\": \"qemu\", \"version\": \"git_revision:533bf2563d0213a7e002d9fcde75519d30ffa70f\"}]}, \"command\": [\"./luci-auth\", \"context\", \"--\", \"./botanist\", \"-level\", \"trace\", \"qemu\", \"-type\", \"qemu\", \"-qemu-dir\", \"./qemu/bin\", \"-images\", \"gs://fuchsia-artifacts/builds/8945511751514863184/images/images.json\", \"-arch\", \"arm64\", \"-minfs\", \"output.fs\", \"-pci-addr\", \"06.0\", \"-use-kvm\", \"-memory\", \"4092\", \"zircon.autorun.system=/boot/bin/sh+/boot/infra/runcmds\"], \"containment\": {\"containment_type\": \"NONE\", \"limit_processes\": \"0\", \"limit_total_committed_memory\": \"0\", \"lower_priority\": false}, \"dimensions\": [{\"key\": \"cpu\", \"value\": \"arm64\"}, {\"key\": \"kvm\", \"value\": \"1\"}, {\"key\": \"os\", \"value\": \"Debian\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"env\": [], \"env_prefixes\": [], \"execution_timeout_secs\": \"0\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"0\", \"outputs\": [\"output.fs\"]}}]}]}",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -1561,9 +1561,7 @@
       "-symbol-cache",
       "[CACHE]/symbol",
       "-llvm-symbolizer",
-      "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer",
-      "-json-output",
-      "[CLEANUP]/all tests-0-symbolizer-output.json"
+      "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.all tests.symbolize infra_and_test_std_and_klog.txt",
@@ -1882,130 +1880,13 @@
       "rsync",
       "-r",
       "[CLEANUP]/swarming_tmp_2/0",
-      "gs://fuchsia-build/builds/8945511751514863184/all tests/0"
+      "gs://fuchsia_infra/builds/8945511751514863184/all tests/0"
     ],
     "infra_step": true,
-    "name": "upload all tests test results.upload all tests/0 to fuchsia-build",
+    "name": "upload all tests test results.upload all tests/0 to fuchsia_infra",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@all tests/0@https://console.cloud.google.com/storage/browser/fuchsia-build/builds/8945511751514863184/all tests/0@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/default/linux_x64/covargs",
-      "-level",
-      "debug",
-      "-json-output",
-      "[CLEANUP]/covargs_tmp_4/covargs-output.json",
-      "-output-dir",
-      "[CLEANUP]/coverage",
-      "-llvm-profdata",
-      "[START_DIR]/prebuilt/third_party/llvm-profdata/linux_x64/llvm-profdata",
-      "-llvm-cov",
-      "[START_DIR]/prebuilt/third_party/llvm-cov/linux_x64/llvm-cov",
-      "-symbol-server",
-      "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-save-temps",
-      "[CLEANUP]/covargs_tmp_4",
-      "-report-dir",
-      "[CLEANUP]/metadata",
-      "-base",
-      "/b/s/w/ir/k/fuchsia",
-      "-summary",
-      "[CLEANUP]/test_results/0/summary.json",
-      "-symbolize-dump",
-      "[CLEANUP]/all tests-0-symbolizer-output.json"
-    ],
-    "name": "covargs",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@json.output[covargs-output.json] (read error)@JSON file was missing or unreadable:@@@",
-      "@@@STEP_LOG_LINE@json.output[covargs-output.json] (read error)@  [CLEANUP]/covargs_tmp_4/covargs-output.json@@@",
-      "@@@STEP_LOG_END@json.output[covargs-output.json] (read error)@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CACHE]/isolated_client/isolated",
-      "archive",
-      "-verbose",
-      "-isolate-server",
-      "https://example.isolateserver.appspot.com",
-      "-namespace",
-      "default-gzip",
-      "-dump-hash",
-      "/path/to/tmp/",
-      "-dirs",
-      "[CLEANUP]/covargs_tmp_4:."
-    ],
-    "infra_step": true,
-    "name": "isolate",
-    "~followup_annotations": [
-      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[START_DIR]/cipd/gsutil/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "-o",
-      "GSUtil:parallel_process_count=8",
-      "-o",
-      "GSUtil:parallel_thread_count=1",
-      "-m",
-      "rsync",
-      "-r",
-      "-j",
-      "html",
-      "[CLEANUP]/coverage",
-      "gs://fuchsia-build/builds/8945511751514863184/coverage"
-    ],
-    "infra_step": true,
-    "name": "upload coverage",
-    "~followup_annotations": [
-      "@@@STEP_LINK@gsutil.rsync@https://console.cloud.google.com/storage/browser/fuchsia-build/builds/8945511751514863184/coverage@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "coverage report",
-    "~followup_annotations": [
-      "@@@STEP_LINK@index.html@https://storage.googleapis.com/fuchsia-build/builds/8945511751514863184/coverage/index.html@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[START_DIR]/cipd/gsutil/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "-o",
-      "GSUtil:parallel_process_count=8",
-      "-o",
-      "GSUtil:parallel_thread_count=1",
-      "-m",
-      "rsync",
-      "-r",
-      "[CLEANUP]/metadata",
-      "gs://code-coverage-data/postsubmit/fuchsia.googlesource.com/fuchsia/2d72510e447ab60a9728aeea2362d8be2cbd7789/ci/builder/8945511751514863184/metadata"
-    ],
-    "infra_step": true,
-    "name": "upload report",
-    "~followup_annotations": [
-      "@@@STEP_LINK@gsutil.rsync@https://console.cloud.google.com/storage/browser/code-coverage-data/postsubmit/fuchsia.googlesource.com/fuchsia/2d72510e447ab60a9728aeea2362d8be2cbd7789/ci/builder/8945511751514863184/metadata@@@",
-      "@@@SET_BUILD_PROPERTY@coverage_gs_bucket@\"code-coverage-data\"@@@",
-      "@@@SET_BUILD_PROPERTY@coverage_is_presubmit@false@@@",
-      "@@@SET_BUILD_PROPERTY@coverage_metadata_gs_path@\"postsubmit/fuchsia.googlesource.com/fuchsia/2d72510e447ab60a9728aeea2362d8be2cbd7789/ci/builder/8945511751514863184/metadata\"@@@"
+      "@@@STEP_LINK@all tests/0@https://console.cloud.google.com/storage/browser/fuchsia_infra/builds/8945511751514863184/all tests/0@@@"
     ]
   },
   {

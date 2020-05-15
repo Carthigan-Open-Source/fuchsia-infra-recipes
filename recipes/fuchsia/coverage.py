@@ -32,10 +32,12 @@ from PB.recipe_modules.recipe_engine.led.properties import InputProperties as Le
 DEPS = [
     'fuchsia/artifacts',
     'fuchsia/build',
+    'fuchsia/buildbucket_util',
     'fuchsia/build_input_resolver',
     'fuchsia/checkout',
     'fuchsia/fuchsia',
     'fuchsia/gitiles',
+    'fuchsia/gsutil',
     'fuchsia/spec',
     'fuchsia/subbuild',
     'fuchsia/symbolize',
@@ -44,6 +46,7 @@ DEPS = [
     'recipe_engine/isolated',
     'recipe_engine/json',
     'recipe_engine/path',
+    'recipe_engine/platform',
     'recipe_engine/properties',
     'recipe_engine/step',
     'recipe_engine/swarming',
@@ -64,6 +67,12 @@ PROPERTIES = {
 
 # The property name for the list of test task ids run by a fuchsia builder.
 TASK_IDS_PROPERTY = 'test-swarming-task-ids'
+
+COVARGS_LOG_LEVEL = 'debug'
+COVARGS_OUTPUT_JSON = 'covargs-output.json'
+CODE_COVERAGE_BUCKET = 'code-coverage-data'
+CODE_COVERAGE_PATH = '{type}/{host}/{project}/{change}/{bucket}/{builder}/{id}/metadata'
+COVERAGE_REPORT_NAME = 'index.html'
 
 
 def _get_output_property(build, property_name):
@@ -93,6 +102,105 @@ def _collect_builds(api, build_ids):
   with api.step.nest('collect builds') as presentation:
     builds = api.subbuild.collect(build_ids, presentation)
     return [build.build_proto for build in builds.values()]
+
+
+def process_coverage(api, covargs_path, summary_files, symbolizer_output_files,
+                     debug_symbol_url, llvm_profdata, llvm_cov, gcs_bucket):
+  output_dir = api.path['cleanup'].join('coverage')
+  report_dir = api.path['cleanup'].join('metadata')
+  temp_dir = api.path.mkdtemp('covargs')
+
+  cmd = [
+      covargs_path,
+      '-level',
+      COVARGS_LOG_LEVEL,
+      '-json-output',
+      api.json.output(
+          name=COVARGS_OUTPUT_JSON, leak_to=temp_dir.join(COVARGS_OUTPUT_JSON)),
+      '-output-dir',
+      output_dir,
+      '-llvm-profdata',
+      llvm_profdata,
+      '-llvm-cov',
+      llvm_cov,
+      '-symbol-server',
+      debug_symbol_url,
+      '-symbol-cache',
+      api.path['cache'].join('symbol'),
+      # TODO(phosek): remove this flag when debugging phase is over.
+      '-save-temps',
+      temp_dir,
+      '-report-dir',
+      report_dir,
+      # TODO(ihuh): is there a way to recover this path?
+      '-base',
+      '/b/s/w/ir/k/fuchsia',
+  ]
+
+  for summary_file in summary_files:
+    cmd.extend(['-summary', summary_file])
+  for output_file in symbolizer_output_files:
+    cmd.extend(['-symbolize-dump', output_file])
+
+  try:
+    api.step('covargs', cmd)
+  finally:
+    # TODO(phosek): remove this flag when debugging phase is over.
+    result = api.step.active_result
+    isolated = api.isolated.isolated(temp_dir)
+    isolated.add_dir(temp_dir)
+    isolated_hash = isolated.archive('isolate')
+    result.presentation.properties['isolated'] = isolated_hash
+
+  # TODO(ihuh): move this into gsutil module/deduplicate this with other GCS logic
+  dst = 'builds/%s/coverage' % api.buildbucket_util.id
+  try:
+    api.gsutil.rsync(
+        name='upload coverage',
+        src=output_dir,
+        bucket=gcs_bucket,
+        dst=dst,
+        recursive=True,
+        gzip_exts=['html'],
+        options={
+            'parallel_process_count': api.platform.cpu_count,
+            'parallel_thread_count': 1,
+        },
+        multithreaded=True)
+  finally:
+    coverage_report_step = api.step('coverage report', None)
+    link = api.gsutil._http_url(gcs_bucket,
+                                api.gsutil.join(dst, COVERAGE_REPORT_NAME),
+                                True)
+    coverage_report_step.presentation.links[COVERAGE_REPORT_NAME] = link
+
+  gitiles_commit = api.buildbucket.build.input.gitiles_commit
+  if gitiles_commit.host and gitiles_commit.project and gitiles_commit.id:
+    dst = CODE_COVERAGE_PATH.format(
+        type='postsubmit',
+        host=gitiles_commit.host,
+        project=gitiles_commit.project,
+        change=gitiles_commit.id,
+        bucket=api.buildbucket.build.builder.bucket,
+        builder=api.buildbucket.build.builder.builder,
+        id=api.buildbucket.build.id,
+    )
+    step_result = api.gsutil.rsync(
+        name='upload report',
+        src=report_dir,
+        bucket=CODE_COVERAGE_BUCKET,
+        dst=dst,
+        recursive=True,
+        options={
+            'parallel_process_count': api.platform.cpu_count,
+            'parallel_thread_count': 1,
+        },
+        multithreaded=True)
+    step_result.presentation.properties.update({
+        'coverage_metadata_gs_path': dst,
+        'coverage_gs_bucket': CODE_COVERAGE_BUCKET,
+        'coverage_is_presubmit': False,
+    })
 
 
 def RunSteps(api, spec_remote, profile_builder_names):
@@ -159,7 +267,8 @@ def RunSteps(api, spec_remote, profile_builder_names):
         )
         summary_files.append(results_dir.join(api.testing.TEST_SUMMARY_JSON))
 
-  api.testing.process_coverage(
+  process_coverage(
+      api=api,
       covargs_path=orchestration_inputs.covargs,
       summary_files=summary_files,
       symbolizer_output_files=symbolizer_output_files,

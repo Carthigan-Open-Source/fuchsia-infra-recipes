@@ -3,8 +3,6 @@
 # found in the LICENSE file.
 
 DEPS = [
-    'fuchsia/buildbucket_util',
-    'fuchsia/gsutil',
     'fuchsia/minfs',
     'fuchsia/emu',
     'fuchsia/status_check',
@@ -20,7 +18,6 @@ DEPS = [
     'recipe_engine/isolated',
     'recipe_engine/json',
     'recipe_engine/path',
-    'recipe_engine/platform',
     'recipe_engine/properties',
     'recipe_engine/raw_io',
     'recipe_engine/step',
