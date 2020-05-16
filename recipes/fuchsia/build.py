@@ -104,7 +104,8 @@ def RunSteps(api, parent_id, spec_remote, spec_revision, perfcompare):
     checkout.upload_results(spec.gcs_bucket, namespace=upload_namespace)
 
   if spec.artifact_gcs_bucket:
-    checkout.upload_source_manifest(spec.artifact_gcs_bucket)
+    checkout.upload_source_manifest(
+        spec.artifact_gcs_bucket, namespace=upload_namespace)
 
   # We can only derive repo from buildbucket when triggered in CI or CQ;
   # validate the checkout then.
