@@ -70,9 +70,9 @@
       "-time",
       "-j=16",
       "-name",
-      "garnet",
-      "manifest/garnet",
-      "https://fuchsia.googlesource.com/garnet"
+      "integration",
+      "minimal",
+      "https://fuchsia.googlesource.com/integration"
     ],
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
@@ -111,7 +111,7 @@
   },
   {
     "cmd": [],
-    "name": "edit manifest.read_manifest_zircon",
+    "name": "edit manifest.read_manifest_fuchsia",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -124,23 +124,23 @@
       "-time",
       "-j=16",
       "-element",
-      "zircon",
+      "fuchsia",
       "-template",
       "\n      {\n        \"manifest\": \"{{.Manifest}}\",\n        \"name\": \"{{.Name}}\",\n        \"remote\": \"{{.Remote}}\",\n        \"revision\": \"{{.Revision}}\",\n        \"remotebranch\": \"{{.RemoteBranch}}\",\n        \"root\": \"{{.Root}}\"\n      }\n      ",
-      "manifest/garnet"
+      "stem"
     ],
-    "cwd": "[START_DIR]/garnet",
+    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,
-    "name": "edit manifest.read_manifest_zircon.jiri manifest",
+    "name": "edit manifest.read_manifest_fuchsia.jiri manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"gerrithost\": \"https://origin-host-review.googlesource.com\", @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"remote\": \"https://fuchsia.googlesource.com/zircon\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"remote\": \"https://fuchsia.googlesource.com/fuchsia\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
@@ -155,10 +155,10 @@
       "-json-output",
       "/path/to/tmp/json",
       "-import",
-      "zircon=fc4dc762688d2263b254208f444f5c0a4b91bc07",
-      "manifest/garnet"
+      "fuchsia=fc4dc762688d2263b254208f444f5c0a4b91bc07",
+      "stem"
     ],
-    "cwd": "[START_DIR]/garnet",
+    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -170,7 +170,7 @@
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"imports\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"name\": \"zircon\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"fuchsia\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"new_revision\": \"fc4dc762688d2263b254208f444f5c0a4b91bc07\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"old_revision\": \"[OLD_REVISION]\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"remote\": \"http://example.com\"@@@",
@@ -194,7 +194,7 @@
       "-local-manifest=true",
       "-run-hooks=false"
     ],
-    "cwd": "[START_DIR]/garnet",
+    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -214,7 +214,7 @@
       "-j=16",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/garnet",
+    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -276,7 +276,7 @@
       "log",
       "-json-output",
       "/path/to/tmp/json",
-      "https://fuchsia.googlesource.com/zircon",
+      "https://fuchsia.googlesource.com/fuchsia",
       "[OLD_REVISION]..fc4dc762688d2263b254208f444f5c0a4b91bc07"
     ],
     "infra_step": true,
@@ -295,7 +295,7 @@
       "@@@STEP_LOG_LINE@json.output@      \"time\": \"Mon Jan 01 00:00:00 2015\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }, @@@",
       "@@@STEP_LOG_LINE@json.output@    \"id\": \"3e30158f2a7caccb7a9f6632a60011e7a44e1e5c\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"message\": \"fake A msg 0\\nTestability-Review: reviewer@foo.com\\nChange-Id: IfakeAhash0\\nCC: watcher@foo.com\\nCommit-Queue: committer@foo.com\\nReviewed-by: reviewer@foo.com\\nReviewed-on: https://fuchsia-review.googlesource.com/garnet\\nSigned-off-by: signer@foo.com\\nFixed: 12345\\nBug: 12345\\nTested-by: tester@foo.com\\nAPI-Review: reviewer@foo.com\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"message\": \"fake A msg 0\\nTestability-Review: reviewer@foo.com\\nChange-Id: IfakeAhash0\\nCC: watcher@foo.com\\nCommit-Queue: committer@foo.com\\nReviewed-by: reviewer@foo.com\\nReviewed-on: https://fuchsia-review.googlesource.com/fuchsia\\nSigned-off-by: signer@foo.com\\nFixed: 12345\\nBug: 12345\\nTested-by: tester@foo.com\\nAPI-Review: reviewer@foo.com\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"parents\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      \"83a7614b3b60951511be50db1b9561daff4bb447\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
@@ -385,7 +385,7 @@
       "--deleted",
       "--exclude-standard"
     ],
-    "cwd": "[START_DIR]/garnet",
+    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -402,7 +402,7 @@
       "git",
       "diff"
     ],
-    "cwd": "[START_DIR]/garnet",
+    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -416,7 +416,7 @@
       "hash-object",
       "a diff"
     ],
-    "cwd": "[START_DIR]/garnet",
+    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -429,12 +429,12 @@
       "git",
       "commit",
       "-m",
-      "[roll] Roll zircon fake A msg 0\nOriginal-Reviewed-on: https://fuchsia-review.googlesource.com/garnet\nOriginal-Fixed: 12345\nOriginal-Bug: 12345\nOriginal-Revision: 3e30158f2a7caccb7a9f6632a60011e7a44e1e5c\nBEGIN_FOOTER\nCq-Cl-Tag: roller-builder:\nCq-Cl-Tag: roller-bid:0\nCQ-Do-Not-Cancel-Tryjobs: true\nRolled-Repo: https://fuchsia.googlesource.com/zircon\nRolled-Commits: [OLD_REVISION]..fc4dc762688d22\nChange-Id: Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\n",
+      "[roll] Roll fuchsia fake A msg 0\nOriginal-Reviewed-on: https://fuchsia-review.googlesource.com/fuchsia\nOriginal-Fixed: 12345\nOriginal-Bug: 12345\nOriginal-Revision: 3e30158f2a7caccb7a9f6632a60011e7a44e1e5c\nBEGIN_FOOTER\nCq-Cl-Tag: roller-builder:\nCq-Cl-Tag: roller-bid:0\nCQ-Do-Not-Cancel-Tryjobs: true\nRolled-Repo: https://fuchsia.googlesource.com/fuchsia\nRolled-Commits: [OLD_REVISION]..fc4dc762688d22\nChange-Id: Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\n",
       "-a",
       "--author",
       "Fake A <fake_A@fuchsia.infra.roller.fake_0.email.com>"
     ],
-    "cwd": "[START_DIR]/garnet",
+    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -449,7 +449,7 @@
       "origin",
       "HEAD:refs/for/master%l=Commit-Queue+2,l=Code-Review+2"
     ],
-    "cwd": "[START_DIR]/garnet",
+    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -471,7 +471,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"garnet~master~Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\"}",
+      "{\"change_id\": \"integration~master~Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\"}",
       "-output",
       "/path/to/tmp/json"
     ],

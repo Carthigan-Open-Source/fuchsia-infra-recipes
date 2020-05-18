@@ -70,9 +70,9 @@
       "-time",
       "-j=16",
       "-name",
-      "topaz",
-      "manifest/topaz",
-      "https://fuchsia.googlesource.com/topaz"
+      "integration",
+      "minimal",
+      "https://fuchsia.googlesource.com/integration"
     ],
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
@@ -111,7 +111,7 @@
   },
   {
     "cmd": [],
-    "name": "edit manifest.read_manifest_peridot",
+    "name": "edit manifest.read_manifest_fuchsia",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -124,22 +124,22 @@
       "-time",
       "-j=16",
       "-element",
-      "peridot",
+      "fuchsia",
       "-template",
       "\n      {\n        \"manifest\": \"{{.Manifest}}\",\n        \"name\": \"{{.Name}}\",\n        \"remote\": \"{{.Remote}}\",\n        \"revision\": \"{{.Revision}}\",\n        \"remotebranch\": \"{{.RemoteBranch}}\",\n        \"root\": \"{{.Root}}\"\n      }\n      ",
-      "manifest/topaz"
+      "stem"
     ],
-    "cwd": "[START_DIR]/topaz",
+    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,
-    "name": "edit manifest.read_manifest_peridot.jiri manifest",
+    "name": "edit manifest.read_manifest_fuchsia.jiri manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"remote\": \"https://fuchsia.googlesource.com/peridot\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"remote\": \"https://fuchsia.googlesource.com/fuchsia\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
@@ -154,10 +154,10 @@
       "-json-output",
       "/path/to/tmp/json",
       "-import",
-      "peridot=fc4dc762688d2263b254208f444f5c0a4b91bc07",
-      "manifest/topaz"
+      "fuchsia=fc4dc762688d2263b254208f444f5c0a4b91bc07",
+      "stem"
     ],
-    "cwd": "[START_DIR]/topaz",
+    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -169,7 +169,7 @@
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"imports\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"name\": \"peridot\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"fuchsia\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"new_revision\": \"fc4dc762688d2263b254208f444f5c0a4b91bc07\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"old_revision\": \"[OLD_REVISION]\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"remote\": \"http://example.com\"@@@",
@@ -184,33 +184,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd/jiri/jiri",
-      "resolve",
-      "-vv",
-      "-time",
-      "-j=16",
-      "-local-manifest=True",
-      "-enable-project-lock=False",
-      "-enable-package-lock=True",
-      "-output",
-      "jiri.lock",
-      "manifest/topaz"
-    ],
-    "cwd": "[START_DIR]/topaz",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
-    "infra_step": true,
-    "name": "edit manifest.jiri resolve",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@output@@@@",
-      "@@@STEP_LOG_END@output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd/jiri/jiri",
       "update",
       "-vv",
       "-time",
@@ -220,7 +193,7 @@
       "-local-manifest=true",
       "-run-hooks=false"
     ],
-    "cwd": "[START_DIR]/topaz",
+    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -240,7 +213,7 @@
       "-j=16",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/topaz",
+    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -302,7 +275,7 @@
       "log",
       "-json-output",
       "/path/to/tmp/json",
-      "https://fuchsia.googlesource.com/peridot",
+      "https://fuchsia.googlesource.com/fuchsia",
       "[OLD_REVISION]..fc4dc762688d2263b254208f444f5c0a4b91bc07"
     ],
     "infra_step": true,
@@ -409,7 +382,7 @@
       "--deleted",
       "--exclude-standard"
     ],
-    "cwd": "[START_DIR]/topaz",
+    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -426,7 +399,7 @@
       "git",
       "diff"
     ],
-    "cwd": "[START_DIR]/topaz",
+    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -440,7 +413,7 @@
       "hash-object",
       "a diff"
     ],
-    "cwd": "[START_DIR]/topaz",
+    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -453,10 +426,10 @@
       "git",
       "commit",
       "-m",
-      "[roll] Roll peridot [OLD_RE..fc4dc76 (3 commits)\n\n3e30158 fake A msg 0\n3380b83 fake A msg 1\n363caa9 fake A msg 2\n\nCq-Cl-Tag: roller-builder:\nCq-Cl-Tag: roller-bid:0\nCQ-Do-Not-Cancel-Tryjobs: true\nRolled-Repo: https://fuchsia.googlesource.com/peridot\nRolled-Commits: [OLD_REVISION]..fc4dc762688d22\nChange-Id: Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\n",
+      "[roll] Roll fuchsia [OLD_RE..fc4dc76 (3 commits)\n\n3e30158 fake A msg 0\n3380b83 fake A msg 1\n363caa9 fake A msg 2\n\nCq-Cl-Tag: roller-builder:\nCq-Cl-Tag: roller-bid:0\nCQ-Do-Not-Cancel-Tryjobs: true\nRolled-Repo: https://fuchsia.googlesource.com/fuchsia\nRolled-Commits: [OLD_REVISION]..fc4dc762688d22\nChange-Id: Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\n",
       "-a"
     ],
-    "cwd": "[START_DIR]/topaz",
+    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -469,9 +442,9 @@
       "git",
       "push",
       "origin",
-      "HEAD:refs/for/master%l=Commit-Queue+2,l=Code-Review+2"
+      "HEAD:refs/for/master%l=Commit-Queue+1"
     ],
-    "cwd": "[START_DIR]/topaz",
+    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -530,7 +503,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"topaz~master~Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\"}",
+      "{\"change_id\": \"integration~master~Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\"}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -540,13 +513,42 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"labels\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"Commit-Queue\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"approved\": {}@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"Commit-Queue\": {}@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"status\": \"MERGED\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"messages\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"message\": \"Dry run: CQ is trying the patch\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"tag\": \"autogenerated:cq:dry-run\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }, @@@",
+      "@@@STEP_LOG_LINE@json.output@    {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"message\": \"Dry run: This CL passed the CQ dry run.\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"tag\": \"autogenerated:cq:dry-run\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  ], @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"status\": \"NEW\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/gerrit/gerrit",
+      "change-abandon",
+      "-host",
+      "https://fuchsia-review.googlesource.com",
+      "-input",
+      "{\"change_id\": \"integration~master~Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\"}",
+      "-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "abandon roll",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@dry run passed@@@",
+      "@@@STEP_LOG_END@json.output (invalid)@@@",
+      "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
+      "@@@STEP_LOG_END@json.output (exception)@@@",
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1@@@"
     ]
   },
   {

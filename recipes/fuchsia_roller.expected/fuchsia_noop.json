@@ -70,9 +70,9 @@
       "-time",
       "-j=16",
       "-name",
-      "garnet",
-      "manifest/garnet",
-      "https://fuchsia.googlesource.com/garnet"
+      "integration",
+      "minimal",
+      "https://fuchsia.googlesource.com/integration"
     ],
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
@@ -111,7 +111,7 @@
   },
   {
     "cmd": [],
-    "name": "edit manifest.read_manifest_zircon",
+    "name": "edit manifest.read_manifest_fuchsia",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -124,22 +124,22 @@
       "-time",
       "-j=16",
       "-element",
-      "zircon",
+      "fuchsia",
       "-template",
       "\n      {\n        \"manifest\": \"{{.Manifest}}\",\n        \"name\": \"{{.Name}}\",\n        \"remote\": \"{{.Remote}}\",\n        \"revision\": \"{{.Revision}}\",\n        \"remotebranch\": \"{{.RemoteBranch}}\",\n        \"root\": \"{{.Root}}\"\n      }\n      ",
-      "manifest/garnet"
+      "stem"
     ],
-    "cwd": "[START_DIR]/garnet",
+    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
     "infra_step": true,
-    "name": "edit manifest.read_manifest_zircon.jiri manifest",
+    "name": "edit manifest.read_manifest_fuchsia.jiri manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"remote\": \"https://fuchsia.googlesource.com/zircon\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"remote\": \"https://fuchsia.googlesource.com/fuchsia\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
@@ -154,10 +154,10 @@
       "-json-output",
       "/path/to/tmp/json",
       "-import",
-      "zircon=fc4dc762688d2263b254208f444f5c0a4b91bc07",
-      "manifest/garnet"
+      "fuchsia=fc4dc762688d2263b254208f444f5c0a4b91bc07",
+      "stem"
     ],
-    "cwd": "[START_DIR]/garnet",
+    "cwd": "[START_DIR]/integration",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"

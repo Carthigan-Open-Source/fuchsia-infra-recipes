@@ -479,41 +479,41 @@ def GenTests(api):
   # Test when the incoming revision is missing.
   yield (api.test('missing_revision') +
       # Set test input properties.
-      api.properties(project='garnet',
-                     manifest='manifest/garnet',
-                     remote='https://fuchsia.googlesource.com/garnet',
+      api.properties(project='integration',
+                     manifest='minimal',
+                     remote='https://fuchsia.googlesource.com/integration',
                      import_in='manifest/third_party',
-                     import_from='zircon',
+                     import_from='fuchsia',
                      owners=['nobody@google.com', 'noreply@google.com']) +
       api.jiri.read_manifest_element(api,
-          manifest='manifest/garnet',
-          element_name='zircon',
+          manifest='minimal',
+          element_name='fuchsia',
           element_type='import',
           nesting='edit manifest',
-          test_output={'remote': 'https://fuchsia.googlesource.com/zircon'}) +
+          test_output={'remote': 'https://fuchsia.googlesource.com/fuchsia'}) +
       api.gitiles.refs('edit manifest.refs', (
           'refs/heads/master', 'fc4dc762688d2263b254208f444f5c0a4b91bc07')) +
       api.gitiles.log('log', 'A', add_change_id=True) + success_step_data +
       api.jiri.read_manifest_element(api,
-          manifest='manifest/garnet',
-          element_name='zircon',
+          manifest='minimal',
+          element_name='fuchsia',
           element_type='import',
           nesting='edit manifest',
-          test_output={'remote': 'https://fuchsia.googlesource.com/zircon'}))
+          test_output={'remote': 'https://fuchsia.googlesource.com/fuchsia'}))
 
   # Test when the project to roll from is missing a 'remote' manifest attribute.
   yield (api.test('missing_manifest_project_remote') +
       # Set test input properties.
-      api.properties(project='garnet',
-                     manifest='manifest/garnet',
-                     remote='https://fuchsia.googlesource.com/garnet',
+      api.properties(project='integration',
+                     manifest='minimal',
+                     remote='https://fuchsia.googlesource.com/integration',
                      import_in='manifest/third_party',
                      roll_type='project',
                      import_from='cobalt',
                      revision='fc4dc762688d2263b254208f444f5c0a4b91bc07') +
       # Generate step data. Mock a call to JiriApi.read_manifest_element.
       api.jiri.read_manifest_element(api,
-          manifest='manifest/garnet',
+          manifest='minimal',
           element_name='cobalt',
           element_type='project',
           nesting='edit manifest',
@@ -521,68 +521,33 @@ def GenTests(api):
 
   # Test when the import to roll from is missing a 'remote' manifest attribute.
   yield (api.test('missing_manifest_import_remote') +
-      api.properties(project='garnet',
-                     manifest='manifest/garnet',
-                     remote='https://fuchsia.googlesource.com/garnet',
-                     import_in='manifest/garnet',
+      api.properties(project='integration',
+                     manifest='minimal',
+                     remote='https://fuchsia.googlesource.com/integration',
+                     import_in='stem',
                      roll_type='import',
-                     import_from='zircon',
+                     import_from='fuchsia',
                      revision='fc4dc762688d2263b254208f444f5c0a4b91bc07') +
       api.jiri.read_manifest_element(api,
-          manifest='manifest/garnet',
-          element_name='zircon',
+          manifest='minimal',
+          element_name='fuchsia',
           element_type='import',
           nesting='edit manifest',
           test_output={}))
 
-  # Test rolling a project instead of an import.
-  yield (api.test('cobalt_project') +
-      api.properties(project='garnet',
-                     manifest='manifest/garnet',
-                     remote='https://fuchsia.googlesource.com/garnet',
-                     import_in='manifest/third_party',
-                     roll_type='project',
-                     import_from='cobalt',
-                     revision='fc4dc762688d2263b254208f444f5c0a4b91bc07') +
-      api.gitiles.log('log', 'A', add_change_id=True) + success_step_data +
-      api.jiri.read_manifest_element(api,
-          manifest='manifest/garnet',
-          element_name='cobalt',
-          element_type='project',
-          nesting='edit manifest',
-          test_output={
-              'remote': 'https://cobalt-analytics.googlesource.com/config'
-          }))
-
-  # Test a successful roll of zircon into garnet.
-  yield (api.test('zircon') +
-      api.properties(project='garnet',
-                     manifest='manifest/garnet',
-                     import_in='manifest/garnet',
-                     import_from='zircon',
-                     remote='https://fuchsia.googlesource.com/garnet',
-                     revision='fc4dc762688d2263b254208f444f5c0a4b91bc07') +
-      api.gitiles.log('log', 'A', add_change_id=True) + success_step_data +
-      api.jiri.read_manifest_element(api,
-          manifest='manifest/garnet',
-          element_name='zircon',
-          element_type='import',
-          nesting='edit manifest',
-          test_output={'remote': 'https://fuchsia.googlesource.com/zircon'}))
-
   # Test a successful single-commit roll.
   yield (api.test('single_commit') +
-      api.properties(project='garnet',
-                     manifest='manifest/garnet',
-                     import_in='manifest/garnet',
-                     import_from='zircon',
-                     remote='https://fuchsia.googlesource.com/garnet',
+      api.properties(project='integration',
+                     manifest='minimal',
+                     import_in='stem',
+                     import_from='fuchsia',
+                     remote='https://fuchsia.googlesource.com/integration',
                      revision='fc4dc762688d2263b254208f444f5c0a4b91bc07',
                      commit_divider='BEGIN_FOOTER') +
       api.gitiles.log(
           'log', 'A', n=1, add_change_id=True,
           extra_footers={'Reviewed-by': 'reviewer@foo.com',
-                         'Reviewed-on': 'https://fuchsia-review.googlesource.com/garnet',
+                         'Reviewed-on': 'https://fuchsia-review.googlesource.com/fuchsia',
                          'Tested-by': 'tester@foo.com',
                          'Signed-off-by': 'signer@foo.com',
                          'CC': 'watcher@foo.com',
@@ -593,175 +558,91 @@ def GenTests(api):
                          'Fixed': '12345'}) +
       success_step_data +
       api.jiri.read_manifest_element(api,
-          manifest='manifest/garnet',
-          element_name='zircon',
+          manifest='minimal',
+          element_name='fuchsia',
           element_type='import',
           nesting='edit manifest',
-          test_output={'remote': 'https://fuchsia.googlesource.com/zircon',
+          test_output={'remote': 'https://fuchsia.googlesource.com/fuchsia',
                        'gerrithost': 'https://origin-host-review.googlesource.com'}))
 
-  # Test a successful roll of zircon into garnet.
+  # Test a successful roll of fuchsia into integration.
   yield (api.test('roll_from_non_https_remote') +
-      api.properties(project='garnet',
-                     manifest='manifest/garnet',
-                     import_in='manifest/garnet',
+      api.properties(project='integration',
+                     manifest='minimal',
+                     import_in='stem',
                      import_from='third_party/foo',
-                     remote='https://fuchsia.googlesource.com/garnet',
+                     remote='https://fuchsia.googlesource.com/integration',
                      revision='fc4dc762688d2263b254208f444f5c0a4b91bc07') +
       api.gitiles.log('log', 'A', add_change_id=True) + success_step_data +
       api.jiri.read_manifest_element(api,
-          manifest='manifest/garnet',
+          manifest='minimal',
           element_name='third_party/foo',
           element_type='import',
           nesting='edit manifest',
           test_output={'remote': 'sso://host/foo'}))
 
-  # Test a no-op roll of zircon into garnet.
-  yield (api.test('zircon-noop') +
-      api.properties(project='garnet',
-                     manifest='manifest/garnet',
-                     import_in='manifest/garnet',
-                     import_from='zircon',
-                     remote='https://fuchsia.googlesource.com/garnet',
+  # Test a no-op roll of fuchsia into integration.
+  yield (api.test('fuchsia_noop') +
+      api.properties(project='integration',
+                     manifest='minimal',
+                     import_in='stem',
+                     import_from='fuchsia',
+                     remote='https://fuchsia.googlesource.com/integration',
                      revision='fc4dc762688d2263b254208f444f5c0a4b91bc07') +
       api.jiri.read_manifest_element(api,
-          manifest='manifest/garnet',
-          element_name='zircon',
+          manifest='minimal',
+          element_name='fuchsia',
           element_type='import',
           nesting='edit manifest',
-          test_output={'remote': 'https://fuchsia.googlesource.com/zircon'}) +
+          test_output={'remote': 'https://fuchsia.googlesource.com/fuchsia'}) +
       api.step_data('edit manifest.jiri edit',
                     api.json.output({'imports': []})))
 
-  # Test a successful roll of garnet into peridot.
-  yield (api.test('garnet') +
-      api.properties(project='peridot',
-                     manifest='manifest/peridot',
-                     import_in='manifest/peridot',
-                     import_from='garnet',
-                     remote='https://fuchsia.googlesource.com/peridot',
-                     revision='fc4dc762688d2263b254208f444f5c0a4b91bc07') +
-      api.gitiles.log('log', 'A', add_change_id=True) + success_step_data +
-      api.jiri.read_manifest_element(api,
-          manifest='manifest/garnet',
-          element_name='garnet',
-          element_type='import',
-          nesting='edit manifest',
-          test_output={'remote': 'https://fuchsia.googlesource.com/garnet'}))
-
-  # Test a successful roll of peridot into topaz.
-  yield (api.test('peridot') +
-      api.properties(project='topaz',
-                     manifest='manifest/topaz',
-                     import_in='manifest/topaz',
-                     import_from='peridot',
-                     remote='https://fuchsia.googlesource.com/topaz',
-                     revision='fc4dc762688d2263b254208f444f5c0a4b91bc07') +
-      api.gitiles.log('log', 'A', add_change_id=True) + success_step_data +
-      api.jiri.read_manifest_element(api,
-          manifest='manifest/garnet',
-          element_name='peridot',
-          element_type='import',
-          nesting='edit manifest',
-          test_output={'remote': 'https://fuchsia.googlesource.com/peridot'}))
-
-  # Test a dry-run of the auto-roller for rolling zircon into garnet. We
-  # substitute in mock data for the first check that the CQ dry-run completed by
-  # unsetting the CQ label to indicate that the CQ dry-run finished.
-  yield (api.test('zircon_dry_run') +
-      api.properties(project='garnet',
-                     manifest='manifest/garnet',
-                     import_in='manifest/garnet',
-                     import_from='zircon',
-                     remote='https://fuchsia.googlesource.com/garnet',
+  # Test a dry-run of the auto-roller for rolling fuchsia into integration. We
+  # substitute in mock data for the first check that the CQ dry-run completed
+  # by unsetting the CQ label to indicate that the CQ dry-run finished.
+  yield (api.test('fuchsia_dry_run') +
+      api.properties(project='integration',
+                     manifest='minimal',
+                     import_in='stem',
+                     import_from='fuchsia',
+                     remote='https://fuchsia.googlesource.com/integration',
                      revision='fc4dc762688d2263b254208f444f5c0a4b91bc07',
                      dry_run=True) +
       api.gitiles.log('log', 'A', add_change_id=True) +
       api.auto_roller.dry_run_success() +
       api.jiri.read_manifest_element(api,
-          manifest='manifest/garnet',
-          element_name='zircon',
+          manifest='minimal',
+          element_name='fuchsia',
           element_type='import',
           nesting='edit manifest',
-          test_output={'remote': 'https://fuchsia.googlesource.com/zircon'}))
+          test_output={'remote': 'https://fuchsia.googlesource.com/fuchsia'}))
 
-  # Test a successful roll of peridot into topaz with lockfile.
-  yield (api.test('peridot_with_lockfile') +
-      api.properties(project='topaz',
-                     manifest='manifest/topaz',
-                     import_in='manifest/topaz',
-                     import_from='peridot',
-                     remote='https://fuchsia.googlesource.com/topaz',
+  # Test a successful roll of fuchsia into integration with lockfile.
+  yield (api.test('fuchsia_with_lockfile') +
+      api.properties(project='integration',
+                     manifest='minimal',
+                     import_in='stem',
+                     import_from='fuchsia',
+                     remote='https://fuchsia.googlesource.com/integration',
                      revision='fc4dc762688d2263b254208f444f5c0a4b91bc07',
-                     lockfiles=['manifest/topaz=jiri.lock']) +
+                     lockfiles=['minimal=jiri.lock']) +
       api.gitiles.log('log', 'A', add_change_id=True) + success_step_data +
       api.jiri.read_manifest_element(api,
-          manifest='manifest/garnet',
-          element_name='peridot',
+          manifest='minimal',
+          element_name='fuchsia',
           element_type='import',
           nesting='edit manifest',
-          test_output={'remote': 'https://fuchsia.googlesource.com/peridot'}))
-
-  # Test a successful roll without sending a comment once the roll is complete.
-  yield (api.test('zircon_no_comment') +
-      api.properties(project='garnet',
-                     manifest='manifest/garnet',
-                     import_in='manifest/garnet',
-                     import_from='zircon',
-                     remote='https://fuchsia.googlesource.com/garnet',
-                     revision='fc4dc762688d2263b254208f444f5c0a4b91bc07',
-                     send_comment=False) +
-      api.gitiles.log('log', 'A', add_change_id=True) + success_step_data +
-      api.jiri.read_manifest_element(api,
-          manifest='manifest/garnet',
-          element_name='zircon',
-          element_type='import',
-          nesting='edit manifest',
-          test_output={'remote': 'https://fuchsia.googlesource.com/zircon'}))
-
-  # Test a successful roll without sending a comment because the change has
-  # no Change-Id.
-  yield (api.test('zircon_no_changeid') +
-      api.properties(project='garnet',
-                     manifest='manifest/garnet',
-                     import_in='manifest/garnet',
-                     import_from='zircon',
-                     remote='https://fuchsia.googlesource.com/garnet',
-                     revision='fc4dc762688d2263b254208f444f5c0a4b91bc07') +
-      api.gitiles.log('log', 'A') + success_step_data +
-      api.jiri.read_manifest_element(api,
-          manifest='manifest/garnet',
-          element_name='zircon',
-          element_type='import',
-          nesting='edit manifest',
-          test_output={'remote': 'https://fuchsia.googlesource.com/zircon'}))
-
-  # Test a successful roll with links to the rolled commits in the commit
-  # message.
-  yield (api.test('zircon_with_commit_links') +
-      api.properties(project='garnet',
-                     manifest='manifest/garnet',
-                     import_in='manifest/garnet',
-                     import_from='zircon',
-                     remote='https://fuchsia.googlesource.com/garnet',
-                     revision='fc4dc762688d2263b254208f444f5c0a4b91bc07') +
-      api.gitiles.log('log', 'A', add_change_id=True) + success_step_data +
-      api.jiri.read_manifest_element(api,
-          manifest='manifest/garnet',
-          element_name='zircon',
-          element_type='import',
-          nesting='edit manifest',
-          test_output={'remote': 'https://fuchsia.googlesource.com/zircon',
-                       'gerrithost': 'https://origin-host-review.googlesource.com'}))
+          test_output={'remote': 'https://fuchsia.googlesource.com/fuchsia'}))
 
   yield (api.test('closing_tree') +
       api.buildbucket.ci_build() +
       api.properties(
-          project='garnet',
-          manifest='manifest/garnet',
-          import_in='manifest/garnet',
-          import_from='zircon',
-          remote='https://fuchsia.googlesource.com/garnet',
+          project='integration',
+          manifest='minimal',
+          import_in='stem',
+          import_from='fuchsia',
+          remote='https://fuchsia.googlesource.com/integration',
           revision='fc4dc762688d2263b254208f444f5c0a4b91bc07',
           tree_status_host='fuchsia-stem-status.appspot.com',
           tree_status_password='pa$$w0rd',
@@ -770,32 +651,32 @@ def GenTests(api):
       api.gitiles.log('log', 'A', add_change_id=True) +
       api.auto_roller.failure() +
       api.jiri.read_manifest_element(api,
-          manifest='manifest/garnet',
-          element_name='zircon',
+          manifest='minimal',
+          element_name='fuchsia',
           element_type='import',
           nesting='edit manifest',
-          test_output={'remote': 'https://fuchsia.googlesource.com/zircon'}) +
+          test_output={'remote': 'https://fuchsia.googlesource.com/fuchsia'}) +
       api.step_data(
           'current tree status',
           stdout=api.json.output({'general_state': 'open', 'key': 12345})))
 
   yield (api.test('tree_already_closed') +
-      api.properties(project='garnet',
-                     manifest='manifest/garnet',
-                     import_in='manifest/garnet',
-                     import_from='zircon',
-                     remote='https://fuchsia.googlesource.com/garnet',
+      api.properties(project='integration',
+                     manifest='minimal',
+                     import_in='stem',
+                     import_from='fuchsia',
+                     remote='https://fuchsia.googlesource.com/integration',
                      revision='fc4dc762688d2263b254208f444f5c0a4b91bc07',
                      tree_status_host='fuchsia-stem-status.appspot.com',
                      tree_status_password='pa$$w0rd') +
       api.gitiles.log('log', 'A', add_change_id=True) +
       api.auto_roller.failure() +
       api.jiri.read_manifest_element(api,
-          manifest='manifest/garnet',
-          element_name='zircon',
+          manifest='minimal',
+          element_name='fuchsia',
           element_type='import',
           nesting='edit manifest',
-          test_output={'remote': 'https://fuchsia.googlesource.com/zircon'}) +
+          test_output={'remote': 'https://fuchsia.googlesource.com/fuchsia'}) +
       api.step_data(
           'current tree status',
           stdout=api.json.output({'general_state': 'closed', 'key': 12345})))
