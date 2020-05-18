@@ -473,7 +473,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
       # Only abandon the roll on success if it was a dry-run.
       self._ensure_abandoned(
           change,
-          reason='dry run %s' % 'passed' if change.success else 'failed')
+          reason='dry run %s' % ('passed' if change.success else 'failed'))
     elif not change.success:
       self._ensure_abandoned(change)
 
