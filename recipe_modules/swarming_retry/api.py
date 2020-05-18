@@ -93,12 +93,12 @@ class Task(object):
     self.attempts = []
     self.max_attempts = None
 
-  def process_result(self):
-    """Examine the result in the last attempt for failures.
+  def process_result(self, attempt):
+    """Examine the result in the given attempt for failures.
 
-    Subclasses can set self.attempts[-1].failure_reason if they find a
-    failure inside self.attempts[-1].result. failure_reason should be a
-    short summary of the failure (< 50 chars).
+    Subclasses can set attempt.failure_reason if they find a failure inside
+    attempt.result. failure_reason should be a short summary of the failure
+    (< 50 chars).
 
     This is invoked shortly after api.swarming.collect() returns that a
     task completed. It cannot assume the swarming task completed
@@ -437,7 +437,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
         for task in complete_tasks:
           with self.m.step.nest(task.attempts[-1].result.name):
             try:
-              task.process_result()
+              task.process_result(task.attempts[-1])
             except recipe_api.StepFailure as e:
               error_step = self.m.step('exception', None)
               error_step.presentation.step_summary_text = str(e)

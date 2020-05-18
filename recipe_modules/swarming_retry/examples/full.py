@@ -106,13 +106,13 @@ class Task(swarming_retry_api.Task):
 
 class InternalFailureTask(Task):
 
-  def process_result(self):
-    self.attempts[-1].failure_reason = 'internal failure'
+  def process_result(self, attempt):
+    attempt.failure_reason = 'internal failure'
 
 
 class RaisingTask(Task):
 
-  def process_result(self):
+  def process_result(self, attempt):
     raise self._api.step.StepFailure('something failed')
 
 

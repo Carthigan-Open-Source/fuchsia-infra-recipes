@@ -240,9 +240,8 @@ class Task(swarming_retry_api.TriggeredTask):
     if self.name.startswith('multiplied:'):
       self.max_attempts = 1
 
-  def process_result(self):
+  def process_result(self, attempt):
     """Processes the results produced by a test shard."""
-    attempt = self.attempts[-1]
     assert attempt.result
     result = attempt.result
 

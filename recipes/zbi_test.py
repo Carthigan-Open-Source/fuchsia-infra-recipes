@@ -216,8 +216,7 @@ class Task(swarming_retry_api.TriggeredTask):
         with_outputs(outputs)
     )  # yapf: disable
 
-  def process_result(self):
-    attempt = self.attempts[-1]
+  def process_result(self, attempt):
     assert attempt.result
     result = attempt.result
 
