@@ -180,9 +180,6 @@ def RunSteps(api, full, task_type, max_attempts, last_task_max_attempts,
     retry.run_tasks(max_attempts=max_attempts)
     retry.present_tasks()
 
-    # Needed for coverage of Task.result.
-    _ = tasks[0].result
-
     # Deliberately not calling retry.raise_failures() here. The __exit__
     # portion of the context will call it for us.
 

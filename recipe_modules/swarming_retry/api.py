@@ -209,11 +209,6 @@ class Task(object):
         # doesn't make sense.
         not self._launch_deadline_time)
 
-  @property
-  def result(self):
-    assert self.attempts
-    return self.attempts[-1].result
-
 
 class TriggeredTask(Task):
 
