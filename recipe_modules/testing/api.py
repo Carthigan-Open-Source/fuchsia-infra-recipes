@@ -512,7 +512,6 @@ class _ShardedTestRunner(object):
 
   def run_tests(self):
     """Runs all test shards and returns a Task object for each."""
-    # TODO(fxb/35021) use context manager.
     self._api.swarming_retry.run_tasks(
         tasks=self.tasks,
         collect_output_dir=self._swarming_output_dir,

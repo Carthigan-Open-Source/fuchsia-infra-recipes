@@ -176,12 +176,7 @@ def RunSteps(api, full, task_type, max_attempts, last_task_max_attempts,
   if last_task_max_attempts:
     tasks[-1].max_attempts = last_task_max_attempts
 
-  with api.swarming_retry.retry(tasks) as retry:
-    retry.run_tasks(max_attempts=max_attempts)
-    retry.present_tasks()
-
-    # Deliberately not calling retry.raise_failures() here. The __exit__
-    # portion of the context will call it for us.
+  api.swarming_retry.run_and_present_tasks(tasks, max_attempts=max_attempts)
 
 
 def GenTests(api):  # pylint: disable=invalid-name

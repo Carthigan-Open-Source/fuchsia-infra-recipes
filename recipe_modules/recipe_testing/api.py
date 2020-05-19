@@ -289,6 +289,4 @@ class RecipeTestingApi(recipe_api.RecipeApi):
           with self.m.context(cwd=recipes_path):
             build.include_recipe_bundle()
 
-    with self.m.swarming_retry.retry(tasks=builds) as retry:
-      retry.run_tasks()
-      retry.present_tasks()
+    self.m.swarming_retry.run_and_present_tasks(builds)

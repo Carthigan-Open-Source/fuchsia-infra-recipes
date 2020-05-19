@@ -356,10 +356,8 @@ def RunSteps(api, manifest, remote, target_cpu, variants, allowed_device_types):
                 variants=variants,
             ))
 
-  with api.swarming_retry.retry(tasks) as retry:
-    retry.run_tasks(collect_output_dir=api.path.mkdtemp('swarming'))
-    retry.present_tasks()
-    retry.raise_failures()
+  api.swarming_retry.run_and_present_tasks(
+      tasks, collect_output_dir=api.path.mkdtemp('swarming'))
 
 
 def GenTests(api):
