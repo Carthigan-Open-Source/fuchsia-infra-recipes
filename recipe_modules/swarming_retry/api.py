@@ -111,14 +111,13 @@ class Task(object):
     """
     pass
 
-  def present_status(self, parent_step_presentation, attempt, **kwargs):
+  def present_status(self, parent_step_presentation, attempt):
     """Present an Attempt while showing progress in launch/collect step.
 
     Args:
       parent_step_presentation (StepPresentation): will always be for
         'passed tasks' or 'failed tasks'
       attempt (Attempt): the Attempt to present
-      **kwargs (Dict): pass-through arguments for subclasses
 
     This method will be invoked to show details of an Attempt. This base
     class method just creates a link to the swarming results from the task,
@@ -132,7 +131,6 @@ class Task(object):
     Returns:
       None
     """
-    del kwargs  # Unused.
     name = '%s (%s)' % (self.name, attempt.name)
     parent_step_presentation.links[name] = attempt.task_ui_link
 
@@ -474,7 +472,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
               present=present):
             break
 
-  def present_tasks(self, tasks, **kwargs):
+  def present_tasks(self, tasks):
     """Present results as steps.
 
     Examine tasks for pass/fail status and create step data for displaying
@@ -484,7 +482,6 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
 
     Args:
       tasks (seq[Task]): tasks to examine
-      **kwargs: extra args handled by subclasses of Task
     """
 
     # TODO(mohrr) add hooks to include task-specific data beyond pass/fail.
@@ -494,19 +491,19 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
     flaked_tasks = []
     with self.m.step.nest('passes') as step_presentation:
       for task in passed_tasks:
-        task.present(category='passes', **kwargs)
+        task.present(category='passes')
         if len(task.attempts) > 1:
           flaked_tasks.append(task)
       step_presentation.step_summary_text = '%d passed' % len(passed_tasks)
 
     with self.m.step.nest('flakes') as step_presentation:
       for task in flaked_tasks:
-        task.present(category='flakes', **kwargs)
+        task.present(category='flakes')
       step_presentation.step_summary_text = '%d flaked' % len(flaked_tasks)
 
     with self.m.step.nest('failures') as step_presentation:
       for task in failed_tasks:
-        task.present(category='failures', **kwargs)
+        task.present(category='failures')
       step_presentation.step_summary_text = '%d failed' % len(failed_tasks)
 
     if not failed_tasks:

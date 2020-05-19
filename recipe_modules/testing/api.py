@@ -416,14 +416,14 @@ class Task(swarming_retry_api.TriggeredTask):
           show_passed=True,
       )
 
-  def present_status(self, parent_step, attempt, **kwargs):
+  def present_status(self, parent_step, attempt):
     """Present an Attempt while showing progress in launch/collect step.
 
     Args:
       parent_step (Step): will always be 'passed tasks' or 'failed tasks'
       attempt (Attempt): the Attempt to present
     """
-    del kwargs, parent_step  # Unused.
+    del parent_step  # Unused.
     with self._api.step.nest('%s (%s)' %
                              (self.name, attempt.name)) as presentation:
       self._present(
