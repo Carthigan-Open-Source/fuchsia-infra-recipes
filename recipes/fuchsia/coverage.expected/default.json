@@ -1145,7 +1145,8 @@
       "@@@STEP_LINK@gsutil.rsync@https://console.cloud.google.com/storage/browser/code-coverage-data/postsubmit/fuchsia.googlesource.com/fuchsia/2d72510e447ab60a9728aeea2362d8be2cbd7789/ci/builder/8945511751514863184/metadata@@@",
       "@@@SET_BUILD_PROPERTY@coverage_gs_bucket@\"code-coverage-data\"@@@",
       "@@@SET_BUILD_PROPERTY@coverage_is_presubmit@false@@@",
-      "@@@SET_BUILD_PROPERTY@coverage_metadata_gs_path@\"postsubmit/fuchsia.googlesource.com/fuchsia/2d72510e447ab60a9728aeea2362d8be2cbd7789/ci/builder/8945511751514863184/metadata\"@@@"
+      "@@@SET_BUILD_PROPERTY@coverage_metadata_gs_paths@[\"postsubmit/fuchsia.googlesource.com/fuchsia/2d72510e447ab60a9728aeea2362d8be2cbd7789/ci/builder/8945511751514863184/metadata\"]@@@",
+      "@@@SET_BUILD_PROPERTY@mimic_builder_names@[\"builder\"]@@@"
     ]
   },
   {

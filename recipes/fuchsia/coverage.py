@@ -197,7 +197,8 @@ def process_coverage(api, covargs_path, summary_files, symbolizer_output_files,
         },
         multithreaded=True)
     step_result.presentation.properties.update({
-        'coverage_metadata_gs_path': dst,
+        'coverage_metadata_gs_paths': [dst],
+        'mimic_builder_names': [api.buildbucket.build.builder.builder],
         'coverage_gs_bucket': CODE_COVERAGE_BUCKET,
         'coverage_is_presubmit': False,
     })
