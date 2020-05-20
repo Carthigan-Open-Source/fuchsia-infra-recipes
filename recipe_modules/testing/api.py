@@ -479,7 +479,7 @@ class _ShardedTestRunner(object):
                task_requests, tefmocheck):
     self._api = api
     self._max_attempts = max_attempts
-    launch_deadline_time = None
+    self._launch_deadline_time = None
     self._present = True
     if rerun_budget_secs:
       # If we have a rerun deadline, we want to run the tests as many times as
@@ -491,7 +491,7 @@ class _ShardedTestRunner(object):
       # we only care about consuming the data after it's been uploaded, not
       # from the Milo build page, so skip presentation.
       self._present = False
-      launch_deadline_time = self._api.time.time() + rerun_budget_secs
+      self._launch_deadline_time = self._api.time.time() + rerun_budget_secs
     self._swarming_output_dir = swarming_output_dir
 
     self.tasks = []
@@ -507,15 +507,15 @@ class _ShardedTestRunner(object):
               llvm_symbolizer=llvm_symbolizer,
               debug_symbol_url=debug_symbol_url,
               tefmocheck=tefmocheck,
-              launch_deadline_time=launch_deadline_time,
           ))
 
   def run_tests(self):
     """Runs all test shards and returns a Task object for each."""
-    self._api.swarming_retry.run_tasks(
+    self.tasks = self._api.swarming_retry.run_tasks(
         tasks=self.tasks,
         collect_output_dir=self._swarming_output_dir,
         max_attempts=self._max_attempts,
+        launch_deadline_time=self._launch_deadline_time,
         present=self._present,
     )
 
@@ -652,17 +652,16 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         debug_symbol_url=debug_symbol_url,
         tefmocheck=orchestration_inputs.tefmocheck,
         minfs=orchestration_inputs.minfs,
-        legacy_qemu=self.m.emu.is_emulator_type(device_type),
-        launch_deadline_time=launch_deadline_time)
-    self._swarming_retry_tasks = [task]
-    self.m.swarming_retry.run_tasks(
+        legacy_qemu=self.m.emu.is_emulator_type(device_type))
+    self._swarming_retry_tasks = self.m.swarming_retry.run_tasks(
         tasks=[task],
         collect_output_dir=self.m.path.mkdtemp('swarming'),
         max_attempts=max_attempts,
+        launch_deadline_time=launch_deadline_time,
     )
     if present:
       self.m.swarming_retry.present_tasks(tasks=self._swarming_retry_tasks)
-    return task
+    return self._swarming_retry_tasks[0]
 
   def final_results(self, tasks):
     """Returns the FuchsiaTestResults from the final attempt of each Task."""

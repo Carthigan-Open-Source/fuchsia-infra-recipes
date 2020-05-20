@@ -79,7 +79,6 @@ class Task(swarming_retry_api.Task):
 
   def launch(self):
     kwargs = {
-        'index': len(self.attempts),
         'task_id': str(self._next_task_id),
     }
 
@@ -96,8 +95,6 @@ class Task(swarming_retry_api.Task):
     attempt = self._api.swarming_retry.Attempt(**kwargs)
     step = self._api.step('launch %s' % self.name, None)
     step.presentation.step_summary_text = attempt.task_id
-
-    self.attempts.append(attempt)
     return attempt
 
   def increase_priority(self, step=1):
@@ -165,18 +162,15 @@ def RunSteps(api, full, task_type, max_attempts, last_task_max_attempts,
     ]
 
   else:
-    tasks = [
-        _create_task(
-            api=api,
-            name='task',
-            initial_task_id=100,
-            launch_deadline_time=launch_deadline_time)
-    ]
+    tasks = [_create_task(api=api, name='task', initial_task_id=100)]
 
   if last_task_max_attempts:
     tasks[-1].max_attempts = last_task_max_attempts
 
-  api.swarming_retry.run_and_present_tasks(tasks, max_attempts=max_attempts)
+  api.swarming_retry.run_and_present_tasks(
+      tasks,
+      max_attempts=max_attempts,
+      launch_deadline_time=launch_deadline_time)
 
 
 def GenTests(api):  # pylint: disable=invalid-name

@@ -18,8 +18,8 @@ DEFAULT_MAX_ATTEMPTS = 2
 class Attempt(object):
   """References a specific attempt of a task."""
 
-  index = attr.ib(type=int)  # Number of prior attempts.
   task_id = attr.ib(type=str)
+  index = attr.ib(type=int, default=None)  # Number of prior attempts.
   host = attr.ib(type=str, default=None)
   task_ui_link = attr.ib(type=str, default=None)
   # api.swarming.TaskResult from api.swarming.collect() call.
@@ -64,33 +64,119 @@ class Attempt(object):
       return False
 
 
-class Task(object):
-  """Metadata about tasks, meant to be subclassed.
+class TaskTracker(object):
+  """TaskTracker tracks state about attempts to run a task."""
 
-  Subclasses must define a launch() method. It must launch a task (using
-  swarming, led, or something else), create an Attempt object, and append
-  it to self.attempts. The attempt object requires task_id and host from
-  the swarming or led result and an index equal to the prior length of
-  self.results.
+  def __init__(self, api, task, launch_deadline_time):
+    """
+    Args:
+      api: recipe_api.RecipeApiPlain object.
+      task: Task object.
+      launch_deadline_time: float or int. If set, will keep launching until
+        this time, ignoring max_attempts.
+    """
+    self._api = api
+    self._task = task
+    self._launch_deadline_time = launch_deadline_time
+    self._max_attempts = task.max_attempts
+    self.attempts = []
+
+  @property
+  def name(self):
+    return self._task.name
+
+  def should_launch(self):
+    if self.in_progress:
+      return False
+    if self._launch_deadline_time:
+      return self._api.time.time() < self._launch_deadline_time
+    return (not self.success) and (len(self.attempts) < self._max_attempts)
+
+  def launch(self):
+    attempt = self._task.launch()
+    attempt.index = len(self.attempts)
+    self.attempts.append(attempt)
+    return attempt
+
+  def should_increase_priority(self):
+    return (
+        # If no prior attempts, increasing priority is premature.
+        self.attempts and
+        # If retrying until deadline instead of success, increasing priority
+        # doesn't make sense.
+        not self._launch_deadline_time)
+
+  def increase_priority(self):
+    return self._task.increase_priority()
+
+  @property
+  def in_progress(self):
+    return self.attempts and self.attempts[-1].in_progress
+
+  @property
+  def success(self):
+    return self.attempts and self.attempts[-1].success
+
+  def failed_after_max_attempts(self):
+    return (not self.success and not self.in_progress and
+            len(self.attempts) >= self._max_attempts)
+
+  def stop_further_attempts(self):
+    self._max_attempts = 1
+
+  def process_result(self, attempt):
+    return self._task.process_result(attempt)
+
+  def present_status(self, list_step, attempt):
+    return self._task.present_status(list_step, attempt)
+
+  def present(self, **kwargs):
+    """Present this task when summarizing results at the end of the run.
+
+    Args:
+      **kwargs (Dict): passed through to present_attempt()
+
+    Returns:
+      None
+    """
+    with self._api.step.nest(self.name) as task_step_presentation:
+      for attempt in self.attempts:
+        self._task.present_attempt(task_step_presentation, attempt, **kwargs)
+
+      if self.success:
+        task_step_presentation.status = self._api.step.SUCCESS
+      else:
+        task_step_presentation.status = self._api.step.FAILURE
+
+
+class Task(object):
+  """A Task object describes:
+   * How to launch a task.
+   * How to process and present the results from a task.
+
+  This class is meant to be subclassed. Subclasses must define a launch()
+  method. launch() must launch a task (using swarming, led, or something
+  else) and return an Attempt object. The Attempt object requires task_id
+  and host from the swarming or led result.
 
   In most cases Task.max_attempts should be left alone. If the caller wants
   to ensure a task has a larger or smaller number of max attempts than the
   default for other tasks, set max_attempts to that number.
+
+  Task objects do not have any state that changes as attempts are launched
+  and produce results, with the exception that increase_priority() modifies
+  Task objects.
   """
 
-  def __init__(self, api, name, launch_deadline_time=None):
+  def __init__(self, api, name):
     """Initializer.
 
     Args:
       api: recipe_api.RecipeApiPlain object.
       name: str, human readable name of this task
-      launch_deadline_time: float or int. If set, will keep launching until
-        this time, ignoring max_attempts.
     """
     self._api = api
     self.name = name
-    self._launch_deadline_time = launch_deadline_time
-    self.attempts = []
     self.max_attempts = None
 
   def process_result(self, attempt):
@@ -156,56 +242,11 @@ class Task(object):
     name = '%s (%s)' % (attempt.name, 'pass' if attempt.success else 'fail')
     task_step_presentation.links[name] = attempt.task_ui_link
 
-  def present(self, **kwargs):
-    """Present this Task when summarizing results at the end of the run.
-
-    Args:
-      **kwargs (Dict): pass-through arguments for subclasses
-
-    This method will be invoked to show details of this Task. This base
-    class method nests with the name of the task and loops over
-    Attempts, but subclasses are free to do something more elaborate.
-
-    Returns:
-      None
-    """
-    with self._api.step.nest(self.name) as task_step_presentation:
-      for attempt in self.attempts:
-        self.present_attempt(task_step_presentation, attempt, **kwargs)
-
-      if self.success:
-        task_step_presentation.status = self._api.step.SUCCESS
-      else:
-        task_step_presentation.status = self._api.step.FAILURE
-
-  def should_launch(self):
-    if self.in_progress:
-      return False
-    if self._launch_deadline_time:
-      return self._api.time.time() < self._launch_deadline_time
-    return (not self.success) and (len(self.attempts) < self.max_attempts)
-
-  @property
-  def success(self):
-    return self.attempts and self.attempts[-1].success
-
-  @property
-  def in_progress(self):
-    return self.attempts and self.attempts[-1].in_progress
-
   def launch(self):
     assert False, 'Subclasses must define launch() method.'  # pragma: no cover
 
   def increase_priority(self, step=1):  # pragma: no cover
     assert False, 'Subclasses must define increase_priority() method.'
-
-  def should_increase_priority(self):
-    return (
-        # If no prior attempts, increasing priority is premature.
-        self.attempts and
-        # If retrying until deadline instead of success, increasing priority
-        # doesn't make sense.
-        not self._launch_deadline_time)
 
 
 class TriggeredTask(Task):
@@ -220,13 +261,10 @@ class TriggeredTask(Task):
     assert len(metadata) == 1
     metadata = metadata[0]
 
-    attempt = self._api.swarming_retry.Attempt(
-        index=len(self.attempts),
+    return self._api.swarming_retry.Attempt(
         task_ui_link=metadata.task_ui_link,
         task_id=metadata.id,
     )
-    self.attempts.append(attempt)
-    return attempt
 
   def increase_priority(self, step=1):
     assert self._request
@@ -246,13 +284,10 @@ class LedTask(Task):
   def launch(self):
     assert self._led_data
     res = self._led_data.then('launch')
-    attempt = self._api.swarming_retry.Attempt(
-        index=len(self.attempts),
+    return self._api.swarming_retry.Attempt(
         host=res.result['swarming']['host_name'],
         task_id=res.result['swarming']['task_id'],
     )
-    self.attempts.append(attempt)
-    return attempt
 
   def increase_priority(self, step=1):
     assert self._led_data
@@ -279,7 +314,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
     self._tasks_by_id = {}
 
   def run_and_present_tasks(self, tasks, **kwargs):
-    self.run_tasks(tasks, **kwargs)
+    tasks = self.run_tasks(tasks, **kwargs)
     self.present_tasks(tasks)
     self.raise_failures(tasks)
 
@@ -422,15 +457,12 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
     to_be_relaunched = [task for task in tasks if task.should_launch()]
 
     failed_after_max_attempts = [
-        task for task in tasks
-        if (not task.success and
-            not task.in_progress and
-            len(task.attempts) >= task.max_attempts)
-    ]  # yapf: disable
+        task for task in tasks if task.failed_after_max_attempts()
+    ]
     if failed_after_max_attempts:
       # Disable retries since the build will fail anyway.
       for task in tasks:
-        task.max_attempts = 1
+        task.stop_further_attempts()
       summary.append(
           summary_entry('failed after max attempts', failed_after_max_attempts))
 
@@ -442,6 +474,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
   def run_tasks(self,
                 tasks,
                 max_attempts=0,
+                launch_deadline_time=None,
                 collect_output_dir=None,
                 present=True):
     """Launch all tasks, retry until max_attempts reached.
@@ -450,6 +483,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
       tasks (seq[Task]): tasks to execute
       max_attempts (int): maximum number of attempts per task (0 means
         DEFAULT_MAX_ATTEMPTS)
+      launch_deadline_time: see TaskTracker constructor.
       collect_output_dir (Path or None): output directory to pass to
         api.swarming.collect()
       present (bool): Whether or not to present progress info.
@@ -462,6 +496,8 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
       if not task.max_attempts:
         task.max_attempts = max_attempts
 
+    tasks = [TaskTracker(self.m, task, launch_deadline_time) for task in tasks]
+
     with self.m.step.nest('launch/collect'), self.m.context(infra_steps=True):
       for i in itertools.count(0):
         with self.m.step.nest(str(i)) as presentation:
@@ -471,6 +507,8 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
               summary_presentation=presentation,
               present=present):
             break
+
+    return tasks
 
   def present_tasks(self, tasks):
     """Present results as steps.
