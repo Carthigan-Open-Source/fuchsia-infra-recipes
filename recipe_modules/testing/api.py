@@ -471,58 +471,50 @@ class Task(swarming_retry_api.TriggeredTask):
           show_failures_in_red=show_failures_in_red, show_passed=show_passed)
 
 
-class _ShardedTestRunner(object):
-  """Handles running and analyzing tests that have been split into shards."""
+def sharded_test_runner(api, debug_symbol_url, llvm_symbolizer, max_attempts,
+                        rerun_budget_secs, swarming_output_dir, symbolize_tool,
+                        task_requests, tefmocheck):
+  launch_deadline_time = None
+  present = True
+  if rerun_budget_secs:
+    # If we have a rerun deadline, we want to run the tests as many times as
+    # possible within that time regardless of whether the tasks pass or fail,
+    # so we don't care about setting a max number of attempts.
+    max_attempts = float('inf')
+    # Presenting results is currently slow due to inefficiencies in
+    # the recipe engine. For builds that have rerun_budget_secs enabled,
+    # we only care about consuming the data after it's been uploaded, not
+    # from the Milo build page, so skip presentation.
+    present = False
+    launch_deadline_time = api.time.time() + rerun_budget_secs
 
-  def __init__(self, api, debug_symbol_url, llvm_symbolizer, max_attempts,
-               rerun_budget_secs, swarming_output_dir, symbolize_tool,
-               task_requests, tefmocheck):
-    self._api = api
-    self._max_attempts = max_attempts
-    self._launch_deadline_time = None
-    self._present = True
+  tasks = []
+  for task_request in task_requests:
     if rerun_budget_secs:
-      # If we have a rerun deadline, we want to run the tests as many times as
-      # possible within that time regardless of whether the tasks pass or fail,
-      # so we don't care about setting a max number of attempts.
-      self._max_attempts = float('inf')
-      # Presenting results is currently slow due to inefficiencies in
-      # the recipe engine. For builds that have rerun_budget_secs enabled,
-      # we only care about consuming the data after it's been uploaded, not
-      # from the Milo build page, so skip presentation.
-      self._present = False
-      self._launch_deadline_time = self._api.time.time() + rerun_budget_secs
-    self._swarming_output_dir = swarming_output_dir
+      # Rerun tasks should not block other tasks.
+      task_request = task_request.with_priority(task_request.priority + 1)
+    tasks.append(
+        Task(
+            request=task_request,
+            api=api,
+            symbolize_tool=symbolize_tool,
+            llvm_symbolizer=llvm_symbolizer,
+            debug_symbol_url=debug_symbol_url,
+            tefmocheck=tefmocheck,
+        ))
 
-    self.tasks = []
-    for task_request in task_requests:
-      if rerun_budget_secs:
-        # Rerun tasks should not block other tasks.
-        task_request = task_request.with_priority(task_request.priority + 1)
-      self.tasks.append(
-          Task(
-              request=task_request,
-              api=self._api,
-              symbolize_tool=symbolize_tool,
-              llvm_symbolizer=llvm_symbolizer,
-              debug_symbol_url=debug_symbol_url,
-              tefmocheck=tefmocheck,
-          ))
+  tasks = api.swarming_retry.run_tasks(
+      tasks=tasks,
+      collect_output_dir=swarming_output_dir,
+      max_attempts=max_attempts,
+      launch_deadline_time=launch_deadline_time,
+      present=present,
+  )
 
-  def run_tests(self):
-    """Runs all test shards and returns a Task object for each."""
-    self.tasks = self._api.swarming_retry.run_tasks(
-        tasks=self.tasks,
-        collect_output_dir=self._swarming_output_dir,
-        max_attempts=self._max_attempts,
-        launch_deadline_time=self._launch_deadline_time,
-        present=self._present,
-    )
+  if present:
+    api.swarming_retry.present_tasks(tasks=tasks)
 
-    if self._present:
-      self._api.swarming_retry.present_tasks(tasks=self.tasks)
-
-    return self.tasks
+  return tasks
 
 
 class FuchsiaTestApi(recipe_api.RecipeApi):
@@ -703,7 +695,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     self.m.minfs.minfs_path = orchestration_inputs.minfs
 
-    test_runner = _ShardedTestRunner(
+    self._swarming_retry_tasks = sharded_test_runner(
         self.m,
         debug_symbol_url=debug_symbol_url,
         llvm_symbolizer=orchestration_inputs.llvm_symbolizer,
@@ -714,7 +706,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         task_requests=orchestration_inputs.task_requests * runs_per_shard,
         tefmocheck=orchestration_inputs.tefmocheck,
     )
-    self._swarming_retry_tasks = test_runner.run_tests()
     return self._swarming_retry_tasks
 
   def raise_failures(self):
