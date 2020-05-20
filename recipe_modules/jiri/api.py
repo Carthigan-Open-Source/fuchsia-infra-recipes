@@ -45,14 +45,22 @@ class JiriApi(recipe_api.RecipeApi):
       return self.m.step(name, full_cmd, **kwargs)
 
   def _ensure(self):
-    if not self._jiri_executable:
-      with self.m.step.nest('ensure jiri'):
-        with self.m.context(infra_steps=True):
-          pkgs = self.m.cipd.EnsureFile()
-          pkgs.add_package('fuchsia/tools/jiri/${platform}', JIRI_VERSION)
-          cipd_dir = self.m.path['start_dir'].join('cipd', 'jiri')
-          self.m.cipd.ensure(cipd_dir, pkgs)
-          self._jiri_executable = cipd_dir.join('jiri')
+    if self._jiri_executable:
+      return
+
+    version = JIRI_VERSION
+    if self._test_data.enabled:
+      # Mock the version used by tests so that bumping the pinned version
+      # doesn't produce a massive expectation file diff.
+      version = 'pinned-jiri-version'
+
+    with self.m.step.nest('ensure jiri'):
+      with self.m.context(infra_steps=True):
+        pkgs = self.m.cipd.EnsureFile()
+        pkgs.add_package('fuchsia/tools/jiri/${platform}', version)
+        cipd_dir = self.m.path['start_dir'].join('cipd', 'jiri')
+        self.m.cipd.ensure(cipd_dir, pkgs)
+        self._jiri_executable = cipd_dir.join('jiri')
 
   @property
   def jiri(self):
