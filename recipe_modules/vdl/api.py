@@ -4,7 +4,7 @@
 
 from recipe_engine import recipe_api
 
-CIPD_PREFIX = 'fuchsia_internal/vdl/linux_amd64'
+CIPD_PREFIX = 'fuchsia_internal/vdl/${platform}'
 VERSION_TAG = 'latest'
 
 
