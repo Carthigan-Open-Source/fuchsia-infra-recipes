@@ -1,0 +1,65 @@
+[
+  {
+    "cmd": [],
+    "name": "ensure fxt"
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd/fxt",
+      "-ensure-file",
+      "fuchsia_internal/infra/fxt/${platform} version:1",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure fxt.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:1-------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia_internal/infra/fxt/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/fxt/fxt",
+      "launch",
+      "-gcs-bucket",
+      "foo-bucket",
+      "-uuid",
+      "123456",
+      "-name",
+      "test-name",
+      "-project",
+      "test-project1",
+      "-project",
+      "test-project2"
+    ],
+    "name": "launch tests"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/fxt/fxt",
+      "monitor",
+      "-request-id",
+      "request-id"
+    ],
+    "name": "monitor tests"
+  },
+  {
+    "name": "$result"
+  }
+]
