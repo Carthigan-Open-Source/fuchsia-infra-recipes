@@ -131,7 +131,7 @@ class FuchsiaTestResults(object):
     for test in self.failed_tests:
       name = 'failed: %s' % test['name']
       stdio_file = test['output_file']
-      if stdio_file not in self._outputs:
+      if stdio_file and stdio_file not in self._outputs:
         self._outputs[stdio_file] = self._api.file.read_text(
             name, self.results_dir.join(stdio_file), test_data='output')
         step = self._api.step.active_result
@@ -141,7 +141,8 @@ class FuchsiaTestResults(object):
         step.presentation.logs.pop(self._api.path.basename(stdio_file))
       else:
         step = self._api.step(name, None)
-      step.presentation.logs['stdio'] = self._outputs[stdio_file].splitlines()
+      if stdio_file:
+        step.presentation.logs['stdio'] = self._outputs[stdio_file].splitlines()
       if show_failures_in_red:
         step.presentation.status = self._api.step.FAILURE
 
