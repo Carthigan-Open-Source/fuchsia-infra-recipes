@@ -21,7 +21,6 @@ DEPS = [
     'fuchsia/buildbucket_util',
     'fuchsia/cipd_dependencies',
     'fuchsia/jiri',
-    'recipe_engine/archive',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',

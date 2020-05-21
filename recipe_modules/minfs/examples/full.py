@@ -5,7 +5,6 @@
 DEPS = [
     'fuchsia/minfs',
     'recipe_engine/path',
-    'recipe_engine/step',
 ]
 
 

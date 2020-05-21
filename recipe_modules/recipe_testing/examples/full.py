@@ -11,12 +11,9 @@ DEPS = [
     'fuchsia/status_check',
     'fuchsia/swarming_retry',
     'recipe_engine/json',
-    'recipe_engine/led',
     'recipe_engine/path',
     'recipe_engine/properties',
-    'recipe_engine/step',
     'recipe_engine/swarming',
-    'recipe_engine/time',
 ]
 
 ONE_DAY = int(datetime.timedelta(days=1).total_seconds())

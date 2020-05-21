@@ -8,15 +8,10 @@ from recipe_engine.config import Enum
 from recipe_engine.recipe_api import Property
 
 DEPS = [
-    'fuchsia/gitiles',
     'fuchsia/spec',
     'fuchsia/status_check',
     'recipe_engine/buildbucket',
-    'recipe_engine/file',
-    'recipe_engine/path',
     'recipe_engine/properties',
-    'recipe_engine/raw_io',
-    'recipe_engine/url',
 ]
 
 PROPERTIES = {

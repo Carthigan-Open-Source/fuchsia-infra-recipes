@@ -32,7 +32,6 @@ from PB.recipe_modules.recipe_engine.led.properties import InputProperties as Le
 DEPS = [
     'fuchsia/artifacts',
     'fuchsia/build',
-    'fuchsia/build_input_resolver',
     'fuchsia/buildbucket_util',
     'fuchsia/checkout',
     'fuchsia/fuchsia',

@@ -49,8 +49,6 @@ DEPS = [
     'fuchsia/spec',
     'fuchsia/subbuild',
     'fuchsia/testing',
-    'fuchsia/testing_requests',
-    'fuchsia/testsharder',
     'recipe_engine/buildbucket',
     'recipe_engine/file',
     'recipe_engine/isolated',

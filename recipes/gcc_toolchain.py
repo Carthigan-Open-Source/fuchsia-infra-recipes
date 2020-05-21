@@ -13,7 +13,6 @@ DEPS = [
     'fuchsia/git',
     'fuchsia/gitiles',
     'fuchsia/goma',
-    'fuchsia/jiri',
     'fuchsia/macos_sdk',
     'fuchsia/upload',
     'recipe_engine/buildbucket',
@@ -23,12 +22,10 @@ DEPS = [
     'recipe_engine/json',
     'recipe_engine/path',
     'recipe_engine/platform',
-    'recipe_engine/properties',
     'recipe_engine/raw_io',
     'recipe_engine/runtime',
     'recipe_engine/scheduler',
     'recipe_engine/step',
-    'recipe_engine/url',
 ]
 
 BINUTILS_GIT = 'https://gnu.googlesource.com/binutils-gdb'

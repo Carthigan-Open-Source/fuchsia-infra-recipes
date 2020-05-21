@@ -12,13 +12,11 @@ DEPS = [
     'fuchsia/git',
     'fuchsia/gitiles',
     'fuchsia/goma',
-    'fuchsia/jiri',
     'fuchsia/macos_sdk',
     'fuchsia/upload',
     'recipe_engine/cipd',
     'recipe_engine/context',
     'recipe_engine/file',
-    'recipe_engine/isolated',
     'recipe_engine/json',
     'recipe_engine/path',
     'recipe_engine/platform',
@@ -26,7 +24,6 @@ DEPS = [
     'recipe_engine/python',
     'recipe_engine/raw_io',
     'recipe_engine/step',
-    'recipe_engine/url',
 ]
 
 PLATFORM_TO_TRIPLE = {

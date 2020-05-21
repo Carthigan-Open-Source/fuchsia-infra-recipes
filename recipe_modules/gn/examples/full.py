@@ -4,7 +4,6 @@
 
 DEPS = [
     'fuchsia/gn',
-    'fuchsia/goma',
     'fuchsia/status_check',
     'recipe_engine/path',
 ]

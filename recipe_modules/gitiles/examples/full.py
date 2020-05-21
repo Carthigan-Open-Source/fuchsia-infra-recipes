@@ -4,7 +4,6 @@
 
 DEPS = [
     'fuchsia/gitiles',
-    'recipe_engine/properties',
 ]
 
 

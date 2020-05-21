@@ -21,7 +21,6 @@ from recipe_engine.recipe_api import Property
 DEPS = [
     'fuchsia/buildbucket_util',
     'fuchsia/checkout',
-    'fuchsia/git',
     'fuchsia/jiri',
     'fuchsia/upload',
     'recipe_engine/buildbucket',

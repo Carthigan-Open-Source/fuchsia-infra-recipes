@@ -9,7 +9,6 @@ DEPS = [
     'fuchsia/git',
     'fuchsia/upload',
     'recipe_engine/cipd',
-    'recipe_engine/context',
     'recipe_engine/file',
     'recipe_engine/path',
     'recipe_engine/step',

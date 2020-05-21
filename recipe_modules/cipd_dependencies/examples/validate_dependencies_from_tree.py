@@ -11,7 +11,6 @@ DEPS = [
     'fuchsia/cipd_dependencies',
     'fuchsia/jiri',
     'recipe_engine/cipd',
-    'recipe_engine/file',
     'recipe_engine/properties',
     'recipe_engine/step',
 ]

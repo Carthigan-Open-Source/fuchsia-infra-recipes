@@ -9,19 +9,15 @@ from recipe_engine.recipe_api import Property
 import hashlib
 
 DEPS = [
-    'fuchsia/auto_roller',
     'fuchsia/build',
     'fuchsia/checkout',
-    'fuchsia/fuchsia',
     'fuchsia/git',
-    'fuchsia/jiri',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',
     'recipe_engine/file',
     'recipe_engine/json',
     'recipe_engine/path',
-    'recipe_engine/properties',
     'recipe_engine/python',
     'recipe_engine/raw_io',
     'recipe_engine/step',

@@ -34,8 +34,6 @@ DEPS = [
     'recipe_engine/python',
     'recipe_engine/raw_io',
     'recipe_engine/step',
-    'recipe_engine/swarming',
-    'recipe_engine/time',
 ]
 
 # This represents the location of the isolated hash in the output of the

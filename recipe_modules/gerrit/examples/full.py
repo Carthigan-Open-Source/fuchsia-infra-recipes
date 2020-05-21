@@ -5,7 +5,6 @@
 DEPS = [
     'fuchsia/gerrit',
     'recipe_engine/json',
-    'recipe_engine/properties',
 ]
 
 

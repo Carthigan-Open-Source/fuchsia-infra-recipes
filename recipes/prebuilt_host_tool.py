@@ -10,7 +10,6 @@ DEPS = [
     'fuchsia/build',
     'fuchsia/buildbucket_util',
     'fuchsia/checkout',
-    'fuchsia/fuchsia',
     'fuchsia/jiri',
     'fuchsia/upload',
     'recipe_engine/buildbucket',

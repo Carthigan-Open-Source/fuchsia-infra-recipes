@@ -9,7 +9,6 @@ DEPS = [
     'fuchsia/dart_util',
     'recipe_engine/json',
     'recipe_engine/path',
-    'recipe_engine/properties',
 ]
 
 

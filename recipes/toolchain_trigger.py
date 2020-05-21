@@ -14,7 +14,6 @@ DEPS = [
     'recipe_engine/buildbucket',
     'recipe_engine/json',
     'recipe_engine/properties',
-    'recipe_engine/raw_io',
     'recipe_engine/scheduler',
     'recipe_engine/step',
     'recipe_engine/swarming',

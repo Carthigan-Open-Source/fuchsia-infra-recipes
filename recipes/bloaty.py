@@ -7,10 +7,8 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
     'fuchsia/git',
-    'fuchsia/gitiles',
     'fuchsia/go',
     'fuchsia/goma',
-    'fuchsia/gsutil',
     'fuchsia/upload',
     'recipe_engine/cipd',
     'recipe_engine/context',
@@ -21,7 +19,6 @@ DEPS = [
     'recipe_engine/properties',
     'recipe_engine/raw_io',
     'recipe_engine/step',
-    'recipe_engine/time',
 ]
 
 PROPERTIES = {

@@ -10,7 +10,6 @@ import re
 DEPS = [
     'fuchsia/git',
     'fuchsia/goma',
-    'fuchsia/gsutil',
     'fuchsia/upload',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',

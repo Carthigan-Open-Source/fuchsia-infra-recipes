@@ -10,11 +10,8 @@ DEPS = [
     'fuchsia/docker',
     'fuchsia/gcloud',
     'fuchsia/git',
-    'fuchsia/goma',
-    'fuchsia/gsutil',
     'fuchsia/kubectl',
     'fuchsia/yaml',
-    'recipe_engine/archive',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',
@@ -24,7 +21,6 @@ DEPS = [
     'recipe_engine/properties',
     'recipe_engine/raw_io',
     'recipe_engine/step',
-    'recipe_engine/time',
     'recipe_engine/url',
 ]
 

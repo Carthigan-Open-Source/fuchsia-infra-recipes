@@ -7,7 +7,6 @@
 
 DEPS = [
     'fuchsia/status_check',
-    'recipe_engine/step',
 ]
 
 
