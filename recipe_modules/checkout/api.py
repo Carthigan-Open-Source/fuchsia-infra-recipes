@@ -47,11 +47,11 @@ class CheckoutResults(object):
   def upload_source_manifest(self, gcs_bucket, namespace=None):
     """Upload the jiri source manifest to GCS"""
     assert gcs_bucket
-    with self._api.m.step.nest('upload source manifest'):
-      local_manifest_path = self._api.m.path.mkstemp()
-      self._api.m.file.write_json('source_manifest', local_manifest_path,
-                                  self.source_manifest)
-      self._api.m.upload.file_to_gcs(
+    with self._api.step.nest('upload source manifest'):
+      local_manifest_path = self._api.path.mkstemp()
+      self._api.file.write_json('source_manifest', local_manifest_path,
+                                self.source_manifest)
+      self._api.upload.file_to_gcs(
           source=local_manifest_path,
           bucket=gcs_bucket,
           subpath='source_manifest.json',
@@ -60,23 +60,23 @@ class CheckoutResults(object):
   def upload_results(self, gcs_bucket, namespace=None):
     """Upload snapshot to a given GCS bucket."""
     assert gcs_bucket
-    with self._api.m.step.nest('upload checkout results') as presentation:
-      self._api.m.upload.file_to_gcs(
+    with self._api.step.nest('upload checkout results') as presentation:
+      self._api.upload.file_to_gcs(
           source=self.snapshot_file,
           bucket=gcs_bucket,
-          subpath=self._api.m.path.basename(self.snapshot_file),
+          subpath=self._api.path.basename(self.snapshot_file),
           namespace=namespace,
       )
       presentation.properties[REVISION_COUNT_PROPERTY] = int(
-          self._api.m.git(
+          self._api.git(
               '-C',
               self._root_dir.join('integration'),
               'rev-list',
               '--count',
               'HEAD',
-              step_test_data=lambda: self._api.m.raw_io.test_api.stream_output(
-                  '1'),
-              stdout=self._api.m.raw_io.output()).stdout.strip())
+              step_test_data=lambda: self._api.raw_io.test_api.stream_output('1'
+                                                                            ),
+              stdout=self._api.raw_io.output()).stdout.strip())
 
 
 def _nest(func):
@@ -549,7 +549,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         self._get_release_version(path) if is_release_version else None)
 
     return CheckoutResults(
-        api=self,
+        api=self.m,
         root_dir=path,
         snapshot_file=snapshot_file,
         release_version=release_version,

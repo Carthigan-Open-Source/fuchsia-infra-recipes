@@ -164,7 +164,7 @@
       "-tag",
       "git_branch:platform-tools-29.0.4",
       "-tag",
-      "git_repository:https//fuchsia.googlesource.com/fuchsia",
+      "git_repository:https://fuchsia.googlesource.com/fuchsia",
       "-tag",
       "git_revision:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "-json-output",

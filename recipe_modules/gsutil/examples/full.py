@@ -88,4 +88,4 @@ def RunSteps(api):
 
 def GenTests(api):
   yield api.test('basic')
-  yield api.test('tryjob with build info') + api.m.buildbucket.try_build()
+  yield api.test('tryjob with build info') + api.buildbucket.try_build()

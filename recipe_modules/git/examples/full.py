@@ -91,7 +91,7 @@ def RunSteps(api, path, branch, revision, remote, checkout_file, cache,
     api.git.describe('foo', tags=True, contains=True, expected_num=2)
     try:
       api.git.describe('foo', tags=True, contains=True, expected_num=1)
-    except api.m.step.StepFailure:
+    except api.step.StepFailure:
       pass
 
     # Get remote branch head if it exists.

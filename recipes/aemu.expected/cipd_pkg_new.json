@@ -233,7 +233,7 @@
       "-ref",
       "latest",
       "-tag",
-      "git_repository:https//fuchsia.googlesource.com/fuchsia",
+      "git_repository:https://fuchsia.googlesource.com/fuchsia",
       "-tag",
       "git_revision:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "-json-output",
