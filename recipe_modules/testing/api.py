@@ -471,52 +471,6 @@ class Task(swarming_retry_api.TriggeredTask):
           show_failures_in_red=show_failures_in_red, show_passed=show_passed)
 
 
-def sharded_test_runner(api, debug_symbol_url, llvm_symbolizer, max_attempts,
-                        rerun_budget_secs, swarming_output_dir, symbolize_tool,
-                        task_requests, tefmocheck):
-  launch_deadline_time = None
-  present = True
-  if rerun_budget_secs:
-    # If we have a rerun deadline, we want to run the tests as many times as
-    # possible within that time regardless of whether the tasks pass or fail,
-    # so we don't care about setting a max number of attempts.
-    max_attempts = float('inf')
-    # Presenting results is currently slow due to inefficiencies in
-    # the recipe engine. For builds that have rerun_budget_secs enabled,
-    # we only care about consuming the data after it's been uploaded, not
-    # from the Milo build page, so skip presentation.
-    present = False
-    launch_deadline_time = api.time.time() + rerun_budget_secs
-
-  tasks = []
-  for task_request in task_requests:
-    if rerun_budget_secs:
-      # Rerun tasks should not block other tasks.
-      task_request = task_request.with_priority(task_request.priority + 1)
-    tasks.append(
-        Task(
-            request=task_request,
-            api=api,
-            symbolize_tool=symbolize_tool,
-            llvm_symbolizer=llvm_symbolizer,
-            debug_symbol_url=debug_symbol_url,
-            tefmocheck=tefmocheck,
-        ))
-
-  tasks = api.swarming_retry.run_tasks(
-      tasks=tasks,
-      collect_output_dir=swarming_output_dir,
-      max_attempts=max_attempts,
-      launch_deadline_time=launch_deadline_time,
-      present=present,
-  )
-
-  if present:
-    api.swarming_retry.present_tasks(tasks=tasks)
-
-  return tasks
-
-
 class FuchsiaTestApi(recipe_api.RecipeApi):
   """API for running tests and processing test results."""
 
@@ -695,17 +649,47 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     self.m.minfs.minfs_path = orchestration_inputs.minfs
 
-    self._swarming_retry_tasks = sharded_test_runner(
-        self.m,
-        debug_symbol_url=debug_symbol_url,
-        llvm_symbolizer=orchestration_inputs.llvm_symbolizer,
+    launch_deadline_time = None
+    present = True
+    if rerun_budget_secs:
+      # If we have a rerun deadline, we want to run the tests as many times as
+      # possible within that time regardless of whether the tasks pass or fail,
+      # so we don't care about setting a max number of attempts.
+      max_attempts = float('inf')
+      # Presenting results is currently slow due to inefficiencies in
+      # the recipe engine. For builds that have rerun_budget_secs enabled,
+      # we only care about consuming the data after it's been uploaded, not
+      # from the Milo build page, so skip presentation.
+      present = False
+      launch_deadline_time = self.m.time.time() + rerun_budget_secs
+
+    task_requests = orchestration_inputs.task_requests * runs_per_shard
+    tasks = []
+    for task_request in task_requests:
+      if rerun_budget_secs:
+        # Rerun tasks should not block other tasks.
+        task_request = task_request.with_priority(task_request.priority + 1)
+      tasks.append(
+          Task(
+              request=task_request,
+              api=self.m,
+              symbolize_tool=orchestration_inputs.symbolize_tool,
+              llvm_symbolizer=orchestration_inputs.llvm_symbolizer,
+              debug_symbol_url=debug_symbol_url,
+              tefmocheck=orchestration_inputs.tefmocheck,
+          ))
+
+    self._swarming_retry_tasks = self.m.swarming_retry.run_tasks(
+        tasks=tasks,
+        collect_output_dir=self.m.path.mkdtemp('swarming'),
         max_attempts=max_attempts,
-        rerun_budget_secs=rerun_budget_secs,
-        swarming_output_dir=self.m.path.mkdtemp('swarming'),
-        symbolize_tool=orchestration_inputs.symbolize_tool,
-        task_requests=orchestration_inputs.task_requests * runs_per_shard,
-        tefmocheck=orchestration_inputs.tefmocheck,
+        launch_deadline_time=launch_deadline_time,
+        present=present,
     )
+
+    if present:
+      self.m.swarming_retry.present_tasks(tasks=self._swarming_retry_tasks)
+
     return self._swarming_retry_tasks
 
   def raise_failures(self):
