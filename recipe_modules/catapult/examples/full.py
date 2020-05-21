@@ -3,10 +3,10 @@
 # found in the LICENSE file.
 
 DEPS = [
-    'catapult',
+    'fuchsia/catapult',
     'recipe_engine/file',
-    'recipe_engine/raw_io',
     'recipe_engine/json',
+    'recipe_engine/raw_io',
 ]
 
 

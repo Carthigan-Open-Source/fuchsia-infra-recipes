@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 
 DEPS = [
-    'gerrit',
+    'fuchsia/gerrit',
     'recipe_engine/json',
     'recipe_engine/properties',
 ]

@@ -9,8 +9,8 @@ DEPS = [
     'fuchsia/status_check',
     'recipe_engine/buildbucket',
     'recipe_engine/path',
-    'recipe_engine/raw_io',
     'recipe_engine/properties',
+    'recipe_engine/raw_io',
 ]
 
 

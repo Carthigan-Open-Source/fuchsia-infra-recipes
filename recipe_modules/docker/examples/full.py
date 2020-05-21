@@ -5,11 +5,11 @@
 from recipe_engine.post_process import DoesNotRun, Filter, StatusFailure
 
 DEPS = [
+    'fuchsia/docker',
     'recipe_engine/context',
     'recipe_engine/path',
     'recipe_engine/raw_io',
     'recipe_engine/step',
-    'docker',
 ]
 
 

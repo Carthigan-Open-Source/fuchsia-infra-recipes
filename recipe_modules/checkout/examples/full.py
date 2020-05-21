@@ -15,8 +15,8 @@ DEPS = [
     'fuchsia/jiri',
     'recipe_engine/buildbucket',
     'recipe_engine/json',
-    'recipe_engine/properties',
     'recipe_engine/path',
+    'recipe_engine/properties',
     'recipe_engine/raw_io',
 ]
 

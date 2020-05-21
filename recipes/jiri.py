@@ -8,10 +8,10 @@ from recipe_engine.recipe_api import Property
 DEPS = [
     'fuchsia/buildbucket_util',
     'fuchsia/checkout',
-    'fuchsia/jiri',
     'fuchsia/git',
     'fuchsia/go',
     'fuchsia/gsutil',
+    'fuchsia/jiri',
     'fuchsia/upload',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',

@@ -5,7 +5,7 @@
 from recipe_engine.recipe_api import Property
 
 DEPS = [
-    'git',
+    'fuchsia/git',
     'recipe_engine/buildbucket',
     'recipe_engine/context',
     'recipe_engine/file',

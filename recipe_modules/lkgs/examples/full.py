@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 
 DEPS = [
-    'lkgs',
+    'fuchsia/lkgs',
     'recipe_engine/path',
 ]
 

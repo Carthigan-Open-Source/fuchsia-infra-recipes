@@ -3,7 +3,7 @@
 # found in the license file.
 
 DEPS = [
-    'hash',
+    'fuchsia/hash',
     'recipe_engine/path',
 ]
 

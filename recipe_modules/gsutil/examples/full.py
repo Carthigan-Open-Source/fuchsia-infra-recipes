@@ -3,9 +3,9 @@
 # found in the LICENSE file.
 
 DEPS = [
-    'gsutil',
-    'recipe_engine/path',
+    'fuchsia/gsutil',
     'recipe_engine/buildbucket',
+    'recipe_engine/path',
 ]
 
 

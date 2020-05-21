@@ -17,6 +17,7 @@ DEPS = [
     'fuchsia/upload',
     'recipe_engine/cipd',
     'recipe_engine/context',
+    'recipe_engine/file',
     'recipe_engine/isolated',
     'recipe_engine/json',
     'recipe_engine/path',
@@ -24,7 +25,6 @@ DEPS = [
     'recipe_engine/properties',
     'recipe_engine/python',
     'recipe_engine/raw_io',
-    'recipe_engine/file',
     'recipe_engine/step',
     'recipe_engine/url',
 ]

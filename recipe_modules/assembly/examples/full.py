@@ -4,8 +4,8 @@
 
 DEPS = [
     'fuchsia/assembly',
-    'fuchsia/checkout',
     'fuchsia/build',
+    'fuchsia/checkout',
     'recipe_engine/buildbucket',
     'recipe_engine/path',
 ]

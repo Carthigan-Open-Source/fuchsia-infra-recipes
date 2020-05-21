@@ -5,7 +5,7 @@
 from recipe_engine.post_process import StatusSuccess
 
 DEPS = [
-    'commit_queue',
+    'fuchsia/commit_queue',
 ]
 
 

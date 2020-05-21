@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 
 DEPS = [
-    'gitiles',
+    'fuchsia/gitiles',
     'recipe_engine/properties',
 ]
 

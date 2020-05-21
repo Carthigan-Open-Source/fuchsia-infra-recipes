@@ -37,21 +37,21 @@ from recipe_engine.post_process import StepSuccess
 from recipe_engine.recipe_api import Property
 
 DEPS = [
-    'fuchsia/jiri',
     'fuchsia/auto_roller',
     'fuchsia/buildbucket_util',
     'fuchsia/cipd_dependencies',
     'fuchsia/dart_util',
     'fuchsia/debug_symbols',
     'fuchsia/gitiles',
+    'fuchsia/jiri',
     'recipe_engine/archive',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',
     'recipe_engine/file',
     'recipe_engine/json',
-    'recipe_engine/properties',
     'recipe_engine/path',
+    'recipe_engine/properties',
     'recipe_engine/step',
 ]
 

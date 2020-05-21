@@ -16,8 +16,8 @@ ISOLATED_OUTPUT_KEY = 'isolated_output_hash'
 DEPS = [
     'fuchsia/artifacts',
     'fuchsia/build',
-    'fuchsia/buildbucket_util',
     'fuchsia/build_input_resolver',
+    'fuchsia/buildbucket_util',
     'fuchsia/checkout',
     'fuchsia/fuchsia',
     'fuchsia/git',

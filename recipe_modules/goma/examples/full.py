@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 
 DEPS = [
-    'goma',
+    'fuchsia/goma',
     'recipe_engine/buildbucket',
     'recipe_engine/json',
     'recipe_engine/platform',

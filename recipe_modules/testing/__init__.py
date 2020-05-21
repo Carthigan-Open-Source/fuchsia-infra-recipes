@@ -3,8 +3,8 @@
 # found in the LICENSE file.
 
 DEPS = [
-    'fuchsia/minfs',
     'fuchsia/emu',
+    'fuchsia/minfs',
     'fuchsia/status_check',
     'fuchsia/swarming_retry',
     'fuchsia/symbolize',

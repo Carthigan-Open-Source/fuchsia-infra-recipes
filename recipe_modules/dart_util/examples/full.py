@@ -7,8 +7,8 @@ from recipe_engine.recipe_api import Property
 DEPS = [
     'fuchsia/auto_roller',
     'fuchsia/dart_util',
-    'recipe_engine/path',
     'recipe_engine/json',
+    'recipe_engine/path',
     'recipe_engine/properties',
 ]
 

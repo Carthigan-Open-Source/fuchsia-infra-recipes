@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 
 DEPS = [
-    'cipd_dependencies',
+    'fuchsia/cipd_dependencies',
 ]
 
 

@@ -1,9 +1,9 @@
 DEPS = [
     'fuchsia/buildbucket_util',
     'fuchsia/experimental',
-    'fuchsia/jiri',
-    'fuchsia/git',
     'fuchsia/gerrit',
+    'fuchsia/git',
+    'fuchsia/jiri',
     'fuchsia/release',
     'fuchsia/status_check',
     'fuchsia/upload',

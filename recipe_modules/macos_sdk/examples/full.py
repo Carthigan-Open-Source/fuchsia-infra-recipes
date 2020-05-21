@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 
 DEPS = [
-    'macos_sdk',
+    'fuchsia/macos_sdk',
     'recipe_engine/platform',
     'recipe_engine/properties',
     'recipe_engine/step',

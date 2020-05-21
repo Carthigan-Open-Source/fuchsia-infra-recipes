@@ -5,7 +5,7 @@
 from recipe_engine.recipe_api import Property
 
 DEPS = [
-    'sso',
+    'fuchsia/sso',
     'recipe_engine/properties',
 ]
 

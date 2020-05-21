@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 
 DEPS = [
-    'buildsetlookup',
+    'fuchsia/buildsetlookup',
     'recipe_engine/path',
     'recipe_engine/raw_io',
 ]

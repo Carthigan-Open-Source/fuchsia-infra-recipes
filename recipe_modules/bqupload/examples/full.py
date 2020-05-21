@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 
 DEPS = [
-    'bqupload',
+    'fuchsia/bqupload',
     'recipe_engine/json',
     'recipe_engine/path',
     'recipe_engine/raw_io',

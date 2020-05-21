@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 
 DEPS = [
-    'go',
+    'fuchsia/go',
     'recipe_engine/path',
     'recipe_engine/platform',
     'recipe_engine/properties',

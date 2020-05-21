@@ -8,14 +8,14 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
     'fuchsia/checkout',
-    'fuchsia/jiri',
     'fuchsia/git',
+    'fuchsia/jiri',
     'fuchsia/tricium_analyze',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',
-    'recipe_engine/json',
     'recipe_engine/file',
+    'recipe_engine/json',
     'recipe_engine/path',
     'recipe_engine/platform',
     'recipe_engine/properties',

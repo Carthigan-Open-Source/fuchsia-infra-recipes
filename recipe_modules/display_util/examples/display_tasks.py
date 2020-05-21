@@ -3,11 +3,11 @@
 # found in the LICENSE file.
 
 DEPS = [
-    'recipe_engine/swarming',
     'fuchsia/display_util',
     'fuchsia/status_check',
-    'recipe_engine/path',
     'recipe_engine/file',
+    'recipe_engine/path',
+    'recipe_engine/swarming',
 ]
 
 

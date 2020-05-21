@@ -7,8 +7,8 @@ from datetime import timedelta
 from RECIPE_MODULES.fuchsia.utils import memoize, nice_duration, pluralize
 
 DEPS = [
-    'fuchsia/utils',
     'fuchsia/status_check',
+    'fuchsia/utils',
     'recipe_engine/python',
     'recipe_engine/step',
 ]

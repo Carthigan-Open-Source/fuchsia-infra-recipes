@@ -16,8 +16,8 @@ DEPS = [
     'fuchsia/testing_requests',
     'fuchsia/testsharder',
     'recipe_engine/buildbucket',
-    'recipe_engine/isolated',
     'recipe_engine/file',
+    'recipe_engine/isolated',
     'recipe_engine/json',
     'recipe_engine/path',
     # Needed because we pass our own api into FuchsiaBuildResults

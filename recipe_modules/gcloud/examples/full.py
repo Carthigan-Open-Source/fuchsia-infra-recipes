@@ -3,9 +3,9 @@
 # found in the LICENSE file.
 
 DEPS = [
+    'fuchsia/gcloud',
     'recipe_engine/raw_io',
     'recipe_engine/step',
-    'gcloud',
 ]
 
 

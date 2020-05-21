@@ -8,9 +8,9 @@ from recipe_engine.recipe_api import Property
 from recipe_engine.post_process import StepSuccess, StepFailure
 
 DEPS = [
-    'cipd_dependencies',
-    'recipe_engine/cipd',
+    'fuchsia/cipd_dependencies',
     'fuchsia/jiri',
+    'recipe_engine/cipd',
     'recipe_engine/file',
     'recipe_engine/properties',
     'recipe_engine/step',
