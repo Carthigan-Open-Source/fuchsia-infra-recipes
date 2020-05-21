@@ -69,6 +69,12 @@ PROPERTIES = {
             kind=bool,
             default=False,
             help='Whether to enforce locks from lockfiles'),
+    'dry_run':
+        Property(
+            kind=bool,
+            default=False,
+            help='Whether to dry-run the auto-roller (CQ+1 and abandon the change)'
+        ),
     'debug_symbol_attribute':
         Property(
             kind=str,
@@ -157,7 +163,7 @@ def update_pkg_manifest(api, dart_path, manifest_path):
   )
 
 
-def roll_changes(api, deps):
+def roll_changes(api, deps, dry_run):
   """Rolls manifest changes in a git repository.
 
   Args:
@@ -177,6 +183,7 @@ def roll_changes(api, deps):
       gerrit_project='integration',
       repo_dir=api.path['start_dir'].join('integration'),
       commit_message=commit_message,
+      dry_run=dry_run,
   )
 
 
@@ -292,7 +299,8 @@ def update_deps(api, updated_deps, manifest_path, flutter_revision,
 
 def RunSteps(api, manifest, remote, revision, dart_manifest, flutter_manifest,
              dart_third_party_pkg_manifest, prebuilt_manifest, lockfiles,
-             enforce_locks, debug_symbol_attribute, debug_symbol_gcs_paths):
+             enforce_locks, dry_run, debug_symbol_attribute,
+             debug_symbol_gcs_paths):
   with api.context(infra_steps=True):
     api.jiri.init(use_lock_file=enforce_locks)
     api.jiri.import_manifest(
@@ -324,7 +332,7 @@ def RunSteps(api, manifest, remote, revision, dart_manifest, flutter_manifest,
         lock = fields[1]
         api.jiri.resolve(local_manifest=True, output=lock, manifests=[manifest])
     if updated_deps:
-      change = roll_changes(api, updated_deps)
+      change = roll_changes(api, updated_deps, dry_run)
       rolled = change and change.success
       if rolled and debug_symbol_gcs_paths:
         flutter_fuchsia_version = updated_deps.get('flutter/fuchsia')
@@ -413,6 +421,15 @@ def GenTests(api):
       third_party_dart_pkg_check_data + api.auto_roller.success(
           name='third-party dart packages.check for completion.check if done (0)'
       ) + api.auto_roller.success())
+
+  yield (
+      api.test('flutter/flutter and dart dryrun') +
+      api.properties(revision='abc123', dry_run=True) + flutter_check_data +
+      flutter_log_data + dart_sdk_check_data + dart_sdk_log_data +
+      third_party_dart_pkg_log_data + third_party_dart_pkg_check_data +
+      api.auto_roller.success(
+          name='third-party dart packages.check for completion.check if done (0)'
+      ) + api.auto_roller.dry_run_success())
 
   yield (
       api.test('no revision') + flutter_check_data + flutter_log_data +
