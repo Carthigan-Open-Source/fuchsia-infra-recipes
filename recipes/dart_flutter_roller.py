@@ -14,6 +14,7 @@ DEPS = [
     'fuchsia/auto_roller',
     'fuchsia/build',
     'fuchsia/buildbucket_util',
+    'fuchsia/dart_util',
     'fuchsia/debug_symbols',
     'fuchsia/git',
     'fuchsia/gitiles',
@@ -180,73 +181,6 @@ def roll_changes(api, deps):
   )
 
 
-def update_3p_dart_packages(api, jiri_manifest, local_manifest):
-  """Updates fuchsia's third-party packages.
-
-  This is a very stateful operation: in particular, it overwrites a
-  .jiri_manifest, temporarily stashes the existing manifest changes, updates per
-  the changes made in a local manifest repo, and pushes a change from
-  //third_party/dart-pkg directly to its origin/master.
-
-  Args:
-    jiri_manifest (Path): The path to a .jiri_manifest.
-    local_manifest (str): The relative path to a local manifest from the jiri
-      root.
-  """
-  api.file.write_raw(
-      'overwrite jiri manifest',
-      jiri_manifest,
-      LOCAL_IMPORT_FORMAT.format(local_manifest=local_manifest),
-  )
-  # Stash the manifest changes while we are updating to prevent overwriting.
-  manifest_repo = api.path['start_dir'].join('integration')
-  with api.context(cwd=manifest_repo):
-    api.git('stash', 'push', '--include-untracked')
-    api.jiri.update(fetch_packages=True, gc=True)
-    api.git('stash', 'pop')
-
-  third_party_dart_pkg_repo = api.path['start_dir'].join(
-      *THIRD_PARTY_DART_PKG_PATH)
-  with api.context(cwd=third_party_dart_pkg_repo):
-    # Make sure third_party/dart-pkg is at origin/master before running the
-    # update script to catch any manual commits that extend past the revision at
-    # integration's HEAD.
-    api.step('fetch', ['git', 'fetch', 'origin'])
-    api.step('checkout', ['git', 'checkout', 'origin/master'])
-
-    api.python(
-        'update',
-        api.path['start_dir'].join('scripts', 'dart', 'update_3p_packages.py'),
-        args=['--debug'],
-    )
-
-    changed_files = api.git(
-        'ls-files',
-        'modified',
-        '--deleted',
-        '--others',
-        '--exclude-standard',
-        stdout=api.raw_io.output(),
-    ).stdout
-
-    commit_msg = THIRD_PARTY_DART_PKG_COMMIT_MSG.format(updated=changed_files)
-    commit_step = api.git.commit(
-        message=commit_msg,
-        all_files=True,
-        ok_ret='any',
-    )
-    commit_step.presentation.logs['commit message'] = commit_msg.splitlines()
-
-    # Since we fetch first and since we are now at or ahead of origin/master,
-    # git push is at worst a zero-returning no-op, so cannot be a failing step.
-    api.step('fetch', ['git', 'fetch', 'origin'])
-    api.git.push(refs=['HEAD:master'])
-
-    revision = api.git.get_hash()
-    api.step.active_result.presentation.logs['revision'] = [revision]
-    return revision
-
-
 def update_deps(api, updated_deps, manifest_path, flutter_revision,
                 flutter_manifest_path, dart_manifest_path,
                 dart_third_party_pkg_manifest_path, prebuilt_manifest_path):
@@ -347,14 +281,8 @@ def update_deps(api, updated_deps, manifest_path, flutter_revision,
   # Update fuchsia's third-party dart packages, not to be confused with
   # the previous updating of dart's own third-party packages.
   with api.step.nest('third-party dart packages'):
-    third_party_dart_pkg_revision = update_3p_dart_packages(
-        api=api,
-        jiri_manifest=api.path['start_dir'].join('.jiri_manifest'),
-        local_manifest=api.path.relpath(
-            str(manifest_path),
-            str(api.path['start_dir']),
-        ),
-    )
+    third_party_dart_pkg_revision = api.dart_util.update_3p_packages(
+        api.path['start_dir'])
     api.auto_roller.update_manifest_project(
         manifest=dart_manifest_path,
         project_name=THIRD_PARTY_DART_PKG_NAME,
@@ -467,33 +395,45 @@ def GenTests(api):
       revision='abc123', lockfiles=['manifest/topaz=jiri.lock']) +
          flutter_check_data + noop_edit('flutter/flutter'))
 
-  yield (api.test('flutter/flutter only') + api.properties(
-      revision='abc123',
-      debug_symbol_gcs_paths=[['foo-bucket', ''], ['bar-bucket', 'baz']]) +
-         flutter_check_data + flutter_log_data + dart_sdk_check_data +
-         third_party_dart_pkg_check_data + noop_edit('dart sdk') +
-         noop_edit('third-party dart packages') + api.auto_roller.success())
+  yield (
+      api.test('flutter/flutter only') + api.properties(
+          revision='abc123',
+          debug_symbol_gcs_paths=[['foo-bucket', ''], ['bar-bucket', 'baz']]) +
+      flutter_check_data + flutter_log_data + dart_sdk_check_data +
+      third_party_dart_pkg_log_data + third_party_dart_pkg_check_data +
+      api.auto_roller.success(
+          name='third-party dart packages.check for completion.check if done (0)'
+      ) + noop_edit('dart sdk') + api.auto_roller.success())
 
   yield (api.test('cannot find dart version') +
          api.properties(revision='abc123') + flutter_check_data +
          flutter_log_data + api.step_data('dart sdk.read DEPS file for dart',
                                           api.raw_io.output_text('stuff')))
 
-  yield (api.test('flutter/flutter and dart') +
-         api.properties(revision='abc123') + flutter_check_data +
-         flutter_log_data + dart_sdk_check_data + dart_sdk_log_data +
-         third_party_dart_pkg_check_data + third_party_dart_pkg_log_data +
-         api.auto_roller.success())
+  yield (
+      api.test('flutter/flutter and dart') + api.properties(revision='abc123') +
+      flutter_check_data + flutter_log_data + dart_sdk_check_data +
+      dart_sdk_log_data + third_party_dart_pkg_log_data +
+      third_party_dart_pkg_check_data + api.auto_roller.success(
+          name='third-party dart packages.check for completion.check if done (0)'
+      ) + api.auto_roller.success())
 
-  yield (api.test('no revision') + flutter_check_data + flutter_log_data +
-         dart_sdk_check_data + dart_sdk_log_data +
-         third_party_dart_pkg_check_data + third_party_dart_pkg_log_data +
-         api.auto_roller.success() +
-         api.buildbucket.ci_build(revision='321abc'))
+  yield (
+      api.test('no revision') + flutter_check_data + flutter_log_data +
+      dart_sdk_check_data + dart_sdk_log_data + third_party_dart_pkg_log_data +
+      third_party_dart_pkg_check_data + api.auto_roller.success(
+          name='third-party dart packages.check for completion.check if done (0)'
+      ) + api.auto_roller.success() +
+      api.buildbucket.ci_build(revision='321abc'))
 
-  yield (api.test('with debug symbols') + api.properties(
-      revision='abc123',
-      debug_symbol_gcs_paths=[['foo-bucket', ''], ['bar-bucket', 'baz']]) +
-         flutter_check_data + flutter_log_data + dart_sdk_check_data +
-         third_party_dart_pkg_check_data + noop_edit('dart sdk') +
-         noop_edit('third-party dart packages') + api.auto_roller.success())
+  yield (
+      api.test('with debug symbols') + api.properties(
+          revision='abc123',
+          debug_symbol_gcs_paths=[['foo-bucket', ''], ['bar-bucket', 'baz']]) +
+      flutter_check_data + flutter_log_data + dart_sdk_check_data +
+      noop_edit('dart sdk') + third_party_dart_pkg_log_data +
+      third_party_dart_pkg_check_data +
+      api.auto_roller.success(name='check for completion.check if done (0)') +
+      api.auto_roller.success(
+          name='third-party dart packages.check for completion.check if done (0)'
+      ))
