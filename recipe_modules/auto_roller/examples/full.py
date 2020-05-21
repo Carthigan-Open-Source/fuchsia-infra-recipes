@@ -76,7 +76,6 @@ def RunSteps(api, project, remote, commit_untracked_files, dry_run,
 
 def GenTests(api):
   mock_manifest_data = api.jiri.read_manifest_element(
-      api=api,
       manifest='minimal',
       element_name='fuchsia',
       element_type='project',

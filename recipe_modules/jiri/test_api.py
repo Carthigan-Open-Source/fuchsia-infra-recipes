@@ -10,9 +10,8 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
   # Exposed for use in examples
   RebaseError = JiriApi.RebaseError
 
-  @staticmethod
   def read_manifest_element(
-      api,
+      self,
       manifest,  # pylint: disable=unused-argument
       element_type,  # pylint: disable=unused-argument
       element_name,
@@ -28,9 +27,7 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
     the execution pipeline.
 
     Args:
-      api (RecipeTestApi): The test api.
       test_output (Dict): The data to use as JSON in the step's stdout response.
-      nesting (str or None): The name of the parent step, if not None.
 
       (See JiriApi for docs on remaining args)
 
@@ -44,8 +41,8 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
     step_name = 'read_manifest_%s.jiri manifest' % element_name
     if nesting:
       step_name = '%s.%s' % (nesting, step_name)  # pragma: no cover
-    step_output = api.json.output(test_output)
-    return api.step_data(step_name, stdout=step_output)
+    step_output = self.m.json.output(test_output)
+    return self.step_data(step_name, stdout=step_output)
 
   @property
   def read_manifest_project_output(self):

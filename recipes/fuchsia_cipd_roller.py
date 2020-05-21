@@ -668,7 +668,6 @@ def GenTests(api):
     if attributes:
       test_output['attributes'] = attributes
     return api.jiri.read_manifest_element(
-        api,
         'chromium/chromium',
         'package',
         pkg,

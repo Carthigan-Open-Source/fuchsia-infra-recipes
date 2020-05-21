@@ -355,7 +355,6 @@ def GenTests(api):
     return api.gitiles.log('%s.log %s' % (name, project_names[name]), 'A')
 
   flutter_check_data = api.jiri.read_manifest_element(
-      api=api,
       manifest='topaz/flutter',
       element_name=FLUTTER_NAME,
       element_type='project',
@@ -366,7 +365,6 @@ def GenTests(api):
   flutter_log_data = log_data('flutter/flutter')
 
   dart_sdk_check_data = api.jiri.read_manifest_element(
-      api=api,
       manifest='topaz/dart',
       element_name=DART_SDK_NAME,
       element_type='project',
@@ -377,7 +375,6 @@ def GenTests(api):
   dart_sdk_log_data = log_data('dart sdk')
 
   third_party_dart_pkg_check_data = api.jiri.read_manifest_element(
-      api=api,
       manifest='topaz/dart',
       element_name=THIRD_PARTY_DART_PKG_NAME,
       element_type='project',

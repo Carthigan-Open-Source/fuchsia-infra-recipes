@@ -484,7 +484,7 @@ def GenTests(api):
                      import_in='manifest/third_party',
                      import_from='fuchsia',
                      owners=['nobody@google.com', 'noreply@google.com']) +
-      api.jiri.read_manifest_element(api,
+      api.jiri.read_manifest_element(
           manifest='minimal',
           element_name='fuchsia',
           element_type='import',
@@ -493,7 +493,7 @@ def GenTests(api):
       api.gitiles.refs('edit manifest.refs', (
           'refs/heads/master', 'fc4dc762688d2263b254208f444f5c0a4b91bc07')) +
       api.gitiles.log('log', 'A', add_change_id=True) + success_step_data +
-      api.jiri.read_manifest_element(api,
+      api.jiri.read_manifest_element(
           manifest='minimal',
           element_name='fuchsia',
           element_type='import',
@@ -511,7 +511,7 @@ def GenTests(api):
                      import_from='cobalt',
                      revision='fc4dc762688d2263b254208f444f5c0a4b91bc07') +
       # Generate step data. Mock a call to JiriApi.read_manifest_element.
-      api.jiri.read_manifest_element(api,
+      api.jiri.read_manifest_element(
           manifest='minimal',
           element_name='cobalt',
           element_type='project',
@@ -527,7 +527,7 @@ def GenTests(api):
                      roll_type='import',
                      import_from='fuchsia',
                      revision='fc4dc762688d2263b254208f444f5c0a4b91bc07') +
-      api.jiri.read_manifest_element(api,
+      api.jiri.read_manifest_element(
           manifest='minimal',
           element_name='fuchsia',
           element_type='import',
@@ -556,7 +556,7 @@ def GenTests(api):
                          'Bug': '12345',
                          'Fixed': '12345'}) +
       success_step_data +
-      api.jiri.read_manifest_element(api,
+      api.jiri.read_manifest_element(
           manifest='minimal',
           element_name='fuchsia',
           element_type='import',
@@ -573,7 +573,7 @@ def GenTests(api):
                      remote='https://fuchsia.googlesource.com/integration',
                      revision='fc4dc762688d2263b254208f444f5c0a4b91bc07') +
       api.gitiles.log('log', 'A', add_change_id=True) + success_step_data +
-      api.jiri.read_manifest_element(api,
+      api.jiri.read_manifest_element(
           manifest='minimal',
           element_name='third_party/foo',
           element_type='import',
@@ -588,7 +588,7 @@ def GenTests(api):
                      import_from='fuchsia',
                      remote='https://fuchsia.googlesource.com/integration',
                      revision='fc4dc762688d2263b254208f444f5c0a4b91bc07') +
-      api.jiri.read_manifest_element(api,
+      api.jiri.read_manifest_element(
           manifest='minimal',
           element_name='fuchsia',
           element_type='import',
@@ -610,7 +610,7 @@ def GenTests(api):
                      dry_run=True) +
       api.gitiles.log('log', 'A', add_change_id=True) +
       api.auto_roller.dry_run_success() +
-      api.jiri.read_manifest_element(api,
+      api.jiri.read_manifest_element(
           manifest='minimal',
           element_name='fuchsia',
           element_type='import',
@@ -627,7 +627,7 @@ def GenTests(api):
                      revision='fc4dc762688d2263b254208f444f5c0a4b91bc07',
                      lockfiles=['minimal=jiri.lock']) +
       api.gitiles.log('log', 'A', add_change_id=True) + success_step_data +
-      api.jiri.read_manifest_element(api,
+      api.jiri.read_manifest_element(
           manifest='minimal',
           element_name='fuchsia',
           element_type='import',
@@ -649,7 +649,7 @@ def GenTests(api):
           tree_closure_bug_components=['TreeClosure']) +
       api.gitiles.log('log', 'A', add_change_id=True) +
       api.auto_roller.failure() +
-      api.jiri.read_manifest_element(api,
+      api.jiri.read_manifest_element(
           manifest='minimal',
           element_name='fuchsia',
           element_type='import',
@@ -670,7 +670,7 @@ def GenTests(api):
                      tree_status_password='pa$$w0rd') +
       api.gitiles.log('log', 'A', add_change_id=True) +
       api.auto_roller.failure() +
-      api.jiri.read_manifest_element(api,
+      api.jiri.read_manifest_element(
           manifest='minimal',
           element_name='fuchsia',
           element_type='import',

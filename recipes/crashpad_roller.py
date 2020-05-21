@@ -201,7 +201,6 @@ def GenTests(api):
       '%s.log %s' % (name, project_names[name]), 'A')
 
   crashpad_check_data = api.jiri.read_manifest_element(
-      api,
       manifest='fuchsia/third_party/flower',
       element_name=project_names['crashpad'],
       element_type='project',
@@ -212,7 +211,6 @@ def GenTests(api):
   crashpad_log_data = log_data('crashpad')
 
   mini_chromium_check_data = api.jiri.read_manifest_element(
-      api,
       manifest='fuchsia/third_party/flower',
       element_name=project_names['mini_chromium'],
       element_type='project',
@@ -223,7 +221,6 @@ def GenTests(api):
   mini_chromium_log_data = log_data('mini_chromium')
 
   lss_check_data = api.jiri.read_manifest_element(
-      api,
       manifest='fuchsia/third_party/flower',
       element_name=project_names['lss'],
       element_type='project',
