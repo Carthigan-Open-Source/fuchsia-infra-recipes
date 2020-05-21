@@ -29,6 +29,13 @@ def RunSteps(api):
       dataset='dataset',
       table='table',
       data_file=data_file)
+  api.bqupload.insert(
+      step_name='bqupload insert',
+      project='gcloud_project',
+      dataset='dataset',
+      table='table',
+      data_file=data_file,
+      ignore_failure=True)
 
 
 def GenTests(api):

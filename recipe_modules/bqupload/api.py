@@ -29,13 +29,21 @@ class BquploadApi(recipe_api.RecipeApi):
         self.m.cipd.ensure(cipd_dir, pkgs)
         self._bqupload_tool = cipd_dir.join('bqupload')
 
-  def _run(self, name, cmd, step_test_data=None):
+  def _run(self, name, cmd, ignore_failure=False, step_test_data=None):
     """Returns a bqupload command step."""
     self._ensure_bqupload()
     return self.m.step(
-        name, [self._bqupload_tool] + list(cmd), step_test_data=step_test_data)
+        name, [self._bqupload_tool] + list(cmd),
+        ok_ret='all' if ignore_failure else (0,),
+        step_test_data=step_test_data)
 
-  def insert(self, step_name, project, dataset, table, data_file):
+  def insert(self,
+             step_name,
+             project,
+             dataset,
+             table,
+             data_file,
+             ignore_failure=False):
     """Inserts a data file into a BigQuery table.
 
     Args:
@@ -47,4 +55,5 @@ class BquploadApi(recipe_api.RecipeApi):
         data to insert into a BigQuery table.
     """
     table_path = '%s.%s.%s' % (project, dataset, table)
-    return self._run(step_name, [table_path, data_file])
+    return self._run(
+        step_name, [table_path, data_file], ignore_failure=ignore_failure)

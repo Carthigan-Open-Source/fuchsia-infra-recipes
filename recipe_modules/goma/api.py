@@ -147,6 +147,7 @@ class GomaApi(recipe_api.RecipeApi):
         dataset='artifacts',
         table='builds_beta_goma',
         data_file=self.stats_path,
+        ignore_failure=True,
     )
 
   def start(self, env=None, **kwargs):

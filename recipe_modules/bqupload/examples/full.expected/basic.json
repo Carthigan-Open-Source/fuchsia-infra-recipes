@@ -49,6 +49,14 @@
     "name": "bqupload insert"
   },
   {
+    "cmd": [
+      "[START_DIR]/cipd/bqupload/bqupload",
+      "gcloud_project.dataset.table",
+      "[TMP_BASE]/data.json"
+    ],
+    "name": "bqupload insert (2)"
+  },
+  {
     "name": "$result"
   }
 ]
