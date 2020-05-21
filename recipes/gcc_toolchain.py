@@ -13,7 +13,6 @@ DEPS = [
     'fuchsia/git',
     'fuchsia/gitiles',
     'fuchsia/goma',
-    'fuchsia/hash',
     'fuchsia/jiri',
     'fuchsia/macos_sdk',
     'fuchsia/upload',

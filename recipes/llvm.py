@@ -11,7 +11,6 @@ DEPS = [
     'fuchsia/git',
     'fuchsia/goma',
     'fuchsia/gsutil',
-    'fuchsia/hash',
     'fuchsia/upload',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
