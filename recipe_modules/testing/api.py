@@ -578,41 +578,13 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     Returns:
       A swarming_retry.Task representing completed testing swarming tasks.
     """
-    present = True
-    launch_deadline_time = None
-    task_request = orchestration_inputs.task_requests[0]
-    if rerun_budget_secs:
-      # If we have a rerun deadline, we want to run the tests as many times as
-      # possible within that time regardless of whether the tasks pass or fail,
-      # so we don't care about setting a max number of attempts.
-      max_attempts = float('inf')
-      # Presenting results is currently slow due to inefficiencies in
-      # the recipe engine. For builds that have rerun_budget_secs enabled,
-      # we only care about consuming the data after it's been uploaded, not
-      # from the Milo build page, so skip presentation.
-      present = False
-      launch_deadline_time = self.m.time.time() + rerun_budget_secs
-      # Rerun tasks should not block other tasks.
-      task_request = task_request.with_priority(task_request.priority + 1)
-    task = Task(
-        request=task_request,
-        api=self.m,
-        symbolize_tool=orchestration_inputs.symbolize_tool,
-        llvm_symbolizer=orchestration_inputs.llvm_symbolizer,
-        debug_symbol_url=debug_symbol_url,
-        tefmocheck=orchestration_inputs.tefmocheck,
-        minfs=orchestration_inputs.minfs,
-        legacy_qemu=self.m.emu.is_emulator_type(device_type))
-    self._swarming_retry_tasks = self.m.swarming_retry.run_tasks(
-        tasks=[task],
-        collect_output_dir=self.m.path.mkdtemp('swarming'),
+    tasks = self.test_in_shards(
+        debug_symbol_url,
         max_attempts=max_attempts,
-        launch_deadline_time=launch_deadline_time,
-        present=present,
-    )
-    if present:
-      self.m.swarming_retry.present_tasks(tasks=self._swarming_retry_tasks)
-    return self._swarming_retry_tasks[0]
+        orchestration_inputs=orchestration_inputs,
+        rerun_budget_secs=rerun_budget_secs,
+        legacy_qemu=self.m.emu.is_emulator_type(device_type))
+    return tasks[0]
 
   def final_results(self, tasks):
     """Returns the FuchsiaTestResults from the final attempt of each Task."""
@@ -627,7 +599,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                      max_attempts,
                      orchestration_inputs,
                      rerun_budget_secs=None,
-                     runs_per_shard=1):
+                     runs_per_shard=1,
+                     legacy_qemu=False):
     """Tests a Fuchsia build by sharding.
 
     Expects the build and artifacts to be at the same place they were at
@@ -642,6 +615,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       rerun_budget_secs (int): Will run tests repeatedly until this budget is.
         consumed. If set, max_attempts is ignored.
       runs_per_shard (int): Number of times to run each shard.
+      legacy_qemu (bool): Whether the tests are to be run on QEMU using
+        runtests (not testrunner).
 
     Returns:
       A list of swarming_retry.Tasks representing the completed test
@@ -651,8 +626,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     # set of tests.
     if not orchestration_inputs.task_requests:
       return []
-
-    self.m.minfs.minfs_path = orchestration_inputs.minfs
 
     launch_deadline_time = None
     present = True
@@ -682,6 +655,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
               llvm_symbolizer=orchestration_inputs.llvm_symbolizer,
               debug_symbol_url=debug_symbol_url,
               tefmocheck=orchestration_inputs.tefmocheck,
+              minfs=orchestration_inputs.minfs,
+              legacy_qemu=legacy_qemu,
           ))
 
     self._swarming_retry_tasks = self.m.swarming_retry.run_tasks(
