@@ -580,6 +580,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     """
     present = True
     launch_deadline_time = None
+    task_request = orchestration_inputs.task_requests[0]
     if rerun_budget_secs:
       # If we have a rerun deadline, we want to run the tests as many times as
       # possible within that time regardless of whether the tasks pass or fail,
@@ -591,8 +592,10 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       # from the Milo build page, so skip presentation.
       present = False
       launch_deadline_time = self.m.time.time() + rerun_budget_secs
+      # Rerun tasks should not block other tasks.
+      task_request = task_request.with_priority(task_request.priority + 1)
     task = Task(
-        request=orchestration_inputs.task_requests[0],
+        request=task_request,
         api=self.m,
         symbolize_tool=orchestration_inputs.symbolize_tool,
         llvm_symbolizer=orchestration_inputs.llvm_symbolizer,
@@ -605,6 +608,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         collect_output_dir=self.m.path.mkdtemp('swarming'),
         max_attempts=max_attempts,
         launch_deadline_time=launch_deadline_time,
+        present=present,
     )
     if present:
       self.m.swarming_retry.present_tasks(tasks=self._swarming_retry_tasks)
