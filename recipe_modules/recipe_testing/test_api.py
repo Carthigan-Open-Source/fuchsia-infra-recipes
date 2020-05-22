@@ -6,6 +6,7 @@ import datetime
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+from google.protobuf import json_format
 from recipe_engine import recipe_test_api
 
 from RECIPE_MODULES.fuchsia.recipe_testing.api import led_task_name
@@ -47,6 +48,13 @@ class RecipeTestingTestApi(recipe_test_api.RecipeTestApi):
     builder_data = {
         'recipe': recipe,
         'bb_id': build.id,
+        'buildbucket': {
+            'bbagent_args': {
+                'build':
+                    json_format.MessageToDict(
+                        self.m.buildbucket.ci_build_message(priority=34500)),
+            },
+        },
     }
     result += self.step_data(
         'get builders.{}.led get-build'.format(name),

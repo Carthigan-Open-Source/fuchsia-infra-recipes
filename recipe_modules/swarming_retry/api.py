@@ -93,21 +93,23 @@ class TaskTracker(object):
     return (not self.success) and (len(self.attempts) < self._max_attempts)
 
   def launch(self):
-    attempt = self._task.launch()
+    if self._launch_deadline_time:
+      # Don't increase the priority if we are retrying until a deadline.
+      priority_boost_amount = 0
+    else:
+      # Boost the priority by the number of previous attempts.  This means
+      # that second attempts will take priority over first attempts, third
+      # attempts will take priority over second attempts, etc.
+      #
+      # This means that if there is a long queue for Swarming tasks to run,
+      # only the first attempts should wait.  Subsequent attempts should
+      # jump ahead in the queue.
+      priority_boost_amount = len(self.attempts)
+
+    attempt = self._task.launch(priority_boost_amount)
     attempt.index = len(self.attempts)
     self.attempts.append(attempt)
     return attempt
-
-  def should_increase_priority(self):
-    return (
-        # If no prior attempts, increasing priority is premature.
-        self.attempts and
-        # If retrying until deadline instead of success, increasing priority
-        # doesn't make sense.
-        not self._launch_deadline_time)
-
-  def increase_priority(self):
-    return self._task.increase_priority()
 
   @property
   def in_progress(self):
@@ -155,17 +157,14 @@ class Task(object):
    * How to process and present the results from a task.
 
   This class is meant to be subclassed. Subclasses must define a launch()
-  method. launch() must launch a task (using swarming, led, or something
-  else) and return an Attempt object. The Attempt object requires task_id
-  and host from the swarming or led result.
+  method.
 
   In most cases Task.max_attempts should be left alone. If the caller wants
   to ensure a task has a larger or smaller number of max attempts than the
   default for other tasks, set max_attempts to that number.
 
   Task objects do not have any state that changes as attempts are launched
-  and produce results, with the exception that increase_priority() modifies
-  Task objects.
+  and produce results.
   """
 
   def __init__(self, api, name):
@@ -242,11 +241,18 @@ class Task(object):
     name = '%s (%s)' % (attempt.name, 'pass' if attempt.success else 'fail')
     task_step_presentation.links[name] = attempt.task_ui_link
 
-  def launch(self):
-    assert False, 'Subclasses must define launch() method.'  # pragma: no cover
+  def launch(self, priority_boost_amount):
+    """Launch the task (using Swarming, led, or something else).
 
-  def increase_priority(self, step=1):  # pragma: no cover
-    assert False, 'Subclasses must define increase_priority() method.'
+    Args:
+      priority_boost_amount (int): Non-negative integer specifying how much
+        the priority of the task should be increased from the default.
+
+    Returns:
+      Attempt object, with the task_id or host property filled out from
+      from the Swarming or led result.
+    """
+    assert False, 'Subclasses must define launch() method.'  # pragma: no cover
 
 
 class TriggeredTask(Task):
@@ -255,9 +261,20 @@ class TriggeredTask(Task):
     super(TriggeredTask, self).__init__(api, request.name, **kwargs)
     self._request = request
 
-  def launch(self):
+  def launch(self, priority_boost_amount):
     assert self._request
-    metadata = self._api.swarming.trigger('trigger', [self._request])
+
+    request = self._request
+    if priority_boost_amount != 0:
+      old_priority = request.priority
+      # For Swarming tasks, numerically lower priority values are logically
+      # higher priorities, so use subtraction here.
+      request = request.with_priority(old_priority - priority_boost_amount)
+      with self._api.step.nest('increase priority') as pres:
+        pres.step_summary_text = 'from %d to %d' % (old_priority,
+                                                    request.priority)
+
+    metadata = self._api.swarming.trigger('trigger', [request])
     assert len(metadata) == 1
     metadata = metadata[0]
 
@@ -266,14 +283,6 @@ class TriggeredTask(Task):
         task_id=metadata.id,
     )
 
-  def increase_priority(self, step=1):
-    assert self._request
-    old_priority = self._request.priority
-    self._request = self._request.with_priority(old_priority - step)
-    with self._api.step.nest('increase priority') as pres:
-      pres.step_summary_text = 'from %d to %d' % (old_priority,
-                                                  self._request.priority)
-
 
 class LedTask(Task):
 
@@ -281,23 +290,30 @@ class LedTask(Task):
     super(LedTask, self).__init__(*args, **kwargs)
     self._led_data = led_data
 
-  def launch(self):
+    build = led_data.result['buildbucket']['bbagent_args']['build']
+    self._swarming_dict = build['infra']['swarming']
+    self._original_priority = self._swarming_dict['priority']
+
+  def launch(self, priority_boost_amount):
     assert self._led_data
+
+    # For Swarming tasks, numerically lower priority values are logically
+    # higher priorities, so use subtraction here.
+    new_priority = self._original_priority - priority_boost_amount
+    # Although we modify this data structure in place, one launch()
+    # invocation should not affect later launch() invocations because this
+    # 'priority' field is always overwritten.
+    self._swarming_dict['priority'] = new_priority
+    if priority_boost_amount != 0:
+      with self._api.step.nest('increase priority') as pres:
+        pres.step_summary_text = 'from %d to %d' % (self._original_priority,
+                                                    new_priority)
+
     res = self._led_data.then('launch')
     return self._api.swarming_retry.Attempt(
         host=res.result['swarming']['host_name'],
         task_id=res.result['swarming']['task_id'],
     )
-
-  def increase_priority(self, step=1):
-    assert self._led_data
-    build = self._led_data.result['buildbucket']['bbagent_args']['build']
-    old_priority = build['infra']['swarming']['priority']
-    build['infra']['swarming']['priority'] -= step
-
-    with self._api.step.nest('increase priority') as pres:
-      pres.step_summary_text = 'from %d to %d' % (
-          old_priority, build['infra']['swarming']['priority'])
 
 
 class RetrySwarmingApi(recipe_api.RecipeApi):
@@ -334,8 +350,6 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
     for task in tasks:
       task_name = '%s (attempt %d)' % (task.name, len(task.attempts))
       with self.m.step.nest(task_name) as presentation:
-        if task.should_increase_priority():
-          task.increase_priority()
         attempt = task.launch()
         assert attempt.task_id not in self._tasks_by_id
         self._tasks_by_id[attempt.task_id] = task

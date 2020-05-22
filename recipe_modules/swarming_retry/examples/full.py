@@ -77,7 +77,7 @@ class Task(swarming_retry_api.Task):
     super(Task, self).__init__(*args, **kwargs)
     self._next_task_id = int(initial_task_id)
 
-  def launch(self):
+  def launch(self, priority_boost_amount):
     kwargs = {
         'task_id': str(self._next_task_id),
     }
@@ -96,9 +96,6 @@ class Task(swarming_retry_api.Task):
     step = self._api.step('launch %s' % self.name, None)
     step.presentation.step_summary_text = attempt.task_id
     return attempt
-
-  def increase_priority(self, step=1):
-    del step  # Unused.
 
 
 class InternalFailureTask(Task):
