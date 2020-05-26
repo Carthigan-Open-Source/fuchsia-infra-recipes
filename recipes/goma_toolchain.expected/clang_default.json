@@ -528,9 +528,28 @@
   },
   {
     "cmd": [],
-    "name": "build toolchain image for linux-amd64.copy goma docker configurations.push toolchain to goma.ensure gsutil",
+    "name": "build toolchain image for linux-amd64.copy goma docker configurations.push toolchain to goma.install gsutil",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/infra/gsutil/version:4.41"
+    ],
+    "cwd": "[CLEANUP]/goma",
+    "infra_step": true,
+    "name": "build toolchain image for linux-amd64.copy goma docker configurations.push toolchain to goma.install gsutil.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -538,7 +557,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd/gsutil",
+      "[CACHE]/cipd/infra/gsutil/version:4.41",
       "-ensure-file",
       "infra/gsutil version:4.41",
       "-max-threads",
@@ -548,7 +567,7 @@
     ],
     "cwd": "[CLEANUP]/goma",
     "infra_step": true,
-    "name": "build toolchain image for linux-amd64.copy goma docker configurations.push toolchain to goma.ensure gsutil.ensure_installed",
+    "name": "build toolchain image for linux-amd64.copy goma docker configurations.push toolchain to goma.install gsutil.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -570,7 +589,7 @@
       "-vpython-spec",
       "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
       "-u",
-      "[START_DIR]/cipd/gsutil/gsutil",
+      "[CACHE]/cipd/infra/gsutil/version:4.41/gsutil",
       "-o",
       "GSUtil:software_update_check_period=0",
       "-m",
@@ -593,7 +612,7 @@
       "-vpython-spec",
       "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
       "-u",
-      "[START_DIR]/cipd/gsutil/gsutil",
+      "[CACHE]/cipd/infra/gsutil/version:4.41/gsutil",
       "-o",
       "GSUtil:software_update_check_period=0",
       "-m",
@@ -653,7 +672,7 @@
       "-vpython-spec",
       "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
       "-u",
-      "[START_DIR]/cipd/gsutil/gsutil",
+      "[CACHE]/cipd/infra/gsutil/version:4.41/gsutil",
       "-o",
       "GSUtil:software_update_check_period=0",
       "-m",
@@ -934,7 +953,7 @@
       "-vpython-spec",
       "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
       "-u",
-      "[START_DIR]/cipd/gsutil/gsutil",
+      "[CACHE]/cipd/infra/gsutil/version:4.41/gsutil",
       "-o",
       "GSUtil:software_update_check_period=0",
       "-m",
@@ -957,7 +976,7 @@
       "-vpython-spec",
       "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
       "-u",
-      "[START_DIR]/cipd/gsutil/gsutil",
+      "[CACHE]/cipd/infra/gsutil/version:4.41/gsutil",
       "-o",
       "GSUtil:software_update_check_period=0",
       "-m",
@@ -1017,7 +1036,7 @@
       "-vpython-spec",
       "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
       "-u",
-      "[START_DIR]/cipd/gsutil/gsutil",
+      "[CACHE]/cipd/infra/gsutil/version:4.41/gsutil",
       "-o",
       "GSUtil:software_update_check_period=0",
       "-m",

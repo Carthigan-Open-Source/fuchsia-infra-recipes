@@ -10,13 +10,8 @@ GSUTIL_CIPD_VERSION = 'version:4.41'
 class GSUtilApi(recipe_api.RecipeApi):
   """GSUtilApi provides support for GSUtil."""
 
-  def __init__(self, *args, **kwargs):
-    super(GSUtilApi, self).__init__(*args, **kwargs)
-    self._gsutil_tool = None
-
   def __call__(self, *args, **kwargs):
     """Return a step to run arbitrary gsutil command."""
-    self._ensure()
     assert self._gsutil_tool
     name = kwargs.pop('name', 'gsutil ' + args[0])
     infra_step = kwargs.pop('infra_step', True)
@@ -42,6 +37,10 @@ class GSUtilApi(recipe_api.RecipeApi):
         venv=self.resource('gsutil.vpython'),
         infra_step=infra_step,
         **kwargs)
+
+  @property
+  def _gsutil_tool(self):
+    return self.m.cipd.ensure_tool('infra/gsutil', GSUTIL_CIPD_VERSION)
 
   @recipe_api.non_step
   def normalize(self, url):
@@ -104,19 +103,6 @@ class GSUtilApi(recipe_api.RecipeApi):
     if not provider_prefix:
       provider_prefix = 'x-goog-meta'
     return '%s-%s' % (provider_prefix, name)
-
-  def _ensure(self):
-    if self._gsutil_tool:
-      return self._gsutil_tool
-
-    with self.m.step.nest('ensure gsutil'):
-      with self.m.context(infra_steps=True):
-        pkgs = self.m.cipd.EnsureFile()
-        pkgs.add_package('infra/gsutil', GSUTIL_CIPD_VERSION)
-        cipd_dir = self.m.path['start_dir'].join('cipd', 'gsutil')
-        self.m.cipd.ensure(cipd_dir, pkgs)
-        self._gsutil_tool = cipd_dir.join('gsutil')
-        return self._gsutil_tool
 
   def upload(self,
              bucket,

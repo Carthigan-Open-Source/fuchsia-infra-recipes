@@ -1974,9 +1974,27 @@
   },
   {
     "cmd": [],
-    "name": "upload Linux test results.ensure gsutil",
+    "name": "upload Linux test results.install gsutil",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/infra/gsutil/version:4.41"
+    ],
+    "infra_step": true,
+    "name": "upload Linux test results.install gsutil.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1984,7 +2002,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd/gsutil",
+      "[CACHE]/cipd/infra/gsutil/version:4.41",
       "-ensure-file",
       "infra/gsutil version:4.41",
       "-max-threads",
@@ -1993,7 +2011,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "upload Linux test results.ensure gsutil.ensure_installed",
+    "name": "upload Linux test results.install gsutil.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -2015,7 +2033,7 @@
       "-vpython-spec",
       "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
       "-u",
-      "[START_DIR]/cipd/gsutil/gsutil",
+      "[CACHE]/cipd/infra/gsutil/version:4.41/gsutil",
       "-o",
       "GSUtil:software_update_check_period=0",
       "-m",
