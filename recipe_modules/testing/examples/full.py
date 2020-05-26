@@ -119,14 +119,6 @@ def RunSteps(api, gcs_bucket, device_type, pave, test_in_shards,
         timeout_secs=spec.test.timeout_secs,
         default_service_account=test_spec.default_service_account,
     )
-    orchestration_inputs = api.build.TestOrchestrationInputs.from_build_results(
-        build_results, task_requests)
-    testing_tasks = api.testing.test_in_shards(
-        debug_symbol_url=api.artifacts.debug_symbol_url(),
-        orchestration_inputs=orchestration_inputs,
-        max_attempts=spec.test.max_attempts,
-        rerun_budget_secs=spec.test.rerun_budget_secs)
-    all_results = api.testing.final_results(testing_tasks)
   else:
     task_requests = api.testing_requests.deprecated_task_requests(
         build_results,
@@ -141,15 +133,14 @@ def RunSteps(api, gcs_bucket, device_type, pave, test_in_shards,
         swarming_io_timeout_secs=spec.test.swarming_io_timeout_secs,
         default_service_account=test_spec.default_service_account,
     )
-    orchestration_inputs = api.build.TestOrchestrationInputs.from_build_results(
-        build_results, task_requests)
-    testing_task = api.testing.deprecated_test(
-        api.artifacts.debug_symbol_url(),
-        orchestration_inputs,
-        max_attempts=test_spec.max_attempts,
-        rerun_budget_secs=spec.test.rerun_budget_secs,
-    )
-    all_results = api.testing.final_results([testing_task])
+  orchestration_inputs = api.build.TestOrchestrationInputs.from_build_results(
+      build_results, task_requests)
+  testing_tasks = api.testing.run_test_tasks(
+      debug_symbol_url=api.artifacts.debug_symbol_url(),
+      orchestration_inputs=orchestration_inputs,
+      max_attempts=spec.test.max_attempts,
+      rerun_budget_secs=spec.test.rerun_budget_secs)
+  all_results = api.testing.final_results(testing_tasks)
 
   # Upload test results
   if upload_results:

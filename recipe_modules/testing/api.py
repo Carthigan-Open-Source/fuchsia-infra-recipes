@@ -548,35 +548,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     if summary_path in outputs:
       self.m.path.mock_add_paths(summary_path)
 
-  def deprecated_test(self,
-                      debug_symbol_url,
-                      orchestration_inputs,
-                      max_attempts=0,
-                      rerun_budget_secs=None):
-    """Tests a Fuchsia build on the specified device with retries.
-
-    Expects the build and artifacts to be at the same place they were at
-    the end of the build.
-
-    Args:
-      debug_symbol_url (str): A GCS URL hosting debug symbols.
-      orchestration_inputs (TestOrchestrationInputs): the bits of data
-          needed to orchestrate testing.
-      max_attempts (int): The tests will be run repeatedly until either
-        max_attempts is hit or all tests pass.
-      rerun_budget_secs (int): Will run tests repeatedly until this budget is
-        consumed. If set, max_attempts is ignored.
-
-    Returns:
-      A swarming_retry.Task representing completed testing swarming tasks.
-    """
-    tasks = self.test_in_shards(
-        debug_symbol_url,
-        max_attempts=max_attempts,
-        orchestration_inputs=orchestration_inputs,
-        rerun_budget_secs=rerun_budget_secs)
-    return tasks[0]
-
   def final_results(self, tasks):
     """Returns the FuchsiaTestResults from the final attempt of each Task."""
     return [
@@ -585,7 +556,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         if t.attempts[-1].test_results
     ]
 
-  def test_in_shards(self,
+  def run_test_tasks(self,
                      debug_symbol_url,
                      max_attempts,
                      orchestration_inputs,

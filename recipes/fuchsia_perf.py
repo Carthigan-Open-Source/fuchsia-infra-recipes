@@ -213,11 +213,13 @@ def RunSteps(api, manifest, remote, target, build_type, packages, variants,
   orchestration_inputs = api.build.TestOrchestrationInputs.from_build_results(
       build, task_requests)
 
-  testing_task = api.testing.deprecated_test(
+  testing_tasks = api.testing.run_test_tasks(
       api.artifacts.debug_symbol_url(),
-      orchestration_inputs,
+      orchestration_inputs=orchestration_inputs,
       max_attempts=1,  # Don't retry tests in case of failures.
   )
+  assert len(testing_tasks) == 1, '%d != 1' % len(testing_tasks)
+  testing_task = testing_tasks[0]
   assert len(testing_task.attempts) == 1, '%d != 1' % len(testing_task.attempts)
   if not testing_task.attempts[0].result.success:
     # The task failed in such a way that we failed to retrieve test results.

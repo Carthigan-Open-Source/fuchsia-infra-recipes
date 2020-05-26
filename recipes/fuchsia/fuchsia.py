@@ -194,21 +194,12 @@ def run_build_steps(api, presentation, child_build_id, spec_revision,
 def run_test_steps(api, orchestration_inputs, spec, runs_per_shard):
   tryjob = api.buildbucket_util.is_tryjob
 
-  if spec.test.test_in_shards:
-    testing_tasks = api.testing.test_in_shards(
-        debug_symbol_url=api.artifacts.debug_symbol_url(),
-        orchestration_inputs=orchestration_inputs,
-        max_attempts=spec.test.max_attempts,
-        rerun_budget_secs=spec.test.rerun_budget_secs,
-        runs_per_shard=runs_per_shard)
-  else:
-    testing_tasks = [
-        api.testing.deprecated_test(
-            api.artifacts.debug_symbol_url(),
-            orchestration_inputs,
-            max_attempts=spec.test.max_attempts,
-            rerun_budget_secs=spec.test.rerun_budget_secs)
-    ]
+  testing_tasks = api.testing.run_test_tasks(
+      debug_symbol_url=api.artifacts.debug_symbol_url(),
+      orchestration_inputs=orchestration_inputs,
+      max_attempts=spec.test.max_attempts,
+      rerun_budget_secs=spec.test.rerun_budget_secs,
+      runs_per_shard=runs_per_shard)
 
   all_results = []
   final_results = []
