@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for building AEMU."""
 
+from recipe_engine.recipe_api import Property
+
 DEPS = [
     'fuchsia/git',
     'fuchsia/macos_sdk',
@@ -13,6 +15,7 @@ DEPS = [
     'recipe_engine/file',
     'recipe_engine/path',
     'recipe_engine/platform',
+    'recipe_engine/properties',
     'recipe_engine/python',
     'recipe_engine/raw_io',
     'recipe_engine/runtime',
@@ -21,8 +24,18 @@ DEPS = [
 
 REPO_CIPD_PKG = ('fuchsia/third_party/repo', 'version:1.13.2', 'repo')
 
+PROPERTIES = {
+    'platform': Property(kind=str, help='CIPD target platform', default=None),
+}
 
-def RunSteps(api):
+PLATFORM_TO_TARGET = {
+    'linux-amd64': 'linux',
+    'linux-arm64': 'linux_aarch64',
+    'mac-amd64': 'darwin',
+}
+
+
+def RunSteps(api, platform):
   cipd_dir = api.path['start_dir'].join('cipd')
   pkgs = api.cipd.EnsureFile()
   pkgs.add_package(*REPO_CIPD_PKG)
@@ -48,37 +61,41 @@ def RunSteps(api):
     repository = api.git.get_remote_url('aosp')
     revision = api.git.get_hash()
 
-    api.python(
-        'cmake',
-        qemu_dir.join('android', 'build', 'python', 'cmake.py'), [
-            '--cmake_option',
-            'ANDROIDSTUDIO=OFF',
-            '--crash',
-            'prod',
-            '--minbuild',
-            '--dist',
-            install_dir,
-        ],
-        venv=api.resource('cmake.vpython'))
+    cmd = [
+        qemu_dir.join('android', 'build', 'python', 'cmake.py'),
+        '--cmake_option',
+        'ANDROIDSTUDIO=OFF',
+        '--crash',
+        'prod',
+        '--minbuild',
+        '--dist',
+        install_dir,
+    ]
+
+    if platform:
+      cmd.extend(['--target', PLATFORM_TO_TARGET[platform]])
+
+    api.python('cmake', cmd[0], cmd[1:], venv=api.resource('cmake.vpython'))
 
   pkg_dir = qemu_dir.join('objs', 'distribution', 'emulator')
 
   api.upload.upload_isolated(pkg_dir)
 
   if api.buildbucket.builder_id.bucket == 'prod':
-    host_platform = '%s-%s' % (api.platform.name.replace('win', 'windows'), {
-        'intel': {
-            32: '386',
-            64: 'amd64',
-        },
-        'arm': {
-            32: 'armv6',
-            64: 'arm64',
-        },
-    }[api.platform.arch][api.platform.bits])
+    if not platform:
+      platform = '%s-%s' % (api.platform.name.replace('win', 'windows'), {
+          'intel': {
+              32: '386',
+              64: 'amd64',
+          },
+          'arm': {
+              32: 'armv6',
+              64: 'arm64',
+          },
+      }[api.platform.arch][api.platform.bits])
 
     api.upload.cipd_package(
-        'fuchsia/third_party/aemu/' + host_platform,
+        'fuchsia/third_party/aemu/' + platform,
         pkg_dir, [api.upload.DirectoryPath(pkg_dir)],
         {'git_revision': revision},
         repository=repository)
@@ -92,6 +109,15 @@ def GenTests(api):
       revision='a' * 40,
   ) + api.runtime(is_luci=True, is_experimental=False) +
          api.platform.name('linux'))
+
+  yield (api.test('aarch64_cipd_pkg_exists') + api.buildbucket.ci_build(
+      project='fuchsia',
+      bucket='prod',
+      git_repo='https://android.googlesource.com/platform/external/qemu/',
+      revision='a' * 40,
+  ) + api.runtime(is_luci=True, is_experimental=False) +
+         api.properties(platform='linux-arm64'))
+
   yield (
       api.test('cipd_pkg_new') + api.buildbucket.ci_build(
           project='fuchsia',
