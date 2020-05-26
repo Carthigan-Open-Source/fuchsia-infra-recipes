@@ -53,8 +53,6 @@ class FuchsiaTestResults(object):
       uploaded to GCS when upload_results() is called.
     swarming_task_id (str): The ID of the task that ran these tests.
     env_name (str): The name of the task that ran these tests.
-    legacy_qemu (bool): Whether these tests were run using QEMU with
-      runtests (no ssh).
     api (RecipeApi): The api to use for accessing recipe modules from this
       object.
     summary_bytes (bytes): The contents of TEST_SUMMARY_JSON.
@@ -65,7 +63,6 @@ class FuchsiaTestResults(object):
   output_dir = attr.ib(type=Path)
   swarming_task_id = attr.ib(type=str)
   _env_name = attr.ib(type=str)
-  _legacy_qemu = attr.ib(type=bool)
   _api = attr.ib(type=recipe_api.RecipeApi)
   _summary_bytes = attr.ib(type=bytes)
 
@@ -224,7 +221,6 @@ class Task(swarming_retry_api.TriggeredTask):
                debug_symbol_url,
                tefmocheck,
                minfs=None,
-               legacy_qemu=False,
                **kwargs):
     super(Task, self).__init__(request, api, **kwargs)
     self._symbolize_tool = symbolize_tool
@@ -232,7 +228,6 @@ class Task(swarming_retry_api.TriggeredTask):
     self._debug_symbol_url = debug_symbol_url
     self._tefmocheck = tefmocheck
     self._minfs = minfs
-    self._legacy_qemu = legacy_qemu
     # Test shards with the 'multiplied:' prefix come from
     # tools/integration/testsharder/shard.go in fuchsia.git. They were
     # specifically created to run a test or set of tests many times to look
@@ -374,7 +369,6 @@ class Task(swarming_retry_api.TriggeredTask):
         results_dir=test_results_dir,
         swarming_task_id=result.id,
         env_name=result.name,
-        legacy_qemu=self._legacy_qemu,
         api=self._api,
         output_dir=result.output_dir,
         summary_bytes=summary_bytes)
@@ -556,7 +550,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
   def deprecated_test(self,
                       debug_symbol_url,
-                      device_type,
                       orchestration_inputs,
                       max_attempts=0,
                       rerun_budget_secs=None):
@@ -567,7 +560,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     Args:
       debug_symbol_url (str): A GCS URL hosting debug symbols.
-      device_type (str): Used as swarming device_type dimension.
       orchestration_inputs (TestOrchestrationInputs): the bits of data
           needed to orchestrate testing.
       max_attempts (int): The tests will be run repeatedly until either
@@ -582,8 +574,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         debug_symbol_url,
         max_attempts=max_attempts,
         orchestration_inputs=orchestration_inputs,
-        rerun_budget_secs=rerun_budget_secs,
-        legacy_qemu=self.m.emu.is_emulator_type(device_type))
+        rerun_budget_secs=rerun_budget_secs)
     return tasks[0]
 
   def final_results(self, tasks):
@@ -599,8 +590,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                      max_attempts,
                      orchestration_inputs,
                      rerun_budget_secs=None,
-                     runs_per_shard=1,
-                     legacy_qemu=False):
+                     runs_per_shard=1):
     """Tests a Fuchsia build by sharding.
 
     Expects the build and artifacts to be at the same place they were at
@@ -615,8 +605,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       rerun_budget_secs (int): Will run tests repeatedly until this budget is.
         consumed. If set, max_attempts is ignored.
       runs_per_shard (int): Number of times to run each shard.
-      legacy_qemu (bool): Whether the tests are to be run on QEMU using
-        runtests (not testrunner).
 
     Returns:
       A list of swarming_retry.Tasks representing the completed test
@@ -656,7 +644,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
               debug_symbol_url=debug_symbol_url,
               tefmocheck=orchestration_inputs.tefmocheck,
               minfs=orchestration_inputs.minfs,
-              legacy_qemu=legacy_qemu,
           ))
 
     self._swarming_retry_tasks = self.m.swarming_retry.run_tasks(

@@ -205,7 +205,6 @@ def run_test_steps(api, orchestration_inputs, spec, runs_per_shard):
     testing_tasks = [
         api.testing.deprecated_test(
             api.artifacts.debug_symbol_url(),
-            spec.test.device_type,
             orchestration_inputs,
             max_attempts=spec.test.max_attempts,
             rerun_budget_secs=spec.test.rerun_budget_secs)

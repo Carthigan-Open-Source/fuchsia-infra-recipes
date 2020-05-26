@@ -215,7 +215,6 @@ def RunSteps(api, manifest, remote, target, build_type, packages, variants,
 
   testing_task = api.testing.deprecated_test(
       api.artifacts.debug_symbol_url(),
-      device_type,
       orchestration_inputs,
       max_attempts=1,  # Don't retry tests in case of failures.
   )

@@ -145,7 +145,6 @@ def RunSteps(api, gcs_bucket, device_type, pave, test_in_shards,
         build_results, task_requests)
     testing_task = api.testing.deprecated_test(
         api.artifacts.debug_symbol_url(),
-        device_type,
         orchestration_inputs,
         max_attempts=test_spec.max_attempts,
         rerun_budget_secs=spec.test.rerun_budget_secs,
