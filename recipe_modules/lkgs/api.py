@@ -11,9 +11,10 @@ LKGS_VERSION = 'git_revision:073b49ada1681f04993bda3383771f62770ca6f6'
 class LkgsApi(recipe_api.RecipeApi):
   """APIs for deriving the last-known-good-snapshot for a builder."""
 
-  def __init__(self, *args, **kwargs):
-    super(LkgsApi, self).__init__(*args, **kwargs)
-    self._lkgs_tool = None
+  @property
+  def _lkgs_tool(self):
+    return self.m.cipd.ensure_tool('fuchsia/infra/lkgs/${platform}',
+                                   LKGS_VERSION)
 
   def __call__(self, step_name, builder, output_file, gitiles_ref=None):
     """Retrieves the last-known-"good"-(jiri-)snapshot given a builder.
@@ -28,8 +29,6 @@ class LkgsApi(recipe_api.RecipeApi):
       gitiles_ref (str): Optionally filter builds for matching gitiles ref,
         e.g. refs/heads/master. By default, do not filter.
     """
-    self._ensure()
-
     step_args = [
         self._lkgs_tool,
         '-output-file',
@@ -49,14 +48,3 @@ class LkgsApi(recipe_api.RecipeApi):
       ]
 
     return self.m.step(step_name, step_args)
-
-  def _ensure(self):
-    """Ensures that the lkgs tool is installed."""
-    if not self._lkgs_tool:
-      with self.m.step.nest('ensure lkgs'):
-        with self.m.context(infra_steps=True):
-          pkgs = self.m.cipd.EnsureFile()
-          pkgs.add_package('fuchsia/infra/lkgs/${platform}', LKGS_VERSION)
-          cipd_dir = self.m.path['start_dir'].join('cipd', 'lkgs')
-          self.m.cipd.ensure(cipd_dir, pkgs)
-          self._lkgs_tool = cipd_dir.join('lkgs')
