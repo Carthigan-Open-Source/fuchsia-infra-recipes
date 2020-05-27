@@ -1496,9 +1496,27 @@
   },
   {
     "cmd": [],
-    "name": "shard fuchsia-0000.ensure isolated",
+    "name": "shard fuchsia-0000.install isolated",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin"
+    ],
+    "infra_step": true,
+    "name": "shard fuchsia-0000.install isolated.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1506,7 +1524,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/isolated_client",
+      "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin",
       "-ensure-file",
       "infra/tools/luci/isolated/${platform} isolated_module_pin",
       "-max-threads",
@@ -1515,7 +1533,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "shard fuchsia-0000.ensure isolated.ensure_installed",
+    "name": "shard fuchsia-0000.install isolated.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1533,7 +1551,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/isolated_client/isolated",
+      "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin/isolated",
       "archive",
       "-verbose",
       "-isolate-server",
@@ -1603,7 +1621,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/isolated_client/isolated",
+      "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin/isolated",
       "archive",
       "-verbose",
       "-isolate-server",
@@ -1714,7 +1732,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/isolated_client/isolated",
+      "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin/isolated",
       "archive",
       "-verbose",
       "-isolate-server",
@@ -1784,7 +1802,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/isolated_client/isolated",
+      "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin/isolated",
       "archive",
       "-verbose",
       "-isolate-server",
