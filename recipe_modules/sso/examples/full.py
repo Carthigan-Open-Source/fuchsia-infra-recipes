@@ -48,4 +48,5 @@ def GenTests(api):
   yield (
       api.status_check.test('bad', status='failure')
       + props(extra_hosts=['.fuchsia', 'fuchsia.', 'fuch_sia'])
+      + props(extra_hosts=['.fuchsia', 'fuchsia.', 'fuch_sia', 'fuch-sia'])
   )  # yapf: disable

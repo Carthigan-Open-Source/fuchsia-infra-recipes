@@ -40,9 +40,27 @@
     ]
   },
   {
+    "cmd": [
+      "git",
+      "config",
+      "--global",
+      "--add",
+      "url.https://fuch-sia.googlesource.com/a.insteadof",
+      "sso://fuch-sia"
+    ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
+    "name": "steps.git insteadof sso://fuch-sia",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "failure": {
       "failure": {},
-      "humanReason": "3 out of 3 aggregated steps failed: bad hostname \".fuchsia\", bad hostname \"fuchsia.\", bad hostname \"fuch_sia\""
+      "humanReason": "3 out of 4 aggregated steps failed: bad hostname \".fuchsia\", bad hostname \"fuchsia.\", bad hostname \"fuch_sia\""
     },
     "name": "$result"
   }

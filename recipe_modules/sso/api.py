@@ -44,7 +44,7 @@ class SSOApi(recipe_api.RecipeApi):
     if not sso_url.startswith('sso://'):
       sso_url = 'sso://' + sso_url
     host = urlparse.urlparse(sso_url).netloc
-    if not re.search(r'^[a-z][a-z.]+[a-z]$', host):
+    if not re.search(r'^[-a-z][-a-z.]+[-a-z]$', host):
       raise self.m.step.StepFailure('bad hostname "{}"'.format(host))
     # The argument might be a full path to a repository but it must be trimmed
     # to only the host for duplicate checking.
