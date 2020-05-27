@@ -86,9 +86,9 @@ class Task(swarming_retry_api.TriggeredTask):
   # should be abstracted into a helper in api.testing_requests so, for example,
   # the QEMU configuration here does not diverge from the QEMU configurations
   # elsewhere.
-  def __init__(self, api, name, zbi_test, qemu_kernel, checkout_root,
-               gn_results, target_cpu, device_type, build_type, product,
-               variants, **kwargs):
+  def __init__(self, api, name, zbi_test, qemu_kernel, zedboot_images,
+               checkout_root, gn_results, target_cpu, device_type, build_type,
+               product, variants, **kwargs):
     self._request = api.swarming.task_request().with_name(name)
     super(Task, self).__init__(self._request, api, **kwargs)
     self._checkout_root = checkout_root
@@ -102,6 +102,7 @@ class Task(swarming_retry_api.TriggeredTask):
       # a name of "zircon-a" and a type of "zbi".
       zbi_test['name'] = 'zircon-a'
       zbi_test['type'] = 'zbi'
+    images.extend(zedboot_images)
 
     isolate_tree = api.file.symlink_tree(root=api.path.mkdtemp('isolate'))
     # The follow images might be coming from zircon build and thus be given at
@@ -121,7 +122,7 @@ class Task(swarming_retry_api.TriggeredTask):
     host_cpu = 'x64'
     if is_emu_type and target_cpu == 'arm64':
       host_cpu = 'arm64'
-    for tool in ('botanist', 'seriallistener'):
+    for tool in ('bootserver_new', 'botanist', 'seriallistener'):
       isolate_tree.register_link(
           target=gn_results.tool(tool, host_cpu),
           linkname=isolate_tree.root.join(tool),
@@ -191,6 +192,23 @@ class Task(swarming_retry_api.TriggeredTask):
     isolated_hash = isolated.archive('isolate images')
 
     outputs = [api.testing_requests.SERIAL_LOG_NAME]
+
+    # Construct a FuchsiaBuildResults to pass to
+    # api.testing_requests.test_task_env_vars().
+    images_dict = {image['name']: image for image in images}
+    build_results = api.build.FuchsiaBuildResults(
+        api=api,
+        board=None,
+        target=target_cpu,
+        variants=variants,
+        build_type=build_type,
+        fuchsia_build_dir=gn_results.fuchsia_build_dir,
+        zircon_build_dir=gn_results.zircon_build_dir,
+        checkout_root=self._checkout_root,
+        product=product,
+        gn_results=self._gn_results,
+        images=images_dict,
+    )
     env_name = '%s-%s' % (device_type, zbi_test['cpu'])
     tags = {
         'board': target_cpu,
@@ -213,7 +231,9 @@ class Task(swarming_retry_api.TriggeredTask):
         with_expiration_secs(TEST_EXPIRATION_TIMEOUT_SECS).
         with_io_timeout_secs(TEST_IO_TIMEOUT_SECS).
         with_cipd_ensure_file(ensure_file).
-        with_outputs(outputs)
+        with_outputs(outputs).
+        with_env_vars(**api.testing_requests.test_task_env_vars(
+            api.buildbucket.build, device_type, build_results, image_manifest=IMAGES_JSON))
     )  # yapf: disable
 
   def process_result(self, attempt):
@@ -276,6 +296,16 @@ def get_qemu_kernel(api, zbi_test, gn_results):
   return qemu_kernel
 
 
+def zedboot_images(api, gn_results):
+  imgs = [
+      img for img in gn_results.image_manifest
+      if img.get('bootserver_pave_zedboot', [])
+  ]
+  if not imgs:  # pragma: no cover
+    raise api.step.StepFailure('missing zedboot pave images')
+  return [copy.deepcopy(img) for img in imgs]
+
+
 def RunSteps(api, manifest, remote, target_cpu, variants, allowed_device_types):
   """Builds and executes Zircon tests in QEMU on a different machine."""
 
@@ -320,6 +350,12 @@ def RunSteps(api, manifest, remote, target_cpu, variants, allowed_device_types):
         path_targets.add(qemu_kernel['path'])
       qemu_kernels[name] = qemu_kernel
 
+    # Ensure that zedboot image is built for flashing with fastboot prior to
+    # running task.
+    zedboot_imgs = zedboot_images(api, gn_results)
+    for img in zedboot_imgs:
+      path_targets.add(img['path'])
+
     # Remove duplicate QEMU kernel specifications.
     api.build.ninja(
         gn_results=gn_results,
@@ -347,6 +383,7 @@ def RunSteps(api, manifest, remote, target_cpu, variants, allowed_device_types):
                 # task requests and each may need to modify its object.
                 zbi_test=copy.deepcopy(zbi_test),
                 qemu_kernel=copy.deepcopy(qemu_kernels[name]),
+                zedboot_images=zedboot_imgs,
                 checkout_root=checkout.root_dir,
                 gn_results=gn_results,
                 target_cpu=target_cpu,

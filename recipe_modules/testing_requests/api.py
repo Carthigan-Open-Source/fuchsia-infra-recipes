@@ -262,80 +262,11 @@ class _TaskRequester(object):
       with_execution_timeout_secs(self._timeout_secs).
       with_outputs(outputs).
       with_cipd_ensure_file(ensure_file).
-      with_env_vars(**self._test_task_env_vars(shard, build_results))
+      with_env_vars(**self._api.testing_requests.test_task_env_vars(
+          self._buildbucket_build, shard.device_type, build_results,
+          catapult_dashboard_master=self._catapult_dashboard_master,
+          catapult_dashboard_bot=self._catapult_dashboard_bot))
     ) #yapf: disable
-
-  def _get_catalyst_image_path(self, build_results, arg_filter):
-    # This path will be used by the swarming bots to get the images needed for
-    # paving zedboot onto the device before running a task.
-    image = next((image for image in build_results.images.values()
-                  if arg_filter in image.get('bootserver_pave_zedboot', [])),
-                 None)
-    if not image:
-      return ''
-    return '%s/%s' % (self._api.artifacts.image_url(), image['path'])
-
-  def _test_task_env_vars(self, shard, build_results):
-    """Returns the environment variables to be set for the test task.
-
-    Returns:
-      A dict mapping string env var names to string values.
-    """
-    build = self._buildbucket_build
-    commit = build.input.gitiles_commit
-    llvm_symbolizer = self._api.path.basename(build_results.llvm_symbolizer)
-    env_vars = dict(
-        # `${ISOLATED_OUTDIR}` is a magic string that Swarming will replace
-        # with a temporary directory into which files will be automatically
-        # collected upon exit of a task.
-        FUCHSIA_TEST_OUTDIR='${ISOLATED_OUTDIR}',
-        BUILDBUCKET_ID=str(build.id),
-        BUILD_BOARD=build_results.board,
-        BUILD_TYPE=build_results.build_type,
-        BUILD_PRODUCT=build_results.product,
-        BUILD_TARGET=build_results.target,
-        BUILDBUCKET_BUCKET=build.builder.bucket,
-
-        # Used for symbolization:
-        ASAN_SYMBOLIZER_PATH=llvm_symbolizer,
-        UBSAN_SYMBOLIZER_PATH=llvm_symbolizer,
-        LSAN_SYMBOLIZER_PATH=llvm_symbolizer,
-
-        # Used for generating data to upload to the Catapult performance
-        # dashboard.
-        # TODO(fxb/50210): Don't fall back to time.time() once led starts
-        # setting create_time again.
-        BUILD_CREATE_TIME=str(
-            build.create_time.seconds or int(self._api.time.time())),
-        BUILDER_NAME=build.builder.builder,
-        FUCHSIA_DEVICE_TYPE=shard.device_type,
-        INPUT_COMMIT_HOST=commit.host,
-        INPUT_COMMIT_PROJECT=commit.project,
-        INPUT_COMMIT_REF=commit.ref,
-
-        # Used for paving zedboot
-        CATALYST_ZIRCONA_PATH=self._get_catalyst_image_path(
-            build_results, '--zircona'),
-        CATALYST_VBMETAA_PATH=self._get_catalyst_image_path(
-            build_results, '--vbmetaa'),
-        BOOTLOADER_PATH=self._get_catalyst_image_path(build_results,
-                                                      '--bootloader'),
-        BOOTSERVER_PATH=self._api.path.basename(
-            build_results.tool('bootserver_new')),
-        IMAGE_MANIFEST_PATH='%s/%s' %
-        (self._api.artifacts.image_url(), IMAGES_JSON),
-    )
-    env_vars.update(
-        self._api.testing_requests.get_catapult_dashboard_env_vars(
-            self._catapult_dashboard_master, self._catapult_dashboard_bot,
-            commit.ref))
-    # For some reason, empty string environment variables sent to the swarming
-    # API get interpreted as null and rejected. So don't bother sending them to
-    # avoid breaking the task request.
-    # TODO(olivernewman): Figure out whether this logic should be moved into
-    # the upstream swarming module (or obviated by fixing the "" -> null
-    # behavior).
-    return {k: v for k, v in env_vars.iteritems() if v}
 
 
 class TestingRequestsApi(recipe_api.RecipeApi):
@@ -624,7 +555,9 @@ class TestingRequestsApi(recipe_api.RecipeApi):
       with_execution_timeout_secs(timeout_secs).
       with_expiration_secs(swarming_expiration_timeout_secs).
       with_outputs([self.TEST_RESULTS_MINFS_NAME]).
-      with_cipd_ensure_file(ensure_file)
+      with_cipd_ensure_file(ensure_file).
+      with_env_vars(**self.test_task_env_vars(buildbucket_build, qemu_type,
+                                              build_results))
     )) #yapf: disable
 
   def _construct_device_task_request(self, task_name, device_type,
@@ -737,8 +670,91 @@ class TestingRequestsApi(recipe_api.RecipeApi):
       with_io_timeout_secs(swarming_io_timeout_secs).
       with_execution_timeout_secs(timeout_secs).
       with_outputs([self.TEST_RESULTS_DIR_NAME, SERIAL_LOG_NAME]).
-      with_cipd_ensure_file(ensure_file)
+      with_cipd_ensure_file(ensure_file).
+      with_env_vars(**self.test_task_env_vars(buildbucket_build, device_type,
+                                              build_results))
     )) #yapf: disable
+
+
+  def _catalyst_image_path(self, build_results, arg_filter,
+                           from_artifacts=True):
+    # This path will be used by the swarming bots to get the images needed for
+    # paving zedboot onto the device before running a task.
+    image = next((image for image in build_results.images.values()
+                  if arg_filter in image.get('bootserver_pave_zedboot', [])),
+                 None)
+    if not image:
+      return ''
+    prefix = '%s/' % self.m.artifacts.image_url() if from_artifacts else ''
+    return '%s%s' % (prefix, image['path'])
+
+  def test_task_env_vars(self,
+                         build,
+                         device_type,
+                         build_results,
+                         image_manifest=None,
+                         catapult_dashboard_master=None,
+                         catapult_dashboard_bot=None):
+    """Returns the environment variables to be set for the test task.
+
+    Returns:
+      A dict mapping string env var names to string values.
+    """
+    #build = self.m.buildbucket.build
+    commit = build.input.gitiles_commit
+    llvm_symbolizer = self.m.path.basename(build_results.llvm_symbolizer)
+    env_vars = dict(
+        # `${ISOLATED_OUTDIR}` is a magic string that Swarming will replace
+        # with a temporary directory into which files will be automatically
+        # collected upon exit of a task.
+        FUCHSIA_TEST_OUTDIR='${ISOLATED_OUTDIR}',
+        BUILDBUCKET_ID=str(build.id),
+        BUILD_BOARD=build_results.board,
+        BUILD_TYPE=build_results.build_type,
+        BUILD_PRODUCT=build_results.product,
+        BUILD_TARGET=build_results.target,
+        BUILDBUCKET_BUCKET=build.builder.bucket,
+
+        # Used for symbolization:
+        ASAN_SYMBOLIZER_PATH=llvm_symbolizer,
+        UBSAN_SYMBOLIZER_PATH=llvm_symbolizer,
+        LSAN_SYMBOLIZER_PATH=llvm_symbolizer,
+
+        # Used for generating data to upload to the Catapult performance
+        # dashboard.
+        # TODO(fxb/50210): Don't fall back to time.time() once led starts
+        # setting create_time again.
+        BUILD_CREATE_TIME=str(
+            build.create_time.seconds or int(self.m.time.time())),
+        BUILDER_NAME=build.builder.builder,
+        FUCHSIA_DEVICE_TYPE=device_type,
+        INPUT_COMMIT_HOST=commit.host,
+        INPUT_COMMIT_PROJECT=commit.project,
+        INPUT_COMMIT_REF=commit.ref,
+
+        # Used for paving zedboot
+        CATALYST_ZIRCONA_PATH=self._catalyst_image_path(
+            build_results, '--zircona', from_artifacts=not image_manifest),
+        CATALYST_VBMETAA_PATH=self._catalyst_image_path(
+            build_results, '--vbmetaa', from_artifacts=not image_manifest),
+        BOOTLOADER_PATH=self._catalyst_image_path(
+            build_results, '--bootloader', from_artifacts=not image_manifest),
+        BOOTSERVER_PATH=self.m.path.basename(
+            build_results.tool('bootserver_new')),
+        IMAGE_MANIFEST_PATH=image_manifest or
+        '%s/%s' % (self.m.artifacts.image_url(), IMAGES_JSON),
+    )
+    env_vars.update(
+        self.get_catapult_dashboard_env_vars(catapult_dashboard_master,
+                                             catapult_dashboard_bot,
+                                             commit.ref))
+    # For some reason, empty string environment variables sent to the swarming
+    # API get interpreted as null and rejected. So don't bother sending them to
+    # avoid breaking the task request.
+    # TODO(olivernewman): Figure out whether this logic should be moved into
+    # the upstream swarming module (or obviated by fixing the "" -> null
+    # behavior).
+    return {k: v for k, v in env_vars.iteritems() if v}
 
   def _create_runcmds_script(self, device_type, test_cmds, output_path):
     """Creates a script for running tests on boot."""
