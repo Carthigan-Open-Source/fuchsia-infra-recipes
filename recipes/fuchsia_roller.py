@@ -19,6 +19,7 @@ DEPS = [
     'fuchsia/gerrit',
     'fuchsia/gitiles',
     'fuchsia/jiri',
+    'fuchsia/sso',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',
@@ -165,15 +166,6 @@ FILTER_TAGS = [
     'Testability-Review:',
     'API-Review:',
 ]
-
-
-def sso_to_https(remote):
-  """Transform a url of SSO scheme to its associated https version """
-  if not remote or 'sso://' not in remote:
-    return remote
-  url = urlparse(remote)
-  # Note that url.path contains a leading '/'.
-  return 'https://%s.googlesource.com%s' % (url.netloc, url.path)
 
 
 def write_commit_message(api, log, roll_from_repo, import_from, old_rev,
@@ -359,7 +351,9 @@ def RunSteps(api, project, manifest, remote, roll_type, import_in, import_from,
           element_name=import_from,
       )
 
-      roll_from_repo = sso_to_https(origin_manifest_element.get('remote'))
+      roll_from_repo = origin_manifest_element.get('remote')
+      if roll_from_repo:
+        roll_from_repo = api.sso.sso_to_https(roll_from_repo)
 
       if not revision:
         revision = api.gitiles.refs(roll_from_repo).get('refs/heads/master',
