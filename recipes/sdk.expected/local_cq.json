@@ -276,6 +276,59 @@
   {
     "cmd": [
       "[START_DIR]/cipd/jiri/jiri",
+      "project",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-json-output",
+      "/path/to/tmp/json",
+      "project"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
+    "name": "checkout.jiri project",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"branches\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"(HEAD detached at c22471f)\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    ], @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"project\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"path/to/project\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/project\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "-C",
+      "path/to/project",
+      "log",
+      "-n",
+      "10"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
+    "name": "checkout.git log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
       "run-hooks",
       "-vv",
       "-time",

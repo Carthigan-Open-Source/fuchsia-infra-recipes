@@ -299,6 +299,15 @@ class CheckoutApi(recipe_api.RecipeApi):
               fetch_packages=False,
               timeout=timeout_secs)
 
+        # It's difficult to figure out what commit the tryjob rebased a CL on
+        # top of. So we simply log the last few commits here. (It's not
+        # sufficient to log just the parent commit, because checking out a CL
+        # at the top of a stack of open CLs will also check out and rebase all
+        # the parent CLs on top of master).
+        project_dir = self.m.jiri.project(
+            [patch_project or gerrit_change.project]).json.output[0]['path']
+        self.m.git('-C', project_dir, 'log', '-n', '10', name='git log')
+
       if run_hooks:
         self.m.jiri.run_hooks(local_manifest=True)
         self.m.jiri.fetch_packages(local_manifest=True)
