@@ -1968,7 +1968,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/infra/gsutil/version:4.41"
+      "[CACHE]/cipd/infra/gsutil/version%3A4.41"
     ],
     "infra_step": true,
     "name": "upload Linux test results.install gsutil.ensure package directory",
@@ -1981,7 +1981,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/infra/gsutil/version:4.41",
+      "[CACHE]/cipd/infra/gsutil/version%3A4.41",
       "-ensure-file",
       "infra/gsutil version:4.41",
       "-max-threads",
@@ -2012,7 +2012,7 @@
       "-vpython-spec",
       "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
       "-u",
-      "[CACHE]/cipd/infra/gsutil/version:4.41/gsutil",
+      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
       "-o",
       "GSUtil:software_update_check_period=0",
       "-m",
