@@ -8,14 +8,15 @@ DEPS = [
 
 
 def RunSteps(api):
-  api.fxt.launch(
+  resp = api.fxt.launch(
       'launch tests',
       bucket='foo-bucket',
       uuid='123456',
       name='test-name',
       projects=['test-project1', 'test-project2'])
-  api.fxt.monitor('monitor tests', request_id='request-id')
+  api.fxt.monitor('monitor tests', request_id=resp['request_id'])
 
 
 def GenTests(api):
-  yield api.test('basic')
+  yield api.test('basic') + api.fxt.launch(
+      'launch tests', test_data={'request_id': 'test-id'})

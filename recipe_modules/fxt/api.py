@@ -5,7 +5,7 @@
 from recipe_engine import recipe_api
 
 FXT_PATH = 'fuchsia_internal/infra/fxt/${platform}'
-FXT_VERSION = 'version:1'
+FXT_VERSION = 'version:2'
 
 
 class FxtApi(recipe_api.RecipeApi):
@@ -24,6 +24,11 @@ class FxtApi(recipe_api.RecipeApi):
       uuid (str): Unique identifier for a build.
       name (str): Name to register in external infrastructure.
       projects (seq(str)): Projects to trigger.
+
+    Returns:
+      dict:
+        request_id: Launch request identifier.
+        change_num: Launch request changelist number.
     """
     args = [
         'launch',
@@ -33,10 +38,12 @@ class FxtApi(recipe_api.RecipeApi):
         uuid,
         '-name',
         name,
+        '-json-output',
+        self.m.json.output(),
     ]
     for project in projects:
       args += ['-project', project]
-    self(step_name, args)
+    return self(step_name, args).json.output
 
   def monitor(self, step_name, request_id):
     """Monitor external tests.
