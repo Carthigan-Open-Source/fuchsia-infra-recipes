@@ -3,21 +3,37 @@
 # found in the LICENSE file.
 
 from recipe_engine.post_process import StatusSuccess
+from recipe_engine.recipe_api import Property
 
 DEPS = [
     'fuchsia/commit_queue',
+    'fuchsia/status_check',
+    'recipe_engine/properties',
 ]
 
+PROPERTIES = {
+    'include_public': Property(kind=bool, default=True),
+    'include_private': Property(kind=bool, default=False),
+}
 
-def RunSteps(api):
-  api.commit_queue.all_tryjobs()
+
+def RunSteps(api, include_public, include_private):
+  api.commit_queue.all_tryjobs(
+      include_public=include_public, include_private=include_private)
 
   # Repeated call just to check caching works.
-  api.commit_queue.all_tryjobs()
+  api.commit_queue.all_tryjobs(
+      include_public=include_public, include_private=include_private)
 
 
 def GenTests(api):
   yield (
-      api.test('basic') +
+      api.status_check.test('basic') +
+      api.commit_queue.test_data() +
+      api.post_process(StatusSuccess))  # yapf: disable
+
+  yield (
+      api.status_check.test('private') +
+      api.properties(include_public=False, include_private=True) +
       api.commit_queue.test_data() +
       api.post_process(StatusSuccess))  # yapf: disable

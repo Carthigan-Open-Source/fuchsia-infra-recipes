@@ -1,0 +1,633 @@
+[
+  {
+    "cmd": [],
+    "name": "ensure gerrit"
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd/gerrit",
+      "-ensure-file",
+      "infra/tools/luci/gerrit/${platform} latest",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure gerrit.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/gerrit/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/gerrit/gerrit",
+      "change-detail",
+      "-host",
+      "https://fuchsia-review.googlesource.com",
+      "-input",
+      "{\"change_id\": \"123456\"}",
+      "-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "get_gerrit_details",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"branch\": \"master\"@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure gitiles"
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd/gitiles",
+      "-ensure-file",
+      "infra/tools/luci/gitiles/${platform} latest",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure gitiles.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/gitiles/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/gitiles/gitiles",
+      "refs",
+      "-json-output",
+      "/path/to/tmp/json",
+      "https://fuchsia.googlesource.com/infra/recipes",
+      "refs/heads"
+    ],
+    "infra_step": true,
+    "name": "refs",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"refs/heads/master\": \"cccccccccccccccccccccccccccccccccccccccc\"@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "checkout"
+  },
+  {
+    "cmd": [],
+    "name": "checkout.ensure jiri",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd/jiri",
+      "-ensure-file",
+      "fuchsia/tools/jiri/${platform} pinned-jiri-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "checkout.ensure jiri.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-pinned-jiri-vers\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/jiri/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "init",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-analytics-opt=false",
+      "-rewrite-sso-to-https=true",
+      "-cache",
+      "[CACHE]/git",
+      "[START_DIR]"
+    ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
+    "infra_step": true,
+    "name": "checkout.jiri init",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/gerrit/gerrit",
+      "change-detail",
+      "-host",
+      "https://fuchsia-review.googlesource.com",
+      "-input",
+      "{\"change_id\": \"infra/recipes~123456\", \"params\": {\"o\": [\"ALL_REVISIONS\"]}}",
+      "-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "checkout.get change details",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"branch\": \"master\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"revisions\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"a1b2c3\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"_number\": 7, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"ref\": \"refs/changes/00/100/7\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }, @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"d4e5f6\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"_number\": 3, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"ref\": \"refs/changes/00/100/3\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }, @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"g7h8i9\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"_number\": 9, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"ref\": \"refs/changes/00/100/9\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "import",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-remote-branch",
+      "master",
+      "manifest/minimal",
+      "https://fuchsia.googlesource.com/infra/recipes"
+    ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
+    "infra_step": true,
+    "name": "checkout.jiri import",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "update",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-autoupdate=false",
+      "-attempts=3",
+      "-run-hooks=false",
+      "-fetch-packages=false"
+    ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
+    "infra_step": true,
+    "name": "checkout.jiri update",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "patch",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-host",
+      "https://fuchsia-review.googlesource.com",
+      "-project",
+      "infra/recipes",
+      "-rebase=true",
+      "refs/changes/00/100/7"
+    ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
+    "name": "checkout.jiri patch",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "run-hooks",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-attempts=3",
+      "-local-manifest=true"
+    ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
+    "infra_step": true,
+    "name": "checkout.jiri run-hooks",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "fetch-packages",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-attempts=3",
+      "-local-manifest=true"
+    ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
+    "infra_step": true,
+    "name": "checkout.jiri fetch-packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "source-manifest",
+      "-vv",
+      "-time",
+      "-j=16",
+      "/path/to/tmp/json"
+    ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
+    "infra_step": true,
+    "name": "checkout.jiri source-manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output[source manifest]@{@@@",
+      "@@@STEP_LOG_LINE@json.output[source manifest]@  \"directories\": {@@@",
+      "@@@STEP_LOG_LINE@json.output[source manifest]@    \"manifest\": {@@@",
+      "@@@STEP_LOG_LINE@json.output[source manifest]@      \"git_checkout\": {@@@",
+      "@@@STEP_LOG_LINE@json.output[source manifest]@        \"repo_url\": \"https://fuchsia.googlesource.com/manifest\", @@@",
+      "@@@STEP_LOG_LINE@json.output[source manifest]@        \"revision\": \"4c2b0da3c06341db5cebe4d02c78c93c3b2bd78b\"@@@",
+      "@@@STEP_LOG_LINE@json.output[source manifest]@      }@@@",
+      "@@@STEP_LOG_LINE@json.output[source manifest]@    }@@@",
+      "@@@STEP_LOG_LINE@json.output[source manifest]@  }@@@",
+      "@@@STEP_LOG_LINE@json.output[source manifest]@}@@@",
+      "@@@STEP_LOG_END@json.output[source manifest]@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "[START_DIR]/infra/recipes/recipes.py",
+      "lint",
+      "--whitelist",
+      "^pipes$"
+    ],
+    "cwd": "[START_DIR]/infra/recipes",
+    "name": "lint"
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "[START_DIR]/infra/recipes/recipes.py",
+      "test",
+      "run"
+    ],
+    "cwd": "[START_DIR]/infra/recipes",
+    "name": "test"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE[fuchsia::recipes].resources/commit-queue.cfg",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "read commit-queue.cfg",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@commit-queue.cfg@@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@    submit_options: <@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@      max_burst: 4@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@      burst_delay: <@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@        seconds: 480@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@      >@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@    >@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@    config_groups: <@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@      gerrit: <@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@        url: \"https://fuchsia-review.googlesource.com\"@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@        projects: <@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@          name: \"cobalt\"@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@          ref_regexp: \"refs/heads/.+\"@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@        >@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@      >@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@      verifiers: <@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@        gerrit_cq_ability: <@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@          committer_list: \"project-fuchsia-committers\"@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@          dry_run_access_list: \"project-fuchsia-tryjob-access\"@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@        >@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@        tryjob: <@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@          builders: <@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@            name: \"fuchsia/try/cobalt-x64-linux\"@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@            location_regexp: \".*\"@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@            location_regexp_exclude: \".+/[+]/.*\\.md\"@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@          >@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@        >@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@      >@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@    >@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@    config_groups: <@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@      gerrit: <@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@        url: \"https://fuchsia-review.googlesource.com\"@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@        projects: <@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@          name: \"docs\"@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@          ref_regexp: \"refs/heads/.+\"@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@        >@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@      >@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@      verifiers: <@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@        gerrit_cq_ability: <@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@          committer_list: \"project-fuchsia-committers\"@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@          dry_run_access_list: \"project-fuchsia-tryjob-access\"@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@        >@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@        tryjob: <@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@          builders: <@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@            name: \"fuchsia/try/doc-checker\"@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@            experiment_percentage: 100@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@            location_regexp: \".*\"@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@            location_regexp_exclude: \".+/[+]/.*\\.md\"@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@          >@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@          builders: <@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@            name: \"fuchsia/try/secret-tryjob\"@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@            location_regexp: \".*\"@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@            location_regexp_exclude: \".+/[+]/.*\\.md\"@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@            result_visibility: COMMENT_LEVEL_RESTRICTED@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@          >@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@        >@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@      >@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@    >@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@    config_groups: <@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@      gerrit: <@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@        url: \"https://fuchsia-review.googlesource.com\"@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@        projects: <@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@          name: \"experiences\"@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@          ref_regexp: \"refs/heads/.+\"@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@        >@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@      >@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@      verifiers: <@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@        gerrit_cq_ability: <@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@          committer_list: \"project-fuchsia-committers\"@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@          dry_run_access_list: \"project-fuchsia-tryjob-access\"@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@        >@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@        tree_status: <@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@          url: \"https://fuchsia-stem-status.appspot.com\"@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@        >@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@        tryjob: <@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@          builders: <@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@            name: \"fuchsia/try/fuchsia-arm64-debug\"@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@            location_regexp: \".*\"@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@            location_regexp_exclude: \".+/[+]/.*\\.md\"@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@            location_regexp_exclude: \".+/[+].*/docs/.+\"@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@          >@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@          builders: <@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@            name: \"fuchsia/try/fuchsia-x64-debug\"@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@            location_regexp: \".*\"@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@            location_regexp_exclude: \".+/[+]/.*\\.md\"@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@            location_regexp_exclude: \".+/[+].*/docs/.+\"@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@          >@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@        >@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@      >@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@    >@@@",
+      "@@@STEP_LOG_LINE@commit-queue.cfg@    @@@",
+      "@@@STEP_LOG_END@commit-queue.cfg@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "all_tryjobs",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@tryjobs@fuchsia/try/secret-tryjob@@@",
+      "@@@STEP_LOG_END@tryjobs@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "normalized_tryjobs",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@tryjobs@fuchsia/try/secret-tryjob@@@",
+      "@@@STEP_LOG_END@tryjobs@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "get_affected_recipes",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@all recipes@fuchsia@@@",
+      "@@@STEP_LOG_LINE@all recipes@recipes@@@",
+      "@@@STEP_LOG_END@all recipes@@@",
+      "@@@STEP_LOG_LINE@changed files (raw)@recipes/fuchsia.py@@@",
+      "@@@STEP_LOG_LINE@changed files (raw)@recipes/foo@@@",
+      "@@@STEP_LOG_LINE@changed files (raw)@recipes/non_expected_json_file.json@@@",
+      "@@@STEP_LOG_LINE@changed files (raw)@recipe_modules/foo/examples/full.expected/bar.json@@@",
+      "@@@STEP_LOG_LINE@changed files (raw)@recipe_modules/foo/examples/full.py@@@",
+      "@@@STEP_LOG_LINE@changed files (raw)@recipe_modules/foo/test_api.py@@@",
+      "@@@STEP_LOG_END@changed files (raw)@@@",
+      "@@@STEP_LOG_LINE@changed files (filtered)@recipes/fuchsia.py@@@",
+      "@@@STEP_LOG_LINE@changed files (filtered)@recipes/foo@@@",
+      "@@@STEP_LOG_LINE@changed files (filtered)@recipes/non_expected_json_file.json@@@",
+      "@@@STEP_LOG_END@changed files (filtered)@@@",
+      "@@@STEP_LOG_LINE@affected recipes@none@@@",
+      "@@@STEP_LOG_END@affected recipes@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "listdir",
+      "[START_DIR]/infra/recipes/recipes",
+      "--recursive"
+    ],
+    "infra_step": true,
+    "name": "get_affected_recipes.ls-recipes",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@listdir@[START_DIR]/infra/recipes/recipes/foo@@@",
+      "@@@STEP_LOG_LINE@listdir@[START_DIR]/infra/recipes/recipes/fuchsia.py@@@",
+      "@@@STEP_LOG_LINE@listdir@[START_DIR]/infra/recipes/recipes/recipes.py@@@",
+      "@@@STEP_LOG_LINE@listdir@[START_DIR]/infra/recipes/recipes/sdk.expected@@@",
+      "@@@STEP_LOG_END@listdir@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "diff-tree",
+      "--no-commit-id",
+      "--name-only",
+      "-r",
+      "HEAD",
+      "-z"
+    ],
+    "cwd": "[START_DIR]/infra/recipes",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
+    "name": "get_affected_recipes.git diff-tree",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@files@recipes/fuchsia.py@@@",
+      "@@@STEP_LOG_LINE@files@recipes/foo@@@",
+      "@@@STEP_LOG_LINE@files@recipes/non_expected_json_file.json@@@",
+      "@@@STEP_LOG_LINE@files@recipe_modules/foo/examples/full.expected/bar.json@@@",
+      "@@@STEP_LOG_LINE@files@recipe_modules/foo/examples/full.py@@@",
+      "@@@STEP_LOG_LINE@files@recipe_modules/foo/test_api.py@@@",
+      "@@@STEP_LOG_END@files@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/infra/recipes/recipes.py",
+      "analyze",
+      "{\"files\": [\"recipes/fuchsia.py\", \"recipes/foo\", \"recipes/non_expected_json_file.json\"], \"recipes\": [\"fuchsia\", \"recipes\"]}",
+      "/path/to/tmp/json"
+    ],
+    "name": "get_affected_recipes.recipes-analyze",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"error\": \"\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"invalidRecipes\": [], @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"recipes\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"none\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  ]@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "get builders",
+    "~followup_annotations": [
+      "@@@STEP_SUMMARY_TEXT@selected 0 builds@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "get builders.fuchsia/try/secret-tryjob",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_SUMMARY_TEXT@skipped@@@",
+      "@@@STEP_LOG_LINE@recipe_used@docs@@@",
+      "@@@STEP_LOG_END@recipe_used@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "bb",
+      "ls",
+      "-host",
+      "cr-buildbucket.appspot.com",
+      "-json",
+      "-nopage",
+      "-n",
+      "1",
+      "-fields",
+      "builder,create_time,created_by,critical,end_time,id,infra.recipe,input,number,output,start_time,status,update_time",
+      "-predicate",
+      "{\"builder\": {\"bucket\": \"try\", \"builder\": \"secret-tryjob\", \"project\": \"fuchsia\"}, \"status\": \"SUCCESS\"}"
+    ],
+    "cwd": "[START_DIR]/infra/recipes",
+    "infra_step": true,
+    "name": "get builders.fuchsia/try/secret-tryjob.buildbucket.search",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@{\"status\": \"SUCCESS\", \"builder\": {\"builder\": \"fuchsia/try/secret-tryjob\"}, \"infra\": {\"recipe\": {\"name\": \"docs\"}}, \"input\": {\"gerritChanges\": [{\"project\": \"fuchsia\", \"host\": \"fuchsia-review.googlesource.com\"}]}, \"endTime\": \"2012-05-13T12:53:20Z\", \"id\": \"37\"}@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@",
+      "@@@STEP_LINK@37@https://cr-buildbucket.appspot.com/build/37@@@"
+    ]
+  },
+  {
+    "name": "$result"
+  }
+]

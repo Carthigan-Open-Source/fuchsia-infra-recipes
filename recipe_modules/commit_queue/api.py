@@ -34,14 +34,22 @@ class CommitQueueApi(recipe_api.RecipeApi):
       self._cfg = config_pb2.Config()
       textpb.Parse(text, self._cfg)
 
-  def all_tryjobs(self, project='fuchsia', include_experimental=False):
+  def all_tryjobs(self,
+                  project='fuchsia',
+                  include_experimental=False,
+                  include_public=True,
+                  include_private=False):
     self._load(project)
 
     res = set()
     if self._cfg:
       for group in self._cfg.config_groups:
         for builder in group.verifiers.tryjob.builders:
-          if builder.result_visibility == config_pb2.COMMENT_LEVEL_RESTRICTED:
+          if (not include_public and
+              builder.result_visibility != config_pb2.COMMENT_LEVEL_RESTRICTED):
+            continue
+          if (not include_private and
+              builder.result_visibility == config_pb2.COMMENT_LEVEL_RESTRICTED):
             continue
 
           if not include_experimental and builder.experiment_percentage:

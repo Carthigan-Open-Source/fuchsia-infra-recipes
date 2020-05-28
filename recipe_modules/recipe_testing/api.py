@@ -236,7 +236,11 @@ class RecipeTestingApi(recipe_api.RecipeApi):
       self.m.python(
           'test', self.m.context.cwd.join('recipes.py'), args=['test', 'run'])
 
-  def run_led_tests(self, recipes_path, selftest_cl):
+  def run_led_tests(self,
+                    recipes_path,
+                    selftest_cl,
+                    include_public=True,
+                    include_private=False):
     """Launch led jobs for CQ builders."""
 
     # When run against a change to the recipes recipe, this is what the swarming
@@ -252,7 +256,12 @@ class RecipeTestingApi(recipe_api.RecipeApi):
     if self._recipe_depth >= 2:
       raise self.m.step.InfraFailure('recursion limit reached')
 
-    builders = sorted(self.m.commit_queue.all_tryjobs(project=self.project))
+    builders = sorted(
+        self.m.commit_queue.all_tryjobs(
+            project=self.project,
+            include_public=include_public,
+            include_private=include_private,
+        ))
     step = self.m.step('normalized_tryjobs', None)
     step.presentation.logs['tryjobs'] = builders
 

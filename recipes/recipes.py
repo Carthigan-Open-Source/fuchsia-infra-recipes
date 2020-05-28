@@ -33,6 +33,10 @@ PROPERTIES = {
         Property(kind=str, help='Remote manifest repository'),
     'unittest_only':
         Property(kind=bool, help='Finish after unit tests', default=False),
+    'include_public':
+        Property(kind=bool, help='Include public tryjobs', default=True),
+    'include_private':
+        Property(kind=bool, help='Include private tryjobs', default=False),
 }
 
 # If this build is being triggered from a change to this recipe, we need
@@ -45,7 +49,8 @@ PROPERTIES = {
 SELFTEST_CL = 'https://fuchsia-review.googlesource.com/c/infra/recipes/+/303171'
 
 
-def RunSteps(api, project, manifest, remote, unittest_only):
+def RunSteps(api, project, manifest, remote, unittest_only, include_public,
+             include_private):
   """Run tests for recipes."""
 
   # Resolve the build input to always contain a Gitiles commit.
@@ -83,26 +88,42 @@ def RunSteps(api, project, manifest, remote, unittest_only):
     textpb.Parse(config_text, config)
     api.commit_queue._cfg = config
     # </hack>
-    api.recipe_testing.run_led_tests(recipes_path, SELFTEST_CL)
+    api.recipe_testing.run_led_tests(
+        recipes_path,
+        SELFTEST_CL,
+        include_public=include_public,
+        include_private=include_private)
 
 
 def GenTests(api):  # pylint: disable=invalid-name
+
+  def test(name, **props):
+    return (
+        api.status_check.test(name) +
+        api.build_input_resolver.set_gerrit_branch() +
+        api.gitiles.refs('refs', ['refs/heads/master', 'c' * 40]) +
+        # TODO(fxb/48998): Uncomment this line.
+        # api.commit_queue.test_data() +
+        api.recipe_testing.affected_recipes_data(['none']) +
+        api.buildbucket.try_build(
+            git_repo='https://fuchsia.googlesource.com/infra/recipes') +
+        api.properties(
+            manifest='manifest/minimal',
+            remote='https://fuchsia.googlesource.com/infra/recipes',
+            **props))
+
   yield (
-      api.status_check.test('cq_try') +
-      api.build_input_resolver.set_gerrit_branch() +
-      api.gitiles.refs('refs', ['refs/heads/master', 'c' * 40]) +
-      # TODO(fxb/48998): Uncomment this line.
-      # api.commit_queue.test_data() +
-      api.recipe_testing.affected_recipes_data(['none']) +
-      api.recipe_testing.build_data(
-          'fuchsia/try/fuchsia-x64-debug', 'fuchsia', skip=True) +
-      api.recipe_testing.build_data(
-          'fuchsia/try/fuchsia-arm64-debug', 'fuchsia', skip=True) +
-      api.recipe_testing.build_data(
-          'fuchsia/try/cobalt-x64-linux', 'cobalt', skip=True) +
-      api.buildbucket.try_build(
-          git_repo='https://fuchsia.googlesource.com/infra/recipes') +
-      api.properties(
-          manifest='manifest/minimal',
-          remote='https://fuchsia.googlesource.com/infra/recipes',
-      ))
+      test('cq_try')
+      + api.recipe_testing.build_data(
+          'fuchsia/try/fuchsia-x64-debug', 'fuchsia', skip=True)
+      + api.recipe_testing.build_data(
+          'fuchsia/try/fuchsia-arm64-debug', 'fuchsia', skip=True)
+      + api.recipe_testing.build_data(
+          'fuchsia/try/cobalt-x64-linux', 'cobalt', skip=True)
+  )  # yapf: disable
+
+  yield (
+      test('cq_try_private', include_public=False, include_private=True)
+      + api.recipe_testing.build_data(
+          'fuchsia/try/secret-tryjob', 'docs', skip=True)
+  )  # yapf: disable
