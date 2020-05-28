@@ -26,7 +26,11 @@ class CommitQueueApi(recipe_api.RecipeApi):
       config = 'commit-queue.cfg'
       url = 'https://luci-config.appspot.com/_ah/api/{}/{}/{}'.format(
           endpoint, config_set, config)
-      response = self.m.url.get_json(url, step_name='get')
+      token = self.m.service_account.default().get_access_token()
+      response = self.m.url.get_json(
+          url,
+          step_name='get',
+          headers={'Authorization': 'Bearer {}'.format(token)})
 
       step = self.m.step('response', None)
       text = base64.b64decode(response.output['content'])
