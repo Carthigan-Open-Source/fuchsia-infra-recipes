@@ -5,7 +5,7 @@
 from recipe_engine import recipe_api
 
 FXT_PATH = 'fuchsia_internal/infra/fxt/${platform}'
-FXT_VERSION = 'version:2'
+FXT_VERSION = 'version:3'
 
 
 class FxtApi(recipe_api.RecipeApi):
@@ -27,8 +27,9 @@ class FxtApi(recipe_api.RecipeApi):
 
     Returns:
       dict:
-        request_id: Launch request identifier.
-        change_num: Launch request changelist number.
+        request_id (str): Launch request identifier.
+        change_num (int): Launch request changelist number.
+        workspace (str): Launch request workspace name.
     """
     args = [
         'launch',
@@ -56,6 +57,20 @@ class FxtApi(recipe_api.RecipeApi):
         'monitor',
         '-request-id',
         request_id,
+    ]
+    self(step_name, args)
+
+  def cleanup(self, step_name, workspace):
+    """Cleanup external workspace.
+
+    Args:
+      step_name (str): Name of the step.
+      workspace (str): Launch request workspace.
+    """
+    args = [
+        'cleanup',
+        '-workspace',
+        workspace,
     ]
     self(step_name, args)
 

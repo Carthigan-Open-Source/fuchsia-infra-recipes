@@ -10,7 +10,7 @@
       "-root",
       "[START_DIR]/cipd/fxt",
       "-ensure-file",
-      "fuchsia_internal/infra/fxt/${platform} version:2",
+      "fuchsia_internal/infra/fxt/${platform} version:3",
       "-max-threads",
       "0",
       "-json-output",
@@ -24,7 +24,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:2-------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:3-------\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia_internal/infra/fxt/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
@@ -53,7 +53,8 @@
     "name": "launch tests",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"request_id\": \"test-id\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"request_id\": \"test-id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"workspace\": \"test-ws\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
@@ -66,6 +67,15 @@
       "test-id"
     ],
     "name": "monitor tests"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/fxt/fxt",
+      "cleanup",
+      "-workspace",
+      "test-ws"
+    ],
+    "name": "cleanup workspace"
   },
   {
     "name": "$result"

@@ -15,8 +15,13 @@ def RunSteps(api):
       name='test-name',
       projects=['test-project1', 'test-project2'])
   api.fxt.monitor('monitor tests', request_id=resp['request_id'])
+  api.fxt.cleanup('cleanup workspace', workspace=resp['workspace'])
 
 
 def GenTests(api):
   yield api.test('basic') + api.fxt.launch(
-      'launch tests', test_data={'request_id': 'test-id'})
+      'launch tests',
+      test_data={
+          'request_id': 'test-id',
+          'workspace': 'test-ws'
+      })
