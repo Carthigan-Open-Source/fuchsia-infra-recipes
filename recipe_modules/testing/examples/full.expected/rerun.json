@@ -1521,27 +1521,9 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.launch.fuchsia-0000 (attempt 0).install swarming",
+    "name": "launch/collect.0.launch.fuchsia-0000 (attempt 0).ensure swarming",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[CACHE]/cipd/infra/tools/luci/swarming/swarming_module_pin"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.launch.fuchsia-0000 (attempt 0).install swarming.ensure package directory",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@5@@@"
     ]
   },
   {
@@ -1549,7 +1531,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/infra/tools/luci/swarming/swarming_module_pin",
+      "[CACHE]/swarming_client",
       "-ensure-file",
       "infra/tools/luci/swarming/${platform} swarming_module_pin",
       "-max-threads",
@@ -1558,7 +1540,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.launch.fuchsia-0000 (attempt 0).install swarming.ensure_installed",
+    "name": "launch/collect.0.launch.fuchsia-0000 (attempt 0).ensure swarming.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1576,7 +1558,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/infra/tools/luci/swarming/swarming_module_pin/swarming",
+      "[CACHE]/swarming_client/swarming",
       "spawn-tasks",
       "-server",
       "https://example.swarmingserver.appspot.com",
@@ -1605,7 +1587,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/infra/tools/luci/swarming/swarming_module_pin/swarming",
+      "[CACHE]/swarming_client/swarming",
       "collect",
       "-server",
       "https://example.swarmingserver.appspot.com",
