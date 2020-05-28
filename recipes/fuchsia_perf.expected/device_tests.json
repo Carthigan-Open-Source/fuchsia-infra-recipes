@@ -2250,13 +2250,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "launch/collect.0.process results.all tests.check log infra_and_test_std_and_klog.txt",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
     "cmd": [
       "vpython",
       "-u",

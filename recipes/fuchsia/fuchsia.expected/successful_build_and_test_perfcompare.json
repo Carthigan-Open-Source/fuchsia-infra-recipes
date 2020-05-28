@@ -780,13 +780,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "launch/collect.0.process results.QEMU.check log infra_and_test_std_and_klog.txt",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
     "cmd": [
       "vpython",
       "-u",
@@ -1256,13 +1249,6 @@
     "infra_step": true,
     "name": "test without CL.launch/collect.0.process results.QEMU.symbolize infra_and_test_std_and_klog.txt",
     "stdin": "hello world!",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@5@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "test without CL.launch/collect.0.process results.QEMU.check log infra_and_test_std_and_klog.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@"
     ]

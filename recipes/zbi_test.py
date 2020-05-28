@@ -4,12 +4,15 @@
 """Recipe for running zbi tests."""
 
 import copy
+import re
 
 from recipe_engine.config import Enum, List
 from recipe_engine.post_process import StatusSuccess, StatusFailure
 from recipe_engine.recipe_api import Property
 
 from RECIPE_MODULES.fuchsia.swarming_retry import api as swarming_retry_api
+from RECIPE_MODULES.fuchsia.testing import api as testing_api
+from RECIPE_MODULES.fuchsia.testing_requests import api as testing_requests_api
 
 DEPS = [
     'fuchsia/build',
@@ -56,6 +59,16 @@ QEMU_KERNEL_NAME = 'qemu-kernel'
 # the most verbose, and fatal is the least.
 BOTANIST_LOG_LEVEL = 'debug'
 
+SPECIAL_FAILURE_LOG_STRINGS = ('ZIRCON KERNEL PANIC', 'ZIRCON KERNEL OOPS',
+                               'DEVICE SUSPEND TIMED OUT', 'ASSERT FAILED')
+SPECIAL_FAILURE_LOG_STRINGS_POSSIBLY_FOUND_IN_TESTS = (
+    'DEVICE SUSPEND TIMED OUT', 'ASSERT FAILED')
+SPECIAL_FAILURE_LOG_PATTERNS = (re.compile(r'ERROR: [A-Za-z]+Sanitizer'),)
+# These files may contain the output of tests, and thus
+# SPECIAL_FAILURE_LOG_STRINGS_POSSIBLY_FOUND_IN_TESTS applies.
+LOG_FILES_WITH_TEST_OUTPUT = (testing_api.TEST_TASK_OUTPUT_FILE,
+                              testing_requests_api.SERIAL_LOG_NAME)
+
 PROPERTIES = {
     'manifest':
         Property(kind=str, help='Jiri manifest to use'),
@@ -78,6 +91,33 @@ def prebuilt_path(api, checkout_root, *path):
       arch={'intel': 'x64'}[api.platform.arch],
   ))
   return checkout_root.join('prebuilt', *path)
+
+
+def match_special_failure(output, test_output=False):
+  """Check the given string for known special failure patterns.
+    Args:
+      output (str): the output to search.
+      test_output (bool): whether the output is that from a test, in which case
+        specific failure modes are excluded, as they may result from an
+        intentional assertion or death test case.
+
+    Returns:
+      None or a string that can be used in `failure_reason`.
+    """
+  failure_strings = SPECIAL_FAILURE_LOG_STRINGS
+  if test_output:
+    failure_strings = filter(
+        lambda s: s not in SPECIAL_FAILURE_LOG_STRINGS_POSSIBLY_FOUND_IN_TESTS,
+        failure_strings)
+
+  for s in failure_strings:
+    if s in output:
+      return s
+  for regex in SPECIAL_FAILURE_LOG_PATTERNS:  # pragma: nocover
+    match = regex.search(output)
+    if match:
+      return match.group(0)
+  return None
 
 
 class Task(swarming_retry_api.TriggeredTask):
@@ -258,8 +298,7 @@ class Task(swarming_retry_api.TriggeredTask):
 
       # A kernel panic may be present in the logs even if the task timed
       # out, so check for that first.
-      special_failure = self._api.testing.match_special_failure(
-          result.output, test_output=True)
+      special_failure = match_special_failure(result.output, test_output=True)
       if special_failure is not None:
         attempt.failure_reason = special_failure
 

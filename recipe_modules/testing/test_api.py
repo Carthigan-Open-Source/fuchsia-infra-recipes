@@ -134,15 +134,6 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
 
     return sum(launch_step_data, collect_step_data)
 
-  # pylint: disable=unused-argument
-  def task_retry_log_data(self, iteration, task_name, log_name, log_contents):
-    return self.step_data(
-        'launch/collect.{iteration}.process results.{task_name}.'
-        'read {log_name}'.format(**locals()),
-        self.m.file.read_text(log_contents))
-
-  # pylint: enable=unused-argument
-
   def test_step_data(
       self,
       base_name=None,

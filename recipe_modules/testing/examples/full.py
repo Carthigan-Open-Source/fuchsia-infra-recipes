@@ -167,8 +167,33 @@ def GenTests(api):
         'read images', api.build.mock_image_manifest())
 
   # Test cases for deprecated testing functions.
-  # TODO(garymm): Find a way to remove test.
   yield test('deprecated')
+
+  yield test(
+      'rerun_deprecated',
+      expect_failure=True,
+      properties={
+          'test_in_shards': False,
+          'rerun_budget_secs': 100,
+      },
+      steps=[
+          api.testing.task_retry_step_data(
+              [
+                  api.swarming.task_result(
+                      id='0',
+                      name='all tests',
+                      outputs=['output.fs'],
+                  ),
+              ],
+              iteration=0,
+          ),
+          api.testing.test_step_data(
+              iteration=0, failure=True, shard_name='all tests'),
+      ]
+  ) + (
+      # One less than rerun_budget_secs. Should result in the
+      # testing task being run exactly once.
+      api.time.step(99))
 
   # Test cases for testing in shards.
 
@@ -221,66 +246,6 @@ def GenTests(api):
               ),
           ],
                                            iteration=0),
-      ],
-  )
-
-  yield test(
-      'sharded_kernel_panic',
-      expect_failure=True,  # Failure step injected below.
-      properties={'test_in_shards': True},
-      steps=[
-          api.testsharder.execute(
-              'load test shards',
-              shards=[
-                  api.testsharder.shard(
-                      name='Vim2',
-                      tests=[api.testsharder.test('test', os='linux')],
-                      dimensions=dict(device_type='Khadas Vim2 Max'),
-                  ),
-              ]),
-          test_task_data('Vim2'),
-          api.testing.task_retry_step_data([
-              api.swarming.task_result(
-                  id='1',
-                  name='Vim2',
-                  outputs=test_task_outputs,
-                  output='ZIRCON KERNEL PANIC',
-              ),
-          ],
-                                           iteration=0),
-      ],
-  )
-
-  yield test(
-      'sharded_failure_string',
-      expect_failure=True,  # Failure step injected below.
-      properties={'test_in_shards': True},
-      steps=[
-          api.testsharder.execute(
-              'load test shards',
-              shards=[
-                  api.testsharder.shard(
-                      name='Vim2',
-                      tests=[api.testsharder.test('test', os='linux')],
-                      dimensions=dict(device_type='Khadas Vim2 Max'),
-                  ),
-              ]),
-          test_task_data('Vim2'),
-          api.testing.task_retry_step_data(
-              task_results=[
-                  api.swarming.task_result(
-                      id='1',
-                      name='Vim2',
-                      outputs=test_task_outputs,
-                  ),
-              ],
-              iteration=0,
-          ),
-          api.testing.task_retry_log_data(
-              iteration=0,
-              task_name='Vim2',
-              log_name=api.testing_requests.SYSLOG_NAME,
-              log_contents='ASSERT FAILED'),
       ],
   )
 
@@ -472,32 +437,6 @@ def GenTests(api):
           ),
           api.testing.test_step_data(
               shard_name='fuchsia-0000', iteration=0, failure=True),
-      ]
-  ) + (
-      # One less than rerun_budget_secs. Should result in the
-      # testing task being run exactly once.
-      api.time.step(99))
-
-  yield test(
-      'rerun_deprecated',
-      expect_failure=True,
-      properties={
-          'test_in_shards': False,
-          'rerun_budget_secs': 100,
-      },
-      steps=[
-          api.testing.task_retry_step_data(
-              [
-                  api.swarming.task_result(
-                      id='0',
-                      name='all tests',
-                      outputs=['output.fs'],
-                  ),
-              ],
-              iteration=0,
-          ),
-          api.testing.test_step_data(
-              iteration=0, failure=True, shard_name='all tests'),
       ]
   ) + (
       # One less than rerun_budget_secs. Should result in the

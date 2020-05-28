@@ -1747,13 +1747,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "launch/collect.0.process results.multiplied:fuchsia-0000.check log infra_and_test_std_and_klog.txt",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
     "cmd": [
       "[START_DIR]/out/default/linux_x64/symbolize",
       "-llvm-symbolizer-restart-interval",
@@ -1775,13 +1768,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "launch/collect.0.process results.multiplied:fuchsia-0000.check log syslog.txt",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
     "cmd": [
       "[START_DIR]/out/default/linux_x64/symbolize",
       "-llvm-symbolizer-restart-interval",
@@ -1798,13 +1784,6 @@
     "infra_step": true,
     "name": "launch/collect.0.process results.multiplied:fuchsia-0000.symbolize serial_log.txt",
     "stdin": "extra log contents",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.0.process results.multiplied:fuchsia-0000.check log serial_log.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]

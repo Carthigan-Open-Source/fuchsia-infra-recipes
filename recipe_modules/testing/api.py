@@ -22,15 +22,6 @@ TEST_SUMMARY_JSON = 'summary.json'
 # What to name the file that contains the swarming task output.
 TEST_TASK_OUTPUT_FILE = 'infra_and_test_std_and_klog.txt'
 
-SPECIAL_FAILURE_LOG_STRINGS = ('ZIRCON KERNEL PANIC', 'ZIRCON KERNEL OOPS',
-                               'DEVICE SUSPEND TIMED OUT', 'ASSERT FAILED')
-SPECIAL_FAILURE_LOG_STRINGS_POSSIBLY_FOUND_IN_TESTS = (
-    'DEVICE SUSPEND TIMED OUT', 'ASSERT FAILED')
-SPECIAL_FAILURE_LOG_PATTERNS = (re.compile(r'ERROR: [A-Za-z]+Sanitizer'),)
-# These files may contain the output of tests, and thus
-# SPECIAL_FAILURE_LOG_STRINGS_POSSIBLY_FOUND_IN_TESTS applies.
-LOG_FILES_WITH_TEST_OUTPUT = (TEST_TASK_OUTPUT_FILE,
-                              testing_requests_api.SERIAL_LOG_NAME)
 # Flag names from
 # https://fuchsia.googlesource.com/fuchsia/+/master/tools/testing/tefmocheck/cmd/main.go
 LOG_NAME_TO_TEFMOCHECK_FLAG = {
@@ -303,15 +294,6 @@ class Task(swarming_retry_api.TriggeredTask):
           self._api.file.write_raw(
               'write %s' % log.name, log.path, log.data, include_log=False)
       self._api.path.mock_add_paths(log.path)
-      with self._api.step.nest('check log %s' % log.name) as presentation:
-        special_failure = self._api.testing.match_special_failure(
-            attempt.logs[log.name],
-            test_output=(log.name in LOG_FILES_WITH_TEST_OUTPUT))
-        if special_failure:
-          presentation.status = self._api.step.FAILURE
-          presentation.step_summary_text = 'found "%s"' % special_failure
-          attempt.failure_reason = ('found "%s" in %s' %
-                                    (special_failure, log.name))
 
     if not attempt.failure_reason and not result.success:
       # If the task is in an unknown state or completed, but the executed command returned
@@ -633,29 +615,3 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
   def raise_failures(self):
     if self._swarming_retry_tasks:
       self.m.swarming_retry.raise_failures(self._swarming_retry_tasks)
-
-  def match_special_failure(self, output, test_output=False):
-    """Check the given string for known special failure patterns.
-    Args:
-      output (str): the output to search.
-      test_output (bool): whether the output is that from a test, in which case
-        specific failure modes are excluded, as they may result from an
-        intentional assertion or death test case.
-
-    Returns:
-      None or a string that can be used in `failure_reason`.
-    """
-    failure_strings = SPECIAL_FAILURE_LOG_STRINGS
-    if test_output:
-      failure_strings = filter(
-          lambda s: s not in
-          SPECIAL_FAILURE_LOG_STRINGS_POSSIBLY_FOUND_IN_TESTS, failure_strings)
-
-    for s in failure_strings:
-      if s in output:
-        return s
-    for regex in SPECIAL_FAILURE_LOG_PATTERNS:  # pragma: nocover
-      match = regex.search(output)
-      if match:
-        return match.group(0)
-    return None
