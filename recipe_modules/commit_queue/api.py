@@ -32,9 +32,7 @@ class CommitQueueApi(recipe_api.RecipeApi):
           step_name='get',
           headers={'Authorization': 'Bearer {}'.format(token)})
 
-      step = self.m.step('response', None)
       text = base64.b64decode(response.output['content'])
-      step.presentation.logs['decoded'] = [text]
       self._cfg = config_pb2.Config()
       textpb.Parse(text, self._cfg)
 
