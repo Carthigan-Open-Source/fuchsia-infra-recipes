@@ -54,12 +54,19 @@
   },
   {
     "cmd": [
-      "do",
-      "foo",
-      "--with",
-      "[CACHE]/macos_sdk/XCode.app"
+      "gn",
+      "gen",
+      "out/Release"
     ],
-    "name": "foo"
+    "name": "gn"
+  },
+  {
+    "cmd": [
+      "ninja",
+      "-C",
+      "out/Release"
+    ],
+    "name": "ninja"
   },
   {
     "cmd": [
