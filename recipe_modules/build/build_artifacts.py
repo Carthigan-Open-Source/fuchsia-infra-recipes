@@ -77,11 +77,17 @@ class TestOrchestrationInputs(object):
   @classmethod
   def from_build_results(cls, build_results, task_requests):
     return cls(
-        build_results.tool('covargs'), build_results.tool('llvm-cov'),
-        build_results.tool('llvm-profdata'), build_results.llvm_symbolizer,
-        build_results.minfs, build_results.tool('perfcompare'),
-        build_results.tool('symbolize'), task_requests,
-        build_results.tool('tefmocheck'))
+        build_results.tool('covargs'),
+        build_results.tool('llvm-cov'),
+        build_results.tool('llvm-profdata'),
+        build_results.llvm_symbolizer,
+        build_results.minfs,
+        build_results.tool('perfcompare'),
+        build_results.tool('symbolize'),
+        task_requests,
+        # tefmocheck tool is run by the fuchsia/fuchsia recipe, which always
+        # runs on Linux, even if this code is running on another OS.
+        build_results.tool('tefmocheck', os='linux'))
 
   @classmethod
   def download(cls, api, isolated_hash):
@@ -222,7 +228,9 @@ class TestOrchestrationInputs(object):
           linkname=root.join(layout.task_requests),
           target=inputs._task_requests_file,
       )
-      symlink_tree.register_link(
-          linkname=root.join(layout.tefmocheck),
-          target=inputs.tefmocheck,
-      )
+      # TODO(fxbug.dev/52175): Remove condition.
+      if inputs.tefmocheck:
+        symlink_tree.register_link(
+            linkname=root.join(layout.tefmocheck),
+            target=inputs.tefmocheck,
+        )

@@ -327,20 +327,23 @@ class Task(swarming_retry_api.TriggeredTask):
     # We can't call tefmocheck if the build happened on a mac because
     # this recipe runs on Linux and the build system can't cross-compile.
     # TODO(fxbug.dev/52175): Fix and get rid of this logic.
-    file_output = self._api.step(
-        'file tefmocheck',
-        [
-            'file',
-            # fail on errors
-            '-E',
-            # omit file name in output
-            '--brief',
-            self._tefmocheck
-        ],
-        stdout=self._api.raw_io.output(),
-        step_test_data=lambda: self._api.raw_io.test_api.stream_output(
-            'ELF 64-bit LSB executable')).stdout
-    can_run_tefmocheck = file_output.startswith('ELF')
+    can_run_tefmocheck = False
+    self._api.path.mock_add_paths(self._tefmocheck)
+    if self._api.path.exists(self._tefmocheck):
+      file_output = self._api.step(
+          'file tefmocheck',
+          [
+              'file',
+              # fail on errors
+              '-E',
+              # omit file name in output
+              '--brief',
+              self._tefmocheck
+          ],
+          stdout=self._api.raw_io.output(),
+          step_test_data=lambda: self._api.raw_io.test_api.stream_output(
+              'ELF 64-bit LSB executable')).stdout
+      can_run_tefmocheck = file_output.startswith('ELF')
     if can_run_tefmocheck:
       summary_bytes = self._api.step(
           'tefmocheck', tefmocheck_cmd, stdout=self._api.raw_io.output()).stdout
