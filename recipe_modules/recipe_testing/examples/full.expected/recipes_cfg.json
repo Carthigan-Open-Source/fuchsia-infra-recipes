@@ -60,14 +60,7 @@
   },
   {
     "cmd": [],
-    "name": "all_tryjobs",
-    "~followup_annotations": [
-      "@@@STEP_LOG_END@tryjobs@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "normalized_tryjobs",
+    "name": "all tryjobs",
     "~followup_annotations": [
       "@@@STEP_LOG_END@tryjobs@@@"
     ]

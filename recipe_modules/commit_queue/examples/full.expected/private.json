@@ -37,7 +37,7 @@
   },
   {
     "cmd": [],
-    "name": "all_tryjobs",
+    "name": "all tryjobs",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@tryjobs@fuchsia/try/secret-tryjob@@@",
       "@@@STEP_LOG_END@tryjobs@@@"
@@ -45,7 +45,7 @@
   },
   {
     "cmd": [],
-    "name": "all_tryjobs (2)",
+    "name": "all tryjobs (2)",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@tryjobs@fuchsia/try/secret-tryjob@@@",
       "@@@STEP_LOG_END@tryjobs@@@"

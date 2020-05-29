@@ -43,7 +43,7 @@ class CommitQueueApi(recipe_api.RecipeApi):
                   include_private=False):
     self._load(project)
 
-    res = set()
+    builders = set()
     if self._cfg:
       for group in self._cfg.config_groups:
         for builder in group.verifiers.tryjob.builders:
@@ -57,8 +57,9 @@ class CommitQueueApi(recipe_api.RecipeApi):
           if not include_experimental and builder.experiment_percentage:
             continue
 
-          res.add(builder.name)
+          builders.add(builder.name)
 
-    step = self.m.step('all_tryjobs', None)
-    step.presentation.logs['tryjobs'] = sorted(res)
-    return res
+    builders = sorted(builders)
+    step = self.m.step('all tryjobs', None)
+    step.presentation.logs['tryjobs'] = builders
+    return builders

@@ -256,14 +256,11 @@ class RecipeTestingApi(recipe_api.RecipeApi):
     if self._recipe_depth >= 2:
       raise self.m.step.InfraFailure('recursion limit reached')
 
-    builders = sorted(
-        self.m.commit_queue.all_tryjobs(
-            project=self.project,
-            include_public=include_public,
-            include_private=include_private,
-        ))
-    step = self.m.step('normalized_tryjobs', None)
-    step.presentation.logs['tryjobs'] = builders
+    builders = self.m.commit_queue.all_tryjobs(
+        project=self.project,
+        include_public=include_public,
+        include_private=include_private,
+    )
 
     affected_recipes = self._get_affected_recipes(recipes_path=recipes_path)
 
