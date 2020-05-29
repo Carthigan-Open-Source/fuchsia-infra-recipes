@@ -612,6 +612,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         target=build_spec.target,
         build_type=build_spec.build_type,
         packages=build_spec.packages,
+        cache_packages=build_spec.cache_packages,
         universe_packages=build_spec.universe_packages,
         variants=build_spec.variants,
         gn_args=build_spec.gn_args,
@@ -633,6 +634,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                    target,
                    build_type,
                    packages,
+                   cache_packages=(),
                    universe_packages=(),
                    variants=(),
                    gn_args=(),
@@ -653,11 +655,13 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       checkout (CheckoutResult): The Fuchsia checkout result.
       target (str): The build target, see TARGETS for allowed targets.
       build_type (str): One of the build types in BUILD_TYPES
-      packages (sequence[str]): A sequence of packages to pass to GN to build
+      packages (sequence[str]): A sequence of packages to pass to GN to build.
+      cache_packages (sequence[str]): A sequence of packages to pass to GN
+        to build and add to the set of 'cache' packages.
       universe_packages (sequence[str]): A sequence of packages to pass to GN
-        to build and add to the set of 'universe" packages
+        to build and add to the set of 'universe' packages,
       variants (sequence[str]): A sequence of build variant selectors to pass
-        to GN in `select_variant`
+        to GN in `select_variant`.
       gn_args (sequence[str]): Additional arguments to pass to GN
       ninja_targets (sequence[str]): Additional target args to pass to ninja
       sdk_id (str): If specified, set sdk_id in GN.
@@ -702,6 +706,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           build_type=build_type,
           target=target,
           packages=packages,
+          cache_packages=cache_packages,
           universe_packages=universe_packages,
           variants=variants,
           gn_args=gn_args,
@@ -767,6 +772,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           product,
           board=None,
           packages=(),
+          cache_packages=(),
           universe_packages=(),
           variants=(),
           args=(),
@@ -782,8 +788,10 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       product (str): A product to pass to GN to build.
       board (str or None): A board to pass to GN to build.
       packages (sequence[str]): A sequence of packages to pass to GN to build.
+      cache_packages (sequence[str]): A sequence of packages to pass to GN
+        to build and add to the set of 'cache' packages.
       universe_packages (sequence[str]): A sequence of packages to pass to GN
-        to build and add to the set of 'universe" packages.
+        to build and add to the set of 'universe' packages.
       variants (sequence[str]): A sequence of build variant selectors to pass
         to GN in `select_variant`.
       gn_args (sequence[str]): Additional arguments to pass to GN.
@@ -828,6 +836,15 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
       args.append(base_package_labels_format %
                   ','.join('"%s"' % pkg for pkg in packages))
+
+    if cache_packages:
+      cache_package_labels_format = 'cache_package_labels=[%s]'
+      # if product is set, append to cache_package_labels.
+      if product:
+        cache_package_labels_format = 'cache_package_labels+=[%s]'
+
+      args.append(cache_package_labels_format %
+                  ','.join('"%s"' % pkg for pkg in cache_packages))
 
     if universe_packages:
       universe_package_labels_format = 'universe_package_labels=[%s]'
@@ -1000,10 +1017,10 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                           jobs, self.m.buildbucket.build.id, gcs_bucket)
 
   def _with_options(self, checkout_root, fuchsia_build_dir, build_type, target,
-                    packages, universe_packages, variants, gn_args,
-                    ninja_targets, board, product, collect_build_metrics,
-                    build_host_tests, build_images, archives_to_build,
-                    gcs_bucket, pave):
+                    packages, cache_packages, universe_packages, variants,
+                    gn_args, ninja_targets, board, product,
+                    collect_build_metrics, build_host_tests, build_images,
+                    archives_to_build, gcs_bucket, pave):
     with self.m.step.nest('build fuchsia'):
       gn_results = self.gen(
           checkout_root=checkout_root,
@@ -1011,6 +1028,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           target=target,
           build_type=build_type,
           packages=packages,
+          cache_packages=cache_packages,
           universe_packages=universe_packages,
           variants=variants,
           args=gn_args,

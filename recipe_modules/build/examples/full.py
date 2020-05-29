@@ -44,6 +44,11 @@ PROPERTIES = {
             kind=Enum(*BUILD_TYPES), help='The build type', default='debug'),
     'packages':
         Property(kind=List(basestring), help='Packages to build', default=[]),
+    'cache_packages':
+        Property(
+            kind=List(basestring),
+            help='Packages to build and add to the cache set',
+            default=[]),
     'universe_packages':
         Property(
             kind=List(basestring),
@@ -111,10 +116,10 @@ PROPERTIES = {
 }
 
 
-def RunSteps(api, target, build_type, packages, universe_packages, variants,
-             gn_args, ninja_targets, board, product, gcs_bucket,
-             release_version, extract_artifacts, exclude_images, sdk_id,
-             include_archives, pave):
+def RunSteps(api, target, build_type, packages, cache_packages,
+             universe_packages, variants, gn_args, ninja_targets, board,
+             product, gcs_bucket, release_version, extract_artifacts,
+             exclude_images, sdk_id, include_archives, pave):
   checkout = api.checkout.CheckoutResults(
       api=api,
       root_dir=api.path['start_dir'],
@@ -127,6 +132,7 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
       target=target,
       build_type=build_type,
       packages=packages,
+      cache_packages=cache_packages,
       universe_packages=universe_packages,
       variants=variants,
       gn_args=gn_args,
@@ -158,6 +164,7 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
       board=board,
       product=product,
       packages=packages,
+      cache_packages=cache_packages,
       universe_packages=universe_packages,
       variants=variants,
       args=gn_args,
@@ -335,8 +342,10 @@ def GenTests(api):
           ))
 
   yield api.build.test(
-      'product_with_universe_packages',
-      properties=dict(universe_packages=['//packages:default'],),
+      'product_with_cache_and_universe_packages',
+      properties=dict(
+          cache_packages=['//packages:cache'],
+          universe_packages=['//packages:default']),
   )
 
   # Test case for generating build traces and bloaty analysis

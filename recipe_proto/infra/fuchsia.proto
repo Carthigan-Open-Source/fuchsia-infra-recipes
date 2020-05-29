@@ -152,6 +152,9 @@ message Fuchsia {
 
     // Whether to sign the artifacts.
     bool sign_artifacts = 22;
+
+    // Packages to build and add to the cache set
+    repeated string cache_packages = 23;
   }
 
   // Describes how to test Fuchsia.
