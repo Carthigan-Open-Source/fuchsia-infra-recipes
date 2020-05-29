@@ -359,23 +359,12 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "configure builds"
-  },
-  {
-    "cmd": [],
-    "name": "configure builds.fuchsia/try/recipes",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
     "cmd": [
       "[CACHE]/led/led",
       "edit-recipe-bundle"
     ],
     "cwd": "[START_DIR]/recipe_path",
-    "name": "configure builds.fuchsia/try/recipes.led edit-recipe-bundle",
+    "name": "get builders.fuchsia/try/recipes.led edit-recipe-bundle",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@json.output (invalid)@@@",

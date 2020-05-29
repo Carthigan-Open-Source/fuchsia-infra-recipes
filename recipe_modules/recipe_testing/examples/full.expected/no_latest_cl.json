@@ -417,6 +417,21 @@
     ]
   },
   {
+    "cmd": [
+      "[CACHE]/led/led",
+      "edit-recipe-bundle"
+    ],
+    "cwd": "[START_DIR]/recipe_path",
+    "name": "get builders.fuchsia/try/fuchsia-arm64-debug.led edit-recipe-bundle",
+    "stdin": "{\"bb_id\": 37, \"buildbucket\": {\"bbagent_args\": {\"build\": {\"builder\": {\"bucket\": \"ci\", \"builder\": \"builder\", \"project\": \"project\"}, \"createTime\": \"2018-05-25T23:50:17Z\", \"createdBy\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \"id\": \"8945511751514863184\", \"infra\": {\"resultdb\": {\"invocation\": \"invocations/build:8945511751514863184\"}, \"swarming\": {\"priority\": 34500}}, \"input\": {\"gitilesCommit\": {\"host\": \"chromium.googlesource.com\", \"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \"project\": \"project\", \"ref\": \"refs/heads/master\"}}}}}, \"name\": \"recipes-cq:fuchsia/try/fuchsia-arm64-debug\", \"recipe\": \"fuchsia\"}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@json.output (invalid)@@@",
+      "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
+      "@@@STEP_LOG_END@json.output (exception)@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "get builders.fuchsia/try/fuchsia-x64-debug",
     "~followup_annotations": [
@@ -549,45 +564,12 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "configure builds"
-  },
-  {
-    "cmd": [],
-    "name": "configure builds.fuchsia/try/fuchsia-arm64-debug",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
     "cmd": [
       "[CACHE]/led/led",
       "edit-recipe-bundle"
     ],
     "cwd": "[START_DIR]/recipe_path",
-    "name": "configure builds.fuchsia/try/fuchsia-arm64-debug.led edit-recipe-bundle",
-    "stdin": "{\"bb_id\": 37, \"buildbucket\": {\"bbagent_args\": {\"build\": {\"builder\": {\"bucket\": \"ci\", \"builder\": \"builder\", \"project\": \"project\"}, \"createTime\": \"2018-05-25T23:50:17Z\", \"createdBy\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \"id\": \"8945511751514863184\", \"infra\": {\"resultdb\": {\"invocation\": \"invocations/build:8945511751514863184\"}, \"swarming\": {\"priority\": 34500}}, \"input\": {\"gitilesCommit\": {\"host\": \"chromium.googlesource.com\", \"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \"project\": \"project\", \"ref\": \"refs/heads/master\"}}}}}, \"name\": \"recipes-cq:fuchsia/try/fuchsia-arm64-debug\", \"recipe\": \"fuchsia\"}",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_END@json.output (invalid)@@@",
-      "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
-      "@@@STEP_LOG_END@json.output (exception)@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "configure builds.fuchsia/try/fuchsia-x64-debug",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CACHE]/led/led",
-      "edit-recipe-bundle"
-    ],
-    "cwd": "[START_DIR]/recipe_path",
-    "name": "configure builds.fuchsia/try/fuchsia-x64-debug.led edit-recipe-bundle",
+    "name": "get builders.fuchsia/try/fuchsia-x64-debug.led edit-recipe-bundle",
     "stdin": "{\"bb_id\": 37, \"buildbucket\": {\"bbagent_args\": {\"build\": {\"builder\": {\"bucket\": \"ci\", \"builder\": \"builder\", \"project\": \"project\"}, \"createTime\": \"2018-05-25T23:50:17Z\", \"createdBy\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \"id\": \"8945511751514863184\", \"infra\": {\"resultdb\": {\"invocation\": \"invocations/build:8945511751514863184\"}, \"swarming\": {\"priority\": 34500}}, \"input\": {\"gitilesCommit\": {\"host\": \"chromium.googlesource.com\", \"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \"project\": \"project\", \"ref\": \"refs/heads/master\"}}}}}, \"name\": \"recipes-cq:fuchsia/try/fuchsia-x64-debug\", \"recipe\": \"fuchsia\"}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",

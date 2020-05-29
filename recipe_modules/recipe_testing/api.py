@@ -278,7 +278,9 @@ class RecipeTestingApi(recipe_api.RecipeApi):
             assert recipe
             if recipe in affected_recipes:
               parent_step.step_summary_text = 'SELECTED'
-              builds.append(self._create_led_build(orig_build, selftest_cl))
+              build = self._create_led_build(orig_build, selftest_cl)
+              build.include_recipe_bundle()
+              builds.append(build)
             else:
               parent_step.step_summary_text = 'skipped'
             parent_step.logs['recipe_used'] = recipe
@@ -287,12 +289,5 @@ class RecipeTestingApi(recipe_api.RecipeApi):
 
     if not builds:
       return
-
-    # Configure child builds.
-    with self.m.step.nest('configure builds') as nest:
-      for build in builds:
-        with self.m.step.nest(build.name) as parent_step:
-          with self.m.context(cwd=recipes_path):
-            build.include_recipe_bundle()
 
     self.m.swarming_retry.run_and_present_tasks(builds)
