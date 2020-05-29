@@ -249,3 +249,28 @@ class GerritApi(recipe_api.RecipeApi):
         input_json=input_json,
         test_data=test_data,
     )
+
+  def change_query(self, name, query_params, test_data=None):
+    """Searches for changes.
+
+    Returns a list of matched changes (or None if no changes were matched).
+    See the Gerrit documentation for supported query params:
+
+    Args:
+      name (str): The name of the step.
+      query_params (dict): The parameters to use for the search, e.g.
+        {'status': 'open'}. See the Gerrit docs for supported parameters:
+        https://gerrit-review.googlesource.com/Documentation/user-search.html#_search_operators
+      test_data (recipe_test_api.StepTestData): Test JSON output data for this step.
+
+    Returns:
+      A `StepData` with the search results in its `json.output`.
+    """
+    query_string = '+'.join(':'.join(item) for item in query_params.items())
+    input_json = {'params': {'q': query_string}}
+    return self(
+        name=name,
+        subcmd='change-query',
+        input_json=input_json,
+        test_data=test_data,
+    )

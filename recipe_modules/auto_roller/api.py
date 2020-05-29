@@ -170,14 +170,16 @@ class AutoRollerApi(recipe_api.RecipeApi):
       step_result.presentation.logs['stdout'] = step_result.stdout.split('\n')
     return bool(step_result.stdout.strip())
 
-  def _create_and_push_change(self,
-                              gerrit_project,
-                              repo_dir,
-                              commit_message,
-                              commit_untracked,
-                              labels,
-                              author_override=None,
-                              upstream_ref=UPSTREAM_REF):
+  def _create_gerrit_change(
+      self,
+      gerrit_project,
+      repo_dir,
+      commit_message,
+      commit_untracked,
+      labels,
+      author_override=None,
+      upstream_ref=UPSTREAM_REF,
+  ):
     """Creates a Gerrit change containing modified files under repo_dir.
 
     Returns the full (unique) Gerrit change ID for the newly created change.
@@ -235,46 +237,35 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
       change_id = 'I%s' % hash_step.stdout.strip()
 
-      # Update message with a Change-Id line and push the roll.
-      updated_message = commit_message + ('\nChange-Id: %s\n' % change_id)
+      # Check to see if there's an existing identical roll CL that the roller
+      # abandoned (probably because it failed in CQ).
+      identical_changes = self.m.gerrit.change_query(
+          'check for identical roll',
+          {
+              'change': change_id
+          },
+          # The Gerrit API returns null if no changes are found.
+          test_data=self.m.json.test_api.output(None),
+      ).json.output
+      if identical_changes:
+        # There's something weird going on if there's more than one identical
+        # change or the change has not been abandoned, so we should just exit.
+        assert len(identical_changes) == 1, '%d != 1' % len(identical_changes)
+        status = identical_changes[0]['status']
+        assert status == 'ABANDONED', '%s != ABANDONED' % status
 
-      self.m.git.commit(
-          message=updated_message,
-          author_override=author_override,
-          all_tracked=True,
-      )
-
-      # Apply labels at push time rather than using `api.gerrit.set_review()`
-      # to apply them post-push in order to avoid extra Gerrit API requests as
-      # well as a possible race condition when applying labels to a very
-      # recently pushed change. See
-      # https://gerrit-review.googlesource.com/Documentation/user-upload.html#review_labels.
-      gerrit_options = []
-      for label, score in labels.items():
-        if score != 0:
-          # Label push options look like "l=Commit-Queue+2".
-          gerrit_options.append('l=%s%+d' % (label, score))
-
-      push_ref = 'HEAD:refs/for/%s' % upstream_ref
-      if gerrit_options:
-        push_ref += '%' + ','.join(gerrit_options)
-      # Gerrit sometimes rejects pushes with spurious "found private key"
-      # errors, so we disable key checking.
-      push_step = self.m.git.push(
-          push_ref, options=['nokeycheck'], ok_ret='any')
-
-      push_failed = (push_step.retcode != 0)
-      if push_failed:
-        # This is probably a change ID collision - there's already an identical
-        # older CL that failed CQ and got abandoned by the roller, so revive it
-        # and try CQ again rather than creating a new CL.
-        push_step.presentation.step_summary_text = 'rejected by gerrit'
-        push_step.presentation.step_text = (
-            '\nchange is identical to a previous roll that was abandoned.')
+        # The push command itself sets the Code-Review and Commit-Queue labels,
+        # so if we don't push then we'll need to go through the Gerrit API to
+        # make sure the labels are still set after the change has been
+        # restored.
         link_step = self.m.gerrit.restore_change(
             'restore previous roll attempt', change_id)
+        link_step.presentation.step_text = (
+            '\nfound a previous identical roll that was abandoned.')
+        self.m.gerrit.set_review('set labels', change_id, labels=labels)
       else:
-        link_step = push_step
+        link_step = self._commit_and_push(commit_message, change_id, labels,
+                                          author_override, upstream_ref)
 
       change = GerritChange(
           project=gerrit_project,
@@ -282,15 +273,33 @@ class AutoRollerApi(recipe_api.RecipeApi):
           id=change_id,
           host=self.m.gerrit.host)
       link_step.presentation.links[GERRIT_LINK_NAME] = change.url
-
-      if push_failed:
-        # The push command itself sets the Code-Review and Commit-Queue labels,
-        # so if the push fails then we'll need to go through the Gerrit API to
-        # make sure the labels are still set after the change has been
-        # restored.
-        self.m.gerrit.set_review('set labels', change_id, labels=labels)
-
       return change
+
+  def _commit_and_push(self, commit_message, change_id, labels, author_override,
+                       upstream_ref):
+    self.m.git.commit(
+        message=commit_message + ('\nChange-Id: %s\n' % change_id),
+        author_override=author_override,
+        all_tracked=True,
+    )
+
+    # Apply labels at push time rather than using `api.gerrit.set_review()`
+    # to apply them post-push in order to avoid extra Gerrit API requests as
+    # well as a possible race condition when applying labels to a very
+    # recently pushed change. See
+    # https://gerrit-review.googlesource.com/Documentation/user-upload.html#review_labels.
+    gerrit_options = []
+    for label, score in labels.items():
+      if score != 0:
+        # Label push options look like "l=Commit-Queue+2".
+        gerrit_options.append('l=%s%+d' % (label, score))
+
+    push_ref = 'HEAD:refs/for/%s' % upstream_ref
+    if gerrit_options:
+      push_ref += '%' + ','.join(gerrit_options)
+    # Gerrit sometimes rejects pushes with spurious "found private key"
+    # errors, so we disable key checking.
+    return self.m.git.push(push_ref, options=['nokeycheck'])
 
   def _is_cq_complete(self, iteration, change, dry_run):
     with self.m.context(infra_steps=True):
@@ -451,7 +460,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
     # Create the change both locally and remotely and push, applying the
     # specified labels (which will trigger CQ if the Commit-Queue label is
     # set).
-    change = self._create_and_push_change(
+    change = self._create_gerrit_change(
         gerrit_project=gerrit_project,
         repo_dir=repo_dir,
         commit_message=commit_message,

@@ -40,6 +40,11 @@ def RunSteps(api):
       query_params=['CURRENT_REVISION', 'DOWNLOAD_COMMANDS'],
   )
 
+  api.gerrit.change_query('search for change', {
+      'change': change_id,
+      'status': 'open'
+  })
+
   # Set review.
   api.gerrit.set_review(
       '-1',

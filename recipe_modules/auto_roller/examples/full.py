@@ -300,8 +300,19 @@ def GenTests(api):
     + api.properties(
         project='integration',
         remote='https://fuchsia.googlesource.com/integration')
-    + api.step_data('git push', retcode=1)
+    + api.step_data(
+        'check for identical roll',
+        api.json.output([
+            {'change_id': 'Iabc', 'status': 'ABANDONED'},
+        ]))
     + api.auto_roller.success()
     + mock_manifest_data
     + mock_log_data)
+
+  yield (
+    api.status_check.test('fuchsia_failed_push', status='failure')
+    + api.properties(
+        project='integration',
+        remote='https://fuchsia.googlesource.com/integration')
+    + api.step_data('git push', retcode=1))
   # yapf: enable

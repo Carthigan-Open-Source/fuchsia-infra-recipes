@@ -312,41 +312,6 @@
     "name": "git hash-object"
   },
   {
-    "cmd": [
-      "git",
-      "commit",
-      "-m",
-      "hello world!\nChange-Id: Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\n",
-      "-a"
-    ],
-    "cwd": "[START_DIR]/integration",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
-    "name": "git commit"
-  },
-  {
-    "cmd": [
-      "git",
-      "push",
-      "--push-option",
-      "nokeycheck",
-      "origin",
-      "HEAD:refs/for/master%l=Commit-Queue+2,l=Code-Review+2"
-    ],
-    "cwd": "[START_DIR]/integration",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
-    "name": "git push",
-    "~followup_annotations": [
-      "@@@STEP_TEXT@<br/>change is identical to a previous roll that was abandoned.@@@",
-      "@@@STEP_SUMMARY_TEXT@rejected by gerrit@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "ensure gerrit"
   },
@@ -384,6 +349,29 @@
   {
     "cmd": [
       "[START_DIR]/cipd/gerrit/gerrit",
+      "change-query",
+      "-host",
+      "https://fuchsia-review.googlesource.com",
+      "-input",
+      "{\"params\": {\"q\": \"change:Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\"}}",
+      "-output",
+      "/path/to/tmp/json"
+    ],
+    "cwd": "[START_DIR]/integration",
+    "name": "check for identical roll",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"change_id\": \"Iabc\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"status\": \"ABANDONED\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/gerrit/gerrit",
       "restore",
       "-host",
       "https://fuchsia-review.googlesource.com",
@@ -395,10 +383,10 @@
     "cwd": "[START_DIR]/integration",
     "name": "restore previous roll attempt",
     "~followup_annotations": [
+      "@@@STEP_TEXT@<br/>found a previous identical roll that was abandoned.@@@",
       "@@@STEP_LOG_END@json.output (invalid)@@@",
       "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
-      "@@@STEP_LOG_END@json.output (exception)@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1@@@"
+      "@@@STEP_LOG_END@json.output (exception)@@@"
     ]
   },
   {
