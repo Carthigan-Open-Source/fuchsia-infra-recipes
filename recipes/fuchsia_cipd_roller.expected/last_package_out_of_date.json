@@ -580,6 +580,8 @@
     "cmd": [
       "git",
       "push",
+      "--push-option",
+      "nokeycheck",
       "origin",
       "HEAD:refs/for/master%l=Commit-Queue+2,l=Code-Review+2"
     ],

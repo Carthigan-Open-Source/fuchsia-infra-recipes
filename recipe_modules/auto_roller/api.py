@@ -249,16 +249,19 @@ class AutoRollerApi(recipe_api.RecipeApi):
       # well as a possible race condition when applying labels to a very
       # recently pushed change. See
       # https://gerrit-review.googlesource.com/Documentation/user-upload.html#review_labels.
-      push_options = []
+      gerrit_options = []
       for label, score in labels.items():
         if score != 0:
           # Label push options look like "l=Commit-Queue+2".
-          push_options.append('l=%s%+d' % (label, score))
+          gerrit_options.append('l=%s%+d' % (label, score))
 
       push_ref = 'HEAD:refs/for/%s' % upstream_ref
-      if push_options:
-        push_ref += '%' + ','.join(push_options)
-      push_step = self.m.git.push(push_ref, ok_ret='any')
+      if gerrit_options:
+        push_ref += '%' + ','.join(gerrit_options)
+      # Gerrit sometimes rejects pushes with spurious "found private key"
+      # errors, so we disable key checking.
+      push_step = self.m.git.push(
+          push_ref, options=['nokeycheck'], ok_ret='any')
 
       push_failed = (push_step.retcode != 0)
       if push_failed:

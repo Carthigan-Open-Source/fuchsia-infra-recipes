@@ -546,6 +546,8 @@
     "cmd": [
       "git",
       "push",
+      "--push-option",
+      "nokeycheck",
       "origin",
       "HEAD:refs/for/master"
     ],

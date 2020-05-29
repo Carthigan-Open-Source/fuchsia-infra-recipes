@@ -138,8 +138,8 @@ def RunSteps(api, path, branch, revision, remote, checkout_file, cache,
     # Dryrun a push.
     api.git.push('HEAD:refs/for/master', dryrun=True)
 
-    # Push it for review
-    api.git.push('HEAD:refs/for/master')
+    # Push it for review with an option
+    api.git.push('HEAD:refs/for/master', options=['nokeycheck'])
 
     # Atomically push multiple refs.
     api.git.push(['HEAD:refs/heads/master', 'refs/tags/foo'], atomic=True)
