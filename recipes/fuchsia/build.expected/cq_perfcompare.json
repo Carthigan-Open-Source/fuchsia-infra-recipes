@@ -687,10 +687,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "validate checkout"
-  },
-  {
     "cmd": [
       "[START_DIR]/cipd/jiri/jiri",
       "project",
@@ -701,14 +697,12 @@
       "/path/to/tmp/json",
       "third_party/example_repo"
     ],
-    "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
-    "name": "validate checkout.jiri project",
+    "name": "jiri project",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"branches\": [@@@",
@@ -722,20 +716,6 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
       "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "[START_DIR]/fuchsia/scripts/style/verify-fidl-libraries.py",
-      "--repo",
-      "path/to/third_party/example_repo"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "name": "validate checkout.validate FIDL namespaces",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {

@@ -107,27 +107,13 @@ def RunSteps(api, parent_id, spec_remote, spec_revision, perfcompare):
     checkout.upload_source_manifest(
         spec.artifact_gcs_bucket, namespace=upload_namespace)
 
-  # We can only derive repo from buildbucket when triggered in CI or CQ;
-  # validate the checkout then.
   repo_path = None
-  if bb_input.gerrit_changes or bb_input.gitiles_commit.project:
-    if bb_input.gerrit_changes:
-      project = bb_input.gerrit_changes[0].project
-    else:
-      project = bb_input.gitiles_commit.project
-    with api.step.nest('validate checkout'), api.context(cwd=checkout.root_dir):
-      repo_path = api.jiri.project(projects=[project]).json.output[0]['path']
-      api.python(
-          'validate FIDL namespaces',
-          checkout.root_dir.join('scripts', 'style',
-                                 'verify-fidl-libraries.py'),
-          args=['--repo', repo_path],
-      )
-
   if perfcompare:
     # Do sanity checks to catch problems before doing the build.
     assert bb_input.gerrit_changes, ('perfcompare mode is for CQ builds only,'
                                      ' not CI: no Gerrit changes found')
+    project = bb_input.gerrit_changes[0].project
+    repo_path = api.jiri.project(projects=[project]).json.output[0]['path']
     assert repo_path, ('Unable to find the path of the Git repo that'
                        ' the CL applies to for perfcompare mode')
 
