@@ -368,16 +368,38 @@
   },
   {
     "cmd": [],
-    "name": "ensure kubectl"
+    "name": "install kubectl"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/fuchsia/third_party/kubectl/version%3A1.16.1-00"
+    ],
+    "env": {
+      "CLOUDSDK_COMPUTE_REGION": "us-central",
+      "CLOUDSDK_CONTAINER_CLUSTER": "rbe-dev"
+    },
+    "infra_step": true,
+    "name": "install kubectl.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd/kubectl",
+      "[CACHE]/cipd/fuchsia/third_party/kubectl/version%3A1.16.1-00",
       "-ensure-file",
-      "fuchsia/third_party/kubectl/linux-amd64 version:1.16.1-00",
+      "fuchsia/third_party/kubectl/${platform} version:1.16.1-00",
       "-max-threads",
       "0",
       "-json-output",
@@ -388,7 +410,7 @@
       "CLOUDSDK_CONTAINER_CLUSTER": "rbe-dev"
     },
     "infra_step": true,
-    "name": "ensure kubectl.ensure_installed",
+    "name": "install kubectl.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -396,7 +418,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:1.16.1-0\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/kubectl/linux-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/kubectl/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -406,7 +428,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/kubectl/kubectl",
+      "[CACHE]/cipd/fuchsia/third_party/kubectl/version%3A1.16.1-00/kubectl",
       "apply",
       "-f",
       "[START_DIR]/config/goma/k8s/rbe-dev/goma"
@@ -419,7 +441,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/kubectl/kubectl",
+      "[CACHE]/cipd/fuchsia/third_party/kubectl/version%3A1.16.1-00/kubectl",
       "annotate",
       "serviceaccount",
       "--overwrite",
@@ -434,7 +456,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/kubectl/kubectl",
+      "[CACHE]/cipd/fuchsia/third_party/kubectl/version%3A1.16.1-00/kubectl",
       "apply",
       "-f",
       "[START_DIR]/config/goma/k8s/rbe-dev/backend-config"
@@ -447,7 +469,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/kubectl/kubectl",
+      "[CACHE]/cipd/fuchsia/third_party/kubectl/version%3A1.16.1-00/kubectl",
       "apply",
       "-f",
       "[START_DIR]/config/goma/k8s/rbe-dev/ingress"
@@ -460,7 +482,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/kubectl/kubectl",
+      "[CACHE]/cipd/fuchsia/third_party/kubectl/version%3A1.16.1-00/kubectl",
       "get",
       "secret",
       "nginx-ssl"
@@ -559,7 +581,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/kubectl/kubectl",
+      "[CACHE]/cipd/fuchsia/third_party/kubectl/version%3A1.16.1-00/kubectl",
       "create",
       "secret",
       "generic",
@@ -575,7 +597,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/kubectl/kubectl",
+      "[CACHE]/cipd/fuchsia/third_party/kubectl/version%3A1.16.1-00/kubectl",
       "rollout",
       "restart",
       "deployment",
@@ -589,7 +611,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/kubectl/kubectl",
+      "[CACHE]/cipd/fuchsia/third_party/kubectl/version%3A1.16.1-00/kubectl",
       "rollout",
       "restart",
       "deployment",
@@ -603,7 +625,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/kubectl/kubectl",
+      "[CACHE]/cipd/fuchsia/third_party/kubectl/version%3A1.16.1-00/kubectl",
       "rollout",
       "restart",
       "deployment",
@@ -617,7 +639,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/kubectl/kubectl",
+      "[CACHE]/cipd/fuchsia/third_party/kubectl/version%3A1.16.1-00/kubectl",
       "rollout",
       "restart",
       "deployment",
@@ -631,7 +653,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/kubectl/kubectl",
+      "[CACHE]/cipd/fuchsia/third_party/kubectl/version%3A1.16.1-00/kubectl",
       "rollout",
       "restart",
       "deployment",

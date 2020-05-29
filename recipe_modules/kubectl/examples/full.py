@@ -10,7 +10,6 @@ DEPS = [
 
 
 def RunSteps(api):
-  api.kubectl._ensure()
   version = api.kubectl.version
   if version:
     api.step('log version', cmd=None).presentation.step_text = version

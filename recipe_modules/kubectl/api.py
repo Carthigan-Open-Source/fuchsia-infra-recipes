@@ -13,7 +13,6 @@ class KubectlApi(recipe_api.RecipeApi):
   def __init__(self, luci_context, *args, **kwargs):
     super(KubectlApi, self).__init__(*args, **kwargs)
     self._luci_context = luci_context
-    self._kubectl_executable = None
 
   def __call__(self, *args, **kwargs):
     """Executes specified kubectl command.
@@ -23,22 +22,14 @@ class KubectlApi(recipe_api.RecipeApi):
           e.g. api.kubectl('config', 'view', step_name='view kubectl configuration').
       kwargs: arguments passed down to api.step module.
     """
-    self._ensure()
     cmd = [self._kubectl_executable]
     step_name = kwargs.pop('step_name', 'kubectl %s' % args[0])
     return self.m.step(step_name, cmd + list(args), **kwargs)
 
-  def _ensure(self):
-    if self._kubectl_executable:
-      return
-    with self.m.step.nest('ensure kubectl'):
-      with self.m.context(infra_steps=True):
-        pkgs = self.m.cipd.EnsureFile()
-        pkgs.add_package('fuchsia/third_party/kubectl/linux-amd64',
-                         KUBECTL_VERSION)
-        cipd_dir = self.m.path['start_dir'].join('cipd', 'kubectl')
-        self.m.cipd.ensure(cipd_dir, pkgs)
-        self._kubectl_executable = cipd_dir.join('kubectl')
+  @property
+  def _kubectl_executable(self):
+    return self.m.cipd.ensure_tool('fuchsia/third_party/kubectl/${platform}',
+                                   KUBECTL_VERSION)
 
   @property
   def version(self):
