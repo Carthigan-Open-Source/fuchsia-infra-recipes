@@ -434,9 +434,27 @@
   },
   {
     "cmd": [],
-    "name": "read_manifest_fuchsia.ensure jiri",
+    "name": "read_manifest_fuchsia.install jiri",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version"
+    ],
+    "infra_step": true,
+    "name": "read_manifest_fuchsia.install jiri.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -444,7 +462,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd/jiri",
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version",
       "-ensure-file",
       "fuchsia/tools/jiri/${platform} pinned-jiri-version",
       "-max-threads",
@@ -453,7 +471,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "read_manifest_fuchsia.ensure jiri.ensure_installed",
+    "name": "read_manifest_fuchsia.install jiri.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -471,7 +489,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/jiri/jiri",
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
       "manifest",
       "-vv",
       "-time",
@@ -497,7 +515,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/jiri/jiri",
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
       "edit",
       "-vv",
       "-time",
@@ -661,7 +679,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/jiri/jiri",
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
       "edit",
       "-vv",
       "-time",

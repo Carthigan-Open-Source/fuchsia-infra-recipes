@@ -21,12 +21,15 @@ class JiriApi(recipe_api.RecipeApi):
 
   def __init__(self, *args, **kwargs):
     super(JiriApi, self).__init__(*args, **kwargs)
-    self._jiri_executable = None
+    version = JIRI_VERSION
+    if self._test_data.enabled:
+      # Mock the version used by tests so that bumping the pinned version
+      # doesn't produce a massive expectation file diff.
+      version = 'pinned-jiri-version'
+    self._jiri_version = version
 
   def __call__(self, *args, **kwargs):
     """Return a jiri command step."""
-    self._ensure()
-
     subcommand = args[0]  # E.g., 'init' or 'update'
     flags = COMMON_FLAGS + list(args[1:])
 
@@ -44,23 +47,10 @@ class JiriApi(recipe_api.RecipeApi):
     with self.m.context(env=env):
       return self.m.step(name, full_cmd, **kwargs)
 
-  def _ensure(self):
-    if self._jiri_executable:
-      return
-
-    version = JIRI_VERSION
-    if self._test_data.enabled:
-      # Mock the version used by tests so that bumping the pinned version
-      # doesn't produce a massive expectation file diff.
-      version = 'pinned-jiri-version'
-
-    with self.m.step.nest('ensure jiri'):
-      with self.m.context(infra_steps=True):
-        pkgs = self.m.cipd.EnsureFile()
-        pkgs.add_package('fuchsia/tools/jiri/${platform}', version)
-        cipd_dir = self.m.path['start_dir'].join('cipd', 'jiri')
-        self.m.cipd.ensure(cipd_dir, pkgs)
-        self._jiri_executable = cipd_dir.join('jiri')
+  @property
+  def _jiri_executable(self):
+    return self.m.cipd.ensure_tool('fuchsia/tools/jiri/${platform}',
+                                   self._jiri_version)
 
   @property
   def jiri(self):
