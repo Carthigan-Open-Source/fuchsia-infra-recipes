@@ -152,7 +152,7 @@ def RunSteps(api, gcs_bucket, device_type, pave, test_in_shards,
 
   # Raise test failures
   with api.step.defer_results():
-    api.testing.raise_failures()
+    api.testing.raise_failures(testing_tasks)
     for test_results in all_results:
       test_results.raise_failures()
 

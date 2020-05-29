@@ -458,10 +458,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
   TEST_SUMMARY_JSON = TEST_SUMMARY_JSON
 
-  def __init__(self, *args, **kwargs):
-    super(FuchsiaTestApi, self).__init__(*args, **kwargs)
-    self._swarming_retry_tasks = None
-
   def task_targets_fuchsia(self, task_result):
     # Sharded tasks will have the OS environment in the task name.
     # Deprecated tasks do not have the OS in the name, but they always target
@@ -602,7 +598,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
               minfs=orchestration_inputs.minfs,
           ))
 
-    self._swarming_retry_tasks = self.m.swarming_retry.run_tasks(
+    tasks = self.m.swarming_retry.run_tasks(
         tasks=tasks,
         collect_output_dir=self.m.path.mkdtemp('swarming'),
         max_attempts=max_attempts,
@@ -611,10 +607,12 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     )
 
     if present:
-      self.m.swarming_retry.present_tasks(tasks=self._swarming_retry_tasks)
+      self.m.swarming_retry.present_tasks(tasks=tasks)
 
-    return self._swarming_retry_tasks
+    return tasks
 
-  def raise_failures(self):
-    if self._swarming_retry_tasks:
-      self.m.swarming_retry.raise_failures(self._swarming_retry_tasks)
+  def raise_failures(self, tasks):
+    """If any tasks failed, raise a corresponding StepFailure."""
+    # TODO(fxbug.dev/51923): Raise test-specific failures here instead of in
+    # FuchsiaTestResults.raise_failures().
+    self.m.swarming_retry.raise_failures(tasks)

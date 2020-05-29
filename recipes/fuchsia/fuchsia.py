@@ -231,7 +231,7 @@ def run_test_steps(api, orchestration_inputs, spec, runs_per_shard):
 
   # Raise test failures
   with api.step.defer_results():
-    api.testing.raise_failures()
+    api.testing.raise_failures(testing_tasks)
     # Only for the final attempt of each testing task, otherwise this
     # defeats the point of retries.
     for test_results in final_results:

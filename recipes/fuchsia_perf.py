@@ -225,7 +225,7 @@ def RunSteps(api, manifest, remote, target, build_type, packages, variants,
     # The task failed in such a way that we failed to retrieve test results.
     # This should raise an exception corresponding to the task failure, ending
     # the build.
-    api.testing.raise_failures()
+    api.testing.raise_failures(testing_tasks)
 
   test_results = testing_task.attempts[0].test_results
   # Upload results for all of the benchmarks that ran successfully.
