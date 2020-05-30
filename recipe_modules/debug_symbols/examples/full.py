@@ -3,16 +3,17 @@
 # found in the LICENSE file.
 
 DEPS = [
-    'fuchsia/debug_symbols',
+    "fuchsia/debug_symbols",
 ]
 
 
 def RunSteps(api):
-  api.debug_symbols.fetch_and_upload(
-      packages=['foo-debug-symbols-amd64', 'foo-debug-symbols-arm64'],
-      version='version:123',
-      gcs_paths=[('foo', ''), ('bar', 'baz')])
+    api.debug_symbols.fetch_and_upload(
+        packages=["foo-debug-symbols-amd64", "foo-debug-symbols-arm64"],
+        version="version:123",
+        gcs_paths=[("foo", ""), ("bar", "baz")],
+    )
 
 
 def GenTests(api):
-  yield api.test('basic')
+    yield api.test("basic")

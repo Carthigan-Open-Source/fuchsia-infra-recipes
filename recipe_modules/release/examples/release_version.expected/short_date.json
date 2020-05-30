@@ -16,11 +16,11 @@
       "  File \"RECIPE_REPO[recipe_engine]/recipe_engine/internal/property_invoker.py\", in _invoke_with_properties",
       "    return callable_obj(*props, **additional_args)",
       "  File \"RECIPE_REPO[fuchsia]/recipe_modules/release/examples/release_version.py\", line 22, in RunSteps",
-      "    major=major, date=date, release=release, candidate=candidate)",
+      "    major=major, date=date, release=release, candidate=candidate",
       "  File \"<attrs generated init RECIPE_MODULES.fuchsia.release.api.ReleaseVersion>\", line 8, in __init__",
       "    __attr_validator_date(self, __attr_date, self.date)",
-      "  File \"RECIPE_REPO[fuchsia]/recipe_modules/release/api.py\", line 29, in validator",
-      "    value, pattern)",
+      "  File \"RECIPE_REPO[fuchsia]/recipe_modules/release/api.py\", line 31, in validator",
+      "    pattern,",
       "AssertionError: 'date' value 2019 does not match regex '[0-9]{8}'"
     ]
   },

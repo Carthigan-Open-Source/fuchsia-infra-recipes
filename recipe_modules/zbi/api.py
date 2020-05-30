@@ -6,25 +6,25 @@ from recipe_engine import recipe_api
 
 
 class ZbiApi(recipe_api.RecipeApi):
-  """ZbiApi provides support for Zircon's ZBI tool."""
+    """ZbiApi provides support for Zircon's ZBI tool."""
 
-  def __init__(self, *args, **kwargs):
-    super(ZbiApi, self).__init__(*args, **kwargs)
-    # The path to the zbi command.
-    self._zbi = None
+    def __init__(self, *args, **kwargs):
+        super(ZbiApi, self).__init__(*args, **kwargs)
+        # The path to the zbi command.
+        self._zbi = None
 
-  @property
-  def zbi_path(self):
-    """The path to the zbi tool."""
-    return self._zbi
+    @property
+    def zbi_path(self):
+        """The path to the zbi tool."""
+        return self._zbi
 
-  @zbi_path.setter
-  def zbi_path(self, path):
-    """Sets the path to the zbi tool."""
-    self._zbi = path
+    @zbi_path.setter
+    def zbi_path(self, path):
+        """Sets the path to the zbi tool."""
+        self._zbi = path
 
-  def copy_and_extend(self, step_name, input_image, output_image, manifest):
-    """
+    def copy_and_extend(self, step_name, input_image, output_image, manifest):
+        """
         Creates a copy of a ZBI and extends its bootFS manifest.
 
         A copy of |input_image| is made at |output_image|, and the files
@@ -42,16 +42,16 @@ class ZbiApi(recipe_api.RecipeApi):
         Returns:
           A step to perform the operation.
         """
-    assert self.zbi_path
+        assert self.zbi_path
 
-    cmd = [
-        self.zbi_path,
-        '--output',
-        self.m.raw_io.output(leak_to=output_image),
-        input_image,
-    ]
+        cmd = [
+            self.zbi_path,
+            "--output",
+            self.m.raw_io.output(leak_to=output_image),
+            input_image,
+        ]
 
-    for dest in manifest:
-      cmd.extend(['--entry', '%s=%s' % (dest, manifest[dest])])
+        for dest in manifest:
+            cmd.extend(["--entry", "%s=%s" % (dest, manifest[dest])])
 
-    return self.m.step(step_name, cmd)
+        return self.m.step(step_name, cmd)

@@ -3,19 +3,20 @@
 # found in the LICENSE file.
 
 DEPS = [
-    'fuchsia/kubectl',
-    'recipe_engine/raw_io',
-    'recipe_engine/step',
+    "fuchsia/kubectl",
+    "recipe_engine/raw_io",
+    "recipe_engine/step",
 ]
 
 
 def RunSteps(api):
-  version = api.kubectl.version
-  if version:
-    api.step('log version', cmd=None).presentation.step_text = version
+    version = api.kubectl.version
+    if version:
+        api.step("log version", cmd=None).presentation.step_text = version
 
 
 def GenTests(api):
-  yield api.test('example')
-  yield api.test('override version') + api.override_step_data(
-      'retrieve kubectl version', api.raw_io.stream_output('Foo: bar'))
+    yield api.test("example")
+    yield api.test("override version") + api.override_step_data(
+        "retrieve kubectl version", api.raw_io.stream_output("Foo: bar")
+    )

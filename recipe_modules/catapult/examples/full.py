@@ -3,32 +3,32 @@
 # found in the LICENSE file.
 
 DEPS = [
-    'fuchsia/catapult',
-    'recipe_engine/json',
-    'recipe_engine/raw_io',
+    "fuchsia/catapult",
+    "recipe_engine/json",
+    "recipe_engine/raw_io",
 ]
 
 
 def RunSteps(api):
-  # Show help.
-  api.catapult('help')
+    # Show help.
+    api.catapult("help")
 
-  # Upload a histogram set to the Catapult dashboard.
-  result = api.catapult.upload(
-      input_file=api.json.input({}),
-      timeout='30s',
-      # Verify kwargs are passed to the generated step
-      stdout=api.raw_io.output(),
-      step_test_data=(lambda: api.raw_io.test_api.stream_output('success!')),
-  ).stdout
-  assert result == 'success!'
+    # Upload a histogram set to the Catapult dashboard.
+    result = api.catapult.upload(
+        input_file=api.json.input({}),
+        timeout="30s",
+        # Verify kwargs are passed to the generated step
+        stdout=api.raw_io.output(),
+        step_test_data=(lambda: api.raw_io.test_api.stream_output("success!")),
+    ).stdout
+    assert result == "success!"
 
-  assert api.catapult.is_catapult_file('path/to/file.catapult_json')
-  assert not api.catapult.is_catapult_file('path/to/file.json')
+    assert api.catapult.is_catapult_file("path/to/file.catapult_json")
+    assert not api.catapult.is_catapult_file("path/to/file.json")
 
-  # Upload a histogram set without timeout.
-  api.catapult.upload(input_file=api.json.input({}))
+    # Upload a histogram set without timeout.
+    api.catapult.upload(input_file=api.json.input({}))
 
 
 def GenTests(api):
-  yield api.test('basic')
+    yield api.test("basic")

@@ -16,26 +16,26 @@ import sys
 
 
 def main():
-  parser = argparse.ArgumentParser()
-  parser.add_argument('src', help='source path')
-  parser.add_argument('dst', help='destination path')
-  parser.add_argument('pattern', nargs='+', action='store', help='pattern')
-  args = parser.parse_args()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("src", help="source path")
+    parser.add_argument("dst", help="destination path")
+    parser.add_argument("pattern", nargs="+", action="store", help="pattern")
+    args = parser.parse_args()
 
-  for path, _, files in os.walk(os.path.abspath(args.src)):
-    for filename in files:
-      srcname = os.path.join(path, filename)
-      relpath = os.path.relpath(srcname, args.src)
-      dstname = os.path.join(args.dst, relpath)
-      for pattern in args.pattern:
-        if fnmatch.fnmatch(relpath, pattern):
-          dirname = os.path.dirname(dstname)
-          if not os.path.exists(dirname):
-            os.makedirs(dirname)
-          shutil.copy(srcname, dstname)
+    for path, _, files in os.walk(os.path.abspath(args.src)):
+        for filename in files:
+            srcname = os.path.join(path, filename)
+            relpath = os.path.relpath(srcname, args.src)
+            dstname = os.path.join(args.dst, relpath)
+            for pattern in args.pattern:
+                if fnmatch.fnmatch(relpath, pattern):
+                    dirname = os.path.dirname(dstname)
+                    if not os.path.exists(dirname):
+                        os.makedirs(dirname)
+                    shutil.copy(srcname, dstname)
 
-  return 0
+    return 0
 
 
-if __name__ == '__main__':
-  sys.exit(main())
+if __name__ == "__main__":
+    sys.exit(main())

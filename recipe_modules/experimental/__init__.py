@@ -5,18 +5,16 @@
 from recipe_engine.recipe_api import Property
 
 PROPERTIES = {
-    'experimental.resultstore':
-        Property(
-            help='Enables uploading test results to resultstore',
-            param_name='resultstore',
-            kind=bool,
-            default=False,
-        ),
-    'experimental.partial_checkout':
-        Property(
-            help='Enables using a partial git cache',
-            param_name='partial_checkout',
-            kind=bool,
-            default=False,
-        ),
+    "experimental.resultstore": Property(
+        help="Enables uploading test results to resultstore",
+        param_name="resultstore",
+        kind=bool,
+        default=False,
+    ),
+    "experimental.partial_checkout": Property(
+        help="Enables using a partial git cache",
+        param_name="partial_checkout",
+        kind=bool,
+        default=False,
+    ),
 }

@@ -4,25 +4,27 @@
 
 from recipe_engine import recipe_api
 
-BUILDSETLOOKUP_VERSION = 'git_revision:6d396fabbcf4777d512466990d247bdde55c3e46'
+BUILDSETLOOKUP_VERSION = "git_revision:6d396fabbcf4777d512466990d247bdde55c3e46"
 
 
 class BuildSetLookupApi(recipe_api.RecipeApi):
-  """APIs for retrieving the build ID for a given buildset and builder ID."""
+    """APIs for retrieving the build ID for a given buildset and builder ID."""
 
-  def __init__(self, *args, **kwargs):
-    super(BuildSetLookupApi, self).__init__(*args, **kwargs)
-    self._buildset_lookup_tool = None
+    def __init__(self, *args, **kwargs):
+        super(BuildSetLookupApi, self).__init__(*args, **kwargs)
+        self._buildset_lookup_tool = None
 
-  def __call__(self,
-               step_name,
-               builder,
-               buildset,
-               build_status=None,
-               leak_to=None,
-               retries=0,
-               interval=0):
-    """Retrieves the build ID for a given buildset and builder ID.
+    def __call__(
+        self,
+        step_name,
+        builder,
+        buildset,
+        build_status=None,
+        leak_to=None,
+        retries=0,
+        interval=0,
+    ):
+        """Retrieves the build ID for a given buildset and builder ID.
 
     Args:
       step_name (str): The name of the step produced.
@@ -40,38 +42,38 @@ class BuildSetLookupApi(recipe_api.RecipeApi):
         triggered.
       interval (int): Interval between retries in seconds.
     """
-    self.ensure()
-    step_args = [
-        self._buildset_lookup_tool,
-        '-builder-id',
-        builder,
-        '-build-set',
-        buildset,
-    ]
-    if build_status is not None:
-      step_args.extend(['-build-status', build_status])
+        self.ensure()
+        step_args = [
+            self._buildset_lookup_tool,
+            "-builder-id",
+            builder,
+            "-build-set",
+            buildset,
+        ]
+        if build_status is not None:
+            step_args.extend(["-build-status", build_status])
 
-    for attempt in xrange(retries + 1):
-      try:
-        return self.m.step(
-            step_name,
-            step_args,
-            stdout=self.m.raw_io.output(leak_to=leak_to),
-        )
-      except self.m.step.StepFailure:
-        if attempt < retries:
-          self.m.time.sleep(interval)
-        else:
-          raise
+        for attempt in xrange(retries + 1):
+            try:
+                return self.m.step(
+                    step_name, step_args, stdout=self.m.raw_io.output(leak_to=leak_to),
+                )
+            except self.m.step.StepFailure:
+                if attempt < retries:
+                    self.m.time.sleep(interval)
+                else:
+                    raise
 
-  def ensure(self):
-    """Ensures that the buildset lookup tool is installed."""
-    if not self._buildset_lookup_tool:
-      with self.m.step.nest('ensure buildset lookup'):
-        with self.m.context(infra_steps=True):
-          pkgs = self.m.cipd.EnsureFile()
-          pkgs.add_package('fuchsia/infra/buildsetlookup/${platform}',
-                           BUILDSETLOOKUP_VERSION)
-          cipd_dir = self.m.path['start_dir'].join('cipd', 'buildsetlookup')
-          self.m.cipd.ensure(cipd_dir, pkgs)
-          self._buildset_lookup_tool = cipd_dir.join('buildsetlookup')
+    def ensure(self):
+        """Ensures that the buildset lookup tool is installed."""
+        if not self._buildset_lookup_tool:
+            with self.m.step.nest("ensure buildset lookup"):
+                with self.m.context(infra_steps=True):
+                    pkgs = self.m.cipd.EnsureFile()
+                    pkgs.add_package(
+                        "fuchsia/infra/buildsetlookup/${platform}",
+                        BUILDSETLOOKUP_VERSION,
+                    )
+                    cipd_dir = self.m.path["start_dir"].join("cipd", "buildsetlookup")
+                    self.m.cipd.ensure(cipd_dir, pkgs)
+                    self._buildset_lookup_tool = cipd_dir.join("buildsetlookup")

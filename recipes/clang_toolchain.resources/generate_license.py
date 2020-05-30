@@ -18,44 +18,47 @@ SEPARATOR = """
 
 
 def main():
-  parser = argparse.ArgumentParser()
-  parser.add_argument(
-      '--include',
-      nargs='+',
-      metavar='FILE',
-      help='include an entire license file')
-  parser.add_argument(
-      '--extract',
-      nargs='+',
-      action='append',
-      metavar='FILE LINES',
-      help='extract the license from a file')
-  args = parser.parse_args()
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--include", nargs="+", metavar="FILE", help="include an entire license file"
+    )
+    parser.add_argument(
+        "--extract",
+        nargs="+",
+        action="append",
+        metavar="FILE LINES",
+        help="extract the license from a file",
+    )
+    args = parser.parse_args()
 
-  for license_filename in args.include:
-    with open(license_filename) as license_file:
-      sys.stdout.write(license_file.read())
+    for license_filename in args.include:
+        with open(license_filename) as license_file:
+            sys.stdout.write(license_file.read())
 
-  for extract_license in args.extract:
-    sys.stdout.write(SEPARATOR)
+    for extract_license in args.extract:
+        sys.stdout.write(SEPARATOR)
 
-    with open(str(extract_license[0])) as license_file:
-      lines = license_file.readlines()
+        with open(str(extract_license[0])) as license_file:
+            lines = license_file.readlines()
 
-      ranges = []
-      for r in extract_license[1].split(','):
-        s = r.split('-', 1)
-        if len(s) == 1:
-          ranges.append((int(s[0]) - 1, int(s[0])))
-        else:
-          ranges.append((int(s[0]) - 1 if s[0] else None,
-                         int(s[1]) - 1 if s[1] else None))
+            ranges = []
+            for r in extract_license[1].split(","):
+                s = r.split("-", 1)
+                if len(s) == 1:
+                    ranges.append((int(s[0]) - 1, int(s[0])))
+                else:
+                    ranges.append(
+                        (
+                            int(s[0]) - 1 if s[0] else None,
+                            int(s[1]) - 1 if s[1] else None,
+                        )
+                    )
 
-      for line_range in ranges:
-        sys.stdout.write(''.join(lines[line_range[0]:line_range[1]]))
+            for line_range in ranges:
+                sys.stdout.write("".join(lines[line_range[0] : line_range[1]]))
 
-  return 0
+    return 0
 
 
-if __name__ == '__main__':
-  sys.exit(main())
+if __name__ == "__main__":
+    sys.exit(main())

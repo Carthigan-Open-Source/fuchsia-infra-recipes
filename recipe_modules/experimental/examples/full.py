@@ -3,20 +3,21 @@
 # found in the LICENSE file.
 
 DEPS = [
-    'fuchsia/experimental',
-    'recipe_engine/properties',
+    "fuchsia/experimental",
+    "recipe_engine/properties",
 ]
 
 
 def RunSteps(api):
-  # Test that the opposite of whatever default is set in __init__.py is negated
-  # for every experimental property, to prove the setter works.
-  assert api.experimental.resultstore
-  assert api.experimental.partial_checkout
+    # Test that the opposite of whatever default is set in __init__.py is negated
+    # for every experimental property, to prove the setter works.
+    assert api.experimental.resultstore
+    assert api.experimental.partial_checkout
 
 
 def GenTests(api):
-  yield api.test('basic') + api.properties(**dict({
-      'experimental.resultstore': True,
-      'experimental.partial_checkout': True,
-  }))
+    yield api.test("basic") + api.properties(
+        **dict(
+            {"experimental.resultstore": True, "experimental.partial_checkout": True,}
+        )
+    )

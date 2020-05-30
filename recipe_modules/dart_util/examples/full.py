@@ -5,26 +5,27 @@
 from recipe_engine.recipe_api import Property
 
 DEPS = [
-    'fuchsia/auto_roller',
-    'fuchsia/dart_util',
-    'recipe_engine/json',
-    'recipe_engine/path',
+    "fuchsia/auto_roller",
+    "fuchsia/dart_util",
+    "recipe_engine/json",
+    "recipe_engine/path",
 ]
 
 
 def RunSteps(api):
-  """Tests for fetching and uploading debug symbols."""
-  dart_path = api.path['start_dir'].join('dart')
-  api.dart_util.checkout(path=dart_path, revision='abc_revision')
+    """Tests for fetching and uploading debug symbols."""
+    dart_path = api.path["start_dir"].join("dart")
+    api.dart_util.checkout(path=dart_path, revision="abc_revision")
 
-  checkout_root = api.path['start_dir'].join('integration')
-  api.dart_util.update_pkg_manifest(path=dart_path, checkout_root=checkout_root)
-  api.dart_util.update_3p_packages(
-      checkout_root=api.path['start_dir'], dry_run=True)
-  api.dart_util.update_3p_packages(
-      checkout_root=api.path['start_dir'], dry_run=False)
+    checkout_root = api.path["start_dir"].join("integration")
+    api.dart_util.update_pkg_manifest(path=dart_path, checkout_root=checkout_root)
+    api.dart_util.update_3p_packages(checkout_root=api.path["start_dir"], dry_run=True)
+    api.dart_util.update_3p_packages(checkout_root=api.path["start_dir"], dry_run=False)
 
 
 def GenTests(api):
-  yield api.test('default') + api.auto_roller.dry_run_success(
-  ) + api.auto_roller.success(name='check for completion (2).check if done (0)')
+    yield api.test(
+        "default"
+    ) + api.auto_roller.dry_run_success() + api.auto_roller.success(
+        name="check for completion (2).check if done (0)"
+    )

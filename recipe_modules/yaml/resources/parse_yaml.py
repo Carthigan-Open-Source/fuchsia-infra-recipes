@@ -18,16 +18,16 @@ import yaml
 
 
 def main():
-  parser = argparse.ArgumentParser()
-  parser.add_argument('file')
-  args = parser.parse_args()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("file")
+    args = parser.parse_args()
 
-  if args.file == '-':
-    print json.dumps(yaml.load(sys.stdin))
-  else:
-    with open(args.file) as f:
-      print json.dumps(yaml.load(f))
+    if args.file == "-":
+        print json.dumps(yaml.load(sys.stdin))
+    else:
+        with open(args.file) as f:
+            print json.dumps(yaml.load(f))
 
 
-if __name__ == '__main__':
-  sys.exit(main())
+if __name__ == "__main__":
+    sys.exit(main())

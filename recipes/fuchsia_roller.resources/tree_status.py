@@ -21,56 +21,55 @@ import urllib
 
 
 def main():
-  parser = argparse.ArgumentParser(description='Get and set tree status.')
-  parser.add_argument('hostname', help='Hostname for the status page')
+    parser = argparse.ArgumentParser(description="Get and set tree status.")
+    parser.add_argument("hostname", help="Hostname for the status page")
 
-  subparsers = parser.add_subparsers(help='Subcommands')
+    subparsers = parser.add_subparsers(help="Subcommands")
 
-  get_parser = subparsers.add_parser('get', help='Get the tree status')
-  get_parser.set_defaults(func=get_status)
+    get_parser = subparsers.add_parser("get", help="Get the tree status")
+    get_parser.set_defaults(func=get_status)
 
-  set_parser = subparsers.add_parser('set', help='Set the tree status')
-  set_parser.set_defaults(func=set_status)
-  set_parser.add_argument('message', help='Message to set as tree status')
-  set_parser.add_argument(
-      '--username',
-      help='Username to use for setting the status',
-      required=True)
-  set_parser.add_argument(
-      '--password',
-      help='Password for accessing tree status page',
-      required=True)
+    set_parser = subparsers.add_parser("set", help="Set the tree status")
+    set_parser.set_defaults(func=set_status)
+    set_parser.add_argument("message", help="Message to set as tree status")
+    set_parser.add_argument(
+        "--username", help="Username to use for setting the status", required=True
+    )
+    set_parser.add_argument(
+        "--password", help="Password for accessing tree status page", required=True
+    )
 
-  args = parser.parse_args()
-  return args.func(args)
+    args = parser.parse_args()
+    return args.func(args)
 
 
 def get_status(args):
-  print make_request(args.hostname, '/current?format=json')
+    print make_request(args.hostname, "/current?format=json")
 
 
 def set_status(args):
-  params = {
-      'message': args.message,
-      'username': args.username,
-      'password': args.password,
-  }
-  print make_request(args.hostname, '/status', 'POST', params)
+    params = {
+        "message": args.message,
+        "username": args.username,
+        "password": args.password,
+    }
+    print make_request(args.hostname, "/status", "POST", params)
 
 
-def make_request(url, path, method='GET', params=None):
-  # Pylint can't tell that `closing()` returns the same thing as the function
-  # that it wraps.
-  # pylint: disable=no-member
-  with contextlib.closing(httplib.HTTPSConnection(url)) as conn:
-    conn.request(method, path, urllib.urlencode(params) if params else '')
-    response = conn.getresponse()
-    if response.status >= 300:
-      raise Exception('bad response status %d: %s' %
-                      (response.status, response.reason))
-    return response.read()
-  # pylint: enable=no-member
+def make_request(url, path, method="GET", params=None):
+    # Pylint can't tell that `closing()` returns the same thing as the function
+    # that it wraps.
+    # pylint: disable=no-member
+    with contextlib.closing(httplib.HTTPSConnection(url)) as conn:
+        conn.request(method, path, urllib.urlencode(params) if params else "")
+        response = conn.getresponse()
+        if response.status >= 300:
+            raise Exception(
+                "bad response status %d: %s" % (response.status, response.reason)
+            )
+        return response.read()
+    # pylint: enable=no-member
 
 
-if __name__ == '__main__':
-  main()
+if __name__ == "__main__":
+    main()

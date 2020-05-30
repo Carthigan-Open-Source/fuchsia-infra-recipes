@@ -3,28 +3,27 @@
 # found in the LICENSE file.
 
 DEPS = [
-    'recipe_engine/cipd',
-    'recipe_engine/context',
-    'recipe_engine/json',
-    'recipe_engine/path',
-    'recipe_engine/platform',
-    'recipe_engine/step',
+    "recipe_engine/cipd",
+    "recipe_engine/context",
+    "recipe_engine/json",
+    "recipe_engine/path",
+    "recipe_engine/platform",
+    "recipe_engine/step",
 ]
 
 from recipe_engine.recipe_api import Property
 from recipe_engine.config import ConfigGroup, Single
 
 PROPERTIES = {
-    'windows_sdk.sdk_dir':
-        Property(param_name='sdk_dir', kind=Single(str), default=None),
-    'windows_sdk.cipd_package':
-        Property(
-            param_name='cipd_package',
-            kind=Single(str),
-            default='chrome_internal/third_party/sdk/windows'),
-    'windows_sdk.cipd_version':
-        Property(
-            param_name='cipd_version',
-            kind=Single(str),
-            default='uploaded:2019-09-06'),
+    "windows_sdk.sdk_dir": Property(
+        param_name="sdk_dir", kind=Single(str), default=None
+    ),
+    "windows_sdk.cipd_package": Property(
+        param_name="cipd_package",
+        kind=Single(str),
+        default="chrome_internal/third_party/sdk/windows",
+    ),
+    "windows_sdk.cipd_version": Property(
+        param_name="cipd_version", kind=Single(str), default="uploaded:2019-09-06"
+    ),
 }

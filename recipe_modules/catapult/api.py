@@ -6,46 +6,46 @@ import fnmatch
 
 from recipe_engine import recipe_api
 
-CATAPULT_URL = 'https://chromeperf.appspot.com'
+CATAPULT_URL = "https://chromeperf.appspot.com"
 
 
 class CatapultApi(recipe_api.RecipeApi):
-  """CatapultApi provides support for the Catapult infra tool."""
+    """CatapultApi provides support for the Catapult infra tool."""
 
-  FILE_PATTERN = '*.catapult_json'
+    FILE_PATTERN = "*.catapult_json"
 
-  def __init__(self, *args, **kwargs):
-    super(CatapultApi, self).__init__(*args, **kwargs)
-    self._catapult = None
+    def __init__(self, *args, **kwargs):
+        super(CatapultApi, self).__init__(*args, **kwargs)
+        self._catapult = None
 
-  def __call__(self, subcommand, *flags, **kwargs):
-    """Return a catapult command step.
+    def __call__(self, subcommand, *flags, **kwargs):
+        """Return a catapult command step.
 
     Args:
       subcommand (str): The Catapult CLI command to run; e.g. 'make_histogram'
         or 'update'
       name (str): The name to use for this step.
     """
-    self._ensure()
-    cmd = [self._catapult, subcommand]
-    cmd.extend(flags)
-    name = kwargs.pop('name', 'catapult ' + subcommand)
-    with self.m.context(infra_steps=True):
-      return self.m.step(name, cmd, **kwargs)
+        self._ensure()
+        cmd = [self._catapult, subcommand]
+        cmd.extend(flags)
+        name = kwargs.pop("name", "catapult " + subcommand)
+        with self.m.context(infra_steps=True):
+            return self.m.step(name, cmd, **kwargs)
 
-  def _ensure(self):
-    if self._catapult:
-      return
-    with self.m.step.nest('ensure catapult'):
-      with self.m.context(infra_steps=True):
-        cipd_dir = self.m.path['start_dir'].join('cipd', 'catapult')
-        pkgs = self.m.cipd.EnsureFile()
-        pkgs.add_package('fuchsia/infra/catapult/${platform}', 'latest')
-        self.m.cipd.ensure(cipd_dir, pkgs)
-        self._catapult = cipd_dir.join('catapult')
+    def _ensure(self):
+        if self._catapult:
+            return
+        with self.m.step.nest("ensure catapult"):
+            with self.m.context(infra_steps=True):
+                cipd_dir = self.m.path["start_dir"].join("cipd", "catapult")
+                pkgs = self.m.cipd.EnsureFile()
+                pkgs.add_package("fuchsia/infra/catapult/${platform}", "latest")
+                self.m.cipd.ensure(cipd_dir, pkgs)
+                self._catapult = cipd_dir.join("catapult")
 
-  def upload(self, input_file, timeout=None, **kwargs):
-    """
+    def upload(self, input_file, timeout=None, **kwargs):
+        """
     Uploads performance JSON data to a dashboard.
 
     Args:
@@ -57,14 +57,14 @@ class CatapultApi(recipe_api.RecipeApi):
     Returns:
       A step to execute the upload subcommand.
     """
-    args = ['upload', '-url', CATAPULT_URL]
-    if timeout:
-      args += ['-timeout', timeout]
-    args.append(input_file)
+        args = ["upload", "-url", CATAPULT_URL]
+        if timeout:
+            args += ["-timeout", timeout]
+        args.append(input_file)
 
-    return self(*args, **kwargs)
+        return self(*args, **kwargs)
 
-  # TODO(olivernewman): Delete this method once the fuchsia_perf recipe is
-  # removed, and just rely on glob searches for catapult files.
-  def is_catapult_file(self, path):
-    return fnmatch.fnmatch(path, self.FILE_PATTERN)
+    # TODO(olivernewman): Delete this method once the fuchsia_perf recipe is
+    # removed, and just rely on glob searches for catapult files.
+    def is_catapult_file(self, path):
+        return fnmatch.fnmatch(path, self.FILE_PATTERN)

@@ -3,15 +3,16 @@
 # found in the LICENSE file.
 
 DEPS = [
-    'fuchsia/cipd_dependencies',
+    "fuchsia/cipd_dependencies",
 ]
 
 
 def RunSteps(api):
-  """Tests for get_dependencies."""
-  api.cipd_dependencies.get_dependencies('read deps', 'abc/cdf', 'id_abc',
-                                         'abc/versions.json')
+    """Tests for get_dependencies."""
+    api.cipd_dependencies.get_dependencies(
+        "read deps", "abc/cdf", "id_abc", "abc/versions.json"
+    )
 
 
 def GenTests(api):
-  yield api.test('default')
+    yield api.test("default")

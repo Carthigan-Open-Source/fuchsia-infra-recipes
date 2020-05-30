@@ -9,24 +9,24 @@ from PB.go.chromium.org.luci.buildbucket.proto import rpc as rpc_pb2
 
 
 class BuildbucketUtilApi(recipe_api.RecipeApi):
-  """Module for high-level buildbucket utilities specific to Fuchsia infra."""
+    """Module for high-level buildbucket utilities specific to Fuchsia infra."""
 
-  @property
-  def id(self):
-    """A unique string identifier for the current build."""
-    if self.m.led.launched_by_led:
-      return self.m.led.run_id
-    else:
-      return str(self.m.buildbucket.build.id)
+    @property
+    def id(self):
+        """A unique string identifier for the current build."""
+        if self.m.led.launched_by_led:
+            return self.m.led.run_id
+        else:
+            return str(self.m.buildbucket.build.id)
 
-  @property
-  def is_tryjob(self):
-    """Whether the current build is running as a tryjob."""
-    bucket_name = self.m.buildbucket.build.builder.bucket
-    return bucket_name.endswith('try')
+    @property
+    def is_tryjob(self):
+        """Whether the current build is running as a tryjob."""
+        bucket_name = self.m.buildbucket.build.builder.bucket
+        return bucket_name.endswith("try")
 
-  def last_build(self, project, bucket, builder, fields=None, status=None):
-    """Returns the build proto for a builder's most recent successful build.
+    def last_build(self, project, bucket, builder, fields=None, status=None):
+        """Returns the build proto for a builder's most recent successful build.
 
     Returns None if no successful builds could be found.
 
@@ -39,17 +39,17 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
       status (common_pb2.Status enum member): If set, will return the
           last build with this status.
     """
-    predicate = rpc_pb2.BuildPredicate()
-    predicate.builder.project = project
-    predicate.builder.bucket = bucket
-    predicate.builder.builder = builder
-    if status is not None:
-      predicate.status = status
+        predicate = rpc_pb2.BuildPredicate()
+        predicate.builder.project = project
+        predicate.builder.bucket = bucket
+        predicate.builder.builder = builder
+        if status is not None:
+            predicate.status = status
 
-    fields = fields or self.m.buildbucket.DEFAULT_FIELDS
-    builds = self.m.buildbucket.search(predicate, limit=1, fields=fields)
-    if not builds:
-      return None
+        fields = fields or self.m.buildbucket.DEFAULT_FIELDS
+        builds = self.m.buildbucket.search(predicate, limit=1, fields=fields)
+        if not builds:
+            return None
 
-    assert len(builds) == 1
-    return builds[0]
+        assert len(builds) == 1
+        return builds[0]

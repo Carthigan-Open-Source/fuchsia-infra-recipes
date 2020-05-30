@@ -3,9 +3,9 @@
 # found in the LICENSE file.
 
 DEPS = [
-    'recipe_engine/context',
-    'recipe_engine/json',
-    'recipe_engine/step',
-    'recipe_engine/swarming',
-    'recipe_engine/time',
+    "recipe_engine/context",
+    "recipe_engine/json",
+    "recipe_engine/step",
+    "recipe_engine/swarming",
+    "recipe_engine/time",
 ]

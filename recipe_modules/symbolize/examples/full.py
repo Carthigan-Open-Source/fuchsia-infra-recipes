@@ -5,48 +5,46 @@
 from recipe_engine.recipe_api import Property
 
 DEPS = [
-    'fuchsia/symbolize',
-    'recipe_engine/properties',
-    'recipe_engine/step',
+    "fuchsia/symbolize",
+    "recipe_engine/properties",
+    "recipe_engine/step",
 ]
 
 PROPERTIES = {
-    'level':
-        Property(
-            kind=str,
-            help='Passed through symbolizer.__call__().',
-            default='up'),
-    'build_id_dirs':
-        Property(
-            kind=list, help='Passed through symbolizer.__call__().',
-            default=()),
-    'debug_symbol_url':
-        Property(
-            kind=str,
-            help='Passed through symbolizer.__call__().',
-            default=None),
+    "level": Property(
+        kind=str, help="Passed through symbolizer.__call__().", default="up"
+    ),
+    "build_id_dirs": Property(
+        kind=list, help="Passed through symbolizer.__call__().", default=()
+    ),
+    "debug_symbol_url": Property(
+        kind=str, help="Passed through symbolizer.__call__().", default=None
+    ),
 }
 
 
 def RunSteps(api, level, build_id_dirs, debug_symbol_url):
-  # Need to nest because symbolize requires a parent step. (The parent
-  # step does not need to be read in but is required nonetheless.)
-  with api.step.nest('nest') as presentation:
-    presentation.logs['symbolized log'] = api.symbolize(
-        symbolize_tool='symbolize-tool',
-        llvm_symbolizer='llvm-symbolizer',
-        data='blah\nblah\n',
-        level=level,
-        build_id_dirs=build_id_dirs,
-        debug_symbol_url=debug_symbol_url,
-        json_output='path/to/symbolizer-output.json')
+    # Need to nest because symbolize requires a parent step. (The parent
+    # step does not need to be read in but is required nonetheless.)
+    with api.step.nest("nest") as presentation:
+        presentation.logs["symbolized log"] = api.symbolize(
+            symbolize_tool="symbolize-tool",
+            llvm_symbolizer="llvm-symbolizer",
+            data="blah\nblah\n",
+            level=level,
+            build_id_dirs=build_id_dirs,
+            debug_symbol_url=debug_symbol_url,
+            json_output="path/to/symbolizer-output.json",
+        )
 
 
 def GenTests(api):
-  yield api.test('debug_symbol_url') + api.properties(
-      debug_symbol_url='gs://artifacts/debug')
+    yield api.test("debug_symbol_url") + api.properties(
+        debug_symbol_url="gs://artifacts/debug"
+    )
 
-  yield api.test('build_id_dirs') + api.properties(build_id_dirs=list('abcde'))
+    yield api.test("build_id_dirs") + api.properties(build_id_dirs=list("abcde"))
 
-  yield api.test('no_level') + api.properties(
-      debug_symbol_url='gs://artifacts/debug', level='')
+    yield api.test("no_level") + api.properties(
+        debug_symbol_url="gs://artifacts/debug", level=""
+    )

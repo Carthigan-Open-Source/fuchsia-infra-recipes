@@ -7,94 +7,94 @@ from datetime import timedelta
 from RECIPE_MODULES.fuchsia.utils import memoize, nice_duration, pluralize
 
 DEPS = [
-    'fuchsia/status_check',
-    'fuchsia/utils',
-    'recipe_engine/python',
-    'recipe_engine/step',
+    "fuchsia/status_check",
+    "fuchsia/utils",
+    "recipe_engine/python",
+    "recipe_engine/step",
 ]
 
 
 def test_retry(api):
-  max_attempts = 2
+    max_attempts = 2
 
-  call_count = {'count': 0}
+    call_count = {"count": 0}
 
-  def func_to_retry():
-    call_count['count'] += 1
-    api.step('step to retry', None)
-    # Only the last attempt is successful.
-    success = (call_count['count'] == max_attempts)
-    return success
+    def func_to_retry():
+        call_count["count"] += 1
+        api.step("step to retry", None)
+        # Only the last attempt is successful.
+        success = call_count["count"] == max_attempts
+        return success
 
-  api.utils.retry(func_to_retry, max_attempts)
-  assert call_count['count'] == max_attempts
+    api.utils.retry(func_to_retry, max_attempts)
+    assert call_count["count"] == max_attempts
 
-  call_count = {'count': 0}
+    call_count = {"count": 0}
 
-  def raising_func():
-    call_count['count'] += 1
-    return api.python.failing_step('failing step to retry', 'should fail')
+    def raising_func():
+        call_count["count"] += 1
+        return api.python.failing_step("failing step to retry", "should fail")
 
-  try:
-    api.utils.retry(raising_func, max_attempts)
-  except api.step.StepFailure:
-    pass
-  else:  # pragma: no cover
-    assert False, 'api.utils.retry should raise if the last attempt raises'
+    try:
+        api.utils.retry(raising_func, max_attempts)
+    except api.step.StepFailure:
+        pass
+    else:  # pragma: no cover
+        assert False, "api.utils.retry should raise if the last attempt raises"
 
-  assert call_count['count'] == max_attempts
+    assert call_count["count"] == max_attempts
 
 
 def test_memoize(api):
-  unique_call_count = {'count': 0}
+    unique_call_count = {"count": 0}
 
-  @memoize
-  def sleep(seconds, add_one=False):
-    unique_call_count['count'] += 1
-    if add_one:
-      seconds += 1
-    api.step('sleep %d seconds' % seconds, ['sleep', str(seconds)])
-    return seconds
+    @memoize
+    def sleep(seconds, add_one=False):
+        unique_call_count["count"] += 1
+        if add_one:
+            seconds += 1
+        api.step("sleep %d seconds" % seconds, ["sleep", str(seconds)])
+        return seconds
 
-  assert sleep(5) == 5
-  assert unique_call_count['count'] == 1
-  assert sleep(5) == 5
-  assert unique_call_count['count'] == 1
+    assert sleep(5) == 5
+    assert unique_call_count["count"] == 1
+    assert sleep(5) == 5
+    assert unique_call_count["count"] == 1
 
-  # Cached inputs should be keyed by both args and kwargs.
-  assert sleep(5, add_one=True) == 6
-  assert unique_call_count['count'] == 2
-  assert sleep(5, add_one=True) == 6
-  assert unique_call_count['count'] == 2
+    # Cached inputs should be keyed by both args and kwargs.
+    assert sleep(5, add_one=True) == 6
+    assert unique_call_count["count"] == 2
+    assert sleep(5, add_one=True) == 6
+    assert unique_call_count["count"] == 2
 
 
 def test_nice_duration():
-  test_cases = {
-      timedelta(seconds=0): '0s',
-      timedelta(seconds=0.5): '0.5s',
-      timedelta(seconds=1): '1s',
-      timedelta(hours=5, seconds=1): '5h 1s',
-      timedelta(days=5, minutes=25): '5d 25m',
-  }
-  for td, expected in test_cases.items():
-    actual = nice_duration(td.total_seconds())
-    assert actual == expected, '%s != %s' % (actual, expected)
+    test_cases = {
+        timedelta(seconds=0): "0s",
+        timedelta(seconds=0.5): "0.5s",
+        timedelta(seconds=1): "1s",
+        timedelta(hours=5, seconds=1): "5h 1s",
+        timedelta(days=5, minutes=25): "5d 25m",
+    }
+    for td, expected in test_cases.items():
+        actual = nice_duration(td.total_seconds())
+        assert actual == expected, "%s != %s" % (actual, expected)
 
 
 def test_pluralize():
-  assert pluralize('cat', 2) == '2 cats'
-  assert pluralize('cat', 1) == '1 cat'
-  assert pluralize('cat', 0) == '0 cats'
-  assert pluralize('cat', ['Tom']) == '1 cat'
-  assert pluralize('mouse', 2, plural='mice') == '2 mice'
+    assert pluralize("cat", 2) == "2 cats"
+    assert pluralize("cat", 1) == "1 cat"
+    assert pluralize("cat", 0) == "0 cats"
+    assert pluralize("cat", ["Tom"]) == "1 cat"
+    assert pluralize("mouse", 2, plural="mice") == "2 mice"
 
 
 def RunSteps(api):
-  test_retry(api)
-  test_memoize(api)
-  test_nice_duration()
-  test_pluralize()
+    test_retry(api)
+    test_memoize(api)
+    test_nice_duration()
+    test_pluralize()
 
 
 def GenTests(api):
-  yield api.status_check.test('basic')
+    yield api.status_check.test("basic")

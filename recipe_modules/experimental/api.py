@@ -6,7 +6,7 @@ from recipe_engine import recipe_api
 
 
 class ExperimentalApi(recipe_api.RecipeApi):
-  """Experimental Fuchsia flags.
+    """Experimental Fuchsia flags.
 
   This module is a collection of read-only flags that builders may set to opt-in to
   specific experimental features.  It is a standalone module so that other modules can
@@ -22,17 +22,17 @@ class ExperimentalApi(recipe_api.RecipeApi):
   in production, it should be deleted from this module.
   """
 
-  def __init__(self, resultstore, partial_checkout, *args, **kwargs):
-    super(ExperimentalApi, self).__init__(*args, **kwargs)
-    self._resultstore = resultstore
-    self._partial_checkout = partial_checkout
+    def __init__(self, resultstore, partial_checkout, *args, **kwargs):
+        super(ExperimentalApi, self).__init__(*args, **kwargs)
+        self._resultstore = resultstore
+        self._partial_checkout = partial_checkout
 
-  # IN-888
-  @property
-  def resultstore(self):
-    return self._resultstore
+    # IN-888
+    @property
+    def resultstore(self):
+        return self._resultstore
 
-  # fxb/34965
-  @property
-  def partial_checkout(self):
-    return self._partial_checkout
+    # fxb/34965
+    @property
+    def partial_checkout(self):
+        return self._partial_checkout

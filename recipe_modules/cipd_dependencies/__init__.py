@@ -3,9 +3,9 @@
 # found in the LICENSE file.
 
 DEPS = [
-    'fuchsia/jiri',
-    'recipe_engine/archive',
-    'recipe_engine/cipd',
-    'recipe_engine/file',
-    'recipe_engine/path',
+    "fuchsia/jiri",
+    "recipe_engine/archive",
+    "recipe_engine/cipd",
+    "recipe_engine/file",
+    "recipe_engine/path",
 ]

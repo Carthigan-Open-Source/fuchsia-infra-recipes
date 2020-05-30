@@ -3,28 +3,28 @@
 # found in the LICENSE file.
 
 DEPS = [
-    'fuchsia/jsonutil',
-    'recipe_engine/step',
+    "fuchsia/jsonutil",
+    "recipe_engine/step",
 ]
 
 
 def RunSteps(api):
-  text = """
+    text = """
   [
     {
       "key": "value",
     },]
   """
 
-  assert api.jsonutil.permissive_loads(text) == [{"key": "value"}]
+    assert api.jsonutil.permissive_loads(text) == [{"key": "value"}]
 
-  try:
-    api.jsonutil.permissive_loads('[')
-  except api.step.StepFailure:
-    pass
-  else:  # pragma: no cover
-    assert False, 'expected permissive_loads to raise StepFailure'
+    try:
+        api.jsonutil.permissive_loads("[")
+    except api.step.StepFailure:
+        pass
+    else:  # pragma: no cover
+        assert False, "expected permissive_loads to raise StepFailure"
 
 
 def GenTests(api):
-  yield api.test('extract_json_from_text')
+    yield api.test("extract_json_from_text")

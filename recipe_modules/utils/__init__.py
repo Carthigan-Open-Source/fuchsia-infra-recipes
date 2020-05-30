@@ -7,8 +7,8 @@ import functools
 import operator
 
 DEPS = [
-    'recipe_engine/step',
-    'recipe_engine/time',
+    "recipe_engine/step",
+    "recipe_engine/time",
 ]
 
 # We store top-level util functions in __init__.py rather than api.py to make
@@ -17,21 +17,21 @@ DEPS = [
 
 
 def memoize(func):
-  """A decorator to cache the return values of a function by args/kwargs."""
-  cache = {}
+    """A decorator to cache the return values of a function by args/kwargs."""
+    cache = {}
 
-  @functools.wraps(func)
-  def wrapper(*args, **kwargs):
-    key = (args, frozenset(kwargs.iteritems()))
-    if key not in cache:
-      cache[key] = func(*args, **kwargs)
-    return cache[key]
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        key = (args, frozenset(kwargs.iteritems()))
+        if key not in cache:
+            cache[key] = func(*args, **kwargs)
+        return cache[key]
 
-  return wrapper
+    return wrapper
 
 
 def pluralize(singular, items_or_count, plural=None):
-  """Conditionally pluralizes a noun with its count.
+    """Conditionally pluralizes a noun with its count.
 
   Examples:
     plural('cat', 1) == '1 cat'
@@ -47,46 +47,46 @@ def pluralize(singular, items_or_count, plural=None):
       irregular nouns whose plural form isn't as simple as appending an 's'
       to the singular form.
   """
-  if isinstance(items_or_count, collections.Sized):
-    count = len(items_or_count)
-  else:
-    count = items_or_count
+    if isinstance(items_or_count, collections.Sized):
+        count = len(items_or_count)
+    else:
+        count = items_or_count
 
-  if count == 1:
-    noun = singular
-  else:
-    noun = plural if plural else singular + 's'
-  return '%d %s' % (count, noun)
+    if count == 1:
+        noun = singular
+    else:
+        noun = plural if plural else singular + "s"
+    return "%d %s" % (count, noun)
 
 
 def product(nums):
-  return reduce(operator.mul, nums)
+    return reduce(operator.mul, nums)
 
 
 def nice_duration(seconds):
-  """Returns a human-readable duration given a number of seconds.
+    """Returns a human-readable duration given a number of seconds.
 
   For example: 3605 seconds => '1h 5s'
   """
-  units = [
-      ('d', 24),
-      ('h', 60),
-      ('m', 60),
-      ('s', 1),
-  ]
+    units = [
+        ("d", 24),
+        ("h", 60),
+        ("m", 60),
+        ("s", 1),
+    ]
 
-  result_parts = []
-  divisor = product(unit_size for _, unit_size in units)
-  for i, (unit_abbrev, unit_size) in enumerate(units):
-    count, seconds = divmod(seconds, divisor)
-    if count > 0:
-      result_parts.append('%d%s' % (count, unit_abbrev))
-    elif i == len(units) - 1 and not result_parts:
-      seconds = round(seconds, 1)
-      if seconds == 0:
-        result_parts.append('0%s' % unit_abbrev)
-      else:
-        result_parts.append('%.1f%s' % (seconds, unit_abbrev))
-    divisor /= unit_size
+    result_parts = []
+    divisor = product(unit_size for _, unit_size in units)
+    for i, (unit_abbrev, unit_size) in enumerate(units):
+        count, seconds = divmod(seconds, divisor)
+        if count > 0:
+            result_parts.append("%d%s" % (count, unit_abbrev))
+        elif i == len(units) - 1 and not result_parts:
+            seconds = round(seconds, 1)
+            if seconds == 0:
+                result_parts.append("0%s" % unit_abbrev)
+            else:
+                result_parts.append("%.1f%s" % (seconds, unit_abbrev))
+        divisor /= unit_size
 
-  return ' '.join(result_parts)
+    return " ".join(result_parts)

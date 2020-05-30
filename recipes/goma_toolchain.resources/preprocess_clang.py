@@ -15,41 +15,40 @@ import shutil
 
 
 def preprocess_clang(src_dir, dst_dir):
-  # remove unnecessary clang libs from toolchain images.
-  bin_root = os.path.join(dst_dir, 'bin')
-  os.makedirs(bin_root)
-  # read link target of 'clang'
-  src_clang = os.path.join(src_dir, 'bin',
-                           os.readlink(os.path.join(src_dir, 'bin', 'clang')))
-  dst_clang = os.path.join(bin_root, os.path.basename(src_clang))
-  shutil.copy2(src_clang, dst_clang)
+    # remove unnecessary clang libs from toolchain images.
+    bin_root = os.path.join(dst_dir, "bin")
+    os.makedirs(bin_root)
+    # read link target of 'clang'
+    src_clang = os.path.join(
+        src_dir, "bin", os.readlink(os.path.join(src_dir, "bin", "clang"))
+    )
+    dst_clang = os.path.join(bin_root, os.path.basename(src_clang))
+    shutil.copy2(src_clang, dst_clang)
 
-  cwd = os.getcwd()
-  try:
-    os.chdir(bin_root)
-    clang = os.path.basename(src_clang)
-    os.symlink(clang, 'clang')
-    os.symlink(clang, 'clang++')
-    os.symlink(clang, 'clang-cl')
-  finally:
-    os.chdir(cwd)
-  shutil.copytree(
-      os.path.join(src_dir, 'include'), os.path.join(dst_dir, 'include'))
-  shutil.copy2(
-      os.path.join(src_dir, 'LICENSE'), os.path.join(dst_dir, 'LICENSE'))
+    cwd = os.getcwd()
+    try:
+        os.chdir(bin_root)
+        clang = os.path.basename(src_clang)
+        os.symlink(clang, "clang")
+        os.symlink(clang, "clang++")
+        os.symlink(clang, "clang-cl")
+    finally:
+        os.chdir(cwd)
+    shutil.copytree(os.path.join(src_dir, "include"), os.path.join(dst_dir, "include"))
+    shutil.copy2(os.path.join(src_dir, "LICENSE"), os.path.join(dst_dir, "LICENSE"))
 
 
 def main():
-  parser = argparse.ArgumentParser()
-  parser.add_argument('src', help='source toolchain path')
-  parser.add_argument('dst', help='target toolchain path')
-  parser.add_argument(
-      '--platform', action='append', help='target platform name')
-  args = parser.parse_args()
-  for platform in args.platform:
-    preprocess_clang(
-        os.path.join(args.src, platform), os.path.join(args.dst, platform))
+    parser = argparse.ArgumentParser()
+    parser.add_argument("src", help="source toolchain path")
+    parser.add_argument("dst", help="target toolchain path")
+    parser.add_argument("--platform", action="append", help="target platform name")
+    args = parser.parse_args()
+    for platform in args.platform:
+        preprocess_clang(
+            os.path.join(args.src, platform), os.path.join(args.dst, platform)
+        )
 
 
-if __name__ == '__main__':
-  sys.exit(main())
+if __name__ == "__main__":
+    sys.exit(main())

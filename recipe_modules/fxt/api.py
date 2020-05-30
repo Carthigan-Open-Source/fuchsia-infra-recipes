@@ -4,19 +4,19 @@
 
 from recipe_engine import recipe_api
 
-FXT_PATH = 'fuchsia_internal/infra/fxt/${platform}'
-FXT_VERSION = 'version:3'
+FXT_PATH = "fuchsia_internal/infra/fxt/${platform}"
+FXT_VERSION = "version:3"
 
 
 class FxtApi(recipe_api.RecipeApi):
-  """APIs for the Fuchsia external tests client."""
+    """APIs for the Fuchsia external tests client."""
 
-  def __init__(self, *args, **kwargs):
-    super(FxtApi, self).__init__(*args, **kwargs)
-    self._fxt_client = None
+    def __init__(self, *args, **kwargs):
+        super(FxtApi, self).__init__(*args, **kwargs)
+        self._fxt_client = None
 
-  def launch(self, step_name, bucket, uuid, name, projects):
-    """Launch tests in external infrastructure.
+    def launch(self, step_name, bucket, uuid, name, projects):
+        """Launch tests in external infrastructure.
 
     Args:
       step_name (str): Name of the step.
@@ -31,61 +31,61 @@ class FxtApi(recipe_api.RecipeApi):
         change_num (int): Launch request changelist number.
         workspace (str): Launch request workspace name.
     """
-    args = [
-        'launch',
-        '-gcs-bucket',
-        bucket,
-        '-uuid',
-        uuid,
-        '-name',
-        name,
-        '-json-output',
-        self.m.json.output(),
-    ]
-    for project in projects:
-      args += ['-project', project]
-    return self(step_name, args).json.output
+        args = [
+            "launch",
+            "-gcs-bucket",
+            bucket,
+            "-uuid",
+            uuid,
+            "-name",
+            name,
+            "-json-output",
+            self.m.json.output(),
+        ]
+        for project in projects:
+            args += ["-project", project]
+        return self(step_name, args).json.output
 
-  def monitor(self, step_name, request_id):
-    """Monitor external tests.
+    def monitor(self, step_name, request_id):
+        """Monitor external tests.
 
     Args:
       step_name (str): Name of the step.
       request_id (str): Launch request identifier.
     """
-    args = [
-        'monitor',
-        '-request-id',
-        request_id,
-    ]
-    self(step_name, args)
+        args = [
+            "monitor",
+            "-request-id",
+            request_id,
+        ]
+        self(step_name, args)
 
-  def cleanup(self, step_name, workspace):
-    """Cleanup external workspace.
+    def cleanup(self, step_name, workspace):
+        """Cleanup external workspace.
 
     Args:
       step_name (str): Name of the step.
       workspace (str): Launch request workspace.
     """
-    args = [
-        'cleanup',
-        '-workspace',
-        workspace,
-    ]
-    self(step_name, args)
+        args = [
+            "cleanup",
+            "-workspace",
+            workspace,
+        ]
+        self(step_name, args)
 
-  def __call__(self, step_name, args):
-    self._ensure()
-    cmd = [self._fxt_client] + args
-    return self.m.step(step_name, cmd)
+    def __call__(self, step_name, args):
+        self._ensure()
+        cmd = [self._fxt_client] + args
+        return self.m.step(step_name, cmd)
 
-  def _ensure(self):
-    if self._fxt_client:
-      return
-    with self.m.step.nest('ensure fxt'):
-      with self.m.context(infra_steps=True):
-        pkgs = self.m.cipd.EnsureFile()
-        pkgs.add_package(FXT_PATH, FXT_VERSION)
-        cipd_dir = self.m.path['start_dir'].join('cipd', 'fxt')
-        self.m.cipd.ensure(cipd_dir, pkgs)
-        self._fxt_client = cipd_dir.join('fxt')
+    def _ensure(self):
+        if self._fxt_client:
+            return
+        with self.m.step.nest("ensure fxt"):
+            with self.m.context(infra_steps=True):
+                pkgs = self.m.cipd.EnsureFile()
+                pkgs.add_package(FXT_PATH, FXT_VERSION)
+                cipd_dir = self.m.path["start_dir"].join("cipd", "fxt")
+                self.m.cipd.ensure(cipd_dir, pkgs)
+                self._fxt_client = cipd_dir.join("fxt")

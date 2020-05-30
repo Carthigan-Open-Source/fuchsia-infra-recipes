@@ -3,23 +3,23 @@
 # found in the LICENSE file.
 
 DEPS = [
-    'fuchsia/ninja',
-    'fuchsia/status_check',
-    'recipe_engine/path',
+    "fuchsia/ninja",
+    "fuchsia/status_check",
+    "recipe_engine/path",
 ]
 
 
 def RunSteps(api):
-  api.ninja.set_path(api.path['start_dir'].join('ninja'))
-  api.ninja(
-      build_dir=api.path['start_dir'].join('build'),
-      targets=['//foo', '//bar'],
-      job_count=42,
-      build_file=api.path['start_dir'].join('build.ninja'),
-      fail_threshold=2,
-      verbose=True,
-  )
+    api.ninja.set_path(api.path["start_dir"].join("ninja"))
+    api.ninja(
+        build_dir=api.path["start_dir"].join("build"),
+        targets=["//foo", "//bar"],
+        job_count=42,
+        build_file=api.path["start_dir"].join("build.ninja"),
+        fail_threshold=2,
+        verbose=True,
+    )
 
 
 def GenTests(api):
-  yield api.status_check.test('basic')
+    yield api.status_check.test("basic")

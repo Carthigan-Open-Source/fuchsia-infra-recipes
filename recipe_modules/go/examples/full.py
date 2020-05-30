@@ -3,42 +3,46 @@
 # found in the LICENSE file.
 
 DEPS = [
-    'fuchsia/go',
-    'recipe_engine/platform',
-    'recipe_engine/raw_io',
+    "fuchsia/go",
+    "recipe_engine/platform",
+    "recipe_engine/raw_io",
 ]
 
 
 def RunSteps(api):
-  assert api.go.go_root
+    assert api.go.go_root
 
-  # Build a go package.
-  api.go('build', 'fuchsia.googlesource.com/foo')
+    # Build a go package.
+    api.go("build", "fuchsia.googlesource.com/foo")
 
-  # Test a go package.
-  api.go('test', 'fuchsia.googlesource.com/foo')
+    # Test a go package.
+    api.go("test", "fuchsia.googlesource.com/foo")
 
-  # Run a go program.
-  input_program = api.raw_io.input(
-      """package main
-
-import "fmt"
-
-func main() {
-	fmt.Printf("Hello, world.\n")
-}""", '.go')
-
-  api.go('run', input_program)
-
-  # Run an inline go program.
-  api.go.inline("""package main
+    # Run a go program.
+    input_program = api.raw_io.input(
+        """package main
 
 import "fmt"
 
 func main() {
 	fmt.Printf("Hello, world.\n")
-}""")
+}""",
+        ".go",
+    )
+
+    api.go("run", input_program)
+
+    # Run an inline go program.
+    api.go.inline(
+        """package main
+
+import "fmt"
+
+func main() {
+	fmt.Printf("Hello, world.\n")
+}"""
+    )
 
 
 def GenTests(api):
-  yield (api.test('basic') + api.platform('linux', 64))
+    yield (api.test("basic") + api.platform("linux", 64))

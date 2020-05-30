@@ -6,14 +6,10 @@ from recipe_engine import recipe_test_api
 
 
 class CheckoutTestApi(recipe_test_api.RecipeTestApi):
-
-  def test(self,
-           name,
-           tryjob=True,
-           properties=None,
-           patchfile=None,
-           status='success'):
-    """Creates a CheckoutApi test case
+    def test(
+        self, name, tryjob=True, properties=None, patchfile=None, status="success"
+    ):
+        """Creates a CheckoutApi test case
 
     Args:
         name (str): The name of this test case.
@@ -24,38 +20,42 @@ class CheckoutTestApi(recipe_test_api.RecipeTestApi):
           'infra_failure'. The result of the test case will be required to
           match this.
     """
-    if not properties:
-      properties = dict()
+        if not properties:
+            properties = dict()
 
-    project = properties.get('project', 'garnet')
+        project = properties.get("project", "garnet")
 
-    # Create return value.
-    ret = self.m.status_check.test(name, status=status)
+        # Create return value.
+        ret = self.m.status_check.test(name, status=status)
 
-    # Overwrite default properties with input properties.
-    ret += self.m.properties(**properties)
+        # Overwrite default properties with input properties.
+        ret += self.m.properties(**properties)
 
-    # Set buildbucket properties.
-    git_repo = 'https://fuchsia.googlesource.com/' + project
-    if tryjob:
-      ret += self.m.buildbucket.try_build(
-          project=project,
-          git_repo=git_repo,
-          bucket=properties.get('bucket', 'try'))
-    else:
-      ret += self.m.buildbucket.ci_build(
-          project=project,
-          git_repo=git_repo,
-          bucket=properties.get('bucket', 'ci'))
+        # Set buildbucket properties.
+        git_repo = "https://fuchsia.googlesource.com/" + project
+        if tryjob:
+            ret += self.m.buildbucket.try_build(
+                project=project,
+                git_repo=git_repo,
+                bucket=properties.get("bucket", "try"),
+            )
+        else:
+            ret += self.m.buildbucket.ci_build(
+                project=project,
+                git_repo=git_repo,
+                bucket=properties.get("bucket", "ci"),
+            )
 
-    # Add test patchfile if specified.
-    if patchfile is not None:
-      patchfile_path = self.m.path['start_dir'].join('fuchsia', project,
-                                                     'patches.json')
-      ret += self.m.path.exists(patchfile_path)
-      # TODO(tonglisayhi): Figure out a way to inject this step_data with
-      # whatever nesting this step is
-      ret += self.step_data('checkout.read patches-json',
-                            self.m.json.output(patchfile))
+        # Add test patchfile if specified.
+        if patchfile is not None:
+            patchfile_path = self.m.path["start_dir"].join(
+                "fuchsia", project, "patches.json"
+            )
+            ret += self.m.path.exists(patchfile_path)
+            # TODO(tonglisayhi): Figure out a way to inject this step_data with
+            # whatever nesting this step is
+            ret += self.step_data(
+                "checkout.read patches-json", self.m.json.output(patchfile)
+            )
 
-    return ret
+        return ret

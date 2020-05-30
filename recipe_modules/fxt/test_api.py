@@ -6,6 +6,5 @@ from recipe_engine import recipe_test_api
 
 
 class FxtTestApi(recipe_test_api.RecipeTestApi):
-
-  def launch(self, step_name, test_data):
-    return self.step_data(step_name, self.m.json.output(test_data))
+    def launch(self, step_name, test_data):
+        return self.step_data(step_name, self.m.json.output(test_data))

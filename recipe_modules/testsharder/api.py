@@ -21,7 +21,7 @@ from recipe_engine import recipe_api
 # TODO(fxbug.dev/51896): The recipes shouldn't know the schema of tests.json.
 # They should pass the JSON objects straight through with no deserialization.
 class Test(object):
-  """Represents a test defined within the Fuchsia project.
+    """Represents a test defined within the Fuchsia project.
 
     Args:
       os (str): The OS on which the test is intended to run.
@@ -31,49 +31,45 @@ class Test(object):
         straight through.
   """
 
-  def __init__(self, os, path='', **other_fields):
-    self.os = os
-    self.path = path
-    self._other_fields = other_fields
+    def __init__(self, os, path="", **other_fields):
+        self.os = os
+        self.path = path
+        self._other_fields = other_fields
 
-  @classmethod
-  def from_jsonish(cls, jsond):
-    return cls(**jsond)
+    @classmethod
+    def from_jsonish(cls, jsond):
+        return cls(**jsond)
 
-  def render_to_jsonish(self):
-    """Returns a JSON-compatible dict representing the Test.
+    def render_to_jsonish(self):
+        """Returns a JSON-compatible dict representing the Test.
 
     The format follows the format of testsharder.Test found here:
     https://fuchsia.googlesource.com/fuchsia/+/master/tools/integration/testsharder/test.go
     """
-    ret = {'os': self.os, 'path': self.path}
-    ret.update(self._other_fields)
-    return ret
+        ret = {"os": self.os, "path": self.path}
+        ret.update(self._other_fields)
+        return ret
 
 
 class Shard(object):
-  """Represents a shard of several tests with one common environment."""
+    """Represents a shard of several tests with one common environment."""
 
-  @classmethod
-  def from_jsonish(cls, jsond):
-    """Creates a new Shard from a JSON-compatible Python dict."""
-    return cls(
-        name=jsond['name'],
-        tests=[Test.from_jsonish(test) for test in jsond['tests']],
-        dimensions=jsond['environment']['dimensions'],
-        service_account=jsond['environment'].get('service_account', ''),
-        deps=jsond.get('deps', ()),
-        netboot=jsond['environment'].get('netboot', False),
-    )
+    @classmethod
+    def from_jsonish(cls, jsond):
+        """Creates a new Shard from a JSON-compatible Python dict."""
+        return cls(
+            name=jsond["name"],
+            tests=[Test.from_jsonish(test) for test in jsond["tests"]],
+            dimensions=jsond["environment"]["dimensions"],
+            service_account=jsond["environment"].get("service_account", ""),
+            deps=jsond.get("deps", ()),
+            netboot=jsond["environment"].get("netboot", False),
+        )
 
-  def __init__(self,
-               name,
-               tests,
-               dimensions,
-               service_account='',
-               deps=(),
-               netboot=False):
-    """Initializes a Shard.
+    def __init__(
+        self, name, tests, dimensions, service_account="", deps=(), netboot=False
+    ):
+        """Initializes a Shard.
 
     Args:
       name (str): The name of the shard.
@@ -88,117 +84,117 @@ class Shard(object):
       netboot (bool): Whether to netboot instead of paving before running the
         tests.
     """
-    assert isinstance(name, str)
-    self._name = name
-    self._tests = tests
-    self._dimensions = {}
-    for k, v in dimensions.iteritems():
-      assert isinstance(k, str)
-      self._dimensions[k] = str(v)
-    self._service_account = service_account
-    self._netboot = netboot
-    self._deps = tuple(deps)
+        assert isinstance(name, str)
+        self._name = name
+        self._tests = tests
+        self._dimensions = {}
+        for k, v in dimensions.iteritems():
+            assert isinstance(k, str)
+            self._dimensions[k] = str(v)
+        self._service_account = service_account
+        self._netboot = netboot
+        self._deps = tuple(deps)
 
-  @property
-  def name(self):
-    """The name (str) of the shard."""
-    return self._name
+    @property
+    def name(self):
+        """The name (str) of the shard."""
+        return self._name
 
-  @property
-  def tests(self):
-    """The list of tests (list(Test)) in the shard."""
-    return self._tests
+    @property
+    def tests(self):
+        """The list of tests (list(Test)) in the shard."""
+        return self._tests
 
-  @property
-  def dimensions(self):
-    """The Swarming dimensions (dict[str]str) specified by the shard."""
-    return self._dimensions.copy()
+    @property
+    def dimensions(self):
+        """The Swarming dimensions (dict[str]str) specified by the shard."""
+        return self._dimensions.copy()
 
-  def __getattr__(self, dimension):
-    """Returns the value of a given dimension is set in the shard; else, None."""
-    return self._dimensions.get(dimension)
+    def __getattr__(self, dimension):
+        """Returns the value of a given dimension is set in the shard; else, None."""
+        return self._dimensions.get(dimension)
 
-  @property
-  def targets_fuchsia(self):
-    """Returns whether the shard of tests is meant to run on or against fuchsia."""
-    return self.os not in ['Linux', 'Mac']
+    @property
+    def targets_fuchsia(self):
+        """Returns whether the shard of tests is meant to run on or against fuchsia."""
+        return self.os not in ["Linux", "Mac"]
 
-  @property
-  def service_account(self):
-    """Returns any service account (string) to be attached to a swarming
+    @property
+    def service_account(self):
+        """Returns any service account (string) to be attached to a swarming
       task when this shard is run. Empty if unset."""
-    return self._service_account
+        return self._service_account
 
-  @property
-  def deps(self):
-    """The runtime dependencies (tuple(str)) of the test.
+    @property
+    def deps(self):
+        """The runtime dependencies (tuple(str)) of the test.
 
     The dependencies are given as relative paths within the build directory and
     are only specified when test's OS is Linux or Mac."""
-    return self._deps
+        return self._deps
 
-  @property
-  def netboot(self):
-    """Return whether to netboot instead of paving before running the tests."""
-    return self._netboot
+    @property
+    def netboot(self):
+        """Return whether to netboot instead of paving before running the tests."""
+        return self._netboot
 
-  def render_to_jsonish(self):
-    """Returns a JSON-compatible dict representing the Shard.
+    def render_to_jsonish(self):
+        """Returns a JSON-compatible dict representing the Shard.
 
     The format follows the format os testsharder.Shard found here:
     https://fuchsia.googlesource.com/fuchsia/+/master/tools/integration/testsharder/shard.go
     """
-    ret = {
-        'name': self.name,
-        'tests': [test.render_to_jsonish() for test in self.tests],
-        'environment': {
-            'dimensions': self.dimensions
-        },
-        'deps': self.deps,
-    }
-    if self.service_account:
-      ret['environment']['service_account'] = self.service_account
-    if self.netboot:
-      ret['environment']['netboot'] = self.netboot
-    return ret
+        ret = {
+            "name": self.name,
+            "tests": [test.render_to_jsonish() for test in self.tests],
+            "environment": {"dimensions": self.dimensions},
+            "deps": self.deps,
+        }
+        if self.service_account:
+            ret["environment"]["service_account"] = self.service_account
+        if self.netboot:
+            ret["environment"]["netboot"] = self.netboot
+        return ret
 
 
 @attr.s(frozen=True)
 class TestMultiplier(object):
-  name = attr.ib(type=str)
-  os = attr.ib(type=str, converter=lambda x: x or '', default='')
-  total_runs = attr.ib(
-      type=int, converter=lambda x: int(x) if x else 0, default=0)
+    name = attr.ib(type=str)
+    os = attr.ib(type=str, converter=lambda x: x or "", default="")
+    total_runs = attr.ib(type=int, converter=lambda x: int(x) if x else 0, default=0)
 
-  def render_to_jsonish(self):
-    return attr.asdict(self)
+    def render_to_jsonish(self):
+        return attr.asdict(self)
 
 
 class TestsharderApi(recipe_api.RecipeApi):
-  """Module for interacting with the Testsharder tool.
+    """Module for interacting with the Testsharder tool.
 
   The testsharder tool accepts a set of test specifications and produces
   a file containing shards of execution.
   """
-  Test = Test
-  Shard = Shard
 
-  def __init__(self, *args, **kwargs):
-    super(TestsharderApi, self).__init__(*args, **kwargs)
-    self._testsharder_path = None
+    Test = Test
+    Shard = Shard
 
-  def execute(self,
-              step_name,
-              testsharder_path,
-              build_dir,
-              max_shard_size=None,
-              target_duration_secs=0,
-              max_shards_per_env=0,
-              mode=None,
-              multipliers=None,
-              output_file=None,
-              tags=()):
-    """Executes the testsharder tool.
+    def __init__(self, *args, **kwargs):
+        super(TestsharderApi, self).__init__(*args, **kwargs)
+        self._testsharder_path = None
+
+    def execute(
+        self,
+        step_name,
+        testsharder_path,
+        build_dir,
+        max_shard_size=None,
+        target_duration_secs=0,
+        max_shards_per_env=0,
+        mode=None,
+        multipliers=None,
+        output_file=None,
+        tags=(),
+    ):
+        """Executes the testsharder tool.
 
     Args:
       step_name (str): name of the step.
@@ -227,41 +223,43 @@ class TestsharderApi(recipe_api.RecipeApi):
     Returns:
       A list of Shards, each representing one test shard.
     """
-    cmd = [
-        testsharder_path,
-        '-build-dir',
-        build_dir,
-        '-output-file',
-        self.m.json.output(leak_to=output_file),
-    ]
-    if max_shard_size:
-      cmd += ['-max-shard-size', max_shard_size]
-    if target_duration_secs:
-      cmd += ['-target-duration-secs', target_duration_secs]
-    if max_shards_per_env:
-      # TODO(10404): this conditional is only necessary for backwards
-      # compatibility; by only setting this flag when we want to use a value
-      # that's not the testsharder default, we can avoid breaking builds that
-      # run against old versions of fuchsia.git from before this flag was
-      # implemented. Once backwards compatibility is no longer needed and/or
-      # recipe versioning is complete, we can remove the default flag value
-      # from testsharder into the specs, and unconditionally set this flag.
-      cmd += ['-max-shards-per-env', max_shards_per_env]
-    if multipliers:
-      input_json = [m.render_to_jsonish() for m in multipliers]
-      cmd += ['-multipliers', self.m.json.input(input_json)]
-    for tag in tags:
-      cmd += ['-tag', tag]
-    if mode:
-      cmd += ['-mode', mode]
-    try:
-      step = self.m.step(step_name, cmd, stdout=self.m.raw_io.output_text())
-    finally:
-      self.m.step.active_result.presentation.step_summary_text = self.m.step.active_result.stdout
-    return [Shard.from_jsonish(shard) for shard in step.json.output]
+        cmd = [
+            testsharder_path,
+            "-build-dir",
+            build_dir,
+            "-output-file",
+            self.m.json.output(leak_to=output_file),
+        ]
+        if max_shard_size:
+            cmd += ["-max-shard-size", max_shard_size]
+        if target_duration_secs:
+            cmd += ["-target-duration-secs", target_duration_secs]
+        if max_shards_per_env:
+            # TODO(10404): this conditional is only necessary for backwards
+            # compatibility; by only setting this flag when we want to use a value
+            # that's not the testsharder default, we can avoid breaking builds that
+            # run against old versions of fuchsia.git from before this flag was
+            # implemented. Once backwards compatibility is no longer needed and/or
+            # recipe versioning is complete, we can remove the default flag value
+            # from testsharder into the specs, and unconditionally set this flag.
+            cmd += ["-max-shards-per-env", max_shards_per_env]
+        if multipliers:
+            input_json = [m.render_to_jsonish() for m in multipliers]
+            cmd += ["-multipliers", self.m.json.input(input_json)]
+        for tag in tags:
+            cmd += ["-tag", tag]
+        if mode:
+            cmd += ["-mode", mode]
+        try:
+            step = self.m.step(step_name, cmd, stdout=self.m.raw_io.output_text())
+        finally:
+            self.m.step.active_result.presentation.step_summary_text = (
+                self.m.step.active_result.stdout
+            )
+        return [Shard.from_jsonish(shard) for shard in step.json.output]
 
-  def extract_multipliers(self, commit_message):
-    """Extracts the value of the "Multiply/MULTIPLY" footer.
+    def extract_multipliers(self, commit_message):
+        """Extracts the value of the "Multiply/MULTIPLY" footer.
 
     We support two multiply syntaxes:
     1. Raw JSON:
@@ -282,25 +280,26 @@ class TestsharderApi(recipe_api.RecipeApi):
       A list of `TestMultiplier`, which will be empty if the commit message
       doesn't contain the footer.
     """
-    multipliers = []
+        multipliers = []
 
-    prefix = r'^\s*(MULTIPLY|Multiply)\s*[:=]\s*'
-    json_multiplier_regex = prefix + r'[\s\n]*`(?P<json>(.|\n)*?)`'
-    json_match = re.search(json_multiplier_regex, commit_message, re.MULTILINE)
-    if json_match:
-      multiplier_json = self.m.jsonutil.permissive_loads(
-          json_match.group('json'))
-      for raw_multiplier in multiplier_json:
-        try:
-          multiplier = TestMultiplier(**raw_multiplier)
-        except (ValueError, TypeError):
-          raise self.m.step.StepFailure('invalid test multiplier: %s' %
-                                        self.m.json.dumps(raw_multiplier))
-        multipliers.append(multiplier)
-      return multipliers
+        prefix = r"^\s*(MULTIPLY|Multiply)\s*[:=]\s*"
+        json_multiplier_regex = prefix + r"[\s\n]*`(?P<json>(.|\n)*?)`"
+        json_match = re.search(json_multiplier_regex, commit_message, re.MULTILINE)
+        if json_match:
+            multiplier_json = self.m.jsonutil.permissive_loads(json_match.group("json"))
+            for raw_multiplier in multiplier_json:
+                try:
+                    multiplier = TestMultiplier(**raw_multiplier)
+                except (ValueError, TypeError):
+                    raise self.m.step.StepFailure(
+                        "invalid test multiplier: %s"
+                        % self.m.json.dumps(raw_multiplier)
+                    )
+                multipliers.append(multiplier)
+            return multipliers
 
-    friendly_multiplier_regex = re.compile(
-        r'''
+        friendly_multiplier_regex = re.compile(
+            r"""
         # Required name. It cannot contain commas, spaces, or parentheses, and
         # must not end with a colon.
         \s*
@@ -322,21 +321,24 @@ class TestsharderApi(recipe_api.RecipeApi):
           (?P<total_runs>\d+)
         )?
         \s*
-        ''', re.VERBOSE)
+        """,
+            re.VERBOSE,
+        )
 
-    for line in commit_message.splitlines():
-      line = line.strip()
-      footer_match = re.match(prefix, line)
-      if not footer_match:
-        continue
+        for line in commit_message.splitlines():
+            line = line.strip()
+            footer_match = re.match(prefix, line)
+            if not footer_match:
+                continue
 
-      raw_multipliers = line[footer_match.end():].strip(' ,').split(',')
-      for raw_multiplier in raw_multipliers:
-        raw_multiplier = raw_multiplier.strip()
-        match = friendly_multiplier_regex.match(raw_multiplier)
-        if not match:
-          raise self.m.step.StepFailure('invalid multiplier %r' %
-                                        raw_multiplier)
-        multipliers.append(TestMultiplier(**match.groupdict()))
+            raw_multipliers = line[footer_match.end() :].strip(" ,").split(",")
+            for raw_multiplier in raw_multipliers:
+                raw_multiplier = raw_multiplier.strip()
+                match = friendly_multiplier_regex.match(raw_multiplier)
+                if not match:
+                    raise self.m.step.StepFailure(
+                        "invalid multiplier %r" % raw_multiplier
+                    )
+                multipliers.append(TestMultiplier(**match.groupdict()))
 
-    return multipliers
+        return multipliers

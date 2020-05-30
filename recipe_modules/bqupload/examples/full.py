@@ -3,40 +3,44 @@
 # found in the LICENSE file.
 
 DEPS = [
-    'fuchsia/bqupload',
-    'recipe_engine/json',
-    'recipe_engine/path',
-    'recipe_engine/raw_io',
-    'recipe_engine/step',
+    "fuchsia/bqupload",
+    "recipe_engine/json",
+    "recipe_engine/path",
+    "recipe_engine/raw_io",
+    "recipe_engine/step",
 ]
 
 
 def RunSteps(api):
-  temp_dict = {
-      'Name': 'Name',
-      'Value': 1,
-  }
+    temp_dict = {
+        "Name": "Name",
+        "Value": 1,
+    }
 
-  data_file = api.path['tmp_base'].join('data.json')
+    data_file = api.path["tmp_base"].join("data.json")
 
-  api.step(
-      'write json to file', ['cat', api.json.input(temp_dict)],
-      stdout=api.raw_io.output(leak_to=data_file))
+    api.step(
+        "write json to file",
+        ["cat", api.json.input(temp_dict)],
+        stdout=api.raw_io.output(leak_to=data_file),
+    )
 
-  api.bqupload.insert(
-      step_name='bqupload insert',
-      project='gcloud_project',
-      dataset='dataset',
-      table='table',
-      data_file=data_file)
-  api.bqupload.insert(
-      step_name='bqupload insert',
-      project='gcloud_project',
-      dataset='dataset',
-      table='table',
-      data_file=data_file,
-      ignore_failure=True)
+    api.bqupload.insert(
+        step_name="bqupload insert",
+        project="gcloud_project",
+        dataset="dataset",
+        table="table",
+        data_file=data_file,
+    )
+    api.bqupload.insert(
+        step_name="bqupload insert",
+        project="gcloud_project",
+        dataset="dataset",
+        table="table",
+        data_file=data_file,
+        ignore_failure=True,
+    )
 
 
 def GenTests(api):
-  yield api.test('basic')
+    yield api.test("basic")

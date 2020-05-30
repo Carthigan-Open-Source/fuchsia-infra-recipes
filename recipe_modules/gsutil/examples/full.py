@@ -3,89 +3,92 @@
 # found in the LICENSE file.
 
 DEPS = [
-    'fuchsia/gsutil',
-    'recipe_engine/buildbucket',
-    'recipe_engine/path',
+    "fuchsia/gsutil",
+    "recipe_engine/buildbucket",
+    "recipe_engine/path",
 ]
 
 
 def RunSteps(api):
 
-  # Ensuring again should have no effect.
+    # Ensuring again should have no effect.
 
-  local_file = api.path['cleanup'].join('file')
-  bucket = 'example'
-  cloud_file = api.gsutil.join('path/', 'to', 'file/')
+    local_file = api.path["cleanup"].join("file")
+    bucket = "example"
+    cloud_file = api.gsutil.join("path/", "to", "file/")
 
-  api.gsutil.upload(
-      bucket,
-      local_file,
-      cloud_file,
-      metadata={
-          'Test-Field': 'value',
-          'Remove-Me': None,
-          'x-custom-field': 'custom-value',
-          'Cache-Control': 'no-cache',
-      },
-      unauthenticated_url=True,
-      recursive=True)
-
-  # Upload in parallel.
-  api.gsutil.upload(
-      bucket,
-      local_file,
-      cloud_file,
-      metadata={
-          'Test-Field': 'value',
-          'Remove-Me': None,
-          'x-custom-field': 'custom-value',
-          'Cache-Control': 'no-cache',
-      },
-      unauthenticated_url=True,
-      options={
-          'parallel_composite_upload_threshold': '50M',
-      },
-      multithreaded=True)
-
-  api.gsutil('cp', 'gs://%s/some/random/path/**' % bucket,
-             'gs://%s/staging' % bucket)
-
-  api.gsutil(
-      'cp',
-      api.gsutil.normalize('https://storage.cloud.google.com/' + bucket + '/' +
-                           cloud_file),
-      local_file,
-      name='gsutil download url')
-
-  # Non-normalized URL.
-  try:
-    api.gsutil(
-        'cp',
-        api.gsutil.normalize('https://someotherservice.localhost'),
+    api.gsutil.upload(
+        bucket,
         local_file,
-        name='gsutil download url')
-  except AssertionError:
-    pass
+        cloud_file,
+        metadata={
+            "Test-Field": "value",
+            "Remove-Me": None,
+            "x-custom-field": "custom-value",
+            "Cache-Control": "no-cache",
+        },
+        unauthenticated_url=True,
+        recursive=True,
+    )
 
-  new_cloud_file = 'staging/to/file'
-  new_local_file = api.path['cleanup'].join('erang')
-  api.gsutil('cp', 'gs://%s/%s' % (bucket, new_cloud_file), new_local_file)
+    # Upload in parallel.
+    api.gsutil.upload(
+        bucket,
+        local_file,
+        cloud_file,
+        metadata={
+            "Test-Field": "value",
+            "Remove-Me": None,
+            "x-custom-field": "custom-value",
+            "Cache-Control": "no-cache",
+        },
+        unauthenticated_url=True,
+        options={"parallel_composite_upload_threshold": "50M",},
+        multithreaded=True,
+    )
 
-  private_key_file = 'path/to/key'
-  _signed_url = api.gsutil('signurl', private_key_file, bucket, cloud_file)
-  api.gsutil('rm', 'gs://%s/%s' % (bucket, new_cloud_file))
+    api.gsutil("cp", "gs://%s/some/random/path/**" % bucket, "gs://%s/staging" % bucket)
 
-  api.gsutil('ls', 'gs://%s/foo' % bucket)
-  api.gsutil.copy(bucket, cloud_file, bucket, new_cloud_file, recursive=True)
+    api.gsutil(
+        "cp",
+        api.gsutil.normalize(
+            "https://storage.cloud.google.com/" + bucket + "/" + cloud_file
+        ),
+        local_file,
+        name="gsutil download url",
+    )
 
-  api.gsutil('cat', 'gs://%s/foo' % bucket)
+    # Non-normalized URL.
+    try:
+        api.gsutil(
+            "cp",
+            api.gsutil.normalize("https://someotherservice.localhost"),
+            local_file,
+            name="gsutil download url",
+        )
+    except AssertionError:
+        pass
 
-  local_dir = api.path['cleanup'].join('dir_to_upload')
-  new_cloud_dir = 'path/to/dir'
-  api.gsutil.rsync(
-      bucket, local_dir, new_cloud_dir, recursive=True, gzip_exts=['html'])
+    new_cloud_file = "staging/to/file"
+    new_local_file = api.path["cleanup"].join("erang")
+    api.gsutil("cp", "gs://%s/%s" % (bucket, new_cloud_file), new_local_file)
+
+    private_key_file = "path/to/key"
+    _signed_url = api.gsutil("signurl", private_key_file, bucket, cloud_file)
+    api.gsutil("rm", "gs://%s/%s" % (bucket, new_cloud_file))
+
+    api.gsutil("ls", "gs://%s/foo" % bucket)
+    api.gsutil.copy(bucket, cloud_file, bucket, new_cloud_file, recursive=True)
+
+    api.gsutil("cat", "gs://%s/foo" % bucket)
+
+    local_dir = api.path["cleanup"].join("dir_to_upload")
+    new_cloud_dir = "path/to/dir"
+    api.gsutil.rsync(
+        bucket, local_dir, new_cloud_dir, recursive=True, gzip_exts=["html"]
+    )
 
 
 def GenTests(api):
-  yield api.test('basic')
-  yield api.test('tryjob with build info') + api.buildbucket.try_build()
+    yield api.test("basic")
+    yield api.test("tryjob with build info") + api.buildbucket.try_build()

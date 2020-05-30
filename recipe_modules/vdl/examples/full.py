@@ -3,13 +3,13 @@
 # found in the LICENSE file.
 
 DEPS = [
-    'fuchsia/vdl',
+    "fuchsia/vdl",
 ]
 
 
 def RunSteps(api):
-  assert api.vdl.vdl_path
+    assert api.vdl.vdl_path
 
 
 def GenTests(api):
-  yield api.test('ensure_vdl')
+    yield api.test("ensure_vdl")

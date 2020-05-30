@@ -3,74 +3,113 @@
 # found in the LICENSE file.
 
 DEPS = [
-    'fuchsia/goma',
-    'recipe_engine/buildbucket',
-    'recipe_engine/json',
-    'recipe_engine/platform',
-    'recipe_engine/properties',
-    'recipe_engine/step',
+    "fuchsia/goma",
+    "recipe_engine/buildbucket",
+    "recipe_engine/json",
+    "recipe_engine/platform",
+    "recipe_engine/properties",
+    "recipe_engine/step",
 ]
 
 
 def RunSteps(api):
-  api.goma.ensure()
-  api.goma.ensure(canary=True)
-  api.step('gn', [
-      'gn', 'gen', 'out/Release',
-      '--args=use_goma=true goma_dir=%s' % api.goma.goma_dir
-  ])
+    api.goma.ensure()
+    api.goma.ensure(canary=True)
+    api.step(
+        "gn",
+        [
+            "gn",
+            "gen",
+            "out/Release",
+            "--args=use_goma=true goma_dir=%s" % api.goma.goma_dir,
+        ],
+    )
 
-  with api.goma.build_with_goma():
-    # build something using goma.
-    api.step('echo goma jobs', ['echo', str(api.goma.jobs)])
-    api.step('echo goma jobs second', ['echo', str(api.goma.jobs)])
+    with api.goma.build_with_goma():
+        # build something using goma.
+        api.step("echo goma jobs", ["echo", str(api.goma.jobs)])
+        api.step("echo goma jobs second", ["echo", str(api.goma.jobs)])
 
 
 def GenTests(api):
-  for platform in ('linux', 'mac'):
-    properties = {
-        'buildername': 'test_builder',
-        'path_config': 'swarmbucket',
-        'luci_context': '/b/s/w/itOi5hUE/luci_context.475597099',
-    }
+    for platform in ("linux", "mac"):
+        properties = {
+            "buildername": "test_builder",
+            "path_config": "swarmbucket",
+            "luci_context": "/b/s/w/itOi5hUE/luci_context.475597099",
+        }
 
-    yield (api.test(platform) + api.platform.name(platform) +
-           api.properties.generic(**properties))
+        yield (
+            api.test(platform)
+            + api.platform.name(platform)
+            + api.properties.generic(**properties)
+        )
 
-  yield (api.test('linux_goma_dir') + api.platform.name('linux') +
-         api.properties.generic(**properties) +
-         api.goma(goma_dir='path/to/goma'))
+    yield (
+        api.test("linux_goma_dir")
+        + api.platform.name("linux")
+        + api.properties.generic(**properties)
+        + api.goma(goma_dir="path/to/goma")
+    )
 
-  yield (api.test('linux_jobs') + api.platform.name('linux') +
-         api.properties.generic(**properties) + api.goma(jobs=80))
+    yield (
+        api.test("linux_jobs")
+        + api.platform.name("linux")
+        + api.properties.generic(**properties)
+        + api.goma(jobs=80)
+    )
 
-  yield (api.test('linux_deps_cache') + api.platform.name('linux') +
-         api.properties.generic(**properties) + api.goma(deps_cache=True))
+    yield (
+        api.test("linux_deps_cache")
+        + api.platform.name("linux")
+        + api.properties.generic(**properties)
+        + api.goma(deps_cache=True)
+    )
 
-  yield (api.test('linux_local_output_cache') + api.platform.name('linux') +
-         api.properties.generic(**properties) +
-         api.goma(local_output_cache=True))
+    yield (
+        api.test("linux_local_output_cache")
+        + api.platform.name("linux")
+        + api.properties.generic(**properties)
+        + api.goma(local_output_cache=True)
+    )
 
-  yield (api.test('linux_non_default_server') + api.platform.name('linux') +
-         api.properties.generic(**properties) +
-         api.goma(server="goma.fuchsia.dev"))
+    yield (
+        api.test("linux_non_default_server")
+        + api.platform.name("linux")
+        + api.properties.generic(**properties)
+        + api.goma(server="goma.fuchsia.dev")
+    )
 
-  yield (api.test('linux_arbitrary_toolchain') + api.platform.name('linux') +
-         api.properties.generic(**properties) +
-         api.goma(enable_arbritrary_toolchains=True))
+    yield (
+        api.test("linux_arbitrary_toolchain")
+        + api.platform.name("linux")
+        + api.properties.generic(**properties)
+        + api.goma(enable_arbritrary_toolchains=True)
+    )
 
-  yield (api.test('linux_start_goma_failed') + api.platform.name('linux') +
-         api.step_data('pre_goma.start_goma', retcode=1) +
-         api.properties.generic(**properties))
+    yield (
+        api.test("linux_start_goma_failed")
+        + api.platform.name("linux")
+        + api.step_data("pre_goma.start_goma", retcode=1)
+        + api.properties.generic(**properties)
+    )
 
-  yield (api.test('linux_stop_goma_failed') + api.platform.name('linux') +
-         api.step_data('post_goma.stop_goma', retcode=1) +
-         api.properties.generic(**properties))
+    yield (
+        api.test("linux_stop_goma_failed")
+        + api.platform.name("linux")
+        + api.step_data("post_goma.stop_goma", retcode=1)
+        + api.properties.generic(**properties)
+    )
 
-  yield (
-      api.test('linux_invalid_goma_jsonstatus') + api.platform.name('linux') +
-      api.step_data('post_goma.goma_jsonstatus', api.json.output(data=None)) +
-      api.properties.generic(**properties))
+    yield (
+        api.test("linux_invalid_goma_jsonstatus")
+        + api.platform.name("linux")
+        + api.step_data("post_goma.goma_jsonstatus", api.json.output(data=None))
+        + api.properties.generic(**properties)
+    )
 
-  yield (api.test('valid buildname and build_id') + api.platform.name('linux') +
-         api.buildbucket.try_build(project='test', builder='test'))
+    yield (
+        api.test("valid buildname and build_id")
+        + api.platform.name("linux")
+        + api.buildbucket.try_build(project="test", builder="test")
+    )

@@ -10,24 +10,24 @@ from recipe_engine import recipe_api
 
 
 class SSOApi(recipe_api.RecipeApi):
-  """API for SSO utility functions."""
+    """API for SSO utility functions."""
 
-  def __init__(self, props, *args, **kwargs):
-    super(SSOApi, self).__init__(*args, **kwargs)
-    self._hosts_to_configure_insteadof = props.hosts_to_configure_insteadof
-    self._initialized = False
-    self._configured = set()
+    def __init__(self, props, *args, **kwargs):
+        super(SSOApi, self).__init__(*args, **kwargs)
+        self._hosts_to_configure_insteadof = props.hosts_to_configure_insteadof
+        self._initialized = False
+        self._configured = set()
 
-  def initialize(self):
-    if self._initialized:
-      return
-    self._initialized = True
-    for host in self._hosts_to_configure_insteadof:
-      url = 'sso://{}'.format(host)
-      self.configure_insteadof(url)
+    def initialize(self):
+        if self._initialized:
+            return
+        self._initialized = True
+        for host in self._hosts_to_configure_insteadof:
+            url = "sso://{}".format(host)
+            self.configure_insteadof(url)
 
-  def configure_insteadof(self, sso_url):
-    """Configure git to automatically rewrite an sso:// URL to https://.
+    def configure_insteadof(self, sso_url):
+        """Configure git to automatically rewrite an sso:// URL to https://.
 
     If always calling git directly, transforming the URL ahead of time using
     sso_to_https() is sufficient, but if Android Repo Tool manifests or
@@ -41,48 +41,48 @@ class SSOApi(recipe_api.RecipeApi):
     Args:
       host (str): An "sso://..." URL or a hostname.
     """
-    if not sso_url.startswith('sso://'):
-      sso_url = 'sso://' + sso_url
-    host = urlparse.urlparse(sso_url).netloc
-    if not re.search(r'^[-a-z][-a-z.]+[-a-z]$', host):
-      raise self.m.step.StepFailure('bad hostname "{}"'.format(host))
-    # The argument might be a full path to a repository but it must be trimmed
-    # to only the host for duplicate checking.
-    sso = 'sso://' + host
-    if sso in self._configured:
-      return
+        if not sso_url.startswith("sso://"):
+            sso_url = "sso://" + sso_url
+        host = urlparse.urlparse(sso_url).netloc
+        if not re.search(r"^[-a-z][-a-z.]+[-a-z]$", host):
+            raise self.m.step.StepFailure('bad hostname "{}"'.format(host))
+        # The argument might be a full path to a repository but it must be trimmed
+        # to only the host for duplicate checking.
+        sso = "sso://" + host
+        if sso in self._configured:
+            return
 
-    host, path = self._sso_to_https(sso)
-    # Using foo.googlesource.com/a/bar instead of foo.googlesource.com/bar
-    # The "/a/" forces authentication, which causes this request to use the
-    # correct quota bucket.
-    if not path.startswith('/a/'):
-      path = '/a' + path
-    https = host + path
-    self.m.git(
-        'config',
-        '--global',
-        '--add',
-        'url.{}.insteadof'.format(https),
-        sso,
-        name='git insteadof {}'.format(sso),
-    )
-    self._configured.add(sso)
+        host, path = self._sso_to_https(sso)
+        # Using foo.googlesource.com/a/bar instead of foo.googlesource.com/bar
+        # The "/a/" forces authentication, which causes this request to use the
+        # correct quota bucket.
+        if not path.startswith("/a/"):
+            path = "/a" + path
+        https = host + path
+        self.m.git(
+            "config",
+            "--global",
+            "--add",
+            "url.{}.insteadof".format(https),
+            sso,
+            name="git insteadof {}".format(sso),
+        )
+        self._configured.add(sso)
 
-  def _sso_to_https(self, remote):
-    url = urlparse.urlparse(remote)
-    host = url.netloc
-    # sso:// URLs do not usually contain '.googlesource.com' but can.
-    if not host.endswith('.googlesource.com'):
-      host += '.googlesource.com'
+    def _sso_to_https(self, remote):
+        url = urlparse.urlparse(remote)
+        host = url.netloc
+        # sso:// URLs do not usually contain '.googlesource.com' but can.
+        if not host.endswith(".googlesource.com"):
+            host += ".googlesource.com"
 
-    sso_host = 'sso://{}'.format(url.netloc)
-    https_host = 'https://{}'.format(host)
+        sso_host = "sso://{}".format(url.netloc)
+        https_host = "https://{}".format(host)
 
-    return (https_host, url.path)
+        return (https_host, url.path)
 
-  def sso_to_https(self, remote):
-    """
+    def sso_to_https(self, remote):
+        """
     Transform a remote URL of SSO scheme to its associated https version.
     If not SSO, do nothing.
 
@@ -92,9 +92,9 @@ class SSOApi(recipe_api.RecipeApi):
     Returns:
       str: input as SSO URL.
     """
-    if not remote.startswith('sso://'):
-      return remote
+        if not remote.startswith("sso://"):
+            return remote
 
-    host, path = self._sso_to_https(remote)
-    # Note that url.path contains a leading '/'.
-    return host + path
+        host, path = self._sso_to_https(remote)
+        # Note that url.path contains a leading '/'.
+        return host + path

@@ -3,26 +3,28 @@
 # found in the LICENSE file.
 
 DEPS = [
-    'fuchsia/cipd_dependencies',
-    'recipe_engine/assertions',
+    "fuchsia/cipd_dependencies",
+    "recipe_engine/assertions",
 ]
 
 
 def RunSteps(api):
-  """Tests for validate_against_package."""
-  summary = api.cipd_dependencies.validate_against_package(
-      package='abc/def',
-      dependencies=['engine_version'],
-      package_versions={'engine_version': 'engine_version_xyz'},
-      dependent_versions={'engine_version': 'engine_version_xyz'})
-  api.assertions.assertFalse(summary)
-  summary = api.cipd_dependencies.validate_against_package(
-      package='abc/def',
-      dependencies=['engine_version'],
-      package_versions={'engine_version': 'engine_version_abc'},
-      dependent_versions={'engine_version': 'engine_version_xyz'})
-  api.assertions.assertTrue(summary)
+    """Tests for validate_against_package."""
+    summary = api.cipd_dependencies.validate_against_package(
+        package="abc/def",
+        dependencies=["engine_version"],
+        package_versions={"engine_version": "engine_version_xyz"},
+        dependent_versions={"engine_version": "engine_version_xyz"},
+    )
+    api.assertions.assertFalse(summary)
+    summary = api.cipd_dependencies.validate_against_package(
+        package="abc/def",
+        dependencies=["engine_version"],
+        package_versions={"engine_version": "engine_version_abc"},
+        dependent_versions={"engine_version": "engine_version_xyz"},
+    )
+    api.assertions.assertTrue(summary)
 
 
 def GenTests(api):
-  yield api.test('default')
+    yield api.test("default")

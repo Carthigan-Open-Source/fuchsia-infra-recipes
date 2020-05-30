@@ -6,313 +6,332 @@
 from recipe_engine.recipe_api import Property
 
 DEPS = [
-    'fuchsia/auto_roller',
-    'fuchsia/git',
-    'fuchsia/gitiles',
-    'fuchsia/jiri',
-    'fuchsia/status_check',
-    'recipe_engine/json',
-    'recipe_engine/path',
-    'recipe_engine/properties',
-    'recipe_engine/raw_io',
+    "fuchsia/auto_roller",
+    "fuchsia/git",
+    "fuchsia/gitiles",
+    "fuchsia/jiri",
+    "fuchsia/status_check",
+    "recipe_engine/json",
+    "recipe_engine/path",
+    "recipe_engine/properties",
+    "recipe_engine/raw_io",
 ]
 
 PROPERTIES = {
-    'project':
-        Property(kind=str, help='Gerrit project', default=None),
-    'remote':
-        Property(kind=str, help='Remote repository'),
-    'commit_untracked_files':
-        Property(
-            kind=bool, default=False, help='Whether to commit untracked files'),
-    'dry_run':
-        Property(
-            kind=bool,
-            default=False,
-            help='Whether to dry-run the auto-roller (CQ+1 and abandon the change)'
-        ),
-    'force_submit':
-        Property(
-            kind=bool,
-            default=False,
-            help='Whether to force-submit the change, bypassing CQ'),
+    "project": Property(kind=str, help="Gerrit project", default=None),
+    "remote": Property(kind=str, help="Remote repository"),
+    "commit_untracked_files": Property(
+        kind=bool, default=False, help="Whether to commit untracked files"
+    ),
+    "dry_run": Property(
+        kind=bool,
+        default=False,
+        help="Whether to dry-run the auto-roller (CQ+1 and abandon the change)",
+    ),
+    "force_submit": Property(
+        kind=bool,
+        default=False,
+        help="Whether to force-submit the change, bypassing CQ",
+    ),
 }
 
 
-def RunSteps(api, project, remote, commit_untracked_files, dry_run,
-             force_submit):
-  # Check out the repo.
-  api.git.checkout(remote)
+def RunSteps(api, project, remote, commit_untracked_files, dry_run, force_submit):
+    # Check out the repo.
+    api.git.checkout(remote)
 
-  # Do some changes to the repo.
-  # ...
+    # Do some changes to the repo.
+    # ...
 
-  # Land the changes.
-  change = api.auto_roller.attempt_roll(
-      gerrit_project=project,
-      repo_dir=api.path['start_dir'].join(project),
-      commit_message='hello world!',
-      commit_untracked=commit_untracked_files,
-      force_submit=force_submit,
-      dry_run=dry_run,
-  )
-  if change:
-    assert change.public_url  # For code coverage.
+    # Land the changes.
+    change = api.auto_roller.attempt_roll(
+        gerrit_project=project,
+        repo_dir=api.path["start_dir"].join(project),
+        commit_message="hello world!",
+        commit_untracked=commit_untracked_files,
+        force_submit=force_submit,
+        dry_run=dry_run,
+    )
+    if change:
+        assert change.public_url  # For code coverage.
 
-  # Update project manifest
-  api.auto_roller.update_manifest_project(
-      manifest='minimal',
-      project_name='fuchsia',
-      revision='revision',
-      updated_deps={})
+    # Update project manifest
+    api.auto_roller.update_manifest_project(
+        manifest="minimal", project_name="fuchsia", revision="revision", updated_deps={}
+    )
 
-  # Update package manifest
-  api.auto_roller.update_manifest_package(
-      manifest='minimal',
-      package_name='package_name',
-      version='git_revision:revision',
-      updated_deps={})
+    # Update package manifest
+    api.auto_roller.update_manifest_package(
+        manifest="minimal",
+        package_name="package_name",
+        version="git_revision:revision",
+        updated_deps={},
+    )
 
 
 def GenTests(api):
-  mock_manifest_data = api.jiri.read_manifest_element(
-      manifest='minimal',
-      element_name='fuchsia',
-      element_type='project',
-      test_output={
-          'remote': 'https://fuchsia.googlesource.com/fuchsia',
-      })
-  mock_log_data = api.gitiles.log('log fuchsia', 'A')
+    mock_manifest_data = api.jiri.read_manifest_element(
+        manifest="minimal",
+        element_name="fuchsia",
+        element_type="project",
+        test_output={"remote": "https://fuchsia.googlesource.com/fuchsia",},
+    )
+    mock_log_data = api.gitiles.log("log fuchsia", "A")
 
-  noop_edit = api.step_data(
-      'jiri edit fuchsia',
-      api.json.output({'projects': []}),
-  )
+    noop_edit = api.step_data("jiri edit fuchsia", api.json.output({"projects": []}))
 
-  noop_package_edit = api.step_data(
-      'jiri edit package_name',
-      api.json.output({'packages': []}),
-  )
+    noop_package_edit = api.step_data(
+        "jiri edit package_name", api.json.output({"packages": []})
+    )
 
-  # yapf: disable
-  # Test a successful roll of fuchsia into integration w/ manifest update.
-  yield (
-      api.status_check.test('fuchsia-manifest-update')
-      + api.properties(
-          project='integration',
-          remote='https://fuchsia.googlesource.com/integration',
-          poll_interval_secs=0.001,
-          poll_timeout_secs=0.1)
-      + api.auto_roller.success()
-      + mock_manifest_data
-      + mock_log_data)
+    # Test a successful roll of fuchsia into integration w/ manifest update.
+    yield (
+        api.status_check.test("fuchsia-manifest-update")
+        + api.properties(
+            project="integration",
+            remote="https://fuchsia.googlesource.com/integration",
+            poll_interval_secs=0.001,
+            poll_timeout_secs=0.1,
+        )
+        + api.auto_roller.success()
+        + mock_manifest_data
+        + mock_log_data
+    )
 
-  # Test a successful roll of fuchsia into integration w/ no-op manifest
-  # update.
-  yield (
-      api.status_check.test('fuchsia-no-manifest-update')
-      + api.properties(
-          project='integration',
-          remote='https://fuchsia.googlesource.com/integration',
-          poll_interval_secs=0.001,
-          poll_timeout_secs=0.1)
-      + api.auto_roller.success()
-      + mock_manifest_data
-      + noop_edit)
+    # Test a successful roll of fuchsia into integration w/ no-op manifest
+    # update.
+    yield (
+        api.status_check.test("fuchsia-no-manifest-update")
+        + api.properties(
+            project="integration",
+            remote="https://fuchsia.googlesource.com/integration",
+            poll_interval_secs=0.001,
+            poll_timeout_secs=0.1,
+        )
+        + api.auto_roller.success()
+        + mock_manifest_data
+        + noop_edit
+    )
 
-  # Test a successful roll of fuchsia into integration w/ no-op package update.
-  yield (
-      api.status_check.test('no-package-update')
-      + api.properties(
-          project='integration',
-          remote='https://fuchsia.googlesource.com/integration',
-          poll_interval_secs=0.001,
-          poll_timeout_secs=0.1)
-      + api.auto_roller.success()
-      + mock_manifest_data
-      + mock_log_data
-      + noop_package_edit)
+    # Test a successful roll of fuchsia into integration w/ no-op package update.
+    yield (
+        api.status_check.test("no-package-update")
+        + api.properties(
+            project="integration",
+            remote="https://fuchsia.googlesource.com/integration",
+            poll_interval_secs=0.001,
+            poll_timeout_secs=0.1,
+        )
+        + api.auto_roller.success()
+        + mock_manifest_data
+        + mock_log_data
+        + noop_package_edit
+    )
 
-  # Test a successful roll of fuchsia into integration with the default poll
-  # configuration.
-  yield (
-      api.status_check.test('fuchsia_default')
-      + api.properties(
-          project='integration',
-          remote='https://fuchsia.googlesource.com/integration')
-      + api.auto_roller.success()
-      + mock_manifest_data
-      + mock_log_data)
+    # Test a successful roll of fuchsia into integration with the default poll
+    # configuration.
+    yield (
+        api.status_check.test("fuchsia_default")
+        + api.properties(
+            project="integration", remote="https://fuchsia.googlesource.com/integration"
+        )
+        + api.auto_roller.success()
+        + mock_manifest_data
+        + mock_log_data
+    )
 
-  # Test a successful roll of fuchsia into integration with the default poll
-  # configuration, and include untracked files.
-  yield (
-      api.status_check.test('fuchsia_untracked')
-      + api.properties(
-          project='integration',
-          remote='https://fuchsia.googlesource.com/integration',
-          commit_untracked_files=True)
-      + api.auto_roller.success()
-      + mock_manifest_data
-      + mock_log_data)
+    # Test a successful roll of fuchsia into integration with the default poll
+    # configuration, and include untracked files.
+    yield (
+        api.status_check.test("fuchsia_untracked")
+        + api.properties(
+            project="integration",
+            remote="https://fuchsia.googlesource.com/integration",
+            commit_untracked_files=True,
+        )
+        + api.auto_roller.success()
+        + mock_manifest_data
+        + mock_log_data
+    )
 
-  # Test a no-op roll of fuchsia into integration with the default poll
-  # configuration.
-  yield (
-      api.status_check.test('fuchsia_noop')
-      + api.properties(
-          project='integration',
-          remote='https://fuchsia.googlesource.com/integration')
-      + api.step_data('check for no-op commit', api.raw_io.stream_output(''))
-      + mock_manifest_data
-      + mock_log_data)
+    # Test a no-op roll of fuchsia into integration with the default poll
+    # configuration.
+    yield (
+        api.status_check.test("fuchsia_noop")
+        + api.properties(
+            project="integration", remote="https://fuchsia.googlesource.com/integration"
+        )
+        + api.step_data("check for no-op commit", api.raw_io.stream_output(""))
+        + mock_manifest_data
+        + mock_log_data
+    )
 
-  # Test a failure to roll fuchsia into integration because CQ failed. The
-  # Commit-Queue label is unset at the first check during polling.
-  yield (
-      api.status_check.test('fuchsia_cq_failure', status='failure')
-      + api.properties(
-          project='integration',
-          remote='https://fuchsia.googlesource.com/integration',
-          poll_interval_secs=0.001,
-          poll_timeout_secs=0.1)
-      + api.auto_roller.failure())
+    # Test a failure to roll fuchsia into integration because CQ failed. The
+    # Commit-Queue label is unset at the first check during polling.
+    yield (
+        api.status_check.test("fuchsia_cq_failure", status="failure")
+        + api.properties(
+            project="integration",
+            remote="https://fuchsia.googlesource.com/integration",
+            poll_interval_secs=0.001,
+            poll_timeout_secs=0.1,
+        )
+        + api.auto_roller.failure()
+    )
 
-  yield (
-      api.status_check.test('fuchsia_abandoned', status='failure')
-      + api.properties(
-          project='integration',
-          remote='https://fuchsia.googlesource.com/integration',
-          poll_interval_secs=0.001,
-          poll_timeout_secs=0.1)
-      + api.auto_roller.abandoned())
+    yield (
+        api.status_check.test("fuchsia_abandoned", status="failure")
+        + api.properties(
+            project="integration",
+            remote="https://fuchsia.googlesource.com/integration",
+            poll_interval_secs=0.001,
+            poll_timeout_secs=0.1,
+        )
+        + api.auto_roller.abandoned()
+    )
 
-  # Test a dry-run of the auto-roller for rolling fuchsia into integration. We
-  # substitute in mock data for the first check that the CQ dry-run completed
-  # by unsetting the CQ label to indicate that the CQ dry-run finished.
-  yield (
-      api.status_check.test('fuchsia_dry_run')
-      + api.properties(
-          project='integration',
-          remote='https://fuchsia.googlesource.com/integration',
-          dry_run=True,
-          poll_interval_secs=0.001,
-          poll_timeout_secs=0.1)
-      + api.auto_roller.dry_run_success()
-      + mock_manifest_data
-      + mock_log_data)
+    # Test a dry-run of the auto-roller for rolling fuchsia into integration. We
+    # substitute in mock data for the first check that the CQ dry-run completed
+    # by unsetting the CQ label to indicate that the CQ dry-run finished.
+    yield (
+        api.status_check.test("fuchsia_dry_run")
+        + api.properties(
+            project="integration",
+            remote="https://fuchsia.googlesource.com/integration",
+            dry_run=True,
+            poll_interval_secs=0.001,
+            poll_timeout_secs=0.1,
+        )
+        + api.auto_roller.dry_run_success()
+        + mock_manifest_data
+        + mock_log_data
+    )
 
-  yield (
-      api.status_check.test('fuchsia_dry_run_failure', status='failure')
-      + api.properties(
-          project='integration',
-          remote='https://fuchsia.googlesource.com/integration',
-          dry_run=True,
-          poll_interval_secs=0.001,
-          poll_timeout_secs=0.1)
-      + api.auto_roller.dry_run_failure())
+    yield (
+        api.status_check.test("fuchsia_dry_run_failure", status="failure")
+        + api.properties(
+            project="integration",
+            remote="https://fuchsia.googlesource.com/integration",
+            dry_run=True,
+            poll_interval_secs=0.001,
+            poll_timeout_secs=0.1,
+        )
+        + api.auto_roller.dry_run_failure()
+    )
 
-  yield (
-      api.status_check.test('fuchsia_dry_run_two_checks')
-      + api.properties(
-          project='integration',
-          remote='https://fuchsia.googlesource.com/integration',
-          dry_run=True,
-          poll_interval_secs=0.001,
-          poll_timeout_secs=0.1)
-      + api.auto_roller.dry_run_incomplete(iteration=0)
-      + api.auto_roller.dry_run_success(iteration=1)
-      + mock_manifest_data
-      + mock_log_data)
+    yield (
+        api.status_check.test("fuchsia_dry_run_two_checks")
+        + api.properties(
+            project="integration",
+            remote="https://fuchsia.googlesource.com/integration",
+            dry_run=True,
+            poll_interval_secs=0.001,
+            poll_timeout_secs=0.1,
+        )
+        + api.auto_roller.dry_run_incomplete(iteration=0)
+        + api.auto_roller.dry_run_success(iteration=1)
+        + mock_manifest_data
+        + mock_log_data
+    )
 
-  # Test force-submitting the roll CL.
-  yield (
-      api.status_check.test('fuchsia_force_submit')
-      + api.properties(
-          project='integration',
-          remote='https://fuchsia.googlesource.com/integration',
-          force_submit=True,
-          poll_interval_secs=0.001,
-          poll_timeout_secs=0.1)
-      + mock_manifest_data
-      + mock_log_data)
+    # Test force-submitting the roll CL.
+    yield (
+        api.status_check.test("fuchsia_force_submit")
+        + api.properties(
+            project="integration",
+            remote="https://fuchsia.googlesource.com/integration",
+            force_submit=True,
+            poll_interval_secs=0.001,
+            poll_timeout_secs=0.1,
+        )
+        + mock_manifest_data
+        + mock_log_data
+    )
 
-  yield (
-      api.status_check.test('fuchsia_force_submit_dry_run')
-      + api.properties(
-          project='integration',
-          remote='https://fuchsia.googlesource.com/integration',
-          force_submit=True,
-          dry_run=True,
-          poll_interval_secs=0.001,
-          poll_timeout_secs=0.1)
-      + mock_manifest_data
-      + mock_log_data)
+    yield (
+        api.status_check.test("fuchsia_force_submit_dry_run")
+        + api.properties(
+            project="integration",
+            remote="https://fuchsia.googlesource.com/integration",
+            force_submit=True,
+            dry_run=True,
+            poll_interval_secs=0.001,
+            poll_timeout_secs=0.1,
+        )
+        + mock_manifest_data
+        + mock_log_data
+    )
 
-  # Test a failure to roll fuchsia because the auto-roller timed out. Sets the
-  # poll_timeout to be very close to the poll_interval so only one loop is
-  # made. Here, we substitute in mock data that indicates CQ is still running,
-  # but since we only try once, we will time out.
-  yield (
-      api.status_check.test('fuchsia_timeout', status='failure')
-      + api.properties(
-          project='integration',
-          remote='https://fuchsia.googlesource.com/integration',
-          poll_interval_secs=0.001,
-          poll_timeout_secs=0.0015)
-      + api.auto_roller.timeout(iteration=0)
-      + api.auto_roller.timeout(iteration=1))
+    # Test a failure to roll fuchsia because the auto-roller timed out. Sets the
+    # poll_timeout to be very close to the poll_interval so only one loop is
+    # made. Here, we substitute in mock data that indicates CQ is still running,
+    # but since we only try once, we will time out.
+    yield (
+        api.status_check.test("fuchsia_timeout", status="failure")
+        + api.properties(
+            project="integration",
+            remote="https://fuchsia.googlesource.com/integration",
+            poll_interval_secs=0.001,
+            poll_timeout_secs=0.0015,
+        )
+        + api.auto_roller.timeout(iteration=0)
+        + api.auto_roller.timeout(iteration=1)
+    )
 
-  # Test a successful roll of fuchsia that passes after the final loop
-  # executes. We now check status after the last sleep in case the roll passed
-  # at the last second. Otherwise this test is setup as fuchsia_timeout above.
-  yield (
-      api.status_check.test('fuchsia_pass_last_second')
-      + api.properties(
-          project='integration',
-          remote='https://fuchsia.googlesource.com/integration',
-          poll_interval_secs=0.001,
-          poll_timeout_secs=0.0015)
-      + api.auto_roller.timeout(iteration=0)
-      + api.auto_roller.success(iteration=1)
-      + mock_manifest_data
-      + mock_log_data)
+    # Test a successful roll of fuchsia that passes after the final loop
+    # executes. We now check status after the last sleep in case the roll passed
+    # at the last second. Otherwise this test is setup as fuchsia_timeout above.
+    yield (
+        api.status_check.test("fuchsia_pass_last_second")
+        + api.properties(
+            project="integration",
+            remote="https://fuchsia.googlesource.com/integration",
+            poll_interval_secs=0.001,
+            poll_timeout_secs=0.0015,
+        )
+        + api.auto_roller.timeout(iteration=0)
+        + api.auto_roller.success(iteration=1)
+        + mock_manifest_data
+        + mock_log_data
+    )
 
-  # Test a successful roll of fuchsia with integral arguments to poll_*_secs.
-  # This tests for any regression in supporting integral values for
-  # polling-related properties.
-  yield (
-      api.status_check.test('fuchsia_integral_poll_secs')
-      + api.properties(
-          project='integration',
-          remote='https://fuchsia.googlesource.com/integration',
-          poll_interval_secs=1,
-          poll_timeout_secs=1)
-      + api.auto_roller.success()
-      + mock_manifest_data
-      + mock_log_data)
+    # Test a successful roll of fuchsia with integral arguments to poll_*_secs.
+    # This tests for any regression in supporting integral values for
+    # polling-related properties.
+    yield (
+        api.status_check.test("fuchsia_integral_poll_secs")
+        + api.properties(
+            project="integration",
+            remote="https://fuchsia.googlesource.com/integration",
+            poll_interval_secs=1,
+            poll_timeout_secs=1,
+        )
+        + api.auto_roller.success()
+        + mock_manifest_data
+        + mock_log_data
+    )
 
-  # Test a successful roll of fuchsia with integral arguments to poll_*_secs.
-  # This tests for any regression in supporting integral values for
-  # polling-related properties.
-  yield (
-    api.status_check.test('fuchsia_existing_roll')
-    + api.properties(
-        project='integration',
-        remote='https://fuchsia.googlesource.com/integration')
-    + api.step_data(
-        'check for identical roll',
-        api.json.output([
-            {'change_id': 'Iabc', 'status': 'ABANDONED'},
-        ]))
-    + api.auto_roller.success()
-    + mock_manifest_data
-    + mock_log_data)
+    # Test a successful roll of fuchsia with integral arguments to poll_*_secs.
+    # This tests for any regression in supporting integral values for
+    # polling-related properties.
+    yield (
+        api.status_check.test("fuchsia_existing_roll")
+        + api.properties(
+            project="integration", remote="https://fuchsia.googlesource.com/integration"
+        )
+        + api.step_data(
+            "check for identical roll",
+            api.json.output([{"change_id": "Iabc", "status": "ABANDONED"},]),
+        )
+        + api.auto_roller.success()
+        + mock_manifest_data
+        + mock_log_data
+    )
 
-  yield (
-    api.status_check.test('fuchsia_failed_push', status='failure')
-    + api.properties(
-        project='integration',
-        remote='https://fuchsia.googlesource.com/integration')
-    + api.step_data('git push', retcode=1))
-  # yapf: enable
+    yield (
+        api.status_check.test("fuchsia_failed_push", status="failure")
+        + api.properties(
+            project="integration", remote="https://fuchsia.googlesource.com/integration"
+        )
+        + api.step_data("git push", retcode=1)
+    )

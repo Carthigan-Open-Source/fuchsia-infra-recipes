@@ -13,27 +13,27 @@ from RECIPE_MODULES.fuchsia.testing_requests import api as testing_requests_api
 from RECIPE_MODULES.fuchsia.utils import nice_duration, pluralize
 
 # List of available targets.
-TARGETS = ['x64', 'arm64']
+TARGETS = ["x64", "arm64"]
 
 # Name of BigQuery project and table for uploading artifacts.
-BIGQUERY_PROJECT = 'fuchsia-infra'
-BIGQUERY_ARTIFACTS_DATASET = 'artifacts'
-TEST_SUMMARY_JSON = 'summary.json'
+BIGQUERY_PROJECT = "fuchsia-infra"
+BIGQUERY_ARTIFACTS_DATASET = "artifacts"
+TEST_SUMMARY_JSON = "summary.json"
 # What to name the file that contains the swarming task output.
-TEST_TASK_OUTPUT_FILE = 'infra_and_test_std_and_klog.txt'
+TEST_TASK_OUTPUT_FILE = "infra_and_test_std_and_klog.txt"
 
 # Flag names from
 # https://fuchsia.googlesource.com/fuchsia/+/master/tools/testing/tefmocheck/cmd/main.go
 LOG_NAME_TO_TEFMOCHECK_FLAG = {
-    TEST_TASK_OUTPUT_FILE: '-swarming-output',
-    testing_requests_api.SERIAL_LOG_NAME: '-serial-log',
-    testing_requests_api.SYSLOG_NAME: '-syslog',
+    TEST_TASK_OUTPUT_FILE: "-swarming-output",
+    testing_requests_api.SERIAL_LOG_NAME: "-serial-log",
+    testing_requests_api.SYSLOG_NAME: "-syslog",
 }
 
 
 @attr.s
 class FuchsiaTestResults(object):
-  """Represents the result of testing of a Fuchsia build.
+    """Represents the result of testing of a Fuchsia build.
 
   Attributes:
     from_fuchsia (bool): Whether the tests ran on Fuchsia.
@@ -49,46 +49,46 @@ class FuchsiaTestResults(object):
     summary_bytes (bytes): The contents of TEST_SUMMARY_JSON.
   """
 
-  from_fuchsia = attr.ib(type=bool)
-  results_dir = attr.ib(type=Path)
-  output_dir = attr.ib(type=Path)
-  swarming_task_id = attr.ib(type=str)
-  _env_name = attr.ib(type=str)
-  _api = attr.ib(type=recipe_api.RecipeApi)
-  _summary_bytes = attr.ib(type=bytes)
+    from_fuchsia = attr.ib(type=bool)
+    results_dir = attr.ib(type=Path)
+    output_dir = attr.ib(type=Path)
+    swarming_task_id = attr.ib(type=str)
+    _env_name = attr.ib(type=str)
+    _api = attr.ib(type=recipe_api.RecipeApi)
+    _summary_bytes = attr.ib(type=bytes)
 
-  # A mapping of relative paths to files in the results_dir containing
-  # stdout+stderr data to strings containing those contents.
-  _outputs = attr.ib(factory=dict, init=False)
+    # A mapping of relative paths to files in the results_dir containing
+    # stdout+stderr data to strings containing those contents.
+    _outputs = attr.ib(factory=dict, init=False)
 
-  # Set lazily by the `summary` property, not a parameter to __init__.
-  _summary = attr.ib(None, init=False)
+    # Set lazily by the `summary` property, not a parameter to __init__.
+    _summary = attr.ib(None, init=False)
 
-  # Constants representing the result of running a test. These enumerate the
-  # values of the 'results' field of the entries in the summary.json file
-  # obtained from the target device.
-  _TEST_RESULT_PASS = 'PASS'
-  _TEST_RESULT_FAIL = 'FAIL'
+    # Constants representing the result of running a test. These enumerate the
+    # values of the 'results' field of the entries in the summary.json file
+    # obtained from the target device.
+    _TEST_RESULT_PASS = "PASS"
+    _TEST_RESULT_FAIL = "FAIL"
 
-  @property
-  def summary(self):
-    """The parsed summary file as a Dict or {} if missing."""
-    if self._summary is None:
-      self._summary = self._parse_summary()
-    return self._summary
+    @property
+    def summary(self):
+        """The parsed summary file as a Dict or {} if missing."""
+        if self._summary is None:
+            self._summary = self._parse_summary()
+        return self._summary
 
-  @property
-  def passed_tests(self):
-    """All entries in |self._outputs| for tests that passed."""
-    return self._filter_tests_by_result(self._TEST_RESULT_PASS)
+    @property
+    def passed_tests(self):
+        """All entries in |self._outputs| for tests that passed."""
+        return self._filter_tests_by_result(self._TEST_RESULT_PASS)
 
-  @property
-  def failed_tests(self):
-    """All entries in |self._outputs| for tests that failed."""
-    return self._filter_tests_by_result(self._TEST_RESULT_FAIL)
+    @property
+    def failed_tests(self):
+        """All entries in |self._outputs| for tests that failed."""
+        return self._filter_tests_by_result(self._TEST_RESULT_FAIL)
 
-  def _filter_tests_by_result(self, result):
-    """Returns all entries in |self._outputs| whose result is |result|.
+    def _filter_tests_by_result(self, result):
+        """Returns all entries in |self._outputs| whose result is |result|.
 
     Args:
       result (String): one of the _TEST_RESULT_* constants from this class.
@@ -97,320 +97,351 @@ class FuchsiaTestResults(object):
       A dict whose keys are the test names and whose values are the paths to
       the files containing each test's stderr+stdout data.
     """
-    return [
-        # tests may be present but set to None.
-        test
-        for test in (self.summary.get('tests') or ())
-        if test['result'] == result
-    ]
+        return [
+            # tests may be present but set to None.
+            test
+            for test in (self.summary.get("tests") or ())
+            if test["result"] == result
+        ]
 
-  def _parse_summary(self):
-    if not self._summary_bytes:
-      return {}
+    def _parse_summary(self):
+        if not self._summary_bytes:
+            return {}
 
-    try:
-      return self._api.json.loads(self._summary_bytes)
-    except ValueError as e:  # pragma: no cover
-      # TODO(olivernewman): JSONDecodeError in python >=3.5
-      raise self._api.step.StepFailure('Invalid %s: %s' %
-                                       (TEST_SUMMARY_JSON, e.args[0]))
+        try:
+            return self._api.json.loads(self._summary_bytes)
+        except ValueError as e:  # pragma: no cover
+            # TODO(olivernewman): JSONDecodeError in python >=3.5
+            raise self._api.step.StepFailure(
+                "Invalid %s: %s" % (TEST_SUMMARY_JSON, e.args[0])
+            )
 
-  def present_tests(self, show_failures_in_red, show_passed):
-    for test in self.failed_tests:
-      name = 'failed: %s' % test['name']
-      stdio_file = test['output_file']
-      if stdio_file and stdio_file not in self._outputs:
-        self._outputs[stdio_file] = self._api.file.read_text(
-            name, self.results_dir.join(stdio_file), test_data='output')
-        step = self._api.step.active_result
-        # file.read_text creates a step that displays a log of the file contents
-        # with the name as the basename of the file read. We want to remove this
-        # log and rename it to `stdio`.
-        step.presentation.logs.pop(self._api.path.basename(stdio_file))
-      else:
-        step = self._api.step(name, None)
-      if stdio_file:
-        step.presentation.logs['stdio'] = self._outputs[stdio_file].splitlines()
-      if show_failures_in_red:
-        step.presentation.status = self._api.step.FAILURE
+    def present_tests(self, show_failures_in_red, show_passed):
+        for test in self.failed_tests:
+            name = "failed: %s" % test["name"]
+            stdio_file = test["output_file"]
+            if stdio_file and stdio_file not in self._outputs:
+                self._outputs[stdio_file] = self._api.file.read_text(
+                    name, self.results_dir.join(stdio_file), test_data="output"
+                )
+                step = self._api.step.active_result
+                # file.read_text creates a step that displays a log of the file contents
+                # with the name as the basename of the file read. We want to remove this
+                # log and rename it to `stdio`.
+                step.presentation.logs.pop(self._api.path.basename(stdio_file))
+            else:
+                step = self._api.step(name, None)
+            if stdio_file:
+                step.presentation.logs["stdio"] = self._outputs[stdio_file].splitlines()
+            if show_failures_in_red:
+                step.presentation.status = self._api.step.FAILURE
 
-    # There's recipe overhead that makes step creation slow, which we mitigate
-    # by cramming all the passed tests into a single step. We also skip
-    # presenting stdio since it's generally only useful if the test failed.
-    with self._api.step.nest('all passed tests') as passed_tests_step:
-      passed_tests_step.presentation.step_summary_text = pluralize(
-          'passed test', self.passed_tests)
-      if show_passed:
-        # Start with a newline to prevent the first test from showing up on
-        # the same line as the step name.
-        passed_tests_step.presentation.step_text = ''.join(
-            '\n' + test['name'] for test in self.passed_tests)
+        # There's recipe overhead that makes step creation slow, which we mitigate
+        # by cramming all the passed tests into a single step. We also skip
+        # presenting stdio since it's generally only useful if the test failed.
+        with self._api.step.nest("all passed tests") as passed_tests_step:
+            passed_tests_step.presentation.step_summary_text = pluralize(
+                "passed test", self.passed_tests
+            )
+            if show_passed:
+                # Start with a newline to prevent the first test from showing up on
+                # the same line as the step name.
+                passed_tests_step.presentation.step_text = "".join(
+                    "\n" + test["name"] for test in self.passed_tests
+                )
 
-  def get_output(self, output_path):
-    """Returns the contents of the file at output_path.
+    def get_output(self, output_path):
+        """Returns the contents of the file at output_path.
 
     The output_path should be a relative path to the results_dir.
     """
-    if output_path not in self._outputs:
-      self._outputs[output_path] = self._api.file.read_text(
-          'read %s' % output_path,
-          self.results_dir.join(output_path),
-          test_data='output')
-    return self._outputs[output_path]
+        if output_path not in self._outputs:
+            self._outputs[output_path] = self._api.file.read_text(
+                "read %s" % output_path,
+                self.results_dir.join(output_path),
+                test_data="output",
+            )
+        return self._outputs[output_path]
 
-  def upload_results(self, gcs_bucket, upload_to_catapult):
-    """Upload select test results (e.g., coverage data) to a given GCS bucket."""
-    assert gcs_bucket
-    with self._api.step.nest('upload %s test results' % self._env_name):
-      if self.summary:
-        # Save the summary JSON to the test shard output dir so it gets
-        # uploaded to GCS for easy access by e.g. Dachsiaboard.
-        summary_path = self.output_dir.join(TEST_SUMMARY_JSON)
-        assert not self._api.path.exists(summary_path), (
-            'test output files should not be named %s' % TEST_SUMMARY_JSON)
-        self._api.file.write_json('write %s' % TEST_SUMMARY_JSON, summary_path,
-                                  self.summary)
+    def upload_results(self, gcs_bucket, upload_to_catapult):
+        """Upload select test results (e.g., coverage data) to a given GCS bucket."""
+        assert gcs_bucket
+        with self._api.step.nest("upload %s test results" % self._env_name):
+            if self.summary:
+                # Save the summary JSON to the test shard output dir so it gets
+                # uploaded to GCS for easy access by e.g. Dachsiaboard.
+                summary_path = self.output_dir.join(TEST_SUMMARY_JSON)
+                assert not self._api.path.exists(summary_path), (
+                    "test output files should not be named %s" % TEST_SUMMARY_JSON
+                )
+                self._api.file.write_json(
+                    "write %s" % TEST_SUMMARY_JSON, summary_path, self.summary
+                )
 
-      self._upload_outputs(gcs_bucket)
+            self._upload_outputs(gcs_bucket)
 
-      if upload_to_catapult:
-        self._api.upload.test_outputs_to_catapult(self.output_dir)
+            if upload_to_catapult:
+                self._api.upload.test_outputs_to_catapult(self.output_dir)
 
-  def _upload_outputs(self, gcs_bucket):
-    self._api.upload.directory_to_gcs(
-        source=self.output_dir,
-        bucket=gcs_bucket,
-        # Namespace to avoid collision across shards and attempts.
-        subpath='%s/%s' % (self._env_name, self.swarming_task_id),
-    )
+    def _upload_outputs(self, gcs_bucket):
+        self._api.upload.directory_to_gcs(
+            source=self.output_dir,
+            bucket=gcs_bucket,
+            # Namespace to avoid collision across shards and attempts.
+            subpath="%s/%s" % (self._env_name, self.swarming_task_id),
+        )
 
-  def raise_failures(self):
-    """Raises a step failure if there were test failures."""
-    if not self.summary:
-      # Halt with step failure if summary file is missing.
-      raise self._api.step.StepFailure(
-          'Test summary JSON not found, see %s for details' %
-          TEST_TASK_OUTPUT_FILE)
+    def raise_failures(self):
+        """Raises a step failure if there were test failures."""
+        if not self.summary:
+            # Halt with step failure if summary file is missing.
+            raise self._api.step.StepFailure(
+                "Test summary JSON not found, see %s for details"
+                % TEST_TASK_OUTPUT_FILE
+            )
 
-    failed_tests = [t['name'] for t in self.failed_tests]
-    if failed_tests:
-      # Halt with a step failure.
-      raise self._api.step.StepFailure('%s failed: %s' % (
-          pluralize('test', failed_tests),
-          ', '.join(failed_tests),
-      ))
+        failed_tests = [t["name"] for t in self.failed_tests]
+        if failed_tests:
+            # Halt with a step failure.
+            raise self._api.step.StepFailure(
+                "%s failed: %s"
+                % (pluralize("test", failed_tests), ", ".join(failed_tests),)
+            )
 
 
 class Task(swarming_retry_api.TriggeredTask):
-  """Task processes and presents results of testing Swarming tasks."""
+    """Task processes and presents results of testing Swarming tasks."""
 
-  def __init__(self,
-               request,
-               api,
-               symbolize_tool,
-               llvm_symbolizer,
-               debug_symbol_url,
-               tefmocheck,
-               minfs=None,
-               **kwargs):
-    super(Task, self).__init__(request, api, **kwargs)
-    self._symbolize_tool = symbolize_tool
-    self._llvm_symbolizer = llvm_symbolizer
-    self._debug_symbol_url = debug_symbol_url
-    self._tefmocheck = tefmocheck
-    self._minfs = minfs
-    # Test shards with the 'multiplied:' prefix come from
-    # tools/integration/testsharder/shard.go in fuchsia.git. They were
-    # specifically created to run a test or set of tests many times to look
-    # for flakes. It doesn't make sense to retry these when they fail--the
-    # goal is to see if they fail not to get them to pass.
-    if self.name.startswith('multiplied:'):
-      self.max_attempts = 1
+    def __init__(
+        self,
+        request,
+        api,
+        symbolize_tool,
+        llvm_symbolizer,
+        debug_symbol_url,
+        tefmocheck,
+        minfs=None,
+        **kwargs
+    ):
+        super(Task, self).__init__(request, api, **kwargs)
+        self._symbolize_tool = symbolize_tool
+        self._llvm_symbolizer = llvm_symbolizer
+        self._debug_symbol_url = debug_symbol_url
+        self._tefmocheck = tefmocheck
+        self._minfs = minfs
+        # Test shards with the 'multiplied:' prefix come from
+        # tools/integration/testsharder/shard.go in fuchsia.git. They were
+        # specifically created to run a test or set of tests many times to look
+        # for flakes. It doesn't make sense to retry these when they fail--the
+        # goal is to see if they fail not to get them to pass.
+        if self.name.startswith("multiplied:"):
+            self.max_attempts = 1
 
-  def process_result(self, attempt):
-    """Processes the results produced by a test shard."""
-    assert attempt.result
-    result = attempt.result
+    def process_result(self, attempt):
+        """Processes the results produced by a test shard."""
+        assert attempt.result
+        result = attempt.result
 
-    if result.isolated_outputs:
-      attempt.task_outputs_link = result.isolated_outputs.url
+        if result.isolated_outputs:
+            attempt.task_outputs_link = result.isolated_outputs.url
 
-    @attr.s
-    class _LogToProcess(object):
-      name = attr.ib(type=str)
-      data = attr.ib(type=str)
-      path = attr.ib(type=Path)
+        @attr.s
+        class _LogToProcess(object):
+            name = attr.ib(type=str)
+            data = attr.ib(type=str)
+            path = attr.ib(type=Path)
 
-    swarming_summary_path = self._api.path.mkstemp()
-    self._api.file.write_raw('write swarming summary JSON',
-                             swarming_summary_path,
-                             self._api.json.dumps(result.raw))
-
-    tefmocheck_cmd = [
-        self._tefmocheck, '-swarming-summary-json', swarming_summary_path
-    ]
-
-    to_process = [
-        _LogToProcess(
-            name=TEST_TASK_OUTPUT_FILE,
-            path=result.output_dir.join(TEST_TASK_OUTPUT_FILE),
-            data=result.output)
-    ]
-    for log_name in (testing_requests_api.SYSLOG_NAME,
-                     testing_requests_api.SERIAL_LOG_NAME):
-      if log_name in result.outputs:
-        to_process.append(
-            _LogToProcess(
-                name=log_name,
-                path=result.outputs[log_name],
-                data=self._api.file.read_text(
-                    'read %s' % log_name,
-                    result.outputs[log_name],
-                    test_data='extra log contents')))
-
-    for log in to_process:
-      tefmocheck_flag_name = LOG_NAME_TO_TEFMOCHECK_FLAG.get(log.name)
-      if tefmocheck_flag_name:
-        tefmocheck_cmd.extend((tefmocheck_flag_name, log.path))
-      # Symbolize and overwrite so that tefmocheck and logdog see the
-      # symbolized versions.
-      if self._api.testing.task_targets_fuchsia(result):
-        # Non-Fuchsia should already be symbolized, and attempting to use
-        # the symbolizer may fail, if e.g. it was built on Mac and this is
-        # running on Linux.
-        attempt.logs[log.name] = self._api.symbolize(
-            symbolize_tool=self._symbolize_tool,
-            llvm_symbolizer=self._llvm_symbolizer,
-            data=log.data,
-            name='symbolize %s' % log.name,
-            debug_symbol_url=self._debug_symbol_url,
-            symbolizer_output=log.path,
+        swarming_summary_path = self._api.path.mkstemp()
+        self._api.file.write_raw(
+            "write swarming summary JSON",
+            swarming_summary_path,
+            self._api.json.dumps(result.raw),
         )
-      else:
-        attempt.logs[log.name] = log.data
-        if not self._api.path.exists(log.path):
-          # Ensure it exists on file system even if we didn't symbolize
-          # so that it gets uploaded to GCS later.
-          self._api.file.write_raw(
-              'write %s' % log.name, log.path, log.data, include_log=False)
-      self._api.path.mock_add_paths(log.path)
 
-    if not attempt.failure_reason and not result.success:
-      # If the task is in an unknown state or completed, but the executed command returned
-      # a non-zero exit code, this points to a tooling failure.
-      # TODO(fxbug.dev/51545): Move this check into tefmocheck.
-      if result.state is None or result.state == self._api.swarming.TaskState.COMPLETED:
-        attempt.failure_reason = 'tooling failure'
-      else:
-        attempt.failure_reason = (result.state.name).replace('_', ' ').lower()
+        tefmocheck_cmd = [
+            self._tefmocheck,
+            "-swarming-summary-json",
+            swarming_summary_path,
+        ]
 
-    attempt.test_results = None
-    test_results_dir = self._api.testing.results_dir_on_host.join(result.id)
-    summary_json_path = test_results_dir.join(TEST_SUMMARY_JSON)
-    # If the swarming task failed, extracting test results will likely fail.
-    if result.success:
-      self._api.testing.extract_test_results(
-          step_name='extract results',
-          task_result=result,
-          directory=test_results_dir,
-          minfs_path=self._minfs)
+        to_process = [
+            _LogToProcess(
+                name=TEST_TASK_OUTPUT_FILE,
+                path=result.output_dir.join(TEST_TASK_OUTPUT_FILE),
+                data=result.output,
+            )
+        ]
+        for log_name in (
+            testing_requests_api.SYSLOG_NAME,
+            testing_requests_api.SERIAL_LOG_NAME,
+        ):
+            if log_name in result.outputs:
+                to_process.append(
+                    _LogToProcess(
+                        name=log_name,
+                        path=result.outputs[log_name],
+                        data=self._api.file.read_text(
+                            "read %s" % log_name,
+                            result.outputs[log_name],
+                            test_data="extra log contents",
+                        ),
+                    )
+                )
 
-    summary_bytes = None
-    if self._api.path.exists(summary_json_path):
-      tefmocheck_cmd.extend(('-test-summary-json', summary_json_path))
-      # TODO(fxbug.dev/52175): remove reading summaryhere once we can always call
-      # tefmocheck
-      summary_bytes = self._api.file.read_raw('read %s' % TEST_SUMMARY_JSON,
-                                              summary_json_path)
-      attempt.logs[TEST_SUMMARY_JSON] = summary_bytes
+        for log in to_process:
+            tefmocheck_flag_name = LOG_NAME_TO_TEFMOCHECK_FLAG.get(log.name)
+            if tefmocheck_flag_name:
+                tefmocheck_cmd.extend((tefmocheck_flag_name, log.path))
+            # Symbolize and overwrite so that tefmocheck and logdog see the
+            # symbolized versions.
+            if self._api.testing.task_targets_fuchsia(result):
+                # Non-Fuchsia should already be symbolized, and attempting to use
+                # the symbolizer may fail, if e.g. it was built on Mac and this is
+                # running on Linux.
+                attempt.logs[log.name] = self._api.symbolize(
+                    symbolize_tool=self._symbolize_tool,
+                    llvm_symbolizer=self._llvm_symbolizer,
+                    data=log.data,
+                    name="symbolize %s" % log.name,
+                    debug_symbol_url=self._debug_symbol_url,
+                    symbolizer_output=log.path,
+                )
+            else:
+                attempt.logs[log.name] = log.data
+                if not self._api.path.exists(log.path):
+                    # Ensure it exists on file system even if we didn't symbolize
+                    # so that it gets uploaded to GCS later.
+                    self._api.file.write_raw(
+                        "write %s" % log.name, log.path, log.data, include_log=False
+                    )
+            self._api.path.mock_add_paths(log.path)
 
-    # We can't call tefmocheck if the build happened on a mac because
-    # this recipe runs on Linux and the build system can't cross-compile.
-    # TODO(fxbug.dev/52175): Fix and get rid of this logic.
-    can_run_tefmocheck = False
-    self._api.path.mock_add_paths(self._tefmocheck)
-    if self._api.path.exists(self._tefmocheck):
-      file_output = self._api.step(
-          'file tefmocheck',
-          [
-              'file',
-              # fail on errors
-              '-E',
-              # omit file name in output
-              '--brief',
-              self._tefmocheck
-          ],
-          stdout=self._api.raw_io.output(),
-          step_test_data=lambda: self._api.raw_io.test_api.stream_output(
-              'ELF 64-bit LSB executable')).stdout
-      can_run_tefmocheck = file_output.startswith('ELF')
-    if can_run_tefmocheck:
-      summary_bytes = self._api.step(
-          'tefmocheck', tefmocheck_cmd, stdout=self._api.raw_io.output()).stdout
-      attempt.logs[TEST_SUMMARY_JSON] = summary_bytes
+        if not attempt.failure_reason and not result.success:
+            # If the task is in an unknown state or completed, but the executed command returned
+            # a non-zero exit code, this points to a tooling failure.
+            # TODO(fxbug.dev/51545): Move this check into tefmocheck.
+            if (
+                result.state is None
+                or result.state == self._api.swarming.TaskState.COMPLETED
+            ):
+                attempt.failure_reason = "tooling failure"
+            else:
+                attempt.failure_reason = (result.state.name).replace("_", " ").lower()
 
-    test_results = FuchsiaTestResults(
-        from_fuchsia=self._api.testing.task_targets_fuchsia(result),
-        results_dir=test_results_dir,
-        swarming_task_id=result.id,
-        env_name=result.name,
-        api=self._api,
-        output_dir=result.output_dir,
-        summary_bytes=summary_bytes)
-    attempt.test_results = test_results
-    failed_tests = test_results.failed_tests
-    if failed_tests:
-      attempt.failure_reason = '%s failed' % pluralize('test', failed_tests)
-    # Log the contents of each output file mentioned in the summary.
-    # Note this assumes the outputs are all valid UTF-8 (See fxb/9500).
-    for output_name, output_path in test_results.summary.get('outputs',
-                                                             {}).iteritems():
-      attempt.logs[output_name] = test_results.get_output(output_path)
+        attempt.test_results = None
+        test_results_dir = self._api.testing.results_dir_on_host.join(result.id)
+        summary_json_path = test_results_dir.join(TEST_SUMMARY_JSON)
+        # If the swarming task failed, extracting test results will likely fail.
+        if result.success:
+            self._api.testing.extract_test_results(
+                step_name="extract results",
+                task_result=result,
+                directory=test_results_dir,
+                minfs_path=self._minfs,
+            )
 
-  def present_attempt(self, _, attempt, category=None):
-    """Present an Attempt when summarizing results at the end of the run.
+        summary_bytes = None
+        if self._api.path.exists(summary_json_path):
+            tefmocheck_cmd.extend(("-test-summary-json", summary_json_path))
+            # TODO(fxbug.dev/52175): remove reading summaryhere once we can always call
+            # tefmocheck
+            summary_bytes = self._api.file.read_raw(
+                "read %s" % TEST_SUMMARY_JSON, summary_json_path
+            )
+            attempt.logs[TEST_SUMMARY_JSON] = summary_bytes
+
+        # We can't call tefmocheck if the build happened on a mac because
+        # this recipe runs on Linux and the build system can't cross-compile.
+        # TODO(fxbug.dev/52175): Fix and get rid of this logic.
+        can_run_tefmocheck = False
+        self._api.path.mock_add_paths(self._tefmocheck)
+        if self._api.path.exists(self._tefmocheck):
+            file_output = self._api.step(
+                "file tefmocheck",
+                [
+                    "file",
+                    # fail on errors
+                    "-E",
+                    # omit file name in output
+                    "--brief",
+                    self._tefmocheck,
+                ],
+                stdout=self._api.raw_io.output(),
+                step_test_data=lambda: self._api.raw_io.test_api.stream_output(
+                    "ELF 64-bit LSB executable"
+                ),
+            ).stdout
+            can_run_tefmocheck = file_output.startswith("ELF")
+        if can_run_tefmocheck:
+            summary_bytes = self._api.step(
+                "tefmocheck", tefmocheck_cmd, stdout=self._api.raw_io.output()
+            ).stdout
+            attempt.logs[TEST_SUMMARY_JSON] = summary_bytes
+
+        test_results = FuchsiaTestResults(
+            from_fuchsia=self._api.testing.task_targets_fuchsia(result),
+            results_dir=test_results_dir,
+            swarming_task_id=result.id,
+            env_name=result.name,
+            api=self._api,
+            output_dir=result.output_dir,
+            summary_bytes=summary_bytes,
+        )
+        attempt.test_results = test_results
+        failed_tests = test_results.failed_tests
+        if failed_tests:
+            attempt.failure_reason = "%s failed" % pluralize("test", failed_tests)
+        # Log the contents of each output file mentioned in the summary.
+        # Note this assumes the outputs are all valid UTF-8 (See fxb/9500).
+        for output_name, output_path in test_results.summary.get(
+            "outputs", {}
+        ).iteritems():
+            attempt.logs[output_name] = test_results.get_output(output_path)
+
+    def present_attempt(self, _, attempt, category=None):
+        """Present an Attempt when summarizing results at the end of the run.
 
     Args:
       attempt (Attempt): the Attempt to present
       category (str): the group of tasks ('passes', 'failures', or
         'flakes') that this attempt should be presented under
     """
-    show_failures_in_red = True
-    # The 'passes' category includes all attempts of all tasks that
-    # eventually passed, so it includes some failures. Show those in
-    # green so people don't get confused and think the overall task
-    # failed.
-    # TODO(fxb/36647) after this bug is fixed show these steps in
-    # red, but show parent steps of those in green.
-    if category == 'passes':
-      show_failures_in_red = False
+        show_failures_in_red = True
+        # The 'passes' category includes all attempts of all tasks that
+        # eventually passed, so it includes some failures. Show those in
+        # green so people don't get confused and think the overall task
+        # failed.
+        # TODO(fxb/36647) after this bug is fixed show these steps in
+        # red, but show parent steps of those in green.
+        if category == "passes":
+            show_failures_in_red = False
 
-    name = '%s (%s)' % (attempt.name, 'pass' if attempt.success else 'fail')
-    with self._api.step.nest(name) as presentation:
-      if show_failures_in_red and not attempt.success:
-        presentation.status = self._api.step.FAILURE
-      self._present(
-          presentation,
-          attempt,
-          show_failures_in_red=show_failures_in_red,
-          show_passed=True,
-      )
+        name = "%s (%s)" % (attempt.name, "pass" if attempt.success else "fail")
+        with self._api.step.nest(name) as presentation:
+            if show_failures_in_red and not attempt.success:
+                presentation.status = self._api.step.FAILURE
+            self._present(
+                presentation,
+                attempt,
+                show_failures_in_red=show_failures_in_red,
+                show_passed=True,
+            )
 
-  def present_status(self, parent_step, attempt):
-    """Present an Attempt while showing progress in launch/collect step.
+    def present_status(self, parent_step, attempt):
+        """Present an Attempt while showing progress in launch/collect step.
 
     Args:
       parent_step (Step): will always be 'passed tasks' or 'failed tasks'
       attempt (Attempt): the Attempt to present
     """
-    del parent_step  # Unused.
-    with self._api.step.nest('%s (%s)' %
-                             (self.name, attempt.name)) as presentation:
-      self._present(
-          presentation, attempt, show_failures_in_red=False, show_passed=False)
+        del parent_step  # Unused.
+        with self._api.step.nest("%s (%s)" % (self.name, attempt.name)) as presentation:
+            self._present(
+                presentation, attempt, show_failures_in_red=False, show_passed=False
+            )
 
-  def _present(self, presentation, attempt, show_failures_in_red, show_passed):
-    """Present an Attempt.
+    def _present(self, presentation, attempt, show_failures_in_red, show_passed):
+        """Present an Attempt.
 
     Choosing to do largely the same thing for both kinds of presentations.
 
@@ -426,61 +457,60 @@ class Task(swarming_retry_api.TriggeredTask):
     Note: the 'passes' step can have failures underneath it because the
     first attempt can fail but the retry passed.
     """
-    if attempt.result.duration_secs:
-      presentation.step_text = nice_duration(attempt.result.duration_secs)
+        if attempt.result.duration_secs:
+            presentation.step_text = nice_duration(attempt.result.duration_secs)
 
-    presentation.presentation.links['swarming task'] = attempt.task_ui_link
-    if attempt.task_outputs_link:
-      presentation.links['task outputs'] = attempt.task_outputs_link
+        presentation.presentation.links["swarming task"] = attempt.task_ui_link
+        if attempt.task_outputs_link:
+            presentation.links["task outputs"] = attempt.task_outputs_link
 
-    if attempt.failure_reason:
-      presentation.step_summary_text = attempt.failure_reason
+        if attempt.failure_reason:
+            presentation.step_summary_text = attempt.failure_reason
 
-    for log, data in attempt.logs.iteritems():
-      presentation.logs[log] = data
+        for log, data in attempt.logs.iteritems():
+            presentation.logs[log] = data
 
-    if attempt.test_results:
-      test_results = attempt.test_results
+        if attempt.test_results:
+            test_results = attempt.test_results
 
-      # Log the contents of each output file mentioned in the summary.
-      # Note this assumes the outputs are all valid UTF-8 (See fxb/9500).
-      for name, path in test_results.summary.get('outputs', {}).iteritems():
-        presentation.logs[name] = test_results.get_output(path).split('\n')
+            # Log the contents of each output file mentioned in the summary.
+            # Note this assumes the outputs are all valid UTF-8 (See fxb/9500).
+            for name, path in test_results.summary.get("outputs", {}).iteritems():
+                presentation.logs[name] = test_results.get_output(path).split("\n")
 
-      test_results.present_tests(
-          show_failures_in_red=show_failures_in_red, show_passed=show_passed)
+            test_results.present_tests(
+                show_failures_in_red=show_failures_in_red, show_passed=show_passed
+            )
 
 
 class FuchsiaTestApi(recipe_api.RecipeApi):
-  """API for running tests and processing test results."""
+    """API for running tests and processing test results."""
 
-  FuchsiaTestResults = FuchsiaTestResults
+    FuchsiaTestResults = FuchsiaTestResults
 
-  TEST_SUMMARY_JSON = TEST_SUMMARY_JSON
+    TEST_SUMMARY_JSON = TEST_SUMMARY_JSON
 
-  def task_targets_fuchsia(self, task_result):
-    # Sharded tasks will have the OS environment in the task name.
-    # Deprecated tasks do not have the OS in the name, but they always target
-    # fuchsia, so this function should always return true.
-    name = task_result.name.lower()
-    return 'linux' not in name and 'mac' not in name
+    def task_targets_fuchsia(self, task_result):
+        # Sharded tasks will have the OS environment in the task name.
+        # Deprecated tasks do not have the OS in the name, but they always target
+        # fuchsia, so this function should always return true.
+        name = task_result.name.lower()
+        return "linux" not in name and "mac" not in name
 
-  @property
-  def results_dir_on_host(self):
-    """The directory on host to which host and target test results will be written.
+    @property
+    def results_dir_on_host(self):
+        """The directory on host to which host and target test results will be written.
 
     Target test results will be copied over to this location and host test
     results will be written here. Host and target tests on should write to
     separate subdirectories so as not to collide.
     """
-    return self.m.path['cleanup'].join('test_results')
+        return self.m.path["cleanup"].join("test_results")
 
-  def extract_test_results(self,
-                           step_name,
-                           task_result,
-                           directory=None,
-                           minfs_path=None):
-    """Extracts test results from task_result.
+    def extract_test_results(
+        self, step_name, task_result, directory=None, minfs_path=None
+    ):
+        """Extracts test results from task_result.
 
     Args:
       step_name (str): The name of the step.
@@ -489,130 +519,136 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       directory (Path): The directory to extract the test results into.
       minfs_path (Path): The path to the minfs tool.
     """
-    if self.m.testing_requests.TEST_RESULTS_MINFS_NAME in task_result.outputs:
-      assert minfs_path, 'minfs path not set'
-      self.m.minfs.minfs_path = minfs_path
-      test_results_path = task_result.outputs[
-          self.m.testing_requests.TEST_RESULTS_MINFS_NAME]
-      self.m.file.ensure_directory('create test results dir', directory)
-      self.m.minfs.copy_image(
-          step_name=step_name,
-          image_path=test_results_path,
-          out_dir=directory,
-      )
-      # Delete the archive so it doesn't get uploaded with the other files in
-      # the swarming task's output directory.
-      self.m.file.remove('remove %s' % self.m.path.basename(test_results_path),
-                         test_results_path)
-    else:
-      # The outputs should be in an out directory defined by
-      # TEST_RESULTS_DIR_NAME.
-      test_results_path = None
-      for relative_path in sorted(task_result.outputs.keys()):
-        if relative_path.startswith(
-            self.m.testing_requests.TEST_RESULTS_DIR_NAME + '/'):
-          test_results_path = str(
-              task_result.output_dir.join(
-                  self.m.testing_requests.TEST_RESULTS_DIR_NAME))
-          break
-      assert test_results_path, (
-          'test results not found amongst outputs of task %s: %s' %
-          (task_result.name, task_result.outputs))
-      self.m.file.move(step_name, source=test_results_path, dest=directory)
+        if self.m.testing_requests.TEST_RESULTS_MINFS_NAME in task_result.outputs:
+            assert minfs_path, "minfs path not set"
+            self.m.minfs.minfs_path = minfs_path
+            test_results_path = task_result.outputs[
+                self.m.testing_requests.TEST_RESULTS_MINFS_NAME
+            ]
+            self.m.file.ensure_directory("create test results dir", directory)
+            self.m.minfs.copy_image(
+                step_name=step_name, image_path=test_results_path, out_dir=directory,
+            )
+            # Delete the archive so it doesn't get uploaded with the other files in
+            # the swarming task's output directory.
+            self.m.file.remove(
+                "remove %s" % self.m.path.basename(test_results_path), test_results_path
+            )
+        else:
+            # The outputs should be in an out directory defined by
+            # TEST_RESULTS_DIR_NAME.
+            test_results_path = None
+            for relative_path in sorted(task_result.outputs.keys()):
+                if relative_path.startswith(
+                    self.m.testing_requests.TEST_RESULTS_DIR_NAME + "/"
+                ):
+                    test_results_path = str(
+                        task_result.output_dir.join(
+                            self.m.testing_requests.TEST_RESULTS_DIR_NAME
+                        )
+                    )
+                    break
+            assert test_results_path, (
+                "test results not found amongst outputs of task %s: %s"
+                % (task_result.name, task_result.outputs)
+            )
+            self.m.file.move(step_name, source=test_results_path, dest=directory)
 
-    # This is only needed for the recipe tests. file.listdir() doesn't mock the
-    # existence of the paths it returns, so we must add it separately.
-    # We add summary_path because we check for its existence in
-    # FuchsiaTestResults._parse_summary().
-    summary_path = directory.join(TEST_SUMMARY_JSON)
-    outputs = self.m.file.listdir('get extracted files', directory)
-    if summary_path in outputs:
-      self.m.path.mock_add_paths(summary_path)
+        # This is only needed for the recipe tests. file.listdir() doesn't mock the
+        # existence of the paths it returns, so we must add it separately.
+        # We add summary_path because we check for its existence in
+        # FuchsiaTestResults._parse_summary().
+        summary_path = directory.join(TEST_SUMMARY_JSON)
+        outputs = self.m.file.listdir("get extracted files", directory)
+        if summary_path in outputs:
+            self.m.path.mock_add_paths(summary_path)
 
-  def final_results(self, tasks):
-    """Returns the FuchsiaTestResults from the final attempt of each Task."""
-    return [
-        t.attempts[-1].test_results
-        for t in tasks
-        if t.attempts[-1].test_results
-    ]
+    def final_results(self, tasks):
+        """Returns the FuchsiaTestResults from the final attempt of each Task."""
+        return [
+            t.attempts[-1].test_results for t in tasks if t.attempts[-1].test_results
+        ]
 
-  def run_test_tasks(self,
-                     debug_symbol_url,
-                     max_attempts,
-                     orchestration_inputs,
-                     rerun_budget_secs=None,
-                     runs_per_shard=1):
-    """Tests a Fuchsia build by sharding.
+    def run_test_tasks(
+        self,
+        debug_symbol_url,
+        max_attempts,
+        orchestration_inputs,
+        rerun_budget_secs=None,
+        runs_per_shard=1,
+    ):
+        """Tests a Fuchsia build by sharding.
 
-    Expects the build and artifacts to be at the same place they were at
-    the end of the build.
+        Expects the build and artifacts to be at the same place they were at
+        the end of the build.
 
-    Args:
-      debug_symbol_url (str): A GCS URL hosting debug symbols.
-      max_attempts (int): Maximum number of attempts before marking a shard
-        as failed.
-      orchestration_inputs (TestOrchestrationInputs): Build artifacts needed
-        for testing.
-      rerun_budget_secs (int): Will run tests repeatedly until this budget is.
-        consumed. If set, max_attempts is ignored.
-      runs_per_shard (int): Number of times to run each shard.
+        Args:
+        debug_symbol_url (str): A GCS URL hosting debug symbols.
+        max_attempts (int): Maximum number of attempts before marking a shard
+            as failed.
+        orchestration_inputs (TestOrchestrationInputs): Build artifacts needed
+            for testing.
+        rerun_budget_secs (int): Will run tests repeatedly until this budget is.
+            consumed. If set, max_attempts is ignored.
+        runs_per_shard (int): Number of times to run each shard.
 
-    Returns:
-      A list of swarming_retry.Tasks representing the completed test
-      tasks that were not subject to an infra failure.
-    """
-    # If no shards have been provided, then we have successfully run the empty
-    # set of tests.
-    if not orchestration_inputs.task_requests:
-      return []
+        Returns:
+        A list of swarming_retry.Tasks representing the completed test
+        tasks that were not subject to an infra failure.
+        """
 
-    launch_deadline_time = None
-    present = True
-    if rerun_budget_secs:
-      # If we have a rerun deadline, we want to run the tests as many times as
-      # possible within that time regardless of whether the tasks pass or fail,
-      # so we don't care about setting a max number of attempts.
-      max_attempts = float('inf')
-      # Presenting results is currently slow due to inefficiencies in
-      # the recipe engine. For builds that have rerun_budget_secs enabled,
-      # we only care about consuming the data after it's been uploaded, not
-      # from the Milo build page, so skip presentation.
-      present = False
-      launch_deadline_time = self.m.time.time() + rerun_budget_secs
+        # If no shards have been provided, then we have successfully run the empty
+        # set of tests.
+        if not orchestration_inputs.task_requests:
+            return []
 
-    task_requests = orchestration_inputs.task_requests * runs_per_shard
-    tasks = []
-    for task_request in task_requests:
-      if rerun_budget_secs:
-        # Rerun tasks should not block other tasks.
-        task_request = task_request.with_priority(task_request.priority + 1)
-      tasks.append(
-          Task(
-              request=task_request,
-              api=self.m,
-              symbolize_tool=orchestration_inputs.symbolize_tool,
-              llvm_symbolizer=orchestration_inputs.llvm_symbolizer,
-              debug_symbol_url=debug_symbol_url,
-              tefmocheck=orchestration_inputs.tefmocheck,
-              minfs=orchestration_inputs.minfs,
-          ))
+        launch_deadline_time = None
+        present = True
+        if rerun_budget_secs:
+            # If we have a rerun deadline, we want to run the tests as many times as
+            # possible within that time regardless of whether the tasks pass or fail,
+            # so we don't care about setting a max number of attempts.
+            max_attempts = float("inf")
+            # Presenting results is currently slow due to inefficiencies in
+            # the recipe engine. For builds that have rerun_budget_secs enabled,
+            # we only care about consuming the data after it's been uploaded, not
+            # from the Milo build page, so skip presentation.
+            present = False
+            launch_deadline_time = self.m.time.time() + rerun_budget_secs
 
-    tasks = self.m.swarming_retry.run_tasks(
-        tasks=tasks,
-        collect_output_dir=self.m.path.mkdtemp('swarming'),
-        max_attempts=max_attempts,
-        launch_deadline_time=launch_deadline_time,
-        present=present,
-    )
+        task_requests = orchestration_inputs.task_requests * runs_per_shard
+        tasks = []
+        for task_request in task_requests:
+            if rerun_budget_secs:
+                # Rerun tasks should not block other tasks.
+                task_request = task_request.with_priority(task_request.priority + 1)
+            tasks.append(
+                Task(
+                    request=task_request,
+                    api=self.m,
+                    symbolize_tool=orchestration_inputs.symbolize_tool,
+                    llvm_symbolizer=orchestration_inputs.llvm_symbolizer,
+                    debug_symbol_url=debug_symbol_url,
+                    tefmocheck=orchestration_inputs.tefmocheck,
+                    minfs=orchestration_inputs.minfs,
+                )
+            )
 
-    if present:
-      self.m.swarming_retry.present_tasks(tasks=tasks)
+        tasks = self.m.swarming_retry.run_tasks(
+            tasks=tasks,
+            collect_output_dir=self.m.path.mkdtemp("swarming"),
+            max_attempts=max_attempts,
+            launch_deadline_time=launch_deadline_time,
+            present=present,
+        )
 
-    return tasks
+        if present:
+            self.m.swarming_retry.present_tasks(tasks=tasks)
 
-  def raise_failures(self, tasks):
-    """If any tasks failed, raise a corresponding StepFailure."""
-    # TODO(fxbug.dev/51923): Raise test-specific failures here instead of in
-    # FuchsiaTestResults.raise_failures().
-    self.m.swarming_retry.raise_failures(tasks)
+        return tasks
+
+    def raise_failures(self, tasks):
+        """If any tasks failed, raise a corresponding StepFailure."""
+        # TODO(fxbug.dev/51923): Raise test-specific failures here instead of in
+        # FuchsiaTestResults.raise_failures().
+        self.m.swarming_retry.raise_failures(tasks)

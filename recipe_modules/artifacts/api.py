@@ -6,32 +6,32 @@ from recipe_engine import recipe_api
 
 # The path to the private key used to sign release builds. Only set on release
 # builders.
-RELEASE_PKEY_PATH = '/etc/release_keys/release_key.pem'
+RELEASE_PKEY_PATH = "/etc/release_keys/release_key.pem"
 
 
 class ArtifactsApi(recipe_api.RecipeApi):
-  """API for interacting with build and test artifacts"""
+    """API for interacting with build and test artifacts"""
 
-  def __init__(self, *args, **kwargs):
-    super(ArtifactsApi, self).__init__(*args, **kwargs)
-    # A GCS bucket (str) to which a package repository may be uploaded.
-    self.gcs_bucket = None
-    # A unique identifier (str) giving a namespace in the GCS bucket under
-    # which a package repository may be uploaded.
-    self.uuid = None
+    def __init__(self, *args, **kwargs):
+        super(ArtifactsApi, self).__init__(*args, **kwargs)
+        # A GCS bucket (str) to which a package repository may be uploaded.
+        self.gcs_bucket = None
+        # A unique identifier (str) giving a namespace in the GCS bucket under
+        # which a package repository may be uploaded.
+        self.uuid = None
 
-  def _base_url(self, host=None):
-    assert self.gcs_bucket
-    if host:
-      return 'http://%s/%s' % (host, self.gcs_bucket)
-    return 'gs://%s' % self.gcs_bucket
+    def _base_url(self, host=None):
+        assert self.gcs_bucket
+        if host:
+            return "http://%s/%s" % (host, self.gcs_bucket)
+        return "gs://%s" % self.gcs_bucket
 
-  def debug_symbol_url(self):
-    """Returns the URL (str) of the artifact bucket's debug symbol path."""
-    return '%s/debug' % self._base_url()
+    def debug_symbol_url(self):
+        """Returns the URL (str) of the artifact bucket's debug symbol path."""
+        return "%s/debug" % self._base_url()
 
-  def package_repo_url(self, host=None):
-    """Returns the URL (str) of an uploaded package repository.
+    def package_repo_url(self, host=None):
+        """Returns the URL (str) of an uploaded package repository.
 
     This assumes that we have already upload()ed to this bucket.
 
@@ -39,32 +39,30 @@ class ArtifactsApi(recipe_api.RecipeApi):
       host (str or None): The hosting address of the package repository; if
        unprovided, the default GCS URL will be constructed.
     """
-    assert self.uuid
-    return '%s/builds/%s/packages/repository' % (self._base_url(host),
-                                                 self.uuid)
+        assert self.uuid
+        return "%s/builds/%s/packages/repository" % (self._base_url(host), self.uuid)
 
-  def package_blob_url(self, host=None):
-    """Returns the URL (str) of the blobs of an uploaded package repository.
+    def package_blob_url(self, host=None):
+        """Returns the URL (str) of the blobs of an uploaded package repository.
 
     Args:
       host (str or None): The hosting address of the package repository; if
        unprovided, the default GCS URL will be constructed.
     """
-    return '%s/blobs' % self._base_url(host)
+        return "%s/blobs" % self._base_url(host)
 
-  def image_url(self, host=None):
-    """Returns the URL (str) of the uploaded images.
+    def image_url(self, host=None):
+        """Returns the URL (str) of the uploaded images.
 
     Args:
       host (str or None): The hosting address of the images; if unprovided, the
        default GCS URL will be constructed.
     """
-    assert self.uuid
-    return '%s/builds/%s/images' % (self._base_url(host), self.uuid)
+        assert self.uuid
+        return "%s/builds/%s/images" % (self._base_url(host), self.uuid)
 
-  def upload(self, step_name, build, sign_artifacts=False,
-             timeout_secs=10 * 60):
-    """Uploads built and assembled artifacts.
+    def upload(self, step_name, build, sign_artifacts=False, timeout_secs=10 * 60):
+        """Uploads built and assembled artifacts.
 
     This includes package metadata, blobs and keys.
     TODO(fxbug.dev/37264): This will eventually include most other uploads
@@ -77,17 +75,17 @@ class ArtifactsApi(recipe_api.RecipeApi):
         signatures to the uploaded files.
       timeout_secs (int): A timeout for the step in seconds.
     """
-    assert self.gcs_bucket and self.uuid
-    cmd = [
-        build.tool('artifactory'),
-        'up',
-        '-bucket',
-        self.gcs_bucket,
-        '-uuid',
-        self.uuid,
-    ]
-    if sign_artifacts:
-      cmd.extend(['-pkey', RELEASE_PKEY_PATH])
+        assert self.gcs_bucket and self.uuid
+        cmd = [
+            build.tool("artifactory"),
+            "up",
+            "-bucket",
+            self.gcs_bucket,
+            "-uuid",
+            self.uuid,
+        ]
+        if sign_artifacts:
+            cmd.extend(["-pkey", RELEASE_PKEY_PATH])
 
-    cmd.append(build.fuchsia_build_dir)
-    self.m.step(step_name, cmd, infra_step=True, timeout=timeout_secs)
+        cmd.append(build.fuchsia_build_dir)
+        self.m.step(step_name, cmd, infra_step=True, timeout=timeout_secs)

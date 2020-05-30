@@ -7,8 +7,7 @@ import base64
 from recipe_engine import recipe_test_api
 
 DEFAULT_COMMIT_QUEUE_CFGS = {
-    'default':
-        """
+    "default": """
     submit_options: <
       max_burst: 4
       burst_delay: <
@@ -105,8 +104,7 @@ DEFAULT_COMMIT_QUEUE_CFGS = {
       >
     >
     """,
-    'recipes-only':
-        """
+    "recipes-only": """
     submit_options: <
       max_burst: 4
       burst_delay: <
@@ -138,8 +136,7 @@ DEFAULT_COMMIT_QUEUE_CFGS = {
       >
     >
     """,
-    'only-fuchsia-debug':
-        """
+    "only-fuchsia-debug": """
     submit_options: <
       max_burst: 4
       burst_delay: <
@@ -181,8 +178,7 @@ DEFAULT_COMMIT_QUEUE_CFGS = {
       >
     >
     """,
-    'empty':
-        """
+    "empty": """
     submit_options: <
       max_burst: 4
       burst_delay: <
@@ -213,9 +209,8 @@ DEFAULT_COMMIT_QUEUE_CFGS = {
 
 
 class CommitQueueTestApi(recipe_test_api.RecipeTestApi):
+    def test_data(self, data="default", step_name="get commit-queue.get"):
+        if data in DEFAULT_COMMIT_QUEUE_CFGS:
+            data = DEFAULT_COMMIT_QUEUE_CFGS[data]
 
-  def test_data(self, data='default', step_name='get commit-queue.get'):
-    if data in DEFAULT_COMMIT_QUEUE_CFGS:
-      data = DEFAULT_COMMIT_QUEUE_CFGS[data]
-
-    return self.m.url.json(step_name, dict(content=base64.b64encode(data)))
+        return self.m.url.json(step_name, dict(content=base64.b64encode(data)))

@@ -14,133 +14,145 @@ from RECIPE_MODULES.fuchsia.utils import memoize
 
 
 class Build(swarming_retry_api.LedTask):
+    def include_cl(self, cl):
+        self._led_data = self._led_data.then("edit-cr-cl", cl)
 
-  def include_cl(self, cl):
-    self._led_data = self._led_data.then('edit-cr-cl', cl)
+    def include_recipe_bundle(self):
+        self._led_data = self._led_data.then("edit-recipe-bundle")
 
-  def include_recipe_bundle(self):
-    self._led_data = self._led_data.then('edit-recipe-bundle')
-
-  def set_recipe_depth(self, recipe_depth):
-    properties = json.dumps({'recipe_depth': recipe_depth})
-    self._led_data = self._led_data.then(
-        'edit', '-pa', '$fuchsia/recipe_testing=%s' % properties)
+    def set_recipe_depth(self, recipe_depth):
+        properties = json.dumps({"recipe_depth": recipe_depth})
+        self._led_data = self._led_data.then(
+            "edit", "-pa", "$fuchsia/recipe_testing=%s" % properties
+        )
 
 
 def led_task_name(builder):
-  """Returns the name to use for the led swarming task for the builder."""
-  return 'recipes-cq:%s' % builder
+    """Returns the name to use for the led swarming task for the builder."""
+    return "recipes-cq:%s" % builder
 
 
 class RecipeTestingApi(recipe_api.RecipeApi):
-  """API for running tests and processing test results."""
+    """API for running tests and processing test results."""
 
-  def __init__(self, props, *args, **kwargs):
-    super(RecipeTestingApi, self).__init__(*args, **kwargs)
-    self._recipe_depth = props.recipe_depth
-    self.max_build_age_seconds = int(
-        datetime.timedelta(days=28).total_seconds())
-    self.project = 'fuchsia'
+    def __init__(self, props, *args, **kwargs):
+        super(RecipeTestingApi, self).__init__(*args, **kwargs)
+        self._recipe_depth = props.recipe_depth
+        self.max_build_age_seconds = int(datetime.timedelta(days=28).total_seconds())
+        self.project = "fuchsia"
 
-  def _get_affected_recipes(self, recipes_path):
-    """Collect affected recipes. For now assume we care about all recipes."""
+    def _get_affected_recipes(self, recipes_path):
+        """Collect affected recipes. For now assume we care about all recipes."""
 
-    with self.m.step.nest('get_affected_recipes') as parent_step:
-      recipes_dir = recipes_path.join('recipes')
-      recipe_files = self.m.file.listdir(
-          'ls-recipes', recipes_dir, recursive=True)
+        with self.m.step.nest("get_affected_recipes") as parent_step:
+            recipes_dir = recipes_path.join("recipes")
+            recipe_files = self.m.file.listdir(
+                "ls-recipes", recipes_dir, recursive=True
+            )
 
-      all_recipes = []
-      for recipe_file in recipe_files:
-        path = self.m.path.relpath(
-            self.m.path.realpath(recipe_file),
-            self.m.path.realpath(recipes_dir))
-        # Files inside folders that end in ".resources" are never recipes.
-        if self.m.path.dirname(path).endswith('.resources'):
-          continue
+            all_recipes = []
+            for recipe_file in recipe_files:
+                path = self.m.path.relpath(
+                    self.m.path.realpath(recipe_file), self.m.path.realpath(recipes_dir)
+                )
+                # Files inside folders that end in ".resources" are never recipes.
+                if self.m.path.dirname(path).endswith(".resources"):
+                    continue
 
-        name, ext = self.m.path.splitext(path)
-        if ext == '.py':
-          all_recipes.append(name)
+                name, ext = self.m.path.splitext(path)
+                if ext == ".py":
+                    all_recipes.append(name)
 
-      parent_step.logs['all recipes'] = all_recipes
+            parent_step.logs["all recipes"] = all_recipes
 
-      with self.m.context(cwd=recipes_path):
-        changed_files = self.m.git.get_changed_files(commit='HEAD')
-      parent_step.logs['changed files (raw)'] = changed_files
+            with self.m.context(cwd=recipes_path):
+                changed_files = self.m.git.get_changed_files(commit="HEAD")
+            parent_step.logs["changed files (raw)"] = changed_files
 
-      def is_expected_json(path):
-        # We want to ignore expected JSON files--they won't affect how recipes
-        # run. It's possible there are JSON files used as data for recipes
-        # instead of as expected test outputs, so determine which files to
-        # ignore very narrowly.
-        return (self.m.path.splitext(path)[1] == '.json' and
-                self.m.path.dirname(path).endswith('.expected'))
+            def is_expected_json(path):
+                # We want to ignore expected JSON files--they won't affect how recipes
+                # run. It's possible there are JSON files used as data for recipes
+                # instead of as expected test outputs, so determine which files to
+                # ignore very narrowly.
+                return self.m.path.splitext(path)[1] == ".json" and self.m.path.dirname(
+                    path
+                ).endswith(".expected")
 
-      def is_python_test_file(path):
-        """Return True if this is a test file that we should ignore."""
-        # We want to ignore test_api.py files--they won't affect how recipes
-        # run in led, they only affect how recipes run in
-        # './recipes test run', and we test that every time any recipe is
-        # changed.
-        if (self.m.path.basename(path) == 'test_api.py' and
-            self.m.path.dirname(self.m.path.dirname(path)) == 'recipe_modules'):
-          return True
+            def is_python_test_file(path):
+                """Return True if this is a test file that we should ignore."""
+                # We want to ignore test_api.py files--they won't affect how recipes
+                # run in led, they only affect how recipes run in
+                # './recipes test run', and we test that every time any recipe is
+                # changed.
+                if (
+                    self.m.path.basename(path) == "test_api.py"
+                    and self.m.path.dirname(self.m.path.dirname(path))
+                    == "recipe_modules"
+                ):
+                    return True
 
-        # Also ignore test definitions themselves. By convention these are
-        # given the filename 'full.py' in Fuchsia, but there is no
-        # guarantee this will remain the case.
-        test_dir_names = ('tests', 'examples')
-        if (self.m.path.splitext(path)[1] == '.py' and
-            self.m.path.basename(self.m.path.dirname(path)) in test_dir_names):
-          return True
+                # Also ignore test definitions themselves. By convention these are
+                # given the filename 'full.py' in Fuchsia, but there is no
+                # guarantee this will remain the case.
+                test_dir_names = ("tests", "examples")
+                if (
+                    self.m.path.splitext(path)[1] == ".py"
+                    and self.m.path.basename(self.m.path.dirname(path))
+                    in test_dir_names
+                ):
+                    return True
 
-        return False
+                return False
 
-      def is_ignored_file(path):
-        return is_expected_json(path) or is_python_test_file(path)
+            def is_ignored_file(path):
+                return is_expected_json(path) or is_python_test_file(path)
 
-      filtered_changed_files = [
-          x for x in changed_files if not is_ignored_file(x)
-      ]
-      parent_step.logs['changed files (filtered)'] = (
-          filtered_changed_files or ['no changed files'])
+            filtered_changed_files = [
+                x for x in changed_files if not is_ignored_file(x)
+            ]
+            parent_step.logs["changed files (filtered)"] = filtered_changed_files or [
+                "no changed files"
+            ]
 
-      res = self.m.step('recipes-analyze', [
-          recipes_path.join('recipes.py'), 'analyze',
-          self.m.json.input({
-              'recipes': all_recipes,
-              'files': filtered_changed_files
-          }),
-          self.m.json.output()
-      ])
+            res = self.m.step(
+                "recipes-analyze",
+                [
+                    recipes_path.join("recipes.py"),
+                    "analyze",
+                    self.m.json.input(
+                        {"recipes": all_recipes, "files": filtered_changed_files}
+                    ),
+                    self.m.json.output(),
+                ],
+            )
 
-      affected_recipes = res.json.output['recipes']
+            affected_recipes = res.json.output["recipes"]
 
-      def should_test_all_recipes(path):
-        globs = (
-            'infra/config/recipes.cfg',
-            # We particularly care about running CQ for fuchsia.proto changes.
-            'recipe_proto/*.proto',
-        )
-        return any(fnmatch.fnmatch(path, glob) for glob in globs)
+            def should_test_all_recipes(path):
+                globs = (
+                    "infra/config/recipes.cfg",
+                    # We particularly care about running CQ for fuchsia.proto changes.
+                    "recipe_proto/*.proto",
+                )
+                return any(fnmatch.fnmatch(path, glob) for glob in globs)
 
-      special_changed_files = [
-          f for f in changed_files if should_test_all_recipes(f)
-      ]
-      if special_changed_files:
-        step = self.m.step('mark all recipes as affected', None)
-        step.presentation.step_summary_text = (
-            'because these files were changed:')
-        step.presentation.step_text = '\n' + '\n'.join(special_changed_files)
-        affected_recipes = all_recipes
+            special_changed_files = [
+                f for f in changed_files if should_test_all_recipes(f)
+            ]
+            if special_changed_files:
+                step = self.m.step("mark all recipes as affected", None)
+                step.presentation.step_summary_text = (
+                    "because these files were changed:"
+                )
+                step.presentation.step_text = "\n" + "\n".join(special_changed_files)
+                affected_recipes = all_recipes
 
-      parent_step.logs['affected recipes'] = affected_recipes
+            parent_step.logs["affected recipes"] = affected_recipes
 
-      return affected_recipes
+            return affected_recipes
 
-  def _get_last_green_build(self, builder):
-    """Returns the build proto for a builder's most recent successful build.
+    def _get_last_green_build(self, builder):
+        """Returns the build proto for a builder's most recent successful build.
 
     If no build younger than `self.max_build_age_seconds` is found, returns
     None.
@@ -148,46 +160,43 @@ class RecipeTestingApi(recipe_api.RecipeApi):
     Args:
       builder: builder protobuf object
     """
-    project, bucket, builder = builder.split('/')
-    # "infra.recipe" is not returned by default, so we have to specify it.
-    required_fields = {'infra.recipe'}.union(self.m.buildbucket.DEFAULT_FIELDS)
-    build = self.m.buildbucket_util.last_build(
-        project,
-        bucket,
-        builder,
-        fields=required_fields,
-        status=common_pb2.SUCCESS)
-    if not build:
-      return None
+        project, bucket, builder = builder.split("/")
+        # "infra.recipe" is not returned by default, so we have to specify it.
+        required_fields = {"infra.recipe"}.union(self.m.buildbucket.DEFAULT_FIELDS)
+        build = self.m.buildbucket_util.last_build(
+            project, bucket, builder, fields=required_fields, status=common_pb2.SUCCESS
+        )
+        if not build:
+            return None
 
-    age_seconds = self.m.time.time() - build.end_time.seconds
-    if age_seconds > self.max_build_age_seconds:
-      return None
-    return build
+        age_seconds = self.m.time.time() - build.end_time.seconds
+        if age_seconds > self.max_build_age_seconds:
+            return None
+        return build
 
-  def _create_led_build(self, orig_build, selftest_cl):
-    builder = orig_build.builder.builder
-    led_data = self.m.led('get-build', orig_build.id)
-    led_data = led_data.then('edit', '-name', led_task_name(builder))
-    build = Build(api=self.m, name=builder, led_data=led_data)
+    def _create_led_build(self, orig_build, selftest_cl):
+        builder = orig_build.builder.builder
+        led_data = self.m.led("get-build", orig_build.id)
+        led_data = led_data.then("edit", "-name", led_task_name(builder))
+        build = Build(api=self.m, name=builder, led_data=led_data)
 
-    if orig_build.infra.recipe.name == 'recipes':
-      build.include_cl(selftest_cl)
-      build.set_recipe_depth(self._recipe_depth + 1)
-    elif orig_build.input.gerrit_changes:
-      orig_cl = orig_build.input.gerrit_changes[0]
-      cl_id = self._get_latest_cl(orig_cl.host, orig_cl.project)
-      # Setting the CL to a more recent CL helps avoid rebase errors, but if
-      # unable to find a recent CL, keep the original. It usually works.
-      if cl_id:
-        url = 'https://%s/c/%s/+/%d' % (orig_cl.host, orig_cl.project, cl_id)
-        build.include_cl(url)
+        if orig_build.infra.recipe.name == "recipes":
+            build.include_cl(selftest_cl)
+            build.set_recipe_depth(self._recipe_depth + 1)
+        elif orig_build.input.gerrit_changes:
+            orig_cl = orig_build.input.gerrit_changes[0]
+            cl_id = self._get_latest_cl(orig_cl.host, orig_cl.project)
+            # Setting the CL to a more recent CL helps avoid rebase errors, but if
+            # unable to find a recent CL, keep the original. It usually works.
+            if cl_id:
+                url = "https://%s/c/%s/+/%d" % (orig_cl.host, orig_cl.project, cl_id)
+                build.include_cl(url)
 
-    return build
+        return build
 
-  @memoize
-  def _get_latest_cl(self, gerrit_host, project):
-    """Returns the integer number for a project's most recently landed CL.
+    @memoize
+    def _get_latest_cl(self, gerrit_host, project):
+        """Returns the integer number for a project's most recently landed CL.
 
     Args:
       gerrit_host (str): E.g., fuchsia-review.googlesource.com
@@ -197,97 +206,97 @@ class RecipeTestingApi(recipe_api.RecipeApi):
       The integer change number for the CL corresponding to the commit at the
       tip of the master branch.
     """
-    gitiles_host = gerrit_host.replace('-review', '')
-    remote = 'https://%s/%s' % (gitiles_host, project)
-    log = self.m.gitiles.log(
-        remote, 'refs/heads/master', limit=10, step_name='log %s' % project)
+        gitiles_host = gerrit_host.replace("-review", "")
+        remote = "https://%s/%s" % (gitiles_host, project)
+        log = self.m.gitiles.log(
+            remote, "refs/heads/master", limit=10, step_name="log %s" % project
+        )
 
-    for log_entry in log:
-      commit_hash = log_entry['id']
-      step = self.m.gerrit.change_details(
-          'latest change details for %s' % project,
-          commit_hash,
-          test_data=self.m.json.test_api.output({'_number': 12345}),
-          ok_ret=(0, 1),
-      )
-      # A commit that is committed directly without code review won't have a
-      # corresponding Gerrit CL, so fetching it will fail (which is fine, we'll
-      # just skip it and try the next one).
-      if step.retcode == 0:
-        return step.json.output['_number']
-    return None
+        for log_entry in log:
+            commit_hash = log_entry["id"]
+            step = self.m.gerrit.change_details(
+                "latest change details for %s" % project,
+                commit_hash,
+                test_data=self.m.json.test_api.output({"_number": 12345}),
+                ok_ret=(0, 1),
+            )
+            # A commit that is committed directly without code review won't have a
+            # corresponding Gerrit CL, so fetching it will fail (which is fine, we'll
+            # just skip it and try the next one).
+            if step.retcode == 0:
+                return step.json.output["_number"]
+        return None
 
-  def run_lint(self, recipes_path, whitelist=''):
-    """Run lint on recipes.
+    def run_lint(self, recipes_path, whitelist=""):
+        """Run lint on recipes.
 
     Args:
       recipes_path (Path): The path to the root of the recipes repo.
       whitelist (str): A regex of import names to allow.
     """
-    args = ['lint']
-    if whitelist:
-      args.extend(['--whitelist', whitelist])
-    with self.m.context(cwd=recipes_path):
-      self.m.python('lint', self.m.context.cwd.join('recipes.py'), args=args)
+        args = ["lint"]
+        if whitelist:
+            args.extend(["--whitelist", whitelist])
+        with self.m.context(cwd=recipes_path):
+            self.m.python("lint", self.m.context.cwd.join("recipes.py"), args=args)
 
-  def run_unit_tests(self, recipes_path):
-    """Run the recipe unit tests."""
-    with self.m.context(cwd=recipes_path):
-      self.m.python(
-          'test', self.m.context.cwd.join('recipes.py'), args=['test', 'run'])
+    def run_unit_tests(self, recipes_path):
+        """Run the recipe unit tests."""
+        with self.m.context(cwd=recipes_path):
+            self.m.python(
+                "test", self.m.context.cwd.join("recipes.py"), args=["test", "run"]
+            )
 
-  def run_led_tests(self,
-                    recipes_path,
-                    selftest_cl,
-                    include_public=True,
-                    include_private=False):
-    """Launch led jobs for CQ builders."""
+    def run_led_tests(
+        self, recipes_path, selftest_cl, include_public=True, include_private=False
+    ):
+        """Launch led jobs for CQ builders."""
 
-    # When run against a change to the recipes recipe, this is what the swarming
-    # task stack should look like:
-    #
-    # * recipes.py from current recipe bundle, run against current CL
-    # * recipes.py from current CL, run against SELFTEST_CL
-    # * cobalt.py from current CL, run against current CL
-    #
-    # This works, but in case something goes wrong we need to make sure we don't
-    # enter infinite recursion. We should never get to a third call to
-    # recipes.py, so if we do we should exit.
-    if self._recipe_depth >= 2:
-      raise self.m.step.InfraFailure('recursion limit reached')
+        # When run against a change to the recipes recipe, this is what the swarming
+        # task stack should look like:
+        #
+        # * recipes.py from current recipe bundle, run against current CL
+        # * recipes.py from current CL, run against SELFTEST_CL
+        # * cobalt.py from current CL, run against current CL
+        #
+        # This works, but in case something goes wrong we need to make sure we don't
+        # enter infinite recursion. We should never get to a third call to
+        # recipes.py, so if we do we should exit.
+        if self._recipe_depth >= 2:
+            raise self.m.step.InfraFailure("recursion limit reached")
 
-    builders = self.m.commit_queue.all_tryjobs(
-        project=self.project,
-        include_public=include_public,
-        include_private=include_private,
-    )
+        builders = self.m.commit_queue.all_tryjobs(
+            project=self.project,
+            include_public=include_public,
+            include_private=include_private,
+        )
 
-    affected_recipes = self._get_affected_recipes(recipes_path=recipes_path)
+        affected_recipes = self._get_affected_recipes(recipes_path=recipes_path)
 
-    builds = []
-    with self.m.step.nest('get builders') as nest:
-      with self.m.context(cwd=recipes_path):
-        for builder in builders:
-          with self.m.step.nest(builder) as parent_step:
-            orig_build = self._get_last_green_build(builder)
-            if not orig_build:
-              parent_step.step_summary_text = 'no recent builds found'
-              continue
+        builds = []
+        with self.m.step.nest("get builders") as nest:
+            with self.m.context(cwd=recipes_path):
+                for builder in builders:
+                    with self.m.step.nest(builder) as parent_step:
+                        orig_build = self._get_last_green_build(builder)
+                        if not orig_build:
+                            parent_step.step_summary_text = "no recent builds found"
+                            continue
 
-            recipe = orig_build.infra.recipe.name
-            assert recipe
-            if recipe in affected_recipes:
-              parent_step.step_summary_text = 'SELECTED'
-              build = self._create_led_build(orig_build, selftest_cl)
-              build.include_recipe_bundle()
-              builds.append(build)
-            else:
-              parent_step.step_summary_text = 'skipped'
-            parent_step.logs['recipe_used'] = recipe
+                        recipe = orig_build.infra.recipe.name
+                        assert recipe
+                        if recipe in affected_recipes:
+                            parent_step.step_summary_text = "SELECTED"
+                            build = self._create_led_build(orig_build, selftest_cl)
+                            build.include_recipe_bundle()
+                            builds.append(build)
+                        else:
+                            parent_step.step_summary_text = "skipped"
+                        parent_step.logs["recipe_used"] = recipe
 
-      nest.step_summary_text = 'selected {} builds'.format(len(builds))
+            nest.step_summary_text = "selected {} builds".format(len(builds))
 
-    if not builds:
-      return
+        if not builds:
+            return
 
-    self.m.swarming_retry.run_and_present_tasks(builds)
+        self.m.swarming_retry.run_and_present_tasks(builds)
