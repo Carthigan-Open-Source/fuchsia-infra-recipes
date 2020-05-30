@@ -139,9 +139,8 @@ message Fuchsia {
     // Whether build is an SDK subbuild.
     bool sdk_subbuild = 18;
 
-    // The GCS bucket to upload build artifacts to.
-    // TODO: Delete in favor of artifact_gcs_bucket.
-    string artifact_gcs_bucket = 19;
+    // Now unused.
+    reserved 19;
 
     // Whether or not to upload build results to cloud storage.
     // If true, gcs_bucket must be set.
