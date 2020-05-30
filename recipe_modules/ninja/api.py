@@ -8,9 +8,9 @@ from recipe_engine import recipe_api
 class NinjaApi(recipe_api.RecipeApi):
     """APIs for interacting with Ninja.
 
-  Clients must call set_path before using this module, to point to the prebuilt Ninja
-  binary.
-  """
+    Clients must call set_path before using this module, to point to the
+    prebuilt Ninja binary.
+    """
 
     def __init__(self, *args, **kwargs):
         super(NinjaApi, self).__init__(*args, **kwargs)
@@ -28,18 +28,18 @@ class NinjaApi(recipe_api.RecipeApi):
     ):
         """Runs Ninja.
 
-    Args:
-      build_dir (Path): CD into this directory before executing.
-      job_count (int): No. parallel jobs (Ninja default is to guess from available CPUs).
-      targets (List(string)): List of targets to build.
-      build_file (Path): Ninja build file (default=build.ninja)
-      fail_threshold (int): Keep going until this many jobs fail (Ninja default of 1).
-      step_name (string): Step name (default: 'ninja').
-      verbose (bool): Show all command lines when building.
+        Args:
+          build_dir (Path): CD into this directory before executing.
+          job_count (int): No. parallel jobs (Ninja default is to guess from available CPUs).
+          targets (List(string)): List of targets to build.
+          build_file (Path): Ninja build file (default=build.ninja)
+          fail_threshold (int): Keep going until this many jobs fail (Ninja default of 1).
+          step_name (string): Step name (default: 'ninja').
+          verbose (bool): Show all command lines when building.
 
-    Returns:
-      The step result of running Ninja.
-    """
+        Returns:
+          The step result of running Ninja.
+        """
         assert self._exe, "missing executable. Did you call set_path?"
 
         # Construct command for ninja

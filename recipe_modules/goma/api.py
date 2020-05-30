@@ -50,20 +50,21 @@ class GomaApi(recipe_api.RecipeApi):
     def jobs(self):
         """Returns number of jobs for parallel build using Goma.
 
-    Uses value from property "$infra/goma:{\"jobs\": JOBS}" if configured
-    (typically in cr-buildbucket.cfg), else defaults to `recommended_goma_jobs`.
-    """
+        Uses value from property "$infra/goma:{\"jobs\": JOBS}" if
+        configured (typically in cr-buildbucket.cfg), else defaults to
+        `recommended_goma_jobs`.
+        """
         return self._jobs or self.recommended_goma_jobs
 
     @property
     def recommended_goma_jobs(self):
         """Return the recommended number of jobs for parallel build using Goma.
 
-    Prefer to use just `goma.jobs` and configure it through default builder
-    properties in cr-buildbucket.cfg.
+        Prefer to use just `goma.jobs` and configure it through default builder
+        properties in cr-buildbucket.cfg.
 
-    This function caches the _recommended_jobs.
-    """
+        This function caches the _recommended_jobs.
+        """
         if self._recommended_jobs is None:
             # When goma is used, 10 * self.m.platform.cpu_count is basically good in
             # various situations according to our measurement. Build speed won't
@@ -159,9 +160,9 @@ class GomaApi(recipe_api.RecipeApi):
     def start(self, env=None, **kwargs):
         """Start goma compiler_proxy.
 
-    A user MUST execute ensure_goma beforehand.
-    It is user's responsibility to handle failure of starting compiler_proxy.
-    """
+        A user MUST execute ensure_goma beforehand. It is user's
+        responsibility to handle failure of starting compiler_proxy.
+        """
         assert self._goma_dir
         assert not self._goma_started
         # TODO(olivernewman): Determine if the default value can be removed for this
@@ -260,12 +261,12 @@ class GomaApi(recipe_api.RecipeApi):
     def stop(self, **kwargs):
         """Stop goma compiler_proxy.
 
-    A user MUST execute start beforehand.
-    It is user's responsibility to handle failure of stopping compiler_proxy.
+        A user MUST execute start beforehand.
+        It is user's responsibility to handle failure of stopping compiler_proxy.
 
-    Raises:
-        StepFailure if it fails to stop goma.
-    """
+        Raises:
+            StepFailure if it fails to stop goma.
+        """
         assert self._goma_dir
         assert self._goma_started
 
@@ -301,9 +302,9 @@ class GomaApi(recipe_api.RecipeApi):
     def build_with_goma(self, env=None):
         """Make context wrapping goma start/stop.
 
-    Raises:
-        StepFailure or InfraFailure if it fails to build.
-    """
+        Raises:
+            StepFailure or InfraFailure if it fails to build.
+        """
         env = env or {}
         self.start(env)
         try:

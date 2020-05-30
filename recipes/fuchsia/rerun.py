@@ -1,7 +1,7 @@
 # Copyright 2020 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
-""" Reruns tests using previously produced build artifacts.
+"""Reruns tests using previously produced build artifacts.
 
 Outline:
 
@@ -11,7 +11,6 @@ Outline:
     * Change the bucket to <my bucket>.
     * Set the Gitiles input to the same as that of the last green build.
     * Set `child_build_id` to the `child_build_id` from the last green build.
-
 """
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2

@@ -12,9 +12,9 @@ class EmuApi(recipe_api.RecipeApi):
     def is_emulator_type(self, device_type):
         """Determines if the given device is an emulator.
 
-    Args:
-      device_type (str): The device to check.
-    """
+        Args:
+          device_type (str): The device to check.
+        """
         return device_type == "QEMU" or device_type == "AEMU"
 
     def add_aemu_to_ensure_file(self, ensure_file, subdir=None):

@@ -12,13 +12,13 @@ class SubbuildTestApi(recipe_test_api.RecipeTestApi):
     def ci_build_message(self, builder, output_props=None, **kwargs):
         """Generates a CI Buildbucket Build message.
 
-    Args:
-      builder (str): The builder name.
-      output_props (Dict): Output properties to set on the build.
-      kwargs: Forwarded to BuildbucketApi.ci_build_message.
+        Args:
+          builder (str): The builder name.
+          output_props (Dict): Output properties to set on the build.
+          kwargs: Forwarded to BuildbucketApi.ci_build_message.
 
-    See BuildBucketTestApi.ci_build_message for full parameter documentation.
-    """
+        See BuildBucketTestApi.ci_build_message for full parameter documentation.
+        """
         msg = self.m.buildbucket.ci_build_message(builder=builder, **kwargs)
         msg.output.properties.update(output_props if output_props else {})
         return msg
@@ -26,13 +26,13 @@ class SubbuildTestApi(recipe_test_api.RecipeTestApi):
     def try_build_message(self, builder, output_props=None, **kwargs):
         """Generates a try Buildbucket Build message.
 
-    Args:
-      builder (str): The builder name.
-      output_props (Dict): Output properties to set on the build.
-      kwargs: Forwarded to BuildbucketApi.try_build_message.
+        Args:
+          builder (str): The builder name.
+          output_props (Dict): Output properties to set on the build.
+          kwargs: Forwarded to BuildbucketApi.try_build_message.
 
-    See BuildBucketTestApi.try_build_message for full parameter documentation.
-    """
+        See BuildBucketTestApi.try_build_message for full parameter documentation.
+        """
         msg = self.m.buildbucket.try_build_message(builder=builder, **kwargs)
         msg.output.properties.update(output_props if output_props else {})
         return msg
@@ -40,9 +40,9 @@ class SubbuildTestApi(recipe_test_api.RecipeTestApi):
     def child_build_steps(self, builds, launch_step="build", collect_step="build"):
         """Generates step data to schedule and collect from child builds.
 
-    Args:
-      builds (list(build_pb2.Build)): The builds to schedule and collect from.
-    """
+        Args:
+          builds (list(build_pb2.Build)): The builds to schedule and collect from.
+        """
         responses = []
         for build in builds:
             responses.append(
@@ -69,9 +69,9 @@ class SubbuildTestApi(recipe_test_api.RecipeTestApi):
     ):
         """Generates step data to schedule and collect from child builds.
 
-    Args:
-      builds (list(build_pb2.Build)): The builds to schedule and collect from.
-    """
+        Args:
+          builds (list(build_pb2.Build)): The builds to schedule and collect from.
+        """
         change_prop = {
             "$recipe_engine/buildbucket": {
                 "build": {

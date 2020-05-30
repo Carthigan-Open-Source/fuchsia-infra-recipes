@@ -20,21 +20,21 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
     ):
         """Simulates a call to JiriApi.read_manifest_element.
 
-    Use this in-favor of creating testing step data directly in a test case.  It
-    prevents the need for a test_data= parameter JiriApi.read_manfiest_element,
-    the need to put test code inline with production code, and the need to
-    understand how the returned step provides output (via step_result.sdout,
-    step_result.json.output, etc).  Calling this is like "injecting a step" into
-    the execution pipeline.
+        Use this in-favor of creating testing step data directly in a test case.  It
+        prevents the need for a test_data= parameter JiriApi.read_manfiest_element,
+        the need to put test code inline with production code, and the need to
+        understand how the returned step provides output (via step_result.sdout,
+        step_result.json.output, etc).  Calling this is like "injecting a step" into
+        the execution pipeline.
 
-    Args:
-      test_output (Dict): The data to use as JSON in the step's stdout response.
+        Args:
+          test_output (Dict): The data to use as JSON in the step's stdout response.
 
-      (See JiriApi for docs on remaining args)
+          (See JiriApi for docs on remaining args)
 
-    Returns:
-      recipe_test_api.TestData simulating a step to read data from a manifest.
-    """
+        Returns:
+          recipe_test_api.TestData simulating a step to read data from a manifest.
+        """
         # `manifest` and `element_type` are not used by this method.  Including them
         # as parameters is intentionally done for parity between this method's and
         # JiriApi.read_manifest_element's signatures.
@@ -127,14 +127,14 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
     def example_resolve_data(self, package):
         """Creates example data for jiri resolve subcommand.
 
-    Args:
-      package: A string with the package name to generate data for.
+        Args:
+          package: A string with the package name to generate data for.
 
-    Returns:
-      A StepTestData with a multiline string in stdout. The multiline string
-      has the subdirectory package in one line and the package, platforms and
-      version in a second line.
-    """
+        Returns:
+          A StepTestData with a multiline string in stdout. The multiline string
+          has the subdirectory package in one line and the package, platforms and
+          version in a second line.
+        """
         test_data = ["@Subdir %s" % package]
         if package.endswith("${platform}"):
             prefix = package[0 : package.index("/${platform}")]
@@ -150,54 +150,54 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
     def example_edit(self, imports, projects, packages):
         """Creates example JSON output for the Jiri edit subcommand.
 
-    The data returned by this command is similar to the data generated when
-    `Jiri edit` is invoked with the -json-output flag.
+        The data returned by this command is similar to the data generated when
+        `Jiri edit` is invoked with the -json-output flag.
 
-    Args:
-      imports (List(tuple)): A list of (name, revision) tuples representing
-         imports to update in the manifest.
-      projects (List(tuple)): A list of (name, revision) tuples representing
-         projects to update in the manifest.
-      packages (List(tuple)): A list of (name, version) tuples representing
-         packages to update in the manifest.
+        Args:
+          imports (List(tuple)): A list of (name, revision) tuples representing
+             imports to update in the manifest.
+          projects (List(tuple)): A list of (name, revision) tuples representing
+             projects to update in the manifest.
+          packages (List(tuple)): A list of (name, version) tuples representing
+             packages to update in the manifest.
 
-    Returns:
-      A dict representing JSON that matches the output of the Jiri edit
-      subcommand. The dict has the following structure:
+        Returns:
+          A dict representing JSON that matches the output of the Jiri edit
+          subcommand. The dict has the following structure:
 
-        {
-          'imports': [
             {
-              'name': ...
-              'remote': ...
-              'old_revision': ...
-              'new_revision': ...
-            },
-            ...
-          ],
-          'projects': [
-            {
-              'name': ...
-              'remote': ...
-              'path: ...
-              'old_revision': ...
-              'new_revision': ...
-            },
-            ...
-          ],
-          'packages': [
-            {
-              'name': ...
-              'old_version': ...
-              'new_version': ...
-            },
-            ...
-          ],
-        }
+              'imports': [
+                {
+                  'name': ...
+                  'remote': ...
+                  'old_revision': ...
+                  'new_revision': ...
+                },
+                ...
+              ],
+              'projects': [
+                {
+                  'name': ...
+                  'remote': ...
+                  'path: ...
+                  'old_revision': ...
+                  'new_revision': ...
+                },
+                ...
+              ],
+              'packages': [
+                {
+                  'name': ...
+                  'old_version': ...
+                  'new_version': ...
+                },
+                ...
+              ],
+            }
 
-      Where each entry in imports, projects and packages is a dict representing
-      an edit to an import, project and package, respectively.
-    """
+          Where each entry in imports, projects and packages is a dict representing
+          an edit to an import, project and package, respectively.
+        """
         project_edits = []
         for project in projects:
             name, revision = project

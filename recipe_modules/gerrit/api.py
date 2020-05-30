@@ -80,14 +80,14 @@ class GerritApi(recipe_api.RecipeApi):
     def abandon(self, name, change_id, message=None, test_data=None):
         """Abandons a change.
 
-    Returns the details of the change, after attempting to abandon.
+        Returns the details of the change, after attempting to abandon.
 
-    Args:
-      name (str): The name of the step.
-      change_id (str): A change ID that uniquely defines a change on the host.
-      message (str): A message explaining the reason for abandoning the change.
-      test_data (recipe_test_api.StepTestData): Test JSON output data for this step.
-    """
+        Args:
+          name (str): The name of the step.
+          change_id (str): A change ID that uniquely defines a change on the host.
+          message (str): A message explaining the reason for abandoning the change.
+          test_data (recipe_test_api.StepTestData): Test JSON output data for this step.
+        """
         input_json = {"change_id": change_id}
         if message:
             input_json["input"] = {"message": message}
@@ -101,17 +101,17 @@ class GerritApi(recipe_api.RecipeApi):
     def create_change(self, name, project, subject, branch, topic=None, test_data=None):
         """Creates a new change for a given project on the gerrit host.
 
-    Returns the details of the newly-created change.
+        Returns the details of the newly-created change.
 
-    Args:
-      name (str): The name of the step.
-      project (str): The name of the project on the host to create a change for.
-      subject (str): The subject of the new change.
-      branch (str): The branch onto which the change will be made.
-      topic (str): A gerrit topic that can be used to atomically land the change with
-        other changes in the same topic.
-      test_data (recipe_test_api.StepTestData): Test JSON output data for this step.
-    """
+        Args:
+          name (str): The name of the step.
+          project (str): The name of the project on the host to create a change for.
+          subject (str): The subject of the new change.
+          branch (str): The branch onto which the change will be made.
+          topic (str): A gerrit topic that can be used to atomically land the change with
+            other changes in the same topic.
+          test_data (recipe_test_api.StepTestData): Test JSON output data for this step.
+        """
         input_json = {
             "input": {"project": project, "subject": subject, "branch": branch,}
         }
@@ -136,24 +136,24 @@ class GerritApi(recipe_api.RecipeApi):
         test_data=None,
         **kwargs
     ):
-        """Sets a change at a revision for review. Can optionally set labels,
-    reviewers, and CCs.
+        """Sets a change at a revision for review. Can optionally set labels, reviewers,
+        and CCs.
 
-    Returns updated labels, reviewers, and whether the change is ready for
-    review as a JSON dict.
+        Returns updated labels, reviewers, and whether the change is ready for
+        review as a JSON dict.
 
-    Args:
-      name (str): The name of the step.
-      change_id (str): A change ID that uniquely defines a change on the host.
-      labels (dict): A map of labels (with names as strings, e.g. 'Code-Review') to the
-        integral values you wish to set them to.
-      message (str): A message to be added as a review comment.
-      reviewers (list): A list of strings containing reviewer IDs (e.g. email addresses).
-      ccs (list): A list of strings containing reviewer IDs (e.g. email addresses).
-      revision (str): A revision ID that identifies a revision for the change
-        (default is 'current').
-      test_data (recipe_test_api.StepTestData): Test JSON output data for this step.
-    """
+        Args:
+          name (str): The name of the step.
+          change_id (str): A change ID that uniquely defines a change on the host.
+          labels (dict): A map of labels (with names as strings, e.g. 'Code-Review') to the
+            integral values you wish to set them to.
+          message (str): A message to be added as a review comment.
+          reviewers (list): A list of strings containing reviewer IDs (e.g. email addresses).
+          ccs (list): A list of strings containing reviewer IDs (e.g. email addresses).
+          revision (str): A revision ID that identifies a revision for the change
+            (default is 'current').
+          test_data (recipe_test_api.StepTestData): Test JSON output data for this step.
+        """
         input_json = {"change_id": change_id, "revision_id": revision, "input": {}}
         if labels:
             input_json["input"]["labels"] = labels
@@ -178,16 +178,16 @@ class GerritApi(recipe_api.RecipeApi):
     def submit(self, name, change_id, gerrit_host=None, test_data=None):
         """Submit a change a repository.
 
-    Returns a JSON dict of details regarding the change.
+        Returns a JSON dict of details regarding the change.
 
-    Args:
-      name (str): The name of the step.
-      change_id (str): A change ID that uniquely defines a change on the host.
-      gerrit_host (str): The Gerrit host to make the query against. Overrides
-                         the recipe module's global host property.
-      test_data (recipe_test_api.StepTestData): Test JSON output data for this
-                                                step.
-    """
+        Args:
+          name (str): The name of the step.
+          change_id (str): A change ID that uniquely defines a change on the host.
+          gerrit_host (str): The Gerrit host to make the query against. Overrides
+                             the recipe module's global host property.
+          test_data (recipe_test_api.StepTestData): Test JSON output data for this
+                                                    step.
+        """
         return self(
             name=name,
             subcmd="submit",
@@ -207,17 +207,17 @@ class GerritApi(recipe_api.RecipeApi):
     ):
         """Returns a JSON dict of details regarding a specific change.
 
-    Args:
-      name (str): The name of the step.
-      change_id (str): A change ID that uniquely defines a change on the host.
-      gerrit_host (str): The Gerrit host to make the query against. Overrides
-        the recipe module's global host property.
-      query_params (list): A list of Gerrit REST query parameters (strings).
-        Documented at
-        https://gerrit-review.googlesource.com/Documentation/rest-api-changes.html#query-options
-      test_data (recipe_test_api.StepTestData): Test JSON output data for this
-        step.
-    """
+        Args:
+          name (str): The name of the step.
+          change_id (str): A change ID that uniquely defines a change on the host.
+          gerrit_host (str): The Gerrit host to make the query against. Overrides
+            the recipe module's global host property.
+          query_params (list): A list of Gerrit REST query parameters (strings).
+            Documented at
+            https://gerrit-review.googlesource.com/Documentation/rest-api-changes.html#query-options
+          test_data (recipe_test_api.StepTestData): Test JSON output data for this
+            step.
+        """
         query_params = query_params or []
         input_json = {"change_id": change_id}
         if query_params:
@@ -234,14 +234,14 @@ class GerritApi(recipe_api.RecipeApi):
     def restore_change(self, name, change_id, message=None, test_data=None):
         """Restores a change.
 
-    Returns the details of the change, after attempting to restore.
+        Returns the details of the change, after attempting to restore.
 
-    Args:
-      name (str): The name of the step.
-      change_id (str): A change ID that uniquely defines a change on the host.
-      message (str): An optional message explaining the reason for restoring the change.
-      test_data (recipe_test_api.StepTestData): Test JSON output data for this step.
-    """
+        Args:
+          name (str): The name of the step.
+          change_id (str): A change ID that uniquely defines a change on the host.
+          message (str): An optional message explaining the reason for restoring the change.
+          test_data (recipe_test_api.StepTestData): Test JSON output data for this step.
+        """
         input_json = {"change_id": change_id}
         if message:
             input_json["input"] = {"message": message}
@@ -252,19 +252,19 @@ class GerritApi(recipe_api.RecipeApi):
     def change_query(self, name, query_params, test_data=None):
         """Searches for changes.
 
-    Returns a list of matched changes (or None if no changes were matched).
-    See the Gerrit documentation for supported query params:
+        Returns a list of matched changes (or None if no changes were matched).
+        See the Gerrit documentation for supported query params:
 
-    Args:
-      name (str): The name of the step.
-      query_params (dict): The parameters to use for the search, e.g.
-        {'status': 'open'}. See the Gerrit docs for supported parameters:
-        https://gerrit-review.googlesource.com/Documentation/user-search.html#_search_operators
-      test_data (recipe_test_api.StepTestData): Test JSON output data for this step.
+        Args:
+          name (str): The name of the step.
+          query_params (dict): The parameters to use for the search, e.g.
+            {'status': 'open'}. See the Gerrit docs for supported parameters:
+            https://gerrit-review.googlesource.com/Documentation/user-search.html#_search_operators
+          test_data (recipe_test_api.StepTestData): Test JSON output data for this step.
 
-    Returns:
-      A `StepData` with the search results in its `json.output`.
-    """
+        Returns:
+          A `StepData` with the search results in its `json.output`.
+        """
         query_string = "+".join(":".join(item) for item in query_params.items())
         input_json = {"params": {"q": query_string}}
         return self(

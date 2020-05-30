@@ -36,9 +36,9 @@ class FuchsiaTestingRequestsTestApi(recipe_test_api.RecipeTestApi):
     def default_tests(self):
         """Returns mock step data for the output of testsharder.
 
-    Returns:
-      list(testsharder.Test)
-    """
+        Returns:
+          list(testsharder.Test)
+        """
         return [self.m.testsharder.test(**t["test"]) for t in self.EXAMPLE_TESTS_JSON]
 
     def task_request_jsonish(self, legacy_qemu):
@@ -49,15 +49,15 @@ class FuchsiaTestingRequestsTestApi(recipe_test_api.RecipeTestApi):
     def task_requests_step_data(self, task_requests, step_name):
         """Returns mock step data for swarming task requests.
 
-    This should be used by any test which calls api.testing_requests.task_requests() and expects
-    to shard tests.
+        This should be used by any test which calls api.testing_requests.task_requests() and expects
+        to shard tests.
 
-    Args:
-      shards (seq[dict]): A set of example shards which should
-        be used as step data for the result of invoking the testsharder.
-      step_name (str): name to use for step data
+        Args:
+          shards (seq[dict]): A set of example shards which should
+            be used as step data for the result of invoking the testsharder.
+          step_name (str): name to use for step data
 
-    Returns:
-      RecipeTestApi.step_data for the extract_results step.
-    """
+        Returns:
+          RecipeTestApi.step_data for the extract_results step.
+        """
         return self.step_data(step_name, self.m.json.output(task_requests))

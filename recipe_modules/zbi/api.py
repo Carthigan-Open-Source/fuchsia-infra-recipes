@@ -24,8 +24,7 @@ class ZbiApi(recipe_api.RecipeApi):
         self._zbi = path
 
     def copy_and_extend(self, step_name, input_image, output_image, manifest):
-        """
-        Creates a copy of a ZBI and extends its bootFS manifest.
+        """Creates a copy of a ZBI and extends its bootFS manifest.
 
         A copy of |input_image| is made at |output_image|, and the files
         given in |manifest| are added to the latter's bootFS manifest.

@@ -3,11 +3,11 @@
 # found in the LICENSE file.
 """Recipe for rolling CIPD prebuilts which depend on other prebuilts.
 
-Version dependencies are defined in a file called versions.json on the root
-folder of the CIPD package. This recipe reads the dependencies and validate
-the correct versions are already in the tree. If all the dependencies are
-satisfied then the new CIPD package is rolled if not it will just present
-a message notifying is waiting for a given version.
+Version dependencies are defined in a file called versions.json on the
+root folder of the CIPD package. This recipe reads the dependencies and
+validate the correct versions are already in the tree. If all the
+dependencies are satisfied then the new CIPD package is rolled if not it
+will just present a message notifying is waiting for a given version.
 """
 import copy
 import re

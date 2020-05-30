@@ -336,27 +336,27 @@ class TestingRequestsApi(recipe_api.RecipeApi):
     ):
         """Returns a swarming.TaskRequest for each shard in build_artifact.shards.
 
-    Args:
-      build_results (FuchsiaBuildResults): The Fuchsia build results to test.
-      buildbucket_build (build_pb2.Build): The buildbucket build that is going
-        to orchestrate testing.
-      per_test_timeout_secs (int): Any test that executes for longer than this
-        will be considered failed.
-      pool (str): The Swarming pool to schedule test tasks in.
-      shards (list of testsharder.Shard): Test shards.
-      use_runtests (bool): Whether to use runtests (or else run_test_component)
-        when executing tests on target.
-      timeout_secs (int): The amount of seconds to wait for the tests to execute
-        before giving up.
-      default_service_account (str or None): The default service account to run the
-        test task with. This is required for fetching images from GCS.
-      pave (bool): Whether to pave (or else 'netboot') the system; this is
-        effectively equivalent to "not bringup" and is treated as such (even for
-        QEMU).
-      targets_serial (bool): Whether the task should target a bot with serial
-        enabled.
-      zircon_args (list(str)): Kernel command-line arguments to pass on boot.
-    """
+        Args:
+          build_results (FuchsiaBuildResults): The Fuchsia build results to test.
+          buildbucket_build (build_pb2.Build): The buildbucket build that is going
+            to orchestrate testing.
+          per_test_timeout_secs (int): Any test that executes for longer than this
+            will be considered failed.
+          pool (str): The Swarming pool to schedule test tasks in.
+          shards (list of testsharder.Shard): Test shards.
+          use_runtests (bool): Whether to use runtests (or else run_test_component)
+            when executing tests on target.
+          timeout_secs (int): The amount of seconds to wait for the tests to execute
+            before giving up.
+          default_service_account (str or None): The default service account to run the
+            test task with. This is required for fetching images from GCS.
+          pave (bool): Whether to pave (or else 'netboot') the system; this is
+            effectively equivalent to "not bringup" and is treated as such (even for
+            QEMU).
+          targets_serial (bool): Whether the task should target a bot with serial
+            enabled.
+          zircon_args (list(str)): Kernel command-line arguments to pass on boot.
+        """
         # Embed the authorized key into the appropriate ZBI. This enabled us to SSH
         # into QEMU, in which case we are unable to supply the key at pave-time (as
         # QEMU instances are not paved.)
@@ -415,25 +415,25 @@ class TestingRequestsApi(recipe_api.RecipeApi):
     ):
         """Returns a swarming task request for testing in the deprecated way.
 
-    Args:
-      build_results (FuchsiaBuildResults): The Fuchsia build to test.
-      test_cmds (list[str]): Command to have Fuchsia run on boot.
-      pool (str): Swarming pool from which the test task will be drawn.
-      timeout_secs (int): The amount of seconds to wait for the tests to execute
-        before giving up.
-      pave (bool): Whether to pave the image to disk. Ignored if device_type ==
-        'QEMU'.
-      swarming_expiration_timeout_secs (int): Maximum run time for the swarming
-        task, once scheduled (enforced by swarming).
-      swarming_io_timeout_secs (int): The swarming task will be killed if it does
-        not produce any output for this long.
-      default_service_account (str or None): The default service account to run the
-        task with.
-      zircon_args (list(str)): Kernel command-line arguments to pass on boot.
+        Args:
+          build_results (FuchsiaBuildResults): The Fuchsia build to test.
+          test_cmds (list[str]): Command to have Fuchsia run on boot.
+          pool (str): Swarming pool from which the test task will be drawn.
+          timeout_secs (int): The amount of seconds to wait for the tests to execute
+            before giving up.
+          pave (bool): Whether to pave the image to disk. Ignored if device_type ==
+            'QEMU'.
+          swarming_expiration_timeout_secs (int): Maximum run time for the swarming
+            task, once scheduled (enforced by swarming).
+          swarming_io_timeout_secs (int): The swarming task will be killed if it does
+            not produce any output for this long.
+          default_service_account (str or None): The default service account to run the
+            task with.
+          zircon_args (list(str)): Kernel command-line arguments to pass on boot.
 
-    Returns:
-      A list of a single swarming.TaskRequest.
-    """
+        Returns:
+          A list of a single swarming.TaskRequest.
+        """
         assert test_cmds
         assert device_type
 
@@ -502,21 +502,21 @@ class TestingRequestsApi(recipe_api.RecipeApi):
     ):
         """Constructs a Swarming task request which runs Fuchsia tests inside QEMU.
 
-    Expects the build and artifacts to be at the same place they were at
-    the end of the build.
+        Expects the build and artifacts to be at the same place they were at
+        the end of the build.
 
-    Args:
-      build_results (FuchsiaBuildResults): The Fuchsia build to test.
-      pool (str): Swarming pool from which the test task will be drawn.
-      timeout_secs (int): The amount of seconds to wait for the tests to execute
-        before giving up.
-      qemu_type (str): type of qemu, either QEMU or AEMU.
-      service_account (str or None): The service account to run the task with.
-      zircon_args (list(str)): Kernel command-line arguments to pass on boot.
+        Args:
+          build_results (FuchsiaBuildResults): The Fuchsia build to test.
+          pool (str): Swarming pool from which the test task will be drawn.
+          timeout_secs (int): The amount of seconds to wait for the tests to execute
+            before giving up.
+          qemu_type (str): type of qemu, either QEMU or AEMU.
+          service_account (str or None): The service account to run the task with.
+          zircon_args (list(str)): Kernel command-line arguments to pass on boot.
 
-    Returns:
-      An api.swarming.TaskRequest representing the swarming task request.
-    """
+        Returns:
+          An api.swarming.TaskRequest representing the swarming task request.
+        """
         # To freely archive files from the build directory, the source, and those we
         # dynamically create, we create a tree of symlinks in a fresh directory and
         # isolate that. This solves the problems of (a) finding a root directory
@@ -642,21 +642,21 @@ class TestingRequestsApi(recipe_api.RecipeApi):
     ):
         """Constructs a Swarming task request to run Fuchsia tests on a device.
 
-    Expects the build and artifacts to be at the same place they were at
-    the end of the build.
+        Expects the build and artifacts to be at the same place they were at
+        the end of the build.
 
-    Args:
-      build_results (FuchsiaBuildResults): The Fuchsia build to test.
-      pool (str): Swarming pool from which the test task will be drawn.
-      pave (bool): Whether or not the build artifacts should be paved.
-      timeout_secs (int): The amount of seconds to wait for the tests to execute
-        before giving up.
-      service_account (str or None): The service account to run the task with.
-      zircon_args (list(str)): Kernel command-line arguments to pass on boot.
+        Args:
+          build_results (FuchsiaBuildResults): The Fuchsia build to test.
+          pool (str): Swarming pool from which the test task will be drawn.
+          pave (bool): Whether or not the build artifacts should be paved.
+          timeout_secs (int): The amount of seconds to wait for the tests to execute
+            before giving up.
+          service_account (str or None): The service account to run the task with.
+          zircon_args (list(str)): Kernel command-line arguments to pass on boot.
 
-    Returns:
-      An api.swarming.TaskRequest representing the swarming task request.
-    """
+        Returns:
+          An api.swarming.TaskRequest representing the swarming task request.
+        """
         cmd = []
         ensure_file = self.m.cipd.EnsureFile()
         if service_account:
@@ -793,9 +793,9 @@ class TestingRequestsApi(recipe_api.RecipeApi):
     ):
         """Returns the environment variables to be set for the test task.
 
-    Returns:
-      A dict mapping string env var names to string values.
-    """
+        Returns:
+          A dict mapping string env var names to string values.
+        """
         # build = self.m.buildbucket.build
         commit = build.input.gitiles_commit
         llvm_symbolizer = self.m.path.basename(build_results.llvm_symbolizer)
@@ -896,25 +896,26 @@ class TestingRequestsApi(recipe_api.RecipeApi):
     ):
         """Populates a tree with build artifacts and isolates it.
 
-    Specifically, the following is linked into or created within the tree:
-      - The images in the build are linked in and manifest of them is created
-        in the root, if targeting a fuchsia device;
-      - The Linux/Mac tests in the shard and their runtime dependencies.
+        Specifically, the following is linked into or created within the tree:
+          - The images in the build are linked in and manifest of them is created
+            in the root, if targeting a fuchsia device;
+          - The Linux/Mac tests in the shard and their runtime dependencies.
 
-    Args:
-      isolate_tree (api.file.SymlinkTree): A tree into which artifacts may be
-        linked.
-      build_results (FuchsiaBuildResults): The result of a fuchsia build.
-      shard (api.testsharder.Shard or None): A test shard.
-      test_bot_cpu (str or None): The host cpu of the bot running the test task.
+        Args:
+          isolate_tree (api.file.SymlinkTree): A tree into which artifacts may be
+            linked.
+          build_results (FuchsiaBuildResults): The result of a fuchsia build.
+          shard (api.testsharder.Shard or None): A test shard.
+          test_bot_cpu (str or None): The host cpu of the bot running the test task.
 
-    Returns:
-      The isolated hash that may be used to reference and download the
-      artifacts.
-    """
+        Returns:
+          The isolated hash that may be used to reference and download the
+          artifacts.
+        """
 
         def register_link(relpath):
-            """Prepares a symlink of a relative path within the build directory to the tree."""
+            """Prepares a symlink of a relative path within the build directory to the
+            tree."""
             isolate_tree.register_link(
                 target=build_results.fuchsia_build_dir.join(relpath),
                 linkname=isolate_tree.root.join(relpath),
@@ -983,9 +984,9 @@ class TestingRequestsApi(recipe_api.RecipeApi):
     ):
         """Creates the files used to invoke runtests on boot.
 
-    This is only necessary for QEMU shards, which are the only shards that
-    use runcmds, and the non-sharding codepath.
-    """
+        This is only necessary for QEMU shards, which are the only
+        shards that use runcmds, and the non-sharding codepath.
+        """
         assert device_type and test_cmds
         self.m.zbi.zbi_path = build_results.zbi
 
@@ -1014,13 +1015,13 @@ class TestingRequestsApi(recipe_api.RecipeApi):
     def create_swarming_tags(self, tags):
         """Creates a properly formatted tags dict to pass to a swarming task.
 
-    Args:
-      tags (dict): A dictionary of key-value pairs of the desired tags.
+        Args:
+          tags (dict): A dictionary of key-value pairs of the desired tags.
 
-    Returns:
-      A dictionary where the keys are strings and the values are lists of
-      strings.
-    """
+        Returns:
+          A dictionary where the keys are strings and the values are lists of
+          strings.
+        """
         swarming_tags = {}
         for k in tags:
             val = tags[k]

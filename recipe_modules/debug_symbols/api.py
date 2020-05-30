@@ -17,16 +17,15 @@ class DebugSymbolsApi(recipe_api.RecipeApi):
         self._debugsyms_tool = None
 
     def fetch_and_upload(self, packages, version, gcs_paths):
-        """
-    Fetch CIPD debug symbol packages at a common version, and upload debug
-    symbols to GCS.
+        """Fetch CIPD debug symbol packages at a common version, and upload debug
+        symbols to GCS.
 
-    Args:
-      packages (seq(str)): CIPD packages containing debug symbols to upload.
-      version (str): CIPD version common to packages.
-      gcs_paths (seq(tuple)): GCS paths as (bucket, namespace) pairs to upload
-        debug symbols to.
-    """
+        Args:
+          packages (seq(str)): CIPD packages containing debug symbols to upload.
+          version (str): CIPD version common to packages.
+          gcs_paths (seq(tuple)): GCS paths as (bucket, namespace) pairs to upload
+            debug symbols to.
+        """
         ensure_file = self.m.cipd.EnsureFile()
         base_dir = self.m.path.mkdtemp()
         build_id_dirs = []
@@ -62,15 +61,14 @@ class DebugSymbolsApi(recipe_api.RecipeApi):
             )
 
     def upload(self, step_name, bucket, build_id_dirs, namespace=None):
-        """
-    Walk a list of .build-id dirs and upload found debug symbols to GCS.
+        """Walk a list of .build-id dirs and upload found debug symbols to GCS.
 
-    Args:
-      step_name (str): The name of the step produced.
-      bucket (str): GCS bucket to upload symbols to.
-      build_id_dirs (seq(Path)): Paths to .build-id dirs.
-      namespace (str): GCS namespace to upload symbols to.
-    """
+        Args:
+          step_name (str): The name of the step produced.
+          bucket (str): GCS bucket to upload symbols to.
+          build_id_dirs (seq(Path)): Paths to .build-id dirs.
+          namespace (str): GCS namespace to upload symbols to.
+        """
         self._ensure()
         args = [self._debugsyms_tool, "upload", "-bucket", bucket]
         if namespace:

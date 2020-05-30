@@ -18,16 +18,16 @@ class LkgsApi(recipe_api.RecipeApi):
     def __call__(self, step_name, builder, output_file, gitiles_ref=None):
         """Retrieves the last-known-"good"-(jiri-)snapshot given a builder.
 
-    Args:
-      step_name (str): The name of the step produced.
-      builder (seq[str]): A list of fully-qualified buildbucket v2 builder ID,
-        consisting of <project>/<project-namespaced bucket>/<builder name>. For example:
-        ['fuchsia/ci/garnet-x64-release-qemu_kvm'].
-      output_file (Path or Placeholder): The location to dump the retrieved
-        snapshot.
-      gitiles_ref (str): Optionally filter builds for matching gitiles ref,
-        e.g. refs/heads/master. By default, do not filter.
-    """
+        Args:
+          step_name (str): The name of the step produced.
+          builder (seq[str]): A list of fully-qualified buildbucket v2 builder ID,
+            consisting of <project>/<project-namespaced bucket>/<builder name>. For example:
+            ['fuchsia/ci/garnet-x64-release-qemu_kvm'].
+          output_file (Path or Placeholder): The location to dump the retrieved
+            snapshot.
+          gitiles_ref (str): Optionally filter builds for matching gitiles ref,
+            e.g. refs/heads/master. By default, do not filter.
+        """
         step_args = [
             self._lkgs_tool,
             "-output-file",

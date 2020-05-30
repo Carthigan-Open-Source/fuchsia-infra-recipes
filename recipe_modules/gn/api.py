@@ -8,8 +8,9 @@ from recipe_engine import recipe_api
 class GNApi(recipe_api.RecipeApi):
     """APIs for interacting with build systems.
 
-  Clients must call set_path before using this module, to point to the prebuilt GN binary.
-  """
+    Clients must call set_path before using this module, to point to the
+    prebuilt GN binary.
+    """
 
     def __init__(self, *args, **kwargs):
         super(GNApi, self).__init__(*args, **kwargs)

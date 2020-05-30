@@ -11,9 +11,7 @@ from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 
 @attr.s
 class SubbuildResult(object):
-    """
-  Subbuild result metadata.
-  """
+    """Subbuild result metadata."""
 
     builder = attr.ib(type=str)
     build_id = attr.ib(type=str)
@@ -36,22 +34,22 @@ class SubbuildApi(recipe_api.RecipeApi):
     ):
         """Launches builds with buildbucket or led.
 
-    If the current task was launched with led, then subbuilds will also be
-    launched with led.
+        If the current task was launched with led, then subbuilds will also be
+        launched with led.
 
-    Args:
-      builder_names (list(str)): The names of the builders to launch.
-      presentation (StepPresentation): The presentation to add logs to.
-      extra_properties (dict): The extra set of properties to launch the
-        builders with. These will override the parent properties that will be
-        passed to the children by default.
-      set_swarming_parent_run_id (bool): Whether to set swarming parent run
-        ID on buildbucket builds.
+        Args:
+          builder_names (list(str)): The names of the builders to launch.
+          presentation (StepPresentation): The presentation to add logs to.
+          extra_properties (dict): The extra set of properties to launch the
+            builders with. These will override the parent properties that will be
+            passed to the children by default.
+          set_swarming_parent_run_id (bool): Whether to set swarming parent run
+            ID on buildbucket builds.
 
-    Returns:
-      launched_builds (dict): The launched_builds is a map from builder name
-      to the corresponding SubbuildResult.
-    """
+        Returns:
+          launched_builds (dict): The launched_builds is a map from builder name
+          to the corresponding SubbuildResult.
+        """
         launched_builds = {}
         parent_properties = self.m.properties.thaw()
         # These are reserved by kitchen and swarming. See
@@ -161,13 +159,13 @@ class SubbuildApi(recipe_api.RecipeApi):
     def collect(self, build_ids, presentation):
         """Collects builds with the provided build_ids.
 
-    Args:
-      build_ids (list(str)): The list of build ids to collect results for.
-      presentation (StepPresentation): The presentation to add logs to.
+        Args:
+          build_ids (list(str)): The list of build ids to collect results for.
+          presentation (StepPresentation): The presentation to add logs to.
 
-    Returns:
-      A map from build IDs to the corresponding SubbuildResult.
-    """
+        Returns:
+          A map from build IDs to the corresponding SubbuildResult.
+        """
         if self.m.led.launched_by_led:
             builds = self._collect_from_led(build_ids, presentation)
         else:

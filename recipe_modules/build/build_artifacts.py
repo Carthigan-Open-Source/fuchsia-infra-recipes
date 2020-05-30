@@ -91,14 +91,14 @@ class TestOrchestrationInputs(object):
 
   @classmethod
   def download(cls, api, isolated_hash):
-    """Downloads an isolated containing TestOrchestrationInputs
+    """Downloads an isolated containing TestOrchestrationInputs.
 
-      Args:
-        isolated_hash (string): The isolated hash to fetch.
+    Args:
+      isolated_hash (string): The isolated hash to fetch.
 
-      Returns:
-        A TestOrchestrationInputs object.
-      """
+    Returns:
+      A TestOrchestrationInputs object.
+    """
     with api.step.nest('download test orchestration inputs'):
       return cls._Isolator(api,
                            cls.DEFAULT_ISOLATED_LAYOUT).download(isolated_hash)
@@ -127,14 +127,14 @@ class TestOrchestrationInputs(object):
       return self._Isolator(api, self._layout).isolate(self)
 
   class _Isolator(object):
-    """Isolator isolates and downloads TestOrchestrationInputs"""
+    """Isolator isolates and downloads TestOrchestrationInputs."""
 
     def __init__(self, api, layout):
       self._api = api
       self._layout = layout
 
     def download(self, isolated_hash):
-      """Downloads an isolated containing TestOrchestrationInputs
+      """Downloads an isolated containing TestOrchestrationInputs.
 
       Args:
         isolated_hash (string): The isolated hash to fetch.

@@ -73,12 +73,12 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         return self.__gn_results
 
     def __call__(self, filename):
-        """Run the relevant language's analyses over a file and post Tricium comments
-    if errors are found.
+        """Run the relevant language's analyses over a file and post Tricium comments if
+        errors are found.
 
-    Args:
-      filename (Path): Path to file.
-    """
+        Args:
+          filename (Path): Path to file.
+        """
         with self.m.step.nest("analyze %s" % filename):
             _, ext = self.m.path.splitext(filename)
             if ext not in self._ext_to_analysis:
@@ -466,47 +466,47 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
     def _parse_warnings(self, warnings_file):
         """Parse all warnings output by clang-tidy.
 
-    Clang-Tidy issues warnings as follows:
-      - DiagnosticName:  'check name'
-        Message:         'error message'
-        FileOffset:      <offset (int)>
-        FilePath:        'file path'
-        Replacements:
-          - FilePath:        'replacement file path'
-            Offset:          <replacement start offset (int)>
-            Length:          <replacement length (int)>
-            ReplacementText: 'replacement text'
+        Clang-Tidy issues warnings as follows:
+          - DiagnosticName:  'check name'
+            Message:         'error message'
+            FileOffset:      <offset (int)>
+            FilePath:        'file path'
+            Replacements:
+              - FilePath:        'replacement file path'
+                Offset:          <replacement start offset (int)>
+                Length:          <replacement length (int)>
+                ReplacementText: 'replacement text'
 
-    Args:
-      raw_warnings (str): YAML-encoded warnings as output by the clang-tidy binary
+        Args:
+          raw_warnings (str): YAML-encoded warnings as output by the clang-tidy binary
 
-    Returns:
-      A dict of parsed warnings by check.
-        Schema:
-          {
-            '<check name>': [
-                {
-                  'DiagnosticName':   'check name'
-                  'Message':          'error message',
-                  'StartLine':         <error start line (int)>,
-                  'StartChar':         <error start char (int)>,
-                  'Replacements': [
-                      {
-                        'File':       'replacement file path',
-                        'StartLine':  <replacement start line (int)>,
-                        'StartChar':  <replacement start char (int)>,
-                        'EndLine':    <replacement end line (int)>,
-                        'EndChar':    <replacement end char (int)>,
-                        'Text':       'replacement text'
-                      },
-                      ...
-                    ]
-                },
-                ...
-              ],
-            '<other check name>': [ ... ]
-          }
-    """
+        Returns:
+          A dict of parsed warnings by check.
+            Schema:
+              {
+                '<check name>': [
+                    {
+                      'DiagnosticName':   'check name'
+                      'Message':          'error message',
+                      'StartLine':         <error start line (int)>,
+                      'StartChar':         <error start char (int)>,
+                      'Replacements': [
+                          {
+                            'File':       'replacement file path',
+                            'StartLine':  <replacement start line (int)>,
+                            'StartChar':  <replacement start char (int)>,
+                            'EndLine':    <replacement end line (int)>,
+                            'EndChar':    <replacement end char (int)>,
+                            'Text':       'replacement text'
+                          },
+                          ...
+                        ]
+                    },
+                    ...
+                  ],
+                '<other check name>': [ ... ]
+              }
+        """
         self.m.path.mock_add_paths(warnings_file)
         if not self.m.path.exists(warnings_file):
             return {}  # pragma: no cover
@@ -528,14 +528,14 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
     def _get_line_from_offset(self, f, offset):
         """Get the file line and char number from a file offset.
 
-    Clang-Tidy emits warnings that mark the location of the error by the char
-    offset from the beginning of the file. This converts that number into a line
-    and char position.
+        Clang-Tidy emits warnings that mark the location of the error by the char
+        offset from the beginning of the file. This converts that number into a line
+        and char position.
 
-    Args:
-      filename (str): Path to file.
-      offset (int): Offset to convert.
-    """
+        Args:
+          filename (str): Path to file.
+          offset (int): Offset to convert.
+        """
         file_data = self.m.file.read_text(
             "read %s" % f,
             f,

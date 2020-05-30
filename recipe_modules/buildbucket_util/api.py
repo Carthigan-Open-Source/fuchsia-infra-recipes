@@ -28,17 +28,17 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
     def last_build(self, project, bucket, builder, fields=None, status=None):
         """Returns the build proto for a builder's most recent successful build.
 
-    Returns None if no successful builds could be found.
+        Returns None if no successful builds could be found.
 
-    Args:
-      project (str): LUCI project.
-      bucket (str): BuildBucket bucket.
-      builder (str): BuildBucket builder.
-      fields (seq of str): BuildBucket Build proto message fields to include in
-          the result. If None, defaults to api.buildbucket.DEFAULT_FIELDS.
-      status (common_pb2.Status enum member): If set, will return the
-          last build with this status.
-    """
+        Args:
+          project (str): LUCI project.
+          bucket (str): BuildBucket bucket.
+          builder (str): BuildBucket builder.
+          fields (seq of str): BuildBucket Build proto message fields to include in
+              the result. If None, defaults to api.buildbucket.DEFAULT_FIELDS.
+          status (common_pb2.Status enum member): If set, will return the
+              last build with this status.
+        """
         predicate = rpc_pb2.BuildPredicate()
         predicate.builder.project = project
         predicate.builder.bucket = bucket

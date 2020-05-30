@@ -71,20 +71,19 @@ class GerritChange(object):
 
     @property
     def full_id(self):
-        """Represents the full (unique) change ID for this change and is necessary
-    for any Gerrit API calls.
-    """
+        """Represents the full (unique) change ID for this change and is necessary for
+        any Gerrit API calls."""
         return self._full_id
 
     @property
     def url(self):
         """A link to the CL in the Gerrit UI.
 
-    The URL is actually a link to a search query for the change ID. If it's
-    the only commit with that change ID (highly likely) then it will open it
-    automatically. Unfortunately querying for the full ID doesn't
-    automatically open the CL, so we avoid using it.
-    """
+        The URL is actually a link to a search query for the change ID.
+        If it's the only commit with that change ID (highly likely) then
+        it will open it automatically. Unfortunately querying for the
+        full ID doesn't automatically open the CL, so we avoid using it.
+        """
         return self._url
 
     @property
@@ -100,9 +99,9 @@ class GerritChange(object):
     def success(self):
         """Whether the roll was successful.
 
-    A roll is considered successful if CQ passed, or if CQ was bypassed and
-    (for a non-dry run) the change was force-submitted.
-    """
+        A roll is considered successful if CQ passed, or if CQ was
+        bypassed and (for a non-dry run) the change was force-submitted.
+        """
         return self.cq_result in (CQResult.SUCCESS, CQResult.SKIPPED)
 
     def raise_if_failed(self):
@@ -135,28 +134,28 @@ class AutoRollerApi(recipe_api.RecipeApi):
     def poll_interval_secs(self):
         """Returns how many seconds roll() will wait in between each poll.
 
-    Defined by the input property with the same name.
-    """
+        Defined by the input property with the same name.
+        """
         return self._poll_interval_secs
 
     @property
     def poll_timeout_secs(self):
         """Returns how many seconds roll() will poll for.
 
-    Defined by the input property with the same name.
-    """
+        Defined by the input property with the same name.
+        """
         return self._poll_timeout_secs
 
     def _repo_has_uncommitted_files(self, repo_dir, check_untracked):
         """Checks whether the git repository at repo_dir has any changes.
 
-    Args:
-      repo_dir (Path): Path to the git repository.
-      check_untracked (bool): Whether to include untracked files in the check.
+        Args:
+          repo_dir (Path): Path to the git repository.
+          check_untracked (bool): Whether to include untracked files in the check.
 
-    Returns:
-      True if there are, and False if not.
-    """
+        Returns:
+          True if there are, and False if not.
+        """
         args = ["--modified", "--deleted", "--exclude-standard"]
         if check_untracked:
             args.append("--others")
@@ -183,8 +182,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
     ):
         """Creates a Gerrit change containing modified files under repo_dir.
 
-    Returns the full (unique) Gerrit change ID for the newly created change.
-    """
+        Returns the full (unique) Gerrit change ID for the newly created
+        change.
+        """
 
         with self.m.context(cwd=repo_dir):
             # Generate a change ID from this change based on the diff by first running
@@ -375,8 +375,8 @@ class AutoRollerApi(recipe_api.RecipeApi):
     def _wait_for_cq(self, change_id, dry_run):
         """Polls gerrit to see if CQ was successful.
 
-    Returns a CQResult representing the status of CQ.
-    """
+        Returns a CQResult representing the status of CQ.
+        """
         # Wait 30 seconds before polling for the first time to guard against Gerrit
         # minor replication delays.
         self.m.time.sleep(30)
@@ -414,46 +414,46 @@ class AutoRollerApi(recipe_api.RecipeApi):
     ):
         """Attempts to submit local edits via the CQ.
 
-    It additionally has two modes of operation, dry-run mode and production mode.
-    The precise steps it performs are as follows:
+        It additionally has two modes of operation, dry-run mode and production mode.
+        The precise steps it performs are as follows:
 
-     * Create a patch in Gerrit and grab Change ID
-     * Create a patch locally with Change ID
-     * Push local patch to Gerrit
-     * Production mode:
-       * Set labels Code-Review+2 and Commit-Queue+2 on Gerrit patch
-       * Wait for CQ to finish tryjobs and either merge the change or
-         remove the label Commit-Queue+2 (failed tryjobs)
-       * Abandon the change if the tryjobs failed
-     * Dry-run Mode:
-       * Set label Commit-Queue+1 on Gerrit patch
-       * Wait for CQ to finish tryjobs and remove label Commit-Queue+1
-       * Abandon the change to clean up
+         * Create a patch in Gerrit and grab Change ID
+         * Create a patch locally with Change ID
+         * Push local patch to Gerrit
+         * Production mode:
+           * Set labels Code-Review+2 and Commit-Queue+2 on Gerrit patch
+           * Wait for CQ to finish tryjobs and either merge the change or
+             remove the label Commit-Queue+2 (failed tryjobs)
+           * Abandon the change if the tryjobs failed
+         * Dry-run Mode:
+           * Set label Commit-Queue+1 on Gerrit patch
+           * Wait for CQ to finish tryjobs and remove label Commit-Queue+1
+           * Abandon the change to clean up
 
-    It assumes that repo_dir contains unstaged changes to only tracked files.
+        It assumes that repo_dir contains unstaged changes to only tracked files.
 
-    Args:
-      gerrit_project (str): The name of the project to roll to in Gerrit, which
-        is local to current Gerrit host as defined by api.gerrit.host(). For
-        example, "garnet" would be a valid gerrit_project for
-        fuchsia-review.googlesource.com.
-      repo_dir (Path): The path to the directory containing a local copy of the
-        git repo with changes that will be rolled.
-      commit_message (str): The commit message for the roll. Note that this method will
-        automatically append a Gerrit Change ID to the change. Also, it may be a
-        multiline string (embedded newlines are allowed).
-      commit_untracked (bool): Whether to commit untracked files as well.
-      author_override (dict): Dict representation of a git.Commit_User
-        containing name and email keys. If specified, override the author of
-        the commit.
-      dry_run (bool): Whether to execute this method in dry_run mode.
-      upstream_ref (str): The git ref to roll changes onto.
-      raise_on_failure (bool): Whether to raise an exception if the roll fails.
+        Args:
+          gerrit_project (str): The name of the project to roll to in Gerrit, which
+            is local to current Gerrit host as defined by api.gerrit.host(). For
+            example, "garnet" would be a valid gerrit_project for
+            fuchsia-review.googlesource.com.
+          repo_dir (Path): The path to the directory containing a local copy of the
+            git repo with changes that will be rolled.
+          commit_message (str): The commit message for the roll. Note that this method will
+            automatically append a Gerrit Change ID to the change. Also, it may be a
+            multiline string (embedded newlines are allowed).
+          commit_untracked (bool): Whether to commit untracked files as well.
+          author_override (dict): Dict representation of a git.Commit_User
+            containing name and email keys. If specified, override the author of
+            the commit.
+          dry_run (bool): Whether to execute this method in dry_run mode.
+          upstream_ref (str): The git ref to roll changes onto.
+          raise_on_failure (bool): Whether to raise an exception if the roll fails.
 
-    Returns:
-      A GerritChange corresponding to the roll CL created, or None if there
-      were no changes to roll.
-    """
+        Returns:
+          A GerritChange corresponding to the roll CL created, or None if there
+          were no changes to roll.
+        """
         # Check to see if there are actually any changes in repo_dir before
         # continuing.
         if not self._repo_has_uncommitted_files(repo_dir, commit_untracked):
@@ -528,20 +528,20 @@ class AutoRollerApi(recipe_api.RecipeApi):
     def update_manifest_project(self, manifest, project_name, revision, updated_deps):
         """Updates the revision for a project in a manifest.
 
-    Adds an entry to "updated_deps" if manifest is successfully updated;
-    otherwise, no new entries are added.
+        Adds an entry to "updated_deps" if manifest is successfully updated;
+        otherwise, no new entries are added.
 
-    Args:
-      manifest (Path): Path to the Jiri manifest to update.
-      project_name (str): Name of the project in the Jiri manifest to update.
-      revision (str): SHA-1 hash representing the updated revision for
-        project_name in the manifest.
-      updated_deps (OrderedDict): A dictionary mapping project name to a formatted
-          log of the corresponding changes.
+        Args:
+          manifest (Path): Path to the Jiri manifest to update.
+          project_name (str): Name of the project in the Jiri manifest to update.
+          revision (str): SHA-1 hash representing the updated revision for
+            project_name in the manifest.
+          updated_deps (OrderedDict): A dictionary mapping project name to a formatted
+              log of the corresponding changes.
 
-    Returns:
-      The project's remote property.
-    """
+        Returns:
+          The project's remote property.
+        """
         remote = self.m.jiri.read_manifest_element(
             manifest=manifest, element_type="project", element_name=project_name,
         ).get("remote")
@@ -587,17 +587,17 @@ class AutoRollerApi(recipe_api.RecipeApi):
     def update_manifest_package(self, manifest, package_name, version, updated_deps):
         """Updates the version for a package in a manifest.
 
-    Adds an entry to "updated_deps" if manifest is successfully updated;
-    otherwise, no new entries are added.
+        Adds an entry to "updated_deps" if manifest is successfully updated;
+        otherwise, no new entries are added.
 
-    Args:
-      manifest (Path): Path to the Jiri manifest to update.
-      package_name (str): Name of the package in the Jiri manifest to update.
-      version (str): String representing the updated version for package_name
-        in the manifest.
-      updated_deps (OrderedDict): A dictionary mapping package name to a
-        formatted log of the corresponding changes.
-    """
+        Args:
+          manifest (Path): Path to the Jiri manifest to update.
+          package_name (str): Name of the package in the Jiri manifest to update.
+          version (str): String representing the updated version for package_name
+            in the manifest.
+          updated_deps (OrderedDict): A dictionary mapping package name to a
+            formatted log of the corresponding changes.
+        """
         changes = self.m.jiri.edit_manifest(
             manifest=manifest,
             packages=[(package_name, version)],

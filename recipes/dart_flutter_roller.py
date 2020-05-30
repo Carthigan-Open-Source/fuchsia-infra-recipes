@@ -124,12 +124,12 @@ Updated:
 def extract_dependency_version_from_deps(api, deps_path, dependency):
     """Extracts the dependency version from a flutter/engine's DEPS file.
 
-  Args:
-    api (RecipeApi): Recipe API object.
-    deps_path (Path): A path to a DEPS file.
-    manifest_path (Path): A path to the Jiri manifest to overwrite.
-    dependency (str): The name of a dependency to extract from the DEPS file.
-  """
+    Args:
+      api (RecipeApi): Recipe API object.
+      deps_path (Path): A path to a DEPS file.
+      manifest_path (Path): A path to the Jiri manifest to overwrite.
+      dependency (str): The name of a dependency to extract from the DEPS file.
+    """
     dependency_revision = "%s_revision" % dependency
     contents = api.file.read_text(
         name="read DEPS file for %s" % dependency,
@@ -148,11 +148,11 @@ def extract_dependency_version_from_deps(api, deps_path, dependency):
 def update_pkg_manifest(api, dart_path, manifest_path):
     """Overwrites a dart third party package manifest.
 
-  Args:
-    api (RecipeApi): Recipe API object.
-    dart_path (Path): A path to the dart/sdk repository.
-    manifest_path (Path): A path to the Jiri manifest to overwrite.
-  """
+    Args:
+      api (RecipeApi): Recipe API object.
+      dart_path (Path): A path to the dart/sdk repository.
+      manifest_path (Path): A path to the Jiri manifest to overwrite.
+    """
     api.python(
         name="update %s" % api.path.basename(manifest_path),
         script=dart_path.join("tools", "create_pkg_manifest.py"),
@@ -163,10 +163,10 @@ def update_pkg_manifest(api, dart_path, manifest_path):
 def roll_changes(api, deps, dry_run):
     """Rolls manifest changes in a git repository.
 
-  Args:
-    deps (dict[str]str): A map of dependencies that were updated to
-    a log string, summarizing the update.
-  """
+    Args:
+      deps (dict[str]str): A map of dependencies that were updated to
+      a log string, summarizing the update.
+    """
     # Generate the commit message.
     commit_message = COMMIT_MESSAGE.format(
         deps=", ".join(deps.keys()),

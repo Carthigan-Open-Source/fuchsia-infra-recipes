@@ -138,12 +138,12 @@ class TaskTracker(object):
     def present(self, **kwargs):
         """Present this task when summarizing results at the end of the run.
 
-    Args:
-      **kwargs (Dict): passed through to present_attempt()
+        Args:
+          **kwargs (Dict): passed through to present_attempt()
 
-    Returns:
-      None
-    """
+        Returns:
+          None
+        """
         with self._api.step.nest(self.name) as task_step_presentation:
             for attempt in self.attempts:
                 self._task.present_attempt(task_step_presentation, attempt, **kwargs)
@@ -156,27 +156,28 @@ class TaskTracker(object):
 
 class Task(object):
     """A Task object describes:
-   * How to launch a task.
-   * How to process and present the results from a task.
 
-  This class is meant to be subclassed. Subclasses must define a launch()
-  method.
+     * How to launch a task.
+     * How to process and present the results from a task.
 
-  In most cases Task.max_attempts should be left alone. If the caller wants
-  to ensure a task has a larger or smaller number of max attempts than the
-  default for other tasks, set max_attempts to that number.
+    This class is meant to be subclassed. Subclasses must define a launch()
+    method.
 
-  Task objects do not have any state that changes as attempts are launched
-  and produce results.
-  """
+    In most cases Task.max_attempts should be left alone. If the caller wants
+    to ensure a task has a larger or smaller number of max attempts than the
+    default for other tasks, set max_attempts to that number.
+
+    Task objects do not have any state that changes as attempts are launched
+    and produce results.
+    """
 
     def __init__(self, api, name):
         """Initializer.
 
-    Args:
-      api: recipe_api.RecipeApiPlain object.
-      name: str, human readable name of this task
-    """
+        Args:
+          api: recipe_api.RecipeApiPlain object.
+          name: str, human readable name of this task
+        """
         self._api = api
         self.name = name
         self.max_attempts = None
@@ -184,62 +185,62 @@ class Task(object):
     def process_result(self, attempt):
         """Examine the result in the given attempt for failures.
 
-    Subclasses can set attempt.failure_reason if they find a failure inside
-    attempt.result. failure_reason should be a short summary of the failure
-    (< 50 chars).
+        Subclasses can set attempt.failure_reason if they find a failure inside
+        attempt.result. failure_reason should be a short summary of the failure
+        (< 50 chars).
 
-    This is invoked shortly after api.swarming.collect() returns that a
-    task completed. It cannot assume the swarming task completed
-    successfully.
+        This is invoked shortly after api.swarming.collect() returns that a
+        task completed. It cannot assume the swarming task completed
+        successfully.
 
-    This is a no-op here but can be overridden by subclasses.
+        This is a no-op here but can be overridden by subclasses.
 
-    Returns:
-      None
-    """
+        Returns:
+          None
+        """
         pass
 
     def present_status(self, parent_step_presentation, attempt):
         """Present an Attempt while showing progress in launch/collect step.
 
-    Args:
-      parent_step_presentation (StepPresentation): will always be for
-        'passed tasks' or 'failed tasks'
-      attempt (Attempt): the Attempt to present
+        Args:
+          parent_step_presentation (StepPresentation): will always be for
+            'passed tasks' or 'failed tasks'
+          attempt (Attempt): the Attempt to present
 
-    This method will be invoked to show details of an Attempt. This base
-    class method just creates a link to the swarming results from the task,
-    but subclasses are free to create a step with much more elaborate
-    details of results.
+        This method will be invoked to show details of an Attempt. This base
+        class method just creates a link to the swarming results from the task,
+        but subclasses are free to create a step with much more elaborate
+        details of results.
 
-    This is only invoked for completed tasks. Identical code is used for
-    incomplete tasks, except it's not in Task so it can't be overridden, so
-    subclasses don't need to handle incomplete tasks.
+        This is only invoked for completed tasks. Identical code is used for
+        incomplete tasks, except it's not in Task so it can't be overridden, so
+        subclasses don't need to handle incomplete tasks.
 
-    Returns:
-      None
-    """
+        Returns:
+          None
+        """
         name = "%s (%s)" % (self.name, attempt.name)
         parent_step_presentation.links[name] = attempt.task_ui_link
 
     def present_attempt(self, task_step_presentation, attempt, **kwargs):
         """Present an Attempt when summarizing results at the end of the run.
 
-    Args:
-      task_step_presentation (StepPresentation): assuming present() was not
-        overridden, this will always be for a step titled after the current
-        task
-      attempt (Attempt): the Attempt to present
-      **kwargs (Dict): pass-through arguments for subclasses
+        Args:
+          task_step_presentation (StepPresentation): assuming present() was not
+            overridden, this will always be for a step titled after the current
+            task
+          attempt (Attempt): the Attempt to present
+          **kwargs (Dict): pass-through arguments for subclasses
 
-    This method will be invoked to show details of an Attempt. This base
-    class method just creates a link to the swarming results from the task,
-    but subclasses are free to create a step with much more elaborate
-    details of results.
+        This method will be invoked to show details of an Attempt. This base
+        class method just creates a link to the swarming results from the task,
+        but subclasses are free to create a step with much more elaborate
+        details of results.
 
-    Returns:
-      None
-    """
+        Returns:
+          None
+        """
         del kwargs  # Unused.
         name = "%s (%s)" % (attempt.name, "pass" if attempt.success else "fail")
         task_step_presentation.links[name] = attempt.task_ui_link
@@ -247,14 +248,14 @@ class Task(object):
     def launch(self, priority_boost_amount):
         """Launch the task (using Swarming, led, or something else).
 
-    Args:
-      priority_boost_amount (int): Non-negative integer specifying how much
-        the priority of the task should be increased from the default.
+        Args:
+          priority_boost_amount (int): Non-negative integer specifying how much
+            the priority of the task should be increased from the default.
 
-    Returns:
-      Attempt object, with the task_id or host property filled out from
-      from the Swarming or led result.
-    """
+        Returns:
+          Attempt object, with the task_id or host property filled out from
+          from the Swarming or led result.
+        """
         assert False, "Subclasses must define launch() method."  # pragma: no cover
 
 
@@ -364,30 +365,30 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
     ):
         """Launch necessary tasks and process those that complete.
 
-    Launch any tasks that are not currently running, have not passed,
-    and have not exceeded max_attempts.
+        Launch any tasks that are not currently running, have not passed,
+        and have not exceeded max_attempts.
 
-    After launching tasks, wait for the first task to complete (of the tasks
-    just launched as well as those that have been running for awhile).
-    Summarize the jobs that have just passed or failed as well as those still
-    running (with swarming links).
+        After launching tasks, wait for the first task to complete (of the tasks
+        just launched as well as those that have been running for awhile).
+        Summarize the jobs that have just passed or failed as well as those still
+        running (with swarming links).
 
-    This function is mostly stateless. The caller must pass in the
-    same arguments for each invocation, and state is kept inside the
-    tasks themselves.
+        This function is mostly stateless. The caller must pass in the
+        same arguments for each invocation, and state is kept inside the
+        tasks themselves.
 
-    Args:
-      tasks (list[Task]): tasks to execute
-      collect_output_dir (Path or None): output directory to pass to
-        api.swarming.collect()
-      summary_presentation (StepPresentation): where to attach the
-        summary for this round of launch/collect.
-      present (bool): Whether or not to present detailed progress.
+        Args:
+          tasks (list[Task]): tasks to execute
+          collect_output_dir (Path or None): output directory to pass to
+            api.swarming.collect()
+          summary_presentation (StepPresentation): where to attach the
+            summary for this round of launch/collect.
+          present (bool): Whether or not to present detailed progress.
 
-    Returns:
-      Number of jobs still running or to be relaunched. As long as this
-      is positive the caller should continue calling this method.
-    """
+        Returns:
+          Number of jobs still running or to be relaunched. As long as this
+          is positive the caller should continue calling this method.
+        """
         summary = []
 
         def summary_entry(list_name, task_list):
@@ -503,16 +504,16 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
     ):
         """Launch all tasks, retry until max_attempts reached.
 
-    Args:
-      tasks (seq[Task]): tasks to execute
-      max_attempts (int): maximum number of attempts per task (0 means
-        DEFAULT_MAX_ATTEMPTS)
-      launch_deadline_time: see TaskTracker constructor.
-      collect_output_dir (Path or None): output directory to pass to
-        api.swarming.collect()
-      present (bool): Whether or not to present progress info.
-        Setting to False may reduce running time and memory usage.
-    """
+        Args:
+          tasks (seq[Task]): tasks to execute
+          max_attempts (int): maximum number of attempts per task (0 means
+            DEFAULT_MAX_ATTEMPTS)
+          launch_deadline_time: see TaskTracker constructor.
+          collect_output_dir (Path or None): output directory to pass to
+            api.swarming.collect()
+          present (bool): Whether or not to present progress info.
+            Setting to False may reduce running time and memory usage.
+        """
 
         max_attempts = max_attempts or DEFAULT_MAX_ATTEMPTS
 
@@ -538,14 +539,14 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
     def present_tasks(self, tasks):
         """Present results as steps.
 
-    Examine tasks for pass/fail status and create step data for displaying
-    that status. Group all passes under one step and all failures under
-    another step. Passes that failed at least once are also listed as
-    flakes.
+        Examine tasks for pass/fail status and create step data for displaying
+        that status. Group all passes under one step and all failures under
+        another step. Passes that failed at least once are also listed as
+        flakes.
 
-    Args:
-      tasks (seq[Task]): tasks to examine
-    """
+        Args:
+          tasks (seq[Task]): tasks to examine
+        """
 
         # TODO(mohrr) add hooks to include task-specific data beyond pass/fail.
         passed_tasks = [x for x in tasks if x.success]
@@ -575,11 +576,11 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
     def raise_failures(self, tasks):
         """Raise an exception if any tasks failed.
 
-    Examine tasks for pass/fail status. If any failed, raise a StepFailure.
+        Examine tasks for pass/fail status. If any failed, raise a StepFailure.
 
-    Args:
-      tasks (seq[Task]): tasks to examine
-    """
+        Args:
+          tasks (seq[Task]): tasks to examine
+        """
         failed = [x for x in tasks if not x.success]
         if failed:
             raise self.m.step.StepFailure(

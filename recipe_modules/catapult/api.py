@@ -21,11 +21,11 @@ class CatapultApi(recipe_api.RecipeApi):
     def __call__(self, subcommand, *flags, **kwargs):
         """Return a catapult command step.
 
-    Args:
-      subcommand (str): The Catapult CLI command to run; e.g. 'make_histogram'
-        or 'update'
-      name (str): The name to use for this step.
-    """
+        Args:
+          subcommand (str): The Catapult CLI command to run; e.g. 'make_histogram'
+            or 'update'
+          name (str): The name to use for this step.
+        """
         self._ensure()
         cmd = [self._catapult, subcommand]
         cmd.extend(flags)
@@ -45,18 +45,17 @@ class CatapultApi(recipe_api.RecipeApi):
                 self._catapult = cipd_dir.join("catapult")
 
     def upload(self, input_file, timeout=None, **kwargs):
+        """Uploads performance JSON data to a dashboard.
+
+        Args:
+          input_file (Path): Full path to the input file to upload.
+          timeout (string): Optional request timeout duration string. e.g. 12s or
+            1m.
+          kwargs: Keyword argments passed to the returned step.
+
+        Returns:
+          A step to execute the upload subcommand.
         """
-    Uploads performance JSON data to a dashboard.
-
-    Args:
-      input_file (Path): Full path to the input file to upload.
-      timeout (string): Optional request timeout duration string. e.g. 12s or
-        1m.
-      kwargs: Keyword argments passed to the returned step.
-
-    Returns:
-      A step to execute the upload subcommand.
-    """
         args = ["upload", "-url", CATAPULT_URL]
         if timeout:
             args += ["-timeout", timeout]

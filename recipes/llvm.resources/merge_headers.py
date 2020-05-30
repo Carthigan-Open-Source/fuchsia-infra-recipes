@@ -2,8 +2,8 @@
 # Copyright 2018 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
-"""Merges headers from two different paths, surrounding differing blocks with
-macro guards that can be specified via command line argument.
+"""Merges headers from two different paths, surrounding differing blocks with macro
+guards that can be specified via command line argument.
 
 Usage:
   python merge_headers.py --def1=__aarch64__ --def2=__x86_64__ out/arm64 out/x64

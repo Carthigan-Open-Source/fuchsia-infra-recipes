@@ -118,16 +118,16 @@ CIPD_URL = "https://chrome-infra-packages.appspot.com/p/{package}/+/{version}"
 def get_tags_from_cipd(api, cipd_pkg, tag_prefix, ref):
     """Returns all tags for a given CIPD package instance.
 
-  Args:
-    api (RecipeApi): The recipe api to use.
-    cipd_pkg (str): The name of the CIPD package.
-    tag_prefix (str): The tag prefix to filter by.
-    ref (str): The ref of the desired instance.
+    Args:
+      api (RecipeApi): The recipe api to use.
+      cipd_pkg (str): The name of the CIPD package.
+      tag_prefix (str): The tag prefix to filter by.
+      ref (str): The ref of the desired instance.
 
-  Returns:
-    The package's tags that start with the given prefix, or an empty set if
-    the specified ref wasn't found.
-  """
+    Returns:
+      The package's tags that start with the given prefix, or an empty set if
+      the specified ref wasn't found.
+    """
     try:
         cipd_tags = api.cipd.describe(cipd_pkg, ref).tags
     except api.step.StepFailure:
@@ -143,36 +143,36 @@ def get_tags_from_cipd(api, cipd_pkg, tag_prefix, ref):
 def find_common_tag(api, packages, packages_requiring_ref, tag, ref):
     """Returns a common tag shared by some instance of all the packages.
 
-  The chosen instances of all of the packages listed in
-  `packages_requiring_ref` will have the given `ref` (or else an
-  `AssertionError` will be raised in the case where the `ref` instances of
-  the `packages_requiring_ref` don't have a shared tag). If
-  `packages_requiring_ref` is empty, then at least one (and generally most,
-  if not all) of the chosen instances will have the given `ref`.
+    The chosen instances of all of the packages listed in
+    `packages_requiring_ref` will have the given `ref` (or else an
+    `AssertionError` will be raised in the case where the `ref` instances of
+    the `packages_requiring_ref` don't have a shared tag). If
+    `packages_requiring_ref` is empty, then at least one (and generally most,
+    if not all) of the chosen instances will have the given `ref`.
 
-  The only time that some of the chosen instances won't currently have that
-  ref is when some of the packages have been updated to a later version and
-  some haven't (e.g. if another roller that does the updating is running in
-  parallel with this recipe). In that case, we'll choose older instances of
-  the updated packages, whose versions correspond to the `ref` instances of
-  the non-updated packages.
+    The only time that some of the chosen instances won't currently have that
+    ref is when some of the packages have been updated to a later version and
+    some haven't (e.g. if another roller that does the updating is running in
+    parallel with this recipe). In that case, we'll choose older instances of
+    the updated packages, whose versions correspond to the `ref` instances of
+    the non-updated packages.
 
-  Args:
-    api (RecipeApi): The recipe API to use.
-    packages (seq(str)): The names of the packages to search.
-    packages_requiring_ref (seq(str)): The subset of packages that MUST be
-      pinned to the specified `ref`.
-    tag (str): The prefix to filter by when searching for a common tag. E.g.,
-      if `tag` is "version", then the common tag returned will start with
-      "version".
-    ref (str): The CIPD ref that we should try to pin the packages to, e.g.
-      "latest".
+    Args:
+      api (RecipeApi): The recipe API to use.
+      packages (seq(str)): The names of the packages to search.
+      packages_requiring_ref (seq(str)): The subset of packages that MUST be
+        pinned to the specified `ref`.
+      tag (str): The prefix to filter by when searching for a common tag. E.g.,
+        if `tag` is "version", then the common tag returned will start with
+        "version".
+      ref (str): The CIPD ref that we should try to pin the packages to, e.g.
+        "latest".
 
-  Returns:
-    The name of a tag such that for every package, some instance of the
-    package has that tag. This will often, but not always, be the newest such
-    tag.
-  """
+    Returns:
+      The name of a tag such that for every package, some instance of the
+      package has that tag. This will often, but not always, be the newest such
+      tag.
+    """
     # The set of packages that don't need to be pinned to `ref`.
     # We use a list comprehension instead of set operations here to preserve the
     # ordering of the packages, which makes writing tests much easier.
@@ -492,18 +492,18 @@ def GenTests(api):
     def cipd_describe(pkg, instance_id, tags, older=False, backtracked=False):
         """Mock a `cipd describe` call that fetches a package's tags.
 
-    Args:
-      pkg (str): The name of the package.
-      instance_id (str): The mock instance ID to return. If None, the step
-        will be considered to have failed.
-      tags (seq(str)): The mocked tags to return (generally each tag starts
-        with "version:").
-      older (bool): Whether we're describing an older instance of this
-        package, after finding out its `ref` version is ahead of the `ref`
-        versions of other packages.
-      backtracked (bool): Whether this describe attempt happens after we've
-        already hit an out-of-date package and backtracked.
-    """
+        Args:
+          pkg (str): The name of the package.
+          instance_id (str): The mock instance ID to return. If None, the step
+            will be considered to have failed.
+          tags (seq(str)): The mocked tags to return (generally each tag starts
+            with "version:").
+          older (bool): Whether we're describing an older instance of this
+            package, after finding out its `ref` version is ahead of the `ref`
+            versions of other packages.
+          backtracked (bool): Whether this describe attempt happens after we've
+            already hit an out-of-date package and backtracked.
+        """
         name = "find common tag.cipd describe {pkg}{suffix}".format(
             pkg=pkg, suffix=" (2)" if backtracked or older else ""
         )

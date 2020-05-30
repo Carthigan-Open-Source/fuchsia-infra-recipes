@@ -8,8 +8,8 @@ from recipe_engine import recipe_api
 class MinfsApi(recipe_api.RecipeApi):
     """MinfsApi provides support for Fuchia's MinFS tool.
 
-    Currently this module can only be used with a Zircon build, which produces
-    the local minfs binary.
+    Currently this module can only be used with a Zircon build, which
+    produces the local minfs binary.
     """
 
     def __init__(self, *args, **kwargs):
@@ -34,8 +34,7 @@ class MinfsApi(recipe_api.RecipeApi):
         self._minfs = path
 
     def cp(self, from_path, to_path, image, **kwargs):
-        """
-        Copies a file or directory from an image.
+        """Copies a file or directory from an image.
 
         Paths inside of the MinFS image are prefixed with '::', so '::'
         refers to the root of the MinFS image.
@@ -58,8 +57,7 @@ class MinfsApi(recipe_api.RecipeApi):
         return self(*cmd, **kwargs)
 
     def create(self, path, size="100M", **kwargs):
-        """
-        Creates a MinFS image at the given path.
+        """Creates a MinFS image at the given path.
 
         Args:
           path (str): The path at which to create the image.
@@ -71,8 +69,7 @@ class MinfsApi(recipe_api.RecipeApi):
         return self(str(path) + "@" + size, "create", **kwargs)
 
     def copy_image(self, step_name, image_path, out_dir):
-        """
-        Copies everything from a minfs image into a local directory.
+        """Copies everything from a minfs image into a local directory.
 
         Args:
           step_name (str): The name of the step under which to copy the minfs files.

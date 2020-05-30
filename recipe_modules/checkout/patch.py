@@ -20,22 +20,23 @@ PatchInput = collections.namedtuple("PatchInput", "ref host project")
 
 
 class PatchFile(object):
-    """A file used to patch one or more changes from unrelated projects into a workspace.
+    """A file used to patch one or more changes from unrelated projects into a
+    workspace.
 
-  The PatchFile should contain a list of JSON objects with the following structure:
+    The PatchFile should contain a list of JSON objects with the following structure:
 
-    [
-        {
-            "ref": "refs/changes/56/123456/3",
-            "host": "fuchsia-review.googlesource.com",
-            "project": "project",
-        }
-    ]
-  """
+      [
+          {
+              "ref": "refs/changes/56/123456/3",
+              "host": "fuchsia-review.googlesource.com",
+              "project": "project",
+          }
+      ]
+    """
 
     @staticmethod
     def from_json(js):
-        """Unmarshals a PatchFile from JSON"""
+        """Unmarshals a PatchFile from JSON."""
         patch_inputs = []
         for js_object in js:
             patch_inputs.append(PatchInput(**js_object))
@@ -52,13 +53,13 @@ class PatchFile(object):
     def validate(self, gerrit_change):
         """Verifies the following about this PatchFile:
 
-    1. No input overwrites the Gerrit change that is currently being tested.
-    2. No two inputs patch over one another.
+        1. No input overwrites the Gerrit change that is currently being tested.
+        2. No two inputs patch over one another.
 
-    Returns:
-        A ValueError that should be raised as a StepFailure, if validation fails. Else
-        None.
-    """
+        Returns:
+            A ValueError that should be raised as a StepFailure, if validation fails. Else
+            None.
+        """
 
         def create_key(project, host):
             """Produces a unique ID for a project + host combination."""

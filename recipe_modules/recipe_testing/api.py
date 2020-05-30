@@ -42,7 +42,10 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         self.project = "fuchsia"
 
     def _get_affected_recipes(self, recipes_path):
-        """Collect affected recipes. For now assume we care about all recipes."""
+        """Collect affected recipes.
+
+        For now assume we care about all recipes.
+        """
 
         with self.m.step.nest("get_affected_recipes") as parent_step:
             recipes_dir = recipes_path.join("recipes")
@@ -154,12 +157,12 @@ class RecipeTestingApi(recipe_api.RecipeApi):
     def _get_last_green_build(self, builder):
         """Returns the build proto for a builder's most recent successful build.
 
-    If no build younger than `self.max_build_age_seconds` is found, returns
-    None.
+        If no build younger than `self.max_build_age_seconds` is found, returns
+        None.
 
-    Args:
-      builder: builder protobuf object
-    """
+        Args:
+          builder: builder protobuf object
+        """
         project, bucket, builder = builder.split("/")
         # "infra.recipe" is not returned by default, so we have to specify it.
         required_fields = {"infra.recipe"}.union(self.m.buildbucket.DEFAULT_FIELDS)
@@ -198,14 +201,14 @@ class RecipeTestingApi(recipe_api.RecipeApi):
     def _get_latest_cl(self, gerrit_host, project):
         """Returns the integer number for a project's most recently landed CL.
 
-    Args:
-      gerrit_host (str): E.g., fuchsia-review.googlesource.com
-      project (str): The name of the project in gerrit, e.g. "fuchsia"
+        Args:
+          gerrit_host (str): E.g., fuchsia-review.googlesource.com
+          project (str): The name of the project in gerrit, e.g. "fuchsia"
 
-    Returns:
-      The integer change number for the CL corresponding to the commit at the
-      tip of the master branch.
-    """
+        Returns:
+          The integer change number for the CL corresponding to the commit at the
+          tip of the master branch.
+        """
         gitiles_host = gerrit_host.replace("-review", "")
         remote = "https://%s/%s" % (gitiles_host, project)
         log = self.m.gitiles.log(
@@ -230,10 +233,10 @@ class RecipeTestingApi(recipe_api.RecipeApi):
     def run_lint(self, recipes_path, whitelist=""):
         """Run lint on recipes.
 
-    Args:
-      recipes_path (Path): The path to the root of the recipes repo.
-      whitelist (str): A regex of import names to allow.
-    """
+        Args:
+          recipes_path (Path): The path to the root of the recipes repo.
+          whitelist (str): A regex of import names to allow.
+        """
         args = ["lint"]
         if whitelist:
             args.extend(["--whitelist", whitelist])

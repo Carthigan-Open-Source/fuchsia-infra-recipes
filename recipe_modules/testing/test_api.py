@@ -25,26 +25,26 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
     ):  # pragma: no cover
         """Returns a test case appropriate for yielding from GenTests().
 
-    Provides default property values for the common cases.
+        Provides default property values for the common cases.
 
-    Args:
-      name: Test name.
-      clear_default_steps: If true, does not provide default values.
-          However, setting tryjob=True does still add the tryjob-related
-          properties. Buildbucket properties are always added.
-      tryjob: If true, adds tryjob-related properties.
-      expect_failure: If true, the test is expected to fail before
-          completion, so certain common steps shouldn't be expected to happen.
-      properties: A required dict of properties to override for this test.
-      status: One of 'success', 'failure', or 'infra_failure'. The result of
-          the test case will be required to match this. If None, will use
-          expect_failure to assume either 'success' or 'failure'
-      steps: An optional sequence of RecipeTestApi.step_data objects to append
-          to the output of this function.
+        Args:
+          name: Test name.
+          clear_default_steps: If true, does not provide default values.
+              However, setting tryjob=True does still add the tryjob-related
+              properties. Buildbucket properties are always added.
+          tryjob: If true, adds tryjob-related properties.
+          expect_failure: If true, the test is expected to fail before
+              completion, so certain common steps shouldn't be expected to happen.
+          properties: A required dict of properties to override for this test.
+          status: One of 'success', 'failure', or 'infra_failure'. The result of
+              the test case will be required to match this. If None, will use
+              expect_failure to assume either 'success' or 'failure'
+          steps: An optional sequence of RecipeTestApi.step_data objects to append
+              to the output of this function.
 
-    Returns:
-      TestData object.
-    """
+        Returns:
+          TestData object.
+        """
         properties = properties or {}
 
         # Add implicit steps.
@@ -96,34 +96,34 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
     def task_requests_step_data(self, task_requests, step_name):
         """Returns mock step data for swarming task requests.
 
-    This should be used by any test which calls api.fuchsia.test*() and expects
-    to shard tests.
+        This should be used by any test which calls api.fuchsia.test*() and expects
+        to shard tests.
 
-    Args:
-      shards (seq[dict]): A set of example shards which should
-        be used as step data for the result of invoking the testsharder.
-      step_name (str): name to use for step data
+        Args:
+          shards (seq[dict]): A set of example shards which should
+            be used as step data for the result of invoking the testsharder.
+          step_name (str): name to use for step data
 
-    Returns:
-      RecipeTestApi.step_data for the extract_results step.
-    """
+        Returns:
+          RecipeTestApi.step_data for the extract_results step.
+        """
         return self.step_data(step_name, self.m.json.output(task_requests))
 
     def task_retry_step_data(self, task_results, iteration=0, attempt=None):
         """Returns mock step data for collecting Swarming test tasks.
 
-    This should be used by any test which calls api.fuchsia.test*().
+        This should be used by any test which calls api.fuchsia.test*().
 
-    Args:
-      task_results (seq[StepTestData]): step test data to be used for the
-        collect step.
-      iteration (int): iteration of swarming_retry
-      attempt (int or None): index of attempt (if None, swarming_retry will
-        make an educated guess)
+        Args:
+          task_results (seq[StepTestData]): step test data to be used for the
+            collect step.
+          iteration (int): iteration of swarming_retry
+          attempt (int or None): index of attempt (if None, swarming_retry will
+            make an educated guess)
 
-    Returns:
-      RecipeTestApi.step_data for the collect step.
-    """
+        Returns:
+          RecipeTestApi.step_data for the collect step.
+        """
         launch_step_data = []
         for task in task_results:
             results = task["results"]
@@ -154,21 +154,21 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
     ):
         """Returns mock step data for test results.
 
-    This should be used by any test which calls api.fuchsia.test*() and expects
-    it to make it to the tests analysis phase.
+        This should be used by any test which calls api.fuchsia.test*() and expects
+        it to make it to the tests analysis phase.
 
-    Args:
-      failure (bool): Whether a test failed or not.
-      shard_name (str): name of the shard for step name
-      iteration (int): iteration of launch/collect step for step name
-      tests_json (seq(dict)): The tests.json to mock. Defaults to
-        `testing_requests.EXAMPLE_TESTS_JSON`.
-      legacy_qemu (bool): Whether the tests are being run on QEMU using
-        runtests (not testrunner).
+        Args:
+          failure (bool): Whether a test failed or not.
+          shard_name (str): name of the shard for step name
+          iteration (int): iteration of launch/collect step for step name
+          tests_json (seq(dict)): The tests.json to mock. Defaults to
+            `testing_requests.EXAMPLE_TESTS_JSON`.
+          legacy_qemu (bool): Whether the tests are being run on QEMU using
+            runtests (not testrunner).
 
-    Returns:
-      RecipeTestApi.step_data for the extract_results step and related steps.
-    """
+        Returns:
+          RecipeTestApi.step_data for the extract_results step and related steps.
+        """
         if base_name is None:
             base_name = "launch/collect.%d.process results" % iteration
             if shard_name:
@@ -194,9 +194,9 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
     ):
         """Returns mock data for the test results directory.
 
-    Returns:
-      A map of files in the test results dir to their contents.
-    """
+        Returns:
+          A map of files in the test results dir to their contents.
+        """
         result = "FAIL" if failure else "PASS"
 
         output_dir_contents = {

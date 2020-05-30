@@ -33,7 +33,6 @@ The wrapper writes detailed info in JSON format:
   ...
   ]
 }
-
 """
 
 import argparse
@@ -249,12 +248,12 @@ class Graph(object):
 class DepsInfo(object):
     """Stores the deps information.
 
-  Attributes:
-    source_deps: a list of strings representing source files that
-                failed node dependes on.
-    auto_generated_deps: a list of strings representing auto-generated files
-                that failed node dependens on.
-  """
+    Attributes:
+      source_deps: a list of strings representing source files that
+                  failed node dependes on.
+      auto_generated_deps: a list of strings representing auto-generated files
+                  that failed node dependens on.
+    """
 
     def __init__(self):
         self.source_deps = []
@@ -264,14 +263,14 @@ class DepsInfo(object):
 def parse_ninja_deps(ninja_deps_output, warning_collector):
     """Parses the output of 'ninja -t deps failed_nodes'.
 
-  Args:
-    ninja_deps_output: A string of ninja deps tool output.
-    warning_collector: A object recording warning info.
+    Args:
+      ninja_deps_output: A string of ninja deps tool output.
+      warning_collector: A object recording warning info.
 
-  Returns:
-    deps: a dictionary whose key is name of failed node and value
-          is DepsInfo object.
-  """
+    Returns:
+      deps: a dictionary whose key is name of failed node and value
+            is DepsInfo object.
+    """
 
     deps = {}
     lines = ninja_deps_output.splitlines()
@@ -367,28 +366,28 @@ class NinjaBuildOutputStreamingParser(object):
 def get_detailed_info(ninja_path, build_path, failed_target_list, warning_collector):
     """Gets detailed compile failure information from ninja stdout.
 
-  Args:
-    ninja_path: a string representing ninja path.
-    build_path: a string representing chromium build directory.
-    failed_target_list: a list of dict representing detailed failure information
-    warning_collector: a object recording warning info.
+    Args:
+      ninja_path: a string representing ninja path.
+      build_path: a string representing chromium build directory.
+      failed_target_list: a list of dict representing detailed failure information
+      warning_collector: a object recording warning info.
 
-  Returns:
-    a json string representing detailed failure information:
-      failures:
-      {
-        "failures":[
-          {
-            "output_nodes": ["node/name.o"],
-            "rule": "CXX",
-            "output": "stdout/stderr of build rule/edge",
-            "dependencies": [...], //this field is empty
-            for rules that are not CXX/CC
-          },
-          ...
-        ]
-      }
-  """
+    Returns:
+      a json string representing detailed failure information:
+        failures:
+        {
+          "failures":[
+            {
+              "output_nodes": ["node/name.o"],
+              "rule": "CXX",
+              "output": "stdout/stderr of build rule/edge",
+              "dependencies": [...], //this field is empty
+              for rules that are not CXX/CC
+            },
+            ...
+          ]
+        }
+    """
 
     failed_nodes = []
     for target in failed_target_list:

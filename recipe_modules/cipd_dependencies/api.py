@@ -12,16 +12,16 @@ class CipdDependenciesApi(recipe_api.RecipeApi):
     def get_dependencies(self, name, package, instance_id, versions_file):
         """Reads an embedded json dependencies file.
 
-    Args:
-      name: (str) the step name for this operation.
-      package: (str) the package name.
-      instance_id: (str) the id of the package to download and extract.
-      versions_file: (str) the path to the dependencies file within the
-        package.
-    Returns:
-      A dictionary with package/project dependencies as keys and their
-      versions as values.
-    """
+        Args:
+          name: (str) the step name for this operation.
+          package: (str) the package name.
+          instance_id: (str) the id of the package to download and extract.
+          versions_file: (str) the path to the dependencies file within the
+            package.
+        Returns:
+          A dictionary with package/project dependencies as keys and their
+          versions as values.
+        """
         tmp_dir = self.m.path.mkdtemp("cipd")
         cipd_file = tmp_dir.join("cipd.zip")
         self.m.cipd.pkg_fetch(cipd_file, package, instance_id)
@@ -37,19 +37,19 @@ class CipdDependenciesApi(recipe_api.RecipeApi):
     ):
         """Validates dependencies are satisfied.
 
-    Args:
-      package: (str) name of the current package being rolled.
-      dependencies: (list(dict)) list of strings with package dependency
-        name and the key used to extract the version for the package from
-        versions file.
-      versions_json: (dict) dictionary with the content of versions file.
-      is_package: (bool) true if we are validating package dependencies,
-        False if we are validating project dependencies.
+        Args:
+          package: (str) name of the current package being rolled.
+          dependencies: (list(dict)) list of strings with package dependency
+            name and the key used to extract the version for the package from
+            versions file.
+          versions_json: (dict) dictionary with the content of versions file.
+          is_package: (bool) true if we are validating package dependencies,
+            False if we are validating project dependencies.
 
-    Returns:
-      An empty string if validation succeeded or a string describing the
-      packages/projects that failed the validation.
-    """
+        Returns:
+          An empty string if validation succeeded or a string describing the
+          packages/projects that failed the validation.
+        """
         package_dependencies = {}
         version_key = "version" if is_package else "revision"
         dep_name = "package" if is_package else "project"
@@ -87,16 +87,16 @@ class CipdDependenciesApi(recipe_api.RecipeApi):
     ):
         """Validates dependencies are satisfied.
 
-    Args:
-      package: (str) name of the dependent package.
-      dependencies: (list) dependency keys.
-      package_versions: (dict) of versions from rolling package.
-      dependent_versions: (dict) of versions from dependent definition.
+        Args:
+          package: (str) name of the dependent package.
+          dependencies: (list) dependency keys.
+          package_versions: (dict) of versions from rolling package.
+          dependent_versions: (dict) of versions from dependent definition.
 
-    Returns:
-      An empty string if validation succeeded or a string describing the
-      packages/projects that failed the validation.
-    """
+        Returns:
+          An empty string if validation succeeded or a string describing the
+          packages/projects that failed the validation.
+        """
         summary = []
         summary_pattern = (
             "Dependent %s requires %s  with version %s but found version %s"

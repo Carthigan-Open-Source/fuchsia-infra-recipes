@@ -1,9 +1,8 @@
 # Copyright 2018 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
-"""
-Recipe module that wraps the testsharder tool, which searches a Fuchsia
-build for test specifications and groups them into shards.
+"""Recipe module that wraps the testsharder tool, which searches a Fuchsia build for
+test specifications and groups them into shards.
 
 The tool assigns a unique name to each produced shard.
 
@@ -29,7 +28,7 @@ class Test(object):
         tests.
       other_fields (dict): Fields not used by the recipes that will be passed
         straight through.
-  """
+    """
 
     def __init__(self, os, path="", **other_fields):
         self.os = os
@@ -43,9 +42,9 @@ class Test(object):
     def render_to_jsonish(self):
         """Returns a JSON-compatible dict representing the Test.
 
-    The format follows the format of testsharder.Test found here:
-    https://fuchsia.googlesource.com/fuchsia/+/master/tools/integration/testsharder/test.go
-    """
+        The format follows the format of testsharder.Test found here:
+        https://fuchsia.googlesource.com/fuchsia/+/master/tools/integration/testsharder/test.go
+        """
         ret = {"os": self.os, "path": self.path}
         ret.update(self._other_fields)
         return ret
@@ -71,19 +70,19 @@ class Shard(object):
     ):
         """Initializes a Shard.
 
-    Args:
-      name (str): The name of the shard.
-      tests (seq[Test]): A sequence of tests.
-      dimensions (dict[str]str): A dictionary of Swarming dimensions, mapping
-        name to value.
-      service_account (str): A service account to be attached to a swarming
-        task when this shard is run.
-      deps (seq(str)): The runtime dependencies of the tests in the shard
-        given as relative paths within the build directory. This field
-        only makes sense for Linux and Mac tests.
-      netboot (bool): Whether to netboot instead of paving before running the
-        tests.
-    """
+        Args:
+          name (str): The name of the shard.
+          tests (seq[Test]): A sequence of tests.
+          dimensions (dict[str]str): A dictionary of Swarming dimensions, mapping
+            name to value.
+          service_account (str): A service account to be attached to a swarming
+            task when this shard is run.
+          deps (seq(str)): The runtime dependencies of the tests in the shard
+            given as relative paths within the build directory. This field
+            only makes sense for Linux and Mac tests.
+          netboot (bool): Whether to netboot instead of paving before running the
+            tests.
+        """
         assert isinstance(name, str)
         self._name = name
         self._tests = tests
@@ -121,16 +120,20 @@ class Shard(object):
 
     @property
     def service_account(self):
-        """Returns any service account (string) to be attached to a swarming
-      task when this shard is run. Empty if unset."""
+        """Returns any service account (string) to be attached to a swarming task when
+        this shard is run.
+
+        Empty if unset.
+        """
         return self._service_account
 
     @property
     def deps(self):
         """The runtime dependencies (tuple(str)) of the test.
 
-    The dependencies are given as relative paths within the build directory and
-    are only specified when test's OS is Linux or Mac."""
+        The dependencies are given as relative paths within the build
+        directory and are only specified when test's OS is Linux or Mac.
+        """
         return self._deps
 
     @property
@@ -141,9 +144,9 @@ class Shard(object):
     def render_to_jsonish(self):
         """Returns a JSON-compatible dict representing the Shard.
 
-    The format follows the format os testsharder.Shard found here:
-    https://fuchsia.googlesource.com/fuchsia/+/master/tools/integration/testsharder/shard.go
-    """
+        The format follows the format os testsharder.Shard found here:
+        https://fuchsia.googlesource.com/fuchsia/+/master/tools/integration/testsharder/shard.go
+        """
         ret = {
             "name": self.name,
             "tests": [test.render_to_jsonish() for test in self.tests],
@@ -170,9 +173,9 @@ class TestMultiplier(object):
 class TestsharderApi(recipe_api.RecipeApi):
     """Module for interacting with the Testsharder tool.
 
-  The testsharder tool accepts a set of test specifications and produces
-  a file containing shards of execution.
-  """
+    The testsharder tool accepts a set of test specifications and
+    produces a file containing shards of execution.
+    """
 
     Test = Test
     Shard = Shard
@@ -196,33 +199,33 @@ class TestsharderApi(recipe_api.RecipeApi):
     ):
         """Executes the testsharder tool.
 
-    Args:
-      step_name (str): name of the step.
-      testsharder_path (Path): path to the testsharder tool.
-      build_dir (Path): path to a Fuchsia build directory root, in
-        which GN has been run (ninja need not have been executed).
-      max_shard_size (long or None):  Additional shards will be created if needed
-        to keep the number of tests per shard <= this number.
-      target_duration_secs (int): If >0, testsharder will try to produce
-        shards of approximately this duration.
-      max_shards_per_env (int): Testsharder will limit each environment to
-        this many shards, regardless of the values of max_shard_size and
-        target_duration_secs. If 0, testsharder will use its hardcoded
-        default max; if <0, no max will be set.
-      mode (str or None): mode in which the testsharder may run (e.g.,
-        normal or restricted); if None, the default normal mode will
-        be used.
-        See https://fuchsia.googlesource.com/fuchsia/+/master/tools/integration/testsharder/mode.go
-        for more details
-      multipliers (list(TestMultiplier)): the test multipliers specifying
-        tests to run multiple times; if supplied, new shards will be created
-        to run them.
-      output_file (Path): optional file path to leak output to.
-      tags (list(str)): tags on which to filter test specs.
+        Args:
+          step_name (str): name of the step.
+          testsharder_path (Path): path to the testsharder tool.
+          build_dir (Path): path to a Fuchsia build directory root, in
+            which GN has been run (ninja need not have been executed).
+          max_shard_size (long or None):  Additional shards will be created if needed
+            to keep the number of tests per shard <= this number.
+          target_duration_secs (int): If >0, testsharder will try to produce
+            shards of approximately this duration.
+          max_shards_per_env (int): Testsharder will limit each environment to
+            this many shards, regardless of the values of max_shard_size and
+            target_duration_secs. If 0, testsharder will use its hardcoded
+            default max; if <0, no max will be set.
+          mode (str or None): mode in which the testsharder may run (e.g.,
+            normal or restricted); if None, the default normal mode will
+            be used.
+            See https://fuchsia.googlesource.com/fuchsia/+/master/tools/integration/testsharder/mode.go
+            for more details
+          multipliers (list(TestMultiplier)): the test multipliers specifying
+            tests to run multiple times; if supplied, new shards will be created
+            to run them.
+          output_file (Path): optional file path to leak output to.
+          tags (list(str)): tags on which to filter test specs.
 
-    Returns:
-      A list of Shards, each representing one test shard.
-    """
+        Returns:
+          A list of Shards, each representing one test shard.
+        """
         cmd = [
             testsharder_path,
             "-build-dir",
@@ -261,25 +264,25 @@ class TestsharderApi(recipe_api.RecipeApi):
     def extract_multipliers(self, commit_message):
         """Extracts the value of the "Multiply/MULTIPLY" footer.
 
-    We support two multiply syntaxes:
-    1. Raw JSON:
-      Multiply: `[
-        {
-          "name": "test_name",
-          "os": "linux",
-          "total_runs": 123
-        }
-      ]`
-    2. "Friendly":
-      Multiply: testsharder_tests (linux): 123, foo_tests (fuchsia): 5
+        We support two multiply syntaxes:
+        1. Raw JSON:
+          Multiply: `[
+            {
+              "name": "test_name",
+              "os": "linux",
+              "total_runs": 123
+            }
+          ]`
+        2. "Friendly":
+          Multiply: testsharder_tests (linux): 123, foo_tests (fuchsia): 5
 
-    Args:
-      commit_message (str): The commit message in which to search for the footer.
+        Args:
+          commit_message (str): The commit message in which to search for the footer.
 
-    Returns:
-      A list of `TestMultiplier`, which will be empty if the commit message
-      doesn't contain the footer.
-    """
+        Returns:
+          A list of `TestMultiplier`, which will be empty if the commit message
+          doesn't contain the footer.
+        """
         multipliers = []
 
         prefix = r"^\s*(MULTIPLY|Multiply)\s*[:=]\s*"

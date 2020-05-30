@@ -17,14 +17,14 @@ class DockerApi(recipe_api.RecipeApi):
     def __call__(self, *args, **kwargs):
         """Executes specified docker command.
 
-    Please make sure to use api.docker.login method before if specified command
-    requires authentication.
+        Please make sure to use api.docker.login method before if specified command
+        requires authentication.
 
-    Args:
-      args: arguments passed to the 'docker' command including subcommand name,
-          e.g. api.docker('push', 'my_image:latest').
-      kwargs: arguments passed down to api.step module.
-    """
+        Args:
+          args: arguments passed to the 'docker' command including subcommand name,
+              e.g. api.docker('push', 'my_image:latest').
+          kwargs: arguments passed down to api.step module.
+        """
         cmd = ["docker"]
         step_name = kwargs.pop("step_name", "docker %s" % args[0])
         return self.m.step(step_name, cmd + list(args), **kwargs)
@@ -32,23 +32,23 @@ class DockerApi(recipe_api.RecipeApi):
     def build(self, dockerfile, tags=(), build_args=(), cache_from=None):
         """Build docker image based on dockerfile.
 
-    E.g.with api.context(cwd=working_dir):
-          api.docker.build(dockerfile,
-                           [ 'gcr.io/goma-fuchsia/fuchsia_linux/clang-r101' ],
-                           'gcr.io/goma-fuchsia/fuchsia_linux/clang-r101')
+        E.g.with api.context(cwd=working_dir):
+              api.docker.build(dockerfile,
+                               [ 'gcr.io/goma-fuchsia/fuchsia_linux/clang-r101' ],
+                               'gcr.io/goma-fuchsia/fuchsia_linux/clang-r101')
 
-        will build docker image from 'dockerfile', using
-        'gcr.io/goma-fuchsia/fuchsia_linux/clang-r101' image as
-        cache and tag it with 'gcr.io/goma-fuchsia/fuchsia_linux/clang-r101'
-        Please note, due to limitation of docker, dockerfile must located
-        within the working_dir or its subdirectories.
+            will build docker image from 'dockerfile', using
+            'gcr.io/goma-fuchsia/fuchsia_linux/clang-r101' image as
+            cache and tag it with 'gcr.io/goma-fuchsia/fuchsia_linux/clang-r101'
+            Please note, due to limitation of docker, dockerfile must located
+            within the working_dir or its subdirectories.
 
-    Args:
-      * dockerfile (str) - The path to the dockerfile.
-      * tags (list(str)) - The list of tags need to be put on built image.
-      * build_args (list(str)) - The list of build args.
-      * cache_from (str) - The tag to the cache image. It's optional.
-    """
+        Args:
+          * dockerfile (str) - The path to the dockerfile.
+          * tags (list(str)) - The list of tags need to be put on built image.
+          * build_args (list(str)) - The list of build args.
+          * cache_from (str) - The tag to the cache image. It's optional.
+        """
         args = [
             "build",
             "--file=%s" % dockerfile,
@@ -65,16 +65,16 @@ class DockerApi(recipe_api.RecipeApi):
 
     @contextmanager
     def create(self, tag, name=""):
-        """Make context wrapping of creating docker container
-    and returns the name of the created container.
+        """Make context wrapping of creating docker container and returns the name of
+        the created container.
 
-    E.g. with create(tag, name='optional-name') as container:
-           api.docker.copy(container, ['path/inside/container'], api.path)
+        E.g. with create(tag, name='optional-name') as container:
+               api.docker.copy(container, ['path/inside/container'], api.path)
 
-    Args:
-      * tag (str) - The tag of the docker image.
-      * name (str) - Optional name of the created container.
-    """
+        Args:
+          * tag (str) - The tag of the docker image.
+          * name (str) - Optional name of the created container.
+        """
         try:
             self("pull", tag, step_name="pull docker image %s" % tag)
             args = ["create"]
@@ -94,18 +94,18 @@ class DockerApi(recipe_api.RecipeApi):
     def copy(self, name, file_list, target_dir):
         """Copy files from a docker container.
 
-    E.g. copy(
-             'gomatools',
-             ['/opt/goma/bin/setup_cmd'],
-             api.path['cleanup'])
-        will copy file '/opt/goma/bin/setup_cmd' from container 'gomatools' and
-        save it to api.path['cleanup'] directory.
+        E.g. copy(
+                 'gomatools',
+                 ['/opt/goma/bin/setup_cmd'],
+                 api.path['cleanup'])
+            will copy file '/opt/goma/bin/setup_cmd' from container 'gomatools' and
+            save it to api.path['cleanup'] directory.
 
-    Args:
-      * name (str) - The name of the docker container.
-      * file_list (list(str)) - The list of files need to be copied.
-      * target_dir (Path) - The target path.
-    """
+        Args:
+          * name (str) - The name of the docker container.
+          * file_list (list(str)) - The list of files need to be copied.
+          * target_dir (Path) - The target path.
+        """
         with self.m.step.nest("copy file from container %s" % name):
             target_dir = str(target_dir)
             if not target_dir:
@@ -153,21 +153,21 @@ class DockerApi(recipe_api.RecipeApi):
     ):
         """Run a command in a Docker image as the current user:group.
 
-    Args:
-      server (str): Docker registry server.
-      project (str): Docekr registry project.
-      image (str): Name of the image to run.
-      cmd_args (seq[str]): Used to specify command to run in an image as a list of
-          arguments. If not specified, then the default command embedded into
-          the image is executed.
-      dir_mapping (seq[tuple]): List of tuples (host_dir, docker_dir) mapping host
-          directories to directories in a Docker container. Directories are
-          mapped as read-write.
-      env (dict[str]str) : dict of env variables.
-      inherit_luci_context (bool): Inherit current LUCI Context (including auth).
-          CAUTION: removes network isolation between the container and the
-          docker host. Read more https://docs.docker.com/network/host/.
-    """
+        Args:
+          server (str): Docker registry server.
+          project (str): Docekr registry project.
+          image (str): Name of the image to run.
+          cmd_args (seq[str]): Used to specify command to run in an image as a list of
+              arguments. If not specified, then the default command embedded into
+              the image is executed.
+          dir_mapping (seq[tuple]): List of tuples (host_dir, docker_dir) mapping host
+              directories to directories in a Docker container. Directories are
+              mapped as read-write.
+          env (dict[str]str) : dict of env variables.
+          inherit_luci_context (bool): Inherit current LUCI Context (including auth).
+              CAUTION: removes network isolation between the container and the
+              docker host. Read more https://docs.docker.com/network/host/.
+        """
         args = ["run"]
 
         if dir_mapping:

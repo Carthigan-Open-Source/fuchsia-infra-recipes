@@ -33,20 +33,20 @@ def memoize(func):
 def pluralize(singular, items_or_count, plural=None):
     """Conditionally pluralizes a noun with its count.
 
-  Examples:
-    plural('cat', 1) == '1 cat'
-    plural('cat', 2) == '2 cats'
-    plural('mouse', 2, plural='mice') == '2 mice'
-    plural('animal', ['cat', 'mouse']) == '2 animals'
+    Examples:
+      plural('cat', 1) == '1 cat'
+      plural('cat', 2) == '2 cats'
+      plural('mouse', 2, plural='mice') == '2 mice'
+      plural('animal', ['cat', 'mouse']) == '2 animals'
 
-  Args:
-    singular (str): The singular form of the noun.
-    items_or_count (int or iterable): Count to use to pluralize the noun. If
-      iterable, the length of the iterable will be used as the count.
-    plural (str or None): Plural form of the noun; should be specified for
-      irregular nouns whose plural form isn't as simple as appending an 's'
-      to the singular form.
-  """
+    Args:
+      singular (str): The singular form of the noun.
+      items_or_count (int or iterable): Count to use to pluralize the noun. If
+        iterable, the length of the iterable will be used as the count.
+      plural (str or None): Plural form of the noun; should be specified for
+        irregular nouns whose plural form isn't as simple as appending an 's'
+        to the singular form.
+    """
     if isinstance(items_or_count, collections.Sized):
         count = len(items_or_count)
     else:
@@ -66,8 +66,8 @@ def product(nums):
 def nice_duration(seconds):
     """Returns a human-readable duration given a number of seconds.
 
-  For example: 3605 seconds => '1h 5s'
-  """
+    For example: 3605 seconds => '1h 5s'
+    """
     units = [
         ("d", 24),
         ("h", 60),

@@ -55,17 +55,17 @@ class GitApi(recipe_api.RecipeApi):
     ):
         """Checkout a given ref and return the checked out revision.
 
-    Args:
-      url (str): url of remote repo to use as upstream
-      path (Path): directory to clone into
-      ref (str): ref to fetch and check out
-      recursive (bool): whether to recursively fetch submodules or not
-      submodules (bool): whether to sync and update submodules or not
-      submodule_force (bool): whether to update submodules with --force
-      remote (str): name of the remote to use
-      checkout_file (str): optional path to a single file to checkout
-      cache (bool): whether to use the reference cache
-    """
+        Args:
+          url (str): url of remote repo to use as upstream
+          path (Path): directory to clone into
+          ref (str): ref to fetch and check out
+          recursive (bool): whether to recursively fetch submodules or not
+          submodules (bool): whether to sync and update submodules or not
+          submodule_force (bool): whether to update submodules with --force
+          remote (str): name of the remote to use
+          checkout_file (str): optional path to a single file to checkout
+          cache (bool): whether to use the reference cache
+        """
         if not path:
             path = url.rsplit("/", 1)[-1]
             if path.endswith(".git"):  # https://host/foobar.git
@@ -178,18 +178,18 @@ class GitApi(recipe_api.RecipeApi):
     def checkout_commit(self, commit, **kwargs):
         """Checks out a gitiles commit.
 
-    Args (see `checkout()` for others):
-      commit (common_pb2.GitilesCommit): the commit to check out
-    """
+        Args (see `checkout()` for others):   commit
+        (common_pb2.GitilesCommit): the commit to check out
+        """
         url = "https://%s/%s" % (commit.host, commit.project)
         return self.checkout(url, ref=commit.id, **kwargs)
 
     def checkout_cl(self, cl, path, rebase_merges=False, **kwargs):
         """Checks out a CL and rebases it on top of master.
 
-    Args (see `checkout()` for others):
-      cl (common_pb2.GerritChange or None): The CL to check out.
-    """
+        Args (see `checkout()` for others):   cl
+        (common_pb2.GerritChange or None): The CL to check out.
+        """
         url = "https://%s/%s" % (cl.host.replace("-review", ""), cl.project)
         ref = "refs/changes/%02d/%d/%d" % (cl.change % 100, cl.change, cl.patchset)
         with self.m.step.nest("fetch master"):
@@ -210,17 +210,17 @@ class GitApi(recipe_api.RecipeApi):
     ):
         """Runs git commit in the current working directory.
 
-    Args:
-      message (str): The message to attach to the commit.
-      files (seq[Path]): The set of files containing changes to commit.
-      all_tracked (bool): Stage all tracked files before committing. If True,
-        files must be empty and all_files must be False.
-      all_files (bool): Stage all files (even untracked) before committing. If
-        True, files must be empty and all_tracked must be False.
-      author_override (dict): Dict representation of a git.Commit_User
-        containing name and email keys. If specified, override the author of
-        the commit.
-    """
+        Args:
+          message (str): The message to attach to the commit.
+          files (seq[Path]): The set of files containing changes to commit.
+          all_tracked (bool): Stage all tracked files before committing. If True,
+            files must be empty and all_files must be False.
+          all_files (bool): Stage all files (even untracked) before committing. If
+            True, files must be empty and all_tracked must be False.
+          author_override (dict): Dict representation of a git.Commit_User
+            containing name and email keys. If specified, override the author of
+            the commit.
+        """
         cmd = ["commit", "-m", message]
         if all_tracked:
             assert not all_files
@@ -282,15 +282,15 @@ class GitApi(recipe_api.RecipeApi):
     ):
         """Run a git push for a ref or sequence of refs.
 
-    Args:
-      refs (str or seq(str)): Ref or sequence of refs to push to remote.
-      remote (str): Remote repository to push to.
-      atomic (bool): Request atomic transaction on remote side.
-        NOTE: This option is ignored by Gerrit.
-      options (seq(str)): Server-specific options passed to the --push-option
-        flag.
-      dryrun (bool): Push in dryrun mode.
-    """
+        Args:
+          refs (str or seq(str)): Ref or sequence of refs to push to remote.
+          remote (str): Remote repository to push to.
+          atomic (bool): Request atomic transaction on remote side.
+            NOTE: This option is ignored by Gerrit.
+          options (seq(str)): Server-specific options passed to the --push-option
+            flag.
+          dryrun (bool): Push in dryrun mode.
+        """
         cmd = ["push"]
         if atomic:
             cmd.append("--atomic")
@@ -308,8 +308,9 @@ class GitApi(recipe_api.RecipeApi):
     def rebase(self, ref, rebase_merges=False, **kwargs):
         """Run rebase with the given arguments.
 
-    If a StepFailure occurs, abort the rebase and re-raise the error.
-    """
+        If a StepFailure occurs, abort the rebase and re-raise the
+        error.
+        """
         cmd = ["rebase"]
         if rebase_merges:
             cmd.append("--rebase-merges")
@@ -343,23 +344,22 @@ class GitApi(recipe_api.RecipeApi):
         test_data=None,
         **kwargs
     ):
+        """Describe a commit by its tag(s).
+
+        Args:
+          tags (bool): If True, use any tag in refs/tags namespace. Otherwise,
+            only use annotated tags.
+          contains (bool): If True, find the tag that comes after the given commit.
+            Automatically implies 'tags' flag.
+          exact_match (bool): If True, only output exact tag matches to the given
+            commit.
+          expected_num (int): If specified, raise exception if expected number
+            of tags which describe the given commit is not equal to actual.
+          test_data (func): If specified, overwrite step test data.
+
+        Returns:
+          list: tag(s) describing the commit.
         """
-    Describe a commit by its tag(s).
-
-    Args:
-      tags (bool): If True, use any tag in refs/tags namespace. Otherwise,
-        only use annotated tags.
-      contains (bool): If True, find the tag that comes after the given commit.
-        Automatically implies 'tags' flag.
-      exact_match (bool): If True, only output exact tag matches to the given
-        commit.
-      expected_num (int): If specified, raise exception if expected number
-        of tags which describe the given commit is not equal to actual.
-      test_data (func): If specified, overwrite step test data.
-
-    Returns:
-      list: tag(s) describing the commit.
-    """
         if test_data is None:
             test_data = lambda: self.m.raw_io.test_api.stream_output(
                 "testtag1\ntesttag2"
@@ -417,13 +417,12 @@ class GitApi(recipe_api.RecipeApi):
         ).stdout.strip()
 
     def get_commit_message(self, commit="HEAD", oneline=False, **kwargs):
-        """
-    Returns the message of the given commit.
+        """Returns the message of the given commit.
 
-    Args:
-      commit (str): git ref to get message for.
-      oneline (bool): shorten message to oneline.
-    """
+        Args:
+          commit (str): git ref to get message for.
+          oneline (bool): shorten message to oneline.
+        """
         step_test_data = kwargs.pop(
             "step_test_data",
             lambda: self.m.raw_io.test_api.stream_output("[foo] bar\nbaz\n"),
@@ -449,9 +448,9 @@ class GitApi(recipe_api.RecipeApi):
     def get_changed_files(self, commit="HEAD", **kwargs):
         """Return a list of files changed/added/removed in a CL.
 
-    Args:
-      commit (str): git ref to get the files for.
-    """
+        Args:
+          commit (str): git ref to get the files for.
+        """
         test_data = kwargs.pop("test_data", "foo/bar/baz\0foo/baz\0")
         if isinstance(test_data, (list, tuple)):
             test_data = "".join("{}\0".format(x) for x in test_data)
@@ -488,20 +487,19 @@ class GitApi(recipe_api.RecipeApi):
         checkout=True,
         push=False,
     ):
-        """
-    Snap a target branch to specified ref, i.e. overwrite target
-    branch to be equal to specified ref without losing previous history.
+        """Snap a target branch to specified ref, i.e. overwrite target branch to be
+        equal to specified ref without losing previous history.
 
-    Args:
-      url (str): url of remote repo to use as upstream.
-      snap_ref (str): commit hash ref to snap to.
-      branch (str): target branch to apply snap.
-      message (str): snap commit message.
-      tmp_branch (str): temporary branch name.
-      path (Path): directory to checkout in.
-      checkout (bool): if False, use the existing checkout at path.
-      push (bool): push snap to target branch.
-    """
+        Args:
+          url (str): url of remote repo to use as upstream.
+          snap_ref (str): commit hash ref to snap to.
+          branch (str): target branch to apply snap.
+          message (str): snap commit message.
+          tmp_branch (str): temporary branch name.
+          path (Path): directory to checkout in.
+          checkout (bool): if False, use the existing checkout at path.
+          push (bool): push snap to target branch.
+        """
         assert not (
             not checkout and not path
         ), "Cannot attempt snap with neither a checkout nor a path."
@@ -531,17 +529,17 @@ class GitApi(recipe_api.RecipeApi):
                     )
 
     def get_remote_branch_head(self, url, branch):
+        """Get remote branch head.
+
+        If the branch does not exist remotely, return empty string.
+
+        Args:
+          url (str): remote repository URL.
+          branch (str): branch name.
+
+        Returns:
+          str: HEAD commit SHA1 if it exists, otherwise empty string.
         """
-    Get remote branch head.
-    If the branch does not exist remotely, return empty string.
-
-    Args:
-      url (str): remote repository URL.
-      branch (str): branch name.
-
-    Returns:
-      str: HEAD commit SHA1 if it exists, otherwise empty string.
-    """
         head_output = self(
             "ls-remote",
             "--heads",
@@ -556,17 +554,17 @@ class GitApi(recipe_api.RecipeApi):
         return head_output.split()[0] if head_output else head_output
 
     def get_remote_tag(self, url, tag):
+        """Get remote tag commit.
+
+        If the tag does not exist remotely, return empty string.
+
+        Args:
+          url (str): remote repository URL.
+          tag (str): git tag.
+
+        Returns:
+          str: tag's commit SHA1 if it exists, otherwise empty string.
         """
-    Get remote tag commit.
-    If the tag does not exist remotely, return empty string.
-
-    Args:
-      url (str): remote repository URL.
-      tag (str): git tag.
-
-    Returns:
-      str: tag's commit SHA1 if it exists, otherwise empty string.
-    """
         tag_output = self(
             "ls-remote",
             "--tags",

@@ -27,15 +27,15 @@ class FuchsiaSwarmingRetryTestApi(recipe_test_api.RecipeTestApi):
     def led_data(self, name, task_id, iteration=0, attempt=None):
         """Mock data for led('get-build') and LedResult.then('launch').
 
-    Args:
-      name (str): name of the task
-      task_id (str): task id returned by mock call
-      iteration (int): iteration of 'launch/collect' step
-      attempt (int or None): index number of attempt
+        Args:
+          name (str): name of the task
+          task_id (str): task id returned by mock call
+          iteration (int): iteration of 'launch/collect' step
+          attempt (int or None): index number of attempt
 
-    See FuchsiaSwarmingRetryTestApi._attempt() for details in case
-    attempt is None.
-    """
+        See FuchsiaSwarmingRetryTestApi._attempt() for details in case
+        attempt is None.
+        """
         attempt = self._attempt(attempt=attempt, iteration=iteration)
 
         step_name = (
@@ -71,14 +71,14 @@ class FuchsiaSwarmingRetryTestApi(recipe_test_api.RecipeTestApi):
     ):
         """Mock data for call to api.swarming.collect().
 
-    Args:
-      name (str): name of task
-      task_id (str): id of task
-      failed (bool): if the task failed
-      incomplete (bool): if the task is incomplete
-      timed_out (bool): if the task timed out (implies failed)
-      **kwargs (dict): additional args to pass to swarming.task_result()
-    """
+        Args:
+          name (str): name of task
+          task_id (str): id of task
+          failed (bool): if the task failed
+          incomplete (bool): if the task is incomplete
+          timed_out (bool): if the task timed out (implies failed)
+          **kwargs (dict): additional args to pass to swarming.task_result()
+        """
         assert not (failed and incomplete)
         assert not (timed_out and incomplete)
 

@@ -11,14 +11,14 @@ class YamlApi(recipe_api.RecipeApi):
     def parse_yaml(self, file_path):
         """parse a yaml file and return its content as a JSON object.
 
-    E.g. api.yaml.parse_yaml(file_path)
+        E.g. api.yaml.parse_yaml(file_path)
 
-        will read yaml file from file_path and converted into a JSON
-        object.
+            will read yaml file from file_path and converted into a JSON
+            object.
 
-    Args:
-      * file_path (Path) - The path to the dockerfile.
-    """
+        Args:
+          * file_path (Path) - The path to the dockerfile.
+        """
         return self.m.python(
             "load yaml %s" % file_path,
             self.resource("parse_yaml.py"),
@@ -42,13 +42,13 @@ class YamlApi(recipe_api.RecipeApi):
         return None
 
     def retrieve_field(self, file_path, field_name):
-        """retrieve a field from a YAML file and return the first found value
-    if it exists. Otherwise return None.
+        """retrieve a field from a YAML file and return the first found value if it
+        exists. Otherwise return None.
 
-    E.g. api.yaml.retrieve_field(file_path, 'region')
+        E.g. api.yaml.retrieve_field(file_path, 'region')
 
-    Args:
-      * file_path (Path) - The path to the YAML file.
-      * field_name (str) - The name of the field.
-    """
+        Args:
+          * file_path (Path) - The path to the YAML file.
+          * field_name (str) - The name of the field.
+        """
         return self._traverse_json(self.parse_yaml(file_path), field_name)

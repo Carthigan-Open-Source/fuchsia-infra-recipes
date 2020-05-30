@@ -47,18 +47,18 @@ PROPERTIES = {
 class Task(swarming_retry_api.Task):
     """Required subclass for testing swarming_retry.
 
-  Defined inside a function because base class is inside api object.
-  """
+    Defined inside a function because base class is inside api object.
+    """
 
     def __init__(self, initial_task_id, *args, **kwargs):
         """Construct a Task object.
 
-    Args:
-      initial_task_id (int or str): integer decimal value (since this needs
-        to be incremented but is then used as a str later this method
-        accepts both int and str types to minimize confusion, so long as
-        int(initial_task_id) works)
-    """
+        Args:
+          initial_task_id (int or str): integer decimal value (since this needs
+            to be incremented but is then used as a str later this method
+            accepts both int and str types to minimize confusion, so long as
+            int(initial_task_id) works)
+        """
 
         super(Task, self).__init__(*args, **kwargs)
         self._next_task_id = int(initial_task_id)

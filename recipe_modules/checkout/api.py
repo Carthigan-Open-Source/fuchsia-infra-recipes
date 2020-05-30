@@ -44,7 +44,7 @@ class CheckoutResults(object):
         return self._release_version
 
     def upload_source_manifest(self, gcs_bucket, namespace=None):
-        """Upload the jiri source manifest to GCS"""
+        """Upload the jiri source manifest to GCS."""
         assert gcs_bucket
         with self._api.step.nest("upload source manifest"):
             local_manifest_path = self._api.path.mkstemp()
@@ -84,9 +84,9 @@ class CheckoutResults(object):
 def _nest(func):
     """Nest function call within "checkout" step.
 
-  Check whether already inside a "checkout" step since some public methods
-  in CheckoutApi call other public methods.
-  """
+    Check whether already inside a "checkout" step since some public
+    methods in CheckoutApi call other public methods.
+    """
 
     @functools.wraps(func)
     def wrapper(self, *args, **kwargs):
@@ -103,7 +103,8 @@ def _nest(func):
 
 
 class CheckoutApi(recipe_api.RecipeApi):
-    """An abstraction over how Jiri checkouts are created during Fuchsia CI/CQ builds."""
+    """An abstraction over how Jiri checkouts are created during Fuchsia CI/CQ
+    builds."""
 
     CheckoutResults = CheckoutResults
     REVISION_COUNT_PROPERTY = REVISION_COUNT_PROPERTY
@@ -144,29 +145,29 @@ class CheckoutApi(recipe_api.RecipeApi):
     ):
         """Initializes and populates a jiri checkout from a remote manifest.
 
-    Emits a source manifest for the build.
+        Emits a source manifest for the build.
 
-    Args:
-        path (Path): The Fuchsia checkout root.
-        manifest (str): Relative path to the manifest in the remote repository.
-        remote (str): URL to the remote repository.
-        project (str): The name that jiri should assign to the project.
-        patch_project (str): The name of the jiri project to patch if different
-          from the gerrit_change project.
-        rebase_revision (str): The base revision to patch on top of, if the
-          build input is a Gerrit Change. TODO(kjharland): This is hacky, find a
-          better way to carry this information through to `from_patchset`.
-        attributes (seq(str)): A list of jiri manifest attributes; projects or
-          packages with matching attributes - otherwise regarded as optional -
-          will be downloaded.
-        build_input (buildbucket.build_pb2.Build.Input): The input to a buildbucket
-            build.
-        timeout_secs (int): A timeout for jiri update in seconds.
-        run_hooks (bool): Whether or not to run the hooks.
+        Args:
+            path (Path): The Fuchsia checkout root.
+            manifest (str): Relative path to the manifest in the remote repository.
+            remote (str): URL to the remote repository.
+            project (str): The name that jiri should assign to the project.
+            patch_project (str): The name of the jiri project to patch if different
+              from the gerrit_change project.
+            rebase_revision (str): The base revision to patch on top of, if the
+              build input is a Gerrit Change. TODO(kjharland): This is hacky, find a
+              better way to carry this information through to `from_patchset`.
+            attributes (seq(str)): A list of jiri manifest attributes; projects or
+              packages with matching attributes - otherwise regarded as optional -
+              will be downloaded.
+            build_input (buildbucket.build_pb2.Build.Input): The input to a buildbucket
+                build.
+            timeout_secs (int): A timeout for jiri update in seconds.
+            run_hooks (bool): Whether or not to run the hooks.
 
-    Returns:
-        A Python dictionary representing the source manifest.
-    """
+        Returns:
+            A Python dictionary representing the source manifest.
+        """
         self.m.jiri.init(directory=path, attributes=attributes)
 
         if build_input and build_input.gerrit_changes:
@@ -210,13 +211,13 @@ class CheckoutApi(recipe_api.RecipeApi):
     def from_spec(self, checkout_spec):
         """Initialize a Fuchsia checkout according to a checkout spec.
 
-    If a gitiles_commit was provided through the buildset property, this will
-    set the buildbucket.build.input's gitiles_commit to the gitiles_commit from
-    the property.
+        If a gitiles_commit was provided through the buildset property, this will
+        set the buildbucket.build.input's gitiles_commit to the gitiles_commit from
+        the property.
 
-    Args:
-      checkout_spec: infra.fuchsia.Fuchsia.Checkout protocol buffer message.
-    """
+        Args:
+          checkout_spec: infra.fuchsia.Fuchsia.Checkout protocol buffer message.
+        """
         build = self.m.buildbucket.build
         if self._gitiles_commit:
             # Override build input gitiles_commit with gitiles_commit from
@@ -249,19 +250,20 @@ class CheckoutApi(recipe_api.RecipeApi):
         gerrit_change,
         rebase_revision=None,
     ):
-        """Initializes and populates a Jiri checkout from a remote manifest and Gerrit change.
+        """Initializes and populates a Jiri checkout from a remote manifest and Gerrit
+        change.
 
-    Args:
-        path (Path): The Fuchsia checkout root.
-        manifest (str): Relative path to the manifest in the remote repository.
-        remote (str): URL to the remote repository.
-        project (str): The name that jiri should assign to the project.
-        patch_project (str): The name of the jiri project to patch if different
-          from the gerrit_change project.
-        timeout_secs (int): A timeout for jiri update in seconds.
-        gerrit_change: The GerritChange message from the BuildBucket build input.
-        rebase_revision: The revision to rebase gerrit_change on top of.
-    """
+        Args:
+            path (Path): The Fuchsia checkout root.
+            manifest (str): Relative path to the manifest in the remote repository.
+            remote (str): URL to the remote repository.
+            project (str): The name that jiri should assign to the project.
+            patch_project (str): The name of the jiri project to patch if different
+              from the gerrit_change project.
+            timeout_secs (int): A timeout for jiri update in seconds.
+            gerrit_change: The GerritChange message from the BuildBucket build input.
+            rebase_revision: The revision to rebase gerrit_change on top of.
+        """
         is_integration_patch = project == gerrit_change.project
 
         # Fetch the project and update.
@@ -328,19 +330,19 @@ class CheckoutApi(recipe_api.RecipeApi):
     ):
         """Populates a Jiri checkout from a remote manifest and Gitiles commmit.
 
-    Args:
-        path (Path): The Fuchsia checkout root.
-        manifest (str): Relative path to the manifest in the remote repository.
-        remote (str): URL to the remote repository.
-        project (str): The name that jiri should assign to the project.
-        remote (str): The remote git repository.
-        commit: Commit information derived from
-            buildbucket.build_pb2.Build.Input.gitiles_commit.
-        timeout_secs (int): A timeout for jiri update in seconds.
-        run_hooks (bool): Whether or not to run the hooks.
-        override (bool): Whether to override the imported manifest with a commit's
-            given revision.
-    """
+        Args:
+            path (Path): The Fuchsia checkout root.
+            manifest (str): Relative path to the manifest in the remote repository.
+            remote (str): URL to the remote repository.
+            project (str): The name that jiri should assign to the project.
+            remote (str): The remote git repository.
+            commit: Commit information derived from
+                buildbucket.build_pb2.Build.Input.gitiles_commit.
+            timeout_secs (int): A timeout for jiri update in seconds.
+            run_hooks (bool): Whether or not to run the hooks.
+            override (bool): Whether to override the imported manifest with a commit's
+                given revision.
+        """
         revision = "HEAD"
         override = False
 
@@ -405,27 +407,27 @@ class CheckoutApi(recipe_api.RecipeApi):
     ):
         """Uses Jiri to check out a Fuchsia project.
 
-    The root of the checkout is returned via CheckoutResults.root_dir.
+        The root of the checkout is returned via CheckoutResults.root_dir.
 
-    Args:
-      path (Path): The Fuchsia checkout root.
-      build (buildbucket.build_pb2.Build): A buildbucket build.
-      manifest (str): A path to the manifest in the remote (e.g. manifest/minimal)
-      remote (str): A URL to the remote repository which Jiri will be pointed at
-      project (str): The name of the project
-      rebase_revision (str): The base revision to patch on top of, if the
-          build input is a Gerrit Change. TODO(kjharland): This is hacky, find a
-          better way to carry this information through to `from_patchset`.
-      attributes (seq(str)): A list of jiri manifest attributes; projects or
-        packages with matching attributes - otherwise regarded as optional -
-        will be downloaded.
-      is_release_version (bool): Whether the checkout is a release version.
-      timeout_secs (int): How long to wait for the checkout to complete
-          before failing
+        Args:
+          path (Path): The Fuchsia checkout root.
+          build (buildbucket.build_pb2.Build): A buildbucket build.
+          manifest (str): A path to the manifest in the remote (e.g. manifest/minimal)
+          remote (str): A URL to the remote repository which Jiri will be pointed at
+          project (str): The name of the project
+          rebase_revision (str): The base revision to patch on top of, if the
+              build input is a Gerrit Change. TODO(kjharland): This is hacky, find a
+              better way to carry this information through to `from_patchset`.
+          attributes (seq(str)): A list of jiri manifest attributes; projects or
+            packages with matching attributes - otherwise regarded as optional -
+            will be downloaded.
+          is_release_version (bool): Whether the checkout is a release version.
+          timeout_secs (int): How long to wait for the checkout to complete
+              before failing
 
-    Returns:
-      A CheckoutResults containing details of the checkout.
-    """
+        Returns:
+          A CheckoutResults containing details of the checkout.
+        """
         try:
             source_manifest = self.with_options(
                 path,
@@ -500,7 +502,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             )
 
     def _get_change_details(self, gerrit_change):
-        """Fetches the details of a Gerrit change"""
+        """Fetches the details of a Gerrit change."""
         return self.m.gerrit.change_details(
             name="get change details",
             change_id="%s~%s" % (gerrit_change.project, gerrit_change.change,),
@@ -528,7 +530,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         return current_patchsets[0]
 
     def _parse_patchfile(self, patchfile_path):
-        """Parses a PatchFile from the given path"""
+        """Parses a PatchFile from the given path."""
         js = self.m.json.read("read patches-json", patchfile_path,).json.output
         return patch.PatchFile.from_json(js)
 
@@ -548,15 +550,15 @@ class CheckoutApi(recipe_api.RecipeApi):
     ):
         """Finalizes a checkout; constructs a CheckoutResults object.
 
-    Args:
-      path (Path): The Fuchsia checkout root.
-      snapshot_file (Path): Path to the snapshot file.
-      is_release_version (bool): Whether this checkout is a release version.
-      source_manifest (dict): A Python dictionary representing the source manifest.
+        Args:
+          path (Path): The Fuchsia checkout root.
+          snapshot_file (Path): Path to the snapshot file.
+          is_release_version (bool): Whether this checkout is a release version.
+          source_manifest (dict): A Python dictionary representing the source manifest.
 
-    Returns:
-      A CheckoutResults containing details of the checkout.
-    """
+        Returns:
+          A CheckoutResults containing details of the checkout.
+        """
 
         snapshot_contents = self.m.file.read_text("read snapshot", snapshot_file)
         # Always log snapshot contents (even if uploading to GCS) to help debug

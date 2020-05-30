@@ -149,7 +149,7 @@ class FuchsiaBuildResults(object):
     return self._gn_results.tool(name, cpu, os)
 
   def check_filesystem_sizes(self):
-    """Checks that filesystem sizes are less than the maximum allowed
+    """Checks that filesystem sizes are less than the maximum allowed.
 
     Raises:
       StepFailure if the size exceeds the maximum.
@@ -194,10 +194,10 @@ class FuchsiaBuildResults(object):
 
 
 class GNResults(object):
-  """GNResults is represents the result of a `gn gen` invocation in the fuchsia
-  build.
+  """GNResults is represents the result of a `gn gen` invocation in the fuchsia build.
 
-  It exposes the API of the build, which defines how one can invoke ninja.
+  It exposes the API of the build, which defines how one can invoke
+  ninja.
   """
   _COMPDB_FILENAME = 'compile_commands.json'
 
@@ -245,8 +245,8 @@ class GNResults(object):
 
   @property
   def canonical_zircon_ninja_targets(self):
-    """Returns the canonical zircon ninja targets (list(string)) that the
-    fuchsia build is informed of."""
+    """Returns the canonical zircon ninja targets (list(string)) that the fuchsia build
+    is informed of."""
     return self._canonical_zircon_ninja_targets
 
   @property
@@ -331,9 +331,7 @@ class GNResults(object):
     return self._zircon_generated_sources
 
   def tool(self, name, cpu='x64', os=None):
-    """Returns the path to the specified tool provided from the tool_paths
-    manifest.
-    """
+    """Returns the path to the specified tool provided from the tool_paths manifest."""
     os = os or self._api.platform.name
     if not self._tools:
       self._tools = {}
@@ -575,7 +573,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 pave,
                 sdk_id=None,
                 gcs_bucket=None):
-    """Builds Fuchsia from a Jiri checkout
+    """Builds Fuchsia from a Jiri checkout.
 
     Args:
       build_spec (fuchsia_pb2.Fuchsia.Build): The input build spec.
@@ -875,10 +873,11 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     def sorted_with_imports_first(arglist):
       """Sorts arguments while ensuring that imports come first.
 
-      The `--args` passed to gen are sorted for a deterministic ordering with
-      imports coming first, as otherwise they might blindly redefine variables
-      set or modified by other arguments). This will ease reviews, as a
-      re-ordering of build logic will yield the same GN invocation.
+      The `--args` passed to gen are sorted for a deterministic ordering
+      with imports coming first, as otherwise they might blindly
+      redefine variables set or modified by other arguments). This will
+      ease reviews, as a re-ordering of build logic will yield the same
+      GN invocation.
       """
       import_args, normal_args = [], []
       for arg in arglist:
@@ -1210,9 +1209,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
   def _upload_fileystem_sizes(self, build_results):
     """Uploads filesystem sizes to BigQuery.
 
-    The upload also includes metadata about this build so that the data can
-    be used to create a self-contained BigQuery table. See INTK-709 and
-    INTK-1153 for context.
+    The upload also includes metadata about this build so that the data
+    can be used to create a self-contained BigQuery table. See INTK-709
+    and INTK-1153 for context.
     """
     if not build_results.filesystem_sizes:
       return
@@ -1291,7 +1290,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     return result.retcode == 0
 
   def _upload_tracing_data(self, build_results, gcs_bucket, build_id):
-    """Uploads GN and ninja tracing results for this build to GCS"""
+    """Uploads GN and ninja tracing results for this build to GCS."""
     # Only upload if the bucket is specified.
     gn_data = self._extract_gn_tracing_data(build_results.checkout_root,
                                             'gn_trace')
@@ -1357,7 +1356,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                             checkout_root)
 
   def _trace2html(self, name, trace, html, checkout_root):
-    """Converts an about:tracing file to HTML using the trace2html tool"""
+    """Converts an about:tracing file to HTML using the trace2html tool."""
 
     # Catapult is imported in manifest/garnet, so we abort if it wasn't included
     # in this checkout.

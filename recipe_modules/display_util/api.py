@@ -14,19 +14,19 @@ class DisplayUtilApi(recipe_api.RecipeApi):
     def display_builds(self, step_name, builds, raise_on_failure=False):
         """Display build links and status for each input build.
 
-    Optionally raise on build failure(s).
+        Optionally raise on build failure(s).
 
-    Args:
-      step_name (str): Name of build group to display in step name.
-      builds (seq(buildbucket.v2.Build)): buildbucket Build objects. See
-        recipe_engine/buildbucket recipe module for more info.
-      raise_on_failure (bool): Raise InfraFailure or StepFailure on failure.
+        Args:
+          step_name (str): Name of build group to display in step name.
+          builds (seq(buildbucket.v2.Build)): buildbucket Build objects. See
+            recipe_engine/buildbucket recipe module for more info.
+          raise_on_failure (bool): Raise InfraFailure or StepFailure on failure.
 
-    Raises:
-      InfraFailure: One or more input builds had infra failure. Takes priority
-        over step failures.
-      StepFailure: One or more of input builds failed.
-    """
+        Raises:
+          InfraFailure: One or more input builds had infra failure. Takes priority
+            over step failures.
+          StepFailure: One or more of input builds failed.
+        """
         self._display(
             step_name=step_name,
             builds=builds,
@@ -37,21 +37,21 @@ class DisplayUtilApi(recipe_api.RecipeApi):
     def display_tasks(self, step_name, results, metadata, raise_on_failure=False):
         """Display task links and status for each input task.
 
-    Optionally raise on build failure(s).
+        Optionally raise on build failure(s).
 
-    Args:
-      step_name (str): Name of build group to display in step name.
-      results (seq(swarming.TaskResult)): swarming TaskResult objects. See
-        recipe_engine/swarming recipe module for more info.
-      metadata (seq(swarming.TaskMetadata)): swarming TaskMetadata objects. See
-        recipe_engine/swarming recipe module for more info.
-      raise_on_failure (bool): Raise InfraFailure or StepFailure on failure.
+        Args:
+          step_name (str): Name of build group to display in step name.
+          results (seq(swarming.TaskResult)): swarming TaskResult objects. See
+            recipe_engine/swarming recipe module for more info.
+          metadata (seq(swarming.TaskMetadata)): swarming TaskMetadata objects. See
+            recipe_engine/swarming recipe module for more info.
+          raise_on_failure (bool): Raise InfraFailure or StepFailure on failure.
 
-    Raises:
-      InfraFailure: One or more input builds had infra failure. Takes priority
-        over step failures.
-      StepFailure: One or more of input builds failed.
-    """
+        Raises:
+          InfraFailure: One or more input builds had infra failure. Takes priority
+            over step failures.
+          StepFailure: One or more of input builds failed.
+        """
         self._display(
             step_name=step_name,
             builds=results,
@@ -63,11 +63,11 @@ class DisplayUtilApi(recipe_api.RecipeApi):
     def _process_build(self, result, infra_failed_builders, failed_builders):
         """Process a single buildbucket.v2.Build.
 
-    Args:
-      result (buildbucket.v2.Build): A buildbucket Build object.
-      infra_failed_builders (List(str)): A list of the builder names with infra failures.
-      failed_builders (List(str)): A list of the builder names with failures.
-    """
+        Args:
+          result (buildbucket.v2.Build): A buildbucket Build object.
+          infra_failed_builders (List(str)): A list of the builder names with infra failures.
+          failed_builders (List(str)): A list of the builder names with failures.
+        """
         with self.m.step.nest(result.builder.builder) as display_step:
             step_links = display_step.presentation.links
             step_links[str(result.id)] = self.m.buildbucket.build_url(
@@ -88,12 +88,12 @@ class DisplayUtilApi(recipe_api.RecipeApi):
     def _process_task(self, result, infra_failed_builders, failed_builders, links):
         """Process a single swarming.TaskResult.
 
-    Args:
-      result (swarming.TaskResult): A swarming TaskResult object.
-      infra_failed_builders (List(str)): A list of the builder names with infra failures.
-      failed_builders (List(str)): A list of the builder names with failures.
-      links (Dict): A dictionary with the task links as values and the task id as keys.
-    """
+        Args:
+          result (swarming.TaskResult): A swarming TaskResult object.
+          infra_failed_builders (List(str)): A list of the builder names with infra failures.
+          failed_builders (List(str)): A list of the builder names with failures.
+          links (Dict): A dictionary with the task links as values and the task id as keys.
+        """
         with self.m.step.nest(result.name) as display_step:
             step_links = display_step.presentation.links
             step_links[str(result.id)] = links[result.id]
@@ -114,22 +114,22 @@ class DisplayUtilApi(recipe_api.RecipeApi):
     ):
         """Display build links and status for each input build.
 
-    Optionally raise on build failure(s).
+        Optionally raise on build failure(s).
 
-    Args:
-      step_name (str): Name of build group to display in step name.
-      builds (seq(buildbucket.v2.Build) or seq(swarming.TaskResult)): buildbucket Build or swarming TaskResult objects. See
-        recipe_engine/buildbucket or recipe_engine/swarming recipe module for more info.
-      process_func (Runnable): A function to process a build or task result object.
-      raise_on_failure (bool): Raise InfraFailure or StepFailure on failure.
-      metadata (seq(swarming.TaskMetadata)): swarming TaskMetadata objects. See
-        recipe_engine/swarming recipe module for more info.
+        Args:
+          step_name (str): Name of build group to display in step name.
+          builds (seq(buildbucket.v2.Build) or seq(swarming.TaskResult)): buildbucket Build or swarming TaskResult objects. See
+            recipe_engine/buildbucket or recipe_engine/swarming recipe module for more info.
+          process_func (Runnable): A function to process a build or task result object.
+          raise_on_failure (bool): Raise InfraFailure or StepFailure on failure.
+          metadata (seq(swarming.TaskMetadata)): swarming TaskMetadata objects. See
+            recipe_engine/swarming recipe module for more info.
 
-    Raises:
-      InfraFailure: One or more input builds had infra failure. Takes priority
-        over step failures.
-      StepFailure: One or more of input builds failed.
-    """
+        Raises:
+          InfraFailure: One or more input builds had infra failure. Takes priority
+            over step failures.
+          StepFailure: One or more of input builds failed.
+        """
         infra_failed_builders = []
         failed_builders = []
         # Create per-build display steps.

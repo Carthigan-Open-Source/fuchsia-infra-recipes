@@ -1,10 +1,11 @@
 # Copyright 2020 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
-"""The `windws_sdk` module provides safe functions to access a semi-hermetic
-Windows SDK installation.
+"""The `windws_sdk` module provides safe functions to access a semi-hermetic Windows SDK
+installation.
 
-Available only to Google-run bots."""
+Available only to Google-run bots.
+"""
 
 from contextlib import contextmanager
 
@@ -30,11 +31,11 @@ class WindowsSDKApi(recipe_api.RecipeApi):
     def __call__(self):
         """Setups the Windows SDK environment.
 
-    This call is a no-op on non-Windows platforms.
+        This call is a no-op on non-Windows platforms.
 
-    Raises:
-        StepFailure or InfraFailure.
-    """
+        Raises:
+            StepFailure or InfraFailure.
+        """
         if not self.m.platform.is_win:
             yield
             return
@@ -57,8 +58,8 @@ class WindowsSDKApi(recipe_api.RecipeApi):
     def _ensure_sdk(self):
         """Ensures the Windows SDK CIPD package is installed.
 
-    Returns the directory where the SDK package has been installed.
-    """
+        Returns the directory where the SDK package has been installed.
+        """
         sdk_dir = self.m.path["cache"].join("windows_sdk")
         pkgs = self.m.cipd.EnsureFile()
         pkgs.add_package(self._cipd_package, self._cipd_version)
@@ -68,11 +69,11 @@ class WindowsSDKApi(recipe_api.RecipeApi):
     def _sdk_env(self, sdk_dir):
         """Constructs the environment for the SDK.
 
-    Returns environment and environment prefixes.
+        Returns environment and environment prefixes.
 
-    Args:
-      sdk_dir (path): Path to a directory containing the SDK.
-    """
+        Args:
+          sdk_dir (path): Path to a directory containing the SDK.
+        """
         env = {}
         env_prefixes = {}
 

@@ -43,27 +43,27 @@ class SpecApi(recipe_api.RecipeApi):
     ):
         """Loads a spec message from the given Buildbucket build input.
 
-    If the build input is for a gitiles commit, the Gitiles host, project,
-    and ref are inferred from the build input and the spec is fetched from
-    Gitiles.
+        If the build input is for a gitiles commit, the Gitiles host, project,
+        and ref are inferred from the build input and the spec is fetched from
+        Gitiles.
 
-    If the build input is for a gerrit change, the project is rebased on top
-    of the parent gitiles_commit in build.
+        If the build input is for a gerrit change, the project is rebased on top
+        of the parent gitiles_commit in build.
 
-    Args:
-      spec_remote (string): URL of the specs git repository.
-      spec_dir (string): The directory within spec_remote containing specs.
-        Specifically we'll look for the spec in
-        "<spec_dir>/<project>/specs/<bucket>/<builder>.textproto".
-      spec_revision (string or None): The git revision to fetch the spec from.
+        Args:
+          spec_remote (string): URL of the specs git repository.
+          spec_dir (string): The directory within spec_remote containing specs.
+            Specifically we'll look for the spec in
+            "<spec_dir>/<project>/specs/<bucket>/<builder>.textproto".
+          spec_revision (string or None): The git revision to fetch the spec from.
 
-    Returns:
-      spec (Type), rev (string): The parsed proto API spec and its revision.
+        Returns:
+          spec (Type), rev (string): The parsed proto API spec and its revision.
 
-    Raises:
-      NotFoundError if the spec file could not be located.
-      ParseError if the proto fails to parse into the given Type.
-    """
+        Raises:
+          NotFoundError if the spec file could not be located.
+          ParseError if the proto fails to parse into the given Type.
+        """
         build = self.m.buildbucket.build
         with self.m.context(infra_steps=True):
             self._ensure_build_init()

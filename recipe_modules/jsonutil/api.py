@@ -13,16 +13,16 @@ class JsonUtilApi(recipe_api.RecipeApi):
     def permissive_loads(self, text):
         """Extracts JSON from supplied text.
 
-    The parsing is somewhat more permissive than the actual JSON spec; for
-    example, commas are allowed after the last elements of arrays and
-    objects.
+        The parsing is somewhat more permissive than the actual JSON spec; for
+        example, commas are allowed after the last elements of arrays and
+        objects.
 
-    Args:
-      text (str): Text containing a JSON string.
+        Args:
+          text (str): Text containing a JSON string.
 
-    Returns:
-      A JSON object representing the extracted JSON string from the text.
-    """
+        Returns:
+          A JSON object representing the extracted JSON string from the text.
+        """
         # Strip any comma after the last element of an object or array.
         text = re.sub(r",(?=\s*[}\]])", "", text)
         try:

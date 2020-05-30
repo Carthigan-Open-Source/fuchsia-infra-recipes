@@ -40,21 +40,21 @@ class UploadApi(recipe_api.RecipeApi):
     def file_to_gcs(self, source, bucket, subpath, namespace=None, metadata=None):
         """Uploads a file to GCS under a subpath specific to the given build.
 
-    Will upload the file to:
-    gs://fuchsia-infra/<bucket>/<build id>/<subpath or basename of file>
+        Will upload the file to:
+        gs://fuchsia-infra/<bucket>/<build id>/<subpath or basename of file>
 
-    Args:
-      path (Path): A path to the file to upload.
-      bucket (str): The name of the GCS bucket to upload to.
-      subpath (str): The end of the destination path within the
-        build-specific subdirectory.
-      namespace (str or None): A unique ID for this build. Defaults to the current
-        build ID or led run ID.
-      metadata (dict): A dictionary of metatadata values to upload along with
-        the file.
-    Returns:
-      The upload step.
-    """
+        Args:
+          path (Path): A path to the file to upload.
+          bucket (str): The name of the GCS bucket to upload to.
+          subpath (str): The end of the destination path within the
+            build-specific subdirectory.
+          namespace (str or None): A unique ID for this build. Defaults to the current
+            build ID or led run ID.
+          metadata (dict): A dictionary of metatadata values to upload along with
+            the file.
+        Returns:
+          The upload step.
+        """
         return self.m.gsutil.upload(
             bucket=bucket,
             src=source,
@@ -67,22 +67,22 @@ class UploadApi(recipe_api.RecipeApi):
     def directory_to_gcs(self, source, bucket, subpath, namespace=None):
         """Uploads a directory to GCS under a subpath specific to the given build.
 
-    Will upload the directory to:
-    gs://fuchsia-infra/<bucket>/<build id>/<subpath>
+        Will upload the directory to:
+        gs://fuchsia-infra/<bucket>/<build id>/<subpath>
 
-    This operation preserves directory structure. It is also idempotent,
-    because it uses `gsutil rsync` as opposed to `gsutil cp`.
+        This operation preserves directory structure. It is also idempotent,
+        because it uses `gsutil rsync` as opposed to `gsutil cp`.
 
-    Args:
-      path (Path): A path to the file to upload.
-      bucket (str): The name of the GCS bucket to upload to.
-      subpath (str): The end of the destination path within the
-        build-specific subdirectory.
-      namespace (str or None): A unique ID for this build. Defaults to the current
-        build ID or led run ID.
-    Returns:
-      The upload step.
-    """
+        Args:
+          path (Path): A path to the file to upload.
+          bucket (str): The name of the GCS bucket to upload to.
+          subpath (str): The end of the destination path within the
+            build-specific subdirectory.
+          namespace (str or None): A unique ID for this build. Defaults to the current
+            build ID or led run ID.
+        Returns:
+          The upload step.
+        """
         return self.m.gsutil.rsync(
             bucket=bucket,
             src=source,
@@ -100,13 +100,13 @@ class UploadApi(recipe_api.RecipeApi):
     def test_outputs_to_catapult(self, output_dir):
         """Uploads test outputs to Catapult from a specified directory.
 
-    Uploads only Catapult HistogramSet JSON files with the expected catapult
-    extension.
+        Uploads only Catapult HistogramSet JSON files with the expected catapult
+        extension.
 
-    Args:
-      output_dir (Path): A directory containing catapult files produced by
-        the tests.
-    """
+        Args:
+          output_dir (Path): A directory containing catapult files produced by
+            the tests.
+        """
         for filepath in self.m.file.glob_paths(
             "locate catapult files",
             output_dir,
@@ -133,23 +133,23 @@ class UploadApi(recipe_api.RecipeApi):
     ):
         """Creates and uploads a CIPD package containing the tool at pkg_dir.
 
-    The tool is published to CIPD under the path pkg_name.
+        The tool is published to CIPD under the path pkg_name.
 
-    Args:
-      pkg_name (basestr): The CIPD package to publish to.
-      pkg_root (Path): The absolute path to the parent directory of the package.
-      pkg_paths (list(UploadPath)): A list of UploadPath objects which specify
-        the paths to directories or files to upload.
-      search_tag (dict): The tag to search for the CIPD pin with. This should
-        contain one element and be either `git_revision` or `version`.
-      repository (str or None): The git repository where code for the package
-        lives.
-      install_mode (str or None): The install mode for the package.
-      refs (str): Refs to set on the package.
-      extra_tags (dict or None): Extra tags to add to the package.
-    Returns:
-      The CIPDApi.Pin instance_id.
-    """
+        Args:
+          pkg_name (basestr): The CIPD package to publish to.
+          pkg_root (Path): The absolute path to the parent directory of the package.
+          pkg_paths (list(UploadPath)): A list of UploadPath objects which specify
+            the paths to directories or files to upload.
+          search_tag (dict): The tag to search for the CIPD pin with. This should
+            contain one element and be either `git_revision` or `version`.
+          repository (str or None): The git repository where code for the package
+            lives.
+          install_mode (str or None): The install mode for the package.
+          refs (str): Refs to set on the package.
+          extra_tags (dict or None): Extra tags to add to the package.
+        Returns:
+          The CIPDApi.Pin instance_id.
+        """
         pkg_def = self.m.cipd.PackageDefinition(
             package_name=str(pkg_name), package_root=pkg_root, install_mode=install_mode
         )
@@ -200,8 +200,7 @@ class UploadApi(recipe_api.RecipeApi):
 
     def upload_isolated(self, staging_dir, upload_paths=None):
         """Returns the hash of the isolated tree created from the provided
-    staging_dir.
-    """
+        staging_dir."""
         isolated = self.m.isolated.isolated(staging_dir)
         upload_paths = upload_paths or [DirectoryPath(staging_dir)]
         for path in upload_paths:

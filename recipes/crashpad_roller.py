@@ -66,14 +66,14 @@ TEST_DEPS_DATA_TEMPLATE = """\
 def extract_revision_from_deps(api, deps_path, dep_name):
     """Extracts the dependency version from Crashpad's DEPS file.
 
-  Args:
-    api (RecipeApi): Recipe API object.
-    deps_path (Path): A path to a DEPS file.
-    dep_name (str): The name of a dependency to extract from the DEPS file.
+    Args:
+      api (RecipeApi): Recipe API object.
+      deps_path (Path): A path to a DEPS file.
+      dep_name (str): The name of a dependency to extract from the DEPS file.
 
-  Returns:
-    A String containing the revision.
-  """
+    Returns:
+      A String containing the revision.
+    """
     dep_id = "crashpad/third_party/%s/%s" % (dep_name, dep_name)
     contents = api.file.read_text(
         name="read DEPS file for %s" % dep_name,
@@ -89,16 +89,16 @@ def extract_revision_from_deps(api, deps_path, dep_name):
 def update_crashpad_deps(api, crashpad_revision, manifest):
     """Update manifest for all Crashpad dependencies.
 
-  Args:
-    api (RecipeApi): Recipe API object.
-    crashpad_revision (str): SHA-1 hash representing the Crashpad revision
-      to roll dependencies to.
-    manifest (str): Path to the manifest to edit relative to project.
+    Args:
+      api (RecipeApi): Recipe API object.
+      crashpad_revision (str): SHA-1 hash representing the Crashpad revision
+        to roll dependencies to.
+      manifest (str): Path to the manifest to edit relative to project.
 
-  Returns:
-    A dictionary mapping of updated dependencies to their corresponding
-    update logs.
-  """
+    Returns:
+      A dictionary mapping of updated dependencies to their corresponding
+      update logs.
+    """
     updated_deps = OrderedDict()
     with api.step.nest("crashpad"):
         api.auto_roller.update_manifest_project(

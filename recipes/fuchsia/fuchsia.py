@@ -275,7 +275,7 @@ def collect_test_orchestration_inputs(api, build_props, without_cl):
 
     Raises:
       A StepFailure if the required property is not found.
-  """
+    """
     prop_name = api.build.TestOrchestrationInputs.property_name(without_cl)
     orchestration_inputs_hash = build_props.get(prop_name)
     if not orchestration_inputs_hash:

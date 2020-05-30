@@ -126,12 +126,13 @@ def get_region_for_cluster(api, goma_config_dir, cluster):
 
 def gen_configmap_memorystore(api, config_dir, cluster_project, cluster):
     """Generate the content of memorystore yaml file for a goma k8s cluster.
-  This function mocks the behavior of 'gen-configmap-memorystore.sh' from
-  'cloudbuild/k8s'.
 
-  Args:
-    * cluster (str) - The name of the k8s cluster.
-  """
+    This function mocks the behavior of 'gen-configmap-memorystore.sh' from
+    'cloudbuild/k8s'.
+
+    Args:
+      * cluster (str) - The name of the k8s cluster.
+    """
     region = get_region_for_cluster(api, config_dir, cluster)
 
     if region == "":
@@ -180,14 +181,15 @@ data:
 
 def patch_yaml(api, input_yaml, patch_file, test_data=""):
     """Patch a k8s yaml configuration file using kubectl patch.
-  This function mocks the behavior of 'apply_patch' from
-  'cloudbuild/k8s/config.sh'.
 
-  Args:
-    * input_yaml (Path) - The path to the yaml that needs to be patched.
-    * patch_file (Path) - The path to the patch file.
-    * test_data (string) - The test data content of a patch file.
-  """
+    This function mocks the behavior of 'apply_patch' from
+    'cloudbuild/k8s/config.sh'.
+
+    Args:
+      * input_yaml (Path) - The path to the yaml that needs to be patched.
+      * patch_file (Path) - The path to the patch file.
+      * test_data (string) - The test data content of a patch file.
+    """
     ptype = str(patch_file)[str(patch_file).rfind(".") + 1 :]
     patch_data = api.file.read_text(
         "read patch %s" % patch_file, patch_file, test_data=test_data
@@ -209,15 +211,14 @@ def patch_yaml(api, input_yaml, patch_file, test_data=""):
 
 
 def template_to_output(api, template_file, templates_root, yaml_root):
-    """Generate the file name of generated k8s configuration yaml from a
-  template.
+    """Generate the file name of generated k8s configuration yaml from a template.
 
-  Args:
-    * template_file (Path) - The path to the template file.
-    * templates_root (Path) - The path to the root directory of the templates.
-    * yaml_root (Path) - The path to the root directory that holds generated
-                         k8s configuration yamls.
-  """
+    Args:
+      * template_file (Path) - The path to the template file.
+      * templates_root (Path) - The path to the root directory of the templates.
+      * yaml_root (Path) - The path to the root directory that holds generated
+                           k8s configuration yamls.
+    """
     template_file_rel = api.path.relpath(str(template_file), str(templates_root))
     target_file = api.path.join(str(yaml_root), template_file_rel)
     if target_file.endswith(".in"):
@@ -244,25 +245,26 @@ def generate_k8s_yaml_from_template(
     test_data="",
 ):
     """Generate k8s yaml configuration files from templates.
-  This function mocks the behavior of 'fix.sh' in 'cloudbuild/k8s'.
 
-  Args:
-    * input_yaml (Path) - The path to the template file.
-    * output_yaml (Path) - The path to the generated yaml file.
-    * project_id (str) - The project id of the gcloud project hosting k8s
-                         clusters.
-    * cluster (str) - The name of the k8s cluster.
-    * container_project (str) - The project id of the gcloud project
-                                hosting goma docker images.
-    * rbe_instance_prefix (str) - The instance prefix for RBE workers.
-    * cmd_files_bucket (str) - The GCS bucket name for Goma config files.
-    * toolchain_config_bucket (str) - The GCS bucket of Goma toolchain config.
-    * cache_bucket_prefix (str) - The GCS bucket name for toolchain caches.
-    * imagetag (str) - The container tag name for Goma GCP images.
-    * opt_pre_shared_cert (str) - The optional path to pre shared SSL certs.
-    * tag (str) - The time stamp tag.
-    * test_data (str) - Test data for template.
-  """
+    This function mocks the behavior of 'fix.sh' in 'cloudbuild/k8s'.
+
+    Args:
+      * input_yaml (Path) - The path to the template file.
+      * output_yaml (Path) - The path to the generated yaml file.
+      * project_id (str) - The project id of the gcloud project hosting k8s
+                           clusters.
+      * cluster (str) - The name of the k8s cluster.
+      * container_project (str) - The project id of the gcloud project
+                                  hosting goma docker images.
+      * rbe_instance_prefix (str) - The instance prefix for RBE workers.
+      * cmd_files_bucket (str) - The GCS bucket name for Goma config files.
+      * toolchain_config_bucket (str) - The GCS bucket of Goma toolchain config.
+      * cache_bucket_prefix (str) - The GCS bucket name for toolchain caches.
+      * imagetag (str) - The container tag name for Goma GCP images.
+      * opt_pre_shared_cert (str) - The optional path to pre shared SSL certs.
+      * tag (str) - The time stamp tag.
+      * test_data (str) - Test data for template.
+    """
     replace_dict = {
         "PROJECT_ID": cluster_project,
         "CLUSTER": cluster,
@@ -330,21 +332,21 @@ def generate_k8s_yaml_from_template_on_directory(
 ):
     """Generate the k8s configuration yamls from a template directory.
 
-  Args:
-    * api (RecipeApi) - The RecipeApi object.
-    * templates_root (Path) - The path to the root directory of the templates.
-    * k8s_config_root (Path) - The path to the root directory that holds generated
-                               k8s configuration yamls.
-    * project_id (str) - The project id of the gcloud project hosting k8s
-                         clusters.
-    * cluster (str) - The name of the k8s cluster.
-    * rbe_instance_prefix (str) - The instance prefix for RBE workers.
-    * cmd_files_bucket (str) - The GCS bucket name for Goma config files.
-    * toolchain_config_bucket (str) - The GCS bucket of Goma toolchain config.
-    * imagetag (str) - The container tag name for Goma GCP images.
-    * cache_bucket_prefix (str) - The GCS bucket name for toolchain caches.
-    * tag (str) - The time stamp tag.
-  """
+    Args:
+      * api (RecipeApi) - The RecipeApi object.
+      * templates_root (Path) - The path to the root directory of the templates.
+      * k8s_config_root (Path) - The path to the root directory that holds generated
+                                 k8s configuration yamls.
+      * project_id (str) - The project id of the gcloud project hosting k8s
+                           clusters.
+      * cluster (str) - The name of the k8s cluster.
+      * rbe_instance_prefix (str) - The instance prefix for RBE workers.
+      * cmd_files_bucket (str) - The GCS bucket name for Goma config files.
+      * toolchain_config_bucket (str) - The GCS bucket of Goma toolchain config.
+      * imagetag (str) - The container tag name for Goma GCP images.
+      * cache_bucket_prefix (str) - The GCS bucket name for toolchain caches.
+      * tag (str) - The time stamp tag.
+    """
     with api.step.nest("generate yaml from template directory %s" % templates_root):
         for item in api.file.glob_paths(
             "glob template dir %s" % str(templates_root),
@@ -386,19 +388,20 @@ def config_cluster(
     api, config_dir, cluster_project, toolchain_project, cluster, tag, timestamp
 ):
     """Generate Goma k8s cluster configurations.
-  This function mocks the behaviors of `./build.sh k8s config $CLUSTER`.
-  It only supports Goma GCP with RBE.
 
-  Args:
-    * api (RecipeApi) - The RecipeApi object.
-    * cluster_project (str) - The project id of the gcloud project hosting k8s
-                              clusters.
-    * toolchain_project (str) - The project id of the gcloud project hosting
-                                goma toolchain images.
-    * cluster (str) - The name of the cluster.
-    * imagetag (str) - The container tag name for Goma GCP images.
-    * timestamp (str) - The timestamp tag.
-  """
+    This function mocks the behaviors of `./build.sh k8s config $CLUSTER`. It
+    only supports Goma GCP with RBE.
+
+    Args:
+      * api (RecipeApi) - The RecipeApi object.
+      * cluster_project (str) - The project id of the gcloud project hosting k8s
+                                clusters.
+      * toolchain_project (str) - The project id of the gcloud project hosting
+                                  goma toolchain images.
+      * cluster (str) - The name of the cluster.
+      * imagetag (str) - The container tag name for Goma GCP images.
+      * timestamp (str) - The timestamp tag.
+    """
     rbe_instance_prefix = "projects/%s/instances" % cluster_project
     cmd_files_bucket = "%s-files" % toolchain_project
     toolchain_config_bucket = "%s-toolchain-config" % toolchain_project

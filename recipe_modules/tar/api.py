@@ -38,10 +38,10 @@ class TarApi(recipe_api.RecipeApi):
     def create(self, path, compression=None):
         """Returns TarArchive object that can be used to compress a set of files.
 
-    Args:
-      path: path of the archive file to be created.
-      compression: str, one of COMPRESSION_OPTS or None to disable compression.
-    """
+        Args:
+          path: path of the archive file to be created.
+          compression: str, one of COMPRESSION_OPTS or None to disable compression.
+        """
         assert not compression or compression in TarApi.COMPRESSION_OPTS, (
             "compression must be one of %s",
             TarApi.COMPRESSION_OPTS,
@@ -51,12 +51,12 @@ class TarApi(recipe_api.RecipeApi):
     def extract(self, step_name, path, directory=None, strip_components=None):
         """Uncompress |archive| file.
 
-    Args:
-      step_name: name of the step.
-      path: absolute path to archive file.
-      directory: directory to extract the archive in.
-      strip_components: strip number of leading components from file names.
-    """
+        Args:
+          step_name: name of the step.
+          path: absolute path to archive file.
+          directory: directory to extract the archive in.
+          strip_components: strip number of leading components from file names.
+        """
         # We use long-form options whenever possible, but for options with
         # arguments, we have to use the short form. The recipe engine tests require
         # objects which might be placeholders (in this case |path|) to be their own
@@ -92,11 +92,11 @@ class TarArchive(object):
     def add(self, path, directory=None):
         """Stages single file to be added to the package.
 
-    Args:
-      path: absolute path to a file, should be a child of |directory|.
-      directory: ancestor directory of |path|. The name of the file
-          inside the archive will not include |directory|. Defaults to $CWD.
-    """
+        Args:
+          path: absolute path to a file, should be a child of |directory|.
+          directory: ancestor directory of |path|. The name of the file
+              inside the archive will not include |directory|. Defaults to $CWD.
+        """
         if not directory:
             directory = self._module.m.context.cwd
         assert directory.is_parent_of(path), (

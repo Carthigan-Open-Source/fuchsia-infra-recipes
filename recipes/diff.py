@@ -1,9 +1,7 @@
 # Copyright 2019 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
-"""
-Recipe to take a jiri diff of two jiri project revisions.
-"""
+"""Recipe to take a jiri diff of two jiri project revisions."""
 
 from recipe_engine.recipe_api import Property
 

@@ -3,8 +3,8 @@
 # found in the LICENSE file.
 """Recipe for building and testing cobalt-registry.
 
-Uses Cobalt's cobaltb.py script to build the config_parser tool,
-then runs it on Cobalt's `config` repo.
+Uses Cobalt's cobaltb.py script to build the config_parser tool, then
+runs it on Cobalt's `config` repo.
 """
 
 from recipe_engine.recipe_api import Property

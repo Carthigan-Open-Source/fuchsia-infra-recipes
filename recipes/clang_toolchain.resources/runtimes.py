@@ -1,7 +1,7 @@
 # Copyright 2019 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
-"""Script to emit runtimes.json for Clang toolchain"""
+"""Script to emit runtimes.json for Clang toolchain."""
 
 import argparse
 import collections

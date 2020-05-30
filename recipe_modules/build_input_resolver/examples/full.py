@@ -23,7 +23,7 @@ PROPERTIES = {
 
 
 class TestBed(object):
-    """A Helper class for unit testing BuildInputApi methods"""
+    """A Helper class for unit testing BuildInputApi methods."""
 
     def __init__(self):
         self._expected_output = {}
@@ -38,17 +38,17 @@ class TestBed(object):
         status="success",
         branch=None,
     ):
-        """Registers a test case
+        """Registers a test case.
 
-    Args:
-      name (string): The name of the test.
-      buildbucket_build: The input build.
-      expected_output: The expected resolved Buildbucket build input.
-      gitiles_refs (List(string)): A list with two elements: The first is a ref
-        in gitiles, the second is that ref's resolved HEAD revision. Used as a
-        mock when fetching from gitiles.
-      branch: The gerrit branch the CL should pretend to be part of.
-    """
+        Args:
+          name (string): The name of the test.
+          buildbucket_build: The input build.
+          expected_output: The expected resolved Buildbucket build input.
+          gitiles_refs (List(string)): A list with two elements: The first is a ref
+            in gitiles, the second is that ref's resolved HEAD revision. Used as a
+            mock when fetching from gitiles.
+          branch: The gerrit branch the CL should pretend to be part of.
+        """
         self._expected_output[name] = expected_output
         ret = api.status_check.test(name, status=status) + api.properties(test=name)
         if branch:
@@ -59,7 +59,7 @@ class TestBed(object):
         return ret
 
     def run(self, api, name):
-        """Executes the test with the given name with its registered inputs"""
+        """Executes the test with the given name with its registered inputs."""
         expected = self._expected_output[name]
         api.build_input_resolver.resolve(
             default_project_url="https://fuchsia.googlesource.com/fuchsia",
@@ -73,7 +73,7 @@ class TestBed(object):
         ), diff_message
 
     def _diff_message(self, expected, actual):
-        """Produces a string diff of expected and actual"""
+        """Produces a string diff of expected and actual."""
 
         def _str(build_input):
             gerrit_change = ""

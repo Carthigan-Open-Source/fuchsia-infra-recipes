@@ -18,9 +18,9 @@ CANDIDATE_PATTERN = r"[1-9][0-9]{0,9}"
 def int_match(pattern):
     """Constructs an attrs validator asserting that an int matches the pattern.
 
-  Conforms to the attrs validator API, raising an exception if the given
-  value does not match the validator's pattern.
-  """
+    Conforms to the attrs validator API, raising an exception if the
+    given value does not match the validator's pattern.
+    """
     regex = re.compile(r"^%s$" % pattern)
 
     def validator(_, attribute, value):
@@ -36,14 +36,13 @@ def int_match(pattern):
 
 @attr.s(eq=True, order=True)  # Set up __eq__() and __lt__() based on attribs.
 class ReleaseVersion(object):
-    """
-  Representation of a release version, versioned by major number > date >
-  release number > candidate number.
+    """Representation of a release version, versioned by major number > date > release
+    number > candidate number.
 
-  ReleaseVersions are guaranteed to be valid release versions.
-  An AssertionError will be raised if an invalid release version would be
-  created upon initialization or modification.
-  """
+    ReleaseVersions are guaranteed to be valid release versions. An
+    AssertionError will be raised if an invalid release version would be
+    created upon initialization or modification.
+    """
 
     # Note that the order of the attrib declarations is also the order in which
     # they are compared when doing less-than/greater-than comparisons. So it's
@@ -74,8 +73,8 @@ class ReleaseVersion(object):
     ):
         """Create a release version regexp.
 
-    Default values can be overridden to restrict regexp matching.
-    """
+        Default values can be overridden to restrict regexp matching.
+        """
         return cls._TEMPLATE.replace(".", "\.").format(
             major="(?P<major>%s)" % major,
             date="(?P<date>%s)" % date,
@@ -97,10 +96,8 @@ class ReleaseVersion(object):
 
 
 class ReleaseApi(recipe_api.RecipeApi):
-    """
-  The release module provides utilities for release commit and version
-  generation on a git repository.
-  """
+    """The release module provides utilities for release commit and version generation
+    on a git repository."""
 
     _COMMIT_MESSAGE_PREFIX = "[release]"
     _REVISION_LENGTH = 10
@@ -109,38 +106,37 @@ class ReleaseApi(recipe_api.RecipeApi):
     _MAJOR_NUMBER = 0
 
     def get_initial_release_version(self, date):
+        """Format an initial release version.
+
+        An initial release version only depends on the input date.
+
+        Args:
+          date (str): Release date as YYYYMMDD.
+
+        Returns:
+          ReleaseVersion: Initial release version.
         """
-    Format an initial release version. An initial release version only
-    depends on the input date.
-
-    Args:
-      date (str): Release date as YYYYMMDD.
-
-    Returns:
-      ReleaseVersion: Initial release version.
-    """
         return ReleaseVersion(
             major=self._MAJOR_NUMBER, date=date, release=0, candidate=1
         )
 
     def get_next_release_version(self, ref, date, repo_path):
+        """Get next release version for a ref and date.
+
+        If there is a release version reachable on ref for the input date, the
+        next release version is the max existing release version reachable on ref
+        with its release number incremented by 1, and candidate number reset to 1.
+        Otherwise, the next release version is an initial release version for
+        the input date.
+
+        Args:
+          ref (str): Target git ref.
+          date (str): Release date as YYYYMMDD.
+          repo_path (Path): Local git repository to query release versions.
+
+        Returns:
+          ReleaseVersion: Next release version.
         """
-    Get next release version for a ref and date.
-
-    If there is a release version reachable on ref for the input date, the
-    next release version is the max existing release version reachable on ref
-    with its release number incremented by 1, and candidate number reset to 1.
-    Otherwise, the next release version is an initial release version for
-    the input date.
-
-    Args:
-      ref (str): Target git ref.
-      date (str): Release date as YYYYMMDD.
-      repo_path (Path): Local git repository to query release versions.
-
-    Returns:
-      ReleaseVersion: Next release version.
-    """
         release_versions = self.get_release_versions(
             ref=ref, date=date, repo_path=repo_path
         )
@@ -154,25 +150,24 @@ class ReleaseApi(recipe_api.RecipeApi):
         return release_version
 
     def get_next_candidate_version(self, ref, repo_path, add_track=False):
+        """Get next candidate version for a ref.
+
+        The next candidate version is the maximum release version reachable on ref
+        with its candidate version incremented by 1. Note that a candidate cannot
+        be created on a revision without at least one existing release version in
+        the ref's history.
+
+        Args:
+          ref (str): Target git ref.
+          repo_path (Path): Local git repository to query release versions.
+          add_track (bool): Whether to start a new track.
+
+        Returns:
+          ReleaseVersion: Next candidate version.
+
+        Raises:
+          StepFailure: No release versions found in ref's history.
         """
-    Get next candidate version for a ref.
-
-    The next candidate version is the maximum release version reachable on ref
-    with its candidate version incremented by 1. Note that a candidate cannot
-    be created on a revision without at least one existing release version in
-    the ref's history.
-
-    Args:
-      ref (str): Target git ref.
-      repo_path (Path): Local git repository to query release versions.
-      add_track (bool): Whether to start a new track.
-
-    Returns:
-      ReleaseVersion: Next candidate version.
-
-    Raises:
-      StepFailure: No release versions found in ref's history.
-    """
         release_versions = self.get_release_versions(ref=ref, repo_path=repo_path)
         # There must be existing release versions in ref's history.
         if not release_versions:
@@ -187,17 +182,16 @@ class ReleaseApi(recipe_api.RecipeApi):
         return release_version
 
     def get_release_versions(self, ref, repo_path, date=DATE_PATTERN):
+        """Get release versions for a ref and date.
+
+        Args:
+          ref (str): Target git ref.
+          date (str): Release date as YYYYMMDD. Accepts pattern.
+          repo_path (Path): Local git repository to query release versions.
+
+        Returns:
+          list<ReleaseVersion>: Matching release versions.
         """
-    Get release versions for a ref and date.
-
-    Args:
-      ref (str): Target git ref.
-      date (str): Release date as YYYYMMDD. Accepts pattern.
-      repo_path (Path): Local git repository to query release versions.
-
-    Returns:
-      list<ReleaseVersion>: Matching release versions.
-    """
         with self.m.step.nest("get release versions on {ref}".format(ref=ref)):
             with self.m.context(cwd=repo_path):
                 tags = self.m.git(
@@ -214,17 +208,16 @@ class ReleaseApi(recipe_api.RecipeApi):
             ]
 
     def ref_to_release_version(self, ref, repo_path):
+        """Convert a ref to a release version.
+
+        Args:
+          ref (str): Target git ref.
+          repo_path (Path): Local git repository to describe ref in.
+
+        Raises:
+          StepFailure: input ref is not a git tag, or it is a tag but not a
+            valid release version.
         """
-    Convert a ref to a release version.
-
-    Args:
-      ref (str): Target git ref.
-      repo_path (Path): Local git repository to describe ref in.
-
-    Raises:
-      StepFailure: input ref is not a git tag, or it is a tag but not a
-        valid release version.
-    """
         with self.m.context(cwd=repo_path):
             tag = self.m.git.describe(commit=ref, expected_num=1)[0]
         try:
@@ -234,13 +227,12 @@ class ReleaseApi(recipe_api.RecipeApi):
         return release_version
 
     def shorten_revision(self, revision):
+        """Shorten a revision.
+
+        Args:
+          revision (str): A git revision SHA1.
+
+        Returns:
+          str: Shortened revision.
         """
-    Shorten a revision.
-
-    Args:
-      revision (str): A git revision SHA1.
-
-    Returns:
-      str: Shortened revision.
-    """
         return revision[: ReleaseApi._REVISION_LENGTH]

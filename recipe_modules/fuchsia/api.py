@@ -14,11 +14,11 @@ class FuchsiaApi(recipe_api.RecipeApi):
     def setup_with_spec(self, spec_remote, spec_revision=None):
         """Runs the steps required before checking out Fuchsia code from a spec.
 
-    These steps include resolving the build input gitiles commit and loading
-    the specified spec.
+        These steps include resolving the build input gitiles commit and loading
+        the specified spec.
 
-    Returns the spec and spec_revision.
-    """
+        Returns the spec and spec_revision.
+        """
         # Resolve the build input to always contain a Gitiles commit.
         self.m.build_input_resolver.resolve(
             default_project_url="https://fuchsia.googlesource.com/fuchsia"

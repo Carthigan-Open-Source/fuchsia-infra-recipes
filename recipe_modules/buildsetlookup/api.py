@@ -26,22 +26,22 @@ class BuildSetLookupApi(recipe_api.RecipeApi):
     ):
         """Retrieves the build ID for a given buildset and builder ID.
 
-    Args:
-      step_name (str): The name of the step produced.
-      builder (str): A fully-qualified buildbucket v2 builder ID,
-        consisting of <project>/<project-namespaced bucket>/<builder name>. For example:
-        'fuchsia/ci/garnet-x64-release-qemu_kvm'.
-      buildset (str): A fully-qualified buildbucket V2 buildset tag,
-        consisting of commit/gitiles/<host>/<repo>/+/<commit ID>.  For example:
-        'commit/gitiles/fuchsia.googlesource.com/topaz/+/e3127e0bd6d57da7a5959ee70eb0a396590e6d53'.
-      build_status (int): The expected buildbucket status code of the build. If
-        None, use tool's default (12, SUCCESS).
-      leak_to (Path): If leak_to is provided, it must be a Path object. This path will be used in
-        place of a random temporary file, and the file will not be deleted at the end of the step.
-      retries (int): Number of times to retry lookup, in case builds are not yet
-        triggered.
-      interval (int): Interval between retries in seconds.
-    """
+        Args:
+          step_name (str): The name of the step produced.
+          builder (str): A fully-qualified buildbucket v2 builder ID,
+            consisting of <project>/<project-namespaced bucket>/<builder name>. For example:
+            'fuchsia/ci/garnet-x64-release-qemu_kvm'.
+          buildset (str): A fully-qualified buildbucket V2 buildset tag,
+            consisting of commit/gitiles/<host>/<repo>/+/<commit ID>.  For example:
+            'commit/gitiles/fuchsia.googlesource.com/topaz/+/e3127e0bd6d57da7a5959ee70eb0a396590e6d53'.
+          build_status (int): The expected buildbucket status code of the build. If
+            None, use tool's default (12, SUCCESS).
+          leak_to (Path): If leak_to is provided, it must be a Path object. This path will be used in
+            place of a random temporary file, and the file will not be deleted at the end of the step.
+          retries (int): Number of times to retry lookup, in case builds are not yet
+            triggered.
+          interval (int): Interval between retries in seconds.
+        """
         self.ensure()
         step_args = [
             self._buildset_lookup_tool,

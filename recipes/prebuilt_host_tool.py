@@ -1,7 +1,7 @@
 # Copyright 2018 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
-"""Recipe for building and publishing CIPD prebuilts"""
+"""Recipe for building and publishing CIPD prebuilts."""
 
 from recipe_engine.config import Enum, List
 from recipe_engine.recipe_api import Property
@@ -49,15 +49,15 @@ PROPERTIES = {
 def get_bin_path_components(api, build_dir, ninja_target):
     """Returns a binary's path based on its ninja target.
 
-  Args:
-    api: The RecipeApi object
-    build_dir: The Fuchsia build output directory
-    ninja_target: A specific Ninja target that was built
+    Args:
+      api: The RecipeApi object
+      build_dir: The Fuchsia build output directory
+      ninja_target: A specific Ninja target that was built
 
-  Returns:
-    bin_dir: The absolute path to the parent directory of bin_name.
-    bin_name: The name of the tool binary
-  """
+    Returns:
+      bin_dir: The absolute path to the parent directory of bin_name.
+      bin_name: The name of the tool binary
+    """
     if ninja_target.endswith("/"):
         # This shouldn't happen and would be considered an user error
         # Just in case, sanitize ninja_target for api.path.split()

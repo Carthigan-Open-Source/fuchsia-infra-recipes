@@ -35,19 +35,19 @@ LOG_NAME_TO_TEFMOCHECK_FLAG = {
 class FuchsiaTestResults(object):
     """Represents the result of testing of a Fuchsia build.
 
-  Attributes:
-    from_fuchsia (bool): Whether the tests ran on Fuchsia.
-    results_dir (Path): The directory that the test results have been copied
-      into.
-    output_dir (Path): A directory containing the outputs of the swarming
-      task that ran these tests. Anything that's in this directory will be
-      uploaded to GCS when upload_results() is called.
-    swarming_task_id (str): The ID of the task that ran these tests.
-    env_name (str): The name of the task that ran these tests.
-    api (RecipeApi): The api to use for accessing recipe modules from this
-      object.
-    summary_bytes (bytes): The contents of TEST_SUMMARY_JSON.
-  """
+    Attributes:
+      from_fuchsia (bool): Whether the tests ran on Fuchsia.
+      results_dir (Path): The directory that the test results have been copied
+        into.
+      output_dir (Path): A directory containing the outputs of the swarming
+        task that ran these tests. Anything that's in this directory will be
+        uploaded to GCS when upload_results() is called.
+      swarming_task_id (str): The ID of the task that ran these tests.
+      env_name (str): The name of the task that ran these tests.
+      api (RecipeApi): The api to use for accessing recipe modules from this
+        object.
+      summary_bytes (bytes): The contents of TEST_SUMMARY_JSON.
+    """
 
     from_fuchsia = attr.ib(type=bool)
     results_dir = attr.ib(type=Path)
@@ -90,13 +90,13 @@ class FuchsiaTestResults(object):
     def _filter_tests_by_result(self, result):
         """Returns all entries in |self._outputs| whose result is |result|.
 
-    Args:
-      result (String): one of the _TEST_RESULT_* constants from this class.
+        Args:
+          result (String): one of the _TEST_RESULT_* constants from this class.
 
-    Returns:
-      A dict whose keys are the test names and whose values are the paths to
-      the files containing each test's stderr+stdout data.
-    """
+        Returns:
+          A dict whose keys are the test names and whose values are the paths to
+          the files containing each test's stderr+stdout data.
+        """
         return [
             # tests may be present but set to None.
             test
@@ -153,8 +153,8 @@ class FuchsiaTestResults(object):
     def get_output(self, output_path):
         """Returns the contents of the file at output_path.
 
-    The output_path should be a relative path to the results_dir.
-    """
+        The output_path should be a relative path to the results_dir.
+        """
         if output_path not in self._outputs:
             self._outputs[output_path] = self._api.file.read_text(
                 "read %s" % output_path,
@@ -401,11 +401,11 @@ class Task(swarming_retry_api.TriggeredTask):
     def present_attempt(self, _, attempt, category=None):
         """Present an Attempt when summarizing results at the end of the run.
 
-    Args:
-      attempt (Attempt): the Attempt to present
-      category (str): the group of tasks ('passes', 'failures', or
-        'flakes') that this attempt should be presented under
-    """
+        Args:
+          attempt (Attempt): the Attempt to present
+          category (str): the group of tasks ('passes', 'failures', or
+            'flakes') that this attempt should be presented under
+        """
         show_failures_in_red = True
         # The 'passes' category includes all attempts of all tasks that
         # eventually passed, so it includes some failures. Show those in
@@ -430,10 +430,10 @@ class Task(swarming_retry_api.TriggeredTask):
     def present_status(self, parent_step, attempt):
         """Present an Attempt while showing progress in launch/collect step.
 
-    Args:
-      parent_step (Step): will always be 'passed tasks' or 'failed tasks'
-      attempt (Attempt): the Attempt to present
-    """
+        Args:
+          parent_step (Step): will always be 'passed tasks' or 'failed tasks'
+          attempt (Attempt): the Attempt to present
+        """
         del parent_step  # Unused.
         with self._api.step.nest("%s (%s)" % (self.name, attempt.name)) as presentation:
             self._present(
@@ -443,20 +443,20 @@ class Task(swarming_retry_api.TriggeredTask):
     def _present(self, presentation, attempt, show_failures_in_red, show_passed):
         """Present an Attempt.
 
-    Choosing to do largely the same thing for both kinds of presentations.
+        Choosing to do largely the same thing for both kinds of presentations.
 
-    Args:
-      presentation (StepPresentation): where to present the attempt info
-      attempt (api.swarming_retry.Attempt): object to present
-      show_failures_in_red (bool): show failures in red (for final
-          'flakes' and 'failures' steps) or not (for 'launch/collect'
-          progress and 'passes' steps)
-      show_passed (bool): show the names of passed tests (only done for
-          the end)
+        Args:
+          presentation (StepPresentation): where to present the attempt info
+          attempt (api.swarming_retry.Attempt): object to present
+          show_failures_in_red (bool): show failures in red (for final
+              'flakes' and 'failures' steps) or not (for 'launch/collect'
+              progress and 'passes' steps)
+          show_passed (bool): show the names of passed tests (only done for
+              the end)
 
-    Note: the 'passes' step can have failures underneath it because the
-    first attempt can fail but the retry passed.
-    """
+        Note: the 'passes' step can have failures underneath it because the
+        first attempt can fail but the retry passed.
+        """
         if attempt.result.duration_secs:
             presentation.step_text = nice_duration(attempt.result.duration_secs)
 
@@ -501,10 +501,10 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     def results_dir_on_host(self):
         """The directory on host to which host and target test results will be written.
 
-    Target test results will be copied over to this location and host test
-    results will be written here. Host and target tests on should write to
-    separate subdirectories so as not to collide.
-    """
+        Target test results will be copied over to this location and
+        host test results will be written here. Host and target tests on
+        should write to separate subdirectories so as not to collide.
+        """
         return self.m.path["cleanup"].join("test_results")
 
     def extract_test_results(
@@ -512,13 +512,13 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     ):
         """Extracts test results from task_result.
 
-    Args:
-      step_name (str): The name of the step.
-      task_result (api.swarming.TaskResult): The task result from which to extract
-        the test results.
-      directory (Path): The directory to extract the test results into.
-      minfs_path (Path): The path to the minfs tool.
-    """
+        Args:
+          step_name (str): The name of the step.
+          task_result (api.swarming.TaskResult): The task result from which to extract
+            the test results.
+          directory (Path): The directory to extract the test results into.
+          minfs_path (Path): The path to the minfs tool.
+        """
         if self.m.testing_requests.TEST_RESULTS_MINFS_NAME in task_result.outputs:
             assert minfs_path, "minfs path not set"
             self.m.minfs.minfs_path = minfs_path

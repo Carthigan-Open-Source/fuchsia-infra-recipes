@@ -3,7 +3,8 @@
 # found in the LICENSE file.
 """Allow tests to assert recipe success or failure.
 
-TODO(crbug/1010715) Remove this and use functionality in core recipe engine.
+TODO(crbug/1010715) Remove this and use functionality in core recipe
+engine.
 """
 
 from recipe_engine import recipe_test_api
@@ -17,10 +18,10 @@ class StatusCheckTestApi(recipe_test_api.RecipeTestApi):
     def status(self, status="success"):
         """Returns step data to check status of recipe at end of test.
 
-    Args:
-      status: One of 'success' (default), 'failure', or 'infra_failure'. The
-          result of the test case will be required to match this.
-    """
+        Args:
+          status: One of 'success' (default), 'failure', or 'infra_failure'. The
+              result of the test case will be required to match this.
+        """
 
         assertion_type = {
             "infra_failure": post_process.StatusException,

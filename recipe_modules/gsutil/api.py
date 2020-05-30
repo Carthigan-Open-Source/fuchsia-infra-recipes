@@ -72,9 +72,7 @@ class GSUtilApi(recipe_api.RecipeApi):
 
     @classmethod
     def _directory_listing_url(cls, bucket, dest):
-        """Returns the URL for a GCS bucket subdirectory listing in the GCP
-    console.
-    """
+        """Returns the URL for a GCS bucket subdirectory listing in the GCP console."""
         return "https://console.cloud.google.com/storage/browser/%s/%s" % (bucket, dest)
 
     @staticmethod

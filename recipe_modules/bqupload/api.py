@@ -44,14 +44,14 @@ class BquploadApi(recipe_api.RecipeApi):
     ):
         """Inserts a data file into a BigQuery table.
 
-    Args:
-      step_name (str): name of the step.
-      project (str): id of the gcloud project.
-      dataset (str): name of the BigQuery dataset.
-      table (str): name of the BigQuery table.
-      data_file (Path or Placeholder): path to the json file that contains
-        data to insert into a BigQuery table.
-    """
+        Args:
+          step_name (str): name of the step.
+          project (str): id of the gcloud project.
+          dataset (str): name of the BigQuery dataset.
+          table (str): name of the BigQuery table.
+          data_file (Path or Placeholder): path to the json file that contains
+            data to insert into a BigQuery table.
+        """
         table_path = "%s.%s.%s" % (project, dataset, table)
         return self._run(
             step_name, [table_path, data_file], ignore_failure=ignore_failure

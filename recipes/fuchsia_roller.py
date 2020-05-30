@@ -249,9 +249,9 @@ def write_commit_message(
 def _sanitize_lines(lines):
     """Sanitize lines of a commit message.
 
-  Prepend 'Original-' to lines which begin with ESCAPE_TAGS.
-  Filter out lines which begin with FILTER_TAGS.
-  """
+    Prepend 'Original-' to lines which begin with ESCAPE_TAGS. Filter
+    out lines which begin with FILTER_TAGS.
+    """
     return [
         "Original-" + line
         if any((line.startswith(tag) for tag in ESCAPE_TAGS))

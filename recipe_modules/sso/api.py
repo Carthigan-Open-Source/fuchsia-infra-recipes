@@ -29,18 +29,18 @@ class SSOApi(recipe_api.RecipeApi):
     def configure_insteadof(self, sso_url):
         """Configure git to automatically rewrite an sso:// URL to https://.
 
-    If always calling git directly, transforming the URL ahead of time using
-    sso_to_https() is sufficient, but if Android Repo Tool manifests or
-    .gitmodules files reference sso:// URLs there's no good way to call
-    sso_to_https() on those paths ahead of time.
+        If always calling git directly, transforming the URL ahead of time using
+        sso_to_https() is sufficient, but if Android Repo Tool manifests or
+        .gitmodules files reference sso:// URLs there's no good way to call
+        sso_to_https() on those paths ahead of time.
 
-    This would appear to affect future jobs on the same host because of the
-    "--global" flag, but the wrapper of git modifies files in
-    INFRA_GIT_WRAPPER_HOME instead, and that is cleaned up after each job.
+        This would appear to affect future jobs on the same host because of the
+        "--global" flag, but the wrapper of git modifies files in
+        INFRA_GIT_WRAPPER_HOME instead, and that is cleaned up after each job.
 
-    Args:
-      host (str): An "sso://..." URL or a hostname.
-    """
+        Args:
+          host (str): An "sso://..." URL or a hostname.
+        """
         if not sso_url.startswith("sso://"):
             sso_url = "sso://" + sso_url
         host = urlparse.urlparse(sso_url).netloc
@@ -82,16 +82,16 @@ class SSOApi(recipe_api.RecipeApi):
         return (https_host, url.path)
 
     def sso_to_https(self, remote):
+        """Transform a remote URL of SSO scheme to its associated https version.
+
+        If not SSO, do nothing.
+
+        Args:
+          remote (str): SSO or https remote URL.
+
+        Returns:
+          str: input as SSO URL.
         """
-    Transform a remote URL of SSO scheme to its associated https version.
-    If not SSO, do nothing.
-
-    Args:
-      remote (str): SSO or https remote URL.
-
-    Returns:
-      str: input as SSO URL.
-    """
         if not remote.startswith("sso://"):
             return remote
 

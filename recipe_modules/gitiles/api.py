@@ -32,12 +32,12 @@ class GitilesApi(recipe_api.RecipeApi):
                 self._gitiles_path = gitiles_dir.join("gitiles")
 
     def refs(self, url, refspath="refs", step_name="refs", test_data=None):
-        """Resolves each ref in a repository to git revision
+        """Resolves each ref in a repository to git revision.
 
-    Args:
-      url (str): URL of the remote repository.
-      refspath (str): limits which refs to resolve.
-    """
+        Args:
+          url (str): URL of the remote repository.
+          refspath (str): limits which refs to resolve.
+        """
         assert refspath.startswith("refs")
         cmd = [
             "refs",
@@ -51,12 +51,12 @@ class GitilesApi(recipe_api.RecipeApi):
     def log(self, url, treeish, limit=0, step_name=None, test_data=None):
         """Returns the most recent commits for treeish object.
 
-    Args:
-      url (str): base URL of the remote repository.
-      treeish (str): tree object identifier.
-      limit (int): number of commits to limit the fetching to.
-      step_name (str): custom name for this step (optional).
-    """
+        Args:
+          url (str): base URL of the remote repository.
+          treeish (str): tree object identifier.
+          limit (int): number of commits to limit the fetching to.
+          step_name (str): custom name for this step (optional).
+        """
         cmd = [
             "log",
             "-json-output",
@@ -73,18 +73,18 @@ class GitilesApi(recipe_api.RecipeApi):
     ):
         """Fetches raw file content from a Gitiles repository.
 
-    Args:
-      host (str): The Gerrit hostname.
-      project (str): The project name.
-      path (str): The path to the file relative to the project root.
-      ref (str): A ref to fetch from.
-      step_name (str): (optional) A custom step name.
-      timeout_secs (int): (optional) The number of seconds to wait before
-        failing.
+        Args:
+          host (str): The Gerrit hostname.
+          project (str): The project name.
+          path (str): The path to the file relative to the project root.
+          ref (str): A ref to fetch from.
+          step_name (str): (optional) A custom step name.
+          timeout_secs (int): (optional) The number of seconds to wait before
+            failing.
 
-    Returns:
-      Raw file content.
-    """
+        Returns:
+          Raw file content.
+        """
         url = "https://{host}/{project}/+/{ref}/{path}?format=TEXT".format(
             host=host, project=project, ref=ref, path=path
         )

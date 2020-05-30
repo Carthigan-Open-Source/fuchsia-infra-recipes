@@ -251,17 +251,17 @@ class JiriApi(recipe_api.RecipeApi):
     ):
         """Imports manifest into Jiri project.
 
-    Args:
-      manifest (str): A file within the repository to use.
-      remote (str): A remote manifest repository address.
-      name (str): The name of the remote manifest project.
-      revision (str): A revision to checkout for the remote.
-      remote_branch (str): A branch of the remote manifest repository
-        to checkout.  If a revision is specified, this value is ignored.
+        Args:
+          manifest (str): A file within the repository to use.
+          remote (str): A remote manifest repository address.
+          name (str): The name of the remote manifest project.
+          revision (str): A revision to checkout for the remote.
+          remote_branch (str): A branch of the remote manifest repository
+            to checkout.  If a revision is specified, this value is ignored.
 
-    Returns:
-      A step result.
-    """
+        Returns:
+          A step result.
+        """
         cmd = ["import"]
         if name:
             cmd.extend(["-name", name])
@@ -289,20 +289,20 @@ class JiriApi(recipe_api.RecipeApi):
     ):
         """Creates a step to edit a Jiri manifest.
 
-    Args:
-      manifest (str): Path to the manifest to edit relative to the project root.
-        e.g. "manifest/zircon"
-      projects (List): A heterogeneous list whose entries are either:
-        * A string representing the name of a project to edit.
-        * A (name, revision) tuple representing a project to edit.
-      imports (List): The same as projects, except each list entry represents an
-        import to edit.
-      packages (List): A heterogeneous list whose entries are a (name, version)
-        tuple representing a project to edit.
+        Args:
+          manifest (str): Path to the manifest to edit relative to the project root.
+            e.g. "manifest/zircon"
+          projects (List): A heterogeneous list whose entries are either:
+            * A string representing the name of a project to edit.
+            * A (name, revision) tuple representing a project to edit.
+          imports (List): The same as projects, except each list entry represents an
+            import to edit.
+          packages (List): A heterogeneous list whose entries are a (name, version)
+            tuple representing a project to edit.
 
-    Returns:
-      A step to edit the manifest.
-    """
+        Returns:
+          A step to edit the manifest.
+        """
 
         cmd = [
             "edit",
@@ -370,22 +370,22 @@ class JiriApi(recipe_api.RecipeApi):
     ):
         """Patches in a CL to the current workspace.
 
-    Args:
-      ref (str): The git ref to patch in.
-      host (str): The gerrit host from which to retrieve the ref.
-      project (str): The gerrit project (repo) from which to retrieve the ref.
-      delete (bool): Delete the existing branch if already exists.
-      force (bool): Use -force when deleting the existing branch.
-      rebase (bool): Rebase the patch on top of rebase_revision after downloading it.
-      rebase_revision (str): The revision on which to rebase.
-      cherrypick (bool): Cherrypick instead of check out.
+        Args:
+          ref (str): The git ref to patch in.
+          host (str): The gerrit host from which to retrieve the ref.
+          project (str): The gerrit project (repo) from which to retrieve the ref.
+          delete (bool): Delete the existing branch if already exists.
+          force (bool): Use -force when deleting the existing branch.
+          rebase (bool): Rebase the patch on top of rebase_revision after downloading it.
+          rebase_revision (str): The revision on which to rebase.
+          cherrypick (bool): Cherrypick instead of check out.
 
-    Raises:
-      RebaseError: If the command failed due to being unable to rebase the
-        patch on top of HEAD.
-    Returns:
-      StepData for the patch step.
-    """
+        Raises:
+          RebaseError: If the command failed due to being unable to rebase the
+            patch on top of HEAD.
+        Returns:
+          StepData for the patch step.
+        """
         cmd = ["patch"]
         if host:
             cmd.extend(["-host", host])
@@ -411,11 +411,11 @@ class JiriApi(recipe_api.RecipeApi):
     def override(self, project, remote, new_revision="HEAD"):
         """Overrides a given project entry with a new revision.
 
-    Args:
-      project (str): name of the project.
-      remote (str): URL to the remote repository.
-      new_revision (str or None): new revision to override the project's current.
-    """
+        Args:
+          project (str): name of the project.
+          remote (str): URL to the remote repository.
+          new_revision (str or None): new revision to override the project's current.
+        """
         cmd = ["override", "-revision", new_revision, project, remote]
         return self(*cmd)
 
@@ -428,17 +428,18 @@ class JiriApi(recipe_api.RecipeApi):
         output=None,
         step_test_data=None,
     ):
-        """Generate jiri lockfile in json format for <manifest ...>. If no manifest
-    provided, jiri will use .jiri_manifest by default.
+        """Generate jiri lockfile in json format for <manifest ...>.
 
-    Args:
-      manifests (seq of str): manifests to generate a lock file for.
-      local_manifest (bool): whether to use local manifest.
-      enable_project_lock (bool): whether to generate locks for projects.
-      enable_package_lock (bool): whether to generate locks for packages.
-      output (Path): path to the generated lockfile.
-      step_test_data (str): test data for the stdout of this command.
-    """
+            If no manifest provided, jiri will use .jiri_manifest by default.
+
+        Args:
+          manifests (seq of str): manifests to generate a lock file for.
+          local_manifest (bool): whether to use local manifest.
+          enable_project_lock (bool): whether to generate locks for projects.
+          enable_package_lock (bool): whether to generate locks for packages.
+          output (Path): path to the generated lockfile.
+          step_test_data (str): test data for the stdout of this command.
+        """
         cmd = [
             "resolve",
             "-local-manifest=%r" % local_manifest,
@@ -478,21 +479,19 @@ class JiriApi(recipe_api.RecipeApi):
         test_data=None,
         **kwargs
     ):
+        """Take a diff of two snapshots and return per-project CL changes between them.
+
+        Args:
+          snapshot_file_1 (Path): Path to first snapshot.
+          snapshot_file_2 (Path): Path to second snapshot.
+          max_cls (int): Maximum CLs per project to return.
+          out (Path): Path to write diff output to.
+
+        Returns:
+          str: Per-project CL changes. Note the jiri diff subcommand does not
+               support -json-output and stdout can include trace output, so this
+               function cannot guarantee JSON output.
         """
-    Take a diff of two snapshots and return per-project CL changes between
-    them.
-
-    Args:
-      snapshot_file_1 (Path): Path to first snapshot.
-      snapshot_file_2 (Path): Path to second snapshot.
-      max_cls (int): Maximum CLs per project to return.
-      out (Path): Path to write diff output to.
-
-    Returns:
-      str: Per-project CL changes. Note the jiri diff subcommand does not
-           support -json-output and stdout can include trace output, so this
-           function cannot guarantee JSON output.
-    """
         cmd = [
             "diff",
             "-max-cls",
@@ -513,12 +512,12 @@ class JiriApi(recipe_api.RecipeApi):
     def source_manifest(self, output_file=None, test_data=None, **kwargs):
         """Generates a source manifest JSON file.
 
-    Args:
-      output_file (Path): Optional output path for the source manifest.
+        Args:
+          output_file (Path): Optional output path for the source manifest.
 
-    Returns:
-      The contents of the source manifest as a Python dictionary.
-    """
+        Returns:
+          The contents of the source manifest as a Python dictionary.
+        """
         cmd = [
             "source-manifest",
             self.m.json.output(name="source manifest", leak_to=output_file),
@@ -533,31 +532,32 @@ class JiriApi(recipe_api.RecipeApi):
         return step.json.output
 
     def emit_source_manifest(self):
-        """Emits and returns a source manifest for this build for the current jiri checkout."""
+        """Emits and returns a source manifest for this build for the current jiri
+        checkout."""
         manifest = self.source_manifest()
         self.m.source_manifest.set_json_manifest("checkout", manifest)
         return manifest
 
     def read_manifest_element(self, manifest, element_type, element_name):
-        """Reads information about a <project>, <import> or <package> from a
-    manifest file.
+        """Reads information about a <project>, <import> or <package> from a manifest
+        file.
 
-    Args:
-      manifest (str or Path): Path to the manifest file.
-      element_type (str): One of 'import', 'project' or 'package'.
-      element_name (str): The name of the element.
+        Args:
+          manifest (str or Path): Path to the manifest file.
+          element_type (str): One of 'import', 'project' or 'package'.
+          element_name (str): The name of the element.
 
-    Returns:
-      A dict containing the project fields.  Any fields that are missing or have
-      empty values are omitted from the dict.  Examples:
+        Returns:
+          A dict containing the project fields.  Any fields that are missing or have
+          empty values are omitted from the dict.  Examples:
 
-          # Read remote attribute of the returned project
-          print(project['remote']) # https://fuchsia.googlesource.com/my_project
+              # Read remote attribute of the returned project
+              print(project['remote']) # https://fuchsia.googlesource.com/my_project
 
-          # Check whether remote attribute was present and non-empty.
-          if 'remote' in project:
-              ...
-    """
+              # Check whether remote attribute was present and non-empty.
+              if 'remote' in project:
+                  ...
+        """
         if element_type == "project":
             # This is a Go template matching the schema in pkg/text/template. See docs
             # for `__manifest` for more details.  We format the template as JSON to
@@ -616,41 +616,41 @@ class JiriApi(recipe_api.RecipeApi):
 
     def __manifest(self, manifest, element_name, template, **kwargs):
         """Reads information about a supported element (project, import, or package)
-    from a manifest file.
+        from a manifest file.
 
-    The template argument is a Go template string matching the schema defined
-    in pkg/text/template: https://golang.org/pkg/text/template/#hdr-Examples.
+        The template argument is a Go template string matching the schema defined
+        in pkg/text/template: https://golang.org/pkg/text/template/#hdr-Examples.
 
-    Any of the elements's fields may be specified in the template.
+        Any of the elements's fields may be specified in the template.
 
-    See https://fuchsia.googlesource.com/jiri/+/master/project/project.go for a
-    list of all of the elements' fields.
+        See https://fuchsia.googlesource.com/jiri/+/master/project/project.go for a
+        list of all of the elements' fields.
 
-    Example Usage:
+        Example Usage:
 
-      # Read the remote= attribute of some <project>.
-      #
-      # Example output: https://code.com/my_project.git
-      __manifest(manifest='manifest', element_name='my_project',
-          template='{{.Remote}}')
+          # Read the remote= attribute of some <project>.
+          #
+          # Example output: https://code.com/my_project.git
+          __manifest(manifest='manifest', element_name='my_project',
+              template='{{.Remote}}')
 
-      # Read the remote= and path= attributes from some <import>, and
-      # format the output as "$remote is cloned to $path".
-      #
-      # Example output: https://code.com/my_import.git is cloned to /my_import.
-      __manifest(manifest='manifest', element_name='my_import',
-          template='{{.Remote}}) is cloned to {{.Path}}')
+          # Read the remote= and path= attributes from some <import>, and
+          # format the output as "$remote is cloned to $path".
+          #
+          # Example output: https://code.com/my_import.git is cloned to /my_import.
+          __manifest(manifest='manifest', element_name='my_import',
+              template='{{.Remote}}) is cloned to {{.Path}}')
 
-    Args:
-      manifest (str or Path): Path to the manifest file.
-      element_name (str): The name of the element to read from.
-      template (str): A Go template string matching pkg/text/template.
+        Args:
+          manifest (str or Path): Path to the manifest file.
+          element_name (str): The name of the element to read from.
+          template (str): A Go template string matching pkg/text/template.
 
-    Returns:
-      The filled-in template string.  If the element did not have a value for
-      some field in the template, the empty string is filled-in for that
-      field.
-    """
+        Returns:
+          The filled-in template string.  If the element did not have a value for
+          some field in the template, the empty string is filled-in for that
+          field.
+        """
         return self(
             "manifest",
             "-element",

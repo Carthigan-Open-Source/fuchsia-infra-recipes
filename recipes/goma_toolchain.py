@@ -102,22 +102,22 @@ def ensure_goma_base_images(
 ):
     """Ensure the base goma images in container registry.
 
-  E.g. ensure_goma_base_images(api,
-                               'gcr.io',\
-                               'goma-fuchsia',\
-                               'fuchsia_linux')
-      will create docker images at
-      gcr.io/goma-fuchsia/fuchsia_linux/base,
-      gcr.io/goma-fuchsia/fuchsia_linux/runtime,
-      gcr.io/goma-fuchsia/fuchsia_linux/remoteexec-platform,
-      using 'debian:buster-slim' as bottom layer image.
+    E.g. ensure_goma_base_images(api,
+                                 'gcr.io',\
+                                 'goma-fuchsia',\
+                                 'fuchsia_linux')
+        will create docker images at
+        gcr.io/goma-fuchsia/fuchsia_linux/base,
+        gcr.io/goma-fuchsia/fuchsia_linux/runtime,
+        gcr.io/goma-fuchsia/fuchsia_linux/remoteexec-platform,
+        using 'debian:buster-slim' as bottom layer image.
 
-  Args:
-      * domain (str) - The domain name of the container register.
-      * project (str) - The gcloud project ID.
-      * root (str) - The name of container registry root.
-      * update_if_exist (str) - Update the container if it exists.
-  """
+    Args:
+        * domain (str) - The domain name of the container register.
+        * project (str) - The gcloud project ID.
+        * root (str) - The name of container registry root.
+        * update_if_exist (str) - Update the container if it exists.
+    """
     with api.step.nest("ensure goma base images"):
         # Build goma base image.
         goma_base_image = api.url.join(domain, project_id, root, "base")
@@ -156,27 +156,27 @@ def push_toolchain_to_goma(
 ):
     """Push and register the toolchain docker image with Goma.
 
-  E.g. push_toolchain_to_goma(goma_temp_dir,\
-                              'goma-fuchsia',\
-                              'fuchsia_linux',\
-                              'clang-some_hash-linux-amd64',\
-                              'gcr.io/goma-fuchsia/fuchsia_linux/clang-some_hash-linux-amd64',\
-                              'latest',
-                              '20190909_122500')
-      will copy the toolchain binaries from docker image
-      'gcr.io/goma-fuchsia/fuchsia_linux/clang-some_hash-linux-amd64:latest'
-      to appropriate gs bucket of the Goma gcloud project and
-      register it with Goma server.
+    E.g. push_toolchain_to_goma(goma_temp_dir,\
+                                'goma-fuchsia',\
+                                'fuchsia_linux',\
+                                'clang-some_hash-linux-amd64',\
+                                'gcr.io/goma-fuchsia/fuchsia_linux/clang-some_hash-linux-amd64',\
+                                'latest',
+                                '20190909_122500')
+        will copy the toolchain binaries from docker image
+        'gcr.io/goma-fuchsia/fuchsia_linux/clang-some_hash-linux-amd64:latest'
+        to appropriate gs bucket of the Goma gcloud project and
+        register it with Goma server.
 
-  Args:
-    * goma_temp_dir (str) - The temp directory for Goma resources.
-    * project_id (str) - The gcloud project ID.
-    * root (str) - The root path of all toolchains. E.g. 'fuchsia_linux'.
-    * toolchain_tag (str) - Toolchain version and platform tag.
-    * container_tag (str) - Toolchain container tag.
-    * container_version (str) - The container image version. 'latest' by default.
-    * stamp (str) - Time stamp string.
-  """
+    Args:
+      * goma_temp_dir (str) - The temp directory for Goma resources.
+      * project_id (str) - The gcloud project ID.
+      * root (str) - The root path of all toolchains. E.g. 'fuchsia_linux'.
+      * toolchain_tag (str) - Toolchain version and platform tag.
+      * container_tag (str) - Toolchain container tag.
+      * container_version (str) - The container image version. 'latest' by default.
+      * stamp (str) - Time stamp string.
+    """
     with api.step.nest("push toolchain to goma"):
         # URI = ${domain}/${project_id}/${root}/${toolchain}-${toolchain_version}:${container_version}
         # e.g. URI = gcr.io/goma-fuchsia/fuchsia_linux/clang-0a5975a5bcd59cb07efdc86b47498fbb7c095ab:latest

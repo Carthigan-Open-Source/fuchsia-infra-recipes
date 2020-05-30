@@ -20,23 +20,23 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
     ):  # pragma: no cover
         """Returns a test case appropriate for yielding from GenTests().
 
-    Provides default property values for the common cases.
+        Provides default property values for the common cases.
 
-    Args:
-      name: Test name.
-      clear_default_properties: If true, does not provide default values.
-          However, setting tryjob=True does still add the tryjob-related
-          properties. Buildbucket properties are always added.
-      tryjob: If true, adds tryjob-related properties.
-      properties: A required dict of properties to override for this test.
-      steps: An optional sequence of RecipeTestApi.step_data objects to append to
-          the output of this function.
-      status: One of 'success' (default), 'failure', or 'infra_failure'. The
-          result of the test case will be required to match this.
+        Args:
+          name: Test name.
+          clear_default_properties: If true, does not provide default values.
+              However, setting tryjob=True does still add the tryjob-related
+              properties. Buildbucket properties are always added.
+          tryjob: If true, adds tryjob-related properties.
+          properties: A required dict of properties to override for this test.
+          steps: An optional sequence of RecipeTestApi.step_data objects to append to
+              the output of this function.
+          status: One of 'success' (default), 'failure', or 'infra_failure'. The
+              result of the test case will be required to match this.
 
-    Returns:
-      TestData object.
-    """
+        Returns:
+          TestData object.
+        """
         properties = properties or {}
 
         # Tests shouldn't try to create their own tryjob environment, in the same way

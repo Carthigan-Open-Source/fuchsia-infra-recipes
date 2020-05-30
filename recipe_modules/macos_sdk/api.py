@@ -1,10 +1,11 @@
 # Copyright 2019 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
-"""The `macos_sdk` module provides safe functions to access a semi-hermetic
-XCode installation.
+"""The `macos_sdk` module provides safe functions to access a semi-hermetic XCode
+installation.
 
-Available only to Google-run bots."""
+Available only to Google-run bots.
+"""
 
 from contextlib import contextmanager
 
@@ -31,39 +32,39 @@ class MacOSSDKApi(recipe_api.RecipeApi):
     def __call__(self, kind="mac"):
         """Sets up the XCode SDK environment.
 
-    This call is a no-op on non-Mac platforms.
+        This call is a no-op on non-Mac platforms.
 
-    This will deploy the helper tool and the XCode.app bundle at
-    `[START_DIR]/cache/macos_sdk`.
+        This will deploy the helper tool and the XCode.app bundle at
+        `[START_DIR]/cache/macos_sdk`.
 
-    To avoid machines rebuilding these on every run, set up a named cache in
-    your cr-buildbucket.cfg file like:
+        To avoid machines rebuilding these on every run, set up a named cache in
+        your cr-buildbucket.cfg file like:
 
-        caches: {
-          # Cache for mac_toolchain tool and XCode.app
-          name: "macos_sdk"
-          path: "macos_sdk"
-        }
+            caches: {
+              # Cache for mac_toolchain tool and XCode.app
+              name: "macos_sdk"
+              path: "macos_sdk"
+            }
 
-    If you have builders which e.g. use a non-current SDK, you can give them
-    a uniqely named cache:
+        If you have builders which e.g. use a non-current SDK, you can give them
+        a uniqely named cache:
 
-        caches: {
-          # Cache for N-1 version mac_toolchain tool and XCode.app
-          name: "macos_sdk_old"
-          path: "macos_sdk"
-        }
+            caches: {
+              # Cache for N-1 version mac_toolchain tool and XCode.app
+              name: "macos_sdk_old"
+              path: "macos_sdk"
+            }
 
-    Usage:
-      with api.macos_sdk():
-        # sdk with mac build bits
+        Usage:
+          with api.macos_sdk():
+            # sdk with mac build bits
 
-    Args:
-      kind (str): A type of SDK to install, can be mac or ios (default: mac).
+        Args:
+          kind (str): A type of SDK to install, can be mac or ios (default: mac).
 
-    Raises:
-      StepFailure or InfraFailure.
-    """
+        Raises:
+          StepFailure or InfraFailure.
+        """
         if not self.m.platform.is_mac:
             yield
             return
@@ -82,12 +83,12 @@ class MacOSSDKApi(recipe_api.RecipeApi):
     def _ensure_sdk(self, kind):
         """Ensures the mac_toolchain tool and MacOS SDK packages are installed.
 
-    Args:
-      kind (str): A type of SDK to install, can be mac or ios.
+        Args:
+          kind (str): A type of SDK to install, can be mac or ios.
 
-    Returns:
-      Path to the installed sdk app bundle.
-    """
+        Returns:
+          Path to the installed sdk app bundle.
+        """
         assert kind in ("mac", "ios"), "invalid kind"
         cache_dir = self.m.path["cache"].join("macos_sdk")
         pkgs = self.m.cipd.EnsureFile()

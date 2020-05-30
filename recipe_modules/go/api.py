@@ -49,8 +49,10 @@ class GoApi(recipe_api.RecipeApi):
 
     def inline(self, program, add_go_log=True, **kwargs):
         """Run an inline Go program as a step.
-    Program is output to a temp file and run when this step executes.
-    """
+
+        Program is output to a temp file and run when this step
+        executes.
+        """
         program = textwrap.dedent(program)
 
         try:

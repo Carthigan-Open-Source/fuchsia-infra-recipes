@@ -18,19 +18,19 @@ class FxtApi(recipe_api.RecipeApi):
     def launch(self, step_name, bucket, uuid, name, projects):
         """Launch tests in external infrastructure.
 
-    Args:
-      step_name (str): Name of the step.
-      bucket (str): GCS bucket containing Fuchsia build artifacts.
-      uuid (str): Unique identifier for a build.
-      name (str): Name to register in external infrastructure.
-      projects (seq(str)): Projects to trigger.
+        Args:
+          step_name (str): Name of the step.
+          bucket (str): GCS bucket containing Fuchsia build artifacts.
+          uuid (str): Unique identifier for a build.
+          name (str): Name to register in external infrastructure.
+          projects (seq(str)): Projects to trigger.
 
-    Returns:
-      dict:
-        request_id (str): Launch request identifier.
-        change_num (int): Launch request changelist number.
-        workspace (str): Launch request workspace name.
-    """
+        Returns:
+          dict:
+            request_id (str): Launch request identifier.
+            change_num (int): Launch request changelist number.
+            workspace (str): Launch request workspace name.
+        """
         args = [
             "launch",
             "-gcs-bucket",
@@ -49,10 +49,10 @@ class FxtApi(recipe_api.RecipeApi):
     def monitor(self, step_name, request_id):
         """Monitor external tests.
 
-    Args:
-      step_name (str): Name of the step.
-      request_id (str): Launch request identifier.
-    """
+        Args:
+          step_name (str): Name of the step.
+          request_id (str): Launch request identifier.
+        """
         args = [
             "monitor",
             "-request-id",
@@ -63,10 +63,10 @@ class FxtApi(recipe_api.RecipeApi):
     def cleanup(self, step_name, workspace):
         """Cleanup external workspace.
 
-    Args:
-      step_name (str): Name of the step.
-      workspace (str): Launch request workspace.
-    """
+        Args:
+          step_name (str): Name of the step.
+          workspace (str): Launch request workspace.
+        """
         args = [
             "cleanup",
             "-workspace",

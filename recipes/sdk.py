@@ -139,11 +139,12 @@ def relocate_artifacts(api, builds, companion_images, sdk_id):
 
 
 def resolve_ref_to_update(api, ref_settings, remote, integration_repo, release_version):
+    """Resolve which ref to update.
+
+    Ref settings order is respected i.e. the first branch which contains
+    the input release version will be used. If the release version is
+    not reachable on any of the given branches, return None.
     """
-  Resolve which ref to update. Ref settings order is respected i.e. the
-  first branch which contains the input release version will be used. If the
-  release version is not reachable on any of the given branches, return None.
-  """
     for settings in ref_settings:
         branch_head = api.git.get_remote_branch_head(
             api.sso.sso_to_https(remote), settings["branch"]

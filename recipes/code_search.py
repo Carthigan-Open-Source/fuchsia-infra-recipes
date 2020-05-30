@@ -1,7 +1,7 @@
 # Copyright 2019 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
-"""Recipe for updating the code search super manifest project"""
+"""Recipe for updating the code search super manifest project."""
 
 from recipe_engine.recipe_api import Property
 

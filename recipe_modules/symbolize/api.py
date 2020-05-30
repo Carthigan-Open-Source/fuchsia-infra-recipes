@@ -24,20 +24,20 @@ class SymbolizeApi(recipe_api.RecipeApi):
     ):
         """Invokes zircon's symbolization script to symbolize the given data.
 
-    Args:
-      symbolize_tool (Path): The path to the symbolize tool.
-      llvm_symbolizer (Path): The path to the llvm_symbolizer tool.
-      data (String): Step output.
-      level (String): Debug level passed to the symbolize tool.
-      build_id_dirs (seq(Path)): A list of build-id directories.
-      debug_symbol_url (str): A GCS URL hosting debug symbols.
-      symbolizer_output (Path): The path to save the symbolizer stdout to.
-      json_output (Path): The path to save the symbolizer json trigger
-        information to.
+        Args:
+          symbolize_tool (Path): The path to the symbolize tool.
+          llvm_symbolizer (Path): The path to the llvm_symbolizer tool.
+          data (String): Step output.
+          level (String): Debug level passed to the symbolize tool.
+          build_id_dirs (seq(Path)): A list of build-id directories.
+          debug_symbol_url (str): A GCS URL hosting debug symbols.
+          symbolizer_output (Path): The path to save the symbolizer stdout to.
+          json_output (Path): The path to save the symbolizer json trigger
+            information to.
 
-    Returns:
-      Symbolizer output, split into lines.
-    """
+        Returns:
+          Symbolizer output, split into lines.
+        """
         assert (
             build_id_dirs or debug_symbol_url
         ), "one of a build-id directory or debug_symbol_url must be supplied"
