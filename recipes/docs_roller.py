@@ -67,7 +67,7 @@ def gndoc(api, args, out_file):
 def gn_gen(api, args, build_dir, outfile, target, platform):
     gn = api.path["start_dir"].join("prebuilt", "third_party", "gn", platform, "gn")
     # The build directory is root_build_dir, as this will end up in the
-    # generated documenation for any arg that is declared in this directory.
+    # generated documentation for any arg that is declared in this directory.
     # $root_build_dir is a clear way to indicate from where the arg is named.
     gen_args = [
         gn,

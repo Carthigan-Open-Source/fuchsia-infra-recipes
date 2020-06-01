@@ -125,7 +125,7 @@ def RunSteps(api, override):
     api.jiri.update(rebase_tracked=True, run_hooks=False)
     api.jiri.run_hooks(local_manifest=True)
 
-    # Fetch packages seperately.
+    # Fetch packages separately.
     api.jiri.update(rebase_tracked=True, fetch_packages=False)
     api.jiri.fetch_packages(local_manifest=True)
 

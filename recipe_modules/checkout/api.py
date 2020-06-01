@@ -328,7 +328,7 @@ class CheckoutApi(recipe_api.RecipeApi):
     def from_commit(
         self, path, manifest, remote, commit, project, run_hooks, timeout_secs
     ):
-        """Populates a Jiri checkout from a remote manifest and Gitiles commmit.
+        """Populates a Jiri checkout from a remote manifest and Gitiles commit.
 
         Args:
             path (Path): The Fuchsia checkout root.

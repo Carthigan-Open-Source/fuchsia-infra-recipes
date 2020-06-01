@@ -430,7 +430,7 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod):
             "--host=%s" % target,
             "--extra-cflags=%s" % " ".join(sysroot + target),
             "--extra-cxxflags=%s" % " ".join(sysroot + target),
-            # Supress warning about the unused arguments because QEMU ignores
+            # Suppress warning about the unused arguments because QEMU ignores
             # --disable-werror at configure time which triggers an error because
             # -static-libstdc++ is unused when linking C code.
             "--extra-ldflags=%s"
