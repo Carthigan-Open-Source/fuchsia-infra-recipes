@@ -361,9 +361,28 @@
   },
   {
     "cmd": [],
-    "name": "get builders.fuchsia/try/fuchsia-arm64-debug.ensure gitiles",
+    "name": "get builders.fuchsia/try/fuchsia-arm64-debug.install gitiles",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/infra/tools/luci/gitiles/latest"
+    ],
+    "cwd": "[START_DIR]/recipe_path",
+    "infra_step": true,
+    "name": "get builders.fuchsia/try/fuchsia-arm64-debug.install gitiles.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -371,7 +390,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd/gitiles",
+      "[CACHE]/cipd/infra/tools/luci/gitiles/latest",
       "-ensure-file",
       "infra/tools/luci/gitiles/${platform} latest",
       "-max-threads",
@@ -381,7 +400,7 @@
     ],
     "cwd": "[START_DIR]/recipe_path",
     "infra_step": true,
-    "name": "get builders.fuchsia/try/fuchsia-arm64-debug.ensure gitiles.ensure_installed",
+    "name": "get builders.fuchsia/try/fuchsia-arm64-debug.install gitiles.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -399,7 +418,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/gitiles/gitiles",
+      "[CACHE]/cipd/infra/tools/luci/gitiles/latest/gitiles",
       "log",
       "-json-output",
       "/path/to/tmp/json",

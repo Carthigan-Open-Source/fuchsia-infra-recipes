@@ -10,26 +10,14 @@ from recipe_engine import recipe_api
 class GitilesApi(recipe_api.RecipeApi):
     """Module for polling a Git repository using the Gitiles web interface."""
 
-    def __init__(self, *args, **kwargs):
-        super(GitilesApi, self).__init__(*args, **kwargs)
-        self._gitiles_path = None
-
     def __call__(self, step_name, cmd, test_data=None):
-        self._ensure()
         full_cmd = [self._gitiles_path]
         full_cmd.extend(cmd)
         return self.m.step(step_name, full_cmd, step_test_data=test_data)
 
-    def _ensure(self):
-        if self._gitiles_path:
-            return
-        with self.m.step.nest("ensure gitiles"):
-            with self.m.context(infra_steps=True):
-                pkgs = self.m.cipd.EnsureFile()
-                pkgs.add_package("infra/tools/luci/gitiles/${platform}", "latest")
-                gitiles_dir = self.m.path["start_dir"].join("cipd", "gitiles")
-                self.m.cipd.ensure(gitiles_dir, pkgs)
-                self._gitiles_path = gitiles_dir.join("gitiles")
+    @property
+    def _gitiles_path(self):
+        return self.m.cipd.ensure_tool("infra/tools/luci/gitiles/${platform}", "latest")
 
     def refs(self, url, refspath="refs", step_name="refs", test_data=None):
         """Resolves each ref in a repository to git revision.

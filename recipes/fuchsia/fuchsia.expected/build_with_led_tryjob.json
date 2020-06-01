@@ -55,14 +55,32 @@
   },
   {
     "cmd": [],
-    "name": "ensure gitiles"
+    "name": "install gitiles"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/infra/tools/luci/gitiles/latest"
+    ],
+    "infra_step": true,
+    "name": "install gitiles.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd/gitiles",
+      "[CACHE]/cipd/infra/tools/luci/gitiles/latest",
       "-ensure-file",
       "infra/tools/luci/gitiles/${platform} latest",
       "-max-threads",
@@ -71,7 +89,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "ensure gitiles.ensure_installed",
+    "name": "install gitiles.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -89,7 +107,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/gitiles/gitiles",
+      "[CACHE]/cipd/infra/tools/luci/gitiles/latest/gitiles",
       "refs",
       "-json-output",
       "/path/to/tmp/json",
@@ -174,7 +192,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/gitiles/gitiles",
+      "[CACHE]/cipd/infra/tools/luci/gitiles/latest/gitiles",
       "refs",
       "-json-output",
       "/path/to/tmp/json",

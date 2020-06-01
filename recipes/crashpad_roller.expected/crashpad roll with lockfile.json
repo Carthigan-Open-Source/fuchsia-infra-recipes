@@ -178,9 +178,27 @@
   },
   {
     "cmd": [],
-    "name": "crashpad.ensure gitiles",
+    "name": "crashpad.install gitiles",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/infra/tools/luci/gitiles/latest"
+    ],
+    "infra_step": true,
+    "name": "crashpad.install gitiles.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -188,7 +206,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd/gitiles",
+      "[CACHE]/cipd/infra/tools/luci/gitiles/latest",
       "-ensure-file",
       "infra/tools/luci/gitiles/${platform} latest",
       "-max-threads",
@@ -197,7 +215,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "crashpad.ensure gitiles.ensure_installed",
+    "name": "crashpad.install gitiles.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -215,7 +233,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/gitiles/gitiles",
+      "[CACHE]/cipd/infra/tools/luci/gitiles/latest/gitiles",
       "log",
       "-json-output",
       "/path/to/tmp/json",
