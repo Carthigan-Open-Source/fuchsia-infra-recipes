@@ -1,0 +1,14 @@
+[tool.black]
+target-version = ['py27']
+include = '\.pyi?$'
+exclude = '''
+(
+  /(
+      \.eggs
+    | \.git
+    | \.mypy_cache
+    | \.venv
+    | \.recipe_deps
+  )/
+)
+'''
