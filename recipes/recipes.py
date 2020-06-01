@@ -3,11 +3,7 @@
 # found in the LICENSE file.
 """Recipe for testing Recipes."""
 
-from google.protobuf import text_format as textpb
-
-from PB.go.chromium.org.luci.cq.api.config.v2 import cq as config_pb2
 from recipe_engine.recipe_api import Property
-from RECIPE_MODULES.fuchsia.commit_queue.test_api import DEFAULT_COMMIT_QUEUE_CFGS
 
 DEPS = [
     "fuchsia/build_input_resolver",
@@ -71,21 +67,6 @@ def RunSteps(
         api.recipe_testing.run_unit_tests(recipes_path)
 
     if not unittest_only:
-        # TODO(olivernewman): This is an awful hack to get recipes CQ working while
-        # commit-queue.cfg is private. Eventually we'd like to have a guarantee
-        # that every public builder has a corresponding internal builder. Then we
-        # can make the recipes builder private so it can read the internal configs,
-        # and have it launch the internal versions of public builders.
-        # <hack>
-        config_text = api.file.read_text(
-            "read commit-queue.cfg",
-            api.resource("commit-queue.cfg"),
-            test_data=DEFAULT_COMMIT_QUEUE_CFGS["default"],
-        )
-        config = config_pb2.Config()
-        textpb.Parse(config_text, config)
-        api.commit_queue._cfg = config
-        # </hack>
         api.recipe_testing.run_led_tests(
             recipes_path,
             SELFTEST_CL,
@@ -100,10 +81,8 @@ def GenTests(api):  # pylint: disable=invalid-name
             api.status_check.test(name)
             + api.build_input_resolver.set_gerrit_branch()
             + api.gitiles.refs("refs", ["refs/heads/master", "c" * 40])
-            +
-            # TODO(fxb/48998): Uncomment this line.
-            # api.commit_queue.test_data() +
-            api.recipe_testing.affected_recipes_data(["none"])
+            + api.commit_queue.test_data()
+            + api.recipe_testing.affected_recipes_data(["none"])
             + api.buildbucket.try_build(
                 git_repo="https://fuchsia.googlesource.com/infra/recipes"
             )
