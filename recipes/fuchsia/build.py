@@ -117,7 +117,8 @@ def RunSteps(api, parent_id, spec_remote, spec_revision, perfcompare):
             "perfcompare mode is for CQ builds only," " not CI: no Gerrit changes found"
         )
         project = bb_input.gerrit_changes[0].project
-        repo_path = api.jiri.project(projects=[project]).json.output[0]["path"]
+        with api.context(cwd=checkout.root_dir):
+            repo_path = api.jiri.project(projects=[project]).json.output[0]["path"]
         assert repo_path, (
             "Unable to find the path of the Git repo that"
             " the CL applies to for perfcompare mode"

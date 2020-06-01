@@ -733,6 +733,7 @@
       "/path/to/tmp/json",
       "third_party/example_repo"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
