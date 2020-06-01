@@ -19,13 +19,15 @@ class StatusCheckTestApi(recipe_test_api.RecipeTestApi):
         """Returns step data to check status of recipe at end of test.
 
         Args:
-          status: One of 'success' (default), 'failure', or 'infra_failure'. The
-              result of the test case will be required to match this.
+          status: One of 'success' (default), 'failure', 'infra_failure', or
+              'exception'. The result of the test case will be required to
+              match this.
         """
 
         assertion_type = {
-            "infra_failure": post_process.StatusException,
+            "exception": post_process.StatusException,
             "failure": post_process.StatusFailure,
+            "infra_failure": post_process.StatusException,
             "success": post_process.StatusSuccess,
         }[status]
         return self.post_process(assertion_type)
