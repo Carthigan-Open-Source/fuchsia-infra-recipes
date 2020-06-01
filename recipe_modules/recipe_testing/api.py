@@ -164,8 +164,8 @@ class RecipeTestingApi(recipe_api.RecipeApi):
           builder: builder protobuf object
         """
         project, bucket, builder = builder.split("/")
-        # "infra.recipe" is not returned by default, so we have to specify it.
-        required_fields = {"infra.recipe"}.union(self.m.buildbucket.DEFAULT_FIELDS)
+        # "infra" is not returned by default, so we have to specify it.
+        required_fields = {"infra"}.union(self.m.buildbucket.DEFAULT_FIELDS)
         build = self.m.buildbucket_util.last_build(
             project, bucket, builder, fields=required_fields, status=common_pb2.SUCCESS
         )
