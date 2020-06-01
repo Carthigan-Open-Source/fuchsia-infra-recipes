@@ -33,7 +33,7 @@ class RecipeTestingTestApi(recipe_test_api.RecipeTestApi):
         build = build_pb2.Build(id=37, status=common_pb2.SUCCESS)
         build.end_time.seconds = end_time
         build.builder.builder = name
-        build.infra.recipe.name = recipe
+        build.input.properties["recipe"] = recipe
         cl = build.input.gerrit_changes.add()
         cl.host = "fuchsia-review.googlesource.com"
         cl.project = "fuchsia"

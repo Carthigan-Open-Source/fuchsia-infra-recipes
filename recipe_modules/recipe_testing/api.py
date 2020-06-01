@@ -165,10 +165,8 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         """
         project, bucket, builder = builder.split("/")
         # "infra" is not returned by default, so we have to specify it.
-        required_fields = {"infra"}.union(self.m.buildbucket.DEFAULT_FIELDS)
         build = self.m.buildbucket_util.last_build(
-            project, bucket, builder, fields=required_fields, status=common_pb2.SUCCESS
-        )
+            project, bucket, builder, status=common_pb2.SUCCESS)
         if not build:
             return None
 
@@ -183,7 +181,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         led_data = led_data.then("edit", "-name", led_task_name(builder))
         build = Build(api=self.m, name=builder, led_data=led_data)
 
-        if orig_build.infra.recipe.name == "recipes":
+        if orig_build.input.properties['recipe'] == "recipes":
             build.include_cl(selftest_cl)
             build.set_recipe_depth(self._recipe_depth + 1)
         elif orig_build.input.gerrit_changes:
@@ -286,7 +284,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
                             parent_step.step_summary_text = "no recent builds found"
                             continue
 
-                        recipe = orig_build.infra.recipe.name
+                        recipe = orig_build.input.properties["recipe"]
                         assert recipe
                         if recipe in affected_recipes:
                             parent_step.step_summary_text = "SELECTED"
