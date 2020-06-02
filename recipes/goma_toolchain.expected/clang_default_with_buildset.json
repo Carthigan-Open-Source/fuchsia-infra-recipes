@@ -528,7 +528,7 @@
   },
   {
     "cmd": [],
-    "name": "build toolchain image for linux-amd64.copy goma docker configurations.push toolchain to goma.install gsutil",
+    "name": "build toolchain image for linux-amd64.copy goma docker configurations.push toolchain to goma.install infra/gsutil",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -547,7 +547,7 @@
     ],
     "cwd": "[CLEANUP]/goma",
     "infra_step": true,
-    "name": "build toolchain image for linux-amd64.copy goma docker configurations.push toolchain to goma.install gsutil.ensure package directory",
+    "name": "build toolchain image for linux-amd64.copy goma docker configurations.push toolchain to goma.install infra/gsutil.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -567,7 +567,7 @@
     ],
     "cwd": "[CLEANUP]/goma",
     "infra_step": true,
-    "name": "build toolchain image for linux-amd64.copy goma docker configurations.push toolchain to goma.install gsutil.ensure_installed",
+    "name": "build toolchain image for linux-amd64.copy goma docker configurations.push toolchain to goma.install infra/gsutil.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

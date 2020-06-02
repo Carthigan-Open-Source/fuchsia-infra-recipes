@@ -1,7 +1,7 @@
 [
   {
     "cmd": [],
-    "name": "install gsutil"
+    "name": "install infra/gsutil"
   },
   {
     "cmd": [
@@ -16,7 +16,7 @@
       "[CACHE]/cipd/infra/gsutil/version%3A4.41"
     ],
     "infra_step": true,
-    "name": "install gsutil.ensure package directory",
+    "name": "install infra/gsutil.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -35,7 +35,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "install gsutil.ensure_installed",
+    "name": "install infra/gsutil.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -339,7 +339,7 @@
   },
   {
     "cmd": [],
-    "name": "ensure image.ensure image.install bsdtar",
+    "name": "ensure image.ensure image.install fuchsia/tools/bsdtar",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -357,7 +357,7 @@
       "[CACHE]/cipd/fuchsia/tools/bsdtar/latest"
     ],
     "infra_step": true,
-    "name": "ensure image.ensure image.install bsdtar.ensure package directory",
+    "name": "ensure image.ensure image.install fuchsia/tools/bsdtar.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -376,7 +376,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "ensure image.ensure image.install bsdtar.ensure_installed",
+    "name": "ensure image.ensure image.install fuchsia/tools/bsdtar.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

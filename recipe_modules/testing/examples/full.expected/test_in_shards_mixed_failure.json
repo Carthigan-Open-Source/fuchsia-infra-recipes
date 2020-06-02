@@ -1496,7 +1496,7 @@
   },
   {
     "cmd": [],
-    "name": "shard fuchsia-0000.install isolated",
+    "name": "shard fuchsia-0000.install infra/tools/luci/isolated",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1514,7 +1514,7 @@
       "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin"
     ],
     "infra_step": true,
-    "name": "shard fuchsia-0000.install isolated.ensure package directory",
+    "name": "shard fuchsia-0000.install infra/tools/luci/isolated.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1533,7 +1533,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "shard fuchsia-0000.install isolated.ensure_installed",
+    "name": "shard fuchsia-0000.install infra/tools/luci/isolated.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1850,7 +1850,7 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.launch.fuchsia-0000 (attempt 0).install swarming",
+    "name": "launch/collect.0.launch.fuchsia-0000 (attempt 0).install infra/tools/luci/swarming",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1868,7 +1868,7 @@
       "[CACHE]/cipd/infra/tools/luci/swarming/swarming_module_pin"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.launch.fuchsia-0000 (attempt 0).install swarming.ensure package directory",
+    "name": "launch/collect.0.launch.fuchsia-0000 (attempt 0).install infra/tools/luci/swarming.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@"
     ]
@@ -1887,7 +1887,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.launch.fuchsia-0000 (attempt 0).install swarming.ensure_installed",
+    "name": "launch/collect.0.launch.fuchsia-0000 (attempt 0).install infra/tools/luci/swarming.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -4610,7 +4610,7 @@
   },
   {
     "cmd": [],
-    "name": "upload fuchsia-0000 test results.install gsutil",
+    "name": "upload fuchsia-0000 test results.install infra/gsutil",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -4628,7 +4628,7 @@
       "[CACHE]/cipd/infra/gsutil/version%3A4.41"
     ],
     "infra_step": true,
-    "name": "upload fuchsia-0000 test results.install gsutil.ensure package directory",
+    "name": "upload fuchsia-0000 test results.install infra/gsutil.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -4647,7 +4647,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "upload fuchsia-0000 test results.install gsutil.ensure_installed",
+    "name": "upload fuchsia-0000 test results.install infra/gsutil.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

@@ -5,7 +5,7 @@
   },
   {
     "cmd": [],
-    "name": "checkout.install jiri",
+    "name": "checkout.install fuchsia/tools/jiri",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -23,7 +23,7 @@
       "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version"
     ],
     "infra_step": true,
-    "name": "checkout.install jiri.ensure package directory",
+    "name": "checkout.install fuchsia/tools/jiri.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -42,7 +42,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "checkout.install jiri.ensure_installed",
+    "name": "checkout.install fuchsia/tools/jiri.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -82,7 +82,7 @@
   },
   {
     "cmd": [],
-    "name": "checkout.install gerrit",
+    "name": "checkout.install infra/tools/luci/gerrit",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -100,7 +100,7 @@
       "[CACHE]/cipd/infra/tools/luci/gerrit/latest"
     ],
     "infra_step": true,
-    "name": "checkout.install gerrit.ensure package directory",
+    "name": "checkout.install infra/tools/luci/gerrit.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -119,7 +119,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "checkout.install gerrit.ensure_installed",
+    "name": "checkout.install infra/tools/luci/gerrit.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -493,7 +493,7 @@
   },
   {
     "cmd": [],
-    "name": "upload checkout results.install gsutil",
+    "name": "upload checkout results.install infra/gsutil",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -511,7 +511,7 @@
       "[CACHE]/cipd/infra/gsutil/version%3A4.41"
     ],
     "infra_step": true,
-    "name": "upload checkout results.install gsutil.ensure package directory",
+    "name": "upload checkout results.install infra/gsutil.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -530,7 +530,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "upload checkout results.install gsutil.ensure_installed",
+    "name": "upload checkout results.install infra/gsutil.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

@@ -396,7 +396,7 @@
   },
   {
     "cmd": [],
-    "name": "collect builds.install swarming",
+    "name": "collect builds.install infra/tools/luci/swarming",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -414,7 +414,7 @@
       "[CACHE]/cipd/infra/tools/luci/swarming/swarming_module_pin"
     ],
     "infra_step": true,
-    "name": "collect builds.install swarming.ensure package directory",
+    "name": "collect builds.install infra/tools/luci/swarming.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -433,7 +433,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "collect builds.install swarming.ensure_installed",
+    "name": "collect builds.install infra/tools/luci/swarming.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

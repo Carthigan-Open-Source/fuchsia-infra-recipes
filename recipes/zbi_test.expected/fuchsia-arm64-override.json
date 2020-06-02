@@ -5,7 +5,7 @@
   },
   {
     "cmd": [],
-    "name": "checkout.install jiri",
+    "name": "checkout.install fuchsia/tools/jiri",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -23,7 +23,7 @@
       "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version"
     ],
     "infra_step": true,
-    "name": "checkout.install jiri.ensure package directory",
+    "name": "checkout.install fuchsia/tools/jiri.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -42,7 +42,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "checkout.install jiri.ensure_installed",
+    "name": "checkout.install fuchsia/tools/jiri.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1985,7 +1985,7 @@
   },
   {
     "cmd": [],
-    "name": "prepare test: zbi-test-arm64 - QEMU.install isolated",
+    "name": "prepare test: zbi-test-arm64 - QEMU.install infra/tools/luci/isolated",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2003,7 +2003,7 @@
       "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin"
     ],
     "infra_step": true,
-    "name": "prepare test: zbi-test-arm64 - QEMU.install isolated.ensure package directory",
+    "name": "prepare test: zbi-test-arm64 - QEMU.install infra/tools/luci/isolated.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2022,7 +2022,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "prepare test: zbi-test-arm64 - QEMU.install isolated.ensure_installed",
+    "name": "prepare test: zbi-test-arm64 - QEMU.install infra/tools/luci/isolated.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -2285,7 +2285,7 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.launch.zbi-test-arm64 - QEMU (attempt 0).install swarming",
+    "name": "launch/collect.0.launch.zbi-test-arm64 - QEMU (attempt 0).install infra/tools/luci/swarming",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -2303,7 +2303,7 @@
       "[CACHE]/cipd/infra/tools/luci/swarming/swarming_module_pin"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.launch.zbi-test-arm64 - QEMU (attempt 0).install swarming.ensure package directory",
+    "name": "launch/collect.0.launch.zbi-test-arm64 - QEMU (attempt 0).install infra/tools/luci/swarming.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@"
     ]
@@ -2322,7 +2322,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.launch.zbi-test-arm64 - QEMU (attempt 0).install swarming.ensure_installed",
+    "name": "launch/collect.0.launch.zbi-test-arm64 - QEMU (attempt 0).install infra/tools/luci/swarming.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

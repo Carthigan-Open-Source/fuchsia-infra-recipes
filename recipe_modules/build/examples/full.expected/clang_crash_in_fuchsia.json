@@ -1587,7 +1587,7 @@
   },
   {
     "cmd": [],
-    "name": "build.build fuchsia.ninja.clang-crashreports.install bsdtar",
+    "name": "build.build fuchsia.ninja.clang-crashreports.install fuchsia/tools/bsdtar",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1605,7 +1605,7 @@
       "[CACHE]/cipd/fuchsia/tools/bsdtar/latest"
     ],
     "infra_step": true,
-    "name": "build.build fuchsia.ninja.clang-crashreports.install bsdtar.ensure package directory",
+    "name": "build.build fuchsia.ninja.clang-crashreports.install fuchsia/tools/bsdtar.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@"
     ]
@@ -1624,7 +1624,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "build.build fuchsia.ninja.clang-crashreports.install bsdtar.ensure_installed",
+    "name": "build.build fuchsia.ninja.clang-crashreports.install fuchsia/tools/bsdtar.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1660,7 +1660,7 @@
   },
   {
     "cmd": [],
-    "name": "build.build fuchsia.ninja.clang-crashreports.install gsutil",
+    "name": "build.build fuchsia.ninja.clang-crashreports.install infra/gsutil",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1678,7 +1678,7 @@
       "[CACHE]/cipd/infra/gsutil/version%3A4.41"
     ],
     "infra_step": true,
-    "name": "build.build fuchsia.ninja.clang-crashreports.install gsutil.ensure package directory",
+    "name": "build.build fuchsia.ninja.clang-crashreports.install infra/gsutil.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@"
     ]
@@ -1697,7 +1697,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "build.build fuchsia.ninja.clang-crashreports.install gsutil.ensure_installed",
+    "name": "build.build fuchsia.ninja.clang-crashreports.install infra/gsutil.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

@@ -31,7 +31,7 @@
   },
   {
     "cmd": [],
-    "name": "load spec.install gitiles",
+    "name": "load spec.install infra/tools/luci/gitiles",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -49,7 +49,7 @@
       "[CACHE]/cipd/infra/tools/luci/gitiles/latest"
     ],
     "infra_step": true,
-    "name": "load spec.install gitiles.ensure package directory",
+    "name": "load spec.install infra/tools/luci/gitiles.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -68,7 +68,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "load spec.install gitiles.ensure_installed",
+    "name": "load spec.install infra/tools/luci/gitiles.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -105,7 +105,7 @@
   },
   {
     "cmd": [],
-    "name": "load spec.install build_init",
+    "name": "load spec.install fuchsia/infra/build_init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -123,7 +123,7 @@
       "[CACHE]/cipd/fuchsia/infra/build_init/git_revision%3Abd277978791e1e35bf76e0df57f6aef14aef0757"
     ],
     "infra_step": true,
-    "name": "load spec.install build_init.ensure package directory",
+    "name": "load spec.install fuchsia/infra/build_init.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -142,7 +142,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "load spec.install build_init.ensure_installed",
+    "name": "load spec.install fuchsia/infra/build_init.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -351,7 +351,7 @@
   },
   {
     "cmd": [],
-    "name": "build.install swarming",
+    "name": "build.install infra/tools/luci/swarming",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -369,7 +369,7 @@
       "[CACHE]/cipd/infra/tools/luci/swarming/swarming_module_pin"
     ],
     "infra_step": true,
-    "name": "build.install swarming.ensure package directory",
+    "name": "build.install infra/tools/luci/swarming.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -388,7 +388,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "build.install swarming.ensure_installed",
+    "name": "build.install infra/tools/luci/swarming.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

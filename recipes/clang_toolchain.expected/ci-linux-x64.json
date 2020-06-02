@@ -1701,7 +1701,7 @@
   },
   {
     "cmd": [],
-    "name": "isolated.install isolated",
+    "name": "isolated.install infra/tools/luci/isolated",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1719,7 +1719,7 @@
       "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin"
     ],
     "infra_step": true,
-    "name": "isolated.install isolated.ensure package directory",
+    "name": "isolated.install infra/tools/luci/isolated.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1738,7 +1738,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "isolated.install isolated.ensure_installed",
+    "name": "isolated.install infra/tools/luci/isolated.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

@@ -365,7 +365,7 @@
   },
   {
     "cmd": [],
-    "name": "get builders.fuchsia/try/fuchsia-arm64-debug.install gitiles",
+    "name": "get builders.fuchsia/try/fuchsia-arm64-debug.install infra/tools/luci/gitiles",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -384,7 +384,7 @@
     ],
     "cwd": "[START_DIR]/recipe_path",
     "infra_step": true,
-    "name": "get builders.fuchsia/try/fuchsia-arm64-debug.install gitiles.ensure package directory",
+    "name": "get builders.fuchsia/try/fuchsia-arm64-debug.install infra/tools/luci/gitiles.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -404,7 +404,7 @@
     ],
     "cwd": "[START_DIR]/recipe_path",
     "infra_step": true,
-    "name": "get builders.fuchsia/try/fuchsia-arm64-debug.install gitiles.ensure_installed",
+    "name": "get builders.fuchsia/try/fuchsia-arm64-debug.install infra/tools/luci/gitiles.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -470,7 +470,7 @@
   },
   {
     "cmd": [],
-    "name": "get builders.fuchsia/try/fuchsia-arm64-debug.install gerrit",
+    "name": "get builders.fuchsia/try/fuchsia-arm64-debug.install infra/tools/luci/gerrit",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -489,7 +489,7 @@
     ],
     "cwd": "[START_DIR]/recipe_path",
     "infra_step": true,
-    "name": "get builders.fuchsia/try/fuchsia-arm64-debug.install gerrit.ensure package directory",
+    "name": "get builders.fuchsia/try/fuchsia-arm64-debug.install infra/tools/luci/gerrit.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -509,7 +509,7 @@
     ],
     "cwd": "[START_DIR]/recipe_path",
     "infra_step": true,
-    "name": "get builders.fuchsia/try/fuchsia-arm64-debug.install gerrit.ensure_installed",
+    "name": "get builders.fuchsia/try/fuchsia-arm64-debug.install infra/tools/luci/gerrit.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -813,7 +813,7 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.install swarming",
+    "name": "launch/collect.0.install infra/tools/luci/swarming",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -831,7 +831,7 @@
       "[CACHE]/cipd/infra/tools/luci/swarming/swarming_module_pin"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.install swarming.ensure package directory",
+    "name": "launch/collect.0.install infra/tools/luci/swarming.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -850,7 +850,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.install swarming.ensure_installed",
+    "name": "launch/collect.0.install infra/tools/luci/swarming.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

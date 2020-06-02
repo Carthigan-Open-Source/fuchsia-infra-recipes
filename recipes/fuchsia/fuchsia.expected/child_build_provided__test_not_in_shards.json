@@ -35,7 +35,7 @@
   },
   {
     "cmd": [],
-    "name": "load spec.install gitiles",
+    "name": "load spec.install infra/tools/luci/gitiles",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -53,7 +53,7 @@
       "[CACHE]/cipd/infra/tools/luci/gitiles/latest"
     ],
     "infra_step": true,
-    "name": "load spec.install gitiles.ensure package directory",
+    "name": "load spec.install infra/tools/luci/gitiles.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -72,7 +72,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "load spec.install gitiles.ensure_installed",
+    "name": "load spec.install infra/tools/luci/gitiles.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -109,7 +109,7 @@
   },
   {
     "cmd": [],
-    "name": "load spec.install build_init",
+    "name": "load spec.install fuchsia/infra/build_init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -127,7 +127,7 @@
       "[CACHE]/cipd/fuchsia/infra/build_init/git_revision%3Abd277978791e1e35bf76e0df57f6aef14aef0757"
     ],
     "infra_step": true,
-    "name": "load spec.install build_init.ensure package directory",
+    "name": "load spec.install fuchsia/infra/build_init.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -146,7 +146,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "load spec.install build_init.ensure_installed",
+    "name": "load spec.install fuchsia/infra/build_init.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -270,7 +270,7 @@
   },
   {
     "cmd": [],
-    "name": "build.download test orchestration inputs.install isolated",
+    "name": "build.download test orchestration inputs.install infra/tools/luci/isolated",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -288,7 +288,7 @@
       "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin"
     ],
     "infra_step": true,
-    "name": "build.download test orchestration inputs.install isolated.ensure package directory",
+    "name": "build.download test orchestration inputs.install infra/tools/luci/isolated.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -307,7 +307,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "build.download test orchestration inputs.install isolated.ensure_installed",
+    "name": "build.download test orchestration inputs.install infra/tools/luci/isolated.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -432,7 +432,7 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.launch.QEMU (attempt 0).install swarming",
+    "name": "launch/collect.0.launch.QEMU (attempt 0).install infra/tools/luci/swarming",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -450,7 +450,7 @@
       "[CACHE]/cipd/infra/tools/luci/swarming/swarming_module_pin"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.launch.QEMU (attempt 0).install swarming.ensure package directory",
+    "name": "launch/collect.0.launch.QEMU (attempt 0).install infra/tools/luci/swarming.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@"
     ]
@@ -469,7 +469,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.launch.QEMU (attempt 0).install swarming.ensure_installed",
+    "name": "launch/collect.0.launch.QEMU (attempt 0).install infra/tools/luci/swarming.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -881,7 +881,7 @@
   },
   {
     "cmd": [],
-    "name": "upload test results.upload QEMU test results.install gsutil",
+    "name": "upload test results.upload QEMU test results.install infra/gsutil",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -899,7 +899,7 @@
       "[CACHE]/cipd/infra/gsutil/version%3A4.41"
     ],
     "infra_step": true,
-    "name": "upload test results.upload QEMU test results.install gsutil.ensure package directory",
+    "name": "upload test results.upload QEMU test results.install infra/gsutil.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -918,7 +918,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "upload test results.upload QEMU test results.install gsutil.ensure_installed",
+    "name": "upload test results.upload QEMU test results.install infra/gsutil.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

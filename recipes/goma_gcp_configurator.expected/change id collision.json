@@ -1075,7 +1075,7 @@
   },
   {
     "cmd": [],
-    "name": "configurate goma GCP backend.process yamls.patch yaml files.install kubectl",
+    "name": "configurate goma GCP backend.process yamls.patch yaml files.install fuchsia/third_party/kubectl",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1093,7 +1093,7 @@
       "[CACHE]/cipd/fuchsia/third_party/kubectl/version%3A1.16.1-00"
     ],
     "infra_step": true,
-    "name": "configurate goma GCP backend.process yamls.patch yaml files.install kubectl.ensure package directory",
+    "name": "configurate goma GCP backend.process yamls.patch yaml files.install fuchsia/third_party/kubectl.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1112,7 +1112,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "configurate goma GCP backend.process yamls.patch yaml files.install kubectl.ensure_installed",
+    "name": "configurate goma GCP backend.process yamls.patch yaml files.install fuchsia/third_party/kubectl.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

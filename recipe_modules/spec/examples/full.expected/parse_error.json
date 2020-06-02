@@ -1,7 +1,7 @@
 [
   {
     "cmd": [],
-    "name": "install gitiles"
+    "name": "install infra/tools/luci/gitiles"
   },
   {
     "cmd": [
@@ -16,7 +16,7 @@
       "[CACHE]/cipd/infra/tools/luci/gitiles/latest"
     ],
     "infra_step": true,
-    "name": "install gitiles.ensure package directory",
+    "name": "install infra/tools/luci/gitiles.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -35,7 +35,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "install gitiles.ensure_installed",
+    "name": "install infra/tools/luci/gitiles.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -71,7 +71,7 @@
   },
   {
     "cmd": [],
-    "name": "install build_init"
+    "name": "install fuchsia/infra/build_init"
   },
   {
     "cmd": [
@@ -86,7 +86,7 @@
       "[CACHE]/cipd/fuchsia/infra/build_init/git_revision%3Abd277978791e1e35bf76e0df57f6aef14aef0757"
     ],
     "infra_step": true,
-    "name": "install build_init.ensure package directory",
+    "name": "install fuchsia/infra/build_init.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -105,7 +105,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "install build_init.ensure_installed",
+    "name": "install fuchsia/infra/build_init.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

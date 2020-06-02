@@ -1,7 +1,7 @@
 [
   {
     "cmd": [],
-    "name": "install kubectl"
+    "name": "install fuchsia/third_party/kubectl"
   },
   {
     "cmd": [
@@ -16,7 +16,7 @@
       "[CACHE]/cipd/fuchsia/third_party/kubectl/version%3A1.16.1-00"
     ],
     "infra_step": true,
-    "name": "install kubectl.ensure package directory",
+    "name": "install fuchsia/third_party/kubectl.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -35,7 +35,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "install kubectl.ensure_installed",
+    "name": "install fuchsia/third_party/kubectl.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

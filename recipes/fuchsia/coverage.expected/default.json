@@ -40,7 +40,7 @@
   },
   {
     "cmd": [],
-    "name": "load spec.install gitiles",
+    "name": "load spec.install infra/tools/luci/gitiles",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -58,7 +58,7 @@
       "[CACHE]/cipd/infra/tools/luci/gitiles/latest"
     ],
     "infra_step": true,
-    "name": "load spec.install gitiles.ensure package directory",
+    "name": "load spec.install infra/tools/luci/gitiles.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -77,7 +77,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "load spec.install gitiles.ensure_installed",
+    "name": "load spec.install infra/tools/luci/gitiles.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -114,7 +114,7 @@
   },
   {
     "cmd": [],
-    "name": "load spec.install build_init",
+    "name": "load spec.install fuchsia/infra/build_init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -132,7 +132,7 @@
       "[CACHE]/cipd/fuchsia/infra/build_init/git_revision%3Abd277978791e1e35bf76e0df57f6aef14aef0757"
     ],
     "infra_step": true,
-    "name": "load spec.install build_init.ensure package directory",
+    "name": "load spec.install fuchsia/infra/build_init.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -151,7 +151,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "load spec.install build_init.ensure_installed",
+    "name": "load spec.install fuchsia/infra/build_init.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -338,7 +338,7 @@
   },
   {
     "cmd": [],
-    "name": "checkout.install jiri",
+    "name": "checkout.install fuchsia/tools/jiri",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -356,7 +356,7 @@
       "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version"
     ],
     "infra_step": true,
-    "name": "checkout.install jiri.ensure package directory",
+    "name": "checkout.install fuchsia/tools/jiri.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -375,7 +375,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "checkout.install jiri.ensure_installed",
+    "name": "checkout.install fuchsia/tools/jiri.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -717,7 +717,7 @@
   },
   {
     "cmd": [],
-    "name": "download test orchestration inputs.install isolated",
+    "name": "download test orchestration inputs.install infra/tools/luci/isolated",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -735,7 +735,7 @@
       "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin"
     ],
     "infra_step": true,
-    "name": "download test orchestration inputs.install isolated.ensure package directory",
+    "name": "download test orchestration inputs.install infra/tools/luci/isolated.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -754,7 +754,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "download test orchestration inputs.install isolated.ensure_installed",
+    "name": "download test orchestration inputs.install infra/tools/luci/isolated.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -852,7 +852,7 @@
   },
   {
     "cmd": [],
-    "name": "install swarming"
+    "name": "install infra/tools/luci/swarming"
   },
   {
     "cmd": [
@@ -867,7 +867,7 @@
       "[CACHE]/cipd/infra/tools/luci/swarming/swarming_module_pin"
     ],
     "infra_step": true,
-    "name": "install swarming.ensure package directory",
+    "name": "install infra/tools/luci/swarming.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -886,7 +886,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "install swarming.ensure_installed",
+    "name": "install infra/tools/luci/swarming.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1144,7 +1144,7 @@
   },
   {
     "cmd": [],
-    "name": "install gsutil"
+    "name": "install infra/gsutil"
   },
   {
     "cmd": [
@@ -1159,7 +1159,7 @@
       "[CACHE]/cipd/infra/gsutil/version%3A4.41"
     ],
     "infra_step": true,
-    "name": "install gsutil.ensure package directory",
+    "name": "install infra/gsutil.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1178,7 +1178,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "install gsutil.ensure_installed",
+    "name": "install infra/gsutil.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

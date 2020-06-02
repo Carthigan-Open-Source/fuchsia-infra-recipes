@@ -5,7 +5,7 @@
   },
   {
     "cmd": [],
-    "name": "checkout.install jiri",
+    "name": "checkout.install fuchsia/tools/jiri",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -23,7 +23,7 @@
       "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version"
     ],
     "infra_step": true,
-    "name": "checkout.install jiri.ensure package directory",
+    "name": "checkout.install fuchsia/tools/jiri.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -42,7 +42,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "checkout.install jiri.ensure_installed",
+    "name": "checkout.install fuchsia/tools/jiri.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -799,7 +799,7 @@
   },
   {
     "cmd": [],
-    "name": "fetch sdk artifacts.456.install isolated",
+    "name": "fetch sdk artifacts.456.install infra/tools/luci/isolated",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -817,7 +817,7 @@
       "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin"
     ],
     "infra_step": true,
-    "name": "fetch sdk artifacts.456.install isolated.ensure package directory",
+    "name": "fetch sdk artifacts.456.install infra/tools/luci/isolated.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -836,7 +836,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "fetch sdk artifacts.456.install isolated.ensure_installed",
+    "name": "fetch sdk artifacts.456.install infra/tools/luci/isolated.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -2436,7 +2436,7 @@
   },
   {
     "cmd": [],
-    "name": "relocate sdk image(s).###OTHER_SDK_IMAGE###.install gsutil",
+    "name": "relocate sdk image(s).###OTHER_SDK_IMAGE###.install infra/gsutil",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2454,7 +2454,7 @@
       "[CACHE]/cipd/infra/gsutil/version%3A4.41"
     ],
     "infra_step": true,
-    "name": "relocate sdk image(s).###OTHER_SDK_IMAGE###.install gsutil.ensure package directory",
+    "name": "relocate sdk image(s).###OTHER_SDK_IMAGE###.install infra/gsutil.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -2473,7 +2473,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "relocate sdk image(s).###OTHER_SDK_IMAGE###.install gsutil.ensure_installed",
+    "name": "relocate sdk image(s).###OTHER_SDK_IMAGE###.install infra/gsutil.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -2600,7 +2600,7 @@
   },
   {
     "cmd": [],
-    "name": "extract core.install bsdtar",
+    "name": "extract core.install fuchsia/tools/bsdtar",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2618,7 +2618,7 @@
       "[CACHE]/cipd/fuchsia/tools/bsdtar/latest"
     ],
     "infra_step": true,
-    "name": "extract core.install bsdtar.ensure package directory",
+    "name": "extract core.install fuchsia/tools/bsdtar.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2637,7 +2637,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "extract core.install bsdtar.ensure_installed",
+    "name": "extract core.install fuchsia/tools/bsdtar.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
