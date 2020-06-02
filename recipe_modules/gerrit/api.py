@@ -11,7 +11,6 @@ class GerritApi(recipe_api.RecipeApi):
     def __init__(self, gerrit_host, *args, **kwargs):
         super(GerritApi, self).__init__(*args, **kwargs)
         self._gerrit_host = gerrit_host
-        self._gerrit_path = None
 
     def __call__(
         self,
@@ -23,7 +22,6 @@ class GerritApi(recipe_api.RecipeApi):
         max_attempts=1,
         **kwargs
     ):
-        self._ensure()
         if not gerrit_host:
             assert self._gerrit_host
             gerrit_host = self._gerrit_host
@@ -58,16 +56,9 @@ class GerritApi(recipe_api.RecipeApi):
                 ):
                     raise
 
-    def _ensure(self):
-        if self._gerrit_path:
-            return
-        with self.m.step.nest("ensure gerrit"):
-            with self.m.context(infra_steps=True):
-                cipd_dir = self.m.path["start_dir"].join("cipd", "gerrit")
-                pkgs = self.m.cipd.EnsureFile()
-                pkgs.add_package("infra/tools/luci/gerrit/${platform}", "latest")
-                self.m.cipd.ensure(cipd_dir, pkgs)
-                self._gerrit_path = cipd_dir.join("gerrit")
+    @property
+    def _gerrit_path(self):
+        return self.m.cipd.ensure_tool("infra/tools/luci/gerrit/${platform}", "latest")
 
     @property
     def host(self):

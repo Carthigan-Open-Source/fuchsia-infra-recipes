@@ -90,9 +90,27 @@
   },
   {
     "cmd": [],
-    "name": "checkout.checkout.ensure gerrit",
+    "name": "checkout.checkout.install gerrit",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/infra/tools/luci/gerrit/latest"
+    ],
+    "infra_step": true,
+    "name": "checkout.checkout.install gerrit.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -100,7 +118,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd/gerrit",
+      "[CACHE]/cipd/infra/tools/luci/gerrit/latest",
       "-ensure-file",
       "infra/tools/luci/gerrit/${platform} latest",
       "-max-threads",
@@ -109,7 +127,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "checkout.checkout.ensure gerrit.ensure_installed",
+    "name": "checkout.checkout.install gerrit.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -127,7 +145,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/gerrit/gerrit",
+      "[CACHE]/cipd/infra/tools/luci/gerrit/latest/gerrit",
       "change-detail",
       "-host",
       "https://chromium-review.googlesource.com",

@@ -1689,9 +1689,28 @@
   },
   {
     "cmd": [],
-    "name": "third-party dart packages.ensure gerrit",
+    "name": "third-party dart packages.install gerrit",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/infra/tools/luci/gerrit/latest"
+    ],
+    "cwd": "[START_DIR]/third_party/dart-pkg/pub",
+    "infra_step": true,
+    "name": "third-party dart packages.install gerrit.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1699,7 +1718,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd/gerrit",
+      "[CACHE]/cipd/infra/tools/luci/gerrit/latest",
       "-ensure-file",
       "infra/tools/luci/gerrit/${platform} latest",
       "-max-threads",
@@ -1709,7 +1728,7 @@
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
     "infra_step": true,
-    "name": "third-party dart packages.ensure gerrit.ensure_installed",
+    "name": "third-party dart packages.install gerrit.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1727,7 +1746,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/gerrit/gerrit",
+      "[CACHE]/cipd/infra/tools/luci/gerrit/latest/gerrit",
       "change-query",
       "-host",
       "https://fuchsia-review.googlesource.com",
@@ -1794,7 +1813,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/gerrit/gerrit",
+      "[CACHE]/cipd/infra/tools/luci/gerrit/latest/gerrit",
       "change-detail",
       "-host",
       "https://fuchsia-review.googlesource.com",
@@ -2055,7 +2074,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/gerrit/gerrit",
+      "[CACHE]/cipd/infra/tools/luci/gerrit/latest/gerrit",
       "change-query",
       "-host",
       "https://fuchsia-review.googlesource.com",
@@ -2114,7 +2133,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/gerrit/gerrit",
+      "[CACHE]/cipd/infra/tools/luci/gerrit/latest/gerrit",
       "change-detail",
       "-host",
       "https://fuchsia-review.googlesource.com",
