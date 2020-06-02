@@ -8,7 +8,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CLEANUP]/vdl_tmp_1",
+      "[CACHE]/builder/vdl",
       "-ensure-file",
       "fuchsia_internal/vdl/${platform} latest",
       "-max-threads",
@@ -31,6 +31,506 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure aemu"
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CACHE]/builder/aemu",
+      "-ensure-file",
+      "fuchsia/third_party/aemu/${platform} git_revision:de95df869556006ad87f402110aa835d03835060",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure aemu.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:de9\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/aemu/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure image"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/builder/0.20200101.0.1/fuchsia_image"
+    ],
+    "infra_step": true,
+    "name": "ensure image.init fuchsia_image cache",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "listdir",
+      "[CACHE]/builder/0.20200101.0.1/fuchsia_image"
+    ],
+    "infra_step": true,
+    "name": "ensure image.check image cache content",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@listdir@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure image.install gsutil",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/infra/gsutil/version%3A4.41"
+    ],
+    "infra_step": true,
+    "name": "ensure image.install gsutil.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CACHE]/cipd/infra/gsutil/version%3A4.41",
+      "-ensure-file",
+      "infra/gsutil version:4.41",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure image.install gsutil.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:4.41----\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/gsutil\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "gs://fuchsia/development/0.20200101.0.1/images/qemu-x64.tgz",
+      "[CLEANUP]/fuchsia_image_tmp_tmp_1"
+    ],
+    "infra_step": true,
+    "name": "ensure image.gsutil cp",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure image.ensure bsdtar",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd/bsdtar",
+      "-ensure-file",
+      "fuchsia/tools/bsdtar/${platform} latest",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure image.ensure bsdtar.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/bsdtar/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/bsdtar/bsdtar",
+      "--extract",
+      "--verbose",
+      "-f",
+      "[CLEANUP]/fuchsia_image_tmp_tmp_1/qemu-x64.tgz",
+      "-C",
+      "[CACHE]/builder/0.20200101.0.1/fuchsia_image"
+    ],
+    "infra_step": true,
+    "name": "ensure image.extract image tgz",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "listdir",
+      "[CACHE]/builder/ssh"
+    ],
+    "infra_step": true,
+    "name": "ensure image.check ssh cache content",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@listdir@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/builder/ssh/ssh_host_key"
+    ],
+    "infra_step": true,
+    "name": "ensure image.init ssh cache for host keys",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "ssh-keygen",
+      "-t",
+      "ed25519",
+      "-h",
+      "-f",
+      "[CACHE]/builder/ssh/ssh_host_key",
+      "-P",
+      "",
+      "-N",
+      ""
+    ],
+    "infra_step": true,
+    "name": "ensure image.ssh-keygen host",
+    "timeout": 600,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/builder/ssh/id_ed25519"
+    ],
+    "infra_step": true,
+    "name": "ensure image.init ssh cache for id_ed25519 keys",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "ssh-keygen",
+      "-t",
+      "ed25519",
+      "-f",
+      "[CACHE]/builder/ssh/id_ed25519",
+      "-P",
+      "",
+      "-N",
+      ""
+    ],
+    "infra_step": true,
+    "name": "ensure image.ssh-keygen device",
+    "timeout": 600,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/builder/ssh/ssh_config"
+    ],
+    "infra_step": true,
+    "name": "ensure image.init ssh cache for ssh config",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "\nHost *\n  CheckHostIP no\n  StrictHostKeyChecking no\n  ForwardAgent no\n  ForwardX11 no\n  UserKnownHostsFile /dev/null\n  User fuchsia\n  IdentitiesOnly yes\n  IdentityFile [CACHE]/builder/ssh/id_ed25519\n  ServerAliveInterval 2\n  ServerAliveCountMax 5\n  ControlMaster auto\n  ControlPersist 1m\n  ControlPath /tmp/ssh-%r@%h:%p\n  ConnectTimeout 5\n",
+      "[CACHE]/builder/ssh/ssh_config"
+    ],
+    "infra_step": true,
+    "name": "ensure image.generate ssh_config",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@ssh_config@@@@",
+      "@@@STEP_LOG_LINE@ssh_config@Host *@@@",
+      "@@@STEP_LOG_LINE@ssh_config@  CheckHostIP no@@@",
+      "@@@STEP_LOG_LINE@ssh_config@  StrictHostKeyChecking no@@@",
+      "@@@STEP_LOG_LINE@ssh_config@  ForwardAgent no@@@",
+      "@@@STEP_LOG_LINE@ssh_config@  ForwardX11 no@@@",
+      "@@@STEP_LOG_LINE@ssh_config@  UserKnownHostsFile /dev/null@@@",
+      "@@@STEP_LOG_LINE@ssh_config@  User fuchsia@@@",
+      "@@@STEP_LOG_LINE@ssh_config@  IdentitiesOnly yes@@@",
+      "@@@STEP_LOG_LINE@ssh_config@  IdentityFile [CACHE]/builder/ssh/id_ed25519@@@",
+      "@@@STEP_LOG_LINE@ssh_config@  ServerAliveInterval 2@@@",
+      "@@@STEP_LOG_LINE@ssh_config@  ServerAliveCountMax 5@@@",
+      "@@@STEP_LOG_LINE@ssh_config@  ControlMaster auto@@@",
+      "@@@STEP_LOG_LINE@ssh_config@  ControlPersist 1m@@@",
+      "@@@STEP_LOG_LINE@ssh_config@  ControlPath /tmp/ssh-%r@%h:%p@@@",
+      "@@@STEP_LOG_LINE@ssh_config@  ConnectTimeout 5@@@",
+      "@@@STEP_LOG_END@ssh_config@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "listdir",
+      "[CACHE]/builder/0.20200101.0.1/fuchsia_image"
+    ],
+    "infra_step": true,
+    "name": "ensure image.set image files",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@listdir@[CACHE]/builder/0.20200101.0.1/fuchsia_image/buildargs.gn@@@",
+      "@@@STEP_LOG_LINE@listdir@[CACHE]/builder/0.20200101.0.1/fuchsia_image/qemu-kernel.kernel@@@",
+      "@@@STEP_LOG_LINE@listdir@[CACHE]/builder/0.20200101.0.1/fuchsia_image/storage-full.blk@@@",
+      "@@@STEP_LOG_LINE@listdir@[CACHE]/builder/0.20200101.0.1/fuchsia_image/storage-sparse.blk@@@",
+      "@@@STEP_LOG_LINE@listdir@[CACHE]/builder/0.20200101.0.1/fuchsia_image/zircon-a.zbi@@@",
+      "@@@STEP_LOG_LINE@listdir@[CACHE]/builder/0.20200101.0.1/fuchsia_image/zircon-r.zbi@@@",
+      "@@@STEP_LOG_END@listdir@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure image.ensure image",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/builder/0.20200101.0.1/fuchsia_sdk"
+    ],
+    "infra_step": true,
+    "name": "ensure image.ensure image.init fuchsia_sdk cache",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "listdir",
+      "[CACHE]/builder/0.20200101.0.1/fuchsia_sdk"
+    ],
+    "infra_step": true,
+    "name": "ensure image.ensure image.check sdk cache content",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@listdir@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "gs://fuchsia/development/0.20200101.0.1/sdk/${platform}/gn.tar.gz",
+      "[CLEANUP]/fuchsia_sdk_tmp_tmp_2"
+    ],
+    "infra_step": true,
+    "name": "ensure image.ensure image.gsutil cp",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/bsdtar/bsdtar",
+      "--extract",
+      "--verbose",
+      "-f",
+      "[CLEANUP]/fuchsia_sdk_tmp_tmp_2/gn.tar.gz",
+      "-C",
+      "[CACHE]/builder/0.20200101.0.1/fuchsia_sdk"
+    ],
+    "infra_step": true,
+    "name": "ensure image.ensure image.extract sdk gz",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/builder/0.20200101.0.1/fuchsia_sdk/tools/x64/zbi",
+      "--output",
+      "[CACHE]/builder/0.20200101.0.1/fuchsia_image/zircon-a.zbi",
+      "[CACHE]/builder/0.20200101.0.1/fuchsia_image/zircon-a.zbi",
+      "--entry",
+      "data/ssh/authorized_keys=[CACHE]/builder/ssh/id_ed25519.pub"
+    ],
+    "infra_step": true,
+    "name": "ensure image.authorize zbi",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/builder/device_spec"
+    ],
+    "infra_step": true,
+    "name": "init device spec cache at "
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "\ndevice_spec {\n  horizontal_resolution: 10\n  vertical_resolution: 800\n  vm_heap: 192\n  ram: 4096\n  cache: 32\n  screen_density: 240\n}\n",
+      "[CACHE]/builder/device_spec/virtual_device.textproto"
+    ],
+    "infra_step": true,
+    "name": "generate [CACHE]/builder/device_spec/virtual_device.textproto",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@virtual_device.textproto@@@@",
+      "@@@STEP_LOG_LINE@virtual_device.textproto@device_spec {@@@",
+      "@@@STEP_LOG_LINE@virtual_device.textproto@  horizontal_resolution: 10@@@",
+      "@@@STEP_LOG_LINE@virtual_device.textproto@  vertical_resolution: 800@@@",
+      "@@@STEP_LOG_LINE@virtual_device.textproto@  vm_heap: 192@@@",
+      "@@@STEP_LOG_LINE@virtual_device.textproto@  ram: 4096@@@",
+      "@@@STEP_LOG_LINE@virtual_device.textproto@  cache: 32@@@",
+      "@@@STEP_LOG_LINE@virtual_device.textproto@  screen_density: 240@@@",
+      "@@@STEP_LOG_LINE@virtual_device.textproto@}@@@",
+      "@@@STEP_LOG_END@virtual_device.textproto@@@"
     ]
   },
   {

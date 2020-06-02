@@ -79,6 +79,7 @@ def RunSteps(api):
 
     api.gsutil("ls", "gs://%s/foo" % bucket)
     api.gsutil.copy(bucket, cloud_file, bucket, new_cloud_file, recursive=True)
+    api.gsutil.download(bucket, cloud_file, "tmp/", recursive=True)
 
     api.gsutil("cat", "gs://%s/foo" % bucket)
 

@@ -233,6 +233,23 @@
       "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
       "-o",
       "GSUtil:software_update_check_period=0",
+      "cp",
+      "-r",
+      "gs://example/path/to/file",
+      "tmp/"
+    ],
+    "infra_step": true,
+    "name": "gsutil cp (6)"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
       "cat",
       "gs://example/foo"
     ],

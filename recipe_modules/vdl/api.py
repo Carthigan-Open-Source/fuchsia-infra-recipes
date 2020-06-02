@@ -2,32 +2,99 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+import attr
+import os
+
 from recipe_engine import recipe_api
+from recipe_engine.config_types import Path
 
 CIPD_PREFIX = "fuchsia_internal/vdl/${platform}"
 VERSION_TAG = "latest"
 
+_DEVICE_SPEC_TEMPLATE = """
+device_spec {{
+  horizontal_resolution: {horizontal_resolution}
+  vertical_resolution: {vertical_resolution}
+  vm_heap: {vm_heap}
+  ram: {ram}
+  cache: {cache}
+  screen_density: {screen_density}
+}}
+"""
+
 
 class VDLApi(recipe_api.RecipeApi):
-    """Fetches VDL from CIPD."""
+  """Fetches VDL and AEMU to start FEMU."""
 
-    def __init__(self, *args, **kwargs):
-        super(VDLApi, self).__init__(*args, **kwargs)
-        self._vdl_path = None
+  def __init__(self, *args, **kwargs):
+    super(VDLApi, self).__init__(*args, **kwargs)
+    self._vdl_path = None
+    self._aemu_path = None
+    self._device_proto_path = None
 
-    def _ensure_vdl(self):
-        """Fetches and installs VDL from CIPD."""
-        with self.m.step.nest("ensure vdl"):
-            with self.m.context(infra_steps=True):
-                ensure_file = self.m.cipd.EnsureFile()
-                ensure_file.add_package(CIPD_PREFIX, VERSION_TAG)
+  def _ensure_vdl(self):
+    """Fetches and installs VDL from CIPD."""
+    with self.m.step.nest('ensure vdl'):
+      with self.m.context(infra_steps=True):
+        ensure_file = self.m.cipd.EnsureFile()
+        ensure_file.add_package(CIPD_PREFIX, VERSION_TAG)
+        cache_path = self.m.buildbucket.builder_cache_path.join('vdl')
+        self.m.cipd.ensure(root=cache_path, ensure_file=ensure_file)
+        self._vdl_path = cache_path.join('device_launcher')
 
-                tmp_dir = self.m.path.mkdtemp("vdl")
-                self.m.cipd.ensure(root=tmp_dir, ensure_file=ensure_file)
-                self._vdl_path = tmp_dir.join("device_launcher")
+  def _ensure_aemu(self):
+    """Fetches and installs AEMU from CIPD."""
+    with self.m.step.nest('ensure aemu'):
+      with self.m.context(infra_steps=True):
+        ensure_file = self.m.cipd.EnsureFile()
+        self.m.emu.add_aemu_to_ensure_file(ensure_file)
+        cache_path = self.m.buildbucket.builder_cache_path.join('aemu')
+        self.m.cipd.ensure(root=cache_path, ensure_file=ensure_file)
+        self._aemu_path = cache_path.join('emulator')
 
-    @property
-    def vdl_path(self):
-        if not self._vdl_path:
-            self._ensure_vdl()
-        return self._vdl_path
+  @property
+  def vdl_path(self):
+    if not self._vdl_path:
+      self._ensure_vdl()
+    return self._vdl_path
+
+  @property
+  def aemu_path(self):
+    if not self._aemu_path:
+      self._ensure_aemu()
+    return self._aemu_path
+
+  @property
+  def device_proto_path(self):
+    assert self._device_proto_path
+    return self._device_proto_path
+
+  def get_image_paths(self, sdk_version):
+    self.m.sdk.version = sdk_version
+    return self.m.sdk.image_paths
+
+  def create_device_proto(self,horizontal_resolution=480,
+                          vertical_resolution=800,
+                          vm_heap=192,
+                          ram=4096,
+                          cache=32,
+                          screen_density=240):
+    """Generates virtual device textproto file used by VDL to configure QEMU."""
+    device_spec_cache = self.m.buildbucket.builder_cache_path.join(
+        'device_spec')
+    self.m.file.ensure_directory('init device spec cache at ',
+                                 device_spec_cache)
+    device_spec_location = device_spec_cache.join('virtual_device.textproto')
+    self.m.file.write_text(
+        name='generate %s' % device_spec_location,
+        dest=device_spec_location,
+        text_data=_DEVICE_SPEC_TEMPLATE.format(
+            horizontal_resolution=horizontal_resolution,
+            vertical_resolution=vertical_resolution,
+            vm_heap=vm_heap,
+            ram=ram,
+            cache=cache,
+            screen_density=screen_density,
+        ))
+    self._device_proto_path = device_spec_location
+    return device_spec_location

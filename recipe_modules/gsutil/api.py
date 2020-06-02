@@ -169,3 +169,26 @@ class GSUtilApi(recipe_api.RecipeApi):
                 dst_bucket, dst, unauthenticated_url=unauthenticated_url
             )
         return step
+
+    def download(
+        self,
+        src_bucket,
+        src,
+        dest,
+        recursive=False,
+        **kwargs
+    ):
+        """Downloads gcs bucket file to local disk.
+        Args:
+            src_bucket (str): gcs bucket name.
+            src (str): gcs file or path name.
+            recursive (bool): bool to indicate to copy recursively.
+            dest (str): local file path root to copy to.
+        Returns:
+            builder step.
+        """
+        args = ["cp"]
+        if recursive:
+            args.append("-r")
+        args.extend(["gs://%s/%s" % (src_bucket, src), dest])
+        return self(*args, **kwargs)
