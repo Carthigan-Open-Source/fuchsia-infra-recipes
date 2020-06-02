@@ -240,7 +240,10 @@ def GenTests(api):
     yield api.build.test("default")
 
     yield api.build.test(
-        "default_cq", properties={"include_archives": False}, tryjob=True
+        "default_cq",
+        properties={"include_archives": False},
+        tryjob=True,
+        with_multipliers=True,
     )
 
     yield api.build.test("netboot", properties={"pave": False})
