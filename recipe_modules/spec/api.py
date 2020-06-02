@@ -16,27 +16,17 @@ DEFAULT_SPEC_DIR = "infra/config/generated"
 class SpecApi(recipe_api.RecipeApi):
     """API for working with textproto files."""
 
-    def __init__(self, *args, **kwargs):
-        super(SpecApi, self).__init__(*args, **kwargs)
-        self._build_init_path = None
-
     class ParseError(Exception):
         pass
 
     class NotFoundError(Exception):
         pass
 
-    def _ensure_build_init(self):
-        with self.m.step.nest("ensure build_init"):
-            with self.m.context(infra_steps=True):
-                pkgs = self.m.cipd.EnsureFile()
-                pkgs.add_package(
-                    "fuchsia/infra/build_init/${platform}", BUILD_INIT_VERSION
-                )
-                build_init_dir = self.m.path["start_dir"].join("cipd", "build_init")
-                self.m.cipd.ensure(build_init_dir, pkgs)
-                self._build_init_path = build_init_dir.join("build_init")
-                return self._build_init_path
+    @property
+    def _build_init_path(self):
+        return self.m.cipd.ensure_tool(
+            "fuchsia/infra/build_init/${platform}", BUILD_INIT_VERSION
+        )
 
     def get_spec_revision(
         self, spec_remote, Type, spec_dir=DEFAULT_SPEC_DIR, spec_revision=None
@@ -66,8 +56,6 @@ class SpecApi(recipe_api.RecipeApi):
         """
         build = self.m.buildbucket.build
         with self.m.context(infra_steps=True):
-            self._ensure_build_init()
-            assert self._build_init_path
             # build_init takes a text build.proto on stdin. base64 encode just in case
             # the input contains non utf-8 text which breaks logdog.
             build_msg = base64.b64encode(build.SerializeToString())
