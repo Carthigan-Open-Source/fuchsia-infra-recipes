@@ -12,28 +12,14 @@ class TarApi(recipe_api.RecipeApi):
 
     COMPRESSION_OPTS = ["gzip", "bzip2", "xz", "lzma"]
 
-    def __init__(self, *args, **kwargs):
-        super(TarApi, self).__init__(*args, **kwargs)
-        self._bsdtar_path = None
-
     def __call__(self, step_name, cmd):
-        self._ensure()
         full_cmd = [self._bsdtar_path] + list(cmd)
         return self.m.step(step_name, full_cmd)
 
-    def _ensure(self, version=None):
+    @property
+    def _bsdtar_path(self):
         """Ensures that bsdtar is installed."""
-        if self._bsdtar_path:
-            return
-        with self.m.step.nest("ensure bsdtar"):
-            with self.m.context(infra_steps=True):
-                pkgs = self.m.cipd.EnsureFile()
-                pkgs.add_package(
-                    "fuchsia/tools/bsdtar/${platform}", version or "latest"
-                )
-                cipd_dir = self.m.path["start_dir"].join("cipd", "bsdtar")
-                self.m.cipd.ensure(cipd_dir, pkgs)
-                self._bsdtar_path = cipd_dir.join("bsdtar")
+        return self.m.cipd.ensure_tool("fuchsia/tools/bsdtar/${platform}", "latest")
 
     def create(self, path, compression=None):
         """Returns TarArchive object that can be used to compress a set of files.

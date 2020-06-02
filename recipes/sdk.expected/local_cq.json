@@ -2332,9 +2332,27 @@
   },
   {
     "cmd": [],
-    "name": "extract core.ensure bsdtar",
+    "name": "extract core.install bsdtar",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/fuchsia/tools/bsdtar/latest"
+    ],
+    "infra_step": true,
+    "name": "extract core.install bsdtar.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2342,7 +2360,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd/bsdtar",
+      "[CACHE]/cipd/fuchsia/tools/bsdtar/latest",
       "-ensure-file",
       "fuchsia/tools/bsdtar/${platform} latest",
       "-max-threads",
@@ -2351,7 +2369,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "extract core.ensure bsdtar.ensure_installed",
+    "name": "extract core.install bsdtar.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -2369,7 +2387,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/bsdtar/bsdtar",
+      "[CACHE]/cipd/fuchsia/tools/bsdtar/latest/bsdtar",
       "--extract",
       "--verbose",
       "-f",
