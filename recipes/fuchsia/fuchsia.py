@@ -127,32 +127,36 @@ def RunSteps(api, child_build_id, spec_remote, perfcompare, boots_per_revision):
         child_build = run_build_steps(
             api, presentation, child_build_id, spec_revision, orchestrator_id
         )
-        child_props = json_format.MessageToDict(child_build.output.properties)
-        (
-            orchestration_inputs,
-            orchestration_inputs_hash,
-        ) = collect_test_orchestration_inputs(api, child_props, without_cl=False)
-        if perfcompare:
-            orchestration_inputs_without_cl, _ = collect_test_orchestration_inputs(
-                api, child_props, without_cl=True
-            )
+        if spec.build.run_tests:
+            child_props = json_format.MessageToDict(child_build.output.properties)
+            (
+                orchestration_inputs,
+                orchestration_inputs_hash,
+            ) = collect_test_orchestration_inputs(api, child_props, without_cl=False)
+            if perfcompare:
+                orchestration_inputs_without_cl, _ = collect_test_orchestration_inputs(
+                    api, child_props, without_cl=True
+                )
 
-        # Copy to output properties so the coverage recipe can access it.
-        presentation.properties[
-            api.build.TestOrchestrationInputs.HASH_PROPERTY
-        ] = orchestration_inputs_hash
-        # Copy to our own properties so the results uploader in google3 can find
-        # it without knowing about the child.
-        rev_count_prop = api.checkout.REVISION_COUNT_PROPERTY
-        if rev_count_prop in child_props:
-            presentation.properties[rev_count_prop] = child_props[rev_count_prop]
+            # Copy to output properties so the coverage recipe can access it.
+            presentation.properties[
+                api.build.TestOrchestrationInputs.HASH_PROPERTY
+            ] = orchestration_inputs_hash
+            # Copy to our own properties so the results uploader in google3 can find
+            # it without knowing about the child.
+            rev_count_prop = api.checkout.REVISION_COUNT_PROPERTY
+            if rev_count_prop in child_props:
+                presentation.properties[rev_count_prop] = child_props[rev_count_prop]
 
     # Configure context of uploaded artifacts for test task construction.
     api.artifacts.gcs_bucket = spec.artifact_gcs_bucket
     api.artifacts.uuid = orchestrator_id
 
     runs_per_shard = boots_per_revision if perfcompare else 1
-    results_with_cl = run_test_steps(api, orchestration_inputs, spec, runs_per_shard)
+    if spec.build.run_tests:
+        results_with_cl = run_test_steps(
+            api, orchestration_inputs, spec, runs_per_shard
+        )
     if spec.external_tests.tap_projects:
         with api.step.nest("run external tests"):
             run_external_test_steps(api, spec)
@@ -651,7 +655,7 @@ def GenTests(api):
         "successful_external_tests",
         steps=[api.subbuild.child_build_steps(builds=[child_build])],
     ) + spec_data(
-        gcs_bucket="gcs-bucket", run_external_tests=True
+        gcs_bucket="gcs-bucket", run_tests=False, run_external_tests=True
     ) + external_tests_step_data()
 
     yield api.fuchsia.test(
@@ -659,7 +663,7 @@ def GenTests(api):
         status="failure",
         steps=[api.subbuild.child_build_steps(builds=[child_build])],
     ) + spec_data(
-        gcs_bucket="gcs-bucket", run_external_tests=True
+        gcs_bucket="gcs-bucket", run_tests=False, run_external_tests=True
     ) + external_tests_step_data(
         success=False
     )
