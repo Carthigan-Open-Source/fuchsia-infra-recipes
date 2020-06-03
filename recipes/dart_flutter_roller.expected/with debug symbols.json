@@ -2242,9 +2242,27 @@
   },
   {
     "cmd": [],
-    "name": "fetch and upload debug symbols.ensure debugsyms",
+    "name": "fetch and upload debug symbols.install fuchsia/tools/debugsyms",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/fuchsia/tools/debugsyms/git_revision%3A8ac69fadcd5ab1c38a4b875d79b153825f0b1048"
+    ],
+    "infra_step": true,
+    "name": "fetch and upload debug symbols.install fuchsia/tools/debugsyms.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2252,7 +2270,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd/debugsyms",
+      "[CACHE]/cipd/fuchsia/tools/debugsyms/git_revision%3A8ac69fadcd5ab1c38a4b875d79b153825f0b1048",
       "-ensure-file",
       "fuchsia/tools/debugsyms/${platform} git_revision:8ac69fadcd5ab1c38a4b875d79b153825f0b1048",
       "-max-threads",
@@ -2261,7 +2279,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "fetch and upload debug symbols.ensure debugsyms.ensure_installed",
+    "name": "fetch and upload debug symbols.install fuchsia/tools/debugsyms.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -2279,7 +2297,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/debugsyms/debugsyms",
+      "[CACHE]/cipd/fuchsia/tools/debugsyms/git_revision%3A8ac69fadcd5ab1c38a4b875d79b153825f0b1048/debugsyms",
       "upload",
       "-bucket",
       "foo-bucket",
@@ -2295,7 +2313,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/debugsyms/debugsyms",
+      "[CACHE]/cipd/fuchsia/tools/debugsyms/git_revision%3A8ac69fadcd5ab1c38a4b875d79b153825f0b1048/debugsyms",
       "upload",
       "-bucket",
       "bar-bucket",

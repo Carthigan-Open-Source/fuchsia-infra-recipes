@@ -2,8 +2,6 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-import os
-
 from recipe_engine import recipe_api
 
 DEBUGSYMS_VERSION = "git_revision:8ac69fadcd5ab1c38a4b875d79b153825f0b1048"
@@ -11,10 +9,6 @@ DEBUGSYMS_VERSION = "git_revision:8ac69fadcd5ab1c38a4b875d79b153825f0b1048"
 
 class DebugSymbolsApi(recipe_api.RecipeApi):
     """APIs for fetching and uploading debug symbols."""
-
-    def __init__(self, *args, **kwargs):
-        super(DebugSymbolsApi, self).__init__(*args, **kwargs)
-        self._debugsyms_tool = None
 
     def fetch_and_upload(self, packages, version, gcs_paths):
         """Fetch CIPD debug symbol packages at a common version, and upload debug
@@ -69,22 +63,14 @@ class DebugSymbolsApi(recipe_api.RecipeApi):
           build_id_dirs (seq(Path)): Paths to .build-id dirs.
           namespace (str): GCS namespace to upload symbols to.
         """
-        self._ensure()
         args = [self._debugsyms_tool, "upload", "-bucket", bucket]
         if namespace:
             args.extend(["-namespace", namespace])
         args.extend(build_id_dirs)
         return self.m.step(step_name, args)
 
-    def _ensure(self):
-        if self._debugsyms_tool:
-            return
-        with self.m.step.nest("ensure debugsyms"):
-            with self.m.context(infra_steps=True):
-                pkgs = self.m.cipd.EnsureFile()
-                pkgs.add_package(
-                    "fuchsia/tools/debugsyms/${platform}", DEBUGSYMS_VERSION
-                )
-                cipd_dir = self.m.path["start_dir"].join("cipd", "debugsyms")
-                self.m.cipd.ensure(cipd_dir, pkgs)
-                self._debugsyms_tool = cipd_dir.join("debugsyms")
+    @property
+    def _debugsyms_tool(self):
+        return self.m.cipd.ensure_tool(
+            "fuchsia/tools/debugsyms/${platform}", DEBUGSYMS_VERSION
+        )
