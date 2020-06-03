@@ -242,6 +242,10 @@ class Task(swarming_retry_api.TriggeredTask):
         assert attempt.result
         result = attempt.result
 
+        # Set the test_results field before we do anything else, so that it
+        # will be set even if result processing fails.
+        attempt.test_results = None
+
         if result.isolated_outputs:
             attempt.task_outputs_link = result.isolated_outputs.url
 
@@ -328,7 +332,6 @@ class Task(swarming_retry_api.TriggeredTask):
             else:
                 attempt.failure_reason = (result.state.name).replace("_", " ").lower()
 
-        attempt.test_results = None
         test_results_dir = self._api.testing.results_dir_on_host.join(result.id)
         summary_json_path = test_results_dir.join(TEST_SUMMARY_JSON)
         # If the swarming task failed, extracting test results will likely fail.

@@ -430,6 +430,38 @@ def GenTests(api):
     )
 
     yield test(
+        "symbolizer_failure",
+        expect_failure=True,
+        clear_default_steps=True,
+        properties={"test_in_shards": True},
+        steps=[
+            api.testsharder.execute(
+                "load test shards",
+                shards=[
+                    api.testsharder.shard(
+                        name="fuchsia-0000",
+                        tests=api.testing_requests.default_tests(),
+                        dimensions=dict(device_type="QEMU"),
+                    ),
+                ],
+            ),
+            api.testing.task_retry_step_data(
+                [
+                    api.swarming.task_result(
+                        id="611", name="fuchsia-0000", outputs=test_task_outputs,
+                    ),
+                ],
+                iteration=0,
+            ),
+            api.step_data(
+                "launch/collect.0.process results.fuchsia-0000.symbolize %s"
+                % api.testing_requests.SYSLOG_NAME,
+                retcode=1,
+            ),
+        ],
+    )
+
+    yield test(
         "rerun",
         expect_failure=True,
         clear_default_steps=True,
