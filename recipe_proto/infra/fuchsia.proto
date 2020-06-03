@@ -51,6 +51,9 @@ message Fuchsia {
 
   reserved 6;
 
+  // How to test Fuchsia in external infrastructures. See ExternalTests docs.
+  ExternalTests external_tests = 7;
+
   // Describes how to fetch the Fuchsia build inputs.
   message Checkout {
     // Jiri <package> atttribute values indicating additional packages to fetch
@@ -255,5 +258,14 @@ message Fuchsia {
 
     // Kernel command-line arguments to pass on boot.
     repeated string zircon_args = 25;
+  }
+
+  // Describes how to test Fuchsia in external infrastructures.
+  message ExternalTests {
+    // Name of system image under test.
+    string system_image = 1;
+
+    // TAP projects to trigger.
+    repeated string tap_projects = 2;
   }
 }

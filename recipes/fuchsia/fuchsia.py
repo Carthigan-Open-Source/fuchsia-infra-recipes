@@ -25,6 +25,12 @@ If configured to run tests, this recipe uses the test orchestration data to run 
 That logic is in the testing recipe module. Under the hood, that module
 triggers Swarming tasks that do the actual testing, waits for them, and
 reports the results.
+
+## External Tests
+
+If configured to run external tests, this recipe invokes various tools to pass
+build artifacts to external infrastructures, trigger tests, waits for them, and
+reports the results.
 """
 
 from google.protobuf import json_format
@@ -47,6 +53,7 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "fuchsia/fuchsia",
+    "fuchsia/fxt",
     "fuchsia/gitiles",
     "fuchsia/spec",
     "fuchsia/subbuild",
@@ -111,7 +118,7 @@ def RunSteps(api, child_build_id, spec_remote, perfcompare, boots_per_revision):
     spec, spec_revision = api.fuchsia.setup_with_spec(spec_remote)
 
     orchestrator_id = api.buildbucket_util.id
-    if not spec.build.run_tests:
+    if not spec.build.run_tests and not spec.external_tests.tap_projects:
         raise api.step.InfraFailure(
             "if not running tests, use the fuchsia/build recipe directly"
         )
@@ -146,6 +153,9 @@ def RunSteps(api, child_build_id, spec_remote, perfcompare, boots_per_revision):
 
     runs_per_shard = boots_per_revision if perfcompare else 1
     results_with_cl = run_test_steps(api, orchestration_inputs, spec, runs_per_shard)
+    if spec.external_tests.tap_projects:
+        with api.step.nest("run external tests"):
+            run_external_test_steps(api, spec)
     if perfcompare:
         with api.step.nest("test without CL"):
             results_without_cl = run_test_steps(
@@ -261,6 +271,20 @@ def run_test_steps(api, orchestration_inputs, spec, runs_per_shard):
     return final_results
 
 
+def run_external_test_steps(api, spec):
+    resp = api.fxt.launch(
+        step_name="launch",
+        bucket=api.artifacts.gcs_bucket,
+        uuid=api.artifacts.uuid,
+        name=spec.external_tests.system_image,
+        projects=spec.external_tests.tap_projects,
+    )
+    # Cleanup workspace regardless of whether the tests pass or fail.
+    with api.step.defer_results():
+        api.fxt.monitor(step_name="monitor", request_id=resp["request_id"])
+        api.fxt.cleanup(step_name="cleanup", workspace=resp["workspace"])
+
+
 def collect_test_orchestration_inputs(api, build_props, without_cl):
     """Downloads isolated orchestration inputs from a build.
 
@@ -354,10 +378,17 @@ def GenTests(api):
             + api.testing.test_step_data(shard_name=shard_name, legacy_qemu=legacy_qemu)
         )
 
+    def external_tests_step_data(success=True):
+        return api.fxt.launch(
+            "run external tests.launch",
+            test_data={"request_id": "test-id", "workspace": "test-ws"},
+        ) + api.fxt.monitor("run external tests.monitor", success=success)
+
     def spec_data(
         variants=(),
         device_type="QEMU",
         run_tests=True,
+        run_external_tests=False,
         test_in_shards=True,
         gcs_bucket=None,
     ):
@@ -373,6 +404,11 @@ def GenTests(api):
                 swarming_io_timeout_secs=5 * 60,
                 upload_results=bool(gcs_bucket),
                 use_runtests=True,
+            )
+        external_tests_spec = None
+        if run_external_tests:
+            external_tests_spec = Fuchsia.ExternalTests(
+                system_image="core-x64", tap_projects=["fuchsia.tests"],
             )
 
         return api.spec.spec_loaded_ok(
@@ -393,6 +429,7 @@ def GenTests(api):
                     upload_results=bool(gcs_bucket),
                 ),
                 test=test_spec,
+                external_tests=external_tests_spec,
                 gcs_bucket=gcs_bucket,
                 artifact_gcs_bucket=gcs_bucket,
             ),
@@ -609,3 +646,20 @@ def GenTests(api):
             )
         ],
     ) + spec_data()
+
+    yield api.fuchsia.test(
+        "successful_external_tests",
+        steps=[api.subbuild.child_build_steps(builds=[child_build])],
+    ) + spec_data(
+        gcs_bucket="gcs-bucket", run_external_tests=True
+    ) + external_tests_step_data()
+
+    yield api.fuchsia.test(
+        "failed_external_tests",
+        status="failure",
+        steps=[api.subbuild.child_build_steps(builds=[child_build])],
+    ) + spec_data(
+        gcs_bucket="gcs-bucket", run_external_tests=True
+    ) + external_tests_step_data(
+        success=False
+    )
