@@ -37,7 +37,9 @@ class UploadApi(recipe_api.RecipeApi):
     FilePath = FilePath
     DirectoryPath = DirectoryPath
 
-    def file_to_gcs(self, source, bucket, subpath, namespace=None, metadata=None):
+    def file_to_gcs(
+        self, source, bucket, subpath, namespace=None, metadata=None, no_clobber=False
+    ):
         """Uploads a file to GCS under a subpath specific to the given build.
 
         Will upload the file to:
@@ -52,6 +54,7 @@ class UploadApi(recipe_api.RecipeApi):
             build ID or led run ID.
           metadata (dict): A dictionary of metatadata values to upload along with
             the file.
+          no_clobber (bool): Skip upload if destination path already exists in GCS.
         Returns:
           The upload step.
         """
@@ -61,6 +64,7 @@ class UploadApi(recipe_api.RecipeApi):
             dst=self._absolute_gcs_path(subpath, namespace),
             link_name=subpath,
             metadata=metadata,
+            no_clobber=no_clobber,
             name="upload %s to %s" % (subpath, bucket),
         )
 

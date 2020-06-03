@@ -110,11 +110,14 @@ class GSUtilApi(recipe_api.RecipeApi):
         link_name="gsutil.upload",
         unauthenticated_url=False,
         recursive=False,
+        no_clobber=False,
         **kwargs
     ):
         args = ["cp"]
         if recursive:
             args.append("-r")
+        if no_clobber:
+            args.append("-n")
         args.extend([src, "gs://%s/%s" % (bucket, dst)])
         step = self(*args, **kwargs)
         if link_name:
@@ -170,14 +173,7 @@ class GSUtilApi(recipe_api.RecipeApi):
             )
         return step
 
-    def download(
-        self,
-        src_bucket,
-        src,
-        dest,
-        recursive=False,
-        **kwargs
-    ):
+    def download(self, src_bucket, src, dest, recursive=False, **kwargs):
         """Downloads gcs bucket file to local disk.
         Args:
             src_bucket (str): gcs bucket name.

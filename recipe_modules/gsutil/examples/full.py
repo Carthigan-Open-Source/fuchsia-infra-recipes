@@ -29,6 +29,7 @@ def RunSteps(api):
         },
         unauthenticated_url=True,
         recursive=True,
+        no_clobber=True,
     )
 
     # Upload in parallel.

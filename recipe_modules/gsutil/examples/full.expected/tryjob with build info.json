@@ -70,6 +70,7 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "-r",
+      "-n",
       "[CLEANUP]/file",
       "gs://example/path/to/file"
     ],
