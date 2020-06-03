@@ -24,6 +24,7 @@ class GomaApi(recipe_api.RecipeApi):
             "enable_arbritrary_toolchains", False
         )
         self._goma_dir = goma_properties.get("goma_dir", None)
+        self._goma_log_dir = None
         self._jobs = goma_properties.get("jobs", None)
         self._server = goma_properties.get("server", None)
         self._recommended_jobs = None
@@ -157,6 +158,15 @@ class GomaApi(recipe_api.RecipeApi):
             ignore_failure=True,
         )
 
+    def _read_log(self):
+        if not self._goma_log_dir:
+          return # pragma: no cover
+        compiler_proxy_warning_log_path = self._goma_log_dir.join('compiler_proxy.WARNING')
+        self.m.file.read_text(
+            'read goma_client warning log',
+            compiler_proxy_warning_log_path,
+            test_data='test log')
+
     def start(self, env=None, **kwargs):
         """Start goma compiler_proxy.
 
@@ -170,6 +180,10 @@ class GomaApi(recipe_api.RecipeApi):
         env = env or {}
 
         with self.m.step.nest("pre_goma") as nested_result:
+            if "GLOG_log_dir" not in env:
+                self._goma_log_dir = self.m.path["cleanup"]
+                self._goma_ctl_env["GLOG_log_dir"] = self._goma_log_dir
+
             if "GOMA_CACHE_DIR" not in env:
                 self._goma_ctl_env["GOMA_CACHE_DIR"] = self.m.path["cache"].join("goma")
             if self._deps_cache:
@@ -219,11 +233,6 @@ class GomaApi(recipe_api.RecipeApi):
                         "write context", self._goma_context, self.m.json.dumps(ctx)
                     )
                 self._goma_ctl_env["LUCI_CONTEXT"] = self._goma_context
-
-            # GLOG_log_dir should not be set.
-            assert (
-                "GLOG_log_dir" not in self.m.context.env
-            ), "GLOG_log_dir must not be set in env during goma.start()"
 
             self._goma_ctl_env["GOMA_DUMP_STATS_FILE"] = self.stats_path
 
@@ -291,6 +300,7 @@ class GomaApi(recipe_api.RecipeApi):
 
                 self._goma_started = False
 
+                self._read_log()
                 # Upload stats to BigQuery
                 self._upload_goma_stats()
 
