@@ -14,5 +14,6 @@ def RunSteps(api):
     assert api.vdl.create_device_proto(horizontal_resolution=10)
     api.vdl.device_proto_path
 
+
 def GenTests(api):
     yield api.test("ensure_vdl")

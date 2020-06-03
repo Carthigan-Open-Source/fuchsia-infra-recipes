@@ -3,15 +3,15 @@
 # found in the LICENSE file.
 
 DEPS = [
-    'fuchsia/emu',
-    'fuchsia/gsutil',
-    'fuchsia/tar',
-    'fuchsia/zbi',
-    'recipe_engine/buildbucket',
-    'recipe_engine/cipd',
-    'recipe_engine/context',
-    'recipe_engine/file',
-    'recipe_engine/path',
-    'recipe_engine/platform',
-    'recipe_engine/step',
+    "fuchsia/emu",
+    "fuchsia/gsutil",
+    "fuchsia/tar",
+    "fuchsia/zbi",
+    "recipe_engine/buildbucket",
+    "recipe_engine/cipd",
+    "recipe_engine/context",
+    "recipe_engine/file",
+    "recipe_engine/path",
+    "recipe_engine/platform",
+    "recipe_engine/step",
 ]
