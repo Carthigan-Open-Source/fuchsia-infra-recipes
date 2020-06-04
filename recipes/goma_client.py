@@ -102,13 +102,13 @@ def RunSteps(api, repository, revision, dry_run):
                     ["gclient", "sync", "-v", "--output-json", api.json.output(),],
                 )
 
-    with api.step.nest("build goma-client"):
-        # Build goma
-        build_target = "Release"
-        build_dir = goma_src_path.join("out").join(build_target)
+    with api.macos_sdk():
+        with api.step.nest("build goma-client"):
+            # Build goma
+            build_target = "Release"
+            build_dir = goma_src_path.join("out").join(build_target)
 
-        # TODO(haowei), enable config file once that patch lands.
-        with api.macos_sdk():
+            # TODO(haowei), enable config file once that patch lands.
             gn_args = [
                 "is_debug=false",
                 'cpu_arch="x64"',
@@ -127,34 +127,34 @@ def RunSteps(api, repository, revision, dry_run):
                 api.ninja(
                     build_dir, [],
                 )
-    # Run basic tests
-    api.python(
-        name="tests",
-        script=goma_src_path.join("build", "run_unittest.py"),
-        args=[
-            "--build-dir",
-            goma_src_path.join("out"),
-            "--target",
-            build_target,
-            "--non-stop",
-        ],
-    )
+        # Run basic tests
+        api.python(
+            name="tests",
+            script=goma_src_path.join("build", "run_unittest.py"),
+            args=[
+                "--build-dir",
+                goma_src_path.join("out"),
+                "--target",
+                build_target,
+                "--non-stop",
+            ],
+        )
 
-    # Create archive.
-    api.python(
-        name="archive",
-        script=goma_src_path.join("build", "archive.py"),
-        args=[
-            "--platform",
-            api.platform.name,
-            "--build_dir",
-            goma_src_path.join("out"),
-            "--target_dir",
-            build_target,
-            "--dist_dir",
-            api.path["tmp_base"],
-        ],
-    )
+        # Create archive.
+        api.python(
+            name="archive",
+            script=goma_src_path.join("build", "archive.py"),
+            args=[
+                "--platform",
+                api.platform.name,
+                "--build_dir",
+                goma_src_path.join("out"),
+                "--target_dir",
+                build_target,
+                "--dist_dir",
+                api.path["tmp_base"],
+            ],
+        )
 
     # Upload to CIPD
     if not dry_run:
