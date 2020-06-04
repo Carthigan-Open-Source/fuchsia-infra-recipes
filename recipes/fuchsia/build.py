@@ -346,6 +346,12 @@ def run_build_steps(
         step_result = api.step("logging orchestration_inputs_hash", cmd=None)
         dest_property = orchestration_inputs.property_name(without_cl)
         step_result.presentation.properties[dest_property] = orchestration_inputs_hash
+        # The checkout root is needed for the coverage recipe to remap file
+        # paths for source files from this checkout to the checkout created in
+        # the coverage recipe where we call covargs.
+        step_result.presentation.properties[
+            api.checkout.ROOT_DIR_PROPERTY
+        ] = api.path.abspath(build.checkout_root)
 
     # Must be done after testing_requests.task_requests() is called, because that
     # modifies the filesystem images. TODO(garymm,joshuaseaton): once legacy_qemu

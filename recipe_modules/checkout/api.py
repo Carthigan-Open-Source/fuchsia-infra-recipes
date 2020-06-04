@@ -17,6 +17,10 @@ from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 # can stuff our results into systems that expect Piper changelist numbers.
 REVISION_COUNT_PROPERTY = "integration-revision-count"
 
+# Set as an output property to be used in the coverage recipe to remap source
+# file paths to a new checkout.
+ROOT_DIR_PROPERTY = "checkout_root"
+
 
 class CheckoutResults(object):
     """Represents a Fuchsia source checkout."""
@@ -110,6 +114,7 @@ class CheckoutApi(recipe_api.RecipeApi):
 
     CheckoutResults = CheckoutResults
     REVISION_COUNT_PROPERTY = REVISION_COUNT_PROPERTY
+    ROOT_DIR_PROPERTY = ROOT_DIR_PROPERTY
 
     def __init__(self, buildset, *args, **kwargs):
         super(CheckoutApi, self).__init__(*args, **kwargs)

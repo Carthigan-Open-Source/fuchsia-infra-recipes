@@ -115,6 +115,7 @@ def process_coverage(
     llvm_profdata,
     llvm_cov,
     gcs_bucket,
+    path_remappings,
 ):
     output_dir = api.path["cleanup"].join("coverage")
     report_dir = api.path["cleanup"].join("metadata")
@@ -147,6 +148,11 @@ def process_coverage(
         "-base",
         "/b/s/w/ir/k/fuchsia",
     ]
+
+    # TODO(ihuh): Make sure llvm-cov supports multiple remappings before adding
+    # more profile builders to be triggered by this recipe..
+    for remapping in path_remappings:
+        cmd.extend(["-path-equivalence", "%s,%s" % (remapping[0], remapping[1])])
 
     for summary_file in summary_files:
         cmd.extend(["-summary", summary_file])
@@ -233,12 +239,15 @@ def RunSteps(api, spec_remote, profile_builder_names):
     # Get orchestration_inputs_hash from any build. The artifacts used from here
     # are host tools that should be the same across all builders.
     orchestration_inputs_hash = None
+    path_remappings = []
     for build in builds:
         orchestration_inputs_hash = _get_output_property(
             build, api.build.TestOrchestrationInputs.HASH_PROPERTY
         )
-        if orchestration_inputs_hash:
-            break
+        checkout_root = _get_output_property(build, api.checkout.ROOT_DIR_PROPERTY)
+        if checkout_root:
+            path_remappings.append((checkout_root, checkout.root_dir))
+
     assert orchestration_inputs_hash
     orchestration_inputs = api.build.TestOrchestrationInputs.download(
         api, orchestration_inputs_hash
@@ -294,6 +303,7 @@ def RunSteps(api, spec_remote, profile_builder_names):
         llvm_profdata=orchestration_inputs.llvm_profdata,
         llvm_cov=orchestration_inputs.llvm_cov,
         gcs_bucket=spec.gcs_bucket,
+        path_remappings=path_remappings,
     )
 
 
@@ -405,13 +415,17 @@ def GenTests(api):
         output_props={
             "test-swarming-task-ids": ["610", "710", "810"],
             "test_orchestration_inputs_hash": "abc",
+            "checkout_root": "/checkout/root",
         },
         status="SUCCESS",
     )
     profile_build_without_tasks = api.subbuild.ci_build_message(
         build_id=8945511751514863185,
         builder="profile-builder2",
-        output_props={"test_orchestration_inputs_hash": "abc",},
+        output_props={
+            "test_orchestration_inputs_hash": "abc",
+            "checkout_root": "/some/other/checkout/root",
+        },
         status="SUCCESS",
     )
 

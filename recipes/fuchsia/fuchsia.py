@@ -142,6 +142,9 @@ def RunSteps(api, child_build_id, spec_remote, perfcompare, boots_per_revision):
             presentation.properties[
                 api.build.TestOrchestrationInputs.HASH_PROPERTY
             ] = orchestration_inputs_hash
+            presentation.properties[api.checkout.ROOT_DIR_PROPERTY] = child_props[
+                api.checkout.ROOT_DIR_PROPERTY
+            ]
             # Copy to our own properties so the results uploader in google3 can find
             # it without knowing about the child.
             rev_count_prop = api.checkout.REVISION_COUNT_PROPERTY
@@ -442,6 +445,7 @@ def GenTests(api):
     child_build = api.subbuild.ci_build_message(
         builder="builder-subbuild",
         output_props={
+            "checkout_root": "/checkout/root",
             "integration-revision-count": 1,
             "test_orchestration_inputs_hash": "abc",
         },
@@ -450,6 +454,7 @@ def GenTests(api):
     failed_child_build = api.subbuild.ci_build_message(
         builder="builder-subbuild",
         output_props={
+            "checkout_root": "/checkout/root",
             "integration-revision-count": 1,
             "test_orchestration_inputs_hash": "abc",
         },
@@ -459,6 +464,7 @@ def GenTests(api):
     infra_failure_child_build = api.subbuild.ci_build_message(
         builder="builder-subbuild",
         output_props={
+            "checkout_root": "/checkout/root",
             "integration-revision-count": 1,
             "test_orchestration_inputs_hash": "abc",
         },
@@ -512,6 +518,7 @@ def GenTests(api):
                         api.subbuild.ci_build_message(
                             builder="builder-subbuild",
                             output_props={
+                                "checkout_root": "/checkout/root",
                                 "integration-revision-count": 1,
                                 "test_orchestration_inputs_hash": "abc",
                                 "test_orchestration_inputs_hash_without_cl": "efg",
