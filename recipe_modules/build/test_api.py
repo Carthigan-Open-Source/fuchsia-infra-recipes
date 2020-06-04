@@ -21,7 +21,6 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
         tryjob=False,
         properties=None,
         create_shards=True,
-        with_multipliers=False,
         status="success",
     ):
         """Returns a test case appropriate for yielding from GenTests().
@@ -37,9 +36,6 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
           product (str): A product to pass to GN to build.
           board (str): A board to pass to GN to build.
           properties (dict): A dict of properties to override for this test.
-          create_shards (bool): Whether to create test shards.
-          with_multipliers (bool): Whether to create multiplier shards. If true,
-            create_shards must also be true; otherwise, it will be ignored.
           status (str): One of 'success' (default), 'failure', or
             'infra_failure'. The result of the test case will be required to
             match this.
@@ -47,6 +43,7 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
         Returns:
           TestData object.
         """
+
         final_properties = {
             "target": target,
             "variants": list(variants),
@@ -75,25 +72,15 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
         ret += self.m.properties(**final_properties)
 
         if create_shards:
-            shards = [
-                self.m.testsharder.shard(
-                    name="Vim2",
-                    tests=[self.m.testsharder.test("test", os="linux"),],
-                    dimensions=dict(device_type="Khadas Vim2 Max"),
-                ),
-            ]
-            if with_multipliers:
-                shards.append(
+            ret += self.create_shards_step_data(
+                shards=[
                     self.m.testsharder.shard(
-                        name="multiplied:Vim2-test",
-                        tests=[
-                            self.m.testsharder.test("test", os="linux")
-                            for _ in range(2)
-                        ],
+                        name="Vim2",
+                        tests=[self.m.testsharder.test("test", os="linux"),],
                         dimensions=dict(device_type="Khadas Vim2 Max"),
                     ),
-                )
-            ret += self.create_shards_step_data(shards=shards)
+                ]
+            )
         return ret
 
     def mock_image_manifest(self):
