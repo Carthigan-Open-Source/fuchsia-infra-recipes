@@ -3,7 +3,10 @@
 # found in the LICENSE file.
 """Recipe for building Fuchsia and isolating build artifacts."""
 
+import re
+
 from PB.infra.fuchsia import Fuchsia
+from recipe_engine import post_process
 from recipe_engine.recipe_api import Property
 
 TEST_MULTIPLIER_KEY = "MULTIPLY"
@@ -20,6 +23,7 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "fuchsia/fuchsia",
+    "fuchsia/gerrit",
     "fuchsia/git",
     "fuchsia/gitiles",
     "fuchsia/jiri",
@@ -37,6 +41,7 @@ DEPS = [
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/python",
+    "recipe_engine/swarming",
     "recipe_engine/step",
 ]
 
@@ -63,10 +68,15 @@ PROPERTIES = {
         ),
         default=False,
     ),
+    "comment_led": Property(
+        kind=bool,
+        help=("Whether to add comments for multipliers on led tasks."),
+        default=False,
+    ),
 }
 
 
-def RunSteps(api, parent_id, spec_remote, spec_revision, perfcompare):
+def RunSteps(api, parent_id, spec_remote, spec_revision, perfcompare, comment_led):
     spec, spec_revision = api.fuchsia.setup_with_spec(spec_remote, spec_revision)
 
     bb_input = api.buildbucket.build.input
@@ -137,6 +147,7 @@ def RunSteps(api, parent_id, spec_remote, spec_revision, perfcompare):
         bb_input,
         multipliers,
         without_cl=False,
+        comment_led=comment_led,
     )
     if perfcompare:
         with api.step.nest("build without CL"):
@@ -161,11 +172,20 @@ def RunSteps(api, parent_id, spec_remote, spec_revision, perfcompare):
                 bb_input,
                 multipliers,
                 without_cl=True,
+                comment_led=comment_led,
             )
 
 
 def run_build_steps(
-    api, spec, parent_id, upload_namespace, checkout, bb_input, multipliers, without_cl
+    api,
+    spec,
+    parent_id,
+    upload_namespace,
+    checkout,
+    bb_input,
+    multipliers,
+    without_cl,
+    comment_led,
 ):
     collect_build_metrics = False
     if spec.build.upload_results:
@@ -241,6 +261,7 @@ def run_build_steps(
     if without_cl:
         api.artifacts.uuid += "_without_cl"
 
+    send_comment = True
     if spec.build.run_tests:
         if parent_id.isdigit():
             # Use parent build so that testing task requests refer to
@@ -252,6 +273,7 @@ def run_build_steps(
             # to populate it with the same commit that `build_input_resolver`
             # resolved for the subbuild.
             buildbucket_build.input.gitiles_commit.CopyFrom(bb_input.gitiles_commit)
+            build_url = "https://ci.chromium.org/b/%s" % buildbucket_build.id
         else:
             # When the parent was launched by led, it's not possible to retrieve
             # the parent build, so we fall back to using our own build.
@@ -261,6 +283,12 @@ def run_build_steps(
             # for now this is OK since none of those tests run in recipes CQ,
             # which uses led to test recipes changes.
             buildbucket_build = api.buildbucket.build
+            build_url = "https://ci.chromium.org/swarming/task/%s?server=%s" % (
+                api.swarming.task_id,
+                api.buildbucket.build.infra.swarming.hostname,
+            )
+            if not comment_led:
+                send_comment = False
 
         if spec.test.test_in_shards:
             shards = api.testsharder.execute(
@@ -273,6 +301,11 @@ def run_build_steps(
                 multipliers=multipliers,
                 tags=spec.build.environment_tags,
             )
+
+            if bb_input.gerrit_changes and send_comment:
+                gerrit_change = bb_input.gerrit_changes[0]
+                report_multipliers(api, shards, gerrit_change, build_url)
+
             task_requests = api.testing_requests.task_requests(
                 build,
                 buildbucket_build,
@@ -346,6 +379,28 @@ def read_multipliers(api, bb_input, checkout):
     with api.context(cwd=project_dir):
         commit_msg = api.git.get_commit_message(name="get commit msg")
     return api.testsharder.extract_multipliers(commit_msg)
+
+
+def report_multipliers(api, shards, gerrit_change, build_url):
+    has_multiplier_shards = False
+    for shard in shards:
+        # A multiplier shard will start with "multiplied:".
+        # TODO(fxb/51896): Remove dependency on shard name.
+        if shard.name.startswith("multiplied:"):
+            has_multiplier_shards = True
+            break
+    if has_multiplier_shards:
+        try:
+            api.gerrit.set_review(
+                "report multiplier shards",
+                str(gerrit_change.change),
+                message="A builder created multiplier shards. Click the following link for more details: %s"
+                % build_url,
+                test_data=api.json.test_api.output({}),
+            )
+        except api.step.StepFailure:
+            # Comment failures shouldn't fail the build.
+            pass
 
 
 def GenTests(api):
@@ -471,6 +526,18 @@ def GenTests(api):
         + api.build_input_resolver.set_gerrit_branch("master")
         + default_gitiles_refs_steps
         + api.properties(**properties)
+    )
+
+    yield (
+        api.checkout.test("default_multipliers", tryjob=True)
+        + api.build.test("default_multipliers", tryjob=True, with_multipliers=True)
+        + spec_data(run_tests=True)
+        + api.buildbucket.try_build()
+        + api.build_input_resolver.set_gerrit_branch("master")
+        + default_gitiles_refs_steps
+        + api.properties(**properties)
+        + api.step_data("report multiplier shards", retcode=1)
+        + api.post_process(post_process.MustRun, "isolate test orchestration inputs")
     )
 
     yield (
