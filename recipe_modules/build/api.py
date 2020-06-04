@@ -110,6 +110,7 @@ class FuchsiaBuildResults(object):
     minfs = attr.ib(init=False)
     private_key = attr.ib(init=False)
     zbi = attr.ib(init=False)
+    _generated_sources = attr.ib(init=False, default=None)
 
     def __attrs_post_init__(self):
         self.authorized_key = self.checkout_root.join(CHECKOUT_AUTHORIZED_KEY)
@@ -144,6 +145,24 @@ class FuchsiaBuildResults(object):
             else:
                 self._filesystem_sizes = []
         return self._filesystem_sizes
+
+    @property
+    def generated_sources(self):
+        """The paths to the generated source files relative to the checkout root."""
+        if not self._generated_sources:
+            self._generated_sources = []
+            for path in self._gn_results.all_generated_sources:
+                abspath = self._api.path.abs_to_path(
+                    self._api.path.realpath(
+                        self.fuchsia_build_dir.join(path.lstrip("/"))
+                    )
+                )
+                self._api.path.mock_add_paths(abspath)
+                if self._api.path.exists(abspath):
+                    self._generated_sources.append(
+                        self._api.path.relpath(abspath, self.checkout_root)
+                    )
+        return self._generated_sources
 
     def tool(self, name, cpu="x64", os=None):
         """The path to a tool of the given name and cpu."""
@@ -229,6 +248,7 @@ class GNResults(object):
         self._archive_manifest = None
         self._test_manifest = None
         self._tools = None
+        self._all_generated_sources = None
         self._generated_sources = None
         self._zircon_generated_sources = None
         self._fuchsia_compdb = None
@@ -307,6 +327,26 @@ class GNResults(object):
                 step_test_data=self._api.build.test_api.mock_test_spec_manifest,
             ).json.output
         return self._test_manifest
+
+    @property
+    def all_generated_sources(self):
+        """Returns all the generated source files (list(str)) from the zircon and
+        fuchsia builds.
+
+        The returned paths are relative to the fuchsia build directory.
+
+        TODO(fxb/53415): Remove generated_sources() and zircon_generated_sources()
+        and use this method instead once bug is fixed.
+        """
+        if not self._all_generated_sources:
+            self._all_generated_sources = self._api.json.read(
+                "read generated sources",
+                self.fuchsia_build_dir.join("generated_sources.json"),
+                step_test_data=lambda: self._api.json.test_api.output(
+                    ["generated_header.h", "../default.zircon/generated_header.h"]
+                ),
+            ).json.output
+        return self._all_generated_sources
 
     @property
     def generated_sources(self):

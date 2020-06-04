@@ -185,6 +185,7 @@ def RunSteps(
     build.variants
     build.build_type
     build.secret_specs
+    build.generated_sources
     # pylint: enable=pointless-statement
 
     # This might raise a step failure if the size > limit.
@@ -225,7 +226,7 @@ def RunSteps(
             timeout_secs=0,
         )
         test_orchestration_inputs = api.build.TestOrchestrationInputs.from_build_results(
-            build, task_requests
+            build, task_requests, include_generated_sources=True
         )
         test_orchestration_inputs.isolate(api)
         test_orchestration_inputs.download(api, "")

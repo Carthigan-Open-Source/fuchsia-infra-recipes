@@ -24,6 +24,7 @@ class TestOrchestrationInputs(object):
         "IsolatedLayout",
         (
             "covargs",
+            "generated_sources",
             "llvm_cov",
             "llvm_profdata",
             "llvm_symbolizer",
@@ -37,6 +38,7 @@ class TestOrchestrationInputs(object):
 
     DEFAULT_ISOLATED_LAYOUT = IsolatedLayout(
         covargs="covargs",
+        generated_sources="generated_sources",
         llvm_cov="llvm_cov",
         llvm_profdata="llvm_profdata",
         llvm_symbolizer="llvm-symbolizer",
@@ -50,6 +52,10 @@ class TestOrchestrationInputs(object):
     def __init__(
         self,
         covargs,
+        # generated_sources should be a list of file paths relative to the
+        # generated_sources_root.
+        generated_sources,
+        generated_sources_root,
         llvm_cov,
         llvm_profdata,
         llvm_symbolizer,
@@ -66,6 +72,8 @@ class TestOrchestrationInputs(object):
         # code. See comment in docstring of TestOrchestrationInputs.isolate()
         # for more on that.
         self.covargs = covargs
+        self.generated_sources = generated_sources
+        self.generated_sources_root = generated_sources_root
         self.llvm_cov = llvm_cov
         self.llvm_profdata = llvm_profdata
         self.llvm_symbolizer = llvm_symbolizer
@@ -85,9 +93,16 @@ class TestOrchestrationInputs(object):
             return cls.HASH_PROPERTY
 
     @classmethod
-    def from_build_results(cls, build_results, task_requests):
+    def from_build_results(
+        cls, build_results, task_requests, include_generated_sources=False
+    ):
+        generated_sources = []
+        if include_generated_sources:
+            generated_sources = build_results.generated_sources
         return cls(
             build_results.tool("covargs"),
+            generated_sources,
+            build_results.checkout_root,
             build_results.tool("llvm-cov"),
             build_results.tool("llvm-profdata"),
             build_results.llvm_symbolizer,
@@ -171,8 +186,24 @@ class TestOrchestrationInputs(object):
                 for r in task_requests_json
             ]
 
+            generated_sources = []
+            for path in self._api.file.listdir(
+                "load generated sources",
+                download_dir.join(self._layout.generated_sources),
+                recursive=True,
+                test_data=["out/default/hi.txt", "out/default/bye.txt"],
+            ):
+                self._api.path.mock_add_paths(path)
+                generated_sources.append(
+                    self._api.path.relpath(
+                        path, download_dir.join(self._layout.generated_sources)
+                    ),
+                )
+
             return TestOrchestrationInputs(
                 download_dir.join(self._layout.covargs),
+                generated_sources,
+                download_dir.join(self._layout.generated_sources),
                 download_dir.join(self._layout.llvm_cov),
                 download_dir.join(self._layout.llvm_profdata),
                 download_dir.join(self._layout.llvm_symbolizer),
@@ -213,6 +244,11 @@ class TestOrchestrationInputs(object):
             symlink_tree.register_link(
                 linkname=root.join(layout.covargs), target=inputs.covargs,
             )
+            for path in inputs.generated_sources:
+                symlink_tree.register_link(
+                    linkname=root.join(layout.generated_sources, path),
+                    target=inputs.generated_sources_root.join(path),
+                )
             symlink_tree.register_link(
                 linkname=root.join(layout.llvm_cov), target=inputs.llvm_cov,
             )

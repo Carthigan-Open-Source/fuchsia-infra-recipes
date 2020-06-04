@@ -3292,6 +3292,23 @@
     ]
   },
   {
+    "cmd": [
+      "python",
+      "-u",
+      "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
+      "[START_DIR]/out/default/generated_sources.json",
+      "/path/to/tmp/json"
+    ],
+    "name": "read generated sources (2)",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"generated_header.h\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"../default.zircon/generated_header.h\"@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "check filesystem sizes"
   },
@@ -3925,7 +3942,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[CLEANUP]/test-orchestration-inputs_tmp_3/task_requests.json\": [\"[CLEANUP]/test_orchestration_inputs_tmp_4/task_requests.json\"], \"[START_DIR]/examplepath/perfcompare\": [\"[CLEANUP]/test_orchestration_inputs_tmp_4/perfcompare\"], \"[START_DIR]/out/default.zircon/host-linux-x64/minfs\": [\"[CLEANUP]/test_orchestration_inputs_tmp_4/minfs\"], \"[START_DIR]/out/default/linux_x64/covargs\": [\"[CLEANUP]/test_orchestration_inputs_tmp_4/covargs\"], \"[START_DIR]/out/default/linux_x64/symbolize\": [\"[CLEANUP]/test_orchestration_inputs_tmp_4/symbolize_tool\"], \"[START_DIR]/out/default/linux_x64/tefmocheck\": [\"[CLEANUP]/test_orchestration_inputs_tmp_4/tefmocheck\"], \"[START_DIR]/prebuilt/third_party/llvm-cov/linux_x64/llvm-cov\": [\"[CLEANUP]/test_orchestration_inputs_tmp_4/llvm_cov\"], \"[START_DIR]/prebuilt/third_party/llvm-profdata/linux_x64/llvm-profdata\": [\"[CLEANUP]/test_orchestration_inputs_tmp_4/llvm_profdata\"], \"[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/test_orchestration_inputs_tmp_4/llvm-symbolizer\"]}"
+      "{\"[CLEANUP]/test-orchestration-inputs_tmp_3/task_requests.json\": [\"[CLEANUP]/test_orchestration_inputs_tmp_4/task_requests.json\"], \"[START_DIR]/examplepath/perfcompare\": [\"[CLEANUP]/test_orchestration_inputs_tmp_4/perfcompare\"], \"[START_DIR]/out/default.zircon/generated_header.h\": [\"[CLEANUP]/test_orchestration_inputs_tmp_4/generated_sources/out/default.zircon/generated_header.h\"], \"[START_DIR]/out/default.zircon/host-linux-x64/minfs\": [\"[CLEANUP]/test_orchestration_inputs_tmp_4/minfs\"], \"[START_DIR]/out/default/generated_header.h\": [\"[CLEANUP]/test_orchestration_inputs_tmp_4/generated_sources/out/default/generated_header.h\"], \"[START_DIR]/out/default/linux_x64/covargs\": [\"[CLEANUP]/test_orchestration_inputs_tmp_4/covargs\"], \"[START_DIR]/out/default/linux_x64/symbolize\": [\"[CLEANUP]/test_orchestration_inputs_tmp_4/symbolize_tool\"], \"[START_DIR]/out/default/linux_x64/tefmocheck\": [\"[CLEANUP]/test_orchestration_inputs_tmp_4/tefmocheck\"], \"[START_DIR]/prebuilt/third_party/llvm-cov/linux_x64/llvm-cov\": [\"[CLEANUP]/test_orchestration_inputs_tmp_4/llvm_cov\"], \"[START_DIR]/prebuilt/third_party/llvm-profdata/linux_x64/llvm-profdata\": [\"[CLEANUP]/test_orchestration_inputs_tmp_4/llvm_profdata\"], \"[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/test_orchestration_inputs_tmp_4/llvm-symbolizer\"]}"
     ],
     "infra_step": true,
     "name": "isolate test orchestration inputs.create_links",
@@ -4036,6 +4053,26 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
       "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "listdir",
+      "[CLEANUP]/test-orchestration-inputs_tmp_5/generated_sources",
+      "--recursive"
+    ],
+    "infra_step": true,
+    "name": "download test orchestration inputs.load generated sources",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test-orchestration-inputs_tmp_5/generated_sources/out/default/bye.txt@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test-orchestration-inputs_tmp_5/generated_sources/out/default/hi.txt@@@",
+      "@@@STEP_LOG_END@listdir@@@"
     ]
   },
   {
