@@ -1116,6 +1116,134 @@
   },
   {
     "cmd": [
+      "python",
+      "-u",
+      "RECIPE[fuchsia::fuchsia/coverage].resources/copy_sources.py",
+      "--source_dir",
+      "[CLEANUP]/test-orchestration-inputs_tmp_2/generated_sources",
+      "--dest_dir",
+      "[START_DIR]/fuchsia"
+    ],
+    "name": "copy generated sources to checkout"
+  },
+  {
+    "cmd": [],
+    "name": "download test orchestration inputs (2)"
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin/isolated",
+      "download",
+      "-verbose",
+      "-isolate-server",
+      "https://example.isolateserver.appspot.com",
+      "-isolated",
+      "abc",
+      "-output-dir",
+      "[CLEANUP]/test-orchestration-inputs_tmp_3"
+    ],
+    "infra_step": true,
+    "name": "download test orchestration inputs (2).download test orchestration inputs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
+      "[CLEANUP]/test-orchestration-inputs_tmp_3/task_requests.json",
+      "/path/to/tmp/json"
+    ],
+    "name": "download test orchestration inputs (2).load task requests",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"QEMU\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"priority\": 20, @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"service_account\": \"foo@example.com\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"tags\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"uses_legacy_qemu:false\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    ], @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"task_slices\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"expiration_secs\": \"18000\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"properties\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"cipd_input\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@            \"packages\": [], @@@",
+      "@@@STEP_LOG_LINE@json.output@            \"server\": \"\"@@@",
+      "@@@STEP_LOG_LINE@json.output@          }, @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"command\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@            \"/bin/true\"@@@",
+      "@@@STEP_LOG_LINE@json.output@          ], @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"containment\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@            \"containment_type\": \"NONE\", @@@",
+      "@@@STEP_LOG_LINE@json.output@            \"limit_processes\": false, @@@",
+      "@@@STEP_LOG_LINE@json.output@            \"limit_total_committed_memory\": false, @@@",
+      "@@@STEP_LOG_LINE@json.output@            \"lower_priority\": false@@@",
+      "@@@STEP_LOG_LINE@json.output@          }, @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"dimensions\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@            {@@@",
+      "@@@STEP_LOG_LINE@json.output@              \"key\": \"pool\", @@@",
+      "@@@STEP_LOG_LINE@json.output@              \"value\": \"swarming-pool\"@@@",
+      "@@@STEP_LOG_LINE@json.output@            }@@@",
+      "@@@STEP_LOG_LINE@json.output@          ], @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"env\": [], @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"env_prefixes\": [], @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"execution_timeout_secs\": \"2400\", @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"grace_period_secs\": \"30\", @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"idempotent\": false, @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"inputs_ref\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@            \"isolated\": \"525120764a9839a5bac9542ab158838123e2dc1c\", @@@",
+      "@@@STEP_LOG_LINE@json.output@            \"isolatedserver\": \"https://chrome-isolated.appspot.com\", @@@",
+      "@@@STEP_LOG_LINE@json.output@            \"namespace\": \"default-gzip\"@@@",
+      "@@@STEP_LOG_LINE@json.output@          }, @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"io_timeout_secs\": \"430\", @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"outputs\": []@@@",
+      "@@@STEP_LOG_LINE@json.output@        }@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "listdir",
+      "[CLEANUP]/test-orchestration-inputs_tmp_3/generated_sources",
+      "--recursive"
+    ],
+    "infra_step": true,
+    "name": "download test orchestration inputs (2).load generated sources",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test-orchestration-inputs_tmp_3/generated_sources/out/default/bye.txt@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test-orchestration-inputs_tmp_3/generated_sources/out/default/hi.txt@@@",
+      "@@@STEP_LOG_END@listdir@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE[fuchsia::fuchsia/coverage].resources/copy_sources.py",
+      "--source_dir",
+      "[CLEANUP]/test-orchestration-inputs_tmp_3/generated_sources",
+      "--dest_dir",
+      "[START_DIR]/fuchsia"
+    ],
+    "name": "copy generated sources to checkout (2)"
+  },
+  {
+    "cmd": [
       "[CACHE]/cipd/infra/tools/luci/swarming/swarming_module_pin/swarming",
       "collect",
       "-server",
@@ -1125,7 +1253,7 @@
       "-task-output-stdout",
       "json",
       "-output-dir",
-      "[CLEANUP]/swarming_tmp_3",
+      "[CLEANUP]/swarming_tmp_4",
       "610",
       "710",
       "810"
@@ -1214,7 +1342,7 @@
   },
   {
     "cmd": [
-      "[CLEANUP]/test-orchestration-inputs_tmp_2/symbolize_tool",
+      "[CLEANUP]/test-orchestration-inputs_tmp_3/symbolize_tool",
       "-llvm-symbolizer-restart-interval",
       "2",
       "-level",
@@ -1224,7 +1352,7 @@
       "-symbol-cache",
       "[CACHE]/symbol",
       "-llvm-symbolizer",
-      "[CLEANUP]/test-orchestration-inputs_tmp_2/llvm-symbolizer",
+      "[CLEANUP]/test-orchestration-inputs_tmp_3/llvm-symbolizer",
       "-json-output",
       "[CLEANUP]/profile-builder-QEMU-(2)-symbolizer-output.json"
     ],
@@ -1255,8 +1383,8 @@
   },
   {
     "cmd": [
-      "[CLEANUP]/test-orchestration-inputs_tmp_2/minfs",
-      "[CLEANUP]/swarming_tmp_3/810/output.fs",
+      "[CLEANUP]/test-orchestration-inputs_tmp_3/minfs",
+      "[CLEANUP]/swarming_tmp_4/810/output.fs",
       "cp",
       "::",
       "[CLEANUP]/test_results/810"
@@ -1274,7 +1402,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "remove",
-      "[CLEANUP]/swarming_tmp_3/810/output.fs"
+      "[CLEANUP]/swarming_tmp_4/810/output.fs"
     ],
     "infra_step": true,
     "name": "process result for QEMU-(2).remove output.fs",
@@ -1301,23 +1429,23 @@
   },
   {
     "cmd": [
-      "[CLEANUP]/test-orchestration-inputs_tmp_2/covargs",
+      "[CLEANUP]/test-orchestration-inputs_tmp_3/covargs",
       "-level",
       "debug",
       "-json-output",
-      "[CLEANUP]/covargs_tmp_4/covargs-output.json",
+      "[CLEANUP]/covargs_tmp_5/covargs-output.json",
       "-output-dir",
       "[CLEANUP]/coverage",
       "-llvm-profdata",
-      "[CLEANUP]/test-orchestration-inputs_tmp_2/llvm_profdata",
+      "[CLEANUP]/test-orchestration-inputs_tmp_3/llvm_profdata",
       "-llvm-cov",
-      "[CLEANUP]/test-orchestration-inputs_tmp_2/llvm_cov",
+      "[CLEANUP]/test-orchestration-inputs_tmp_3/llvm_cov",
       "-symbol-server",
       "gs://fuchsia-infra-artifacts/debug",
       "-symbol-cache",
       "[CACHE]/symbol",
       "-save-temps",
-      "[CLEANUP]/covargs_tmp_4",
+      "[CLEANUP]/covargs_tmp_5",
       "-report-dir",
       "[CLEANUP]/metadata",
       "-base",
@@ -1334,7 +1462,7 @@
     "name": "covargs",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output[covargs-output.json] (read error)@JSON file was missing or unreadable:@@@",
-      "@@@STEP_LOG_LINE@json.output[covargs-output.json] (read error)@  [CLEANUP]/covargs_tmp_4/covargs-output.json@@@",
+      "@@@STEP_LOG_LINE@json.output[covargs-output.json] (read error)@  [CLEANUP]/covargs_tmp_5/covargs-output.json@@@",
       "@@@STEP_LOG_END@json.output[covargs-output.json] (read error)@@@"
     ]
   },
@@ -1350,7 +1478,7 @@
       "-dump-hash",
       "/path/to/tmp/",
       "-dirs",
-      "[CLEANUP]/covargs_tmp_4:."
+      "[CLEANUP]/covargs_tmp_5:."
     ],
     "infra_step": true,
     "name": "isolate",

@@ -50,6 +50,7 @@ DEPS = [
     "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/properties",
+    "recipe_engine/python",
     "recipe_engine/step",
     "recipe_engine/swarming",
 ]
@@ -234,8 +235,6 @@ def RunSteps(api, spec_remote, profile_builder_names):
 
     checkout = api.checkout.from_spec(spec.checkout)
 
-    # TODO(fxb/9847): Build generated sources
-
     builds = _collect_builds(api, build_ids)
     # Get orchestration_inputs_hash from any build. The artifacts used from here
     # are host tools that should be the same across all builders.
@@ -248,11 +247,23 @@ def RunSteps(api, spec_remote, profile_builder_names):
         checkout_root = _get_output_property(build, api.checkout.ROOT_DIR_PROPERTY)
         if checkout_root:
             path_remappings.append((checkout_root, checkout.root_dir))
+        if orchestration_inputs_hash:
+            # Collect generated sources from all builds.
+            orchestration_inputs = api.build.TestOrchestrationInputs.download(
+                api, orchestration_inputs_hash
+            )
+            api.python(
+                "copy generated sources to checkout",
+                api.resource("copy_sources.py"),
+                [
+                    "--source_dir",
+                    orchestration_inputs.generated_sources_root,
+                    "--dest_dir",
+                    checkout.root_dir,
+                ],
+            )
 
     assert orchestration_inputs_hash
-    orchestration_inputs = api.build.TestOrchestrationInputs.download(
-        api, orchestration_inputs_hash
-    )
 
     # Configure context of uploaded artifacts to get debug_symbol url.
     api.artifacts.gcs_bucket = spec.artifact_gcs_bucket
@@ -369,6 +380,9 @@ def GenTests(api):
     task_request_jsonish = api.testing.task_request_jsonish(legacy_qemu=False)
     download_step_data = api.testing.task_requests_step_data(
         [task_request_jsonish], "download test orchestration inputs.load task requests",
+    ) + api.testing.task_requests_step_data(
+        [task_request_jsonish],
+        "download test orchestration inputs (2).load task requests",
     )
 
     collect_steps = (

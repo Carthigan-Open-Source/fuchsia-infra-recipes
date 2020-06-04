@@ -339,7 +339,9 @@ def run_build_steps(
             )
 
         orchestration_inputs = api.build.TestOrchestrationInputs.from_build_results(
-            build, task_requests
+            build,
+            task_requests,
+            include_generated_sources=("profile" in spec.build.variants),
         )
         orchestration_inputs_hash = orchestration_inputs.isolate(api)
         step_result = api.step("logging orchestration_inputs_hash", cmd=None)
@@ -478,7 +480,7 @@ def GenTests(api):
     yield (
         api.checkout.test("default", tryjob=False)
         + api.build.test("default")
-        + spec_data(gcs_bucket="fuchsia-infra", run_tests=True)
+        + spec_data(gcs_bucket="fuchsia-infra", run_tests=True, variants=["profile"])
         + api.properties(**properties)
     )
 
