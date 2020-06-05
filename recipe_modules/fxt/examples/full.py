@@ -20,9 +20,10 @@ def RunSteps(api):
 
 
 def GenTests(api):
+    test_data = {"request_id": "test-id", "workspace": "test-ws", "change_num": 12345}
     yield api.test("successful_tests") + api.fxt.launch(
-        "launch tests", test_data={"request_id": "test-id", "workspace": "test-ws"}
+        "launch tests", test_data=test_data
     )
     yield api.test("failed_tests") + api.fxt.launch(
-        "launch tests", test_data={"request_id": "test-id", "workspace": "test-ws"}
+        "launch tests", test_data=test_data
     ) + api.fxt.monitor("monitor tests", success=False)

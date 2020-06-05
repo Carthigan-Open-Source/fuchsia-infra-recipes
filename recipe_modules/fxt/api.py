@@ -44,7 +44,11 @@ class FxtApi(recipe_api.RecipeApi):
         ]
         for project in projects:
             args += ["-project", project]
-        return self(step_name, args).json.output
+        step = self(step_name, args)
+        resp = step.json.output
+        step.presentation.links["changelist"] = "http://cl/%s" % resp["change_num"]
+        step.presentation.links["tests"] = "http://test/%s" % resp["request_id"]
+        return resp
 
     def monitor(self, step_name, request_id):
         """Monitor external tests.

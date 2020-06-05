@@ -388,7 +388,11 @@ def GenTests(api):
     def external_tests_step_data(success=True):
         return api.fxt.launch(
             "run external tests.launch",
-            test_data={"request_id": "test-id", "workspace": "test-ws"},
+            test_data={
+                "request_id": "test-id",
+                "workspace": "test-ws",
+                "change_num": 12345,
+            },
         ) + api.fxt.monitor("run external tests.monitor", success=success)
 
     def spec_data(
