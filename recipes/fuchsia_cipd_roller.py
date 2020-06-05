@@ -130,8 +130,12 @@ def get_tags_from_cipd(api, cipd_pkg, tag_prefix, ref):
     """
     try:
         cipd_tags = api.cipd.describe(cipd_pkg, ref).tags
-    except api.step.StepFailure:
-        return set()
+    except api.cipd.Error as e:
+        # If the ref wasn't found, return an empty set. If another error
+        # occurred, propagate it.
+        if "no such ref" in e.reason:
+            return set()
+        raise
 
     tags = set(t.tag for t in cipd_tags if t.tag.startswith(tag_prefix))
     api.step.active_result.presentation.step_summary_text = "".join(
@@ -489,7 +493,9 @@ def GenTests(api):
         tag="git_revision",
     )
 
-    def cipd_describe(pkg, instance_id, tags, older=False, backtracked=False):
+    def cipd_describe(
+        pkg, instance_id, tags, older=False, backtracked=False, error=None
+    ):
         """Mock a `cipd describe` call that fetches a package's tags.
 
         Args:
@@ -503,12 +509,14 @@ def GenTests(api):
             versions of other packages.
           backtracked (bool): Whether this describe attempt happens after we've
             already hit an out-of-date package and backtracked.
+          error (str or None): If set, the mock data will be an error
+            response with this value in the "error" field.
         """
         name = "find common tag.cipd describe {pkg}{suffix}".format(
             pkg=pkg, suffix=" (2)" if backtracked or older else ""
         )
-        if instance_id is None:
-            return api.step_data(name, api.json.output({}), retcode=1)
+        if error is not None:
+            return api.step_data(name, api.json.output({"error": error}), retcode=1)
         return api.step_data(
             name,
             api.cipd.example_describe(
@@ -516,8 +524,8 @@ def GenTests(api):
             ),
         )
 
-    def failed_cipd_describe(pkg, **kwargs):
-        return cipd_describe(pkg, instance_id=None, tags=[], **kwargs)
+    def failed_cipd_describe(pkg, error, **kwargs):
+        return cipd_describe(pkg, instance_id=None, error=error, tags=[], **kwargs)
 
     def cipd_search(pkg, tag, instances=None):
         return api.step_data(
@@ -635,7 +643,7 @@ def GenTests(api):
         + api.properties(packages_requiring_ref=["pkgA", "pkgB"])
         + cipd_describe("pkgA", instance_id="A2", tags=["version:1"])
         + cipd_describe("pkgB", instance_id="B2", tags=["version:1"])
-        + failed_cipd_describe("pkgC")
+        + failed_cipd_describe("pkgC", error="no such ref")
         + cipd_search_and_describe("pkgC", tag="version:1", instance_id="C1")
         + api.auto_roller.success()
         + api.buildbucket.ci_build(builder="tools-roller")
@@ -646,9 +654,9 @@ def GenTests(api):
         # to initialize our common tags.
         api.status_check.test("no_package_has_ref", status="failure")
         + default_properties
-        + failed_cipd_describe("pkgA")
-        + failed_cipd_describe("pkgB")
-        + failed_cipd_describe("pkgC")
+        + failed_cipd_describe("pkgA", error="no such ref")
+        + failed_cipd_describe("pkgB", error="no such ref")
+        + failed_cipd_describe("pkgC", error="no such ref")
         + assert_no_roll()
         + api.buildbucket.ci_build(builder="tools-roller")
     )
@@ -742,4 +750,13 @@ def GenTests(api):
         + cipd_describe("pkgC", instance_id="C2", tags=["version:2", "version:1"])
         + api.auto_roller.dry_run_success()
         + api.buildbucket.ci_build(builder="chromium-dryrun-roller")
+    )
+
+    yield (
+        api.status_check.test("no_such_package", status="failure")
+        + default_properties
+        + failed_cipd_describe("pkgA", error="no such package")
+        # The roller should exit immediately if it encounters an unexpected error.
+        + api.post_process(DoesNotRunRE, "pkgB")
+        + api.post_process(DoesNotRunRE, "pkgC")
     )
