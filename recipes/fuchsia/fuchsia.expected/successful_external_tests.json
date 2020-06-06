@@ -364,7 +364,11 @@
   },
   {
     "cmd": [],
-    "name": "run external tests"
+    "name": "run external tests",
+    "~followup_annotations": [
+      "@@@STEP_LINK@changelist@http://cl/12345@@@",
+      "@@@STEP_LINK@tests@http://test/test-id@@@"
+    ]
   },
   {
     "cmd": [],
@@ -426,9 +430,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"request_id\": \"test-id\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"workspace\": \"test-ws\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@changelist@http://cl/12345@@@",
-      "@@@STEP_LINK@tests@http://test/test-id@@@"
+      "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {

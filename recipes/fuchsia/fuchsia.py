@@ -161,8 +161,8 @@ def RunSteps(api, child_build_id, spec_remote, perfcompare, boots_per_revision):
             api, orchestration_inputs, spec, runs_per_shard
         )
     if spec.external_tests.tap_projects:
-        with api.step.nest("run external tests"):
-            run_external_test_steps(api, spec)
+        with api.step.nest("run external tests") as presentation:
+            run_external_test_steps(api, presentation, spec)
     if perfcompare:
         with api.step.nest("test without CL"):
             results_without_cl = run_test_steps(
@@ -278,13 +278,14 @@ def run_test_steps(api, orchestration_inputs, spec, runs_per_shard):
     return final_results
 
 
-def run_external_test_steps(api, spec):
+def run_external_test_steps(api, presentation, spec):
     resp = api.fxt.launch(
         step_name="launch",
         bucket=api.artifacts.gcs_bucket,
         uuid=api.artifacts.uuid,
         name=spec.external_tests.system_image,
         projects=spec.external_tests.tap_projects,
+        presentation=presentation,
     )
     # Cleanup workspace regardless of whether the tests pass or fail.
     with api.step.defer_results():

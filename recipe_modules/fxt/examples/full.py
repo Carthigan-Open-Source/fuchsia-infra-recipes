@@ -3,27 +3,30 @@
 # found in the LICENSE file.
 
 DEPS = [
+    "recipe_engine/step",
     "fuchsia/fxt",
 ]
 
 
 def RunSteps(api):
-    resp = api.fxt.launch(
-        "launch tests",
-        bucket="foo-bucket",
-        uuid="123456",
-        name="test-name",
-        projects=["test-project1", "test-project2"],
-    )
-    api.fxt.monitor("monitor tests", request_id=resp["request_id"])
-    api.fxt.cleanup("cleanup workspace", workspace=resp["workspace"])
+    with api.step.nest("test") as presentation:
+        resp = api.fxt.launch(
+            "launch tests",
+            bucket="foo-bucket",
+            uuid="123456",
+            name="test-name",
+            projects=["test-project1", "test-project2"],
+            presentation=presentation,
+        )
+        api.fxt.monitor("monitor tests", request_id=resp["request_id"])
+        api.fxt.cleanup("cleanup workspace", workspace=resp["workspace"])
 
 
 def GenTests(api):
     test_data = {"request_id": "test-id", "workspace": "test-ws", "change_num": 12345}
     yield api.test("successful_tests") + api.fxt.launch(
-        "launch tests", test_data=test_data
+        "test.launch tests", test_data=test_data
     )
     yield api.test("failed_tests") + api.fxt.launch(
-        "launch tests", test_data=test_data
-    ) + api.fxt.monitor("monitor tests", success=False)
+        "test.launch tests", test_data=test_data
+    ) + api.fxt.monitor("test.monitor tests", success=False)
