@@ -11,10 +11,6 @@ FXT_VERSION = "version:4"
 class FxtApi(recipe_api.RecipeApi):
     """APIs for the Fuchsia external tests client."""
 
-    def __init__(self, *args, **kwargs):
-        super(FxtApi, self).__init__(*args, **kwargs)
-        self._fxt_client = None
-
     def launch(self, step_name, bucket, uuid, name, projects, presentation=None):
         """Launch tests in external infrastructure.
 
@@ -82,17 +78,9 @@ class FxtApi(recipe_api.RecipeApi):
         self(step_name, args)
 
     def __call__(self, step_name, args):
-        self._ensure()
         cmd = [self._fxt_client] + args
         return self.m.step(step_name, cmd)
 
-    def _ensure(self):
-        if self._fxt_client:
-            return
-        with self.m.step.nest("ensure fxt"):
-            with self.m.context(infra_steps=True):
-                pkgs = self.m.cipd.EnsureFile()
-                pkgs.add_package(FXT_PATH, FXT_VERSION)
-                cipd_dir = self.m.path["start_dir"].join("cipd", "fxt")
-                self.m.cipd.ensure(cipd_dir, pkgs)
-                self._fxt_client = cipd_dir.join("fxt")
+    @property
+    def _fxt_client(self):
+        return self.m.cipd.ensure_tool(FXT_PATH, FXT_VERSION)

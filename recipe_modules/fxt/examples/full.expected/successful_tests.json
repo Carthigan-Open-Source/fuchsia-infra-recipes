@@ -9,9 +9,27 @@
   },
   {
     "cmd": [],
-    "name": "test.ensure fxt",
+    "name": "test.install fuchsia_internal/infra/fxt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A4"
+    ],
+    "infra_step": true,
+    "name": "test.install fuchsia_internal/infra/fxt.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -19,7 +37,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd/fxt",
+      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A4",
       "-ensure-file",
       "fuchsia_internal/infra/fxt/${platform} version:4",
       "-max-threads",
@@ -28,7 +46,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "test.ensure fxt.ensure_installed",
+    "name": "test.install fuchsia_internal/infra/fxt.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -46,7 +64,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/fxt/fxt",
+      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A4/fxt",
       "launch",
       "-gcs-bucket",
       "foo-bucket",
@@ -74,7 +92,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/fxt/fxt",
+      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A4/fxt",
       "monitor",
       "-request-id",
       "test-id"
@@ -86,7 +104,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/fxt/fxt",
+      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A4/fxt",
       "cleanup",
       "-workspace",
       "test-ws"
