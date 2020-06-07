@@ -42,7 +42,7 @@ class FxtApi(recipe_api.RecipeApi):
         ]
         for project in projects:
             args += ["-project", project]
-        step = self(step_name, args)
+        step = self(step_name, args, infra_step=True)
         resp = step.json.output
         presentation = presentation or step.presentation
         presentation.links["changelist"] = "http://cl/%s" % resp["change_num"]
@@ -75,11 +75,11 @@ class FxtApi(recipe_api.RecipeApi):
             "-workspace",
             workspace,
         ]
-        self(step_name, args)
+        self(step_name, args, infra_step=True)
 
-    def __call__(self, step_name, args):
+    def __call__(self, step_name, args, infra_step=False):
         cmd = [self._fxt_client] + args
-        return self.m.step(step_name, cmd)
+        return self.m.step(step_name, cmd, infra_step=infra_step)
 
     @property
     def _fxt_client(self):

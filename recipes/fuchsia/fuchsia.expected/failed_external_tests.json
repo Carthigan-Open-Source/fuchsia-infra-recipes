@@ -441,6 +441,7 @@
       "-project",
       "fuchsia.tests"
     ],
+    "infra_step": true,
     "name": "run external tests.launch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -472,6 +473,7 @@
       "-workspace",
       "test-ws"
     ],
+    "infra_step": true,
     "name": "run external tests.cleanup",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

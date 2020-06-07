@@ -79,6 +79,7 @@
       "-project",
       "test-project2"
     ],
+    "infra_step": true,
     "name": "test.launch tests",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -109,6 +110,7 @@
       "-workspace",
       "test-ws"
     ],
+    "infra_step": true,
     "name": "test.cleanup workspace",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
