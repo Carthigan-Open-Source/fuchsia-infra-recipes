@@ -1,0 +1,99 @@
+[
+  {
+    "cmd": [],
+    "name": "install fuchsia/infra/cl-util"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/fuchsia/infra/cl-util/git_revision%3Ad688a594d8ca4ae924c0e2cfb9ed5ca05fefe44b"
+    ],
+    "infra_step": true,
+    "name": "install fuchsia/infra/cl-util.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CACHE]/cipd/fuchsia/infra/cl-util/git_revision%3Ad688a594d8ca4ae924c0e2cfb9ed5ca05fefe44b",
+      "-ensure-file",
+      "fuchsia/infra/cl-util/${platform} git_revision:d688a594d8ca4ae924c0e2cfb9ed5ca05fefe44b",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "install fuchsia/infra/cl-util.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:d68\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/cl-util/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/infra/cl-util/git_revision%3Ad688a594d8ca4ae924c0e2cfb9ed5ca05fefe44b/cl-util",
+      "create-cl",
+      "-gerrit-host",
+      "fuchsia-review.googlesource.com",
+      "-gerrit-project",
+      "infra/test",
+      "-subject",
+      "[infra] Very good code",
+      "-json-output",
+      "/path/to/tmp/json",
+      "-file-edit",
+      "path/to/a.txt:foo",
+      "-file-edit",
+      "path/to/b.txt:bar"
+    ],
+    "name": "create CL",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"number\": 123456@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@gerrit_link@https://fuchsia-review.googlesource.com/c/infra/test/+/123456@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/infra/cl-util/git_revision%3Ad688a594d8ca4ae924c0e2cfb9ed5ca05fefe44b/cl-util",
+      "trigger-cq",
+      "-gerrit-host",
+      "fuchsia-review.googlesource.com",
+      "-gerrit-project",
+      "infra/test",
+      "-change-num",
+      "123456",
+      "-wait",
+      "-timeout",
+      "3600s"
+    ],
+    "name": "trigger CQ"
+  },
+  {
+    "name": "$result"
+  }
+]
