@@ -788,36 +788,6 @@
   },
   {
     "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/test_results/610/summary.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.process results.QEMU.read summary.json",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "file",
-      "-E",
-      "--brief",
-      "[CLEANUP]/test-orchestration-inputs_tmp_2/tefmocheck"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.process results.QEMU.file tefmocheck",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[CLEANUP]/test-orchestration-inputs_tmp_2/tefmocheck",
       "-swarming-summary-json",
       "[CLEANUP]/tmp_tmp_4",

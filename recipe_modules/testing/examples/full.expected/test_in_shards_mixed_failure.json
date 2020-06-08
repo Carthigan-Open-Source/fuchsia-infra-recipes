@@ -2346,36 +2346,6 @@
   },
   {
     "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/test_results/610/summary.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.process results.fuchsia-0000.read summary.json",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "file",
-      "-E",
-      "--brief",
-      "[START_DIR]/out/default/linux_x64/tefmocheck"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.process results.fuchsia-0000.file tefmocheck",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[START_DIR]/out/default/linux_x64/tefmocheck",
       "-swarming-summary-json",
       "[CLEANUP]/tmp_tmp_6",
@@ -2581,36 +2551,6 @@
   },
   {
     "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/test_results/710/summary.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.process results.fuchsia-0001.read summary.json",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "file",
-      "-E",
-      "--brief",
-      "[START_DIR]/out/default/linux_x64/tefmocheck"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.process results.fuchsia-0001.file tefmocheck",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[START_DIR]/out/default/linux_x64/tefmocheck",
       "-swarming-summary-json",
       "[CLEANUP]/tmp_tmp_7",
@@ -2731,19 +2671,6 @@
     "infra_step": true,
     "name": "launch/collect.0.process results.fuchsia-0002.symbolize syslog.txt",
     "stdin": "extra log contents",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "file",
-      "-E",
-      "--brief",
-      "[START_DIR]/out/default/linux_x64/tefmocheck"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.process results.fuchsia-0002.file tefmocheck",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -2928,36 +2855,6 @@
       "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/910/hello.out@@@",
       "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/910/summary.json@@@",
       "@@@STEP_LOG_END@listdir@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/test_results/910/summary.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.process results.fuchsia-0003.read summary.json",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "file",
-      "-E",
-      "--brief",
-      "[START_DIR]/out/default/linux_x64/tefmocheck"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.process results.fuchsia-0003.file tefmocheck",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -3631,36 +3528,6 @@
   },
   {
     "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/test_results/711/summary.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.1.process results.fuchsia-0001.read summary.json",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "file",
-      "-E",
-      "--brief",
-      "[START_DIR]/out/default/linux_x64/tefmocheck"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.1.process results.fuchsia-0001.file tefmocheck",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[START_DIR]/out/default/linux_x64/tefmocheck",
       "-swarming-summary-json",
       "[CLEANUP]/tmp_tmp_10",
@@ -3781,19 +3648,6 @@
     "infra_step": true,
     "name": "launch/collect.1.process results.fuchsia-0002.symbolize syslog.txt",
     "stdin": "extra log contents",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "file",
-      "-E",
-      "--brief",
-      "[START_DIR]/out/default/linux_x64/tefmocheck"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.1.process results.fuchsia-0002.file tefmocheck",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -3978,36 +3832,6 @@
       "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/911/hello.out@@@",
       "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/911/summary.json@@@",
       "@@@STEP_LOG_END@listdir@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/test_results/911/summary.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.1.process results.fuchsia-0003.read summary.json",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "file",
-      "-E",
-      "--brief",
-      "[START_DIR]/out/default/linux_x64/tefmocheck"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.1.process results.fuchsia-0003.file tefmocheck",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {

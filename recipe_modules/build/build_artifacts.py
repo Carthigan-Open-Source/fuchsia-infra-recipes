@@ -112,7 +112,7 @@ class TestOrchestrationInputs(object):
             task_requests,
             # tefmocheck tool is run by the fuchsia/fuchsia recipe, which always
             # runs on Linux, even if this code is running on another OS.
-            build_results.tool("tefmocheck", os="linux"),
+            build_results.tool("tefmocheck", cpu="x64", os="linux"),
         )
 
     @classmethod
@@ -272,8 +272,6 @@ class TestOrchestrationInputs(object):
                 linkname=root.join(layout.task_requests),
                 target=inputs._task_requests_file,
             )
-            # TODO(fxbug.dev/52175): Remove condition.
-            if inputs.tefmocheck:
-                symlink_tree.register_link(
-                    linkname=root.join(layout.tefmocheck), target=inputs.tefmocheck,
-                )
+            symlink_tree.register_link(
+                linkname=root.join(layout.tefmocheck), target=inputs.tefmocheck,
+            )

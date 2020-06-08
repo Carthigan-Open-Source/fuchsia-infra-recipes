@@ -343,43 +343,13 @@ class Task(swarming_retry_api.TriggeredTask):
                 minfs_path=self._minfs,
             )
 
-        summary_bytes = None
         if self._api.path.exists(summary_json_path):
             tefmocheck_cmd.extend(("-test-summary-json", summary_json_path))
-            # TODO(fxbug.dev/52175): remove reading summaryhere once we can always call
-            # tefmocheck
-            summary_bytes = self._api.file.read_raw(
-                "read %s" % TEST_SUMMARY_JSON, summary_json_path
-            )
-            attempt.logs[TEST_SUMMARY_JSON] = summary_bytes
 
-        # We can't call tefmocheck if the build happened on a mac because
-        # this recipe runs on Linux and the build system can't cross-compile.
-        # TODO(fxbug.dev/52175): Fix and get rid of this logic.
-        can_run_tefmocheck = False
-        self._api.path.mock_add_paths(self._tefmocheck)
-        if self._api.path.exists(self._tefmocheck):
-            file_output = self._api.step(
-                "file tefmocheck",
-                [
-                    "file",
-                    # fail on errors
-                    "-E",
-                    # omit file name in output
-                    "--brief",
-                    self._tefmocheck,
-                ],
-                stdout=self._api.raw_io.output(),
-                step_test_data=lambda: self._api.raw_io.test_api.stream_output(
-                    "ELF 64-bit LSB executable"
-                ),
-            ).stdout
-            can_run_tefmocheck = file_output.startswith("ELF")
-        if can_run_tefmocheck:
-            summary_bytes = self._api.step(
-                "tefmocheck", tefmocheck_cmd, stdout=self._api.raw_io.output()
-            ).stdout
-            attempt.logs[TEST_SUMMARY_JSON] = summary_bytes
+        summary_bytes = self._api.step(
+            "tefmocheck", tefmocheck_cmd, stdout=self._api.raw_io.output()
+        ).stdout
+        attempt.logs[TEST_SUMMARY_JSON] = summary_bytes
 
         test_results = FuchsiaTestResults(
             from_fuchsia=self._api.testing.task_targets_fuchsia(result),

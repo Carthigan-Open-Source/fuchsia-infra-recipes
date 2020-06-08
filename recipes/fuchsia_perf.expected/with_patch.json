@@ -2538,36 +2538,6 @@
   },
   {
     "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/test_results/0/summary.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.process results.all tests.read summary.json",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "file",
-      "-E",
-      "--brief",
-      "[START_DIR]/fuchsia/out/default/linux_x64/tefmocheck"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.process results.all tests.file tefmocheck",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[START_DIR]/fuchsia/out/default/linux_x64/tefmocheck",
       "-swarming-summary-json",
       "[CLEANUP]/tmp_tmp_4",
