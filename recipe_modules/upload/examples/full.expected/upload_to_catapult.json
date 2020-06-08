@@ -296,9 +296,27 @@
   },
   {
     "cmd": [],
-    "name": "upload benchmark.catapult_json.ensure catapult",
+    "name": "upload benchmark.catapult_json.install fuchsia/infra/catapult",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/fuchsia/infra/catapult/latest"
+    ],
+    "infra_step": true,
+    "name": "upload benchmark.catapult_json.install fuchsia/infra/catapult.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -306,7 +324,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd/catapult",
+      "[CACHE]/cipd/fuchsia/infra/catapult/latest",
       "-ensure-file",
       "fuchsia/infra/catapult/${platform} latest",
       "-max-threads",
@@ -315,7 +333,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "upload benchmark.catapult_json.ensure catapult.ensure_installed",
+    "name": "upload benchmark.catapult_json.install fuchsia/infra/catapult.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -333,7 +351,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/catapult/catapult",
+      "[CACHE]/cipd/fuchsia/infra/catapult/latest/catapult",
       "upload",
       "-url",
       "https://chromeperf.appspot.com",

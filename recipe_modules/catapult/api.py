@@ -14,10 +14,6 @@ class CatapultApi(recipe_api.RecipeApi):
 
     FILE_PATTERN = "*.catapult_json"
 
-    def __init__(self, *args, **kwargs):
-        super(CatapultApi, self).__init__(*args, **kwargs)
-        self._catapult = None
-
     def __call__(self, subcommand, *flags, **kwargs):
         """Return a catapult command step.
 
@@ -26,23 +22,15 @@ class CatapultApi(recipe_api.RecipeApi):
             or 'update'
           name (str): The name to use for this step.
         """
-        self._ensure()
         cmd = [self._catapult, subcommand]
         cmd.extend(flags)
         name = kwargs.pop("name", "catapult " + subcommand)
         with self.m.context(infra_steps=True):
             return self.m.step(name, cmd, **kwargs)
 
-    def _ensure(self):
-        if self._catapult:
-            return
-        with self.m.step.nest("ensure catapult"):
-            with self.m.context(infra_steps=True):
-                cipd_dir = self.m.path["start_dir"].join("cipd", "catapult")
-                pkgs = self.m.cipd.EnsureFile()
-                pkgs.add_package("fuchsia/infra/catapult/${platform}", "latest")
-                self.m.cipd.ensure(cipd_dir, pkgs)
-                self._catapult = cipd_dir.join("catapult")
+    @property
+    def _catapult(self):
+        return self.m.cipd.ensure_tool("fuchsia/infra/catapult/${platform}", "latest")
 
     def upload(self, input_file, timeout=None, **kwargs):
         """Uploads performance JSON data to a dashboard.
@@ -51,7 +39,7 @@ class CatapultApi(recipe_api.RecipeApi):
           input_file (Path): Full path to the input file to upload.
           timeout (string): Optional request timeout duration string. e.g. 12s or
             1m.
-          kwargs: Keyword argments passed to the returned step.
+          kwargs: Keyword arguments passed to the returned step.
 
         Returns:
           A step to execute the upload subcommand.
