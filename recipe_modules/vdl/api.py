@@ -52,27 +52,6 @@ class VDLApi(recipe_api.RecipeApi):
                 self.m.cipd.ensure(root=cache_path, ensure_file=ensure_file)
                 self._aemu_path = cache_path.join("emulator")
 
-    @property
-    def vdl_path(self):
-        if not self._vdl_path:
-            self._ensure_vdl()
-        return self._vdl_path
-
-    @property
-    def aemu_path(self):
-        if not self._aemu_path:
-            self._ensure_aemu()
-        return self._aemu_path
-
-    @property
-    def device_proto_path(self):
-        assert self._device_proto_path
-        return self._device_proto_path
-
-    def get_image_paths(self, sdk_version):
-        self.m.sdk.version = sdk_version
-        return self.m.sdk.image_paths
-
     def create_device_proto(
         self,
         horizontal_resolution=480,
@@ -100,3 +79,52 @@ class VDLApi(recipe_api.RecipeApi):
         )
         self._device_proto_path = device_spec_location
         return device_spec_location
+
+    @property
+    def vdl_path(self):
+        if not self._vdl_path:
+            self._ensure_vdl()
+        return self._vdl_path
+
+    @property
+    def aemu_path(self):
+        if not self._aemu_path:
+            self._ensure_aemu()
+        return self._aemu_path
+
+    @property
+    def device_proto_path(self):
+        assert self._device_proto_path
+        return self._device_proto_path
+
+    def get_image_paths(self, sdk_version):
+        """Downloads and unpacks fuchsia image from GCS.
+
+        Args:
+            sdk_version: Fuchsia sdk version to fetch.
+        Raises:
+            StepFailure: When cannot find image files matching host architecture.
+            StepFailure: When image files do not exist after download and unpack from GCS.
+        """
+        self.m.sdk.version = sdk_version
+        return self.m.sdk.image_paths
+
+    def get_package_paths(self, sdk_version):
+        """Downloads and unpacks fuchsia packages from GCS.
+
+        Args:
+            sdk_version: Fuchsia sdk version to fetch.
+        Raises:
+            StepFailure: When cannot find package files matching host architecture.
+            StepFailure: When package files do not exist after download and unpack from GCS.
+        """
+        self.m.sdk.version = sdk_version
+        return self.m.sdk.package_paths
+
+    def gen_ssh_files(self):
+        """Generate ssh private-public key pairs.
+
+        Raises:
+            StepFailure: When ssh key paths do not contain valid files.
+        """
+        return self.m.ssh.ssh_paths
