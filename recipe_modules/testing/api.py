@@ -193,13 +193,6 @@ class FuchsiaTestResults(object):
 
     def raise_failures(self):
         """Raises a step failure if there were test failures."""
-        if not self.summary:
-            # Halt with step failure if summary file is missing.
-            raise self._api.step.StepFailure(
-                "Test summary JSON not found, see %s for details"
-                % TEST_TASK_OUTPUT_FILE
-            )
-
         failed_tests = [t["name"] for t in self.failed_tests]
         if failed_tests:
             # Halt with a step failure.
@@ -319,18 +312,6 @@ class Task(swarming_retry_api.TriggeredTask):
                         "write %s" % log.name, log.path, log.data, include_log=False
                     )
             self._api.path.mock_add_paths(log.path)
-
-        if not attempt.failure_reason and not result.success:
-            # If the task is in an unknown state or completed, but the executed command returned
-            # a non-zero exit code, this points to a tooling failure.
-            # TODO(fxbug.dev/51545): Move this check into tefmocheck.
-            if (
-                result.state is None
-                or result.state == self._api.swarming.TaskState.COMPLETED
-            ):
-                attempt.failure_reason = "tooling failure"
-            else:
-                attempt.failure_reason = (result.state.name).replace("_", " ").lower()
 
         test_results_dir = self._api.testing.results_dir_on_host.join(result.id)
         summary_json_path = test_results_dir.join(TEST_SUMMARY_JSON)

@@ -240,29 +240,6 @@ def GenTests(api):
         return step_data
 
     yield test(
-        "sharded_tooling_failure",
-        clear_default_steps=True,
-        expect_failure=True,  # Failure step injected below.
-        properties={"test_in_shards": True},
-        steps=[
-            api.testsharder.execute(
-                "load test shards",
-                shards=[
-                    api.testsharder.shard(
-                        name="Vim2",
-                        tests=[api.testsharder.test("test", os="linux")],
-                        dimensions=dict(device_type="Khadas Vim2 Max"),
-                    ),
-                ],
-            ),
-            api.testing.task_retry_step_data(
-                [api.swarming.task_result(id="1", name="Vim2", failure=True,),],
-                iteration=0,
-            ),
-        ],
-    )
-
-    yield test(
         "test_with_no_shards",
         clear_default_steps=True,
         properties={"test_in_shards": True,},

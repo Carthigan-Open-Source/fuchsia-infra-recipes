@@ -402,21 +402,6 @@ def GenTests(api):
     )
 
     yield test(
-        "missing_test_results",
-        status="failure",
-        properties=dict(
-            dashboard_masters_name="fuchsia.ci",
-            dashboard_bots_name="topaz-builder",
-            artifact_gcs_bucket="fuchsia-infra-artifacts",
-            benchmarks_package="topaz_benchmarks",
-            run_tests=True,
-            test_task_service_account="service_account",
-        ),
-        steps=[buildbucket_get_response],
-        output_dir_contents={},
-    )
-
-    yield test(
         "task_timeout",
         status="failure",
         properties=dict(

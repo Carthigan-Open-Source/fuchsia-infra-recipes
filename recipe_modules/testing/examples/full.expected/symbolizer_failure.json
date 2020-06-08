@@ -1780,7 +1780,7 @@
       "@@@STEP_LOG_LINE@exception@    task.process_result(task.attempts[-1])@@@",
       "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/api.py\", line 133, in process_result@@@",
       "@@@STEP_LOG_LINE@exception@    return self._task.process_result(attempt)@@@",
-      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/testing/api.py\", line 311, in process_result@@@",
+      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/testing/api.py\", line 304, in process_result@@@",
       "@@@STEP_LOG_LINE@exception@    symbolizer_output=log.path,@@@",
       "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[recipe_engine]/recipe_engine/recipe_api.py\", in _inner@@@",
       "@@@STEP_LOG_LINE@exception@    return func(*a, **kw)@@@",
