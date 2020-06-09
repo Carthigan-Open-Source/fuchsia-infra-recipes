@@ -8,202 +8,202 @@ from recipe_engine import recipe_test_api
 
 DEFAULT_COMMIT_QUEUE_CFGS = {
     "default": """
-    submit_options: <
+    submit_options: {
       max_burst: 4
-      burst_delay: <
+      burst_delay: {
         seconds: 480
-      >
-    >
+      }
+    }
 
-    config_groups: <
-      gerrit: <
+    config_groups: {
+      gerrit: {
         url: "https://fuchsia-review.googlesource.com"
-        projects: <
+        projects: {
           name: "cobalt"
           ref_regexp: "refs/heads/.+"
-        >
-      >
+        }
+      }
 
-      verifiers: <
-        gerrit_cq_ability: <
+      verifiers: {
+        gerrit_cq_ability: {
           committer_list: "project-fuchsia-committers"
           dry_run_access_list: "project-fuchsia-tryjob-access"
-        >
-        tryjob: <
-          builders: <
+        }
+        tryjob: {
+          builders: {
             name: "fuchsia/try/cobalt-x64-linux"
             location_regexp: ".*"
             location_regexp_exclude: ".+/[+]/.*\\.md"
-          >
-        >
-      >
-    >
+          }
+        }
+      }
+    }
 
-    config_groups: <
-      gerrit: <
+    config_groups: {
+      gerrit: {
         url: "https://fuchsia-review.googlesource.com"
-        projects: <
+        projects: {
           name: "docs"
           ref_regexp: "refs/heads/.+"
-        >
-      >
+        }
+      }
 
-      verifiers: <
-        gerrit_cq_ability: <
+      verifiers: {
+        gerrit_cq_ability: {
           committer_list: "project-fuchsia-committers"
           dry_run_access_list: "project-fuchsia-tryjob-access"
-        >
-        tryjob: <
-          builders: <
+        }
+        tryjob: {
+          builders: {
             name: "fuchsia/try/doc-checker"
             experiment_percentage: 100
             location_regexp: ".*"
             location_regexp_exclude: ".+/[+]/.*\\.md"
-          >
-          builders: <
+          }
+          builders: {
             name: "fuchsia/try/secret-tryjob"
             location_regexp: ".*"
             location_regexp_exclude: ".+/[+]/.*\\.md"
             result_visibility: COMMENT_LEVEL_RESTRICTED
-          >
-        >
-      >
-    >
+          }
+        }
+      }
+    }
 
-    config_groups: <
-      gerrit: <
+    config_groups: {
+      gerrit: {
         url: "https://fuchsia-review.googlesource.com"
-        projects: <
+        projects: {
           name: "experiences"
           ref_regexp: "refs/heads/.+"
-        >
-      >
-      verifiers: <
-        gerrit_cq_ability: <
+        }
+      }
+      verifiers: {
+        gerrit_cq_ability: {
           committer_list: "project-fuchsia-committers"
           dry_run_access_list: "project-fuchsia-tryjob-access"
-        >
-        tree_status: <
+        }
+        tree_status: {
           url: "https://fuchsia-stem-status.appspot.com"
-        >
+        }
 
-        tryjob: <
-          builders: <
+        tryjob: {
+          builders: {
             name: "fuchsia/try/fuchsia-arm64-debug"
             location_regexp: ".*"
             location_regexp_exclude: ".+/[+]/.*\\.md"
             location_regexp_exclude: ".+/[+].*/docs/.+"
-          >
-          builders: <
+          }
+          builders: {
             name: "fuchsia/try/fuchsia-x64-debug"
             location_regexp: ".*"
             location_regexp_exclude: ".+/[+]/.*\\.md"
             location_regexp_exclude: ".+/[+].*/docs/.+"
-          >
-        >
-      >
-    >
+          }
+        }
+      }
+    }
     """,
     "recipes-only": """
-    submit_options: <
+    submit_options: {
       max_burst: 4
-      burst_delay: <
+      burst_delay: {
         seconds: 480
-      >
-    >
+      }
+    }
 
-    config_groups: <
-      gerrit: <
+    config_groups: {
+      gerrit: {
         url: "https://fuchsia-review.googlesource.com"
-        projects: <
+        projects: {
           name: "cobalt"
           ref_regexp: "refs/heads/.+"
-        >
-      >
+        }
+      }
 
-      verifiers: <
-        gerrit_cq_ability: <
+      verifiers: {
+        gerrit_cq_ability: {
           committer_list: "project-fuchsia-committers"
           dry_run_access_list: "project-fuchsia-tryjob-access"
-        >
-        tryjob: <
-          builders: <
+        }
+        tryjob: {
+          builders: {
             name: "fuchsia/try/recipes"
             location_regexp: ".*"
             location_regexp_exclude: ".+/[+]/.*\\.md"
-          >
-        >
-      >
-    >
+          }
+        }
+      }
+    }
     """,
     "only-fuchsia-debug": """
-    submit_options: <
+    submit_options: {
       max_burst: 4
-      burst_delay: <
+      burst_delay: {
         seconds: 480
-      >
-    >
+      }
+    }
 
-    config_groups: <
-      gerrit: <
+    config_groups: {
+      gerrit: {
         url: "https://fuchsia-review.googlesource.com"
-        projects: <
+        projects: {
           name: "experiences"
           ref_regexp: "refs/heads/.+"
-        >
-      >
-      verifiers: <
-        gerrit_cq_ability: <
+        }
+      }
+      verifiers: {
+        gerrit_cq_ability: {
           committer_list: "project-fuchsia-committers"
           dry_run_access_list: "project-fuchsia-tryjob-access"
-        >
-        tree_status: <
+        }
+        tree_status: {
           url: "https://fuchsia-stem-status.appspot.com"
-        >
+        }
 
-        tryjob: <
-          builders: <
+        tryjob: {
+          builders: {
             name: "fuchsia/try/fuchsia-arm64-debug"
             location_regexp: ".*"
             location_regexp_exclude: ".+/[+]/.*\\.md"
             location_regexp_exclude: ".+/[+].*/docs/.+"
-          >
-          builders: <
+          }
+          builders: {
             name: "fuchsia/try/fuchsia-x64-debug"
             location_regexp: ".*"
             location_regexp_exclude: ".+/[+]/.*\\.md"
             location_regexp_exclude: ".+/[+].*/docs/.+"
-          >
-        >
-      >
-    >
+          }
+        }
+      }
+    }
     """,
     "empty": """
-    submit_options: <
+    submit_options: {
       max_burst: 4
-      burst_delay: <
+      burst_delay: {
         seconds: 480
-      >
-    >
+      }
+    }
 
-    config_groups: <
-      gerrit: <
+    config_groups: {
+      gerrit: {
         url: "https://fuchsia-review.googlesource.com"
-        projects: <
+        projects: {
           name: "experiences"
           ref_regexp: "refs/heads/.+"
-        >
-      >
-      verifiers: <
-        gerrit_cq_ability: <
+        }
+      }
+      verifiers: {
+        gerrit_cq_ability: {
           committer_list: "project-fuchsia-committers"
           dry_run_access_list: "project-fuchsia-tryjob-access"
-        >
-        tree_status: <
+        }
+        tree_status: {
           url: "https://fuchsia-stem-status.appspot.com"
-        >
-      >
-    >
+        }
+      }
+    }
     """,
 }
 
