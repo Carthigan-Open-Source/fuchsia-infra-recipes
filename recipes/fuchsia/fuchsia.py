@@ -371,7 +371,7 @@ def GenTests(api):
             "build.download test orchestration inputs.load task requests",
         )
 
-    def test_step_data(test_in_shards=True, id="610"):
+    def test_step_data(test_in_shards=True, id="610", failure=False):
         shard_name = "QEMU"
         if test_in_shards:
             legacy_qemu = False
@@ -383,7 +383,8 @@ def GenTests(api):
             api.testing.task_retry_step_data(
                 [api.swarming.task_result(id=id, name=shard_name, outputs=outputs,),]
             )
-            + api.testing.test_step_data(shard_name=shard_name, legacy_qemu=legacy_qemu)
+            + api.testing.test_step_data(
+                shard_name=shard_name, legacy_qemu=legacy_qemu, failure=failure)
         )
 
     def external_tests_step_data(success=True):
@@ -403,6 +404,7 @@ def GenTests(api):
         run_external_tests=False,
         test_in_shards=True,
         gcs_bucket=None,
+        max_attempts=None,
     ):
         test_spec = None
         if run_tests:
@@ -416,6 +418,7 @@ def GenTests(api):
                 swarming_io_timeout_secs=5 * 60,
                 upload_results=bool(gcs_bucket),
                 use_runtests=True,
+                max_attempts=max_attempts,
             )
         external_tests_spec = None
         if run_external_tests:
@@ -493,6 +496,34 @@ def GenTests(api):
             ),
         ],
     ) + spec_data(gcs_bucket="gcs-bucket", variants=("profile",)) + test_step_data()
+
+    # Cover the case where the build succeeds but one or more tests fail.
+    yield (
+        api.fuchsia.test(
+            "failed_tests",
+            status="failure",
+            steps=[
+                api.subbuild.child_build_steps(builds=[child_build]),
+                api.override_step_data(
+                    "launch/collect.0.collect",
+                    api.swarming.collect(
+                        [
+                            api.swarming.task_result(
+                                id="610",
+                                name="QEMU",
+                                outputs=["out/path/to/output/file"],
+                            ),
+                        ]
+                    ),
+                ),
+            ],
+        )
+        # Pass max_attempts=1 because it keeps the test expectations
+        # simpler.  Otherwise we would have to generate test expectations
+        # for a retry of the failed task.
+        + spec_data(gcs_bucket="gcs-bucket", variants=("profile",), max_attempts=1)
+        + test_step_data(failure=True)
+    )
 
     # Test expectations for the "without CL" recipe steps of perfcompare mode.
     def perfcompare_test_step_data():
