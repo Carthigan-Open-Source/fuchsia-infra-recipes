@@ -1276,14 +1276,14 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "mkdir /tmp/infra-test-output\nruntests -o /tmp/infra-test-output ",
+      "mkdir /tmp/infra-test-output\nruntests --all --output /tmp/infra-test-output ",
       "[CLEANUP]/runcmds"
     ],
     "infra_step": true,
     "name": "write runcmds",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@runcmds@mkdir /tmp/infra-test-output@@@",
-      "@@@STEP_LOG_LINE@runcmds@runtests -o /tmp/infra-test-output @@@",
+      "@@@STEP_LOG_LINE@runcmds@runtests --all --output /tmp/infra-test-output @@@",
       "@@@STEP_LOG_END@runcmds@@@"
     ]
   },

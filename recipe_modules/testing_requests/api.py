@@ -476,7 +476,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         return [task]
 
     def deprecated_test_cmds(self, test_spec):
-        runtests_cmd_parts = ["runtests", "-o", self.results_dir_on_target]
+        runtests_cmd_parts = ["runtests", "--all", "--output", self.results_dir_on_target]
         if test_spec.per_test_timeout_secs:
             runtests_cmd_parts.extend(["-i", "%d" % test_spec.per_test_timeout_secs])
         runtests_cmd_parts.append(test_spec.runtests_args)
