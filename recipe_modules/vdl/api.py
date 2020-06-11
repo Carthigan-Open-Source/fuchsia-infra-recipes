@@ -8,8 +8,10 @@ import os
 from recipe_engine import recipe_api
 from recipe_engine.config_types import Path
 
-CIPD_PREFIX = "fuchsia_internal/vdl/${platform}"
-VERSION_TAG = "latest"
+VDL_CIPD_PREFIX = "fuchsia_internal/vdl/${platform}"
+VDL_VERSION_TAG = "latest"
+AEMU_VERSION_TAG = "git_revision:de95df869556006ad87f402110aa835d03835060"
+
 
 _DEVICE_SPEC_TEMPLATE = """
 device_spec {{
@@ -37,7 +39,7 @@ class VDLApi(recipe_api.RecipeApi):
         with self.m.step.nest("ensure vdl"):
             with self.m.context(infra_steps=True):
                 ensure_file = self.m.cipd.EnsureFile()
-                ensure_file.add_package(CIPD_PREFIX, VERSION_TAG)
+                ensure_file.add_package(VDL_CIPD_PREFIX, VDL_VERSION_TAG)
                 cache_path = self.m.buildbucket.builder_cache_path.join("vdl")
                 self.m.cipd.ensure(root=cache_path, ensure_file=ensure_file)
                 self._vdl_path = cache_path.join("device_launcher")
@@ -47,7 +49,9 @@ class VDLApi(recipe_api.RecipeApi):
         with self.m.step.nest("ensure aemu"):
             with self.m.context(infra_steps=True):
                 ensure_file = self.m.cipd.EnsureFile()
-                self.m.emu.add_aemu_to_ensure_file(ensure_file)
+                ensure_file.add_package(
+                    "fuchsia/third_party/aemu/${platform}", AEMU_VERSION_TAG
+                )
                 cache_path = self.m.buildbucket.builder_cache_path.join("aemu")
                 self.m.cipd.ensure(root=cache_path, ensure_file=ensure_file)
                 self._aemu_path = cache_path.join("emulator")
@@ -61,7 +65,7 @@ class VDLApi(recipe_api.RecipeApi):
         cache=32,
         screen_density=240,
     ):
-        """Generates virtual device textproto file used by VDL to configure QEMU."""
+        """Generates virtual device textproto file used by VDL to configure AEMU."""
         device_spec_cache = self.m.buildbucket.builder_cache_path.join("device_spec")
         self.m.file.ensure_directory("init device spec cache at ", device_spec_cache)
         device_spec_location = device_spec_cache.join("virtual_device.textproto")

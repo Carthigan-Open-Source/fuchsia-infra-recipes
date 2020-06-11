@@ -3,7 +3,6 @@
 # found in the LICENSE file.
 
 DEPS = [
-    "fuchsia/emu",
     "fuchsia/sdk",
     "fuchsia/ssh",
     "recipe_engine/buildbucket",
