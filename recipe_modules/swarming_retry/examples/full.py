@@ -90,7 +90,18 @@ class InternalFailureTask(Task):
 
 class RaisingTask(Task):
     def process_result(self, attempt):
-        raise self._api.step.StepFailure("something failed")
+        # Raise the exception inside a recipe log step in order to test how
+        # the exception handling in the software-under-test interacts with
+        # failure reporting in the log steps.
+        #
+        # The step named "nested" will get marked as failed.  The recipe
+        # framework's log system will mark all the parent and ancestor
+        # steps as failed too (even if the exception is caught and
+        # handled), unless measures are taken to prevent that.  The
+        # software-under-test does take those measures, but without this
+        # nested step those measures won't get tested.
+        with self._api.step.nest("nested"):
+            raise self._api.step.StepFailure("something failed")
 
 
 class LedTask(swarming_retry_api.LedTask):

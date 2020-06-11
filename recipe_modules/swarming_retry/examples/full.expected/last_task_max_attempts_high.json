@@ -143,7 +143,16 @@
     "cmd": [],
     "name": "launch/collect.0.process results.task",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect.0.process results.task.nested",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_FAILURE@@@"
     ]
   },
   {
@@ -157,7 +166,7 @@
       "@@@STEP_LOG_LINE@exception@    task.process_result(task.attempts[-1])@@@",
       "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/api.py\", line 133, in process_result@@@",
       "@@@STEP_LOG_LINE@exception@    return self._task.process_result(attempt)@@@",
-      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/examples/full.py\", line 93, in process_result@@@",
+      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/examples/full.py\", line 104, in process_result@@@",
       "@@@STEP_LOG_LINE@exception@    raise self._api.step.StepFailure(\"something failed\")@@@",
       "@@@STEP_LOG_LINE@exception@StepFailure: something failed@@@",
       "@@@STEP_LOG_END@exception@@@"
@@ -263,7 +272,16 @@
     "cmd": [],
     "name": "launch/collect.1.process results.task",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect.1.process results.task.nested",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_FAILURE@@@"
     ]
   },
   {
@@ -277,7 +295,7 @@
       "@@@STEP_LOG_LINE@exception@    task.process_result(task.attempts[-1])@@@",
       "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/api.py\", line 133, in process_result@@@",
       "@@@STEP_LOG_LINE@exception@    return self._task.process_result(attempt)@@@",
-      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/examples/full.py\", line 93, in process_result@@@",
+      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/examples/full.py\", line 104, in process_result@@@",
       "@@@STEP_LOG_LINE@exception@    raise self._api.step.StepFailure(\"something failed\")@@@",
       "@@@STEP_LOG_LINE@exception@StepFailure: something failed@@@",
       "@@@STEP_LOG_END@exception@@@"
@@ -383,7 +401,16 @@
     "cmd": [],
     "name": "launch/collect.2.process results.task",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect.2.process results.task.nested",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_FAILURE@@@"
     ]
   },
   {
@@ -397,7 +424,7 @@
       "@@@STEP_LOG_LINE@exception@    task.process_result(task.attempts[-1])@@@",
       "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/api.py\", line 133, in process_result@@@",
       "@@@STEP_LOG_LINE@exception@    return self._task.process_result(attempt)@@@",
-      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/examples/full.py\", line 93, in process_result@@@",
+      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/examples/full.py\", line 104, in process_result@@@",
       "@@@STEP_LOG_LINE@exception@    raise self._api.step.StepFailure(\"something failed\")@@@",
       "@@@STEP_LOG_LINE@exception@StepFailure: something failed@@@",
       "@@@STEP_LOG_END@exception@@@"
@@ -503,7 +530,16 @@
     "cmd": [],
     "name": "launch/collect.3.process results.task",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect.3.process results.task.nested",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_FAILURE@@@"
     ]
   },
   {
@@ -517,7 +553,7 @@
       "@@@STEP_LOG_LINE@exception@    task.process_result(task.attempts[-1])@@@",
       "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/api.py\", line 133, in process_result@@@",
       "@@@STEP_LOG_LINE@exception@    return self._task.process_result(attempt)@@@",
-      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/examples/full.py\", line 93, in process_result@@@",
+      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/examples/full.py\", line 104, in process_result@@@",
       "@@@STEP_LOG_LINE@exception@    raise self._api.step.StepFailure(\"something failed\")@@@",
       "@@@STEP_LOG_LINE@exception@StepFailure: something failed@@@",
       "@@@STEP_LOG_END@exception@@@"
@@ -623,7 +659,16 @@
     "cmd": [],
     "name": "launch/collect.4.process results.task",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect.4.process results.task.nested",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_FAILURE@@@"
     ]
   },
   {
@@ -637,7 +682,7 @@
       "@@@STEP_LOG_LINE@exception@    task.process_result(task.attempts[-1])@@@",
       "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/api.py\", line 133, in process_result@@@",
       "@@@STEP_LOG_LINE@exception@    return self._task.process_result(attempt)@@@",
-      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/examples/full.py\", line 93, in process_result@@@",
+      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/examples/full.py\", line 104, in process_result@@@",
       "@@@STEP_LOG_LINE@exception@    raise self._api.step.StepFailure(\"something failed\")@@@",
       "@@@STEP_LOG_LINE@exception@StepFailure: something failed@@@",
       "@@@STEP_LOG_END@exception@@@"
