@@ -56,7 +56,6 @@ PROPERTIES = {
 
 def RunSteps(
     api,
-    build_artifact_hash,
     device_type,
     pave,
     test_in_shards,
@@ -150,6 +149,7 @@ def RunSteps(
             test_spec.default_service_account,
             test_spec.pave,
             test_spec.targets_serial,
+            release_version="0.20200531.0.1",
             zircon_args=test_spec.zircon_args,
         )
 

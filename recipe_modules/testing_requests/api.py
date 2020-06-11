@@ -54,6 +54,7 @@ class _TaskRequester(object):
         targets_serial,
         catapult_dashboard_master,
         catapult_dashboard_bot,
+        release_version,
         zircon_args,
     ):
         self._api = api
@@ -69,6 +70,7 @@ class _TaskRequester(object):
         self._targets_serial = targets_serial
         self._catapult_dashboard_master = catapult_dashboard_master
         self._catapult_dashboard_bot = catapult_dashboard_bot
+        self._release_version = release_version
         self._zircon_args = zircon_args
 
     def request(self, shard, build_results):
@@ -304,6 +306,7 @@ class _TaskRequester(object):
                     build_results,
                     catapult_dashboard_master=self._catapult_dashboard_master,
                     catapult_dashboard_bot=self._catapult_dashboard_bot,
+                    release_version=self._release_version,
                 )
             ),
         )
@@ -332,7 +335,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         targets_serial=False,
         catapult_dashboard_master=None,
         catapult_dashboard_bot=None,
-        zircon_args=[],
+        release_version=None,
+        zircon_args=(),
     ):
         """Returns a swarming.TaskRequest for each shard in build_artifact.shards.
 
@@ -355,6 +359,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             QEMU).
           targets_serial (bool): Whether the task should target a bot with serial
             enabled.
+          release_version (str or None): The release version that we checked out.
+            Passed as a task environment variable.
           zircon_args (list(str)): Kernel command-line arguments to pass on boot.
         """
         # Embed the authorized key into the appropriate ZBI. This enabled us to SSH
@@ -391,6 +397,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             targets_serial=targets_serial,
             catapult_dashboard_master=catapult_dashboard_master,
             catapult_dashboard_bot=catapult_dashboard_bot,
+            release_version=release_version,
             zircon_args=zircon_args,
         )
         task_requests = []
@@ -790,6 +797,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         image_manifest=None,
         catapult_dashboard_master=None,
         catapult_dashboard_bot=None,
+        release_version=None,
     ):
         """Returns the environment variables to be set for the test task.
 
@@ -824,6 +832,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             INPUT_COMMIT_HOST=commit.host,
             INPUT_COMMIT_PROJECT=commit.project,
             INPUT_COMMIT_REF=commit.ref,
+            RELEASE_VERSION=release_version,
             # Used for paving zedboot
             CATALYST_ZIRCONA_PATH=self._catalyst_image_path(
                 build_results, "--zircona", from_artifacts=not image_manifest
