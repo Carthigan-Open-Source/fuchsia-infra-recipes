@@ -4,9 +4,6 @@
 
 from recipe_engine import recipe_api
 
-QEMU_CIPD_VERSION = "git_revision:533bf2563d0213a7e002d9fcde75519d30ffa70f"
-AEMU_CIPD_VERSION = "git_revision:de95df869556006ad87f402110aa835d03835060"
-
 
 class EmuApi(recipe_api.RecipeApi):
     def is_emulator_type(self, device_type):
@@ -17,15 +14,20 @@ class EmuApi(recipe_api.RecipeApi):
         """
         return device_type == "QEMU" or device_type == "AEMU"
 
-    def add_aemu_to_ensure_file(self, ensure_file, subdir=None):
-        ensure_file.add_package(
-            "fuchsia/third_party/aemu/${platform}", AEMU_CIPD_VERSION, subdir=subdir
+    def add_aemu_to_ensure_file(self, ensure_file, checkout, subdir=None):
+        self._add_emu_to_ensure_file(
+            ensure_file, "fuchsia/third_party/aemu/${platform}", checkout, subdir=subdir
         )
 
-    def add_qemu_to_ensure_file(self, ensure_file, subdir=None):
-        ensure_file.add_package(
-            "fuchsia/third_party/qemu/${platform}", QEMU_CIPD_VERSION, subdir=subdir
+    def add_qemu_to_ensure_file(self, ensure_file, checkout, subdir=None):
+        self._add_emu_to_ensure_file(
+            ensure_file, "fuchsia/third_party/qemu/${platform}", checkout, subdir=subdir
         )
+
+    def _add_emu_to_ensure_file(self, ensure_file, package, checkout, subdir=None):
+        with self.m.context(cwd=checkout):
+            emu_version = self.m.jiri.package([package]).json.output[0]["version"]
+        ensure_file.add_package(package, emu_version, subdir=subdir)
 
     def get_memory_for_variant(self, build_results):
         variants = ("asan", "asan-ubsan", "profile")

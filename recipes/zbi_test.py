@@ -196,7 +196,14 @@ class Task(swarming_retry_api.TriggeredTask):
 
         ensure_file = api.cipd.EnsureFile()
         if device_type == "QEMU":
-            api.emu.add_qemu_to_ensure_file(ensure_file, subdir="qemu")
+            api.emu.add_qemu_to_ensure_file(
+                ensure_file, checkout=checkout_root, subdir="qemu"
+            )
+
+        if device_type == "AEMU":
+            api.emu.add_aemu_to_ensure_file(
+                ensure_file, checkout=checkout_root, subdir="aemu/bin"
+            )
 
         if is_emu_type:
             dimensions = {
