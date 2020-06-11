@@ -1,7 +1,60 @@
 # Copyright 2017 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
-"""Recipe for building Fuchsia SDKs."""
+""" sdk.py - Builds, tests, and publishes Fuchsia SDKs.
+
+# Execution overview
+
+## Trigger SDK subbuilds
+
+Trigger x64 and arm64 subbuilds. We run them in parallel to speed up the build.
+See https://fuchsia.dev/fuchsia-src/development/sdk#recipes for more info.
+
+## Trigger companion image subbuilds
+
+Optionally trigger companion images, which are built alongside the SDK to give
+developers prebuilt images to test with.
+
+## Collect SDK subbuilds and merge archives
+
+Invoke an in-tree script to merge the SDK archives produced by each SDK
+subbuild, yielding the core SDK.
+
+## Test the core SDK
+
+Invoke an in-tree script to generate a bazel workspace using the core SDK, and
+invoke bazel to run tests.
+
+## Build the GN SDK
+
+Invoke an in-tree script to generate the GN SDK based on the core SDK.
+See https://fuchsia.dev/fuchsia-src/development/sdk/gn for more info.
+
+## Test the GN SDK
+
+Invoke an in-tree script to generate a bazel workspace using the GN SDK, and
+invoke bazel to run tests.
+
+## Collect companion image subbuilds
+
+Collect companion images, if they were requested to be built.
+
+## Publish
+
+Publish the core and GN SDKs, and the optional companion images and associated
+packages to GCS. Also publish the core and GN SDKs to CIPD. For official
+releases, also apply refs e.g. "latest" to these uploads.
+
+## Trigger external tests
+
+Optionally trigger tests against an external CQ to test that the new SDK is
+compatible.
+
+## Collect external tests
+
+If external tests were triggered, wait on CQ to complete, and report success or
+fail here.
+"""
 
 from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
@@ -11,6 +64,7 @@ DEPS = [
     "fuchsia/build_input_resolver",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
+    "fuchsia/cl_util",
     "fuchsia/display_util",
     "fuchsia/fuchsia",
     "fuchsia/git",
@@ -78,6 +132,18 @@ PROPERTIES = {
     ),
     "subbuild_collect_timeout_secs": Property(
         kind=int, help="Timeout for collecting subbuilds.", default=3600
+    ),
+    "external_gerrit_host": Property(
+        kind=str, help="Gerrit hostname to test the SDK against.", default=""
+    ),
+    "external_gerrit_project": Property(
+        kind=str, help="Gerrit project to test the SDK against.", default=""
+    ),
+    "external_version_filepath": Property(
+        kind=str, help="Filepath to override the SDK version.", default=""
+    ),
+    "external_bucket_filepath": Property(
+        kind=str, help="Filepath to override the SDK bucket.", default=""
     ),
 }
 
@@ -155,6 +221,47 @@ def resolve_ref_to_update(api, ref_settings, remote, integration_repo, release_v
             return settings["update_ref"]
 
 
+def run_external_tests(
+    api,
+    presentation,
+    gerrit_host,
+    gerrit_project,
+    version_filepath,
+    sdk_id,
+    bucket_filepath,
+    bucket,
+):
+    """Dry-run SDK in an external Gerrit-based CQ.
+
+    The external repository must support SDK version and bucket overrides via
+    `version_filepath` and `bucket_filepath` files.
+
+    Args:
+      api (RecipeApi): Recipe API to use.
+      sdk_id (str): SDK version to tests.
+      gerrit_host (str): External gerrit hostname.
+      gerrit_project (str): External gerrit project.
+      version_filepath (str): Version filepath relative to root of the external
+        repository.
+      bucket_filepath (str): Bucket filepath relative to root of the external
+        repository.
+    """
+    api.cl_util.gerrit_host = gerrit_host
+    api.cl_util.gerrit_project = gerrit_project
+    resp = api.cl_util.create_cl(
+        "create CL",
+        subject="[test] Dryrun SDK version %s" % sdk_id,
+        file_edits=[(version_filepath, sdk_id), (bucket_filepath, bucket)],
+        presentation=presentation,
+    )
+    change_num = resp["number"]
+    with api.step.defer_results():
+        api.cl_util.trigger_cq(
+            "trigger CQ+1", change_num=change_num, wait=True, dry_run=True,
+        )
+        api.cl_util.abandon_cl("abandon CL", change_num=change_num)
+
+
 def RunSteps(
     api,
     manifest,
@@ -166,6 +273,10 @@ def RunSteps(
     companion_images,
     ref_settings,
     subbuild_collect_timeout_secs,
+    external_gerrit_host,
+    external_gerrit_project,
+    external_version_filepath,
+    external_bucket_filepath,
 ):
     api.build_input_resolver.resolve(
         default_project_url="https://fuchsia.googlesource.com/fuchsia"
@@ -426,6 +537,19 @@ def RunSteps(
                 repository=None,
                 refs=update_refs,
                 extra_tags=extra_cipd_tags,
+            )
+
+    if external_gerrit_host:
+        with api.step.nest("run external tests") as presentation:
+            run_external_tests(
+                api,
+                presentation=presentation,
+                gerrit_host=external_gerrit_host,
+                gerrit_project=external_gerrit_project,
+                version_filepath=external_version_filepath,
+                sdk_id=sdk_id,
+                bucket_filepath=external_bucket_filepath,
+                bucket=gcs_bucket,
             )
 
 
@@ -703,7 +827,16 @@ def GenTests(api):
         api.test("global_ci")
         + topaz_global_ci
         + ci_subbuilds
-        + api.properties(ref_settings=ref_settings)
+        + api.cl_util.create_cl(
+            "run external tests.create CL", test_data={"number": 12345}
+        )
+        + api.properties(
+            ref_settings=ref_settings,
+            external_gerrit_host="chromium-review.googlesource.com",
+            external_gerrit_project="chromium/src",
+            external_version_filepath="build/fuchsia/sdk-hash-files.list",
+            external_bucket_filepath="build/fuchsia/sdk-bucket.txt",
+        )
     )
     yield (
         api.test("release_ci")

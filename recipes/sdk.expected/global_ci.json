@@ -255,7 +255,7 @@
     ],
     "infra_step": true,
     "name": "launch SDK subbuilds.schedule",
-    "stdin": "{\"requests\": [{\"scheduleBuild\": {\"builder\": {\"bucket\": \"###global-integration-bucket###\", \"builder\": \"sdk-core-linux-arm64-build_only\", \"project\": \"project\"}, \"experimental\": \"NO\", \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", \"gitilesCommit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"project\": \"topaz\", \"ref\": \"refs/heads/master\"}, \"properties\": {\"$recipe_engine/source_manifest\": {\"debug_dir\": null}, \"gcs_bucket\": \"fuchsia\", \"manifest\": \"fuchsia/topaz/topaz\", \"parent_id\": \"8945511751514863184\", \"project\": \"integration\", \"ref_settings\": [{\"branch\": \"refs/heads/master\", \"update_ref\": \"latest\"}], \"remote\": \"https://fuchsia.googlesource.com/integration\", \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-000000001337\", \"tags\": [{\"key\": \"user_agent\", \"value\": \"recipe\"}]}}, {\"scheduleBuild\": {\"builder\": {\"bucket\": \"###global-integration-bucket###\", \"builder\": \"sdk-core-linux-x64-build_only\", \"project\": \"project\"}, \"experimental\": \"NO\", \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", \"gitilesCommit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"project\": \"topaz\", \"ref\": \"refs/heads/master\"}, \"properties\": {\"$recipe_engine/source_manifest\": {\"debug_dir\": null}, \"gcs_bucket\": \"fuchsia\", \"manifest\": \"fuchsia/topaz/topaz\", \"parent_id\": \"8945511751514863184\", \"project\": \"integration\", \"ref_settings\": [{\"branch\": \"refs/heads/master\", \"update_ref\": \"latest\"}], \"remote\": \"https://fuchsia.googlesource.com/integration\", \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-00000000133a\", \"tags\": [{\"key\": \"user_agent\", \"value\": \"recipe\"}]}}]}",
+    "stdin": "{\"requests\": [{\"scheduleBuild\": {\"builder\": {\"bucket\": \"###global-integration-bucket###\", \"builder\": \"sdk-core-linux-arm64-build_only\", \"project\": \"project\"}, \"experimental\": \"NO\", \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", \"gitilesCommit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"project\": \"topaz\", \"ref\": \"refs/heads/master\"}, \"properties\": {\"$recipe_engine/source_manifest\": {\"debug_dir\": null}, \"external_bucket_filepath\": \"build/fuchsia/sdk-bucket.txt\", \"external_gerrit_host\": \"chromium-review.googlesource.com\", \"external_gerrit_project\": \"chromium/src\", \"external_version_filepath\": \"build/fuchsia/sdk-hash-files.list\", \"gcs_bucket\": \"fuchsia\", \"manifest\": \"fuchsia/topaz/topaz\", \"parent_id\": \"8945511751514863184\", \"project\": \"integration\", \"ref_settings\": [{\"branch\": \"refs/heads/master\", \"update_ref\": \"latest\"}], \"remote\": \"https://fuchsia.googlesource.com/integration\", \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-000000001337\", \"tags\": [{\"key\": \"user_agent\", \"value\": \"recipe\"}]}}, {\"scheduleBuild\": {\"builder\": {\"bucket\": \"###global-integration-bucket###\", \"builder\": \"sdk-core-linux-x64-build_only\", \"project\": \"project\"}, \"experimental\": \"NO\", \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", \"gitilesCommit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"project\": \"topaz\", \"ref\": \"refs/heads/master\"}, \"properties\": {\"$recipe_engine/source_manifest\": {\"debug_dir\": null}, \"external_bucket_filepath\": \"build/fuchsia/sdk-bucket.txt\", \"external_gerrit_host\": \"chromium-review.googlesource.com\", \"external_gerrit_project\": \"chromium/src\", \"external_version_filepath\": \"build/fuchsia/sdk-hash-files.list\", \"gcs_bucket\": \"fuchsia\", \"manifest\": \"fuchsia/topaz/topaz\", \"parent_id\": \"8945511751514863184\", \"project\": \"integration\", \"ref_settings\": [{\"branch\": \"refs/heads/master\", \"update_ref\": \"latest\"}], \"remote\": \"https://fuchsia.googlesource.com/integration\", \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-00000000133a\", \"tags\": [{\"key\": \"user_agent\", \"value\": \"recipe\"}]}}]}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -304,6 +304,10 @@
       "@@@STEP_LOG_LINE@request@          \"$recipe_engine/source_manifest\": {@@@",
       "@@@STEP_LOG_LINE@request@            \"debug_dir\": null@@@",
       "@@@STEP_LOG_LINE@request@          }, @@@",
+      "@@@STEP_LOG_LINE@request@          \"external_bucket_filepath\": \"build/fuchsia/sdk-bucket.txt\", @@@",
+      "@@@STEP_LOG_LINE@request@          \"external_gerrit_host\": \"chromium-review.googlesource.com\", @@@",
+      "@@@STEP_LOG_LINE@request@          \"external_gerrit_project\": \"chromium/src\", @@@",
+      "@@@STEP_LOG_LINE@request@          \"external_version_filepath\": \"build/fuchsia/sdk-hash-files.list\", @@@",
       "@@@STEP_LOG_LINE@request@          \"gcs_bucket\": \"fuchsia\", @@@",
       "@@@STEP_LOG_LINE@request@          \"manifest\": \"fuchsia/topaz/topaz\", @@@",
       "@@@STEP_LOG_LINE@request@          \"parent_id\": \"8945511751514863184\", @@@",
@@ -345,6 +349,10 @@
       "@@@STEP_LOG_LINE@request@          \"$recipe_engine/source_manifest\": {@@@",
       "@@@STEP_LOG_LINE@request@            \"debug_dir\": null@@@",
       "@@@STEP_LOG_LINE@request@          }, @@@",
+      "@@@STEP_LOG_LINE@request@          \"external_bucket_filepath\": \"build/fuchsia/sdk-bucket.txt\", @@@",
+      "@@@STEP_LOG_LINE@request@          \"external_gerrit_host\": \"chromium-review.googlesource.com\", @@@",
+      "@@@STEP_LOG_LINE@request@          \"external_gerrit_project\": \"chromium/src\", @@@",
+      "@@@STEP_LOG_LINE@request@          \"external_version_filepath\": \"build/fuchsia/sdk-hash-files.list\", @@@",
       "@@@STEP_LOG_LINE@request@          \"gcs_bucket\": \"fuchsia\", @@@",
       "@@@STEP_LOG_LINE@request@          \"manifest\": \"fuchsia/topaz/topaz\", @@@",
       "@@@STEP_LOG_LINE@request@          \"parent_id\": \"8945511751514863184\", @@@",
@@ -2261,6 +2269,131 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@gsutil.upload@https://storage.googleapis.com/fuchsia/development/8945511751514863184/sdk/linux-amd64/gn.tar.gz@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "run external tests",
+    "~followup_annotations": [
+      "@@@STEP_LINK@gerrit_link@https://chromium-review.googlesource.com/c/chromium/src/+/12345@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "run external tests.install fuchsia/infra/cl-util",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/fuchsia/infra/cl-util/git_revision%3Ad688a594d8ca4ae924c0e2cfb9ed5ca05fefe44b"
+    ],
+    "infra_step": true,
+    "name": "run external tests.install fuchsia/infra/cl-util.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CACHE]/cipd/fuchsia/infra/cl-util/git_revision%3Ad688a594d8ca4ae924c0e2cfb9ed5ca05fefe44b",
+      "-ensure-file",
+      "fuchsia/infra/cl-util/${platform} git_revision:d688a594d8ca4ae924c0e2cfb9ed5ca05fefe44b",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "run external tests.install fuchsia/infra/cl-util.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:d68\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/cl-util/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/infra/cl-util/git_revision%3Ad688a594d8ca4ae924c0e2cfb9ed5ca05fefe44b/cl-util",
+      "create-cl",
+      "-gerrit-host",
+      "chromium-review.googlesource.com",
+      "-gerrit-project",
+      "chromium/src",
+      "-subject",
+      "[test] Dryrun SDK version 8945511751514863184",
+      "-json-output",
+      "/path/to/tmp/json",
+      "-file-edit",
+      "build/fuchsia/sdk-hash-files.list:8945511751514863184",
+      "-file-edit",
+      "build/fuchsia/sdk-bucket.txt:fuchsia"
+    ],
+    "name": "run external tests.create CL",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"number\": 12345@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/infra/cl-util/git_revision%3Ad688a594d8ca4ae924c0e2cfb9ed5ca05fefe44b/cl-util",
+      "trigger-cq",
+      "-gerrit-host",
+      "chromium-review.googlesource.com",
+      "-gerrit-project",
+      "chromium/src",
+      "-change-num",
+      "12345",
+      "-wait",
+      "-timeout",
+      "3600s",
+      "-dryrun"
+    ],
+    "name": "run external tests.trigger CQ+1",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/infra/cl-util/git_revision%3Ad688a594d8ca4ae924c0e2cfb9ed5ca05fefe44b/cl-util",
+      "abandon-cl",
+      "-gerrit-host",
+      "chromium-review.googlesource.com",
+      "-gerrit-project",
+      "chromium/src",
+      "-change-num",
+      "12345"
+    ],
+    "infra_step": true,
+    "name": "run external tests.abandon CL",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
