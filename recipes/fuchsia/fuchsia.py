@@ -287,10 +287,7 @@ def run_external_test_steps(api, presentation, spec):
         projects=spec.external_tests.tap_projects,
         presentation=presentation,
     )
-    # Cleanup workspace regardless of whether the tests pass or fail.
-    with api.step.defer_results():
-        api.fxt.monitor(step_name="monitor", request_id=resp["request_id"])
-        api.fxt.cleanup(step_name="cleanup", workspace=resp["workspace"])
+    api.fxt.monitor(step_name="monitor", request_id=resp["request_id"])
 
 
 def collect_test_orchestration_inputs(api, build_props, without_cl):

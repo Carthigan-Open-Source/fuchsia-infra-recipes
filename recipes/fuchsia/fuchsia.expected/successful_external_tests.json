@@ -465,19 +465,6 @@
     ]
   },
   {
-    "cmd": [
-      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A4/fxt",
-      "cleanup",
-      "-workspace",
-      "test-ws"
-    ],
-    "infra_step": true,
-    "name": "run external tests.cleanup",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
     "name": "$result"
   }
 ]
