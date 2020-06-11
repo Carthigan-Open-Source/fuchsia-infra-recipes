@@ -153,13 +153,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "get builders",
-    "~followup_annotations": [
-      "@@@STEP_SUMMARY_TEXT@selected 0 builds@@@"
-    ]
-  },
-  {
     "name": "$result"
   }
 ]

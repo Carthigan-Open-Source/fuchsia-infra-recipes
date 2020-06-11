@@ -166,7 +166,8 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         project, bucket, builder = builder.split("/")
         # "infra" is not returned by default, so we have to specify it.
         build = self.m.buildbucket_util.last_build(
-            project, bucket, builder, status=common_pb2.SUCCESS)
+            project, bucket, builder, status=common_pb2.SUCCESS
+        )
         if not build:
             return None
 
@@ -181,7 +182,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         led_data = led_data.then("edit", "-name", led_task_name(builder))
         build = Build(api=self.m, name=builder, led_data=led_data)
 
-        if orig_build.input.properties['recipe'] == "recipes":
+        if orig_build.input.properties["recipe"] == "recipes":
             build.include_cl(selftest_cl)
             build.set_recipe_depth(self._recipe_depth + 1)
         elif orig_build.input.gerrit_changes:
@@ -273,6 +274,8 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         )
 
         affected_recipes = self._get_affected_recipes(recipes_path=recipes_path)
+        if not affected_recipes:
+            return
 
         builds = []
         with self.m.step.nest("get builders") as nest:
