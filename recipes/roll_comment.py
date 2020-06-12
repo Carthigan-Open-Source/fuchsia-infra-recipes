@@ -35,6 +35,10 @@ ROLLED_COMMITS_FOOTER = "Rolled-Commits"
 REVIEWED_ON_FOOTER = "Reviewed-on"
 CHANGE_ID_FOOTER = "Change-Id"
 
+# Copybara will add this footer to commits copied from Piper that don't go
+# through Gerrit.
+COPYBARA_PIPER_REV_FOOTER = "PiperOrigin-RevId"
+
 
 def read_footer(commit_msg, footer_name):
     footer_line_prefix = "%s: " % footer_name
@@ -86,6 +90,7 @@ def RunSteps(api, max_attempts):
         for rolled_commit in source_log:
             revision = rolled_commit["id"]
             commit_msg = rolled_commit["message"]
+
             change_id = read_footer(commit_msg, CHANGE_ID_FOOTER)
             reviewed_on = read_footer(commit_msg, REVIEWED_ON_FOOTER)
 
@@ -101,6 +106,9 @@ def RunSteps(api, max_attempts):
                 # cherry-picking and are less reliable than a change number at uniquely
                 # identifying a CL.
                 skip_reason = "no %s" % CHANGE_ID_FOOTER
+            elif read_footer(commit_msg, COPYBARA_PIPER_REV_FOOTER):
+                # Skip any commits made by Copybara that bypassed Gerrit.
+                skip_reason = "copybara bypassed gerrit"
             elif reviewed_on:
                 # If this is a Gerrit commit but it was reviewed on a different host,
                 # skip it. This applies to repos that are mirrors of other
@@ -188,6 +196,28 @@ def GenTests(api):
                 REVIEWED_ON_FOOTER: "https://go-review.googlesource.com/go",
             },
         )
+    )
+
+    yield (
+        api.status_check.test("copybara")
+        + api.buildbucket.ci_build()
+        + api.gitiles.log(
+            "get commit message",
+            "A",
+            n=1,
+            extra_footers={
+                ROLLED_REPO_FOOTER: "https://foo.googlesource.com/bar-project",
+                ROLLED_COMMITS_FOOTER: "1000005..100000a",
+            },
+        )
+        + api.gitiles.log(
+            "log source repo",
+            "B",
+            n=1,
+            add_change_id=True,
+            extra_footers={COPYBARA_PIPER_REV_FOOTER: 1234},
+        )
+        + api.post_process(post_process.DoesNotRunRE, r"comment on")
     )
 
     yield (
