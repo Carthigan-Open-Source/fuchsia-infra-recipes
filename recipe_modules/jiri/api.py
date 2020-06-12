@@ -535,7 +535,14 @@ class JiriApi(recipe_api.RecipeApi):
         """Emits and returns a source manifest for this build for the current jiri
         checkout."""
         manifest = self.source_manifest()
-        self.m.source_manifest.set_json_manifest("checkout", manifest)
+        # NOTE(fxbug.dev/53200,crbug.com/1022006): vpython bug(s) are suspected
+        # to cause this step to occasionally fail when importing threadpool.
+        # If this step does not succeed, we lose the blamelist, but it should
+        # not be treated as fatal.
+        try:
+            self.m.source_manifest.set_json_manifest("checkout", manifest)
+        except ImportError:  # pragma: nocover
+            pass
         return manifest
 
     def read_manifest_element(self, manifest, element_type, element_name):
