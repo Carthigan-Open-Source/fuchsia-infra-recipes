@@ -218,8 +218,8 @@ class _FuchsiaBuildResults(object):
         self._api.build._upload_package_snapshot(self, gcs_bucket, namespace)
 
 
-class GNResults(object):
-    """GNResults is represents the result of a `gn gen` invocation in the fuchsia build.
+class _GNResults(object):
+    """_GNResults is represents the result of a `gn gen` invocation in the fuchsia build.
 
     It exposes the API of the build, which defines how one can invoke
     ninja.
@@ -607,7 +607,6 @@ zircon_extra_args.gcc_tool_dir = "%s"
 class FuchsiaBuildApi(recipe_api.RecipeApi):
     """APIs for building Fuchsia."""
 
-    GNResults = GNResults
     TEST_ORCHESTRATION_INPUTS_HASH_PROPERTY = _TestOrchestrationInputs.HASH_PROPERTY
 
     def __init__(self, clang_toolchain, gcc_toolchain, rust_toolchain, *args, **kwargs):
@@ -617,6 +616,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         self._gcc_toolchain = gcc_toolchain
         self._rust_toolchain = rust_toolchain
         self.__toolchain_context = None
+
+    def gn_results(self, *args, **kwargs):
+        return _GNResults(self.m, *args, **kwargs)
 
     def build_results(self, *args, **kwargs):
         return _FuchsiaBuildResults(self.m, *args, **kwargs)
@@ -898,7 +900,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           export_project (bool): Whether to generate project.json.
 
         Returns:
-          A GNResults object.
+          A _GNResults object.
         """
         # Set the path to GN executable since it is not installed from CIPD.
         self.m.gn.set_path(
@@ -1017,7 +1019,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
         with self.m.macos_sdk(), self.m.context(cwd=checkout_root):
             self.m.gn("gen", *gen_options)
-            return self.GNResults(self.m, fuchsia_build_dir, export_compdb)
+            return self.gn_results(fuchsia_build_dir, export_compdb)
 
     def ninja(
         self,
@@ -1038,10 +1040,10 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         build_zircon=True,
     ):
         """A high-level ninja abstraction that consumes GN build APIs - exposed
-    through GNResults - in determining what to run.
+    through _GNResults - in determining what to run.
 
     Args:
-      gn_results (GNResults): GN gen results.
+      gn_results (_GNResults): GN gen results.
       targets (seq(str)): Fuchsia ninja targets.
       zircon_targets (seq(str)): Zircon ninja targets.
       path_targets (seq(path)): Files to build as ninja targets.

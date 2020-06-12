@@ -79,7 +79,7 @@ def RunSteps(
     # Intended to be a minimal amount of code to create a valid FuchsiaBuildResults object.
     checkout_root = api.path["start_dir"]
     fuchsia_build_dir = checkout_root.join("out", "default")
-    gn_results = api.build.GNResults(api, fuchsia_build_dir)
+    gn_results = api.build.gn_results(fuchsia_build_dir)
     images_list = api.json.read(
         "read images", fuchsia_build_dir.join("images.json")
     ).json.output
