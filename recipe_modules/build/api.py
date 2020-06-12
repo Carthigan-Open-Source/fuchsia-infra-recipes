@@ -11,7 +11,7 @@ import copy
 import os
 import re
 
-from .build_artifacts import TestOrchestrationInputs
+from .build_artifacts import _TestOrchestrationInputs
 
 # Host architecture -> number of bits -> host platform name.
 # Add to this dictionary as we support building on more devices.
@@ -609,7 +609,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
     FuchsiaBuildResults = FuchsiaBuildResults
     GNResults = GNResults
-    TestOrchestrationInputs = TestOrchestrationInputs
+    TEST_ORCHESTRATION_INPUTS_HASH_PROPERTY = _TestOrchestrationInputs.HASH_PROPERTY
 
     def __init__(self, clang_toolchain, gcc_toolchain, rust_toolchain, *args, **kwargs):
         super(FuchsiaBuildApi, self).__init__(*args, **kwargs)
@@ -618,6 +618,19 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         self._gcc_toolchain = gcc_toolchain
         self._rust_toolchain = rust_toolchain
         self.__toolchain_context = None
+
+    def download_test_orchestration_inputs(self, isolated_hash):
+        return _TestOrchestrationInputs.download(self.m, isolated_hash)
+
+    def test_orchestration_inputs_from_build_results(self, *args, **kwargs):
+        return _TestOrchestrationInputs.from_build_results(self.m, *args, **kwargs)
+
+    @classmethod
+    def test_orchestration_inputs_property_name(_, without_cl):
+        if without_cl:
+            return _TestOrchestrationInputs.HASH_PROPERTY_WITHOUT_CL
+        else:
+            return _TestOrchestrationInputs.HASH_PROPERTY
 
     @property
     def _toolchain_context(self):

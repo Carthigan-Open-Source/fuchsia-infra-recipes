@@ -339,14 +339,14 @@ def run_build_steps(
                 zircon_args=spec.test.zircon_args,
             )
 
-        orchestration_inputs = api.build.TestOrchestrationInputs.from_build_results(
+        orchestration_inputs = api.build.test_orchestration_inputs_from_build_results(
             build,
             task_requests,
             include_generated_sources=("profile" in spec.build.variants),
         )
-        orchestration_inputs_hash = orchestration_inputs.isolate(api)
+        orchestration_inputs_hash = orchestration_inputs.isolate()
         step_result = api.step("logging orchestration_inputs_hash", cmd=None)
-        dest_property = orchestration_inputs.property_name(without_cl)
+        dest_property = api.build.test_orchestration_inputs_property_name(without_cl)
         step_result.presentation.properties[dest_property] = orchestration_inputs_hash
         # The checkout root is needed for the coverage recipe to remap file
         # paths for source files from this checkout to the checkout created in

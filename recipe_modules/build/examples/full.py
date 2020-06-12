@@ -31,8 +31,6 @@ DEPS = [
     "recipe_engine/properties",
     "recipe_engine/raw_io",
     "recipe_engine/step",
-    # Needed by TestOrchestrationInputs due to recipe engine DEPs weirdness.
-    "recipe_engine/swarming",
 ]
 
 PROPERTIES = {
@@ -225,15 +223,13 @@ def RunSteps(
             True,
             timeout_secs=0,
         )
-        test_orchestration_inputs = api.build.TestOrchestrationInputs.from_build_results(
+        test_orchestration_inputs = api.build.test_orchestration_inputs_from_build_results(
             build, task_requests, include_generated_sources=True
         )
-        test_orchestration_inputs.isolate(api)
-        test_orchestration_inputs.download(api, "")
-
-    # Fulfill code coverage requirements for this function.
-    api.build.TestOrchestrationInputs.property_name(without_cl=False)
-    api.build.TestOrchestrationInputs.property_name(without_cl=True)
+        test_orchestration_inputs.isolate()
+        api.build.download_test_orchestration_inputs("")
+        api.build.test_orchestration_inputs_property_name(False)
+        api.build.test_orchestration_inputs_property_name(True)
 
 
 def GenTests(api):

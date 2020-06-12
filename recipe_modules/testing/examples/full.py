@@ -148,7 +148,7 @@ def RunSteps(
             swarming_io_timeout_secs=spec.test.swarming_io_timeout_secs,
             default_service_account=test_spec.default_service_account,
         )
-    orchestration_inputs = api.build.TestOrchestrationInputs.from_build_results(
+    orchestration_inputs = api.build.test_orchestration_inputs_from_build_results(
         build_results, task_requests
     )
     testing_tasks = api.testing.run_test_tasks(

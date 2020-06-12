@@ -222,7 +222,7 @@ def RunSteps(
     # this comment as it will become false.
     api.artifacts.upload("upload artifacts", build)
 
-    orchestration_inputs = api.build.TestOrchestrationInputs.from_build_results(
+    orchestration_inputs = api.build.test_orchestration_inputs_from_build_results(
         build, task_requests
     )
 

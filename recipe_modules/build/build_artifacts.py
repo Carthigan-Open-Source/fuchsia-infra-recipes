@@ -5,7 +5,7 @@
 import collections
 
 
-class TestOrchestrationInputs(object):
+class _TestOrchestrationInputs(object):
     """Data used to orchestrate testing."""
 
     # Constant shared between recipes that produce and consume.
@@ -51,6 +51,7 @@ class TestOrchestrationInputs(object):
 
     def __init__(
         self,
+        api,
         covargs,
         # generated_sources should be a list of file paths relative to the
         # generated_sources_root.
@@ -65,12 +66,7 @@ class TestOrchestrationInputs(object):
         task_requests,
         tefmocheck,
     ):
-        # TODO(garymm): Take in an API object here rather than in the
-        # member functions, and hide this constructor behind a function
-        # in build/api.py. That will prevent the calling recipes from
-        # needing to depend on all the transitive dependencies of this
-        # code. See comment in docstring of TestOrchestrationInputs.isolate()
-        # for more on that.
+        self._api = api
         self.covargs = covargs
         self.generated_sources = generated_sources
         self.generated_sources_root = generated_sources_root
@@ -86,20 +82,14 @@ class TestOrchestrationInputs(object):
         self._task_requests_file = None
 
     @classmethod
-    def property_name(cls, without_cl):
-        if without_cl:
-            return cls.HASH_PROPERTY_WITHOUT_CL
-        else:
-            return cls.HASH_PROPERTY
-
-    @classmethod
     def from_build_results(
-        cls, build_results, task_requests, include_generated_sources=False
+        cls, api, build_results, task_requests, include_generated_sources=False
     ):
         generated_sources = []
         if include_generated_sources:
             generated_sources = build_results.generated_sources
         return cls(
+            api,
             build_results.tool("covargs"),
             generated_sources,
             build_results.checkout_root,
@@ -130,7 +120,7 @@ class TestOrchestrationInputs(object):
                 isolated_hash
             )
 
-    def isolate(self, api):
+    def isolate(self):
         """Uploads to isolate.
 
         Args:
@@ -142,17 +132,17 @@ class TestOrchestrationInputs(object):
         Returns:
           (str) Isolated hash.
         """
-        with api.step.nest("isolate test orchestration inputs"):
+        with self._api.step.nest("isolate test orchestration inputs"):
             task_requests_data = [r.to_jsonish() for r in self.task_requests]
-            temp_dir = api.path.mkdtemp("test-orchestration-inputs")
+            temp_dir = self._api.path.mkdtemp("test-orchestration-inputs")
             self._task_requests_file = temp_dir.join(self._layout.task_requests)
-            api.file.write_json(
+            self._api.file.write_json(
                 "write %s" % self._layout.task_requests,
                 data=task_requests_data,
                 dest=self._task_requests_file,
                 indent=2,
             )
-            return self._Isolator(api, self._layout).isolate(self)
+            return self._Isolator(self._api, self._layout).isolate(self)
 
     class _Isolator(object):
         """Isolator isolates and downloads TestOrchestrationInputs."""
@@ -200,7 +190,8 @@ class TestOrchestrationInputs(object):
                     ),
                 )
 
-            return TestOrchestrationInputs(
+            return _TestOrchestrationInputs(
+                self._api,
                 download_dir.join(self._layout.covargs),
                 generated_sources,
                 download_dir.join(self._layout.generated_sources),

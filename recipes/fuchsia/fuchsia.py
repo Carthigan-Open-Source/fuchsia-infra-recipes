@@ -140,7 +140,7 @@ def RunSteps(api, child_build_id, spec_remote, perfcompare, boots_per_revision):
 
             # Copy to output properties so the coverage recipe can access it.
             presentation.properties[
-                api.build.TestOrchestrationInputs.HASH_PROPERTY
+                api.build.TEST_ORCHESTRATION_INPUTS_HASH_PROPERTY
             ] = orchestration_inputs_hash
             presentation.properties[api.checkout.ROOT_DIR_PROPERTY] = child_props[
                 api.checkout.ROOT_DIR_PROPERTY
@@ -305,12 +305,12 @@ def collect_test_orchestration_inputs(api, build_props, without_cl):
     Raises:
       A StepFailure if the required property is not found.
     """
-    prop_name = api.build.TestOrchestrationInputs.property_name(without_cl)
+    prop_name = api.build.test_orchestration_inputs_property_name(without_cl)
     orchestration_inputs_hash = build_props.get(prop_name)
     if not orchestration_inputs_hash:
         raise api.step.StepFailure("no `%s` property found" % prop_name)
     return (
-        api.build.TestOrchestrationInputs.download(api, orchestration_inputs_hash),
+        api.build.download_test_orchestration_inputs(orchestration_inputs_hash),
         orchestration_inputs_hash,
     )
 
@@ -381,7 +381,8 @@ def GenTests(api):
                 [api.swarming.task_result(id=id, name=shard_name, outputs=outputs,),]
             )
             + api.testing.test_step_data(
-                shard_name=shard_name, legacy_qemu=legacy_qemu, failure=failure)
+                shard_name=shard_name, legacy_qemu=legacy_qemu, failure=failure
+            )
         )
 
     def external_tests_step_data(success=True):

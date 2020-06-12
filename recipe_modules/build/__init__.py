@@ -13,8 +13,6 @@ DEPS = [
     "fuchsia/minfs",
     "fuchsia/ninja",
     "fuchsia/status_check",
-    # TODO(IN-825): Delete this dependency once host-side tests are run only
-    # in shards.
     "fuchsia/tar",
     "fuchsia/testsharder",
     "fuchsia/upload",
@@ -31,6 +29,7 @@ DEPS = [
     "recipe_engine/python",
     "recipe_engine/raw_io",
     "recipe_engine/step",
+    "recipe_engine/swarming",
 ]
 
 from recipe_engine.recipe_api import Property

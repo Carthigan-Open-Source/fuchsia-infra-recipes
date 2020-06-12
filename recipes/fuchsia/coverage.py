@@ -44,7 +44,6 @@ DEPS = [
     "fuchsia/symbolize",
     "fuchsia/testing",
     "recipe_engine/buildbucket",
-    "recipe_engine/file",
     "recipe_engine/isolated",
     "recipe_engine/json",
     "recipe_engine/path",
@@ -242,15 +241,15 @@ def RunSteps(api, spec_remote, profile_builder_names):
     path_remappings = []
     for build in builds:
         orchestration_inputs_hash = _get_output_property(
-            build, api.build.TestOrchestrationInputs.HASH_PROPERTY
+            build, api.build.TEST_ORCHESTRATION_INPUTS_HASH_PROPERTY
         )
         checkout_root = _get_output_property(build, api.checkout.ROOT_DIR_PROPERTY)
         if checkout_root:
             path_remappings.append((checkout_root, checkout.root_dir))
         if orchestration_inputs_hash:
             # Collect generated sources from all builds.
-            orchestration_inputs = api.build.TestOrchestrationInputs.download(
-                api, orchestration_inputs_hash
+            orchestration_inputs = api.build.download_test_orchestration_inputs(
+                orchestration_inputs_hash
             )
             api.python(
                 "copy generated sources to checkout",
