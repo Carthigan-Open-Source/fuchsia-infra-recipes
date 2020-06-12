@@ -279,8 +279,7 @@ class Task(swarming_retry_api.TriggeredTask):
         # Construct a FuchsiaBuildResults to pass to
         # api.testing_requests.test_task_env_vars().
         images_dict = {image["name"]: image for image in images}
-        build_results = api.build.FuchsiaBuildResults(
-            api=api,
+        build_results = api.build.build_results(
             board=None,
             target=target_cpu,
             variants=variants,

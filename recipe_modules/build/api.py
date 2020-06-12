@@ -75,7 +75,7 @@ QEMU_IMAGES = ("qemu-kernel", "zircon-a", STORAGE_FULL)
 
 
 @attr.s
-class FuchsiaBuildResults(object):
+class _FuchsiaBuildResults(object):
     """Represents a completed build of Fuchsia.
 
     Attributes:
@@ -607,7 +607,6 @@ zircon_extra_args.gcc_tool_dir = "%s"
 class FuchsiaBuildApi(recipe_api.RecipeApi):
     """APIs for building Fuchsia."""
 
-    FuchsiaBuildResults = FuchsiaBuildResults
     GNResults = GNResults
     TEST_ORCHESTRATION_INPUTS_HASH_PROPERTY = _TestOrchestrationInputs.HASH_PROPERTY
 
@@ -618,6 +617,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         self._gcc_toolchain = gcc_toolchain
         self._rust_toolchain = rust_toolchain
         self.__toolchain_context = None
+
+    def build_results(self, *args, **kwargs):
+        return _FuchsiaBuildResults(self.m, *args, **kwargs)
 
     def download_test_orchestration_inputs(self, isolated_hash):
         return _TestOrchestrationInputs.download(self.m, isolated_hash)
@@ -1227,8 +1229,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 build_prebuilt_binaries=True,
             )
 
-            return self.FuchsiaBuildResults(
-                api=self.m,
+            return self.build_results(
                 target=target,
                 variants=variants,
                 build_type=build_type,

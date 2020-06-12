@@ -85,8 +85,7 @@ def RunSteps(
     ).json.output
     images_dict = {i["type"] + "/" + i["name"]: i for i in images_list}
 
-    build_results = api.build.FuchsiaBuildResults(
-        api,
+    build_results = api.build.build_results(
         checkout_root,
         "arm64",
         variants,

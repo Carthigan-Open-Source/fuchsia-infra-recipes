@@ -25,8 +25,7 @@ def RunSteps(api):
     fuchsia_build_dir = checkout_root.join("out", "default")
     gn_results = api.build.GNResults(api, fuchsia_build_dir)
 
-    build_results = api.build.FuchsiaBuildResults(
-        None,
+    build_results = api.build.build_results(
         checkout_root,
         "arm64",
         ["host_asan"],
@@ -39,8 +38,7 @@ def RunSteps(api):
         None,
     )
     api.emu.get_memory_for_variant(build_results)
-    build_results = api.build.FuchsiaBuildResults(
-        None,
+    build_results = api.build.build_results(
         checkout_root,
         "arm64",
         ["asan"],
