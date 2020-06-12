@@ -85,6 +85,10 @@ PROPERTIES = {
     "allowed_device_types": Property(
         kind=List(basestring), help="Allowed device types to run on"
     ),
+    "test_pool": Property(
+        kind=str, help="The swarming pool to run test tasks in",
+        default="fuchsia.tests",
+    ),
 }
 
 
@@ -147,6 +151,7 @@ class Task(swarming_retry_api.TriggeredTask):
         build_type,
         product,
         variants,
+        test_pool,
         **kwargs
     ):
         self._request = api.swarming.task_request().with_name(name)
@@ -207,7 +212,7 @@ class Task(swarming_retry_api.TriggeredTask):
 
         if is_emu_type:
             dimensions = {
-                "pool": "fuchsia.tests",
+                "pool": test_pool,
                 "os": "Debian",
                 "cpu": zbi_test["cpu"],
                 "kvm": "1",
@@ -233,7 +238,7 @@ class Task(swarming_retry_api.TriggeredTask):
         else:
             config = BOTANIST_DEVICE_CONFIG
             dimensions = {
-                "pool": "fuchsia.tests",
+                "pool": test_pool,
                 "device_type": device_type,
                 "serial": "1",
             }
@@ -395,7 +400,7 @@ def zedboot_images(api, gn_results):
     return [copy.deepcopy(img) for img in imgs]
 
 
-def RunSteps(api, manifest, remote, target_cpu, variants, allowed_device_types):
+def RunSteps(api, manifest, remote, target_cpu, variants, allowed_device_types, test_pool):
     """Builds and executes Zircon tests in QEMU on a different machine."""
 
     with api.context(infra_steps=True):
@@ -480,6 +485,7 @@ def RunSteps(api, manifest, remote, target_cpu, variants, allowed_device_types):
                         build_type=build_type,
                         product=product,
                         variants=variants,
+                        test_pool=test_pool,
                     )
                 )
 
@@ -503,6 +509,7 @@ def GenTests(api):
             target_cpu=zbi_test["cpu"],
             variants=["clang"],
             allowed_device_types=device_types,
+            test_pool="fuchsia.tests",
         )
 
         test += api.step_data(
