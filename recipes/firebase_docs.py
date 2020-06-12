@@ -52,7 +52,10 @@ PROPERTIES = {
     "packages": Property(
         kind=List(basestring),
         help="Packages to build",
-        default=["//topaz/bundles:buildbot", "//bundles:kitchen_sink"],
+        default=[
+            "//build/rust:cargo_toml_gen",
+            "//topaz/bundles:buildbot",
+            "//bundles:kitchen_sink"],
     ),
     "output_name": Property(
         kind=str,
