@@ -158,9 +158,14 @@ def RunSteps(
     if last_task_max_attempts:
         tasks[-1].max_attempts = last_task_max_attempts
 
-    api.swarming_retry.run_and_present_tasks(
-        tasks, max_attempts=max_attempts, launch_deadline_time=launch_deadline_time
-    )
+    if launch_deadline_time:
+        # Avoid using run_and_present_tasks() when testing
+        # launch_deadline_time.  Although it works, its present_tasks()
+        # step will misleadingly present tasks as flakes if there are
+        # multiple runs, even if they are all successful.
+        api.swarming_retry.run_tasks(tasks, launch_deadline_time=launch_deadline_time)
+    else:
+        api.swarming_retry.run_and_present_tasks(tasks, max_attempts=max_attempts)
 
 
 def GenTests(api):  # pylint: disable=invalid-name
@@ -290,15 +295,25 @@ def GenTests(api):  # pylint: disable=invalid-name
         + test_api.collect_data([test_api.passed_task("task", 104)], iteration=4)
     )
 
+    # Test the launch_deadline_time parameter, used for implementing
+    # rerun_budget_secs for the rerun builders.  Test that the task gets
+    # run multiple times (more than the default max_attempts) even when it
+    # passes.
+    #
+    # The test version of api.time.time() advances the clock by the amount
+    # set by api.time.step() on every call, which is not very helpful
+    # because it makes the test quite dependent on how often the
+    # software-under-test calls api.time.time().  We pick the values so
+    # that the task gets run 3 times.
     yield (
         api.status_check.test("launch_deadline_time")
-        +
-        # Settings such that launch_deadline_time is in the range
-        # (time.seed() + time.step(), time.seed() + 2 * time.step()]
-        # should result in the task being launched exactly once.
-        api.properties(full=False, task_type="triggered", launch_deadline_time=1.0)
+        + api.properties(full=False, task_type="triggered", launch_deadline_time=4.0)
         + api.time.seed(0)
         + api.time.step(0.6)
-        + api.swarming_retry.trigger_data("task", 1)
+        + api.swarming_retry.trigger_data("task", 1, iteration=0)
         + test_api.collect_data([test_api.passed_task("task", 1)], iteration=0)
+        + api.swarming_retry.trigger_data("task", 2, iteration=1)
+        + test_api.collect_data([test_api.passed_task("task", 2)], iteration=1)
+        + api.swarming_retry.trigger_data("task", 3, iteration=2, attempt=2)
+        + test_api.collect_data([test_api.passed_task("task", 3)], iteration=2)
     )
