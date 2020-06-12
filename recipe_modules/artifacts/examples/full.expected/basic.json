@@ -446,7 +446,7 @@
     "cmd": [
       "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
       "gen",
-      "[START_DIR]/out/default/default",
+      "[START_DIR]/out/not-default",
       "--check",
       "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  base_package_labels+=[\"//bundles/buildbot:core\"] build_info_board=\"x64\" build_info_product=\"core\" goma_dir=\"[CACHE]/goma/client\" is_debug=true target_cpu=\"x64\" test_durations_file=\"integration/infra/test_durations/builder.json\" use_goma=true"
     ],
@@ -460,7 +460,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/default/default/zircon.json",
+      "[START_DIR]/out/not-default/zircon.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read zircon ninja instructions",
@@ -481,7 +481,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/default/default/images.json",
+      "[START_DIR]/out/not-default/images.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read image manifest",
@@ -568,7 +568,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/default/default/archives.json",
+      "[START_DIR]/out/not-default/archives.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read archive manifest",
@@ -589,7 +589,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/default/default/tool_paths.json",
+      "[START_DIR]/out/not-default/tool_paths.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read tool_paths manifest",
@@ -1753,7 +1753,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/default/default/prebuilt_binaries.json",
+      "[START_DIR]/out/not-default/prebuilt_binaries.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read prebuilt binary manifest",
@@ -1846,9 +1846,9 @@
       "--failure_output",
       "/path/to/tmp/",
       "--",
-      "[START_DIR]/out/prebuilt/third_party/ninja/linux_x64/ninja",
+      "[START_DIR]/prebuilt/third_party/ninja/linux_x64/ninja",
       "-C",
-      "[START_DIR]/out/default/default.zircon",
+      "[START_DIR]/out/default.zircon",
       "-j",
       "80",
       "legacy-host_tests",
@@ -1869,9 +1869,9 @@
       "--failure_output",
       "/path/to/tmp/",
       "--",
-      "[START_DIR]/out/prebuilt/third_party/ninja/linux_x64/ninja",
+      "[START_DIR]/prebuilt/third_party/ninja/linux_x64/ninja",
       "-C",
-      "[START_DIR]/out/default/default",
+      "[START_DIR]/out/not-default",
       "-j",
       "80",
       "build/images:record_filesystem_sizes",
@@ -2085,7 +2085,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/default/linux_x64/artifactory",
+      "[START_DIR]/out/not-default/linux_x64/artifactory",
       "up",
       "-bucket",
       "fuchsia-artifacts",
@@ -2093,7 +2093,7 @@
       "8945511751514863184",
       "-pkey",
       "/etc/release_keys/release_key.pem",
-      "[START_DIR]/out/default/default"
+      "[START_DIR]/out/not-default"
     ],
     "infra_step": true,
     "name": "upload artifacts",

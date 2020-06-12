@@ -188,9 +188,8 @@ def RunSteps(
             ]
         )
     ]
-    build_dir = checkout.root_dir.join("out")
+
     build = api.build.with_options(
-        build_dir=build_dir,
         checkout=checkout,
         target=target,
         build_type=build_type,

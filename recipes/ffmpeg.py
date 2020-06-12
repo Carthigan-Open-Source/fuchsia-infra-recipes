@@ -49,7 +49,6 @@ def RunSteps(api):
             for variant in VARIANTS:
                 ninja_targets.append("%s-%s-shared/libffmpeg.so" % (target, variant))
             build_results = api.build.with_options(
-                build_dir=api.path["start_dir"].join("out"),
                 checkout=checkout,
                 target=target,
                 build_type="release",

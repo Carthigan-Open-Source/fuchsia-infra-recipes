@@ -99,7 +99,6 @@ def RunSteps(
         assert revision
 
     build = api.build.with_options(
-        build_dir=api.path["start_dir"].join("out"),
         checkout=checkout,
         target=target,
         build_type="release",

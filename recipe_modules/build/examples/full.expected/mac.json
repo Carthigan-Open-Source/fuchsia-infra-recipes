@@ -111,7 +111,7 @@
     "cmd": [
       "[START_DIR]/prebuilt/third_party/gn/mac-x64/gn",
       "gen",
-      "[START_DIR]/out/default",
+      "[START_DIR]/out/not-default",
       "--check",
       "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  build_info_board=\"x64\" build_info_product=\"core\" build_sdk_archives=true goma_dir=\"[CACHE]/goma/client\" is_debug=true sdk_id=\"sdk-id\" target_cpu=\"x64\" test_durations_file=\"integration/infra/test_durations/builder.json\" use_goma=true zircon_tracelog=\"[CLEANUP]/zircon_gn_trace.json\"",
       "--tracelog=[CLEANUP]/gn_trace.json"
@@ -126,7 +126,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/default/zircon.json",
+      "[START_DIR]/out/not-default/zircon.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read zircon ninja instructions",
@@ -159,7 +159,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/default/images.json",
+      "[START_DIR]/out/not-default/images.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read image manifest",
@@ -246,7 +246,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/default/archives.json",
+      "[START_DIR]/out/not-default/archives.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read archive manifest",
@@ -267,7 +267,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/default/tool_paths.json",
+      "[START_DIR]/out/not-default/tool_paths.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read tool_paths manifest",
@@ -1431,7 +1431,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/default/tests.json",
+      "[START_DIR]/out/not-default/tests.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read test spec manifest",
@@ -1463,7 +1463,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/default/prebuilt_binaries.json",
+      "[START_DIR]/out/not-default/prebuilt_binaries.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read prebuilt binary manifest",
@@ -1594,7 +1594,7 @@
       "--",
       "[START_DIR]/prebuilt/third_party/ninja/mac_x64/ninja",
       "-C",
-      "[START_DIR]/out/default",
+      "[START_DIR]/out/not-default",
       "-j",
       "80",
       "build-archive.tgz",
@@ -1889,7 +1889,7 @@
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"command\": \"clang++ zircon.cpp\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"directory\": \"[START_DIR]/out/default.zircon\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"directory\": \"[START_DIR]/out/not-default.zircon\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"file\": \"../../zircon.cpp\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
@@ -1913,18 +1913,18 @@
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"command\": \"clang++ foo.cpp\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"directory\": \"[START_DIR]/out/default\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"directory\": \"[START_DIR]/out/not-default\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"file\": \"../../foo.cpp\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"command\": \"clang++ third_party/foo.cpp\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"directory\": \"[START_DIR]/out/default\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"directory\": \"[START_DIR]/out/not-default\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"file\": \"../../third_party/foo.cpp\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"command\": \"clang++ foo.cpp\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"directory\": \"[START_DIR]/out/default\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"file\": \"../../out/default/foo.cpp\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"directory\": \"[START_DIR]/out/not-default\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"file\": \"../../out/not-default/foo.cpp\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
       "@@@STEP_LOG_END@json.output@@@",
@@ -1941,13 +1941,13 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[{\"command\": \"clang++ zircon.cpp\", \"directory\": \"[START_DIR]/out/default.zircon\", \"file\": \"../../zircon.cpp\"}, {\"command\": \"clang++ foo.cpp\", \"directory\": \"[START_DIR]/out/default\", \"file\": \"../../foo.cpp\"}]",
+      "[{\"command\": \"clang++ zircon.cpp\", \"directory\": \"[START_DIR]/out/not-default.zircon\", \"file\": \"../../zircon.cpp\"}, {\"command\": \"clang++ foo.cpp\", \"directory\": \"[START_DIR]/out/not-default\", \"file\": \"../../foo.cpp\"}]",
       "[CLEANUP]/compile_commands.json"
     ],
     "infra_step": true,
     "name": "write merged compdb",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@compile_commands.json@[{\"command\": \"clang++ zircon.cpp\", \"directory\": \"[START_DIR]/out/default.zircon\", \"file\": \"../../zircon.cpp\"}, {\"command\": \"clang++ foo.cpp\", \"directory\": \"[START_DIR]/out/default\", \"file\": \"../../foo.cpp\"}]@@@",
+      "@@@STEP_LOG_LINE@compile_commands.json@[{\"command\": \"clang++ zircon.cpp\", \"directory\": \"[START_DIR]/out/not-default.zircon\", \"file\": \"../../zircon.cpp\"}, {\"command\": \"clang++ foo.cpp\", \"directory\": \"[START_DIR]/out/not-default\", \"file\": \"../../foo.cpp\"}]@@@",
       "@@@STEP_LOG_END@compile_commands.json@@@"
     ]
   },
@@ -3431,7 +3431,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/default/generated_sources.json",
+      "[START_DIR]/out/not-default/generated_sources.json",
       "/path/to/tmp/json"
     ],
     "name": "read generated sources (2)",
@@ -3516,7 +3516,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
-      "[START_DIR]/out/default/build-archive.tgz",
+      "[START_DIR]/out/not-default/build-archive.tgz",
       "gs://###fuchsia-build###/builds/8945511751514863184/build-archive.tgz"
     ],
     "infra_step": true,
@@ -3556,9 +3556,9 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/mac_x64/ninjatrace",
+      "[START_DIR]/out/not-default/mac_x64/ninjatrace",
       "-filename",
-      "[START_DIR]/out/default/.ninja_log",
+      "[START_DIR]/out/not-default/.ninja_log",
       "-trace-json",
       "[CLEANUP]/ninja_trace.json"
     ],
@@ -3583,7 +3583,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/mac_x64/ninjatrace",
+      "[START_DIR]/out/not-default/mac_x64/ninjatrace",
       "-filename",
       "[START_DIR]/out/default.zircon/.ninja_log",
       "-trace-json",
@@ -3695,7 +3695,7 @@
       "[START_DIR]/scripts/blobstats/blobstats.dart",
       "--output=[CLEANUP]/blobstats"
     ],
-    "cwd": "[START_DIR]/out/default",
+    "cwd": "[START_DIR]/out/not-default",
     "name": "upload build results.blobstats",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -3725,9 +3725,9 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/mac_x64/testsharder",
+      "[START_DIR]/out/not-default/mac_x64/testsharder",
       "-build-dir",
-      "[START_DIR]/out/default",
+      "[START_DIR]/out/not-default",
       "-output-file",
       "/path/to/tmp/json"
     ],

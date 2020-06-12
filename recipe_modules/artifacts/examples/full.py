@@ -21,7 +21,6 @@ def RunSteps(api):
     )
     build = api.build.with_options(
         checkout=checkout,
-        build_dir=api.path["start_dir"].join("out", "default"),
         target="x64",
         build_type="debug",
         product="products/core.gni",

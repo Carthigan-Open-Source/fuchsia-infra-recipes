@@ -40,7 +40,6 @@ def RunSteps(api, manifest, remote):
         )
 
     build_results = api.build.with_options(
-        build_dir=checkout.root_dir.join("out"),
         checkout=checkout,
         target="x64",
         product="products/core.gni",

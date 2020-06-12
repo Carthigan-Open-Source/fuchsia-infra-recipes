@@ -430,7 +430,7 @@ class _GNResults(object):
                 step_test_data=lambda: self._api.json.test_api.output(
                     [
                         {
-                            "directory": "[START_DIR]/out/default.zircon",
+                            "directory": "[START_DIR]/out/not-default.zircon",
                             "file": "../../zircon.cpp",
                             "command": "clang++ zircon.cpp",
                         }
@@ -445,18 +445,18 @@ class _GNResults(object):
                 step_test_data=lambda: self._api.json.test_api.output(
                     [
                         {
-                            "directory": "[START_DIR]/out/default",
+                            "directory": "[START_DIR]/out/not-default",
                             "file": "../../foo.cpp",
                             "command": "clang++ foo.cpp",
                         },
                         {
-                            "directory": "[START_DIR]/out/default",
+                            "directory": "[START_DIR]/out/not-default",
                             "file": "../../third_party/foo.cpp",
                             "command": "clang++ third_party/foo.cpp",
                         },
                         {
-                            "directory": "[START_DIR]/out/default",
-                            "file": "../../out/default/foo.cpp",
+                            "directory": "[START_DIR]/out/not-default",
+                            "file": "../../out/not-default/foo.cpp",
                             "command": "clang++ foo.cpp",
                         },
                     ]
@@ -690,10 +690,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             # packages archive.
             ninja_targets.append("build/images:updates")
 
-        build_dir = checkout.root_dir.join("out")
-
         return self.with_options(
-            build_dir=build_dir,
             checkout=checkout,
             target=build_spec.target,
             build_type=build_spec.build_type,
@@ -716,7 +713,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
     def with_options(
         self,
-        build_dir,
         checkout,
         target,
         build_type,
@@ -739,7 +735,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         """Builds Fuchsia from a Jiri checkout.
 
         Args:
-          build_dir (Path): The directory to output build results into.
           checkout (CheckoutResult): The Fuchsia checkout result.
           target (str): The build target, see TARGETS for allowed targets.
           build_type (str): One of the build types in BUILD_TYPES
@@ -771,6 +766,13 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         assert build_type in BUILD_TYPES
         assert all(archive in ARCHIVES for archive in archives_to_build)
 
+        # Some parts of the build require the build dir to be two
+        # directories nested underneath the checkout dir.
+        # We choose the path to be intentionally different from
+        # "out/default" because that is what most developers use locally and we
+        # want to prevent the build from relying on those directory names.
+        build_dir = checkout.root_dir.join("out", "not-default")
+
         # We need to modify the arguments when setting up toolchain so make a copy.
         gn_args = copy.copy(gn_args) if gn_args else []
         if checkout.release_version:
@@ -793,7 +795,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         with self.m.step.nest("build"):
             return self._with_options(
                 checkout_root=checkout.root_dir,
-                fuchsia_build_dir=build_dir.join("default"),
+                fuchsia_build_dir=build_dir,
                 build_type=build_type,
                 target=target,
                 packages=packages,

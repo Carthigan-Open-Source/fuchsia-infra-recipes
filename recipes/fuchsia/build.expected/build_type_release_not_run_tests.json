@@ -619,7 +619,7 @@
     "cmd": [
       "[START_DIR]/fuchsia/prebuilt/third_party/gn/linux-x64/gn",
       "gen",
-      "[START_DIR]/fuchsia/out/default",
+      "[START_DIR]/fuchsia/out/not-default",
       "--check",
       "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  build_info_board=\"x64\" build_info_product=\"core\" goma_dir=\"[CACHE]/goma/client\" is_debug=false target_cpu=\"x64\" test_durations_file=\"integration/infra/test_durations/builder.json\" universe_package_labels+=[\"//bundles:infratools\"] use_goma=true zircon_tracelog=\"[CLEANUP]/zircon_gn_trace.json\"",
       "--tracelog=[CLEANUP]/gn_trace.json"
@@ -635,7 +635,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/fuchsia/out/default/zircon.json",
+      "[START_DIR]/fuchsia/out/not-default/zircon.json",
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/fuchsia",
@@ -657,7 +657,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/fuchsia/out/default/images.json",
+      "[START_DIR]/fuchsia/out/not-default/images.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read image manifest",
@@ -744,7 +744,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/fuchsia/out/default/archives.json",
+      "[START_DIR]/fuchsia/out/not-default/archives.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read archive manifest",
@@ -765,7 +765,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/fuchsia/out/default/tool_paths.json",
+      "[START_DIR]/fuchsia/out/not-default/tool_paths.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read tool_paths manifest",
@@ -1929,7 +1929,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/fuchsia/out/default/prebuilt_binaries.json",
+      "[START_DIR]/fuchsia/out/not-default/prebuilt_binaries.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read prebuilt binary manifest",
@@ -2047,7 +2047,7 @@
       "--",
       "[START_DIR]/fuchsia/prebuilt/third_party/ninja/linux_x64/ninja",
       "-C",
-      "[START_DIR]/fuchsia/out/default",
+      "[START_DIR]/fuchsia/out/not-default",
       "-j",
       "80",
       "build/images:record_filesystem_sizes",
@@ -2261,9 +2261,9 @@
   },
   {
     "cmd": [
-      "[START_DIR]/fuchsia/out/default/linux_x64/size_checker",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/size_checker",
       "--build-dir",
-      "[START_DIR]/fuchsia/out/default",
+      "[START_DIR]/fuchsia/out/not-default",
       "--sizes-json-out",
       "/path/to/tmp/json"
     ],
@@ -2310,9 +2310,9 @@
   },
   {
     "cmd": [
-      "[START_DIR]/fuchsia/out/default/linux_x64/ninjatrace",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/ninjatrace",
       "-filename",
-      "[START_DIR]/fuchsia/out/default/.ninja_log",
+      "[START_DIR]/fuchsia/out/not-default/.ninja_log",
       "-trace-json",
       "[CLEANUP]/ninja_trace.json"
     ],
@@ -2337,7 +2337,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/fuchsia/out/default/linux_x64/ninjatrace",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/ninjatrace",
       "-filename",
       "[START_DIR]/fuchsia/out/default.zircon/.ninja_log",
       "-trace-json",
@@ -2449,7 +2449,7 @@
       "[START_DIR]/fuchsia/scripts/blobstats/blobstats.dart",
       "--output=[CLEANUP]/blobstats"
     ],
-    "cwd": "[START_DIR]/fuchsia/out/default",
+    "cwd": "[START_DIR]/fuchsia/out/not-default",
     "name": "upload build results.blobstats",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -2483,13 +2483,13 @@
   },
   {
     "cmd": [
-      "[START_DIR]/fuchsia/out/default/linux_x64/artifactory",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/artifactory",
       "up",
       "-bucket",
       "fuchsia-infra-artifacts",
       "-uuid",
       "8945511751514863184",
-      "[START_DIR]/fuchsia/out/default"
+      "[START_DIR]/fuchsia/out/not-default"
     ],
     "infra_step": true,
     "name": "upload artifacts",

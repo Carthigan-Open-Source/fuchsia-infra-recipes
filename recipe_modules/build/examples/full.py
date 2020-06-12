@@ -330,7 +330,7 @@ def GenTests(api):
             properties={"target": "x64",},  # specified to match out dir
         )
         + api.path.exists(
-            api.path["start_dir"].join("out", "default", "filesystem_sizes.json")
+            api.path["start_dir"].join("out", "not-default", "filesystem_sizes.json")
         )
         + api.step_data(
             "check filesystem sizes.read filesystem sizes",
@@ -351,7 +351,7 @@ def GenTests(api):
         "upload_build_metrics", build_type="release", properties=dict(run_tests=True,),
     ) + api.path.exists(
         api.path["start_dir"].join(
-            "out", "default", "obj", "build", "images", "system.snapshot"
+            "out", "not-default", "obj", "build", "images", "system.snapshot"
         )
     )
 
@@ -367,7 +367,7 @@ def GenTests(api):
             "target": "x64",  # specified to match out dir
         },
     ) + api.path.exists(
-        api.path["start_dir"].join("out", "default", "filesystem_sizes.json")
+        api.path["start_dir"].join("out", "not-default", "filesystem_sizes.json")
     ) + api.step_data(
         "check filesystem sizes.read filesystem sizes",
         api.file.read_json(json_content=filesystem_sizes),
