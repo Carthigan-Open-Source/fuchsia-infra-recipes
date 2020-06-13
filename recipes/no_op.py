@@ -9,9 +9,10 @@ builder to use this recipe, then delete the spec file and builder.
 """
 
 
-def RunSteps(unused_api):
-    pass
+def RunSteps(api):
+    del api
 
 
-def GenTests(unused_api):  # pylint: disable=invalid-name
+def GenTests(api):
+    del api
     raise StopIteration()
