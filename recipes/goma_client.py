@@ -7,8 +7,8 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
     "fuchsia/git",
-    "fuchsia/go",
     "fuchsia/gn",
+    "fuchsia/macos_sdk",
     "fuchsia/ninja",
     "fuchsia/upload",
     "recipe_engine/buildbucket",
@@ -16,7 +16,6 @@ DEPS = [
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/json",
-    "fuchsia/macos_sdk",
     "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/properties",

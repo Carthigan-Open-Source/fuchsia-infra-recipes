@@ -5,9 +5,8 @@
 from recipe_engine.recipe_api import Property
 
 DEPS = [
-    "recipe_engine/properties",
-    "recipe_engine/step",
     "fuchsia/cl_util",
+    "recipe_engine/properties",
 ]
 
 

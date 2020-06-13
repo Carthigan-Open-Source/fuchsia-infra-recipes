@@ -3,8 +3,8 @@
 # found in the LICENSE file.
 
 DEPS = [
-    "recipe_engine/step",
     "fuchsia/fxt",
+    "recipe_engine/step",
 ]
 
 

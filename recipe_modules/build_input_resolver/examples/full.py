@@ -13,7 +13,6 @@ DEPS = [
     "fuchsia/gitiles",
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
-    "recipe_engine/json",
     "recipe_engine/properties",
 ]
 

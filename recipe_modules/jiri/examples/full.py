@@ -7,7 +7,6 @@ from recipe_engine.recipe_api import Property
 DEPS = [
     "fuchsia/jiri",
     "fuchsia/status_check",
-    "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/properties",

@@ -15,8 +15,6 @@ DEPS = [
     "recipe_engine/buildbucket",
     "recipe_engine/json",
     "recipe_engine/path",
-    # Needed because we pass our own api into FuchsiaBuildResults
-    "recipe_engine/platform",
     "recipe_engine/properties",
     "recipe_engine/step",
 ]

@@ -10,7 +10,6 @@ DEPS = [
     "fuchsia/recipe_testing",
     "fuchsia/status_check",
     "fuchsia/swarming_retry",
-    "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/swarming",

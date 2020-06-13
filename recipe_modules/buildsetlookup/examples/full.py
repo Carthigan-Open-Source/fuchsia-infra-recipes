@@ -4,8 +4,6 @@
 
 DEPS = [
     "fuchsia/buildsetlookup",
-    "recipe_engine/path",
-    "recipe_engine/raw_io",
 ]
 
 

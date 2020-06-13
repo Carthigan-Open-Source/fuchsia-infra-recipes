@@ -6,9 +6,7 @@ DEPS = [
     "fuchsia/build",
     "fuchsia/emu",
     "recipe_engine/cipd",
-    "recipe_engine/json",
     "recipe_engine/path",
-    "recipe_engine/platform",
 ]
 
 

@@ -27,22 +27,19 @@ DEPS = [
     "fuchsia/git",
     "fuchsia/gitiles",
     "fuchsia/jiri",
-    "fuchsia/jsonutil",
     "fuchsia/spec",
     "fuchsia/status_check",
     "fuchsia/testing_requests",
     "fuchsia/testsharder",
     "recipe_engine/buildbucket",
-    "recipe_engine/cipd",
     "recipe_engine/context",
-    "recipe_engine/file",
     "recipe_engine/isolated",
     "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/python",
-    "recipe_engine/swarming",
     "recipe_engine/step",
+    "recipe_engine/swarming",
 ]
 
 PROPERTIES = {

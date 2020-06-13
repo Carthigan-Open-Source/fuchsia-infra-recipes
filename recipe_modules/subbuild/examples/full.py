@@ -15,15 +15,9 @@ from PB.recipe_modules.recipe_engine.led.properties import (
 )
 
 DEPS = [
-    "fuchsia/build_input_resolver",
     "fuchsia/fuchsia",
-    "fuchsia/gitiles",
-    "fuchsia/status_check",
     "fuchsia/subbuild",
-    "recipe_engine/buildbucket",
-    "recipe_engine/file",
     "recipe_engine/json",
-    "recipe_engine/led",
     "recipe_engine/properties",
     "recipe_engine/step",
 ]
