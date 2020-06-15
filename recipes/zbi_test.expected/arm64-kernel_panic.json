@@ -1619,38 +1619,6 @@
     "cmd": [
       "python",
       "-u",
-      "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "<LUCI_CONTEXT>",
-      "/path/to/tmp/json"
-    ],
-    "name": "build.ninja.pre_goma.read context",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "{\"local_auth\": {\"accounts\": [{\"email\": \"some@example.com\", \"id\": \"test\"}], \"default_account_id\": \"system\"}}",
-      "[CLEANUP]/luci_context._tmp_1"
-    ],
-    "infra_step": true,
-    "name": "build.ninja.pre_goma.write context",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@luci_context._tmp_1@{\"local_auth\": {\"accounts\": [{\"email\": \"some@example.com\", \"id\": \"test\"}], \"default_account_id\": \"system\"}}@@@",
-      "@@@STEP_LOG_END@luci_context._tmp_1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
       "[CACHE]/goma/client/goma_ctl.py",
       "restart"
     ],
@@ -1661,7 +1629,7 @@
       "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_PING_TIMEOUT_SEC": "100",
-      "LUCI_CONTEXT": "[CLEANUP]/luci_context._tmp_1"
+      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog"
     },
     "infra_step": true,
     "name": "build.ninja.pre_goma.start_goma",
@@ -1738,7 +1706,7 @@
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
       "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
-      "LUCI_CONTEXT": "[CLEANUP]/luci_context._tmp_1"
+      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog"
     },
     "name": "build.ninja.post_goma.goma_jsonstatus",
     "~followup_annotations": [
@@ -1769,7 +1737,7 @@
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
       "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
-      "LUCI_CONTEXT": "[CLEANUP]/luci_context._tmp_1"
+      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog"
     },
     "name": "build.ninja.post_goma.goma_stats",
     "~followup_annotations": [
@@ -1789,7 +1757,7 @@
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
       "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
-      "LUCI_CONTEXT": "[CLEANUP]/luci_context._tmp_1"
+      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog"
     },
     "name": "build.ninja.post_goma.stop_goma",
     "~followup_annotations": [
@@ -1923,7 +1891,7 @@
       "/path/to/tmp/json",
       "copy",
       "[\n  {\n    \"cpu\": \"arm64\", \n    \"device_types\": [\n      \"QEMU\", \n      \"AEMU\", \n      \"DEVICE_TYPE\"\n    ], \n    \"name\": \"zircon-a\", \n    \"path\": \"zbi-test-arm64.zbi\", \n    \"success_string\": \"purple monkey dishwasher\", \n    \"timeout\": 60, \n    \"type\": \"zbi\"\n  }, \n  {\n    \"name\": \"qemu-kernel\", \n    \"path\": \"multiboot.bin\", \n    \"type\": \"kernel\"\n  }, \n  {\n    \"bootserver_pave_zedboot\": [\n      \"--zircona\"\n    ], \n    \"name\": \"zircon-r\", \n    \"path\": \"zedboot.zbi\", \n    \"type\": \"zbi\"\n  }\n]",
-      "[CLEANUP]/isolate_tmp_2/images.json"
+      "[CLEANUP]/isolate_tmp_1/images.json"
     ],
     "infra_step": true,
     "name": "prepare test: zbi-test-arm64 - QEMU.write image manifest",
@@ -1999,7 +1967,7 @@
       "/path/to/tmp/json",
       "copy",
       "[\n  {\n    \"cpu\": 4, \n    \"kvm\": true, \n    \"memory\": 4096, \n    \"path\": \"./qemu/bin\", \n    \"serial\": true, \n    \"target\": \"arm64\", \n    \"type\": \"qemu\"\n  }\n]",
-      "[CLEANUP]/isolate_tmp_2/qemu.json"
+      "[CLEANUP]/isolate_tmp_1/qemu.json"
     ],
     "infra_step": true,
     "name": "prepare test: zbi-test-arm64 - QEMU.write qemu config",
@@ -2025,7 +1993,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[START_DIR]/fuchsia/out/default/../default.zircon/zbi-test-arm64.zbi\": [\"[CLEANUP]/isolate_tmp_2/zbi-test-arm64.zbi\"], \"[START_DIR]/fuchsia/out/default/linux_arm64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_2/bootserver_new\"], \"[START_DIR]/fuchsia/out/default/linux_arm64/botanist\": [\"[CLEANUP]/isolate_tmp_2/botanist\"], \"[START_DIR]/fuchsia/out/default/linux_arm64/seriallistener\": [\"[CLEANUP]/isolate_tmp_2/seriallistener\"], \"[START_DIR]/fuchsia/out/default/multiboot.bin\": [\"[CLEANUP]/isolate_tmp_2/multiboot.bin\"], \"[START_DIR]/fuchsia/out/default/zedboot.zbi\": [\"[CLEANUP]/isolate_tmp_2/zedboot.zbi\"]}"
+      "{\"[START_DIR]/fuchsia/out/default/../default.zircon/zbi-test-arm64.zbi\": [\"[CLEANUP]/isolate_tmp_1/zbi-test-arm64.zbi\"], \"[START_DIR]/fuchsia/out/default/linux_arm64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_1/bootserver_new\"], \"[START_DIR]/fuchsia/out/default/linux_arm64/botanist\": [\"[CLEANUP]/isolate_tmp_1/botanist\"], \"[START_DIR]/fuchsia/out/default/linux_arm64/seriallistener\": [\"[CLEANUP]/isolate_tmp_1/seriallistener\"], \"[START_DIR]/fuchsia/out/default/multiboot.bin\": [\"[CLEANUP]/isolate_tmp_1/multiboot.bin\"], \"[START_DIR]/fuchsia/out/default/zedboot.zbi\": [\"[CLEANUP]/isolate_tmp_1/zedboot.zbi\"]}"
     ],
     "infra_step": true,
     "name": "prepare test: zbi-test-arm64 - QEMU.create tree of images",
@@ -2100,7 +2068,7 @@
       "-dump-hash",
       "/path/to/tmp/",
       "-dirs",
-      "[CLEANUP]/isolate_tmp_2:."
+      "[CLEANUP]/isolate_tmp_1:."
     ],
     "infra_step": true,
     "name": "prepare test: zbi-test-arm64 - QEMU.isolate images",
@@ -2122,7 +2090,7 @@
       "/path/to/tmp/json",
       "copy",
       "[\n  {\n    \"cpu\": \"arm64\", \n    \"device_types\": [\n      \"QEMU\", \n      \"AEMU\", \n      \"DEVICE_TYPE\"\n    ], \n    \"name\": \"zircon-a\", \n    \"path\": \"zbi-test-arm64.zbi\", \n    \"success_string\": \"purple monkey dishwasher\", \n    \"timeout\": 60, \n    \"type\": \"zbi\"\n  }, \n  {\n    \"name\": \"qemu-kernel\", \n    \"path\": \"multiboot.bin\", \n    \"type\": \"kernel\"\n  }, \n  {\n    \"bootserver_pave_zedboot\": [\n      \"--zircona\"\n    ], \n    \"name\": \"zircon-r\", \n    \"path\": \"zedboot.zbi\", \n    \"type\": \"zbi\"\n  }\n]",
-      "[CLEANUP]/isolate_tmp_3/images.json"
+      "[CLEANUP]/isolate_tmp_2/images.json"
     ],
     "infra_step": true,
     "name": "prepare test: zbi-test-arm64 - AEMU.write image manifest",
@@ -2198,7 +2166,7 @@
       "/path/to/tmp/json",
       "copy",
       "[\n  {\n    \"cpu\": 4, \n    \"kvm\": true, \n    \"memory\": 4096, \n    \"path\": \"./aemu/bin\", \n    \"serial\": true, \n    \"target\": \"arm64\", \n    \"type\": \"aemu\"\n  }\n]",
-      "[CLEANUP]/isolate_tmp_3/qemu.json"
+      "[CLEANUP]/isolate_tmp_2/qemu.json"
     ],
     "infra_step": true,
     "name": "prepare test: zbi-test-arm64 - AEMU.write qemu config",
@@ -2224,7 +2192,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[START_DIR]/fuchsia/out/default/../default.zircon/zbi-test-arm64.zbi\": [\"[CLEANUP]/isolate_tmp_3/zbi-test-arm64.zbi\"], \"[START_DIR]/fuchsia/out/default/linux_arm64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_3/bootserver_new\"], \"[START_DIR]/fuchsia/out/default/linux_arm64/botanist\": [\"[CLEANUP]/isolate_tmp_3/botanist\"], \"[START_DIR]/fuchsia/out/default/linux_arm64/seriallistener\": [\"[CLEANUP]/isolate_tmp_3/seriallistener\"], \"[START_DIR]/fuchsia/out/default/multiboot.bin\": [\"[CLEANUP]/isolate_tmp_3/multiboot.bin\"], \"[START_DIR]/fuchsia/out/default/zedboot.zbi\": [\"[CLEANUP]/isolate_tmp_3/zedboot.zbi\"]}"
+      "{\"[START_DIR]/fuchsia/out/default/../default.zircon/zbi-test-arm64.zbi\": [\"[CLEANUP]/isolate_tmp_2/zbi-test-arm64.zbi\"], \"[START_DIR]/fuchsia/out/default/linux_arm64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_2/bootserver_new\"], \"[START_DIR]/fuchsia/out/default/linux_arm64/botanist\": [\"[CLEANUP]/isolate_tmp_2/botanist\"], \"[START_DIR]/fuchsia/out/default/linux_arm64/seriallistener\": [\"[CLEANUP]/isolate_tmp_2/seriallistener\"], \"[START_DIR]/fuchsia/out/default/multiboot.bin\": [\"[CLEANUP]/isolate_tmp_2/multiboot.bin\"], \"[START_DIR]/fuchsia/out/default/zedboot.zbi\": [\"[CLEANUP]/isolate_tmp_2/zedboot.zbi\"]}"
     ],
     "infra_step": true,
     "name": "prepare test: zbi-test-arm64 - AEMU.create tree of images",
@@ -2244,7 +2212,7 @@
       "-dump-hash",
       "/path/to/tmp/",
       "-dirs",
-      "[CLEANUP]/isolate_tmp_3:."
+      "[CLEANUP]/isolate_tmp_2:."
     ],
     "infra_step": true,
     "name": "prepare test: zbi-test-arm64 - AEMU.isolate images",
@@ -2266,7 +2234,7 @@
       "/path/to/tmp/json",
       "copy",
       "[\n  {\n    \"cpu\": \"arm64\", \n    \"device_types\": [\n      \"QEMU\", \n      \"AEMU\", \n      \"DEVICE_TYPE\"\n    ], \n    \"name\": \"zbi-test-arm64\", \n    \"path\": \"zbi-test-arm64.zbi\", \n    \"success_string\": \"purple monkey dishwasher\", \n    \"timeout\": 60, \n    \"type\": \"zbi\"\n  }, \n  {\n    \"bootserver_pave_zedboot\": [\n      \"--zircona\"\n    ], \n    \"name\": \"zircon-r\", \n    \"path\": \"zedboot.zbi\", \n    \"type\": \"zbi\"\n  }\n]",
-      "[CLEANUP]/isolate_tmp_4/images.json"
+      "[CLEANUP]/isolate_tmp_3/images.json"
     ],
     "infra_step": true,
     "name": "prepare test: zbi-test-arm64 - DEVICE_TYPE.write image manifest",
@@ -2304,7 +2272,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[START_DIR]/fuchsia/out/default/../default.zircon/zbi-test-arm64.zbi\": [\"[CLEANUP]/isolate_tmp_4/zbi-test-arm64.zbi\"], \"[START_DIR]/fuchsia/out/default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_4/bootserver_new\"], \"[START_DIR]/fuchsia/out/default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_4/botanist\"], \"[START_DIR]/fuchsia/out/default/linux_x64/seriallistener\": [\"[CLEANUP]/isolate_tmp_4/seriallistener\"], \"[START_DIR]/fuchsia/out/default/zedboot.zbi\": [\"[CLEANUP]/isolate_tmp_4/zedboot.zbi\"]}"
+      "{\"[START_DIR]/fuchsia/out/default/../default.zircon/zbi-test-arm64.zbi\": [\"[CLEANUP]/isolate_tmp_3/zbi-test-arm64.zbi\"], \"[START_DIR]/fuchsia/out/default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_3/bootserver_new\"], \"[START_DIR]/fuchsia/out/default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_3/botanist\"], \"[START_DIR]/fuchsia/out/default/linux_x64/seriallistener\": [\"[CLEANUP]/isolate_tmp_3/seriallistener\"], \"[START_DIR]/fuchsia/out/default/zedboot.zbi\": [\"[CLEANUP]/isolate_tmp_3/zedboot.zbi\"]}"
     ],
     "infra_step": true,
     "name": "prepare test: zbi-test-arm64 - DEVICE_TYPE.create tree of images",
@@ -2324,7 +2292,7 @@
       "-dump-hash",
       "/path/to/tmp/",
       "-dirs",
-      "[CLEANUP]/isolate_tmp_4:."
+      "[CLEANUP]/isolate_tmp_3:."
     ],
     "infra_step": true,
     "name": "prepare test: zbi-test-arm64 - DEVICE_TYPE.isolate images",
@@ -2529,7 +2497,7 @@
       "-task-output-stdout",
       "json",
       "-output-dir",
-      "[CLEANUP]/swarming_tmp_5",
+      "[CLEANUP]/swarming_tmp_4",
       "-verbose",
       "-eager",
       "123",
@@ -2895,7 +2863,7 @@
       "-task-output-stdout",
       "json",
       "-output-dir",
-      "[CLEANUP]/swarming_tmp_5",
+      "[CLEANUP]/swarming_tmp_4",
       "-verbose",
       "-eager",
       "124",

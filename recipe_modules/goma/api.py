@@ -10,10 +10,9 @@ from recipe_engine import recipe_api
 class GomaApi(recipe_api.RecipeApi):
     """GomaApi contains helper functions for using goma."""
 
-    def __init__(self, luci_context, goma_properties, *args, **kwargs):
+    def __init__(self, goma_properties, *args, **kwargs):
         super(GomaApi, self).__init__(*args, **kwargs)
 
-        self._luci_context = luci_context
         self._goma_context = None
 
         self._goma_started = False
@@ -202,37 +201,6 @@ class GomaApi(recipe_api.RecipeApi):
                     self._goma_ctl_env[
                         "GOMA_ARBITRARY_TOOLCHAIN_SUPPORT"
                     ] = self._enable_arbritrary_toolchains
-            # TODO(fxb/35511): This block causes goma to use the `system` service account,
-            # instead of the `task` service account, as we are gaining much more control over
-            # access to goma, we no longer need to rely on this swapping behavior.
-            if not self._server and self._luci_context:
-                if not self._goma_context:
-                    step_result = self.m.json.read(
-                        "read context",
-                        self._luci_context,
-                        add_json_log=False,
-                        step_test_data=lambda: self.m.json.test_api.output(
-                            {
-                                "local_auth": {
-                                    "accounts": [
-                                        {"id": "test", "email": "some@example.com"}
-                                    ],
-                                    "default_account_id": "test",
-                                }
-                            }
-                        ),
-                    )
-                    ctx = step_result.json.output.copy()
-                    if "local_auth" not in ctx:  # pragma: no cover
-                        raise self.m.step.InfraFailure(
-                            "local_auth missing in LUCI_CONTEXT"
-                        )
-                    ctx["local_auth"]["default_account_id"] = "system"
-                    self._goma_context = self.m.path.mkstemp("luci_context.")
-                    self.m.file.write_text(
-                        "write context", self._goma_context, self.m.json.dumps(ctx)
-                    )
-                self._goma_ctl_env["LUCI_CONTEXT"] = self._goma_context
 
             self._goma_ctl_env["GOMA_DUMP_STATS_FILE"] = self.stats_path
 

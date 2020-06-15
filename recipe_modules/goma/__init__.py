@@ -22,7 +22,6 @@ from recipe_engine.recipe_api import Property
 from recipe_engine.config import ConfigGroup, Single
 
 PROPERTIES = {
-    "luci_context": Property(from_environ="LUCI_CONTEXT", default=None),
     "$fuchsia/goma": Property(
         help="Properties specifically for the goma module",
         param_name="goma_properties",
@@ -40,6 +39,8 @@ PROPERTIES = {
             # Whether or not to use local cache.
             local_output_cache=Single(bool),
         ),
-        default={},
+        default={
+            "server": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
+        },
     ),
 }
