@@ -31,6 +31,7 @@ PROPERTIES = {
     "pave": Property(
         kind=bool, help="Passed through to spec field Fuchsia.Test.pave", default=True
     ),
+    "target_cpu": Property(kind=str, help="target CPU for build", default="arm64"),
     "test_in_shards": Property(
         kind=bool,
         help="Passed through to spec field Fuchsia.Test.test_in_shards",
@@ -56,6 +57,7 @@ def RunSteps(
     api,
     device_type,
     pave,
+    target_cpu,
     test_in_shards,
     deprecated,
     per_test_timeout_secs,
@@ -75,7 +77,7 @@ def RunSteps(
     images_dict = {i["type"] + "/" + i["name"]: i for i in images_list}
     build_results = api.build.build_results(
         checkout_root,
-        "arm64",
+        target_cpu,
         variants,
         "build-type",
         fuchsia_build_dir,
@@ -288,7 +290,9 @@ def GenTests(api):
     )
 
     yield test("qemu") + api.properties(
-        per_test_timeout_secs=1, zircon_args=["zircon_arg=true", "zircon_arg2=true"],
+        target_cpu="x64",
+        per_test_timeout_secs=1,
+        zircon_args=["zircon_arg=true", "zircon_arg2=true"],
     )
 
     yield test("qemu_variants") + api.properties(

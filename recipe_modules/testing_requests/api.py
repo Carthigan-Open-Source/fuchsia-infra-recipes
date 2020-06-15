@@ -142,6 +142,15 @@ class _TaskRequester(object):
                 dimensions["serial"] = "1"
             dimensions.update(shard.dimensions)
 
+        # Ensure we use GCE VMs whenever possible.
+        is_linux = not shard.os or shard.os.lower() == "linux"
+        if (
+            (is_emu_type or not shard.device_type)
+            and test_bot_cpu == "x64"
+            and is_linux
+        ):
+            dimensions["gce"] = "1"
+
         image_manifest = "%s/%s" % (self._api.artifacts.image_url(), IMAGES_JSON)
 
         if shard.targets_fuchsia:
@@ -487,7 +496,12 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         return [task]
 
     def deprecated_test_cmds(self, test_spec):
-        runtests_cmd_parts = ["runtests", "--all", "--output", self.results_dir_on_target]
+        runtests_cmd_parts = [
+            "runtests",
+            "--all",
+            "--output",
+            self.results_dir_on_target,
+        ]
         if test_spec.per_test_timeout_secs:
             runtests_cmd_parts.extend(["-i", "%d" % test_spec.per_test_timeout_secs])
         runtests_cmd_parts.append(test_spec.runtests_args)
