@@ -32,7 +32,7 @@ class TarApi(recipe_api.RecipeApi):
             "compression must be one of %s",
             TarApi.COMPRESSION_OPTS,
         )
-        return TarArchive(self, path, compression)
+        return TarArchive(self.m, path, compression)
 
     def extract(self, step_name, path, directory=None, strip_components=None):
         """Uncompress |archive| file.
@@ -65,8 +65,8 @@ class TarApi(recipe_api.RecipeApi):
 class TarArchive(object):
     """Used to gather a list of files to tar."""
 
-    def __init__(self, module, path, compression):
-        self._module = module
+    def __init__(self, api, path, compression):
+        self._api = api
         self._path = path
         self._compression = compression
         self._entries = {}
@@ -84,7 +84,7 @@ class TarArchive(object):
               inside the archive will not include |directory|. Defaults to $CWD.
         """
         if not directory:
-            directory = self._module.m.context.cwd
+            directory = self._api.context.cwd
         assert directory.is_parent_of(path), (
             "directory must be a parent of path. directory: %s.%s, path: %s.%s"
             % (directory.base, directory.pieces, path.base, path.pieces)
@@ -102,6 +102,6 @@ class TarArchive(object):
                 + [os.path.relpath(p, directory) for p in self._entries[directory]]
             )
 
-        step_result = self._module(step_name, cmd)
-        self._module.m.path.mock_add_paths(self._path)
+        step_result = self._api.tar(step_name, cmd)
+        self._api.path.mock_add_paths(self._path)
         return step_result
