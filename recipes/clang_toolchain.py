@@ -374,22 +374,20 @@ def RunSteps(api, repository, revision, platform):
             options.extend(
                 [
                     # BOOTSTRAP_ prefixed flags are passed to the second stage compiler.
-                    "-D{BOOTSTRAP_}CMAKE_SHARED_LINKER_FLAGS=-static-libstdc++",
-                    "-D{BOOTSTRAP_}CMAKE_MODULE_LINKER_FLAGS=-static-libstdc++",
-                    "-D{BOOTSTRAP_}CMAKE_EXE_LINKER_FLAGS=-static-libstdc++",
-                    "-D{BOOTSTRAP_}CMAKE_SYSROOT={target_sysroot}",
+                    "-D{BOOTSTRAP_}CMAKE_%s_LINKER_FLAGS=-static-libstdc++" % mode
+                    for mode in ["SHARED", "MODULE", "EXE"]
                 ]
+                + ["-D{BOOTSTRAP_}CMAKE_SYSROOT={target_sysroot}"]
             )
 
             if prod:
                 options.extend(
                     [
                         # Unprefixed flags are used by the first stage compiler.
-                        "-DCMAKE_SHARED_LINKER_FLAGS=-static-libstdc++",
-                        "-DCMAKE_MODULE_LINKER_FLAGS=-static-libstdc++",
-                        "-DCMAKE_EXE_LINKER_FLAGS=-static-libstdc++",
-                        "-DCMAKE_SYSROOT={host_sysroot}",
+                        "-DCMAKE_%s_LINKER_FLAGS=-static-libstdc++" % mode
+                        for mode in ["SHARED", "MODULE", "EXE"]
                     ]
+                    + ["-DCMAKE_SYSROOT={target_sysroot}"]
                 )
             else:
                 options.extend(
@@ -406,31 +404,33 @@ def RunSteps(api, repository, revision, platform):
                     ]
                 )
         elif api.platform.name == "mac":
+            options.extend(["-D{BOOTSTRAP_}CMAKE_SYSROOT={target_sysroot}"])
+
             if prod:
                 options.extend(
                     [
+                        # BOOTSTRAP_ prefixed flags are passed to the second stage compiler.
                         "-D{BOOTSTRAP_}CMAKE_%s_LINKER_FLAGS=-nostdlib++ %s"
                         % (mode, build_dir.join("lib", "libc++.a"))
                         for mode in ["SHARED", "MODULE", "EXE"]
                     ]
-                )
-                options.extend(
-                    [
+                    + [
+                        # Unprefixed flags are used by the first stage compiler.
                         "-DCMAKE_%s_LINKER_FLAGS=-nostdlib++ %s"
                         % (mode, cipd_dir.join("lib", "libc++.a"))
                         for mode in ["SHARED", "MODULE", "EXE"]
                     ]
+                    + ["-DCMAKE_SYSROOT={target_sysroot}"]
                 )
             else:
                 options.extend(
                     [
+                        # BOOTSTRAP_ prefixed flags are passed to the second stage compiler.
                         "-D{BOOTSTRAP_}CMAKE_%s_LINKER_FLAGS=-nostdlib++ %s"
                         % (mode, cipd_dir.join("lib", "libc++.a"))
                         for mode in ["SHARED", "MODULE", "EXE"]
                     ]
-                )
-                options.extend(
-                    ["-DLLVM_ENABLE_LTO=OFF",]
+                    + ["-DLLVM_ENABLE_LTO=OFF"]
                 )
 
         # STAGE2_ prefixed flags are passed to the second stage by the first stage build.
