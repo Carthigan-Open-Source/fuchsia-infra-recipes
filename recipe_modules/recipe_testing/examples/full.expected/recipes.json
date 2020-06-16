@@ -396,7 +396,7 @@
     "name": "launch/collect.0.launch.fuchsia/try/recipes (attempt 0)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LINK@Swarming task@https://chromium-swarm.appspot.com/task?id=100@@@"
+      "@@@STEP_LINK@Swarming task@https://ci.chromium.org/swarming/task/100?server=chromium-swarm.appspot.com@@@"
     ]
   },
   {
@@ -535,7 +535,7 @@
     "name": "launch/collect.0.passed tasks",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@fuchsia/try/recipes (attempt 0)@https://chromium-swarm.appspot.com/task?id=100@@@"
+      "@@@STEP_LINK@fuchsia/try/recipes (attempt 0)@https://ci.chromium.org/swarming/task/100?server=chromium-swarm.appspot.com@@@"
     ]
   },
   {
@@ -550,7 +550,7 @@
     "name": "passes.fuchsia/try/recipes",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@attempt 0 (pass)@https://chromium-swarm.appspot.com/task?id=100@@@"
+      "@@@STEP_LINK@attempt 0 (pass)@https://ci.chromium.org/swarming/task/100?server=chromium-swarm.appspot.com@@@"
     ]
   },
   {

@@ -315,9 +315,14 @@ class LedTask(Task):
                 )
 
         res = self._led_data.then("launch")
+        host = res.result["swarming"]["host_name"]
+        task_id = res.result["swarming"]["task_id"]
         return self._api.swarming_retry.Attempt(
-            host=res.result["swarming"]["host_name"],
-            task_id=res.result["swarming"]["task_id"],
+            host=host,
+            task_id=task_id,
+            # Use Milo since this task is running a recipe.
+            task_ui_link="https://ci.chromium.org/swarming/task/%s?server=%s"
+            % (task_id, host),
         )
 
 
