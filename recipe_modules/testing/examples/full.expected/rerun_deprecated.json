@@ -1791,13 +1791,6 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.process results.always pass",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "upload all tests test results"
   },
   {

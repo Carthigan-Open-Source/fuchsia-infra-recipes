@@ -3011,13 +3011,6 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.process results.always pass",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "launch/collect.0.passed tasks",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -3983,13 +3976,6 @@
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@goodbye.txt@output@@@",
       "@@@STEP_LOG_END@goodbye.txt@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.1.process results.always pass",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {

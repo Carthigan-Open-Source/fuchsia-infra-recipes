@@ -433,7 +433,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
         passed_tasks = []
         failed_tasks = []
         if complete_tasks:
-            with self.m.step.nest("process results", status="last"):
+            with self.m.step.nest("process results") as process_results_presentation:
                 for task in complete_tasks:
                     with self.m.step.nest(task.attempts[-1].result.name):
                         try:
@@ -453,10 +453,10 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
                         else:
                             failed_tasks.append(task)
 
-                # Add passing step at end so parent step always passes (since
-                # parent step has status='last'). Any errors will be shown when
-                # presenting results.
-                self.m.step("always pass", None)
+                # Prevent failure states from the child log steps being
+                # propagated up the log step tree by the recipe log step
+                # system.
+                process_results_presentation.status = self.m.step.SUCCESS
 
         for list_name, task_list in [
             ("passed", passed_tasks),

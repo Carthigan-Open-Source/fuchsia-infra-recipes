@@ -169,13 +169,6 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.process results.always pass",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "launch/collect.0.passed tasks",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -293,13 +286,6 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.1.process results.always pass",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "launch/collect.1.passed tasks",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -411,13 +397,6 @@
   {
     "cmd": [],
     "name": "launch/collect.2.process results.task",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.2.process results.always pass",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]

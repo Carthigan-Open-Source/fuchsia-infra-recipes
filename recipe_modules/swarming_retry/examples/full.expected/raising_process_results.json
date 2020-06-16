@@ -174,13 +174,6 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.process results.always pass",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "launch/collect.0.failed tasks",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -299,13 +292,6 @@
       "@@@STEP_LOG_LINE@exception@    raise self._api.step.StepFailure(\"something failed\")@@@",
       "@@@STEP_LOG_LINE@exception@StepFailure: something failed@@@",
       "@@@STEP_LOG_END@exception@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.1.process results.always pass",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
