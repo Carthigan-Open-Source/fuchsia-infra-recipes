@@ -66,7 +66,6 @@ DEPS = [
     "fuchsia/checkout",
     "fuchsia/cl_util",
     "fuchsia/display_util",
-    "fuchsia/fuchsia",
     "fuchsia/git",
     "fuchsia/gitiles",
     "fuchsia/gsutil",

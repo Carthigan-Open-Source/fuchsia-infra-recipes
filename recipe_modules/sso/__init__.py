@@ -6,7 +6,6 @@ from PB.recipe_modules.fuchsia.sso import properties
 
 DEPS = [
     "fuchsia/git",
-    "recipe_engine/properties",
     "recipe_engine/step",
 ]
 

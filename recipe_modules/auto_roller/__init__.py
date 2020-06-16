@@ -10,12 +10,9 @@ DEPS = [
     "fuchsia/utils",
     "recipe_engine/context",
     "recipe_engine/json",
-    "recipe_engine/path",
-    "recipe_engine/properties",
     "recipe_engine/raw_io",
     "recipe_engine/step",
     "recipe_engine/time",
-    "recipe_engine/url",
 ]
 
 from recipe_engine.recipe_api import Property
