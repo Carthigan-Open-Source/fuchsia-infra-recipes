@@ -16,6 +16,7 @@ Outline:
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 
 from recipe_engine.recipe_api import Property
+import re
 
 DEPS = [
     "fuchsia/buildbucket_util",
@@ -51,6 +52,9 @@ def RunSteps(api, source_bucket, source_builder, num_builds):
     one_core_suffix = "-1-core"
     if original_builder.endswith(one_core_suffix):
         original_builder = original_builder[: -len(one_core_suffix)]
+    # TODO(fxb/53798): Remove prefix stripping logic once we switch back to single nightly rerun.
+    original_builder = re.sub(r"^\d+-hour-", "", original_builder)
+
     source_build = api.buildbucket_util.last_build(
         my_build.builder.project,
         source_bucket,
@@ -101,6 +105,15 @@ def GenTests(api):
         api.status_check.test("1_core")
         + api.properties(
             source_bucket="source-bucket", source_builder="source-builder-1-core"
+        )
+        + api.buildbucket.simulated_search_results([source_build])
+        + api.buildbucket.ci_build(bucket="rerun")
+    )
+
+    yield (
+        api.status_check.test("4-hour")
+        + api.properties(
+            source_bucket="source-bucket", source_builder="4-hour-source-builder",
         )
         + api.buildbucket.simulated_search_results([source_build])
         + api.buildbucket.ci_build(bucket="rerun")
