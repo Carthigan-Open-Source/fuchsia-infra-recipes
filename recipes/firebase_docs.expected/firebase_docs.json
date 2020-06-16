@@ -2886,22 +2886,6 @@
   },
   {
     "cmd": [
-      "[START_DIR]/prebuilt/third_party/cargo/linux_x64/cargo",
-      "doc",
-      "--target=x86_64-fuchsia"
-    ],
-    "cwd": "[START_DIR]/third_party/rust_crates",
-    "env": {
-      "RUSTC": "[START_DIR]/prebuilt/third_party/rustc/linux_x64/rustc",
-      "RUSTDOC": "[START_DIR]/prebuilt/third_party/rustdoc/linux_x64/rustdoc"
-    },
-    "name": "rustdoc.cargo doc third_party/rust_crates",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
       "mv",
       "[START_DIR]/out/cargo_target/x86_64-fuchsia/doc",
       "[START_DIR]/firebase/public/rust"

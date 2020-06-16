@@ -228,15 +228,6 @@ def gen_rustdoc(api, docs_dir, build_dir, gn_results):
         except api.step.StepFailure:
             pass
 
-    with api.context(
-        env={"RUSTC": gn_results.tool("rustc"), "RUSTDOC": gn_results.tool("rustdoc")},
-        cwd=api.path["start_dir"].join("third_party", "rust_crates"),
-    ):
-        api.step(
-            "cargo doc third_party/rust_crates",
-            [gn_results.tool("cargo"), "doc", "--target=x86_64-fuchsia"],
-        )
-
     # Move the output to the docs directory.
     step_result = api.step(
         "move output to docs",
