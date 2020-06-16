@@ -85,7 +85,7 @@ PROPERTIES = {
     "orchestrator_ref": Property(
         kind=str,
         default="latest",
-        help=("A cipd ref used to get a given version of the orchestrator " "package"),
+        help="A cipd ref used to get a given version of the orchestrator package",
     ),
     "orchestrator_import_in": Property(
         kind=str,
@@ -137,7 +137,7 @@ PROPERTIES = {
     "dry_run": Property(
         kind=bool,
         default=False,
-        help=("Whether to dry-run the auto-roller (CQ+1 and abandon the " "change)"),
+        help="Whether to dry-run the auto-roller (CQ+1 and abandon the change)",
     ),
     "debug_symbol_packages": Property(
         kind=List(str),

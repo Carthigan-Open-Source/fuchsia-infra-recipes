@@ -150,7 +150,7 @@ class NinjaWrapperTestCase(unittest.TestCase):
         for line in malformatted_stdout.splitlines():
             ninja_parser.parse(line)
         self.assertListEqual(ninja_parser.failed_target_list, [])
-        expected_warning = ["Unknown line when parsing " "ninja stdout: '[] CXX node1'"]
+        expected_warning = ["Unknown line when parsing ninja stdout: '[] CXX node1'"]
         self.assertListEqual(warning_collector.get(), expected_warning)
 
     def testParseDeps(self):

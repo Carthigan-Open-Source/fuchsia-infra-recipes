@@ -287,8 +287,7 @@ def GenTests(api):
             + api.step_data(
                 "cipd.cipd search fuchsia/dart-sdk/"
                 + cipd_platform
-                + " "
-                + "git_revision:"
+                + " git_revision:"
                 + revision,
                 api.json.output({"result": []}),
             )

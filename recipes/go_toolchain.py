@@ -145,8 +145,7 @@ def GenTests(api):
             + api.step_data(
                 "cipd.cipd search fuchsia/go/"
                 + platform
-                + " "
-                + "git_revision:"
+                + " git_revision:"
                 + "deadbeef",
                 api.cipd.example_search("fuchsia/go/" + platform, []),
             )

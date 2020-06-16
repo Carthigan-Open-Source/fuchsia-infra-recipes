@@ -38,7 +38,7 @@ PROPERTIES = {
     ),
     "attributes": Property(
         kind=List(str),
-        help="Attributes corresponding to optional packages or projects " "to checkout",
+        help="Attributes corresponding to optional packages or projects to checkout",
         default=(),
     ),
 }

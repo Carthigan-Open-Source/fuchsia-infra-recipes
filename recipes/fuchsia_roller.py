@@ -62,12 +62,12 @@ PROPERTIES = {
     "dry_run": Property(
         kind=bool,
         default=False,
-        help=("Whether to dry-run the auto-roller (CQ+1 and abandon the " "change)"),
+        help=("Whether to dry-run the auto-roller (CQ+1 and abandon the change)"),
     ),
     "commit_divider": Property(
         kind=str,
         default="",
-        help=("Line of text to divide the commit header and body from the " "footers"),
+        help=("Line of text to divide the commit header and body from the footers"),
     ),
     "send_comment": Property(
         kind=bool,

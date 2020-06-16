@@ -33,7 +33,8 @@ def GenTests(api):
     test_tags = [
         "releases/0.20191019.1.2",
         "releases/0.20191019.1.1",
-        "releases/0.20191019.0.1" "releases/0.20191018.0.1",
+        "releases/0.20191019.0.1",
+        "releases/0.20191018.0.1",
         "releases/0.20191017.1.10",
         "not_a_release_version",
         "releases/0.20191017.1.9",

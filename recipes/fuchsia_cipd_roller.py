@@ -89,9 +89,7 @@ PROPERTIES = {
     "test_multipliers": Property(
         kind=List(dict),
         default=None,
-        help=(
-            "A list of test multipliers to pass into the roll CL " "MULTIPLY footer."
-        ),
+        help=("A list of test multipliers to pass into the roll CL MULTIPLY footer."),
     ),
 }
 

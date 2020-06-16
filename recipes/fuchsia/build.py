@@ -120,9 +120,9 @@ def RunSteps(api, parent_id, spec_remote, spec_revision, perfcompare, comment_le
     repo_path = None
     if perfcompare:
         # Do sanity checks to catch problems before doing the build.
-        assert bb_input.gerrit_changes, (
-            "perfcompare mode is for CQ builds only," " not CI: no Gerrit changes found"
-        )
+        assert (
+            bb_input.gerrit_changes
+        ), "perfcompare mode is for CQ builds only, not CI: no Gerrit changes found"
         project = bb_input.gerrit_changes[0].project
         with api.context(cwd=checkout.root_dir):
             repo_path = api.jiri.project(projects=[project]).json.output[0]["path"]

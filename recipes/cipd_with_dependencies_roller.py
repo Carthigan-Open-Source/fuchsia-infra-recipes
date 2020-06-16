@@ -45,12 +45,12 @@ PROPERTIES = {
     "lockfiles": Property(
         kind=List(str),
         default=(),
-        help=('The list of lockfiles to update in "${manifest}=${lockfile}"' "format"),
+        help='The list of lockfiles to update in "${manifest}=${lockfile}" format',
     ),
     "dry_run": Property(
         kind=bool,
         default=False,
-        help=("Whether to dry-run the auto-roller (CQ+1 and abandon the " "change)"),
+        help="Whether to dry-run the auto-roller (CQ+1 and abandon the change)",
     ),
     "tag": Property(
         kind=str,
@@ -87,9 +87,7 @@ PROPERTIES = {
     "project_dependencies": Property(
         kind=List(str),
         default=(),
-        help=(
-            "List of project dependencies in the form of " "project_name=package_key"
-        ),
+        help="List of project dependencies in the form of project_name=package_key",
     ),
     "version_file": Property(
         kind=str,

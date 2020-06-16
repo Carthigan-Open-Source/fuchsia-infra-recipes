@@ -138,7 +138,7 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
         test_data = ["@Subdir %s" % package]
         if package.endswith("${platform}"):
             prefix = package[0 : package.index("/${platform}")]
-            platform_str = "%s/${platform=linux-amd64,mac-amd64} " "version:2.5.0" % (
+            platform_str = "%s/${platform=linux-amd64,mac-amd64} version:2.5.0" % (
                 prefix
             )
             test_data.append(platform_str)
