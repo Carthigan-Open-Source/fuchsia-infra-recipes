@@ -188,50 +188,22 @@ There will now be two generated files when you run `test train`: one called
 `hello.json` and one called `no_goodbye.json`, each showing what commands the
 recipe would have run depending on how the `word` property is set.
 
-### End-to-end testing
+### End-to-end testing (internal only)
 
-Unit tests should be the first thing you try to verify that your code runs. But
-when writing a new recipe or making major changes, you'll also want to make sure
-the recipe works when you actually run it.
+To run recipe changes on actual infra bots we use `led` (short for LUCI
+Editor), a tool for retrieving completed Buildbucket builds and relaunching
+them with changes to the recipe code and/or properties.
 
-To run the recipe locally, you need to be authorized to access LUCI services. If
-you've never logged in to any LUCI service (cipd, isolated, etc), login with:
+led is one of the tools included in the infra prebuilts, so you'll already
+have it in your `$PATH` if you added the prebuilt directory to `$PATH`.
 
-```sh
-cipd auth-login
-```
+See the internal [infra cookbook](http://go/fxi-cookbook#led) for more
+details.
 
-Now you can run the recipe with:
-
-```sh
-python recipes.py run --properties-file test.json [recipe_name]
-```
-
-For this command to work, you need to create a temporary file called `test.json`
-specifying what properties you want to run the recipe with. Here's an example of
-what that file might look like, for the `fuchsia.py` recipe:
-
-```json
-{
-  "project": "garnet",
-  "manifest": "manifest/garnet",
-  "remote": "https://fuchsia.googlesource.com/garnet",
-  "packages": ["garnet/packages/default"],
-  "target": "x64",
-  "build_type": "debug",
-  "run_tests": true,
-  "runtests_args": "/system/test",
-  "snapshot_gcs_bucket": "",
-  "tryjob": true,
-  "$recipe_engine/source_manifest": {"debug_dir": null}
-}
-```
-
-The last line helps prevent an error during local execution. It explicitly
-nullifies a debug directory set by the environment on actual bots.
-
-If something strange is happening between re-runs, consider deleting the local
-work directory as is done on bots (`rm -rf .recipe_deps`).
+<!--
+    TODO(fxb/54082): Move led documentation from the cookbook into this
+    file.
+-->
 
 ## Debugging
 
@@ -243,19 +215,59 @@ python recipes.py debug [recipe_name]`
 
 ### Formatting
 
-We format python code according to the Chrome team's style, using
-[yapf](https://github.com/google/yapf). After committing your changes you can
-format the files in your commit by running this in your recipes project root:
-(Make sure yapf is in your PATH)
+We format python code using [Black](https://github.com/psf/black), an
+open-source Python autoformatter. Install it using `pip3` (since Black needs
+Python 3 to run):
 
 ```sh
-git diff --name-only HEAD^ | grep -E '.py$' | xargs yapf -i
+pip3 install --user black
+```
+
+Then make sure the installation directory (probably `~/.local/bin/black`) is
+in your `$PATH`.
+
+<!--
+    TODO(fxb/53031): Create a CIPD package for Black and include it in the
+    infra prebuilts rather than installing from pip.
+-->
+
+After committing recipe changes, you can format the files in your commit by
+running this in your recipes project root:
+
+<!--
+    We *should* be able to just run `black` in the root of the recipes repo
+    and have it automatically format all files (it's pretty fast, even on the
+    entire recipes repo). Unfortunately, this also formats the recipes.py
+    script that we have vendored from the recipe engine, which we'd like to
+    keep perfectly in sync with upstream.
+    https://github.com/psf/black/issues/1473 tracks excluding recipes.py from
+    formatting while not excluding recipes/recipes.py.
+-->
+
+```sh
+git diff --name-only HEAD^ | grep -E '.py$' | xargs black
 ```
 
 *   `--name-only` tells git to list file paths instead of contents.
 *   `HEAD^` specifies only files that have changed in the latest commit.
 *   `-E` enables regular expressions for grep.
-*   `-i` instructs yapf to format files in-place instead of writing to stdout.
+
+Many editors also have a setting to run Black automatically whenever you save
+a Python file (or on a keyboard shortcut). For VS Code, add the following to
+your workspace `settings.json` to make your editor compatible with Black and
+turn on auto-formatting on save:
+
+```js
+{
+    "python.formatting.provider": "black",
+    "python.formatting.blackPath": "<absolute path to the black executable>",
+    "[python]": {
+      "editor.formatOnSave": true,
+      "editor.rulers": [88], // Black enforces a line length of 88 characters.
+    },
+    ...
+}
+```
 
 ## Naming steps
 
@@ -271,9 +283,3 @@ there are only two rules:
     out step data when testing. For this reason, step names will then be
     extended with a number such as "(3)" which generally isn't very useful to a
     reader. This is also subject to change in the future.
-
-## Existing Fuchsia recipes
-
-See
-[the generated documentation for our existing recipes and modules](https://fuchsia.googlesource.com/infra/recipes/+/master/README.md)
-for more information on what they do and how to use them.
