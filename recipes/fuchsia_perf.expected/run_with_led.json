@@ -250,49 +250,12 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "build.build fuchsia.ensure goma",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[CACHE]/goma/client",
-      "-ensure-file",
-      "infra_internal/goma/client/${platform} release",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "name": "build.build fuchsia.ensure goma.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-release---------\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra_internal/goma/client/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
     "cmd": [
       "[START_DIR]/fuchsia/prebuilt/third_party/gn/linux-x64/gn",
       "gen",
       "[START_DIR]/fuchsia/out/not-default",
       "--check",
-      "--args=base_package_labels=[\"//bundles/buildbot:core\"] goma_dir=\"[CACHE]/goma/client\" is_debug=true target_cpu=\"x64\" test_durations_file=\"integration/infra/test_durations/builder.json\" use_goma=true"
+      "--args=base_package_labels=[\"//bundles/buildbot:core\"] goma_dir=\"[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64\" is_debug=true target_cpu=\"x64\" test_durations_file=\"integration/infra/test_durations/builder.json\" use_goma=true"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "build.build fuchsia.gn gen",
@@ -1632,14 +1595,14 @@
     "cmd": [
       "python",
       "-u",
-      "[CACHE]/goma/client/goma_ctl.py",
+      "[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64/goma_ctl.py",
       "restart"
     ],
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
+      "GOMA_DUMP_STATS_FILE": "[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_PING_TIMEOUT_SEC": "100",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog"
@@ -1715,15 +1678,15 @@
     "cmd": [
       "python",
       "-u",
-      "[CACHE]/goma/client/goma_ctl.py",
+      "[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64/goma_ctl.py",
       "jsonstatus",
-      "[CACHE]/goma/client/jsonstatus"
+      "[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64/jsonstatus"
     ],
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
+      "GOMA_DUMP_STATS_FILE": "[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog"
     },
@@ -1747,14 +1710,14 @@
     "cmd": [
       "python",
       "-u",
-      "[CACHE]/goma/client/goma_ctl.py",
+      "[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64/goma_ctl.py",
       "stat"
     ],
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
+      "GOMA_DUMP_STATS_FILE": "[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog"
     },
@@ -1767,14 +1730,14 @@
     "cmd": [
       "python",
       "-u",
-      "[CACHE]/goma/client/goma_ctl.py",
+      "[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64/goma_ctl.py",
       "stop"
     ],
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
+      "GOMA_DUMP_STATS_FILE": "[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog"
     },
@@ -1810,7 +1773,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CACHE]/goma/client/goma_stats.json",
+      "[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64/goma_stats.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -1830,7 +1793,7 @@
       "/path/to/tmp/json",
       "copy",
       "{\"build_info\": {\"build_id\": 8945511751514863184, \"builder\": \"builder\", \"time_stamp\": \"2012-05-14 12:53:23\", \"time_stamp_int\": 1337000004500}}",
-      "[CACHE]/goma/client/goma_stats.json"
+      "[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64/goma_stats.json"
     ],
     "infra_step": true,
     "name": "build.build fuchsia.ninja.post_goma.write goma_stats.json",
@@ -1890,7 +1853,7 @@
     "cmd": [
       "[START_DIR]/cipd/bqupload/bqupload",
       "fuchsia-infra.artifacts.builds_beta_goma",
-      "[CACHE]/goma/client/goma_stats.json"
+      "[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64/goma_stats.json"
     ],
     "name": "build.build fuchsia.ninja.post_goma.upload goma_stats_to BQ: fuchsia-infra/artifacts/builds_beta_goma",
     "~followup_annotations": [
