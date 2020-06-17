@@ -563,6 +563,7 @@ zircon_extra_args.gcc_tool_dir = "%s"
             self._context = null_context
             self._ninja_jobs = api.platform.cpu_count
         else:
+            api.goma.ensure()
             # goma sometimes takes a while to start, so bump the timeout from the
             # default of 20 seconds (it uses GOMA_PING_TIMEOUT_SEC + 20 as the actual
             # timeout).
@@ -907,9 +908,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         self.m.gn.set_path(
             self._prebuilt_path(checkout_root, "third_party", "gn").join("gn")
         )
-        # Set the path to the goma directory from the checkout.
-        self.m.goma.set_path(
-            self._prebuilt_path(checkout_root, "third_party", "goma"))
 
         args = list(args)
         args.extend(self._toolchain_context.gn_args)
