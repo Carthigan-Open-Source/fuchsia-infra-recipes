@@ -41,13 +41,6 @@ def main():
                 # in the directory.
                 if relpath == "__init__.py":
                     continue
-                # TODO(olivernewman): Some of the led test_api's methods take
-                # in an api, so modules used by the led test_api need to be
-                # imported by the recipes that use the led test_api. This
-                # should be addressed by http://crrev.com/c/218892, at which
-                # point we can remove this special case.
-                if path.endswith(("fuchsia.py", "subbuild/examples/full.py")):
-                    continue
                 cleanup_recipe(path, repo_name)
 
     for relpath in os.listdir(modules_dir):

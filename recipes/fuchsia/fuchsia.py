@@ -61,7 +61,6 @@ DEPS = [
     "recipe_engine/buildbucket",
     "recipe_engine/file",
     "recipe_engine/isolated",
-    "recipe_engine/json",
     "recipe_engine/led",
     "recipe_engine/path",
     "recipe_engine/properties",

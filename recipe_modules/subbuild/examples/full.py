@@ -17,7 +17,6 @@ from PB.recipe_modules.recipe_engine.led.properties import (
 DEPS = [
     "fuchsia/fuchsia",
     "fuchsia/subbuild",
-    "recipe_engine/json",
     "recipe_engine/properties",
     "recipe_engine/step",
 ]
