@@ -404,12 +404,6 @@ def RunSteps(
             if not roll_from_repo:
                 raise api.step.StepFailure("%s missing remote= attribute" % import_from)
 
-            # After rolling the commit emit a source manifest.
-            # Emitting a source manifest is necessary for luci-notify to be able to
-            # pick up on a checkout diff, allowing it to notify the blamelist across
-            # the whole checkout.
-            api.jiri.emit_source_manifest()
-
         # Get the commit history and generate a commit message.
         log = api.gitiles.log(
             roll_from_repo, "%s..%s" % (old_rev, new_rev), step_name="log"

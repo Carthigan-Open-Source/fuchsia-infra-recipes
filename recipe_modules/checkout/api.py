@@ -212,7 +212,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             )
 
         with self.m.context(cwd=path):
-            return self.m.jiri.emit_source_manifest()
+            return self.m.jiri.source_manifest()
 
     @_nest
     def from_spec(self, checkout_spec):

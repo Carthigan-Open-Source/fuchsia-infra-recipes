@@ -140,9 +140,8 @@ def RunSteps(api, override):
         snapshot_file_1=snapshot_file_1, snapshot_file_2=snapshot_file_2,
     )
 
-    # Emit source manifest.
+    # Generate source manifest.
     api.jiri.source_manifest()
-    api.jiri.emit_source_manifest()
 
     # Get information about the project.
     api.jiri.project(["test"])
