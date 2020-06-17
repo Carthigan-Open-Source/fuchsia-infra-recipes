@@ -22,9 +22,11 @@ class SSOApi(recipe_api.RecipeApi):
         if self._initialized:
             return
         self._initialized = True
-        for host in self._hosts_to_configure_insteadof:
-            url = "sso://{}".format(host)
-            self.configure_insteadof(url)
+        if self._hosts_to_configure_insteadof:
+            with self.m.step.nest('sso'):
+                for host in self._hosts_to_configure_insteadof:
+                    url = "sso://{}".format(host)
+                    self.configure_insteadof(url)
 
     def configure_insteadof(self, sso_url):
         """Configure git to automatically rewrite an sso:// URL to https://.
@@ -46,8 +48,8 @@ class SSOApi(recipe_api.RecipeApi):
         host = urlparse.urlparse(sso_url).netloc
         if not re.search(r"^[-a-z][-a-z.]+[-a-z]$", host):
             raise self.m.step.StepFailure('bad hostname "{}"'.format(host))
-        # The argument might be a full path to a repository but it must be trimmed
-        # to only the host for duplicate checking.
+        # The argument might be a full path to a repository but it must be
+        # trimmed to only the host for duplicate checking.
         sso = "sso://" + host
         if sso in self._configured:
             return

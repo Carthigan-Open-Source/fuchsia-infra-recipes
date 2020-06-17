@@ -1,5 +1,9 @@
 [
   {
+    "cmd": [],
+    "name": "sso"
+  },
+  {
     "cmd": [
       "git",
       "config",
@@ -12,7 +16,10 @@
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
     },
-    "name": "git insteadof sso://fuchsia"
+    "name": "sso.git insteadof sso://fuchsia",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [],
