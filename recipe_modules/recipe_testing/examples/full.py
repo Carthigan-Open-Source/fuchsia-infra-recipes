@@ -83,10 +83,9 @@ def GenTests(api):  # pylint: disable=invalid-name
         + api.commit_queue.test_data()
         + test.affected_recipes_data(["fuchsia"])
         + test.build_data("fuchsia/try/cobalt-x64-linux", "cobalt", skip=True)
-        + test.build_data("fuchsia/try/fuchsia-arm64-debug", "fuchsia")
-        + api.swarming_retry.led_data("fuchsia/try/fuchsia-arm64-debug", task_id=200)
-        + test.build_data("fuchsia/try/fuchsia-x64-debug", "fuchsia", cl_cached=True)
-        + api.swarming_retry.led_data("fuchsia/try/fuchsia-x64-debug", task_id=100)
+        + test.build_data("fuchsia/try/fuchsia-x64-debug", "fuchsia",
+                          cl_cached=True, fake_id=100)
+        + test.build_data("fuchsia/try/fuchsia-arm64-debug", "fuchsia", fake_id=200)
         + api.swarming_retry.collect_data(
             [
                 test.task_result(100, "fuchsia/try/fuchsia-x64-debug"),
@@ -109,7 +108,6 @@ def GenTests(api):  # pylint: disable=invalid-name
         + api.commit_queue.test_data("recipes-only")
         + test.affected_recipes_data(["recipes"])
         + test.build_data("fuchsia/try/recipes", "recipes")
-        + api.swarming_retry.led_data("fuchsia/try/recipes", task_id=100)
         + api.swarming_retry.collect_data(
             [test.task_result(100, "fuchsia/try/recipes")]
         )
@@ -119,12 +117,11 @@ def GenTests(api):  # pylint: disable=invalid-name
         api.status_check.test("no_latest_cl")
         + api.commit_queue.test_data()
         + test.affected_recipes_data(["fuchsia"])
-        + test.build_data(
-            "fuchsia/try/fuchsia-arm64-debug", "fuchsia", num_log_entries=0
-        )
-        + api.swarming_retry.led_data("fuchsia/try/fuchsia-arm64-debug", task_id=200)
         + test.build_data("fuchsia/try/fuchsia-x64-debug", "fuchsia", cl_cached=True)
-        + api.swarming_retry.led_data("fuchsia/try/fuchsia-x64-debug", task_id=100)
+        + test.build_data(
+            "fuchsia/try/fuchsia-arm64-debug", "fuchsia", num_log_entries=0,
+            fake_id=200,
+        )
         + api.swarming_retry.collect_data(
             [
                 test.task_result(100, "fuchsia/try/fuchsia-x64-debug"),

@@ -463,9 +463,7 @@ def GenTests(api):
         + api.properties(**led_properties)
         + collect_steps
         + api.subbuild.child_led_steps(
-            api=api,
             builds=[profile_build, profile_build_without_tasks],
-            launch_step="launch builders",
             collect_step="collect builds",
         )
     )

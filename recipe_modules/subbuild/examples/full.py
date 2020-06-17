@@ -100,11 +100,8 @@ def GenTests(api):
         },
         steps=[
             api.subbuild.child_led_steps(
-                api=api,
                 builds=[ci_subbuild1, ci_subbuild2],
-                launch_step="launch builds",
                 collect_step="collect builds",
-                props={"parent_id": "parentid",},
             ),
         ],
     ) + properties
@@ -124,12 +121,8 @@ def GenTests(api):
         tryjob=True,
         steps=[
             api.subbuild.child_led_steps(
-                api=api,
                 builds=[try_subbuild1, try_subbuild2],
-                launch_step="launch builds",
                 collect_step="collect builds",
-                props={"parent_id": "parentid",},
-                tryjob=True,
             ),
         ],
     ) + properties

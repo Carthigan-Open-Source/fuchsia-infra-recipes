@@ -5,6 +5,8 @@
 from google.protobuf import json_format
 from recipe_engine.recipe_api import Property
 
+from PB.go.chromium.org.luci.led.job import job as job_pb2
+
 from RECIPE_MODULES.fuchsia.swarming_retry import api as swarming_retry_api
 
 DEPS = [
@@ -106,10 +108,19 @@ class RaisingTask(Task):
 
 class LedTask(swarming_retry_api.LedTask):
     def __init__(self, initial_task_id, api, **kwargs):
-        del initial_task_id  # Unused.
-        super(LedTask, self).__init__(
-            api.led("get-build", "builder"), api=api, **kwargs
-        )
+        ir = api.led("get-builder", "project/bucket:builder")
+        build_proto = ir.result.buildbucket.bbagent_args.build
+        build_proto.infra.swarming.task_id = str(initial_task_id)
+        super(LedTask, self).__init__(ir, api=api, **kwargs)
+
+    def launch(self, priority_boost_amount):
+        ret = super(LedTask, self).launch(priority_boost_amount)
+
+        build_proto = self._led_data.result.buildbucket.bbagent_args.build
+        cur_id = int(build_proto.infra.swarming.task_id)
+        build_proto.infra.swarming.task_id = str(cur_id + 1)
+
+        return ret
 
 
 class TriggeredTask(swarming_retry_api.TriggeredTask):
@@ -169,24 +180,15 @@ def RunSteps(
 
 
 def GenTests(api):  # pylint: disable=invalid-name
-
     test_api = api.swarming_retry
 
     def led_build_data(priority=100):
-        return api.step_data(
-            "led get-build",
-            stdout=api.json.output(
-                {
-                    "buildbucket": {
-                        "bbagent_args": {
-                            "build": json_format.MessageToDict(
-                                api.buildbucket.ci_build_message(priority=priority)
-                            ),
-                        },
-                    },
-                }
-            ),
-        )
+        build = api.buildbucket.ci_build_message(priority=priority)
+
+        job_def = job_pb2.Definition()
+        job_def.buildbucket.bbagent_args.build.CopyFrom(build)
+        return api.led.mock_get_builder(job_def)
+
 
     yield (
         api.status_check.test("full_test", status="failure")
@@ -245,17 +247,14 @@ def GenTests(api):  # pylint: disable=invalid-name
         api.status_check.test("led_task")
         + api.properties(full=False, task_type="led")
         + led_build_data()
-        + api.swarming_retry.led_data("task", 1, iteration=0)
-        + test_api.collect_data([test_api.failed_task("task", 1)], iteration=0)
-        + api.swarming_retry.led_data("task", 2, iteration=1)
-        + test_api.collect_data([test_api.passed_task("task", 2)], iteration=1)
+        + test_api.collect_data([test_api.failed_task("task", 100)], iteration=0)
+        + test_api.collect_data([test_api.passed_task("task", 100)], iteration=1)
     )
 
     yield (
         api.status_check.test("led_task_hardcoded_attempt")
         + api.properties(full=False, task_type="led")
         + led_build_data()
-        + api.swarming_retry.led_data("task", 1, attempt=0)
     )
 
     yield (

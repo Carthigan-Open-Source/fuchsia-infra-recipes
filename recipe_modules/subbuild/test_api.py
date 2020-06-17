@@ -6,6 +6,7 @@ from google.protobuf import text_format
 
 from recipe_engine import recipe_test_api
 from PB.go.chromium.org.luci.buildbucket.proto import rpc as rpc_pb2
+from PB.go.chromium.org.luci.led.job import job as job_pb2
 
 
 class SubbuildTestApi(recipe_test_api.RecipeTestApi):
@@ -19,7 +20,10 @@ class SubbuildTestApi(recipe_test_api.RecipeTestApi):
 
         See BuildBucketTestApi.ci_build_message for full parameter documentation.
         """
-        msg = self.m.buildbucket.ci_build_message(builder=builder, **kwargs)
+        project = kwargs.pop('project', 'fuchsia')
+        msg = self.m.buildbucket.ci_build_message(builder=builder,
+                                                  project=project,
+                                                  **kwargs)
         msg.output.properties.update(output_props if output_props else {})
         return msg
 
@@ -33,7 +37,10 @@ class SubbuildTestApi(recipe_test_api.RecipeTestApi):
 
         See BuildBucketTestApi.try_build_message for full parameter documentation.
         """
-        msg = self.m.buildbucket.try_build_message(builder=builder, **kwargs)
+        project = kwargs.pop('project', 'fuchsia')
+        msg = self.m.buildbucket.try_build_message(builder=builder,
+                                                   project=project,
+                                                   **kwargs)
         msg.output.properties.update(output_props if output_props else {})
         return msg
 
@@ -60,78 +67,40 @@ class SubbuildTestApi(recipe_test_api.RecipeTestApi):
 
     def child_led_steps(
         self,
-        api,
         builds,
-        launch_step="build",
         collect_step="build",
-        props={},
-        tryjob=False,
     ):
         """Generates step data to schedule and collect from child builds.
 
         Args:
           builds (list(build_pb2.Build)): The builds to schedule and collect from.
         """
-        change_prop = {
-            "$recipe_engine/buildbucket": {
-                "build": {
-                    "input": {
-                        "gerritChanges": {
-                            "change": "12345",
-                            "host": "fuchsia-review.googlesource.com",
-                            "project": "fuchsia",
-                        }
-                    }
-                }
-            }
-        }
-        steps = []
+        step_data = []
         task_results = []
         i = 0
         for build in builds:
             i += 1
             suffix = ""
-            led_edit_suffix = ""
             if i > 1:
                 suffix = " (%d)" % i
-                # For each builder that's launched, `led edit` will be called twice.
-                # This suffix is for the first `led edit` step. Its suffix should be
-                # every odd number starting from 3 (for the first step, the suffix is
-                # empty).
-                #
-                # Ex.
-                # builder1 steps: `led edit`, `led edit (2)`
-                # builder2 steps: `led edit (3)`, `led edit (4)`
-                led_edit_suffix = " (%d)" % (i * 2 - 1)
+
+            task_id = 'fake-task-id-%d' % (i,)
+
+            # led launch mock will take ....infra.swarming.task_id as this
+            # build's launched swarming ID.
+            jd = job_pb2.Definition()
+            jd.buildbucket.bbagent_args.build.CopyFrom(build)
+            jd.buildbucket.bbagent_args.build.infra.swarming.task_id = task_id
+            step_data.append(self.m.led.mock_get_builder(
+                jd,
+                build.builder.project,
+                build.builder.bucket,
+                build.builder.builder,
+            ))
             task_results.append(
-                self.m.swarming.task_result(id=build.id, name=build.builder.builder)
+                self.m.swarming.task_result(id=task_id, name=build.builder.builder)
             )
-            led_data = self.m.led.get_builder(
-                api, "%s.led get-builder%s" % (launch_step, suffix)
-            ).edit_properties("%s.led edit%s" % (launch_step, led_edit_suffix), **props)
-            if tryjob:
-                led_data.edit_properties(
-                    "%s.led edit-cr-cl%s" % (launch_step, suffix), **change_prop
-                )
-            # This covers the second `led edit` step. Its suffix should be multiples
-            # of 2.
-            led_data.edit_input_recipes(
-                "%s.led edit (%d)" % (launch_step, (i * 2)), isolated_hash="new hash"
-            )
-            steps.append(led_data.step_data)
-            launch_data = {
-                "swarming": {
-                    "host_name": "chromium-swarm.appspot.com",
-                    "task_id": str(build.id),
-                }
-            }
-            steps.append(
-                self.step_data(
-                    "%s.led launch%s" % (launch_step, suffix),
-                    stdout=self.m.json.output(launch_data),
-                )
-            )
-            steps.append(
+            step_data.append(
                 self.step_data(
                     "%s.read build.proto.json%s" % (collect_step, suffix),
                     self.m.file.read_text(json_format.MessageToJson(build)),
@@ -140,6 +109,6 @@ class SubbuildTestApi(recipe_test_api.RecipeTestApi):
         ret = self.step_data(
             "%s.collect" % collect_step, self.m.swarming.collect(task_results)
         )
-        for s in steps:
+        for s in step_data:
             ret += s
         return ret

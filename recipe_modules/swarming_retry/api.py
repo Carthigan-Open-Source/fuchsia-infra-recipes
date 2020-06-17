@@ -293,9 +293,9 @@ class LedTask(Task):
         super(LedTask, self).__init__(*args, **kwargs)
         self._led_data = led_data
 
-        build = led_data.result["buildbucket"]["bbagent_args"]["build"]
-        self._swarming_dict = build["infra"]["swarming"]
-        self._original_priority = self._swarming_dict["priority"]
+        build = led_data.result.buildbucket.bbagent_args.build
+        self._swarming_pb = build.infra.swarming
+        self._original_priority = self._swarming_pb.priority
 
     def launch(self, priority_boost_amount):
         assert self._led_data
@@ -306,7 +306,7 @@ class LedTask(Task):
         # Although we modify this data structure in place, one launch()
         # invocation should not affect later launch() invocations because this
         # 'priority' field is always overwritten.
-        self._swarming_dict["priority"] = new_priority
+        self._swarming_pb.priority = new_priority
         if priority_boost_amount != 0:
             with self._api.step.nest("increase priority") as pres:
                 pres.step_summary_text = "from %d to %d" % (
@@ -315,8 +315,8 @@ class LedTask(Task):
                 )
 
         res = self._led_data.then("launch")
-        host = res.result["swarming"]["host_name"]
-        task_id = res.result["swarming"]["task_id"]
+        host = res.launch_result.swarming_hostname
+        task_id = res.launch_result.task_id
         return self._api.swarming_retry.Attempt(
             host=host,
             task_id=task_id,

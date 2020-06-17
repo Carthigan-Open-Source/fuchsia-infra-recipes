@@ -121,10 +121,10 @@ class SubbuildApi(recipe_api.RecipeApi):
                 led_data = led_data.then("edit-cr-cl", edit_cr_cl_arg)
             led_data = self.m.led.inject_input_recipes(led_data)
             launch_res = led_data.then("launch")
-            task_id = launch_res.result["swarming"]["task_id"]
+            task_id = launch_res.launch_result.task_id
             build_url = "https://ci.chromium.org/swarming/task/%s?server=%s" % (
                 task_id,
-                launch_res.result["swarming"]["host_name"],
+                launch_res.launch_result.swarming_hostname,
             )
             builds[builder_name] = SubbuildResult(
                 builder=builder_name, build_id=task_id, url=build_url

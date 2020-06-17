@@ -12,7 +12,7 @@ class FuchsiaSwarmingRetryTestApi(recipe_test_api.RecipeTestApi):
         # First, if the attempt number is given use it. The next couple
         # statements make some assumptions but this is the way to ignore
         # those assumptions.
-        if attempt is not None:
+        if attempt is not None:  # pragma: no cover
             return attempt
 
         # If no attempt number is given assume attempts starting at iteration
@@ -23,34 +23,6 @@ class FuchsiaSwarmingRetryTestApi(recipe_test_api.RecipeTestApi):
         # If not at iteration 0 assume we're relaunching and since the max
         # attempts is currently 2 this has to be attempt 1.
         return 1
-
-    def led_data(self, name, task_id, iteration=0, attempt=None):
-        """Mock data for led('get-build') and LedResult.then('launch').
-
-        Args:
-          name (str): name of the task
-          task_id (str): task id returned by mock call
-          iteration (int): iteration of 'launch/collect' step
-          attempt (int or None): index number of attempt
-
-        See FuchsiaSwarmingRetryTestApi._attempt() for details in case
-        attempt is None.
-        """
-        attempt = self._attempt(attempt=attempt, iteration=iteration)
-
-        step_name = (
-            "launch/collect.{iteration}.launch.{name} (attempt {attempt})."
-            "led launch".format(iteration=iteration, name=name, attempt=attempt)
-        )
-        launch_data = self.m.json.output(
-            {
-                "swarming": {
-                    "host_name": "chromium-swarm.appspot.com",
-                    "task_id": str(task_id),
-                }
-            }
-        )
-        return self.step_data(step_name, stdout=launch_data)
 
     def trigger_data(self, name, task_id, iteration=0, attempt=None):
         """Like led_data() above, but for mocking api.swarming.trigger."""
