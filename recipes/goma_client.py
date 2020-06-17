@@ -43,7 +43,37 @@ GN_CIPD_PATH = "gn/gn/${platform}"
 GN_CIPD_REVISION = "git_revision:222ae505623476f08fd5db3544d7a9e6a0b50472"
 NINJA_CIPD_PATH = "infra/ninja/${platform}"
 NINJA_CIPD_REVISION = "version:1.9.0"
+DEFAULT_GOMA_BACKEND = "clients5.google.com"
+DEFAULT_GOMA_PORT = "8088"
+DEFAULT_GOMA_IPC = "goma.ipc"
+DEFAULT_FUCHSIA_GOMA_BACKEND = "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog"
+DEFAULT_FUCHSIA_GOMA_PORT = "8089"
+DEFAULT_FUCHSIA_GOMA_IPC = "goma_fuchsia.ipc"
+DEFAULT_FUCHSIA_GOMA_SUFFIX = "fuchsia"
 
+SCRIPT_TEST_DATA = """
+('COMPILER_PROXY_SOCKET_NAME', 'goma.ipc'),
+('COMPILER_PROXY_PORT', '8088'),
+ports.append(os.environ.get('GOMA_COMPILER_PROXY_PORT', '8088'))
+flags.update({'GOMA_SERVER_HOST': 'clients5.google.com'})
+"""
+
+def patch_scripts(api, goma_src_path, py_script):
+    # goma_ctl.py has ipc and port number hard coded.
+    # rewrite it with Fuchsia spec values.
+    input_py = goma_src_path.join("client", py_script)
+    infile = api.file.read_text(
+        "read %s" % py_script, input_py, test_data = SCRIPT_TEST_DATA)
+    outfile = ""
+    for line in infile.splitlines(True):
+        if "COMPILER_PROXY_PORT" in line:
+            line = line.replace(DEFAULT_GOMA_PORT, DEFAULT_FUCHSIA_GOMA_PORT)
+        if "COMPILER_PROXY_SOCKET_NAME" in line:
+            line = line.replace(DEFAULT_GOMA_IPC, DEFAULT_FUCHSIA_GOMA_IPC)
+        if "GOMA_SERVER_HOST" in line:
+            line = line.replace(DEFAULT_GOMA_BACKEND, DEFAULT_FUCHSIA_GOMA_BACKEND)
+        outfile += line
+    api.file.write_text("write %s" % py_script, input_py, outfile)
 
 def RunSteps(api, repository, revision, dry_run):
     # Ensure GN
@@ -107,13 +137,19 @@ def RunSteps(api, repository, revision, dry_run):
             build_target = "Release"
             build_dir = goma_src_path.join("out").join(build_target)
 
-            # TODO(haowei), enable config file once that patch lands.
             gn_args = [
                 "is_debug=false",
                 'cpu_arch="x64"',
                 "enable_revision_check=true",
                 "use_link_time_optimization=true",
+                'default_server_host="%s"' % DEFAULT_FUCHSIA_GOMA_BACKEND,
+                "default_compiler_proxy_port=%s" % DEFAULT_FUCHSIA_GOMA_PORT,
+                'default_compiler_proxy_socket_name="%s"' % DEFAULT_FUCHSIA_GOMA_IPC,
+                'default_project_suffix="%s"' % DEFAULT_FUCHSIA_GOMA_SUFFIX,
             ]
+
+            patch_scripts(api, goma_src_path, "goma_ctl.py")
+            patch_scripts(api, goma_src_path, "goma_auth.py")
 
             with api.context(cwd=goma_src_path):
                 api.gn(
