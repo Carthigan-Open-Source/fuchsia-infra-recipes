@@ -494,6 +494,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"third_party/example_repo\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"path\": \"path/to/third_party/example_repo\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"third_party/example_repo\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/third_party/example_repo\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -785,6 +786,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"third_party/example_repo\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"path\": \"path/to/third_party/example_repo\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"third_party/example_repo\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/third_party/example_repo\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -1180,6 +1182,13 @@
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"x64\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/affectedtests\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"affectedtests\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"os\": \"linux\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"linux_x64/affectedtests\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"x64\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/artifactory\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"artifactory\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"os\": \"linux\", @@@",
@@ -1464,6 +1473,13 @@
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"zbi\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"os\": \"linux\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"path\": \"../default.zircon/host-linux-arm64/zbi\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"arm64\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/affectedtests\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"affectedtests\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"os\": \"linux\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"linux_arm64/affectedtests\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"arm64\", @@@",
@@ -1754,6 +1770,13 @@
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"x64\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/affectedtests\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"affectedtests\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"os\": \"mac\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"mac_x64/affectedtests\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"x64\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/artifactory\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"artifactory\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"os\": \"mac\", @@@",
@@ -2038,6 +2061,13 @@
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"zbi\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"os\": \"mac\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"path\": \"../default.zircon/host-mac-arm64/zbi\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"arm64\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/affectedtests\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"affectedtests\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"os\": \"mac\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"mac_arm64/affectedtests\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"arm64\", @@@",
@@ -2488,6 +2518,88 @@
   },
   {
     "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
+      "project",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-json-output",
+      "/path/to/tmp/json",
+      "third_party/example_repo"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
+    "name": "jiri project (2)",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"third_party/example_repo\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia/third_party/example_repo\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "diff-tree",
+      "--no-commit-id",
+      "--name-only",
+      "-r",
+      "HEAD",
+      "-z"
+    ],
+    "cwd": "[START_DIR]/fuchsia/third_party/example_repo",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
+    "name": "git diff-tree",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@files@foo.cc@@@",
+      "@@@STEP_LOG_LINE@files@bar.cc@@@",
+      "@@@STEP_LOG_END@files@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[fuchsia::ninja]/resources/ninja_wrapper.py",
+      "--ninja_info_output",
+      "/path/to/tmp/json",
+      "--failure_output",
+      "/path/to/tmp/",
+      "--",
+      "[START_DIR]/fuchsia/prebuilt/third_party/ninja/linux_x64/ninja",
+      "-C",
+      "[START_DIR]/fuchsia/out/not-default",
+      "-t",
+      "graph"
+    ],
+    "name": "generate ninja graph"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/affectedtests",
+      "--srcs",
+      "third_party/example_repo/foo.cc third_party/example_repo/bar.cc",
+      "--tests_json",
+      "[START_DIR]/fuchsia/out/not-default/tests.json",
+      "--graph",
+      "[CLEANUP]/tmp_tmp_3"
+    ],
+    "name": "find affected tests",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@test1<br/>test2<br/>@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/fuchsia/out/not-default/linux_x64/size_checker",
       "--build-dir",
       "[START_DIR]/fuchsia/out/not-default",
@@ -2588,7 +2700,7 @@
       "/path/to/tmp/json",
       "copy",
       "[\n  {\n    \"label\": \"//path/to/test:test(//toolchain)\", \n    \"name\": \"test\", \n    \"os\": \"linux\", \n    \"path\": \"host_x64/path/to/test\"\n  }\n]",
-      "[CLEANUP]/isolate_tmp_3/tests.json"
+      "[CLEANUP]/isolate_tmp_4/tests.json"
     ],
     "infra_step": true,
     "name": "shard Vim2.write test manifest",
@@ -2611,7 +2723,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[START_DIR]/fuchsia/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_3/bootserver_new\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_3/botanist\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/testrunner\": [\"[CLEANUP]/isolate_tmp_3/testrunner\"], \"[START_DIR]/fuchsia/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_3/llvm-symbolizer\"]}"
+      "{\"[START_DIR]/fuchsia/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_4/bootserver_new\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_4/botanist\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/testrunner\": [\"[CLEANUP]/isolate_tmp_4/testrunner\"], \"[START_DIR]/fuchsia/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_4/llvm-symbolizer\"]}"
     ],
     "infra_step": true,
     "name": "shard Vim2.create tree of build artifacts",
@@ -2686,7 +2798,7 @@
       "-dump-hash",
       "/path/to/tmp/",
       "-dirs",
-      "[CLEANUP]/isolate_tmp_3:."
+      "[CLEANUP]/isolate_tmp_4:."
     ],
     "infra_step": true,
     "name": "shard Vim2.isolate build artifacts",
@@ -2708,7 +2820,7 @@
       "/path/to/tmp/json",
       "copy",
       "[\n  {\n    \"name\": \"Vim2\", \n    \"priority\": \"200\", \n    \"service_account\": \"service_account\", \n    \"tags\": [\n      \"board:boards/x64.gni\", \n      \"build_type:debug\", \n      \"product:products/core.gni\", \n      \"role:tester\", \n      \"task_name:Vim2\", \n      \"test_environment_name:Khadas Vim2 Max-x64\"\n    ], \n    \"task_slices\": [\n      {\n        \"expiration_secs\": \"600\", \n        \"properties\": {\n          \"cipd_input\": {\n            \"packages\": [\n              {\n                \"package_name\": \"infra/tools/luci-auth/${platform}\", \n                \"path\": \".\", \n                \"version\": \"latest\"\n              }, \n              {\n                \"package_name\": \"fuchsia/infra/catalyst/${platform}\", \n                \"path\": \".\", \n                \"version\": \"git_revision:b8978f3d20507feb2b38f802a932cb1b59b31a28\"\n              }\n            ]\n          }, \n          \"command\": [\n            \"./luci-auth\", \n            \"context\", \n            \"--\", \n            \"./catalyst\", \n            \"-images\", \n            \"gs://fuchsia-infra-artifacts/builds/8945511751514863184/images/images.json\", \n            \"-bootserver\", \n            \"./bootserver_new\", \n            \"-config\", \n            \"/etc/catalyst/config.json\", \n            \"./botanist\", \n            \"-level\", \n            \"trace\", \n            \"run\", \n            \"-images\", \n            \"gs://fuchsia-infra-artifacts/builds/8945511751514863184/images/images.json\", \n            \"-timeout\", \n            \"1800s\", \n            \"-serial-log\", \n            \"serial_log.txt\", \n            \"-syslog\", \n            \"syslog.txt\", \n            \"-repo\", \n            \"http://$GCS_PROXY_HOST/fuchsia-infra-artifacts/builds/8945511751514863184/packages/repository\", \n            \"-blobs\", \n            \"http://$GCS_PROXY_HOST/fuchsia-infra-artifacts/blobs\", \n            \"-config\", \n            \"/etc/botanist/config.json\", \n            \"./testrunner\", \n            \"-out-dir\", \n            \"out\", \n            \"tests.json\"\n          ], \n          \"containment\": {\n            \"containment_type\": \"NONE\", \n            \"limit_processes\": \"0\", \n            \"limit_total_committed_memory\": \"0\", \n            \"lower_priority\": false\n          }, \n          \"dimensions\": [\n            {\n              \"key\": \"device_type\", \n              \"value\": \"Khadas Vim2 Max\"\n            }, \n            {\n              \"key\": \"pool\", \n              \"value\": \"fuchsia.tests\"\n            }, \n            {\n              \"key\": \"serial\", \n              \"value\": \"1\"\n            }\n          ], \n          \"env\": [\n            {\n              \"key\": \"ASAN_SYMBOLIZER_PATH\", \n              \"value\": \"llvm-symbolizer\"\n            }, \n            {\n              \"key\": \"BOOTSERVER_PATH\", \n              \"value\": \"bootserver_new\"\n            }, \n            {\n              \"key\": \"BUILDBUCKET_ID\", \n              \"value\": \"8945511751514863184\"\n            }, \n            {\n              \"key\": \"BUILD_BOARD\", \n              \"value\": \"boards/x64.gni\"\n            }, \n            {\n              \"key\": \"BUILD_CREATE_TIME\", \n              \"value\": \"1337000004\"\n            }, \n            {\n              \"key\": \"BUILD_PRODUCT\", \n              \"value\": \"products/core.gni\"\n            }, \n            {\n              \"key\": \"BUILD_TARGET\", \n              \"value\": \"x64\"\n            }, \n            {\n              \"key\": \"BUILD_TYPE\", \n              \"value\": \"debug\"\n            }, \n            {\n              \"key\": \"CATALYST_ZIRCONA_PATH\", \n              \"value\": \"gs://fuchsia-infra-artifacts/builds/8945511751514863184/images/zedboot.zbi\"\n            }, \n            {\n              \"key\": \"FUCHSIA_DEVICE_TYPE\", \n              \"value\": \"Khadas Vim2 Max\"\n            }, \n            {\n              \"key\": \"FUCHSIA_TEST_OUTDIR\", \n              \"value\": \"${ISOLATED_OUTDIR}\"\n            }, \n            {\n              \"key\": \"IMAGE_MANIFEST_PATH\", \n              \"value\": \"gs://fuchsia-infra-artifacts/builds/8945511751514863184/images/images.json\"\n            }, \n            {\n              \"key\": \"INPUT_COMMIT_HOST\", \n              \"value\": \"fuchsia.googlesource.com\"\n            }, \n            {\n              \"key\": \"INPUT_COMMIT_PROJECT\", \n              \"value\": \"third_party/example_repo\"\n            }, \n            {\n              \"key\": \"INPUT_COMMIT_REF\", \n              \"value\": \"refs/heads/master\"\n            }, \n            {\n              \"key\": \"LSAN_SYMBOLIZER_PATH\", \n              \"value\": \"llvm-symbolizer\"\n            }, \n            {\n              \"key\": \"UBSAN_SYMBOLIZER_PATH\", \n              \"value\": \"llvm-symbolizer\"\n            }\n          ], \n          \"env_prefixes\": [], \n          \"execution_timeout_secs\": \"1800\", \n          \"grace_period_secs\": \"30\", \n          \"idempotent\": false, \n          \"inputs_ref\": {\n            \"isolated\": \"[dummy hash]\", \n            \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \n            \"namespace\": \"default-gzip\"\n          }, \n          \"io_timeout_secs\": \"300\", \n          \"outputs\": [\n            \"serial_log.txt\", \n            \"syslog.txt\", \n            \"out\"\n          ]\n        }\n      }\n    ]\n  }\n]",
-      "[CLEANUP]/test-orchestration-inputs_tmp_4/task_requests.json"
+      "[CLEANUP]/test-orchestration-inputs_tmp_5/task_requests.json"
     ],
     "infra_step": true,
     "name": "isolate test orchestration inputs.write task_requests.json",
@@ -2898,7 +3010,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[CLEANUP]/test-orchestration-inputs_tmp_4/task_requests.json\": [\"[CLEANUP]/test_orchestration_inputs_tmp_5/task_requests.json\"], \"[START_DIR]/fuchsia/examplepath/perfcompare\": [\"[CLEANUP]/test_orchestration_inputs_tmp_5/perfcompare\"], \"[START_DIR]/fuchsia/out/default.zircon/host-linux-x64/minfs\": [\"[CLEANUP]/test_orchestration_inputs_tmp_5/minfs\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/covargs\": [\"[CLEANUP]/test_orchestration_inputs_tmp_5/covargs\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/symbolize\": [\"[CLEANUP]/test_orchestration_inputs_tmp_5/symbolize_tool\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/tefmocheck\": [\"[CLEANUP]/test_orchestration_inputs_tmp_5/tefmocheck\"], \"[START_DIR]/fuchsia/prebuilt/third_party/llvm-cov/linux_x64/llvm-cov\": [\"[CLEANUP]/test_orchestration_inputs_tmp_5/llvm_cov\"], \"[START_DIR]/fuchsia/prebuilt/third_party/llvm-profdata/linux_x64/llvm-profdata\": [\"[CLEANUP]/test_orchestration_inputs_tmp_5/llvm_profdata\"], \"[START_DIR]/fuchsia/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/test_orchestration_inputs_tmp_5/llvm-symbolizer\"]}"
+      "{\"[CLEANUP]/test-orchestration-inputs_tmp_5/task_requests.json\": [\"[CLEANUP]/test_orchestration_inputs_tmp_6/task_requests.json\"], \"[START_DIR]/fuchsia/examplepath/perfcompare\": [\"[CLEANUP]/test_orchestration_inputs_tmp_6/perfcompare\"], \"[START_DIR]/fuchsia/out/default.zircon/host-linux-x64/minfs\": [\"[CLEANUP]/test_orchestration_inputs_tmp_6/minfs\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/covargs\": [\"[CLEANUP]/test_orchestration_inputs_tmp_6/covargs\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/symbolize\": [\"[CLEANUP]/test_orchestration_inputs_tmp_6/symbolize_tool\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/tefmocheck\": [\"[CLEANUP]/test_orchestration_inputs_tmp_6/tefmocheck\"], \"[START_DIR]/fuchsia/prebuilt/third_party/llvm-cov/linux_x64/llvm-cov\": [\"[CLEANUP]/test_orchestration_inputs_tmp_6/llvm_cov\"], \"[START_DIR]/fuchsia/prebuilt/third_party/llvm-profdata/linux_x64/llvm-profdata\": [\"[CLEANUP]/test_orchestration_inputs_tmp_6/llvm_profdata\"], \"[START_DIR]/fuchsia/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/test_orchestration_inputs_tmp_6/llvm-symbolizer\"]}"
     ],
     "infra_step": true,
     "name": "isolate test orchestration inputs.create_links",
@@ -2918,7 +3030,7 @@
       "-dump-hash",
       "/path/to/tmp/",
       "-dirs",
-      "[CLEANUP]/test_orchestration_inputs_tmp_5:."
+      "[CLEANUP]/test_orchestration_inputs_tmp_6:."
     ],
     "infra_step": true,
     "name": "isolate test orchestration inputs.isolate",
@@ -3324,6 +3436,13 @@
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"x64\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/affectedtests\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"affectedtests\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"os\": \"linux\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"linux_x64/affectedtests\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"x64\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/artifactory\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"artifactory\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"os\": \"linux\", @@@",
@@ -3608,6 +3727,13 @@
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"zbi\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"os\": \"linux\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"path\": \"../default.zircon/host-linux-arm64/zbi\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"arm64\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/affectedtests\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"affectedtests\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"os\": \"linux\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"linux_arm64/affectedtests\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"arm64\", @@@",
@@ -3898,6 +4024,13 @@
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"x64\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/affectedtests\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"affectedtests\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"os\": \"mac\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"mac_x64/affectedtests\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"x64\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/artifactory\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"artifactory\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"os\": \"mac\", @@@",
@@ -4182,6 +4315,13 @@
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"zbi\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"os\": \"mac\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"path\": \"../default.zircon/host-mac-arm64/zbi\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"arm64\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/affectedtests\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"affectedtests\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"os\": \"mac\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"mac_arm64/affectedtests\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"arm64\", @@@",
@@ -4596,6 +4736,94 @@
   },
   {
     "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
+      "project",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-json-output",
+      "/path/to/tmp/json",
+      "third_party/example_repo"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
+    "name": "build without CL.jiri project",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"third_party/example_repo\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia/third_party/example_repo\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "diff-tree",
+      "--no-commit-id",
+      "--name-only",
+      "-r",
+      "HEAD",
+      "-z"
+    ],
+    "cwd": "[START_DIR]/fuchsia/third_party/example_repo",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
+    "name": "build without CL.git diff-tree",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@files@foo.cc@@@",
+      "@@@STEP_LOG_LINE@files@bar.cc@@@",
+      "@@@STEP_LOG_END@files@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[fuchsia::ninja]/resources/ninja_wrapper.py",
+      "--ninja_info_output",
+      "/path/to/tmp/json",
+      "--failure_output",
+      "/path/to/tmp/",
+      "--",
+      "[START_DIR]/fuchsia/prebuilt/third_party/ninja/linux_x64/ninja",
+      "-C",
+      "[START_DIR]/fuchsia/out/not-default",
+      "-t",
+      "graph"
+    ],
+    "name": "build without CL.generate ninja graph",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/affectedtests",
+      "--srcs",
+      "third_party/example_repo/foo.cc third_party/example_repo/bar.cc",
+      "--tests_json",
+      "[START_DIR]/fuchsia/out/not-default/tests.json",
+      "--graph",
+      "[CLEANUP]/tmp_tmp_7"
+    ],
+    "name": "build without CL.find affected tests",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@test1<br/>test2<br/>@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/fuchsia/out/not-default/linux_x64/size_checker",
       "--build-dir",
       "[START_DIR]/fuchsia/out/not-default",
@@ -4702,7 +4930,7 @@
       "/path/to/tmp/json",
       "copy",
       "[\n  {\n    \"label\": \"//path/to/test:test(//toolchain)\", \n    \"name\": \"test\", \n    \"os\": \"linux\", \n    \"path\": \"host_x64/path/to/test\"\n  }\n]",
-      "[CLEANUP]/isolate_tmp_6/tests.json"
+      "[CLEANUP]/isolate_tmp_8/tests.json"
     ],
     "infra_step": true,
     "name": "build without CL.shard Vim2.write test manifest",
@@ -4725,7 +4953,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[START_DIR]/fuchsia/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_6/bootserver_new\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_6/botanist\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/testrunner\": [\"[CLEANUP]/isolate_tmp_6/testrunner\"], \"[START_DIR]/fuchsia/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_6/llvm-symbolizer\"]}"
+      "{\"[START_DIR]/fuchsia/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_8/bootserver_new\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_8/botanist\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/testrunner\": [\"[CLEANUP]/isolate_tmp_8/testrunner\"], \"[START_DIR]/fuchsia/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_8/llvm-symbolizer\"]}"
     ],
     "infra_step": true,
     "name": "build without CL.shard Vim2.create tree of build artifacts",
@@ -4745,7 +4973,7 @@
       "-dump-hash",
       "/path/to/tmp/",
       "-dirs",
-      "[CLEANUP]/isolate_tmp_6:."
+      "[CLEANUP]/isolate_tmp_8:."
     ],
     "infra_step": true,
     "name": "build without CL.shard Vim2.isolate build artifacts",
@@ -4770,7 +4998,7 @@
       "/path/to/tmp/json",
       "copy",
       "[\n  {\n    \"name\": \"Vim2\", \n    \"priority\": \"200\", \n    \"service_account\": \"service_account\", \n    \"tags\": [\n      \"board:boards/x64.gni\", \n      \"build_type:debug\", \n      \"product:products/core.gni\", \n      \"role:tester\", \n      \"task_name:Vim2\", \n      \"test_environment_name:Khadas Vim2 Max-x64\"\n    ], \n    \"task_slices\": [\n      {\n        \"expiration_secs\": \"600\", \n        \"properties\": {\n          \"cipd_input\": {\n            \"packages\": [\n              {\n                \"package_name\": \"infra/tools/luci-auth/${platform}\", \n                \"path\": \".\", \n                \"version\": \"latest\"\n              }, \n              {\n                \"package_name\": \"fuchsia/infra/catalyst/${platform}\", \n                \"path\": \".\", \n                \"version\": \"git_revision:b8978f3d20507feb2b38f802a932cb1b59b31a28\"\n              }\n            ]\n          }, \n          \"command\": [\n            \"./luci-auth\", \n            \"context\", \n            \"--\", \n            \"./catalyst\", \n            \"-images\", \n            \"gs://fuchsia-infra-artifacts/builds/8945511751514863184_without_cl/images/images.json\", \n            \"-bootserver\", \n            \"./bootserver_new\", \n            \"-config\", \n            \"/etc/catalyst/config.json\", \n            \"./botanist\", \n            \"-level\", \n            \"trace\", \n            \"run\", \n            \"-images\", \n            \"gs://fuchsia-infra-artifacts/builds/8945511751514863184_without_cl/images/images.json\", \n            \"-timeout\", \n            \"1800s\", \n            \"-serial-log\", \n            \"serial_log.txt\", \n            \"-syslog\", \n            \"syslog.txt\", \n            \"-repo\", \n            \"http://$GCS_PROXY_HOST/fuchsia-infra-artifacts/builds/8945511751514863184_without_cl/packages/repository\", \n            \"-blobs\", \n            \"http://$GCS_PROXY_HOST/fuchsia-infra-artifacts/blobs\", \n            \"-config\", \n            \"/etc/botanist/config.json\", \n            \"./testrunner\", \n            \"-out-dir\", \n            \"out\", \n            \"tests.json\"\n          ], \n          \"containment\": {\n            \"containment_type\": \"NONE\", \n            \"limit_processes\": \"0\", \n            \"limit_total_committed_memory\": \"0\", \n            \"lower_priority\": false\n          }, \n          \"dimensions\": [\n            {\n              \"key\": \"device_type\", \n              \"value\": \"Khadas Vim2 Max\"\n            }, \n            {\n              \"key\": \"pool\", \n              \"value\": \"fuchsia.tests\"\n            }, \n            {\n              \"key\": \"serial\", \n              \"value\": \"1\"\n            }\n          ], \n          \"env\": [\n            {\n              \"key\": \"ASAN_SYMBOLIZER_PATH\", \n              \"value\": \"llvm-symbolizer\"\n            }, \n            {\n              \"key\": \"BOOTSERVER_PATH\", \n              \"value\": \"bootserver_new\"\n            }, \n            {\n              \"key\": \"BUILDBUCKET_ID\", \n              \"value\": \"8945511751514863184\"\n            }, \n            {\n              \"key\": \"BUILD_BOARD\", \n              \"value\": \"boards/x64.gni\"\n            }, \n            {\n              \"key\": \"BUILD_CREATE_TIME\", \n              \"value\": \"1337000009\"\n            }, \n            {\n              \"key\": \"BUILD_PRODUCT\", \n              \"value\": \"products/core.gni\"\n            }, \n            {\n              \"key\": \"BUILD_TARGET\", \n              \"value\": \"x64\"\n            }, \n            {\n              \"key\": \"BUILD_TYPE\", \n              \"value\": \"debug\"\n            }, \n            {\n              \"key\": \"CATALYST_ZIRCONA_PATH\", \n              \"value\": \"gs://fuchsia-infra-artifacts/builds/8945511751514863184_without_cl/images/zedboot.zbi\"\n            }, \n            {\n              \"key\": \"FUCHSIA_DEVICE_TYPE\", \n              \"value\": \"Khadas Vim2 Max\"\n            }, \n            {\n              \"key\": \"FUCHSIA_TEST_OUTDIR\", \n              \"value\": \"${ISOLATED_OUTDIR}\"\n            }, \n            {\n              \"key\": \"IMAGE_MANIFEST_PATH\", \n              \"value\": \"gs://fuchsia-infra-artifacts/builds/8945511751514863184_without_cl/images/images.json\"\n            }, \n            {\n              \"key\": \"INPUT_COMMIT_HOST\", \n              \"value\": \"fuchsia.googlesource.com\"\n            }, \n            {\n              \"key\": \"INPUT_COMMIT_PROJECT\", \n              \"value\": \"third_party/example_repo\"\n            }, \n            {\n              \"key\": \"INPUT_COMMIT_REF\", \n              \"value\": \"refs/heads/master\"\n            }, \n            {\n              \"key\": \"LSAN_SYMBOLIZER_PATH\", \n              \"value\": \"llvm-symbolizer\"\n            }, \n            {\n              \"key\": \"UBSAN_SYMBOLIZER_PATH\", \n              \"value\": \"llvm-symbolizer\"\n            }\n          ], \n          \"env_prefixes\": [], \n          \"execution_timeout_secs\": \"1800\", \n          \"grace_period_secs\": \"30\", \n          \"idempotent\": false, \n          \"inputs_ref\": {\n            \"isolated\": \"[dummy hash]\", \n            \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \n            \"namespace\": \"default-gzip\"\n          }, \n          \"io_timeout_secs\": \"300\", \n          \"outputs\": [\n            \"serial_log.txt\", \n            \"syslog.txt\", \n            \"out\"\n          ]\n        }\n      }\n    ]\n  }\n]",
-      "[CLEANUP]/test-orchestration-inputs_tmp_7/task_requests.json"
+      "[CLEANUP]/test-orchestration-inputs_tmp_9/task_requests.json"
     ],
     "infra_step": true,
     "name": "build without CL.isolate test orchestration inputs.write task_requests.json",
@@ -4960,7 +5188,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[CLEANUP]/test-orchestration-inputs_tmp_7/task_requests.json\": [\"[CLEANUP]/test_orchestration_inputs_tmp_8/task_requests.json\"], \"[START_DIR]/fuchsia/examplepath/perfcompare\": [\"[CLEANUP]/test_orchestration_inputs_tmp_8/perfcompare\"], \"[START_DIR]/fuchsia/out/default.zircon/host-linux-x64/minfs\": [\"[CLEANUP]/test_orchestration_inputs_tmp_8/minfs\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/covargs\": [\"[CLEANUP]/test_orchestration_inputs_tmp_8/covargs\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/symbolize\": [\"[CLEANUP]/test_orchestration_inputs_tmp_8/symbolize_tool\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/tefmocheck\": [\"[CLEANUP]/test_orchestration_inputs_tmp_8/tefmocheck\"], \"[START_DIR]/fuchsia/prebuilt/third_party/llvm-cov/linux_x64/llvm-cov\": [\"[CLEANUP]/test_orchestration_inputs_tmp_8/llvm_cov\"], \"[START_DIR]/fuchsia/prebuilt/third_party/llvm-profdata/linux_x64/llvm-profdata\": [\"[CLEANUP]/test_orchestration_inputs_tmp_8/llvm_profdata\"], \"[START_DIR]/fuchsia/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/test_orchestration_inputs_tmp_8/llvm-symbolizer\"]}"
+      "{\"[CLEANUP]/test-orchestration-inputs_tmp_9/task_requests.json\": [\"[CLEANUP]/test_orchestration_inputs_tmp_10/task_requests.json\"], \"[START_DIR]/fuchsia/examplepath/perfcompare\": [\"[CLEANUP]/test_orchestration_inputs_tmp_10/perfcompare\"], \"[START_DIR]/fuchsia/out/default.zircon/host-linux-x64/minfs\": [\"[CLEANUP]/test_orchestration_inputs_tmp_10/minfs\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/covargs\": [\"[CLEANUP]/test_orchestration_inputs_tmp_10/covargs\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/symbolize\": [\"[CLEANUP]/test_orchestration_inputs_tmp_10/symbolize_tool\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/tefmocheck\": [\"[CLEANUP]/test_orchestration_inputs_tmp_10/tefmocheck\"], \"[START_DIR]/fuchsia/prebuilt/third_party/llvm-cov/linux_x64/llvm-cov\": [\"[CLEANUP]/test_orchestration_inputs_tmp_10/llvm_cov\"], \"[START_DIR]/fuchsia/prebuilt/third_party/llvm-profdata/linux_x64/llvm-profdata\": [\"[CLEANUP]/test_orchestration_inputs_tmp_10/llvm_profdata\"], \"[START_DIR]/fuchsia/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/test_orchestration_inputs_tmp_10/llvm-symbolizer\"]}"
     ],
     "infra_step": true,
     "name": "build without CL.isolate test orchestration inputs.create_links",
@@ -4980,7 +5208,7 @@
       "-dump-hash",
       "/path/to/tmp/",
       "-dirs",
-      "[CLEANUP]/test_orchestration_inputs_tmp_8:."
+      "[CLEANUP]/test_orchestration_inputs_tmp_10:."
     ],
     "infra_step": true,
     "name": "build without CL.isolate test orchestration inputs.isolate",

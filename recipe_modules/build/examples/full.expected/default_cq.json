@@ -386,6 +386,13 @@
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"x64\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/affectedtests\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"affectedtests\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"os\": \"linux\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"linux_x64/affectedtests\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"x64\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/artifactory\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"artifactory\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"os\": \"linux\", @@@",
@@ -670,6 +677,13 @@
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"zbi\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"os\": \"linux\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"path\": \"../default.zircon/host-linux-arm64/zbi\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"arm64\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/affectedtests\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"affectedtests\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"os\": \"linux\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"linux_arm64/affectedtests\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"arm64\", @@@",
@@ -960,6 +974,13 @@
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"x64\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/affectedtests\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"affectedtests\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"os\": \"mac\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"mac_x64/affectedtests\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"x64\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/artifactory\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"artifactory\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"os\": \"mac\", @@@",
@@ -1244,6 +1265,13 @@
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"zbi\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"os\": \"mac\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"path\": \"../default.zircon/host-mac-arm64/zbi\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"arm64\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/affectedtests\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"affectedtests\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"os\": \"mac\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"mac_arm64/affectedtests\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"arm64\", @@@",
@@ -1818,6 +1846,139 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "install fuchsia/tools/jiri"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version"
+    ],
+    "infra_step": true,
+    "name": "install fuchsia/tools/jiri.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version",
+      "-ensure-file",
+      "fuchsia/tools/jiri/${platform} pinned-jiri-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "install fuchsia/tools/jiri.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-pinned-jiri-vers\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/jiri/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
+      "project",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-json-output",
+      "/path/to/tmp/json",
+      "fuchsia"
+    ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
+    "name": "jiri project",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "diff-tree",
+      "--no-commit-id",
+      "--name-only",
+      "-r",
+      "HEAD",
+      "-z"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
+    "name": "git diff-tree",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@files@foo.cc@@@",
+      "@@@STEP_LOG_LINE@files@bar.cc@@@",
+      "@@@STEP_LOG_END@files@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[fuchsia::ninja]/resources/ninja_wrapper.py",
+      "--ninja_info_output",
+      "/path/to/tmp/json",
+      "--failure_output",
+      "/path/to/tmp/",
+      "--",
+      "[START_DIR]/prebuilt/third_party/ninja/linux_x64/ninja",
+      "-C",
+      "[START_DIR]/out/not-default",
+      "-t",
+      "graph"
+    ],
+    "name": "generate ninja graph"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/not-default/linux_x64/affectedtests",
+      "--srcs",
+      "fuchsia/foo.cc fuchsia/bar.cc",
+      "--tests_json",
+      "[START_DIR]/out/not-default/tests.json",
+      "--graph",
+      "[CLEANUP]/tmp_tmp_1"
+    ],
+    "name": "find affected tests",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@test1<br/>test2<br/>@@@"
+    ]
+  },
+  {
     "cmd": [
       "python",
       "-u",
@@ -2009,6 +2170,13 @@
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"zbi\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"os\": \"linux\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"path\": \"../default.zircon/host-linux-x64/zbi\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"x64\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/affectedtests\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"affectedtests\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"os\": \"linux\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"linux_x64/affectedtests\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"x64\", @@@",
@@ -2299,6 +2467,13 @@
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"arm64\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/affectedtests\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"affectedtests\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"os\": \"linux\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"linux_arm64/affectedtests\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"arm64\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/artifactory\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"artifactory\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"os\": \"linux\", @@@",
@@ -2586,6 +2761,13 @@
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"x64\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/affectedtests\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"affectedtests\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"os\": \"mac\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"mac_x64/affectedtests\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"x64\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/artifactory\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"artifactory\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"os\": \"mac\", @@@",
@@ -2870,6 +3052,13 @@
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"zbi\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"os\": \"mac\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"path\": \"../default.zircon/host-mac-arm64/zbi\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"arm64\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/affectedtests\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"affectedtests\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"os\": \"mac\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"mac_arm64/affectedtests\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"arm64\", @@@",

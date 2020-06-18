@@ -89,7 +89,7 @@ class _FuchsiaBuildResults(object):
       product: The product for this build.
       target: The target CPU architecture for this build.
       variants: The variants for this build.
-      zircon_build_dir: The directory where Zircon build artifacts may be found.
+      gn_results: GN gen step results
     """
 
     _api = attr.ib()
@@ -101,7 +101,7 @@ class _FuchsiaBuildResults(object):
     zircon_build_dir = attr.ib()
     board = attr.ib()
     product = attr.ib()
-    _gn_results = attr.ib()
+    gn_results = attr.ib()
     images = attr.ib(factory=dict)
     archives = attr.ib(factory=dict)
     _filesystem_sizes = attr.ib(init=False, default=None)
@@ -111,6 +111,7 @@ class _FuchsiaBuildResults(object):
     private_key = attr.ib(init=False)
     zbi = attr.ib(init=False)
     _generated_sources = attr.ib(init=False, default=None)
+    affected_tests = None
 
     def __attrs_post_init__(self):
         self.authorized_key = self.checkout_root.join(CHECKOUT_AUTHORIZED_KEY)
@@ -151,7 +152,7 @@ class _FuchsiaBuildResults(object):
         """The paths to the generated source files relative to the checkout root."""
         if not self._generated_sources:
             self._generated_sources = []
-            for path in self._gn_results.all_generated_sources:
+            for path in self.gn_results.all_generated_sources:
                 abspath = self._api.path.abs_to_path(
                     self._api.path.realpath(
                         self.fuchsia_build_dir.join(path.lstrip("/"))
@@ -166,7 +167,7 @@ class _FuchsiaBuildResults(object):
 
     def tool(self, name, cpu="x64", os=None):
         """The path to a tool of the given name and cpu."""
-        return self._gn_results.tool(name, cpu, os)
+        return self.gn_results.tool(name, cpu, os)
 
     def check_filesystem_sizes(self):
         """Checks that filesystem sizes are less than the maximum allowed.
@@ -200,6 +201,66 @@ class _FuchsiaBuildResults(object):
                         error_messages.append(error_message)
             if error_messages:
                 raise self._api.step.StepFailure(". ".join(error_messages))
+
+    def calculate_affected_tests(self, bb_input):
+        if not bb_input.gerrit_changes:
+            # No change in context, can't do affected tests analysis.
+            # This analysis is intended for CQ. On CI runs we won't have a current
+            # change to analyze and this is expected.
+            return
+
+        project = bb_input.gerrit_changes[0].project
+        with self._api.context(cwd=self.checkout_root):
+            test_data = [
+                {
+                    "name": project,
+                    "path": self._api.path.abspath(self.checkout_root)
+                    if project == "project"
+                    else self._api.path.abspath(self.checkout_root.join(project)),
+                }
+            ]
+            repo_path = self._api.jiri.project(
+                projects=[project], test_data=test_data
+            ).json.output[0]["path"]
+            with self._api.context(cwd=self._api.path.abs_to_path(repo_path)):
+                changed_files = self._api.git.get_changed_files(
+                    test_data=["foo.cc", "bar.cc"],
+                )
+            # Rebase paths to be relative to the checkout root
+            changed_files = [
+                self._api.path.relpath(
+                    self._api.path.join(repo_path, changed), self.checkout_root
+                )
+                for changed in changed_files
+            ]
+
+        graph_file = self._api.path.mkstemp()
+        ninja_graph_result = self._api.ninja(
+            build_dir=self.fuchsia_build_dir,
+            step_name="generate ninja graph",
+            tool="graph",
+            stdout=self._api.raw_io.output_text(name="ninja_graph", leak_to=graph_file),
+        )
+
+        result = self._api.step(
+            "find affected tests",
+            [
+                self.tool("affectedtests"),
+                "--srcs",
+                " ".join(changed_files),
+                "--tests_json",
+                self.gn_results.test_manifest_filename,
+                "--graph",
+                graph_file,
+            ],
+            stdout=self._api.raw_io.output("affected_tests"),
+            step_test_data=lambda: self._api.raw_io.test_api.stream_output(
+                "test1\ntest2\n"
+            ),
+        )
+
+        result.presentation.step_text = result.stdout
+        self.affected_tests = result.stdout
 
     def upload_results(self, gcs_bucket, is_release_version=False, namespace=None):
         """Uploads artifacts from the build to Google Cloud Storage.
@@ -323,10 +384,15 @@ class _GNResults(object):
         if not self._test_manifest:
             self._test_manifest = self._api.json.read(
                 "read test spec manifest",
-                self.fuchsia_build_dir.join(TESTS_JSON),
+                self.test_manifest_filename,
                 step_test_data=self._api.build.test_api.mock_test_spec_manifest,
             ).json.output
         return self._test_manifest
+
+    @property
+    def test_manifest_filename(self):
+        """Returns the filename of the test manifest generated by GN."""
+        return self.fuchsia_build_dir.join(TESTS_JSON)
 
     @property
     def all_generated_sources(self):

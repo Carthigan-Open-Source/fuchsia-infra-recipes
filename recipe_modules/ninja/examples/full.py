@@ -6,6 +6,7 @@ DEPS = [
     "fuchsia/ninja",
     "fuchsia/status_check",
     "recipe_engine/path",
+    "recipe_engine/raw_io",
 ]
 
 
@@ -18,6 +19,8 @@ def RunSteps(api):
         build_file=api.path["start_dir"].join("build.ninja"),
         fail_threshold=2,
         verbose=True,
+        tool="deps",
+        stdout=api.raw_io.output_text(),
     )
 
 

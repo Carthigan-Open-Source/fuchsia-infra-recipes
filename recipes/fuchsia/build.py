@@ -199,6 +199,9 @@ def run_build_steps(
         gcs_bucket=spec.gcs_bucket,
     )
 
+    if spec.build.run_tests:
+        build.calculate_affected_tests(bb_input)
+
     check_sizes_result = api.step(
         "check sizes",
         [

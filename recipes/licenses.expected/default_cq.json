@@ -263,6 +263,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"topaz\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"path\": \"path/to/topaz\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"topaz\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/topaz\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",

@@ -19,18 +19,21 @@ class NinjaApi(recipe_api.RecipeApi):
     def __call__(
         self,
         build_dir,
-        targets,
+        tool=None,
+        targets=[],
         step_name="ninja",
         job_count=None,
         build_file=None,
         fail_threshold=None,
         verbose=False,
+        **kwargs
     ):
         """Runs Ninja.
 
         Args:
           build_dir (Path): CD into this directory before executing.
           job_count (int): No. parallel jobs (Ninja default is to guess from available CPUs).
+          tool (string): Ninja tool to run, e.g. "graph".
           targets (List(string)): List of targets to build.
           build_file (Path): Ninja build file (default=build.ninja)
           fail_threshold (int): Keep going until this many jobs fail (Ninja default of 1).
@@ -57,6 +60,8 @@ class NinjaApi(recipe_api.RecipeApi):
             ninja_command.extend(["-k", fail_threshold])
         if verbose:
             ninja_command.append("-v")
+        if tool:
+            ninja_command.extend(["-t", tool])
 
         # Sort the targets for a deterministic ordering. This will ease reviews,
         # as a re-ordering of build logic will yield the same ninja invocation.
@@ -94,6 +99,7 @@ class NinjaApi(recipe_api.RecipeApi):
             script=self.resource("ninja_wrapper.py"),
             args=ninja_wrapper_args,
             step_test_data=step_test_data,
+            **kwargs
         )
 
     def set_path(self, path):

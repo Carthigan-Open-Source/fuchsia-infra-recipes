@@ -216,6 +216,7 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
             "zbi",
         ]
         built_tools = [
+            "affectedtests",
             "artifactory",
             "bootserver_new",
             "botanist",

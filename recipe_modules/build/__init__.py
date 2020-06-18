@@ -4,8 +4,11 @@
 
 DEPS = [
     "fuchsia/bqupload",
+    "fuchsia/git",
     "fuchsia/gn",
     "fuchsia/goma",
+    "fuchsia/gsutil",
+    "fuchsia/jiri",
     "fuchsia/macos_sdk",
     "fuchsia/ninja",
     "fuchsia/status_check",

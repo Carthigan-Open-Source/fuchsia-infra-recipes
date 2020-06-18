@@ -170,6 +170,8 @@ def RunSteps(
     gn_results.filtered_compdb(["third_party"])
     gn_results.zbi_tests  # pylint: disable=pointless-statement
 
+    build.calculate_affected_tests(api.buildbucket.build.input)
+
     api.build.ninja(
         gn_results=gn_results, build_generated_sources=True, build_zbi_tests=True,
     )
@@ -180,6 +182,7 @@ def RunSteps(
     build.build_type
     build.secret_specs
     build.generated_sources
+    build.affected_tests
     # pylint: enable=pointless-statement
 
     # This might raise a step failure if the size > limit.
