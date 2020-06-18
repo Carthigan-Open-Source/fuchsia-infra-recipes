@@ -15,6 +15,8 @@ DEPS = [
 def RunSteps(api):
     api.goma.ensure()
     api.goma.ensure(canary=True)
+    api.goma.set_path(api.goma.goma_dir)
+
     api.step(
         "gn",
         [
