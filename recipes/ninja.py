@@ -18,7 +18,6 @@ DEPS = [
     "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/raw_io",
-    "recipe_engine/source_manifest",
     "recipe_engine/step",
 ]
 
@@ -69,7 +68,6 @@ def RunSteps(api):
     api.file.write_text(
         "source manifest", src_dir.join("source_manifest.json"), json_manifest
     )
-    api.source_manifest.set_json_manifest("checkout", json_manifest)
 
     build_dir = api.path["start_dir"].join("ninja_build_dir")
     api.file.ensure_directory("create build dir", build_dir)

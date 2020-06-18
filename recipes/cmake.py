@@ -20,7 +20,6 @@ DEPS = [
     "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/raw_io",
-    "recipe_engine/source_manifest",
     "recipe_engine/step",
 ]
 
@@ -77,7 +76,6 @@ def RunSteps(api):
     api.file.write_text(
         "source manifest", pkg_dir.join("source_manifest.json"), json_manifest
     )
-    api.source_manifest.set_json_manifest("checkout", json_manifest)
 
     with api.macos_sdk(), api.context(cwd=build_dir):
         options = [

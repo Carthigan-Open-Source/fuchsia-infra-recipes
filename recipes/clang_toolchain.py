@@ -29,7 +29,6 @@ DEPS = [
     "recipe_engine/raw_io",
     "recipe_engine/runtime",
     "recipe_engine/scheduler",
-    "recipe_engine/source_manifest",
     "recipe_engine/step",
 ]
 
@@ -263,7 +262,6 @@ def RunSteps(api, repository, revision, platform):
         api.file.write_text(
             "source manifest", pkg_dir.join("source_manifest.json"), json_manifest
         )
-        api.source_manifest.set_json_manifest("checkout", json_manifest)
 
         # build clang+llvm
         build_dir = staging_dir.join("llvm_build_dir")
