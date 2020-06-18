@@ -161,10 +161,13 @@ class GomaApi(recipe_api.RecipeApi):
         if not self._goma_log_dir:
           return # pragma: no cover
         compiler_proxy_warning_log_path = self._goma_log_dir.join('compiler_proxy.WARNING')
-        self.m.file.read_text(
-            'read goma_client warning log',
-            compiler_proxy_warning_log_path,
-            test_data='test log')
+        try:
+            self.m.file.read_text(
+                'read goma_client warning log',
+                compiler_proxy_warning_log_path,
+                test_data='test log')
+        except self.m.step.InfraFailure: # pragma: no cover
+            pass # pragma: no cover
 
     def start(self, env=None, **kwargs):
         """Start goma compiler_proxy.
