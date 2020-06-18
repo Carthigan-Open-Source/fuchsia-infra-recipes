@@ -419,21 +419,17 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
                 verbose=True,
             )
 
-        # Sometimes collect doesn't respond with all the requested task ids.
-        # We ignore those tasks for this step, but make sure to run this method
-        # again, hoping collect will give us data on them the next time around.
-        # (This also makes testing this module much easier.)
-        num_missed_by_collect = len(task_ids) - len(results)
-
-        incomplete_tasks = []
+        # 'collect' takes a list of task IDs and returns a list specifying
+        # whether each task has completed or is still running.  However,
+        # sometimes the list it returns misses tasks that haven't
+        # completed.  That makes no difference here because we only look at
+        # the completed tasks.
         complete_tasks = []
         for result in results:
             task = self._tasks_by_id[result.id]
             if self._is_complete(result):
                 task.attempts[-1].result = result
                 complete_tasks.append(task)
-            else:
-                incomplete_tasks.append(task)
 
         passed_tasks = []
         failed_tasks = []
@@ -473,6 +469,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
                         task.present_status(list_step, task.attempts[-1])
                 summary.append(summary_entry(list_name, task_list))
 
+        incomplete_tasks = [task for task in tasks if task.in_progress]
         if incomplete_tasks and present:
             with self.m.step.nest("incomplete tasks") as list_step_presentation:
                 for task in incomplete_tasks:
@@ -497,7 +494,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
         if present:
             summary_presentation.step_summary_text = ", ".join(summary)
 
-        return len(to_be_relaunched) + len(incomplete_tasks) + num_missed_by_collect
+        return len(to_be_relaunched) + len(incomplete_tasks)
 
     def run_tasks(
         self,

@@ -162,7 +162,7 @@
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_SUMMARY_TEXT@something failed@@@",
       "@@@STEP_LOG_LINE@exception@Traceback (most recent call last):@@@",
-      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/api.py\", line 445, in _launch_and_collect@@@",
+      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/api.py\", line 441, in _launch_and_collect@@@",
       "@@@STEP_LOG_LINE@exception@    task.process_result(task.attempts[-1])@@@",
       "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/api.py\", line 133, in process_result@@@",
       "@@@STEP_LOG_LINE@exception@    return self._task.process_result(attempt)@@@",
