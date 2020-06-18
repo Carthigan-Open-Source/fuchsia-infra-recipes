@@ -166,8 +166,8 @@ class GomaApi(recipe_api.RecipeApi):
                 'read goma_client warning log',
                 compiler_proxy_warning_log_path,
                 test_data='test log')
-        except self.m.step.InfraFailure: # pragma: no cover
-            pass # pragma: no cover
+        except self.m.step.StepFailure: # pragma: no cover
+            pass
 
     def start(self, env=None, **kwargs):
         """Start goma compiler_proxy.
