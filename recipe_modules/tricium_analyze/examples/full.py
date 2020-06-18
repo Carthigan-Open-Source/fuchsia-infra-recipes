@@ -33,6 +33,8 @@ def RunSteps(api, suggest_fx):
     )
 
     api.tricium_analyze.checkout = checkout
+    # arbitrary value, any path will work.
+    api.tricium_analyze.black = api.path["start_dir"].join("black")
 
     exts = [
         "cml",
@@ -150,6 +152,16 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (api.test("no_analysis") + try_build)
+
+    yield (
+        api.test("black")
+        + try_build
+        + api.properties(**{"analyses": ["Black"]})
+        + api.step_data(
+            "analyze [START_DIR]/path/to/file.py.check file formatting",
+            stdout=api.raw_io.output("path/to/file.py"),
+        )
+    )
 
     yield (
         api.test("clang_tidy")

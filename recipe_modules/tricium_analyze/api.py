@@ -33,7 +33,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             ".gn": [self._GNFormat],
             ".gni": [self._GNFormat],
             ".go": [self._GoFmt, self._GoVet],
-            ".py": [self._Yapf],
+            ".py": [self._Black, self._Yapf],
             ".rs": [self._RustFmt],
             ".star": [self._Yapf],
             ".ts": [self._ClangFormat],
@@ -45,6 +45,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         self.__gn_results = None
 
         # The paths to these tools may be set directly by the recipe.
+        self.black = None
         self.go = None
         self.gofmt = None
         self.yapf = None
@@ -113,6 +114,11 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                     filename,
                 )
         self.m.git("reset", "--hard", "HEAD", name="reset")
+
+    def _Black(self, filename):
+        self.m.step("black", [self.black, filename])
+        self._analyses_run.append("Black")
+        self._diff_format("Black", filename, cmd_format="black %s")
 
     def _FidlFormat(self, filename):
         assert self.checkout

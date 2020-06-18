@@ -79,6 +79,7 @@ def RunSteps(api, manifest, remote, cipd_packages):
                 )
                 # Only these tools are being downloaded from CIPD, so directly set the
                 # paths if cipd_packages is defined.
+                api.tricium_analyze.black = cipd_dir.join("black")
                 api.tricium_analyze.go = cipd_dir.join("go", platform, "bin", "go")
                 api.tricium_analyze.gofmt = cipd_dir.join(
                     "go", platform, "bin", "gofmt"
