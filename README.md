@@ -52,8 +52,8 @@ failed if the command fails.
 
 Here's an example:
 
-```
-api.step('list temporary files', ['ls', '/tmp'])
+```py
+api.step("list temporary files", ["ls", "/tmp"])
 ```
 
 This will execute the command `ls /tmp` on the machine where the recipe is
@@ -92,13 +92,17 @@ to the recipe, as well as mock results for individual steps.
 Here's an example test case for a recipe that accepts input properties
 "manifest", "remote", "target", and "tests":
 
-```
-yield api.test('failed_tests') + api.properties(
-    manifest='fuchsia',
-    remote='https://fuchsia.googlesource.com/manifest',
-    target='x64',
-    tests='tests.json',
-) + api.step_data('run tests', retcode=1)
+```py
+yield (
+    api.test("failed_tests")
+    + api.properties(
+        manifest="fuchsia",
+        remote="https://fuchsia.googlesource.com/manifest",
+        target="x64",
+        tests="tests.json",
+    )
+    + api.step_data("run tests", retcode=1)
+)
 ```
 
 In this example:
@@ -115,7 +119,7 @@ In this example:
 To run the unit tests and generate the "expected" data, run the following
 command from the root of this repo:
 
-```
+```sh
 python recipes.py test train
 
 # Optionally specify a configuration file with --package
@@ -133,14 +137,14 @@ any breaking changes.
 
 To just run the tests without updating the expectation files:
 
-```
+```sh
 python recipes.py test run --filter [recipe_name]
 ```
 
 To debug a single test, you can do this, which limits the test run to a single
 test and runs it in pdb:
 
-```
+```sh
 python recipes.py debug [recipe_name] [test_name]
 ```
 
@@ -153,35 +157,35 @@ test case.
 
 For example, let's say you're adding a feature to a simple recipe:
 
-```
+```py
 PROPERTIES = {
-  'word': Property(kind=str, default=None),
+    "word": Property(kind=str, default=None),
 }
 
 def RunSteps(api, word):
-  api.step('say the word', ['echo', word])
+    api.step("say the word", ["echo", word])
 
 def GenTests(api):
-  yield api.test('hello', word='hello')
+    yield api.test("hello", word="hello")
 ```
 
 And let's say you want to add a feature where it refuses to say "goodbye". So
 you change it to look like this:
 
-```
+```py
 def RunSteps(api, word):
-  if word == 'goodbye':
-    word = 'farewell'
-  api.step('say the word', ['echo', word])
+    if word == "goodbye":
+        word = "farewell"
+    api.step("say the word", ["echo", word])
 ```
 
 To make sure everything works as expected, you should add a new test case for
 your new conditional:
 
-```
+```py
 def GenTests(api):
-  yield api.test('hello', word='hello')
-  yield api.test('no_goodbye', word='goodbye')
+    yield api.test("hello", word="hello")
+    yield api.test("no_goodbye", word="goodbye")
 ```
 
 There will now be two generated files when you run `test train`: one called
@@ -250,8 +254,8 @@ auto-formatting on save:
     "python.formatting.provider": "black",
     "python.formatting.blackPath": "<absolute path to the black executable>",
     "[python]": {
-      "editor.formatOnSave": true,
-      "editor.rulers": [88], // Black enforces a line length of 88 characters.
+        "editor.formatOnSave": true,
+        "editor.rulers": [88], // Black enforces a line length of 88 characters.
     },
     ...
 }
