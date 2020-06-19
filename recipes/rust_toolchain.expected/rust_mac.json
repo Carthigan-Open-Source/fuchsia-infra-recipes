@@ -558,6 +558,8 @@
   {
     "cmd": [
       "xcrun",
+      "--sdk",
+      "macosx",
       "--show-sdk-path"
     ],
     "name": "xcrun",

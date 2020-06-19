@@ -725,6 +725,8 @@
   {
     "cmd": [
       "xcrun",
+      "--sdk",
+      "macosx",
       "--show-sdk-path"
     ],
     "cwd": "[START_DIR]/dart/sdk",

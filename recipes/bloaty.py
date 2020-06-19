@@ -45,7 +45,7 @@ def platform_sysroot(api, cipd_dir, platform):
         # TODO(IN-148): Eventually use our own hermetic sysroot as for Linux.
         step_result = api.step(
             "xcrun",
-            ["xcrun", "--show-sdk-path"],
+            ["xcrun", "--sdk", "macosx", "--show-sdk-path"],
             stdout=api.raw_io.output(name="sdk-path", add_output_log=True),
             step_test_data=lambda: api.raw_io.test_api.stream_output(
                 "/some/xcode/path"
