@@ -475,94 +475,40 @@
   },
   {
     "cmd": [
-      "vpython",
+      "python",
       "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
+      "RECIPE[fuchsia::goma_client].resources/patch_script.py",
+      "--file",
       "[START_DIR]/goma/client/client/goma_ctl.py",
-      "/path/to/tmp/"
+      "--backend",
+      "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
+      "--ipc_socket",
+      "goma_fuchsia.ipc",
+      "--port",
+      "8089"
     ],
-    "infra_step": true,
-    "name": "build goma-client.read goma_ctl.py",
+    "name": "build goma-client.rewrite goma_ctl.py ",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@goma_ctl.py@@@@",
-      "@@@STEP_LOG_LINE@goma_ctl.py@('COMPILER_PROXY_SOCKET_NAME', 'goma.ipc'),@@@",
-      "@@@STEP_LOG_LINE@goma_ctl.py@('COMPILER_PROXY_PORT', '8088'),@@@",
-      "@@@STEP_LOG_LINE@goma_ctl.py@ports.append(os.environ.get('GOMA_COMPILER_PROXY_PORT', '8088'))@@@",
-      "@@@STEP_LOG_LINE@goma_ctl.py@flags.update({'GOMA_SERVER_HOST': 'clients5.google.com'})@@@",
-      "@@@STEP_LOG_END@goma_ctl.py@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [
-      "vpython",
+      "python",
       "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "\n('COMPILER_PROXY_SOCKET_NAME', 'goma_fuchsia.ipc'),\n('COMPILER_PROXY_PORT', '8089'),\nports.append(os.environ.get('GOMA_COMPILER_PROXY_PORT', '8089'))\nflags.update({'GOMA_SERVER_HOST': 'rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog'})\n",
-      "[START_DIR]/goma/client/client/goma_ctl.py"
-    ],
-    "infra_step": true,
-    "name": "build goma-client.write goma_ctl.py",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@goma_ctl.py@@@@",
-      "@@@STEP_LOG_LINE@goma_ctl.py@('COMPILER_PROXY_SOCKET_NAME', 'goma_fuchsia.ipc'),@@@",
-      "@@@STEP_LOG_LINE@goma_ctl.py@('COMPILER_PROXY_PORT', '8089'),@@@",
-      "@@@STEP_LOG_LINE@goma_ctl.py@ports.append(os.environ.get('GOMA_COMPILER_PROXY_PORT', '8089'))@@@",
-      "@@@STEP_LOG_LINE@goma_ctl.py@flags.update({'GOMA_SERVER_HOST': 'rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog'})@@@",
-      "@@@STEP_LOG_END@goma_ctl.py@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
+      "RECIPE[fuchsia::goma_client].resources/patch_script.py",
+      "--file",
       "[START_DIR]/goma/client/client/goma_auth.py",
-      "/path/to/tmp/"
+      "--backend",
+      "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
+      "--ipc_socket",
+      "goma_fuchsia.ipc",
+      "--port",
+      "8089"
     ],
-    "infra_step": true,
-    "name": "build goma-client.read goma_auth.py",
+    "name": "build goma-client.rewrite goma_auth.py ",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@goma_auth.py@@@@",
-      "@@@STEP_LOG_LINE@goma_auth.py@('COMPILER_PROXY_SOCKET_NAME', 'goma.ipc'),@@@",
-      "@@@STEP_LOG_LINE@goma_auth.py@('COMPILER_PROXY_PORT', '8088'),@@@",
-      "@@@STEP_LOG_LINE@goma_auth.py@ports.append(os.environ.get('GOMA_COMPILER_PROXY_PORT', '8088'))@@@",
-      "@@@STEP_LOG_LINE@goma_auth.py@flags.update({'GOMA_SERVER_HOST': 'clients5.google.com'})@@@",
-      "@@@STEP_LOG_END@goma_auth.py@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "\n('COMPILER_PROXY_SOCKET_NAME', 'goma_fuchsia.ipc'),\n('COMPILER_PROXY_PORT', '8089'),\nports.append(os.environ.get('GOMA_COMPILER_PROXY_PORT', '8089'))\nflags.update({'GOMA_SERVER_HOST': 'rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog'})\n",
-      "[START_DIR]/goma/client/client/goma_auth.py"
-    ],
-    "infra_step": true,
-    "name": "build goma-client.write goma_auth.py",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@goma_auth.py@@@@",
-      "@@@STEP_LOG_LINE@goma_auth.py@('COMPILER_PROXY_SOCKET_NAME', 'goma_fuchsia.ipc'),@@@",
-      "@@@STEP_LOG_LINE@goma_auth.py@('COMPILER_PROXY_PORT', '8089'),@@@",
-      "@@@STEP_LOG_LINE@goma_auth.py@ports.append(os.environ.get('GOMA_COMPILER_PROXY_PORT', '8089'))@@@",
-      "@@@STEP_LOG_LINE@goma_auth.py@flags.update({'GOMA_SERVER_HOST': 'rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog'})@@@",
-      "@@@STEP_LOG_END@goma_auth.py@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {

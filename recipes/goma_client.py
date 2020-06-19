@@ -43,9 +43,6 @@ GN_CIPD_PATH = "gn/gn/${platform}"
 GN_CIPD_REVISION = "git_revision:222ae505623476f08fd5db3544d7a9e6a0b50472"
 NINJA_CIPD_PATH = "infra/ninja/${platform}"
 NINJA_CIPD_REVISION = "version:1.9.0"
-DEFAULT_GOMA_BACKEND = "clients5.google.com"
-DEFAULT_GOMA_PORT = "8088"
-DEFAULT_GOMA_IPC = "goma.ipc"
 DEFAULT_FUCHSIA_GOMA_BACKEND = "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog"
 DEFAULT_FUCHSIA_GOMA_PORT = "8089"
 DEFAULT_FUCHSIA_GOMA_IPC = "goma_fuchsia.ipc"
@@ -62,18 +59,20 @@ def patch_scripts(api, goma_src_path, py_script):
     # goma_ctl.py has ipc and port number hard coded.
     # rewrite it with Fuchsia spec values.
     input_py = goma_src_path.join("client", py_script)
-    infile = api.file.read_text(
-        "read %s" % py_script, input_py, test_data = SCRIPT_TEST_DATA)
-    outfile = ""
-    for line in infile.splitlines(True):
-        if "COMPILER_PROXY_PORT" in line:
-            line = line.replace(DEFAULT_GOMA_PORT, DEFAULT_FUCHSIA_GOMA_PORT)
-        if "COMPILER_PROXY_SOCKET_NAME" in line:
-            line = line.replace(DEFAULT_GOMA_IPC, DEFAULT_FUCHSIA_GOMA_IPC)
-        if "GOMA_SERVER_HOST" in line:
-            line = line.replace(DEFAULT_GOMA_BACKEND, DEFAULT_FUCHSIA_GOMA_BACKEND)
-        outfile += line
-    api.file.write_text("write %s" % py_script, input_py, outfile)
+    api.python(
+        name="rewrite %s " % py_script,
+        script=api.resource("patch_script.py"),
+        args=[
+            "--file",
+            input_py,
+            "--backend",
+            DEFAULT_FUCHSIA_GOMA_BACKEND,
+            "--ipc_socket",
+            DEFAULT_FUCHSIA_GOMA_IPC,
+            "--port",
+            DEFAULT_FUCHSIA_GOMA_PORT,
+        ],
+    )
 
 def RunSteps(api, repository, revision, dry_run):
     # Ensure GN
