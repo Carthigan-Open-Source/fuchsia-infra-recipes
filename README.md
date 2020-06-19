@@ -190,15 +190,14 @@ recipe would have run depending on how the `word` property is set.
 
 ### End-to-end testing (internal only)
 
-To run recipe changes on actual infra bots we use `led` (short for LUCI
-Editor), a tool for retrieving completed Buildbucket builds and relaunching
-them with changes to the recipe code and/or properties.
+To run recipe changes on actual infra bots we use `led` (short for LUCI Editor),
+a tool for retrieving completed Buildbucket builds and relaunching them with
+changes to the recipe code and/or properties.
 
-led is one of the tools included in the infra prebuilts, so you'll already
-have it in your `$PATH` if you added the prebuilt directory to `$PATH`.
+led is one of the tools included in the infra prebuilts, so you'll already have
+it in your `$PATH` if you added the prebuilt directory to `$PATH`.
 
-See the internal [infra cookbook](http://go/fxi-cookbook#led) for more
-details.
+See the internal [infra cookbook](http://go/fxi-cookbook#led) for more details.
 
 <!--
     TODO(fxb/54082): Move led documentation from the cookbook into this
@@ -216,20 +215,9 @@ python recipes.py debug [recipe_name]`
 ### Formatting
 
 We format python code using [Black](https://github.com/psf/black), an
-open-source Python autoformatter. Install it using `pip3` (since Black needs
-Python 3 to run):
-
-```sh
-pip3 install --user black
-```
-
-Then make sure the installation directory (probably `~/.local/bin/black`) is
-in your `$PATH`.
-
-<!--
-    TODO(fxb/53031): Create a CIPD package for Black and include it in the
-    infra prebuilts rather than installing from pip.
--->
+open-source Python autoformatter. It should be in your PATH if you followed the
+instructions for
+[setting up your environment](#getting-the-code-and-setting-up-your-environment).
 
 After committing recipe changes, you can format the files in your commit by
 running this in your recipes project root:
@@ -252,10 +240,10 @@ git diff --name-only HEAD^ | grep -E '.py$' | xargs black
 *   `HEAD^` specifies only files that have changed in the latest commit.
 *   `-E` enables regular expressions for grep.
 
-Many editors also have a setting to run Black automatically whenever you save
-a Python file (or on a keyboard shortcut). For VS Code, add the following to
-your workspace `settings.json` to make your editor compatible with Black and
-turn on auto-formatting on save:
+Many editors also have a setting to run Black automatically whenever you save a
+Python file (or on a keyboard shortcut). For VS Code, add the following to your
+workspace `settings.json` to make your editor compatible with Black and turn on
+auto-formatting on save:
 
 ```js
 {
