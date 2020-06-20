@@ -106,9 +106,12 @@ class TaskTracker(object):
             # jump ahead in the queue.
             priority_boost_amount = len(self.attempts)
 
-        attempt = self._task.launch(priority_boost_amount)
-        attempt.index = len(self.attempts)
-        self.attempts.append(attempt)
+        task_name = "%s (attempt %d)" % (self.name, len(self.attempts))
+        with self._api.step.nest(task_name) as presentation:
+            attempt = self._task.launch(priority_boost_amount)
+            attempt.index = len(self.attempts)
+            self.attempts.append(attempt)
+            presentation.links["Swarming task"] = attempt.task_ui_link
         return attempt
 
     @property
@@ -363,12 +366,9 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
 
     def _launch(self, tasks):
         for task in tasks:
-            task_name = "%s (attempt %d)" % (task.name, len(task.attempts))
-            with self.m.step.nest(task_name) as presentation:
-                attempt = task.launch()
-                assert attempt.task_id not in self._tasks_by_id
-                self._tasks_by_id[attempt.task_id] = task
-                presentation.links["Swarming task"] = attempt.task_ui_link
+            attempt = task.launch()
+            assert attempt.task_id not in self._tasks_by_id
+            self._tasks_by_id[attempt.task_id] = task
 
     def traceback_format_exc(self):
         text = traceback.format_exc()
