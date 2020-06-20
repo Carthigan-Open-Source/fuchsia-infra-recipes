@@ -16,7 +16,6 @@ Outline:
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 
 from recipe_engine.recipe_api import Property
-import re
 
 DEPS = [
     "fuchsia/buildbucket_util",
@@ -31,7 +30,14 @@ PROPERTIES = {
         kind=str, help="The bucket for source_builder.", default=None
     ),
     "source_builder": Property(
-        kind=str, help="The last build of this builder will be re-run.", default=None
+        kind=str,
+        help="The last build of this builder will be used to fetch build artifacts.",
+        default=None,
+    ),
+    "target_builder": Property(
+        kind=str,
+        help="This builder will be launched with the source_builder's child_build_id.",
+        default=None,
     ),
     "num_builds": Property(
         kind=int, help="The number of builds to trigger.", default=1
@@ -39,26 +45,17 @@ PROPERTIES = {
 }
 
 
-def RunSteps(api, source_bucket, source_builder, num_builds):
+def RunSteps(api, source_bucket, source_builder, target_builder, num_builds):
     my_build = api.buildbucket.build
     last_build_status = common_pb2.SUCCESS
     # Flaky builders are rarely successful, so we take any build.
     if source_builder.endswith("-flaky"):
         last_build_status = None
 
-    # TODO(fxb/44578): We'll no longer need this special case once we've reduced
-    # memory usage such that all rerun builders can run on 1-core machines.
-    original_builder = source_builder
-    one_core_suffix = "-1-core"
-    if original_builder.endswith(one_core_suffix):
-        original_builder = original_builder[: -len(one_core_suffix)]
-    # TODO(fxb/53798): Remove prefix stripping logic once we switch back to single nightly rerun.
-    original_builder = re.sub(r"^\d+-hour-", "", original_builder)
-
     source_build = api.buildbucket_util.last_build(
         my_build.builder.project,
         source_bucket,
-        original_builder,
+        source_builder,
         status=last_build_status,
     )
     if not source_build:
@@ -71,7 +68,7 @@ def RunSteps(api, source_bucket, source_builder, num_builds):
         "child_build_id": source_build.output.properties["child_build_id"]
     }
     schedule_rerun_request = api.buildbucket.schedule_request(
-        source_builder,
+        target_builder,
         project=my_build.builder.project,
         bucket=my_build.builder.bucket,
         properties=rerun_properties,
@@ -82,7 +79,9 @@ def RunSteps(api, source_bucket, source_builder, num_builds):
 
 def GenTests(api):
     properties = api.properties(
-        source_bucket="source-bucket", source_builder="source-builder-flaky"
+        source_bucket="source-bucket",
+        source_builder="source-builder-flaky",
+        target_builder="source-builder-flaky-some-suffix",
     )
 
     yield (
@@ -97,24 +96,6 @@ def GenTests(api):
         api.status_check.test("success")
         + properties
         + api.properties(num_builds=2)
-        + api.buildbucket.simulated_search_results([source_build])
-        + api.buildbucket.ci_build(bucket="rerun")
-    )
-
-    yield (
-        api.status_check.test("1_core")
-        + api.properties(
-            source_bucket="source-bucket", source_builder="source-builder-1-core"
-        )
-        + api.buildbucket.simulated_search_results([source_build])
-        + api.buildbucket.ci_build(bucket="rerun")
-    )
-
-    yield (
-        api.status_check.test("4-hour")
-        + api.properties(
-            source_bucket="source-bucket", source_builder="4-hour-source-builder",
-        )
         + api.buildbucket.simulated_search_results([source_build])
         + api.buildbucket.ci_build(bucket="rerun")
     )
