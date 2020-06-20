@@ -137,10 +137,34 @@ class TriggeredTask(swarming_retry_api.TriggeredTask):
         super(TriggeredTask, self).__init__(request, api, **kwargs)
 
 
+# Test that the interface of traceback_format_exc() stays the same
+# whether or not its test mode is enabled.  As a side effect, this
+# enables its test mode (prune_tracebacks_for_testing()).
+def test_traceback_format_exc(api):
+    try:
+        raise AssertionError()
+    except:
+        text = api.swarming_retry.traceback_format_exc()
+    assert isinstance(text, str)
+    assert 'line ' in text, repr(text)
+    assert 'raise AssertionError()' in text, repr(text)
+
+    api.swarming_retry.prune_tracebacks_for_testing()
+
+    try:
+        raise AssertionError()
+    except:
+        text = api.swarming_retry.traceback_format_exc()
+    assert isinstance(text, str)
+    assert 'line ' not in text, repr(text)
+
+
 # pylint: disable=invalid-name
 def RunSteps(
     api, full, task_type, max_attempts, last_task_max_attempts, launch_deadline_time
 ):
+
+    test_traceback_format_exc(api)
 
     task_types = {
         "test": Task,

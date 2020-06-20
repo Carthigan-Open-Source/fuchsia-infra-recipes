@@ -338,6 +338,11 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
     def __init__(self, *args, **kwargs):
         super(RetrySwarmingApi, self).__init__(*args, **kwargs)
         self._tasks_by_id = {}
+        self._prune_tracebacks = False
+
+    def prune_tracebacks_for_testing(self):
+        assert self._test_data.enabled
+        self._prune_tracebacks = True
 
     def run_and_present_tasks(self, tasks, **kwargs):
         tasks = self.run_tasks(tasks, **kwargs)
@@ -364,6 +369,16 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
                 assert attempt.task_id not in self._tasks_by_id
                 self._tasks_by_id[attempt.task_id] = task
                 presentation.links["Swarming task"] = attempt.task_ui_link
+
+    def traceback_format_exc(self):
+        text = traceback.format_exc()
+        if self._prune_tracebacks:
+            # Prune the traceback so that the checked-in test expectations
+            # don't contain source code line numbers, which often change.
+            lines = text.splitlines()
+            text = ('%s\n... <traceback text omitted to simplify test expectations>\n%s'
+                    % (lines[0], lines[-1]))
+        return text
 
     def _launch_and_collect(
         self, tasks, collect_output_dir, summary_presentation, present
@@ -444,7 +459,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
                             error_step.presentation.step_summary_text = str(e)
                             error_step.presentation.logs[
                                 "exception"
-                            ] = traceback.format_exc().splitlines()
+                            ] = self.traceback_format_exc().splitlines()
                             task.attempts[
                                 -1
                             ].failure_reason = "exception during result processing"

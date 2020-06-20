@@ -9,6 +9,7 @@ DEPS = [
     "fuchsia/artifacts",
     "fuchsia/build",
     "fuchsia/buildbucket_util",
+    "fuchsia/swarming_retry",
     "fuchsia/testing",
     "fuchsia/testing_requests",
     "fuchsia/testsharder",
@@ -73,6 +74,7 @@ def RunSteps(
     variants,
     max_attempts,
 ):
+    api.swarming_retry.prune_tracebacks_for_testing()
     upload_results = bool(gcs_bucket)
     # Intended to be a minimal amount of code to create a valid FuchsiaBuildResults object.
     checkout_root = api.path["start_dir"]
