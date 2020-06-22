@@ -5,15 +5,15 @@
 
 # Execution overview
 
-## Trigger SDK subbuilds
-
-Trigger x64 and arm64 subbuilds. We run them in parallel to speed up the build.
-See https://fuchsia.dev/fuchsia-src/development/sdk#recipes for more info.
-
 ## Trigger companion image subbuilds
 
 Optionally trigger companion images, which are built alongside the SDK to give
 developers prebuilt images to test with.
+
+## Trigger SDK subbuilds
+
+Trigger x64 and arm64 subbuilds. We run them in parallel to speed up the build.
+See https://fuchsia.dev/fuchsia-src/development/sdk#recipes for more info.
 
 ## Collect SDK subbuilds and merge archives
 
@@ -307,6 +307,20 @@ def RunSteps(
         if update_ref:
             update_refs.append(update_ref)
 
+    image_builds = {}
+    if companion_images:
+        with api.step.nest("launch image subbuilds") as presentation:
+            image_builds = api.subbuild.launch(
+                builder_names=[i["builder"] for i in companion_images],
+                presentation=presentation,
+                extra_properties={"sdk_id": sdk_id},
+                # TODO(olivernewman): Swarming currently breaks if many builds
+                # are launched simultaneously with the same
+                # swarming_parent_run_id. Set the swarming_parent_run_id param
+                # here after that bug is fixed.
+                set_swarming_parent_run_id=False,
+            )
+
     with api.step.nest("launch SDK subbuilds") as presentation:
         sdk_builds = api.subbuild.launch(
             builder_names=[
@@ -321,20 +335,6 @@ def RunSteps(
             # here after that bug is fixed.
             set_swarming_parent_run_id=False,
         )
-
-    image_builds = {}
-    if companion_images:
-        with api.step.nest("launch image subbuilds") as presentation:
-            image_builds = api.subbuild.launch(
-                builder_names=[i["builder"] for i in companion_images],
-                presentation=presentation,
-                extra_properties={"sdk_id": sdk_id},
-                # TODO(olivernewman): Swarming currently breaks if many builds
-                # are launched simultaneously with the same
-                # swarming_parent_run_id. Set the swarming_parent_run_id param
-                # here after that bug is fixed.
-                set_swarming_parent_run_id=False,
-            )
 
     with api.step.nest("collect SDK subbuilds") as presentation:
         sdk_builds = api.subbuild.collect(
