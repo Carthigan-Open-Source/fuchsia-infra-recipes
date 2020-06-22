@@ -2644,7 +2644,7 @@
       "[CACHE]/cipd/infra/tools/luci/gerrit/latest/gerrit",
       "set-review",
       "-host",
-      "https://fuchsia-review.googlesource.com",
+      "https://chromium-review.googlesource.com",
       "-input",
       "{\"change_id\": \"123456\", \"input\": {\"message\": \"A builder created multiplier shards. Click the following link for more details: https://ci.chromium.org/b/8945511751514863184\"}, \"revision_id\": \"current\"}",
       "-output",
