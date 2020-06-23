@@ -2558,7 +2558,9 @@
     ],
     "name": "find affected tests",
     "~followup_annotations": [
-      "@@@STEP_TEXT@test1<br/>test2<br/>@@@"
+      "@@@STEP_LOG_LINE@affected tests@test1@@@",
+      "@@@STEP_LOG_LINE@affected tests@test2@@@",
+      "@@@STEP_LOG_END@affected tests@@@"
     ]
   },
   {
@@ -4782,7 +4784,9 @@
     "name": "build without CL.find affected tests",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@test1<br/>test2<br/>@@@"
+      "@@@STEP_LOG_LINE@affected tests@test1@@@",
+      "@@@STEP_LOG_LINE@affected tests@test2@@@",
+      "@@@STEP_LOG_END@affected tests@@@"
     ]
   },
   {

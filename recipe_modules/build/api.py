@@ -259,7 +259,7 @@ class _FuchsiaBuildResults(object):
             ),
         )
 
-        result.presentation.step_text = result.stdout
+        result.presentation.logs["affected tests"] = result.stdout
         self.affected_tests = result.stdout
 
     def upload_results(self, gcs_bucket, is_release_version=False, namespace=None):
