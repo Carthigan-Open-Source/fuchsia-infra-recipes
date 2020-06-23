@@ -376,8 +376,10 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
             # Prune the traceback so that the checked-in test expectations
             # don't contain source code line numbers, which often change.
             lines = text.splitlines()
-            text = ('%s\n... <traceback text omitted to simplify test expectations>\n%s'
-                    % (lines[0], lines[-1]))
+            text = (
+                "%s\n... <traceback text omitted to simplify test expectations>\n%s"
+                % (lines[0], lines[-1])
+            )
         return text
 
     def _launch_and_collect(

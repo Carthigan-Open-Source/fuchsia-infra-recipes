@@ -467,7 +467,6 @@ def GenTests(api):
     )
     failed_child_build.summary_markdown = "failed to build fuchsia"
 
-
     failed_try_child_build = api.subbuild.try_build_message(
         builder="builder-subbuild",
         output_props={
@@ -649,9 +648,7 @@ def GenTests(api):
                 ),
             ),
         },
-        steps=[
-            api.subbuild.child_led_steps(builds=[failed_child_build]),
-        ],
+        steps=[api.subbuild.child_led_steps(builds=[failed_child_build]),],
     ) + spec_data()
 
     yield api.fuchsia.test(
@@ -668,9 +665,7 @@ def GenTests(api):
             ),
         },
         tryjob=True,
-        steps=[
-            api.subbuild.child_led_steps(builds=[failed_try_child_build]),
-        ],
+        steps=[api.subbuild.child_led_steps(builds=[failed_try_child_build]),],
     ) + api.build_input_resolver.set_gerrit_branch() + api.gitiles.refs(
         "refs", ["refs/heads/master", "deadbeef",]
     ) + spec_data()

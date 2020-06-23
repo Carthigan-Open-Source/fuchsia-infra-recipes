@@ -146,8 +146,8 @@ def test_traceback_format_exc(api):
     except:
         text = api.swarming_retry.traceback_format_exc()
     assert isinstance(text, str)
-    assert 'line ' in text, repr(text)
-    assert 'raise AssertionError()' in text, repr(text)
+    assert "line " in text, repr(text)
+    assert "raise AssertionError()" in text, repr(text)
 
     api.swarming_retry.prune_tracebacks_for_testing()
 
@@ -156,7 +156,7 @@ def test_traceback_format_exc(api):
     except:
         text = api.swarming_retry.traceback_format_exc()
     assert isinstance(text, str)
-    assert 'line ' not in text, repr(text)
+    assert "line " not in text, repr(text)
 
 
 # pylint: disable=invalid-name
@@ -211,7 +211,6 @@ def GenTests(api):  # pylint: disable=invalid-name
         job_def = job_pb2.Definition()
         job_def.buildbucket.bbagent_args.build.CopyFrom(build)
         return api.led.mock_get_builder(job_def)
-
 
     yield (
         api.status_check.test("full_test", status="failure")
