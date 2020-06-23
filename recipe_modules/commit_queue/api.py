@@ -2,11 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-import base64
-
 from PB.go.chromium.org.luci.cq.api.config.v2 import cq as config_pb2
 from recipe_engine import recipe_api
-from google.protobuf import text_format as textpb
 
 
 class CommitQueueApi(recipe_api.RecipeApi):
@@ -17,30 +14,12 @@ class CommitQueueApi(recipe_api.RecipeApi):
         self._cfg = None
 
     def _load(self, project):
-        if self._cfg:
-            return
-
-        with self.m.step.nest("get commit-queue"):
-            endpoint = "config/v1/config_sets"
-            config_set = "projects/%s/config" % project
-            config = "commit-queue.cfg"
-            url = "https://luci-config.appspot.com/_ah/api/{}/{}/{}".format(
-                endpoint, config_set, config
-            )
-            token = self.m.service_account.default().get_access_token()
-            response = self.m.url.get_json(
-                url,
-                step_name="get",
-                headers={"Authorization": "Bearer {}".format(token)},
-            )
-
-            text = base64.b64decode(response.output["content"])
-            self._cfg = config_pb2.Config()
-            textpb.Parse(text, self._cfg)
+        if not self._cfg:
+            self._cfg = self.m.luci_config.commit_queue(project=project)
 
     def all_tryjobs(
         self,
-        project="fuchsia",
+        project=None,
         include_experimental=False,
         include_public=True,
         include_private=False,

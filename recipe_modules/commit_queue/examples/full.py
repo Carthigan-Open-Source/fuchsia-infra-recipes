@@ -8,6 +8,7 @@ from recipe_engine.recipe_api import Property
 DEPS = [
     "fuchsia/commit_queue",
     "fuchsia/status_check",
+    "recipe_engine/buildbucket",
     "recipe_engine/properties",
 ]
 
@@ -31,12 +32,14 @@ def RunSteps(api, include_public, include_private):
 def GenTests(api):
     yield (
         api.status_check.test("basic")
+        + api.buildbucket.try_build()
         + api.commit_queue.test_data()
         + api.post_process(StatusSuccess)
     )
 
     yield (
         api.status_check.test("private")
+        + api.buildbucket.try_build()
         + api.properties(include_public=False, include_private=True)
         + api.commit_queue.test_data()
         + api.post_process(StatusSuccess)
