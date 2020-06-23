@@ -71,11 +71,11 @@ PROPERTIES = {
 def build_zlib(api, destdir, jobs, manifest, env=None):
     zlib_dir = api.path["start_dir"].join("zlib")
     src_dir = zlib_dir.join("src")
-    revision = api.git.checkout(ZLIB_GIT, src_dir, ref="refs/tags/v1.2.9")
+    revision = api.git.checkout(ZLIB_GIT, src_dir, ref="refs/tags/v1.2.11")
     git_checkout = manifest.directories[str(src_dir)].git_checkout
     git_checkout.repo_url = ZLIB_GIT
     git_checkout.revision = revision
-    git_checkout.fetch_ref = "refs/tags/v1.2.9"
+    git_checkout.fetch_ref = "refs/tags/v1.2.11"
     obj_dir = zlib_dir.join("obj")
     api.file.ensure_directory("make objdir", obj_dir)
     with api.context(cwd=obj_dir, env=env):
@@ -87,11 +87,11 @@ def build_zlib(api, destdir, jobs, manifest, env=None):
 def build_libxml2(api, host, target, destdir, zlib_dir, jobs, manifest, env=None):
     libxml2_dir = api.path["start_dir"].join("libxml2")
     src_dir = libxml2_dir.join("src")
-    revision = api.git.checkout(LIBXML2_GIT, src_dir, ref="refs/tags/v2.9.8")
+    revision = api.git.checkout(LIBXML2_GIT, src_dir, ref="refs/tags/v2.9.10")
     git_checkout = manifest.directories[str(src_dir)].git_checkout
     git_checkout.repo_url = LIBXML2_GIT
     git_checkout.revision = revision
-    git_checkout.fetch_ref = "refs/tags/v2.9.8"
+    git_checkout.fetch_ref = "refs/tags/v2.9.10"
     with api.context(cwd=src_dir):
         api.step("autoconf", ["autoreconf", "-i", "-f"])
     obj_dir = libxml2_dir.join("obj")

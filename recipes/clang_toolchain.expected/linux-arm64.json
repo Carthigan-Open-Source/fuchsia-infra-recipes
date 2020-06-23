@@ -579,7 +579,7 @@
       "fetch",
       "--tags",
       "origin",
-      "refs/tags/v1.2.9"
+      "refs/tags/v1.2.11"
     ],
     "cwd": "[START_DIR]/zlib/src",
     "env": {
@@ -970,7 +970,7 @@
       "fetch",
       "--tags",
       "origin",
-      "refs/tags/v2.9.8"
+      "refs/tags/v2.9.10"
     ],
     "cwd": "[START_DIR]/libxml2/src",
     "env": {
@@ -1158,7 +1158,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\n  \"directories\": {\n    \"[START_DIR]/cipd/linux-i386\": {\n      \"cipd_package\": {\n        \"fuchsia/sysroot/linux-386\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      }, \n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    }, \n    \"[START_DIR]/cipd/sdk\": {\n      \"cipd_package\": {\n        \"fuchsia/sdk/core/linux-amd64\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      }, \n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    }, \n    \"[START_DIR]/libxml2/src\": {\n      \"git_checkout\": {\n        \"fetch_ref\": \"refs/tags/v2.9.8\", \n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/libxml2\", \n        \"revision\": \"deadbeef\"\n      }\n    }, \n    \"[START_DIR]/cipd/linux-amd64\": {\n      \"cipd_package\": {\n        \"fuchsia/sysroot/linux-amd64\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      }, \n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    }, \n    \"[START_DIR]/zlib/src\": {\n      \"git_checkout\": {\n        \"fetch_ref\": \"refs/tags/v1.2.9\", \n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/zlib\", \n        \"revision\": \"deadbeef\"\n      }\n    }, \n    \"[START_DIR]/llvm-project\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/llvm-project\", \n        \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\n      }\n    }, \n    \"[START_DIR]/cipd/linux-armhf\": {\n      \"cipd_package\": {\n        \"fuchsia/sysroot/linux-armv6l\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      }, \n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    }, \n    \"[START_DIR]/cipd\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/clang/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-git_revision:ea9\"\n        }, \n        \"infra/3pp/tools/cmake/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-version:3.13.5--\"\n        }, \n        \"infra/3pp/tools/ninja/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-version:1.9.0---\"\n        }\n      }, \n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    }, \n    \"[START_DIR]/cipd/linux-arm64\": {\n      \"cipd_package\": {\n        \"fuchsia/sysroot/linux-arm64\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      }, \n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    }\n  }\n}",
+      "{\n  \"directories\": {\n    \"[START_DIR]/cipd/linux-i386\": {\n      \"cipd_package\": {\n        \"fuchsia/sysroot/linux-386\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      }, \n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    }, \n    \"[START_DIR]/cipd/sdk\": {\n      \"cipd_package\": {\n        \"fuchsia/sdk/core/linux-amd64\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      }, \n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    }, \n    \"[START_DIR]/libxml2/src\": {\n      \"git_checkout\": {\n        \"fetch_ref\": \"refs/tags/v2.9.10\", \n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/libxml2\", \n        \"revision\": \"deadbeef\"\n      }\n    }, \n    \"[START_DIR]/cipd/linux-amd64\": {\n      \"cipd_package\": {\n        \"fuchsia/sysroot/linux-amd64\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      }, \n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    }, \n    \"[START_DIR]/zlib/src\": {\n      \"git_checkout\": {\n        \"fetch_ref\": \"refs/tags/v1.2.11\", \n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/zlib\", \n        \"revision\": \"deadbeef\"\n      }\n    }, \n    \"[START_DIR]/llvm-project\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/llvm-project\", \n        \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\n      }\n    }, \n    \"[START_DIR]/cipd/linux-armhf\": {\n      \"cipd_package\": {\n        \"fuchsia/sysroot/linux-armv6l\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      }, \n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    }, \n    \"[START_DIR]/cipd\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/clang/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-git_revision:ea9\"\n        }, \n        \"infra/3pp/tools/cmake/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-version:3.13.5--\"\n        }, \n        \"infra/3pp/tools/ninja/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-version:1.9.0---\"\n        }\n      }, \n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    }, \n    \"[START_DIR]/cipd/linux-arm64\": {\n      \"cipd_package\": {\n        \"fuchsia/sysroot/linux-arm64\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      }, \n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    }\n  }\n}",
       "[CLEANUP]/clang_tmp_1/clang-linux/source_manifest.json"
     ],
     "infra_step": true,
@@ -1184,7 +1184,7 @@
       "@@@STEP_LOG_LINE@source_manifest.json@    }, @@@",
       "@@@STEP_LOG_LINE@source_manifest.json@    \"[START_DIR]/libxml2/src\": {@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@      \"git_checkout\": {@@@",
-      "@@@STEP_LOG_LINE@source_manifest.json@        \"fetch_ref\": \"refs/tags/v2.9.8\", @@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        \"fetch_ref\": \"refs/tags/v2.9.10\", @@@",
       "@@@STEP_LOG_LINE@source_manifest.json@        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/libxml2\", @@@",
       "@@@STEP_LOG_LINE@source_manifest.json@        \"revision\": \"deadbeef\"@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@      }@@@",
@@ -1199,7 +1199,7 @@
       "@@@STEP_LOG_LINE@source_manifest.json@    }, @@@",
       "@@@STEP_LOG_LINE@source_manifest.json@    \"[START_DIR]/zlib/src\": {@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@      \"git_checkout\": {@@@",
-      "@@@STEP_LOG_LINE@source_manifest.json@        \"fetch_ref\": \"refs/tags/v1.2.9\", @@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        \"fetch_ref\": \"refs/tags/v1.2.11\", @@@",
       "@@@STEP_LOG_LINE@source_manifest.json@        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/zlib\", @@@",
       "@@@STEP_LOG_LINE@source_manifest.json@        \"revision\": \"deadbeef\"@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@      }@@@",
