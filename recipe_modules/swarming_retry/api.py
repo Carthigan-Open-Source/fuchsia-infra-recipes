@@ -340,7 +340,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
 
     def __init__(self, *args, **kwargs):
         super(RetrySwarmingApi, self).__init__(*args, **kwargs)
-        self._tasks_by_id = {}
+        self._task_ids_seen = set()
         self._prune_tracebacks = False
 
     def prune_tracebacks_for_testing(self):
@@ -367,8 +367,15 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
     def _launch(self, tasks):
         for task in tasks:
             attempt = task.launch()
-            assert attempt.task_id not in self._tasks_by_id
-            self._tasks_by_id[attempt.task_id] = task
+            # Check whether we got any duplicate task IDs.  This is just a
+            # sanity check for testing.  With the current testing
+            # framework, it is easy for multiple launch attempts to return
+            # the same ID, because the default testing output always
+            # returns the same task ID value.
+            assert (
+                attempt.task_id not in self._task_ids_seen
+            ), "Duplicate task ID seen: %s" % repr(attempt.task_id)
+            self._task_ids_seen.add(attempt.task_id)
 
     def traceback_format_exc(self):
         text = traceback.format_exc()
@@ -425,12 +432,15 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
             with self.m.step.nest("launch"):
                 self._launch(to_launch)
 
+        # Wait on tasks that are in-progress.
         results = []
-        task_ids = [x.attempts[-1].task_id for x in tasks if x.in_progress]
-        if task_ids:
+        tasks_by_id = {
+            task.attempts[-1].task_id: task for task in tasks if task.in_progress
+        }
+        if tasks_by_id:
             results = self.m.swarming.collect(
                 "collect",
-                task_ids,
+                sorted(tasks_by_id.iterkeys()),
                 output_dir=collect_output_dir,
                 eager=True,
                 verbose=True,
@@ -443,7 +453,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
         # the completed tasks.
         complete_tasks = []
         for result in results:
-            task = self._tasks_by_id[result.id]
+            task = tasks_by_id[result.id]
             if self._is_complete(result):
                 task.attempts[-1].result = result
                 complete_tasks.append(task)

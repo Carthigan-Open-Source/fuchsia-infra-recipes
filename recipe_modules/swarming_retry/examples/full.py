@@ -270,7 +270,7 @@ def GenTests(api):  # pylint: disable=invalid-name
         + api.properties(full=False, task_type="led")
         + led_build_data()
         + test_api.collect_data([test_api.failed_task("task", 100)], iteration=0)
-        + test_api.collect_data([test_api.passed_task("task", 100)], iteration=1)
+        + test_api.collect_data([test_api.passed_task("task", 101)], iteration=1)
     )
 
     yield (
