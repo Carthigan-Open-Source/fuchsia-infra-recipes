@@ -3024,7 +3024,7 @@
     ],
     "infra_step": true,
     "name": "upload artifacts",
-    "timeout": 600
+    "timeout": 1800
   },
   {
     "cmd": [],
@@ -5205,7 +5205,7 @@
     ],
     "infra_step": true,
     "name": "build without CL.upload artifacts",
-    "timeout": 600,
+    "timeout": 1800,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

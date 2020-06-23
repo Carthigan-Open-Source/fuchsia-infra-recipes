@@ -2054,7 +2054,7 @@
     ],
     "infra_step": true,
     "name": "upload artifacts",
-    "timeout": 600
+    "timeout": 1800
   },
   {
     "cmd": [],

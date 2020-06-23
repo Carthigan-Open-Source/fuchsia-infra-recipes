@@ -61,7 +61,7 @@ class ArtifactsApi(recipe_api.RecipeApi):
         assert self.uuid
         return "%s/builds/%s/images" % (self._base_url(host), self.uuid)
 
-    def upload(self, step_name, build, sign_artifacts=False, timeout_secs=10 * 60):
+    def upload(self, step_name, build, sign_artifacts=False, timeout_secs=30 * 60):
         """Uploads built and assembled artifacts.
 
         This includes package metadata, blobs and keys.
