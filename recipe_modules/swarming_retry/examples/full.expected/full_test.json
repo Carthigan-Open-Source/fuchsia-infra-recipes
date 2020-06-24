@@ -667,7 +667,7 @@
     "name": "launch/collect.5",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_SUMMARY_TEXT@flake_long failed, fail_long incomplete, 2 failed after max attempts@@@"
+      "@@@STEP_SUMMARY_TEXT@flake_long failed, fail_long incomplete, fail failed after max attempts@@@"
     ]
   },
   {
@@ -749,7 +749,7 @@
     "name": "launch/collect.6",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_SUMMARY_TEXT@fail_long failed, 3 failed after max attempts@@@"
+      "@@@STEP_SUMMARY_TEXT@fail_long failed, fail failed after max attempts@@@"
     ]
   },
   {

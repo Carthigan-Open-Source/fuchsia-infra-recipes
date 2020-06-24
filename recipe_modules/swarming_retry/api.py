@@ -129,9 +129,6 @@ class TaskTracker(object):
             and len(self.attempts) >= self._max_attempts
         )
 
-    def stop_further_attempts(self):
-        self._max_attempts = 1
-
     def process_result(self, attempt):
         return self._task.process_result(attempt)
 
@@ -364,6 +361,13 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
             self.m.swarming.TaskState.PENDING,
         }
 
+    def _get_tasks_to_launch(self, tasks):
+        if any(task.failed_after_max_attempts() for task in tasks):
+            # The build has failed overall, so disable launching any
+            # further task attempts.
+            return []
+        return [task for task in tasks if task.should_launch()]
+
     def _launch(self, tasks):
         for task in tasks:
             attempt = task.launch()
@@ -427,7 +431,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
                 count_or_name = len(task_list)
             return "%s %s" % (count_or_name, list_name)
 
-        to_launch = [task for task in tasks if task.should_launch()]
+        to_launch = self._get_tasks_to_launch(tasks)
         if to_launch:
             with self.m.step.nest("launch"):
                 self._launch(to_launch)
@@ -505,15 +509,11 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
                     list_step_presentation.links[name] = task.attempts[-1].task_ui_link
             summary.append(summary_entry("incomplete", incomplete_tasks))
 
-        to_be_relaunched = [task for task in tasks if task.should_launch()]
-
+        to_be_relaunched = self._get_tasks_to_launch(tasks)
         failed_after_max_attempts = [
             task for task in tasks if task.failed_after_max_attempts()
         ]
         if failed_after_max_attempts:
-            # Disable retries since the build will fail anyway.
-            for task in tasks:
-                task.stop_further_attempts()
             summary.append(
                 summary_entry("failed after max attempts", failed_after_max_attempts)
             )
