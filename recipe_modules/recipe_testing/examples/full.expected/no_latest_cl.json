@@ -711,7 +711,8 @@
   {
     "cmd": [
       "[CACHE]/led/led",
-      "launch"
+      "launch",
+      "-modernize"
     ],
     "infra_step": true,
     "name": "launch/collect.0.launch.fuchsia/try/fuchsia-arm64-debug (attempt 0).led launch",
@@ -739,7 +740,8 @@
   {
     "cmd": [
       "[CACHE]/led/led",
-      "launch"
+      "launch",
+      "-modernize"
     ],
     "infra_step": true,
     "name": "launch/collect.0.launch.fuchsia/try/fuchsia-x64-debug (attempt 0).led launch",

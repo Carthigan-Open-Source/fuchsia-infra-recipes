@@ -470,7 +470,8 @@
   {
     "cmd": [
       "[CACHE]/led/led",
-      "launch"
+      "launch",
+      "-modernize"
     ],
     "name": "launch builders.led launch",
     "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"ci\", \n\"builder\": \"profile-builder\", \n\"project\": \"fuchsia\"\n}, \n\"create_time\": \"2018-05-25T23:50:17Z\", \n\"created_by\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \n\"id\": \"8945511751514863184\", \n\"infra\": {\n\"resultdb\": {\n\"invocation\": \"invocations/build:8945511751514863184\"\n}, \n\"swarming\": {\n\"priority\": 30, \n\"task_id\": \"fake-task-id-1\"\n}\n}, \n\"input\": {\n\"gitiles_commit\": {\n\"host\": \"chromium.googlesource.com\", \n\"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \n\"project\": \"fuchsia\", \n\"ref\": \"refs/heads/master\"\n}, \n\"properties\": {\n\"$recipe_engine/led\": {\n\"isolated_input\": {\n\"hash\": \"abc123\", \n\"namespace\": \"default-gzip\", \n\"server\": \"isolateserver.appspot.com\"\n}, \n\"led_run_id\": \"led/user_example.com/abc123\"\n}, \n\"board\": \"boards/x64.gni\", \n\"build_type\": \"debug\", \n\"gcs_bucket\": \"###fuchsia-build###\", \n\"product\": \"products/core.gni\", \n\"profile_builder_names\": [\n\"profile-builder\", \n\"profile-builder2\"\n], \n\"spec_remote\": \"https://fuchsia.googlesource.com/integration\", \n\"spec_revision\": \"deadbeef\", \n\"target\": \"x64\", \n\"variants\": []\n}\n}, \n\"output\": {\n\"properties\": {\n\"checkout_root\": \"/checkout/root\", \n\"test-swarming-task-ids\": [\n\"610\", \n\"710\", \n\"810\"\n], \n\"test_orchestration_inputs_hash\": \"abc\"\n}\n}, \n\"status\": \"SUCCESS\"\n}\n}\n}, \n\"user_payload\": {\n\"digest\": \"abc123\"\n}\n}",
@@ -714,7 +715,8 @@
   {
     "cmd": [
       "[CACHE]/led/led",
-      "launch"
+      "launch",
+      "-modernize"
     ],
     "name": "launch builders.led launch (2)",
     "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"ci\", \n\"builder\": \"profile-builder2\", \n\"project\": \"fuchsia\"\n}, \n\"create_time\": \"2018-05-25T23:50:17Z\", \n\"created_by\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \n\"id\": \"8945511751514863185\", \n\"infra\": {\n\"resultdb\": {\n\"invocation\": \"invocations/build:8945511751514863185\"\n}, \n\"swarming\": {\n\"priority\": 30, \n\"task_id\": \"fake-task-id-2\"\n}\n}, \n\"input\": {\n\"gitiles_commit\": {\n\"host\": \"chromium.googlesource.com\", \n\"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \n\"project\": \"fuchsia\", \n\"ref\": \"refs/heads/master\"\n}, \n\"properties\": {\n\"$recipe_engine/led\": {\n\"isolated_input\": {\n\"hash\": \"abc123\", \n\"namespace\": \"default-gzip\", \n\"server\": \"isolateserver.appspot.com\"\n}, \n\"led_run_id\": \"led/user_example.com/abc123\"\n}, \n\"board\": \"boards/x64.gni\", \n\"build_type\": \"debug\", \n\"gcs_bucket\": \"###fuchsia-build###\", \n\"product\": \"products/core.gni\", \n\"profile_builder_names\": [\n\"profile-builder\", \n\"profile-builder2\"\n], \n\"spec_remote\": \"https://fuchsia.googlesource.com/integration\", \n\"spec_revision\": \"deadbeef\", \n\"target\": \"x64\", \n\"variants\": []\n}\n}, \n\"output\": {\n\"properties\": {\n\"checkout_root\": \"/some/other/checkout/root\", \n\"test_orchestration_inputs_hash\": \"abc\"\n}\n}, \n\"status\": \"SUCCESS\"\n}\n}\n}, \n\"user_payload\": {\n\"digest\": \"abc123\"\n}\n}",

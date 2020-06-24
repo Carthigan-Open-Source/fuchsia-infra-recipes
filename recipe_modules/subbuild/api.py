@@ -120,7 +120,7 @@ class SubbuildApi(recipe_api.RecipeApi):
             if edit_cr_cl_arg:
                 led_data = led_data.then("edit-cr-cl", edit_cr_cl_arg)
             led_data = self.m.led.inject_input_recipes(led_data)
-            launch_res = led_data.then("launch")
+            launch_res = led_data.then("launch", "-modernize")
             task_id = launch_res.launch_result.task_id
             build_url = "https://ci.chromium.org/swarming/task/%s?server=%s" % (
                 task_id,

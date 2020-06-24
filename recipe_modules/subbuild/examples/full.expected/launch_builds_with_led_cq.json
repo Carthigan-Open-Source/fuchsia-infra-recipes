@@ -374,7 +374,8 @@
   {
     "cmd": [
       "[CACHE]/led/led",
-      "launch"
+      "launch",
+      "-modernize"
     ],
     "name": "launch builds.led launch",
     "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"builder-subbuild1\", \n\"project\": \"fuchsia\"\n}, \n\"create_time\": \"2018-05-25T23:50:17Z\", \n\"created_by\": \"user:commit-bot@chromium.org\", \n\"id\": \"8945511751514863186\", \n\"infra\": {\n\"resultdb\": {\n\"invocation\": \"invocations/build:8945511751514863186\"\n}, \n\"swarming\": {\n\"priority\": 30, \n\"task_id\": \"fake-task-id-1\"\n}\n}, \n\"input\": {\n\"gerrit_changes\": [\n{\n\"change\": \"123456\", \n\"host\": \"fuchsia-review.googlesource.com\", \n\"patchset\": \"1337\", \n\"project\": \"fuchsia\"\n}\n], \n\"properties\": {\n\"$recipe_engine/led\": {\n\"isolated_input\": {\n\"hash\": \"abc123\", \n\"namespace\": \"default-gzip\", \n\"server\": \"isolateserver.appspot.com\"\n}, \n\"led_run_id\": \"led/user_example.com/abc123\"\n}, \n\"builder_names\": [\n\"builder-subbuild1\", \n\"builder-subbuild2\"\n], \n\"extra_properties\": {\n\"parent_id\": \"parentid\"\n}, \n\"manifest\": \"manifest/minimal\", \n\"packages\": [\n\"//bundles/buildbot:core\"\n], \n\"parent_id\": \"parentid\", \n\"project\": \"integration\", \n\"remote\": \"https://fuchsia.googlesource.com/integration\", \n\"target\": \"x64\"\n}\n}, \n\"output\": {\n\"properties\": {\n\"test_orchestration_inputs_hash\": \"abc\"\n}\n}, \n\"status\": \"SUCCESS\", \n\"tags\": [\n{\n\"key\": \"cq_experimental\", \n\"value\": \"false\"\n}\n]\n}\n}\n}, \n\"user_payload\": {\n\"digest\": \"abc123\"\n}\n}",
@@ -728,7 +729,8 @@
   {
     "cmd": [
       "[CACHE]/led/led",
-      "launch"
+      "launch",
+      "-modernize"
     ],
     "name": "launch builds.led launch (2)",
     "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"builder-subbuild2\", \n\"project\": \"fuchsia\"\n}, \n\"create_time\": \"2018-05-25T23:50:17Z\", \n\"created_by\": \"user:commit-bot@chromium.org\", \n\"id\": \"8945511751514863187\", \n\"infra\": {\n\"resultdb\": {\n\"invocation\": \"invocations/build:8945511751514863187\"\n}, \n\"swarming\": {\n\"priority\": 30, \n\"task_id\": \"fake-task-id-2\"\n}\n}, \n\"input\": {\n\"gerrit_changes\": [\n{\n\"change\": \"123456\", \n\"host\": \"fuchsia-review.googlesource.com\", \n\"patchset\": \"1337\", \n\"project\": \"fuchsia\"\n}\n], \n\"properties\": {\n\"$recipe_engine/led\": {\n\"isolated_input\": {\n\"hash\": \"abc123\", \n\"namespace\": \"default-gzip\", \n\"server\": \"isolateserver.appspot.com\"\n}, \n\"led_run_id\": \"led/user_example.com/abc123\"\n}, \n\"builder_names\": [\n\"builder-subbuild1\", \n\"builder-subbuild2\"\n], \n\"extra_properties\": {\n\"parent_id\": \"parentid\"\n}, \n\"manifest\": \"manifest/minimal\", \n\"packages\": [\n\"//bundles/buildbot:core\"\n], \n\"parent_id\": \"parentid\", \n\"project\": \"integration\", \n\"remote\": \"https://fuchsia.googlesource.com/integration\", \n\"target\": \"x64\"\n}\n}, \n\"output\": {\n\"properties\": {\n\"test_orchestration_inputs_hash\": \"abc\"\n}\n}, \n\"status\": \"SUCCESS\", \n\"tags\": [\n{\n\"key\": \"cq_experimental\", \n\"value\": \"false\"\n}\n]\n}\n}\n}, \n\"user_payload\": {\n\"digest\": \"abc123\"\n}\n}",

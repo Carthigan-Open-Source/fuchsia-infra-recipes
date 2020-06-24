@@ -100,7 +100,8 @@
   {
     "cmd": [
       "[CACHE]/led/led",
-      "launch"
+      "launch",
+      "-modernize"
     ],
     "infra_step": true,
     "name": "launch/collect.0.launch.task (attempt 0).led launch",
@@ -271,7 +272,8 @@
   {
     "cmd": [
       "[CACHE]/led/led",
-      "launch"
+      "launch",
+      "-modernize"
     ],
     "infra_step": true,
     "name": "launch/collect.1.launch.task (attempt 1).led launch",

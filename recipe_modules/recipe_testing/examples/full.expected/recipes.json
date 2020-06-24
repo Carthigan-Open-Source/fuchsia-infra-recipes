@@ -546,7 +546,8 @@
   {
     "cmd": [
       "[CACHE]/led/led",
-      "launch"
+      "launch",
+      "-modernize"
     ],
     "infra_step": true,
     "name": "launch/collect.0.launch.fuchsia/try/recipes (attempt 0).led launch",

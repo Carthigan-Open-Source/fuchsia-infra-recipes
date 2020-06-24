@@ -314,7 +314,7 @@ class LedTask(Task):
                     new_priority,
                 )
 
-        res = self._led_data.then("launch")
+        res = self._led_data.then("launch", "-modernize")
         host = res.launch_result.swarming_hostname
         task_id = res.launch_result.task_id
         return self._api.swarming_retry.Attempt(
