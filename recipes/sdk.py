@@ -138,11 +138,17 @@ PROPERTIES = {
     "external_gerrit_project": Property(
         kind=str, help="Gerrit project to test the SDK against.", default=""
     ),
+    "external_bucket_filepath": Property(
+        kind=str, help="Filepath to override the SDK bucket.", default=""
+    ),
     "external_version_filepath": Property(
         kind=str, help="Filepath to override the SDK version.", default=""
     ),
-    "external_bucket_filepath": Property(
-        kind=str, help="Filepath to override the SDK bucket.", default=""
+    "external_version_list_filepath": Property(
+        kind=str, help="Filepath to override the SDK version list.", default=""
+    ),
+    "external_version_list_contents": Property(
+        kind=str, help="Contents of the SDK version list.", default=""
     ),
 }
 
@@ -225,9 +231,11 @@ def run_external_tests(
     presentation,
     gerrit_host,
     gerrit_project,
-    version_filepath,
-    sdk_id,
     bucket_filepath,
+    version_filepath,
+    version_list_filepath,
+    version_list_contents,
+    sdk_id,
     bucket,
 ):
     """Dry-run SDK in an external Gerrit-based CQ.
@@ -240,17 +248,24 @@ def run_external_tests(
       sdk_id (str): SDK version to tests.
       gerrit_host (str): External gerrit hostname.
       gerrit_project (str): External gerrit project.
-      version_filepath (str): Version filepath relative to root of the external
-        repository.
       bucket_filepath (str): Bucket filepath relative to root of the external
         repository.
+      version_filepath (str): Version filepath relative to root of the external
+        repository.
+      version_list_filepath (str): Version list filepath relative to root of the
+        external repository.
+      version_list_contents (str): File contents of the version list.
     """
     api.cl_util.gerrit_host = gerrit_host
     api.cl_util.gerrit_project = gerrit_project
     resp = api.cl_util.create_cl(
         "create CL",
         subject="[test] Dryrun SDK version %s" % sdk_id,
-        file_edits=[(version_filepath, sdk_id), (bucket_filepath, bucket)],
+        file_edits=[
+            (bucket_filepath, bucket),
+            (version_filepath, sdk_id),
+            (version_list_filepath, version_list_contents),
+        ],
         presentation=presentation,
     )
     change_num = resp["number"]
@@ -274,8 +289,10 @@ def RunSteps(
     subbuild_collect_timeout_secs,
     external_gerrit_host,
     external_gerrit_project,
-    external_version_filepath,
     external_bucket_filepath,
+    external_version_filepath,
+    external_version_list_filepath,
+    external_version_list_contents,
 ):
     api.build_input_resolver.resolve(
         default_project_url="https://fuchsia.googlesource.com/fuchsia"
@@ -547,6 +564,8 @@ def RunSteps(
                 gerrit_host=external_gerrit_host,
                 gerrit_project=external_gerrit_project,
                 version_filepath=external_version_filepath,
+                version_list_filepath=external_version_list_filepath,
+                version_list_contents=external_version_list_contents,
                 sdk_id=sdk_id,
                 bucket_filepath=external_bucket_filepath,
                 bucket=gcs_bucket,
@@ -834,8 +853,10 @@ def GenTests(api):
             ref_settings=ref_settings,
             external_gerrit_host="chromium-review.googlesource.com",
             external_gerrit_project="chromium/src",
-            external_version_filepath="build/fuchsia/sdk-hash-files.list",
             external_bucket_filepath="build/fuchsia/sdk-bucket.txt",
+            external_version_filepath="build/fuchsia/sdk.version",
+            external_version_list_filepath="build/fuchsia/sdk.list",
+            external_version_list_contents="sdk.version",
         )
     )
     yield (
