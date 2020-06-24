@@ -1875,22 +1875,17 @@
       "-m",
       "rsync",
       "-r",
-      "-j",
-      "html",
-      "[CLEANUP]/coverage",
-      "gs://fuchsia-infra/builds/led/user_example.com/abc123/coverage"
+      "[CLEANUP]/metadata",
+      "gs://code-coverage-data/postsubmit/fuchsia.googlesource.com/fuchsia/2d72510e447ab60a9728aeea2362d8be2cbd7789/ci/builder/8945511751514863184/metadata"
     ],
     "infra_step": true,
-    "name": "upload coverage",
+    "name": "upload report",
     "~followup_annotations": [
-      "@@@STEP_LINK@gsutil.rsync@https://console.cloud.google.com/storage/browser/fuchsia-infra/builds/led/user_example.com/abc123/coverage@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "coverage report",
-    "~followup_annotations": [
-      "@@@STEP_LINK@index.html@https://storage.googleapis.com/fuchsia-infra/builds/led/user_example.com/abc123/coverage/index.html@@@"
+      "@@@STEP_LINK@gsutil.rsync@https://console.cloud.google.com/storage/browser/code-coverage-data/postsubmit/fuchsia.googlesource.com/fuchsia/2d72510e447ab60a9728aeea2362d8be2cbd7789/ci/builder/8945511751514863184/metadata@@@",
+      "@@@SET_BUILD_PROPERTY@coverage_gs_bucket@\"code-coverage-data\"@@@",
+      "@@@SET_BUILD_PROPERTY@coverage_is_presubmit@false@@@",
+      "@@@SET_BUILD_PROPERTY@coverage_metadata_gs_paths@[\"postsubmit/fuchsia.googlesource.com/fuchsia/2d72510e447ab60a9728aeea2362d8be2cbd7789/ci/builder/8945511751514863184/metadata\"]@@@",
+      "@@@SET_BUILD_PROPERTY@mimic_builder_names@[\"builder\"]@@@"
     ]
   },
   {
@@ -1909,17 +1904,22 @@
       "-m",
       "rsync",
       "-r",
-      "[CLEANUP]/metadata",
-      "gs://code-coverage-data/postsubmit/fuchsia.googlesource.com/fuchsia/2d72510e447ab60a9728aeea2362d8be2cbd7789/ci/builder/8945511751514863184/metadata"
+      "-j",
+      "html",
+      "[CLEANUP]/coverage",
+      "gs://fuchsia-infra/builds/led/user_example.com/abc123/coverage"
     ],
     "infra_step": true,
-    "name": "upload report",
+    "name": "upload coverage",
     "~followup_annotations": [
-      "@@@STEP_LINK@gsutil.rsync@https://console.cloud.google.com/storage/browser/code-coverage-data/postsubmit/fuchsia.googlesource.com/fuchsia/2d72510e447ab60a9728aeea2362d8be2cbd7789/ci/builder/8945511751514863184/metadata@@@",
-      "@@@SET_BUILD_PROPERTY@coverage_gs_bucket@\"code-coverage-data\"@@@",
-      "@@@SET_BUILD_PROPERTY@coverage_is_presubmit@false@@@",
-      "@@@SET_BUILD_PROPERTY@coverage_metadata_gs_paths@[\"postsubmit/fuchsia.googlesource.com/fuchsia/2d72510e447ab60a9728aeea2362d8be2cbd7789/ci/builder/8945511751514863184/metadata\"]@@@",
-      "@@@SET_BUILD_PROPERTY@mimic_builder_names@[\"builder\"]@@@"
+      "@@@STEP_LINK@gsutil.rsync@https://console.cloud.google.com/storage/browser/fuchsia-infra/builds/led/user_example.com/abc123/coverage@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "coverage report",
+    "~followup_annotations": [
+      "@@@STEP_LINK@index.html@https://storage.googleapis.com/fuchsia-infra/builds/led/user_example.com/abc123/coverage/index.html@@@"
     ]
   },
   {

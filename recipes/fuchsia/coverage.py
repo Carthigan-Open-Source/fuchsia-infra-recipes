@@ -170,29 +170,7 @@ def process_coverage(
         isolated_hash = isolated.archive("isolate")
         result.presentation.properties["isolated"] = isolated_hash
 
-    # TODO(ihuh): move this into gsutil module/deduplicate this with other GCS logic
-    dst = "builds/%s/coverage" % api.buildbucket_util.id
-    try:
-        api.gsutil.rsync(
-            name="upload coverage",
-            src=output_dir,
-            bucket=gcs_bucket,
-            dst=dst,
-            recursive=True,
-            gzip_exts=["html"],
-            options={
-                "parallel_process_count": api.platform.cpu_count,
-                "parallel_thread_count": 1,
-            },
-            multithreaded=True,
-        )
-    finally:
-        coverage_report_step = api.step("coverage report", None)
-        link = api.gsutil._http_url(
-            gcs_bucket, api.gsutil.join(dst, COVERAGE_REPORT_NAME), True
-        )
-        coverage_report_step.presentation.links[COVERAGE_REPORT_NAME] = link
-
+    # Upload the coverage report to the Chromium coverage service.
     gitiles_commit = api.buildbucket.build.input.gitiles_commit
     if gitiles_commit.host and gitiles_commit.project and gitiles_commit.id:
         dst = CODE_COVERAGE_PATH.format(
@@ -224,6 +202,30 @@ def process_coverage(
                 "coverage_is_presubmit": False,
             }
         )
+
+    # Upload the coverage report to our own bucket.
+    # TODO(ihuh): move this into gsutil module/deduplicate this with other GCS logic
+    dst = "builds/%s/coverage" % api.buildbucket_util.id
+    try:
+        api.gsutil.rsync(
+            name="upload coverage",
+            src=output_dir,
+            bucket=gcs_bucket,
+            dst=dst,
+            recursive=True,
+            gzip_exts=["html"],
+            options={
+                "parallel_process_count": api.platform.cpu_count,
+                "parallel_thread_count": 1,
+            },
+            multithreaded=True,
+        )
+    finally:
+        coverage_report_step = api.step("coverage report", None)
+        link = api.gsutil._http_url(
+            gcs_bucket, api.gsutil.join(dst, COVERAGE_REPORT_NAME), True
+        )
+        coverage_report_step.presentation.links[COVERAGE_REPORT_NAME] = link
 
 
 def RunSteps(api, spec_remote, profile_builder_names):
