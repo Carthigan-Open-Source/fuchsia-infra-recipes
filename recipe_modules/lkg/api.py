@@ -11,7 +11,9 @@ LKG_VERSION = "git_revision:22886bd1b229d02e28330e43b495bbeb86592ac4"
 class LKGApi(recipe_api.RecipeApi):
     """APIs for retrieving last-known-good entities."""
 
-    def revision(self, step_name, builders, gitiles_ref=None, test_data=None):
+    def revision(
+        self, step_name, builders, gitiles_ref=None, search_range=100, test_data=None
+    ):
         """Get the last-known-good revision for a set of builders.
 
         Args:
@@ -20,11 +22,12 @@ class LKGApi(recipe_api.RecipeApi):
             builder names.
           gitiles_ref (str): If specified, filter by this gitiles ref, e.g.
             refs/heads/main.
+          search_range (int): Number of builds per builder to search.
 
         Returns:
           str: Last-known-good revision.
         """
-        args = ["revision"]
+        args = ["revision", "-search-range", search_range]
         for builder in builders:
             args += ["-builder", builder]
         return self(

@@ -55,6 +55,8 @@
     "cmd": [
       "[CACHE]/cipd/fuchsia/infra/lkg/git_revision%3A22886bd1b229d02e28330e43b495bbeb86592ac4/lkg",
       "revision",
+      "-search-range",
+      "100",
       "-builder",
       "fuchsia/global.ci/core.x64-debug",
       "-builder",
