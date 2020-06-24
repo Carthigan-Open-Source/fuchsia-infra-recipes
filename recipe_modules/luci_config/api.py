@@ -8,6 +8,7 @@ from google.protobuf import text_format as textpb
 
 from recipe_engine import recipe_api
 from PB.go.chromium.org.luci.cq.api.config.v2 import cq as cq_pb2
+from PB.go.chromium.org.luci.milo.api.config import project as milo_pb2
 
 
 class LuciConfigApi(recipe_api.RecipeApi):
@@ -49,3 +50,6 @@ class LuciConfigApi(recipe_api.RecipeApi):
 
     def commit_queue(self, **kwargs):
         return self.fetch_config("commit-queue.cfg", cq_pb2.Config, **kwargs)
+
+    def milo(self, **kwargs):
+        return self.fetch_config("luci-milo.cfg", milo_pb2.Project, **kwargs)
