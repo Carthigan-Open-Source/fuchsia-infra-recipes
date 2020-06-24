@@ -434,14 +434,14 @@ def GenTests(api):
         status="failure",
         properties=dict(gcs_bucket="###fuchsia-build###",),
         create_shards=False,
-    ) + api.step_data("build.build fuchsia.ninja.zircon", retcode=1)
+    ) + api.step_data("build.ninja.zircon", retcode=1)
 
     yield api.build.test(
         "clang_crash_in_fuchsia",
         status="failure",
         properties=dict(gcs_bucket="###fuchsia-build###",),
         create_shards=False,
-    ) + api.step_data("build.build fuchsia.ninja.fuchsia", retcode=1)
+    ) + api.step_data("build.ninja.fuchsia", retcode=1)
 
     # Test case for compilation database.
     yield api.build.test(

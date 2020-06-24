@@ -5,23 +5,16 @@
   },
   {
     "cmd": [],
-    "name": "build.build fuchsia",
+    "name": "build.gcc_toolchain",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "build.build fuchsia.gcc_toolchain",
+    "name": "build.gcc_toolchain.install infra/tools/luci/isolated",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "build.build fuchsia.gcc_toolchain.install infra/tools/luci/isolated",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -37,9 +30,9 @@
       "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin"
     ],
     "infra_step": true,
-    "name": "build.build fuchsia.gcc_toolchain.install infra/tools/luci/isolated.ensure package directory",
+    "name": "build.gcc_toolchain.install infra/tools/luci/isolated.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -56,9 +49,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "build.build fuchsia.gcc_toolchain.install infra/tools/luci/isolated.ensure_installed",
+    "name": "build.gcc_toolchain.install infra/tools/luci/isolated.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -85,9 +78,9 @@
       "[CLEANUP]/gcc_tmp_1"
     ],
     "infra_step": true,
-    "name": "build.build fuchsia.gcc_toolchain.download",
+    "name": "build.gcc_toolchain.download",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -99,9 +92,9 @@
       "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  \nif (!defined(zircon_extra_args)) { zircon_extra_args = {} }\nzircon_extra_args.gcc_tool_dir = \"[CLEANUP]/gcc_tmp_1/bin\"\n build_info_board=\"x64\" build_info_product=\"core\" build_sdk_archives=true is_debug=true sdk_id=\"sdk-id\" target_cpu=\"x64\" test_durations_file=\"integration/infra/test_durations/builder.json\" zircon_tracelog=\"[CLEANUP]/zircon_gn_trace.json\"",
       "--tracelog=[CLEANUP]/gn_trace.json"
     ],
-    "name": "build.build fuchsia.gn gen",
+    "name": "build.gn gen",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -112,9 +105,9 @@
       "[START_DIR]/out/not-default/zircon.json",
       "/path/to/tmp/json"
     ],
-    "name": "build.build fuchsia.read zircon ninja instructions",
+    "name": "build.read zircon ninja instructions",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"dir\": \"../default.zircon\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"targets\": [@@@",
@@ -133,9 +126,9 @@
       "[START_DIR]/out/not-default/images.json",
       "/path/to/tmp/json"
     ],
-    "name": "build.build fuchsia.read image manifest",
+    "name": "build.read image manifest",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"bootserver_pave\": [@@@",
@@ -220,9 +213,9 @@
       "[START_DIR]/out/not-default/archives.json",
       "/path/to/tmp/json"
     ],
-    "name": "build.build fuchsia.read archive manifest",
+    "name": "build.read archive manifest",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"archive\", @@@",
@@ -241,9 +234,9 @@
       "[START_DIR]/out/not-default/tool_paths.json",
       "/path/to/tmp/json"
     ],
-    "name": "build.build fuchsia.read tool_paths manifest",
+    "name": "build.read tool_paths manifest",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"x64\", @@@",
@@ -1433,9 +1426,9 @@
       "[START_DIR]/out/not-default/tests.json",
       "/path/to/tmp/json"
     ],
-    "name": "build.build fuchsia.read test spec manifest",
+    "name": "build.read test spec manifest",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"test\": {@@@",
@@ -1465,9 +1458,9 @@
       "[START_DIR]/out/not-default/prebuilt_binaries.json",
       "/path/to/tmp/json"
     ],
-    "name": "build.build fuchsia.read prebuilt binary manifest",
+    "name": "build.read prebuilt binary manifest",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"manifest\": \"gen/prebuilt_binary_manifest.json\", @@@",
@@ -1479,9 +1472,9 @@
   },
   {
     "cmd": [],
-    "name": "build.build fuchsia.ninja",
+    "name": "build.ninja",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -1502,9 +1495,9 @@
       "legacy-host_tests",
       "manifest-$cpu"
     ],
-    "name": "build.build fuchsia.ninja.zircon",
+    "name": "build.ninja.zircon",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1535,9 +1528,9 @@
       "zedboot.zbi",
       "zircon-r.zbi"
     ],
-    "name": "build.build fuchsia.ninja.fuchsia",
+    "name": "build.ninja.fuchsia",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {

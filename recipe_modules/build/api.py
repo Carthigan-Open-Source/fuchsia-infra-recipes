@@ -974,8 +974,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             self._prebuilt_path(checkout_root, "third_party", "gn").join("gn")
         )
         # Set the path to the goma directory from the checkout.
-        self.m.goma.set_path(
-            self._prebuilt_path(checkout_root, "third_party", "goma"))
+        self.m.goma.set_path(self._prebuilt_path(checkout_root, "third_party", "goma"))
 
         args = list(args)
         args.extend(self._toolchain_context.gn_args)
@@ -1238,82 +1237,81 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         gcs_bucket,
         pave,
     ):
-        with self.m.step.nest("build fuchsia"):
-            gn_results = self.gen(
-                checkout_root=checkout_root,
-                fuchsia_build_dir=fuchsia_build_dir,
-                target=target,
-                build_type=build_type,
-                packages=packages,
-                cache_packages=cache_packages,
-                universe_packages=universe_packages,
-                variants=variants,
-                args=gn_args,
-                board=board,
-                product=product,
-                record_tracelogs=collect_build_metrics,
-            )
+        gn_results = self.gen(
+            checkout_root=checkout_root,
+            fuchsia_build_dir=fuchsia_build_dir,
+            target=target,
+            build_type=build_type,
+            packages=packages,
+            cache_packages=cache_packages,
+            universe_packages=universe_packages,
+            variants=variants,
+            args=gn_args,
+            board=board,
+            product=product,
+            record_tracelogs=collect_build_metrics,
+        )
 
-            def used_for_testing(image):
-                # If an image is used in paving or netbooting, its manifest entry will
-                # specify what flags to pass to the bootserver when doing so.
-                if "bootserver_pave_zedboot" in image:  # Used by catalyst.
-                    return True
-                elif pave and "bootserver_pave" in image:  # Used for paving.
-                    return True
-                elif not pave and "bootserver_netboot" in image:  # Used for netboot.
-                    return True
-                elif image["name"] in QEMU_IMAGES:  # Used for QEMU.
-                    return True
-                return False
+        def used_for_testing(image):
+            # If an image is used in paving or netbooting, its manifest entry will
+            # specify what flags to pass to the bootserver when doing so.
+            if "bootserver_pave_zedboot" in image:  # Used by catalyst.
+                return True
+            elif pave and "bootserver_pave" in image:  # Used for paving.
+                return True
+            elif not pave and "bootserver_netboot" in image:  # Used for netboot.
+                return True
+            elif image["name"] in QEMU_IMAGES:  # Used for QEMU.
+                return True
+            return False
 
-            images = {}
-            ninja_targets = copy.copy(ninja_targets)
+        images = {}
+        ninja_targets = copy.copy(ninja_targets)
 
-            if build_images:
-                images = {
-                    image["type"] + "/" + image["name"]: image
-                    for image in gn_results.image_manifest
-                    if used_for_testing(image)
-                }
-                # Needed for size checks and tracking.
-                ninja_targets.append("build/images:record_filesystem_sizes")
-                ninja_targets.append("build/images:system_snapshot")
-
-            archives = {
-                archive["name"]: self.m.path.abspath(
-                    fuchsia_build_dir.join(archive["path"])
-                )
-                for archive in gn_results.archives
-                if archive["name"] in archives_to_build
+        if build_images:
+            images = {
+                image["type"] + "/" + image["name"]: image
+                for image in gn_results.image_manifest
+                if used_for_testing(image)
             }
+            # Needed for size checks and tracking.
+            ninja_targets.append("build/images:record_filesystem_sizes")
+            ninja_targets.append("build/images:system_snapshot")
 
-            self.ninja(
-                gn_results=gn_results,
-                gcs_bucket=gcs_bucket,
-                targets=ninja_targets,
-                build_images=build_images,
-                image_filter=used_for_testing,
-                archives_to_build=archives_to_build,
-                build_host_tests=build_host_tests,
-                # At present, this is not an option we care to surface here,
-                # especially as in the common case this is a no-op.
-                build_prebuilt_binaries=True,
+        archives = {
+            archive["name"]: self.m.path.abspath(
+                fuchsia_build_dir.join(archive["path"])
             )
+            for archive in gn_results.archives
+            if archive["name"] in archives_to_build
+        }
 
-            return self.build_results(
-                target=target,
-                variants=variants,
-                build_type=build_type,
-                fuchsia_build_dir=fuchsia_build_dir,
-                zircon_build_dir=gn_results.zircon_build_dir,
-                checkout_root=checkout_root,
-                board=board,
-                product=product,
-                gn_results=gn_results,
-                images=images,
-                archives=archives,
-            )
+        self.ninja(
+            gn_results=gn_results,
+            gcs_bucket=gcs_bucket,
+            targets=ninja_targets,
+            build_images=build_images,
+            image_filter=used_for_testing,
+            archives_to_build=archives_to_build,
+            build_host_tests=build_host_tests,
+            # At present, this is not an option we care to surface here,
+            # especially as in the common case this is a no-op.
+            build_prebuilt_binaries=True,
+        )
+
+        return self.build_results(
+            target=target,
+            variants=variants,
+            build_type=build_type,
+            fuchsia_build_dir=fuchsia_build_dir,
+            zircon_build_dir=gn_results.zircon_build_dir,
+            checkout_root=checkout_root,
+            board=board,
+            product=product,
+            gn_results=gn_results,
+            images=images,
+            archives=archives,
+        )
 
     def _upload_build_results(
         self, build_results, gcs_bucket, is_release_version, build_id
