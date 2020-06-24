@@ -902,6 +902,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "merge archives"
+  },
+  {
     "cmd": [
       "vpython",
       "-u",
@@ -913,8 +917,9 @@
       "*/*.tar.gz"
     ],
     "infra_step": true,
-    "name": "get_sdk_paths",
+    "name": "merge archives.get_sdk_paths",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@glob@[START_DIR]/fuchsia/archives/123/core.tar.gz@@@",
       "@@@STEP_LOG_LINE@glob@[START_DIR]/fuchsia/archives/456/core.tar.gz@@@",
       "@@@STEP_LOG_END@glob@@@"
@@ -932,7 +937,10 @@
       "[CLEANUP]/merged_sdk_archive.tar.gz"
     ],
     "infra_step": true,
-    "name": "create merged_sdk_archive.tar.gz"
+    "name": "merge archives.create merged_sdk_archive.tar.gz",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -946,7 +954,10 @@
       "--output-archive",
       "[CLEANUP]/merged_sdk_archive.tar.gz"
     ],
-    "name": "merge [START_DIR]/fuchsia/archives/456/core.tar.gz"
+    "name": "merge archives.merge [START_DIR]/fuchsia/archives/456/core.tar.gz",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [

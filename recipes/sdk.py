@@ -353,34 +353,35 @@ def RunSteps(
     # Download the individual SDK archives
     fetch_sdk_artifacts(api, checkout.root_dir, sdk_builds)
 
-    # Merge the SDK archives for each target into a single archive.
-    merge_path = checkout.root_dir.join("scripts", "sdk", "merger", "merge.py")
-    full_archive_path = api.path["cleanup"].join("merged_sdk_archive.tar.gz")
+    with api.step.nest("merge archives"):
+        # Merge the SDK archives for each target into a single archive.
+        merge_path = checkout.root_dir.join("scripts", "sdk", "merger", "merge.py")
+        full_archive_path = api.path["cleanup"].join("merged_sdk_archive.tar.gz")
 
-    sdk_archives_dir = checkout.root_dir.join("archives")
-    sdk_archives_paths = api.file.glob_paths(
-        "get_sdk_paths",
-        sdk_archives_dir,
-        "*/*.tar.gz",
-        test_data=["%s/core.tar.gz" % b for b in sdk_builds],
-    )
-    api.file.move(
-        "create merged_sdk_archive.tar.gz", sdk_archives_paths[0], full_archive_path
-    )
-
-    for sdk_archives_path in sdk_archives_paths[1:]:
-        api.python(
-            "merge %s" % sdk_archives_path,
-            merge_path,
-            args=[
-                "--first-archive",
-                sdk_archives_path,
-                "--second-archive",
-                full_archive_path,
-                "--output-archive",
-                full_archive_path,
-            ],
+        sdk_archives_dir = checkout.root_dir.join("archives")
+        sdk_archives_paths = api.file.glob_paths(
+            "get_sdk_paths",
+            sdk_archives_dir,
+            "*/*.tar.gz",
+            test_data=["%s/core.tar.gz" % b for b in sdk_builds],
         )
+        api.file.move(
+            "create merged_sdk_archive.tar.gz", sdk_archives_paths[0], full_archive_path
+        )
+
+        for sdk_archives_path in sdk_archives_paths[1:]:
+            api.python(
+                "merge %s" % sdk_archives_path,
+                merge_path,
+                args=[
+                    "--first-archive",
+                    sdk_archives_path,
+                    "--second-archive",
+                    full_archive_path,
+                    "--output-archive",
+                    full_archive_path,
+                ],
+            )
 
     # Generate a Bazel workspace along with its tests.
     # These tests are being run for every SDK flavor.
