@@ -111,7 +111,7 @@ class _FuchsiaBuildResults(object):
     private_key = attr.ib(init=False)
     zbi = attr.ib(init=False)
     _generated_sources = attr.ib(init=False, default=None)
-    affected_tests = None
+    affected_tests_file = attr.ib(init=False, default=None)
 
     def __attrs_post_init__(self):
         self.authorized_key = self.checkout_root.join(CHECKOUT_AUTHORIZED_KEY)
@@ -235,13 +235,14 @@ class _FuchsiaBuildResults(object):
             ]
 
         graph_file = self._api.path.mkstemp()
-        ninja_graph_result = self._api.ninja(
+        self._api.ninja(
             build_dir=self.fuchsia_build_dir,
             step_name="generate ninja graph",
             tool="graph",
             stdout=self._api.raw_io.output_text(name="ninja_graph", leak_to=graph_file),
         )
 
+        self.affected_tests_file = self._api.path.mkstemp()
         result = self._api.step(
             "find affected tests",
             [
@@ -253,14 +254,13 @@ class _FuchsiaBuildResults(object):
                 "--graph",
                 graph_file,
             ],
-            stdout=self._api.raw_io.output("affected_tests"),
+            stdout=self._api.raw_io.output(leak_to=self.affected_tests_file),
             step_test_data=lambda: self._api.raw_io.test_api.stream_output(
                 "test1\ntest2\n"
             ),
         )
 
-        result.presentation.logs["affected tests"] = result.stdout
-        self.affected_tests = result.stdout
+        result.presentation.logs["affected_tests.txt"] = result.stdout
 
     def upload_results(self, gcs_bucket, is_release_version=False, namespace=None):
         """Uploads artifacts from the build to Google Cloud Storage.
@@ -1353,6 +1353,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             )
 
         # Upload build metrics.
+        self._upload_affected_tests(build_results, gcs_bucket, build_id)
         self._upload_tracing_data(build_results, gcs_bucket, build_id)
         self._upload_fileystem_sizes(build_results)
         self._upload_blobstats_output(build_results, gcs_bucket, build_id)
@@ -1508,6 +1509,15 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         with self.m.context(cwd=build_results.fuchsia_build_dir):
             result = self.m.step("blobstats", command, ok_ret="any")
         return result.retcode == 0
+
+    def _upload_affected_tests(self, build_results, gcs_bucket, build_id):
+        if build_results.affected_tests_file:
+            self.m.upload.file_to_gcs(
+                source=build_results.affected_tests_file,
+                bucket=gcs_bucket,
+                subpath="affected_tests.txt",
+                namespace=build_id,
+            )
 
     def _upload_tracing_data(self, build_results, gcs_bucket, build_id):
         """Uploads GN and ninja tracing results for this build to GCS."""

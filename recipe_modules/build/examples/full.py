@@ -182,7 +182,6 @@ def RunSteps(
     build.build_type
     build.secret_specs
     build.generated_sources
-    build.affected_tests
     # pylint: enable=pointless-statement
 
     # This might raise a step failure if the size > limit.
@@ -237,7 +236,7 @@ def GenTests(api):
 
     yield api.build.test(
         "default_cq",
-        properties={"include_archives": False},
+        properties={"include_archives": False, "gcs_bucket": "fuchsia-build"},
         tryjob=True,
         with_multipliers=True,
     )

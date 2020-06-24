@@ -61,7 +61,7 @@ class UploadApi(recipe_api.RecipeApi):
         return self.m.gsutil.upload(
             bucket=bucket,
             src=source,
-            dst=self._absolute_gcs_path(subpath, namespace),
+            dst=self._absolute_gcs_path(namespace, subpath),
             link_name=subpath,
             metadata=metadata,
             no_clobber=no_clobber,
@@ -90,14 +90,14 @@ class UploadApi(recipe_api.RecipeApi):
         return self.m.gsutil.rsync(
             bucket=bucket,
             src=source,
-            dst=self._absolute_gcs_path(subpath, namespace),
+            dst=self._absolute_gcs_path(namespace, subpath),
             link_name=subpath,
             recursive=True,
             multithreaded=True,
             name="upload %s to %s" % (subpath, bucket),
         )
 
-    def _absolute_gcs_path(self, relative_path, namespace=None):
+    def _absolute_gcs_path(self, namespace, relative_path):
         namespace = namespace or self.m.buildbucket_util.id
         return "builds/%s/%s" % (namespace, relative_path)
 
