@@ -78,6 +78,7 @@ class TaskTracker(object):
         self._api = api
         self._task = task
         self._launch_deadline_time = launch_deadline_time
+        self._current_time = 0
         self._max_attempts = task.max_attempts
         self.attempts = []
 
@@ -85,11 +86,14 @@ class TaskTracker(object):
     def name(self):
         return self._task.name
 
+    def set_current_time(self, current_time):
+        self._current_time = current_time
+
     def should_launch(self):
         if self.in_progress:
             return False
         if self._launch_deadline_time:
-            return self._api.time.time() < self._launch_deadline_time
+            return self._current_time < self._launch_deadline_time
         return (not self.success) and (len(self.attempts) < self._max_attempts)
 
     def launch(self):
@@ -362,6 +366,16 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
         }
 
     def _get_tasks_to_launch(self, tasks):
+        # The test version of self.m.time.time() advances the fake time
+        # every time it is called, which is somewhat unhelpful because it
+        # would make the test outcomes very dependent on implementation
+        # details of how often the time is sampled.  To avoid that, we
+        # explicitly sample the time once and pass the value in to the
+        # TaskTracker instances.
+        current_time = self.m.time.time()
+        for task in tasks:
+            task.set_current_time(current_time)
+
         if any(task.failed_after_max_attempts() for task in tasks):
             # The build has failed overall, so disable launching any
             # further task attempts.

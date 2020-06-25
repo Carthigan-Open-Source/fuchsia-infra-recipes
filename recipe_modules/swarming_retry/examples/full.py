@@ -328,9 +328,9 @@ def GenTests(api):  # pylint: disable=invalid-name
     # that the task gets run 3 times.
     yield (
         api.status_check.test("launch_deadline_time")
-        + api.properties(full=False, task_type="triggered", launch_deadline_time=4.0)
-        + api.time.seed(0)
-        + api.time.step(0.6)
+        + api.properties(full=False, task_type="triggered", launch_deadline_time=103.4)
+        + api.time.seed(100.0)
+        + api.time.step(0.5)
         + api.swarming_retry.trigger_data("task", 1, iteration=0)
         + test_api.collect_data([test_api.passed_task("task", 1)], iteration=0)
         + api.swarming_retry.trigger_data("task", 2, iteration=1)
