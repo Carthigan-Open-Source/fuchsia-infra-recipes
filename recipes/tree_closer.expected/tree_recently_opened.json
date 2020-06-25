@@ -1,0 +1,26 @@
+[
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE[fuchsia::tree_closer].resources/tree_status.py",
+      "example.com",
+      "get"
+    ],
+    "infra_step": true,
+    "name": "get current tree status",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@open@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"date\": \"2020-06-20 11:56:00.000000\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"general_state\": \"open\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"key\": 12345@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@example.com@https://example.com@@@"
+    ]
+  },
+  {
+    "name": "$result"
+  }
+]

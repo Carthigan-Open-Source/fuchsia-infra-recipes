@@ -8,17 +8,41 @@ from PB.go.chromium.org.luci.milo.api.config import project as milo_pb2
 DEPS = [
     "fuchsia/luci_config",
     "recipe_engine/buildbucket",
+    "recipe_engine/properties",
 ]
 
+from recipe_engine.recipe_api import Property
 
-def RunSteps(api):
+
+PROPERTIES = {
+    "console_exists": Property(
+        kind=bool,
+        default=True,
+        help="Whether the milo console exists in the mock data.",
+    )
+}
+
+
+def RunSteps(api, console_exists):
     assert api.luci_config.commit_queue()
-    assert api.luci_config.milo()
+    console = api.luci_config.get_milo_console("global_ci")
+    assert not console_exists or console
 
 
 def GenTests(api):
     yield (
         api.test("basic")
+        + api.buildbucket.try_build()
+        + api.luci_config.mock_config("commit-queue.cfg", cq_pb2.Config())
+        + api.luci_config.mock_config(
+            "luci-milo.cfg",
+            milo_pb2.Project(consoles=[milo_pb2.Console(id="global_ci")]),
+        )
+    )
+
+    yield (
+        api.test("nonexistent_console")
+        + api.properties(console_exists=False)
         + api.buildbucket.try_build()
         + api.luci_config.mock_config("commit-queue.cfg", cq_pb2.Config())
         + api.luci_config.mock_config("luci-milo.cfg", milo_pb2.Project())
