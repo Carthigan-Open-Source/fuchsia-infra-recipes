@@ -115,7 +115,10 @@
   },
   {
     "cmd": [],
-    "name": "core.x64-asan failed 2 times in a row"
+    "name": "core.x64-asan failed 2 times in a row",
+    "~followup_annotations": [
+      "@@@STEP_FAILURE@@@"
+    ]
   },
   {
     "cmd": [],

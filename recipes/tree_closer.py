@@ -129,7 +129,8 @@ def RunSteps(
 
         # Log the bug title so someone looking at the build results page can
         # understand why the builder is closing the tree.
-        api.step(closure_reason.bug_title(), None)
+        step = api.step(closure_reason.bug_title(), None)
+        step.presentation.status = api.step.FAILURE
 
         monorail_path = api.cipd.ensure_tool(
             monorail_cipd_package, monorail_cipd_version
@@ -207,7 +208,7 @@ def _get_tree_closure_reason(api, console, concurrent_failures, consecutive_fail
     Returns:
         A TreeClosureReason if the tree should be closed, otherwise None.
     """
-    failing_builders = {}
+    failing_builders = collections.OrderedDict()
 
     # TODO(olivernewman): Combine the search requests into a single batch RPC
     # request rather than doing them serially. This will likely be
