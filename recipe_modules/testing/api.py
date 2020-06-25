@@ -177,6 +177,14 @@ class FuchsiaTestResults(object):
                 self._api.file.write_json(
                     "write %s" % TEST_SUMMARY_JSON, summary_path, self.summary
                 )
+            bugreport_zip = self.results_dir.join(testing_requests_api.BUGREPORT_NAME)
+            self._api.path.mock_add_paths(bugreport_zip)
+            if self._api.path.exists(bugreport_zip):
+                self._api.file.move(
+                    "move bugreport to output dir",
+                    bugreport_zip,
+                    self.output_dir.join(testing_requests_api.BUGREPORT_NAME),
+                )
 
             self._upload_outputs(gcs_bucket)
 

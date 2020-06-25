@@ -2534,6 +2534,23 @@
     ]
   },
   {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/test_results/0/bugreport.zip",
+      "[CLEANUP]/swarming_tmp_2/0/bugreport.zip"
+    ],
+    "infra_step": true,
+    "name": "upload all tests test results.move bugreport to output dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "upload all tests test results.install infra/gsutil",
     "~followup_annotations": [
