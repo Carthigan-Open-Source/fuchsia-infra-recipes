@@ -161,9 +161,6 @@ def RunSteps(api, override):
         force=True,
     )
 
-    # Clean up after ourselves.
-    api.jiri.clean(clean_all=True)
-
 
 def GenTests(api):
     yield (

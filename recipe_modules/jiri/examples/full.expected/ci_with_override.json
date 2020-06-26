@@ -631,21 +631,6 @@
     "name": "jiri patch"
   },
   {
-    "cmd": [
-      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
-      "project",
-      "-vv",
-      "-time",
-      "-j=16",
-      "-clean-all"
-    ],
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
-    "name": "jiri project clean"
-  },
-  {
     "name": "$result"
   }
 ]

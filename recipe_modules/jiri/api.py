@@ -231,15 +231,6 @@ class JiriApi(recipe_api.RecipeApi):
             cmd.append("-local-manifest=true")
         return self(*cmd)
 
-    def clean(self, clean_all=False, **kwargs):
-        cmd = [
-            "project",
-            "-clean-all" if clean_all else "-clean",
-        ]
-        kwargs.setdefault("name", "jiri project clean")
-
-        return self(*cmd, **kwargs)
-
     def import_manifest(
         self,
         manifest,
