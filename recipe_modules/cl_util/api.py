@@ -5,7 +5,7 @@
 from recipe_engine import recipe_api
 
 CL_UTIL_PATH = "fuchsia/infra/cl-util/${platform}"
-CL_UTIL_VERSION = "git_revision:c17ffddf23280693c932c2c535bca4baff5cfb84"
+CL_UTIL_VERSION = "git_revision:77a352be4a4a16cbfea15613e387ed3a73a40c22"
 
 
 class CLUtilApi(recipe_api.RecipeApi):
