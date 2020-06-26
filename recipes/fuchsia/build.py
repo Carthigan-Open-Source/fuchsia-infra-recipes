@@ -199,8 +199,9 @@ def run_build_steps(
         gcs_bucket=spec.gcs_bucket,
     )
 
-    if spec.build.run_tests:
+    if spec.build.run_tests and spec.gcs_bucket:
         build.calculate_affected_tests(bb_input)
+        api.build.upload_affected_tests(build, spec.gcs_bucket, upload_namespace)
 
     check_sizes_result = api.step(
         "check sizes",
@@ -519,7 +520,7 @@ def GenTests(api):
     yield (
         api.checkout.test("default_cq", tryjob=True)
         + api.build.test("default_cq", tryjob=True)
-        + spec_data(run_tests=True)
+        + spec_data(gcs_bucket="fuchsia-infra", run_tests=True)
         + api.buildbucket.try_build(
             # Values chosen to match the test data in jiri/test_api.py
             # example_source_manifest() so that we trigger the test multipliers
