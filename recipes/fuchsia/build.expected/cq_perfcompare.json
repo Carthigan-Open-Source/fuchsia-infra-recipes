@@ -149,6 +149,7 @@
       "@@@STEP_LOG_LINE@textproto@  manifest: \"minimal\"@@@",
       "@@@STEP_LOG_LINE@textproto@  project: \"integration\"@@@",
       "@@@STEP_LOG_LINE@textproto@  remote: \"https://fuchsia.googlesource.com/manifest\"@@@",
+      "@@@STEP_LOG_LINE@textproto@  upload_results: true@@@",
       "@@@STEP_LOG_LINE@textproto@}@@@",
       "@@@STEP_LOG_LINE@textproto@build {@@@",
       "@@@STEP_LOG_LINE@textproto@  build_type: \"debug\"@@@",
@@ -156,6 +157,7 @@
       "@@@STEP_LOG_LINE@textproto@  product: \"products/core.gni\"@@@",
       "@@@STEP_LOG_LINE@textproto@  run_tests: true@@@",
       "@@@STEP_LOG_LINE@textproto@  target: \"x64\"@@@",
+      "@@@STEP_LOG_LINE@textproto@  upload_results: true@@@",
       "@@@STEP_LOG_LINE@textproto@}@@@",
       "@@@STEP_LOG_LINE@textproto@test {@@@",
       "@@@STEP_LOG_LINE@textproto@  device_type: \"QEMU\"@@@",
@@ -170,11 +172,12 @@
       "@@@STEP_LOG_LINE@textproto@  target_shard_duration_secs: 600@@@",
       "@@@STEP_LOG_LINE@textproto@  max_shards_per_env: 8@@@",
       "@@@STEP_LOG_LINE@textproto@}@@@",
+      "@@@STEP_LOG_LINE@textproto@gcs_bucket: \"fuchsia-infra\"@@@",
       "@@@STEP_LOG_LINE@textproto@artifact_gcs_bucket: \"fuchsia-infra-artifacts\"@@@",
       "@@@STEP_LOG_LINE@textproto@@@@",
       "@@@STEP_LOG_END@textproto@@@",
       "@@@SET_BUILD_PROPERTY@artifact_gcs_bucket@\"fuchsia-infra-artifacts\"@@@",
-      "@@@SET_BUILD_PROPERTY@gcs_bucket@\"\"@@@"
+      "@@@SET_BUILD_PROPERTY@gcs_bucket@\"fuchsia-infra\"@@@"
     ]
   },
   {
@@ -663,6 +666,106 @@
   },
   {
     "cmd": [],
+    "name": "upload checkout results",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@integration-revision-count@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "upload checkout results.install infra/gsutil",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/infra/gsutil/version%3A4.41"
+    ],
+    "infra_step": true,
+    "name": "upload checkout results.install infra/gsutil.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CACHE]/cipd/infra/gsutil/version%3A4.41",
+      "-ensure-file",
+      "infra/gsutil version:4.41",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "upload checkout results.install infra/gsutil.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:4.41----\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/gsutil\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "[CLEANUP]/jiri.snapshot",
+      "gs://fuchsia-infra/builds/8945511751514863184/jiri.snapshot"
+    ],
+    "infra_step": true,
+    "name": "upload checkout results.upload jiri.snapshot to fuchsia-infra",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@jiri.snapshot@https://storage.cloud.google.com/fuchsia-infra/builds/8945511751514863184/jiri.snapshot@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "-C",
+      "[START_DIR]/fuchsia/integration",
+      "rev-list",
+      "--count",
+      "HEAD"
+    ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
+    "name": "upload checkout results.git -C",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "upload source manifest"
   },
   {
@@ -682,61 +785,6 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@tmp_tmp_2@{\"directories\": {\"manifest\": {\"git_checkout\": {\"repo_url\": \"https://fuchsia.googlesource.com/manifest\", \"revision\": \"4c2b0da3c06341db5cebe4d02c78c93c3b2bd78b\"}}}}@@@",
       "@@@STEP_LOG_END@tmp_tmp_2@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "upload source manifest.install infra/gsutil",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[CACHE]/cipd/infra/gsutil/version%3A4.41"
-    ],
-    "infra_step": true,
-    "name": "upload source manifest.install infra/gsutil.ensure package directory",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[CACHE]/cipd/infra/gsutil/version%3A4.41",
-      "-ensure-file",
-      "infra/gsutil version:4.41",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "name": "upload source manifest.install infra/gsutil.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:4.41----\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/gsutil\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
@@ -804,7 +852,8 @@
       "gen",
       "[START_DIR]/fuchsia/out/not-default",
       "--check",
-      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  build_info_board=\"x64\" build_info_product=\"core\" goma_dir=\"[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64\" is_debug=true target_cpu=\"x64\" test_durations_file=\"integration/infra/test_durations/builder.json\" universe_package_labels+=[\"//bundles:infratools\"] use_goma=true"
+      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  build_info_board=\"x64\" build_info_product=\"core\" goma_dir=\"[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64\" is_debug=true target_cpu=\"x64\" test_durations_file=\"integration/infra/test_durations/builder.json\" universe_package_labels+=[\"//bundles:infratools\"] use_goma=true zircon_tracelog=\"[CLEANUP]/zircon_gn_trace.json\"",
+      "--tracelog=[CLEANUP]/gn_trace.json"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "build.gn gen",
@@ -2558,6 +2607,25 @@
   },
   {
     "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "[CLEANUP]/tmp_tmp_4",
+      "gs://fuchsia-infra/builds/8945511751514863184/affected_tests.txt"
+    ],
+    "infra_step": true,
+    "name": "upload affected_tests.txt to fuchsia-infra",
+    "~followup_annotations": [
+      "@@@STEP_LINK@affected_tests.txt@https://storage.cloud.google.com/fuchsia-infra/builds/8945511751514863184/affected_tests.txt@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/fuchsia/out/not-default/linux_x64/size_checker",
       "--build-dir",
       "[START_DIR]/fuchsia/out/not-default",
@@ -2571,6 +2639,207 @@
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@SET_BUILD_PROPERTY@binary_sizes@{\"some-file\": 123}@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "upload build results"
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "[START_DIR]/fuchsia/third_party/catapult/tracing/bin/trace2html",
+      "--output",
+      "[CLEANUP]/gn_trace.html",
+      "[CLEANUP]/gn_trace.json"
+    ],
+    "name": "upload build results.gn trace2html",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "[START_DIR]/fuchsia/third_party/catapult/tracing/bin/trace2html",
+      "--output",
+      "[CLEANUP]/zircon_gn_trace.html",
+      "[CLEANUP]/zircon_gn_trace.json"
+    ],
+    "name": "upload build results.gn trace2html (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/ninjatrace",
+      "-filename",
+      "[START_DIR]/fuchsia/out/not-default/.ninja_log",
+      "-trace-json",
+      "[CLEANUP]/ninja_trace.json"
+    ],
+    "name": "upload build results.ninja tracing",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "[START_DIR]/fuchsia/third_party/catapult/tracing/bin/trace2html",
+      "--output",
+      "[CLEANUP]/ninja_trace.html",
+      "[CLEANUP]/ninja_trace.json"
+    ],
+    "name": "upload build results.ninja trace2html",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/ninjatrace",
+      "-filename",
+      "[START_DIR]/fuchsia/out/default.zircon/.ninja_log",
+      "-trace-json",
+      "[CLEANUP]/zircon_ninja_trace.json"
+    ],
+    "name": "upload build results.ninja tracing (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "[START_DIR]/fuchsia/third_party/catapult/tracing/bin/trace2html",
+      "--output",
+      "[CLEANUP]/zircon_ninja_trace.html",
+      "[CLEANUP]/zircon_ninja_trace.json"
+    ],
+    "name": "upload build results.ninja trace2html (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "[CLEANUP]/gn_trace.html",
+      "gs://fuchsia-infra/builds/8945511751514863184/gn_trace.html"
+    ],
+    "infra_step": true,
+    "name": "upload build results.upload gn_trace.html to fuchsia-infra",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@gn_trace.html@https://storage.cloud.google.com/fuchsia-infra/builds/8945511751514863184/gn_trace.html@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "[CLEANUP]/zircon_gn_trace.html",
+      "gs://fuchsia-infra/builds/8945511751514863184/zircon_gn_trace.html"
+    ],
+    "infra_step": true,
+    "name": "upload build results.upload zircon_gn_trace.html to fuchsia-infra",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@zircon_gn_trace.html@https://storage.cloud.google.com/fuchsia-infra/builds/8945511751514863184/zircon_gn_trace.html@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "[CLEANUP]/ninja_trace.html",
+      "gs://fuchsia-infra/builds/8945511751514863184/ninja_trace.html"
+    ],
+    "infra_step": true,
+    "name": "upload build results.upload ninja_trace.html to fuchsia-infra",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@ninja_trace.html@https://storage.cloud.google.com/fuchsia-infra/builds/8945511751514863184/ninja_trace.html@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "[CLEANUP]/zircon_ninja_trace.html",
+      "gs://fuchsia-infra/builds/8945511751514863184/zircon_ninja_trace.html"
+    ],
+    "infra_step": true,
+    "name": "upload build results.upload zircon_ninja_trace.html to fuchsia-infra",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@zircon_ninja_trace.html@https://storage.cloud.google.com/fuchsia-infra/builds/8945511751514863184/zircon_ninja_trace.html@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/fuchsia/prebuilt/third_party/dart/linux_x64/dart",
+      "--packages=[START_DIR]/fuchsia/scripts/blobstats/blobstats.packages",
+      "[START_DIR]/fuchsia/scripts/blobstats/blobstats.dart",
+      "--output=[CLEANUP]/blobstats"
+    ],
+    "cwd": "[START_DIR]/fuchsia/out/not-default",
+    "name": "upload build results.blobstats",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "-m",
+      "rsync",
+      "-r",
+      "[CLEANUP]/blobstats",
+      "gs://fuchsia-infra/builds/8945511751514863184/blobstats"
+    ],
+    "infra_step": true,
+    "name": "upload build results.upload blobstats to fuchsia-infra",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@blobstats@https://console.cloud.google.com/storage/browser/fuchsia-infra/builds/8945511751514863184/blobstats@@@"
     ]
   },
   {
@@ -3039,7 +3308,8 @@
       "gen",
       "[START_DIR]/fuchsia/out/not-default",
       "--check",
-      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  build_info_board=\"x64\" build_info_product=\"core\" goma_dir=\"[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64\" is_debug=true target_cpu=\"x64\" test_durations_file=\"integration/infra/test_durations/builder.json\" universe_package_labels+=[\"//bundles:infratools\"] use_goma=true"
+      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  build_info_board=\"x64\" build_info_product=\"core\" goma_dir=\"[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64\" is_debug=true target_cpu=\"x64\" test_durations_file=\"integration/infra/test_durations/builder.json\" universe_package_labels+=[\"//bundles:infratools\"] use_goma=true zircon_tracelog=\"[CLEANUP]/zircon_gn_trace.json\"",
+      "--tracelog=[CLEANUP]/gn_trace.json"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "build without CL.build.gn gen",
@@ -4673,96 +4943,6 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
-      "project",
-      "-vv",
-      "-time",
-      "-j=16",
-      "-json-output",
-      "/path/to/tmp/json",
-      "third_party/example_repo"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
-    "name": "build without CL.jiri project",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@[@@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"third_party/example_repo\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia/third_party/example_repo\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "diff-tree",
-      "--no-commit-id",
-      "--name-only",
-      "-r",
-      "HEAD",
-      "-z"
-    ],
-    "cwd": "[START_DIR]/fuchsia/third_party/example_repo",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
-    "name": "build without CL.git diff-tree",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@files@foo.cc@@@",
-      "@@@STEP_LOG_LINE@files@bar.cc@@@",
-      "@@@STEP_LOG_END@files@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[fuchsia::ninja]/resources/ninja_wrapper.py",
-      "--ninja_info_output",
-      "/path/to/tmp/json",
-      "--failure_output",
-      "/path/to/tmp/",
-      "--",
-      "[START_DIR]/fuchsia/prebuilt/third_party/ninja/linux_x64/ninja",
-      "-C",
-      "[START_DIR]/fuchsia/out/not-default",
-      "-t",
-      "graph"
-    ],
-    "name": "build without CL.generate ninja graph",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/fuchsia/out/not-default/linux_x64/affectedtests",
-      "--srcs",
-      "third_party/example_repo/foo.cc third_party/example_repo/bar.cc",
-      "--tests_json",
-      "[START_DIR]/fuchsia/out/not-default/tests.json",
-      "--graph",
-      "[CLEANUP]/tmp_tmp_8"
-    ],
-    "name": "build without CL.find affected tests",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@affected_tests.txt@test1@@@",
-      "@@@STEP_LOG_LINE@affected_tests.txt@test2@@@",
-      "@@@STEP_LOG_END@affected_tests.txt@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[START_DIR]/fuchsia/out/not-default/linux_x64/size_checker",
       "--build-dir",
       "[START_DIR]/fuchsia/out/not-default",
@@ -4777,6 +4957,210 @@
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@SET_BUILD_PROPERTY@binary_sizes@{\"some-file\": 123}@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build without CL.upload build results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "[START_DIR]/fuchsia/third_party/catapult/tracing/bin/trace2html",
+      "--output",
+      "[CLEANUP]/gn_trace.html",
+      "[CLEANUP]/gn_trace.json"
+    ],
+    "name": "build without CL.upload build results.gn trace2html",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "[START_DIR]/fuchsia/third_party/catapult/tracing/bin/trace2html",
+      "--output",
+      "[CLEANUP]/zircon_gn_trace.html",
+      "[CLEANUP]/zircon_gn_trace.json"
+    ],
+    "name": "build without CL.upload build results.gn trace2html (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/ninjatrace",
+      "-filename",
+      "[START_DIR]/fuchsia/out/not-default/.ninja_log",
+      "-trace-json",
+      "[CLEANUP]/ninja_trace.json"
+    ],
+    "name": "build without CL.upload build results.ninja tracing",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "[START_DIR]/fuchsia/third_party/catapult/tracing/bin/trace2html",
+      "--output",
+      "[CLEANUP]/ninja_trace.html",
+      "[CLEANUP]/ninja_trace.json"
+    ],
+    "name": "build without CL.upload build results.ninja trace2html",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/ninjatrace",
+      "-filename",
+      "[START_DIR]/fuchsia/out/default.zircon/.ninja_log",
+      "-trace-json",
+      "[CLEANUP]/zircon_ninja_trace.json"
+    ],
+    "name": "build without CL.upload build results.ninja tracing (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "[START_DIR]/fuchsia/third_party/catapult/tracing/bin/trace2html",
+      "--output",
+      "[CLEANUP]/zircon_ninja_trace.html",
+      "[CLEANUP]/zircon_ninja_trace.json"
+    ],
+    "name": "build without CL.upload build results.ninja trace2html (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "[CLEANUP]/gn_trace.html",
+      "gs://fuchsia-infra/builds/8945511751514863184_without_cl/gn_trace.html"
+    ],
+    "infra_step": true,
+    "name": "build without CL.upload build results.upload gn_trace.html to fuchsia-infra",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@gn_trace.html@https://storage.cloud.google.com/fuchsia-infra/builds/8945511751514863184_without_cl/gn_trace.html@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "[CLEANUP]/zircon_gn_trace.html",
+      "gs://fuchsia-infra/builds/8945511751514863184_without_cl/zircon_gn_trace.html"
+    ],
+    "infra_step": true,
+    "name": "build without CL.upload build results.upload zircon_gn_trace.html to fuchsia-infra",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@zircon_gn_trace.html@https://storage.cloud.google.com/fuchsia-infra/builds/8945511751514863184_without_cl/zircon_gn_trace.html@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "[CLEANUP]/ninja_trace.html",
+      "gs://fuchsia-infra/builds/8945511751514863184_without_cl/ninja_trace.html"
+    ],
+    "infra_step": true,
+    "name": "build without CL.upload build results.upload ninja_trace.html to fuchsia-infra",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@ninja_trace.html@https://storage.cloud.google.com/fuchsia-infra/builds/8945511751514863184_without_cl/ninja_trace.html@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "[CLEANUP]/zircon_ninja_trace.html",
+      "gs://fuchsia-infra/builds/8945511751514863184_without_cl/zircon_ninja_trace.html"
+    ],
+    "infra_step": true,
+    "name": "build without CL.upload build results.upload zircon_ninja_trace.html to fuchsia-infra",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@zircon_ninja_trace.html@https://storage.cloud.google.com/fuchsia-infra/builds/8945511751514863184_without_cl/zircon_ninja_trace.html@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/fuchsia/prebuilt/third_party/dart/linux_x64/dart",
+      "--packages=[START_DIR]/fuchsia/scripts/blobstats/blobstats.packages",
+      "[START_DIR]/fuchsia/scripts/blobstats/blobstats.dart",
+      "--output=[CLEANUP]/blobstats"
+    ],
+    "cwd": "[START_DIR]/fuchsia/out/not-default",
+    "name": "build without CL.upload build results.blobstats",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "-m",
+      "rsync",
+      "-r",
+      "[CLEANUP]/blobstats",
+      "gs://fuchsia-infra/builds/8945511751514863184_without_cl/blobstats"
+    ],
+    "infra_step": true,
+    "name": "build without CL.upload build results.upload blobstats to fuchsia-infra",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@blobstats@https://console.cloud.google.com/storage/browser/fuchsia-infra/builds/8945511751514863184_without_cl/blobstats@@@"
     ]
   },
   {
@@ -4869,7 +5253,7 @@
       "/path/to/tmp/json",
       "copy",
       "[\n  {\n    \"label\": \"//path/to/test:test(//toolchain)\", \n    \"name\": \"test\", \n    \"os\": \"linux\", \n    \"path\": \"host_x64/path/to/test\"\n  }\n]",
-      "[CLEANUP]/isolate_tmp_10/tests.json"
+      "[CLEANUP]/isolate_tmp_8/tests.json"
     ],
     "infra_step": true,
     "name": "build without CL.shard Vim2.write test manifest",
@@ -4892,7 +5276,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[START_DIR]/fuchsia/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_10/bootserver_new\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_10/botanist\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/testrunner\": [\"[CLEANUP]/isolate_tmp_10/testrunner\"], \"[START_DIR]/fuchsia/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_10/llvm-symbolizer\"]}"
+      "{\"[START_DIR]/fuchsia/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_8/bootserver_new\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_8/botanist\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/testrunner\": [\"[CLEANUP]/isolate_tmp_8/testrunner\"], \"[START_DIR]/fuchsia/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_8/llvm-symbolizer\"]}"
     ],
     "infra_step": true,
     "name": "build without CL.shard Vim2.create tree of build artifacts",
@@ -4912,7 +5296,7 @@
       "-dump-hash",
       "/path/to/tmp/",
       "-dirs",
-      "[CLEANUP]/isolate_tmp_10:."
+      "[CLEANUP]/isolate_tmp_8:."
     ],
     "infra_step": true,
     "name": "build without CL.shard Vim2.isolate build artifacts",
@@ -4937,7 +5321,7 @@
       "/path/to/tmp/json",
       "copy",
       "[\n  {\n    \"name\": \"Vim2\", \n    \"priority\": \"200\", \n    \"service_account\": \"service_account\", \n    \"tags\": [\n      \"board:boards/x64.gni\", \n      \"build_type:debug\", \n      \"product:products/core.gni\", \n      \"role:tester\", \n      \"task_name:Vim2\", \n      \"test_environment_name:Khadas Vim2 Max-x64\"\n    ], \n    \"task_slices\": [\n      {\n        \"expiration_secs\": \"600\", \n        \"properties\": {\n          \"cipd_input\": {\n            \"packages\": [\n              {\n                \"package_name\": \"infra/tools/luci-auth/${platform}\", \n                \"path\": \".\", \n                \"version\": \"latest\"\n              }\n            ]\n          }, \n          \"command\": [\n            \"./luci-auth\", \n            \"context\", \n            \"--\", \n            \"./botanist\", \n            \"-level\", \n            \"trace\", \n            \"run\", \n            \"-images\", \n            \"gs://fuchsia-infra-artifacts/builds/8945511751514863184_without_cl/images/images.json\", \n            \"-timeout\", \n            \"1800s\", \n            \"-serial-log\", \n            \"serial_log.txt\", \n            \"-syslog\", \n            \"syslog.txt\", \n            \"-repo\", \n            \"http://$GCS_PROXY_HOST/fuchsia-infra-artifacts/builds/8945511751514863184_without_cl/packages/repository\", \n            \"-blobs\", \n            \"http://$GCS_PROXY_HOST/fuchsia-infra-artifacts/blobs\", \n            \"-config\", \n            \"/etc/botanist/config.json\", \n            \"./testrunner\", \n            \"-out-dir\", \n            \"out\", \n            \"-bugreport-output\", \n            \"bugreport.zip\", \n            \"tests.json\"\n          ], \n          \"containment\": {\n            \"containment_type\": \"NONE\", \n            \"limit_processes\": \"0\", \n            \"limit_total_committed_memory\": \"0\", \n            \"lower_priority\": false\n          }, \n          \"dimensions\": [\n            {\n              \"key\": \"device_type\", \n              \"value\": \"Khadas Vim2 Max\"\n            }, \n            {\n              \"key\": \"pool\", \n              \"value\": \"fuchsia.tests\"\n            }, \n            {\n              \"key\": \"serial\", \n              \"value\": \"1\"\n            }\n          ], \n          \"env\": [\n            {\n              \"key\": \"ASAN_SYMBOLIZER_PATH\", \n              \"value\": \"llvm-symbolizer\"\n            }, \n            {\n              \"key\": \"BOOTSERVER_PATH\", \n              \"value\": \"bootserver_new\"\n            }, \n            {\n              \"key\": \"BUILDBUCKET_ID\", \n              \"value\": \"8945511751514863184\"\n            }, \n            {\n              \"key\": \"BUILD_BOARD\", \n              \"value\": \"boards/x64.gni\"\n            }, \n            {\n              \"key\": \"BUILD_CREATE_TIME\", \n              \"value\": \"1337000009\"\n            }, \n            {\n              \"key\": \"BUILD_PRODUCT\", \n              \"value\": \"products/core.gni\"\n            }, \n            {\n              \"key\": \"BUILD_TARGET\", \n              \"value\": \"x64\"\n            }, \n            {\n              \"key\": \"BUILD_TYPE\", \n              \"value\": \"debug\"\n            }, \n            {\n              \"key\": \"FUCHSIA_DEVICE_TYPE\", \n              \"value\": \"Khadas Vim2 Max\"\n            }, \n            {\n              \"key\": \"FUCHSIA_TEST_OUTDIR\", \n              \"value\": \"${ISOLATED_OUTDIR}\"\n            }, \n            {\n              \"key\": \"IMAGE_MANIFEST_PATH\", \n              \"value\": \"gs://fuchsia-infra-artifacts/builds/8945511751514863184_without_cl/images/images.json\"\n            }, \n            {\n              \"key\": \"INPUT_COMMIT_HOST\", \n              \"value\": \"fuchsia.googlesource.com\"\n            }, \n            {\n              \"key\": \"INPUT_COMMIT_PROJECT\", \n              \"value\": \"third_party/example_repo\"\n            }, \n            {\n              \"key\": \"INPUT_COMMIT_REF\", \n              \"value\": \"refs/heads/master\"\n            }, \n            {\n              \"key\": \"LSAN_SYMBOLIZER_PATH\", \n              \"value\": \"llvm-symbolizer\"\n            }, \n            {\n              \"key\": \"UBSAN_SYMBOLIZER_PATH\", \n              \"value\": \"llvm-symbolizer\"\n            }\n          ], \n          \"env_prefixes\": [], \n          \"execution_timeout_secs\": \"1800\", \n          \"grace_period_secs\": \"30\", \n          \"idempotent\": false, \n          \"inputs_ref\": {\n            \"isolated\": \"[dummy hash]\", \n            \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \n            \"namespace\": \"default-gzip\"\n          }, \n          \"io_timeout_secs\": \"300\", \n          \"outputs\": [\n            \"serial_log.txt\", \n            \"syslog.txt\", \n            \"out\"\n          ]\n        }\n      }\n    ]\n  }\n]",
-      "[CLEANUP]/test-orchestration-inputs_tmp_11/task_requests.json"
+      "[CLEANUP]/test-orchestration-inputs_tmp_9/task_requests.json"
     ],
     "infra_step": true,
     "name": "build without CL.isolate test orchestration inputs.write task_requests.json",
@@ -5113,7 +5497,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[CLEANUP]/test-orchestration-inputs_tmp_11/task_requests.json\": [\"[CLEANUP]/test_orchestration_inputs_tmp_12/task_requests.json\"], \"[START_DIR]/fuchsia/examplepath/perfcompare\": [\"[CLEANUP]/test_orchestration_inputs_tmp_12/perfcompare\"], \"[START_DIR]/fuchsia/out/default.zircon/host-linux-x64/minfs\": [\"[CLEANUP]/test_orchestration_inputs_tmp_12/minfs\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/covargs\": [\"[CLEANUP]/test_orchestration_inputs_tmp_12/covargs\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/symbolize\": [\"[CLEANUP]/test_orchestration_inputs_tmp_12/symbolize_tool\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/tefmocheck\": [\"[CLEANUP]/test_orchestration_inputs_tmp_12/tefmocheck\"], \"[START_DIR]/fuchsia/prebuilt/third_party/llvm-cov/linux_x64/llvm-cov\": [\"[CLEANUP]/test_orchestration_inputs_tmp_12/llvm_cov\"], \"[START_DIR]/fuchsia/prebuilt/third_party/llvm-profdata/linux_x64/llvm-profdata\": [\"[CLEANUP]/test_orchestration_inputs_tmp_12/llvm_profdata\"], \"[START_DIR]/fuchsia/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/test_orchestration_inputs_tmp_12/llvm-symbolizer\"]}"
+      "{\"[CLEANUP]/test-orchestration-inputs_tmp_9/task_requests.json\": [\"[CLEANUP]/test_orchestration_inputs_tmp_10/task_requests.json\"], \"[START_DIR]/fuchsia/examplepath/perfcompare\": [\"[CLEANUP]/test_orchestration_inputs_tmp_10/perfcompare\"], \"[START_DIR]/fuchsia/out/default.zircon/host-linux-x64/minfs\": [\"[CLEANUP]/test_orchestration_inputs_tmp_10/minfs\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/covargs\": [\"[CLEANUP]/test_orchestration_inputs_tmp_10/covargs\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/symbolize\": [\"[CLEANUP]/test_orchestration_inputs_tmp_10/symbolize_tool\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/tefmocheck\": [\"[CLEANUP]/test_orchestration_inputs_tmp_10/tefmocheck\"], \"[START_DIR]/fuchsia/prebuilt/third_party/llvm-cov/linux_x64/llvm-cov\": [\"[CLEANUP]/test_orchestration_inputs_tmp_10/llvm_cov\"], \"[START_DIR]/fuchsia/prebuilt/third_party/llvm-profdata/linux_x64/llvm-profdata\": [\"[CLEANUP]/test_orchestration_inputs_tmp_10/llvm_profdata\"], \"[START_DIR]/fuchsia/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/test_orchestration_inputs_tmp_10/llvm-symbolizer\"]}"
     ],
     "infra_step": true,
     "name": "build without CL.isolate test orchestration inputs.create_links",
@@ -5133,7 +5517,7 @@
       "-dump-hash",
       "/path/to/tmp/",
       "-dirs",
-      "[CLEANUP]/test_orchestration_inputs_tmp_12:."
+      "[CLEANUP]/test_orchestration_inputs_tmp_10:."
     ],
     "infra_step": true,
     "name": "build without CL.isolate test orchestration inputs.isolate",

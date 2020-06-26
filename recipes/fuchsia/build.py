@@ -199,8 +199,12 @@ def run_build_steps(
         gcs_bucket=spec.gcs_bucket,
     )
 
-    if spec.build.run_tests:
+    if without_cl:
+        upload_namespace += "_without_cl"
+
+    if spec.build.run_tests and spec.gcs_bucket and not without_cl:
         build.calculate_affected_tests(bb_input)
+        api.build.upload_affected_tests(build, spec.gcs_bucket, upload_namespace)
 
     check_sizes_result = api.step(
         "check sizes",
@@ -258,8 +262,6 @@ def run_build_steps(
     # Must be set before testing_requests.task_requests() is called.
     api.artifacts.gcs_bucket = spec.artifact_gcs_bucket
     api.artifacts.uuid = upload_namespace
-    if without_cl:
-        api.artifacts.uuid += "_without_cl"
 
     send_comment = True
     if spec.build.run_tests:
@@ -519,7 +521,7 @@ def GenTests(api):
     yield (
         api.checkout.test("default_cq", tryjob=True)
         + api.build.test("default_cq", tryjob=True)
-        + spec_data(run_tests=True)
+        + spec_data(gcs_bucket="fuchsia-infra", run_tests=True)
         + api.buildbucket.try_build(
             # Values chosen to match the test data in jiri/test_api.py
             # example_source_manifest() so that we trigger the test multipliers
@@ -588,7 +590,7 @@ def GenTests(api):
     test = (
         api.checkout.test("cq_perfcompare", tryjob=True)
         + api.build.test("default", tryjob=True)
-        + spec_data(run_tests=True)
+        + spec_data(gcs_bucket="fuchsia-infra", run_tests=True)
         + api.buildbucket.try_build(
             # Use an example repo that is different from integration.git
             # (which is still used for spec files).
