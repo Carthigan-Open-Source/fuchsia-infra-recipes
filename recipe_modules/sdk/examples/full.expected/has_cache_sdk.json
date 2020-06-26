@@ -407,7 +407,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
-      "gs://fuchsia/development/0.20200101.0.1/sdk/${platform}/gn.tar.gz",
+      "gs://fuchsia/development/0.20200101.0.1/sdk/linux-amd64/gn.tar.gz",
       "[CLEANUP]/fuchsia_sdk_tmp_tmp_2"
     ],
     "infra_step": true,

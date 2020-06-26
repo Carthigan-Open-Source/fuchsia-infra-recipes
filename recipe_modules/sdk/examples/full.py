@@ -60,28 +60,28 @@ def GenTests(api):
         "ensure_arm_sdk",
         api.path.exists(
             api.path["cache"].join(
-                "builder/0.20200101.0.1/fuchsia_image/linux_arm_64/buildargs.gn"
+                "builder/0.20200101.0.1/fuchsia_image/mac_arm_64/buildargs.gn"
             ),
             api.path["cache"].join(
-                "builder/0.20200101.0.1/fuchsia_image/linux_arm_64/qemu-kernel.kernel"
+                "builder/0.20200101.0.1/fuchsia_image/mac_arm_64/qemu-kernel.kernel"
             ),
             api.path["cache"].join(
-                "builder/0.20200101.0.1/fuchsia_image/linux_arm_64/storage-full.blk"
+                "builder/0.20200101.0.1/fuchsia_image/mac_arm_64/storage-full.blk"
             ),
             api.path["cache"].join(
-                "builder/0.20200101.0.1/fuchsia_image/linux_arm_64/zircon-a.zbi"
+                "builder/0.20200101.0.1/fuchsia_image/mac_arm_64/zircon-a.zbi"
             ),
             api.path["cache"].join(
-                "builder/0.20200101.0.1/fuchsia_packages/linux_arm_64/pm"
+                "builder/0.20200101.0.1/fuchsia_packages/mac_arm_64/pm"
             ),
             api.path["cache"].join(
-                "builder/0.20200101.0.1/fuchsia_packages/linux_arm_64/amber-files"
+                "builder/0.20200101.0.1/fuchsia_packages/mac_arm_64/amber-files"
             ),
             api.path["cache"].join(
-                "builder/0.20200101.0.1/fuchsia_packages/linux_arm_64/qemu-arm64.tar.gz"
+                "builder/0.20200101.0.1/fuchsia_packages/mac_arm_64/qemu-arm64.tar.gz"
             ),
         ),
-    ) + api.platform("linux", 64, "arm")
+    ) + api.platform("mac", 64, "arm")
     yield api.test("no_bit_match") + api.platform("linux", 32)
     yield api.test(
         "has_cache_sdk",

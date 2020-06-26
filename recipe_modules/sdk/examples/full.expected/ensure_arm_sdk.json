@@ -80,7 +80,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/builder/0.20200101.0.1/fuchsia_image/linux_arm_64"
+      "[CACHE]/builder/0.20200101.0.1/fuchsia_image/mac_arm_64"
     ],
     "infra_step": true,
     "name": "ensure image.init fuchsia_image cache",
@@ -96,7 +96,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "listdir",
-      "[CACHE]/builder/0.20200101.0.1/fuchsia_image/linux_arm_64"
+      "[CACHE]/builder/0.20200101.0.1/fuchsia_image/mac_arm_64"
     ],
     "infra_step": true,
     "name": "ensure image.check image cache content",
@@ -187,7 +187,7 @@
       "-f",
       "[CLEANUP]/fuchsia_image_tmp_tmp_1/qemu-arm64.tgz",
       "-C",
-      "[CACHE]/builder/0.20200101.0.1/fuchsia_image/linux_arm_64"
+      "[CACHE]/builder/0.20200101.0.1/fuchsia_image/mac_arm_64"
     ],
     "infra_step": true,
     "name": "ensure image.extract image tgz",
@@ -203,18 +203,18 @@
       "--json-output",
       "/path/to/tmp/json",
       "listdir",
-      "[CACHE]/builder/0.20200101.0.1/fuchsia_image/linux_arm_64"
+      "[CACHE]/builder/0.20200101.0.1/fuchsia_image/mac_arm_64"
     ],
     "infra_step": true,
     "name": "ensure image.set image files",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@listdir@[CACHE]/builder/0.20200101.0.1/fuchsia_image/linux_arm_64/buildargs.gn@@@",
-      "@@@STEP_LOG_LINE@listdir@[CACHE]/builder/0.20200101.0.1/fuchsia_image/linux_arm_64/qemu-kernel.kernel@@@",
-      "@@@STEP_LOG_LINE@listdir@[CACHE]/builder/0.20200101.0.1/fuchsia_image/linux_arm_64/storage-full.blk@@@",
-      "@@@STEP_LOG_LINE@listdir@[CACHE]/builder/0.20200101.0.1/fuchsia_image/linux_arm_64/storage-sparse.blk@@@",
-      "@@@STEP_LOG_LINE@listdir@[CACHE]/builder/0.20200101.0.1/fuchsia_image/linux_arm_64/zircon-a.zbi@@@",
-      "@@@STEP_LOG_LINE@listdir@[CACHE]/builder/0.20200101.0.1/fuchsia_image/linux_arm_64/zircon-r.zbi@@@",
+      "@@@STEP_LOG_LINE@listdir@[CACHE]/builder/0.20200101.0.1/fuchsia_image/mac_arm_64/buildargs.gn@@@",
+      "@@@STEP_LOG_LINE@listdir@[CACHE]/builder/0.20200101.0.1/fuchsia_image/mac_arm_64/qemu-kernel.kernel@@@",
+      "@@@STEP_LOG_LINE@listdir@[CACHE]/builder/0.20200101.0.1/fuchsia_image/mac_arm_64/storage-full.blk@@@",
+      "@@@STEP_LOG_LINE@listdir@[CACHE]/builder/0.20200101.0.1/fuchsia_image/mac_arm_64/storage-sparse.blk@@@",
+      "@@@STEP_LOG_LINE@listdir@[CACHE]/builder/0.20200101.0.1/fuchsia_image/mac_arm_64/zircon-a.zbi@@@",
+      "@@@STEP_LOG_LINE@listdir@[CACHE]/builder/0.20200101.0.1/fuchsia_image/mac_arm_64/zircon-r.zbi@@@",
       "@@@STEP_LOG_END@listdir@@@"
     ]
   },
@@ -232,7 +232,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/builder/0.20200101.0.1/fuchsia_packages/linux_arm_64"
+      "[CACHE]/builder/0.20200101.0.1/fuchsia_packages/mac_arm_64"
     ],
     "infra_step": true,
     "name": "ensure packages.init fuchsia_packages cache",
@@ -248,7 +248,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "listdir",
-      "[CACHE]/builder/0.20200101.0.1/fuchsia_packages/linux_arm_64"
+      "[CACHE]/builder/0.20200101.0.1/fuchsia_packages/mac_arm_64"
     ],
     "infra_step": true,
     "name": "ensure packages.check packages cache content",
@@ -268,7 +268,7 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "gs://fuchsia/development/0.20200101.0.1/packages/qemu-arm64.tar.gz",
-      "[CACHE]/builder/0.20200101.0.1/fuchsia_packages/linux_arm_64"
+      "[CACHE]/builder/0.20200101.0.1/fuchsia_packages/mac_arm_64"
     ],
     "infra_step": true,
     "name": "ensure packages.gsutil cp",
@@ -282,9 +282,9 @@
       "--extract",
       "--verbose",
       "-f",
-      "[CACHE]/builder/0.20200101.0.1/fuchsia_packages/linux_arm_64/qemu-arm64.tar.gz",
+      "[CACHE]/builder/0.20200101.0.1/fuchsia_packages/mac_arm_64/qemu-arm64.tar.gz",
       "-C",
-      "[CACHE]/builder/0.20200101.0.1/fuchsia_packages/linux_arm_64"
+      "[CACHE]/builder/0.20200101.0.1/fuchsia_packages/mac_arm_64"
     ],
     "infra_step": true,
     "name": "ensure packages.extract package tar.gz",
@@ -306,7 +306,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/builder/0.20200101.0.1/fuchsia_image/linux_arm_64"
+      "[CACHE]/builder/0.20200101.0.1/fuchsia_image/mac_arm_64"
     ],
     "infra_step": true,
     "name": "ensure image (2).init fuchsia_image cache",
@@ -322,7 +322,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "listdir",
-      "[CACHE]/builder/0.20200101.0.1/fuchsia_image/linux_arm_64"
+      "[CACHE]/builder/0.20200101.0.1/fuchsia_image/mac_arm_64"
     ],
     "infra_step": true,
     "name": "ensure image (2).check image cache content",
@@ -358,7 +358,7 @@
       "-f",
       "[CLEANUP]/fuchsia_image_tmp_tmp_2/qemu-arm64.tgz",
       "-C",
-      "[CACHE]/builder/0.20200101.0.1/fuchsia_image/linux_arm_64"
+      "[CACHE]/builder/0.20200101.0.1/fuchsia_image/mac_arm_64"
     ],
     "infra_step": true,
     "name": "ensure image (2).extract image tgz",
@@ -374,18 +374,18 @@
       "--json-output",
       "/path/to/tmp/json",
       "listdir",
-      "[CACHE]/builder/0.20200101.0.1/fuchsia_image/linux_arm_64"
+      "[CACHE]/builder/0.20200101.0.1/fuchsia_image/mac_arm_64"
     ],
     "infra_step": true,
     "name": "ensure image (2).set image files",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@listdir@[CACHE]/builder/0.20200101.0.1/fuchsia_image/linux_arm_64/buildargs.gn@@@",
-      "@@@STEP_LOG_LINE@listdir@[CACHE]/builder/0.20200101.0.1/fuchsia_image/linux_arm_64/qemu-kernel.kernel@@@",
-      "@@@STEP_LOG_LINE@listdir@[CACHE]/builder/0.20200101.0.1/fuchsia_image/linux_arm_64/storage-full.blk@@@",
-      "@@@STEP_LOG_LINE@listdir@[CACHE]/builder/0.20200101.0.1/fuchsia_image/linux_arm_64/storage-sparse.blk@@@",
-      "@@@STEP_LOG_LINE@listdir@[CACHE]/builder/0.20200101.0.1/fuchsia_image/linux_arm_64/zircon-a.zbi@@@",
-      "@@@STEP_LOG_LINE@listdir@[CACHE]/builder/0.20200101.0.1/fuchsia_image/linux_arm_64/zircon-r.zbi@@@",
+      "@@@STEP_LOG_LINE@listdir@[CACHE]/builder/0.20200101.0.1/fuchsia_image/mac_arm_64/buildargs.gn@@@",
+      "@@@STEP_LOG_LINE@listdir@[CACHE]/builder/0.20200101.0.1/fuchsia_image/mac_arm_64/qemu-kernel.kernel@@@",
+      "@@@STEP_LOG_LINE@listdir@[CACHE]/builder/0.20200101.0.1/fuchsia_image/mac_arm_64/storage-full.blk@@@",
+      "@@@STEP_LOG_LINE@listdir@[CACHE]/builder/0.20200101.0.1/fuchsia_image/mac_arm_64/storage-sparse.blk@@@",
+      "@@@STEP_LOG_LINE@listdir@[CACHE]/builder/0.20200101.0.1/fuchsia_image/mac_arm_64/zircon-a.zbi@@@",
+      "@@@STEP_LOG_LINE@listdir@[CACHE]/builder/0.20200101.0.1/fuchsia_image/mac_arm_64/zircon-r.zbi@@@",
       "@@@STEP_LOG_END@listdir@@@"
     ]
   },
@@ -403,7 +403,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/builder/0.20200101.0.1/fuchsia_sdk/linux_arm_64"
+      "[CACHE]/builder/0.20200101.0.1/fuchsia_sdk/mac_arm_64"
     ],
     "infra_step": true,
     "name": "ensure sdk.init fuchsia_sdk cache",
@@ -419,7 +419,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "listdir",
-      "[CACHE]/builder/0.20200101.0.1/fuchsia_sdk/linux_arm_64"
+      "[CACHE]/builder/0.20200101.0.1/fuchsia_sdk/mac_arm_64"
     ],
     "infra_step": true,
     "name": "ensure sdk.check sdk cache content",
@@ -438,7 +438,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
-      "gs://fuchsia/development/0.20200101.0.1/sdk/${platform}/gn.tar.gz",
+      "gs://fuchsia/development/0.20200101.0.1/sdk/mac-amd64/gn.tar.gz",
       "[CLEANUP]/fuchsia_sdk_tmp_tmp_3"
     ],
     "infra_step": true,
@@ -455,7 +455,7 @@
       "-f",
       "[CLEANUP]/fuchsia_sdk_tmp_tmp_3/gn.tar.gz",
       "-C",
-      "[CACHE]/builder/0.20200101.0.1/fuchsia_sdk/linux_arm_64"
+      "[CACHE]/builder/0.20200101.0.1/fuchsia_sdk/mac_arm_64"
     ],
     "infra_step": true,
     "name": "ensure sdk.extract sdk gz",
@@ -465,10 +465,10 @@
   },
   {
     "cmd": [
-      "[CACHE]/builder/0.20200101.0.1/fuchsia_sdk/linux_arm_64/tools/zbi",
+      "[CACHE]/builder/0.20200101.0.1/fuchsia_sdk/mac_arm_64/tools/zbi",
       "--output",
-      "[CACHE]/builder/0.20200101.0.1/fuchsia_image/linux_arm_64/zircon-a.zbi",
-      "[CACHE]/builder/0.20200101.0.1/fuchsia_image/linux_arm_64/zircon-a.zbi",
+      "[CACHE]/builder/0.20200101.0.1/fuchsia_image/mac_arm_64/zircon-a.zbi",
+      "[CACHE]/builder/0.20200101.0.1/fuchsia_image/mac_arm_64/zircon-a.zbi",
       "--entry",
       "data/ssh/authorized_keys=[CACHE]"
     ],
@@ -488,7 +488,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/builder/0.20200101.0.1/fuchsia_image/linux_arm_64"
+      "[CACHE]/builder/0.20200101.0.1/fuchsia_image/mac_arm_64"
     ],
     "infra_step": true,
     "name": "ensure image (3).init fuchsia_image cache",
@@ -504,7 +504,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "listdir",
-      "[CACHE]/builder/0.20200101.0.1/fuchsia_image/linux_arm_64"
+      "[CACHE]/builder/0.20200101.0.1/fuchsia_image/mac_arm_64"
     ],
     "infra_step": true,
     "name": "ensure image (3).check image cache content",
@@ -540,7 +540,7 @@
       "-f",
       "[CLEANUP]/fuchsia_image_tmp_tmp_4/qemu-arm64.tgz",
       "-C",
-      "[CACHE]/builder/0.20200101.0.1/fuchsia_image/linux_arm_64"
+      "[CACHE]/builder/0.20200101.0.1/fuchsia_image/mac_arm_64"
     ],
     "infra_step": true,
     "name": "ensure image (3).extract image tgz",
@@ -556,18 +556,18 @@
       "--json-output",
       "/path/to/tmp/json",
       "listdir",
-      "[CACHE]/builder/0.20200101.0.1/fuchsia_image/linux_arm_64"
+      "[CACHE]/builder/0.20200101.0.1/fuchsia_image/mac_arm_64"
     ],
     "infra_step": true,
     "name": "ensure image (3).set image files",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@listdir@[CACHE]/builder/0.20200101.0.1/fuchsia_image/linux_arm_64/buildargs.gn@@@",
-      "@@@STEP_LOG_LINE@listdir@[CACHE]/builder/0.20200101.0.1/fuchsia_image/linux_arm_64/qemu-kernel.kernel@@@",
-      "@@@STEP_LOG_LINE@listdir@[CACHE]/builder/0.20200101.0.1/fuchsia_image/linux_arm_64/storage-full.blk@@@",
-      "@@@STEP_LOG_LINE@listdir@[CACHE]/builder/0.20200101.0.1/fuchsia_image/linux_arm_64/storage-sparse.blk@@@",
-      "@@@STEP_LOG_LINE@listdir@[CACHE]/builder/0.20200101.0.1/fuchsia_image/linux_arm_64/zircon-a.zbi@@@",
-      "@@@STEP_LOG_LINE@listdir@[CACHE]/builder/0.20200101.0.1/fuchsia_image/linux_arm_64/zircon-r.zbi@@@",
+      "@@@STEP_LOG_LINE@listdir@[CACHE]/builder/0.20200101.0.1/fuchsia_image/mac_arm_64/buildargs.gn@@@",
+      "@@@STEP_LOG_LINE@listdir@[CACHE]/builder/0.20200101.0.1/fuchsia_image/mac_arm_64/qemu-kernel.kernel@@@",
+      "@@@STEP_LOG_LINE@listdir@[CACHE]/builder/0.20200101.0.1/fuchsia_image/mac_arm_64/storage-full.blk@@@",
+      "@@@STEP_LOG_LINE@listdir@[CACHE]/builder/0.20200101.0.1/fuchsia_image/mac_arm_64/storage-sparse.blk@@@",
+      "@@@STEP_LOG_LINE@listdir@[CACHE]/builder/0.20200101.0.1/fuchsia_image/mac_arm_64/zircon-a.zbi@@@",
+      "@@@STEP_LOG_LINE@listdir@[CACHE]/builder/0.20200101.0.1/fuchsia_image/mac_arm_64/zircon-r.zbi@@@",
       "@@@STEP_LOG_END@listdir@@@"
     ]
   },
@@ -576,7 +576,7 @@
       "[CACHE]",
       "--output",
       "[CACHE]",
-      "[CACHE]/builder/0.20200101.0.1/fuchsia_image/linux_arm_64/zircon-a.zbi",
+      "[CACHE]/builder/0.20200101.0.1/fuchsia_image/mac_arm_64/zircon-a.zbi",
       "--entry",
       "data/ssh/authorized_keys=[CACHE]"
     ],
