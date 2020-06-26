@@ -322,6 +322,7 @@ class Task(swarming_retry_api.TriggeredTask):
             self._api.path.mock_add_paths(log.path)
 
         test_results_dir = self._api.testing.results_dir_on_host.join(result.id)
+        tefmocheck_cmd.extend(("-outputs-dir", test_results_dir))
         summary_json_path = test_results_dir.join(TEST_SUMMARY_JSON)
         # If the swarming task failed, extracting test results will likely fail.
         if result.success:

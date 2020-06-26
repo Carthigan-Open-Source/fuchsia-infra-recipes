@@ -791,6 +791,8 @@
       "[CLEANUP]/tmp_tmp_4",
       "-swarming-output",
       "[CLEANUP]/swarming_tmp_3/610/infra_and_test_std_and_klog.txt",
+      "-outputs-dir",
+      "[CLEANUP]/test_results/610",
       "-test-summary-json",
       "[CLEANUP]/test_results/610/summary.json"
     ],

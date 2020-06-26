@@ -2288,7 +2288,9 @@
       "-swarming-summary-json",
       "[CLEANUP]/tmp_tmp_3",
       "-swarming-output",
-      "[CLEANUP]/swarming_tmp_2/0/infra_and_test_std_and_klog.txt"
+      "[CLEANUP]/swarming_tmp_2/0/infra_and_test_std_and_klog.txt",
+      "-outputs-dir",
+      "[CLEANUP]/test_results/0"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.all tests.tefmocheck",

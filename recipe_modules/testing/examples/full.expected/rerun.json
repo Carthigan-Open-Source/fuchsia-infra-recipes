@@ -1949,6 +1949,8 @@
       "[CLEANUP]/swarming_tmp_2/611/syslog.txt",
       "-serial-log",
       "[CLEANUP]/swarming_tmp_2/611/serial_log.txt",
+      "-outputs-dir",
+      "[CLEANUP]/test_results/611",
       "-test-summary-json",
       "[CLEANUP]/test_results/611/summary.json"
     ],
