@@ -68,6 +68,7 @@
       "-file-edit",
       "path/to/b.txt:bar"
     ],
+    "infra_step": true,
     "name": "create CL",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",

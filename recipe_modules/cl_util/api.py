@@ -38,7 +38,7 @@ class CLUtilApi(recipe_api.RecipeApi):
         ]
         for filepath, contents in file_edits:
             args += ["-file-edit", "%s:%s" % (filepath, contents)]
-        step = self(step_name, "create-cl", args)
+        step = self(step_name, "create-cl", args, infra_step=True)
         resp = step.json.output
         presentation = presentation or step.presentation
         presentation.links["gerrit_link"] = "https://%s/c/%s/+/%d" % (

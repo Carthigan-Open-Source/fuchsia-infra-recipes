@@ -2352,6 +2352,7 @@
       "-file-edit",
       "build/fuchsia/sdk.list:sdk.version"
     ],
+    "infra_step": true,
     "name": "run external tests.create CL",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
