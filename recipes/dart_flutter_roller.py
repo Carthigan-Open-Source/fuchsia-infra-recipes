@@ -344,21 +344,32 @@ def RunSteps(
         with api.context(cwd=manifest_repo):
             for lock_entry in lockfiles:
                 fields = lock_entry.split("=")
-                manifest = fields[0]
                 lock = fields[1]
-                api.jiri.resolve(local_manifest=True, output=lock, manifests=[manifest])
+                api.jiri.resolve(
+                    local_manifest=True, output=lock, manifests=[fields[0]]
+                )
+
         if updated_deps:
             change = roll_changes(api, updated_deps, dry_run)
             rolled = change and change.success
-            if rolled and debug_symbol_gcs_paths:
-                flutter_fuchsia_version = updated_deps.get("flutter/fuchsia")
-                if flutter_fuchsia_version:
-                    with api.step.nest("fetch and upload debug symbols"):
-                        api.debug_symbols.fetch_and_upload(
-                            packages=DEBUG_SYMBOL_PACKAGES,
-                            version=flutter_fuchsia_version,
-                            gcs_paths=debug_symbol_gcs_paths,
-                        )
+            flutter_fuchsia_pkg_name = "flutter/fuchsia"
+            if (
+                rolled
+                and debug_symbol_gcs_paths
+                and flutter_fuchsia_pkg_name in updated_deps
+            ):
+                with api.step.nest("fetch and upload debug symbols") as presentation:
+                    flutter_fuchsia_version = api.jiri.package(
+                        [flutter_fuchsia_pkg_name]
+                    ).json.output[0]["version"]
+                    presentation.logs[
+                        "%s version" % flutter_fuchsia_pkg_name
+                    ] = flutter_fuchsia_version
+                    api.debug_symbols.fetch_and_upload(
+                        packages=DEBUG_SYMBOL_PACKAGES,
+                        version=flutter_fuchsia_version,
+                        gcs_paths=debug_symbol_gcs_paths,
+                    )
 
 
 def GenTests(api):
@@ -370,9 +381,6 @@ def GenTests(api):
     noop_edit = lambda name: api.step_data(
         "%s.jiri edit %s" % (name, project_names[name]),
         api.json.output({"projects": []}),
-    )
-    noop_package_edit = lambda name: api.step_data(
-        "flutter/engine.jiri edit %s" % name, api.json.output({"packages": []}),
     )
 
     def log_data(name):

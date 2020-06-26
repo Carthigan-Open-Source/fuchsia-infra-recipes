@@ -2159,7 +2159,41 @@
   },
   {
     "cmd": [],
-    "name": "fetch and upload debug symbols"
+    "name": "fetch and upload debug symbols",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@flutter&#x2f;fuchsia version@git_revision:0f3fc5584ab59ed7d53db93f5bd89d61f8fee337@@@",
+      "@@@STEP_LOG_END@flutter&#x2f;fuchsia version@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
+      "package",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-json-output",
+      "/path/to/tmp/json",
+      "flutter/fuchsia"
+    ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
+    "infra_step": true,
+    "name": "fetch and upload debug symbols.jiri package",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"manifest\": \"[START_DIR]/flutter/fuchsia/manifest\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"flutter/fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/path/to/flutter/fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"version\": \"git_revision:0f3fc5584ab59ed7d53db93f5bd89d61f8fee337\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
   },
   {
     "cmd": [
@@ -2168,7 +2202,7 @@
       "-root",
       "[CLEANUP]/tmp_tmp_2",
       "-ensure-file",
-      "@Subdir flutter/fuchsia-debug-symbols-arm64\nflutter/fuchsia-debug-symbols-arm64 flutter/fuchsia git_revision:abc123..git_revision:def456\n\n@Subdir flutter/fuchsia-debug-symbols-x64\nflutter/fuchsia-debug-symbols-x64 flutter/fuchsia git_revision:abc123..git_revision:def456\n",
+      "@Subdir flutter/fuchsia-debug-symbols-arm64\nflutter/fuchsia-debug-symbols-arm64 git_revision:0f3fc5584ab59ed7d53db93f5bd89d61f8fee337\n@Subdir flutter/fuchsia-debug-symbols-x64\nflutter/fuchsia-debug-symbols-x64 git_revision:0f3fc5584ab59ed7d53db93f5bd89d61f8fee337",
       "-max-threads",
       "0",
       "-json-output",
@@ -2182,13 +2216,13 @@
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"flutter/fuchsia-debug-symbols-arm64\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-flutter/fuchsia \", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:0f3\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"flutter/fuchsia-debug-symbols-arm64\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"flutter/fuchsia-debug-symbols-x64\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-flutter/fuchsia \", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:0f3\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"flutter/fuchsia-debug-symbols-x64\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
