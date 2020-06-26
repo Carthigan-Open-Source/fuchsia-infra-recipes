@@ -1387,6 +1387,7 @@
       "-m",
       "rsync",
       "-r",
+      "-u",
       "-j",
       "html",
       "[CLEANUP]/coverage",

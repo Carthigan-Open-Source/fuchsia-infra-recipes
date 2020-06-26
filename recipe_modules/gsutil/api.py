@@ -134,12 +134,17 @@ class GSUtilApi(recipe_api.RecipeApi):
         dst,
         link_name="gsutil.rsync",
         recursive=True,
+        skip_existing=False,
         gzip_exts=(),
         **kwargs
     ):
         args = ["rsync"]
         if recursive:
             args.append("-r")
+        if skip_existing:
+            # This will skip files already existing in dst with a later
+            # timestamp.
+            args.append("-u")
         if gzip_exts:
             args.extend(["-j"] + gzip_exts)
         args.extend([src, "gs://%s/%s" % (bucket, dst)])

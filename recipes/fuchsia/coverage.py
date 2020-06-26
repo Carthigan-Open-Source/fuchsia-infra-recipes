@@ -43,6 +43,7 @@ DEPS = [
     "fuchsia/subbuild",
     "fuchsia/symbolize",
     "fuchsia/testing",
+    "fuchsia/upload",
     "recipe_engine/buildbucket",
     "recipe_engine/isolated",
     "recipe_engine/json",
@@ -219,6 +220,7 @@ def process_coverage(
                 "parallel_thread_count": 1,
             },
             multithreaded=True,
+            skip_existing=True,
         )
     finally:
         coverage_report_step = api.step("coverage report", None)

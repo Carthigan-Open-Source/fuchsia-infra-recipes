@@ -268,6 +268,7 @@
       "GSUtil:software_update_check_period=0",
       "rsync",
       "-r",
+      "-u",
       "-j",
       "html",
       "[CLEANUP]/dir_to_upload",

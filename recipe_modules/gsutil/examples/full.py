@@ -87,7 +87,12 @@ def RunSteps(api):
     local_dir = api.path["cleanup"].join("dir_to_upload")
     new_cloud_dir = "path/to/dir"
     api.gsutil.rsync(
-        bucket, local_dir, new_cloud_dir, recursive=True, gzip_exts=["html"]
+        bucket,
+        local_dir,
+        new_cloud_dir,
+        recursive=True,
+        gzip_exts=["html"],
+        skip_existing=True,
     )
 
 
