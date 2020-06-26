@@ -7,7 +7,7 @@ DEPS = [
     "fuchsia/jiri",
     "recipe_engine/context",
     "recipe_engine/path",
-    "recipe_engine/python",
+    "recipe_engine/step",
 ]
 
 
@@ -19,10 +19,10 @@ def RunSteps(api):
         )
         api.jiri.update()
 
-    api.python(
+    api.step(
         "verify licenses",
-        api.path["start_dir"].join("scripts", "rust", "check_rust_licenses.py"),
-        args=[
+        cmd=[
+            api.path["start_dir"].join("scripts", "rust", "check_rust_licenses.py"),
             "--verify",
             "--directory",
             api.path["start_dir"].join("third_party", "rust_crates", "vendor"),
