@@ -3429,7 +3429,14 @@
   },
   {
     "cmd": [],
-    "name": "install infra/gsutil"
+    "name": "upload build results"
+  },
+  {
+    "cmd": [],
+    "name": "upload build results.install infra/gsutil",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -3444,9 +3451,9 @@
       "[CACHE]/cipd/infra/gsutil/version%3A4.41"
     ],
     "infra_step": true,
-    "name": "install infra/gsutil.ensure package directory",
+    "name": "upload build results.install infra/gsutil.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -3463,9 +3470,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "install infra/gsutil.ensure_installed",
+    "name": "upload build results.install infra/gsutil.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -3490,17 +3497,14 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "[CLEANUP]/tmp_tmp_2",
-      "gs://fuchsia-build/builds/uuid/affected_tests.txt"
+      "gs://fuchsia-build/builds/8945511751514863184/affected_tests.txt"
     ],
     "infra_step": true,
-    "name": "upload affected_tests.txt to fuchsia-build",
+    "name": "upload build results.upload affected_tests.txt to fuchsia-build",
     "~followup_annotations": [
-      "@@@STEP_LINK@affected_tests.txt@https://storage.cloud.google.com/fuchsia-build/builds/uuid/affected_tests.txt@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@affected_tests.txt@https://storage.cloud.google.com/fuchsia-build/builds/8945511751514863184/affected_tests.txt@@@"
     ]
-  },
-  {
-    "cmd": [],
-    "name": "upload build results"
   },
   {
     "cmd": [

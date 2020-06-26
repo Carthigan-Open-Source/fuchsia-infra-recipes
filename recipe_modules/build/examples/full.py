@@ -191,7 +191,6 @@ def RunSteps(
         pass
 
     if gcs_bucket:
-        api.build.upload_affected_tests(build, gcs_bucket, "uuid")
         build.upload_results(
             gcs_bucket=gcs_bucket,
             is_release_version=True if checkout.release_version else False,

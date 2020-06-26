@@ -1353,6 +1353,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             )
 
         # Upload build metrics.
+        self._upload_affected_tests(build_results, gcs_bucket, build_id)
         self._upload_tracing_data(build_results, gcs_bucket, build_id)
         self._upload_fileystem_sizes(build_results)
         self._upload_blobstats_output(build_results, gcs_bucket, build_id)
@@ -1509,8 +1510,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             result = self.m.step("blobstats", command, ok_ret="any")
         return result.retcode == 0
 
-    def upload_affected_tests(self, build_results, gcs_bucket, build_id):
-        """Uploads the affected_tests file for this build to GCS."""
+    def _upload_affected_tests(self, build_results, gcs_bucket, build_id):
         if build_results.affected_tests_file:
             self.m.upload.file_to_gcs(
                 source=build_results.affected_tests_file,

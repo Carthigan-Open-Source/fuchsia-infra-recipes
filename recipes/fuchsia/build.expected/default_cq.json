@@ -149,7 +149,6 @@
       "@@@STEP_LOG_LINE@textproto@  manifest: \"minimal\"@@@",
       "@@@STEP_LOG_LINE@textproto@  project: \"integration\"@@@",
       "@@@STEP_LOG_LINE@textproto@  remote: \"https://fuchsia.googlesource.com/manifest\"@@@",
-      "@@@STEP_LOG_LINE@textproto@  upload_results: true@@@",
       "@@@STEP_LOG_LINE@textproto@}@@@",
       "@@@STEP_LOG_LINE@textproto@build {@@@",
       "@@@STEP_LOG_LINE@textproto@  build_type: \"debug\"@@@",
@@ -157,7 +156,6 @@
       "@@@STEP_LOG_LINE@textproto@  product: \"products/core.gni\"@@@",
       "@@@STEP_LOG_LINE@textproto@  run_tests: true@@@",
       "@@@STEP_LOG_LINE@textproto@  target: \"x64\"@@@",
-      "@@@STEP_LOG_LINE@textproto@  upload_results: true@@@",
       "@@@STEP_LOG_LINE@textproto@}@@@",
       "@@@STEP_LOG_LINE@textproto@test {@@@",
       "@@@STEP_LOG_LINE@textproto@  device_type: \"QEMU\"@@@",
@@ -172,12 +170,11 @@
       "@@@STEP_LOG_LINE@textproto@  target_shard_duration_secs: 600@@@",
       "@@@STEP_LOG_LINE@textproto@  max_shards_per_env: 8@@@",
       "@@@STEP_LOG_LINE@textproto@}@@@",
-      "@@@STEP_LOG_LINE@textproto@gcs_bucket: \"fuchsia-infra\"@@@",
       "@@@STEP_LOG_LINE@textproto@artifact_gcs_bucket: \"fuchsia-infra-artifacts\"@@@",
       "@@@STEP_LOG_LINE@textproto@@@@",
       "@@@STEP_LOG_END@textproto@@@",
       "@@@SET_BUILD_PROPERTY@artifact_gcs_bucket@\"fuchsia-infra-artifacts\"@@@",
-      "@@@SET_BUILD_PROPERTY@gcs_bucket@\"fuchsia-infra\"@@@"
+      "@@@SET_BUILD_PROPERTY@gcs_bucket@\"\"@@@"
     ]
   },
   {
@@ -666,106 +663,6 @@
   },
   {
     "cmd": [],
-    "name": "upload checkout results",
-    "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@integration-revision-count@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "upload checkout results.install infra/gsutil",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[CACHE]/cipd/infra/gsutil/version%3A4.41"
-    ],
-    "infra_step": true,
-    "name": "upload checkout results.install infra/gsutil.ensure package directory",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[CACHE]/cipd/infra/gsutil/version%3A4.41",
-      "-ensure-file",
-      "infra/gsutil version:4.41",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "name": "upload checkout results.install infra/gsutil.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:4.41----\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/gsutil\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "[CLEANUP]/jiri.snapshot",
-      "gs://fuchsia-infra/builds/8945511751514863184/jiri.snapshot"
-    ],
-    "infra_step": true,
-    "name": "upload checkout results.upload jiri.snapshot to fuchsia-infra",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@jiri.snapshot@https://storage.cloud.google.com/fuchsia-infra/builds/8945511751514863184/jiri.snapshot@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "-C",
-      "[START_DIR]/fuchsia/integration",
-      "rev-list",
-      "--count",
-      "HEAD"
-    ],
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
-    "name": "upload checkout results.git -C",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "upload source manifest"
   },
   {
@@ -785,6 +682,61 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@tmp_tmp_2@{\"directories\": {\"manifest\": {\"git_checkout\": {\"repo_url\": \"https://fuchsia.googlesource.com/manifest\", \"revision\": \"4c2b0da3c06341db5cebe4d02c78c93c3b2bd78b\"}}}}@@@",
       "@@@STEP_LOG_END@tmp_tmp_2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "upload source manifest.install infra/gsutil",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/infra/gsutil/version%3A4.41"
+    ],
+    "infra_step": true,
+    "name": "upload source manifest.install infra/gsutil.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CACHE]/cipd/infra/gsutil/version%3A4.41",
+      "-ensure-file",
+      "infra/gsutil version:4.41",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "upload source manifest.install infra/gsutil.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:4.41----\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/gsutil\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
@@ -818,8 +770,7 @@
       "gen",
       "[START_DIR]/fuchsia/out/not-default",
       "--check",
-      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  build_info_board=\"x64\" build_info_product=\"core\" goma_dir=\"[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64\" is_debug=true target_cpu=\"x64\" test_durations_file=\"integration/infra/test_durations/builder.json\" universe_package_labels+=[\"//bundles:infratools\"] use_goma=true zircon_tracelog=\"[CLEANUP]/zircon_gn_trace.json\"",
-      "--tracelog=[CLEANUP]/gn_trace.json"
+      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  build_info_board=\"x64\" build_info_product=\"core\" goma_dir=\"[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64\" is_debug=true target_cpu=\"x64\" test_durations_file=\"integration/infra/test_durations/builder.json\" universe_package_labels+=[\"//bundles:infratools\"] use_goma=true"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "build.gn gen",
@@ -2573,25 +2524,6 @@
   },
   {
     "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "[CLEANUP]/tmp_tmp_4",
-      "gs://fuchsia-infra/builds/8945511751514863184/affected_tests.txt"
-    ],
-    "infra_step": true,
-    "name": "upload affected_tests.txt to fuchsia-infra",
-    "~followup_annotations": [
-      "@@@STEP_LINK@affected_tests.txt@https://storage.cloud.google.com/fuchsia-infra/builds/8945511751514863184/affected_tests.txt@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[START_DIR]/fuchsia/out/not-default/linux_x64/size_checker",
       "--build-dir",
       "[START_DIR]/fuchsia/out/not-default",
@@ -2605,207 +2537,6 @@
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@SET_BUILD_PROPERTY@binary_sizes@{\"some-file\": 123}@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "upload build results"
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "[START_DIR]/fuchsia/third_party/catapult/tracing/bin/trace2html",
-      "--output",
-      "[CLEANUP]/gn_trace.html",
-      "[CLEANUP]/gn_trace.json"
-    ],
-    "name": "upload build results.gn trace2html",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "[START_DIR]/fuchsia/third_party/catapult/tracing/bin/trace2html",
-      "--output",
-      "[CLEANUP]/zircon_gn_trace.html",
-      "[CLEANUP]/zircon_gn_trace.json"
-    ],
-    "name": "upload build results.gn trace2html (2)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/fuchsia/out/not-default/linux_x64/ninjatrace",
-      "-filename",
-      "[START_DIR]/fuchsia/out/not-default/.ninja_log",
-      "-trace-json",
-      "[CLEANUP]/ninja_trace.json"
-    ],
-    "name": "upload build results.ninja tracing",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "[START_DIR]/fuchsia/third_party/catapult/tracing/bin/trace2html",
-      "--output",
-      "[CLEANUP]/ninja_trace.html",
-      "[CLEANUP]/ninja_trace.json"
-    ],
-    "name": "upload build results.ninja trace2html",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/fuchsia/out/not-default/linux_x64/ninjatrace",
-      "-filename",
-      "[START_DIR]/fuchsia/out/default.zircon/.ninja_log",
-      "-trace-json",
-      "[CLEANUP]/zircon_ninja_trace.json"
-    ],
-    "name": "upload build results.ninja tracing (2)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "[START_DIR]/fuchsia/third_party/catapult/tracing/bin/trace2html",
-      "--output",
-      "[CLEANUP]/zircon_ninja_trace.html",
-      "[CLEANUP]/zircon_ninja_trace.json"
-    ],
-    "name": "upload build results.ninja trace2html (2)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "[CLEANUP]/gn_trace.html",
-      "gs://fuchsia-infra/builds/8945511751514863184/gn_trace.html"
-    ],
-    "infra_step": true,
-    "name": "upload build results.upload gn_trace.html to fuchsia-infra",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@gn_trace.html@https://storage.cloud.google.com/fuchsia-infra/builds/8945511751514863184/gn_trace.html@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "[CLEANUP]/zircon_gn_trace.html",
-      "gs://fuchsia-infra/builds/8945511751514863184/zircon_gn_trace.html"
-    ],
-    "infra_step": true,
-    "name": "upload build results.upload zircon_gn_trace.html to fuchsia-infra",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@zircon_gn_trace.html@https://storage.cloud.google.com/fuchsia-infra/builds/8945511751514863184/zircon_gn_trace.html@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "[CLEANUP]/ninja_trace.html",
-      "gs://fuchsia-infra/builds/8945511751514863184/ninja_trace.html"
-    ],
-    "infra_step": true,
-    "name": "upload build results.upload ninja_trace.html to fuchsia-infra",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@ninja_trace.html@https://storage.cloud.google.com/fuchsia-infra/builds/8945511751514863184/ninja_trace.html@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "[CLEANUP]/zircon_ninja_trace.html",
-      "gs://fuchsia-infra/builds/8945511751514863184/zircon_ninja_trace.html"
-    ],
-    "infra_step": true,
-    "name": "upload build results.upload zircon_ninja_trace.html to fuchsia-infra",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@zircon_ninja_trace.html@https://storage.cloud.google.com/fuchsia-infra/builds/8945511751514863184/zircon_ninja_trace.html@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/fuchsia/prebuilt/third_party/dart/linux_x64/dart",
-      "--packages=[START_DIR]/fuchsia/scripts/blobstats/blobstats.packages",
-      "[START_DIR]/fuchsia/scripts/blobstats/blobstats.dart",
-      "--output=[CLEANUP]/blobstats"
-    ],
-    "cwd": "[START_DIR]/fuchsia/out/not-default",
-    "name": "upload build results.blobstats",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "-m",
-      "rsync",
-      "-r",
-      "[CLEANUP]/blobstats",
-      "gs://fuchsia-infra/builds/8945511751514863184/blobstats"
-    ],
-    "infra_step": true,
-    "name": "upload build results.upload blobstats to fuchsia-infra",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@blobstats@https://console.cloud.google.com/storage/browser/fuchsia-infra/builds/8945511751514863184/blobstats@@@"
     ]
   },
   {
