@@ -134,7 +134,15 @@ class TaskTracker(object):
         )
 
     def process_result(self, attempt):
-        return self._task.process_result(attempt)
+        with self._api.step.nest(attempt.result.name):
+            try:
+                self._task.process_result(attempt)
+            except recipe_api.StepFailure as e:
+                traceback_text = self._api.swarming_retry.traceback_format_exc()
+                error_step = self._api.step("exception", None)
+                error_step.presentation.step_summary_text = str(e)
+                error_step.presentation.logs["exception"] = traceback_text.splitlines()
+                attempt.failure_reason = "exception during result processing"
 
     def present_status(self, list_step, attempt):
         return self._task.present_status(list_step, attempt)
@@ -481,27 +489,18 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
         if complete_tasks:
             with self.m.step.nest("process results") as process_results_presentation:
                 for task in complete_tasks:
-                    with self.m.step.nest(task.attempts[-1].result.name):
-                        try:
-                            task.process_result(task.attempts[-1])
-                        except recipe_api.StepFailure as e:
-                            error_step = self.m.step("exception", None)
-                            error_step.presentation.step_summary_text = str(e)
-                            error_step.presentation.logs[
-                                "exception"
-                            ] = self.traceback_format_exc().splitlines()
-                            task.attempts[
-                                -1
-                            ].failure_reason = "exception during result processing"
-
-                        if task.success:
-                            passed_tasks.append(task)
-                        else:
-                            failed_tasks.append(task)
+                    task.process_result(task.attempts[-1])
+                    if task.success:
+                        passed_tasks.append(task)
+                    else:
+                        failed_tasks.append(task)
 
                 # Prevent failure states from the child log steps being
                 # propagated up the log step tree by the recipe log step
-                # system.
+                # system.  This is desirable because although
+                # task.process_result() may internally catch and suppress
+                # an exception, the exception will still be reported
+                # through recipe log step system.
                 process_results_presentation.status = self.m.step.SUCCESS
 
         for list_name, task_list in [
