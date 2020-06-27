@@ -120,6 +120,56 @@ def build_libxml2(api, host, target, destdir, zlib_dir, jobs, manifest, env=None
         api.step("install", ["make", "install", "DESTDIR=%s" % destdir])
 
 
+# //zircon/public/gn/toolchain/clang.gni:clang_runtime sets the JSON schema.
+#
+# This function makes the prototype spec; debug and breakpad info is added by
+# runtimes.py.
+def make_runtimes_spec(clang_version):
+    # TODO(TC-366): Ideally this would be done by the cmake build itself.
+    runtimes = []
+    for arch in TARGET_TO_ARCH.itervalues():
+        target_triple = "{arch}-unknown-fuchsia".format(arch=arch)
+        target = [target_triple, "{arch}-fuchsia".format(arch=arch)]
+        runtime_dir = "clang/{version}/lib/{target}".format(
+            version=clang_version, target=target_triple
+        )
+        cxx_lib_dir = "{target}/c++".format(target=target_triple)
+        for mode_ldflags in [[], ["-static-libstdc++"]]:
+            for mode_cflags, mode_multilib, mode_runtimes in [
+                ([], "", []),
+                (["-fsanitize=address"], "asan/", ["libclang_rt.asan.so"]),
+                (["-fsanitize=undefined"], "", ["libclang_rt.ubsan_standalone.so"]),
+            ]:
+                runtime = [
+                    {"soname": soname, "dist": runtime_dir + "/" + soname}
+                    for soname in mode_runtimes
+                ]
+                if not mode_ldflags:
+                    cxx_lib = [
+                        {
+                            "soname": soname,
+                            "dist": cxx_lib_dir + "/" + mode_multilib + soname,
+                        }
+                        for soname in [
+                            "libc++.so.2",
+                            "libc++abi.so.1",
+                            "libunwind.so.1",
+                        ]
+                    ]
+                    runtime.extend(cxx_lib)
+
+                runtimes.append(
+                    {
+                        "target": target,
+                        "cflags": mode_cflags,
+                        "ldflags": mode_ldflags,
+                        "runtime": runtime,
+                    }
+                )
+
+    return runtimes
+
+
 def RunSteps(api, repository, revision, platform):
     use_goma = not api.platform.arch == "arm" and api.platform.bits == 64
     if use_goma:
@@ -513,9 +563,10 @@ def RunSteps(api, repository, revision, platform):
     # TODO(TC-366): Ideally this would be done by the cmake build itself.
     # //zircon/public/gn/toolchain/clang.gni:clang_runtime sets the JSON schema.
     runtimes_args = [
-        "--resource-dir=clang/%s" % clang_version,
         "--dir",
-        pkg_dir,
+        pkg_dir.join("lib"),
+        "--build-id-repo",
+        "debug/.build-id",
         "--readelf",
         cipd_dir.join("bin", "llvm-readelf"),
     ]
@@ -524,14 +575,12 @@ def RunSteps(api, repository, revision, platform):
             "--dump_syms",
             cipd_dir.join("breakpad", "dump_syms", "dump_syms"),
         ]
-    runtime_targets = [
-        ["--target", "%s-unknown-fuchsia" % arch, "--alias", "%s-fuchsia" % arch,]
-        for arch in TARGET_TO_ARCH.itervalues()
-    ]
+    runtimes_spec = make_runtimes_spec(clang_version)
     api.python(
         "generate runtimes.json",
         script=api.resource("runtimes.py"),
-        args=runtimes_args + [t for ts in runtime_targets for t in ts],
+        args=runtimes_args,
+        stdin=api.json.input(runtimes_spec),
         stdout=api.json.output(
             leak_to=pkg_dir.join("lib", "runtime.json"), name="runtime.json"
         ),

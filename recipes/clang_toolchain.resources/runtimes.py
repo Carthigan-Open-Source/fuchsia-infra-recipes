@@ -1,15 +1,96 @@
 # Copyright 2019 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
-"""Script to emit runtimes.json for Clang toolchain."""
+
+"""Script to emit runtimes.json for Clang toolchain
+
+This script works by taking a "prototype" spec as input, refining it, and
+outputting the final runtimes.json spec. Refinement means adding possible
+"debug" and "breakpad" entries for every runtime in the input spec.
+"""
+
+# [VPYTHON:BEGIN]
+# python_version: "2.7"
+# wheel <
+#   name: "fuchsia/python/wheels/attrs-py2_py3"
+#   version: "version:19.3.0"
+# >
+# wheel <
+#   name: "fuchsia/python/wheels/configparser-py2_py3"
+#   version: "version:4.0.2"
+# >
+# wheel <
+#   name: "fuchsia/python/wheels/contextlib2-py2_py3"
+#   version: "version:0.6.0"
+# >
+# wheel <
+#   name: "fuchsia/python/wheels/functools32-py2"
+#   version: "version:3.2.3.post2"
+# >
+# wheel <
+#   name: "fuchsia/python/wheels/importlib_metadata-py2_py3"
+#   version: "version:1.7.0"
+# >
+# wheel <
+#   name: "fuchsia/python/wheels/jsonschema-py2_py3"
+#   version: "version:3.2.0"
+# >
+# wheel <
+#   name: "fuchsia/python/wheels/pathlib2-py2_py3"
+#   version: "version:2.3.5"
+# >
+# wheel <
+#   name: "fuchsia/python/wheels/pyrsistent-py2"
+#   version: "version:0.16.0"
+# >
+# wheel <
+#   name: "fuchsia/python/wheels/scandir-py2"
+#   version: "version:1.10.0"
+# >
+# wheel <
+#   name: "fuchsia/python/wheels/six-py2_py3"
+#   version: "version:1.15.0"
+# >
+# wheel <
+#   name: "fuchsia/python/wheels/zipp-py2_py3"
+#   version: "version:1.2.0"
+# >
+# [VPYTHON:END]
+
 
 import argparse
 import collections
 import json
+import jsonschema
 import os
 import re
 import subprocess
 import sys
+
+SCHEMA = {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "array",
+    "items": {
+        "type": "object",
+        "required": ["target", "runtime"],
+        "properties": {
+            "target": {"type": "array", "items": {"type": "string"}},
+            "runtime": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "dist": {"type": "string"},
+                        "soname": {"type": "string"},
+                    },
+                    "required": ["dist", "soname"],
+                },
+            },
+            "cflags": {"type": "array", "items": {"type": "string"}},
+            "ldflags": {"type": "array", "items": {"type": "string"}},
+        },
+    },
+}
 
 DUMP_SYMS_SWITCHES = ["-r", "-n", "<_>", "-o", "Fuchsia"]
 
@@ -27,14 +108,14 @@ def read_build_id(readelf, filename):
     return match.group(1)
 
 
-def generate_entry(dirname, readelf, dump_syms, soname, filename):
+def refine_entry(dirname, build_id_repo, readelf, dump_syms, entry):
     def full_filename(filename):
-        return os.path.realpath(os.path.join(dirname, "lib", filename))
+        return os.path.realpath(os.path.join(dirname, filename))
 
-    build_id = read_build_id(readelf, full_filename(filename))
-    build_id_path = "debug/.build-id/%s/%s" % (build_id[0:2], build_id[2:])
+    build_id = read_build_id(readelf, full_filename(entry["dist"]))
+    build_id_path = build_id_repo + "/%s/%s" % (build_id[0:2], build_id[2:])
     debug_file = build_id_path + ".debug"
-    entry = {"soname": soname, "dist": filename, "debug": debug_file}
+    entry["debug"] = build_id_path + ".debug"
     if dump_syms is not None:
         breakpad_file = build_id_path + ".sym"
         with open(full_filename(breakpad_file), "w") as f:
@@ -45,93 +126,25 @@ def generate_entry(dirname, readelf, dump_syms, soname, filename):
     return entry
 
 
-Target = collections.namedtuple("Target", ["triple", "aliases"])
-
-
-class TargetAction(argparse.Action):
-    def __call__(self, parser, namespace, values, option_string=None):
-        targets = getattr(namespace, "target")
-        targets.append(Target(triple=values, aliases=[]))
-
-
-class AliasAction(argparse.Action):
-    def __call__(self, parser, namespace, values, option_string=None):
-        targets = getattr(namespace, "target")
-        if not targets:
-            raise argparse.ArgumentError(self, "missing --target")
-        targets[-1].aliases.append(values)
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dir", default=os.getcwd(), help="Clang directory")
+    parser.add_argument("--dir", default=os.getcwd(), help="runtime.json directory")
+    parser.add_argument(
+        "--build-id-repo",
+        default=".build-id",
+        help="build-id repo path, relative to runtime.json directory",
+    )
     parser.add_argument("--dump_syms", help="path to Breakpad dump_syms utility")
     parser.add_argument("--readelf", required=True, help="path to readelf utility")
-    parser.add_argument(
-        "--resource-dir", required=True, help="Clang resource directory"
-    )
-    parser.add_argument(
-        "--target",
-        metavar="TRIPLE",
-        default=[],
-        action=TargetAction,
-        help="--target=TRIPLE values to support",
-    )
-    parser.add_argument(
-        "--alias",
-        metavar="TRIPLE",
-        action=AliasAction,
-        help="--target=TRIPLE alias, applies to preceding --target",
-    )
     args = parser.parse_args()
 
-    runtimes = []
-    for target in args.target:
-        runtime_dir = "{resource_dir}/lib/{target}".format(
-            resource_dir=args.resource_dir, target=target.triple
-        )
-        cxx_lib_dir = "{target}/c++".format(target=target.triple)
-        for mode_ldflags in [[], ["-static-libstdc++"]]:
-            for mode_cflags, mode_multilib, mode_runtimes in [
-                ([], "", []),
-                (["-fsanitize=address"], "asan/", ["libclang_rt.asan.so"]),
-                (["-fsanitize=undefined"], "", ["libclang_rt.ubsan_standalone.so"]),
-            ]:
-                runtime = [
-                    generate_entry(
-                        args.dir,
-                        args.readelf,
-                        args.dump_syms,
-                        soname,
-                        runtime_dir + "/" + soname,
-                    )
-                    for soname in mode_runtimes
-                ]
-                if not mode_ldflags:
-                    cxx_lib = [
-                        generate_entry(
-                            args.dir,
-                            args.readelf,
-                            args.dump_syms,
-                            soname,
-                            cxx_lib_dir + "/" + mode_multilib + soname,
-                        )
-                        for soname in [
-                            "libc++.so.2",
-                            "libc++abi.so.1",
-                            "libunwind.so.1",
-                        ]
-                    ]
-                    runtime.extend(cxx_lib)
-
-                runtimes.append(
-                    {
-                        "target": [target.triple] + target.aliases,
-                        "cflags": mode_cflags,
-                        "ldflags": mode_ldflags,
-                        "runtime": runtime,
-                    }
-                )
+    runtimes = json.load(sys.stdin)
+    jsonschema.validate(runtimes, schema=SCHEMA)
+    for configuration in runtimes:
+        for runtime in configuration["runtime"]:
+            runtime = refine_entry(
+                args.dir, args.build_id_repo, args.readelf, args.dump_syms, runtime
+            )
 
     json.dump(runtimes, sys.stdout, indent=2, sort_keys=True)
 
