@@ -131,7 +131,7 @@ def RunSteps(api):
             "cmake version 3.9.20170826-g6285f-dirty"
         ),
     )
-    m = re.search(r"cmake version (\w+)", step_result.stdout)
+    m = re.search(r"cmake version (\S+)", step_result.stdout)
     assert m, "Cannot determine CMake version"
     cmake_version = m.group(1)
 
