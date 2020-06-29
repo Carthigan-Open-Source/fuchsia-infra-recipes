@@ -3,7 +3,6 @@
 # found in the LICENSE file.
 
 import attr
-import re
 
 from recipe_engine import recipe_api
 from recipe_engine.config_types import Path

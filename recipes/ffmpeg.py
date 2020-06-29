@@ -3,8 +3,6 @@
 # found in the LICENSE file.
 """Recipe for building FFmpeg and uploading it and required source files."""
 
-from recipe_engine.recipe_api import Property
-
 DEPS = [
     "fuchsia/build",
     "fuchsia/buildbucket_util",

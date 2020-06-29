@@ -2,11 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-import attr
-import os
-
 from recipe_engine import recipe_api
-from recipe_engine.config_types import Path
 
 VDL_CIPD_PREFIX = "fuchsia_internal/vdl/${platform}"
 VDL_VERSION_TAG = "latest"

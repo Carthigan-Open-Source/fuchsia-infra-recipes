@@ -2,8 +2,6 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-from PB.go.chromium.org.luci.cq.api.config.v2 import cq as cq_pb2
-
 from recipe_engine import recipe_test_api
 
 DEFAULT_COMMIT_QUEUE_CFGS = {

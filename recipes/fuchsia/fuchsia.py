@@ -34,11 +34,9 @@ reports the results.
 """
 
 from google.protobuf import json_format
-from google.protobuf import text_format
 
 from recipe_engine.recipe_api import Property
 
-from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.infra.fuchsia import Fuchsia
 from PB.recipe_modules.recipe_engine.led.properties import (

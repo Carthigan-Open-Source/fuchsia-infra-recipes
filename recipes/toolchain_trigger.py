@@ -7,7 +7,6 @@ from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 from PB.go.chromium.org.luci.buildbucket.proto import (builds_service as
                                                        builds_service_pb2)
-from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 
 DEPS = [
     "fuchsia/display_util",

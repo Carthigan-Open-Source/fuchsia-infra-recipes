@@ -2,7 +2,6 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 from google.protobuf import json_format
-from google.protobuf import text_format
 
 from recipe_engine import recipe_test_api
 from PB.go.chromium.org.luci.buildbucket.proto import (builds_service as

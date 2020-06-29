@@ -7,10 +7,7 @@ import datetime
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.led.job import job as job_pb2
-from google.protobuf import json_format
 from recipe_engine import recipe_test_api
-
-from RECIPE_MODULES.fuchsia.recipe_testing.api import led_task_name
 
 ONE_DAY = int(datetime.timedelta(days=1).total_seconds())
 MAX_BUILD_AGE_SECONDS = int(datetime.timedelta(days=28).total_seconds())

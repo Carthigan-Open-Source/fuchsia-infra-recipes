@@ -6,7 +6,6 @@ from recipe_engine import recipe_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import (builds_service as
                                                        builds_service_pb2)
-from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 
 
 class BuildbucketUtilApi(recipe_api.RecipeApi):

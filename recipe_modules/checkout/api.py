@@ -3,7 +3,6 @@
 # found in the LICENSE file.
 
 import functools
-import re
 
 from recipe_engine import recipe_api
 from urlparse import urlparse
