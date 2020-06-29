@@ -5,7 +5,8 @@ from google.protobuf import json_format
 from google.protobuf import text_format
 
 from recipe_engine import recipe_test_api
-from PB.go.chromium.org.luci.buildbucket.proto import rpc as rpc_pb2
+from PB.go.chromium.org.luci.buildbucket.proto import (builds_service as
+                                                       builds_service_pb2)
 from PB.go.chromium.org.luci.led.job import job as job_pb2
 
 
@@ -57,7 +58,8 @@ class SubbuildTestApi(recipe_test_api.RecipeTestApi):
             )
         mock_schedule_data = self.m.buildbucket.simulated_schedule_output(
             step_name="%s.schedule" % launch_step,
-            batch_response=rpc_pb2.BatchResponse(responses=responses,),
+            batch_response=builds_service_pb2.BatchResponse(
+                responses=responses,),
         )
 
         mock_collect_data = self.m.buildbucket.simulated_collect_output(

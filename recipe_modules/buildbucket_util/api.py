@@ -4,8 +4,9 @@
 
 from recipe_engine import recipe_api
 
+from PB.go.chromium.org.luci.buildbucket.proto import (builds_service as
+                                                       builds_service_pb2)
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
-from PB.go.chromium.org.luci.buildbucket.proto import rpc as rpc_pb2
 
 
 class BuildbucketUtilApi(recipe_api.RecipeApi):
@@ -39,7 +40,7 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
           status (common_pb2.Status enum member): If set, will return the
               last build with this status.
         """
-        predicate = rpc_pb2.BuildPredicate()
+        predicate = builds_service_pb2.BuildPredicate()
         predicate.builder.project = project
         predicate.builder.bucket = bucket
         predicate.builder.builder = builder

@@ -5,7 +5,8 @@
 
 from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
-from PB.go.chromium.org.luci.buildbucket.proto import rpc as rpc_pb2
+from PB.go.chromium.org.luci.buildbucket.proto import (builds_service as
+                                                       builds_service_pb2)
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 
 DEPS = [
@@ -95,7 +96,7 @@ def GenTests(api):
     test_build.output.properties["git_revision"] = "a" * 40
     mock_schedule_data = api.buildbucket.simulated_schedule_output(
         step_name="schedule builders.schedule",
-        batch_response=rpc_pb2.BatchResponse(
+        batch_response=builds_service_pb2.BatchResponse(
             responses=[dict(schedule_build=dict(id=test_build.id))],
         ),
     )
@@ -118,7 +119,7 @@ def GenTests(api):
     test_build_mismatch.output.properties["git_revision"] = "b" * 40
     mock_schedule_data_mismatch = api.buildbucket.simulated_schedule_output(
         step_name="schedule builders.schedule",
-        batch_response=rpc_pb2.BatchResponse(
+        batch_response=builds_service_pb2.BatchResponse(
             responses=[
                 dict(schedule_build=dict(id=test_build.id)),
                 dict(schedule_build=dict(id=test_build_mismatch.id)),
@@ -141,7 +142,7 @@ def GenTests(api):
     test_build_no_output = api.buildbucket.ci_build_message(status="SUCCESS")
     mock_schedule_data_no_output = api.buildbucket.simulated_schedule_output(
         step_name="schedule builders.schedule",
-        batch_response=rpc_pb2.BatchResponse(
+        batch_response=builds_service_pb2.BatchResponse(
             responses=[dict(schedule_build=dict(id=test_build_no_output.id))],
         ),
     )
@@ -175,7 +176,7 @@ def GenTests(api):
     test_build_failure = api.buildbucket.ci_build_message(status="FAILURE")
     mock_failure_schedule_data = api.buildbucket.simulated_schedule_output(
         step_name="schedule builders.schedule",
-        batch_response=rpc_pb2.BatchResponse(
+        batch_response=builds_service_pb2.BatchResponse(
             responses=[dict(schedule_build=dict(id=test_build_failure.id))],
         ),
     )

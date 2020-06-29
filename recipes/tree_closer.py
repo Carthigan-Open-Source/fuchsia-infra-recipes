@@ -13,8 +13,10 @@ from recipe_engine import post_process
 from recipe_engine.recipe_api import Property
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
+from PB.go.chromium.org.luci.buildbucket.proto import builder as builder_pb2
+from PB.go.chromium.org.luci.buildbucket.proto import (builds_service as
+                                                       builds_service_pb2)
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
-from PB.go.chromium.org.luci.buildbucket.proto import rpc as rpc_pb2
 from PB.go.chromium.org.luci.milo.api.config import project as milo_pb2
 from PB.recipe_engine.result import RawResult
 
@@ -240,8 +242,8 @@ def _last_n_builds(api, console_builder, n):
     # "buildbucket/luci.{project}.{bucket}/{builder}".
     _, full_bucket, builder_name = console_builder.name.split("/")
     _, project, bucket = full_bucket.split(".", 2)
-    predicate = rpc_pb2.BuildPredicate(
-        builder=build_pb2.BuilderID(
+    predicate = builds_service_pb2.BuildPredicate(
+        builder=builder_pb2.BuilderID(
             builder=builder_name, bucket=bucket, project=project,
         ),
         status=common_pb2.ENDED_MASK,  # Include only completed builds.

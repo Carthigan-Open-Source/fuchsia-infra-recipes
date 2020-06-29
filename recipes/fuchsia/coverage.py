@@ -25,7 +25,6 @@ from google.protobuf import json_format
 from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
-from PB.go.chromium.org.luci.buildbucket.proto import rpc as rpc_pb2
 from PB.infra.fuchsia import Fuchsia
 from PB.recipe_modules.recipe_engine.led.properties import (
     InputProperties as LedInputProperties,

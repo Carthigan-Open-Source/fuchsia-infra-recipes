@@ -5,7 +5,6 @@
 from recipe_engine import recipe_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
-from PB.go.chromium.org.luci.buildbucket.proto import rpc as rpc_pb2
 
 
 class DisplayUtilApi(recipe_api.RecipeApi):
