@@ -184,29 +184,6 @@ def GenTests(api):
     # Test cases for deprecated testing functions.
     yield test("deprecated")
 
-    yield test(
-        "rerun_deprecated",
-        expect_failure=True,
-        properties={"test_in_shards": False, "rerun_budget_secs": 100,},
-        steps=[
-            api.testing.task_retry_step_data(
-                [
-                    api.swarming.task_result(
-                        id="0", name="all tests", outputs=["output.fs"],
-                    ),
-                ],
-                iteration=0,
-            ),
-            api.testing.test_step_data(
-                iteration=0, failure=True, shard_name="all tests"
-            ),
-        ],
-    ) + (
-        # One less than rerun_budget_secs. Should result in the
-        # testing task being run exactly once.
-        api.time.step(99)
-    )
-
     # Test cases for testing in shards.
 
     # TODO(fxb/9784): during mass clean-up, move into into api.testing.test_api.
