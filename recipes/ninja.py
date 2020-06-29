@@ -49,12 +49,18 @@ def RunSteps(api):
         pkgs.add_package("fuchsia/third_party/clang/${platform}", "goma")
         if api.platform.is_linux:
             pkgs.add_package(
-                "fuchsia/sysroot/${platform}",
-                "git_revision:a28dfa20af063e5ca00634024c85732e20220419",
+                "fuchsia/third_party/sysroot/linux",
+                "git_revision:47910c0625ad625def7d9e21c9213c91eb9cfa51",
                 "sysroot",
             )
-        pkgs.add_package("infra/3pp/tools/cmake/${platform}", "version:3.13.5")
-        pkgs.add_package("infra/3pp/tools/ninja/${platform}", "version:1.9.0")
+        pkgs.add_package(
+            "fuchsia/third_party/cmake/${platform}",
+            "git_revision:4f90fef85f6391e63dfae26bd6f290c59ea48e95",
+        )
+        pkgs.add_package(
+            "fuchsia/third_party/ninja/${platform}",
+            "git_revision:0ccc7886fd4694ae1372d29b4954e2dd3be118be",
+        )
         ensured = api.cipd.ensure(cipd_dir, pkgs)
         for subdir, pins in ensured.iteritems():
             directory = manifest.directories[str(cipd_dir.join(subdir))]
