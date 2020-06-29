@@ -12,7 +12,7 @@
     "~followup_annotations": [
       "@@@STEP_TEXT@closed@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"date\": \"2020-06-20 11:54:00.000000\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"date\": \"2020-06-20 09:59:00.000000\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"general_state\": \"closed\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"key\": 12345@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",

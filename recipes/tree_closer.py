@@ -14,8 +14,9 @@ from recipe_engine.recipe_api import Property
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import builder as builder_pb2
-from PB.go.chromium.org.luci.buildbucket.proto import (builds_service as
-                                                       builds_service_pb2)
+from PB.go.chromium.org.luci.buildbucket.proto import (
+    builds_service as builds_service_pb2,
+)
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.milo.api.config import project as milo_pb2
 from PB.recipe_engine.result import RawResult
@@ -33,6 +34,8 @@ DEPS = [
     "recipe_engine/step",
     "recipe_engine/time",
 ]
+
+DEFAULT_GRACE_PERIOD = datetime.timedelta(hours=2)
 
 PROPERTIES = {
     "project": Property(
@@ -54,6 +57,14 @@ PROPERTIES = {
             "Close the tree if any builder in the console has failed this many times "
             "in a row."
         ),
+    ),
+    "grace_period_seconds": Property(
+        kind=int,
+        help=(
+            "Don't close the tree if the last status change was more recent than this "
+            "many seconds ago."
+        ),
+        default=int(DEFAULT_GRACE_PERIOD.total_seconds()),
     ),
     "tree_status_host": Property(
         kind=str,
@@ -82,12 +93,6 @@ PROPERTIES = {
     ),
 }
 
-
-# If the tree is open but the tree status was changed more recently than this
-# amount of time, don't close the tree, to avoid clobbering manual tree status
-# changes.
-NO_CLOBBER_DURATION = datetime.timedelta(minutes=5)
-
 # The format used for the "date" field in HTTP responses from requests to the
 # tree status page.
 TREE_STATUS_DATE_FORMAT = "%Y-%m-%d %H:%M:%S.%f"
@@ -99,14 +104,17 @@ def RunSteps(
     console_name,
     concurrent_failures,
     consecutive_failures,
+    grace_period_seconds,
     tree_status_host,
     tree_status_password,
     monorail_cipd_package,
     monorail_cipd_version,
     bug_components,
 ):
+    grace_period = datetime.timedelta(seconds=grace_period_seconds)
+
     with api.context(infra_steps=True):
-        if not _can_close_tree(api, tree_status_host):
+        if not _can_close_tree(api, tree_status_host, grace_period):
             # The tree is already closed or the status has been changed recently,
             # so its status shouldn't be set to closed again. So no need to even
             # check the builders; we'll just exit early.
@@ -292,7 +300,7 @@ def _close_tree(api, tree_hostname, password, message):
     )
 
 
-def _can_close_tree(api, tree_hostname):
+def _can_close_tree(api, tree_hostname, grace_period):
     step = api.python(
         "get current tree status",
         api.resource("tree_status.py"),
@@ -308,7 +316,7 @@ def _can_close_tree(api, tree_hostname):
         return False
     open_date = datetime.datetime.strptime(status["date"], TREE_STATUS_DATE_FORMAT)
     open_duration = api.time.utcnow() - open_date
-    return open_duration > NO_CLOBBER_DURATION
+    return open_duration > grace_period
 
 
 def GenTests(api):
@@ -323,7 +331,7 @@ def GenTests(api):
         concurrent_failures=2,
         consecutive_failures=2,
         tree_status="open",
-        tree_status_age=NO_CLOBBER_DURATION + datetime.timedelta(minutes=1),
+        tree_status_age=DEFAULT_GRACE_PERIOD + datetime.timedelta(minutes=1),
     ):
         """Create a test case for running this recipe.
 
@@ -474,7 +482,7 @@ def GenTests(api):
     # The tree status shouldn't be changed if it was only recently opened.
     yield test(
         name="tree_recently_opened",
-        tree_status_age=NO_CLOBBER_DURATION - datetime.timedelta(minutes=1),
+        tree_status_age=DEFAULT_GRACE_PERIOD - datetime.timedelta(minutes=1),
         should_check_console=False,
     )
 
