@@ -70,27 +70,12 @@
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[CACHE]"
-    ],
-    "infra_step": true,
-    "name": "init ssh cache for ssh config"
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
       "copy",
       "\nHost *\n  CheckHostIP no\n  StrictHostKeyChecking no\n  ForwardAgent no\n  ForwardX11 no\n  UserKnownHostsFile /dev/null\n  User fuchsia\n  IdentitiesOnly yes\n  IdentityFile [CACHE]/builder/ssh/id_ed25519\n  ServerAliveInterval 2\n  ServerAliveCountMax 5\n  ControlMaster auto\n  ControlPersist 1m\n  ControlPath /tmp/ssh-%r@%h:%p\n  ConnectTimeout 5\n",
       "[CACHE]"
     ],
     "infra_step": true,
-    "name": "generate ssh_config",
+    "name": "generate ssh_config at [CACHE]",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@[CACHE]@@@@",
       "@@@STEP_LOG_LINE@[CACHE]@Host *@@@",

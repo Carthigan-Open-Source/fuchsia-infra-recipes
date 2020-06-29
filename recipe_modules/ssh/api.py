@@ -123,9 +123,8 @@ class SSHApi(recipe_api.RecipeApi):
 
     def generate_ssh_config(self, private_key_path, dest):
         """Generates and sets the private_key_path in ssh_config file."""
-        self.m.file.ensure_directory("init ssh cache for ssh config", dest)
         self.m.file.write_text(
-            name="generate ssh_config",
+            name="generate ssh_config at %s" % dest,
             dest=dest,
             text_data=_SSH_CONFIG_TEMPLATE.format(identity=private_key_path),
         )
