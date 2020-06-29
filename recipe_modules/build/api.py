@@ -1090,6 +1090,66 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             self.m.gn("gen", *gen_options)
             return self.gn_results(fuchsia_build_dir, export_compdb)
 
+    def calculate_affected_targets(
+        self, bb_input, checkout_root, fuchsia_build_dir, gn_results,
+    ):
+        """Calls `affected_targets` on the `gn gen` out directory."""
+        if not bb_input.gerrit_changes:
+            # No change in context, can't do affected target analysis.
+            # This analysis is intended for CQ. On CI runs we won't have a current
+            # change to analyze and this is expected.
+            return
+
+        # TODO(55252): Move this code to checkout module, and update affected tests
+        # and targets to both use it.
+        project = bb_input.gerrit_changes[0].project
+        with self.m.context(cwd=checkout_root):
+            test_data = [
+                {
+                    "name": project,
+                    "path": self.m.path.abspath(checkout_root)
+                    if project == "project"
+                    else self.m.path.abspath(checkout_root.join(project)),
+                }
+            ]
+            repo_path = self.m.jiri.project(
+                projects=[project], test_data=test_data
+            ).json.output[0]["path"]
+            with self.m.context(cwd=self.m.path.abs_to_path(repo_path)):
+                changed_files = self.m.git.get_changed_files(
+                    test_data=["foo.cc", "bar.cc"],
+                )
+            # Rebase paths to be relative to the checkout root
+            changed_files = [
+                self.m.path.relpath(self.m.path.join(repo_path, changed), checkout_root)
+                for changed in changed_files
+            ]
+
+        affected_targets_path = gn_results.tool("affected_targets")
+        target_name = self.m.path.relpath(affected_targets_path, fuchsia_build_dir)
+        self.ninja(
+            gn_results, targets=(target_name,), build_zircon=False,
+        )
+
+        result = self.m.step(
+            "find affected targets",
+            [
+                affected_targets_path,
+                fuchsia_build_dir,
+                self._prebuilt_path(checkout_root, "third_party", "gn").join("gn"),
+            ]
+            + changed_files,
+            stdout=self.m.raw_io.output(),
+            step_test_data=lambda: self.m.raw_io.test_api.stream_output(
+                'Analyzing...\nBuild Directory: "out/default"\nGN Path: "prebuilt/third_party/gn/linux-x64/gn"\nChanged Files: ["//src/modular/bin/sessionmgr/sessionmgr_impl.h"]\nBuild\n'
+            ),
+        )
+
+        result.presentation.logs["affected_targets"] = result.stdout
+        result.presentation.properties[
+            "affected_targets"
+        ] = result.stdout.strip().split("\n")[-1]
+
     def ninja(
         self,
         gn_results,
@@ -1250,6 +1310,13 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             board=board,
             product=product,
             record_tracelogs=collect_build_metrics,
+        )
+
+        self.calculate_affected_targets(
+            self.m.buildbucket.build.input,
+            checkout_root,
+            fuchsia_build_dir,
+            gn_results,
         )
 
         def used_for_testing(image):

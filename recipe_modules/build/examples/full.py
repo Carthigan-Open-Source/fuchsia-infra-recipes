@@ -167,6 +167,13 @@ def RunSteps(
         export_project=True,
     )
 
+    api.build.calculate_affected_targets(
+        api.buildbucket.build.input,
+        api.path["start_dir"],
+        api.path["start_dir"].join("another", "out"),
+        gn_results,
+    )
+
     gn_results.filtered_compdb(["third_party"])
     gn_results.zbi_tests  # pylint: disable=pointless-statement
 
