@@ -3717,18 +3717,31 @@
     "cmd": [
       "python",
       "-u",
-      "RECIPE_MODULE[fuchsia::build]/resources/affected_tests.py",
-      "--changed-srcs",
-      "[START_DIR]/fuchsia/foo.cc",
-      "[START_DIR]/fuchsia/bar.cc",
-      "--tests-json",
-      "[START_DIR]/out/not-default/tests.json",
-      "--ninja",
+      "RECIPE_MODULE[fuchsia::ninja]/resources/ninja_wrapper.py",
+      "--ninja_info_output",
+      "/path/to/tmp/json",
+      "--failure_output",
+      "/path/to/tmp/",
+      "--",
       "[START_DIR]/prebuilt/third_party/ninja/linux_x64/ninja",
-      "--out-dir",
-      "[START_DIR]/out/not-default"
+      "-C",
+      "[START_DIR]/out/not-default",
+      "-t",
+      "graph"
     ],
-    "name": "Find affected tests",
+    "name": "generate ninja graph"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/not-default/linux_x64/affectedtests",
+      "--srcs",
+      "fuchsia/foo.cc fuchsia/bar.cc",
+      "--tests_json",
+      "[START_DIR]/out/not-default/tests.json",
+      "--graph",
+      "[CLEANUP]/tmp_tmp_1"
+    ],
+    "name": "find affected tests",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@affected_tests.txt@test1@@@",
       "@@@STEP_LOG_LINE@affected_tests.txt@test2@@@",
@@ -4097,7 +4110,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
-      "[CLEANUP]/tmp_tmp_1",
+      "[CLEANUP]/tmp_tmp_2",
       "gs://fuchsia-build/builds/uuid/affected_tests.txt"
     ],
     "infra_step": true,

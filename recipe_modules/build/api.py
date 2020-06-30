@@ -226,24 +226,33 @@ class _FuchsiaBuildResults(object):
                 changed_files = self._api.git.get_changed_files(
                     test_data=["foo.cc", "bar.cc"],
                 )
-            # Convert to absolute paths
+            # Rebase paths to be relative to the checkout root
             changed_files = [
-                self._api.path.join(repo_path, changed) for changed in changed_files
+                self._api.path.relpath(
+                    self._api.path.join(repo_path, changed), self.checkout_root
+                )
+                for changed in changed_files
             ]
 
+        graph_file = self._api.path.mkstemp()
+        self._api.ninja(
+            build_dir=self.fuchsia_build_dir,
+            step_name="generate ninja graph",
+            tool="graph",
+            stdout=self._api.raw_io.output_text(name="ninja_graph", leak_to=graph_file),
+        )
+
         self.affected_tests_file = self._api.path.mkstemp()
-        result = self._api.python(
-            "Find affected tests",
-            self._api.build.resource("affected_tests.py"),
-            ["--changed-srcs",]
-            + changed_files
-            + [
-                "--tests-json",
+        result = self._api.step(
+            "find affected tests",
+            [
+                self.tool("affectedtests"),
+                "--srcs",
+                " ".join(changed_files),
+                "--tests_json",
                 self.gn_results.test_manifest_filename,
-                "--ninja",
-                self.tool("ninja"),
-                "--out-dir",
-                self.fuchsia_build_dir,
+                "--graph",
+                graph_file,
             ],
             stdout=self._api.raw_io.output(leak_to=self.affected_tests_file),
             step_test_data=lambda: self._api.raw_io.test_api.stream_output(
