@@ -40,11 +40,11 @@ outputting the final runtimes.json spec. Refinement means adding possible
 #   version: "version:2.3.5"
 # >
 # wheel <
-#   name: "fuchsia/python/wheels/pyrsistent-py2"
+#   name: "fuchsia/python/wheels/pyrsistent/${vpython_platform}"
 #   version: "version:0.16.0"
 # >
 # wheel <
-#   name: "fuchsia/python/wheels/scandir-py2"
+#   name: "fuchsia/python/wheels/scandir/${vpython_platform}"
 #   version: "version:1.10.0"
 # >
 # wheel <
