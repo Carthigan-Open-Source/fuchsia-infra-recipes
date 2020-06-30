@@ -43,10 +43,6 @@ class Attempt(object):
     def name(self):
         return "attempt %d" % self.index
 
-    @property
-    def in_progress(self):
-        return self.result is None
-
     # TODO(mohrr) add hook for pass/fail beyond swarming task level.
     # In some cases may need to examine isolated output to determine pass/fail.
     @property
@@ -54,7 +50,7 @@ class Attempt(object):
         if self.failure_reason:
             return False
 
-        if not self.result:
+        if not self.result:  # pragma: nocover
             return False
 
         try:
@@ -65,15 +61,33 @@ class Attempt(object):
 
 
 class TaskTracker(object):
-    """TaskTracker tracks state about attempts to run a task."""
+    """TaskTracker tracks state about attempts to run a task.
 
-    def __init__(self, api, task, launch_deadline_time):
+    This has two modes:
+
+     * Run the task until we get run_count successes.  Usually run_count is
+       1, for running regular tests, but run_count may be >1 when gathering
+       results of performance tests.
+
+     * Run the task repeatedly (regardless of whether it passes or fails),
+       until a deadline occurs.  This is used for gathering data on test
+       flakiness.
+    """
+
+    # States returned by _get_state()
+    _LAUNCH_MORE = "launch_more"
+    _IN_PROGRESS = "in_progress"
+    _OVERALL_SUCCESS = "overall_success"
+    _OVERALL_FAILURE = "overall_failure"
+
+    def __init__(self, api, task, launch_deadline_time, run_count):
         """
     Args:
       api: recipe_api.RecipeApiPlain object.
       task: Task object.
       launch_deadline_time: float or int. If set, will keep launching until
-        this time, ignoring max_attempts.
+        this time, ignoring max_attempts and run_count.
+      run_count: number of successful runs we want to get for the task.
     """
         self._api = api
         self._task = task
@@ -81,6 +95,10 @@ class TaskTracker(object):
         self._current_time = 0
         self._max_attempts = task.max_attempts
         self.attempts = []
+        self._in_progress_attempts = []
+        self._successes_required = run_count
+        self._successes_got = 0
+        self._failures_got = 0
 
     @property
     def name(self):
@@ -89,16 +107,47 @@ class TaskTracker(object):
     def set_current_time(self, current_time):
         self._current_time = current_time
 
-    def should_launch(self):
-        if self.in_progress:
-            return False
-        if self._launch_deadline_time:
-            return self._current_time < self._launch_deadline_time
-        return (not self.success) and (len(self.attempts) < self._max_attempts)
+    # Returns a pair (state, number_to_launch), where number_to_launch
+    # is the number of new task attempts to be launched.
+    def _get_state(self):
+        if len(self._in_progress_attempts) != 0:
+            return self._IN_PROGRESS, 0
 
-    def launch(self):
         if self._launch_deadline_time:
-            # Don't increase the priority if we are retrying until a deadline.
+            if self._current_time < self._launch_deadline_time:
+                return self._LAUNCH_MORE, 1
+            if self._successes_got >= 1:
+                return self._OVERALL_SUCCESS, 0
+            return self._OVERALL_FAILURE, 0  # pragma: nocover
+
+        if self._successes_got >= self._successes_required:
+            return self._OVERALL_SUCCESS, 0
+        # We treat the max_attempts parameter as a multipler, basically
+        # "max attempts per successful run needed", so that the same
+        # max_attempts value can be used for both perfcompare and regular
+        # builders.
+        attempts_allowed = self._max_attempts * self._successes_required
+        remaining_needed = self._successes_required - self._successes_got
+        remaining_allowed = attempts_allowed - len(self.attempts)
+        if remaining_needed > remaining_allowed:
+            return self._OVERALL_FAILURE, 0
+        return self._LAUNCH_MORE, remaining_needed
+
+    def should_launch(self):
+        _, number_to_launch = self._get_state()
+        return number_to_launch > 0
+
+    # Launch one or more task attempts.  This assumes that should_launch()
+    # was previously called and returned True.
+    def launch(self):
+        state, number_to_launch = self._get_state()
+        assert state == self._LAUNCH_MORE, state
+        assert number_to_launch > 0
+
+        # Don't increase the priority:
+        #  * if we are retrying until a deadline, or
+        #  * if we need multiple successful runs (used for perfcompare mode).
+        if self._launch_deadline_time or self._successes_required > 1:
             priority_boost_amount = 0
         else:
             # Boost the priority by the number of previous attempts.  This means
@@ -110,39 +159,56 @@ class TaskTracker(object):
             # jump ahead in the queue.
             priority_boost_amount = len(self.attempts)
 
-        task_name = "%s (attempt %d)" % (self.name, len(self.attempts))
-        with self._api.step.nest(task_name) as presentation:
-            attempt = self._task.launch(priority_boost_amount)
-            attempt.index = len(self.attempts)
-            self.attempts.append(attempt)
-            presentation.links["Swarming task"] = attempt.task_ui_link
-        return attempt
+        task_ids = []
+        for _ in xrange(number_to_launch):
+            attempt_index = len(self.attempts)
+            task_name = "%s (attempt %d)" % (self.name, attempt_index)
+            with self._api.step.nest(task_name) as presentation:
+                attempt = self._task.launch(priority_boost_amount)
+                attempt.index = attempt_index
+                self.attempts.append(attempt)
+                self._in_progress_attempts.append(attempt)
+                task_ids.append(attempt.task_id)
+                presentation.links["Swarming task"] = attempt.task_ui_link
+        return task_ids
+
+    def get_in_progress_attempts(self):
+        return self._in_progress_attempts[:]
 
     @property
     def in_progress(self):
-        return self.attempts and self.attempts[-1].in_progress
+        state, _ = self._get_state()
+        return state == self._IN_PROGRESS
 
     @property
     def success(self):
-        return self.attempts and self.attempts[-1].success
+        state, _ = self._get_state()
+        return state == self._OVERALL_SUCCESS
 
     def failed_after_max_attempts(self):
-        return (
-            not self.success
-            and not self.in_progress
-            and len(self.attempts) >= self._max_attempts
-        )
+        state, _ = self._get_state()
+        return state == self._OVERALL_FAILURE
 
-    def process_result(self, attempt):
-        with self._api.step.nest(attempt.result.name):
+    def has_flakes(self):
+        return self._successes_got > 0 and self._failures_got > 0
+
+    def process_result(self, attempt, result, traceback_format_exc):
+        with self._api.step.nest(result.name):
+            self._in_progress_attempts.remove(attempt)
+            attempt.result = result
             try:
                 self._task.process_result(attempt)
             except recipe_api.StepFailure as e:
-                traceback_text = self._api.swarming_retry.traceback_format_exc()
                 error_step = self._api.step("exception", None)
                 error_step.presentation.step_summary_text = str(e)
-                error_step.presentation.logs["exception"] = traceback_text.splitlines()
+                error_step.presentation.logs[
+                    "exception"
+                ] = traceback_format_exc().splitlines()
                 attempt.failure_reason = "exception during result processing"
+            if attempt.success:
+                self._successes_got += 1
+            else:
+                self._failures_got += 1
 
     def present_status(self, list_step, attempt):
         return self._task.present_status(list_step, attempt)
@@ -392,16 +458,17 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
 
     def _launch(self, tasks):
         for task in tasks:
-            attempt = task.launch()
+            task_ids = task.launch()
             # Check whether we got any duplicate task IDs.  This is just a
             # sanity check for testing.  With the current testing
             # framework, it is easy for multiple launch attempts to return
             # the same ID, because the default testing output always
             # returns the same task ID value.
-            assert (
-                attempt.task_id not in self._task_ids_seen
-            ), "Duplicate task ID seen: %s" % repr(attempt.task_id)
-            self._task_ids_seen.add(attempt.task_id)
+            for task_id in task_ids:
+                assert (
+                    task_id not in self._task_ids_seen
+                ), "Duplicate task ID seen: %s" % repr(task_id)
+                self._task_ids_seen.add(task_id)
 
     def traceback_format_exc(self):
         text = traceback.format_exc()
@@ -459,10 +526,12 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
                 self._launch(to_launch)
 
         # Wait on tasks that are in-progress.
+        tasks_by_id = {}
+        for task in tasks:
+            for attempt in task.get_in_progress_attempts():
+                assert attempt.task_id not in tasks_by_id
+                tasks_by_id[attempt.task_id] = (task, attempt)
         results = []
-        tasks_by_id = {
-            task.attempts[-1].task_id: task for task in tasks if task.in_progress
-        }
         if tasks_by_id:
             results = self.m.swarming.collect(
                 "collect",
@@ -477,23 +546,20 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
         # sometimes the list it returns misses tasks that haven't
         # completed.  That makes no difference here because we only look at
         # the completed tasks.
-        complete_tasks = []
-        for result in results:
-            task = tasks_by_id[result.id]
-            if self._is_complete(result):
-                task.attempts[-1].result = result
-                complete_tasks.append(task)
+        completed_results = [result for result in results if self._is_complete(result)]
 
         passed_tasks = []
         failed_tasks = []
-        if complete_tasks:
+        if completed_results:
             with self.m.step.nest("process results") as process_results_presentation:
-                for task in complete_tasks:
-                    task.process_result(task.attempts[-1])
-                    if task.success:
-                        passed_tasks.append(task)
+                for result in completed_results:
+                    task, attempt = tasks_by_id[result.id]
+                    task.process_result(attempt, result, self.traceback_format_exc)
+
+                    if attempt.success:
+                        passed_tasks.append((task, attempt))
                     else:
-                        failed_tasks.append(task)
+                        failed_tasks.append((task, attempt))
 
                 # Prevent failure states from the child log steps being
                 # propagated up the log step tree by the recipe log step
@@ -509,18 +575,24 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
         ]:
             if task_list and present:
                 with self.m.step.nest("%s tasks" % list_name) as list_step:
-                    for task in task_list:
-                        task.present_status(list_step, task.attempts[-1])
-                summary.append(summary_entry(list_name, task_list))
+                    for task, attempt in task_list:
+                        task.present_status(list_step, attempt)
+                summary.append(
+                    summary_entry(list_name, [task for task, _ in task_list])
+                )
 
         incomplete_tasks = [task for task in tasks if task.in_progress]
-        if incomplete_tasks and present:
-            with self.m.step.nest("incomplete tasks") as list_step_presentation:
-                for task in incomplete_tasks:
-                    # Always do minimal presentation of in-progress Attempts.
-                    name = "%s (%s)" % (task.name, task.attempts[-1].name)
-                    list_step_presentation.links[name] = task.attempts[-1].task_ui_link
-            summary.append(summary_entry("incomplete", incomplete_tasks))
+        if present:
+            # Do minimal presentation of all in-progress Attempts.
+            links = []
+            for task in tasks:
+                for attempt in task.get_in_progress_attempts():
+                    name = "%s (%s)" % (task.name, attempt.name)
+                    links.append((name, attempt.task_ui_link))
+            if links:
+                with self.m.step.nest("incomplete tasks") as list_step_presentation:
+                    list_step_presentation.links.update(links)
+                summary.append(summary_entry("incomplete", incomplete_tasks))
 
         to_be_relaunched = self._get_tasks_to_launch(tasks)
         failed_after_max_attempts = [
@@ -543,6 +615,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
         launch_deadline_time=None,
         collect_output_dir=None,
         present=True,
+        run_count=1,
     ):
         """Launch all tasks, retry until max_attempts reached.
 
@@ -563,7 +636,9 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
             if not task.max_attempts:
                 task.max_attempts = max_attempts
 
-        tasks = [TaskTracker(self.m, task, launch_deadline_time) for task in tasks]
+        tasks = [
+            TaskTracker(self.m, task, launch_deadline_time, run_count) for task in tasks
+        ]
 
         with self.m.step.nest("launch/collect"), self.m.context(infra_steps=True):
             for i in itertools.count(0):
@@ -593,13 +668,11 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
         # TODO(mohrr) add hooks to include task-specific data beyond pass/fail.
         passed_tasks = [x for x in tasks if x.success]
         failed_tasks = [x for x in tasks if not x.success]
+        flaked_tasks = [x for x in tasks if x.has_flakes()]
 
-        flaked_tasks = []
         with self.m.step.nest("passes") as step_presentation:
             for task in passed_tasks:
                 task.present(category="passes")
-                if len(task.attempts) > 1:
-                    flaked_tasks.append(task)
             step_presentation.step_summary_text = "%d passed" % len(passed_tasks)
 
         with self.m.step.nest("flakes") as step_presentation:

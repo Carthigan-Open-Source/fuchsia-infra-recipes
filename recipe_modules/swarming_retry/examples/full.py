@@ -24,6 +24,9 @@ PROPERTIES = {
     "full": Property(
         kind=bool, default=False, help="Whether to run six tasks or just one.",
     ),
+    "run_count": Property(
+        kind=int, default=1, help="Number of successful runs we want for each task.",
+    ),
     "task_type": Property(
         kind=str,
         default="test",
@@ -161,7 +164,13 @@ def test_traceback_format_exc(api):
 
 # pylint: disable=invalid-name
 def RunSteps(
-    api, full, task_type, max_attempts, last_task_max_attempts, launch_deadline_time
+    api,
+    full,
+    task_type,
+    max_attempts,
+    last_task_max_attempts,
+    launch_deadline_time,
+    run_count,
 ):
 
     test_traceback_format_exc(api)
@@ -197,9 +206,12 @@ def RunSteps(
         # launch_deadline_time.  Although it works, its present_tasks()
         # step will misleadingly present tasks as flakes if there are
         # multiple runs, even if they are all successful.
+        assert run_count == 1, run_count
         api.swarming_retry.run_tasks(tasks, launch_deadline_time=launch_deadline_time)
     else:
-        api.swarming_retry.run_and_present_tasks(tasks, max_attempts=max_attempts)
+        api.swarming_retry.run_and_present_tasks(
+            tasks, max_attempts=max_attempts, run_count=run_count
+        )
 
 
 def GenTests(api):  # pylint: disable=invalid-name
@@ -337,4 +349,65 @@ def GenTests(api):  # pylint: disable=invalid-name
         + test_api.collect_data([test_api.passed_task("task", 2)], iteration=1)
         + api.swarming_retry.trigger_data("task", 3, iteration=2, attempt=2)
         + test_api.collect_data([test_api.passed_task("task", 3)], iteration=2)
+    )
+
+    # Test case where we want to get multiple successful runs of the same
+    # task (run_count > 1).
+
+    # Test the simple case where there are no failures of the task.
+    yield (
+        api.status_check.test("multirun_without_failures", status="success")
+        + api.properties(run_count=2, task_type="triggered")
+        # Enforce that both of these task attempt are launched in the first
+        # iteration.  (This requires using task_type="triggered".)
+        + api.swarming_retry.trigger_data("task", 100, iteration=0, attempt=0)
+        + api.swarming_retry.trigger_data("task", 101, iteration=0, attempt=1)
+        + test_api.collect_data([test_api.passed_task("task", 100)], iteration=0)
+        + test_api.collect_data([test_api.passed_task("task", 101)], iteration=1)
+    )
+
+    # Test the case where a task must be retried (multiple times) but
+    # eventually passes.
+    yield (
+        api.status_check.test("multirun_retry_overall_pass", status="success")
+        + api.properties(run_count=2, task_type="triggered")
+        + api.swarming_retry.trigger_data("task", 100, iteration=0, attempt=0)
+        + api.swarming_retry.trigger_data("task", 101, iteration=0, attempt=1)
+        + test_api.collect_data([test_api.passed_task("task", 100)], iteration=0)
+        + test_api.collect_data([test_api.failed_task("task", 101)], iteration=1)
+        + api.swarming_retry.trigger_data("task", 102, iteration=2, attempt=2)
+        + test_api.collect_data([test_api.failed_task("task", 102)], iteration=2)
+        + api.swarming_retry.trigger_data("task", 103, iteration=3, attempt=3)
+        + test_api.collect_data([test_api.passed_task("task", 103)], iteration=3)
+    )
+
+    # Test the case where a task is retried, but ultimately we do not get
+    # enough passes within the max_attempts retry limit.
+    yield (
+        api.status_check.test("multirun_retry_overall_fail", status="failure")
+        + api.properties(run_count=2, task_type="triggered")
+        + api.swarming_retry.trigger_data("task", 100, iteration=0, attempt=0)
+        + api.swarming_retry.trigger_data("task", 101, iteration=0, attempt=1)
+        + test_api.collect_data([test_api.passed_task("task", 100)], iteration=0)
+        + test_api.collect_data([test_api.failed_task("task", 101)], iteration=1)
+        + api.swarming_retry.trigger_data("task", 102, iteration=2, attempt=2)
+        + test_api.collect_data([test_api.failed_task("task", 102)], iteration=2)
+        + api.swarming_retry.trigger_data("task", 103, iteration=3, attempt=3)
+        + test_api.collect_data([test_api.failed_task("task", 103)], iteration=3)
+    )
+
+    # If the last attempt in the list passed but the task failed overall,
+    # it should not be treated as passed.
+    #
+    # Also, if the last attempt in the list completes before other attempts
+    # have completed, the task should be treated as in-progress not
+    # finished.
+    yield (
+        api.status_check.test("multirun_fail_pass", status="failure")
+        + api.properties(run_count=2, max_attempts=1, task_type="triggered")
+        + api.swarming_retry.trigger_data("task", 100, iteration=0, attempt=0)
+        + api.swarming_retry.trigger_data("task", 101, iteration=0, attempt=1)
+        # The second attempt passes first.
+        + test_api.collect_data([test_api.passed_task("task", 101)], iteration=0)
+        + test_api.collect_data([test_api.failed_task("task", 100)], iteration=1)
     )
