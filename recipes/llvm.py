@@ -10,6 +10,7 @@ import re
 DEPS = [
     "fuchsia/git",
     "fuchsia/goma",
+    "fuchsia/macos_sdk",
     "fuchsia/upload",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -92,7 +93,7 @@ def RunSteps(api, repository, revision, platform, clang_toolchain):
         revision = api.git.checkout(repository, llvm_dir, ref=revision)
 
     # build llvm
-    with api.goma.build_with_goma():
+    with api.goma.build_with_goma(), api.macos_sdk():
         targets = PLATFORM_TO_TRIPLE[platform]
         for triple in targets:
             build_dir = staging_dir.join("llvm_%s_build_dir" % triple.replace("-", "_"))
