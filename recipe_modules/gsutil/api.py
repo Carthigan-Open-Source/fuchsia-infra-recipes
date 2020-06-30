@@ -79,9 +79,9 @@ class GSUtilApi(recipe_api.RecipeApi):
     def _get_metadata_field(name, provider_prefix=None):
         """Returns: (str) the metadata field to use with Google Storage
 
-    The Google Storage specification for metadata can be found at:
-    https://developers.google.com/storage/docs/gsutil/addlhelp/WorkingWithObjectMetadata
-    """
+        The Google Storage specification for metadata can be found at:
+        https://developers.google.com/storage/docs/gsutil/addlhelp/WorkingWithObjectMetadata
+        """
         # Already contains custom provider prefix
         if name.lower().startswith("x-"):
             return name

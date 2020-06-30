@@ -80,32 +80,31 @@ class JiriApi(recipe_api.RecipeApi):
 
     def project(self, projects=(), list_remote=False, out=None, test_data=None):
         """
-    Args:
-      projects (List): A heterogeneous list of strings representing the name of
-        projects to list info about (defaults to all).
-      list_remote (bool): Show remote projects and include manifest paths.
-      out (str): Path to write json results to, with the following schema:
-        [
-          {
-            "name": "zircon",
-            "path": "local/path/to/zircon",
-            "relativePath": "zircon",
-            "remote": "https://fuchsia.googlesource.com/zircon",
-            "revision": "af8fd6138748bc11d31a5bde3303cdc19c7e04e9",
-            "current_branch": "master",
-            "branches": [
-              "master"
+        Args:
+          projects (List): A heterogeneous list of strings representing the name of
+            projects to list info about (defaults to all).
+          list_remote (bool): Show remote projects and include manifest paths.
+          out (str): Path to write json results to, with the following schema:
+            [
+              {
+                "name": "zircon",
+                "path": "local/path/to/zircon",
+                "relativePath": "zircon",
+                "remote": "https://fuchsia.googlesource.com/zircon",
+                "revision": "af8fd6138748bc11d31a5bde3303cdc19c7e04e9",
+                "current_branch": "master",
+                "branches": [
+                  "master"
+                ]
+              }
+              ...
             ]
-          }
-          ...
-        ]
-        If list_remote is True, "manifest": "local/path/to/manifest" will
-        be included in the schema.
+            If list_remote is True, "manifest": "local/path/to/manifest" will
+            be included in the schema.
 
-
-    Returns:
-      A step to provide structured info on existing projects and branches.
-    """
+        Returns:
+          A step to provide structured info on existing projects and branches.
+        """
         cmd = [
             "project",
             "-json-output",
@@ -138,24 +137,23 @@ class JiriApi(recipe_api.RecipeApi):
 
     def package(self, packages, out=None, test_data=None):
         """
-    Args:
-      packages (List): A heterogeneous list of strings representing the name of
-        packages to list info about (empty seq means all).
-      out (str): Path to write json results to, with the following schema:
-        [
-          {
-            "name": "fuchsia/sysroot/linux-arm64",
-            "path": "local/path/to/fuchsia/sysroot/linux-arm64",
-            "manifest": "local/path/to/fuchsia/manifest",
-            "version": "git_revision:2c0292589d87f2abe69031b368f957687794eafc"
-          }
-          ...
-        ]
+        Args:
+          packages (List): A heterogeneous list of strings representing the name of
+            packages to list info about (empty seq means all).
+          out (str): Path to write json results to, with the following schema:
+            [
+              {
+                "name": "fuchsia/sysroot/linux-arm64",
+                "path": "local/path/to/fuchsia/sysroot/linux-arm64",
+                "manifest": "local/path/to/fuchsia/manifest",
+                "version": "git_revision:2c0292589d87f2abe69031b368f957687794eafc"
+              }
+              ...
+            ]
 
-
-    Returns:
-      A step to provide structured info on existing packages.
-    """
+        Returns:
+          A step to provide structured info on existing packages.
+        """
         cmd = ["package", "-json-output", self.m.json.output(leak_to=out),] + packages
 
         if test_data is None:

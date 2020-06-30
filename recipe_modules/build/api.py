@@ -1169,36 +1169,36 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         build_zircon=True,
     ):
         """A high-level ninja abstraction that consumes GN build APIs - exposed
-    through _GNResults - in determining what to run.
+        through _GNResults - in determining what to run.
 
-    Args:
-      gn_results (_GNResults): GN gen results.
-      targets (seq(str)): Fuchsia ninja targets.
-      zircon_targets (seq(str)): Zircon ninja targets.
-      path_targets (seq(path)): Files to build as ninja targets.
-      build_canonical_zircon_targets (bool): Whether to build the zircon ninja
-        targets given in the fuchsia build 'instructions' of zircon.json.
-      build_images (bool): Whether to build images within the GN graph.
-      image_filter (lamda): A bool-valued map on the contents of
-        gn_results.image_manifest. If build_images is true, then only the images
-        for which this function is true will be built.
-      archives_to_build (seq(str)): A list of archives in the GN graph to build.
-      build_host_tests (bool): Whether to build host test executables in the
-        GN graph.
-      build_prebuilt_binaries (bool): Whether to create manifests from supplied
-        prebuilt .build-id directories. In the common case, no such prebuilts
-        are supplied and this is a no-op. This variable name is a misnomer, but
-        hopefully forgivable as it keeps with the existing naming scheme.
-      build_generated_sources (bool): Whether to build generated sources.
-      build_zbi_tests (bool): Whether to build the zbi tests in the GN graph.
-      gcs_bucket (str or None): A GCS bucket to upload crash reports to.
-      build_fuchsia (bool): Don't run Ninja on Fuchsia, only Zircon. Useful when
-        targets = () indicates no targets should be built for Fuchsia, rather
-        than indicating all targets should be built.
-      build_zircon (bool): Don't run Ninja on Zircon, only Fuchsia. Useful when
-        targets = () indicates no targets should be built for Zircon, rather
-        than indicating all targets should be built.
-    """
+        Args:
+          gn_results (_GNResults): GN gen results.
+          targets (seq(str)): Fuchsia ninja targets.
+          zircon_targets (seq(str)): Zircon ninja targets.
+          path_targets (seq(path)): Files to build as ninja targets.
+          build_canonical_zircon_targets (bool): Whether to build the zircon ninja
+            targets given in the fuchsia build 'instructions' of zircon.json.
+          build_images (bool): Whether to build images within the GN graph.
+          image_filter (lamda): A bool-valued map on the contents of
+            gn_results.image_manifest. If build_images is true, then only the images
+            for which this function is true will be built.
+          archives_to_build (seq(str)): A list of archives in the GN graph to build.
+          build_host_tests (bool): Whether to build host test executables in the
+            GN graph.
+          build_prebuilt_binaries (bool): Whether to create manifests from supplied
+            prebuilt .build-id directories. In the common case, no such prebuilts
+            are supplied and this is a no-op. This variable name is a misnomer, but
+            hopefully forgivable as it keeps with the existing naming scheme.
+          build_generated_sources (bool): Whether to build generated sources.
+          build_zbi_tests (bool): Whether to build the zbi tests in the GN graph.
+          gcs_bucket (str or None): A GCS bucket to upload crash reports to.
+          build_fuchsia (bool): Don't run Ninja on Fuchsia, only Zircon. Useful when
+            targets = () indicates no targets should be built for Fuchsia, rather
+            than indicating all targets should be built.
+          build_zircon (bool): Don't run Ninja on Zircon, only Fuchsia. Useful when
+            targets = () indicates no targets should be built for Zircon, rather
+            than indicating all targets should be built.
+        """
         # Set the path to Ninja executable since it is not installed from CIPD.
         self.m.ninja.set_path(gn_results.tool("ninja"))
 

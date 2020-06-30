@@ -82,13 +82,13 @@ class TaskTracker(object):
 
     def __init__(self, api, task, launch_deadline_time, run_count):
         """
-    Args:
-      api: recipe_api.RecipeApiPlain object.
-      task: Task object.
-      launch_deadline_time: float or int. If set, will keep launching until
-        this time, ignoring max_attempts and run_count.
-      run_count: number of successful runs we want to get for the task.
-    """
+        Args:
+          api: recipe_api.RecipeApiPlain object.
+          task: Task object.
+          launch_deadline_time: float or int. If set, will keep launching until
+            this time, ignoring max_attempts and run_count.
+          run_count: number of successful runs we want to get for the task.
+        """
         self._api = api
         self._task = task
         self._launch_deadline_time = launch_deadline_time
