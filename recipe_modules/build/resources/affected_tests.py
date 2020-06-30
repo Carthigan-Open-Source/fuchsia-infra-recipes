@@ -30,17 +30,16 @@ def main():
 
     # Index tests.json
     tests = json.load(args.tests_json)
-    stamp_to_test_label = {
+    stamp_to_test_name = {}
+    for entry in tests:
+        name = entry["test"]["name"]
+        label = entry["test"]["label"]
         # Transform GN label to stamp action name, for example:
-        # "//my/gn:path($my_toolchain)" -> "touch obj/my/gn/path.stamp"
-        "touch "
-        + os.path.join(
+        # "//my/gn:path($my_toolchain)" -> "obj/my/gn/path.stamp"
+        stamp = os.path.join(
             "obj", label[2:].partition("(")[0].replace(":", "/") + ".stamp"
-        ): name
-        for name, label in (
-            (entry["test"]["name"], entry["test"]["label"]) for entry in tests
         )
-    }
+        stamp_to_test_name[stamp] = name
 
     # Touch all changed files so they're newer than any stamps
     for changed in args.changed_srcs:
@@ -61,7 +60,9 @@ def main():
 
     # Check stale stamps against test labels
     affected_labels = {
-        stamp_to_test_label.get(stamp, None) for stamp in stale_stamps if stamp
+        stamp_to_test_name.get(stamp[stamp.index("obj/") :])
+        for stamp in stale_stamps
+        if "touch " in stamp and "obj/" in stamp
     }
     affected_labels.discard(None)
 
