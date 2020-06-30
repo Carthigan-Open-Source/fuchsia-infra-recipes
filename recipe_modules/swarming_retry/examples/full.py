@@ -411,3 +411,14 @@ def GenTests(api):  # pylint: disable=invalid-name
         + test_api.collect_data([test_api.passed_task("task", 101)], iteration=0)
         + test_api.collect_data([test_api.failed_task("task", 100)], iteration=1)
     )
+
+    # Test that the "no futile retries" strategy is applied: If all of the
+    # attempts in the first batch fail, there should be no retries.
+    yield (
+        api.status_check.test("multirun_no_futile_retries", status="failure")
+        + api.properties(run_count=2, task_type="triggered")
+        + api.swarming_retry.trigger_data("task", 100, iteration=0, attempt=0)
+        + api.swarming_retry.trigger_data("task", 101, iteration=0, attempt=1)
+        + test_api.collect_data([test_api.failed_task("task", 100)], iteration=0)
+        + test_api.collect_data([test_api.failed_task("task", 101)], iteration=1)
+    )

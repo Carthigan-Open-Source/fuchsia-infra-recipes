@@ -131,6 +131,17 @@ class TaskTracker(object):
         remaining_allowed = attempts_allowed - len(self.attempts)
         if remaining_needed > remaining_allowed:
             return self._OVERALL_FAILURE, 0
+        # Apply the "no futile retries" strategy: If we need multiple
+        # successful runs but we see no successes in the first batch of
+        # attempts, don't do any retries, on the grounds that the build
+        # we're testing is probably bad (i.e. it won't pass if retried).
+        # This is intended to avoid wasting time and infra capacity.
+        if (
+            self._successes_required > 1
+            and self._successes_got == 0
+            and len(self.attempts) >= self._successes_required
+        ):
+            return self._OVERALL_FAILURE, 0
         return self._LAUNCH_MORE, remaining_needed
 
     def should_launch(self):
