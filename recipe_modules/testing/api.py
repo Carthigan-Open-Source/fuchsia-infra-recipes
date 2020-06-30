@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 
 import attr
+import collections
 
 from recipe_engine import recipe_api
 from recipe_engine.config_types import Path
@@ -197,16 +198,6 @@ class FuchsiaTestResults(object):
             # Namespace to avoid collision across shards and attempts.
             subpath="%s/%s" % (self._env_name, self.swarming_task_id),
         )
-
-    def raise_failures(self):
-        """Raises a step failure if there were test failures."""
-        failed_tests = [t["name"] for t in self.failed_tests]
-        if failed_tests:
-            # Halt with a step failure.
-            raise self._api.step.StepFailure(
-                "%s failed: %s"
-                % (pluralize("test", failed_tests), ", ".join(failed_tests),)
-            )
 
 
 class Task(swarming_retry_api.TriggeredTask):
@@ -610,7 +601,57 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         return tasks
 
     def raise_failures(self, tasks):
-        """If any tasks failed, raise a corresponding StepFailure."""
-        # TODO(fxbug.dev/51923): Raise test-specific failures here instead of in
-        # FuchsiaTestResults.raise_failures().
-        self.m.swarming_retry.raise_failures(tasks)
+        failed_tests = []
+        tasks_without_results = []
+        for task in tasks:
+            last_attempt = task.attempts[-1]
+            if last_attempt.test_results:
+                failed_tests.extend(
+                    t["name"] for t in last_attempt.test_results.failed_tests
+                )
+            else:
+                tasks_without_results.append(task.name)
+
+        if tasks_without_results:
+            raise self.m.step.StepFailure(
+                "failed to retrieve test results for %s: %s"
+                % (
+                    pluralize("task", tasks_without_results),
+                    ", ".join(sorted(tasks_without_results)),
+                )
+            )
+
+        if not failed_tests:
+            return
+
+        failure_counts = collections.Counter(failed_tests)
+        error_lines = [
+            "%s failed:" % pluralize("test", failure_counts),
+            # Milo's markdown renderer requires a blank line before the
+            # start of a bulleted list. Otherwise the list lines will all
+            # be rendered on one hyphen-separated line.
+            "",
+        ]
+
+        # Present up to 10 tests and show a count of the rest. But if there are
+        # 11-15 failed tests, still show all of the tests because it's not
+        # worth saving lines by hiding only a couple tests.
+        max_tests_to_present = 15
+        min_tests_to_hide = 5
+        if len(failure_counts) > max_tests_to_present:
+            tests_to_present = max_tests_to_present - min_tests_to_hide
+        else:
+            tests_to_present = len(failure_counts)
+
+        counts_to_present = sorted(failure_counts.items())[:tests_to_present]
+        for test, failure_count in counts_to_present:
+            count_info = ""
+            if failure_count > 1:
+                count_info = " (%d failures)" % failure_count
+            error_lines.append("- %s%s" % (test, count_info))
+
+        hidden_tests = len(failure_counts) - tests_to_present
+        if hidden_tests > 0:
+            error_lines.append("- (%d more)" % hidden_tests)
+
+        raise self.m.step.StepFailure("\n".join(error_lines))

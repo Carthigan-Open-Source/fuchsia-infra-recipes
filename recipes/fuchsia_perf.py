@@ -233,15 +233,10 @@ def RunSteps(
     assert len(testing_tasks) == 1, "%d != 1" % len(testing_tasks)
     testing_task = testing_tasks[0]
     assert len(testing_task.attempts) == 1, "%d != 1" % len(testing_task.attempts)
-    if not testing_task.attempts[0].result.success:
-        # The task failed in such a way that we failed to retrieve test results.
-        # This should raise an exception corresponding to the task failure, ending
-        # the build.
-        api.testing.raise_failures(testing_tasks)
-
     test_results = testing_task.attempts[0].test_results
+
     # Upload results for all of the benchmarks that ran successfully.
-    if not api.buildbucket_util.is_tryjob:
+    if test_results and not api.buildbucket_util.is_tryjob:
         for test in test_results.passed_tests:
             if api.catapult.is_catapult_file(test["name"]):
                 # Save Catapult files to the test results output dir so they get
@@ -253,8 +248,7 @@ def RunSteps(
                 )
         test_results.upload_results(gcs_bucket, upload_to_catapult=upload_to_dashboard)
 
-    with api.step.defer_results():
-        test_results.raise_failures()
+    api.testing.raise_failures(testing_tasks)
 
 
 def GenTests(api):
@@ -398,19 +392,4 @@ def GenTests(api):
             test_task_service_account="service_account",
         ),
         steps=[buildbucket_get_response],
-    )
-
-    yield test(
-        "task_timeout",
-        status="failure",
-        properties=dict(
-            dashboard_masters_name="fuchsia.ci",
-            dashboard_bots_name="topaz-builder",
-            artifact_gcs_bucket="fuchsia-infra-artifacts",
-            benchmarks_package="topaz_benchmarks",
-            run_tests=True,
-            test_task_service_account="service_account",
-        ),
-        steps=[buildbucket_get_response],
-        task_state=api.swarming.TaskState.TIMED_OUT,
     )

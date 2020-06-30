@@ -263,13 +263,7 @@ def run_test_steps(api, orchestration_inputs, spec, runs_per_shard):
             # Consumed by the google3 results uploader and the coverage recipe.
             presentation.properties["test-swarming-task-ids"] = swarming_task_ids
 
-    # Raise test failures
-    with api.step.defer_results():
-        api.testing.raise_failures(testing_tasks)
-        # Only for the final attempt of each testing task, otherwise this
-        # defeats the point of retries.
-        for test_results in final_results:
-            test_results.raise_failures()
+    api.testing.raise_failures(testing_tasks)
 
     return final_results
 

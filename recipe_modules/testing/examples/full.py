@@ -165,11 +165,7 @@ def RunSteps(
                 gcs_bucket=gcs_bucket, upload_to_catapult=upload_to_catapult,
             )
 
-    # Raise test failures
-    with api.step.defer_results():
-        api.testing.raise_failures(testing_tasks)
-        for test_results in all_results:
-            test_results.raise_failures()
+    api.testing.raise_failures(testing_tasks)
 
 
 def GenTests(api):
@@ -365,7 +361,7 @@ def GenTests(api):
     yield test(
         "upload_to_catapult",
         clear_default_steps=True,
-        properties={"test_in_shards": True, "upload_to_catapult": True,},
+        properties={"test_in_shards": True, "upload_to_catapult": True},
         steps=[
             api.testsharder.execute(
                 "load test shards",
@@ -446,4 +442,39 @@ def GenTests(api):
         # One less than rerun_budget_secs. Should result in the
         # testing task being run exactly once.
         api.time.step(99)
+    )
+
+    tests = [api.testsharder.test(name="test%02d" % i) for i in range(20)]
+    # Ensure that we cover the presentation logic for when a single test fails
+    # multiple times.
+    tests.append(tests[0])
+    yield test(
+        "many_tests_fail",
+        expect_failure=True,
+        clear_default_steps=True,
+        properties={"test_in_shards": True},
+        steps=[
+            api.testsharder.execute(
+                "load test shards",
+                shards=[
+                    api.testsharder.shard(
+                        name="fuchsia-0000", tests=tests, dimensions=dict(os="fuchsia"),
+                    ),
+                ],
+            ),
+            api.testing.task_retry_step_data(
+                [
+                    api.swarming.task_result(
+                        id="611", name="fuchsia-0000", outputs=test_task_outputs,
+                    ),
+                ],
+                iteration=0,
+            ),
+            api.testing.test_step_data(
+                shard_name="fuchsia-0000",
+                tests_json=[{"test": t.render_to_jsonish()} for t in tests],
+                iteration=0,
+                failure=True,
+            ),
+        ],
     )

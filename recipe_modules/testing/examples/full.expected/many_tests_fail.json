@@ -1,295 +1,14 @@
 [
   {
-    "cmd": [],
-    "name": "checkout"
-  },
-  {
-    "cmd": [],
-    "name": "checkout.install fuchsia/tools/jiri",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version"
-    ],
-    "infra_step": true,
-    "name": "checkout.install fuchsia/tools/jiri.ensure package directory",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version",
-      "-ensure-file",
-      "fuchsia/tools/jiri/${platform} pinned-jiri-version",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "name": "checkout.install fuchsia/tools/jiri.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-pinned-jiri-vers\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/jiri/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
-      "init",
-      "-vv",
-      "-time",
-      "-j=16",
-      "-analytics-opt=false",
-      "-rewrite-sso-to-https=true",
-      "-cache",
-      "[CACHE]/git",
-      "[START_DIR]/fuchsia"
-    ],
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
-    "name": "checkout.jiri init",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
-      "import",
-      "-vv",
-      "-time",
-      "-j=16",
-      "-name",
-      "integration",
-      "-revision",
-      "HEAD",
-      "manifest/minimal",
-      "https://fuchsia.googlesource.com/integration"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
-    "name": "checkout.jiri import",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
-      "override",
-      "-vv",
-      "-time",
-      "-j=16",
-      "-revision",
-      "2d72510e447ab60a9728aeea2362d8be2cbd7789",
-      "fuchsia",
-      "https://fuchsia.googlesource.com/fuchsia"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
-    "name": "checkout.jiri override",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
-      "update",
-      "-vv",
-      "-time",
-      "-j=16",
-      "-autoupdate=false",
-      "-attempts=3",
-      "-run-hooks=false"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
-    "name": "checkout.jiri update",
-    "timeout": 1800,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
-      "run-hooks",
-      "-vv",
-      "-time",
-      "-j=16",
-      "-attempts=3"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
-    "name": "checkout.jiri run-hooks",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
-      "source-manifest",
-      "-vv",
-      "-time",
-      "-j=16",
-      "/path/to/tmp/json"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
-    "name": "checkout.jiri source-manifest",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output[source manifest]@{@@@",
-      "@@@STEP_LOG_LINE@json.output[source manifest]@  \"directories\": {@@@",
-      "@@@STEP_LOG_LINE@json.output[source manifest]@    \"manifest\": {@@@",
-      "@@@STEP_LOG_LINE@json.output[source manifest]@      \"git_checkout\": {@@@",
-      "@@@STEP_LOG_LINE@json.output[source manifest]@        \"repo_url\": \"https://fuchsia.googlesource.com/manifest\", @@@",
-      "@@@STEP_LOG_LINE@json.output[source manifest]@        \"revision\": \"4c2b0da3c06341db5cebe4d02c78c93c3b2bd78b\"@@@",
-      "@@@STEP_LOG_LINE@json.output[source manifest]@      }@@@",
-      "@@@STEP_LOG_LINE@json.output[source manifest]@    }@@@",
-      "@@@STEP_LOG_LINE@json.output[source manifest]@  }@@@",
-      "@@@STEP_LOG_LINE@json.output[source manifest]@}@@@",
-      "@@@STEP_LOG_END@json.output[source manifest]@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
-      "snapshot",
-      "-vv",
-      "-time",
-      "-j=16",
-      "[CLEANUP]/jiri.snapshot"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
-    "infra_step": true,
-    "name": "checkout.jiri snapshot",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/jiri.snapshot",
-      "/path/to/tmp/"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "infra_step": true,
-    "name": "checkout.read snapshot",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_END@jiri.snapshot@@@",
-      "@@@STEP_LOG_LINE@snapshot_contents@@@@",
-      "@@@STEP_LOG_END@snapshot_contents@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "buildbucket",
-      "get",
-      "-host",
-      "cr-buildbucket.appspot.com",
-      "8945511751514863184"
-    ],
-    "infra_step": true,
-    "name": "buildbucket.get",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"build\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"bucket\": \"luci.fuchsia.ci\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"id\": \"123\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"status\": \"SCHEDULED\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"url\": \"https://ci.chromium.org/p/fuchsia/builds/b123\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "build"
-  },
-  {
-    "cmd": [
-      "[START_DIR]/fuchsia/prebuilt/third_party/gn/linux-x64/gn",
-      "gen",
-      "[START_DIR]/fuchsia/out/not-default",
-      "--check",
-      "--args=base_package_labels=[\"//bundles/buildbot:core\"] goma_dir=\"[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64\" is_debug=true target_cpu=\"x64\" test_durations_file=\"integration/infra/test_durations/builder.json\" use_goma=true"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "name": "build.gn gen",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
     "cmd": [
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/fuchsia/out/not-default/zircon.json",
+      "[START_DIR]/out/default/zircon.json",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia",
-    "name": "build.read zircon ninja instructions",
+    "name": "read zircon ninja instructions",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"dir\": \"../default.zircon\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"targets\": [@@@",
@@ -305,12 +24,11 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/fuchsia/out/not-default/images.json",
+      "[START_DIR]/out/default/images.json",
       "/path/to/tmp/json"
     ],
-    "name": "build.read image manifest",
+    "name": "read images",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"bootserver_pave\": [@@@",
@@ -392,33 +110,11 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/fuchsia/out/not-default/archives.json",
+      "[START_DIR]/out/default/tool_paths.json",
       "/path/to/tmp/json"
     ],
-    "name": "build.read archive manifest",
+    "name": "read tool_paths manifest",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@[@@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"archive\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"build-archive.tgz\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"type\": \"tgz\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/fuchsia/out/not-default/tool_paths.json",
-      "/path/to/tmp/json"
-    ],
-    "name": "build.read tool_paths manifest",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"x64\", @@@",
@@ -1630,19 +1326,256 @@
   },
   {
     "cmd": [
-      "python",
-      "-u",
-      "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/fuchsia/out/not-default/prebuilt_binaries.json",
+      "testsharder",
+      "-build-dir",
+      "[START_DIR]/out/default",
+      "-output-file",
       "/path/to/tmp/json"
     ],
-    "name": "build.read prebuilt binary manifest",
+    "name": "load test shards",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"manifest\": \"gen/prebuilt_binary_manifest.json\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"prebuilt_binaries\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"deps\": [], @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"environment\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"dimensions\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"os\": \"fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    }, @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"fuchsia-0000\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"tests\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"command\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"run\", @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"fuchsia-pkg://fuchsia.com/test00\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        ], @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"label\": \"//path/to/test00:test00(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"name\": \"test00\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"os\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package_url\": \"fuchsia-pkg://fuchsia.com/test00\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"path\": \"/pkgfs/packages/path/to/test00\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"command\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"run\", @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"fuchsia-pkg://fuchsia.com/test01\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        ], @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"label\": \"//path/to/test01:test01(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"name\": \"test01\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"os\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package_url\": \"fuchsia-pkg://fuchsia.com/test01\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"path\": \"/pkgfs/packages/path/to/test01\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"command\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"run\", @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"fuchsia-pkg://fuchsia.com/test02\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        ], @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"label\": \"//path/to/test02:test02(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"name\": \"test02\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"os\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package_url\": \"fuchsia-pkg://fuchsia.com/test02\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"path\": \"/pkgfs/packages/path/to/test02\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"command\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"run\", @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"fuchsia-pkg://fuchsia.com/test03\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        ], @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"label\": \"//path/to/test03:test03(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"name\": \"test03\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"os\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package_url\": \"fuchsia-pkg://fuchsia.com/test03\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"path\": \"/pkgfs/packages/path/to/test03\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"command\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"run\", @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"fuchsia-pkg://fuchsia.com/test04\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        ], @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"label\": \"//path/to/test04:test04(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"name\": \"test04\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"os\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package_url\": \"fuchsia-pkg://fuchsia.com/test04\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"path\": \"/pkgfs/packages/path/to/test04\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"command\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"run\", @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"fuchsia-pkg://fuchsia.com/test05\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        ], @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"label\": \"//path/to/test05:test05(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"name\": \"test05\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"os\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package_url\": \"fuchsia-pkg://fuchsia.com/test05\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"path\": \"/pkgfs/packages/path/to/test05\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"command\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"run\", @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"fuchsia-pkg://fuchsia.com/test06\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        ], @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"label\": \"//path/to/test06:test06(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"name\": \"test06\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"os\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package_url\": \"fuchsia-pkg://fuchsia.com/test06\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"path\": \"/pkgfs/packages/path/to/test06\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"command\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"run\", @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"fuchsia-pkg://fuchsia.com/test07\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        ], @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"label\": \"//path/to/test07:test07(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"name\": \"test07\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"os\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package_url\": \"fuchsia-pkg://fuchsia.com/test07\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"path\": \"/pkgfs/packages/path/to/test07\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"command\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"run\", @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"fuchsia-pkg://fuchsia.com/test08\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        ], @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"label\": \"//path/to/test08:test08(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"name\": \"test08\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"os\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package_url\": \"fuchsia-pkg://fuchsia.com/test08\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"path\": \"/pkgfs/packages/path/to/test08\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"command\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"run\", @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"fuchsia-pkg://fuchsia.com/test09\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        ], @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"label\": \"//path/to/test09:test09(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"name\": \"test09\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"os\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package_url\": \"fuchsia-pkg://fuchsia.com/test09\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"path\": \"/pkgfs/packages/path/to/test09\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"command\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"run\", @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"fuchsia-pkg://fuchsia.com/test10\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        ], @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"label\": \"//path/to/test10:test10(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"name\": \"test10\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"os\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package_url\": \"fuchsia-pkg://fuchsia.com/test10\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"path\": \"/pkgfs/packages/path/to/test10\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"command\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"run\", @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"fuchsia-pkg://fuchsia.com/test11\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        ], @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"label\": \"//path/to/test11:test11(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"name\": \"test11\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"os\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package_url\": \"fuchsia-pkg://fuchsia.com/test11\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"path\": \"/pkgfs/packages/path/to/test11\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"command\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"run\", @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"fuchsia-pkg://fuchsia.com/test12\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        ], @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"label\": \"//path/to/test12:test12(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"name\": \"test12\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"os\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package_url\": \"fuchsia-pkg://fuchsia.com/test12\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"path\": \"/pkgfs/packages/path/to/test12\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"command\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"run\", @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"fuchsia-pkg://fuchsia.com/test13\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        ], @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"label\": \"//path/to/test13:test13(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"name\": \"test13\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"os\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package_url\": \"fuchsia-pkg://fuchsia.com/test13\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"path\": \"/pkgfs/packages/path/to/test13\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"command\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"run\", @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"fuchsia-pkg://fuchsia.com/test14\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        ], @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"label\": \"//path/to/test14:test14(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"name\": \"test14\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"os\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package_url\": \"fuchsia-pkg://fuchsia.com/test14\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"path\": \"/pkgfs/packages/path/to/test14\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"command\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"run\", @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"fuchsia-pkg://fuchsia.com/test15\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        ], @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"label\": \"//path/to/test15:test15(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"name\": \"test15\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"os\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package_url\": \"fuchsia-pkg://fuchsia.com/test15\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"path\": \"/pkgfs/packages/path/to/test15\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"command\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"run\", @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"fuchsia-pkg://fuchsia.com/test16\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        ], @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"label\": \"//path/to/test16:test16(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"name\": \"test16\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"os\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package_url\": \"fuchsia-pkg://fuchsia.com/test16\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"path\": \"/pkgfs/packages/path/to/test16\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"command\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"run\", @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"fuchsia-pkg://fuchsia.com/test17\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        ], @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"label\": \"//path/to/test17:test17(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"name\": \"test17\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"os\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package_url\": \"fuchsia-pkg://fuchsia.com/test17\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"path\": \"/pkgfs/packages/path/to/test17\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"command\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"run\", @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"fuchsia-pkg://fuchsia.com/test18\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        ], @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"label\": \"//path/to/test18:test18(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"name\": \"test18\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"os\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package_url\": \"fuchsia-pkg://fuchsia.com/test18\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"path\": \"/pkgfs/packages/path/to/test18\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"command\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"run\", @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"fuchsia-pkg://fuchsia.com/test19\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        ], @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"label\": \"//path/to/test19:test19(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"name\": \"test19\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"os\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package_url\": \"fuchsia-pkg://fuchsia.com/test19\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"path\": \"/pkgfs/packages/path/to/test19\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"command\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"run\", @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"fuchsia-pkg://fuchsia.com/test00\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        ], @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"label\": \"//path/to/test00:test00(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"name\": \"test00\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"os\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package_url\": \"fuchsia-pkg://fuchsia.com/test00\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"path\": \"/pkgfs/packages/path/to/test00\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -1650,172 +1583,7 @@
   },
   {
     "cmd": [],
-    "name": "build.ninja",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "build.ninja.pre_goma",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64/goma_ctl.py",
-      "restart"
-    ],
-    "env": {
-      "GLOG_log_dir": "[CLEANUP]",
-      "GOMA_CACHE_DIR": "[CACHE]/goma",
-      "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64/goma_stats.json",
-      "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
-      "GOMA_PING_TIMEOUT_SEC": "100",
-      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog"
-    },
-    "infra_step": true,
-    "name": "build.ninja.pre_goma.start_goma",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[fuchsia::ninja]/resources/ninja_wrapper.py",
-      "--ninja_info_output",
-      "/path/to/tmp/json",
-      "--failure_output",
-      "/path/to/tmp/",
-      "--",
-      "[START_DIR]/fuchsia/prebuilt/third_party/ninja/linux_x64/ninja",
-      "-C",
-      "[START_DIR]/fuchsia/out/default.zircon",
-      "-j",
-      "80",
-      "legacy-host_tests",
-      "manifest-$cpu"
-    ],
-    "name": "build.ninja.zircon",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[fuchsia::ninja]/resources/ninja_wrapper.py",
-      "--ninja_info_output",
-      "/path/to/tmp/json",
-      "--failure_output",
-      "/path/to/tmp/",
-      "--",
-      "[START_DIR]/fuchsia/prebuilt/third_party/ninja/linux_x64/ninja",
-      "-C",
-      "[START_DIR]/fuchsia/out/not-default",
-      "-j",
-      "80",
-      "build/images:record_filesystem_sizes",
-      "build/images:system_snapshot",
-      "fuchsia.esp.blk",
-      "fuchsia.zbi",
-      "fvm.blk",
-      "fvm.sparse.blk",
-      "gen/prebuilt_binary_manifest.json",
-      "multiboot.bin",
-      "zedboot.zbi",
-      "zircon-r.zbi"
-    ],
-    "name": "build.ninja.fuchsia",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "build.ninja.post_goma",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64/goma_ctl.py",
-      "jsonstatus",
-      "[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64/jsonstatus"
-    ],
-    "env": {
-      "GLOG_log_dir": "[CLEANUP]",
-      "GOMA_CACHE_DIR": "[CACHE]/goma",
-      "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64/goma_stats.json",
-      "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
-      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog"
-    },
-    "name": "build.ninja.post_goma.goma_jsonstatus",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"notice\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@    {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"infra_status\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"num_user_error\": 0, @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"ping_status_code\": 200@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  ]@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64/goma_ctl.py",
-      "stat"
-    ],
-    "env": {
-      "GLOG_log_dir": "[CLEANUP]",
-      "GOMA_CACHE_DIR": "[CACHE]/goma",
-      "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64/goma_stats.json",
-      "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
-      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog"
-    },
-    "name": "build.ninja.post_goma.goma_stats",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64/goma_ctl.py",
-      "stop"
-    ],
-    "env": {
-      "GLOG_log_dir": "[CLEANUP]",
-      "GOMA_CACHE_DIR": "[CACHE]/goma",
-      "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64/goma_stats.json",
-      "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
-      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog"
-    },
-    "name": "build.ninja.post_goma.stop_goma",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
+    "name": "shard fuchsia-0000"
   },
   {
     "cmd": [
@@ -1825,153 +1593,248 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/compiler_proxy.WARNING",
-      "/path/to/tmp/"
+      "[\n  {\n    \"command\": [\n      \"run\", \n      \"fuchsia-pkg://fuchsia.com/test00\"\n    ], \n    \"label\": \"//path/to/test00:test00(//toolchain)\", \n    \"name\": \"test00\", \n    \"os\": \"fuchsia\", \n    \"package_url\": \"fuchsia-pkg://fuchsia.com/test00\", \n    \"path\": \"/pkgfs/packages/path/to/test00\"\n  }, \n  {\n    \"command\": [\n      \"run\", \n      \"fuchsia-pkg://fuchsia.com/test01\"\n    ], \n    \"label\": \"//path/to/test01:test01(//toolchain)\", \n    \"name\": \"test01\", \n    \"os\": \"fuchsia\", \n    \"package_url\": \"fuchsia-pkg://fuchsia.com/test01\", \n    \"path\": \"/pkgfs/packages/path/to/test01\"\n  }, \n  {\n    \"command\": [\n      \"run\", \n      \"fuchsia-pkg://fuchsia.com/test02\"\n    ], \n    \"label\": \"//path/to/test02:test02(//toolchain)\", \n    \"name\": \"test02\", \n    \"os\": \"fuchsia\", \n    \"package_url\": \"fuchsia-pkg://fuchsia.com/test02\", \n    \"path\": \"/pkgfs/packages/path/to/test02\"\n  }, \n  {\n    \"command\": [\n      \"run\", \n      \"fuchsia-pkg://fuchsia.com/test03\"\n    ], \n    \"label\": \"//path/to/test03:test03(//toolchain)\", \n    \"name\": \"test03\", \n    \"os\": \"fuchsia\", \n    \"package_url\": \"fuchsia-pkg://fuchsia.com/test03\", \n    \"path\": \"/pkgfs/packages/path/to/test03\"\n  }, \n  {\n    \"command\": [\n      \"run\", \n      \"fuchsia-pkg://fuchsia.com/test04\"\n    ], \n    \"label\": \"//path/to/test04:test04(//toolchain)\", \n    \"name\": \"test04\", \n    \"os\": \"fuchsia\", \n    \"package_url\": \"fuchsia-pkg://fuchsia.com/test04\", \n    \"path\": \"/pkgfs/packages/path/to/test04\"\n  }, \n  {\n    \"command\": [\n      \"run\", \n      \"fuchsia-pkg://fuchsia.com/test05\"\n    ], \n    \"label\": \"//path/to/test05:test05(//toolchain)\", \n    \"name\": \"test05\", \n    \"os\": \"fuchsia\", \n    \"package_url\": \"fuchsia-pkg://fuchsia.com/test05\", \n    \"path\": \"/pkgfs/packages/path/to/test05\"\n  }, \n  {\n    \"command\": [\n      \"run\", \n      \"fuchsia-pkg://fuchsia.com/test06\"\n    ], \n    \"label\": \"//path/to/test06:test06(//toolchain)\", \n    \"name\": \"test06\", \n    \"os\": \"fuchsia\", \n    \"package_url\": \"fuchsia-pkg://fuchsia.com/test06\", \n    \"path\": \"/pkgfs/packages/path/to/test06\"\n  }, \n  {\n    \"command\": [\n      \"run\", \n      \"fuchsia-pkg://fuchsia.com/test07\"\n    ], \n    \"label\": \"//path/to/test07:test07(//toolchain)\", \n    \"name\": \"test07\", \n    \"os\": \"fuchsia\", \n    \"package_url\": \"fuchsia-pkg://fuchsia.com/test07\", \n    \"path\": \"/pkgfs/packages/path/to/test07\"\n  }, \n  {\n    \"command\": [\n      \"run\", \n      \"fuchsia-pkg://fuchsia.com/test08\"\n    ], \n    \"label\": \"//path/to/test08:test08(//toolchain)\", \n    \"name\": \"test08\", \n    \"os\": \"fuchsia\", \n    \"package_url\": \"fuchsia-pkg://fuchsia.com/test08\", \n    \"path\": \"/pkgfs/packages/path/to/test08\"\n  }, \n  {\n    \"command\": [\n      \"run\", \n      \"fuchsia-pkg://fuchsia.com/test09\"\n    ], \n    \"label\": \"//path/to/test09:test09(//toolchain)\", \n    \"name\": \"test09\", \n    \"os\": \"fuchsia\", \n    \"package_url\": \"fuchsia-pkg://fuchsia.com/test09\", \n    \"path\": \"/pkgfs/packages/path/to/test09\"\n  }, \n  {\n    \"command\": [\n      \"run\", \n      \"fuchsia-pkg://fuchsia.com/test10\"\n    ], \n    \"label\": \"//path/to/test10:test10(//toolchain)\", \n    \"name\": \"test10\", \n    \"os\": \"fuchsia\", \n    \"package_url\": \"fuchsia-pkg://fuchsia.com/test10\", \n    \"path\": \"/pkgfs/packages/path/to/test10\"\n  }, \n  {\n    \"command\": [\n      \"run\", \n      \"fuchsia-pkg://fuchsia.com/test11\"\n    ], \n    \"label\": \"//path/to/test11:test11(//toolchain)\", \n    \"name\": \"test11\", \n    \"os\": \"fuchsia\", \n    \"package_url\": \"fuchsia-pkg://fuchsia.com/test11\", \n    \"path\": \"/pkgfs/packages/path/to/test11\"\n  }, \n  {\n    \"command\": [\n      \"run\", \n      \"fuchsia-pkg://fuchsia.com/test12\"\n    ], \n    \"label\": \"//path/to/test12:test12(//toolchain)\", \n    \"name\": \"test12\", \n    \"os\": \"fuchsia\", \n    \"package_url\": \"fuchsia-pkg://fuchsia.com/test12\", \n    \"path\": \"/pkgfs/packages/path/to/test12\"\n  }, \n  {\n    \"command\": [\n      \"run\", \n      \"fuchsia-pkg://fuchsia.com/test13\"\n    ], \n    \"label\": \"//path/to/test13:test13(//toolchain)\", \n    \"name\": \"test13\", \n    \"os\": \"fuchsia\", \n    \"package_url\": \"fuchsia-pkg://fuchsia.com/test13\", \n    \"path\": \"/pkgfs/packages/path/to/test13\"\n  }, \n  {\n    \"command\": [\n      \"run\", \n      \"fuchsia-pkg://fuchsia.com/test14\"\n    ], \n    \"label\": \"//path/to/test14:test14(//toolchain)\", \n    \"name\": \"test14\", \n    \"os\": \"fuchsia\", \n    \"package_url\": \"fuchsia-pkg://fuchsia.com/test14\", \n    \"path\": \"/pkgfs/packages/path/to/test14\"\n  }, \n  {\n    \"command\": [\n      \"run\", \n      \"fuchsia-pkg://fuchsia.com/test15\"\n    ], \n    \"label\": \"//path/to/test15:test15(//toolchain)\", \n    \"name\": \"test15\", \n    \"os\": \"fuchsia\", \n    \"package_url\": \"fuchsia-pkg://fuchsia.com/test15\", \n    \"path\": \"/pkgfs/packages/path/to/test15\"\n  }, \n  {\n    \"command\": [\n      \"run\", \n      \"fuchsia-pkg://fuchsia.com/test16\"\n    ], \n    \"label\": \"//path/to/test16:test16(//toolchain)\", \n    \"name\": \"test16\", \n    \"os\": \"fuchsia\", \n    \"package_url\": \"fuchsia-pkg://fuchsia.com/test16\", \n    \"path\": \"/pkgfs/packages/path/to/test16\"\n  }, \n  {\n    \"command\": [\n      \"run\", \n      \"fuchsia-pkg://fuchsia.com/test17\"\n    ], \n    \"label\": \"//path/to/test17:test17(//toolchain)\", \n    \"name\": \"test17\", \n    \"os\": \"fuchsia\", \n    \"package_url\": \"fuchsia-pkg://fuchsia.com/test17\", \n    \"path\": \"/pkgfs/packages/path/to/test17\"\n  }, \n  {\n    \"command\": [\n      \"run\", \n      \"fuchsia-pkg://fuchsia.com/test18\"\n    ], \n    \"label\": \"//path/to/test18:test18(//toolchain)\", \n    \"name\": \"test18\", \n    \"os\": \"fuchsia\", \n    \"package_url\": \"fuchsia-pkg://fuchsia.com/test18\", \n    \"path\": \"/pkgfs/packages/path/to/test18\"\n  }, \n  {\n    \"command\": [\n      \"run\", \n      \"fuchsia-pkg://fuchsia.com/test19\"\n    ], \n    \"label\": \"//path/to/test19:test19(//toolchain)\", \n    \"name\": \"test19\", \n    \"os\": \"fuchsia\", \n    \"package_url\": \"fuchsia-pkg://fuchsia.com/test19\", \n    \"path\": \"/pkgfs/packages/path/to/test19\"\n  }, \n  {\n    \"command\": [\n      \"run\", \n      \"fuchsia-pkg://fuchsia.com/test00\"\n    ], \n    \"label\": \"//path/to/test00:test00(//toolchain)\", \n    \"name\": \"test00\", \n    \"os\": \"fuchsia\", \n    \"package_url\": \"fuchsia-pkg://fuchsia.com/test00\", \n    \"path\": \"/pkgfs/packages/path/to/test00\"\n  }\n]",
+      "[CLEANUP]/isolate_tmp_1/tests.json"
     ],
     "infra_step": true,
-    "name": "build.ninja.post_goma.read goma_client warning log",
+    "name": "shard fuchsia-0000.write test manifest",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@compiler_proxy.WARNING@test log@@@",
-      "@@@STEP_LOG_END@compiler_proxy.WARNING@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@tests.json@[@@@",
+      "@@@STEP_LOG_LINE@tests.json@  {@@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"command\": [@@@",
+      "@@@STEP_LOG_LINE@tests.json@      \"run\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@      \"fuchsia-pkg://fuchsia.com/test00\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@    ], @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"label\": \"//path/to/test00:test00(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"name\": \"test00\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"os\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"package_url\": \"fuchsia-pkg://fuchsia.com/test00\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"path\": \"/pkgfs/packages/path/to/test00\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@  }, @@@",
+      "@@@STEP_LOG_LINE@tests.json@  {@@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"command\": [@@@",
+      "@@@STEP_LOG_LINE@tests.json@      \"run\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@      \"fuchsia-pkg://fuchsia.com/test01\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@    ], @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"label\": \"//path/to/test01:test01(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"name\": \"test01\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"os\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"package_url\": \"fuchsia-pkg://fuchsia.com/test01\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"path\": \"/pkgfs/packages/path/to/test01\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@  }, @@@",
+      "@@@STEP_LOG_LINE@tests.json@  {@@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"command\": [@@@",
+      "@@@STEP_LOG_LINE@tests.json@      \"run\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@      \"fuchsia-pkg://fuchsia.com/test02\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@    ], @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"label\": \"//path/to/test02:test02(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"name\": \"test02\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"os\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"package_url\": \"fuchsia-pkg://fuchsia.com/test02\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"path\": \"/pkgfs/packages/path/to/test02\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@  }, @@@",
+      "@@@STEP_LOG_LINE@tests.json@  {@@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"command\": [@@@",
+      "@@@STEP_LOG_LINE@tests.json@      \"run\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@      \"fuchsia-pkg://fuchsia.com/test03\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@    ], @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"label\": \"//path/to/test03:test03(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"name\": \"test03\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"os\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"package_url\": \"fuchsia-pkg://fuchsia.com/test03\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"path\": \"/pkgfs/packages/path/to/test03\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@  }, @@@",
+      "@@@STEP_LOG_LINE@tests.json@  {@@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"command\": [@@@",
+      "@@@STEP_LOG_LINE@tests.json@      \"run\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@      \"fuchsia-pkg://fuchsia.com/test04\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@    ], @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"label\": \"//path/to/test04:test04(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"name\": \"test04\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"os\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"package_url\": \"fuchsia-pkg://fuchsia.com/test04\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"path\": \"/pkgfs/packages/path/to/test04\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@  }, @@@",
+      "@@@STEP_LOG_LINE@tests.json@  {@@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"command\": [@@@",
+      "@@@STEP_LOG_LINE@tests.json@      \"run\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@      \"fuchsia-pkg://fuchsia.com/test05\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@    ], @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"label\": \"//path/to/test05:test05(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"name\": \"test05\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"os\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"package_url\": \"fuchsia-pkg://fuchsia.com/test05\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"path\": \"/pkgfs/packages/path/to/test05\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@  }, @@@",
+      "@@@STEP_LOG_LINE@tests.json@  {@@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"command\": [@@@",
+      "@@@STEP_LOG_LINE@tests.json@      \"run\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@      \"fuchsia-pkg://fuchsia.com/test06\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@    ], @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"label\": \"//path/to/test06:test06(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"name\": \"test06\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"os\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"package_url\": \"fuchsia-pkg://fuchsia.com/test06\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"path\": \"/pkgfs/packages/path/to/test06\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@  }, @@@",
+      "@@@STEP_LOG_LINE@tests.json@  {@@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"command\": [@@@",
+      "@@@STEP_LOG_LINE@tests.json@      \"run\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@      \"fuchsia-pkg://fuchsia.com/test07\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@    ], @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"label\": \"//path/to/test07:test07(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"name\": \"test07\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"os\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"package_url\": \"fuchsia-pkg://fuchsia.com/test07\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"path\": \"/pkgfs/packages/path/to/test07\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@  }, @@@",
+      "@@@STEP_LOG_LINE@tests.json@  {@@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"command\": [@@@",
+      "@@@STEP_LOG_LINE@tests.json@      \"run\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@      \"fuchsia-pkg://fuchsia.com/test08\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@    ], @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"label\": \"//path/to/test08:test08(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"name\": \"test08\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"os\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"package_url\": \"fuchsia-pkg://fuchsia.com/test08\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"path\": \"/pkgfs/packages/path/to/test08\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@  }, @@@",
+      "@@@STEP_LOG_LINE@tests.json@  {@@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"command\": [@@@",
+      "@@@STEP_LOG_LINE@tests.json@      \"run\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@      \"fuchsia-pkg://fuchsia.com/test09\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@    ], @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"label\": \"//path/to/test09:test09(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"name\": \"test09\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"os\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"package_url\": \"fuchsia-pkg://fuchsia.com/test09\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"path\": \"/pkgfs/packages/path/to/test09\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@  }, @@@",
+      "@@@STEP_LOG_LINE@tests.json@  {@@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"command\": [@@@",
+      "@@@STEP_LOG_LINE@tests.json@      \"run\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@      \"fuchsia-pkg://fuchsia.com/test10\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@    ], @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"label\": \"//path/to/test10:test10(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"name\": \"test10\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"os\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"package_url\": \"fuchsia-pkg://fuchsia.com/test10\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"path\": \"/pkgfs/packages/path/to/test10\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@  }, @@@",
+      "@@@STEP_LOG_LINE@tests.json@  {@@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"command\": [@@@",
+      "@@@STEP_LOG_LINE@tests.json@      \"run\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@      \"fuchsia-pkg://fuchsia.com/test11\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@    ], @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"label\": \"//path/to/test11:test11(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"name\": \"test11\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"os\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"package_url\": \"fuchsia-pkg://fuchsia.com/test11\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"path\": \"/pkgfs/packages/path/to/test11\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@  }, @@@",
+      "@@@STEP_LOG_LINE@tests.json@  {@@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"command\": [@@@",
+      "@@@STEP_LOG_LINE@tests.json@      \"run\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@      \"fuchsia-pkg://fuchsia.com/test12\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@    ], @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"label\": \"//path/to/test12:test12(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"name\": \"test12\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"os\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"package_url\": \"fuchsia-pkg://fuchsia.com/test12\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"path\": \"/pkgfs/packages/path/to/test12\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@  }, @@@",
+      "@@@STEP_LOG_LINE@tests.json@  {@@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"command\": [@@@",
+      "@@@STEP_LOG_LINE@tests.json@      \"run\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@      \"fuchsia-pkg://fuchsia.com/test13\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@    ], @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"label\": \"//path/to/test13:test13(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"name\": \"test13\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"os\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"package_url\": \"fuchsia-pkg://fuchsia.com/test13\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"path\": \"/pkgfs/packages/path/to/test13\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@  }, @@@",
+      "@@@STEP_LOG_LINE@tests.json@  {@@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"command\": [@@@",
+      "@@@STEP_LOG_LINE@tests.json@      \"run\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@      \"fuchsia-pkg://fuchsia.com/test14\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@    ], @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"label\": \"//path/to/test14:test14(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"name\": \"test14\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"os\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"package_url\": \"fuchsia-pkg://fuchsia.com/test14\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"path\": \"/pkgfs/packages/path/to/test14\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@  }, @@@",
+      "@@@STEP_LOG_LINE@tests.json@  {@@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"command\": [@@@",
+      "@@@STEP_LOG_LINE@tests.json@      \"run\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@      \"fuchsia-pkg://fuchsia.com/test15\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@    ], @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"label\": \"//path/to/test15:test15(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"name\": \"test15\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"os\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"package_url\": \"fuchsia-pkg://fuchsia.com/test15\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"path\": \"/pkgfs/packages/path/to/test15\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@  }, @@@",
+      "@@@STEP_LOG_LINE@tests.json@  {@@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"command\": [@@@",
+      "@@@STEP_LOG_LINE@tests.json@      \"run\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@      \"fuchsia-pkg://fuchsia.com/test16\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@    ], @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"label\": \"//path/to/test16:test16(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"name\": \"test16\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"os\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"package_url\": \"fuchsia-pkg://fuchsia.com/test16\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"path\": \"/pkgfs/packages/path/to/test16\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@  }, @@@",
+      "@@@STEP_LOG_LINE@tests.json@  {@@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"command\": [@@@",
+      "@@@STEP_LOG_LINE@tests.json@      \"run\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@      \"fuchsia-pkg://fuchsia.com/test17\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@    ], @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"label\": \"//path/to/test17:test17(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"name\": \"test17\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"os\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"package_url\": \"fuchsia-pkg://fuchsia.com/test17\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"path\": \"/pkgfs/packages/path/to/test17\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@  }, @@@",
+      "@@@STEP_LOG_LINE@tests.json@  {@@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"command\": [@@@",
+      "@@@STEP_LOG_LINE@tests.json@      \"run\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@      \"fuchsia-pkg://fuchsia.com/test18\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@    ], @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"label\": \"//path/to/test18:test18(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"name\": \"test18\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"os\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"package_url\": \"fuchsia-pkg://fuchsia.com/test18\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"path\": \"/pkgfs/packages/path/to/test18\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@  }, @@@",
+      "@@@STEP_LOG_LINE@tests.json@  {@@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"command\": [@@@",
+      "@@@STEP_LOG_LINE@tests.json@      \"run\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@      \"fuchsia-pkg://fuchsia.com/test19\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@    ], @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"label\": \"//path/to/test19:test19(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"name\": \"test19\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"os\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"package_url\": \"fuchsia-pkg://fuchsia.com/test19\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"path\": \"/pkgfs/packages/path/to/test19\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@  }, @@@",
+      "@@@STEP_LOG_LINE@tests.json@  {@@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"command\": [@@@",
+      "@@@STEP_LOG_LINE@tests.json@      \"run\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@      \"fuchsia-pkg://fuchsia.com/test00\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@    ], @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"label\": \"//path/to/test00:test00(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"name\": \"test00\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"os\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"package_url\": \"fuchsia-pkg://fuchsia.com/test00\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"path\": \"/pkgfs/packages/path/to/test00\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@  }@@@",
+      "@@@STEP_LOG_LINE@tests.json@]@@@",
+      "@@@STEP_LOG_END@tests.json@@@"
     ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64/goma_stats.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "build.ninja.post_goma.read goma_stats.json",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@goma_stats.json@{}@@@",
-      "@@@STEP_LOG_END@goma_stats.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "{\"build_info\": {\"build_id\": 8945511751514863184, \"builder\": \"builder\", \"time_stamp\": \"2012-05-14 12:53:23\", \"time_stamp_int\": 1337000004500}}",
-      "[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64/goma_stats.json"
-    ],
-    "infra_step": true,
-    "name": "build.ninja.post_goma.write goma_stats.json",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@goma_stats.json@{\"build_info\": {\"build_id\": 8945511751514863184, \"builder\": \"builder\", \"time_stamp\": \"2012-05-14 12:53:23\", \"time_stamp_int\": 1337000004500}}@@@",
-      "@@@STEP_LOG_END@goma_stats.json@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"build_info\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"build_id\": 8945511751514863184, @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"builder\": \"builder\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"time_stamp\": \"2012-05-14 12:53:23\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"time_stamp_int\": 1337000004500@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "build.ninja.post_goma.ensure bqupload",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[START_DIR]/cipd/bqupload",
-      "-ensure-file",
-      "infra/tools/bqupload/${platform} git_revision:d85fe78f303c3e969f815121e17c8b08868039ef",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "name": "build.ninja.post_goma.ensure bqupload.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:d85\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/bqupload/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd/bqupload/bqupload",
-      "fuchsia-infra.artifacts.builds_beta_goma",
-      "[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64/goma_stats.json"
-    ],
-    "name": "build.ninja.post_goma.upload goma_stats_to BQ: fuchsia-infra/artifacts/builds_beta_goma",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "mkdir /tmp/infra-test-output\nwaitfor class=block topo=/dev/sys/pci/00:06.0/virtio-block/block timeout=60000\nmount /dev/sys/pci/00:06.0/virtio-block/block /tmp/infra-test-output\n/pkgfs/packages/topaz_benchmarks/0/bin/benchmarks.sh /tmp/infra-test-output --catapult-converter-args --bots topaz-builder --masters fuchsia.ci --execution-timestamp-ms 1337000001500 --log-url https://ci.chromium.org/p/fuchsia/builds/b123\numount /tmp/infra-test-output\ndm poweroff",
-      "[CLEANUP]/runcmds"
-    ],
-    "infra_step": true,
-    "name": "write runcmds",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@runcmds@mkdir /tmp/infra-test-output@@@",
-      "@@@STEP_LOG_LINE@runcmds@waitfor class=block topo=/dev/sys/pci/00:06.0/virtio-block/block timeout=60000@@@",
-      "@@@STEP_LOG_LINE@runcmds@mount /dev/sys/pci/00:06.0/virtio-block/block /tmp/infra-test-output@@@",
-      "@@@STEP_LOG_LINE@runcmds@/pkgfs/packages/topaz_benchmarks/0/bin/benchmarks.sh /tmp/infra-test-output --catapult-converter-args --bots topaz-builder --masters fuchsia.ci --execution-timestamp-ms 1337000001500 --log-url https://ci.chromium.org/p/fuchsia/builds/b123@@@",
-      "@@@STEP_LOG_LINE@runcmds@umount /tmp/infra-test-output@@@",
-      "@@@STEP_LOG_LINE@runcmds@dm poweroff@@@",
-      "@@@STEP_LOG_END@runcmds@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/fuchsia/out/default.zircon/host-linux-x64/zbi",
-      "--output",
-      "[START_DIR]/fuchsia/out/not-default/fuchsia.zbi",
-      "[START_DIR]/fuchsia/out/not-default/fuchsia.zbi",
-      "--entry",
-      "infra/runcmds=[CLEANUP]/runcmds"
-    ],
-    "name": "create zbi"
-  },
-  {
-    "cmd": [
-      "[START_DIR]/fuchsia/out/default.zircon/host-linux-x64/minfs",
-      "[CLEANUP]/isolate_tmp_1/output.fs@3584M",
-      "create"
-    ],
-    "name": "create test image"
   },
   {
     "cmd": [
@@ -1979,14 +1842,20 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[START_DIR]/fuchsia/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_1/bootserver_new\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_1/botanist\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/testrunner\": [\"[CLEANUP]/isolate_tmp_1/testrunner\"], \"[START_DIR]/fuchsia/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_1/llvm-symbolizer\"]}"
+      "{\"[START_DIR]/out/default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_1/bootserver_new\"], \"[START_DIR]/out/default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_1/botanist\"], \"[START_DIR]/out/default/linux_x64/testrunner\": [\"[CLEANUP]/isolate_tmp_1/testrunner\"], \"[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_1/llvm-symbolizer\"]}"
     ],
     "infra_step": true,
-    "name": "create tree of build artifacts"
+    "name": "shard fuchsia-0000.create tree of build artifacts",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [],
-    "name": "install infra/tools/luci/isolated"
+    "name": "shard fuchsia-0000.install infra/tools/luci/isolated",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -2001,9 +1870,9 @@
       "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin"
     ],
     "infra_step": true,
-    "name": "install infra/tools/luci/isolated.ensure package directory",
+    "name": "shard fuchsia-0000.install infra/tools/luci/isolated.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2020,9 +1889,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "install infra/tools/luci/isolated.ensure_installed",
+    "name": "shard fuchsia-0000.install infra/tools/luci/isolated.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -2051,53 +1920,11 @@
       "[CLEANUP]/isolate_tmp_1:."
     ],
     "infra_step": true,
-    "name": "isolate build artifacts",
+    "name": "shard fuchsia-0000.isolate build artifacts",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
     ]
-  },
-  {
-    "cmd": [
-      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
-      "package",
-      "-vv",
-      "-time",
-      "-j=16",
-      "-json-output",
-      "/path/to/tmp/json",
-      "fuchsia/third_party/qemu/${platform}"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
-    "name": "jiri package",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@json.output@[@@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"manifest\": \"[START_DIR]/fuchsia/third_party/qemu/${platform}/manifest\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"fuchsia/third_party/qemu/${platform}\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/path/to/fuchsia/third_party/qemu/${platform}\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"version\": \"git_revision:0f3fc5584ab59ed7d53db93f5bd89d61f8fee337\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/fuchsia/out/not-default/linux_x64/artifactory",
-      "up",
-      "-bucket",
-      "fuchsia-infra-artifacts",
-      "-uuid",
-      "8945511751514863184",
-      "[START_DIR]/fuchsia/out/not-default"
-    ],
-    "infra_step": true,
-    "name": "upload artifacts",
-    "timeout": 1800
   },
   {
     "cmd": [],
@@ -2108,7 +1935,7 @@
     "name": "launch/collect.0",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_SUMMARY_TEXT@all tests failed, all tests failed after max attempts@@@"
+      "@@@STEP_SUMMARY_TEXT@fuchsia-0000 failed, fuchsia-0000 failed after max attempts@@@"
     ]
   },
   {
@@ -2120,15 +1947,15 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.launch.all tests (attempt 0)",
+    "name": "launch/collect.0.launch.fuchsia-0000 (attempt 0)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LINK@Swarming task@https://example.swarmingserver.appspot.com/task?id=0@@@"
+      "@@@STEP_LINK@Swarming task@https://example.swarmingserver.appspot.com/task?id=611@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.launch.all tests (attempt 0).install infra/tools/luci/swarming",
+    "name": "launch/collect.0.launch.fuchsia-0000 (attempt 0).install infra/tools/luci/swarming",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -2146,7 +1973,7 @@
       "[CACHE]/cipd/infra/tools/luci/swarming/swarming_module_pin"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.launch.all tests (attempt 0).install infra/tools/luci/swarming.ensure package directory",
+    "name": "launch/collect.0.launch.fuchsia-0000 (attempt 0).install infra/tools/luci/swarming.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@"
     ]
@@ -2165,7 +1992,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.launch.all tests (attempt 0).install infra/tools/luci/swarming.ensure_installed",
+    "name": "launch/collect.0.launch.fuchsia-0000 (attempt 0).install infra/tools/luci/swarming.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -2188,26 +2015,26 @@
       "-server",
       "https://example.swarmingserver.appspot.com",
       "-json-input",
-      "{\"requests\": [{\"name\": \"all tests\", \"priority\": \"200\", \"service_account\": \"service_account\", \"tags\": [\"build_type:debug\", \"buildbucket_bucket:ci\", \"buildbucket_builder:builder\", \"role:tester\", \"task_name:all tests\", \"test_environment_name:QEMU-x64\"], \"task_slices\": [{\"expiration_secs\": \"18000\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"infra/tools/luci-auth/${platform}\", \"path\": \".\", \"version\": \"latest\"}, {\"package_name\": \"fuchsia/third_party/qemu/${platform}\", \"path\": \"qemu\", \"version\": \"git_revision:0f3fc5584ab59ed7d53db93f5bd89d61f8fee337\"}]}, \"command\": [\"./luci-auth\", \"context\", \"--\", \"./botanist\", \"-level\", \"trace\", \"qemu\", \"-type\", \"qemu\", \"-qemu-dir\", \"./qemu/bin\", \"-images\", \"gs://fuchsia-infra-artifacts/builds/8945511751514863184/images/images.json\", \"-arch\", \"x64\", \"-minfs\", \"output.fs\", \"-pci-addr\", \"06.0\", \"-use-kvm\", \"-memory\", \"4092\", \"zircon.autorun.system=/boot/bin/sh+/boot/infra/runcmds\"], \"containment\": {\"containment_type\": \"NONE\", \"limit_processes\": \"0\", \"limit_total_committed_memory\": \"0\", \"lower_priority\": false}, \"dimensions\": [{\"key\": \"cpu\", \"value\": \"x64\"}, {\"key\": \"kvm\", \"value\": \"1\"}, {\"key\": \"os\", \"value\": \"Debian\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"env\": [{\"key\": \"ASAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"BOOTSERVER_PATH\", \"value\": \"bootserver_new\"}, {\"key\": \"BUILDBUCKET_BUCKET\", \"value\": \"ci\"}, {\"key\": \"BUILDBUCKET_ID\", \"value\": \"8945511751514863184\"}, {\"key\": \"BUILDER_NAME\", \"value\": \"builder\"}, {\"key\": \"BUILD_CREATE_TIME\", \"value\": \"1527292217\"}, {\"key\": \"BUILD_TARGET\", \"value\": \"x64\"}, {\"key\": \"BUILD_TYPE\", \"value\": \"debug\"}, {\"key\": \"FUCHSIA_DEVICE_TYPE\", \"value\": \"QEMU\"}, {\"key\": \"FUCHSIA_TEST_OUTDIR\", \"value\": \"${ISOLATED_OUTDIR}\"}, {\"key\": \"IMAGE_MANIFEST_PATH\", \"value\": \"gs://fuchsia-infra-artifacts/builds/8945511751514863184/images/images.json\"}, {\"key\": \"INPUT_COMMIT_HOST\", \"value\": \"fuchsia.googlesource.com\"}, {\"key\": \"INPUT_COMMIT_PROJECT\", \"value\": \"fuchsia\"}, {\"key\": \"INPUT_COMMIT_REF\", \"value\": \"refs/heads/master\"}, {\"key\": \"LSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"UBSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}], \"env_prefixes\": [], \"execution_timeout_secs\": \"2400\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"300\", \"outputs\": [\"output.fs\"]}}]}]}",
+      "{\"requests\": [{\"name\": \"fuchsia-0000\", \"priority\": \"200\", \"service_account\": \"default_service_account\", \"tags\": [\"board://boards/foo.gni\", \"build_type:build-type\", \"buildbucket_bucket:ci\", \"buildbucket_builder:builder\", \"product://products/foo.gni\", \"role:tester\", \"task_name:fuchsia-0000\", \"test_environment_name:fuchsia-arm64\"], \"task_slices\": [{\"expiration_secs\": \"0\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"infra/tools/luci-auth/${platform}\", \"path\": \".\", \"version\": \"latest\"}]}, \"command\": [\"./luci-auth\", \"context\", \"--\", \"./botanist\", \"-level\", \"trace\", \"run\", \"-images\", \"gs://fuchsia-artifacts/builds/8945511751514863184/images/images.json\", \"-timeout\", \"0s\", \"-serial-log\", \"serial_log.txt\", \"-syslog\", \"syslog.txt\", \"-repo\", \"http://$GCS_PROXY_HOST/fuchsia-artifacts/builds/8945511751514863184/packages/repository\", \"-blobs\", \"http://$GCS_PROXY_HOST/fuchsia-artifacts/blobs\", \"-config\", \"/etc/botanist/config.json\", \"./testrunner\", \"-out-dir\", \"out\", \"-bugreport-output\", \"bugreport.zip\", \"tests.json\"], \"containment\": {\"containment_type\": \"NONE\", \"limit_processes\": \"0\", \"limit_total_committed_memory\": \"0\", \"lower_priority\": false}, \"dimensions\": [{\"key\": \"os\", \"value\": \"fuchsia\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"env\": [{\"key\": \"ASAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"BOOTSERVER_PATH\", \"value\": \"bootserver_new\"}, {\"key\": \"BUILDBUCKET_BUCKET\", \"value\": \"ci\"}, {\"key\": \"BUILDBUCKET_ID\", \"value\": \"8945511751514863184\"}, {\"key\": \"BUILDER_NAME\", \"value\": \"builder\"}, {\"key\": \"BUILD_BOARD\", \"value\": \"//boards/foo.gni\"}, {\"key\": \"BUILD_CREATE_TIME\", \"value\": \"1527292217\"}, {\"key\": \"BUILD_PRODUCT\", \"value\": \"//products/foo.gni\"}, {\"key\": \"BUILD_TARGET\", \"value\": \"arm64\"}, {\"key\": \"BUILD_TYPE\", \"value\": \"build-type\"}, {\"key\": \"FUCHSIA_TEST_OUTDIR\", \"value\": \"${ISOLATED_OUTDIR}\"}, {\"key\": \"IMAGE_MANIFEST_PATH\", \"value\": \"gs://fuchsia-artifacts/builds/8945511751514863184/images/images.json\"}, {\"key\": \"INPUT_COMMIT_HOST\", \"value\": \"fuchsia.googlesource.com\"}, {\"key\": \"INPUT_COMMIT_PROJECT\", \"value\": \"fuchsia\"}, {\"key\": \"INPUT_COMMIT_REF\", \"value\": \"refs/heads/master\"}, {\"key\": \"LSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"UBSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}], \"env_prefixes\": [], \"execution_timeout_secs\": \"0\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"0\", \"outputs\": [\"serial_log.txt\", \"syslog.txt\", \"out\"]}}]}]}",
       "-json-output",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.launch.all tests (attempt 0).trigger",
+    "name": "launch/collect.0.launch.fuchsia-0000 (attempt 0).trigger",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"tasks\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"request\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"name\": \"all tests\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"name\": \"fuchsia-0000\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }, @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"0\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"611\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  ]@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@task UI: all tests@https://example.swarmingserver.appspot.com/task?id=0@@@"
+      "@@@STEP_LINK@task UI: fuchsia-0000@https://example.swarmingserver.appspot.com/task?id=611@@@"
     ]
   },
   {
@@ -2224,36 +2051,40 @@
       "[CLEANUP]/swarming_tmp_2",
       "-verbose",
       "-eager",
-      "0"
+      "611"
     ],
     "infra_step": true,
     "name": "launch/collect.0.collect",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"0\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"611\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"output.fs\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"syslog.txt\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"serial_log.txt\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"out/path/to/output_file.txt\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"benchmark.catapult_json\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"bot_id\": \"vm-123\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"duration\": 62.35, @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"name\": \"all tests\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"exit_code\": 0, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"fuchsia-0000\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"outputs_ref\": {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"isolated\": \"abc123\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"isolatedserver\": \"https://isolateserver.appspot.com\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"namespace\": \"default-gzip\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }, @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"state\": \"TIMED_OUT\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"0\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"state\": \"COMPLETED\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"611\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LOG_LINE@task stdout+stderr: all tests@hello world!@@@",
-      "@@@STEP_LOG_END@task stdout+stderr: all tests@@@",
-      "@@@STEP_LINK@task isolated outputs: all tests@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
+      "@@@STEP_LOG_LINE@task stdout+stderr: fuchsia-0000@hello world!@@@",
+      "@@@STEP_LOG_END@task stdout+stderr: fuchsia-0000@@@",
+      "@@@STEP_LINK@task isolated outputs: fuchsia-0000@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
     ]
   },
   {
@@ -2265,7 +2096,7 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.process results.all tests",
+    "name": "launch/collect.0.process results.fuchsia-0000",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -2278,33 +2109,71 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\"output\": \"hello world!\", \"outputs\": [\"output.fs\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"name\": \"all tests\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"TIMED_OUT\", \"task_id\": \"0\"}}",
+      "{\"output\": \"hello world!\", \"outputs\": [\"syslog.txt\", \"serial_log.txt\", \"out/path/to/output_file.txt\", \"benchmark.catapult_json\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"exit_code\": 0, \"name\": \"fuchsia-0000\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"COMPLETED\", \"task_id\": \"611\"}}",
       "[CLEANUP]/tmp_tmp_3"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.all tests.write swarming summary JSON",
+    "name": "launch/collect.0.process results.fuchsia-0000.write swarming summary JSON",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@tmp_tmp_3@{\"output\": \"hello world!\", \"outputs\": [\"output.fs\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"name\": \"all tests\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"TIMED_OUT\", \"task_id\": \"0\"}}@@@",
+      "@@@STEP_LOG_LINE@tmp_tmp_3@{\"output\": \"hello world!\", \"outputs\": [\"syslog.txt\", \"serial_log.txt\", \"out/path/to/output_file.txt\", \"benchmark.catapult_json\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"exit_code\": 0, \"name\": \"fuchsia-0000\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"COMPLETED\", \"task_id\": \"611\"}}@@@",
       "@@@STEP_LOG_END@tmp_tmp_3@@@"
     ]
   },
   {
     "cmd": [
-      "[START_DIR]/fuchsia/out/not-default/linux_x64/symbolize",
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/swarming_tmp_2/611/syslog.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.fuchsia-0000.read syslog.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@syslog.txt@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/swarming_tmp_2/611/serial_log.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.fuchsia-0000.read serial_log.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@serial_log.txt@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/default/linux_x64/symbolize",
       "-llvm-symbolizer-restart-interval",
       "2",
       "-level",
       "debug",
       "-symbol-server",
-      "gs://fuchsia-infra-artifacts/debug",
+      "gs://fuchsia-artifacts/debug",
       "-symbol-cache",
       "[CACHE]/symbol",
       "-llvm-symbolizer",
-      "[START_DIR]/fuchsia/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
+      "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.all tests.symbolize infra_and_test_std_and_klog.txt",
+    "name": "launch/collect.0.process results.fuchsia-0000.symbolize infra_and_test_std_and_klog.txt",
     "stdin": "hello world!",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -2312,18 +2181,142 @@
   },
   {
     "cmd": [
-      "[START_DIR]/fuchsia/out/not-default/linux_x64/tefmocheck",
+      "[START_DIR]/out/default/linux_x64/symbolize",
+      "-llvm-symbolizer-restart-interval",
+      "2",
+      "-level",
+      "debug",
+      "-symbol-server",
+      "gs://fuchsia-artifacts/debug",
+      "-symbol-cache",
+      "[CACHE]/symbol",
+      "-llvm-symbolizer",
+      "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.fuchsia-0000.symbolize syslog.txt",
+    "stdin": "extra log contents",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/default/linux_x64/symbolize",
+      "-llvm-symbolizer-restart-interval",
+      "2",
+      "-level",
+      "debug",
+      "-symbol-server",
+      "gs://fuchsia-artifacts/debug",
+      "-symbol-cache",
+      "[CACHE]/symbol",
+      "-llvm-symbolizer",
+      "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.fuchsia-0000.symbolize serial_log.txt",
+    "stdin": "extra log contents",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/swarming_tmp_2/611/out",
+      "[CLEANUP]/test_results/611"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.fuchsia-0000.extract results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "listdir",
+      "[CLEANUP]/test_results/611"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.fuchsia-0000.get extracted files",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/benchmark.catapult_json@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/goodbye.txt@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/summary.json@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/test00.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/test01.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/test02.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/test03.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/test04.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/test05.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/test06.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/test07.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/test08.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/test09.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/test10.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/test11.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/test12.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/test13.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/test14.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/test15.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/test16.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/test17.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/test18.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/test19.out@@@",
+      "@@@STEP_LOG_END@listdir@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/default/linux_x64/tefmocheck",
       "-swarming-summary-json",
       "[CLEANUP]/tmp_tmp_3",
       "-swarming-output",
-      "[CLEANUP]/swarming_tmp_2/0/infra_and_test_std_and_klog.txt",
+      "[CLEANUP]/swarming_tmp_2/611/infra_and_test_std_and_klog.txt",
+      "-syslog",
+      "[CLEANUP]/swarming_tmp_2/611/syslog.txt",
+      "-serial-log",
+      "[CLEANUP]/swarming_tmp_2/611/serial_log.txt",
       "-outputs-dir",
-      "[CLEANUP]/test_results/0"
+      "[CLEANUP]/test_results/611",
+      "-test-summary-json",
+      "[CLEANUP]/test_results/611/summary.json"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.all tests.tefmocheck",
+    "name": "launch/collect.0.process results.fuchsia-0000.tefmocheck",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/test_results/611/goodbye.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.fuchsia-0000.read goodbye.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@goodbye.txt@output@@@",
+      "@@@STEP_LOG_END@goodbye.txt@@@"
     ]
   },
   {
@@ -2335,21 +2328,417 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.failed tasks.all tests (attempt 0)",
+    "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_TEXT@1m 2s@@@",
-      "@@@STEP_LOG_LINE@summary.json@@@@",
+      "@@@STEP_SUMMARY_TEXT@21 tests failed@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"name\": \"/pkgfs/packages/path/to/test00\", \"output_file\": \"test00.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test01\", \"output_file\": \"test01.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test02\", \"output_file\": \"test02.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test03\", \"output_file\": \"test03.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test04\", \"output_file\": \"test04.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test05\", \"output_file\": \"test05.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test06\", \"output_file\": \"test06.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test07\", \"output_file\": \"test07.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test08\", \"output_file\": \"test08.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test09\", \"output_file\": \"test09.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test10\", \"output_file\": \"test10.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test11\", \"output_file\": \"test11.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test12\", \"output_file\": \"test12.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test13\", \"output_file\": \"test13.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test14\", \"output_file\": \"test14.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test15\", \"output_file\": \"test15.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test16\", \"output_file\": \"test16.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test17\", \"output_file\": \"test17.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test18\", \"output_file\": \"test18.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test19\", \"output_file\": \"test19.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test00\", \"output_file\": \"test00.out\", \"result\": \"FAIL\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
+      "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
+      "@@@STEP_LOG_END@goodbye-txt@@@",
+      "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@syslog.txt@@@",
       "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@hello world!@@@",
       "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
-      "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=0@@@",
+      "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@serial_log.txt@@@",
+      "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=611@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
     ]
   },
   {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/test_results/611/test00.out",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).failed: /pkgfs/packages/path/to/test00",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@stdio@output@@@",
+      "@@@STEP_LOG_END@stdio@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/test_results/611/test01.out",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).failed: /pkgfs/packages/path/to/test01",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@stdio@output@@@",
+      "@@@STEP_LOG_END@stdio@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/test_results/611/test02.out",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).failed: /pkgfs/packages/path/to/test02",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@stdio@output@@@",
+      "@@@STEP_LOG_END@stdio@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/test_results/611/test03.out",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).failed: /pkgfs/packages/path/to/test03",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@stdio@output@@@",
+      "@@@STEP_LOG_END@stdio@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/test_results/611/test04.out",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).failed: /pkgfs/packages/path/to/test04",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@stdio@output@@@",
+      "@@@STEP_LOG_END@stdio@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/test_results/611/test05.out",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).failed: /pkgfs/packages/path/to/test05",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@stdio@output@@@",
+      "@@@STEP_LOG_END@stdio@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/test_results/611/test06.out",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).failed: /pkgfs/packages/path/to/test06",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@stdio@output@@@",
+      "@@@STEP_LOG_END@stdio@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/test_results/611/test07.out",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).failed: /pkgfs/packages/path/to/test07",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@stdio@output@@@",
+      "@@@STEP_LOG_END@stdio@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/test_results/611/test08.out",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).failed: /pkgfs/packages/path/to/test08",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@stdio@output@@@",
+      "@@@STEP_LOG_END@stdio@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/test_results/611/test09.out",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).failed: /pkgfs/packages/path/to/test09",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@stdio@output@@@",
+      "@@@STEP_LOG_END@stdio@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/test_results/611/test10.out",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).failed: /pkgfs/packages/path/to/test10",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@stdio@output@@@",
+      "@@@STEP_LOG_END@stdio@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/test_results/611/test11.out",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).failed: /pkgfs/packages/path/to/test11",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@stdio@output@@@",
+      "@@@STEP_LOG_END@stdio@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/test_results/611/test12.out",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).failed: /pkgfs/packages/path/to/test12",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@stdio@output@@@",
+      "@@@STEP_LOG_END@stdio@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/test_results/611/test13.out",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).failed: /pkgfs/packages/path/to/test13",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@stdio@output@@@",
+      "@@@STEP_LOG_END@stdio@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/test_results/611/test14.out",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).failed: /pkgfs/packages/path/to/test14",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@stdio@output@@@",
+      "@@@STEP_LOG_END@stdio@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/test_results/611/test15.out",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).failed: /pkgfs/packages/path/to/test15",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@stdio@output@@@",
+      "@@@STEP_LOG_END@stdio@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/test_results/611/test16.out",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).failed: /pkgfs/packages/path/to/test16",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@stdio@output@@@",
+      "@@@STEP_LOG_END@stdio@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/test_results/611/test17.out",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).failed: /pkgfs/packages/path/to/test17",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@stdio@output@@@",
+      "@@@STEP_LOG_END@stdio@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/test_results/611/test18.out",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).failed: /pkgfs/packages/path/to/test18",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@stdio@output@@@",
+      "@@@STEP_LOG_END@stdio@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/test_results/611/test19.out",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).failed: /pkgfs/packages/path/to/test19",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@stdio@output@@@",
+      "@@@STEP_LOG_END@stdio@@@"
+    ]
+  },
+  {
     "cmd": [],
-    "name": "launch/collect.0.failed tasks.all tests (attempt 0).all passed tests",
+    "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).failed: /pkgfs/packages/path/to/test00 (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@stdio@output@@@",
+      "@@@STEP_LOG_END@stdio@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).all passed tests",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_SUMMARY_TEXT@0 passed tests@@@"
@@ -2379,7 +2768,7 @@
   },
   {
     "cmd": [],
-    "name": "failures.all tests",
+    "name": "failures.fuchsia-0000",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_FAILURE@@@"
@@ -2387,31 +2776,365 @@
   },
   {
     "cmd": [],
-    "name": "failures.all tests.attempt 0 (fail)",
+    "name": "failures.fuchsia-0000.attempt 0 (fail)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_TEXT@1m 2s@@@",
-      "@@@STEP_LOG_LINE@summary.json@@@@",
+      "@@@STEP_SUMMARY_TEXT@21 tests failed@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"name\": \"/pkgfs/packages/path/to/test00\", \"output_file\": \"test00.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test01\", \"output_file\": \"test01.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test02\", \"output_file\": \"test02.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test03\", \"output_file\": \"test03.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test04\", \"output_file\": \"test04.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test05\", \"output_file\": \"test05.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test06\", \"output_file\": \"test06.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test07\", \"output_file\": \"test07.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test08\", \"output_file\": \"test08.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test09\", \"output_file\": \"test09.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test10\", \"output_file\": \"test10.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test11\", \"output_file\": \"test11.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test12\", \"output_file\": \"test12.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test13\", \"output_file\": \"test13.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test14\", \"output_file\": \"test14.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test15\", \"output_file\": \"test15.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test16\", \"output_file\": \"test16.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test17\", \"output_file\": \"test17.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test18\", \"output_file\": \"test18.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test19\", \"output_file\": \"test19.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test00\", \"output_file\": \"test00.out\", \"result\": \"FAIL\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
+      "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
+      "@@@STEP_LOG_END@goodbye-txt@@@",
+      "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@syslog.txt@@@",
       "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@hello world!@@@",
       "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
-      "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=0@@@",
+      "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@serial_log.txt@@@",
+      "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=611@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "failures.all tests.attempt 0 (fail).all passed tests",
+    "name": "failures.fuchsia-0000.attempt 0 (fail).failed: /pkgfs/packages/path/to/test00",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@stdio@output@@@",
+      "@@@STEP_LOG_END@stdio@@@",
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "failures.fuchsia-0000.attempt 0 (fail).failed: /pkgfs/packages/path/to/test01",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@stdio@output@@@",
+      "@@@STEP_LOG_END@stdio@@@",
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "failures.fuchsia-0000.attempt 0 (fail).failed: /pkgfs/packages/path/to/test02",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@stdio@output@@@",
+      "@@@STEP_LOG_END@stdio@@@",
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "failures.fuchsia-0000.attempt 0 (fail).failed: /pkgfs/packages/path/to/test03",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@stdio@output@@@",
+      "@@@STEP_LOG_END@stdio@@@",
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "failures.fuchsia-0000.attempt 0 (fail).failed: /pkgfs/packages/path/to/test04",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@stdio@output@@@",
+      "@@@STEP_LOG_END@stdio@@@",
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "failures.fuchsia-0000.attempt 0 (fail).failed: /pkgfs/packages/path/to/test05",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@stdio@output@@@",
+      "@@@STEP_LOG_END@stdio@@@",
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "failures.fuchsia-0000.attempt 0 (fail).failed: /pkgfs/packages/path/to/test06",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@stdio@output@@@",
+      "@@@STEP_LOG_END@stdio@@@",
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "failures.fuchsia-0000.attempt 0 (fail).failed: /pkgfs/packages/path/to/test07",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@stdio@output@@@",
+      "@@@STEP_LOG_END@stdio@@@",
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "failures.fuchsia-0000.attempt 0 (fail).failed: /pkgfs/packages/path/to/test08",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@stdio@output@@@",
+      "@@@STEP_LOG_END@stdio@@@",
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "failures.fuchsia-0000.attempt 0 (fail).failed: /pkgfs/packages/path/to/test09",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@stdio@output@@@",
+      "@@@STEP_LOG_END@stdio@@@",
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "failures.fuchsia-0000.attempt 0 (fail).failed: /pkgfs/packages/path/to/test10",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@stdio@output@@@",
+      "@@@STEP_LOG_END@stdio@@@",
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "failures.fuchsia-0000.attempt 0 (fail).failed: /pkgfs/packages/path/to/test11",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@stdio@output@@@",
+      "@@@STEP_LOG_END@stdio@@@",
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "failures.fuchsia-0000.attempt 0 (fail).failed: /pkgfs/packages/path/to/test12",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@stdio@output@@@",
+      "@@@STEP_LOG_END@stdio@@@",
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "failures.fuchsia-0000.attempt 0 (fail).failed: /pkgfs/packages/path/to/test13",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@stdio@output@@@",
+      "@@@STEP_LOG_END@stdio@@@",
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "failures.fuchsia-0000.attempt 0 (fail).failed: /pkgfs/packages/path/to/test14",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@stdio@output@@@",
+      "@@@STEP_LOG_END@stdio@@@",
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "failures.fuchsia-0000.attempt 0 (fail).failed: /pkgfs/packages/path/to/test15",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@stdio@output@@@",
+      "@@@STEP_LOG_END@stdio@@@",
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "failures.fuchsia-0000.attempt 0 (fail).failed: /pkgfs/packages/path/to/test16",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@stdio@output@@@",
+      "@@@STEP_LOG_END@stdio@@@",
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "failures.fuchsia-0000.attempt 0 (fail).failed: /pkgfs/packages/path/to/test17",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@stdio@output@@@",
+      "@@@STEP_LOG_END@stdio@@@",
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "failures.fuchsia-0000.attempt 0 (fail).failed: /pkgfs/packages/path/to/test18",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@stdio@output@@@",
+      "@@@STEP_LOG_END@stdio@@@",
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "failures.fuchsia-0000.attempt 0 (fail).failed: /pkgfs/packages/path/to/test19",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@stdio@output@@@",
+      "@@@STEP_LOG_END@stdio@@@",
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "failures.fuchsia-0000.attempt 0 (fail).failed: /pkgfs/packages/path/to/test00 (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@stdio@output@@@",
+      "@@@STEP_LOG_END@stdio@@@",
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "failures.fuchsia-0000.attempt 0 (fail).all passed tests",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@0 passed tests@@@"
     ]
   },
   {
+    "cmd": [],
+    "name": "upload fuchsia-0000 test results"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"name\": \"/pkgfs/packages/path/to/test00\", \"output_file\": \"test00.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test01\", \"output_file\": \"test01.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test02\", \"output_file\": \"test02.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test03\", \"output_file\": \"test03.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test04\", \"output_file\": \"test04.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test05\", \"output_file\": \"test05.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test06\", \"output_file\": \"test06.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test07\", \"output_file\": \"test07.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test08\", \"output_file\": \"test08.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test09\", \"output_file\": \"test09.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test10\", \"output_file\": \"test10.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test11\", \"output_file\": \"test11.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test12\", \"output_file\": \"test12.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test13\", \"output_file\": \"test13.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test14\", \"output_file\": \"test14.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test15\", \"output_file\": \"test15.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test16\", \"output_file\": \"test16.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test17\", \"output_file\": \"test17.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test18\", \"output_file\": \"test18.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test19\", \"output_file\": \"test19.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test00\", \"output_file\": \"test00.out\", \"result\": \"FAIL\"}]}",
+      "[CLEANUP]/swarming_tmp_2/611/summary.json"
+    ],
+    "infra_step": true,
+    "name": "upload fuchsia-0000 test results.write summary.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"name\": \"/pkgfs/packages/path/to/test00\", \"output_file\": \"test00.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test01\", \"output_file\": \"test01.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test02\", \"output_file\": \"test02.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test03\", \"output_file\": \"test03.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test04\", \"output_file\": \"test04.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test05\", \"output_file\": \"test05.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test06\", \"output_file\": \"test06.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test07\", \"output_file\": \"test07.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test08\", \"output_file\": \"test08.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test09\", \"output_file\": \"test09.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test10\", \"output_file\": \"test10.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test11\", \"output_file\": \"test11.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test12\", \"output_file\": \"test12.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test13\", \"output_file\": \"test13.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test14\", \"output_file\": \"test14.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test15\", \"output_file\": \"test15.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test16\", \"output_file\": \"test16.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test17\", \"output_file\": \"test17.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test18\", \"output_file\": \"test18.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test19\", \"output_file\": \"test19.out\", \"result\": \"FAIL\"}, {\"name\": \"/pkgfs/packages/path/to/test00\", \"output_file\": \"test00.out\", \"result\": \"FAIL\"}]}@@@",
+      "@@@STEP_LOG_END@summary.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/test_results/611/bugreport.zip",
+      "[CLEANUP]/swarming_tmp_2/611/bugreport.zip"
+    ],
+    "infra_step": true,
+    "name": "upload fuchsia-0000 test results.move bugreport to output dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "upload fuchsia-0000 test results.install infra/gsutil",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/infra/gsutil/version%3A4.41"
+    ],
+    "infra_step": true,
+    "name": "upload fuchsia-0000 test results.install infra/gsutil.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CACHE]/cipd/infra/gsutil/version%3A4.41",
+      "-ensure-file",
+      "infra/gsutil version:4.41",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "upload fuchsia-0000 test results.install infra/gsutil.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:4.41----\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/gsutil\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "-m",
+      "rsync",
+      "-r",
+      "[CLEANUP]/swarming_tmp_2/611",
+      "gs://fuchsia_infra/builds/8945511751514863184/fuchsia-0000/611"
+    ],
+    "infra_step": true,
+    "name": "upload fuchsia-0000 test results.upload fuchsia-0000/611 to fuchsia_infra",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@fuchsia-0000/611@https://console.cloud.google.com/storage/browser/fuchsia_infra/builds/8945511751514863184/fuchsia-0000/611@@@"
+    ]
+  },
+  {
     "failure": {
       "failure": {},
-      "humanReason": "1 task failed: all tests"
+      "humanReason": "20 tests failed:\n\n- /pkgfs/packages/path/to/test00 (2 failures)\n- /pkgfs/packages/path/to/test01\n- /pkgfs/packages/path/to/test02\n- /pkgfs/packages/path/to/test03\n- /pkgfs/packages/path/to/test04\n- /pkgfs/packages/path/to/test05\n- /pkgfs/packages/path/to/test06\n- /pkgfs/packages/path/to/test07\n- /pkgfs/packages/path/to/test08\n- /pkgfs/packages/path/to/test09\n- (10 more)"
     },
     "name": "$result"
   }

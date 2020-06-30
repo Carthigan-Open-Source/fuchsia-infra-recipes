@@ -1988,7 +1988,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "1 out of 1 aggregated steps failed: 1 task failed: fuchsia-0000"
+      "humanReason": "failed to retrieve test results for 1 task: fuchsia-0000"
     },
     "name": "$result"
   }

@@ -1098,7 +1098,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "2 tests failed: hello, goodbye"
+      "humanReason": "2 tests failed:\n\n- goodbye\n- hello"
     },
     "name": "$result"
   }
