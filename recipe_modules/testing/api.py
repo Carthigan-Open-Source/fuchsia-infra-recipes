@@ -624,9 +624,22 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         if not failed_tests:
             return
 
+        def _test_description(test, failure_count):
+            count_info = ""
+            if failure_count > 1:
+                count_info = " (%d failures)" % failure_count
+            return "%s%s" % (test, count_info)
+
         failure_counts = collections.Counter(failed_tests)
+        header = "%s failed:" % pluralize("test", failure_counts)
+        if len(failure_counts) == 1:
+            test, failure_count = failure_counts.popitem()
+            raise self.m.step.StepFailure(
+                "%s %s" % (header, _test_description(test, failure_count))
+            )
+
         error_lines = [
-            "%s failed:" % pluralize("test", failure_counts),
+            header,
             # Milo's markdown renderer requires a blank line before the
             # start of a bulleted list. Otherwise the list lines will all
             # be rendered on one hyphen-separated line.
@@ -645,10 +658,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
         counts_to_present = sorted(failure_counts.items())[:tests_to_present]
         for test, failure_count in counts_to_present:
-            count_info = ""
-            if failure_count > 1:
-                count_info = " (%d failures)" % failure_count
-            error_lines.append("- %s%s" % (test, count_info))
+            error_lines.append("- %s" % _test_description(test, failure_count))
 
         hidden_tests = len(failure_counts) - tests_to_present
         if hidden_tests > 0:

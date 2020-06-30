@@ -2,8 +2,10 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-from PB.infra.fuchsia import Fuchsia
+from recipe_engine import post_process
 from recipe_engine.recipe_api import Property
+
+from PB.infra.fuchsia import Fuchsia
 
 DEPS = [
     "fuchsia/artifacts",
@@ -326,6 +328,7 @@ def GenTests(api):
         ],
     )
 
+    multiplied_tests = [api.testing_requests.default_tests()[0]] * 5
     yield test(
         "test_in_shards_single_attempt",
         status="failure",
@@ -337,7 +340,7 @@ def GenTests(api):
                 shards=[
                     api.testsharder.shard(
                         name="multiplied:fuchsia-0000",
-                        tests=api.testing_requests.default_tests(),
+                        tests=multiplied_tests,
                         dimensions=dict(device_type="QEMU"),
                     ),
                 ],
@@ -353,7 +356,10 @@ def GenTests(api):
                 iteration=0,
             ),
             api.testing.test_step_data(
-                shard_name="multiplied:fuchsia-0000", failure=True, iteration=0
+                shard_name="multiplied:fuchsia-0000",
+                failure=True,
+                iteration=0,
+                tests_json=[{"test": t.render_to_jsonish()} for t in multiplied_tests],
             ),
         ],
     )
