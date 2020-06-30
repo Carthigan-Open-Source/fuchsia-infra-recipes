@@ -36,8 +36,10 @@ def main():
         "touch "
         + os.path.join(
             "obj", label[2:].partition("(")[0].replace(":", "/") + ".stamp"
-        ): label
-        for label in (entry["test"]["label"] for entry in tests)
+        ): name
+        for name, label in (
+            (entry["test"]["name"], entry["test"]["label"]) for entry in tests
+        )
     }
 
     # Touch all changed files so they're newer than any stamps
