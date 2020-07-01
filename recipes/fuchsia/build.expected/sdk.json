@@ -2193,6 +2193,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "check sizes",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@binary_sizes@{\"some-file\": 123}@@@"
+    ]
+  },
+  {
     "cmd": [
       "[START_DIR]/fuchsia/out/not-default/linux_x64/size_checker",
       "--build-dir",
@@ -2200,13 +2207,13 @@
       "--sizes-json-out",
       "/path/to/tmp/json"
     ],
-    "name": "check sizes",
+    "name": "check sizes.size_checker",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"some-file\": 123@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@",
-      "@@@SET_BUILD_PROPERTY@binary_sizes@{\"some-file\": 123}@@@"
+      "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {

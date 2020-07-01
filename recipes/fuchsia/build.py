@@ -206,29 +206,28 @@ def run_build_steps(
         build.calculate_affected_tests(bb_input)
         api.build.upload_affected_tests(build, spec.gcs_bucket, upload_namespace)
 
-    check_sizes_result = api.step(
-        "check sizes",
-        [
-            build.tool("size_checker"),
-            "--build-dir",
-            build.fuchsia_build_dir,
-            "--sizes-json-out",
-            api.json.output(),
-        ],
-        step_test_data=lambda: api.json.test_api.output({"some-file": 123}),
-        # If the size checks fail, we still want to write the output to
-        # the output property below.
-        ok_ret="any",
-    )
+    with api.step.nest("check sizes") as presentation:
+        check_sizes_result = api.step(
+            "size_checker",
+            [
+                build.tool("size_checker"),
+                "--build-dir",
+                build.fuchsia_build_dir,
+                "--sizes-json-out",
+                api.json.output(),
+            ],
+            step_test_data=lambda: api.json.test_api.output({"some-file": 123}),
+            # If the size checks fail, we still want to write the output to
+            # the output property below.
+            ok_ret="any",
+        )
 
-    # This property is read by the binary-size Gerrit plugin.
-    if check_sizes_result.json.output:
-        check_sizes_result.presentation.properties[
-            "binary_sizes"
-        ] = check_sizes_result.json.output
+        # This property is read by the binary-size Gerrit plugin.
+        if check_sizes_result.json.output:
+            presentation.properties["binary_sizes"] = check_sizes_result.json.output
 
-    if check_sizes_result.exc_result.retcode:
-        raise api.step.StepFailure("size checks failed")
+        if check_sizes_result.exc_result.retcode:
+            raise api.step.StepFailure("size checks failed")
 
     # In SDK subbuild mode, isolate SDK archive and ninja targets.
     if spec.build.sdk_subbuild:
@@ -584,7 +583,7 @@ def GenTests(api):
         + api.build.test("check_sizes_fails", create_shards=False, status="failure")
         + spec_data(gcs_bucket="fuchsia-infra")
         + api.properties(**properties)
-        + api.override_step_data("check sizes", retcode=1)
+        + api.override_step_data("check sizes.size_checker", retcode=1)
     )
 
     test = (
