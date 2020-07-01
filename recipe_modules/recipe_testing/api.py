@@ -39,7 +39,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         super(RecipeTestingApi, self).__init__(*args, **kwargs)
         self._recipe_depth = props.recipe_depth
         self.max_build_age_seconds = int(datetime.timedelta(days=28).total_seconds())
-        self.project = "fuchsia"
+        self.projects = ("fuchsia",)
 
     def _get_affected_recipes(self, recipes_path):
         """Collect affected recipes.
@@ -254,24 +254,28 @@ class RecipeTestingApi(recipe_api.RecipeApi):
     ):
         """Launch led jobs for CQ builders."""
 
-        # When run against a change to the recipes recipe, this is what the swarming
-        # task stack should look like:
+        # When run against a change to the recipes recipe, this is what the
+        # swarming task stack should look like:
         #
         # * recipes.py from current recipe bundle, run against current CL
         # * recipes.py from current CL, run against SELFTEST_CL
         # * cobalt.py from current CL, run against current CL
         #
-        # This works, but in case something goes wrong we need to make sure we don't
-        # enter infinite recursion. We should never get to a third call to
+        # This works, but in case something goes wrong we need to make sure we
+        # don't enter infinite recursion. We should never get to a third call to
         # recipes.py, so if we do we should exit.
         if self._recipe_depth >= 2:
             raise self.m.step.InfraFailure("recursion limit reached")
 
-        builders = self.m.commit_queue.all_tryjobs(
-            project=self.project,
-            include_public=include_public,
-            include_private=include_private,
-        )
+        builders = []
+        for project in self.projects:
+            builders.extend(
+                self.m.commit_queue.all_tryjobs(
+                    project=project,
+                    include_public=include_public,
+                    include_private=include_private,
+                )
+            )
 
         affected_recipes = self._get_affected_recipes(recipes_path=recipes_path)
         if not affected_recipes:
