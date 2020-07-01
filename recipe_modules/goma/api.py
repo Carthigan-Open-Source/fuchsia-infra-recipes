@@ -162,15 +162,18 @@ class GomaApi(recipe_api.RecipeApi):
 
     def _read_log(self):
         if not self._goma_log_dir:
-          return # pragma: no cover
-        compiler_proxy_warning_log_path = self._goma_log_dir.join('compiler_proxy.WARNING')
-        try:
+            return  # pragma: no cover
+        compiler_proxy_warning_log_path = self._goma_log_dir.join(
+            "compiler_proxy.WARNING"
+        )
+        # Not all builds use goma, so it might not exist.
+        self.m.path.mock_add_paths(compiler_proxy_warning_log_path)
+        if self.m.path.exists(compiler_proxy_warning_log_path):
             self.m.file.read_text(
-                'read goma_client warning log',
+                "read goma_client warning log",
                 compiler_proxy_warning_log_path,
-                test_data='test log')
-        except self.m.step.StepFailure: # pragma: no cover
-            pass
+                test_data="test log",
+            )
 
     def start(self, env=None, **kwargs):
         """Start goma compiler_proxy.
