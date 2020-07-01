@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 
 import argparse
+import collections
 import json
 import os
 import subprocess
@@ -30,7 +31,7 @@ def main():
 
     # Index tests.json
     tests = json.load(args.tests_json)
-    stamp_to_test_name = {}
+    stamp_to_test_names = collections.defaultdict(set)
     for entry in tests:
         name = entry["test"]["name"]
         label = entry["test"]["label"]
@@ -39,7 +40,7 @@ def main():
         stamp = os.path.join(
             "obj", label[2:].partition("(")[0].replace(":", "/") + ".stamp"
         )
-        stamp_to_test_name[stamp] = name
+        stamp_to_test_names[stamp].add(name)
 
     # Touch all changed files so they're newer than any stamps
     for changed in args.changed_srcs:
@@ -58,16 +59,15 @@ def main():
         )
     stale_stamps = [line.partition("] ")[2] for line in ninja_output]
 
-    # Check stale stamps against test labels
-    affected_labels = {
-        stamp_to_test_name.get(stamp[stamp.index("obj/") :])
-        for stamp in stale_stamps
-        if "touch " in stamp and "obj/" in stamp
-    }
-    affected_labels.discard(None)
+    # Check stale stamps against test names
+    affected_tests = set()
+    for stamp in stale_stamps:
+        if "touch " in stamp and "obj/" in stamp:
+            test_names = stamp_to_test_names[stamp[stamp.index("obj/") :]]
+            affected_tests = affected_tests.union(test_names)
 
-    for label in sorted(affected_labels):
-        print(label)
+    for test in sorted(affected_tests):
+        print(test)
 
 
 if __name__ == "__main__":
