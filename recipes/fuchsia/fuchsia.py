@@ -504,7 +504,7 @@ def GenTests(api):
         test = test_step_data(id="611")
 
         def rename_step(old_name, new_name):
-            test.step_data[new_name] = test.step_data[old_name]
+            test.step_data[new_name] = test.step_data.pop(old_name)
 
         rename_step(
             "build.download test orchestration inputs.load task requests",
@@ -538,11 +538,11 @@ def GenTests(api):
                         )
                     ]
                 ),
-                perfcompare_test_step_data(),
             ],
         )
         + spec_data(gcs_bucket="gcs-bucket", variants=("profile",))
         + test_step_data()
+        + perfcompare_test_step_data()
         # We test boots_per_revision=1 because generating matching test
         # expectations for a higher number is currently difficult.
         + api.properties(perfcompare=True, boots_per_revision=1)
