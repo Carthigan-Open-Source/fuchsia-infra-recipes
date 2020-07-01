@@ -482,19 +482,7 @@ def GenTests(api):
 
     yield api.fuchsia.test(
         "successful_build_and_test",
-        steps=[
-            api.subbuild.child_build_steps(builds=[child_build]),
-            api.override_step_data(
-                "launch/collect.0.collect",
-                api.swarming.collect(
-                    [
-                        api.swarming.task_result(
-                            id="610", name="QEMU", outputs=["out/path/to/output/file"],
-                        ),
-                    ]
-                ),
-            ),
-        ],
+        steps=[api.subbuild.child_build_steps(builds=[child_build])],
     ) + spec_data(gcs_bucket="gcs-bucket", variants=("profile",)) + test_step_data()
 
     # Cover the case where the build succeeds but one or more tests fail.
@@ -502,21 +490,7 @@ def GenTests(api):
         api.fuchsia.test(
             "failed_tests",
             status="failure",
-            steps=[
-                api.subbuild.child_build_steps(builds=[child_build]),
-                api.override_step_data(
-                    "launch/collect.0.collect",
-                    api.swarming.collect(
-                        [
-                            api.swarming.task_result(
-                                id="610",
-                                name="QEMU",
-                                outputs=["out/path/to/output/file"],
-                            ),
-                        ]
-                    ),
-                ),
-            ],
+            steps=[api.subbuild.child_build_steps(builds=[child_build])],
         )
         # Pass max_attempts=1 because it keeps the test expectations
         # simpler.  Otherwise we would have to generate test expectations
@@ -538,6 +512,7 @@ def GenTests(api):
         )
         launch_names = [
             "launch/collect.0.launch.QEMU (attempt 0).trigger",
+            "launch/collect.0.collect",
             "launch/collect.0.process results.QEMU.tefmocheck",
             "launch/collect.0.process results.QEMU.get extracted files",
         ]
@@ -562,30 +537,6 @@ def GenTests(api):
                             status="SUCCESS",
                         )
                     ]
-                ),
-                api.override_step_data(
-                    "launch/collect.0.collect",
-                    api.swarming.collect(
-                        [
-                            api.swarming.task_result(
-                                id="610",
-                                name="QEMU",
-                                outputs=["out/path/to/output/file"],
-                            ),
-                        ]
-                    ),
-                ),
-                api.override_step_data(
-                    "test without CL.launch/collect.0.collect",
-                    api.swarming.collect(
-                        [
-                            api.swarming.task_result(
-                                id="611",
-                                name="QEMU",
-                                outputs=["out/path/to/output/file"],
-                            ),
-                        ]
-                    ),
                 ),
                 perfcompare_test_step_data(),
             ],
