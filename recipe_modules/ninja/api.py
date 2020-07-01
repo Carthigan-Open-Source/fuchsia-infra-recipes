@@ -91,16 +91,25 @@ class NinjaApi(recipe_api.RecipeApi):
         }
         test_failure_output = "[1/1] CXX a.o\nerror info\n"
         step_test_data = lambda: self.m.json.test_api.output(
-            test_json, name="ninja_info"
-        ) + self.m.raw_io.test_api.output(test_failure_output, name="failure_summary")
+            test_json, name="failure_json_summary"
+        ) + self.m.raw_io.test_api.output(
+            test_failure_output, name="failure_raw_summary"
+        )
 
-        return self.m.python(
+        step_result = self.m.python(
             step_name,
             script=self.resource("ninja_wrapper.py"),
             args=ninja_wrapper_args,
             step_test_data=step_test_data,
+            ok_ret="any",
             **kwargs
         )
+        # Handle failure ourselves so we can include the failure summary.
+        if step_result.exc_result.retcode:
+            step_result.presentation.status = self.m.step.FAILURE
+            raise self.m.step.StepFailure(
+                step_result.raw_io.outputs["failure_raw_summary"]
+            )
 
     def set_path(self, path):
         """Sets the path to the Ninja executable."""

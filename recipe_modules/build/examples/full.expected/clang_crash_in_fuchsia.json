@@ -1512,10 +1512,6 @@
     "name": "build.ninja.fuchsia",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_END@json.output[failure_json_summary] (invalid)@@@",
-      "@@@STEP_LOG_LINE@json.output[failure_json_summary] (exception)@No JSON object could be decoded@@@",
-      "@@@STEP_LOG_END@json.output[failure_json_summary] (exception)@@@",
-      "@@@STEP_LOG_END@raw_io.output[failure_raw_summary]@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -1909,7 +1905,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "Step('build.ninja.fuchsia') (retcode: 1)"
+      "humanReason": "[1/1] CXX a.o\nerror info\n"
     },
     "name": "$result"
   }

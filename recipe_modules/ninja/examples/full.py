@@ -26,3 +26,6 @@ def RunSteps(api):
 
 def GenTests(api):
     yield api.status_check.test("basic")
+    yield api.status_check.test("fail", status="failure") + api.step_data(
+        "ninja", retcode=1
+    )
