@@ -668,7 +668,7 @@
     "name": "launch/collect.0.launch.QEMU (attempt 0)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LINK@Swarming task@https://example.swarmingserver.appspot.com/task?id=610@@@"
+      "@@@STEP_LINK@Swarming task@https://example.swarmingserver.appspot.com/task?id=9900100@@@"
     ]
   },
   {
@@ -747,12 +747,12 @@
       "@@@STEP_LOG_LINE@json.output@      \"request\": {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"name\": \"QEMU\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }, @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"610\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"9900100\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  ]@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@task UI: QEMU@https://example.swarmingserver.appspot.com/task?id=610@@@"
+      "@@@STEP_LINK@task UI: QEMU@https://example.swarmingserver.appspot.com/task?id=9900100@@@"
     ]
   },
   {
@@ -769,14 +769,14 @@
       "[CLEANUP]/swarming_tmp_4",
       "-verbose",
       "-eager",
-      "610"
+      "9900100"
     ],
     "infra_step": true,
     "name": "launch/collect.0.collect",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"610\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"9900100\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      \"out/path/to/output/file\"@@@",
@@ -792,7 +792,7 @@
       "@@@STEP_LOG_LINE@json.output@        \"namespace\": \"default-gzip\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }, @@@",
       "@@@STEP_LOG_LINE@json.output@      \"state\": \"COMPLETED\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"610\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"9900100\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
@@ -824,14 +824,14 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\"output\": \"hello world!\", \"outputs\": [\"out/path/to/output/file\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"exit_code\": 0, \"name\": \"QEMU\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"COMPLETED\", \"task_id\": \"610\"}}",
+      "{\"output\": \"hello world!\", \"outputs\": [\"out/path/to/output/file\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"exit_code\": 0, \"name\": \"QEMU\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"COMPLETED\", \"task_id\": \"9900100\"}}",
       "[CLEANUP]/tmp_tmp_5"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.QEMU.write swarming summary JSON",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@tmp_tmp_5@{\"output\": \"hello world!\", \"outputs\": [\"out/path/to/output/file\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"exit_code\": 0, \"name\": \"QEMU\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"COMPLETED\", \"task_id\": \"610\"}}@@@",
+      "@@@STEP_LOG_LINE@tmp_tmp_5@{\"output\": \"hello world!\", \"outputs\": [\"out/path/to/output/file\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"exit_code\": 0, \"name\": \"QEMU\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"COMPLETED\", \"task_id\": \"9900100\"}}@@@",
       "@@@STEP_LOG_END@tmp_tmp_5@@@"
     ]
   },
@@ -864,8 +864,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/swarming_tmp_4/610/out",
-      "[CLEANUP]/test_results/610"
+      "[CLEANUP]/swarming_tmp_4/9900100/out",
+      "[CLEANUP]/test_results/9900100"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.QEMU.extract results",
@@ -881,17 +881,17 @@
       "--json-output",
       "/path/to/tmp/json",
       "listdir",
-      "[CLEANUP]/test_results/610"
+      "[CLEANUP]/test_results/9900100"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.QEMU.get extracted files",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/610/benchmark.catapult_json@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/610/goodbye.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/610/goodbye.txt@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/610/hello.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/610/summary.json@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/9900100/benchmark.catapult_json@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/9900100/goodbye.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/9900100/goodbye.txt@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/9900100/hello.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/9900100/summary.json@@@",
       "@@@STEP_LOG_END@listdir@@@"
     ]
   },
@@ -901,11 +901,11 @@
       "-swarming-summary-json",
       "[CLEANUP]/tmp_tmp_5",
       "-swarming-output",
-      "[CLEANUP]/swarming_tmp_4/610/infra_and_test_std_and_klog.txt",
+      "[CLEANUP]/swarming_tmp_4/9900100/infra_and_test_std_and_klog.txt",
       "-outputs-dir",
-      "[CLEANUP]/test_results/610",
+      "[CLEANUP]/test_results/9900100",
       "-test-summary-json",
-      "[CLEANUP]/test_results/610/summary.json"
+      "[CLEANUP]/test_results/9900100/summary.json"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.QEMU.tefmocheck",
@@ -921,7 +921,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/test_results/610/goodbye.txt",
+      "[CLEANUP]/test_results/9900100/goodbye.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -951,7 +951,7 @@
       "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@hello world!@@@",
       "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
-      "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=610@@@",
+      "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=9900100@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
     ]
   },
@@ -989,7 +989,7 @@
       "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@hello world!@@@",
       "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
-      "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=610@@@",
+      "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=9900100@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
     ]
   },
@@ -1025,7 +1025,7 @@
     "name": "upload test results",
     "~followup_annotations": [
       "@@@STEP_LINK@go/fuchsia-result-store/bid:8945511751514863184@https://goto.google.com/fuchsia-result-store/bid:8945511751514863184@@@",
-      "@@@SET_BUILD_PROPERTY@test-swarming-task-ids@[\"610\"]@@@"
+      "@@@SET_BUILD_PROPERTY@test-swarming-task-ids@[\"9900100\"]@@@"
     ]
   },
   {
@@ -1044,7 +1044,7 @@
       "/path/to/tmp/json",
       "copy",
       "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"name\": \"hello\", \"output_file\": \"hello.out\", \"result\": \"PASS\"}, {\"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"name\": \"goodbye\", \"output_file\": \"goodbye.out\", \"result\": \"PASS\"}]}",
-      "[CLEANUP]/swarming_tmp_4/610/summary.json"
+      "[CLEANUP]/swarming_tmp_4/9900100/summary.json"
     ],
     "infra_step": true,
     "name": "upload test results.upload QEMU test results.write summary.json",
@@ -1062,8 +1062,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/test_results/610/bugreport.zip",
-      "[CLEANUP]/swarming_tmp_4/610/bugreport.zip"
+      "[CLEANUP]/test_results/9900100/bugreport.zip",
+      "[CLEANUP]/swarming_tmp_4/9900100/bugreport.zip"
     ],
     "infra_step": true,
     "name": "upload test results.upload QEMU test results.move bugreport to output dir",
@@ -1138,14 +1138,14 @@
       "-m",
       "rsync",
       "-r",
-      "[CLEANUP]/swarming_tmp_4/610",
-      "gs://gcs-bucket/builds/8945511751514863184/QEMU/610"
+      "[CLEANUP]/swarming_tmp_4/9900100",
+      "gs://gcs-bucket/builds/8945511751514863184/QEMU/9900100"
     ],
     "infra_step": true,
-    "name": "upload test results.upload QEMU test results.upload QEMU/610 to gcs-bucket",
+    "name": "upload test results.upload QEMU test results.upload QEMU/9900100 to gcs-bucket",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@QEMU/610@https://console.cloud.google.com/storage/browser/gcs-bucket/builds/8945511751514863184/QEMU/610@@@"
+      "@@@STEP_LINK@QEMU/9900100@https://console.cloud.google.com/storage/browser/gcs-bucket/builds/8945511751514863184/QEMU/9900100@@@"
     ]
   },
   {
@@ -1179,7 +1179,7 @@
     "name": "test without CL.launch/collect.0.launch.QEMU (attempt 0)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LINK@Swarming task@https://example.swarmingserver.appspot.com/task?id=611@@@"
+      "@@@STEP_LINK@Swarming task@https://example.swarmingserver.appspot.com/task?id=9900200@@@"
     ]
   },
   {
@@ -1203,12 +1203,12 @@
       "@@@STEP_LOG_LINE@json.output@      \"request\": {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"name\": \"QEMU\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }, @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"611\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"9900200\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  ]@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@task UI: QEMU@https://example.swarmingserver.appspot.com/task?id=611@@@"
+      "@@@STEP_LINK@task UI: QEMU@https://example.swarmingserver.appspot.com/task?id=9900200@@@"
     ]
   },
   {
@@ -1225,14 +1225,14 @@
       "[CLEANUP]/swarming_tmp_6",
       "-verbose",
       "-eager",
-      "611"
+      "9900200"
     ],
     "infra_step": true,
     "name": "test without CL.launch/collect.0.collect",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"611\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"9900200\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      \"out/path/to/output/file\"@@@",
@@ -1248,7 +1248,7 @@
       "@@@STEP_LOG_LINE@json.output@        \"namespace\": \"default-gzip\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }, @@@",
       "@@@STEP_LOG_LINE@json.output@      \"state\": \"COMPLETED\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"611\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"9900200\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
@@ -1280,14 +1280,14 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\"output\": \"hello world!\", \"outputs\": [\"out/path/to/output/file\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"exit_code\": 0, \"name\": \"QEMU\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"COMPLETED\", \"task_id\": \"611\"}}",
+      "{\"output\": \"hello world!\", \"outputs\": [\"out/path/to/output/file\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"exit_code\": 0, \"name\": \"QEMU\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"COMPLETED\", \"task_id\": \"9900200\"}}",
       "[CLEANUP]/tmp_tmp_7"
     ],
     "infra_step": true,
     "name": "test without CL.launch/collect.0.process results.QEMU.write swarming summary JSON",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@",
-      "@@@STEP_LOG_LINE@tmp_tmp_7@{\"output\": \"hello world!\", \"outputs\": [\"out/path/to/output/file\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"exit_code\": 0, \"name\": \"QEMU\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"COMPLETED\", \"task_id\": \"611\"}}@@@",
+      "@@@STEP_LOG_LINE@tmp_tmp_7@{\"output\": \"hello world!\", \"outputs\": [\"out/path/to/output/file\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"exit_code\": 0, \"name\": \"QEMU\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"COMPLETED\", \"task_id\": \"9900200\"}}@@@",
       "@@@STEP_LOG_END@tmp_tmp_7@@@"
     ]
   },
@@ -1320,8 +1320,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/swarming_tmp_6/611/out",
-      "[CLEANUP]/test_results/611"
+      "[CLEANUP]/swarming_tmp_6/9900200/out",
+      "[CLEANUP]/test_results/9900200"
     ],
     "infra_step": true,
     "name": "test without CL.launch/collect.0.process results.QEMU.extract results",
@@ -1337,17 +1337,17 @@
       "--json-output",
       "/path/to/tmp/json",
       "listdir",
-      "[CLEANUP]/test_results/611"
+      "[CLEANUP]/test_results/9900200"
     ],
     "infra_step": true,
     "name": "test without CL.launch/collect.0.process results.QEMU.get extracted files",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/benchmark.catapult_json@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/goodbye.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/goodbye.txt@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/hello.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/summary.json@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/9900200/benchmark.catapult_json@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/9900200/goodbye.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/9900200/goodbye.txt@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/9900200/hello.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/9900200/summary.json@@@",
       "@@@STEP_LOG_END@listdir@@@"
     ]
   },
@@ -1357,11 +1357,11 @@
       "-swarming-summary-json",
       "[CLEANUP]/tmp_tmp_7",
       "-swarming-output",
-      "[CLEANUP]/swarming_tmp_6/611/infra_and_test_std_and_klog.txt",
+      "[CLEANUP]/swarming_tmp_6/9900200/infra_and_test_std_and_klog.txt",
       "-outputs-dir",
-      "[CLEANUP]/test_results/611",
+      "[CLEANUP]/test_results/9900200",
       "-test-summary-json",
-      "[CLEANUP]/test_results/611/summary.json"
+      "[CLEANUP]/test_results/9900200/summary.json"
     ],
     "infra_step": true,
     "name": "test without CL.launch/collect.0.process results.QEMU.tefmocheck",
@@ -1377,7 +1377,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/test_results/611/goodbye.txt",
+      "[CLEANUP]/test_results/9900200/goodbye.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -1407,7 +1407,7 @@
       "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@hello world!@@@",
       "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
-      "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=611@@@",
+      "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=9900200@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
     ]
   },
@@ -1446,7 +1446,7 @@
       "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@hello world!@@@",
       "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
-      "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=611@@@",
+      "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=9900200@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
     ]
   },
@@ -1488,7 +1488,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@go/fuchsia-result-store/bid:8945511751514863184@https://goto.google.com/fuchsia-result-store/bid:8945511751514863184@@@",
-      "@@@SET_BUILD_PROPERTY@test-swarming-task-ids@[\"611\"]@@@"
+      "@@@SET_BUILD_PROPERTY@test-swarming-task-ids@[\"9900200\"]@@@"
     ]
   },
   {
@@ -1507,7 +1507,7 @@
       "/path/to/tmp/json",
       "copy",
       "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"name\": \"hello\", \"output_file\": \"hello.out\", \"result\": \"PASS\"}, {\"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"name\": \"goodbye\", \"output_file\": \"goodbye.out\", \"result\": \"PASS\"}]}",
-      "[CLEANUP]/swarming_tmp_6/611/summary.json"
+      "[CLEANUP]/swarming_tmp_6/9900200/summary.json"
     ],
     "infra_step": true,
     "name": "test without CL.upload test results.upload QEMU test results.write summary.json",
@@ -1525,8 +1525,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/test_results/611/bugreport.zip",
-      "[CLEANUP]/swarming_tmp_6/611/bugreport.zip"
+      "[CLEANUP]/test_results/9900200/bugreport.zip",
+      "[CLEANUP]/swarming_tmp_6/9900200/bugreport.zip"
     ],
     "infra_step": true,
     "name": "test without CL.upload test results.upload QEMU test results.move bugreport to output dir",
@@ -1546,14 +1546,14 @@
       "-m",
       "rsync",
       "-r",
-      "[CLEANUP]/swarming_tmp_6/611",
-      "gs://gcs-bucket/builds/8945511751514863184/QEMU/611"
+      "[CLEANUP]/swarming_tmp_6/9900200",
+      "gs://gcs-bucket/builds/8945511751514863184/QEMU/9900200"
     ],
     "infra_step": true,
-    "name": "test without CL.upload test results.upload QEMU test results.upload QEMU/611 to gcs-bucket",
+    "name": "test without CL.upload test results.upload QEMU test results.upload QEMU/9900200 to gcs-bucket",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LINK@QEMU/611@https://console.cloud.google.com/storage/browser/gcs-bucket/builds/8945511751514863184/QEMU/611@@@"
+      "@@@STEP_LINK@QEMU/9900200@https://console.cloud.google.com/storage/browser/gcs-bucket/builds/8945511751514863184/QEMU/9900200@@@"
     ]
   },
   {
@@ -1614,7 +1614,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copytree",
-      "[CLEANUP]/swarming_tmp_6/611",
+      "[CLEANUP]/swarming_tmp_6/9900200",
       "[CLEANUP]/perf_dataset/without_cl/by_boot/boot000000"
     ],
     "infra_step": true,
@@ -1656,7 +1656,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copytree",
-      "[CLEANUP]/swarming_tmp_4/610",
+      "[CLEANUP]/swarming_tmp_4/9900100",
       "[CLEANUP]/perf_dataset/with_cl/by_boot/boot000000"
     ],
     "infra_step": true,

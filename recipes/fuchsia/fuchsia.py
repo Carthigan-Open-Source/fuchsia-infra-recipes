@@ -501,7 +501,7 @@ def GenTests(api):
 
     # Test expectations for the "without CL" recipe steps of perfcompare mode.
     def perfcompare_test_step_data():
-        test = test_step_data(id="611")
+        test = test_step_data(id="9900200")
 
         def rename_step(old_name, new_name):
             test.step_data[new_name] = test.step_data.pop(old_name)
@@ -541,7 +541,7 @@ def GenTests(api):
             ],
         )
         + spec_data(gcs_bucket="gcs-bucket", variants=("profile",))
-        + test_step_data()
+        + test_step_data(id="9900100")
         + perfcompare_test_step_data()
         # We test boots_per_revision=1 because generating matching test
         # expectations for a higher number is currently difficult.
