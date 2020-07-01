@@ -566,11 +566,9 @@ class CheckoutApi(recipe_api.RecipeApi):
           A CheckoutResults containing details of the checkout.
         """
 
-        snapshot_contents = self.m.file.read_text("read snapshot", snapshot_file)
         # Always log snapshot contents (even if uploading to GCS) to help debug
         # things like tryjob failures during roller-commits.
-        snapshot_step_logs = self.m.step.active_result.presentation.logs
-        snapshot_step_logs["snapshot_contents"] = snapshot_contents.split("\n")
+        self.m.file.read_text("read snapshot", snapshot_file)
 
         # If using a release version, get release version string.
         release_version = (
