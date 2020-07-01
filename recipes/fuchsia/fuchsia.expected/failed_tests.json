@@ -504,7 +504,8 @@
       "@@@STEP_LOG_LINE@json.output@            \"namespace\": \"default-gzip\"@@@",
       "@@@STEP_LOG_LINE@json.output@          }, @@@",
       "@@@STEP_LOG_LINE@json.output@          \"io_timeout_secs\": \"430\", @@@",
-      "@@@STEP_LOG_LINE@json.output@          \"outputs\": []@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"outputs\": [], @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"relative_cwd\": \"some/dir\"@@@",
       "@@@STEP_LOG_LINE@json.output@        }@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
@@ -622,7 +623,7 @@
       "-server",
       "https://example.swarmingserver.appspot.com",
       "-json-input",
-      "{\"requests\": [{\"name\": \"QEMU\", \"priority\": \"20\", \"service_account\": \"foo@example.com\", \"tags\": [\"uses_legacy_qemu:false\"], \"task_slices\": [{\"expiration_secs\": \"18000\", \"properties\": {\"command\": [\"/bin/true\"], \"containment\": {\"containment_type\": \"NONE\", \"limit_processes\": \"0\", \"limit_total_committed_memory\": \"0\", \"lower_priority\": false}, \"dimensions\": [{\"key\": \"pool\", \"value\": \"swarming-pool\"}], \"env\": [], \"env_prefixes\": [], \"execution_timeout_secs\": \"2400\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"525120764a9839a5bac9542ab158838123e2dc1c\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"430\", \"outputs\": []}}]}]}",
+      "{\"requests\": [{\"name\": \"QEMU\", \"priority\": \"20\", \"service_account\": \"foo@example.com\", \"tags\": [\"uses_legacy_qemu:false\"], \"task_slices\": [{\"expiration_secs\": \"18000\", \"properties\": {\"command\": [\"/bin/true\"], \"containment\": {\"containment_type\": \"NONE\", \"limit_processes\": \"0\", \"limit_total_committed_memory\": \"0\", \"lower_priority\": false}, \"dimensions\": [{\"key\": \"pool\", \"value\": \"swarming-pool\"}], \"env\": [], \"env_prefixes\": [], \"execution_timeout_secs\": \"2400\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"525120764a9839a5bac9542ab158838123e2dc1c\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"430\", \"outputs\": [], \"relative_cwd\": \"some/dir\"}}]}]}",
       "-json-output",
       "/path/to/tmp/json"
     ],
