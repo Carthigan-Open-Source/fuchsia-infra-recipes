@@ -62,12 +62,12 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "[CLEANUP]/file-to-upload.txt",
-      "gs://bucket/builds/0/dest"
+      "gs://bucket/builds/8945511751514863184/dest"
     ],
     "infra_step": true,
     "name": "upload dest to bucket",
     "~followup_annotations": [
-      "@@@STEP_LINK@dest@https://storage.cloud.google.com/bucket/builds/0/dest@@@"
+      "@@@STEP_LINK@dest@https://storage.cloud.google.com/bucket/builds/8945511751514863184/dest@@@"
     ]
   },
   {
@@ -83,12 +83,12 @@
       "rsync",
       "-r",
       "[CLEANUP]/dir-to-upload",
-      "gs://bucket/builds/0/dest"
+      "gs://bucket/builds/8945511751514863184/dest"
     ],
     "infra_step": true,
     "name": "upload dest to bucket (2)",
     "~followup_annotations": [
-      "@@@STEP_LINK@dest@https://console.cloud.google.com/storage/browser/bucket/builds/0/dest@@@"
+      "@@@STEP_LINK@dest@https://console.cloud.google.com/storage/browser/bucket/builds/8945511751514863184/dest@@@"
     ]
   },
   {
@@ -259,6 +259,21 @@
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LINK@fuchsia/foo/resolved-platform@https://chrome-infra-packages.appspot.com/p/fuchsia/foo/resolved-platform/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
+  },
+  {
+    "cmd": [
+      "rdb",
+      "stream",
+      "-var",
+      "bucket=ci",
+      "-var",
+      "builder=builder",
+      "--",
+      "resultdb",
+      "--summary=summary1.json",
+      "--summary=summary2.json"
+    ],
+    "name": "resultdb"
   },
   {
     "name": "$result"

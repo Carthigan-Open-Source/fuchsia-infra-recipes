@@ -124,6 +124,30 @@ class UploadApi(recipe_api.RecipeApi):
         with self.m.step.nest("upload %s" % basename):
             self.m.catapult.upload(input_file=filepath, timeout="60s")
 
+    def test_results_to_resultdb(self, resultdb_bin_path, summary_filepaths):
+        """Upload summary.json file contents to ResultDB.
+
+        Requires ResultDB enabled builders.
+
+        Args:
+            resultdb_bin_path: Absolute path to resultdb tool in isolate archive.
+            summary_filepaths: Array containing summary.json file paths.
+        """
+        if self.m.resultdb.enabled and resultdb_bin_path and summary_filepaths:
+            cmd = [resultdb_bin_path]
+            for summary in summary_filepaths:
+                cmd.append("--summary=%s" % summary)
+            self.m.step(
+                "resultdb",
+                self.m.resultdb.wrap(
+                    cmd,
+                    base_variant={
+                        "bucket": self.m.buildbucket.build.builder.bucket,
+                        "builder": self.m.buildbucket.build.builder.builder,
+                    },
+                ),
+            )
+
     def cipd_package(
         self,
         pkg_name,

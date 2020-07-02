@@ -164,7 +164,9 @@ def RunSteps(
     if upload_results:
         for test_results in all_results:
             test_results.upload_results(
-                gcs_bucket=gcs_bucket, upload_to_catapult=upload_to_catapult,
+                gcs_bucket=gcs_bucket,
+                upload_to_catapult=upload_to_catapult,
+                orchestration_inputs=orchestration_inputs,
             )
 
     api.testing.raise_failures(testing_tasks)

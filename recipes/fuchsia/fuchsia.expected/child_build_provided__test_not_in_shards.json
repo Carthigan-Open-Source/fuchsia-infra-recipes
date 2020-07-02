@@ -869,6 +869,23 @@
   },
   {
     "cmd": [
+      "rdb",
+      "stream",
+      "-var",
+      "bucket=ci",
+      "-var",
+      "builder=builder",
+      "--",
+      "[CLEANUP]/test-orchestration-inputs_tmp_2/resultdb",
+      "--summary=[CLEANUP]/swarming_tmp_3/610/summary.json"
+    ],
+    "name": "upload test results.upload QEMU test results.resultdb",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
       "vpython",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",

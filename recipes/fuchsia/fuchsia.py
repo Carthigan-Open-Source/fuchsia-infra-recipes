@@ -259,6 +259,7 @@ def run_test_steps(api, orchestration_inputs, spec, runs_per_shard):
                         and spec.test.catapult_dashboard_master
                         and spec.test.catapult_dashboard_bot
                     ),
+                    orchestration_inputs=orchestration_inputs,
                 )
                 swarming_task_ids.append(test_results.swarming_task_id)
             # Consumed by the google3 results uploader and the coverage recipe.

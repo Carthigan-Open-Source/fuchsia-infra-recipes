@@ -246,7 +246,11 @@ def RunSteps(
                     test_results.output_dir.join(test["name"]),
                     test_results.get_output(test["output_file"]),
                 )
-        test_results.upload_results(gcs_bucket, upload_to_catapult=upload_to_dashboard)
+        test_results.upload_results(
+            gcs_bucket,
+            upload_to_catapult=upload_to_dashboard,
+            orchestration_inputs=orchestration_inputs,
+        )
 
     api.testing.raise_failures(testing_tasks)
 

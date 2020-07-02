@@ -226,6 +226,7 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
             "debroot",
             "formatjson5",
             "ninjatrace",
+            "resultdb",
             "seriallistener",
             "size_checker",
             "symbolize",

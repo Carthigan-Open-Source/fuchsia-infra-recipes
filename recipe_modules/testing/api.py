@@ -163,7 +163,7 @@ class FuchsiaTestResults(object):
             )
         return self._outputs[output_path]
 
-    def upload_results(self, gcs_bucket, upload_to_catapult):
+    def upload_results(self, gcs_bucket, upload_to_catapult, orchestration_inputs):
         """Upload select test results (e.g., coverage data) to a given GCS bucket."""
         assert gcs_bucket
         with self._api.step.nest("upload %s test results" % self._env_name):
@@ -176,6 +176,10 @@ class FuchsiaTestResults(object):
                 )
                 self._api.file.write_json(
                     "write %s" % TEST_SUMMARY_JSON, summary_path, self.summary
+                )
+                self._api.upload.test_results_to_resultdb(
+                    resultdb_bin_path=orchestration_inputs.resultdb,
+                    summary_filepaths=[summary_path],
                 )
             bugreport_zip = self.results_dir.join(testing_requests_api.BUGREPORT_NAME)
             self._api.path.mock_add_paths(bugreport_zip)

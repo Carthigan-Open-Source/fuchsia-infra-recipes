@@ -5,6 +5,7 @@
 
 DEPS = [
     "fuchsia/upload",
+    "recipe_engine/buildbucket",
     "recipe_engine/file",
     "recipe_engine/json",
     "recipe_engine/path",
@@ -57,6 +58,10 @@ def RunSteps(api, upload_to_catapult, parent_build_id):
         "tools",
         extra_tags={"version": "abc1234", "extra_tag": "value"},
     )
+    api.upload.test_results_to_resultdb(
+        resultdb_bin_path="resultdb",
+        summary_filepaths=["summary1.json", "summary2.json"],
+    )
 
     if upload_to_catapult:
         catapult_dir = api.path.mkdtemp("catapult")
@@ -74,6 +79,7 @@ def GenTests(api):
             "cipd.cipd search fuchsia/foo/${platform} git_revision:" + "abc1234",
             api.json.output({"result": []}),
         )
+        + api.buildbucket.ci_build()
     )
     yield (api.test("upload_to_catapult") + api.properties(upload_to_catapult=True))
     yield (

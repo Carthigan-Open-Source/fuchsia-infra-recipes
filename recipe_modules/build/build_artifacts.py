@@ -30,6 +30,7 @@ class _TestOrchestrationInputs(object):
             "llvm_symbolizer",
             "minfs",
             "perfcompare",
+            "resultdb",
             "symbolize_tool",
             "task_requests",
             "tefmocheck",
@@ -44,6 +45,7 @@ class _TestOrchestrationInputs(object):
         llvm_symbolizer="llvm-symbolizer",
         minfs="minfs",
         perfcompare="perfcompare",
+        resultdb="resultdb",
         symbolize_tool="symbolize_tool",
         task_requests="task_requests.json",
         tefmocheck="tefmocheck",
@@ -62,6 +64,7 @@ class _TestOrchestrationInputs(object):
         llvm_symbolizer,
         minfs,
         perfcompare,
+        resultdb,
         symbolize_tool,
         task_requests,
         tefmocheck,
@@ -75,6 +78,7 @@ class _TestOrchestrationInputs(object):
         self.llvm_symbolizer = llvm_symbolizer
         self.minfs = minfs
         self.perfcompare = perfcompare
+        self.resultdb = resultdb
         self.symbolize_tool = symbolize_tool
         self.task_requests = task_requests
         self.tefmocheck = tefmocheck
@@ -98,6 +102,7 @@ class _TestOrchestrationInputs(object):
             build_results.llvm_symbolizer,
             build_results.minfs,
             build_results.tool("perfcompare"),
+            build_results.tool("resultdb"),
             build_results.tool("symbolize"),
             task_requests,
             # tefmocheck tool is run by the fuchsia/fuchsia recipe, which always
@@ -200,6 +205,7 @@ class _TestOrchestrationInputs(object):
                 download_dir.join(self._layout.llvm_symbolizer),
                 download_dir.join(self._layout.minfs),
                 download_dir.join(self._layout.perfcompare),
+                download_dir.join(self._layout.resultdb),
                 download_dir.join(self._layout.symbolize_tool),
                 task_requests,
                 download_dir.join(self._layout.tefmocheck),
@@ -255,6 +261,9 @@ class _TestOrchestrationInputs(object):
             )
             symlink_tree.register_link(
                 linkname=root.join(layout.perfcompare), target=inputs.perfcompare,
+            )
+            symlink_tree.register_link(
+                linkname=root.join(layout.resultdb), target=inputs.resultdb,
             )
             symlink_tree.register_link(
                 linkname=root.join(layout.symbolize_tool), target=inputs.symbolize_tool,
