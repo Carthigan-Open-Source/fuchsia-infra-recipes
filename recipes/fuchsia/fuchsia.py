@@ -54,6 +54,7 @@ DEPS = [
     "fuchsia/gitiles",
     "fuchsia/spec",
     "fuchsia/subbuild",
+    "fuchsia/swarming_retry",
     "fuchsia/testing",
     "recipe_engine/buildbucket",
     "recipe_engine/file",
@@ -499,9 +500,53 @@ def GenTests(api):
         + test_step_data(failure=True)
     )
 
+    # This is similar to test_step_data(), except it generates expectations
+    # for multiple runs of the same shard.
+    def test_step_data_perfcompare(task_id_base):
+        shard_name = "QEMU"
+        outputs = ["out/path/to/output/file"]
+        task_id1 = str(task_id_base)
+        task_id2 = str(task_id_base + 1)
+        test = (
+            download_step_data(legacy_qemu=False)
+            # Expectations for the task launch steps.
+            + api.swarming_retry.trigger_data("QEMU", task_id1, attempt=0)
+            + api.swarming_retry.trigger_data("QEMU", task_id2, attempt=1)
+            # Expectations for the Swarming "collect" steps.  The two tasks
+            # complete in different invocations of "collect".
+            + api.swarming_retry.collect_data(
+                [
+                    api.swarming.task_result(
+                        id=task_id1, name=shard_name, outputs=outputs
+                    )
+                ],
+                iteration=0,
+            )
+            + api.swarming_retry.collect_data(
+                [
+                    api.swarming.task_result(
+                        id=task_id2, name=shard_name, outputs=outputs
+                    )
+                ],
+                iteration=1,
+            )
+            # Expectations for the "process results" steps.
+            + api.testing.test_step_data(
+                shard_name=shard_name, legacy_qemu=False, iteration=0,
+            )
+            + api.testing.test_step_data(
+                shard_name=shard_name, legacy_qemu=False, iteration=1,
+            )
+        )
+        # Rename one of the steps.
+        test.step_data[
+            "launch/collect.0.launch.QEMU (attempt 0) (2).trigger"
+        ] = test.step_data.pop("launch/collect.0.launch.QEMU (attempt 1).trigger")
+        return test
+
     # Test expectations for the "without CL" recipe steps of perfcompare mode.
-    def perfcompare_test_step_data():
-        test = test_step_data(id="9900200")
+    def test_step_data_perfcompare_without_cl(task_id_base):
+        test = test_step_data_perfcompare(task_id_base)
 
         def rename_step(old_name, new_name):
             test.step_data[new_name] = test.step_data.pop(old_name)
@@ -512,9 +557,13 @@ def GenTests(api):
         )
         launch_names = [
             "launch/collect.0.launch.QEMU (attempt 0).trigger",
+            "launch/collect.0.launch.QEMU (attempt 0) (2).trigger",
             "launch/collect.0.collect",
             "launch/collect.0.process results.QEMU.tefmocheck",
             "launch/collect.0.process results.QEMU.get extracted files",
+            "launch/collect.1.collect",
+            "launch/collect.1.process results.QEMU.tefmocheck",
+            "launch/collect.1.process results.QEMU.get extracted files",
         ]
         for name in launch_names:
             rename_step(name, "test without CL.%s" % name)
@@ -541,11 +590,12 @@ def GenTests(api):
             ],
         )
         + spec_data(gcs_bucket="gcs-bucket", variants=("profile",))
-        + test_step_data(id="9900100")
-        + perfcompare_test_step_data()
-        # We test boots_per_revision=1 because generating matching test
-        # expectations for a higher number is currently difficult.
-        + api.properties(perfcompare=True, boots_per_revision=1)
+        + test_step_data_perfcompare(task_id_base=9900100)
+        + test_step_data_perfcompare_without_cl(task_id_base=9900200)
+        # Pass a smaller value for boots_per_revision than the default to
+        # reduce the size of the test expectations output, but use a number
+        # >1 in order to test multiple boots.
+        + api.properties(perfcompare=True, boots_per_revision=2)
     )
 
     yield api.fuchsia.test(
