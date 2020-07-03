@@ -183,6 +183,16 @@ class TaskTracker(object):
                 presentation.links["Swarming task"] = attempt.task_ui_link
         return task_ids
 
+    def get_successful_attempts(self):
+        state, _ = self._get_state()
+        assert state in (self._OVERALL_SUCCESS, self._OVERALL_FAILURE), state
+        return [attempt for attempt in self.attempts if attempt.success]
+
+    def get_failed_attempts(self):
+        state, _ = self._get_state()
+        assert state in (self._OVERALL_SUCCESS, self._OVERALL_FAILURE), state
+        return [attempt for attempt in self.attempts if not attempt.success]
+
     def get_in_progress_attempts(self):
         return self._in_progress_attempts[:]
 

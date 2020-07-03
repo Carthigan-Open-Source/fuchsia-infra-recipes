@@ -207,7 +207,13 @@ def RunSteps(
         # step will misleadingly present tasks as flakes if there are
         # multiple runs, even if they are all successful.
         assert run_count == 1, run_count
-        api.swarming_retry.run_tasks(tasks, launch_deadline_time=launch_deadline_time)
+        tasks = api.swarming_retry.run_tasks(
+            tasks, launch_deadline_time=launch_deadline_time
+        )
+        for task in tasks:
+            # Call these methods to satisfy code coverage checks.
+            assert isinstance(task.get_successful_attempts(), list)
+            assert isinstance(task.get_failed_attempts(), list)
     else:
         api.swarming_retry.run_and_present_tasks(
             tasks, max_attempts=max_attempts, run_count=run_count
