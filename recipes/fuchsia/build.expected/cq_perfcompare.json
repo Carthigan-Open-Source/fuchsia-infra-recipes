@@ -2434,7 +2434,11 @@
   {
     "cmd": [
       "[START_DIR]/fuchsia/out/not-default/linux_x64/affected_targets",
+      "--build-directory",
       "[START_DIR]/fuchsia/out/not-default",
+      "--source-directory",
+      "[START_DIR]/fuchsia",
+      "--gn-path",
       "[START_DIR]/fuchsia/prebuilt/third_party/gn/linux-x64/gn",
       "third_party/example_repo/foo.cc",
       "third_party/example_repo/bar.cc"
@@ -5189,7 +5193,11 @@
   {
     "cmd": [
       "[START_DIR]/fuchsia/out/not-default/linux_x64/affected_targets",
+      "--build-directory",
       "[START_DIR]/fuchsia/out/not-default",
+      "--source-directory",
+      "[START_DIR]/fuchsia",
+      "--gn-path",
       "[START_DIR]/fuchsia/prebuilt/third_party/gn/linux-x64/gn",
       "third_party/example_repo/foo.cc",
       "third_party/example_repo/bar.cc"

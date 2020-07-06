@@ -1126,7 +1126,11 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             "find affected targets",
             [
                 affected_targets_path,
+                "--build-directory",
                 fuchsia_build_dir,
+                "--source-directory",
+                checkout_root,
+                "--gn-path",
                 self._prebuilt_path(checkout_root, "third_party", "gn").join("gn"),
             ]
             + changed_files,
@@ -1134,6 +1138,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             step_test_data=lambda: self.m.raw_io.test_api.stream_output(
                 'Analyzing...\nBuild Directory: "out/default"\nGN Path: "prebuilt/third_party/gn/linux-x64/gn"\nChanged Files: ["//src/modular/bin/sessionmgr/sessionmgr_impl.h"]\nBuild\n'
             ),
+            ok_ret="all",
         )
 
         result.presentation.logs["affected_targets"] = result.stdout

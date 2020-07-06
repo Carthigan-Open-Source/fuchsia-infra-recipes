@@ -1645,7 +1645,11 @@
   {
     "cmd": [
       "[START_DIR]/out/not-default/linux_x64/affected_targets",
+      "--build-directory",
       "[START_DIR]/out/not-default",
+      "--source-directory",
+      "[START_DIR]",
+      "--gn-path",
       "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
       "fuchsia/foo.cc",
       "fuchsia/bar.cc"
@@ -3611,7 +3615,11 @@
   {
     "cmd": [
       "[START_DIR]/another/out/linux_x64/affected_targets",
+      "--build-directory",
       "[START_DIR]/another/out",
+      "--source-directory",
+      "[START_DIR]",
+      "--gn-path",
       "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
       "fuchsia/foo.cc",
       "fuchsia/bar.cc"

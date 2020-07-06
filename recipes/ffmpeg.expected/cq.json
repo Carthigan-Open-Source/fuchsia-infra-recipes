@@ -1990,7 +1990,11 @@
   {
     "cmd": [
       "[START_DIR]/out/not-default/linux_x64/affected_targets",
+      "--build-directory",
       "[START_DIR]/out/not-default",
+      "--source-directory",
+      "[START_DIR]",
+      "--gn-path",
       "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
       "third_party/ffmpeg/foo.cc",
       "third_party/ffmpeg/bar.cc"
@@ -4384,7 +4388,11 @@
   {
     "cmd": [
       "[START_DIR]/out/not-default/linux_x64/affected_targets",
+      "--build-directory",
       "[START_DIR]/out/not-default",
+      "--source-directory",
+      "[START_DIR]",
+      "--gn-path",
       "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
       "third_party/ffmpeg/foo.cc",
       "third_party/ffmpeg/bar.cc"
