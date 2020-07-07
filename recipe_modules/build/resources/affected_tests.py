@@ -44,7 +44,7 @@ def main():
 
     # Touch all changed files so they're newer than any stamps
     for changed in args.changed_srcs:
-        if os.path.exists(changed):
+        if os.path.exists(changed) and not changed.endswith("BUILD.gn"):
             os.utime(changed, None)
 
     # Find all stale stamps
