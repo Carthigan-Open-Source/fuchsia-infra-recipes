@@ -1,0 +1,30 @@
+[
+  {
+    "cmd": [
+      "docker",
+      "pull",
+      "mcr.microsoft.com/windows/nanoserver:1809"
+    ],
+    "name": "pull public windows image"
+  },
+  {
+    "cmd": [
+      "docker",
+      "tag",
+      "mcr.microsoft.com/windows/nanoserver:1809",
+      "gcr.io/goma-fuchsia/fuchsia_win/remoteexec-platform"
+    ],
+    "name": "tag windows base image"
+  },
+  {
+    "cmd": [
+      "docker",
+      "push",
+      "gcr.io/goma-fuchsia/fuchsia_win/remoteexec-platform"
+    ],
+    "name": "push windows base image"
+  },
+  {
+    "name": "$result"
+  }
+]
