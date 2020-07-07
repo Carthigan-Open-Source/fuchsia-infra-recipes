@@ -2440,8 +2440,8 @@
       "[START_DIR]/fuchsia",
       "--gn-path",
       "[START_DIR]/fuchsia/prebuilt/third_party/gn/linux-x64/gn",
-      "third_party/example_repo/foo.cc",
-      "third_party/example_repo/bar.cc"
+      "//third_party/example_repo/foo.cc",
+      "//third_party/example_repo/bar.cc"
     ],
     "name": "build.find affected targets",
     "~followup_annotations": [
@@ -5199,8 +5199,8 @@
       "[START_DIR]/fuchsia",
       "--gn-path",
       "[START_DIR]/fuchsia/prebuilt/third_party/gn/linux-x64/gn",
-      "third_party/example_repo/foo.cc",
-      "third_party/example_repo/bar.cc"
+      "//third_party/example_repo/foo.cc",
+      "//third_party/example_repo/bar.cc"
     ],
     "name": "build without CL.build.find affected targets",
     "~followup_annotations": [

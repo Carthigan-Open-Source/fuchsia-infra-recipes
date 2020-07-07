@@ -1651,8 +1651,8 @@
       "[START_DIR]",
       "--gn-path",
       "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
-      "fuchsia/foo.cc",
-      "fuchsia/bar.cc"
+      "//fuchsia/foo.cc",
+      "//fuchsia/bar.cc"
     ],
     "name": "build.find affected targets",
     "~followup_annotations": [
@@ -3621,8 +3621,8 @@
       "[START_DIR]",
       "--gn-path",
       "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
-      "fuchsia/foo.cc",
-      "fuchsia/bar.cc"
+      "//fuchsia/foo.cc",
+      "//fuchsia/bar.cc"
     ],
     "name": "find affected targets",
     "~followup_annotations": [

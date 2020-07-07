@@ -1996,8 +1996,8 @@
       "[START_DIR]",
       "--gn-path",
       "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
-      "third_party/ffmpeg/foo.cc",
-      "third_party/ffmpeg/bar.cc"
+      "//third_party/ffmpeg/foo.cc",
+      "//third_party/ffmpeg/bar.cc"
     ],
     "name": "arm64.build.find affected targets",
     "~followup_annotations": [
@@ -4394,8 +4394,8 @@
       "[START_DIR]",
       "--gn-path",
       "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
-      "third_party/ffmpeg/foo.cc",
-      "third_party/ffmpeg/bar.cc"
+      "//third_party/ffmpeg/foo.cc",
+      "//third_party/ffmpeg/bar.cc"
     ],
     "name": "x64.build.find affected targets",
     "~followup_annotations": [

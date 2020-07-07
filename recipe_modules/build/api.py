@@ -1110,9 +1110,13 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 changed_files = self.m.git.get_changed_files(
                     test_data=["foo.cc", "bar.cc"],
                 )
-            # Rebase paths to be relative to the checkout root
+            # Rebase paths to be relative to the checkout root, and prefix with "//"
+            # to indicate source-relative paths.
             changed_files = [
-                self.m.path.relpath(self.m.path.join(repo_path, changed), checkout_root)
+                "//"
+                + self.m.path.relpath(
+                    self.m.path.join(repo_path, changed), checkout_root
+                )
                 for changed in changed_files
             ]
 

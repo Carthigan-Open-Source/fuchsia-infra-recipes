@@ -2357,8 +2357,8 @@
       "[START_DIR]/fuchsia",
       "--gn-path",
       "[START_DIR]/fuchsia/prebuilt/third_party/gn/linux-x64/gn",
-      "foo.cc",
-      "bar.cc"
+      "//foo.cc",
+      "//bar.cc"
     ],
     "name": "build.find affected targets",
     "~followup_annotations": [
