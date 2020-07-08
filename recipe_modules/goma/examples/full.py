@@ -34,7 +34,7 @@ def RunSteps(api):
 
 
 def GenTests(api):
-    for platform in ("linux", "mac"):
+    for platform in ("linux", "mac", "win"):
         properties = {
             "buildername": "test_builder",
             "path_config": "swarmbucket",

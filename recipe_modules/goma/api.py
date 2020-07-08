@@ -101,7 +101,7 @@ class GomaApi(recipe_api.RecipeApi):
                 ref = "release"
                 if canary:
                     ref = "candidate"
-                pkgs.add_package("infra_internal/goma/client/${platform}", ref)
+                pkgs.add_package("fuchsia/third_party/goma/client/${platform}", ref)
                 self._goma_dir = self.m.path["cache"].join("goma", "client")
 
                 self.m.cipd.ensure(self._goma_dir, pkgs)
@@ -205,6 +205,8 @@ class GomaApi(recipe_api.RecipeApi):
             if self._server:
                 if "GOMA_SERVER_HOST" not in env:
                     self._goma_ctl_env["GOMA_SERVER_HOST"] = self._server
+            if self.m.platform.name == "win":
+                self._enable_arbritrary_toolchains = True
             if self._enable_arbritrary_toolchains:
                 if "GOMA_ARBITRARY_TOOLCHAIN_SUPPORT" not in env:
                     self._goma_ctl_env[
