@@ -1,0 +1,46 @@
+[
+  {
+    "cmd": [],
+    "name": "ensure_packages"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CLEANUP]/flang_tmp_1/flang/lib"
+    ],
+    "infra_step": true,
+    "name": "create package dirs"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[fuchsia::toolchain]/resources/runtimes.py",
+      "--dir",
+      "[CLEANUP]/flang_tmp_1/flang/lib",
+      "--build-id-repo",
+      "debug/.build-id",
+      "--readelf",
+      "[START_DIR]/cipd/bin/llvm-readelf",
+      "--dump_syms",
+      "[START_DIR]/cipd/breakpad/dump_syms/dump_syms"
+    ],
+    "name": "generate runtime.json",
+    "stdin": "[{\"runtime\": [{\"dist\": \"flang/lib/x86_64-unknown-fuchsia/libflang_rt.so\", \"soname\": \"libflang_rt.so\"}], \"target\": [\"x86_64-unknown-fuchsia\", \"x86_64-fuchsia\"]}, {\"runtime\": [{\"dist\": \"flang/lib/aarch64-unknown-fuchsia/libflang_rt.so\", \"soname\": \"libflang_rt.so\"}], \"target\": [\"aarch64-unknown-fuchsia\", \"aarch64-fuchsia\"]}]",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output[runtime.json] (read error)@JSON file was missing or unreadable:@@@",
+      "@@@STEP_LOG_LINE@json.output[runtime.json] (read error)@  [CLEANUP]/flang_tmp_1/flang/lib/runtime.json@@@",
+      "@@@STEP_LOG_END@json.output[runtime.json] (read error)@@@"
+    ]
+  },
+  {
+    "name": "$result"
+  }
+]

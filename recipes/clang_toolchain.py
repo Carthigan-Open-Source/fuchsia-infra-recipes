@@ -16,6 +16,7 @@ DEPS = [
     "fuchsia/gitiles",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
+    "fuchsia/toolchain",
     "fuchsia/upload",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -560,29 +561,16 @@ def RunSteps(api, repository, revision, platform):
     assert m, "Cannot determine Clang version"
     clang_version = m.group(1)
 
-    # TODO(TC-366): Ideally this would be done by the cmake build itself.
-    # //zircon/public/gn/toolchain/clang.gni:clang_runtime sets the JSON schema.
-    runtimes_args = [
-        "--dir",
-        pkg_dir.join("lib"),
-        "--build-id-repo",
-        "debug/.build-id",
-        "--readelf",
-        cipd_dir.join("bin", "llvm-readelf"),
-    ]
-    if use_breakpad:
-        runtimes_args += [
-            "--dump_syms",
-            cipd_dir.join("breakpad", "dump_syms", "dump_syms"),
-        ]
-    runtimes_spec = make_runtimes_spec(clang_version)
-    api.python(
-        "generate runtimes.json",
-        script=api.resource("runtimes.py"),
-        args=runtimes_args,
-        stdin=api.json.input(runtimes_spec),
-        stdout=api.json.output(
-            leak_to=pkg_dir.join("lib", "runtime.json"), name="runtime.json"
+    api.toolchain.finalize_runtimes(
+        "generate runtime.json",
+        spec=make_runtimes_spec(clang_version),
+        path=pkg_dir.join("lib"),
+        build_id_subpath="debug/.build-id",
+        readelf=cipd_dir.join("bin", "llvm-readelf"),
+        dump_syms=(
+            cipd_dir.join("breakpad", "dump_syms", "dump_syms")
+            if use_breakpad
+            else None
         ),
     )
 
