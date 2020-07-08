@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for checking docs are properly formatted."""
 
+# TODO(fxb/55379): Remove.
+
 from recipe_engine.recipe_api import Property
 
 DEPS = [
