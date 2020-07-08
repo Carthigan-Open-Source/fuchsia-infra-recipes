@@ -10,8 +10,12 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
     "fuchsia/docker",
+    "fuchsia/gsutil",
     "recipe_engine/buildbucket",
+    "recipe_engine/file",
+    "recipe_engine/path",
     "recipe_engine/url",
+    "recipe_engine/time",
 ]
 
 PROPERTIES = {
@@ -31,9 +35,14 @@ PROPERTIES = {
 WINDOWS_IMAGE = "mcr.microsoft.com/windows/nanoserver:1809"
 
 
+def generate_time_stamp(api):
+    return "{:%Y%m%d_%H%M%S}".format(api.time.utcnow())
+
+
 def RunSteps(
     api, domain, project, root,
 ):
+    timestamp = generate_time_stamp(api)
     api.docker("pull", WINDOWS_IMAGE, step_name="pull public windows image")
     api.docker(
         "tag",
@@ -45,6 +54,17 @@ def RunSteps(
         "push",
         api.url.join(domain, project, root, "remoteexec-platform"),
         step_name="push windows base image",
+    )
+    seq_file = api.path["cleanup"].join("seq")
+    api.file.remove("remove toolchain config timestamp file", seq_file)
+    api.file.write_text("write toolchain config timestamp file", seq_file, timestamp)
+
+    api.gsutil.upload(
+        bucket="%s-toolchain-config" % project,
+        src=seq_file,
+        dst="%s/seq" % root,
+        recursive=False,
+        multithreaded=True,
     )
 
 
