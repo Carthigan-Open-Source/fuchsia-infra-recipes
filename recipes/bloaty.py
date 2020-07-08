@@ -85,6 +85,7 @@ def cmake(api, cipd_dir, src_dir, platform, step_name="cmake"):
             "-DCMAKE_CXX_COMPILER_LAUNCHER=%s" % api.goma.goma_dir.join("gomacc"),
             "-DCMAKE_CXX_COMPILER=%s" % cipd_dir.join("bin", "clang++"),
             "-DCMAKE_CXX_COMPILER_TARGET=%s" % target,
+            "-DRUST_TOOLCHAIN_PREFIX=%s" % cipd_dir.join("bin", "cargo"),
         ]
         + list(options)
         + [src_dir],
@@ -117,6 +118,7 @@ def RunSteps(api, repository, revision, platform):
             pkgs.add_package("infra/cmake/${platform}", "version:3.9.2")
             pkgs.add_package("infra/ninja/${platform}", "version:1.8.2")
             pkgs.add_package("fuchsia/third_party/clang/${platform}", "goma")
+            pkgs.add_package("fuchsia/rust/${platform}", "latest")
             if target_platform.startswith("linux"):
                 pkgs.add_package(
                     "fuchsia/sysroot/%s" % target_platform, "latest", "sysroot"
