@@ -1534,6 +1534,7 @@
       "multiboot.bin",
       "netboot.zbi",
       "path/on/disk/to/test",
+      "pave.sh",
       "zedboot.zbi"
     ],
     "name": "build.ninja.fuchsia",

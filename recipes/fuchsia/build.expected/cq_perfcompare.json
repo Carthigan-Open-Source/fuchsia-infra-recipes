@@ -2705,6 +2705,7 @@
       "gen/prebuilt_binary_manifest.json",
       "multiboot.bin",
       "path/on/disk/to/test",
+      "pave.sh",
       "zedboot.zbi",
       "zircon-r.zbi"
     ],
@@ -5470,6 +5471,7 @@
       "gen/prebuilt_binary_manifest.json",
       "multiboot.bin",
       "path/on/disk/to/test",
+      "pave.sh",
       "zedboot.zbi",
       "zircon-r.zbi"
     ],

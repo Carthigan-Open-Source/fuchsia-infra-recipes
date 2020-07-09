@@ -1330,6 +1330,12 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 return True
             elif image["name"] in QEMU_IMAGES:  # Used for QEMU.
                 return True
+            # In order for a user to provision without Zedboot the
+            # scripts are needed too, so we want to include them such
+            # that artifactory can upload them. This covers scripts
+            # like "pave.sh", "flash.sh" and so on.
+            elif image["type"] == "script":
+                return True
             return False
 
         images = {}

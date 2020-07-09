@@ -1739,6 +1739,7 @@
       "fvm.sparse.blk",
       "gen/prebuilt_binary_manifest.json",
       "multiboot.bin",
+      "pave.sh",
       "zedboot.zbi",
       "zircon-r.zbi"
     ],

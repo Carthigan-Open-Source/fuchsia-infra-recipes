@@ -2070,6 +2070,7 @@
       "gen/prebuilt_binary_manifest.json",
       "multiboot.bin",
       "netboot.zbi",
+      "pave.sh",
       "zedboot.zbi"
     ],
     "name": "build.ninja.fuchsia",
