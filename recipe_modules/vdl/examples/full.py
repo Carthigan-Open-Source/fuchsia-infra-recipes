@@ -10,7 +10,7 @@ DEPS = [
 
 def RunSteps(api):
     assert api.vdl.vdl_path
-    assert api.vdl.aemu_path
+    assert api.vdl.aemu_dir
     assert api.vdl.create_device_proto(horizontal_resolution=10)
     assert api.vdl.device_proto_path
 

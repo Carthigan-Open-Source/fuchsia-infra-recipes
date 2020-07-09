@@ -6,7 +6,7 @@ from recipe_engine import recipe_api
 
 VDL_CIPD_PREFIX = "fuchsia_internal/vdl/${platform}"
 VDL_VERSION_TAG = "latest"
-AEMU_VERSION_TAG = "git_revision:de95df869556006ad87f402110aa835d03835060"
+AEMU_VERSION_TAG = "git_revision:1e1851f8e59d8722f219bcc115d7d26288b246a9"
 
 
 _DEVICE_SPEC_TEMPLATE = """
@@ -27,7 +27,7 @@ class VDLApi(recipe_api.RecipeApi):
     def __init__(self, *args, **kwargs):
         super(VDLApi, self).__init__(*args, **kwargs)
         self._vdl_path = None
-        self._aemu_path = None
+        self._aemu_dir = None
         self._device_proto_path = None
 
     def _ensure_vdl(self):
@@ -50,7 +50,7 @@ class VDLApi(recipe_api.RecipeApi):
                 )
                 cache_path = self.m.buildbucket.builder_cache_path.join("aemu")
                 self.m.cipd.ensure(root=cache_path, ensure_file=ensure_file)
-                self._aemu_path = cache_path.join("emulator")
+                self._aemu_dir = cache_path
 
     def create_device_proto(
         self,
@@ -87,10 +87,10 @@ class VDLApi(recipe_api.RecipeApi):
         return self._vdl_path
 
     @property
-    def aemu_path(self):
-        if not self._aemu_path:
+    def aemu_dir(self):
+        if not self._aemu_dir:
             self._ensure_aemu()
-        return self._aemu_path
+        return self._aemu_dir
 
     @property
     def device_proto_path(self):
