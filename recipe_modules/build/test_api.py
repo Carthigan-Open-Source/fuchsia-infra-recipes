@@ -158,6 +158,7 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
                     "type": "bin",
                     "label": QEMU_KERNEL_OVERRIDE_LABEL_ZIRCON,
                 },
+                {"name": "paver-script", "path": "pave.sh", "type": "script",},
             ]
         )
 

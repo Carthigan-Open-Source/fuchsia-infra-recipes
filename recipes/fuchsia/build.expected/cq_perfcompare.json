@@ -2537,6 +2537,11 @@
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"qemu-kernel-override-zircon\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"path\": \"../default.zircon/multiboot-override-zircon.bin\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"type\": \"bin\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"paver-script\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"pave.sh\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"type\": \"script\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -5296,6 +5301,11 @@
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"qemu-kernel-override-zircon\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"path\": \"../default.zircon/multiboot-override-zircon.bin\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"type\": \"bin\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"paver-script\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"pave.sh\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"type\": \"script\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
       "@@@STEP_LOG_END@json.output@@@"
