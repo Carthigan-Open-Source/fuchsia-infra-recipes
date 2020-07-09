@@ -573,8 +573,9 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             present = False
             launch_deadline_time = self.m.time.time() + rerun_budget_secs
 
+        task_requests = orchestration_inputs.task_requests * runs_per_shard
         tasks = []
-        for task_request in orchestration_inputs.task_requests:
+        for task_request in task_requests:
             if rerun_budget_secs:
                 # Rerun tasks should not block other tasks.
                 task_request = task_request.with_priority(task_request.priority + 1)
@@ -596,7 +597,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             max_attempts=max_attempts,
             launch_deadline_time=launch_deadline_time,
             present=present,
-            run_count=runs_per_shard,
         )
 
         if present:
@@ -608,15 +608,13 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         failed_tests = []
         tasks_without_results = []
         for task in tasks:
-            if not task.success:
-                # Report the test failures from the last failed attempt.
-                attempt = task.get_failed_attempts()[-1]
-                if attempt.test_results:
-                    failed_tests.extend(
-                        t["name"] for t in attempt.test_results.failed_tests
-                    )
-                else:
-                    tasks_without_results.append(task.name)
+            last_attempt = task.attempts[-1]
+            if last_attempt.test_results:
+                failed_tests.extend(
+                    t["name"] for t in last_attempt.test_results.failed_tests
+                )
+            else:
+                tasks_without_results.append(task.name)
 
         if tasks_without_results:
             raise self.m.step.StepFailure(

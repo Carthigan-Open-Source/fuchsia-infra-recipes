@@ -234,14 +234,13 @@ def run_test_steps(api, orchestration_inputs, spec, runs_per_shard):
     )
 
     all_results = []
-    successful_results = []
+    final_results = []
     for t in testing_tasks:
         for attempt in t.attempts:
             if attempt.test_results:
                 all_results.append(attempt.test_results)
-        for attempt in t.get_successful_attempts():
-            assert attempt.test_results
-            successful_results.append(attempt.test_results)
+                if attempt.index == len(t.attempts) - 1:
+                    final_results.append(attempt.test_results)
 
     # Upload test results
     if spec.test.upload_results:
@@ -268,7 +267,7 @@ def run_test_steps(api, orchestration_inputs, spec, runs_per_shard):
 
     api.testing.raise_failures(testing_tasks)
 
-    return successful_results
+    return final_results
 
 
 def run_external_test_steps(api, presentation, spec):
@@ -540,6 +539,10 @@ def GenTests(api):
                 shard_name=shard_name, legacy_qemu=False, iteration=1,
             )
         )
+        # Rename one of the steps.
+        test.step_data[
+            "launch/collect.0.launch.QEMU (attempt 0) (2).trigger"
+        ] = test.step_data.pop("launch/collect.0.launch.QEMU (attempt 1).trigger")
         return test
 
     # Test expectations for the "without CL" recipe steps of perfcompare mode.
@@ -555,7 +558,7 @@ def GenTests(api):
         )
         launch_names = [
             "launch/collect.0.launch.QEMU (attempt 0).trigger",
-            "launch/collect.0.launch.QEMU (attempt 1).trigger",
+            "launch/collect.0.launch.QEMU (attempt 0) (2).trigger",
             "launch/collect.0.collect",
             "launch/collect.0.process results.QEMU.tefmocheck",
             "launch/collect.0.process results.QEMU.get extracted files",
