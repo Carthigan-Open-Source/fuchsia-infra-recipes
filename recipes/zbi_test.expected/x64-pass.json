@@ -251,7 +251,7 @@
       "[START_DIR]/fuchsia/prebuilt/third_party/gn/linux-x64/gn",
       "gen",
       "[START_DIR]/fuchsia/out/default",
-      "--check",
+      "--check=system",
       "--args=import(\"//products/bringup.gni\")  base_package_labels+=[\"//garnet/tests/zircon:zbi_tests\",\"//bundles:infratools\"] goma_dir=\"[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64\" is_debug=true select_variant=[\"clang\"] target_cpu=\"x64\" test_durations_file=\"integration/infra/test_durations/builder.json\" use_goma=true"
     ],
     "cwd": "[START_DIR]/fuchsia",

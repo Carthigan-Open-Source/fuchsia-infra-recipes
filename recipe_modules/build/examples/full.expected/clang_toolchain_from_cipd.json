@@ -45,7 +45,7 @@
       "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
       "gen",
       "[START_DIR]/out/not-default",
-      "--check",
+      "--check=system",
       "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  build_info_board=\"x64\" build_info_product=\"core\" build_sdk_archives=true clang_prefix=\"[CLEANUP]/clang_tmp_1/bin\" is_debug=true sdk_id=\"sdk-id\" target_cpu=\"x64\" test_durations_file=\"integration/infra/test_durations/builder.json\" zircon_tracelog=\"[CLEANUP]/zircon_gn_trace.json\"",
       "--tracelog=[CLEANUP]/gn_trace.json"
     ],
@@ -1557,7 +1557,7 @@
       "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
       "gen",
       "[START_DIR]/another/out",
-      "--check",
+      "--check=system",
       "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  clang_prefix=\"[CLEANUP]/clang_tmp_1/bin\" is_debug=true target_cpu=\"x64\" test_durations_file=\"integration/infra/test_durations/builder.json\"",
       "--export-compile-commands",
       "--ide=json"

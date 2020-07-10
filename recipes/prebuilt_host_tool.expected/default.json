@@ -244,7 +244,7 @@
       "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
       "gen",
       "[START_DIR]/out/not-default",
-      "--check",
+      "--check=system",
       "--args=base_package_labels=[\"//build/packages:json_validator\"] goma_dir=\"[START_DIR]/prebuilt/third_party/goma/linux-x64\" is_debug=false target_cpu=\"x64\" test_durations_file=\"integration/infra/test_durations/builder.json\" use_goma=true"
     ],
     "name": "build.gn gen",

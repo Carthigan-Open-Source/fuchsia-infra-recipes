@@ -1062,7 +1062,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
         gen_options = [
             fuchsia_build_dir,
-            "--check",
+            "--check=system",
             "--args=%s" % " ".join(sorted_with_imports_first(args)),
         ]
 
