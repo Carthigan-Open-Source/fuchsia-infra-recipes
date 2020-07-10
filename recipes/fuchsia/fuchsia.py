@@ -501,6 +501,64 @@ def GenTests(api):
         + test_step_data(failure=True)
     )
 
+    # Test that if one shard fails after max_attempts, there are no further
+    # retries of another shard that fails.
+    def test_stopping_after_max_attempts():
+        outputs = ["out/path/to/output/file"]
+        return (
+            api.fuchsia.test(
+                "stop_after_max_attempts",
+                status="failure",
+                steps=[api.subbuild.child_build_steps(builds=[child_build])],
+            )
+            + spec_data(gcs_bucket="gcs-bucket", variants=("profile",))
+            # Expectations for shard task descriptions.
+            + api.testing.task_requests_step_data(
+                [
+                    api.testing.task_request_jsonish(legacy_qemu=False, name="Shard1"),
+                    api.testing.task_request_jsonish(legacy_qemu=False, name="Shard2"),
+                ],
+                "build.download test orchestration inputs.load task requests",
+            )
+            # Expectations for the task launch steps.
+            + api.swarming_retry.trigger_data("Shard1", "500", attempt=0)
+            + api.swarming_retry.trigger_data("Shard2", "600", attempt=0)
+            # Shard1 fails.  (Here the Swarming task returns a failure
+            # status.)
+            + api.swarming_retry.collect_data(
+                [
+                    api.swarming.task_result(
+                        id="500", name="Shard1", outputs=outputs, failure=True
+                    )
+                ],
+                iteration=0,
+            )
+            # Shard1 is retried and it fails a second time.  It is not
+            # retried again because it has reached its limit of
+            # max_attempts=2.
+            + api.swarming_retry.trigger_data("Shard1", "501", attempt=1, iteration=1)
+            + api.swarming_retry.collect_data(
+                [
+                    api.swarming.task_result(
+                        id="501", name="Shard1", outputs=outputs, failure=True
+                    )
+                ],
+                iteration=1,
+            )
+            # Shard2 fails.  It is not retried because the other shard
+            # reached its max_attempts limit.  (The Swarming task returns a
+            # success status but there are Fuchsia test failures.)
+            + api.swarming_retry.collect_data(
+                [api.swarming.task_result(id="600", name="Shard2", outputs=outputs)],
+                iteration=2,
+            )
+            + api.testing.test_step_data(
+                shard_name="Shard2", legacy_qemu=False, failure=True, iteration=2
+            )
+        )
+
+    yield test_stopping_after_max_attempts()
+
     # This is similar to test_step_data(), except it generates expectations
     # for multiple runs of the same shard.
     def test_step_data_perfcompare(task_id_base):

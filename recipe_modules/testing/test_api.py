@@ -6,8 +6,10 @@ from recipe_engine import recipe_test_api
 
 
 class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
-    def task_request_jsonish(self, legacy_qemu):
+    def task_request_jsonish(self, legacy_qemu, name="QEMU"):
         ret = self.m.swarming.example_task_request_jsonish()
+        assert "name" in ret
+        ret["name"] = name
         ret["tags"] = ["uses_legacy_qemu:%s" % str(legacy_qemu).lower()]
         return ret
 
