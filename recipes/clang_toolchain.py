@@ -542,6 +542,9 @@ def RunSteps(api, repository, revision, platform):
                     ]
                     + ["-DLLVM_ENABLE_LTO=OFF"]
                 )
+        elif api.platform.name == "win":
+            if not prod:
+                options.extend(["-DLLVM_ENABLE_LTO=OFF"])
 
         # STAGE2_ prefixed flags are passed to the second stage by the first stage build.
         if ci:
