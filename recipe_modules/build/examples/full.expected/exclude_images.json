@@ -1355,7 +1355,8 @@
       "GOMA_DUMP_STATS_FILE": "[START_DIR]/prebuilt/third_party/goma/linux-x64/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_PING_TIMEOUT_SEC": "100",
-      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog"
+      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "infra_step": true,
     "name": "build.ninja.pre_goma.start_goma",
@@ -1381,6 +1382,9 @@
       "legacy-host_tests",
       "manifest-$cpu"
     ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "name": "build.ninja.zircon",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -1403,6 +1407,9 @@
       "80",
       "gen/prebuilt_binary_manifest.json"
     ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "name": "build.ninja.fuchsia",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -1429,7 +1436,8 @@
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
       "GOMA_DUMP_STATS_FILE": "[START_DIR]/prebuilt/third_party/goma/linux-x64/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
-      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog"
+      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "build.ninja.post_goma.goma_jsonstatus",
     "~followup_annotations": [
@@ -1460,7 +1468,8 @@
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
       "GOMA_DUMP_STATS_FILE": "[START_DIR]/prebuilt/third_party/goma/linux-x64/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
-      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog"
+      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "build.ninja.post_goma.goma_stats",
     "~followup_annotations": [
@@ -1480,7 +1489,8 @@
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
       "GOMA_DUMP_STATS_FILE": "[START_DIR]/prebuilt/third_party/goma/linux-x64/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
-      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog"
+      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "build.ninja.post_goma.stop_goma",
     "~followup_annotations": [
@@ -1498,6 +1508,9 @@
       "[CLEANUP]/compiler_proxy.WARNING",
       "/path/to/tmp/"
     ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "infra_step": true,
     "name": "build.ninja.post_goma.read goma_client warning log",
     "~followup_annotations": [
@@ -1517,6 +1530,9 @@
       "[START_DIR]/prebuilt/third_party/goma/linux-x64/goma_stats.json",
       "/path/to/tmp/"
     ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "infra_step": true,
     "name": "build.ninja.post_goma.read goma_stats.json",
     "~followup_annotations": [
@@ -1536,6 +1552,9 @@
       "{\"build_info\": {\"build_id\": 8945511751514863184, \"builder\": \"builder\", \"time_stamp\": \"2012-05-14 12:53:21.500000\", \"time_stamp_int\": 1337000003000}}",
       "[START_DIR]/prebuilt/third_party/goma/linux-x64/goma_stats.json"
     ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "infra_step": true,
     "name": "build.ninja.post_goma.write goma_stats.json",
     "~followup_annotations": [
@@ -1573,6 +1592,9 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "infra_step": true,
     "name": "build.ninja.post_goma.ensure bqupload.ensure_installed",
     "~followup_annotations": [
@@ -1596,6 +1618,9 @@
       "fuchsia-infra.artifacts.builds_beta_goma",
       "[START_DIR]/prebuilt/third_party/goma/linux-x64/goma_stats.json"
     ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "name": "build.ninja.post_goma.upload goma_stats_to BQ: fuchsia-infra/artifacts/builds_beta_goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -3043,7 +3068,8 @@
       "GOMA_DUMP_STATS_FILE": "[START_DIR]/prebuilt/third_party/goma/linux-x64/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_PING_TIMEOUT_SEC": "100",
-      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog"
+      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "infra_step": true,
     "name": "ninja.pre_goma.start_goma",
@@ -3070,6 +3096,9 @@
       "legacy-host_tests",
       "manifest-$cpu"
     ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "name": "ninja.zircon",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -3092,6 +3121,9 @@
       "80",
       "//generated_fidl.json"
     ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "name": "ninja.fuchsia",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -3118,7 +3150,8 @@
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
       "GOMA_DUMP_STATS_FILE": "[START_DIR]/prebuilt/third_party/goma/linux-x64/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
-      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog"
+      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "ninja.post_goma.goma_jsonstatus",
     "~followup_annotations": [
@@ -3149,7 +3182,8 @@
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
       "GOMA_DUMP_STATS_FILE": "[START_DIR]/prebuilt/third_party/goma/linux-x64/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
-      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog"
+      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "ninja.post_goma.goma_stats",
     "~followup_annotations": [
@@ -3169,7 +3203,8 @@
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
       "GOMA_DUMP_STATS_FILE": "[START_DIR]/prebuilt/third_party/goma/linux-x64/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
-      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog"
+      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "ninja.post_goma.stop_goma",
     "~followup_annotations": [
@@ -3187,6 +3222,9 @@
       "[CLEANUP]/compiler_proxy.WARNING",
       "/path/to/tmp/"
     ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "infra_step": true,
     "name": "ninja.post_goma.read goma_client warning log",
     "~followup_annotations": [
@@ -3206,6 +3244,9 @@
       "[START_DIR]/prebuilt/third_party/goma/linux-x64/goma_stats.json",
       "/path/to/tmp/"
     ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "infra_step": true,
     "name": "ninja.post_goma.read goma_stats.json",
     "~followup_annotations": [
@@ -3225,6 +3266,9 @@
       "{\"build_info\": {\"build_id\": 8945511751514863184, \"builder\": \"builder\", \"time_stamp\": \"2012-05-14 12:53:24.500000\", \"time_stamp_int\": 1337000006000}}",
       "[START_DIR]/prebuilt/third_party/goma/linux-x64/goma_stats.json"
     ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "infra_step": true,
     "name": "ninja.post_goma.write goma_stats.json",
     "~followup_annotations": [
@@ -3248,6 +3292,9 @@
       "fuchsia-infra.artifacts.builds_beta_goma",
       "[START_DIR]/prebuilt/third_party/goma/linux-x64/goma_stats.json"
     ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "name": "ninja.post_goma.upload goma_stats_to BQ: fuchsia-infra/artifacts/builds_beta_goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"

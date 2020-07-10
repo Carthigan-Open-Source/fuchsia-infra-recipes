@@ -188,6 +188,8 @@ class GomaApi(recipe_api.RecipeApi):
         env = env or {}
 
         with self.m.step.nest("pre_goma") as nested_result:
+            if "GOMA_TMP_DIR" not in env:
+                self._goma_ctl_env["GOMA_TMP_DIR"] = self.m.path["cleanup"].join("goma")
             if "GLOG_log_dir" not in env:
                 self._goma_log_dir = self.m.path["cleanup"]
                 self._goma_ctl_env["GLOG_log_dir"] = self._goma_log_dir
@@ -292,7 +294,16 @@ class GomaApi(recipe_api.RecipeApi):
         """
         env = env or {}
         self.start(env)
-        try:
-            yield
-        finally:
-            self.stop()
+        # Some environment needs to be set for both compiler_proxy and gomacc.
+        # Push those variables used by both into context so the build can use
+        # them.
+        gomacc_env_vars = ["GOMA_TMP_DIR"]
+        gomacc_env = {
+            k: v for (k, v) in self._goma_ctl_env.items() if k in gomacc_env_vars
+        }
+
+        with self.m.context(env=gomacc_env):
+            try:
+                yield
+            finally:
+                self.stop()

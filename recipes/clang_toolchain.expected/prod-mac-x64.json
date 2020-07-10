@@ -469,7 +469,8 @@
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
       "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
-      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog"
+      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "infra_step": true,
     "name": "pre_goma.start_goma",
@@ -484,6 +485,9 @@
       "macosx",
       "--show-sdk-path"
     ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "name": "xcrun",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@raw_io.output[sdk-path]@/some/xcode/path@@@",
@@ -506,6 +510,9 @@
       "0777",
       "[CLEANUP]/clang_tmp_1/zlib_install"
     ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "infra_step": true,
     "name": "zlib.create zlib_install_dir",
     "~followup_annotations": [
@@ -524,6 +531,9 @@
       "0777",
       "[START_DIR]/zlib/src"
     ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "infra_step": true,
     "name": "zlib.makedirs",
     "~followup_annotations": [
@@ -538,7 +548,8 @@
     "cwd": "[START_DIR]/zlib/src",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
+      "GIT_HTTP_LOW_SPEED_TIME": "60",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "zlib.git init",
     "~followup_annotations": [
@@ -556,7 +567,8 @@
     "cwd": "[START_DIR]/zlib/src",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
+      "GIT_HTTP_LOW_SPEED_TIME": "60",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "zlib.git remote",
     "~followup_annotations": [
@@ -583,6 +595,9 @@
       "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib"
     ],
     "cwd": "[START_DIR]/zlib/src",
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "infra_step": true,
     "name": "zlib.cache.makedirs",
     "~followup_annotations": [
@@ -598,7 +613,8 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
+      "GIT_HTTP_LOW_SPEED_TIME": "60",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "zlib.cache.git init",
     "~followup_annotations": [
@@ -615,7 +631,8 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
+      "GIT_HTTP_LOW_SPEED_TIME": "60",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "zlib.cache.remote set-url",
     "~followup_annotations": [
@@ -634,7 +651,8 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
+      "GIT_HTTP_LOW_SPEED_TIME": "60",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "zlib.cache.git config",
     "~followup_annotations": [
@@ -652,7 +670,8 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
+      "GIT_HTTP_LOW_SPEED_TIME": "60",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "zlib.cache.git fetch",
     "~followup_annotations": [
@@ -672,6 +691,9 @@
       "[START_DIR]/zlib/src/.git/objects/info"
     ],
     "cwd": "[START_DIR]/zlib/src",
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "infra_step": true,
     "name": "zlib.cache.makedirs object/info",
     "~followup_annotations": [
@@ -690,6 +712,9 @@
       "[START_DIR]/zlib/src/.git/objects/info/alternates"
     ],
     "cwd": "[START_DIR]/zlib/src",
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "infra_step": true,
     "name": "zlib.cache.alternates",
     "~followup_annotations": [
@@ -709,7 +734,8 @@
     "cwd": "[START_DIR]/zlib/src",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
+      "GIT_HTTP_LOW_SPEED_TIME": "60",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "zlib.git fetch",
     "~followup_annotations": [
@@ -726,7 +752,8 @@
     "cwd": "[START_DIR]/zlib/src",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
+      "GIT_HTTP_LOW_SPEED_TIME": "60",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "zlib.git checkout",
     "~followup_annotations": [
@@ -742,7 +769,8 @@
     "cwd": "[START_DIR]/zlib/src",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
+      "GIT_HTTP_LOW_SPEED_TIME": "60",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "zlib.git rev-parse",
     "~followup_annotations": [
@@ -760,7 +788,8 @@
     "cwd": "[START_DIR]/zlib/src",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
+      "GIT_HTTP_LOW_SPEED_TIME": "60",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "zlib.git clean",
     "~followup_annotations": [
@@ -783,7 +812,8 @@
     "cwd": "[START_DIR]/zlib/src",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
+      "GIT_HTTP_LOW_SPEED_TIME": "60",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "zlib.submodule.git submodule sync",
     "~followup_annotations": [
@@ -800,7 +830,8 @@
     "cwd": "[START_DIR]/zlib/src",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
+      "GIT_HTTP_LOW_SPEED_TIME": "60",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "zlib.submodule.git submodule update",
     "~followup_annotations": [
@@ -819,6 +850,9 @@
       "0777",
       "[START_DIR]/zlib/obj"
     ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "infra_step": true,
     "name": "zlib.make objdir",
     "~followup_annotations": [
@@ -836,6 +870,7 @@
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC": "[CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang",
       "CFLAGS": "-O3 -fPIC --target=x86_64-apple-darwin --sysroot=/some/xcode/path",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib"
     },
@@ -854,6 +889,7 @@
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC": "[CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang",
       "CFLAGS": "-O3 -fPIC --target=x86_64-apple-darwin --sysroot=/some/xcode/path",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib"
     },
@@ -873,6 +909,7 @@
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC": "[CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang",
       "CFLAGS": "-O3 -fPIC --target=x86_64-apple-darwin --sysroot=/some/xcode/path",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib"
     },
@@ -897,6 +934,9 @@
       "0777",
       "[CLEANUP]/clang_tmp_1/libxml2_install"
     ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "infra_step": true,
     "name": "libxml2.create libxml2_install_dir",
     "~followup_annotations": [
@@ -915,6 +955,9 @@
       "0777",
       "[START_DIR]/libxml2/src"
     ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "infra_step": true,
     "name": "libxml2.makedirs",
     "~followup_annotations": [
@@ -929,7 +972,8 @@
     "cwd": "[START_DIR]/libxml2/src",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
+      "GIT_HTTP_LOW_SPEED_TIME": "60",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "libxml2.git init",
     "~followup_annotations": [
@@ -947,7 +991,8 @@
     "cwd": "[START_DIR]/libxml2/src",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
+      "GIT_HTTP_LOW_SPEED_TIME": "60",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "libxml2.git remote",
     "~followup_annotations": [
@@ -974,6 +1019,9 @@
       "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2"
     ],
     "cwd": "[START_DIR]/libxml2/src",
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "infra_step": true,
     "name": "libxml2.cache.makedirs",
     "~followup_annotations": [
@@ -989,7 +1037,8 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
+      "GIT_HTTP_LOW_SPEED_TIME": "60",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "libxml2.cache.git init",
     "~followup_annotations": [
@@ -1006,7 +1055,8 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
+      "GIT_HTTP_LOW_SPEED_TIME": "60",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "libxml2.cache.remote set-url",
     "~followup_annotations": [
@@ -1025,7 +1075,8 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
+      "GIT_HTTP_LOW_SPEED_TIME": "60",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "libxml2.cache.git config",
     "~followup_annotations": [
@@ -1043,7 +1094,8 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
+      "GIT_HTTP_LOW_SPEED_TIME": "60",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "libxml2.cache.git fetch",
     "~followup_annotations": [
@@ -1063,6 +1115,9 @@
       "[START_DIR]/libxml2/src/.git/objects/info"
     ],
     "cwd": "[START_DIR]/libxml2/src",
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "infra_step": true,
     "name": "libxml2.cache.makedirs object/info",
     "~followup_annotations": [
@@ -1081,6 +1136,9 @@
       "[START_DIR]/libxml2/src/.git/objects/info/alternates"
     ],
     "cwd": "[START_DIR]/libxml2/src",
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "infra_step": true,
     "name": "libxml2.cache.alternates",
     "~followup_annotations": [
@@ -1100,7 +1158,8 @@
     "cwd": "[START_DIR]/libxml2/src",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
+      "GIT_HTTP_LOW_SPEED_TIME": "60",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "libxml2.git fetch",
     "~followup_annotations": [
@@ -1117,7 +1176,8 @@
     "cwd": "[START_DIR]/libxml2/src",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
+      "GIT_HTTP_LOW_SPEED_TIME": "60",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "libxml2.git checkout",
     "~followup_annotations": [
@@ -1133,7 +1193,8 @@
     "cwd": "[START_DIR]/libxml2/src",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
+      "GIT_HTTP_LOW_SPEED_TIME": "60",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "libxml2.git rev-parse",
     "~followup_annotations": [
@@ -1151,7 +1212,8 @@
     "cwd": "[START_DIR]/libxml2/src",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
+      "GIT_HTTP_LOW_SPEED_TIME": "60",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "libxml2.git clean",
     "~followup_annotations": [
@@ -1174,7 +1236,8 @@
     "cwd": "[START_DIR]/libxml2/src",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
+      "GIT_HTTP_LOW_SPEED_TIME": "60",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "libxml2.submodule.git submodule sync",
     "~followup_annotations": [
@@ -1191,7 +1254,8 @@
     "cwd": "[START_DIR]/libxml2/src",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
+      "GIT_HTTP_LOW_SPEED_TIME": "60",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "libxml2.submodule.git submodule update",
     "~followup_annotations": [
@@ -1205,6 +1269,9 @@
       "-f"
     ],
     "cwd": "[START_DIR]/libxml2/src",
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "name": "libxml2.autoconf",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -1222,6 +1289,9 @@
       "0777",
       "[START_DIR]/libxml2/obj"
     ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "infra_step": true,
     "name": "libxml2.make objdir",
     "~followup_annotations": [
@@ -1247,6 +1317,9 @@
       "CFLAGS=-O3 -fPIC --target=x86_64-apple-darwin --sysroot=/some/xcode/path"
     ],
     "cwd": "[START_DIR]/libxml2/obj",
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "name": "libxml2.configure",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -1258,6 +1331,9 @@
       "-j80"
     ],
     "cwd": "[START_DIR]/libxml2/obj",
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "name": "libxml2.build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -1270,6 +1346,9 @@
       "DESTDIR=[CLEANUP]/clang_tmp_1/libxml2_install"
     ],
     "cwd": "[START_DIR]/libxml2/obj",
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "name": "libxml2.install",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -1286,6 +1365,9 @@
       "{\n  \"directories\": {\n    \"[START_DIR]/cipd/linux-i386\": {\n      \"cipd_package\": {\n        \"fuchsia/sysroot/linux-386\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      }, \n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    }, \n    \"[START_DIR]/cipd/sdk\": {\n      \"cipd_package\": {\n        \"fuchsia/sdk/core/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      }, \n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    }, \n    \"[START_DIR]/libxml2/src\": {\n      \"git_checkout\": {\n        \"fetch_ref\": \"refs/tags/v2.9.10\", \n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/libxml2\", \n        \"revision\": \"deadbeef\"\n      }\n    }, \n    \"[START_DIR]/cipd/linux-amd64\": {\n      \"cipd_package\": {\n        \"fuchsia/sysroot/linux-amd64\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      }, \n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    }, \n    \"[START_DIR]/zlib/src\": {\n      \"git_checkout\": {\n        \"fetch_ref\": \"refs/tags/v1.2.11\", \n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/zlib\", \n        \"revision\": \"deadbeef\"\n      }\n    }, \n    \"[START_DIR]/llvm-project\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/llvm-project\", \n        \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\n      }\n    }, \n    \"[START_DIR]/cipd/linux-armhf\": {\n      \"cipd_package\": {\n        \"fuchsia/sysroot/linux-armv6l\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      }, \n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    }, \n    \"[START_DIR]/cipd\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/clang/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-goma------------\"\n        }, \n        \"infra/3pp/tools/cmake/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-version:3.13.5--\"\n        }, \n        \"infra/3pp/tools/ninja/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-version:1.9.0---\"\n        }\n      }, \n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    }, \n    \"[START_DIR]/cipd/linux-arm64\": {\n      \"cipd_package\": {\n        \"fuchsia/sysroot/linux-arm64\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      }, \n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    }\n  }\n}",
       "[CLEANUP]/clang_tmp_1/llvm_install/source_manifest.json"
     ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "infra_step": true,
     "name": "source manifest",
     "~followup_annotations": [
@@ -1382,6 +1464,9 @@
       "0777",
       "[CLEANUP]/clang_tmp_1/llvm_build"
     ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "infra_step": true,
     "name": "create llvm build dir"
   },
@@ -1420,6 +1505,9 @@
       "[START_DIR]/llvm-project/llvm"
     ],
     "cwd": "[CLEANUP]/clang_tmp_1/llvm_build",
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "name": "clang.configure",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -1432,6 +1520,9 @@
       "stage2-distribution"
     ],
     "cwd": "[CLEANUP]/clang_tmp_1/llvm_build",
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "name": "clang.build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -1446,6 +1537,9 @@
       "stage2-check-lld"
     ],
     "cwd": "[CLEANUP]/clang_tmp_1/llvm_build",
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "name": "clang.test",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -1458,7 +1552,8 @@
     ],
     "cwd": "[CLEANUP]/clang_tmp_1/llvm_build",
     "env": {
-      "DESTDIR": "[CLEANUP]/clang_tmp_1/llvm_install"
+      "DESTDIR": "[CLEANUP]/clang_tmp_1/llvm_install",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "clang.install",
     "~followup_annotations": [
@@ -1483,7 +1578,8 @@
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
       "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
-      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog"
+      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "post_goma.goma_jsonstatus",
     "~followup_annotations": [
@@ -1514,7 +1610,8 @@
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
       "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
-      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog"
+      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "post_goma.goma_stats",
     "~followup_annotations": [
@@ -1534,7 +1631,8 @@
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
       "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
-      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog"
+      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "post_goma.stop_goma",
     "~followup_annotations": [
@@ -1552,6 +1650,9 @@
       "[CLEANUP]/compiler_proxy.WARNING",
       "/path/to/tmp/"
     ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "infra_step": true,
     "name": "post_goma.read goma_client warning log",
     "~followup_annotations": [
@@ -1571,6 +1672,9 @@
       "[CACHE]/goma/client/goma_stats.json",
       "/path/to/tmp/"
     ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "infra_step": true,
     "name": "post_goma.read goma_stats.json",
     "~followup_annotations": [
@@ -1590,6 +1694,9 @@
       "{\"build_info\": {\"build_id\": 8945511751514863184, \"builder\": \"builder\", \"time_stamp\": \"2012-05-14 12:53:21.500000\", \"time_stamp_int\": 1337000003000}}",
       "[CACHE]/goma/client/goma_stats.json"
     ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "infra_step": true,
     "name": "post_goma.write goma_stats.json",
     "~followup_annotations": [
@@ -1627,6 +1734,9 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "infra_step": true,
     "name": "post_goma.ensure bqupload.ensure_installed",
     "~followup_annotations": [
@@ -1650,6 +1760,9 @@
       "fuchsia-infra.artifacts.builds_beta_goma",
       "[CACHE]/goma/client/goma_stats.json"
     ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "name": "post_goma.upload goma_stats_to BQ: fuchsia-infra/artifacts/builds_beta_goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

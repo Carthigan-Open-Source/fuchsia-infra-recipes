@@ -818,7 +818,8 @@
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
       "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
-      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog"
+      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "infra_step": true,
     "name": "pre_goma.start_goma",
@@ -842,6 +843,9 @@
       "0777",
       "[CLEANUP]/gcc_tmp_1/binutils_aarch64_build_dir"
     ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "infra_step": true,
     "name": "aarch64 binutils.create build dir",
     "~followup_annotations": [
@@ -869,6 +873,9 @@
       "--with-included-gettext"
     ],
     "cwd": "[CLEANUP]/gcc_tmp_1/binutils_aarch64_build_dir",
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "name": "aarch64 binutils.configure",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -885,6 +892,9 @@
       "all-gold"
     ],
     "cwd": "[CLEANUP]/gcc_tmp_1/binutils_aarch64_build_dir",
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "name": "aarch64 binutils.build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -902,6 +912,9 @@
       "check-gold"
     ],
     "cwd": "[CLEANUP]/gcc_tmp_1/binutils_aarch64_build_dir",
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "name": "aarch64 binutils.test",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -919,6 +932,9 @@
       "install-strip-gold"
     ],
     "cwd": "[CLEANUP]/gcc_tmp_1/binutils_aarch64_build_dir",
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "name": "aarch64 binutils.install",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -940,6 +956,9 @@
       "0777",
       "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir"
     ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "infra_step": true,
     "name": "aarch64 gcc.create build dir",
     "~followup_annotations": [
@@ -970,6 +989,9 @@
       "CFLAGS_FOR_TARGET=-g -O2 -ffixed-x18"
     ],
     "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "env_prefixes": {
       "PATH": [
         "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
@@ -987,6 +1009,9 @@
       "make -j80 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include' all-gcc all-target-libgcc 2>&1"
     ],
     "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "env_prefixes": {
       "PATH": [
         "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
@@ -1005,6 +1030,9 @@
       "make -j8 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include' check-gcc 2>&1"
     ],
     "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "env_prefixes": {
       "PATH": [
         "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
@@ -1027,6 +1055,9 @@
       "/path/to/tmp/"
     ],
     "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "env_prefixes": {
       "PATH": [
         "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
@@ -1051,6 +1082,9 @@
       "/path/to/tmp/"
     ],
     "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "env_prefixes": {
       "PATH": [
         "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
@@ -1079,6 +1113,9 @@
       "make -j1 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include' 'DESTDIR=[CLEANUP]/gcc_tmp_1/gcc-linux' install-strip-gcc install-strip-target-libgcc 2>&1"
     ],
     "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "env_prefixes": {
       "PATH": [
         "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
@@ -1108,6 +1145,9 @@
       "0777",
       "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir"
     ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "infra_step": true,
     "name": "x86_64 binutils.create build dir",
     "~followup_annotations": [
@@ -1135,6 +1175,9 @@
       "--with-included-gettext"
     ],
     "cwd": "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir",
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "name": "x86_64 binutils.configure",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -1151,6 +1194,9 @@
       "all-gold"
     ],
     "cwd": "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir",
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "name": "x86_64 binutils.build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -1168,6 +1214,9 @@
       "check-gold"
     ],
     "cwd": "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir",
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "name": "x86_64 binutils.test",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -1186,6 +1235,9 @@
       "/path/to/tmp/"
     ],
     "cwd": "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir",
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "infra_step": true,
     "name": "x86_64 binutils.gas/testsuite/gas.log",
     "~followup_annotations": [
@@ -1205,6 +1257,9 @@
       "/path/to/tmp/"
     ],
     "cwd": "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir",
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "infra_step": true,
     "name": "x86_64 binutils.binutils/binutils.log",
     "~followup_annotations": [
@@ -1224,6 +1279,9 @@
       "/path/to/tmp/"
     ],
     "cwd": "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir",
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "infra_step": true,
     "name": "x86_64 binutils.ld/ld.log",
     "~followup_annotations": [
@@ -1243,6 +1301,9 @@
       "/path/to/tmp/"
     ],
     "cwd": "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir",
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "infra_step": true,
     "name": "x86_64 binutils.gold/testsuite/test-suite.log",
     "~followup_annotations": [
@@ -1276,7 +1337,8 @@
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
       "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
-      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog"
+      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "post_goma.goma_jsonstatus",
     "~followup_annotations": [
@@ -1307,7 +1369,8 @@
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
       "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
-      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog"
+      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "post_goma.goma_stats",
     "~followup_annotations": [
@@ -1327,7 +1390,8 @@
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
       "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
-      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog"
+      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "post_goma.stop_goma",
     "~followup_annotations": [
@@ -1345,6 +1409,9 @@
       "[CLEANUP]/compiler_proxy.WARNING",
       "/path/to/tmp/"
     ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "infra_step": true,
     "name": "post_goma.read goma_client warning log",
     "~followup_annotations": [
@@ -1364,6 +1431,9 @@
       "[CACHE]/goma/client/goma_stats.json",
       "/path/to/tmp/"
     ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "infra_step": true,
     "name": "post_goma.read goma_stats.json",
     "~followup_annotations": [
@@ -1383,6 +1453,9 @@
       "{\"build_info\": {\"build_id\": 8945511751514863184, \"builder\": \"builder\", \"time_stamp\": \"2012-05-14 12:53:21.500000\", \"time_stamp_int\": 1337000003000}}",
       "[CACHE]/goma/client/goma_stats.json"
     ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "infra_step": true,
     "name": "post_goma.write goma_stats.json",
     "~followup_annotations": [
@@ -1420,6 +1493,9 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "infra_step": true,
     "name": "post_goma.ensure bqupload.ensure_installed",
     "~followup_annotations": [
@@ -1443,6 +1519,9 @@
       "fuchsia-infra.artifacts.builds_beta_goma",
       "[CACHE]/goma/client/goma_stats.json"
     ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "name": "post_goma.upload goma_stats_to BQ: fuchsia-infra/artifacts/builds_beta_goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

@@ -96,7 +96,8 @@
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
       "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
-      "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache"
+      "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "infra_step": true,
     "name": "pre_goma.start_goma",
@@ -109,6 +110,9 @@
       "echo",
       "80"
     ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "name": "echo goma jobs"
   },
   {
@@ -116,6 +120,9 @@
       "echo",
       "80"
     ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "name": "echo goma jobs second"
   },
   {
@@ -135,7 +142,8 @@
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
       "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
-      "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache"
+      "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "post_goma.goma_jsonstatus",
     "~followup_annotations": [
@@ -165,7 +173,8 @@
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
       "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
-      "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache"
+      "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "post_goma.goma_stats",
     "~followup_annotations": [
@@ -184,7 +193,8 @@
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
       "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
-      "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache"
+      "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "post_goma.stop_goma",
     "~followup_annotations": [
@@ -202,6 +212,9 @@
       "[CLEANUP]/compiler_proxy.WARNING",
       "/path/to/tmp/"
     ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "infra_step": true,
     "name": "post_goma.read goma_client warning log",
     "~followup_annotations": [
@@ -221,6 +234,9 @@
       "[CACHE]/goma/client/goma_stats.json",
       "/path/to/tmp/"
     ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
     "infra_step": true,
     "name": "post_goma.read goma_stats.json",
     "~followup_annotations": [
