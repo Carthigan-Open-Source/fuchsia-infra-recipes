@@ -1,1 +1,2 @@
-# Intentionally empty
+# No top-level owners intentionally.
+per-file CRITICAL_OWNERS = file://CRITICAL_OWNERS
