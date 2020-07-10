@@ -1,5 +1,18 @@
 [
   {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "rmtree",
+      "[CACHE]/led-checkout-dir"
+    ],
+    "infra_step": true,
+    "name": "rm checkout directory"
+  },
+  {
     "cmd": [],
     "name": "checkout"
   },
@@ -69,7 +82,7 @@
       "-rewrite-sso-to-https=true",
       "-cache",
       "[CACHE]/git",
-      "[START_DIR]/fuchsia"
+      "[CACHE]/led-checkout-dir"
     ],
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
@@ -94,7 +107,7 @@
       "manifest/minimal",
       "https://fuchsia.googlesource.com/integration"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/led-checkout-dir",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -116,7 +129,7 @@
       "fuchsia",
       "https://fuchsia.googlesource.com/fuchsia"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/led-checkout-dir",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -137,7 +150,7 @@
       "-attempts=3",
       "-run-hooks=false"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/led-checkout-dir",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -157,7 +170,7 @@
       "-j=16",
       "-attempts=3"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/led-checkout-dir",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -176,7 +189,7 @@
       "-j=16",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/led-checkout-dir",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -206,7 +219,7 @@
       "-j=16",
       "[CLEANUP]/jiri.snapshot"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/led-checkout-dir",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -228,7 +241,7 @@
       "[CLEANUP]/jiri.snapshot",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/led-checkout-dir",
     "infra_step": true,
     "name": "checkout.read snapshot",
     "~followup_annotations": [
@@ -242,13 +255,13 @@
   },
   {
     "cmd": [
-      "[START_DIR]/fuchsia/prebuilt/third_party/gn/linux-x64/gn",
+      "[CACHE]/led-checkout-dir/prebuilt/third_party/gn/linux-x64/gn",
       "gen",
-      "[START_DIR]/fuchsia/out/not-default",
+      "[CACHE]/led-checkout-dir/out/not-default",
       "--check=system",
-      "--args=base_package_labels=[\"//bundles/buildbot:core\"] goma_dir=\"[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64\" is_debug=true target_cpu=\"x64\" test_durations_file=\"integration/infra/test_durations/builder.json\" use_goma=true"
+      "--args=base_package_labels=[\"//bundles/buildbot:core\"] goma_dir=\"[CACHE]/led-checkout-dir/prebuilt/third_party/goma/linux-x64\" is_debug=true target_cpu=\"x64\" test_durations_file=\"integration/infra/test_durations/builder.json\" use_goma=true"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/led-checkout-dir",
     "name": "build.gn gen",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -259,10 +272,10 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/fuchsia/out/not-default/zircon.json",
+      "[CACHE]/led-checkout-dir/out/not-default/zircon.json",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/led-checkout-dir",
     "name": "build.read zircon ninja instructions",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -281,7 +294,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/fuchsia/out/not-default/images.json",
+      "[CACHE]/led-checkout-dir/out/not-default/images.json",
       "/path/to/tmp/json"
     ],
     "name": "build.read image manifest",
@@ -373,7 +386,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/fuchsia/out/not-default/archives.json",
+      "[CACHE]/led-checkout-dir/out/not-default/archives.json",
       "/path/to/tmp/json"
     ],
     "name": "build.read archive manifest",
@@ -394,7 +407,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/fuchsia/out/not-default/tool_paths.json",
+      "[CACHE]/led-checkout-dir/out/not-default/tool_paths.json",
       "/path/to/tmp/json"
     ],
     "name": "build.read tool_paths manifest",
@@ -1642,7 +1655,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/fuchsia/out/not-default/prebuilt_binaries.json",
+      "[CACHE]/led-checkout-dir/out/not-default/prebuilt_binaries.json",
       "/path/to/tmp/json"
     ],
     "name": "build.read prebuilt binary manifest",
@@ -1675,14 +1688,14 @@
     "cmd": [
       "python",
       "-u",
-      "[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64/goma_ctl.py",
+      "[CACHE]/led-checkout-dir/prebuilt/third_party/goma/linux-x64/goma_ctl.py",
       "restart"
     ],
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64/goma_stats.json",
+      "GOMA_DUMP_STATS_FILE": "[CACHE]/led-checkout-dir/prebuilt/third_party/goma/linux-x64/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_PING_TIMEOUT_SEC": "100",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog"
@@ -1703,9 +1716,9 @@
       "--failure_output",
       "/path/to/tmp/",
       "--",
-      "[START_DIR]/fuchsia/prebuilt/third_party/ninja/linux_x64/ninja",
+      "[CACHE]/led-checkout-dir/prebuilt/third_party/ninja/linux_x64/ninja",
       "-C",
-      "[START_DIR]/fuchsia/out/default.zircon",
+      "[CACHE]/led-checkout-dir/out/default.zircon",
       "-j",
       "80",
       "legacy-host_tests",
@@ -1726,9 +1739,9 @@
       "--failure_output",
       "/path/to/tmp/",
       "--",
-      "[START_DIR]/fuchsia/prebuilt/third_party/ninja/linux_x64/ninja",
+      "[CACHE]/led-checkout-dir/prebuilt/third_party/ninja/linux_x64/ninja",
       "-C",
-      "[START_DIR]/fuchsia/out/not-default",
+      "[CACHE]/led-checkout-dir/out/not-default",
       "-j",
       "80",
       "build/images:record_filesystem_sizes",
@@ -1759,15 +1772,15 @@
     "cmd": [
       "python",
       "-u",
-      "[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64/goma_ctl.py",
+      "[CACHE]/led-checkout-dir/prebuilt/third_party/goma/linux-x64/goma_ctl.py",
       "jsonstatus",
-      "[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64/jsonstatus"
+      "[CACHE]/led-checkout-dir/prebuilt/third_party/goma/linux-x64/jsonstatus"
     ],
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64/goma_stats.json",
+      "GOMA_DUMP_STATS_FILE": "[CACHE]/led-checkout-dir/prebuilt/third_party/goma/linux-x64/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog"
     },
@@ -1791,14 +1804,14 @@
     "cmd": [
       "python",
       "-u",
-      "[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64/goma_ctl.py",
+      "[CACHE]/led-checkout-dir/prebuilt/third_party/goma/linux-x64/goma_ctl.py",
       "stat"
     ],
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64/goma_stats.json",
+      "GOMA_DUMP_STATS_FILE": "[CACHE]/led-checkout-dir/prebuilt/third_party/goma/linux-x64/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog"
     },
@@ -1811,14 +1824,14 @@
     "cmd": [
       "python",
       "-u",
-      "[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64/goma_ctl.py",
+      "[CACHE]/led-checkout-dir/prebuilt/third_party/goma/linux-x64/goma_ctl.py",
       "stop"
     ],
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64/goma_stats.json",
+      "GOMA_DUMP_STATS_FILE": "[CACHE]/led-checkout-dir/prebuilt/third_party/goma/linux-x64/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog"
     },
@@ -1854,7 +1867,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64/goma_stats.json",
+      "[CACHE]/led-checkout-dir/prebuilt/third_party/goma/linux-x64/goma_stats.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -1874,7 +1887,7 @@
       "/path/to/tmp/json",
       "copy",
       "{\"build_info\": {\"build_id\": 8945511751514863184, \"builder\": \"builder\", \"time_stamp\": \"2012-05-14 12:53:23\", \"time_stamp_int\": 1337000004500}}",
-      "[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64/goma_stats.json"
+      "[CACHE]/led-checkout-dir/prebuilt/third_party/goma/linux-x64/goma_stats.json"
     ],
     "infra_step": true,
     "name": "build.ninja.post_goma.write goma_stats.json",
@@ -1934,7 +1947,7 @@
     "cmd": [
       "[START_DIR]/cipd/bqupload/bqupload",
       "fuchsia-infra.artifacts.builds_beta_goma",
-      "[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64/goma_stats.json"
+      "[CACHE]/led-checkout-dir/prebuilt/third_party/goma/linux-x64/goma_stats.json"
     ],
     "name": "build.ninja.post_goma.upload goma_stats_to BQ: fuchsia-infra/artifacts/builds_beta_goma",
     "~followup_annotations": [
@@ -1966,10 +1979,10 @@
   },
   {
     "cmd": [
-      "[START_DIR]/fuchsia/out/default.zircon/host-linux-x64/zbi",
+      "[CACHE]/led-checkout-dir/out/default.zircon/host-linux-x64/zbi",
       "--output",
-      "[START_DIR]/fuchsia/out/not-default/fuchsia.zbi",
-      "[START_DIR]/fuchsia/out/not-default/fuchsia.zbi",
+      "[CACHE]/led-checkout-dir/out/not-default/fuchsia.zbi",
+      "[CACHE]/led-checkout-dir/out/not-default/fuchsia.zbi",
       "--entry",
       "infra/runcmds=[CLEANUP]/runcmds"
     ],
@@ -1977,7 +1990,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/fuchsia/out/default.zircon/host-linux-x64/minfs",
+      "[CACHE]/led-checkout-dir/out/default.zircon/host-linux-x64/minfs",
       "[CLEANUP]/isolate_tmp_1/output.fs@3584M",
       "create"
     ],
@@ -1989,7 +2002,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[START_DIR]/fuchsia/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_1/bootserver_new\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_1/botanist\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/testrunner\": [\"[CLEANUP]/isolate_tmp_1/testrunner\"], \"[START_DIR]/fuchsia/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_1/llvm-symbolizer\"]}"
+      "{\"[CACHE]/led-checkout-dir/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_1/bootserver_new\"], \"[CACHE]/led-checkout-dir/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_1/botanist\"], \"[CACHE]/led-checkout-dir/out/not-default/linux_x64/testrunner\": [\"[CLEANUP]/isolate_tmp_1/testrunner\"], \"[CACHE]/led-checkout-dir/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_1/llvm-symbolizer\"]}"
     ],
     "infra_step": true,
     "name": "create tree of build artifacts"
@@ -2077,7 +2090,7 @@
       "/path/to/tmp/json",
       "fuchsia/third_party/qemu/${platform}"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/led-checkout-dir",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -2097,13 +2110,13 @@
   },
   {
     "cmd": [
-      "[START_DIR]/fuchsia/out/not-default/linux_x64/artifactory",
+      "[CACHE]/led-checkout-dir/out/not-default/linux_x64/artifactory",
       "up",
       "-bucket",
       "fuchsia-infra-artifacts",
       "-uuid",
       "led/user_example.com/abc123",
-      "[START_DIR]/fuchsia/out/not-default"
+      "[CACHE]/led-checkout-dir/out/not-default"
     ],
     "infra_step": true,
     "name": "upload artifacts",
@@ -2302,7 +2315,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/fuchsia/out/not-default/linux_x64/symbolize",
+      "[CACHE]/led-checkout-dir/out/not-default/linux_x64/symbolize",
       "-llvm-symbolizer-restart-interval",
       "2",
       "-level",
@@ -2312,7 +2325,7 @@
       "-symbol-cache",
       "[CACHE]/symbol",
       "-llvm-symbolizer",
-      "[START_DIR]/fuchsia/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
+      "[CACHE]/led-checkout-dir/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.all tests.symbolize infra_and_test_std_and_klog.txt",
@@ -2341,7 +2354,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/fuchsia/out/default.zircon/host-linux-x64/minfs",
+      "[CACHE]/led-checkout-dir/out/default.zircon/host-linux-x64/minfs",
       "[CLEANUP]/swarming_tmp_2/0/output.fs",
       "cp",
       "::",
@@ -2391,7 +2404,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/fuchsia/out/not-default/linux_x64/tefmocheck",
+      "[CACHE]/led-checkout-dir/out/not-default/linux_x64/tefmocheck",
       "-swarming-summary-json",
       "[CLEANUP]/tmp_tmp_3",
       "-swarming-output",
@@ -2582,7 +2595,7 @@
       "-var",
       "builder=builder",
       "--",
-      "[START_DIR]/fuchsia/out/not-default/linux_x64/resultdb",
+      "[CACHE]/led-checkout-dir/out/not-default/linux_x64/resultdb",
       "--summary=[CLEANUP]/swarming_tmp_2/0/summary.json"
     ],
     "name": "upload all tests test results.resultdb",

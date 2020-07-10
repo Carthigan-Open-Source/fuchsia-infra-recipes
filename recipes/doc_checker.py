@@ -24,9 +24,8 @@ PROPERTIES = {
 
 
 def RunSteps(api, remote, manifest):
-    checkout_root = api.path["start_dir"].join("fuchsia")
     checkout = api.checkout.fuchsia_with_options(
-        path=checkout_root,
+        path=api.checkout.default_root_dir,
         build=api.buildbucket.build,
         manifest=manifest,
         remote=remote,

@@ -134,6 +134,24 @@ class CheckoutApi(recipe_api.RecipeApi):
             self._gitiles_commit = common_pb2.GitilesCommit(
                 host=host, project=project, id=revision,
             )
+        self._deleted_led_checkout_dir = False
+
+    @property
+    def default_root_dir(self):
+        # Misusing the cache directory because it's always in the same
+        # directory, but when running under led the start directory is not
+        # always in the same place which causes excessive cache misses because
+        # fuchsia uses absolute paths when building. Since this is the cache and
+        # not a temporary directory, make sure to delete anything already in
+        # this directory before we start.
+        # TODO(fxb/48741) Remove this when Fuchsia build uses relative paths.
+        if self.m.led.launched_by_led:
+            root = self.m.path["cache"].join("led-checkout-dir")
+            self.m.file.rmtree("rm checkout directory", root)
+            self._deleted_led_checkout_dir = True
+            return root
+
+        return self.m.path["start_dir"].join("fuchsia")
 
     @_nest
     def with_options(
@@ -229,11 +247,10 @@ class CheckoutApi(recipe_api.RecipeApi):
             # Override build input gitiles_commit with gitiles_commit from
             # properties.
             build.input.gitiles_commit.CopyFrom(self._gitiles_commit)
-        checkout_root = self.m.path["start_dir"].join("fuchsia")
         assert checkout_spec.manifest
         assert checkout_spec.remote
         checkout = self.fuchsia_with_options(
-            path=checkout_root,
+            path=self.default_root_dir,
             build=build,
             manifest=checkout_spec.manifest,
             remote=checkout_spec.remote,

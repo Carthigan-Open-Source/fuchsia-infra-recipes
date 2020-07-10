@@ -64,6 +64,10 @@ def GenTests(api):
     yield api.checkout.test("default")
 
     yield api.checkout.test(
+        "launched_by_led", properties={"$recipe_engine/led": {"led_run_id": "123"}}
+    )
+
+    yield api.checkout.test(
         "global_integration_tryjob", properties=dict(project="integration",),
     )
 

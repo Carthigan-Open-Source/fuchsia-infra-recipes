@@ -737,6 +737,22 @@
     "name": "checkout"
   },
   {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "rmtree",
+      "[CACHE]/led-checkout-dir"
+    ],
+    "infra_step": true,
+    "name": "checkout.rm checkout directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "checkout.install fuchsia/tools/jiri",
     "~followup_annotations": [
@@ -802,7 +818,7 @@
       "-rewrite-sso-to-https=true",
       "-cache",
       "[CACHE]/git",
-      "[START_DIR]/fuchsia"
+      "[CACHE]/led-checkout-dir"
     ],
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
@@ -827,7 +843,7 @@
       "minimal",
       "https://fuchsia.googlesource.com/manifest"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/led-checkout-dir",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -849,7 +865,7 @@
       "fuchsia",
       "https://fuchsia.googlesource.com/fuchsia"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/led-checkout-dir",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -870,7 +886,7 @@
       "-attempts=3",
       "-run-hooks=false"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/led-checkout-dir",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -890,7 +906,7 @@
       "-j=16",
       "-attempts=3"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/led-checkout-dir",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -909,7 +925,7 @@
       "-j=16",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/led-checkout-dir",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -939,7 +955,7 @@
       "-j=16",
       "[CLEANUP]/jiri.snapshot"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/led-checkout-dir",
     "env": {
       "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
       "GIT_HTTP_LOW_SPEED_TIME": "60"
@@ -961,7 +977,7 @@
       "[CLEANUP]/jiri.snapshot",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/led-checkout-dir",
     "infra_step": true,
     "name": "checkout.read snapshot",
     "~followup_annotations": [
@@ -1442,7 +1458,7 @@
       "--source_dir",
       "[CLEANUP]/test-orchestration-inputs_tmp_2/generated_sources",
       "--dest_dir",
-      "[START_DIR]/fuchsia"
+      "[CACHE]/led-checkout-dir"
     ],
     "name": "copy generated sources to checkout"
   },
@@ -1559,7 +1575,7 @@
       "--source_dir",
       "[CLEANUP]/test-orchestration-inputs_tmp_3/generated_sources",
       "--dest_dir",
-      "[START_DIR]/fuchsia"
+      "[CACHE]/led-checkout-dir"
     ],
     "name": "copy generated sources to checkout (2)"
   },
@@ -1772,9 +1788,9 @@
       "-base",
       "/b/s/w/ir/k/fuchsia",
       "-path-equivalence",
-      "/some/other/checkout/root,[START_DIR]/fuchsia",
+      "/some/other/checkout/root,[CACHE]/led-checkout-dir",
       "-path-equivalence",
-      "/checkout/root,[START_DIR]/fuchsia",
+      "/checkout/root,[CACHE]/led-checkout-dir",
       "-summary",
       "[CLEANUP]/test_results/810/summary.json",
       "-symbolize-dump",
