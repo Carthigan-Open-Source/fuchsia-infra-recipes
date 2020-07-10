@@ -121,7 +121,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/clang_tmp_1/clang-linux"
+      "[CLEANUP]/clang_tmp_1/llvm_install"
     ],
     "infra_step": true,
     "name": "create pkg dir"
@@ -1224,7 +1224,7 @@
       "/path/to/tmp/json",
       "copy",
       "{\n  \"directories\": {\n    \"[START_DIR]/cipd/linux-i386\": {\n      \"cipd_package\": {\n        \"fuchsia/sysroot/linux-386\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      }, \n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    }, \n    \"[START_DIR]/cipd/sdk\": {\n      \"cipd_package\": {\n        \"fuchsia/sdk/core/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      }, \n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    }, \n    \"[START_DIR]/libxml2/src\": {\n      \"git_checkout\": {\n        \"fetch_ref\": \"refs/tags/v2.9.10\", \n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/libxml2\", \n        \"revision\": \"deadbeef\"\n      }\n    }, \n    \"[START_DIR]/cipd/linux-amd64\": {\n      \"cipd_package\": {\n        \"fuchsia/sysroot/linux-amd64\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      }, \n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    }, \n    \"[START_DIR]/zlib/src\": {\n      \"git_checkout\": {\n        \"fetch_ref\": \"refs/tags/v1.2.11\", \n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/zlib\", \n        \"revision\": \"deadbeef\"\n      }\n    }, \n    \"[START_DIR]/llvm-project\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/llvm-project\", \n        \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\n      }\n    }, \n    \"[START_DIR]/cipd/linux-armhf\": {\n      \"cipd_package\": {\n        \"fuchsia/sysroot/linux-armv6l\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      }, \n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    }, \n    \"[START_DIR]/cipd\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/clang/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-goma------------\"\n        }, \n        \"infra/3pp/tools/cmake/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-version:3.13.5--\"\n        }, \n        \"infra/3pp/tools/ninja/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-version:1.9.0---\"\n        }\n      }, \n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    }, \n    \"[START_DIR]/cipd/linux-arm64\": {\n      \"cipd_package\": {\n        \"fuchsia/sysroot/linux-arm64\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      }, \n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    }, \n    \"[START_DIR]/cipd/breakpad\": {\n      \"cipd_package\": {\n        \"fuchsia/tools/breakpad/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      }, \n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    }\n  }\n}",
-      "[CLEANUP]/clang_tmp_1/clang-linux/source_manifest.json"
+      "[CLEANUP]/clang_tmp_1/llvm_install/source_manifest.json"
     ],
     "infra_step": true,
     "name": "source manifest",
@@ -1328,7 +1328,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/clang_tmp_1/llvm_build_dir"
+      "[CLEANUP]/clang_tmp_1/llvm_build"
     ],
     "infra_step": true,
     "name": "create llvm build dir"
@@ -1341,13 +1341,11 @@
     "cmd": [
       "[START_DIR]/cipd/bin/cmake",
       "-GNinja",
+      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd/ninja",
+      "-DCMAKE_INSTALL_PREFIX=",
       "-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang",
       "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang++",
       "-DCMAKE_ASM_COMPILER=[START_DIR]/cipd/bin/clang",
-      "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd/ninja",
-      "-DCMAKE_INSTALL_PREFIX=",
-      "-DLLVM_ENABLE_PROJECTS=clang;clang-tools-extra;lld",
-      "-DLLVM_ENABLE_RUNTIMES=compiler-rt;libcxx;libcxxabi;libunwind",
       "-DCMAKE_C_COMPILER_LAUNCHER=[CACHE]/goma/client/gomacc",
       "-DCMAKE_CXX_COMPILER_LAUNCHER=[CACHE]/goma/client/gomacc",
       "-DCMAKE_ASM_COMPILER_LAUNCHER=[CACHE]/goma/client/gomacc",
@@ -1357,6 +1355,7 @@
       "-DCMAKE_OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
       "-DCMAKE_OBJDUMP=[START_DIR]/cipd/bin/llvm-objdump",
       "-DCMAKE_RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
+      "-DCMAKE_READELF=[START_DIR]/cipd/bin/llvm-readelf",
       "-DCMAKE_STRIP=[START_DIR]/cipd/bin/llvm-strip",
       "-DCMAKE_C_FLAGS=-I[CLEANUP]/clang_tmp_1/zlib_install/include",
       "-DCMAKE_CXX_FLAGS=-I[CLEANUP]/clang_tmp_1/zlib_install/include",
@@ -1378,7 +1377,7 @@
       "[START_DIR]/llvm-project/clang/cmake/caches/Fuchsia-stage2.cmake",
       "[START_DIR]/llvm-project/llvm"
     ],
-    "cwd": "[CLEANUP]/clang_tmp_1/llvm_build_dir",
+    "cwd": "[CLEANUP]/clang_tmp_1/llvm_build",
     "name": "clang.configure",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -1390,7 +1389,7 @@
       "-j80",
       "distribution"
     ],
-    "cwd": "[CLEANUP]/clang_tmp_1/llvm_build_dir",
+    "cwd": "[CLEANUP]/clang_tmp_1/llvm_build",
     "name": "clang.build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -1404,7 +1403,7 @@
       "check-clang",
       "check-lld"
     ],
-    "cwd": "[CLEANUP]/clang_tmp_1/llvm_build_dir",
+    "cwd": "[CLEANUP]/clang_tmp_1/llvm_build",
     "name": "clang.test",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -1415,9 +1414,9 @@
       "[START_DIR]/cipd/ninja",
       "install-distribution-stripped"
     ],
-    "cwd": "[CLEANUP]/clang_tmp_1/llvm_build_dir",
+    "cwd": "[CLEANUP]/clang_tmp_1/llvm_build",
     "env": {
-      "DESTDIR": "[CLEANUP]/clang_tmp_1/clang-linux"
+      "DESTDIR": "[CLEANUP]/clang_tmp_1/llvm_install"
     },
     "name": "clang.install",
     "~followup_annotations": [
@@ -1622,7 +1621,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/clang_tmp_1/llvm_build_dir/tools/clang/include/clang/Basic/Version.inc",
+      "[CLEANUP]/clang_tmp_1/llvm_build/tools/clang/include/clang/Basic/Version.inc",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -1638,7 +1637,7 @@
       "-u",
       "RECIPE_MODULE[fuchsia::toolchain]/resources/runtimes.py",
       "--dir",
-      "[CLEANUP]/clang_tmp_1/clang-linux/lib",
+      "[CLEANUP]/clang_tmp_1/llvm_install/lib",
       "--build-id-repo",
       "debug/.build-id",
       "--readelf",
@@ -1650,7 +1649,7 @@
     "stdin": "[{\"cflags\": [], \"ldflags\": [], \"runtime\": [{\"dist\": \"x86_64-unknown-fuchsia/c++/libc++.so.2\", \"soname\": \"libc++.so.2\"}, {\"dist\": \"x86_64-unknown-fuchsia/c++/libc++abi.so.1\", \"soname\": \"libc++abi.so.1\"}, {\"dist\": \"x86_64-unknown-fuchsia/c++/libunwind.so.1\", \"soname\": \"libunwind.so.1\"}], \"target\": [\"x86_64-unknown-fuchsia\", \"x86_64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=address\"], \"ldflags\": [], \"runtime\": [{\"dist\": \"clang/8.0.0/lib/x86_64-unknown-fuchsia/libclang_rt.asan.so\", \"soname\": \"libclang_rt.asan.so\"}, {\"dist\": \"x86_64-unknown-fuchsia/c++/asan/libc++.so.2\", \"soname\": \"libc++.so.2\"}, {\"dist\": \"x86_64-unknown-fuchsia/c++/asan/libc++abi.so.1\", \"soname\": \"libc++abi.so.1\"}, {\"dist\": \"x86_64-unknown-fuchsia/c++/asan/libunwind.so.1\", \"soname\": \"libunwind.so.1\"}], \"target\": [\"x86_64-unknown-fuchsia\", \"x86_64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=undefined\"], \"ldflags\": [], \"runtime\": [{\"dist\": \"clang/8.0.0/lib/x86_64-unknown-fuchsia/libclang_rt.ubsan_standalone.so\", \"soname\": \"libclang_rt.ubsan_standalone.so\"}, {\"dist\": \"x86_64-unknown-fuchsia/c++/libc++.so.2\", \"soname\": \"libc++.so.2\"}, {\"dist\": \"x86_64-unknown-fuchsia/c++/libc++abi.so.1\", \"soname\": \"libc++abi.so.1\"}, {\"dist\": \"x86_64-unknown-fuchsia/c++/libunwind.so.1\", \"soname\": \"libunwind.so.1\"}], \"target\": [\"x86_64-unknown-fuchsia\", \"x86_64-fuchsia\"]}, {\"cflags\": [], \"ldflags\": [\"-static-libstdc++\"], \"runtime\": [], \"target\": [\"x86_64-unknown-fuchsia\", \"x86_64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=address\"], \"ldflags\": [\"-static-libstdc++\"], \"runtime\": [{\"dist\": \"clang/8.0.0/lib/x86_64-unknown-fuchsia/libclang_rt.asan.so\", \"soname\": \"libclang_rt.asan.so\"}], \"target\": [\"x86_64-unknown-fuchsia\", \"x86_64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=undefined\"], \"ldflags\": [\"-static-libstdc++\"], \"runtime\": [{\"dist\": \"clang/8.0.0/lib/x86_64-unknown-fuchsia/libclang_rt.ubsan_standalone.so\", \"soname\": \"libclang_rt.ubsan_standalone.so\"}], \"target\": [\"x86_64-unknown-fuchsia\", \"x86_64-fuchsia\"]}, {\"cflags\": [], \"ldflags\": [], \"runtime\": [{\"dist\": \"aarch64-unknown-fuchsia/c++/libc++.so.2\", \"soname\": \"libc++.so.2\"}, {\"dist\": \"aarch64-unknown-fuchsia/c++/libc++abi.so.1\", \"soname\": \"libc++abi.so.1\"}, {\"dist\": \"aarch64-unknown-fuchsia/c++/libunwind.so.1\", \"soname\": \"libunwind.so.1\"}], \"target\": [\"aarch64-unknown-fuchsia\", \"aarch64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=address\"], \"ldflags\": [], \"runtime\": [{\"dist\": \"clang/8.0.0/lib/aarch64-unknown-fuchsia/libclang_rt.asan.so\", \"soname\": \"libclang_rt.asan.so\"}, {\"dist\": \"aarch64-unknown-fuchsia/c++/asan/libc++.so.2\", \"soname\": \"libc++.so.2\"}, {\"dist\": \"aarch64-unknown-fuchsia/c++/asan/libc++abi.so.1\", \"soname\": \"libc++abi.so.1\"}, {\"dist\": \"aarch64-unknown-fuchsia/c++/asan/libunwind.so.1\", \"soname\": \"libunwind.so.1\"}], \"target\": [\"aarch64-unknown-fuchsia\", \"aarch64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=undefined\"], \"ldflags\": [], \"runtime\": [{\"dist\": \"clang/8.0.0/lib/aarch64-unknown-fuchsia/libclang_rt.ubsan_standalone.so\", \"soname\": \"libclang_rt.ubsan_standalone.so\"}, {\"dist\": \"aarch64-unknown-fuchsia/c++/libc++.so.2\", \"soname\": \"libc++.so.2\"}, {\"dist\": \"aarch64-unknown-fuchsia/c++/libc++abi.so.1\", \"soname\": \"libc++abi.so.1\"}, {\"dist\": \"aarch64-unknown-fuchsia/c++/libunwind.so.1\", \"soname\": \"libunwind.so.1\"}], \"target\": [\"aarch64-unknown-fuchsia\", \"aarch64-fuchsia\"]}, {\"cflags\": [], \"ldflags\": [\"-static-libstdc++\"], \"runtime\": [], \"target\": [\"aarch64-unknown-fuchsia\", \"aarch64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=address\"], \"ldflags\": [\"-static-libstdc++\"], \"runtime\": [{\"dist\": \"clang/8.0.0/lib/aarch64-unknown-fuchsia/libclang_rt.asan.so\", \"soname\": \"libclang_rt.asan.so\"}], \"target\": [\"aarch64-unknown-fuchsia\", \"aarch64-fuchsia\"]}, {\"cflags\": [\"-fsanitize=undefined\"], \"ldflags\": [\"-static-libstdc++\"], \"runtime\": [{\"dist\": \"clang/8.0.0/lib/aarch64-unknown-fuchsia/libclang_rt.ubsan_standalone.so\", \"soname\": \"libclang_rt.ubsan_standalone.so\"}], \"target\": [\"aarch64-unknown-fuchsia\", \"aarch64-fuchsia\"]}]",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output[runtime.json] (read error)@JSON file was missing or unreadable:@@@",
-      "@@@STEP_LOG_LINE@json.output[runtime.json] (read error)@  [CLEANUP]/clang_tmp_1/clang-linux/lib/runtime.json@@@",
+      "@@@STEP_LOG_LINE@json.output[runtime.json] (read error)@  [CLEANUP]/clang_tmp_1/llvm_install/lib/runtime.json@@@",
       "@@@STEP_LOG_END@json.output[runtime.json] (read error)@@@"
     ]
   },
@@ -1751,7 +1750,7 @@
       "-dump-hash",
       "/path/to/tmp/",
       "-dirs",
-      "[CLEANUP]/clang_tmp_1/clang-linux:."
+      "[CLEANUP]/clang_tmp_1/llvm_install:."
     ],
     "infra_step": true,
     "name": "isolated.isolate",

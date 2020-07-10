@@ -18,10 +18,12 @@ DEPS = [
     "fuchsia/macos_sdk",
     "fuchsia/toolchain",
     "fuchsia/upload",
+    "fuchsia/windows_sdk",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
+    "recipe_engine/isolated",
     "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/platform",
@@ -43,6 +45,7 @@ PLATFORM_TO_TRIPLE = {
     "linux-amd64": "x86_64-linux-gnu",
     "linux-arm64": "aarch64-linux-gnu",
     "mac-amd64": "x86_64-apple-darwin",
+    "windows-amd64": "x86_64-pc-windows-msvc",
 }
 PLATFORMS = PLATFORM_TO_TRIPLE.keys()
 
@@ -51,6 +54,7 @@ TRIPLE_TO_NORMALIZED_TRIPLE = {
     "x86_64-linux-gnu": "x86_64-unknown-linux-gnu",
     "aarch64-linux-gnu": "aarch64-unknown-linux-gnu",
     "x86_64-apple-darwin": "x86_64-apple-darwin",
+    "x86_64-pc-windows-msvc": "x86_64-pc-windows-msvc",
 }
 
 LIBXML2_GIT = "https://fuchsia.googlesource.com/third_party/libxml2"
@@ -172,7 +176,9 @@ def make_runtimes_spec(clang_version):
 
 
 def RunSteps(api, repository, revision, platform):
-    use_goma = not api.platform.arch == "arm" and api.platform.bits == 64
+    use_goma = (
+        not api.platform.arch == "arm" and api.platform.bits == 64
+    ) and not api.platform.is_win
     if use_goma:
         api.goma.ensure()
         ninja_jobs = api.goma.jobs
@@ -217,11 +223,23 @@ def RunSteps(api, repository, revision, platform):
                     "git_revision:ea93d7d6421612e9ea51b321eaf97fbdd64fe39b",
                 )
                 pkgs.add_package("fuchsia/sdk/core/linux-amd64", "latest", "sdk")
+            elif api.platform.name == "win":
+                pkgs.add_package("fuchsia/sdk/core/linux-amd64", "latest", "sdk")
             else:
                 pkgs.add_package("fuchsia/third_party/clang/${platform}", "goma")
                 pkgs.add_package("fuchsia/sdk/core/${platform}", "latest", "sdk")
-            pkgs.add_package("infra/3pp/tools/cmake/${platform}", "version:3.13.5")
-            pkgs.add_package("infra/3pp/tools/ninja/${platform}", "version:1.9.0")
+            if api.platform.name == "win":
+                pkgs.add_package("infra/cmake/${platform}", "version:3.16.1")
+                pkgs.add_package("infra/ninja/${platform}", "version:1.9.0")
+                # TODO(phosek): Switch to CIPD package once we have it.
+                api.isolated.download(
+                    "msys",
+                    isolated_hash="7b23533856ac8a1a2fec614e71df22cc065c7448",
+                    output_dir=cipd_dir.join("msys"),
+                )
+            else:
+                pkgs.add_package("infra/3pp/tools/cmake/${platform}", "version:3.13.5")
+                pkgs.add_package("infra/3pp/tools/ninja/${platform}", "version:1.9.0")
             pkgs.add_package("fuchsia/sysroot/linux-386", "latest", "linux-i386")
             pkgs.add_package("fuchsia/sysroot/linux-amd64", "latest", "linux-amd64")
             pkgs.add_package("fuchsia/sysroot/linux-arm64", "latest", "linux-arm64")
@@ -238,8 +256,7 @@ def RunSteps(api, repository, revision, platform):
                     directory.cipd_package[pin.package].instance_id = pin.instance_id
 
     staging_dir = api.path.mkdtemp("clang")
-    pkg_name = "clang-%s" % api.platform.name.replace("mac", "darwin")
-    pkg_dir = staging_dir.join(pkg_name)
+    pkg_dir = staging_dir.join("llvm_install")
     api.file.ensure_directory("create pkg dir", pkg_dir)
 
     with api.context(infra_steps=True):
@@ -257,7 +274,7 @@ def RunSteps(api, repository, revision, platform):
     target_triple = PLATFORM_TO_TRIPLE[target_platform]
     host_triple = PLATFORM_TO_TRIPLE[host_platform]
 
-    with api.macos_sdk(kind="ios"), goma_context():
+    with api.macos_sdk(kind="ios"), api.windows_sdk(), goma_context():
         if api.platform.name == "linux":
             host_sysroot = cipd_dir.join(host_platform)
             target_sysroot = cipd_dir.join(target_platform)
@@ -272,40 +289,46 @@ def RunSteps(api, repository, revision, platform):
                 ),
             )
             target_sysroot = host_sysroot = step_result.stdout.strip()
+        elif api.platform.name == "win":
+            target_sysroot = host_sysroot = api.windows_sdk.sdk_dir
         else:  # pragma: no cover
             assert False, "unsupported platform"
 
-        env = {
-            "CC": (
-                "%s %s"
-                % (api.goma.goma_dir.join("gomacc"), cipd_dir.join("bin", "clang"))
-            )
-            if use_goma
-            else cipd_dir.join("bin", "clang"),
-            "CFLAGS": "-O3 -fPIC --target=%s --sysroot=%s"
-            % (target_triple, target_sysroot),
-            "AR": cipd_dir.join("bin", "llvm-ar"),
-            "NM": cipd_dir.join("bin", "llvm-nm"),
-            "RANLIB": cipd_dir.join("bin", "llvm-ranlib"),
-        }
+        if not api.platform.is_win:
+            # TODO(phosek): Build these even for Windows.
+            env = {
+                "CC": (
+                    "%s %s"
+                    % (api.goma.goma_dir.join("gomacc"), cipd_dir.join("bin", "clang"))
+                )
+                if use_goma
+                else cipd_dir.join("bin", "clang"),
+                "CFLAGS": "-O3 -fPIC --target=%s --sysroot=%s"
+                % (target_triple, target_sysroot),
+                "AR": cipd_dir.join("bin", "llvm-ar"),
+                "NM": cipd_dir.join("bin", "llvm-nm"),
+                "RANLIB": cipd_dir.join("bin", "llvm-ranlib"),
+            }
 
-        with api.step.nest("zlib"):
-            zlib_install_dir = staging_dir.join("zlib_install")
-            api.file.ensure_directory("create zlib_install_dir", zlib_install_dir)
-            build_zlib(api, zlib_install_dir, ninja_jobs, manifest, env)
-        with api.step.nest("libxml2"):
-            libxml2_install_dir = staging_dir.join("libxml2_install")
-            api.file.ensure_directory("create libxml2_install_dir", libxml2_install_dir)
-            build_libxml2(
-                api,
-                host_triple,
-                target_triple,
-                libxml2_install_dir,
-                zlib_install_dir,
-                ninja_jobs,
-                manifest,
-                env,
-            )
+            with api.step.nest("zlib"):
+                zlib_install_dir = staging_dir.join("zlib_install")
+                api.file.ensure_directory("create zlib_install_dir", zlib_install_dir)
+                build_zlib(api, zlib_install_dir, ninja_jobs, manifest, env)
+            with api.step.nest("libxml2"):
+                libxml2_install_dir = staging_dir.join("libxml2_install")
+                api.file.ensure_directory(
+                    "create libxml2_install_dir", libxml2_install_dir
+                )
+                build_libxml2(
+                    api,
+                    host_triple,
+                    target_triple,
+                    libxml2_install_dir,
+                    zlib_install_dir,
+                    ninja_jobs,
+                    manifest,
+                    env,
+                )
 
         json_manifest = json_format.MessageToJson(
             manifest, preserving_proto_field_name=True
@@ -315,20 +338,10 @@ def RunSteps(api, repository, revision, platform):
         )
 
         # build clang+llvm
-        build_dir = staging_dir.join("llvm_build_dir")
+        build_dir = staging_dir.join("llvm_build")
         api.file.ensure_directory("create llvm build dir", build_dir)
 
         arguments = {
-            "cc": cipd_dir.join("bin", "clang"),
-            "cxx": cipd_dir.join("bin", "clang++"),
-            "ar": cipd_dir.join("bin", "llvm-ar"),
-            "ld": cipd_dir.join("bin", "ld.lld"),
-            "nm": cipd_dir.join("bin", "llvm-nm"),
-            "objcopy": cipd_dir.join("bin", "llvm-objcopy"),
-            "objdump": cipd_dir.join("bin", "llvm-objdump"),
-            "ranlib": cipd_dir.join("bin", "llvm-ranlib"),
-            "strip": cipd_dir.join("bin", "llvm-strip"),
-            "ninja": cipd_dir.join("ninja"),
             "target_triple": TRIPLE_TO_NORMALIZED_TRIPLE[target_triple],
             "host_triple": host_triple,
             "target_sysroot": target_sysroot,
@@ -339,6 +352,40 @@ def RunSteps(api, repository, revision, platform):
             "linux_amd64_sysroot": cipd_dir.join("linux-amd64"),
             "fuchsia_sdk": cipd_dir.join("sdk"),
         }
+
+        if api.platform.is_win:
+            arguments.update(
+                {
+                    # TODO(phosek): Once we have built the toolchain for Windows, switch to it.
+                    # 'cc': cipd_dir.join('bin', 'clang-cl.exe'),
+                    # 'cxx': cipd_dir.join('bin', 'clang-cl.exe'),
+                    # 'ar': cipd_dir.join('bin', 'llvm-ar.exe'),
+                    # 'ld': cipd_dir.join('bin', 'lld-link.exe'),
+                    # 'nm': cipd_dir.join('bin', 'llvm-nm.exe'),
+                    # 'objcopy': cipd_dir.join('bin', 'llvm-objcopy.exe'),
+                    # 'objdump': cipd_dir.join('bin', 'llvm-objdump.exe'),
+                    # 'ranlib': cipd_dir.join('bin', 'llvm-ranlib.exe'),
+                    # 'strip': cipd_dir.join('bin', 'llvm-strip.exe'),
+                    "ninja": cipd_dir.join("ninja.exe"),
+                }
+            )
+        else:
+            arguments.update(
+                {
+                    "cc": cipd_dir.join("bin", "clang"),
+                    "cxx": cipd_dir.join("bin", "clang++"),
+                    "ar": cipd_dir.join("bin", "llvm-ar"),
+                    "ld": cipd_dir.join("bin", "ld.lld"),
+                    "lipo": cipd_dir.join("bin", "llvm-lipo"),
+                    "nm": cipd_dir.join("bin", "llvm-nm"),
+                    "objcopy": cipd_dir.join("bin", "llvm-objcopy"),
+                    "objdump": cipd_dir.join("bin", "llvm-objdump"),
+                    "ranlib": cipd_dir.join("bin", "llvm-ranlib"),
+                    "readelf": cipd_dir.join("bin", "llvm-readelf"),
+                    "strip": cipd_dir.join("bin", "llvm-strip"),
+                    "ninja": cipd_dir.join("ninja"),
+                }
+            )
         if use_goma:
             arguments.update(
                 {"gomacc": api.goma.goma_dir.join("gomacc"),}
@@ -355,19 +402,26 @@ def RunSteps(api, repository, revision, platform):
             else {"BOOTSTRAP_": "", "STAGE2_": "", "stage2_": "", "_stage2": "-stage2",}
         )
 
-        llvm_projects = ["clang", "clang-tools-extra", "lld"]
+        llvm_projects = ["clang", "clang-tools-extra", "lld", "llvm"]
         llvm_runtimes = ["compiler-rt", "libcxx", "libcxxabi", "libunwind"]
 
         options = [
             "-GNinja",
-            "-DCMAKE_C_COMPILER={cc}",
-            "-DCMAKE_CXX_COMPILER={cxx}",
-            "-DCMAKE_ASM_COMPILER={cc}",
             "-DCMAKE_MAKE_PROGRAM={ninja}",
             "-DCMAKE_INSTALL_PREFIX=",
-            "-DLLVM_ENABLE_PROJECTS=%s" % ";".join(llvm_projects),
-            "-DLLVM_ENABLE_RUNTIMES=%s" % ";".join(llvm_runtimes),
+            # TODO(phosek): Remove once we verify that this is no longer needed.
+            # "-DLLVM_ENABLE_PROJECTS=%s" % ";".join(llvm_projects),
+            # "-DLLVM_ENABLE_RUNTIMES=%s" % ";".join(llvm_runtimes),
         ]
+        if not api.platform.is_win:
+            # TODO(phosek): Use these even for Windows once we have our toolchain.
+            options.extend(
+                [
+                    "-DCMAKE_C_COMPILER={cc}",
+                    "-DCMAKE_CXX_COMPILER={cxx}",
+                    "-DCMAKE_ASM_COMPILER={cc}",
+                ]
+            )
         if use_goma:
             options.extend(
                 [
@@ -386,9 +440,16 @@ def RunSteps(api, repository, revision, platform):
                     "-DCMAKE_OBJCOPY={objcopy}",
                     "-DCMAKE_OBJDUMP={objdump}",
                     "-DCMAKE_RANLIB={ranlib}",
+                    "-DCMAKE_READELF={readelf}",
                     "-DCMAKE_STRIP={strip}",
                 ],
-                "mac": [],
+                "mac": ["-DCMAKE_LIPO={lipo}",],
+                "win": [
+                    # TODO(phosek): Set Windows specific tools.
+                    # "-DCMAKE_RC_COMPILER={rc}",
+                    # "-DCMAKE_MT={mt}",
+                    # "-DCMAKE_LINKER={ld}",
+                ],
             }[api.platform.name]
         )
 
@@ -498,11 +559,21 @@ def RunSteps(api, repository, revision, platform):
             ]
         )
 
-        with api.step.nest("clang"), api.context(cwd=build_dir):
+        def slashes(path):
+            return path.replace("\\", "/") if api.platform.is_win else path
+
+        if api.platform.is_win:
+            env_prefixes = {"PATH": [cipd_dir.join("msys")]}
+        else:
+            env_prefixes = {}
+
+        with api.step.nest("clang"), api.context(
+            cwd=build_dir, env_prefixes=env_prefixes
+        ):
             api.step(
                 "configure",
                 [cipd_dir.join("bin", "cmake")]
-                + [option.format(**arguments) for option in options]
+                + [slashes(option.format(**arguments)) for option in options]
                 + [
                     "-C",
                     llvm_dir.join(
@@ -580,7 +651,7 @@ def RunSteps(api, repository, revision, platform):
         args=["--include"]
         + [
             llvm_dir.join(project, "LICENSE.TXT")
-            for project in llvm_projects + ["llvm"] + llvm_runtimes
+            for project in llvm_projects + llvm_runtimes
         ]
         + [
             "--extract",
@@ -597,9 +668,8 @@ def RunSteps(api, repository, revision, platform):
 
     if prod:
         # The published package has the same name for every platform.
-        pkg_name = "clang"
         api.upload.cipd_package(
-            "fuchsia/third_party/%s/%s" % (pkg_name, target_platform),
+            "fuchsia/third_party/clang/%s" % target_platform,
             pkg_dir,
             [api.upload.DirectoryPath(pkg_dir)],
             {"git_revision": revision},
@@ -608,7 +678,7 @@ def RunSteps(api, repository, revision, platform):
         )
 
         # TODO(phosek): move this logic to clang_trigger.py recipe.
-        if target_platform != "linux-arm64":
+        if not target_platform in ["linux-arm64", "windows-amd64"]:
             host = "fuchsia.googlesource.com"
             project = "fuchsia"
             refs = api.gitiles.refs("https://%s/%s" % (host, project))
@@ -678,6 +748,19 @@ def GenTests(api):
             + api.properties(platform=os + "-amd64")
             + api.gitiles.refs("refs", ("refs/heads/master", "b" * 40))
         )
+
+    yield (
+        api.test("windows-amd64")
+        + api.buildbucket.ci_build(
+            project="fuchsia",
+            bucket="ci",
+            git_repo="https://fuchsia.googlesource.com/third_party/llvm-project",
+            revision="a" * 40,
+        )
+        + api.runtime(is_luci=True, is_experimental=False)
+        + api.platform.name("win")
+        + api.properties(platform="windows-amd64")
+    )
 
     yield (
         api.test("linux-arm64")
