@@ -237,6 +237,11 @@ def RunSteps(api, repository, revision, platform):
                     isolated_hash="7b23533856ac8a1a2fec614e71df22cc065c7448",
                     output_dir=cipd_dir.join("msys"),
                 )
+                api.isolated.download(
+                    "clang",
+                    isolated_hash="fd47a7ec0e608bfc7d08714fdb3ef48585cec60d",
+                    output_dir=cipd_dir,
+                )
             else:
                 pkgs.add_package("infra/3pp/tools/cmake/${platform}", "version:3.13.5")
                 pkgs.add_package("infra/3pp/tools/ninja/${platform}", "version:1.9.0")
@@ -356,16 +361,16 @@ def RunSteps(api, repository, revision, platform):
         if api.platform.is_win:
             arguments.update(
                 {
-                    # TODO(phosek): Once we have built the toolchain for Windows, switch to it.
-                    # 'cc': cipd_dir.join('bin', 'clang-cl.exe'),
-                    # 'cxx': cipd_dir.join('bin', 'clang-cl.exe'),
-                    # 'ar': cipd_dir.join('bin', 'llvm-ar.exe'),
-                    # 'ld': cipd_dir.join('bin', 'lld-link.exe'),
-                    # 'nm': cipd_dir.join('bin', 'llvm-nm.exe'),
-                    # 'objcopy': cipd_dir.join('bin', 'llvm-objcopy.exe'),
-                    # 'objdump': cipd_dir.join('bin', 'llvm-objdump.exe'),
-                    # 'ranlib': cipd_dir.join('bin', 'llvm-ranlib.exe'),
-                    # 'strip': cipd_dir.join('bin', 'llvm-strip.exe'),
+                    'cc': cipd_dir.join('bin', 'clang-cl.exe'),
+                    'cxx': cipd_dir.join('bin', 'clang-cl.exe'),
+                    'ar': cipd_dir.join('bin', 'llvm-ar.exe'),
+                    'ld': cipd_dir.join('bin', 'lld-link.exe'),
+                    'nm': cipd_dir.join('bin', 'llvm-nm.exe'),
+                    'objcopy': cipd_dir.join('bin', 'llvm-objcopy.exe'),
+                    'objdump': cipd_dir.join('bin', 'llvm-objdump.exe'),
+                    'ranlib': cipd_dir.join('bin', 'llvm-ranlib.exe'),
+                    "readelf": cipd_dir.join("bin", "llvm-readelf.exe"),
+                    'strip': cipd_dir.join('bin', 'llvm-strip.exe'),
                     "ninja": cipd_dir.join("ninja.exe"),
                 }
             )
@@ -409,19 +414,13 @@ def RunSteps(api, repository, revision, platform):
             "-GNinja",
             "-DCMAKE_MAKE_PROGRAM={ninja}",
             "-DCMAKE_INSTALL_PREFIX=",
+            "-DCMAKE_C_COMPILER={cc}",
+            "-DCMAKE_CXX_COMPILER={cxx}",
+            "-DCMAKE_ASM_COMPILER={cc}",
             # TODO(phosek): Remove once we verify that this is no longer needed.
             # "-DLLVM_ENABLE_PROJECTS=%s" % ";".join(llvm_projects),
             # "-DLLVM_ENABLE_RUNTIMES=%s" % ";".join(llvm_runtimes),
         ]
-        if not api.platform.is_win:
-            # TODO(phosek): Use these even for Windows once we have our toolchain.
-            options.extend(
-                [
-                    "-DCMAKE_C_COMPILER={cc}",
-                    "-DCMAKE_CXX_COMPILER={cxx}",
-                    "-DCMAKE_ASM_COMPILER={cc}",
-                ]
-            )
         if use_goma:
             options.extend(
                 [
@@ -445,10 +444,17 @@ def RunSteps(api, repository, revision, platform):
                 ],
                 "mac": ["-DCMAKE_LIPO={lipo}",],
                 "win": [
+                    "-DCMAKE_AR={ar}",
+                    "-DCMAKE_LINKER={ld}",
+                    "-DCMAKE_NM={nm}",
+                    "-DCMAKE_OBJCOPY={objcopy}",
+                    "-DCMAKE_OBJDUMP={objdump}",
+                    "-DCMAKE_RANLIB={ranlib}",
+                    "-DCMAKE_READELF={readelf}",
+                    "-DCMAKE_STRIP={strip}",
                     # TODO(phosek): Set Windows specific tools.
                     # "-DCMAKE_RC_COMPILER={rc}",
                     # "-DCMAKE_MT={mt}",
-                    # "-DCMAKE_LINKER={ld}",
                 ],
             }[api.platform.name]
         )

@@ -78,6 +78,24 @@
   },
   {
     "cmd": [
+      "[CACHE]\\cipd\\infra\\tools\\luci\\isolated\\isolated_module_pin\\isolated",
+      "download",
+      "-verbose",
+      "-isolate-server",
+      "https://example.isolateserver.appspot.com",
+      "-isolated",
+      "fd47a7ec0e608bfc7d08714fdb3ef48585cec60d",
+      "-output-dir",
+      "[START_DIR]\\cipd"
+    ],
+    "infra_step": true,
+    "name": "ensure_packages.clang",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
       "cipd.bat",
       "ensure",
       "-root",
@@ -614,6 +632,17 @@
       "-GNinja",
       "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd/ninja.exe",
       "-DCMAKE_INSTALL_PREFIX=",
+      "-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
+      "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
+      "-DCMAKE_ASM_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
+      "-DCMAKE_AR=[START_DIR]/cipd/bin/llvm-ar.exe",
+      "-DCMAKE_LINKER=[START_DIR]/cipd/bin/lld-link.exe",
+      "-DCMAKE_NM=[START_DIR]/cipd/bin/llvm-nm.exe",
+      "-DCMAKE_OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy.exe",
+      "-DCMAKE_OBJDUMP=[START_DIR]/cipd/bin/llvm-objdump.exe",
+      "-DCMAKE_RANLIB=[START_DIR]/cipd/bin/llvm-ranlib.exe",
+      "-DCMAKE_READELF=[START_DIR]/cipd/bin/llvm-readelf.exe",
+      "-DCMAKE_STRIP=[START_DIR]/cipd/bin/llvm-strip.exe",
       "-DLLVM_ENABLE_LTO=OFF",
       "-DLLVM_ENABLE_ASSERTIONS=ON",
       "-DLINUX_aarch64-unknown-linux-gnu_SYSROOT=[START_DIR]/cipd/linux-arm64",
