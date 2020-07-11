@@ -520,12 +520,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         if summary_path in outputs:
             self.m.path.mock_add_paths(summary_path)
 
-    def final_results(self, tasks):
-        """Returns the FuchsiaTestResults from the final attempt of each Task."""
-        return [
-            t.attempts[-1].test_results for t in tasks if t.attempts[-1].test_results
-        ]
-
     def run_test_tasks(
         self,
         debug_symbol_url,

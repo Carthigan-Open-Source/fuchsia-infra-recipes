@@ -158,11 +158,15 @@ def RunSteps(
         max_attempts=spec.test.max_attempts,
         rerun_budget_secs=spec.test.rerun_budget_secs,
     )
-    all_results = api.testing.final_results(testing_tasks)
 
     # Upload test results
     if upload_results:
-        for test_results in all_results:
+        final_results = [
+            task.attempts[-1].test_results
+            for task in testing_tasks
+            if task.attempts[-1].test_results
+        ]
+        for test_results in final_results:
             test_results.upload_results(
                 gcs_bucket=gcs_bucket,
                 upload_to_catapult=upload_to_catapult,
