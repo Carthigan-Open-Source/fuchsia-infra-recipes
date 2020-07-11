@@ -233,7 +233,7 @@ class _FuchsiaBuildResults(object):
 
         self.affected_tests_file = self._api.path.mkstemp()
         result = self._api.python(
-            "Find affected tests",
+            "find affected tests",
             self._api.build.resource("affected_tests.py"),
             ["--changed-srcs",]
             + changed_files
