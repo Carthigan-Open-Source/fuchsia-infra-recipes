@@ -2346,6 +2346,10 @@
   },
   {
     "cmd": [],
+    "name": "upload affected tests"
+  },
+  {
+    "cmd": [],
     "name": "check sizes",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@binary_sizes@{\"some-file\": 123}@@@"

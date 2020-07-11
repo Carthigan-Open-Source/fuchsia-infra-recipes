@@ -27,6 +27,9 @@ def main():
     parser.add_argument(
         "--out-dir", required=True, help="Path to the Fuchsia build directory"
     )
+    parser.add_argument(
+        "--ninja-out", required=False, help="Path to write Ninja output to"
+    )
     args = parser.parse_args()
 
     # Index tests.json
@@ -58,6 +61,9 @@ def main():
             .splitlines()
         )
     stale_stamps = [line.partition("] ")[2] for line in ninja_output]
+    if args.ninja_out:
+        with open(args.ninja_out, "wt") as outfile:
+            outfile.write("\n".join(ninja_output))
 
     # Check stale stamps against test names
     affected_tests = set()

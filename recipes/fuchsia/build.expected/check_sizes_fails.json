@@ -2346,6 +2346,10 @@
   },
   {
     "cmd": [],
+    "name": "upload affected tests"
+  },
+  {
+    "cmd": [],
     "name": "check sizes",
     "~followup_annotations": [
       "@@@STEP_FAILURE@@@"

@@ -112,6 +112,7 @@ class _FuchsiaBuildResults(object):
     zbi = attr.ib(init=False)
     _generated_sources = attr.ib(init=False, default=None)
     affected_tests_file = attr.ib(init=False, default=None)
+    ninja_dry_run_file = attr.ib(init=False, default=None)
 
     def __attrs_post_init__(self):
         self.authorized_key = self.checkout_root.join(CHECKOUT_AUTHORIZED_KEY)
@@ -232,6 +233,7 @@ class _FuchsiaBuildResults(object):
             ]
 
         self.affected_tests_file = self._api.path.mkstemp()
+        self.ninja_dry_run_file = self._api.path.mkstemp()
         result = self._api.python(
             "find affected tests",
             self._api.build.resource("affected_tests.py"),
@@ -244,6 +246,8 @@ class _FuchsiaBuildResults(object):
                 self.tool("ninja"),
                 "--out-dir",
                 self.fuchsia_build_dir,
+                "--ninja-out",
+                self.ninja_dry_run_file,
             ],
             stdout=self._api.raw_io.output(leak_to=self.affected_tests_file),
             step_test_data=lambda: self._api.raw_io.test_api.stream_output(
@@ -1585,13 +1589,22 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
     def upload_affected_tests(self, build_results, gcs_bucket, build_id):
         """Uploads the affected_tests file for this build to GCS."""
-        if build_results.affected_tests_file:
-            self.m.upload.file_to_gcs(
-                source=build_results.affected_tests_file,
-                bucket=gcs_bucket,
-                subpath="affected_tests.txt",
-                namespace=build_id,
-            )
+        with self.m.step.nest("upload affected tests"):
+            if build_results.affected_tests_file:
+                self.m.upload.file_to_gcs(
+                    source=build_results.affected_tests_file,
+                    bucket=gcs_bucket,
+                    subpath="affected_tests.txt",
+                    namespace=build_id,
+                )
+            # Also upload the ninja dry run output for debugging
+            if build_results.ninja_dry_run_file:
+                self.m.upload.file_to_gcs(
+                    source=build_results.ninja_dry_run_file,
+                    bucket=gcs_bucket,
+                    subpath="ninja_dry_run.txt",
+                    namespace=build_id,
+                )
 
     def _upload_tracing_data(self, build_results, gcs_bucket, build_id):
         """Uploads GN and ninja tracing results for this build to GCS."""
