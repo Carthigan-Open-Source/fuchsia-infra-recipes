@@ -108,7 +108,11 @@ class NinjaApi(recipe_api.RecipeApi):
         if step_result.exc_result.retcode:
             step_result.presentation.status = self.m.step.FAILURE
             raise self.m.step.StepFailure(
-                step_result.raw_io.outputs["failure_raw_summary"]
+                # Render the error details as code in the Milo build summary so
+                # that whitespace is respected; otherwise it would be ignored
+                # by Milo's markdown renderer.
+                "```\n%s\n```"
+                % step_result.raw_io.outputs["failure_raw_summary"]
             )
 
     def set_path(self, path):
