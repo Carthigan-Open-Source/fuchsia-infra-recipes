@@ -110,7 +110,9 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
         """
         return self.step_data(step_name, self.m.json.output(task_requests))
 
-    def task_retry_step_data(self, task_results, iteration=0, attempt=None):
+    def task_retry_step_data(
+        self, task_results, iteration=0, collect_iteration=0, attempt=None
+    ):
         """Returns mock step data for collecting Swarming test tasks.
 
         This should be used by any test which calls api.fuchsia.test*().
@@ -118,30 +120,41 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
         Args:
           task_results (seq[StepTestData]): step test data to be used for the
             collect step.
-          iteration (int): iteration of swarming_retry
+          iteration (int): iteration of swarming_retry. If negative, don't launch.
+          collect_iteration (int): iteration to collect results on. If negative,
+            there will be no collect step. If 0, it will be equal to the non-negative
+            iteration or 0.
           attempt (int or None): index of attempt (if None, swarming_retry will
             make an educated guess)
 
         Returns:
           RecipeTestApi.step_data for the collect step.
         """
-        launch_step_data = []
-        for task in task_results:
-            results = task["results"]
-            launch_step_data.append(
-                self.m.swarming_retry.trigger_data(
+        step_data = None
+        if iteration >= 0:
+            for task in task_results:
+                results = task["results"]
+                launch_step_data = self.m.swarming_retry.trigger_data(
                     name=results["name"],
                     task_id=results["task_id"],
                     attempt=attempt,
                     iteration=iteration,
                 )
+                if step_data:
+                    step_data += launch_step_data
+                else:
+                    step_data = launch_step_data
+
+        if collect_iteration >= 0:
+            collect_step_data = self.m.swarming_retry.collect_data(
+                task_results, iteration=max(collect_iteration, iteration)
             )
+            if step_data:
+                step_data += collect_step_data
+            else:
+                step_data = collect_step_data
 
-        collect_step_data = self.m.swarming_retry.collect_data(
-            task_results, iteration=iteration
-        )
-
-        return sum(launch_step_data, collect_step_data)
+        return step_data
 
     def test_step_data(
         self,

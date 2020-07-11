@@ -104,6 +104,10 @@ class TaskTracker(object):
     def name(self):
         return self._task.name
 
+    @property
+    def abort_early_if_failed(self):
+        return self._task.abort_early_if_failed
+
     def set_current_time(self, current_time):
         self._current_time = current_time
 
@@ -184,12 +188,13 @@ class TaskTracker(object):
         return task_ids
 
     def get_successful_attempts(self):
-        assert not self._in_progress_attempts
         return [attempt for attempt in self.attempts if attempt.success]
 
     def get_failed_attempts(self):
-        assert not self._in_progress_attempts
-        return [attempt for attempt in self.attempts if not attempt.success]
+        attempts = []
+        if not self.in_progress:
+            attempts = [attempt for attempt in self.attempts if not attempt.success]
+        return attempts
 
     def get_in_progress_attempts(self):
         return self._in_progress_attempts[:]
@@ -203,6 +208,10 @@ class TaskTracker(object):
     def success(self):
         state, _ = self._get_state()
         return state == self._OVERALL_SUCCESS
+
+    @property
+    def failed(self):
+        return not self.success and not self.in_progress
 
     def failed_after_max_attempts(self):
         state, _ = self._get_state()
@@ -245,7 +254,9 @@ class TaskTracker(object):
             for attempt in self.attempts:
                 self._task.present_attempt(task_step_presentation, attempt, **kwargs)
 
-            if self.success:
+            # Show incomplete tasks in green so as not to be confused with
+            # actual failures.
+            if self.success or self.in_progress:
                 task_step_presentation.status = self._api.step.SUCCESS
             else:
                 task_step_presentation.status = self._api.step.FAILURE
@@ -278,6 +289,7 @@ class Task(object):
         self._api = api
         self.name = name
         self.max_attempts = None
+        self.abort_early_if_failed = False
 
     def process_result(self, attempt):
         """Examine the result in the given attempt for failures.
@@ -625,6 +637,20 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
         if present:
             summary_presentation.step_summary_text = ", ".join(summary)
 
+        # Check if all abort_early_if_failed tasks are finished. If one or more
+        # fail, don't wait on remaining tasks. They will be killed when the
+        # build is complete.
+        abort_early_tasks = [task for task in tasks if task.abort_early_if_failed]
+        abort_early_tasks_in_progress = [
+            task for task in abort_early_tasks if task.in_progress
+        ]
+        if not abort_early_tasks_in_progress:
+            failed_abort_early_tasks = [
+                task for task in abort_early_tasks if task.failed_after_max_attempts()
+            ]
+            if failed_abort_early_tasks:
+                return 0
+
         return len(to_be_relaunched) + len(incomplete_tasks)
 
     def run_tasks(
@@ -686,7 +712,10 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
 
         # TODO(mohrr) add hooks to include task-specific data beyond pass/fail.
         passed_tasks = [x for x in tasks if x.success]
-        failed_tasks = [x for x in tasks if not x.success]
+        # Some tasks may be incomplete if the launch_and_collect loop exited
+        # early due to failures.
+        incomplete_tasks = [x for x in tasks if x.in_progress]
+        failed_tasks = [x for x in tasks if x.failed]
         flaked_tasks = [x for x in tasks if x.has_flakes()]
 
         with self.m.step.nest("passes") as step_presentation:
@@ -704,7 +733,15 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
                 task.present(category="failures")
             step_presentation.step_summary_text = "%d failed" % len(failed_tasks)
 
-        if not failed_tasks:
+        if incomplete_tasks:
+            with self.m.step.nest("incomplete") as step_presentation:
+                for task in incomplete_tasks:
+                    task.present(category="incomplete")
+                step_presentation.step_summary_text = "%d incomplete" % len(
+                    incomplete_tasks
+                )
+
+        if not failed_tasks and not incomplete_tasks:
             self.m.step("all tasks passed", None)  # pragma: no cover
 
     def raise_failures(self, tasks):
@@ -715,7 +752,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
         Args:
           tasks (seq[Task]): tasks to examine
         """
-        failed = [x for x in tasks if not x.success]
+        failed = [x for x in tasks if x.failed]
         if failed:
             raise self.m.step.StepFailure(
                 "%s failed: %s"

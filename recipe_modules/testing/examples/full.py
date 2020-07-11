@@ -490,3 +490,134 @@ def GenTests(api):
             ),
         ],
     )
+
+    yield test(
+        "failed_affected_tests_aborts_early",
+        status="failure",
+        clear_default_steps=True,
+        properties={
+            "max_attempts": 0,  # 0 means default
+            "test_in_shards": True,
+            "run_affected": True,
+        },
+        steps=[
+            api.testsharder.execute(
+                "load test shards",
+                shards=[
+                    api.testsharder.shard(
+                        name="affected:fuchsia-0000",
+                        tests=api.testing_requests.default_tests(),
+                        dimensions=dict(device_type="QEMU"),
+                    ),
+                    api.testsharder.shard(
+                        name="fuchsia-0001",
+                        tests=[api.testsharder.test("test1")],
+                        dimensions=dict(device_type="NUC"),
+                    ),
+                    api.testsharder.shard(
+                        name="affected:fuchsia-0002",
+                        tests=api.testing_requests.default_tests(),
+                        dimensions=dict(device_type="QEMU"),
+                    ),
+                    api.testsharder.shard(
+                        name="fuchsia-0003",
+                        tests=[api.testsharder.test("test3")],
+                        dimensions=dict(device_type="NUC"),
+                    ),
+                ],
+            ),
+            # launch all tasks.
+            api.testing.task_retry_step_data(
+                [
+                    api.swarming.task_result(
+                        id="610",
+                        name="affected:fuchsia-0000",
+                        outputs=test_task_outputs,
+                    ),
+                    api.swarming.task_result(
+                        id="710", name="fuchsia-0001", outputs=test_task_outputs,
+                    ),
+                    api.swarming.task_result(
+                        id="810",
+                        name="affected:fuchsia-0002",
+                        outputs=test_task_outputs,
+                    ),
+                    api.swarming.task_result(
+                        id="910", name="fuchsia-0003", outputs=test_task_outputs,
+                    ),
+                ],
+                iteration=0,
+                collect_iteration=-1,
+            ),
+            # affected:fuchsia-0000 and fuchsia-0001 fail.
+            api.testing.task_retry_step_data(
+                [
+                    api.swarming.task_result(
+                        id="610",
+                        name="affected:fuchsia-0000",
+                        outputs=test_task_outputs,
+                    ),
+                    api.swarming.task_result(
+                        id="710", name="fuchsia-0001", outputs=test_task_outputs,
+                    ),
+                ],
+                iteration=-1,
+                collect_iteration=0,
+            ),
+            # relaunch failed tasks.
+            api.testing.task_retry_step_data(
+                [
+                    api.swarming.task_result(
+                        id="611",
+                        name="affected:fuchsia-0000",
+                        outputs=test_task_outputs,
+                    ),
+                    api.swarming.task_result(
+                        id="711", name="fuchsia-0001", outputs=test_task_outputs,
+                    ),
+                ],
+                iteration=1,
+                collect_iteration=-1,
+            ),
+            # affected:fuchsia-0000 fails and fuchsia-0003 passes.
+            api.testing.task_retry_step_data(
+                [
+                    api.swarming.task_result(
+                        id="611",
+                        name="affected:fuchsia-0000",
+                        outputs=test_task_outputs,
+                    ),
+                    api.swarming.task_result(
+                        id="910", name="fuchsia-0003", outputs=test_task_outputs,
+                    ),
+                ],
+                iteration=-1,
+                collect_iteration=1,
+            ),
+            # affected:fuchsia-0002 passes. We stop launching and collecting
+            # since all affected tasks have completed and one failed after the
+            # max attempts.
+            api.testing.task_retry_step_data(
+                [
+                    api.swarming.task_result(
+                        id="810",
+                        name="affected:fuchsia-0002",
+                        outputs=test_task_outputs,
+                    ),
+                ],
+                iteration=-1,
+                collect_iteration=2,
+            ),
+            api.testing.test_step_data(
+                shard_name="affected:fuchsia-0000", failure=True, iteration=0,
+            ),
+            api.testing.test_step_data(
+                shard_name="affected:fuchsia-0000", failure=True, iteration=1
+            ),
+            api.testing.test_step_data(
+                shard_name="fuchsia-0001", failure=True, iteration=0
+            ),
+            api.testing.test_step_data(shard_name="affected:fuchsia-0002", iteration=2),
+            api.testing.test_step_data(shard_name="fuchsia-0003", iteration=1),
+        ],
+    )

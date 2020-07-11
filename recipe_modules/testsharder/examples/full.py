@@ -5,7 +5,7 @@
 from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
-from RECIPE_MODULES.fuchsia.testsharder.api import TestMultiplier
+from RECIPE_MODULES.fuchsia.testsharder.api import TestModifier
 
 DEPS = [
     "fuchsia/status_check",
@@ -23,6 +23,9 @@ PROPERTIES = {
 def RunSteps(api, multiplied_tests):
     multiplier_unittests(api)
 
+    modifiers = [TestModifier(name=t) for t in multiplied_tests]
+    modifiers.extend(api.testsharder.affected_test_modifiers(multiplied_tests))
+
     # Run the testsharder.
     shards = api.testsharder.execute(
         "shard test specs",
@@ -35,7 +38,7 @@ def RunSteps(api, multiplied_tests):
         target_duration_secs=10 * 60,
         max_shards_per_env=8,
         mode="restricted",
-        multipliers=[TestMultiplier(t, "", 0) for t in multiplied_tests],
+        modifiers=modifiers,
         output_file=api.path["start_dir"].join("leak_output_here"),
         tags=("one-tag", "two-tag", "red-tag", "blue-tag"),
     )
@@ -66,7 +69,7 @@ def multiplier_unittests(api):
           "total_runs": 5
         }
       ]`""": [
-            TestMultiplier("testsharder_tests", "linux", 5),
+            TestModifier("testsharder_tests", "linux", 5, 0),
         ],
         # Equals instead of colon
         """MULTIPLY = `[
@@ -76,7 +79,7 @@ def multiplier_unittests(api):
           "total_runs": 5
         }
       ]`""": [
-            TestMultiplier("testsharder_tests", "linux", 5),
+            TestModifier("testsharder_tests", "linux", 5, 0),
         ],
         # No total_runs or os
         """MULTIPLY = `[
@@ -84,7 +87,7 @@ def multiplier_unittests(api):
           "name": "testsharder_tests",
         }
       ]`""": [
-            TestMultiplier("testsharder_tests", "", 0),
+            TestModifier("testsharder_tests", "", 0, 0),
         ],
         # Invalid field names
         """MULTIPLY: `[
@@ -96,50 +99,52 @@ def multiplier_unittests(api):
       ]`""": api.step.StepFailure,
         # Friendly format
         "MULTIPLY: testsharder_tests (linux): 123": [
-            TestMultiplier("testsharder_tests", "linux", 123),
+            TestModifier("testsharder_tests", "linux", 123, 0),
         ],
         # Titlecase "Multiply"
         "Multiply: testsharder_tests (linux): 123": [
-            TestMultiplier("testsharder_tests", "linux", 123),
+            TestModifier("testsharder_tests", "linux", 123, 0),
         ],
         # No total_runs
         "Multiply: testsharder_tests (linux)": [
-            TestMultiplier("testsharder_tests", "linux", 0),
+            TestModifier("testsharder_tests", "linux", 0, 0),
         ],
         # No os
-        "Multiply: testsharder_tests: 5": [TestMultiplier("testsharder_tests", "", 5),],
+        "Multiply: testsharder_tests: 5": [
+            TestModifier("testsharder_tests", "", 5, 0),
+        ],
         # No total_runs or os
-        "Multiply: testsharder_tests": [TestMultiplier("testsharder_tests", "", 0),],
+        "Multiply: testsharder_tests": [TestModifier("testsharder_tests", "", 0, 0),],
         # Non-letter characters in name
         "Multiply: fuchsia-pkg://fuchsia.com/tests/foo-test": [
-            TestMultiplier("fuchsia-pkg://fuchsia.com/tests/foo-test", "", 0),
+            TestModifier("fuchsia-pkg://fuchsia.com/tests/foo-test", "", 0, 0),
         ],
         # Non-letter characters in name with count
         "Multiply: fuchsia-pkg://fuchsia.com/tests/foo-test: 123": [
-            TestMultiplier("fuchsia-pkg://fuchsia.com/tests/foo-test", "", 123),
+            TestModifier("fuchsia-pkg://fuchsia.com/tests/foo-test", "", 123, 0),
         ],
         # Non-letter characters in name with os and count
         "Multiply: fuchsia-pkg://fuchsia.com/tests/foo-test (linux): 123": [
-            TestMultiplier("fuchsia-pkg://fuchsia.com/tests/foo-test", "linux", 123),
+            TestModifier("fuchsia-pkg://fuchsia.com/tests/foo-test", "linux", 123, 0),
         ],
         # Multiple tests on one line
         "Multiply: testsharder_tests, other_tests": [
-            TestMultiplier("testsharder_tests", "", 0),
-            TestMultiplier("other_tests", "", 0),
+            TestModifier("testsharder_tests", "", 0, 0),
+            TestModifier("other_tests", "", 0, 0),
         ],
         # Multiple tests on one line with fields set and a trailing comma
         "Multiply: testsharder_tests (linux), other_tests: 456,": [
-            TestMultiplier("testsharder_tests", "linux", 0),
-            TestMultiplier("other_tests", "", 456),
+            TestModifier("testsharder_tests", "linux", 0, 0),
+            TestModifier("other_tests", "", 456, 0),
         ],
         # Multiple lines
         """
       Multiply: testsharder_tests, foo_tests
       Multiply: other_tests: 123
       """: [
-            TestMultiplier("testsharder_tests", "", 0),
-            TestMultiplier("foo_tests", "", 0),
-            TestMultiplier("other_tests", "", 123),
+            TestModifier("testsharder_tests", "", 0, 0),
+            TestModifier("foo_tests", "", 0, 0),
+            TestModifier("other_tests", "", 123, 0),
         ],
         # Invalid multiplier
         "Multiply: (foo), testsharder_tests": api.step.StepFailure,

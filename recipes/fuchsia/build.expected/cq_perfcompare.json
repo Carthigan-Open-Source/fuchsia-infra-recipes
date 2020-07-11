@@ -3275,7 +3275,9 @@
       "-target-duration-secs",
       "600",
       "-max-shards-per-env",
-      "8"
+      "8",
+      "-modifiers",
+      "[{\"affected\": true, \"name\": \"test1\", \"os\": \"\", \"total_runs\": -1}, {\"affected\": true, \"name\": \"test2\", \"os\": \"\", \"total_runs\": -1}]"
     ],
     "name": "create test shards",
     "~followup_annotations": [
@@ -5997,7 +5999,9 @@
       "-target-duration-secs",
       "600",
       "-max-shards-per-env",
-      "8"
+      "8",
+      "-modifiers",
+      "[{\"affected\": true, \"name\": \"test1\", \"os\": \"\", \"total_runs\": -1}, {\"affected\": true, \"name\": \"test2\", \"os\": \"\", \"total_runs\": -1}]"
     ],
     "name": "build without CL.create test shards",
     "~followup_annotations": [

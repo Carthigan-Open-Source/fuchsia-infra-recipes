@@ -560,6 +560,62 @@ def GenTests(api):
 
     yield test_stopping_after_max_attempts()
 
+    def test_stopping_after_failed_affected():
+        outputs = ["out/path/to/output/file"]
+        return (
+            api.fuchsia.test(
+                "stop_after_failed_affected",
+                status="failure",
+                steps=[api.subbuild.child_build_steps(builds=[child_build])],
+            )
+            + spec_data(gcs_bucket="gcs-bucket", variants=("profile",))
+            # Expectations for shard task descriptions.
+            + api.testing.task_requests_step_data(
+                [
+                    api.testing.task_request_jsonish(
+                        legacy_qemu=False, name="affected:Shard1"
+                    ),
+                    api.testing.task_request_jsonish(legacy_qemu=False, name="Shard2"),
+                ],
+                "build.download test orchestration inputs.load task requests",
+            )
+            # Expectations for the task launch steps.
+            + api.swarming_retry.trigger_data("affected:Shard1", "500", attempt=0)
+            + api.swarming_retry.trigger_data("Shard2", "600", attempt=0)
+            # affected:Shard1 fails.  (Here the Swarming task returns a failure
+            # status.)
+            + api.swarming_retry.collect_data(
+                [
+                    api.swarming.task_result(
+                        id="500", name="affected:Shard1", outputs=outputs, failure=True
+                    )
+                ],
+                iteration=0,
+            )
+            # affected:Shard1 is retried and it fails a second time.
+            + api.swarming_retry.trigger_data(
+                "affected:Shard1", "501", attempt=1, iteration=1
+            )
+            + api.swarming_retry.collect_data(
+                [
+                    api.swarming.task_result(
+                        id="501", name="affected:Shard1", outputs=outputs
+                    )
+                ],
+                iteration=1,
+            )
+            + api.testing.test_step_data(
+                shard_name="affected:Shard1",
+                legacy_qemu=False,
+                failure=True,
+                iteration=1,
+            )
+            # Shard2 is not collected because the affected shards completed and
+            # failed.
+        )
+
+    yield test_stopping_after_failed_affected()
+
     # This is similar to test_step_data(), except it generates expectations
     # for multiple runs of the same shard.
     def test_step_data_perfcompare(task_id_base):

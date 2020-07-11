@@ -180,7 +180,7 @@ def run_build_steps(
     upload_namespace,
     checkout,
     bb_input,
-    multipliers,
+    modifiers,
     without_cl,
     comment_led,
 ):
@@ -203,7 +203,10 @@ def run_build_steps(
         upload_namespace += "_without_cl"
 
     if spec.build.run_tests and spec.gcs_bucket and not without_cl:
-        build.calculate_affected_tests(bb_input)
+        affected_tests = build.calculate_affected_tests(bb_input)
+        # Add modifiers to specify that these tests are affected.
+        if affected_tests:
+            modifiers.extend(api.testsharder.affected_test_modifiers(affected_tests))
         api.build.upload_affected_tests(build, spec.gcs_bucket, upload_namespace)
 
     with api.step.nest("check sizes") as presentation:
@@ -299,7 +302,7 @@ def run_build_steps(
                 max_shard_size=spec.test.max_shard_size,
                 target_duration_secs=spec.test.target_shard_duration_secs,
                 max_shards_per_env=spec.test.max_shards_per_env,
-                multipliers=multipliers,
+                modifiers=modifiers,
                 tags=spec.build.environment_tags,
             )
 

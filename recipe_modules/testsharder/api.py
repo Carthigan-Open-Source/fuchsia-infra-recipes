@@ -161,13 +161,37 @@ class Shard(object):
 
 
 @attr.s(frozen=True)
-class TestMultiplier(object):
+class TestModifier(object):
     name = attr.ib(type=str)
     os = attr.ib(type=str, converter=lambda x: x or "", default="")
     total_runs = attr.ib(type=int, converter=lambda x: int(x) if x else 0, default=0)
+    affected = attr.ib(type=bool, default=False)
 
     def render_to_jsonish(self):
         return attr.asdict(self)
+
+    def merge(self, mod):
+        """Returns a new TestModifier with merged fields from mod and self.
+
+        Except for `total_runs`, the same field cannot be set to different
+        non-default values for both modifiers. For `total_runs`, we pick the
+        larger value.
+        """
+        fields = {}
+        for field in attr.fields(TestModifier):
+            v1 = getattr(self, field.name)
+            v2 = getattr(mod, field.name)
+            if field.name == "total_runs":
+                # A total_runs of 0 means to run as many times as will fit in one
+                # shard whereas a negative total_runs value means to not multiply it
+                # at all. Thus, we should take the value of 0 over a negative value.
+                fields[field.name] = max(v1, v2)
+                continue
+            assert not (
+                v1 and v2 and v1 != v2
+            ), "multiple modifiers have conflicting values for the same test"
+            fields[field.name] = v1 or v2
+        return TestModifier(**fields)
 
 
 class TestsharderApi(recipe_api.RecipeApi):
@@ -179,6 +203,7 @@ class TestsharderApi(recipe_api.RecipeApi):
 
     Test = Test
     Shard = Shard
+    TestModifier = TestModifier
 
     def __init__(self, *args, **kwargs):
         super(TestsharderApi, self).__init__(*args, **kwargs)
@@ -193,7 +218,7 @@ class TestsharderApi(recipe_api.RecipeApi):
         target_duration_secs=0,
         max_shards_per_env=0,
         mode=None,
-        multipliers=None,
+        modifiers=None,
         output_file=None,
         tags=(),
     ):
@@ -217,9 +242,9 @@ class TestsharderApi(recipe_api.RecipeApi):
             be used.
             See https://fuchsia.googlesource.com/fuchsia/+/master/tools/integration/testsharder/mode.go
             for more details
-          multipliers (list(TestMultiplier)): the test multipliers specifying
-            tests to run multiple times; if supplied, new shards will be created
-            to run them.
+          modifiers (list(TestModifier)): the test modifiers specifying
+            tests to run multiple times or to label as affected tests; if
+            supplied, new shards will be created to run them.
           output_file (Path): optional file path to leak output to.
           tags (list(str)): tags on which to filter test specs.
 
@@ -246,9 +271,11 @@ class TestsharderApi(recipe_api.RecipeApi):
             # recipe versioning is complete, we can remove the default flag value
             # from testsharder into the specs, and unconditionally set this flag.
             cmd += ["-max-shards-per-env", max_shards_per_env]
-        if multipliers:
-            input_json = [m.render_to_jsonish() for m in multipliers]
-            cmd += ["-multipliers", self.m.json.input(input_json)]
+        if modifiers:
+            input_json = [
+                m.render_to_jsonish() for m in self._combine_modifiers(modifiers)
+            ]
+            cmd += ["-modifiers", self.m.json.input(input_json)]
         for tag in tags:
             cmd += ["-tag", tag]
         if mode:
@@ -260,6 +287,24 @@ class TestsharderApi(recipe_api.RecipeApi):
                 self.m.step.active_result.stdout
             )
         return [Shard.from_jsonish(shard) for shard in step.json.output]
+
+    def _combine_modifiers(self, modifiers):
+        """Combine modifiers so there is one per test name."""
+        mod_map = {}
+        for m in modifiers:
+            if m.name in mod_map:
+                mod_map[m.name] = mod_map[m.name].merge(m)
+            else:
+                mod_map[m.name] = m
+        return mod_map.itervalues()
+
+    def affected_test_modifiers(self, tests):
+        """Returns TestModifiers for the given tests with the affected property set.
+
+        The total_runs should be set to a negative number so that the test
+        doesn't get counted as a multiplier.
+        """
+        return [TestModifier(name=test, total_runs=-1, affected=True) for test in tests]
 
     def extract_multipliers(self, commit_message):
         """Extracts the value of the "Multiply/MULTIPLY" footer.
@@ -280,7 +325,7 @@ class TestsharderApi(recipe_api.RecipeApi):
           commit_message (str): The commit message in which to search for the footer.
 
         Returns:
-          A list of `TestMultiplier`, which will be empty if the commit message
+          A list of `TestModifier`, which will be empty if the commit message
           doesn't contain the footer.
         """
         multipliers = []
@@ -292,7 +337,7 @@ class TestsharderApi(recipe_api.RecipeApi):
             multiplier_json = self.m.jsonutil.permissive_loads(json_match.group("json"))
             for raw_multiplier in multiplier_json:
                 try:
-                    multiplier = TestMultiplier(**raw_multiplier)
+                    multiplier = TestModifier(**raw_multiplier)
                 except (ValueError, TypeError):
                     raise self.m.step.StepFailure(
                         "invalid test multiplier: %s"
@@ -342,6 +387,6 @@ class TestsharderApi(recipe_api.RecipeApi):
                     raise self.m.step.StepFailure(
                         "invalid multiplier %r" % raw_multiplier
                     )
-                multipliers.append(TestMultiplier(**match.groupdict()))
+                multipliers.append(TestModifier(**match.groupdict()))
 
         return multipliers

@@ -45,6 +45,11 @@ PROPERTIES = {
         default=None,
         help="Passed through to swarming_retry.Task.__init__().",
     ),
+    "abort_early": Property(
+        kind=bool,
+        default=False,
+        help="Whether to run a task that will fail and abort early",
+    ),
 }
 
 
@@ -64,8 +69,10 @@ class Task(swarming_retry_api.Task):
             int(initial_task_id) works)
         """
 
+        abort_early = kwargs.pop("abort_early", False)
         super(Task, self).__init__(*args, **kwargs)
         self._next_task_id = int(initial_task_id)
+        self.abort_early_if_failed = abort_early
 
     def launch(self, priority_boost_amount):
         kwargs = {
@@ -171,6 +178,7 @@ def RunSteps(
     last_task_max_attempts,
     launch_deadline_time,
     run_count,
+    abort_early,
 ):
 
     test_traceback_format_exc(api)
@@ -197,6 +205,13 @@ def RunSteps(
 
     else:
         tasks = [_create_task(api=api, name="task", initial_task_id=100)]
+
+    if abort_early:
+        tasks.append(
+            _create_task(
+                api=api, name="abort_early_task", initial_task_id=700, abort_early=True,
+            )
+        )
 
     if last_task_max_attempts:
         tasks[-1].max_attempts = last_task_max_attempts
@@ -427,4 +442,23 @@ def GenTests(api):  # pylint: disable=invalid-name
         + api.swarming_retry.trigger_data("task", 101, iteration=0, attempt=1)
         + test_api.collect_data([test_api.failed_task("task", 100)], iteration=0)
         + test_api.collect_data([test_api.failed_task("task", 101)], iteration=1)
+    )
+
+    yield (
+        api.status_check.test(
+            "no_collect_after_failed_abort_early_task", status="failure"
+        )
+        + api.properties(full=True, abort_early=True)
+        + test_api.collect_data(
+            [
+                test_api.failed_task("abort_early_task", 700),
+                test_api.passed_task("pass", 100),
+                test_api.failed_task("flake", 200),
+                test_api.failed_task("fail", 300),
+            ],
+            iteration=0,
+        )
+        + test_api.collect_data(
+            [test_api.failed_task("abort_early_task", 701),], iteration=1,
+        )
     )

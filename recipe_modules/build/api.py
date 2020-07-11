@@ -207,7 +207,7 @@ class _FuchsiaBuildResults(object):
             # No change in context, can't do affected tests analysis.
             # This analysis is intended for CQ. On CI runs we won't have a current
             # change to analyze and this is expected.
-            return
+            return []
 
         project = bb_input.gerrit_changes[0].project
         with self._api.context(cwd=self.checkout_root):
@@ -252,6 +252,7 @@ class _FuchsiaBuildResults(object):
         )
 
         result.presentation.logs["affected_tests.txt"] = result.stdout
+        return result.stdout.splitlines()
 
     def upload_results(self, gcs_bucket, is_release_version=False, namespace=None):
         """Uploads artifacts from the build to Google Cloud Storage.

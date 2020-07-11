@@ -231,15 +231,26 @@ class Task(swarming_retry_api.TriggeredTask):
         # goal is to see if they fail not to get them to pass.
         if self.name.startswith("multiplied:"):
             self.max_attempts = 1
+        # Test shards with the 'affected:' prefix run affected tests.
+        # If one of these tasks fail, we should abort early without waiting for
+        # the rest of the tasks to finish.
+        self.abort_early_if_failed = self.name.startswith("affected:")
+
+    def launch(self, priority_boost_amount):
+        """Launches a swarming task attempt.
+
+        It also initializes the test_results field on the returned
+        swarming_retry.Attempt to None so that the field will be set even if
+        the attempt is not completed or the result processing fails.
+        """
+        attempt = super(Task, self).launch(priority_boost_amount)
+        attempt.test_results = None
+        return attempt
 
     def process_result(self, attempt):
         """Processes the results produced by a test shard."""
         assert attempt.result
         result = attempt.result
-
-        # Set the test_results field before we do anything else, so that it
-        # will be set even if result processing fails.
-        attempt.test_results = None
 
         if result.isolated_outputs:
             attempt.task_outputs_link = result.isolated_outputs.url
@@ -370,7 +381,7 @@ class Task(swarming_retry_api.TriggeredTask):
         # failed.
         # TODO(fxb/36647) after this bug is fixed show these steps in
         # red, but show parent steps of those in green.
-        if category == "passes":
+        if category == "passes" or category == "incomplete":
             show_failures_in_red = False
 
         name = "%s (%s)" % (attempt.name, "pass" if attempt.success else "fail")
@@ -414,7 +425,7 @@ class Task(swarming_retry_api.TriggeredTask):
         Note: the 'passes' step can have failures underneath it because the
         first attempt can fail but the retry passed.
         """
-        if attempt.result.duration_secs:
+        if attempt.result and attempt.result.duration_secs:
             presentation.step_text = nice_duration(attempt.result.duration_secs)
 
         presentation.presentation.links["swarming task"] = attempt.task_ui_link
@@ -602,7 +613,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         failed_tests = []
         tasks_without_results = []
         for task in tasks:
-            if not task.success:
+            if task.failed:
                 # Report the test failures from the last failed attempt.
                 attempt = task.get_failed_attempts()[-1]
                 if attempt.test_results:
