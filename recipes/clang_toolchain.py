@@ -662,14 +662,14 @@ def RunSteps(api, repository, revision, platform):
             llvm_dir.join(project, "LICENSE.TXT")
             for project in llvm_projects + llvm_runtimes
         ]
-        + [
+        + ([
             "--extract",
             api.path["start_dir"].join("libxml2", "src", "Copyright"),
             "-",
             "--extract",
             api.path["start_dir"].join("zlib", "src", "zlib.h"),
             "4-22",
-        ],
+        ] if not api.platform.is_win else []),
         stdout=api.raw_io.output(leak_to=pkg_dir.join("LICENSE")),
     )
 
