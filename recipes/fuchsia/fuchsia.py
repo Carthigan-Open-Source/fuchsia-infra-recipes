@@ -235,11 +235,11 @@ def run_test_steps(api, orchestration_inputs, spec, runs_per_shard):
 
     all_results = []
     successful_results = []
-    for t in testing_tasks:
-        for attempt in t.attempts:
+    for task in testing_tasks:
+        for attempt in task.get_all_attempts():
             if attempt.test_results:
                 all_results.append(attempt.test_results)
-        for attempt in t.get_successful_attempts():
+        for attempt in task.get_successful_attempts():
             assert attempt.test_results
             successful_results.append(attempt.test_results)
 

@@ -162,9 +162,9 @@ def RunSteps(
     # Upload test results
     if upload_results:
         final_results = [
-            task.attempts[-1].test_results
+            task.get_all_attempts()[-1].test_results
             for task in testing_tasks
-            if task.attempts[-1].test_results
+            if task.get_all_attempts()[-1].test_results
         ]
         for test_results in final_results:
             test_results.upload_results(

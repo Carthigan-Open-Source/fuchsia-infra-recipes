@@ -231,8 +231,9 @@ def RunSteps(
     )
     assert len(testing_tasks) == 1, "%d != 1" % len(testing_tasks)
     testing_task = testing_tasks[0]
-    assert len(testing_task.attempts) == 1, "%d != 1" % len(testing_task.attempts)
-    test_results = testing_task.attempts[0].test_results
+    attempts = testing_task.get_all_attempts()
+    assert len(attempts) == 1, "%d != 1" % len(attempts)
+    test_results = attempts[0].test_results
 
     # Upload results for all of the benchmarks that ran successfully.
     if test_results and not api.buildbucket_util.is_tryjob:

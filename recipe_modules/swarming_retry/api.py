@@ -94,7 +94,7 @@ class TaskTracker(object):
         self._launch_deadline_time = launch_deadline_time
         self._current_time = 0
         self._max_attempts = task.max_attempts
-        self.attempts = []
+        self._attempts = []
         self._in_progress_attempts = []
         self._successes_required = run_count
         self._successes_got = 0
@@ -132,7 +132,7 @@ class TaskTracker(object):
         # builders.
         attempts_allowed = self._max_attempts * self._successes_required
         remaining_needed = self._successes_required - self._successes_got
-        remaining_allowed = attempts_allowed - len(self.attempts)
+        remaining_allowed = attempts_allowed - len(self._attempts)
         if remaining_needed > remaining_allowed:
             return self._OVERALL_FAILURE, 0
         # Apply the "no futile retries" strategy: If we need multiple
@@ -143,7 +143,7 @@ class TaskTracker(object):
         if (
             self._successes_required > 1
             and self._successes_got == 0
-            and len(self.attempts) >= self._successes_required
+            and len(self._attempts) >= self._successes_required
         ):
             return self._OVERALL_FAILURE, 0
         return self._LAUNCH_MORE, remaining_needed
@@ -172,32 +172,35 @@ class TaskTracker(object):
             # This means that if there is a long queue for Swarming tasks to run,
             # only the first attempts should wait.  Subsequent attempts should
             # jump ahead in the queue.
-            priority_boost_amount = len(self.attempts)
+            priority_boost_amount = len(self._attempts)
 
         task_ids = []
         for _ in xrange(number_to_launch):
-            attempt_index = len(self.attempts)
+            attempt_index = len(self._attempts)
             task_name = "%s (attempt %d)" % (self.name, attempt_index)
             with self._api.step.nest(task_name) as presentation:
                 attempt = self._task.launch(priority_boost_amount)
                 attempt.index = attempt_index
-                self.attempts.append(attempt)
+                self._attempts.append(attempt)
                 self._in_progress_attempts.append(attempt)
                 task_ids.append(attempt.task_id)
                 presentation.links["Swarming task"] = attempt.task_ui_link
         return task_ids
 
     def get_successful_attempts(self):
-        return [attempt for attempt in self.attempts if attempt.success]
+        return [attempt for attempt in self._attempts if attempt.success]
 
     def get_failed_attempts(self):
         attempts = []
         if not self.in_progress:
-            attempts = [attempt for attempt in self.attempts if not attempt.success]
+            attempts = [attempt for attempt in self._attempts if not attempt.success]
         return attempts
 
     def get_in_progress_attempts(self):
         return self._in_progress_attempts[:]
+
+    def get_all_attempts(self):
+        return self._attempts[:]
 
     @property
     def in_progress(self):
@@ -251,7 +254,7 @@ class TaskTracker(object):
           None
         """
         with self._api.step.nest(self.name) as task_step_presentation:
-            for attempt in self.attempts:
+            for attempt in self._attempts:
                 self._task.present_attempt(task_step_presentation, attempt, **kwargs)
 
             # Show incomplete tasks in green so as not to be confused with

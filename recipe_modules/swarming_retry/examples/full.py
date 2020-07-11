@@ -227,6 +227,7 @@ def RunSteps(
         )
         for task in tasks:
             # Call these methods to satisfy code coverage checks.
+            assert isinstance(task.get_all_attempts(), list)
             assert isinstance(task.get_successful_attempts(), list)
             assert isinstance(task.get_failed_attempts(), list)
     else:
