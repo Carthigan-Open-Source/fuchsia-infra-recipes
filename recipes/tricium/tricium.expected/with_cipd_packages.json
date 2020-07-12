@@ -71,10 +71,6 @@
       "[CACHE]/git",
       "[START_DIR]"
     ],
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "checkout.jiri init",
     "~followup_annotations": [
@@ -185,10 +181,6 @@
       "flower",
       "https://fuchsia.googlesource.com/integration"
     ],
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "checkout.jiri import",
     "~followup_annotations": [
@@ -207,10 +199,6 @@
       "-run-hooks=false",
       "-fetch-packages=false"
     ],
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "checkout.jiri update",
     "timeout": 1800,
@@ -232,10 +220,6 @@
       "-rebase=true",
       "refs/changes/00/100/7"
     ],
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "checkout.jiri patch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -252,10 +236,6 @@
       "/path/to/tmp/json",
       "topaz"
     ],
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "checkout.jiri project",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -284,10 +264,6 @@
       "-n",
       "10"
     ],
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "checkout.git log",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -303,10 +279,6 @@
       "-attempts=3",
       "-local-manifest=true"
     ],
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "checkout.jiri run-hooks",
     "~followup_annotations": [
@@ -323,10 +295,6 @@
       "-attempts=3",
       "-local-manifest=true"
     ],
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "checkout.jiri fetch-packages",
     "~followup_annotations": [
@@ -342,10 +310,6 @@
       "-j=16",
       "/path/to/tmp/json"
     ],
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "checkout.jiri source-manifest",
     "~followup_annotations": [
@@ -372,10 +336,6 @@
       "-j=16",
       "[CLEANUP]/jiri.snapshot"
     ],
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "checkout.jiri snapshot",
     "~followup_annotations": [
@@ -445,10 +405,6 @@
       "/path/to/tmp/json",
       "topaz"
     ],
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "jiri project",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",
@@ -478,10 +434,6 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/path/to/topaz",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "get changed files"
   },
   {
@@ -493,10 +445,6 @@
       "BUILD.gn"
     ],
     "cwd": "[START_DIR]/path/to/topaz",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "check attr of BUILD.gn"
   },
   {
@@ -512,10 +460,6 @@
       "hello.go"
     ],
     "cwd": "[START_DIR]/path/to/topaz",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "check attr of hello.go"
   },
   {
@@ -549,10 +493,6 @@
       "--name-only"
     ],
     "cwd": "[START_DIR]/path/to/topaz",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "analyze hello.go.check file formatting",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -566,10 +506,6 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/path/to/topaz",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "analyze hello.go.reset",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

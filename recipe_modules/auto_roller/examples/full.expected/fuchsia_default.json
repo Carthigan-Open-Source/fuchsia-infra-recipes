@@ -20,10 +20,6 @@
       "init"
     ],
     "cwd": "[START_DIR]/integration",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "git init"
   },
   {
@@ -35,10 +31,6 @@
       "https://fuchsia.googlesource.com/integration"
     ],
     "cwd": "[START_DIR]/integration",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "git remote"
   },
   {
@@ -71,10 +63,6 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "cache.git init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -88,10 +76,6 @@
       "https://fuchsia.googlesource.com/integration"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "cache.remote set-url",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -107,10 +91,6 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "cache.git config",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -125,10 +105,6 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "cache.git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -182,10 +158,6 @@
       "master"
     ],
     "cwd": "[START_DIR]/integration",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "git fetch"
   },
   {
@@ -196,10 +168,6 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/integration",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "git checkout"
   },
   {
@@ -209,10 +177,6 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/integration",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "git rev-parse"
   },
   {
@@ -224,10 +188,6 @@
       "-x"
     ],
     "cwd": "[START_DIR]/integration",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "git clean"
   },
   {
@@ -241,10 +201,6 @@
       "sync"
     ],
     "cwd": "[START_DIR]/integration",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "submodule.git submodule sync",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -258,10 +214,6 @@
       "--init"
     ],
     "cwd": "[START_DIR]/integration",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "submodule.git submodule update",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -276,10 +228,6 @@
       "--exclude-standard"
     ],
     "cwd": "[START_DIR]/integration",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "check for no-op commit",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@hello@@@",
@@ -292,10 +240,6 @@
       "diff"
     ],
     "cwd": "[START_DIR]/integration",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "git diff"
   },
   {
@@ -305,10 +249,6 @@
       "a diff"
     ],
     "cwd": "[START_DIR]/integration",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "git hash-object"
   },
   {
@@ -392,10 +332,6 @@
       "-a"
     ],
     "cwd": "[START_DIR]/integration",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "git commit"
   },
   {
@@ -408,10 +344,6 @@
       "HEAD:refs/for/master%l=Commit-Queue+2,l=Code-Review+2"
     ],
     "cwd": "[START_DIR]/integration",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "git push",
     "~followup_annotations": [
       "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1@@@"
@@ -519,10 +451,6 @@
       "\n      {\n        \"gerrithost\": \"{{.GerritHost}}\",\n        \"githooks\": \"{{.GitHooks}}\",\n        \"historydepth\": \"{{.HistoryDepth}}\",\n        \"name\": \"{{.Name}}\",\n        \"path\": \"{{.Path}}\",\n        \"remote\": \"{{.Remote}}\",\n        \"remotebranch\": \"{{.RemoteBranch}}\",\n        \"revision\": \"{{.Revision}}\"\n      }\n      ",
       "minimal"
     ],
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "read_manifest_fuchsia.jiri manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -545,10 +473,6 @@
       "fuchsia=revision",
       "minimal"
     ],
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "jiri edit fuchsia",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -727,10 +651,6 @@
       "package_name=git_revision:revision",
       "minimal"
     ],
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "jiri edit package_name",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",

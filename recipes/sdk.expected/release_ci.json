@@ -71,10 +71,6 @@
       "[CACHE]/git",
       "[START_DIR]/fuchsia"
     ],
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "checkout.jiri init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -95,10 +91,6 @@
       "https://fuchsia.googlesource.com/integration"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "checkout.jiri import",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -117,10 +109,6 @@
       "https://fuchsia.googlesource.com/topaz"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "checkout.jiri override",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -138,10 +126,6 @@
       "-run-hooks=false"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "checkout.jiri update",
     "timeout": 1800,
     "~followup_annotations": [
@@ -158,10 +142,6 @@
       "-attempts=3"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "checkout.jiri run-hooks",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -177,10 +157,6 @@
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "checkout.jiri source-manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -207,10 +183,6 @@
       "[CLEANUP]/jiri.snapshot"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "checkout.jiri snapshot",
     "~followup_annotations": [
@@ -245,10 +217,6 @@
       "c22471f4e3f842ae18dd9adec82ed9eb78ed1127"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "git describe"
   },
   {
@@ -259,10 +227,6 @@
       "https://fuchsia.googlesource.com/integration",
       "refs/heads/master"
     ],
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "git ls-remote"
   },
   {
@@ -278,10 +242,6 @@
       "h3ll0"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "get release versions on h3ll0.git --no-pager",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -2746,10 +2706,6 @@
       "[CLEANUP]/jiri.snapshot"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "upload core.jiri snapshot",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

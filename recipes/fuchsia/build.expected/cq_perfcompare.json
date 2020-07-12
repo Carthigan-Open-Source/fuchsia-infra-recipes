@@ -265,10 +265,6 @@
       "deadbeef"
     ],
     "cwd": "[CLEANUP]/build_init_workspace_tmp_1",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "load spec.build_init",
     "stdin": "CNDsgNmu8bWSfBIXCgdwcm9qZWN0EgN0cnkaB2J1aWxkZXIiHHVzZXI6Y29tbWl0LWJvdEBjaHJvbWl1bS5vcmcyBgi5wqLYBXqWARJRChhmdWNoc2lhLmdvb2dsZXNvdXJjZS5jb20SGHRoaXJkX3BhcnR5L2V4YW1wbGVfcmVwbxoIZGVhZGJlZWYiEXJlZnMvaGVhZHMvbWFzdGVyGkEKH2Z1Y2hzaWEtcmV2aWV3Lmdvb2dsZXNvdXJjZS5jb20SGHRoaXJkX3BhcnR5L2V4YW1wbGVfcmVwbxjAxAcgB5IBLRICIB4qJxIlaW52b2NhdGlvbnMvYnVpbGQ6ODk0NTUxMTc1MTUxNDg2MzE4NJoBGAoPY3FfZXhwZXJpbWVudGFsEgVmYWxzZQ==",
@@ -356,10 +352,6 @@
       "[CACHE]/git",
       "[START_DIR]/fuchsia"
     ],
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "checkout.jiri init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -414,10 +406,6 @@
       "https://fuchsia.googlesource.com/manifest"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "checkout.jiri import",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -436,10 +424,6 @@
       "-fetch-packages=false"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "checkout.jiri update",
     "timeout": 1800,
     "~followup_annotations": [
@@ -461,10 +445,6 @@
       "refs/changes/00/100/7"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "checkout.jiri patch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -482,10 +462,6 @@
       "third_party/example_repo"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "checkout.jiri project",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -515,10 +491,6 @@
       "10"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "checkout.git log",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -535,10 +507,6 @@
       "-local-manifest=true"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "checkout.jiri run-hooks",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -555,10 +523,6 @@
       "-local-manifest=true"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "checkout.jiri fetch-packages",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -574,10 +538,6 @@
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "checkout.jiri source-manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -604,10 +564,6 @@
       "[CLEANUP]/jiri.snapshot"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "checkout.jiri snapshot",
     "~followup_annotations": [
@@ -650,10 +606,6 @@
       "--no-patch"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "test multipliers.get commit msg",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -753,10 +705,6 @@
       "--count",
       "HEAD"
     ],
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "upload checkout results.git -C",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -818,10 +766,6 @@
       "third_party/example_repo"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "jiri project",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",
@@ -893,10 +837,6 @@
       "third_party/example_repo"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "build.jiri project",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -920,10 +860,6 @@
       "-z"
     ],
     "cwd": "[START_DIR]/fuchsia/third_party/example_repo",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "build.git diff-tree",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -2926,10 +2862,6 @@
       "third_party/example_repo"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "jiri project (2)",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",
@@ -2952,10 +2884,6 @@
       "-z"
     ],
     "cwd": "[START_DIR]/fuchsia/third_party/example_repo",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "git diff-tree",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@files@foo.cc@@@",
@@ -3703,10 +3631,6 @@
       "checkout",
       "HEAD^"
     ],
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "build without CL.git checkout of \"without CL\" revision",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -3768,10 +3692,6 @@
       "third_party/example_repo"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "build without CL.build.jiri project",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -3795,10 +3715,6 @@
       "-z"
     ],
     "cwd": "[START_DIR]/fuchsia/third_party/example_repo",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "build without CL.build.git diff-tree",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",

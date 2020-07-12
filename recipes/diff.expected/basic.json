@@ -66,10 +66,6 @@
       "[CACHE]/git"
     ],
     "cwd": "[CLEANUP]/tmp_tmp_3",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "jiri init"
   },
   {
@@ -88,10 +84,6 @@
       "sso://fuchsia/project"
     ],
     "cwd": "[CLEANUP]/tmp_tmp_3",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "jiri import"
   },
   {
@@ -107,10 +99,6 @@
       "-fetch-packages=false"
     ],
     "cwd": "[CLEANUP]/tmp_tmp_3",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "jiri update"
   },
   {
@@ -123,10 +111,6 @@
       "[CLEANUP]/tmp_tmp_1"
     ],
     "cwd": "[CLEANUP]/tmp_tmp_3",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "jiri snapshot"
   },
   {
@@ -145,10 +129,6 @@
       "sso://fuchsia/project"
     ],
     "cwd": "[CLEANUP]/tmp_tmp_3",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "jiri import (2)"
   },
   {
@@ -164,10 +144,6 @@
       "-fetch-packages=false"
     ],
     "cwd": "[CLEANUP]/tmp_tmp_3",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "jiri update (2)"
   },
   {
@@ -180,10 +156,6 @@
       "[CLEANUP]/tmp_tmp_2"
     ],
     "cwd": "[CLEANUP]/tmp_tmp_3",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "jiri snapshot (2)"
   },
   {
@@ -199,10 +171,6 @@
       "[CLEANUP]/tmp_tmp_2"
     ],
     "cwd": "[CLEANUP]/tmp_tmp_3",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "jiri diff",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@diff@@@@",

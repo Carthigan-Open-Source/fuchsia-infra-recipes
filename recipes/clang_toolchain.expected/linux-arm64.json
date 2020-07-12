@@ -107,10 +107,6 @@
       "init"
     ],
     "cwd": "[START_DIR]/llvm-project",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "git init"
   },
@@ -123,10 +119,6 @@
       "https://fuchsia.googlesource.com/third_party/llvm-project"
     ],
     "cwd": "[START_DIR]/llvm-project",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "git remote"
   },
@@ -160,10 +152,6 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "cache.git init",
     "~followup_annotations": [
@@ -178,10 +166,6 @@
       "https://fuchsia.googlesource.com/third_party/llvm-project"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "cache.remote set-url",
     "~followup_annotations": [
@@ -198,10 +182,6 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "cache.git config",
     "~followup_annotations": [
@@ -217,10 +197,6 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "cache.git fetch",
     "~followup_annotations": [
@@ -274,10 +250,6 @@
       "origin"
     ],
     "cwd": "[START_DIR]/llvm-project",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "git fetch"
   },
@@ -289,10 +261,6 @@
       "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     ],
     "cwd": "[START_DIR]/llvm-project",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "git checkout"
   },
@@ -303,10 +271,6 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/llvm-project",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "git rev-parse"
   },
@@ -319,10 +283,6 @@
       "-x"
     ],
     "cwd": "[START_DIR]/llvm-project",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "git clean"
   },
@@ -337,10 +297,6 @@
       "sync"
     ],
     "cwd": "[START_DIR]/llvm-project",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "submodule.git submodule sync",
     "~followup_annotations": [
@@ -355,10 +311,6 @@
       "--init"
     ],
     "cwd": "[START_DIR]/llvm-project",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "submodule.git submodule update",
     "~followup_annotations": [
@@ -411,10 +363,6 @@
       "init"
     ],
     "cwd": "[START_DIR]/zlib/src",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "zlib.git init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -429,10 +377,6 @@
       "https://fuchsia.googlesource.com/third_party/zlib"
     ],
     "cwd": "[START_DIR]/zlib/src",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "zlib.git remote",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -471,10 +415,6 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "zlib.cache.git init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -488,10 +428,6 @@
       "https://fuchsia.googlesource.com/third_party/zlib"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "zlib.cache.remote set-url",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -507,10 +443,6 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "zlib.cache.git config",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -525,10 +457,6 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "zlib.cache.git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -582,10 +510,6 @@
       "refs/tags/v1.2.11"
     ],
     "cwd": "[START_DIR]/zlib/src",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "zlib.git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -599,10 +523,6 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/zlib/src",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "zlib.git checkout",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -615,10 +535,6 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/zlib/src",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "zlib.git rev-parse",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -633,10 +549,6 @@
       "-x"
     ],
     "cwd": "[START_DIR]/zlib/src",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "zlib.git clean",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -656,10 +568,6 @@
       "sync"
     ],
     "cwd": "[START_DIR]/zlib/src",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "zlib.submodule.git submodule sync",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -673,10 +581,6 @@
       "--init"
     ],
     "cwd": "[START_DIR]/zlib/src",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "zlib.submodule.git submodule update",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -802,10 +706,6 @@
       "init"
     ],
     "cwd": "[START_DIR]/libxml2/src",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "libxml2.git init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -820,10 +720,6 @@
       "https://fuchsia.googlesource.com/third_party/libxml2"
     ],
     "cwd": "[START_DIR]/libxml2/src",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "libxml2.git remote",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -862,10 +758,6 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "libxml2.cache.git init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -879,10 +771,6 @@
       "https://fuchsia.googlesource.com/third_party/libxml2"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "libxml2.cache.remote set-url",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -898,10 +786,6 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "libxml2.cache.git config",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -916,10 +800,6 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "libxml2.cache.git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -973,10 +853,6 @@
       "refs/tags/v2.9.10"
     ],
     "cwd": "[START_DIR]/libxml2/src",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "libxml2.git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -990,10 +866,6 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/libxml2/src",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "libxml2.git checkout",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -1006,10 +878,6 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/libxml2/src",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "libxml2.git rev-parse",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -1024,10 +892,6 @@
       "-x"
     ],
     "cwd": "[START_DIR]/libxml2/src",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "libxml2.git clean",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -1047,10 +911,6 @@
       "sync"
     ],
     "cwd": "[START_DIR]/libxml2/src",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "libxml2.submodule.git submodule sync",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -1064,10 +924,6 @@
       "--init"
     ],
     "cwd": "[START_DIR]/libxml2/src",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "libxml2.submodule.git submodule update",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"

@@ -63,10 +63,6 @@
       "-cache",
       "[CACHE]/git"
     ],
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "jiri init"
   },
@@ -82,10 +78,6 @@
       "topaz/topaz",
       "https://fuchsia.googlesource.com/integration"
     ],
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "jiri import"
   },
@@ -100,10 +92,6 @@
       "-attempts=3",
       "-run-hooks=false"
     ],
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "jiri update"
   },
@@ -131,10 +119,6 @@
       "\n      {\n        \"gerrithost\": \"{{.GerritHost}}\",\n        \"githooks\": \"{{.GitHooks}}\",\n        \"historydepth\": \"{{.HistoryDepth}}\",\n        \"name\": \"{{.Name}}\",\n        \"path\": \"{{.Path}}\",\n        \"remote\": \"{{.Remote}}\",\n        \"remotebranch\": \"{{.RemoteBranch}}\",\n        \"revision\": \"{{.Revision}}\"\n      }\n      ",
       "[START_DIR]/integration/topaz/flutter"
     ],
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "flutter/flutter.read_manifest_external/github.com/flutter/flutter.jiri manifest",
     "~followup_annotations": [
@@ -158,10 +142,6 @@
       "external/github.com/flutter/flutter=abc123",
       "[START_DIR]/integration/topaz/flutter"
     ],
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "flutter/flutter.jiri edit external/github.com/flutter/flutter",
     "~followup_annotations": [
@@ -188,10 +168,6 @@
       "manifest/topaz"
     ],
     "cwd": "[START_DIR]/integration",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "jiri resolve",
     "~followup_annotations": [

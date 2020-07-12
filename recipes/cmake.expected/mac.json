@@ -27,10 +27,6 @@
       "init"
     ],
     "cwd": "[START_DIR]/cmake",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "checkout sources.git init",
     "~followup_annotations": [
@@ -46,10 +42,6 @@
       "https://fuchsia.googlesource.com/third_party/github.com/Kitware/CMake"
     ],
     "cwd": "[START_DIR]/cmake",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "checkout sources.git remote",
     "~followup_annotations": [
@@ -89,10 +81,6 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-Kitware-CMake",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "checkout sources.cache.git init",
     "~followup_annotations": [
@@ -107,10 +95,6 @@
       "https://fuchsia.googlesource.com/third_party/github.com/Kitware/CMake"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-Kitware-CMake",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "checkout sources.cache.remote set-url",
     "~followup_annotations": [
@@ -127,10 +111,6 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-Kitware-CMake",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "checkout sources.cache.git config",
     "~followup_annotations": [
@@ -146,10 +126,6 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-Kitware-CMake",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "checkout sources.cache.git fetch",
     "~followup_annotations": [
@@ -203,10 +179,6 @@
       "origin"
     ],
     "cwd": "[START_DIR]/cmake",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "checkout sources.git fetch",
     "~followup_annotations": [
@@ -221,10 +193,6 @@
       "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     ],
     "cwd": "[START_DIR]/cmake",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "checkout sources.git checkout",
     "~followup_annotations": [
@@ -238,10 +206,6 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/cmake",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "checkout sources.git rev-parse",
     "~followup_annotations": [
@@ -257,10 +221,6 @@
       "-x"
     ],
     "cwd": "[START_DIR]/cmake",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "checkout sources.git clean",
     "~followup_annotations": [
@@ -281,10 +241,6 @@
       "sync"
     ],
     "cwd": "[START_DIR]/cmake",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "checkout sources.submodule.git submodule sync",
     "~followup_annotations": [
@@ -299,10 +255,6 @@
       "--init"
     ],
     "cwd": "[START_DIR]/cmake",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "checkout sources.submodule.git submodule update",
     "~followup_annotations": [

@@ -262,10 +262,6 @@
       "deadbeef"
     ],
     "cwd": "[CLEANUP]/build_init_workspace_tmp_1",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "load spec.build_init",
     "stdin": "CNDsgNmu8bWSfBIXCgdwcm9qZWN0EgN0cnkaB2J1aWxkZXIiHHVzZXI6Y29tbWl0LWJvdEBjaHJvbWl1bS5vcmcyBgi5wqLYBXp2EkEKGWNocm9taXVtLmdvb2dsZXNvdXJjZS5jb20SB3Byb2plY3QaCGRlYWRiZWVmIhFyZWZzL2hlYWRzL21hc3RlchoxCiBjaHJvbWl1bS1yZXZpZXcuZ29vZ2xlc291cmNlLmNvbRIHcHJvamVjdBjAxAcgB5IBLRICIB4qJxIlaW52b2NhdGlvbnMvYnVpbGQ6ODk0NTUxMTc1MTUxNDg2MzE4NJoBGAoPY3FfZXhwZXJpbWVudGFsEgVmYWxzZQ==",

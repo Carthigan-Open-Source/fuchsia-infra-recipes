@@ -107,16 +107,7 @@ class SpecApi(recipe_api.RecipeApi):
 
             # build_init creates a git checkout. Do this in separate directory to avoid
             # clashing with jiri checkout.
-            # If a Git HTTP request is constantly below GIT_HTTP_LOW_SPEED_LIMIT
-            # bytes/second for GIT_HTTP_LOW_SPEED_TIME seconds then such request will be
-            # aborted. Otherwise, it would wait for global timeout to be reached.
-            env = {
-                "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",  # in bytes/second
-                "GIT_HTTP_LOW_SPEED_TIME": "60",  # in seconds
-            }
-            with self.m.context(
-                cwd=self.m.path.mkdtemp("build_init_workspace"), env=env
-            ):
+            with self.m.context(cwd=self.m.path.mkdtemp("build_init_workspace")):
                 step_result = self.m.step(
                     name="build_init",
                     cmd=cmd,

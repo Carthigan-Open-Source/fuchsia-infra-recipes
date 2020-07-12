@@ -147,10 +147,6 @@
       "init"
     ],
     "cwd": "[START_DIR]/llvm-project",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "git init"
   },
@@ -163,10 +159,6 @@
       "https://fuchsia.googlesource.com/third_party/llvm-project"
     ],
     "cwd": "[START_DIR]/llvm-project",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "git remote"
   },
@@ -200,10 +192,6 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "cache.git init",
     "~followup_annotations": [
@@ -218,10 +206,6 @@
       "https://fuchsia.googlesource.com/third_party/llvm-project"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "cache.remote set-url",
     "~followup_annotations": [
@@ -238,10 +222,6 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "cache.git config",
     "~followup_annotations": [
@@ -257,10 +237,6 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "cache.git fetch",
     "~followup_annotations": [
@@ -314,10 +290,6 @@
       "origin"
     ],
     "cwd": "[START_DIR]/llvm-project",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "git fetch"
   },
@@ -329,10 +301,6 @@
       "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     ],
     "cwd": "[START_DIR]/llvm-project",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "git checkout"
   },
@@ -343,10 +311,6 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/llvm-project",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "git rev-parse"
   },
@@ -359,10 +323,6 @@
       "-x"
     ],
     "cwd": "[START_DIR]/llvm-project",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "git clean"
   },
@@ -377,10 +337,6 @@
       "sync"
     ],
     "cwd": "[START_DIR]/llvm-project",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "submodule.git submodule sync",
     "~followup_annotations": [
@@ -395,10 +351,6 @@
       "--init"
     ],
     "cwd": "[START_DIR]/llvm-project",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "submodule.git submodule update",
     "~followup_annotations": [
@@ -484,8 +436,6 @@
     ],
     "cwd": "[START_DIR]/zlib/src",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60",
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "zlib.git init",
@@ -503,8 +453,6 @@
     ],
     "cwd": "[START_DIR]/zlib/src",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60",
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "zlib.git remote",
@@ -549,8 +497,6 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60",
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "zlib.cache.git init",
@@ -567,8 +513,6 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60",
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "zlib.cache.remote set-url",
@@ -587,8 +531,6 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60",
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "zlib.cache.git config",
@@ -606,8 +548,6 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60",
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "zlib.cache.git fetch",
@@ -670,8 +610,6 @@
     ],
     "cwd": "[START_DIR]/zlib/src",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60",
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "zlib.git fetch",
@@ -688,8 +626,6 @@
     ],
     "cwd": "[START_DIR]/zlib/src",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60",
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "zlib.git checkout",
@@ -705,8 +641,6 @@
     ],
     "cwd": "[START_DIR]/zlib/src",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60",
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "zlib.git rev-parse",
@@ -724,8 +658,6 @@
     ],
     "cwd": "[START_DIR]/zlib/src",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60",
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "zlib.git clean",
@@ -748,8 +680,6 @@
     ],
     "cwd": "[START_DIR]/zlib/src",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60",
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "zlib.submodule.git submodule sync",
@@ -766,8 +696,6 @@
     ],
     "cwd": "[START_DIR]/zlib/src",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60",
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "zlib.submodule.git submodule update",
@@ -908,8 +836,6 @@
     ],
     "cwd": "[START_DIR]/libxml2/src",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60",
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "libxml2.git init",
@@ -927,8 +853,6 @@
     ],
     "cwd": "[START_DIR]/libxml2/src",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60",
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "libxml2.git remote",
@@ -973,8 +897,6 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60",
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "libxml2.cache.git init",
@@ -991,8 +913,6 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60",
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "libxml2.cache.remote set-url",
@@ -1011,8 +931,6 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60",
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "libxml2.cache.git config",
@@ -1030,8 +948,6 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60",
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "libxml2.cache.git fetch",
@@ -1094,8 +1010,6 @@
     ],
     "cwd": "[START_DIR]/libxml2/src",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60",
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "libxml2.git fetch",
@@ -1112,8 +1026,6 @@
     ],
     "cwd": "[START_DIR]/libxml2/src",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60",
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "libxml2.git checkout",
@@ -1129,8 +1041,6 @@
     ],
     "cwd": "[START_DIR]/libxml2/src",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60",
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "libxml2.git rev-parse",
@@ -1148,8 +1058,6 @@
     ],
     "cwd": "[START_DIR]/libxml2/src",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60",
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "libxml2.git clean",
@@ -1172,8 +1080,6 @@
     ],
     "cwd": "[START_DIR]/libxml2/src",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60",
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "libxml2.submodule.git submodule sync",
@@ -1190,8 +1096,6 @@
     ],
     "cwd": "[START_DIR]/libxml2/src",
     "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60",
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "libxml2.submodule.git submodule update",

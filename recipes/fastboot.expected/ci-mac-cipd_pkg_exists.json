@@ -116,10 +116,6 @@
       "remote.aosp.url"
     ],
     "cwd": "[START_DIR]/android/src/system/core/fastboot",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "git config"
   },
   {
@@ -129,10 +125,6 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/android/src/system/core/fastboot",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "git rev-parse"
   },
   {

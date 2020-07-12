@@ -89,10 +89,6 @@
       "init"
     ],
     "cwd": "[START_DIR]/depot_tools",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "git init"
   },
@@ -105,10 +101,6 @@
       "https://chromium.googlesource.com/chromium/tools/depot_tools.git"
     ],
     "cwd": "[START_DIR]/depot_tools",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "git remote"
   },
@@ -142,10 +134,6 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-chromium-tools-depot_tools.git",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "cache.git init",
     "~followup_annotations": [
@@ -160,10 +148,6 @@
       "https://chromium.googlesource.com/chromium/tools/depot_tools.git"
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-chromium-tools-depot_tools.git",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "cache.remote set-url",
     "~followup_annotations": [
@@ -180,10 +164,6 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-chromium-tools-depot_tools.git",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "cache.git config",
     "~followup_annotations": [
@@ -199,10 +179,6 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-chromium-tools-depot_tools.git",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "cache.git fetch",
     "~followup_annotations": [
@@ -257,10 +233,6 @@
       "master"
     ],
     "cwd": "[START_DIR]/depot_tools",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "git fetch"
   },
@@ -272,10 +244,6 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/depot_tools",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "git checkout"
   },
@@ -286,10 +254,6 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/depot_tools",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "git rev-parse"
   },
@@ -302,10 +266,6 @@
       "-x"
     ],
     "cwd": "[START_DIR]/depot_tools",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "git clean"
   },
@@ -320,10 +280,6 @@
       "sync"
     ],
     "cwd": "[START_DIR]/depot_tools",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "submodule.git submodule sync",
     "~followup_annotations": [
@@ -338,10 +294,6 @@
       "--init"
     ],
     "cwd": "[START_DIR]/depot_tools",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "submodule.git submodule update",
     "~followup_annotations": [

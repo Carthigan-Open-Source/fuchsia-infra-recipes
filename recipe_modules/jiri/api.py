@@ -37,15 +37,7 @@ class JiriApi(recipe_api.RecipeApi):
 
         name = kwargs.pop("name", "jiri " + subcommand)
 
-        # If a Git HTTP request is constantly below GIT_HTTP_LOW_SPEED_LIMIT
-        # bytes/second for GIT_HTTP_LOW_SPEED_TIME seconds then such request will be
-        # aborted. Otherwise, it would wait for global timeout to be reached.
-        env = {
-            "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",  # in bytes/second
-            "GIT_HTTP_LOW_SPEED_TIME": "60",  # in seconds
-        }
-        with self.m.context(env=env):
-            return self.m.step(name, full_cmd, **kwargs)
+        return self.m.step(name, full_cmd, **kwargs)
 
     @property
     def _jiri_executable(self):

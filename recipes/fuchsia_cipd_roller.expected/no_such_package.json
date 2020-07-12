@@ -71,10 +71,6 @@
       "[CACHE]/git",
       "-enable-lockfile=true"
     ],
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "jiri init"
   },
@@ -90,10 +86,6 @@
       "minimal",
       "https://fuchsia.googlesource.com"
     ],
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "jiri import"
   },
@@ -108,10 +100,6 @@
       "-attempts=3",
       "-run-hooks=false"
     ],
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "jiri update"
   },
@@ -124,10 +112,6 @@
       "-j=16",
       "-attempts=3"
     ],
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "jiri run-hooks"
   },

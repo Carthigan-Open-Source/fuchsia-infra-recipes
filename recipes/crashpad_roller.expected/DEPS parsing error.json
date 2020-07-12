@@ -64,10 +64,6 @@
       "[CACHE]/git",
       "-enable-lockfile=true"
     ],
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "jiri init"
   },
@@ -83,10 +79,6 @@
       "fuchsia/minimal",
       "sso://integration"
     ],
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "jiri import"
   },
@@ -101,10 +93,6 @@
       "-attempts=3",
       "-run-hooks=false"
     ],
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "jiri update"
   },
@@ -132,10 +120,6 @@
       "\n      {\n        \"gerrithost\": \"{{.GerritHost}}\",\n        \"githooks\": \"{{.GitHooks}}\",\n        \"historydepth\": \"{{.HistoryDepth}}\",\n        \"name\": \"{{.Name}}\",\n        \"path\": \"{{.Path}}\",\n        \"remote\": \"{{.Remote}}\",\n        \"remotebranch\": \"{{.RemoteBranch}}\",\n        \"revision\": \"{{.Revision}}\"\n      }\n      ",
       "[START_DIR]/integration/fuchsia/third_party/flower"
     ],
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "crashpad.read_manifest_third_party/crashpad.jiri manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -158,10 +142,6 @@
       "third_party/crashpad=abc123",
       "[START_DIR]/integration/fuchsia/third_party/flower"
     ],
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "crashpad.jiri edit third_party/crashpad",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -353,10 +333,6 @@
       "init"
     ],
     "cwd": "[CLEANUP]/git_checkout_tmp_1/crashpad",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "git init"
   },
   {
@@ -368,10 +344,6 @@
       "https://chromium.googlesource.com/crashpad/crashpad"
     ],
     "cwd": "[CLEANUP]/git_checkout_tmp_1/crashpad",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "git remote"
   },
   {
@@ -404,10 +376,6 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-crashpad-crashpad",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "cache.git init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -421,10 +389,6 @@
       "https://chromium.googlesource.com/crashpad/crashpad"
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-crashpad-crashpad",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "cache.remote set-url",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -440,10 +404,6 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-crashpad-crashpad",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "cache.git config",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -458,10 +418,6 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-crashpad-crashpad",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "cache.git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -515,10 +471,6 @@
       "abc123"
     ],
     "cwd": "[CLEANUP]/git_checkout_tmp_1/crashpad",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "git fetch"
   },
   {
@@ -529,10 +481,6 @@
       "FETCH_HEAD"
     ],
     "cwd": "[CLEANUP]/git_checkout_tmp_1/crashpad",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "git checkout"
   },
   {
@@ -542,10 +490,6 @@
       "HEAD"
     ],
     "cwd": "[CLEANUP]/git_checkout_tmp_1/crashpad",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "git rev-parse"
   },
   {
@@ -557,10 +501,6 @@
       "-x"
     ],
     "cwd": "[CLEANUP]/git_checkout_tmp_1/crashpad",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "git clean"
   },
   {
@@ -574,10 +514,6 @@
       "sync"
     ],
     "cwd": "[CLEANUP]/git_checkout_tmp_1/crashpad",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "submodule.git submodule sync",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -591,10 +527,6 @@
       "--init"
     ],
     "cwd": "[CLEANUP]/git_checkout_tmp_1/crashpad",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "submodule.git submodule update",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

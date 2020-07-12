@@ -8,10 +8,6 @@
       "foo"
     ],
     "cwd": "[CLEANUP]/tmp_tmp_1",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "git describe"
   },
   {
@@ -27,10 +23,6 @@
       "foo"
     ],
     "cwd": "[CLEANUP]/tmp_tmp_1",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "get release versions on foo.git --no-pager",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -49,10 +41,6 @@
       "foo"
     ],
     "cwd": "[CLEANUP]/tmp_tmp_1",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "get release versions on foo (2).git --no-pager",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -71,10 +59,6 @@
       "foo"
     ],
     "cwd": "[CLEANUP]/tmp_tmp_1",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "get release versions on foo (3).git --no-pager",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -93,10 +77,6 @@
       "foo"
     ],
     "cwd": "[CLEANUP]/tmp_tmp_1",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "get release versions on foo (4).git --no-pager",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

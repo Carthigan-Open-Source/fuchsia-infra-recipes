@@ -59,10 +59,6 @@
       "init"
     ],
     "cwd": "[START_DIR]/depot_tools",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "fetch gclient.git init",
     "~followup_annotations": [
@@ -78,10 +74,6 @@
       "https://chromium.googlesource.com/chromium/tools/depot_tools.git"
     ],
     "cwd": "[START_DIR]/depot_tools",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "fetch gclient.git remote",
     "~followup_annotations": [
@@ -121,10 +113,6 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-chromium-tools-depot_tools.git",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "fetch gclient.cache.git init",
     "~followup_annotations": [
@@ -139,10 +127,6 @@
       "https://chromium.googlesource.com/chromium/tools/depot_tools.git"
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-chromium-tools-depot_tools.git",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "fetch gclient.cache.remote set-url",
     "~followup_annotations": [
@@ -159,10 +143,6 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-chromium-tools-depot_tools.git",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "fetch gclient.cache.git config",
     "~followup_annotations": [
@@ -178,10 +158,6 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-chromium-tools-depot_tools.git",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "fetch gclient.cache.git fetch",
     "~followup_annotations": [
@@ -236,10 +212,6 @@
       "master"
     ],
     "cwd": "[START_DIR]/depot_tools",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "fetch gclient.git fetch",
     "~followup_annotations": [
@@ -254,10 +226,6 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/depot_tools",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "fetch gclient.git checkout",
     "~followup_annotations": [
@@ -271,10 +239,6 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/depot_tools",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "fetch gclient.git rev-parse",
     "~followup_annotations": [
@@ -290,10 +254,6 @@
       "-x"
     ],
     "cwd": "[START_DIR]/depot_tools",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "fetch gclient.git clean",
     "~followup_annotations": [
@@ -314,10 +274,6 @@
       "sync"
     ],
     "cwd": "[START_DIR]/depot_tools",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "fetch gclient.submodule.git submodule sync",
     "~followup_annotations": [
@@ -332,10 +288,6 @@
       "--init"
     ],
     "cwd": "[START_DIR]/depot_tools",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "fetch gclient.submodule.git submodule update",
     "~followup_annotations": [
@@ -409,10 +361,6 @@
       "master"
     ],
     "cwd": "[START_DIR]/goma/client",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/depot_tools"
@@ -431,10 +379,6 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/goma/client",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/depot_tools"

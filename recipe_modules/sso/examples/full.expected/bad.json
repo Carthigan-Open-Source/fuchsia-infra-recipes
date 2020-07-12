@@ -12,10 +12,6 @@
       "url.https://fuchsia.googlesource.com/a.insteadof",
       "sso://fuchsia"
     ],
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "sso.git insteadof sso://fuchsia",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -37,10 +33,6 @@
       "url.https://purple.googlesource.com/a.insteadof",
       "sso://purple"
     ],
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "steps.git insteadof sso://purple",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -55,10 +47,6 @@
       "url.https://fuch-sia.googlesource.com/a.insteadof",
       "sso://fuch-sia"
     ],
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "steps.git insteadof sso://fuch-sia",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

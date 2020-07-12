@@ -26,15 +26,7 @@ class GitApi(recipe_api.RecipeApi):
         for k, v in sorted(kwargs.pop("config", {}).iteritems()):
             git_cmd.extend(["-c", "%s=%s" % (k, v)])
 
-        # If a Git HTTP request is constantly below GIT_HTTP_LOW_SPEED_LIMIT
-        # bytes/second for GIT_HTTP_LOW_SPEED_TIME seconds then such request will be
-        # aborted. Otherwise, it would wait for global timeout to be reached.
-        env = {
-            "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",  # in bytes/second
-            "GIT_HTTP_LOW_SPEED_TIME": "60",  # in seconds
-        }
-        with self.m.context(env=env):
-            return self.m.step(name, git_cmd + list(args), **kwargs)
+        return self.m.step(name, git_cmd + list(args), **kwargs)
 
     def apply(self, patch, **kwargs):
         """Applies the specified git patch file."""

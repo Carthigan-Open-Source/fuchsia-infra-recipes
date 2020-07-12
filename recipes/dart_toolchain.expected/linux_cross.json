@@ -99,10 +99,6 @@
       "init"
     ],
     "cwd": "[START_DIR]/depot_tools",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "depot_tools.git init",
     "~followup_annotations": [
@@ -118,10 +114,6 @@
       "https://chromium.googlesource.com/chromium/tools/depot_tools"
     ],
     "cwd": "[START_DIR]/depot_tools",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "depot_tools.git remote",
     "~followup_annotations": [
@@ -161,10 +153,6 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-chromium-tools-depot_tools",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "depot_tools.cache.git init",
     "~followup_annotations": [
@@ -179,10 +167,6 @@
       "https://chromium.googlesource.com/chromium/tools/depot_tools"
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-chromium-tools-depot_tools",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "depot_tools.cache.remote set-url",
     "~followup_annotations": [
@@ -199,10 +183,6 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-chromium-tools-depot_tools",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "depot_tools.cache.git config",
     "~followup_annotations": [
@@ -218,10 +198,6 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-chromium-tools-depot_tools",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "depot_tools.cache.git fetch",
     "~followup_annotations": [
@@ -276,10 +252,6 @@
       "master"
     ],
     "cwd": "[START_DIR]/depot_tools",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "depot_tools.git fetch",
     "~followup_annotations": [
@@ -294,10 +266,6 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/depot_tools",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "depot_tools.git checkout",
     "~followup_annotations": [
@@ -311,10 +279,6 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/depot_tools",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "depot_tools.git rev-parse",
     "~followup_annotations": [
@@ -330,10 +294,6 @@
       "-x"
     ],
     "cwd": "[START_DIR]/depot_tools",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "depot_tools.git clean",
     "~followup_annotations": [
@@ -368,10 +328,6 @@
       "init"
     ],
     "cwd": "[START_DIR]/dart/sdk",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "dart-sdk.git init",
     "~followup_annotations": [
@@ -387,10 +343,6 @@
       "https://dart.googlesource.com/sdk"
     ],
     "cwd": "[START_DIR]/dart/sdk",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "dart-sdk.git remote",
     "~followup_annotations": [
@@ -430,10 +382,6 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/dart.googlesource.com-sdk",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "dart-sdk.cache.git init",
     "~followup_annotations": [
@@ -448,10 +396,6 @@
       "https://dart.googlesource.com/sdk"
     ],
     "cwd": "[CACHE]/git/dart.googlesource.com-sdk",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "dart-sdk.cache.remote set-url",
     "~followup_annotations": [
@@ -468,10 +412,6 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/dart.googlesource.com-sdk",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "dart-sdk.cache.git config",
     "~followup_annotations": [
@@ -487,10 +427,6 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/dart.googlesource.com-sdk",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "dart-sdk.cache.git fetch",
     "~followup_annotations": [
@@ -544,10 +480,6 @@
       "origin"
     ],
     "cwd": "[START_DIR]/dart/sdk",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "dart-sdk.git fetch",
     "~followup_annotations": [
@@ -562,10 +494,6 @@
       "301b5a1f16414bc031091eb214ddd6c589e6ed9a"
     ],
     "cwd": "[START_DIR]/dart/sdk",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "dart-sdk.git checkout",
     "~followup_annotations": [
@@ -579,10 +507,6 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/dart/sdk",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "dart-sdk.git rev-parse",
     "~followup_annotations": [
@@ -598,10 +522,6 @@
       "-x"
     ],
     "cwd": "[START_DIR]/dart/sdk",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "dart-sdk.git clean",
     "~followup_annotations": [

@@ -78,10 +78,6 @@
       "[CACHE]/git",
       "[START_DIR]/3p_prebuilts"
     ],
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "checkout.checkout.jiri init",
     "~followup_annotations": [
@@ -193,10 +189,6 @@
       "https://fuchsia.googlesource.com/manifest"
     ],
     "cwd": "[START_DIR]/3p_prebuilts",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "checkout.checkout.jiri import",
     "~followup_annotations": [
@@ -216,10 +208,6 @@
       "-fetch-packages=false"
     ],
     "cwd": "[START_DIR]/3p_prebuilts",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "checkout.checkout.jiri update",
     "~followup_annotations": [
@@ -241,10 +229,6 @@
       "refs/changes/00/100/7"
     ],
     "cwd": "[START_DIR]/3p_prebuilts",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "checkout.checkout.jiri patch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -262,10 +246,6 @@
       "project"
     ],
     "cwd": "[START_DIR]/3p_prebuilts",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "checkout.checkout.jiri project",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -295,10 +275,6 @@
       "10"
     ],
     "cwd": "[START_DIR]/3p_prebuilts",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "name": "checkout.checkout.git log",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -315,10 +291,6 @@
       "-local-manifest=true"
     ],
     "cwd": "[START_DIR]/3p_prebuilts",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "checkout.checkout.jiri run-hooks",
     "~followup_annotations": [
@@ -336,10 +308,6 @@
       "-local-manifest=true"
     ],
     "cwd": "[START_DIR]/3p_prebuilts",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "checkout.checkout.jiri fetch-packages",
     "~followup_annotations": [
@@ -356,10 +324,6 @@
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/3p_prebuilts",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "checkout.checkout.jiri source-manifest",
     "~followup_annotations": [
@@ -389,10 +353,6 @@
       "third_party/prebuilts"
     ],
     "cwd": "[START_DIR]/3p_prebuilts",
-    "env": {
-      "GIT_HTTP_LOW_SPEED_LIMIT": "2048000",
-      "GIT_HTTP_LOW_SPEED_TIME": "60"
-    },
     "infra_step": true,
     "name": "checkout.jiri project",
     "~followup_annotations": [
