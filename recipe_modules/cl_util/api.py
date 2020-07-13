@@ -7,7 +7,7 @@ from PB.go.chromium.org.luci.common.proto.gerrit import gerrit as gerrit_pb2
 from recipe_engine import recipe_api
 
 CL_UTIL_PATH = "fuchsia/infra/cl-util/${platform}"
-CL_UTIL_VERSION = "git_revision:77a352be4a4a16cbfea15613e387ed3a73a40c22"
+CL_UTIL_VERSION = "git_revision:456decdfde6c236effe61a36bc3d36e65e11b4b6"
 
 
 class CLUtilApi(recipe_api.RecipeApi):
