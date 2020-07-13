@@ -22,8 +22,8 @@ class RecipeTestingTestApi(recipe_test_api.RecipeTestApi):
         cl_cached=False,
         skip=False,
         num_log_entries=1,
-        project='fuchsia',
-        bucket='try',
+        project="fuchsia",
+        bucket="try",
         # used for both buildbucket build id and swarming task id.
         fake_id=100,
     ):
@@ -32,29 +32,37 @@ class RecipeTestingTestApi(recipe_test_api.RecipeTestApi):
         curr_time = 1337000000
         end_time = curr_time - age_seconds
 
-        build = build_pb2.Build(id=fake_id, status=common_pb2.SUCCESS)
-        build.end_time.seconds = end_time
-        build.builder.builder = name
-        build.input.properties["recipe"] = recipe
-        cl = build.input.gerrit_changes.add()
+        orig_build = build_pb2.Build(id=fake_id, status=common_pb2.SUCCESS)
+        orig_build.end_time.seconds = end_time
+        orig_build.builder.project = project
+        orig_build.builder.bucket = bucket
+        orig_build.builder.builder = name
+        orig_build.input.properties["recipe"] = recipe
+        cl = orig_build.input.gerrit_changes.add()
         cl.host = "fuchsia-review.googlesource.com"
         cl.project = "fuchsia"
 
         result = self.m.buildbucket.simulated_search_results(
-            [build], "get builders.{}.buildbucket.search".format(name)
+            [orig_build], "get builders.{}.buildbucket.search".format(name)
         )
 
         if skip or age_seconds > MAX_BUILD_AGE_SECONDS:
             return result
 
         job = job_pb2.Definition()
-        build = self.m.buildbucket.ci_build_message(priority=34500)
-        build.input.properties['recipe'] = recipe
+        build = self.m.buildbucket.ci_build_message(
+            priority=34500, project=project, bucket=bucket, builder=name
+        )
+        build.input.properties["recipe"] = recipe
+        # It's unrealistic for the get-builder response to have a task ID set,
+        # but the only way of mocking the task ID returned by `led launch` is
+        # to set the task ID on the input to `led launch`, which, for recipe
+        # testing, is the `led get-builder` response.
         build.infra.swarming.task_id = str(fake_id)
         job.buildbucket.bbagent_args.build.CopyFrom(build)
-        # TODO: Using 'get-build' instead of 'get-builder' makes mocking this
-        # unnecessarially difficult.
-        result += self.m.led.mock_get_build(job, fake_id)
+        result += self.m.led.mock_get_builder(
+            job, project=project, bucket=bucket, builder=name,
+        )
 
         if recipe != "recipes" and not cl_cached:
             result += self.m.gitiles.log(

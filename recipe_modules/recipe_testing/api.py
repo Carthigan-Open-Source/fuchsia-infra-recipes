@@ -177,10 +177,16 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         return build
 
     def _create_led_build(self, orig_build, selftest_cl):
-        builder = orig_build.builder.builder
-        led_data = self.m.led("get-build", orig_build.id)
-        led_data = led_data.then("edit", "-name", led_task_name(builder))
-        build = Build(api=self.m, name=builder, led_data=led_data)
+        builder = orig_build.builder
+        builder_lookup_name = "{project}/{bucket}:{builder}".format(
+            project=builder.project, bucket=builder.bucket, builder=builder.builder,
+        )
+        # Using `led get-builder` instead of `led get-build` ensures that we
+        # won't use an outdated version of the builder (e.g. with deprecated
+        # dimensions).
+        led_data = self.m.led("get-builder", builder_lookup_name)
+        led_data = led_data.then("edit", "-name", led_task_name(builder.builder))
+        build = Build(api=self.m, name=builder.builder, led_data=led_data)
 
         if orig_build.input.properties["recipe"] == "recipes":
             build.include_cl(selftest_cl)
@@ -188,11 +194,17 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         elif orig_build.input.gerrit_changes:
             orig_cl = orig_build.input.gerrit_changes[0]
             cl_id = self._get_latest_cl(orig_cl.host, orig_cl.project)
-            # Setting the CL to a more recent CL helps avoid rebase errors, but if
-            # unable to find a recent CL, keep the original. It usually works.
-            if cl_id:
-                url = "https://%s/c/%s/+/%d" % (orig_cl.host, orig_cl.project, cl_id)
-                build.include_cl(url)
+            patchset = None
+            # Setting the CL to a more recent CL helps avoid rebase errors, but
+            # if unable to find a recent CL, fall back to the original build's
+            # triggering CL. It usually works.
+            if not cl_id:
+                cl_id = orig_cl.change
+                patchset = orig_cl.patchset
+            url = "https://%s/c/%s/+/%d" % (orig_cl.host, orig_cl.project, cl_id)
+            if patchset is not None:
+                url = "%s/%d" % (url, patchset)
+            build.include_cl(url)
 
         return build
 

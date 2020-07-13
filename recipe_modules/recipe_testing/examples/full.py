@@ -83,8 +83,9 @@ def GenTests(api):  # pylint: disable=invalid-name
         + api.commit_queue.test_data()
         + test.affected_recipes_data(["fuchsia"])
         + test.build_data("fuchsia/try/cobalt-x64-linux", "cobalt", skip=True)
-        + test.build_data("fuchsia/try/fuchsia-x64-debug", "fuchsia",
-                          cl_cached=True, fake_id=100)
+        + test.build_data(
+            "fuchsia/try/fuchsia-x64-debug", "fuchsia", cl_cached=True, fake_id=100
+        )
         + test.build_data("fuchsia/try/fuchsia-arm64-debug", "fuchsia", fake_id=200)
         + api.swarming_retry.collect_data(
             [
@@ -119,7 +120,9 @@ def GenTests(api):  # pylint: disable=invalid-name
         + test.affected_recipes_data(["fuchsia"])
         + test.build_data("fuchsia/try/fuchsia-x64-debug", "fuchsia", cl_cached=True)
         + test.build_data(
-            "fuchsia/try/fuchsia-arm64-debug", "fuchsia", num_log_entries=0,
+            "fuchsia/try/fuchsia-arm64-debug",
+            "fuchsia",
+            num_log_entries=0,
             fake_id=200,
         )
         + api.swarming_retry.collect_data(
