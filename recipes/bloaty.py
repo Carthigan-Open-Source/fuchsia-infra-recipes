@@ -6,10 +6,15 @@
 from recipe_engine.recipe_api import Property
 
 DEPS = [
+    "fuchsia/buildbucket_util",
+    "fuchsia/build_input_resolver",
+    "fuchsia/checkout",
     "fuchsia/git",
+    "fuchsia/gitiles",
     "fuchsia/go",
     "fuchsia/goma",
     "fuchsia/upload",
+    "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -85,7 +90,7 @@ def cmake(api, cipd_dir, src_dir, platform, step_name="cmake"):
             "-DCMAKE_CXX_COMPILER_LAUNCHER=%s" % api.goma.goma_dir.join("gomacc"),
             "-DCMAKE_CXX_COMPILER=%s" % cipd_dir.join("bin", "clang++"),
             "-DCMAKE_CXX_COMPILER_TARGET=%s" % target,
-            "-DRUST_TOOLCHAIN_PREFIX=%s" % cipd_dir.join("bin", "cargo"),
+            "-DRUST_TOOLCHAIN_PREFIX=%s" % cipd_dir.join("bin"),
         ]
         + list(options)
         + [src_dir],
@@ -93,6 +98,10 @@ def cmake(api, cipd_dir, src_dir, platform, step_name="cmake"):
 
 
 def RunSteps(api, repository, revision, platform):
+    api.build_input_resolver.resolve(
+        default_project_url="https://fuchsia.googlesource.com/third_party/bloaty"
+    )
+
     api.goma.ensure()
 
     # TODO: factor this out into a host_build recipe module.
@@ -105,50 +114,56 @@ def RunSteps(api, repository, revision, platform):
     target_platform = platform or host_platform
 
     src_dir = api.path["start_dir"].join("bloaty_src")
-    with api.context(infra_steps=True):
-        revision = api.git.checkout(repository, src_dir, ref=revision, submodules=True)
+    with api.step.nest("checkout"), api.context(infra_steps=True):
+        build_input = api.buildbucket.build.input
+        if build_input.gerrit_changes:
+            revision = api.git.checkout_cl(
+                build_input.gerrit_changes[0], path=src_dir, rebase_merges=True
+            )
+        else:
+            revision = api.git.checkout_commit(build_input.gitiles_commit, path=src_dir)
 
     build_dir = api.path["start_dir"].join("bloaty_build")
     api.file.ensure_directory("ensure build dir", build_dir)
 
     cipd_dir = api.path["start_dir"].join("cipd")
-    with api.step.nest("ensure_packages"):
-        with api.context(infra_steps=True):
-            pkgs = api.cipd.EnsureFile()
-            pkgs.add_package("infra/cmake/${platform}", "version:3.9.2")
-            pkgs.add_package("infra/ninja/${platform}", "version:1.8.2")
-            pkgs.add_package("fuchsia/third_party/clang/${platform}", "goma")
-            pkgs.add_package("fuchsia/rust/${platform}", "latest")
-            if target_platform.startswith("linux"):
-                pkgs.add_package(
-                    "fuchsia/sysroot/%s" % target_platform, "latest", "sysroot"
-                )
-            api.cipd.ensure(cipd_dir, pkgs)
+    with api.step.nest("ensure_packages"), api.context(infra_steps=True):
+        pkgs = api.cipd.EnsureFile()
+        pkgs.add_package("infra/cmake/${platform}", "version:3.9.2")
+        pkgs.add_package("infra/ninja/${platform}", "version:1.8.2")
+        pkgs.add_package("fuchsia/third_party/clang/${platform}", "goma")
+        pkgs.add_package("fuchsia/rust/${platform}", "latest")
+        if target_platform.startswith("linux"):
+            pkgs.add_package(
+                "fuchsia/sysroot/%s" % target_platform, "latest", "sysroot"
+            )
+        api.cipd.ensure(cipd_dir, pkgs)
 
     with api.goma.build_with_goma():
-        with api.context(cwd=build_dir):
+        env = {"RUSTC": cipd_dir.join("bin", "rustc")}
+        with api.context(cwd=build_dir, env=env):
             cmake(api, cipd_dir, src_dir, target_platform)
             api.step("build", [cipd_dir.join("ninja"), "-j%d" % api.goma.jobs])
             api.step("test", [cipd_dir.join("ninja"), "test"])
 
-    api.upload.cipd_package(
-        pkg_name="fuchsia/third_party/bloaty/" + target_platform,
-        pkg_root=build_dir,
-        pkg_paths=[api.upload.FilePath(build_dir.join("bloaty"))],
-        search_tag={"git_revision": revision},
-        repository=repository,
-    )
+    if not api.buildbucket_util.is_tryjob:
+        api.upload.cipd_package(
+            pkg_name="fuchsia/third_party/bloaty/" + target_platform,
+            pkg_root=build_dir,
+            pkg_paths=[api.upload.FilePath(build_dir.join("bloaty"))],
+            search_tag={"git_revision": revision},
+            repository=repository,
+        )
 
 
 def GenTests(api):
     for platform in ["linux", "mac"]:
         yield (
-            api.test(platform)
-            + api.platform.name(platform)
-            + api.properties(platform=platform + "-amd64")
-        )
-        yield (
-            api.test(platform + "_new")
+            api.test(platform + "_ci_success")
+            + api.buildbucket.ci_build(
+                git_repo="https://fuchsia.googlesource.com/third_party/bloaty",
+                revision="deadbeef",
+            )
             + api.platform.name(platform)
             + api.properties(platform=platform + "-amd64")
             + api.step_data(
@@ -161,8 +176,14 @@ def GenTests(api):
                 ),
             )
         )
-    yield (
-        api.test("linux_arm64")
-        + api.platform.name("linux")
-        + api.properties(platform="linux-arm64")
-    )
+        yield (
+            api.test(platform + "_try_success")
+            + api.buildbucket.try_build(
+                project="bloaty",
+                git_repo="https://fuchsia.googlesource.com/third_party/bloaty",
+            )
+            + api.gitiles.refs("refs", ["refs/heads/fuchsia", "deadbeef",])
+            + api.build_input_resolver.set_gerrit_branch("fuchsia")
+            + api.platform.name(platform)
+            + api.properties(platform=platform + "-amd64")
+        )
