@@ -52,10 +52,18 @@ def main():
 
     # Find all stale stamps
     ninja_output = []
-    for buildtype in ("", ".zircon"):
+    for buildtype in (".zircon", ""):
         ninja_output += (
             subprocess.check_output(
-                [args.ninja, "-C", args.out_dir + buildtype, "-n", "-v"]
+                [
+                    args.ninja,
+                    "-C",
+                    args.out_dir + buildtype,
+                    "-d",
+                    "explain",
+                    "-n",
+                    "-v",
+                ]
             )
             .decode("UTF-8")
             .splitlines()
