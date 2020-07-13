@@ -229,34 +229,10 @@
   {
     "cmd": [
       "cipd",
-      "search",
-      "pkgC",
-      "-tag",
-      "version:1",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "name": "find common tag.cipd search pkgC version:1",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@    {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"instance_id\": \"resolved-instance_id-of-C1--------------\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"package\": \"pkgC\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  ]@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
       "describe",
       "pkgC",
       "-version",
-      "resolved-instance_id-of-C1--------------",
+      "version:1",
       "-json-output",
       "/path/to/tmp/json"
     ],

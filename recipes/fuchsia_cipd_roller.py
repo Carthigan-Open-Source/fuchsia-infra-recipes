@@ -222,27 +222,25 @@ def find_common_tag(api, packages, packages_requiring_ref, tag, ref):
         # (probably older) instance that has a shared tag with all the previous
         # packages' chosen instances.
         for common_tag in common_tags:
-            # TODO(olivernewman): No need to do a `cipd search` here; we can instead
-            # do `cipd describe <common_tag>`.
-            older_instances = api.cipd.search(pkg, common_tag)
-            if older_instances:
+            older_instance_tags = get_tags_from_cipd(api, pkg, tag, common_tag)
+            if older_instance_tags:
                 break
 
-        if older_instances:
-            # The representative package instance has not yet been updated to this
-            # package's `ref` version (or at least the representative hadn't been
-            # updated at the time that we fetched its tags), but there are older
-            # instances of this package that *do* match the version of the
-            # representative instance, so we'll use one of those instead.
-            # NOTE: There is a chance that `pkg` was actually out of date relative
-            # to the representative package, but got updated to the same version as
-            # the previous packages in the time between "cipd describe" and "cipd
-            # search", in which case `older_instance` will actually be newer than
-            # the original instance and we will end up with the same result as if
-            # `pkg` had already been up-to-date when we first "cipd described" it.
-            older_instance = older_instances[0].instance_id
-            older_tags = get_tags_from_cipd(api, pkg, tag, older_instance)
-            common_tags.intersection_update(older_tags)
+        if older_instance_tags:
+            # The representative package instance has not yet been updated to
+            # this package's `ref` version (or at least the representative
+            # hadn't been updated at the time that we fetched its tags), but
+            # there is an older instances of this package that *does* match the
+            # version of the representative instance, so we'll use that one
+            # instead instead.
+            # NOTE: There is a chance that `pkg` was actually
+            # out of date relative to the representative package, but got
+            # updated to the same version as the previous packages in the time
+            # between "cipd describe" and "cipd search", in which case the
+            # "older" instance will actually be newer than the original
+            # instance and we will end up with the same result as if `pkg` had
+            # already been up-to-date when we first "cipd described" it.
+            common_tags.intersection_update(older_instance_tags)
             assert common_tags  # should contain at least `common_tag`
         elif not found_outdated_package and not packages_requiring_ref:
             # This package has not yet been updated to the version of the
@@ -522,19 +520,11 @@ def GenTests(api):
             ),
         )
 
-    def failed_cipd_describe(pkg, error, **kwargs):
+    def failed_cipd_describe(pkg, error="no such ref", **kwargs):
         return cipd_describe(pkg, instance_id=None, error=error, tags=[], **kwargs)
 
-    def cipd_search(pkg, tag, instances=None):
-        return api.step_data(
-            "find common tag.cipd search {pkg} {tag}".format(pkg=pkg, tag=tag),
-            api.cipd.example_search(package_name=pkg, instances=instances),
-        )
-
-    def cipd_search_and_describe(pkg, instance_id, tag, backtracked=False):
-        return cipd_search(pkg, tag, instances=[instance_id],) + cipd_describe(
-            pkg, instance_id, [tag], older=True, backtracked=backtracked,
-        )
+    def cipd_describe_tag(pkg, instance_id, tag):
+        return cipd_describe(pkg, instance_id, [tag], older=True, backtracked=True,)
 
     # Use this to assert that no commit is made, and thus that no roll CL is
     # created.
@@ -563,15 +553,11 @@ def GenTests(api):
         + cipd_describe("pkgC", instance_id="301", tags=["version:1"])
         # So we look search for versions of pkgC that *do* share a tag with the
         # other two packages' latest instances (but there are none).
-        + cipd_search("pkgC", tag="version:2", instances=[])
+        + failed_cipd_describe("pkgC", older=True)
         # So instead, we'll go back and see if the previous packages have
         # instances that correspond to the pkgC's package's latest version.
-        + cipd_search_and_describe(
-            "pkgA", tag="version:1", instance_id="101", backtracked=True
-        )
-        + cipd_search_and_describe(
-            "pkgB", tag="version:1", instance_id="201", backtracked=True
-        )
+        + cipd_describe_tag("pkgA", tag="version:1", instance_id="101")
+        + cipd_describe_tag("pkgB", tag="version:1", instance_id="201")
         # We succeed in finding such instances, so there should be a roll.
         + api.auto_roller.success()
         + api.buildbucket.ci_build(builder="tools-roller")
@@ -585,12 +571,12 @@ def GenTests(api):
         # So we look search for versions of this package that *do* share a tag
         # with the first package's latest instance, and we find one.
         + cipd_describe("pkgB", instance_id="B2", tags=["version:2"])
-        + cipd_search_and_describe("pkgB", tag="version:1", instance_id="B1")
+        + cipd_describe_tag("pkgB", tag="version:1", instance_id="B1")
         # No shared tag with previous chosen packages.
         # So we look search for versions of the webrunner package that *do* share
         # a tag with the other two package's latest instances, and find one.
         + cipd_describe("pkgC", instance_id="C2", tags=["version:2"])
-        + cipd_search_and_describe("pkgC", tag="version:1", instance_id="C1")
+        + cipd_describe_tag("pkgC", tag="version:1", instance_id="C1")
         + api.auto_roller.success()
         + api.buildbucket.ci_build(builder="tools-roller")
     )
@@ -630,7 +616,7 @@ def GenTests(api):
         + cipd_describe("pkgA", instance_id="A2", tags=["version:2"])
         + cipd_describe("pkgB", instance_id="B2", tags=["version:2"])
         + cipd_describe("pkgC", instance_id="301", tags=["version:1"])
-        + cipd_search("pkgC", tag="version:2", instances=[])
+        + failed_cipd_describe("pkgC", older=True)
     )
 
     yield (
@@ -641,8 +627,8 @@ def GenTests(api):
         + api.properties(packages_requiring_ref=["pkgA", "pkgB"])
         + cipd_describe("pkgA", instance_id="A2", tags=["version:1"])
         + cipd_describe("pkgB", instance_id="B2", tags=["version:1"])
-        + failed_cipd_describe("pkgC", error="no such ref")
-        + cipd_search_and_describe("pkgC", tag="version:1", instance_id="C1")
+        + failed_cipd_describe("pkgC")
+        + cipd_describe_tag("pkgC", tag="version:1", instance_id="C1")
         + api.auto_roller.success()
         + api.buildbucket.ci_build(builder="tools-roller")
     )
@@ -652,9 +638,9 @@ def GenTests(api):
         # to initialize our common tags.
         api.status_check.test("no_package_has_ref", status="failure")
         + default_properties
-        + failed_cipd_describe("pkgA", error="no such ref")
-        + failed_cipd_describe("pkgB", error="no such ref")
-        + failed_cipd_describe("pkgC", error="no such ref")
+        + failed_cipd_describe("pkgA")
+        + failed_cipd_describe("pkgB")
+        + failed_cipd_describe("pkgC")
         + assert_no_roll()
         + api.buildbucket.ci_build(builder="tools-roller")
     )
@@ -669,13 +655,13 @@ def GenTests(api):
         # But pkgC's latest instance doesn't share a tag with the other two
         # packages' latest instances.
         + cipd_describe("pkgC", instance_id="C1", tags=["version:1"])
-        # So we look search for versions of pkgC that *do* share a tag with the
-        # other two packages' latest instances (but there are none).
-        + cipd_search("pkgC", tag="version:2", instances=[])
+        # So we look search for a version of pkgC that *does* share a tag with
+        # the other two packages' latest instances (but it doesn't exist).
+        + failed_cipd_describe("pkgC", older=True)
         # So we'll go back and see if the previous packages have instances that
         # correspond to the pkgC's latest version. But this package doesn't have
         # an instance that matches that version, which should trigger a failure.
-        + cipd_search("pkgA", tag="version:1", instances=[])
+        + failed_cipd_describe("pkgA", backtracked=True)
     )
 
     yield (

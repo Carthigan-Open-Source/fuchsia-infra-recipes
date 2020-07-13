@@ -251,20 +251,21 @@
   {
     "cmd": [
       "cipd",
-      "search",
+      "describe",
       "pkgC",
-      "-tag",
+      "-version",
       "version:2",
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "find common tag.cipd search pkgC version:2",
+    "name": "find common tag.cipd describe pkgC (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"error\": \"no such ref\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_FAILURE@@@"
     ]
   },
   {
