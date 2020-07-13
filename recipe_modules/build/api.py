@@ -11,7 +11,7 @@ import copy
 import os
 import re
 
-from .build_artifacts import _TestOrchestrationInputs
+from .orchestration_inputs import _TestOrchestrationInputs
 
 # Host architecture -> number of bits -> host platform name.
 # Add to this dictionary as we support building on more devices.
