@@ -2297,7 +2297,7 @@
     "cmd": [],
     "name": "run external tests",
     "~followup_annotations": [
-      "@@@STEP_LINK@gerrit_link@https://chromium-review.googlesource.com/c/chromium/src/+/12345@@@"
+      "@@@STEP_LINK@gerrit_link@https://chromium-review.googlesource.com/c/chromium/src/+/123456@@@"
     ]
   },
   {
@@ -2378,10 +2378,10 @@
     "name": "run external tests.create CL",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"number\": 12345@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_LINE@proto.output@{@@@",
+      "@@@STEP_LOG_LINE@proto.output@  \"number\": \"123456\"@@@",
+      "@@@STEP_LOG_LINE@proto.output@}@@@",
+      "@@@STEP_LOG_END@proto.output@@@"
     ]
   },
   {
@@ -2393,7 +2393,7 @@
       "-gerrit-project",
       "chromium/src",
       "-change-num",
-      "12345",
+      "123456",
       "-wait",
       "-timeout",
       "3600s",
@@ -2413,7 +2413,7 @@
       "-gerrit-project",
       "chromium/src",
       "-change-num",
-      "12345"
+      "123456"
     ],
     "infra_step": true,
     "name": "run external tests.abandon CL",

@@ -56,6 +56,8 @@ If external tests were triggered, wait on CQ to complete, and report success or
 fail here.
 """
 
+from PB.go.chromium.org.luci.common.proto.gerrit import gerrit as gerrit_pb2
+
 from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
@@ -258,7 +260,7 @@ def run_external_tests(
     """
     api.cl_util.gerrit_host = gerrit_host
     api.cl_util.gerrit_project = gerrit_project
-    resp = api.cl_util.create_cl(
+    change_info = api.cl_util.create_cl(
         "create CL",
         subject="[test] Dryrun SDK version %s" % sdk_id,
         file_edits=[
@@ -268,12 +270,11 @@ def run_external_tests(
         ],
         presentation=presentation,
     )
-    change_num = resp["number"]
     with api.step.defer_results():
         api.cl_util.trigger_cq(
-            "trigger CQ+1", change_num=change_num, wait=True, dry_run=True,
+            "trigger CQ+1", change_num=change_info.number, wait=True, dry_run=True,
         )
-        api.cl_util.abandon_cl("abandon CL", change_num=change_num)
+        api.cl_util.abandon_cl("abandon CL", change_num=change_info.number)
 
 
 def RunSteps(
@@ -849,7 +850,8 @@ def GenTests(api):
         + topaz_global_ci
         + ci_subbuilds
         + api.cl_util.create_cl(
-            "run external tests.create CL", test_data={"number": 12345}
+            "run external tests.create CL",
+            test_data=gerrit_pb2.ChangeInfo(number=123456),
         )
         + api.properties(
             ref_settings=ref_settings,

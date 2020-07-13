@@ -4,6 +4,6 @@
 
 DEPS = [
     "recipe_engine/cipd",
-    "recipe_engine/json",
+    "recipe_engine/proto",
     "recipe_engine/step",
 ]
