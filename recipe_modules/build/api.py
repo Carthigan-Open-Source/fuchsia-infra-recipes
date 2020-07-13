@@ -1127,33 +1127,33 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
         affected_targets_path = gn_results.tool("affected_targets")
         target_name = self.m.path.relpath(affected_targets_path, fuchsia_build_dir)
-        self.ninja(
-            gn_results, targets=(target_name,), build_zircon=False,
-        )
 
-        result = self.m.step(
-            "find affected targets",
-            [
-                affected_targets_path,
-                "--build-directory",
-                fuchsia_build_dir,
-                "--source-directory",
-                checkout_root,
-                "--gn-path",
-                self._prebuilt_path(checkout_root, "third_party", "gn").join("gn"),
-            ]
-            + changed_files,
-            stdout=self.m.raw_io.output(),
-            step_test_data=lambda: self.m.raw_io.test_api.stream_output(
-                'Analyzing...\nBuild Directory: "out/default"\nGN Path: "prebuilt/third_party/gn/linux-x64/gn"\nChanged Files: ["//src/modular/bin/sessionmgr/sessionmgr_impl.h"]\nBuild\n'
-            ),
-            ok_ret="all",
-        )
+        with self.m.step.nest("affected targets"):
+            self.ninja(gn_results, targets=(target_name,), build_zircon=False)
 
-        result.presentation.logs["affected_targets"] = result.stdout
-        result.presentation.properties[
-            "affected_targets"
-        ] = result.stdout.strip().split("\n")[-1]
+            result = self.m.step(
+                "find affected targets",
+                [
+                    affected_targets_path,
+                    "--build-directory",
+                    fuchsia_build_dir,
+                    "--source-directory",
+                    checkout_root,
+                    "--gn-path",
+                    self._prebuilt_path(checkout_root, "third_party", "gn").join("gn"),
+                ]
+                + changed_files,
+                stdout=self.m.raw_io.output(),
+                step_test_data=lambda: self.m.raw_io.test_api.stream_output(
+                    'Analyzing...\nBuild Directory: "out/default"\nGN Path: "prebuilt/third_party/gn/linux-x64/gn"\nChanged Files: ["//src/modular/bin/sessionmgr/sessionmgr_impl.h"]\nBuild\n'
+                ),
+                ok_ret="all",
+            )
+
+            result.presentation.logs["affected_targets"] = result.stdout
+            result.presentation.properties[
+                "affected_targets"
+            ] = result.stdout.strip().split("\n")[-1]
 
     def ninja(
         self,
