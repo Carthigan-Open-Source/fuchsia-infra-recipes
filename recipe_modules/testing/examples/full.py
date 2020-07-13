@@ -294,7 +294,7 @@ def GenTests(api):
                     api.swarming.task_result(
                         id="811",
                         name="fuchsia-0002",
-                        state=api.swarming.TaskState.TIMED_OUT,
+                        failure=True,
                         outputs=["serial.txt", "syslog.txt"],
                     ),
                     api.swarming.task_result(

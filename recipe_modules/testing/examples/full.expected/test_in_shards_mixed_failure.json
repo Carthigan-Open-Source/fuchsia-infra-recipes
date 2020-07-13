@@ -3213,6 +3213,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_TEXT@1m 2s@@@",
+      "@@@STEP_SUMMARY_TEXT@timed out@@@",
       "@@@STEP_LOG_LINE@summary.json@@@@",
       "@@@STEP_LOG_END@summary.json@@@",
       "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
@@ -3502,13 +3503,14 @@
       "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"bot_id\": \"vm-123\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"duration\": 62.35, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"exit_code\": 1, @@@",
       "@@@STEP_LOG_LINE@json.output@      \"name\": \"fuchsia-0002\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"outputs_ref\": {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"isolated\": \"abc123\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"isolatedserver\": \"https://isolateserver.appspot.com\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"namespace\": \"default-gzip\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }, @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"state\": \"TIMED_OUT\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"state\": \"COMPLETED\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"811\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
@@ -3776,14 +3778,14 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\"output\": \"hello world!\", \"outputs\": [\"serial.txt\", \"syslog.txt\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"name\": \"fuchsia-0002\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"TIMED_OUT\", \"task_id\": \"811\"}}",
+      "{\"output\": \"hello world!\", \"outputs\": [\"serial.txt\", \"syslog.txt\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"exit_code\": 1, \"name\": \"fuchsia-0002\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"COMPLETED\", \"task_id\": \"811\"}}",
       "[CLEANUP]/tmp_tmp_11"
     ],
     "infra_step": true,
     "name": "launch/collect.1.process results.fuchsia-0002.write swarming summary JSON",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@tmp_tmp_11@{\"output\": \"hello world!\", \"outputs\": [\"serial.txt\", \"syslog.txt\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"name\": \"fuchsia-0002\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"TIMED_OUT\", \"task_id\": \"811\"}}@@@",
+      "@@@STEP_LOG_LINE@tmp_tmp_11@{\"output\": \"hello world!\", \"outputs\": [\"serial.txt\", \"syslog.txt\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"exit_code\": 1, \"name\": \"fuchsia-0002\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"COMPLETED\", \"task_id\": \"811\"}}@@@",
       "@@@STEP_LOG_END@tmp_tmp_11@@@"
     ]
   },
@@ -4188,6 +4190,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_TEXT@1m 2s@@@",
+      "@@@STEP_SUMMARY_TEXT@task failed@@@",
       "@@@STEP_LOG_LINE@summary.json@@@@",
       "@@@STEP_LOG_END@summary.json@@@",
       "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
@@ -4555,6 +4558,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_TEXT@1m 2s@@@",
+      "@@@STEP_SUMMARY_TEXT@timed out@@@",
       "@@@STEP_LOG_LINE@summary.json@@@@",
       "@@@STEP_LOG_END@summary.json@@@",
       "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
@@ -4580,6 +4584,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_TEXT@1m 2s@@@",
+      "@@@STEP_SUMMARY_TEXT@task failed@@@",
       "@@@STEP_LOG_LINE@summary.json@@@@",
       "@@@STEP_LOG_END@summary.json@@@",
       "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",

@@ -357,7 +357,15 @@ class Task(swarming_retry_api.TriggeredTask):
         )
         attempt.test_results = test_results
         failed_tests = test_results.failed_tests
-        if failed_tests:
+        if not result.success:
+            if result.state == self._api.swarming.TaskState.COMPLETED:
+                # The task will have state COMPLETED even if it had a non-zero
+                # exit code, so show a more helpful message than "completed".
+                attempt.failure_reason = "task failed"
+            else:
+                # "BOT_DIED" -> "bot died"
+                attempt.failure_reason = result.state.name.lower().replace("_", " ")
+        elif failed_tests:
             attempt.failure_reason = "%s failed" % pluralize("test", failed_tests)
         # Log the contents of each output file mentioned in the summary.
         # Note this assumes the outputs are all valid UTF-8 (See fxb/9500).
