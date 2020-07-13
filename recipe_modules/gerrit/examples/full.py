@@ -9,6 +9,11 @@ DEPS = [
 
 
 def RunSteps(api):
+    try:
+        api.gerrit.host = "fuchsia"
+    except ValueError:
+        pass
+
     api.gerrit.host = "https://fuchsia-review.googlesource.com"
     assert api.gerrit.host == "https://fuchsia-review.googlesource.com"
 

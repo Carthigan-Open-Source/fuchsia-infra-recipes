@@ -2,6 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+import re
+
 from recipe_engine import recipe_api
 
 
@@ -79,6 +81,9 @@ class GerritApi(recipe_api.RecipeApi):
 
     @host.setter
     def host(self, host):
+        host_regex = r"^https://[\w-]+-review\.googlesource\.com$"
+        if not re.search(host_regex, host):
+            raise ValueError("bad host value, expected {}: {}".format(host_regex, host))
         self._gerrit_host = host
 
     def abandon(self, name, change_id, message=None, **kwargs):
