@@ -28,20 +28,6 @@ _IsolatedLayout = collections.namedtuple(
     ),
 )
 
-_DEFAULT_ISOLATED_LAYOUT = _IsolatedLayout(
-    covargs="covargs",
-    generated_sources="generated_sources",
-    llvm_cov="llvm_cov",
-    llvm_profdata="llvm_profdata",
-    llvm_symbolizer="llvm-symbolizer",
-    minfs="minfs",
-    perfcompare="perfcompare",
-    resultdb="resultdb",
-    symbolize_tool="symbolize_tool",
-    task_requests="task_requests.json",
-    tefmocheck="tefmocheck",
-)
-
 
 @attr.s
 class _TestOrchestrationInputs(object):
@@ -62,8 +48,21 @@ class _TestOrchestrationInputs(object):
     symbolize_tool = attr.ib(type=Path)
     task_requests = attr.ib(type=list)
     tefmocheck = attr.ib(type=Path)
-    _layout = attr.ib(init=False, default=_DEFAULT_ISOLATED_LAYOUT)
     _task_requests_file = attr.ib(init=False, default=None)
+
+    _ISOLATED_LAYOUT = _IsolatedLayout(
+        covargs="covargs",
+        generated_sources="generated_sources",
+        llvm_cov="llvm_cov",
+        llvm_profdata="llvm_profdata",
+        llvm_symbolizer="llvm-symbolizer",
+        minfs="minfs",
+        perfcompare="perfcompare",
+        resultdb="resultdb",
+        symbolize_tool="symbolize_tool",
+        task_requests="task_requests.json",
+        tefmocheck="tefmocheck",
+    )
 
     # Constant shared between recipes that produce and consume.
     # Property that holds the isolate hash of the test orchestration inputs.
@@ -104,13 +103,58 @@ class _TestOrchestrationInputs(object):
         """Downloads an isolated containing TestOrchestrationInputs.
 
         Args:
-          isolated_hash (string): The isolated hash to fetch.
+            api (RecipeApi): The api to use for downloading the inputs.
+            isolated_hash (string): The isolated hash to fetch.
 
         Returns:
-          A TestOrchestrationInputs object.
+            A TestOrchestrationInputs object.
         """
         with api.step.nest("download test orchestration inputs"):
-            return cls._Isolator(api, _DEFAULT_ISOLATED_LAYOUT).download(isolated_hash)
+            download_dir = api.path.mkdtemp("test-orchestration-inputs")
+            api.isolated.download(
+                "download test orchestration inputs",
+                isolated_hash=isolated_hash,
+                output_dir=download_dir,
+            )
+
+            task_requests_json = api.json.read(
+                "load task requests",
+                download_dir.join(cls._ISOLATED_LAYOUT.task_requests),
+            ).json.output
+            task_requests_json = task_requests_json or []
+            task_requests = [
+                api.swarming.task_request_from_jsonish(r) for r in task_requests_json
+            ]
+
+            generated_sources = []
+            for path in api.file.listdir(
+                "load generated sources",
+                download_dir.join(cls._ISOLATED_LAYOUT.generated_sources),
+                recursive=True,
+                test_data=["out/default/hi.txt", "out/default/bye.txt"],
+            ):
+                api.path.mock_add_paths(path)
+                generated_sources.append(
+                    api.path.relpath(
+                        path, download_dir.join(cls._ISOLATED_LAYOUT.generated_sources)
+                    ),
+                )
+
+            return cls(
+                api,
+                download_dir.join(cls._ISOLATED_LAYOUT.covargs),
+                generated_sources,
+                download_dir.join(cls._ISOLATED_LAYOUT.generated_sources),
+                download_dir.join(cls._ISOLATED_LAYOUT.llvm_cov),
+                download_dir.join(cls._ISOLATED_LAYOUT.llvm_profdata),
+                download_dir.join(cls._ISOLATED_LAYOUT.llvm_symbolizer),
+                download_dir.join(cls._ISOLATED_LAYOUT.minfs),
+                download_dir.join(cls._ISOLATED_LAYOUT.perfcompare),
+                download_dir.join(cls._ISOLATED_LAYOUT.resultdb),
+                download_dir.join(cls._ISOLATED_LAYOUT.symbolize_tool),
+                task_requests,
+                download_dir.join(cls._ISOLATED_LAYOUT.tefmocheck),
+            )
 
     def isolate(self):
         """Uploads to isolate.
@@ -121,138 +165,68 @@ class _TestOrchestrationInputs(object):
         with self._api.step.nest("isolate test orchestration inputs"):
             task_requests_data = [r.to_jsonish() for r in self.task_requests]
             temp_dir = self._api.path.mkdtemp("test-orchestration-inputs")
-            self._task_requests_file = temp_dir.join(self._layout.task_requests)
+            self._task_requests_file = temp_dir.join(
+                self._ISOLATED_LAYOUT.task_requests
+            )
             self._api.file.write_json(
-                "write %s" % self._layout.task_requests,
+                "write %s" % self._ISOLATED_LAYOUT.task_requests,
                 data=task_requests_data,
                 dest=self._task_requests_file,
                 indent=2,
             )
-            return self._Isolator(self._api, self._layout).isolate(self)
-
-    class _Isolator(object):
-        """Isolator isolates and downloads TestOrchestrationInputs."""
-
-        def __init__(self, api, layout):
-            self._api = api
-            self._layout = layout
-
-        def download(self, isolated_hash):
-            """Downloads an isolated containing TestOrchestrationInputs.
-
-            Args:
-              isolated_hash (string): The isolated hash to fetch.
-
-            Returns:
-              A TestOrchestrationInputs object.
-            """
-            download_dir = self._api.path.mkdtemp("test-orchestration-inputs")
-            self._api.isolated.download(
-                "download test orchestration inputs",
-                isolated_hash=isolated_hash,
-                output_dir=download_dir,
-            )
-
-            task_requests_json = self._api.json.read(
-                "load task requests", download_dir.join(self._layout.task_requests)
-            ).json.output
-            task_requests_json = task_requests_json or []
-            task_requests = [
-                self._api.swarming.task_request_from_jsonish(r)
-                for r in task_requests_json
-            ]
-
-            generated_sources = []
-            for path in self._api.file.listdir(
-                "load generated sources",
-                download_dir.join(self._layout.generated_sources),
-                recursive=True,
-                test_data=["out/default/hi.txt", "out/default/bye.txt"],
-            ):
-                self._api.path.mock_add_paths(path)
-                generated_sources.append(
-                    self._api.path.relpath(
-                        path, download_dir.join(self._layout.generated_sources)
-                    ),
-                )
-
-            return _TestOrchestrationInputs(
-                self._api,
-                download_dir.join(self._layout.covargs),
-                generated_sources,
-                download_dir.join(self._layout.generated_sources),
-                download_dir.join(self._layout.llvm_cov),
-                download_dir.join(self._layout.llvm_profdata),
-                download_dir.join(self._layout.llvm_symbolizer),
-                download_dir.join(self._layout.minfs),
-                download_dir.join(self._layout.perfcompare),
-                download_dir.join(self._layout.resultdb),
-                download_dir.join(self._layout.symbolize_tool),
-                task_requests,
-                download_dir.join(self._layout.tefmocheck),
-            )
-
-        def isolate(self, inputs):
-            """Isolates BuildArtifacts according to this Isolator's layout.
-
-            Args:
-              inputs (TestOrchestrationInputs):
-                The TestOrchestrationInputs to isolate.
-
-            Returns:
-              A string isolated ID hash.
-            """
             root = self._api.path.mkdtemp("test_orchestration_inputs")
             symlink_tree = self._api.file.symlink_tree(root)
-            self._symlink(symlink_tree, self._layout, inputs, root)
+            self._symlink(symlink_tree, root)
             symlink_tree.create_links("create_links")
             isolated = self._api.isolated.isolated(root)
             isolated.add_dir(root)
             return isolated.archive("isolate")
 
-        def _symlink(self, symlink_tree, layout, inputs, root):
-            """Adds TestOrchestrationInputs to a SymlinkTree.
+    def _symlink(self, symlink_tree, root):
+        """Adds TestOrchestrationInputs to a SymlinkTree.
 
-            Args:
-              symlink_tree (SymlinkTree): The tree of symlinks to write to.
-              layout (_Layout): The layout to use for the symlinks.
-              inputs (TestOrchestrationInputs): provide paths to add to symlink tree.
-              root (Path): Root of symlink_tree
-            """
+        Args:
+            symlink_tree (SymlinkTree): The tree of symlinks to write to.
+            root (Path): Root of symlink_tree
+        """
+        symlink_tree.register_link(
+            linkname=root.join(self._ISOLATED_LAYOUT.covargs), target=self.covargs,
+        )
+        for path in self.generated_sources:
             symlink_tree.register_link(
-                linkname=root.join(layout.covargs), target=inputs.covargs,
+                linkname=root.join(self._ISOLATED_LAYOUT.generated_sources, path),
+                target=self.generated_sources_root.join(path),
             )
-            for path in inputs.generated_sources:
-                symlink_tree.register_link(
-                    linkname=root.join(layout.generated_sources, path),
-                    target=inputs.generated_sources_root.join(path),
-                )
-            symlink_tree.register_link(
-                linkname=root.join(layout.llvm_cov), target=inputs.llvm_cov,
-            )
-            symlink_tree.register_link(
-                linkname=root.join(layout.llvm_profdata), target=inputs.llvm_profdata,
-            )
-            symlink_tree.register_link(
-                linkname=root.join(layout.llvm_symbolizer),
-                target=inputs.llvm_symbolizer,
-            )
-            symlink_tree.register_link(
-                linkname=root.join(layout.minfs), target=inputs.minfs,
-            )
-            symlink_tree.register_link(
-                linkname=root.join(layout.perfcompare), target=inputs.perfcompare,
-            )
-            symlink_tree.register_link(
-                linkname=root.join(layout.resultdb), target=inputs.resultdb,
-            )
-            symlink_tree.register_link(
-                linkname=root.join(layout.symbolize_tool), target=inputs.symbolize_tool,
-            )
-            symlink_tree.register_link(
-                linkname=root.join(layout.task_requests),
-                target=inputs._task_requests_file,
-            )
-            symlink_tree.register_link(
-                linkname=root.join(layout.tefmocheck), target=inputs.tefmocheck,
-            )
+        symlink_tree.register_link(
+            linkname=root.join(self._ISOLATED_LAYOUT.llvm_cov), target=self.llvm_cov,
+        )
+        symlink_tree.register_link(
+            linkname=root.join(self._ISOLATED_LAYOUT.llvm_profdata),
+            target=self.llvm_profdata,
+        )
+        symlink_tree.register_link(
+            linkname=root.join(self._ISOLATED_LAYOUT.llvm_symbolizer),
+            target=self.llvm_symbolizer,
+        )
+        symlink_tree.register_link(
+            linkname=root.join(self._ISOLATED_LAYOUT.minfs), target=self.minfs,
+        )
+        symlink_tree.register_link(
+            linkname=root.join(self._ISOLATED_LAYOUT.perfcompare),
+            target=self.perfcompare,
+        )
+        symlink_tree.register_link(
+            linkname=root.join(self._ISOLATED_LAYOUT.resultdb), target=self.resultdb,
+        )
+        symlink_tree.register_link(
+            linkname=root.join(self._ISOLATED_LAYOUT.symbolize_tool),
+            target=self.symbolize_tool,
+        )
+        symlink_tree.register_link(
+            linkname=root.join(self._ISOLATED_LAYOUT.task_requests),
+            target=self._task_requests_file,
+        )
+        symlink_tree.register_link(
+            linkname=root.join(self._ISOLATED_LAYOUT.tefmocheck),
+            target=self.tefmocheck,
+        )
