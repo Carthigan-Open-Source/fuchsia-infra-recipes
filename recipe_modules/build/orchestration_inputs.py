@@ -2,31 +2,40 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-import collections
-
 import attr
 
 from recipe_engine.config_types import Path
 
-# IsolatedLayout describes the directory structure to use when isolating
-# TestOrchestrationInputs. Equivalent layouts must be used to isolate
-# and download.
-_IsolatedLayout = collections.namedtuple(
-    "IsolatedLayout",
-    (
-        "covargs",
-        "generated_sources",
-        "llvm_cov",
-        "llvm_profdata",
-        "llvm_symbolizer",
-        "minfs",
-        "perfcompare",
-        "resultdb",
-        "symbolize_tool",
-        "task_requests",
-        "tefmocheck",
-    ),
-)
+
+# The path to the generated sources dir within an isolate archive.
+GENERATED_SOURCES_DIR = "generated_sources"
+# The path to the serialized task requests an isolate archive.
+TASK_REQUESTS_JSON = "task_requests.json"
+
+
+def tool_attrib(tool, isolate_path=None, **kwargs):
+    """Declare a tool to include in the test orchestration inputs.
+
+    Args:
+        tool (func or str): If str, will be passed to build_results.tool() to
+            get the path to the tool when uploading to isolate. If callable,
+            it should take a single build_results argument and return a Path
+            to the given tool.
+        isolate_path (str): The relative path to the tool in an Isolate
+            archive. Defaults to the value of `tool`, if `tool` is a string;
+            otherwise it's required.
+        **kwargs (dict): Passed through to attr.ib().
+    """
+    if callable(tool):
+        assert isolate_path, "isolate_path must be specified if tool is a function"
+        tool_func = tool
+    else:
+        if not isolate_path:
+            isolate_path = tool
+        tool_func = lambda build_results: build_results.tool(tool)
+
+    metadata = {"get_tool": tool_func, "isolate_path": isolate_path}
+    return attr.ib(metadata=metadata, **kwargs)
 
 
 @attr.s
@@ -34,34 +43,30 @@ class _TestOrchestrationInputs(object):
     """Data used to orchestrate testing."""
 
     _api = attr.ib()
-    covargs = attr.ib(type=Path)
+    # A list of swarming.TaskRequests that the orchestrator should launch.
+    # It will be serialized to a JSON file for transfer via Isolate.
+    task_requests = attr.ib(type=list)
     # generated_sources should be a list of file paths relative to the
     # generated_sources_root.
     generated_sources = attr.ib(type=list)
     generated_sources_root = attr.ib(type=Path)
-    llvm_cov = attr.ib(type=Path)
-    llvm_profdata = attr.ib(type=Path)
-    llvm_symbolizer = attr.ib(type=Path)
-    minfs = attr.ib(type=Path)
-    perfcompare = attr.ib(type=Path)
-    resultdb = attr.ib(type=Path)
-    symbolize_tool = attr.ib(type=Path)
-    task_requests = attr.ib(type=list)
-    tefmocheck = attr.ib(type=Path)
-    _task_requests_file = attr.ib(init=False, default=None)
 
-    _ISOLATED_LAYOUT = _IsolatedLayout(
-        covargs="covargs",
-        generated_sources="generated_sources",
-        llvm_cov="llvm_cov",
-        llvm_profdata="llvm_profdata",
-        llvm_symbolizer="llvm-symbolizer",
-        minfs="minfs",
-        perfcompare="perfcompare",
-        resultdb="resultdb",
-        symbolize_tool="symbolize_tool",
-        task_requests="task_requests.json",
-        tefmocheck="tefmocheck",
+    # Tools that will be copied to the orchestrator via Isolate.
+    covargs = tool_attrib(tool="covargs")
+    llvm_cov = tool_attrib(tool="llvm-cov", isolate_path="llvm_cov")
+    llvm_profdata = tool_attrib(tool="llvm-profdata", isolate_path="llvm_profdata")
+    llvm_symbolizer = tool_attrib(tool="llvm-symbolizer")
+    minfs = tool_attrib(tool="minfs")
+    perfcompare = tool_attrib(tool="perfcompare")
+    resultdb = tool_attrib(tool="resultdb")
+    symbolize_tool = tool_attrib(tool="symbolize", isolate_path="symbolize_tool")
+    tefmocheck = tool_attrib(
+        # tefmocheck tool is run by the fuchsia/fuchsia recipe, which always
+        # runs on Linux, even if this code is running on another OS.
+        tool=lambda build_results: build_results.tool(
+            "tefmocheck", cpu="x64", os="linux"
+        ),
+        isolate_path="tefmocheck",
     )
 
     # Constant shared between recipes that produce and consume.
@@ -77,26 +82,20 @@ class _TestOrchestrationInputs(object):
     def from_build_results(
         cls, api, build_results, task_requests, include_generated_sources=False
     ):
-        generated_sources = []
-        if include_generated_sources:
-            generated_sources = build_results.generated_sources
-        return cls(
-            api,
-            build_results.tool("covargs"),
-            generated_sources,
-            build_results.checkout_root,
-            build_results.tool("llvm-cov"),
-            build_results.tool("llvm-profdata"),
-            build_results.llvm_symbolizer,
-            build_results.minfs,
-            build_results.tool("perfcompare"),
-            build_results.tool("resultdb"),
-            build_results.tool("symbolize"),
-            task_requests,
-            # tefmocheck tool is run by the fuchsia/fuchsia recipe, which always
-            # runs on Linux, even if this code is running on another OS.
-            build_results.tool("tefmocheck", cpu="x64", os="linux"),
+        kwargs = dict(
+            api=api,
+            generated_sources=(
+                build_results.generated_sources if include_generated_sources else []
+            ),
+            task_requests=task_requests,
+            generated_sources_root=build_results.checkout_root,
         )
+        for attrib in attr.fields(cls):
+            get_tool = attrib.metadata.get("get_tool")
+            if not get_tool:
+                continue
+            kwargs[attrib.name] = get_tool(build_results)
+        return cls(**kwargs)
 
     @classmethod
     def download(cls, api, isolated_hash):
@@ -109,6 +108,8 @@ class _TestOrchestrationInputs(object):
         Returns:
             A TestOrchestrationInputs object.
         """
+        kwargs = dict(api=api)
+
         with api.step.nest("download test orchestration inputs"):
             download_dir = api.path.mkdtemp("test-orchestration-inputs")
             api.isolated.download(
@@ -118,43 +119,36 @@ class _TestOrchestrationInputs(object):
             )
 
             task_requests_json = api.json.read(
-                "load task requests",
-                download_dir.join(cls._ISOLATED_LAYOUT.task_requests),
+                "load task requests", download_dir.join(TASK_REQUESTS_JSON),
             ).json.output
             task_requests_json = task_requests_json or []
-            task_requests = [
+            kwargs["task_requests"] = [
                 api.swarming.task_request_from_jsonish(r) for r in task_requests_json
             ]
 
+            generated_sources_root = download_dir.join(GENERATED_SOURCES_DIR)
             generated_sources = []
             for path in api.file.listdir(
                 "load generated sources",
-                download_dir.join(cls._ISOLATED_LAYOUT.generated_sources),
+                generated_sources_root,
                 recursive=True,
                 test_data=["out/default/hi.txt", "out/default/bye.txt"],
             ):
                 api.path.mock_add_paths(path)
-                generated_sources.append(
-                    api.path.relpath(
-                        path, download_dir.join(cls._ISOLATED_LAYOUT.generated_sources)
-                    ),
-                )
+                generated_sources.append(api.path.relpath(path, generated_sources_root))
 
-            return cls(
-                api,
-                download_dir.join(cls._ISOLATED_LAYOUT.covargs),
-                generated_sources,
-                download_dir.join(cls._ISOLATED_LAYOUT.generated_sources),
-                download_dir.join(cls._ISOLATED_LAYOUT.llvm_cov),
-                download_dir.join(cls._ISOLATED_LAYOUT.llvm_profdata),
-                download_dir.join(cls._ISOLATED_LAYOUT.llvm_symbolizer),
-                download_dir.join(cls._ISOLATED_LAYOUT.minfs),
-                download_dir.join(cls._ISOLATED_LAYOUT.perfcompare),
-                download_dir.join(cls._ISOLATED_LAYOUT.resultdb),
-                download_dir.join(cls._ISOLATED_LAYOUT.symbolize_tool),
-                task_requests,
-                download_dir.join(cls._ISOLATED_LAYOUT.tefmocheck),
+            kwargs.update(
+                generated_sources=generated_sources,
+                generated_sources_root=generated_sources_root,
             )
+
+        for attrib in attr.fields(cls):
+            isolate_path = attrib.metadata.get("isolate_path")
+            if not isolate_path:
+                continue
+            kwargs[attrib.name.lstrip("_")] = download_dir.join(isolate_path)
+
+        return cls(**kwargs)
 
     def isolate(self):
         """Uploads to isolate.
@@ -163,17 +157,6 @@ class _TestOrchestrationInputs(object):
           (str) Isolated hash.
         """
         with self._api.step.nest("isolate test orchestration inputs"):
-            task_requests_data = [r.to_jsonish() for r in self.task_requests]
-            temp_dir = self._api.path.mkdtemp("test-orchestration-inputs")
-            self._task_requests_file = temp_dir.join(
-                self._ISOLATED_LAYOUT.task_requests
-            )
-            self._api.file.write_json(
-                "write %s" % self._ISOLATED_LAYOUT.task_requests,
-                data=task_requests_data,
-                dest=self._task_requests_file,
-                indent=2,
-            )
             root = self._api.path.mkdtemp("test_orchestration_inputs")
             symlink_tree = self._api.file.symlink_tree(root)
             self._symlink(symlink_tree, root)
@@ -189,44 +172,28 @@ class _TestOrchestrationInputs(object):
             symlink_tree (SymlinkTree): The tree of symlinks to write to.
             root (Path): Root of symlink_tree
         """
-        symlink_tree.register_link(
-            linkname=root.join(self._ISOLATED_LAYOUT.covargs), target=self.covargs,
-        )
         for path in self.generated_sources:
             symlink_tree.register_link(
-                linkname=root.join(self._ISOLATED_LAYOUT.generated_sources, path),
+                linkname=root.join(GENERATED_SOURCES_DIR, path),
                 target=self.generated_sources_root.join(path),
             )
-        symlink_tree.register_link(
-            linkname=root.join(self._ISOLATED_LAYOUT.llvm_cov), target=self.llvm_cov,
+
+        temp_dir = self._api.path.mkdtemp("test-orchestration-inputs")
+        task_requests_file = temp_dir.join(TASK_REQUESTS_JSON)
+        self._api.file.write_json(
+            "write %s" % TASK_REQUESTS_JSON,
+            data=[r.to_jsonish() for r in self.task_requests],
+            dest=task_requests_file,
+            indent=2,
         )
         symlink_tree.register_link(
-            linkname=root.join(self._ISOLATED_LAYOUT.llvm_profdata),
-            target=self.llvm_profdata,
+            linkname=root.join(TASK_REQUESTS_JSON), target=task_requests_file
         )
-        symlink_tree.register_link(
-            linkname=root.join(self._ISOLATED_LAYOUT.llvm_symbolizer),
-            target=self.llvm_symbolizer,
-        )
-        symlink_tree.register_link(
-            linkname=root.join(self._ISOLATED_LAYOUT.minfs), target=self.minfs,
-        )
-        symlink_tree.register_link(
-            linkname=root.join(self._ISOLATED_LAYOUT.perfcompare),
-            target=self.perfcompare,
-        )
-        symlink_tree.register_link(
-            linkname=root.join(self._ISOLATED_LAYOUT.resultdb), target=self.resultdb,
-        )
-        symlink_tree.register_link(
-            linkname=root.join(self._ISOLATED_LAYOUT.symbolize_tool),
-            target=self.symbolize_tool,
-        )
-        symlink_tree.register_link(
-            linkname=root.join(self._ISOLATED_LAYOUT.task_requests),
-            target=self._task_requests_file,
-        )
-        symlink_tree.register_link(
-            linkname=root.join(self._ISOLATED_LAYOUT.tefmocheck),
-            target=self.tefmocheck,
-        )
+
+        for attrib in attr.fields(type(self)):
+            isolate_path = attrib.metadata.get("isolate_path")
+            if not isolate_path:
+                continue
+            symlink_tree.register_link(
+                linkname=root.join(isolate_path), target=getattr(self, attrib.name)
+            )
