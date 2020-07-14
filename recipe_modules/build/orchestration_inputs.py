@@ -4,9 +4,66 @@
 
 import collections
 
+import attr
 
+from recipe_engine.config_types import Path
+
+# IsolatedLayout describes the directory structure to use when isolating
+# TestOrchestrationInputs. Equivalent layouts must be used to isolate
+# and download.
+_IsolatedLayout = collections.namedtuple(
+    "IsolatedLayout",
+    (
+        "covargs",
+        "generated_sources",
+        "llvm_cov",
+        "llvm_profdata",
+        "llvm_symbolizer",
+        "minfs",
+        "perfcompare",
+        "resultdb",
+        "symbolize_tool",
+        "task_requests",
+        "tefmocheck",
+    ),
+)
+
+_DEFAULT_ISOLATED_LAYOUT = _IsolatedLayout(
+    covargs="covargs",
+    generated_sources="generated_sources",
+    llvm_cov="llvm_cov",
+    llvm_profdata="llvm_profdata",
+    llvm_symbolizer="llvm-symbolizer",
+    minfs="minfs",
+    perfcompare="perfcompare",
+    resultdb="resultdb",
+    symbolize_tool="symbolize_tool",
+    task_requests="task_requests.json",
+    tefmocheck="tefmocheck",
+)
+
+
+@attr.s
 class _TestOrchestrationInputs(object):
     """Data used to orchestrate testing."""
+
+    _api = attr.ib()
+    covargs = attr.ib(type=Path)
+    # generated_sources should be a list of file paths relative to the
+    # generated_sources_root.
+    generated_sources = attr.ib(type=list)
+    generated_sources_root = attr.ib(type=Path)
+    llvm_cov = attr.ib(type=Path)
+    llvm_profdata = attr.ib(type=Path)
+    llvm_symbolizer = attr.ib(type=Path)
+    minfs = attr.ib(type=Path)
+    perfcompare = attr.ib(type=Path)
+    resultdb = attr.ib(type=Path)
+    symbolize_tool = attr.ib(type=Path)
+    task_requests = attr.ib(type=list)
+    tefmocheck = attr.ib(type=Path)
+    _layout = attr.ib(init=False, default=_DEFAULT_ISOLATED_LAYOUT)
+    _task_requests_file = attr.ib(init=False, default=None)
 
     # Constant shared between recipes that produce and consume.
     # Property that holds the isolate hash of the test orchestration inputs.
@@ -16,74 +73,6 @@ class _TestOrchestrationInputs(object):
     # Fuchsia (the build without the CL under test being applied) when
     # perfcompare mode is enabled.
     HASH_PROPERTY_WITHOUT_CL = "test_orchestration_inputs_hash_without_cl"
-
-    # IsolatedLayout describes the directory structure to use when isolating
-    # TestOrchestrationInputs. Equivalent layouts must be used to isolate
-    # and download.
-    IsolatedLayout = collections.namedtuple(
-        "IsolatedLayout",
-        (
-            "covargs",
-            "generated_sources",
-            "llvm_cov",
-            "llvm_profdata",
-            "llvm_symbolizer",
-            "minfs",
-            "perfcompare",
-            "resultdb",
-            "symbolize_tool",
-            "task_requests",
-            "tefmocheck",
-        ),
-    )
-
-    DEFAULT_ISOLATED_LAYOUT = IsolatedLayout(
-        covargs="covargs",
-        generated_sources="generated_sources",
-        llvm_cov="llvm_cov",
-        llvm_profdata="llvm_profdata",
-        llvm_symbolizer="llvm-symbolizer",
-        minfs="minfs",
-        perfcompare="perfcompare",
-        resultdb="resultdb",
-        symbolize_tool="symbolize_tool",
-        task_requests="task_requests.json",
-        tefmocheck="tefmocheck",
-    )
-
-    def __init__(
-        self,
-        api,
-        covargs,
-        # generated_sources should be a list of file paths relative to the
-        # generated_sources_root.
-        generated_sources,
-        generated_sources_root,
-        llvm_cov,
-        llvm_profdata,
-        llvm_symbolizer,
-        minfs,
-        perfcompare,
-        resultdb,
-        symbolize_tool,
-        task_requests,
-        tefmocheck,
-    ):
-        self._api = api
-        self.covargs = covargs
-        self.generated_sources = generated_sources
-        self.generated_sources_root = generated_sources_root
-        self.llvm_cov = llvm_cov
-        self.llvm_profdata = llvm_profdata
-        self.llvm_symbolizer = llvm_symbolizer
-        self.minfs = minfs
-        self.perfcompare = perfcompare
-        self.resultdb = resultdb
-        self.symbolize_tool = symbolize_tool
-        self.task_requests = task_requests
-        self.tefmocheck = tefmocheck
-        self._layout = self.DEFAULT_ISOLATED_LAYOUT
-        self._task_requests_file = None
 
     @classmethod
     def from_build_results(
@@ -121,18 +110,10 @@ class _TestOrchestrationInputs(object):
           A TestOrchestrationInputs object.
         """
         with api.step.nest("download test orchestration inputs"):
-            return cls._Isolator(api, cls.DEFAULT_ISOLATED_LAYOUT).download(
-                isolated_hash
-            )
+            return cls._Isolator(api, _DEFAULT_ISOLATED_LAYOUT).download(isolated_hash)
 
     def isolate(self):
         """Uploads to isolate.
-
-        Args:
-          api: magic recipe engine API object.
-               Note: because of the way DEPs stuff works, the api object gets the
-               deps of the calling recipe, NOT the deps listed in
-               build/__init__.py.
 
         Returns:
           (str) Isolated hash.
