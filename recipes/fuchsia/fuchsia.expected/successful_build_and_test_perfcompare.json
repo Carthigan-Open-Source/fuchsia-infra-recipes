@@ -1532,6 +1532,13 @@
   },
   {
     "cmd": [],
+    "name": "record failed_test_names",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@failed_test_names@[]@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "test without CL"
   },
   {
@@ -2322,6 +2329,14 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LINK@QEMU/9900201@https://console.cloud.google.com/storage/browser/gcs-bucket/builds/8945511751514863184/QEMU/9900201@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "test without CL.record failed_test_names",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@failed_test_names@[]@@@"
     ]
   },
   {

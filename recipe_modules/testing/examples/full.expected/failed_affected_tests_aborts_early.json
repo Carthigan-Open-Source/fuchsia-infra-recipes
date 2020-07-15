@@ -4488,6 +4488,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "record failed_test_names",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@failed_test_names@[\"/pkgfs/packages/path/to/hello\", \"/pkgfs/packages/path/to/goodbye\"]@@@"
+    ]
+  },
+  {
     "failure": {
       "failure": {},
       "humanReason": "2 tests failed:\n\n- /pkgfs/packages/path/to/goodbye\n- /pkgfs/packages/path/to/hello"

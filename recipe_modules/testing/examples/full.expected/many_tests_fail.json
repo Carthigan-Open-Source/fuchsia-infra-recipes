@@ -3182,6 +3182,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "record failed_test_names",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@failed_test_names@[\"/pkgfs/packages/path/to/test00\", \"/pkgfs/packages/path/to/test01\", \"/pkgfs/packages/path/to/test02\", \"/pkgfs/packages/path/to/test03\", \"/pkgfs/packages/path/to/test04\", \"/pkgfs/packages/path/to/test05\", \"/pkgfs/packages/path/to/test06\", \"/pkgfs/packages/path/to/test07\", \"/pkgfs/packages/path/to/test08\", \"/pkgfs/packages/path/to/test09\", \"/pkgfs/packages/path/to/test10\", \"/pkgfs/packages/path/to/test11\", \"/pkgfs/packages/path/to/test12\", \"/pkgfs/packages/path/to/test13\", \"/pkgfs/packages/path/to/test14\", \"/pkgfs/packages/path/to/test15\", \"/pkgfs/packages/path/to/test16\", \"/pkgfs/packages/path/to/test17\", \"/pkgfs/packages/path/to/test18\", \"/pkgfs/packages/path/to/test19\", \"/pkgfs/packages/path/to/test00\"]@@@"
+    ]
+  },
+  {
     "failure": {
       "failure": {},
       "humanReason": "20 tests failed:\n\n- /pkgfs/packages/path/to/test00 (2 failures)\n- /pkgfs/packages/path/to/test01\n- /pkgfs/packages/path/to/test02\n- /pkgfs/packages/path/to/test03\n- /pkgfs/packages/path/to/test04\n- /pkgfs/packages/path/to/test05\n- /pkgfs/packages/path/to/test06\n- /pkgfs/packages/path/to/test07\n- /pkgfs/packages/path/to/test08\n- /pkgfs/packages/path/to/test09\n- (10 more)"

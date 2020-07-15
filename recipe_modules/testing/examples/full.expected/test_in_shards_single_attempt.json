@@ -2438,6 +2438,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "record failed_test_names",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@failed_test_names@[\"/pkgfs/packages/path/to/hello\", \"/pkgfs/packages/path/to/hello\", \"/pkgfs/packages/path/to/hello\", \"/pkgfs/packages/path/to/hello\", \"/pkgfs/packages/path/to/hello\"]@@@"
+    ]
+  },
+  {
     "failure": {
       "failure": {},
       "humanReason": "1 test failed: /pkgfs/packages/path/to/hello (5 failures)"

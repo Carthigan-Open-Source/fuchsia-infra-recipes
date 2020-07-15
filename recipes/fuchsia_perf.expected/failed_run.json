@@ -2859,6 +2859,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "record failed_test_names",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@failed_test_names@[\"benchmark.catapult_json\"]@@@"
+    ]
+  },
+  {
     "failure": {
       "failure": {},
       "humanReason": "1 test failed: benchmark.catapult_json"

@@ -1721,6 +1721,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "record failed_test_names",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@failed_test_names@[\"hello\", \"goodbye\"]@@@"
+    ]
+  },
+  {
     "failure": {
       "failure": {},
       "humanReason": "2 tests failed:\n\n- goodbye\n- hello"
