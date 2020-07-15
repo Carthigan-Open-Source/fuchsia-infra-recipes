@@ -1764,6 +1764,36 @@
       "--",
       "[START_DIR]/prebuilt/third_party/ninja/linux_x64/ninja",
       "-C",
+      "[START_DIR]/out/default.zircon",
+      "-j",
+      "80",
+      "//generated_header.h",
+      "tools",
+      "-d",
+      "explain",
+      "-n",
+      "-v"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
+    "name": "analyze [START_DIR]/path/to/file.cpp.clang-tidy.ninja.zircon confirm no-op",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[fuchsia::ninja]/resources/ninja_wrapper.py",
+      "--ninja_info_output",
+      "/path/to/tmp/json",
+      "--failure_output",
+      "/path/to/tmp/",
+      "--",
+      "[START_DIR]/prebuilt/third_party/ninja/linux_x64/ninja",
+      "-C",
       "[START_DIR]/out/default",
       "-j",
       "80",
@@ -1773,6 +1803,35 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "analyze [START_DIR]/path/to/file.cpp.clang-tidy.ninja.fuchsia",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[fuchsia::ninja]/resources/ninja_wrapper.py",
+      "--ninja_info_output",
+      "/path/to/tmp/json",
+      "--failure_output",
+      "/path/to/tmp/",
+      "--",
+      "[START_DIR]/prebuilt/third_party/ninja/linux_x64/ninja",
+      "-C",
+      "[START_DIR]/out/default",
+      "-j",
+      "80",
+      "//generated_fidl.json",
+      "-d",
+      "explain",
+      "-n",
+      "-v"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
+    "name": "analyze [START_DIR]/path/to/file.cpp.clang-tidy.ninja.fuchsia confirm no-op",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]

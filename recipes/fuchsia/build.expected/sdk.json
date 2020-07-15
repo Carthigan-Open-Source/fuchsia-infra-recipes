@@ -1983,6 +1983,36 @@
       "--",
       "[START_DIR]/fuchsia/prebuilt/third_party/ninja/linux_x64/ninja",
       "-C",
+      "[START_DIR]/fuchsia/out/default.zircon",
+      "-j",
+      "80",
+      "legacy-host_tests",
+      "manifest-$cpu",
+      "-d",
+      "explain",
+      "-n",
+      "-v"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
+    "name": "build.ninja.zircon confirm no-op",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[fuchsia::ninja]/resources/ninja_wrapper.py",
+      "--ninja_info_output",
+      "/path/to/tmp/json",
+      "--failure_output",
+      "/path/to/tmp/",
+      "--",
+      "[START_DIR]/fuchsia/prebuilt/third_party/ninja/linux_x64/ninja",
+      "-C",
       "[START_DIR]/fuchsia/out/not-default",
       "-j",
       "80",
@@ -2004,6 +2034,47 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "build.ninja.fuchsia",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[fuchsia::ninja]/resources/ninja_wrapper.py",
+      "--ninja_info_output",
+      "/path/to/tmp/json",
+      "--failure_output",
+      "/path/to/tmp/",
+      "--",
+      "[START_DIR]/fuchsia/prebuilt/third_party/ninja/linux_x64/ninja",
+      "-C",
+      "[START_DIR]/fuchsia/out/not-default",
+      "-j",
+      "80",
+      "build/images:record_filesystem_sizes",
+      "build/images:system_snapshot",
+      "build/images:updates",
+      "bundles:infratools",
+      "fuchsia.zbi",
+      "fvm.blk",
+      "gen/prebuilt_binary_manifest.json",
+      "multiboot.bin",
+      "netboot.zbi",
+      "pave.sh",
+      "sdk/archive/core.tar.gz",
+      "sdk/archive/fuchsia_dart.tar.gz",
+      "zedboot.zbi",
+      "-d",
+      "explain",
+      "-n",
+      "-v"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
+    "name": "build.ninja.fuchsia confirm no-op",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

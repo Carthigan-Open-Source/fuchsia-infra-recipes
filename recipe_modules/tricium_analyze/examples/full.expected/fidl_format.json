@@ -1742,6 +1742,35 @@
     ]
   },
   {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[fuchsia::ninja]/resources/ninja_wrapper.py",
+      "--ninja_info_output",
+      "/path/to/tmp/json",
+      "--failure_output",
+      "/path/to/tmp/",
+      "--",
+      "[START_DIR]/prebuilt/third_party/ninja/linux_x64/ninja",
+      "-C",
+      "[START_DIR]/out/default.zircon",
+      "-j",
+      "80",
+      "tools",
+      "-d",
+      "explain",
+      "-n",
+      "-v"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
+    "name": "analyze [START_DIR]/path/to/file.fidl.fidl-format.ninja.zircon confirm no-op",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "analyze [START_DIR]/path/to/file.fidl.fidl-format.ninja.post_goma",
     "~followup_annotations": [

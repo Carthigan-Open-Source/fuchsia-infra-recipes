@@ -1530,6 +1530,33 @@
       "--",
       "[START_DIR]/prebuilt/third_party/ninja/linux_x64/ninja",
       "-C",
+      "[START_DIR]/out/default.zircon",
+      "-j",
+      "8",
+      "legacy-host_tests",
+      "manifest-$cpu",
+      "-d",
+      "explain",
+      "-n",
+      "-v"
+    ],
+    "name": "build.ninja.zircon confirm no-op",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[fuchsia::ninja]/resources/ninja_wrapper.py",
+      "--ninja_info_output",
+      "/path/to/tmp/json",
+      "--failure_output",
+      "/path/to/tmp/",
+      "--",
+      "[START_DIR]/prebuilt/third_party/ninja/linux_x64/ninja",
+      "-C",
       "[START_DIR]/out/not-default",
       "-j",
       "8",
@@ -1548,6 +1575,44 @@
       "zircon-r.zbi"
     ],
     "name": "build.ninja.fuchsia",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[fuchsia::ninja]/resources/ninja_wrapper.py",
+      "--ninja_info_output",
+      "/path/to/tmp/json",
+      "--failure_output",
+      "/path/to/tmp/",
+      "--",
+      "[START_DIR]/prebuilt/third_party/ninja/linux_x64/ninja",
+      "-C",
+      "[START_DIR]/out/not-default",
+      "-j",
+      "8",
+      "build-archive.tgz",
+      "build/images:record_filesystem_sizes",
+      "build/images:system_snapshot",
+      "fuchsia.esp.blk",
+      "fuchsia.zbi",
+      "fvm.blk",
+      "fvm.sparse.blk",
+      "gen/prebuilt_binary_manifest.json",
+      "multiboot.bin",
+      "path/on/disk/to/test",
+      "pave.sh",
+      "zedboot.zbi",
+      "zircon-r.zbi",
+      "-d",
+      "explain",
+      "-n",
+      "-v"
+    ],
+    "name": "build.ninja.fuchsia confirm no-op",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -3009,12 +3074,66 @@
       "--",
       "[START_DIR]/prebuilt/third_party/ninja/linux_x64/ninja",
       "-C",
+      "[START_DIR]/another/default.zircon",
+      "-j",
+      "8",
+      "//generated_header.h",
+      "legacy-host_tests",
+      "manifest-$cpu",
+      "-d",
+      "explain",
+      "-n",
+      "-v"
+    ],
+    "name": "ninja.zircon confirm no-op",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[fuchsia::ninja]/resources/ninja_wrapper.py",
+      "--ninja_info_output",
+      "/path/to/tmp/json",
+      "--failure_output",
+      "/path/to/tmp/",
+      "--",
+      "[START_DIR]/prebuilt/third_party/ninja/linux_x64/ninja",
+      "-C",
       "[START_DIR]/another/out",
       "-j",
       "8",
       "//generated_fidl.json"
     ],
     "name": "ninja.fuchsia",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[fuchsia::ninja]/resources/ninja_wrapper.py",
+      "--ninja_info_output",
+      "/path/to/tmp/json",
+      "--failure_output",
+      "/path/to/tmp/",
+      "--",
+      "[START_DIR]/prebuilt/third_party/ninja/linux_x64/ninja",
+      "-C",
+      "[START_DIR]/another/out",
+      "-j",
+      "8",
+      "//generated_fidl.json",
+      "-d",
+      "explain",
+      "-n",
+      "-v"
+    ],
+    "name": "ninja.fuchsia confirm no-op",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

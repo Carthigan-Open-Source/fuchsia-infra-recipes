@@ -1760,6 +1760,34 @@
       "--",
       "[START_DIR]/prebuilt/third_party/ninja/linux_x64/ninja",
       "-C",
+      "[START_DIR]/out/default.zircon",
+      "-j",
+      "80",
+      "-d",
+      "explain",
+      "-n",
+      "-v"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
+    "name": "analyze [START_DIR]/path/to/file.triage.json5.ninja.zircon confirm no-op",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[fuchsia::ninja]/resources/ninja_wrapper.py",
+      "--ninja_info_output",
+      "/path/to/tmp/json",
+      "--failure_output",
+      "/path/to/tmp/",
+      "--",
+      "[START_DIR]/prebuilt/third_party/ninja/linux_x64/ninja",
+      "-C",
       "[START_DIR]/out/default",
       "-j",
       "80",
@@ -1769,6 +1797,35 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "analyze [START_DIR]/path/to/file.triage.json5.ninja.fuchsia",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[fuchsia::ninja]/resources/ninja_wrapper.py",
+      "--ninja_info_output",
+      "/path/to/tmp/json",
+      "--failure_output",
+      "/path/to/tmp/",
+      "--",
+      "[START_DIR]/prebuilt/third_party/ninja/linux_x64/ninja",
+      "-C",
+      "[START_DIR]/out/default",
+      "-j",
+      "80",
+      "src/sys/lib/json5format:formatjson5",
+      "-d",
+      "explain",
+      "-n",
+      "-v"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+    },
+    "name": "analyze [START_DIR]/path/to/file.triage.json5.ninja.fuchsia confirm no-op",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]

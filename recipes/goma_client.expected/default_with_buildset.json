@@ -493,6 +493,30 @@
     "cmd": [
       "python",
       "-u",
+      "RECIPE_MODULE[fuchsia::ninja]/resources/ninja_wrapper.py",
+      "--ninja_info_output",
+      "/path/to/tmp/json",
+      "--failure_output",
+      "/path/to/tmp/",
+      "--",
+      "[START_DIR]/cipd/ninja",
+      "-C",
+      "[START_DIR]/goma/client/out/Release",
+      "-d",
+      "explain",
+      "-n",
+      "-v"
+    ],
+    "cwd": "[START_DIR]/goma/client",
+    "name": "build goma-client.ninja confirm no-op",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
       "[START_DIR]/goma/client/build/run_unittest.py",
       "--build-dir",
       "[START_DIR]/goma/client/out",

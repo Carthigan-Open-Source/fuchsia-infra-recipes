@@ -96,7 +96,7 @@ class NinjaApi(recipe_api.RecipeApi):
             test_failure_output, name="failure_raw_summary"
         )
 
-        step_result = self.m.python(
+        ninja_step_result = self.m.python(
             step_name,
             script=self.resource("ninja_wrapper.py"),
             args=ninja_wrapper_args,
@@ -105,15 +105,41 @@ class NinjaApi(recipe_api.RecipeApi):
             **kwargs
         )
         # Handle failure ourselves so we can include the failure summary.
-        if step_result.exc_result.retcode:
-            step_result.presentation.status = self.m.step.FAILURE
+        if ninja_step_result.exc_result.retcode:
+            ninja_step_result.presentation.status = self.m.step.FAILURE
             raise self.m.step.StepFailure(
                 # Render the error details as code in the Milo build summary so
                 # that whitespace is respected; otherwise it would be ignored
                 # by Milo's markdown renderer.
                 "```\n%s\n```"
-                % step_result.raw_io.outputs["failure_raw_summary"]
+                % ninja_step_result.raw_io.outputs["failure_raw_summary"]
             )
+
+        ninja_no_work = "ninja: no work to do."
+
+        # Run ninja again in dry run mode with dependency explanation on.
+        # The expected outcome is for there to be no work to do.
+        ninja_wrapper_explain_args = ninja_wrapper_args + ["-d", "explain", "-n", "-v"]
+
+        ninja_explain_step_result = self.m.python(
+            step_name + " confirm no-op",
+            script=self.resource("ninja_wrapper.py"),
+            args=ninja_wrapper_explain_args,
+            stdout=self.m.raw_io.output_text(),
+            step_test_data=(
+                lambda: self.m.raw_io.test_api.stream_output(ninja_no_work)
+            ),
+        )
+
+        # If there was still work to do, raise a warning.
+        # TODO(fxb/36581): fix outstanding issues and upgrade to error.
+        if ninja_no_work not in ninja_explain_step_result.stdout:
+            ninja_explain_step_result.presentation.status = self.m.step.WARNING
+            ninja_explain_step_result.presentation.logs[
+                "ninja -d explain -n -v"
+            ] = ninja_explain_step_result.stdout
+
+        return ninja_step_result
 
     def set_path(self, path):
         """Sets the path to the Ninja executable."""

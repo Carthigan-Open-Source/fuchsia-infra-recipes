@@ -29,3 +29,12 @@ def GenTests(api):
     yield api.status_check.test("fail", status="failure") + api.step_data(
         "ninja", retcode=1
     )
+    yield (
+        api.status_check.test("noop_failure")
+        # TODO(fxb/36581): fix outstanding issues and upgrade to error.
+        # api.status_check.test("noop_failure", status="failure")
+        + api.step_data(
+            "ninja confirm no-op",
+            api.raw_io.stream_output("ninja explain: blah is dirty"),
+        )
+    )
