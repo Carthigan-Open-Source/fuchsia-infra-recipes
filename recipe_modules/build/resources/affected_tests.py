@@ -63,7 +63,8 @@ def main():
                     "explain",
                     "-n",
                     "-v",
-                ]
+                ],
+                stderr=subprocess.STDOUT,
             )
             .decode("UTF-8")
             .splitlines()
