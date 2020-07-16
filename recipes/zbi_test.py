@@ -86,8 +86,7 @@ PROPERTIES = {
         kind=List(basestring), help="Allowed device types to run on"
     ),
     "test_pool": Property(
-        kind=str,
-        help="The swarming pool to run test tasks in",
+        kind=str, help="The swarming pool to run test tasks in",
         default="fuchsia.tests",
     ),
 }
@@ -400,16 +399,14 @@ def zedboot_images(api, gn_results):
     return [copy.deepcopy(img) for img in imgs]
 
 
-def RunSteps(
-    api, manifest, remote, target_cpu, variants, allowed_device_types, test_pool
-):
+def RunSteps(api, manifest, remote, target_cpu, variants, allowed_device_types, test_pool):
     """Builds and executes Zircon tests in QEMU on a different machine."""
 
     with api.context(infra_steps=True):
         assert manifest
         assert remote
         checkout = api.checkout.fuchsia_with_options(
-            path=api.checkout.default_root_dir,
+            path=api.path["start_dir"].join("fuchsia"),
             build=api.buildbucket.build,
             manifest=manifest,
             remote=remote,
