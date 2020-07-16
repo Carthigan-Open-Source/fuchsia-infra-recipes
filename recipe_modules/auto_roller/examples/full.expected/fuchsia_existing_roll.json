@@ -240,6 +240,7 @@
       "diff"
     ],
     "cwd": "[START_DIR]/integration",
+    "infra_step": true,
     "name": "git diff"
   },
   {
@@ -249,6 +250,7 @@
       "a diff"
     ],
     "cwd": "[START_DIR]/integration",
+    "infra_step": true,
     "name": "git hash-object"
   },
   {
@@ -317,6 +319,7 @@
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/integration",
+    "infra_step": true,
     "name": "check for identical roll",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",
@@ -340,6 +343,7 @@
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/integration",
+    "infra_step": true,
     "name": "restore previous roll attempt",
     "~followup_annotations": [
       "@@@STEP_TEXT@<br/>found a previous identical roll that was abandoned.@@@",
@@ -360,6 +364,7 @@
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/integration",
+    "infra_step": true,
     "name": "set labels",
     "~followup_annotations": [
       "@@@STEP_LOG_END@json.output (invalid)@@@",

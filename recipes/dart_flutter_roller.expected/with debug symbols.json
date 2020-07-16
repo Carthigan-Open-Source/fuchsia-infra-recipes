@@ -1571,6 +1571,7 @@
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
     "infra_step": true,
     "name": "third-party dart packages.git push",
+    "timeout": 180,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1@@@"
@@ -1863,6 +1864,7 @@
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
     "name": "git push",
+    "timeout": 180,
     "~followup_annotations": [
       "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1@@@"
     ]

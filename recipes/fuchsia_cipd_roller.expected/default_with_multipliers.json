@@ -336,6 +336,7 @@
       "diff"
     ],
     "cwd": "[START_DIR]/integration",
+    "infra_step": true,
     "name": "git diff"
   },
   {
@@ -345,6 +346,7 @@
       "a diff"
     ],
     "cwd": "[START_DIR]/integration",
+    "infra_step": true,
     "name": "git hash-object"
   },
   {
@@ -413,6 +415,7 @@
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/integration",
+    "infra_step": true,
     "name": "check for identical roll",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@null@@@",
@@ -428,6 +431,7 @@
       "-a"
     ],
     "cwd": "[START_DIR]/integration",
+    "infra_step": true,
     "name": "git commit"
   },
   {
@@ -440,7 +444,9 @@
       "HEAD:refs/for/master%l=Commit-Queue+2,l=Code-Review+2"
     ],
     "cwd": "[START_DIR]/integration",
+    "infra_step": true,
     "name": "git push",
+    "timeout": 180,
     "~followup_annotations": [
       "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1@@@"
     ]

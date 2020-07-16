@@ -351,6 +351,7 @@
       "git",
       "diff"
     ],
+    "infra_step": true,
     "name": "git diff"
   },
   {
@@ -359,6 +360,7 @@
       "hash-object",
       "a diff"
     ],
+    "infra_step": true,
     "name": "git hash-object"
   },
   {
@@ -424,6 +426,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "name": "check for identical roll",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@null@@@",
@@ -438,6 +441,7 @@
       "[gndoc] Update GN build arguments documentation\n\n\nChange-Id: Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\n",
       "-a"
     ],
+    "infra_step": true,
     "name": "git commit"
   },
   {
@@ -449,7 +453,9 @@
       "origin",
       "HEAD:refs/for/master%l=Commit-Queue+2,l=Code-Review+2"
     ],
+    "infra_step": true,
     "name": "git push",
+    "timeout": 180,
     "~followup_annotations": [
       "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1@@@"
     ]

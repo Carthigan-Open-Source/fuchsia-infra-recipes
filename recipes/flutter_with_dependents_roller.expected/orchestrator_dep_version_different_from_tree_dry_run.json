@@ -817,6 +817,7 @@
       "--intent-to-add"
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
+    "infra_step": true,
     "name": "third-party dart packages.git add",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -828,6 +829,7 @@
       "diff"
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
+    "infra_step": true,
     "name": "third-party dart packages.git diff",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -840,6 +842,7 @@
       "a diff"
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
+    "infra_step": true,
     "name": "third-party dart packages.git hash-object",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -914,6 +917,7 @@
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
+    "infra_step": true,
     "name": "third-party dart packages.check for identical roll",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -930,6 +934,7 @@
       "-a"
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
+    "infra_step": true,
     "name": "third-party dart packages.git commit",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -945,7 +950,9 @@
       "HEAD:refs/for/master%l=Commit-Queue+2,l=Code-Review+2"
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
+    "infra_step": true,
     "name": "third-party dart packages.git push",
+    "timeout": 180,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1@@@"

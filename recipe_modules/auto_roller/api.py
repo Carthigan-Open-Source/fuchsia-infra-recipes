@@ -186,7 +186,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         change.
         """
 
-        with self.m.context(cwd=repo_dir):
+        with self.m.context(cwd=repo_dir, infra_steps=True):
             # Generate a change ID from this change based on the diff by first running
             # `git diff` and extracting the output. Then, include information about the
             # committer. Finally, execute `git hash-object` on that output.
@@ -305,7 +305,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
             push_ref += "%" + ",".join(gerrit_options)
         # Gerrit sometimes rejects pushes with spurious "found private key"
         # errors, so we disable key checking.
-        return self.m.git.push(push_ref, options=["nokeycheck"])
+        return self.m.git.push(push_ref, options=["nokeycheck"], timeout=3 * 60)
 
     def _is_cq_complete(self, iteration, change, dry_run):
         with self.m.context(infra_steps=True):
