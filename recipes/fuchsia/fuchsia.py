@@ -162,12 +162,11 @@ def RunSteps(api, child_build_id, spec_remote, perfcompare, boots_per_revision):
                 results_without_cl = run_test_steps(
                     api, orchestration_inputs_without_cl, spec, runs_per_shard
                 )
-            compare_performance_results(
-                api,
-                orchestration_inputs.perfcompare,
-                results_without_cl,
-                results_with_cl,
-            )
+        else:
+            results_without_cl = None
+        display_performance_results(
+            api, orchestration_inputs.perfcompare, results_without_cl, results_with_cl
+        )
 
     if spec.external_tests.tap_projects:
         with api.step.nest("run external tests") as presentation:
@@ -312,49 +311,54 @@ def collect_test_orchestration_inputs(api, build_props, without_cl):
     )
 
 
-def compare_performance_results(
+def display_performance_results(
     api, perfcompare_tool_dir, results_without_cl, results_with_cl
 ):
-    with api.step.nest(
-        "convert results to perfcompare directory layout"
-    ) as presentation:
-        dest_dir = api.path["cleanup"].join("perf_dataset")
+    dest_dir = api.path["cleanup"].join("perf_dataset")
+    with_cl_dir = dest_dir.join("with_cl")
+    without_cl_dir = dest_dir.join("without_cl")
+    if results_without_cl:
+        dir_to_upload = dest_dir
+        property_name = "perfcompare_dataset_hash"
+    else:
+        dir_to_upload = with_cl_dir
+        property_name = "perf_dataset_hash"
+
+    with api.step.nest("aggregate task outputs into single directory") as presentation:
         api.file.ensure_directory("make directory", dest_dir)
-        dir_args = [
-            make_perfcompare_dataset_dir(
-                api, dest_dir, results_without_cl, "without_cl"
-            ),
-            make_perfcompare_dataset_dir(api, dest_dir, results_with_cl, "with_cl"),
-        ]
+        if results_without_cl:
+            with api.step.nest('convert results for "without_cl" revision'):
+                make_perfcompare_dataset_dir(api, without_cl_dir, results_without_cl)
+        with api.step.nest('convert results for "with_cl" revision'):
+            make_perfcompare_dataset_dir(api, with_cl_dir, results_with_cl)
         # Upload the with/without-CL dataset to Isolate so that it can be
         # easily downloaded for further analysis.  The cost of this should be
         # low because Isolate uses share-by-hash (it is content-addressed) and
         # the individual files already came from Isolate.
-        isolated = api.isolated.isolated(dest_dir)
-        isolated.add_dir(dest_dir)
+        isolated = api.isolated.isolated(dir_to_upload)
+        isolated.add_dir(dir_to_upload)
         dataset_hash = isolated.archive("isolate")
-        presentation.properties["perfcompare_dataset_hash"] = dataset_hash
-    api.python(
-        "compare perf test results without and with CL",
-        perfcompare_tool_dir.join("perfcompare.py"),
-        ["compare_perf"] + dir_args,
-    )
+        presentation.properties[property_name] = dataset_hash
+
+    if results_without_cl:
+        api.python(
+            "compare perf test results without and with CL",
+            perfcompare_tool_dir.join("perfcompare.py"),
+            ["compare_perf", without_cl_dir, with_cl_dir],
+        )
 
 
 # Convert test results into the directory layout accepted by the
 # perfcompare.py tool for a multi-boot dataset.
-def make_perfcompare_dataset_dir(api, dest_parent_dir, all_results, with_or_without_cl):
-    with api.step.nest('convert results for "%s" revision' % with_or_without_cl):
-        dest_dir = dest_parent_dir.join(with_or_without_cl)
-        by_boot_dir = dest_dir.join("by_boot")
-        api.file.ensure_directory("make results directory", by_boot_dir)
-        for boot_idx, test_results in enumerate(all_results):
-            api.file.copytree(
-                "copy perf test results",
-                test_results.output_dir,
-                by_boot_dir.join("boot%06d" % boot_idx),
-            )
-        return dest_dir
+def make_perfcompare_dataset_dir(api, dest_dir, all_results):
+    by_boot_dir = dest_dir.join("by_boot")
+    api.file.ensure_directory("make results directory", by_boot_dir)
+    for boot_idx, test_results in enumerate(all_results):
+        api.file.copytree(
+            "copy perf test results",
+            test_results.output_dir,
+            by_boot_dir.join("boot%06d" % boot_idx),
+        )
 
 
 def GenTests(api):

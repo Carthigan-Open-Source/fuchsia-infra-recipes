@@ -1058,6 +1058,94 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "aggregate task outputs into single directory",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@perf_dataset_hash@\"[dummy hash]\"@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CLEANUP]/perf_dataset"
+    ],
+    "infra_step": true,
+    "name": "aggregate task outputs into single directory.make directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "aggregate task outputs into single directory.convert results for \"with_cl\" revision",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CLEANUP]/perf_dataset/with_cl/by_boot"
+    ],
+    "infra_step": true,
+    "name": "aggregate task outputs into single directory.convert results for \"with_cl\" revision.make results directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copytree",
+      "[CLEANUP]/swarming_tmp_3/610",
+      "[CLEANUP]/perf_dataset/with_cl/by_boot/boot000000"
+    ],
+    "infra_step": true,
+    "name": "aggregate task outputs into single directory.convert results for \"with_cl\" revision.copy perf test results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin/isolated",
+      "archive",
+      "-verbose",
+      "-isolate-server",
+      "https://example.isolateserver.appspot.com",
+      "-namespace",
+      "default-gzip",
+      "-dump-hash",
+      "/path/to/tmp/",
+      "-dirs",
+      "[CLEANUP]/perf_dataset/with_cl:."
+    ],
+    "infra_step": true,
+    "name": "aggregate task outputs into single directory.isolate",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
+    ]
+  },
+  {
     "name": "$result"
   }
 ]

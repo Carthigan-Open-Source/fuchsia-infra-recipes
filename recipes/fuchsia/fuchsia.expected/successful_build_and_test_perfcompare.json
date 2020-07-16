@@ -2341,7 +2341,7 @@
   },
   {
     "cmd": [],
-    "name": "convert results to perfcompare directory layout",
+    "name": "aggregate task outputs into single directory",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@perfcompare_dataset_hash@\"[dummy hash]\"@@@"
     ]
@@ -2359,14 +2359,14 @@
       "[CLEANUP]/perf_dataset"
     ],
     "infra_step": true,
-    "name": "convert results to perfcompare directory layout.make directory",
+    "name": "aggregate task outputs into single directory.make directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "convert results to perfcompare directory layout.convert results for \"without_cl\" revision",
+    "name": "aggregate task outputs into single directory.convert results for \"without_cl\" revision",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2384,7 +2384,7 @@
       "[CLEANUP]/perf_dataset/without_cl/by_boot"
     ],
     "infra_step": true,
-    "name": "convert results to perfcompare directory layout.convert results for \"without_cl\" revision.make results directory",
+    "name": "aggregate task outputs into single directory.convert results for \"without_cl\" revision.make results directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2401,7 +2401,7 @@
       "[CLEANUP]/perf_dataset/without_cl/by_boot/boot000000"
     ],
     "infra_step": true,
-    "name": "convert results to perfcompare directory layout.convert results for \"without_cl\" revision.copy perf test results",
+    "name": "aggregate task outputs into single directory.convert results for \"without_cl\" revision.copy perf test results",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2418,14 +2418,14 @@
       "[CLEANUP]/perf_dataset/without_cl/by_boot/boot000001"
     ],
     "infra_step": true,
-    "name": "convert results to perfcompare directory layout.convert results for \"without_cl\" revision.copy perf test results (2)",
+    "name": "aggregate task outputs into single directory.convert results for \"without_cl\" revision.copy perf test results (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "convert results to perfcompare directory layout.convert results for \"with_cl\" revision",
+    "name": "aggregate task outputs into single directory.convert results for \"with_cl\" revision",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2443,7 +2443,7 @@
       "[CLEANUP]/perf_dataset/with_cl/by_boot"
     ],
     "infra_step": true,
-    "name": "convert results to perfcompare directory layout.convert results for \"with_cl\" revision.make results directory",
+    "name": "aggregate task outputs into single directory.convert results for \"with_cl\" revision.make results directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2460,7 +2460,7 @@
       "[CLEANUP]/perf_dataset/with_cl/by_boot/boot000000"
     ],
     "infra_step": true,
-    "name": "convert results to perfcompare directory layout.convert results for \"with_cl\" revision.copy perf test results",
+    "name": "aggregate task outputs into single directory.convert results for \"with_cl\" revision.copy perf test results",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2477,7 +2477,7 @@
       "[CLEANUP]/perf_dataset/with_cl/by_boot/boot000001"
     ],
     "infra_step": true,
-    "name": "convert results to perfcompare directory layout.convert results for \"with_cl\" revision.copy perf test results (2)",
+    "name": "aggregate task outputs into single directory.convert results for \"with_cl\" revision.copy perf test results (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2497,7 +2497,7 @@
       "[CLEANUP]/perf_dataset:."
     ],
     "infra_step": true,
-    "name": "convert results to perfcompare directory layout.isolate",
+    "name": "aggregate task outputs into single directory.isolate",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
