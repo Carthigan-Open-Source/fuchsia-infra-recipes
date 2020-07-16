@@ -152,22 +152,26 @@ def RunSteps(api, child_build_id, spec_remote, perfcompare, boots_per_revision):
     api.artifacts.gcs_bucket = spec.artifact_gcs_bucket
     api.artifacts.uuid = orchestrator_id
 
-    runs_per_shard = boots_per_revision if perfcompare else 1
     if spec.build.run_tests:
+        runs_per_shard = boots_per_revision if perfcompare else 1
         results_with_cl = run_test_steps(
             api, orchestration_inputs, spec, runs_per_shard
         )
+        if perfcompare:
+            with api.step.nest("test without CL"):
+                results_without_cl = run_test_steps(
+                    api, orchestration_inputs_without_cl, spec, runs_per_shard
+                )
+            compare_performance_results(
+                api,
+                orchestration_inputs.perfcompare,
+                results_without_cl,
+                results_with_cl,
+            )
+
     if spec.external_tests.tap_projects:
         with api.step.nest("run external tests") as presentation:
             run_external_test_steps(api, presentation, spec)
-    if perfcompare:
-        with api.step.nest("test without CL"):
-            results_without_cl = run_test_steps(
-                api, orchestration_inputs_without_cl, spec, runs_per_shard
-            )
-        compare_performance_results(
-            api, orchestration_inputs.perfcompare, results_without_cl, results_with_cl
-        )
 
 
 def run_build_steps(api, presentation, child_build_id, spec_revision, orchestrator_id):
