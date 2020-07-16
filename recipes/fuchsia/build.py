@@ -70,10 +70,21 @@ PROPERTIES = {
         help=("Whether to add comments for multipliers on led tasks."),
         default=False,
     ),
+    "use_affected_tests": Property(
+        kind=bool, help="Whether to shard affected tests separately", default=False,
+    ),
 }
 
 
-def RunSteps(api, parent_id, spec_remote, spec_revision, perfcompare, comment_led):
+def RunSteps(
+    api,
+    parent_id,
+    spec_remote,
+    spec_revision,
+    perfcompare,
+    comment_led,
+    use_affected_tests,
+):
     spec, spec_revision = api.fuchsia.setup_with_spec(spec_remote, spec_revision)
 
     bb_input = api.buildbucket.build.input
@@ -145,6 +156,7 @@ def RunSteps(api, parent_id, spec_remote, spec_revision, perfcompare, comment_le
         multipliers,
         without_cl=False,
         comment_led=comment_led,
+        use_affected_tests=use_affected_tests,
     )
     if perfcompare:
         with api.step.nest("build without CL"):
@@ -170,6 +182,7 @@ def RunSteps(api, parent_id, spec_remote, spec_revision, perfcompare, comment_le
                 multipliers,
                 without_cl=True,
                 comment_led=comment_led,
+                use_affected_tests=use_affected_tests,
             )
 
 
@@ -183,6 +196,7 @@ def run_build_steps(
     modifiers,
     without_cl,
     comment_led,
+    use_affected_tests,
 ):
     collect_build_metrics = False
     if spec.build.upload_results:
@@ -205,7 +219,7 @@ def run_build_steps(
     if spec.build.run_tests and spec.gcs_bucket and not without_cl:
         affected_tests = build.calculate_affected_tests(bb_input)
         # Add modifiers to specify that these tests are affected.
-        if affected_tests:
+        if use_affected_tests and affected_tests:
             modifiers.extend(api.testsharder.affected_test_modifiers(affected_tests))
         api.build.upload_affected_tests(build, spec.gcs_bucket, upload_namespace)
 
@@ -533,7 +547,7 @@ def GenTests(api):
         )
         + api.build_input_resolver.set_gerrit_branch("master")
         + default_gitiles_refs_steps
-        + api.properties(**properties)
+        + api.properties(use_affected_tests=True, **properties)
     )
 
     yield (
@@ -600,7 +614,7 @@ def GenTests(api):
         )
         + api.build_input_resolver.set_gerrit_branch("master")
         + default_gitiles_refs_steps
-        + api.properties(perfcompare=True, **properties)
+        + api.properties(perfcompare=True, use_affected_tests=True, **properties)
     )
     test.step_data["build without CL.create test shards"] = test.step_data[
         "create test shards"
