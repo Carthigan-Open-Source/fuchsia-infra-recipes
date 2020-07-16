@@ -21,7 +21,7 @@ REVISION_COUNT_PROPERTY = "integration-revision-count"
 ROOT_DIR_PROPERTY = "checkout_root"
 
 
-class CheckoutResults(object):
+class _CheckoutResults(object):
     """Represents a Fuchsia source checkout."""
 
     def __init__(self, api, root_dir, snapshot_file, release_version, source_manifest):
@@ -111,7 +111,6 @@ class CheckoutApi(recipe_api.RecipeApi):
     """An abstraction over how Jiri checkouts are created during Fuchsia CI/CQ
     builds."""
 
-    CheckoutResults = CheckoutResults
     REVISION_COUNT_PROPERTY = REVISION_COUNT_PROPERTY
     ROOT_DIR_PROPERTY = ROOT_DIR_PROPERTY
 
@@ -134,6 +133,17 @@ class CheckoutApi(recipe_api.RecipeApi):
             self._gitiles_commit = common_pb2.GitilesCommit(
                 host=host, project=project, id=revision,
             )
+
+    def CheckoutResults(
+        self, root_dir, snapshot_file, release_version, source_manifest
+    ):
+        """Return a CheckoutResults object.
+
+        Outside this module, should only be used in testing example recipes.
+        """
+        return _CheckoutResults(
+            self.m, root_dir, snapshot_file, release_version, source_manifest
+        )
 
     @_nest
     def with_options(
@@ -565,7 +575,6 @@ class CheckoutApi(recipe_api.RecipeApi):
         Returns:
           A CheckoutResults containing details of the checkout.
         """
-
         # Always log snapshot contents (even if uploading to GCS) to help debug
         # things like tryjob failures during roller-commits.
         self.m.file.read_text("read snapshot", snapshot_file)
@@ -575,8 +584,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             self._get_release_version(path) if is_release_version else None
         )
 
-        return CheckoutResults(
-            api=self.m,
+        return self.CheckoutResults(
             root_dir=path,
             snapshot_file=snapshot_file,
             release_version=release_version,

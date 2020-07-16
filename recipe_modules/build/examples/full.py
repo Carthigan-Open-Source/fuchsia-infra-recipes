@@ -115,7 +115,6 @@ def RunSteps(
     pave,
 ):
     checkout = api.checkout.CheckoutResults(
-        api=api,
         root_dir=api.path["start_dir"],
         snapshot_file=api.path["start_dir"].join("snapshot"),
         release_version=release_version,
@@ -200,8 +199,7 @@ def RunSteps(
     if gcs_bucket:
         api.build.upload_affected_tests(build, gcs_bucket, "uuid")
         build.upload_results(
-            gcs_bucket=gcs_bucket,
-            is_release_version=True if checkout.release_version else False,
+            gcs_bucket=gcs_bucket, is_release_version=bool(release_version),
         )
 
     # Run the testsharder to collect test specifications and shard them.
