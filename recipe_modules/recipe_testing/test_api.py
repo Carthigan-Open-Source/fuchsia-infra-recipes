@@ -40,7 +40,7 @@ class RecipeTestingTestApi(recipe_test_api.RecipeTestApi):
         orig_build.input.properties["recipe"] = recipe
         cl = orig_build.input.gerrit_changes.add()
         cl.host = "fuchsia-review.googlesource.com"
-        cl.project = "fuchsia"
+        cl.project = project
 
         result = self.m.buildbucket.simulated_search_results(
             [orig_build], "get builders.{}.buildbucket.search".format(name)
