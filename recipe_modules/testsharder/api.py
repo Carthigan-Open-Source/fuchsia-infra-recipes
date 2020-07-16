@@ -166,6 +166,7 @@ class TestModifier(object):
     os = attr.ib(type=str, converter=lambda x: x or "", default="")
     total_runs = attr.ib(type=int, converter=lambda x: int(x) if x else 0, default=0)
     affected = attr.ib(type=bool, default=False)
+    max_attempts = attr.ib(type=int, default=1)
 
     def render_to_jsonish(self):
         return attr.asdict(self)

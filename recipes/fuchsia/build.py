@@ -221,6 +221,10 @@ def run_build_steps(
         # Add modifiers to specify that these tests are affected.
         if use_affected_tests and affected_tests:
             modifiers.extend(api.testsharder.affected_test_modifiers(affected_tests))
+            # Add a default modifier to increase retries for any other tests.
+            modifiers.append(
+                api.testsharder.TestModifier(name="*", total_runs=-1, max_attempts=5)
+            )
         api.build.upload_affected_tests(build, spec.gcs_bucket, upload_namespace)
 
     with api.step.nest("check sizes") as presentation:

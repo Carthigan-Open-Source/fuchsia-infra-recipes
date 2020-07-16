@@ -3340,7 +3340,7 @@
       "-max-shards-per-env",
       "8",
       "-modifiers",
-      "[{\"affected\": true, \"name\": \"test1\", \"os\": \"\", \"total_runs\": -1}, {\"affected\": true, \"name\": \"test2\", \"os\": \"\", \"total_runs\": -1}]"
+      "[{\"affected\": true, \"max_attempts\": 1, \"name\": \"test1\", \"os\": \"\", \"total_runs\": -1}, {\"affected\": false, \"max_attempts\": 5, \"name\": \"*\", \"os\": \"\", \"total_runs\": -1}, {\"affected\": true, \"max_attempts\": 1, \"name\": \"test2\", \"os\": \"\", \"total_runs\": -1}]"
     ],
     "name": "create test shards",
     "~followup_annotations": [
@@ -6161,7 +6161,7 @@
       "-max-shards-per-env",
       "8",
       "-modifiers",
-      "[{\"affected\": true, \"name\": \"test1\", \"os\": \"\", \"total_runs\": -1}, {\"affected\": true, \"name\": \"test2\", \"os\": \"\", \"total_runs\": -1}]"
+      "[{\"affected\": true, \"max_attempts\": 1, \"name\": \"test1\", \"os\": \"\", \"total_runs\": -1}, {\"affected\": false, \"max_attempts\": 5, \"name\": \"*\", \"os\": \"\", \"total_runs\": -1}, {\"affected\": true, \"max_attempts\": 1, \"name\": \"test2\", \"os\": \"\", \"total_runs\": -1}]"
     ],
     "name": "build without CL.create test shards",
     "~followup_annotations": [
