@@ -198,8 +198,8 @@ message Fuchsia {
     // Deprecated in favor of target_shard_duration_secs
     int32 max_shard_size = 11;
 
-    // Maximum number of attempts to make for each individual test or shard.
-    // 1 means that tests will not be retried if they fail.
+    // Maximum number of attempts to make for each individual shard.
+    // 1 means that shards will not be retried if they fail.
     //
     // If this protobuf field is 0 (the default for this field), the recipe
     // will use a non-zero default for the maximum number of attempts.
@@ -258,6 +258,9 @@ message Fuchsia {
 
     // Kernel command-line arguments to pass on boot.
     repeated string zircon_args = 25;
+
+    // Max attempts to run each individual test. A value of 0 will default to 1.
+    int32 max_attempts_per_test = 26;
   }
 
   // Describes how to test Fuchsia in external infrastructures.

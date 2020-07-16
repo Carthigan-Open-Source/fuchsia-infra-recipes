@@ -223,7 +223,11 @@ def run_build_steps(
             modifiers.extend(api.testsharder.affected_test_modifiers(affected_tests))
             # Add a default modifier to increase retries for any other tests.
             modifiers.append(
-                api.testsharder.TestModifier(name="*", total_runs=-1, max_attempts=5)
+                api.testsharder.TestModifier(
+                    name="*",
+                    total_runs=-1,
+                    max_attempts=spec.test.max_attempts_per_test or 1,
+                )
             )
         api.build.upload_affected_tests(build, spec.gcs_bucket, upload_namespace)
 
@@ -443,6 +447,7 @@ def GenTests(api):
         pave=True,
         catapult_dashboard_master=None,
         catapult_dashboard_bot=None,
+        max_attempts_per_test=0,
     ):
         test_spec = None
         if run_tests:
@@ -461,6 +466,7 @@ def GenTests(api):
                 pave=pave,
                 catapult_dashboard_master=catapult_dashboard_master,
                 catapult_dashboard_bot=catapult_dashboard_bot,
+                max_attempts_per_test=max_attempts_per_test,
             )
 
         spec = Fuchsia(
@@ -541,7 +547,7 @@ def GenTests(api):
     yield (
         api.checkout.test("default_cq", tryjob=True)
         + api.build.test("default_cq", tryjob=True)
-        + spec_data(gcs_bucket="fuchsia-infra", run_tests=True)
+        + spec_data(gcs_bucket="fuchsia-infra", run_tests=True, max_attempts_per_test=5)
         + api.buildbucket.try_build(
             # Values chosen to match the test data in jiri/test_api.py
             # example_source_manifest() so that we trigger the test multipliers
@@ -610,7 +616,7 @@ def GenTests(api):
     test = (
         api.checkout.test("cq_perfcompare", tryjob=True)
         + api.build.test("default", tryjob=True)
-        + spec_data(gcs_bucket="fuchsia-infra", run_tests=True)
+        + spec_data(gcs_bucket="fuchsia-infra", run_tests=True, max_attempts_per_test=5)
         + api.buildbucket.try_build(
             # Use an example repo that is different from integration.git
             # (which is still used for spec files).
