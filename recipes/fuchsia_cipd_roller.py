@@ -111,27 +111,31 @@ CQ-Do-Not-Cancel-Tryjobs: true"""
 
 CIPD_URL = "https://chrome-infra-packages.appspot.com/p/{package}/+/{version}"
 
+# cipd will return an error message matching this regex if the requested
+# version (identified by either a ref or a tag) of the package doesn't exist.
+MISSING_VERSION_REGEX = re.compile(r"no such (ref|tag)")
+
 
 @memoize
-def get_tags_from_cipd(api, cipd_pkg, tag_prefix, ref):
+def get_tags_from_cipd(api, cipd_pkg, tag_prefix, version):
     """Returns all tags for a given CIPD package instance.
 
     Args:
       api (RecipeApi): The recipe api to use.
       cipd_pkg (str): The name of the CIPD package.
       tag_prefix (str): The tag prefix to filter by.
-      ref (str): The ref of the desired instance.
+      version (str): The ref or a tag of the desired instance.
 
     Returns:
       The package's tags that start with the given prefix, or an empty set if
-      the specified ref wasn't found.
+      the specified version wasn't found.
     """
     try:
-        cipd_tags = api.cipd.describe(cipd_pkg, ref).tags
+        cipd_tags = api.cipd.describe(cipd_pkg, version).tags
     except api.cipd.Error as e:
         # If the ref wasn't found, return an empty set. If another error
         # occurred, propagate it.
-        if "no such ref" in e.reason:
+        if MISSING_VERSION_REGEX.search(e.reason):
             return set()
         raise
 
@@ -616,7 +620,7 @@ def GenTests(api):
         + cipd_describe("pkgA", instance_id="A2", tags=["version:2"])
         + cipd_describe("pkgB", instance_id="B2", tags=["version:2"])
         + cipd_describe("pkgC", instance_id="301", tags=["version:1"])
-        + failed_cipd_describe("pkgC", older=True)
+        + failed_cipd_describe("pkgC", older=True, error="no such tag")
     )
 
     yield (
@@ -657,7 +661,7 @@ def GenTests(api):
         + cipd_describe("pkgC", instance_id="C1", tags=["version:1"])
         # So we look search for a version of pkgC that *does* share a tag with
         # the other two packages' latest instances (but it doesn't exist).
-        + failed_cipd_describe("pkgC", older=True)
+        + failed_cipd_describe("pkgC", older=True, error="no such tag")
         # So we'll go back and see if the previous packages have instances that
         # correspond to the pkgC's latest version. But this package doesn't have
         # an instance that matches that version, which should trigger a failure.
