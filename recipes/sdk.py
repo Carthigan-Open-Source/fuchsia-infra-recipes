@@ -89,6 +89,7 @@ DEPS = [
     "recipe_engine/python",
     "recipe_engine/raw_io",
     "recipe_engine/step",
+    "recipe_engine/time",
 ]
 
 # This represents the location of the isolated hash in the output of the
@@ -151,6 +152,27 @@ PROPERTIES = {
     ),
     "external_version_list_contents": Property(
         kind=str, help="Contents of the SDK version list.", default=""
+    ),
+    "external_timeout_secs": Property(
+        kind=int, help="How long to wait for external tests to complete.", default=3600,
+    ),
+    "external_tryjobs": Property(
+        kind=List(basestring),
+        help="Builder names of tryjobs to collect after CQ+1.",
+        default=(),
+    ),
+    "external_tryjobs_gerrit_host": Property(
+        kind=str,
+        help="""
+             Alternate Gerrit hostname for searching tryjobs, as they may be
+             registered under a different host. Defaults to external_gerrit_host.
+            """,
+        default="",
+    ),
+    "external_tryjobs_wait_secs": Property(
+        kind=int,
+        help="How long to wait for tryjobs to initialize after applying CQ label.",
+        default=60,
     ),
 }
 
@@ -237,8 +259,12 @@ def run_external_tests(
     version_filepath,
     version_list_filepath,
     version_list_contents,
+    timeout_secs,
     sdk_id,
     bucket,
+    tryjobs=None,
+    tryjobs_gerrit_host=None,
+    tryjobs_wait_secs=60,
 ):
     """Dry-run SDK in an external Gerrit-based CQ.
 
@@ -257,6 +283,13 @@ def run_external_tests(
       version_list_filepath (str): Version list filepath relative to root of the
         external repository.
       version_list_contents (str): File contents of the version list.
+      timeout_secs (int): How long to wait for external tests to complete.
+      tryjobs (seq(str)): A sequence of tryjob builder names to collect. If not
+        specified, CQ+1 result is used.
+      tryjobs_gerrit_host (str): Gerrit hostname which tryjobs are registered
+        under. If not specified, gerrit_host is used.
+      tryjobs_wait_secs (int): How long to wait for tryjobs to start after CQ
+        label is applied in seconds.
     """
     api.cl_util.gerrit_host = gerrit_host
     api.cl_util.gerrit_project = gerrit_project
@@ -272,8 +305,24 @@ def run_external_tests(
     )
     with api.step.defer_results():
         api.cl_util.trigger_cq(
-            "trigger CQ+1", change_num=change_info.number, wait=True, dry_run=True,
+            "trigger CQ+1",
+            change_num=change_info.number,
+            dry_run=True,
+            # If we're collecting tryjobs, don't wait on CQ to complete.
+            wait=not bool(tryjobs),
+            timeout_secs=timeout_secs,
         )
+        if tryjobs:
+            # Give tryjobs time to start after applying CQ label.
+            api.time.sleep(tryjobs_wait_secs)
+            api.cl_util.collect_tryjobs(
+                "collect tryjobs",
+                change_num=change_info.number,
+                patchset_num=change_info.revisions[change_info.current_revision].number,
+                builders=tryjobs,
+                gerrit_host=tryjobs_gerrit_host,
+                timeout_secs=timeout_secs,
+            )
         api.cl_util.abandon_cl("abandon CL", change_num=change_info.number)
 
 
@@ -294,6 +343,10 @@ def RunSteps(
     external_version_filepath,
     external_version_list_filepath,
     external_version_list_contents,
+    external_timeout_secs,
+    external_tryjobs,
+    external_tryjobs_gerrit_host,
+    external_tryjobs_wait_secs,
 ):
     api.build_input_resolver.resolve(
         default_project_url="https://fuchsia.googlesource.com/fuchsia"
@@ -567,9 +620,13 @@ def RunSteps(
                 version_filepath=external_version_filepath,
                 version_list_filepath=external_version_list_filepath,
                 version_list_contents=external_version_list_contents,
+                timeout_secs=external_timeout_secs,
                 sdk_id=sdk_id,
                 bucket_filepath=external_bucket_filepath,
                 bucket=gcs_bucket,
+                tryjobs=external_tryjobs,
+                tryjobs_gerrit_host=external_tryjobs_gerrit_host,
+                tryjobs_wait_secs=external_tryjobs_wait_secs,
             )
 
 
@@ -849,7 +906,14 @@ def GenTests(api):
         + ci_subbuilds
         + api.cl_util.create_cl(
             "run external tests.create CL",
-            test_data=gerrit_pb2.ChangeInfo(number=123456),
+            test_data=gerrit_pb2.ChangeInfo(
+                number=123456,
+                current_revision="foo",
+                revisions={"foo": gerrit_pb2.RevisionInfo(number=1)},
+            ),
+        )
+        + api.cl_util.collect_tryjobs(
+            "run external tests.collect tryjobs", builders=["chromium/try/fuchsia_x64"]
         )
         + api.properties(
             ref_settings=ref_settings,
@@ -859,6 +923,9 @@ def GenTests(api):
             external_version_filepath="build/fuchsia/sdk.version",
             external_version_list_filepath="build/fuchsia/sdk.list",
             external_version_list_contents="sdk.version",
+            external_timeout_secs=7200,
+            external_tryjobs=["chromium/try/fuchsia_x64"],
+            external_tryjobs_wait_secs=180,
         )
     )
     yield (

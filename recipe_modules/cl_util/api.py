@@ -6,6 +6,12 @@ from PB.go.chromium.org.luci.common.proto.gerrit import gerrit as gerrit_pb2
 
 from recipe_engine import recipe_api
 
+from PB.go.chromium.org.luci.buildbucket.proto import builder as builder_pb2
+from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+from PB.go.chromium.org.luci.buildbucket.proto import (
+    builds_service as builds_service_pb2,
+)
+
 CL_UTIL_PATH = "fuchsia/infra/cl-util/${platform}"
 CL_UTIL_VERSION = "git_revision:456decdfde6c236effe61a36bc3d36e65e11b4b6"
 
@@ -51,7 +57,7 @@ class CLUtilApi(recipe_api.RecipeApi):
         return change_info
 
     def trigger_cq(
-        self, step_name, change_num, wait=False, timeout="3600s", dry_run=False
+        self, step_name, change_num, wait=False, timeout_secs=3600, dry_run=False
     ):
         """Trigger CQ on a CL and optionally wait for completion.
 
@@ -59,7 +65,7 @@ class CLUtilApi(recipe_api.RecipeApi):
           step_name (str): Name of the step.
           change_num (int): Gerrit change number.
           wait (bool): If set, wait for completion.
-          timeout (str): How long to wait for completion as a duration string.
+          timeout (str): How long to wait for completion in seconds.
           dry_run (bool): If set, apply CQ+1 instead of CQ+2.
         """
         args = [
@@ -70,7 +76,7 @@ class CLUtilApi(recipe_api.RecipeApi):
             args += [
                 "-wait",
                 "-timeout",
-                timeout,
+                "%ds" % timeout_secs,
             ]
         if dry_run:
             args.append("-dryrun")
@@ -88,6 +94,65 @@ class CLUtilApi(recipe_api.RecipeApi):
             change_num,
         ]
         self(step_name, "abandon-cl", args, infra_step=True)
+
+    def collect_tryjobs(
+        self,
+        step_name,
+        change_num,
+        patchset_num,
+        builders,
+        gerrit_host=None,
+        timeout_secs=3600,
+        raise_on_failure=True,
+    ):
+        """Collect tryjobs for a patchset.
+
+        Args:
+          step_name (str): Name of the step.
+          change_num (int): Gerrit change number.
+          patchset_num (int): Gerrit change's patchset number.
+          builders (seq(str)): A sequence of builder names to collect.
+          gerrit_host (str): If specified, search tryjobs registered under this
+            Gerrit host. Otherwise, use module's Gerrit host.
+          timeout_secs (int): How long to attempt collection in seconds.
+          raise_on_failure (bool): Whether to raise on tryjob failure(s).
+
+        Raises:
+          InfraFailure: One or more tryjobs completed with INFRA_FAILURE status.
+          StepFailure: One or more tryjobs completed with FAILURE status.
+        """
+        with self.m.step.nest(step_name):
+            predicates = []
+            for builder in builders:
+                project, bucket, builder_name = builder.split("/")
+                predicate = builds_service_pb2.BuildPredicate(
+                    builder=builder_pb2.BuilderID(
+                        project=project, bucket=bucket, builder=builder_name,
+                    ),
+                    gerrit_changes=[
+                        common_pb2.GerritChange(
+                            host=gerrit_host or self.gerrit_host,
+                            project=self.gerrit_project,
+                            change=change_num,
+                            patchset=patchset_num,
+                        ),
+                    ],
+                )
+                predicates.append(predicate)
+            search_results = self.m.buildbucket.search(
+                step_name="search", predicate=predicates,
+            )
+            builds = self.m.buildbucket.collect_builds(
+                step_name="collect",
+                build_ids=[r.id for r in search_results],
+                timeout=timeout_secs,
+            )
+            self.m.display_util.display_builds(
+                step_name="display",
+                builds=builds.itervalues(),
+                raise_on_failure=raise_on_failure,
+            )
+            return builds
 
     def __call__(self, step_name, subcmd_name, args, infra_step=False):
         assert self.gerrit_host
