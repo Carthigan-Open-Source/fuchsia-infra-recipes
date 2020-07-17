@@ -225,12 +225,14 @@ class _TaskRequester(object):
                 if shard.device_type == "AEMU":
                     self._api.emu.add_aemu_to_ensure_file(
                         ensure_file,
-                        checkout=build_results.checkout_root,
+                        checkout=build_results.checkout.root_dir,
                         subdir="aemu/bin",
                     )
                 elif shard.device_type == "QEMU":
                     self._api.emu.add_qemu_to_ensure_file(
-                        ensure_file, checkout=build_results.checkout_root, subdir="qemu"
+                        ensure_file,
+                        checkout=build_results.checkout.root_dir,
+                        subdir="qemu",
                     )
 
                 self._api.file.write_json(
@@ -595,11 +597,11 @@ class TestingRequestsApi(recipe_api.RecipeApi):
 
         if qemu_type == "AEMU":
             self.m.emu.add_aemu_to_ensure_file(
-                ensure_file, checkout=build_results.checkout_root, subdir="aemu/bin"
+                ensure_file, checkout=build_results.checkout.root_dir, subdir="aemu/bin"
             )
         elif qemu_type == "QEMU":
             self.m.emu.add_qemu_to_ensure_file(
-                ensure_file, checkout=build_results.checkout_root, subdir="qemu"
+                ensure_file, checkout=build_results.checkout.root_dir, subdir="qemu"
             )
 
         env_name = "%s-%s" % (qemu_type, build_results.target)

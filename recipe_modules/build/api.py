@@ -82,7 +82,7 @@ class _FuchsiaBuildResults(object):
       archives: Mapping between the canonical name of an archive produced by the Fuchsia
          build to the absolute path to that archive on the local disk.
       board: The board for this build.
-      checkout_root: The Fuchsia checkout root.
+      checkout: The Fuchsia checkout.
       fuchsia_build_dir: The directory where Fuchsia build artifacts may be found.
       images: Mapping between the canonical name of an image produced by the Fuchsia
            build to its path relative to the fuchsia build directory.
@@ -93,7 +93,7 @@ class _FuchsiaBuildResults(object):
     """
 
     _api = attr.ib()
-    checkout_root = attr.ib()
+    checkout = attr.ib()
     target = attr.ib(validator=attr.validators.in_(TARGETS))
     variants = attr.ib()
     build_type = attr.ib()
@@ -115,10 +115,10 @@ class _FuchsiaBuildResults(object):
     ninja_dry_run_file = attr.ib(init=False, default=None)
 
     def __attrs_post_init__(self):
-        self.authorized_key = self.checkout_root.join(CHECKOUT_AUTHORIZED_KEY)
+        self.authorized_key = self.checkout.root_dir.join(CHECKOUT_AUTHORIZED_KEY)
         self.llvm_symbolizer = self.tool("llvm-symbolizer")
         self.minfs = self.tool("minfs")
-        self.private_key = self.checkout_root.join(CHECKOUT_PRIVATE_KEY)
+        self.private_key = self.checkout.root_dir.join(CHECKOUT_PRIVATE_KEY)
         self.zbi = self.tool("zbi")
 
     def __deepcopy__(self, memodict):
@@ -162,7 +162,7 @@ class _FuchsiaBuildResults(object):
                 self._api.path.mock_add_paths(abspath)
                 if self._api.path.exists(abspath):
                     self._generated_sources.append(
-                        self._api.path.relpath(abspath, self.checkout_root)
+                        self._api.path.relpath(abspath, self.checkout.root_dir)
                     )
         return self._generated_sources
 
@@ -204,33 +204,10 @@ class _FuchsiaBuildResults(object):
                 raise self._api.step.StepFailure(". ".join(error_messages))
 
     def calculate_affected_tests(self, bb_input):
-        if not bb_input.gerrit_changes:
-            # No change in context, can't do affected tests analysis.
-            # This analysis is intended for CQ. On CI runs we won't have a current
-            # change to analyze and this is expected.
+        changed_files = self.checkout.changed_files(bb_input)
+        # In CI runs we won't have changed files to analyze and this is expected.
+        if changed_files is None:
             return []
-
-        project = bb_input.gerrit_changes[0].project
-        with self._api.context(cwd=self.checkout_root):
-            test_data = [
-                {
-                    "name": project,
-                    "path": self._api.path.abspath(self.checkout_root)
-                    if project == "project"
-                    else self._api.path.abspath(self.checkout_root.join(project)),
-                }
-            ]
-            repo_path = self._api.jiri.project(
-                projects=[project], test_data=test_data
-            ).json.output[0]["path"]
-            with self._api.context(cwd=self._api.path.abs_to_path(repo_path)):
-                changed_files = self._api.git.get_changed_files(
-                    test_data=["foo.cc", "bar.cc"],
-                )
-            # Convert to absolute paths
-            changed_files = [
-                self._api.path.join(repo_path, changed) for changed in changed_files
-            ]
 
         self.affected_tests_file = self._api.path.mkstemp()
         self.ninja_dry_run_file = self._api.path.mkstemp()
@@ -855,7 +832,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
         with self.m.step.nest("build"):
             return self._with_options(
-                checkout_root=checkout.root_dir,
+                checkout=checkout,
                 fuchsia_build_dir=build_dir,
                 build_type=build_type,
                 target=target,
@@ -1087,44 +1064,18 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             return self.gn_results(fuchsia_build_dir, export_compdb)
 
     def calculate_affected_targets(
-        self, bb_input, checkout_root, fuchsia_build_dir, gn_results,
+        self, bb_input, checkout, fuchsia_build_dir, gn_results,
     ):
         """Calls `affected_targets` on the `gn gen` out directory."""
-        if not bb_input.gerrit_changes:
-            # No change in context, can't do affected target analysis.
-            # This analysis is intended for CQ. On CI runs we won't have a current
-            # change to analyze and this is expected.
+        changed_files = checkout.changed_files(bb_input)
+        if changed_files is None:
             return
-
-        # TODO(55252): Move this code to checkout module, and update affected tests
-        # and targets to both use it.
-        project = bb_input.gerrit_changes[0].project
-        with self.m.context(cwd=checkout_root):
-            test_data = [
-                {
-                    "name": project,
-                    "path": self.m.path.abspath(checkout_root)
-                    if project == "project"
-                    else self.m.path.abspath(checkout_root.join(project)),
-                }
-            ]
-            repo_path = self.m.jiri.project(
-                projects=[project], test_data=test_data
-            ).json.output[0]["path"]
-            with self.m.context(cwd=self.m.path.abs_to_path(repo_path)):
-                changed_files = self.m.git.get_changed_files(
-                    test_data=["foo.cc", "bar.cc"],
-                )
-            # Rebase paths to be relative to the checkout root, and prefix with "//"
-            # to indicate source-relative paths.
-            changed_files = [
-                "//"
-                + self.m.path.relpath(
-                    self.m.path.join(repo_path, changed), checkout_root
-                )
-                for changed in changed_files
-            ]
-
+        # Rebase paths to be relative to the checkout root, and prefix with "//"
+        # to indicate source-relative paths.
+        changed_files = [
+            "//" + self.m.path.relpath(changed, checkout.root_dir)
+            for changed in changed_files
+        ]
         affected_targets_path = gn_results.tool("affected_targets")
         target_name = self.m.path.relpath(affected_targets_path, fuchsia_build_dir)
 
@@ -1138,14 +1089,21 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                     "--build-directory",
                     fuchsia_build_dir,
                     "--source-directory",
-                    checkout_root,
+                    checkout.root_dir,
                     "--gn-path",
-                    self._prebuilt_path(checkout_root, "third_party", "gn").join("gn"),
+                    self._prebuilt_path(checkout.root_dir, "third_party", "gn").join(
+                        "gn"
+                    ),
                 ]
                 + changed_files,
                 stdout=self.m.raw_io.output(),
                 step_test_data=lambda: self.m.raw_io.test_api.stream_output(
-                    'Analyzing...\nBuild Directory: "out/default"\nGN Path: "prebuilt/third_party/gn/linux-x64/gn"\nChanged Files: ["//src/modular/bin/sessionmgr/sessionmgr_impl.h"]\nBuild\n'
+                    """Analyzing...
+Build Directory: "out/default"
+GN Path: "prebuilt/third_party/gn/linux-x64/gn"
+Changed Files: ["//src/modular/bin/sessionmgr/sessionmgr_impl.h"]
+Build
+"""
                 ),
                 ok_ret="all",
             )
@@ -1283,7 +1241,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
     def _with_options(
         self,
-        checkout_root,
+        checkout,
         fuchsia_build_dir,
         build_type,
         target,
@@ -1303,7 +1261,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         pave,
     ):
         gn_results = self.gen(
-            checkout_root=checkout_root,
+            checkout_root=checkout.root_dir,
             fuchsia_build_dir=fuchsia_build_dir,
             target=target,
             build_type=build_type,
@@ -1318,10 +1276,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         )
 
         self.calculate_affected_targets(
-            self.m.buildbucket.build.input,
-            checkout_root,
-            fuchsia_build_dir,
-            gn_results,
+            self.m.buildbucket.build.input, checkout, fuchsia_build_dir, gn_results,
         )
 
         def used_for_testing(image):
@@ -1383,7 +1338,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             build_type=build_type,
             fuchsia_build_dir=fuchsia_build_dir,
             zircon_build_dir=gn_results.zircon_build_dir,
-            checkout_root=checkout_root,
+            checkout=checkout,
             board=board,
             product=product,
             gn_results=gn_results,
@@ -1573,7 +1528,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         Returns:
           A boolean indicating whether blobstats completed successfully.
         """
-        root_dir = build_results.checkout_root
+        root_dir = build_results.checkout.root_dir
 
         dart_binary_path = build_results.tool("dart")
         blobstats_src_dir = root_dir.join("scripts", "blobstats")
@@ -1609,21 +1564,23 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     def _upload_tracing_data(self, build_results, gcs_bucket, build_id):
         """Uploads GN and ninja tracing results for this build to GCS."""
         # Only upload if the bucket is specified.
-        gn_data = self._extract_gn_tracing_data(build_results.checkout_root, "gn_trace")
+        gn_data = self._extract_gn_tracing_data(
+            build_results.checkout.root_dir, "gn_trace"
+        )
         zircon_gn_data = self._extract_gn_tracing_data(
-            build_results.checkout_root, "zircon_gn_trace"
+            build_results.checkout.root_dir, "zircon_gn_trace"
         )
         ninjatrace_tool = build_results.tool("ninjatrace")
         ninja_data = self._extract_ninja_tracing_data(
             ninjatrace_tool,
             build_results.fuchsia_build_dir,
-            build_results.checkout_root,
+            build_results.checkout.root_dir,
             "ninja_trace",
         )
         zircon_ninja_data = self._extract_ninja_tracing_data(
             ninjatrace_tool,
             build_results.zircon_build_dir,
-            build_results.checkout_root,
+            build_results.checkout.root_dir,
             "zircon_ninja_trace",
         )
 

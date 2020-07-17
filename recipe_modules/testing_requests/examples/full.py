@@ -9,6 +9,7 @@ DEPS = [
     "fuchsia/artifacts",
     "fuchsia/build",
     "fuchsia/buildbucket_util",
+    "fuchsia/checkout",
     "fuchsia/testing",
     "fuchsia/testing_requests",
     "fuchsia/testsharder",
@@ -69,6 +70,12 @@ def RunSteps(
 
     # Intended to be a minimal amount of code to create a valid FuchsiaBuildResults object.
     checkout_root = api.path["start_dir"]
+    checkout = api.checkout.CheckoutResults(
+        checkout_root,
+        snapshot_file=api.path["start_dir"].join("snapshot"),
+        release_version=None,
+        source_manifest={},
+    )
     fuchsia_build_dir = checkout_root.join("out", "default")
     gn_results = api.build.gn_results(fuchsia_build_dir)
     images_list = api.json.read(
@@ -76,7 +83,7 @@ def RunSteps(
     ).json.output
     images_dict = {i["type"] + "/" + i["name"]: i for i in images_list}
     build_results = api.build.build_results(
-        checkout_root,
+        checkout,
         target_cpu,
         variants,
         "build-type",

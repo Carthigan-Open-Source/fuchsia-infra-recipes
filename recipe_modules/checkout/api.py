@@ -85,6 +85,37 @@ class _CheckoutResults(object):
                 ).stdout.strip()
             )
 
+    def changed_files(self, buildbucket_input):
+        """Returns a list of absolute paths that were changed.
+
+        Checks the git repo specified in buildbucket_input.gerrit_changes[0].
+
+        Returns:
+            None if buildbucket_input.gerrit_changes is empty.
+            list of paths otherwise.
+        """
+        if not buildbucket_input.gerrit_changes:
+            return None
+
+        project = buildbucket_input.gerrit_changes[0].project
+        with self._api.context(cwd=self._root_dir):
+            test_data = [
+                {
+                    "name": project,
+                    "path": self._api.path.abspath(self._root_dir)
+                    if project == "project"
+                    else self._api.path.abspath(self._root_dir.join(project)),
+                }
+            ]
+            repo_path = self._api.jiri.project(
+                projects=[project], test_data=test_data
+            ).json.output[0]["path"]
+        with self._api.context(cwd=self._api.path.abs_to_path(repo_path)):
+            changed_files = self._api.git.get_changed_files(
+                test_data=["foo.cc", "bar.cc"],
+            )
+        return [self._api.path.join(repo_path, changed) for changed in changed_files]
+
 
 def _nest(func):
     """Nest function call within "checkout" step.
@@ -423,7 +454,7 @@ class CheckoutApi(recipe_api.RecipeApi):
     ):
         """Uses Jiri to check out a Fuchsia project.
 
-        The root of the checkout is returned via CheckoutResults.root_dir.
+        The root of the checkout is returned via _CheckoutResults.root_dir.
 
         Args:
           path (Path): The Fuchsia checkout root.
@@ -442,7 +473,7 @@ class CheckoutApi(recipe_api.RecipeApi):
               before failing
 
         Returns:
-          A CheckoutResults containing details of the checkout.
+          A _CheckoutResults containing details of the checkout.
         """
         try:
             source_manifest = self.with_options(
@@ -564,7 +595,7 @@ class CheckoutApi(recipe_api.RecipeApi):
     def finalize_checkout(
         self, path, snapshot_file, is_release_version, source_manifest
     ):
-        """Finalizes a checkout; constructs a CheckoutResults object.
+        """Finalizes a checkout; constructs a _CheckoutResults object.
 
         Args:
           path (Path): The Fuchsia checkout root.
@@ -573,7 +604,7 @@ class CheckoutApi(recipe_api.RecipeApi):
           source_manifest (dict): A Python dictionary representing the source manifest.
 
         Returns:
-          A CheckoutResults containing details of the checkout.
+          A _CheckoutResults containing details of the checkout.
         """
         # Always log snapshot contents (even if uploading to GCS) to help debug
         # things like tryjob failures during roller-commits.

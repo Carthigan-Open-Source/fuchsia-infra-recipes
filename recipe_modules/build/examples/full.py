@@ -168,7 +168,7 @@ def RunSteps(
 
     api.build.calculate_affected_targets(
         api.buildbucket.build.input,
-        api.path["start_dir"],
+        checkout,
         api.path["start_dir"].join("another", "out"),
         gn_results,
     )

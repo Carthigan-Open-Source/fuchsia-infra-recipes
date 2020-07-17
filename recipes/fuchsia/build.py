@@ -379,7 +379,7 @@ def run_build_steps(
         # the coverage recipe where we call covargs.
         step_result.presentation.properties[
             api.checkout.ROOT_DIR_PROPERTY
-        ] = api.path.abspath(build.checkout_root)
+        ] = api.path.abspath(build.checkout.root_dir)
 
     # Must be done after testing_requests.task_requests() is called, because that
     # modifies the filesystem images. TODO(garymm,joshuaseaton): once legacy_qemu

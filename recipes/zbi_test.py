@@ -86,7 +86,8 @@ PROPERTIES = {
         kind=List(basestring), help="Allowed device types to run on"
     ),
     "test_pool": Property(
-        kind=str, help="The swarming pool to run test tasks in",
+        kind=str,
+        help="The swarming pool to run test tasks in",
         default="fuchsia.tests",
     ),
 }
@@ -144,7 +145,7 @@ class Task(swarming_retry_api.TriggeredTask):
         zbi_test,
         qemu_kernel,
         zedboot_images,
-        checkout_root,
+        checkout,
         gn_results,
         target_cpu,
         device_type,
@@ -156,7 +157,7 @@ class Task(swarming_retry_api.TriggeredTask):
     ):
         self._request = api.swarming.task_request().with_name(name)
         super(Task, self).__init__(self._request, api, **kwargs)
-        self._checkout_root = checkout_root
+        self._checkout = checkout
         self._gn_results = gn_results
 
         is_emu_type = api.emu.is_emulator_type(device_type)
@@ -202,12 +203,12 @@ class Task(swarming_retry_api.TriggeredTask):
         ensure_file = api.cipd.EnsureFile()
         if device_type == "QEMU":
             api.emu.add_qemu_to_ensure_file(
-                ensure_file, checkout=checkout_root, subdir="qemu"
+                ensure_file, checkout=checkout.root_dir, subdir="qemu"
             )
 
         if device_type == "AEMU":
             api.emu.add_aemu_to_ensure_file(
-                ensure_file, checkout=checkout_root, subdir="aemu/bin"
+                ensure_file, checkout=checkout.root_dir, subdir="aemu/bin"
             )
 
         if is_emu_type:
@@ -286,7 +287,7 @@ class Task(swarming_retry_api.TriggeredTask):
             build_type=build_type,
             fuchsia_build_dir=gn_results.fuchsia_build_dir,
             zircon_build_dir=gn_results.zircon_build_dir,
-            checkout_root=self._checkout_root,
+            checkout=self._checkout,
             product=product,
             gn_results=self._gn_results,
             images=images_dict,
@@ -333,7 +334,7 @@ class Task(swarming_retry_api.TriggeredTask):
 
         symbolize_tool = self._gn_results.tool("symbolize")
         clang_dir = prebuilt_path(
-            self._api, self._checkout_root, "third_party", "clang"
+            self._api, self._checkout.root_dir, "third_party", "clang"
         )
         llvm_symbolizer = self._gn_results.tool("llvm-symbolizer")
         build_id_dirs = (
@@ -399,7 +400,9 @@ def zedboot_images(api, gn_results):
     return [copy.deepcopy(img) for img in imgs]
 
 
-def RunSteps(api, manifest, remote, target_cpu, variants, allowed_device_types, test_pool):
+def RunSteps(
+    api, manifest, remote, target_cpu, variants, allowed_device_types, test_pool
+):
     """Builds and executes Zircon tests in QEMU on a different machine."""
 
     with api.context(infra_steps=True):
@@ -477,7 +480,7 @@ def RunSteps(api, manifest, remote, target_cpu, variants, allowed_device_types, 
                         zbi_test=copy.deepcopy(zbi_test),
                         qemu_kernel=copy.deepcopy(qemu_kernels[name]),
                         zedboot_images=zedboot_imgs,
-                        checkout_root=checkout.root_dir,
+                        checkout=checkout,
                         gn_results=gn_results,
                         target_cpu=target_cpu,
                         device_type=device_type,

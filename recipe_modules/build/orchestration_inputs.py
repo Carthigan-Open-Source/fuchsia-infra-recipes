@@ -88,7 +88,7 @@ class _TestOrchestrationInputs(object):
                 build_results.generated_sources if include_generated_sources else []
             ),
             task_requests=task_requests,
-            generated_sources_root=build_results.checkout_root,
+            generated_sources_root=build_results.checkout.root_dir,
         )
         for attrib in attr.fields(cls):
             get_tool = attrib.metadata.get("get_tool")

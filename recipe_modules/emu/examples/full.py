@@ -4,6 +4,7 @@
 
 DEPS = [
     "fuchsia/build",
+    "fuchsia/checkout",
     "fuchsia/emu",
     "recipe_engine/cipd",
     "recipe_engine/path",
@@ -23,8 +24,14 @@ def RunSteps(api):
     fuchsia_build_dir = checkout_root.join("out", "default")
     gn_results = api.build.gn_results(fuchsia_build_dir)
 
-    build_results = api.build.build_results(
+    checkout = api.checkout.CheckoutResults(
         checkout_root,
+        snapshot_file=api.path["start_dir"].join("snapshot"),
+        release_version=None,
+        source_manifest={},
+    )
+    build_results = api.build.build_results(
+        checkout,
         "arm64",
         ["host_asan"],
         None,
@@ -37,16 +44,7 @@ def RunSteps(api):
     )
     api.emu.get_memory_for_variant(build_results)
     build_results = api.build.build_results(
-        checkout_root,
-        "arm64",
-        ["asan"],
-        None,
-        None,
-        None,
-        None,
-        None,
-        gn_results,
-        None,
+        checkout, "arm64", ["asan"], None, None, None, None, None, gn_results, None,
     )
     api.emu.get_memory_for_variant(build_results)
 

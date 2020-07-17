@@ -56,6 +56,7 @@ def RunSteps(api, project, remote, manifest, is_release_version, attributes):
     assert checkout.root_dir
     assert checkout.snapshot_file
     checkout.release_version  # pylint: disable=pointless-statement
+    checkout.changed_files(api.buildbucket.build.input)
     checkout.upload_results("gcs_bucket")
     checkout.upload_source_manifest("gcs_artifact_bucket")
 
