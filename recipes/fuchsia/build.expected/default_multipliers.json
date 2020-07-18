@@ -751,6 +751,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "build.get changed files",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
       "project",
@@ -762,9 +769,9 @@
       "project"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "build.jiri project",
+    "name": "build.get changed files.jiri project",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"project\", @@@",
@@ -785,9 +792,9 @@
       "-z"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "build.git diff-tree",
+    "name": "build.get changed files.git diff-tree",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@files@foo.cc@@@",
       "@@@STEP_LOG_LINE@files@bar.cc@@@",
       "@@@STEP_LOG_END@files@@@"

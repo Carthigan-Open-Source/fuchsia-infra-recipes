@@ -40,9 +40,16 @@
   },
   {
     "cmd": [],
-    "name": "build.install fuchsia/tools/jiri",
+    "name": "build.get changed files",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.get changed files.install fuchsia/tools/jiri",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -58,9 +65,9 @@
       "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version"
     ],
     "infra_step": true,
-    "name": "build.install fuchsia/tools/jiri.ensure package directory",
+    "name": "build.get changed files.install fuchsia/tools/jiri.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -77,9 +84,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "build.install fuchsia/tools/jiri.ensure_installed",
+    "name": "build.get changed files.install fuchsia/tools/jiri.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -104,9 +111,9 @@
       "/path/to/tmp/json",
       "fuchsia"
     ],
-    "name": "build.jiri project",
+    "name": "build.get changed files.jiri project",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"fuchsia\", @@@",
@@ -127,9 +134,9 @@
       "-z"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "build.git diff-tree",
+    "name": "build.get changed files.git diff-tree",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@files@foo.cc@@@",
       "@@@STEP_LOG_LINE@files@bar.cc@@@",
       "@@@STEP_LOG_END@files@@@"
@@ -2257,46 +2264,6 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
-      "project",
-      "-vv",
-      "-time",
-      "-j=16",
-      "-json-output",
-      "/path/to/tmp/json",
-      "fuchsia"
-    ],
-    "name": "jiri project",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@json.output@[@@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"fuchsia\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "diff-tree",
-      "--no-commit-id",
-      "--name-only",
-      "-r",
-      "HEAD",
-      "-z"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "name": "git diff-tree",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@files@foo.cc@@@",
-      "@@@STEP_LOG_LINE@files@bar.cc@@@",
-      "@@@STEP_LOG_END@files@@@"
-    ]
-  },
-  {
-    "cmd": [
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
@@ -3924,46 +3891,6 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[]@@@",
       "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
-      "project",
-      "-vv",
-      "-time",
-      "-j=16",
-      "-json-output",
-      "/path/to/tmp/json",
-      "fuchsia"
-    ],
-    "name": "jiri project (2)",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@json.output@[@@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"fuchsia\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "diff-tree",
-      "--no-commit-id",
-      "--name-only",
-      "-r",
-      "HEAD",
-      "-z"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "name": "git diff-tree (2)",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@files@foo.cc@@@",
-      "@@@STEP_LOG_LINE@files@bar.cc@@@",
-      "@@@STEP_LOG_END@files@@@"
     ]
   },
   {

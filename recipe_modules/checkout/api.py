@@ -30,6 +30,7 @@ class _CheckoutResults(object):
         self._snapshot_file = snapshot_file
         self._release_version = release_version
         self.source_manifest = source_manifest
+        self._changed_files_cache = None
 
     @property
     def root_dir(self):
@@ -97,24 +98,35 @@ class _CheckoutResults(object):
         if not buildbucket_input.gerrit_changes:
             return None
 
-        project = buildbucket_input.gerrit_changes[0].project
-        with self._api.context(cwd=self._root_dir):
-            test_data = [
-                {
-                    "name": project,
-                    "path": self._api.path.abspath(self._root_dir)
-                    if project == "project"
-                    else self._api.path.abspath(self._root_dir.join(project)),
-                }
-            ]
-            repo_path = self._api.jiri.project(
-                projects=[project], test_data=test_data
-            ).json.output[0]["path"]
-        with self._api.context(cwd=self._api.path.abs_to_path(repo_path)):
-            changed_files = self._api.git.get_changed_files(
-                test_data=["foo.cc", "bar.cc"],
-            )
-        return [self._api.path.join(repo_path, changed) for changed in changed_files]
+        change = buildbucket_input.gerrit_changes[0]
+        cache_key = (change.host, change.project, change.change, change.patchset)
+        if not self._changed_files_cache or cache_key != self._changed_files_cache[0]:
+            with self._api.step.nest("get changed files"):
+                project = change.project
+                with self._api.context(cwd=self._root_dir):
+                    test_data = [
+                        {
+                            "name": project,
+                            "path": self._api.path.abspath(self._root_dir)
+                            if project == "project"
+                            else self._api.path.abspath(self._root_dir.join(project)),
+                        }
+                    ]
+                    repo_path = self._api.jiri.project(
+                        projects=[project], test_data=test_data
+                    ).json.output[0]["path"]
+                with self._api.context(cwd=self._api.path.abs_to_path(repo_path)):
+                    changed_files = self._api.git.get_changed_files(
+                        test_data=["foo.cc", "bar.cc"],
+                    )
+                changed_files = [
+                    self._api.path.join(repo_path, changed) for changed in changed_files
+                ]
+                # We only expect this function to be called with one key per build, so
+                # keeping a cache of one element should be sufficient, while still
+                # being correct in case it is called with different keys.
+                self._changed_files_cache = (cache_key, changed_files)
+        return self._changed_files_cache[1]
 
 
 def _nest(func):

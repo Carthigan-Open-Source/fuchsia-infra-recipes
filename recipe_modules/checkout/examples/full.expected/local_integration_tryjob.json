@@ -364,6 +364,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "get changed files"
+  },
+  {
     "cmd": [
       "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
       "project",
@@ -375,8 +379,9 @@
       "garnet"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "jiri project",
+    "name": "get changed files.jiri project",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"garnet\", @@@",
@@ -397,8 +402,9 @@
       "-z"
     ],
     "cwd": "[START_DIR]/fuchsia/garnet",
-    "name": "git diff-tree",
+    "name": "get changed files.git diff-tree",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@files@foo.cc@@@",
       "@@@STEP_LOG_LINE@files@bar.cc@@@",
       "@@@STEP_LOG_END@files@@@"
