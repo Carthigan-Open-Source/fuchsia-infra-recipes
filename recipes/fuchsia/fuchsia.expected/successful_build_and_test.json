@@ -979,6 +979,48 @@
   },
   {
     "cmd": [],
+    "name": "upload test results.upload QEMU test results.move test outputs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CLEANUP]/swarming_tmp_3/610"
+    ],
+    "infra_step": true,
+    "name": "upload test results.upload QEMU test results.move test outputs.mkdir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/test_results/610/goodbye.txt",
+      "[CLEANUP]/swarming_tmp_3/610/goodbye.txt"
+    ],
+    "infra_step": true,
+    "name": "upload test results.upload QEMU test results.move test outputs.mv",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "upload test results.upload QEMU test results.install infra/gsutil",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"

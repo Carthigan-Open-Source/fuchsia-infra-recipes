@@ -190,6 +190,17 @@ class FuchsiaTestResults(object):
                     self.output_dir.join(testing_requests_api.BUGREPORT_NAME),
                 )
 
+            # If an output was important enough to present (meaning it's in _outputs),
+            # we should upload it so it can be shown in Sponge, etc.
+            with self._api.step.nest("move test outputs"):
+                for output in self._outputs:
+                    dest = self.output_dir.join(output)
+                    self._api.file.ensure_directory(
+                        "mkdir", self._api.path.dirname(dest)
+                    )
+                    self._api.file.move(
+                        "mv", self.results_dir.join(output), dest,
+                    )
             self._upload_outputs(gcs_bucket)
 
             if upload_to_catapult:

@@ -2362,6 +2362,83 @@
   },
   {
     "cmd": [],
+    "name": "upload multiplied:fuchsia-0000 test results.move test outputs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CLEANUP]/swarming_tmp_2/610"
+    ],
+    "infra_step": true,
+    "name": "upload multiplied:fuchsia-0000 test results.move test outputs.mkdir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/test_results/610/hello.out",
+      "[CLEANUP]/swarming_tmp_2/610/hello.out"
+    ],
+    "infra_step": true,
+    "name": "upload multiplied:fuchsia-0000 test results.move test outputs.mv",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CLEANUP]/swarming_tmp_2/610"
+    ],
+    "infra_step": true,
+    "name": "upload multiplied:fuchsia-0000 test results.move test outputs.mkdir (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/test_results/610/goodbye.txt",
+      "[CLEANUP]/swarming_tmp_2/610/goodbye.txt"
+    ],
+    "infra_step": true,
+    "name": "upload multiplied:fuchsia-0000 test results.move test outputs.mv (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "upload multiplied:fuchsia-0000 test results.install infra/gsutil",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

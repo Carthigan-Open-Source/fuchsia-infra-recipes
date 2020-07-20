@@ -4663,6 +4663,48 @@
   },
   {
     "cmd": [],
+    "name": "upload fuchsia-0000 test results.move test outputs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CLEANUP]/swarming_tmp_5/610"
+    ],
+    "infra_step": true,
+    "name": "upload fuchsia-0000 test results.move test outputs.mkdir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/test_results/610/goodbye.txt",
+      "[CLEANUP]/swarming_tmp_5/610/goodbye.txt"
+    ],
+    "infra_step": true,
+    "name": "upload fuchsia-0000 test results.move test outputs.mv",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "upload fuchsia-0000 test results.install infra/gsutil",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -4796,6 +4838,118 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "upload fuchsia-0001 test results.move test outputs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CLEANUP]/swarming_tmp_5/711"
+    ],
+    "infra_step": true,
+    "name": "upload fuchsia-0001 test results.move test outputs.mkdir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/test_results/711/goodbye.out",
+      "[CLEANUP]/swarming_tmp_5/711/goodbye.out"
+    ],
+    "infra_step": true,
+    "name": "upload fuchsia-0001 test results.move test outputs.mv",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CLEANUP]/swarming_tmp_5/711"
+    ],
+    "infra_step": true,
+    "name": "upload fuchsia-0001 test results.move test outputs.mkdir (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/test_results/711/hello.out",
+      "[CLEANUP]/swarming_tmp_5/711/hello.out"
+    ],
+    "infra_step": true,
+    "name": "upload fuchsia-0001 test results.move test outputs.mv (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CLEANUP]/swarming_tmp_5/711"
+    ],
+    "infra_step": true,
+    "name": "upload fuchsia-0001 test results.move test outputs.mkdir (3)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/test_results/711/goodbye.txt",
+      "[CLEANUP]/swarming_tmp_5/711/goodbye.txt"
+    ],
+    "infra_step": true,
+    "name": "upload fuchsia-0001 test results.move test outputs.mv (3)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
     "cmd": [
       "vpython",
       "-vpython-spec",
@@ -4834,6 +4988,13 @@
     ],
     "infra_step": true,
     "name": "upload fuchsia-0002 test results.move bugreport to output dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "upload fuchsia-0002 test results.move test outputs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -4915,6 +5076,48 @@
     "name": "upload fuchsia-0003 test results.move bugreport to output dir",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "upload fuchsia-0003 test results.move test outputs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CLEANUP]/swarming_tmp_5/911"
+    ],
+    "infra_step": true,
+    "name": "upload fuchsia-0003 test results.move test outputs.mkdir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/test_results/911/goodbye.txt",
+      "[CLEANUP]/swarming_tmp_5/911/goodbye.txt"
+    ],
+    "infra_step": true,
+    "name": "upload fuchsia-0003 test results.move test outputs.mv",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {

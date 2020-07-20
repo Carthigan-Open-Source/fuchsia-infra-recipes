@@ -1525,6 +1525,13 @@
   },
   {
     "cmd": [],
+    "name": "upload test results.upload Shard1 test results.move test outputs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "upload test results.upload Shard1 test results.install infra/gsutil",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -1625,6 +1632,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "upload test results.upload Shard1 test results (2).move test outputs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
     "cmd": [
       "vpython",
       "-vpython-spec",
@@ -1704,6 +1718,118 @@
     "name": "upload test results.upload Shard2 test results.move bugreport to output dir",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "upload test results.upload Shard2 test results.move test outputs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CLEANUP]/swarming_tmp_3/600"
+    ],
+    "infra_step": true,
+    "name": "upload test results.upload Shard2 test results.move test outputs.mkdir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/test_results/600/goodbye.out",
+      "[CLEANUP]/swarming_tmp_3/600/goodbye.out"
+    ],
+    "infra_step": true,
+    "name": "upload test results.upload Shard2 test results.move test outputs.mv",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CLEANUP]/swarming_tmp_3/600"
+    ],
+    "infra_step": true,
+    "name": "upload test results.upload Shard2 test results.move test outputs.mkdir (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/test_results/600/hello.out",
+      "[CLEANUP]/swarming_tmp_3/600/hello.out"
+    ],
+    "infra_step": true,
+    "name": "upload test results.upload Shard2 test results.move test outputs.mv (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CLEANUP]/swarming_tmp_3/600"
+    ],
+    "infra_step": true,
+    "name": "upload test results.upload Shard2 test results.move test outputs.mkdir (3)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/test_results/600/goodbye.txt",
+      "[CLEANUP]/swarming_tmp_3/600/goodbye.txt"
+    ],
+    "infra_step": true,
+    "name": "upload test results.upload Shard2 test results.move test outputs.mv (3)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {

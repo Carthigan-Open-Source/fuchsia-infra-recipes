@@ -1381,6 +1381,48 @@
   },
   {
     "cmd": [],
+    "name": "upload test results.upload QEMU test results.move test outputs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CLEANUP]/swarming_tmp_4/9900100"
+    ],
+    "infra_step": true,
+    "name": "upload test results.upload QEMU test results.move test outputs.mkdir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/test_results/9900100/goodbye.txt",
+      "[CLEANUP]/swarming_tmp_4/9900100/goodbye.txt"
+    ],
+    "infra_step": true,
+    "name": "upload test results.upload QEMU test results.move test outputs.mv",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "upload test results.upload QEMU test results.install infra/gsutil",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -1514,6 +1556,48 @@
     "name": "upload test results.upload QEMU test results (2).move bugreport to output dir",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "upload test results.upload QEMU test results (2).move test outputs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CLEANUP]/swarming_tmp_4/9900101"
+    ],
+    "infra_step": true,
+    "name": "upload test results.upload QEMU test results (2).move test outputs.mkdir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/test_results/9900101/goodbye.txt",
+      "[CLEANUP]/swarming_tmp_4/9900101/goodbye.txt"
+    ],
+    "infra_step": true,
+    "name": "upload test results.upload QEMU test results (2).move test outputs.mv",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2236,6 +2320,48 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "test without CL.upload test results.upload QEMU test results.move test outputs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CLEANUP]/swarming_tmp_7/9900200"
+    ],
+    "infra_step": true,
+    "name": "test without CL.upload test results.upload QEMU test results.move test outputs.mkdir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/test_results/9900200/goodbye.txt",
+      "[CLEANUP]/swarming_tmp_7/9900200/goodbye.txt"
+    ],
+    "infra_step": true,
+    "name": "test without CL.upload test results.upload QEMU test results.move test outputs.mv",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
     "cmd": [
       "vpython",
       "-vpython-spec",
@@ -2315,6 +2441,48 @@
     "name": "test without CL.upload test results.upload QEMU test results (2).move bugreport to output dir",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "test without CL.upload test results.upload QEMU test results (2).move test outputs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CLEANUP]/swarming_tmp_7/9900201"
+    ],
+    "infra_step": true,
+    "name": "test without CL.upload test results.upload QEMU test results (2).move test outputs.mkdir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/test_results/9900201/goodbye.txt",
+      "[CLEANUP]/swarming_tmp_7/9900201/goodbye.txt"
+    ],
+    "infra_step": true,
+    "name": "test without CL.upload test results.upload QEMU test results (2).move test outputs.mv",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {

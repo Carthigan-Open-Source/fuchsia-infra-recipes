@@ -2779,7 +2779,7 @@
   },
   {
     "cmd": [],
-    "name": "logging orchestration_inputs_hash",
+    "name": "logging or'chestration_inputs_hash",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@checkout_root@\"[START_DIR]/fuchsia\"@@@",
       "@@@SET_BUILD_PROPERTY@test_orchestration_inputs_hash@\"[dummy hash]\"@@@"
