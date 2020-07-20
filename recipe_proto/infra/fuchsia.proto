@@ -12,7 +12,8 @@ option go_package = "recipes";
 
 option (luci.file_metadata) = {
   doc_url: "https://fuchsia.googlesource.com/infra/recipes/+/HEAD/recipe_proto/infra/fuchsia.proto";
-};
+}
+;
 
 // Fuchsia fully describes how to execute a Fuchsia CI/CQ task. It defines the
 // schema used by the specs that are consumed by the fuchsia recipes.
@@ -157,6 +158,11 @@ message Fuchsia {
 
     // Packages to build and add to the cache set
     repeated string cache_packages = 23;
+
+    // If true, the ninja build will be skipped if the following is true:
+    // 1. The buidlbucket build is testing a specific Gerrit change (i.e. CQ).
+    // 2. The GN graph indicates that the changed files don't affect the build.
+    bool skip_if_unaffected = 24;
   }
 
   // Describes how to test Fuchsia.

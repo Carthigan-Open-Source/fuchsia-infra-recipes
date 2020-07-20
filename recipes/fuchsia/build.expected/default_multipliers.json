@@ -2376,9 +2376,9 @@
       "@@@STEP_LOG_LINE@affected_targets@Build Directory: \"out/default\"@@@",
       "@@@STEP_LOG_LINE@affected_targets@GN Path: \"prebuilt/third_party/gn/linux-x64/gn\"@@@",
       "@@@STEP_LOG_LINE@affected_targets@Changed Files: [\"//src/modular/bin/sessionmgr/sessionmgr_impl.h\"]@@@",
-      "@@@STEP_LOG_LINE@affected_targets@Build@@@",
+      "@@@STEP_LOG_LINE@affected_targets@NoBuild@@@",
       "@@@STEP_LOG_END@affected_targets@@@",
-      "@@@SET_BUILD_PROPERTY@affected_targets@\"Build\"@@@"
+      "@@@SET_BUILD_PROPERTY@affected_targets@\"NoBuild\"@@@"
     ]
   },
   {
@@ -2888,6 +2888,13 @@
     "name": "build.ninja.post_goma.upload goma_stats_to BQ: fuchsia-infra/artifacts/builds_beta_goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "check if build skipped",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@skipped_because_unaffected@false@@@"
     ]
   },
   {

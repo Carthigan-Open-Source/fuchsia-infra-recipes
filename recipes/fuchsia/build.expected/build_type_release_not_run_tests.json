@@ -2331,6 +2331,13 @@
   },
   {
     "cmd": [],
+    "name": "check if build skipped",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@skipped_because_unaffected@false@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "check sizes",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@binary_sizes@{\"some-file\": 123}@@@"

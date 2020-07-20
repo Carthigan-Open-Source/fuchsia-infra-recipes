@@ -747,6 +747,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             archives_to_build=tuple(archives_to_build),
             gcs_bucket=gcs_bucket,
             pave=pave,
+            skip_if_unaffected=build_spec.skip_if_unaffected,
         )
 
     def with_options(
@@ -769,6 +770,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         archives_to_build=(),
         gcs_bucket=None,
         pave=True,
+        skip_if_unaffected=False,
     ):
         """Builds Fuchsia from a Jiri checkout.
 
@@ -796,6 +798,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             build.
           gcs_bucket (str): GCS bucket name to upload build results to.
           pave (bool): Whether the resulting images will be paved (vs. netbooted).
+          skip_if_unaffected (bool): Whether to skip building if the current
+            gerrit change doesn't affect the build graph.
 
         Returns:
           A FuchsiaBuildResults, representing the recently completed build.
@@ -850,6 +854,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 archives_to_build=archives_to_build,
                 gcs_bucket=gcs_bucket,
                 pave=pave,
+                skip_if_unaffected=skip_if_unaffected,
             )
 
     def _run_ninja(
@@ -1063,13 +1068,16 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             self.m.gn("gen", *gen_options)
             return self.gn_results(fuchsia_build_dir, export_compdb)
 
-    def calculate_affected_targets(
-        self, bb_input, checkout, fuchsia_build_dir, gn_results,
-    ):
-        """Calls `affected_targets` on the `gn gen` out directory."""
+    def is_affected(self, bb_input, checkout, fuchsia_build_dir, gn_results):
+        """Returns whether or not the build should continue.
+
+        Will return False iff bb_input indicates that we are testing a single
+        gerrit change in CQ, and the build graph indicates that change cannot
+        affect the build.
+        """
         changed_files = checkout.changed_files(bb_input)
         if changed_files is None:
-            return
+            return True
         # Rebase paths to be relative to the checkout root, and prefix with "//"
         # to indicate source-relative paths.
         changed_files = [
@@ -1102,16 +1110,16 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 Build Directory: "out/default"
 GN Path: "prebuilt/third_party/gn/linux-x64/gn"
 Changed Files: ["//src/modular/bin/sessionmgr/sessionmgr_impl.h"]
-Build
+NoBuild
 """
                 ),
                 ok_ret="all",
             )
 
             result.presentation.logs["affected_targets"] = result.stdout
-            result.presentation.properties[
-                "affected_targets"
-            ] = result.stdout.strip().split("\n")[-1]
+            last_line = result.stdout.strip().split("\n")[-1]
+            result.presentation.properties["affected_targets"] = last_line
+            return last_line != "NoBuild"
 
     def ninja(
         self,
@@ -1259,6 +1267,7 @@ Build
         archives_to_build,
         gcs_bucket,
         pave,
+        skip_if_unaffected,
     ):
         gn_results = self.gen(
             checkout_root=checkout.root_dir,
@@ -1275,9 +1284,13 @@ Build
             record_tracelogs=collect_build_metrics,
         )
 
-        self.calculate_affected_targets(
-            self.m.buildbucket.build.input, checkout, fuchsia_build_dir, gn_results,
-        )
+        if (
+            not self.is_affected(
+                self.m.buildbucket.build.input, checkout, fuchsia_build_dir, gn_results,
+            )
+            and skip_if_unaffected
+        ):
+            return None
 
         def used_for_testing(image):
             # If an image is used in paving or netbooting, its manifest entry will

@@ -91,6 +91,11 @@ PROPERTIES = {
         help="Whether images will be paved to the target device",
         default=True,
     ),
+    "skip_if_unaffected": Property(
+        kind=bool,
+        help="Whether to skip the build if modified files don't affect it",
+        default=False,
+    ),
 }
 
 
@@ -113,6 +118,7 @@ def RunSteps(
     sdk_id,
     include_archives,
     pave,
+    skip_if_unaffected,
 ):
     checkout = api.checkout.CheckoutResults(
         root_dir=api.path["start_dir"],
@@ -138,6 +144,7 @@ def RunSteps(
         product=product,
         include_archives=include_archives,
         exclude_images=exclude_images,
+        skip_if_unaffected=skip_if_unaffected,
     )
     build = api.build.from_spec(
         build_spec,
@@ -147,6 +154,9 @@ def RunSteps(
         gcs_bucket=gcs_bucket,
         collect_build_metrics=True,
     )
+    if not build:
+        assert skip_if_unaffected
+        return
 
     # One may more precisely parametrize a build by using the gen() and ninja()
     # methods.
@@ -164,13 +174,6 @@ def RunSteps(
         args=gn_args,
         export_compdb=True,
         export_project=True,
-    )
-
-    api.build.calculate_affected_targets(
-        api.buildbucket.build.input,
-        checkout,
-        api.path["start_dir"].join("another", "out"),
-        gn_results,
     )
 
     gn_results.filtered_compdb(["third_party"])
@@ -245,6 +248,13 @@ def GenTests(api):
         properties={"include_archives": False, "gcs_bucket": "fuchsia-build"},
         tryjob=True,
         with_multipliers=True,
+    )
+
+    yield api.build.test(
+        "skip_if_unaffected",
+        properties={"skip_if_unaffected": True},
+        tryjob=True,
+        create_shards=False,
     )
 
     yield api.build.test("netboot", properties={"pave": False})

@@ -126,6 +126,8 @@ def RunSteps(api, child_build_id, spec_remote, perfcompare, boots_per_revision):
         )
         if spec.build.run_tests:
             child_props = json_format.MessageToDict(child_build.output.properties)
+            if child_props.get("skipped_because_unaffected"):
+                return
             (
                 orchestration_inputs,
                 orchestration_inputs_hash,
@@ -469,6 +471,12 @@ def GenTests(api):
     )
     failed_child_build.summary_markdown = "failed to build fuchsia"
 
+    skipped_child_build = api.subbuild.try_build_message(
+        builder="builder-subbuild",
+        output_props={"skipped_because_unaffected": True,},
+        status="SUCCESS",
+    )
+
     failed_try_child_build = api.subbuild.try_build_message(
         builder="builder-subbuild",
         output_props={
@@ -495,6 +503,11 @@ def GenTests(api):
         "successful_build_and_test",
         steps=[api.subbuild.child_build_steps(builds=[child_build])],
     ) + spec_data(gcs_bucket="gcs-bucket", variants=("profile",)) + test_step_data()
+
+    yield api.fuchsia.test(
+        "skipped_because_unaffected",
+        steps=[api.subbuild.child_build_steps(builds=[skipped_child_build])],
+    ) + spec_data()
 
     # Cover the case where the build succeeds but one or more tests fail.
     yield (

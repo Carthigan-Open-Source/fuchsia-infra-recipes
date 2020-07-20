@@ -212,6 +212,10 @@ def run_build_steps(
         sdk_id=sdk_id,
         gcs_bucket=spec.gcs_bucket,
     )
+    with api.step.nest("check if build skipped") as presentation:
+        presentation.properties["skipped_because_unaffected"] = not build
+        if not build:
+            return
 
     if without_cl:
         upload_namespace += "_without_cl"
@@ -448,6 +452,7 @@ def GenTests(api):
         catapult_dashboard_master=None,
         catapult_dashboard_bot=None,
         max_attempts_per_test=0,
+        skip_if_unaffected=False,
     ):
         test_spec = None
         if run_tests:
@@ -487,6 +492,7 @@ def GenTests(api):
                 target="x64",
                 enforce_size_limits=enforce_size_limits,
                 upload_results=bool(gcs_bucket),
+                skip_if_unaffected=skip_if_unaffected,
             ),
             test=test_spec,
             gcs_bucket=gcs_bucket,
@@ -558,6 +564,15 @@ def GenTests(api):
         + api.build_input_resolver.set_gerrit_branch("master")
         + default_gitiles_refs_steps
         + api.properties(use_affected_tests=True, **properties)
+    )
+
+    yield (
+        api.checkout.test("skip_if_unaffected", tryjob=True)
+        + api.build.test("skip_if_unaffected", tryjob=True, create_shards=False)
+        + spec_data(gcs_bucket="fuchsia-infra", skip_if_unaffected=True)
+        + api.build_input_resolver.set_gerrit_branch("master")
+        + default_gitiles_refs_steps
+        + api.properties(**properties)
     )
 
     yield (
