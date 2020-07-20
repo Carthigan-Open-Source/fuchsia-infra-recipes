@@ -869,7 +869,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             BOOTLOADER_PATH=self._catalyst_image_path(
                 build_results, "--bootloader", from_artifacts=not image_manifest
             ),
-            BOOTSERVER_PATH=self.m.path.basename(build_results.tool("bootserver_new")),
+            BOOTSERVER_PATH="./"
+            + self.m.path.basename(build_results.tool("bootserver_new")),
             IMAGE_MANIFEST_PATH=image_manifest
             or "%s/%s" % (self.m.artifacts.image_url(), IMAGES_JSON),
         )
