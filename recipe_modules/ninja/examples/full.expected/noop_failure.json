@@ -59,10 +59,14 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@ninja -d explain -n -v@ninja explain: blah is dirty@@@",
       "@@@STEP_LOG_END@ninja -d explain -n -v@@@",
-      "@@@STEP_WARNINGS@@@"
+      "@@@STEP_FAILURE@@@"
     ]
   },
   {
+    "failure": {
+      "failure": {},
+      "humanReason": "Ninja build did not converge to no-op"
+    },
     "name": "$result"
   }
 ]

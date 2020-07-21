@@ -21,6 +21,7 @@ def RunSteps(api):
         verbose=True,
         tool="deps",
         stdout=api.raw_io.output_text(),
+        enforce_ninja_converges=True,
     )
 
 
@@ -30,7 +31,7 @@ def GenTests(api):
         "ninja", retcode=1
     )
     yield (
-        api.status_check.test("noop_failure")
+        api.status_check.test("noop_failure", status="failure")
         # TODO(fxb/36581): fix outstanding issues and upgrade to error.
         # api.status_check.test("noop_failure", status="failure")
         + api.step_data(
