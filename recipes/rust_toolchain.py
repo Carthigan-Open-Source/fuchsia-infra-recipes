@@ -66,13 +66,22 @@ def RunSteps(api, repository, branch, revision, package):
     with api.step.nest("ensure_packages"):
         with api.context(infra_steps=True):
             pkgs = api.cipd.EnsureFile()
-            pkgs.add_package("infra/cmake/${platform}", "version:3.9.2")
-            pkgs.add_package("infra/ninja/${platform}", "version:1.8.2")
-            pkgs.add_package("infra/swig/${platform}", "version:3.0.12")
+            # We don't have SDK for linux-arm64, but we only need sysroot.
+            if api.platform.arch == "arm" and api.platform.bits == 64:
+                pkgs.add_package("fuchsia/sdk/core/linux-amd64", "latest", "sdk")
+            else:
+                pkgs.add_package("fuchsia/sdk/core/${platform}", "latest", "sdk")
+            pkgs.add_package(
+                "fuchsia/third_party/cmake/${platform}",
+                "git_revision:4f90fef85f6391e63dfae26bd6f290c59ea48e95",
+            )
+            pkgs.add_package(
+                "fuchsia/third_party/ninja/${platform}",
+                "git_revision:0ccc7886fd4694ae1372d29b4954e2dd3be118be",
+            )
             pkgs.add_package("fuchsia/third_party/clang/${platform}", "goma")
             pkgs.add_package("fuchsia/sysroot/linux-amd64", "latest", "linux-amd64")
             pkgs.add_package("fuchsia/sysroot/linux-arm64", "latest", "linux-arm64")
-            pkgs.add_package("fuchsia/sdk/core/${platform}", "latest", "sdk")
             cipd_dir = api.path["start_dir"].join("cipd")
             api.cipd.ensure(cipd_dir, pkgs)
             sdk_dir = cipd_dir.join("sdk")
@@ -200,8 +209,8 @@ def RunSteps(api, repository, branch, revision, package):
 
 def GenTests(api):
     revision = "75b05681239cb309a23fcb4f8864f177e5aa62da"
-    for platform in ("linux", "mac"):
-        for package in ("rust", "rust_extra_tools"):
+    for package in ("rust", "rust_extra_tools"):
+        for platform in ("linux", "mac"):
             yield (
                 api.test("%s_%s" % (package, platform))
                 + api.platform.name(platform)
@@ -220,3 +229,12 @@ def GenTests(api):
                     api.json.output({"result": []}),
                 )
             )
+
+        yield (
+            api.test("%s_linux-arm64" % package)
+            + api.platform.name("linux")
+            + api.platform.arch("arm")
+            + api.platform.bits(64)
+            + api.properties(package=package)
+            + api.gitiles.refs("refs", ("refs/heads/master", revision))
+        )

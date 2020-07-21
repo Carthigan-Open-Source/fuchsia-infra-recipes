@@ -217,16 +217,12 @@ def RunSteps(api, repository, revision, platform):
         with api.context(infra_steps=True):
             cipd_dir = api.path["start_dir"].join("cipd")
             pkgs = api.cipd.EnsureFile()
-            if api.platform.arch == "arm" and api.platform.bits == 64:
-                pkgs.add_package(
-                    "fuchsia/third_party/clang/${platform}",
-                    "git_revision:ea93d7d6421612e9ea51b321eaf97fbdd64fe39b",
-                )
-                pkgs.add_package("fuchsia/sdk/core/linux-amd64", "latest", "sdk")
-            elif api.platform.name == "win":
+            # We don't have SDK for linux-arm64 or win, but we only need sysroot.
+            if (
+                api.platform.arch == "arm" and api.platform.bits == 64
+            ) or api.platform.is_win:
                 pkgs.add_package("fuchsia/sdk/core/linux-amd64", "latest", "sdk")
             else:
-                pkgs.add_package("fuchsia/third_party/clang/${platform}", "goma")
                 pkgs.add_package("fuchsia/sdk/core/${platform}", "latest", "sdk")
             if api.platform.name == "win":
                 pkgs.add_package("infra/cmake/${platform}", "version:3.16.1")
@@ -243,8 +239,15 @@ def RunSteps(api, repository, revision, platform):
                     output_dir=cipd_dir,
                 )
             else:
-                pkgs.add_package("infra/3pp/tools/cmake/${platform}", "version:3.13.5")
-                pkgs.add_package("infra/3pp/tools/ninja/${platform}", "version:1.9.0")
+                pkgs.add_package("fuchsia/third_party/clang/${platform}", "goma")
+                pkgs.add_package(
+                    "fuchsia/third_party/cmake/${platform}",
+                    "git_revision:4f90fef85f6391e63dfae26bd6f290c59ea48e95",
+                )
+                pkgs.add_package(
+                    "fuchsia/third_party/ninja/${platform}",
+                    "git_revision:0ccc7886fd4694ae1372d29b4954e2dd3be118be",
+                )
             pkgs.add_package("fuchsia/sysroot/linux-386", "latest", "linux-i386")
             pkgs.add_package("fuchsia/sysroot/linux-amd64", "latest", "linux-amd64")
             pkgs.add_package("fuchsia/sysroot/linux-arm64", "latest", "linux-arm64")
@@ -361,16 +364,16 @@ def RunSteps(api, repository, revision, platform):
         if api.platform.is_win:
             arguments.update(
                 {
-                    'cc': cipd_dir.join('bin', 'clang-cl.exe'),
-                    'cxx': cipd_dir.join('bin', 'clang-cl.exe'),
-                    'ar': cipd_dir.join('bin', 'llvm-ar.exe'),
-                    'ld': cipd_dir.join('bin', 'lld-link.exe'),
-                    'nm': cipd_dir.join('bin', 'llvm-nm.exe'),
-                    'objcopy': cipd_dir.join('bin', 'llvm-objcopy.exe'),
-                    'objdump': cipd_dir.join('bin', 'llvm-objdump.exe'),
-                    'ranlib': cipd_dir.join('bin', 'llvm-ranlib.exe'),
+                    "cc": cipd_dir.join("bin", "clang-cl.exe"),
+                    "cxx": cipd_dir.join("bin", "clang-cl.exe"),
+                    "ar": cipd_dir.join("bin", "llvm-ar.exe"),
+                    "ld": cipd_dir.join("bin", "lld-link.exe"),
+                    "nm": cipd_dir.join("bin", "llvm-nm.exe"),
+                    "objcopy": cipd_dir.join("bin", "llvm-objcopy.exe"),
+                    "objdump": cipd_dir.join("bin", "llvm-objdump.exe"),
+                    "ranlib": cipd_dir.join("bin", "llvm-ranlib.exe"),
                     "readelf": cipd_dir.join("bin", "llvm-readelf.exe"),
-                    'strip': cipd_dir.join('bin', 'llvm-strip.exe'),
+                    "strip": cipd_dir.join("bin", "llvm-strip.exe"),
                     "ninja": cipd_dir.join("ninja.exe"),
                 }
             )
@@ -662,14 +665,18 @@ def RunSteps(api, repository, revision, platform):
             llvm_dir.join(project, "LICENSE.TXT")
             for project in llvm_projects + llvm_runtimes
         ]
-        + ([
-            "--extract",
-            api.path["start_dir"].join("libxml2", "src", "Copyright"),
-            "-",
-            "--extract",
-            api.path["start_dir"].join("zlib", "src", "zlib.h"),
-            "4-22",
-        ] if not api.platform.is_win else []),
+        + (
+            [
+                "--extract",
+                api.path["start_dir"].join("libxml2", "src", "Copyright"),
+                "-",
+                "--extract",
+                api.path["start_dir"].join("zlib", "src", "zlib.h"),
+                "4-22",
+            ]
+            if not api.platform.is_win
+            else []
+        ),
         stdout=api.raw_io.output(leak_to=pkg_dir.join("LICENSE")),
     )
 
