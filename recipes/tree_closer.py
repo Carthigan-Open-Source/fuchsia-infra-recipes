@@ -3,14 +3,13 @@
 # found in the LICENSE file.
 """Recipe for closing the tree when builders in a specified Milo console fail."""
 
-import attr
-
 import collections
 import datetime
 import hashlib
 
+import attr
+
 from recipe_engine import post_process
-from recipe_engine.recipe_api import Property
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import builder as builder_pb2
@@ -20,6 +19,7 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.milo.api.config import project as milo_pb2
 from PB.recipe_engine.result import RawResult
+from PB.recipes.fuchsia.tree_closer import InputProperties
 
 
 DEPS = [
@@ -35,86 +35,22 @@ DEPS = [
     "recipe_engine/time",
 ]
 
-DEFAULT_GRACE_PERIOD = datetime.timedelta(hours=2)
+PROPERTIES = InputProperties
 
-PROPERTIES = {
-    "project": Property(
-        kind=str,
-        help="LUCI project containing the specified Milo console.",
-        default=None,
-    ),
-    "console_name": Property(kind=str, help="Name of the Milo console to check."),
-    "concurrent_failures": Property(
-        kind=int,
-        help=(
-            "Close the tree if this many builders in the console are red at the same "
-            "time."
-        ),
-    ),
-    "consecutive_failures": Property(
-        kind=int,
-        help=(
-            "Close the tree if any builder in the console has failed this many times "
-            "in a row."
-        ),
-    ),
-    "grace_period_seconds": Property(
-        kind=int,
-        help=(
-            "Don't close the tree if the last status change was more recent than this "
-            "many seconds ago."
-        ),
-        default=int(DEFAULT_GRACE_PERIOD.total_seconds()),
-    ),
-    "tree_status_host": Property(
-        kind=str,
-        help="Close the tree hosted here (e.g. 'fuchsia-stem-status.appspot.com')",
-    ),
-    # It's not great that we pass around the password in plain text. If this
-    # ever becomes an issue, we can start using the builder service account to
-    # authenticate with the status page via proper Oauth.
-    "tree_status_password": Property(
-        kind=str, help="The password to use for closing the tree"
-    ),
-    # The full name of the monorail CIPD package is private so we have to pass
-    # it in as a property.
-    "monorail_cipd_package": Property(
-        kind=str, help="Name of the CIPD package for the monorail CLI"
-    ),
-    "monorail_cipd_version": Property(
-        kind=str,
-        default="latest",
-        help="Version of the CIPD package for the monorail CLI",
-    ),
-    "bug_components": Property(
-        kind=list,
-        default=(),
-        help="Components to set for the monorail tree closure bug",
-    ),
-}
+DEFAULT_GRACE_PERIOD = datetime.timedelta(hours=2)
 
 # The format used for the "date" field in HTTP responses from requests to the
 # tree status page.
 TREE_STATUS_DATE_FORMAT = "%Y-%m-%d %H:%M:%S.%f"
 
 
-def RunSteps(
-    api,
-    project,
-    console_name,
-    concurrent_failures,
-    consecutive_failures,
-    grace_period_seconds,
-    tree_status_host,
-    tree_status_password,
-    monorail_cipd_package,
-    monorail_cipd_version,
-    bug_components,
-):
-    grace_period = datetime.timedelta(seconds=grace_period_seconds)
+def RunSteps(api, props):
+    grace_period = (
+        datetime.timedelta(seconds=props.grace_period_seconds) or DEFAULT_GRACE_PERIOD
+    )
 
     with api.context(infra_steps=True):
-        if not _can_close_tree(api, tree_status_host, grace_period):
+        if not _can_close_tree(api, props.tree_status_host, grace_period):
             # The tree is already closed or the status has been changed recently,
             # so its status shouldn't be set to closed again. So no need to even
             # check the builders; we'll just exit early.
@@ -123,12 +59,14 @@ def RunSteps(
                 status=common_pb2.SUCCESS,
             )
 
-        console = api.luci_config.get_milo_console(console_name, project=project)
-        assert console, "no console with name %r" % console_name
+        console = api.luci_config.get_milo_console(
+            props.console_name, project=props.project
+        )
+        assert console, "no console with name %r" % props.console_name
 
         with api.step.nest("check console health"):
             closure_reason = _get_tree_closure_reason(
-                api, console, concurrent_failures, consecutive_failures
+                api, console, props.concurrent_failures, props.consecutive_failures
             )
 
         if not closure_reason:
@@ -143,12 +81,15 @@ def RunSteps(
         step.presentation.status = api.step.FAILURE
 
         monorail_path = api.cipd.ensure_tool(
-            monorail_cipd_package, monorail_cipd_version
+            # Convert to str because proto strings are unicode, and Python 2
+            # recipe placeholders don't like unicode.
+            str(props.monorail_cipd_package),
+            str(props.monorail_cipd_version) or "latest",
         )
-        bug_link = _file_bug(api, monorail_path, closure_reason, bug_components)
+        bug_link = _file_bug(api, monorail_path, closure_reason, props.bug_components)
 
         message = "Tree is closed: %s" % bug_link
-        _close_tree(api, tree_status_host, tree_status_password, message)
+        _close_tree(api, props.tree_status_host, props.tree_status_password, message)
 
         return RawResult(
             summary_markdown=closure_reason.bug_title(), status=common_pb2.FAILURE
