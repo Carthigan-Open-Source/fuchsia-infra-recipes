@@ -217,16 +217,12 @@ def RunSteps(api, repository, revision, platform):
         with api.context(infra_steps=True):
             cipd_dir = api.path["start_dir"].join("cipd")
             pkgs = api.cipd.EnsureFile()
-            if api.platform.arch == "arm" and api.platform.bits == 64:
-                pkgs.add_package(
-                    "fuchsia/third_party/clang/${platform}",
-                    "git_revision:ea93d7d6421612e9ea51b321eaf97fbdd64fe39b",
-                )
-                pkgs.add_package("fuchsia/sdk/core/linux-amd64", "latest", "sdk")
-            elif api.platform.name == "win":
+            # We don't have SDK for linux-arm64 or win, but we only need sysroot.
+            if (
+                api.platform.arch == "arm" and api.platform.bits == 64
+            ) or api.platform.is_win:
                 pkgs.add_package("fuchsia/sdk/core/linux-amd64", "latest", "sdk")
             else:
-                pkgs.add_package("fuchsia/third_party/clang/${platform}", "goma")
                 pkgs.add_package("fuchsia/sdk/core/${platform}", "latest", "sdk")
             if api.platform.name == "win":
                 pkgs.add_package("infra/cmake/${platform}", "version:3.16.1")
@@ -243,6 +239,7 @@ def RunSteps(api, repository, revision, platform):
                     output_dir=cipd_dir,
                 )
             else:
+                pkgs.add_package("fuchsia/third_party/clang/${platform}", "goma")
                 pkgs.add_package("infra/3pp/tools/cmake/${platform}", "version:3.13.5")
                 pkgs.add_package("infra/3pp/tools/ninja/${platform}", "version:1.9.0")
             pkgs.add_package("fuchsia/sysroot/linux-386", "latest", "linux-i386")
