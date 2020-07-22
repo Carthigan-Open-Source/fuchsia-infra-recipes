@@ -37,8 +37,6 @@ PROPERTIES = {
             # Whether or not to use local cache.
             local_output_cache=Single(bool),
         ),
-        default={
-            "server": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
-        },
+        default={"server": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",},
     ),
 }

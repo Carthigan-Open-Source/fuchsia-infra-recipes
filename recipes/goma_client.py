@@ -55,6 +55,7 @@ ports.append(os.environ.get('GOMA_COMPILER_PROXY_PORT', '8088'))
 flags.update({'GOMA_SERVER_HOST': 'clients5.google.com'})
 """
 
+
 def patch_scripts(api, goma_src_path, py_script):
     # goma_ctl.py has ipc and port number hard coded.
     # rewrite it with Fuchsia spec values.
@@ -73,6 +74,7 @@ def patch_scripts(api, goma_src_path, py_script):
             DEFAULT_FUCHSIA_GOMA_PORT,
         ],
     )
+
 
 def RunSteps(api, repository, revision, dry_run):
     # Ensure GN

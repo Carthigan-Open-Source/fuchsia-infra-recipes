@@ -111,7 +111,11 @@ class SDKApi(recipe_api.RecipeApi):
                     self.m.gsutil.download(
                         src_bucket=SDK_GCS_BUCKET,
                         src=self.m.path.join(
-                            "development", self.version, "sdk", self.sdk_platform_name, sdk_file
+                            "development",
+                            self.version,
+                            "sdk",
+                            self.sdk_platform_name,
+                            sdk_file,
                         ),
                         dest=local_tmp_root,
                     )

@@ -98,8 +98,7 @@ def GenTests(api):
         },
         steps=[
             api.subbuild.child_led_steps(
-                builds=[ci_subbuild1, ci_subbuild2],
-                collect_step="collect builds",
+                builds=[ci_subbuild1, ci_subbuild2], collect_step="collect builds",
             ),
         ],
     ) + properties
@@ -119,8 +118,7 @@ def GenTests(api):
         tryjob=True,
         steps=[
             api.subbuild.child_led_steps(
-                builds=[try_subbuild1, try_subbuild2],
-                collect_step="collect builds",
+                builds=[try_subbuild1, try_subbuild2], collect_step="collect builds",
             ),
         ],
     ) + properties

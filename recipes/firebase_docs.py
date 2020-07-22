@@ -55,7 +55,8 @@ PROPERTIES = {
         default=[
             "//build/rust:cargo_toml_gen",
             "//topaz/bundles:buildbot",
-            "//bundles:kitchen_sink"],
+            "//bundles:kitchen_sink",
+        ],
     ),
     "output_name": Property(
         kind=str,

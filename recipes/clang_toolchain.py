@@ -361,16 +361,16 @@ def RunSteps(api, repository, revision, platform):
         if api.platform.is_win:
             arguments.update(
                 {
-                    'cc': cipd_dir.join('bin', 'clang-cl.exe'),
-                    'cxx': cipd_dir.join('bin', 'clang-cl.exe'),
-                    'ar': cipd_dir.join('bin', 'llvm-ar.exe'),
-                    'ld': cipd_dir.join('bin', 'lld-link.exe'),
-                    'nm': cipd_dir.join('bin', 'llvm-nm.exe'),
-                    'objcopy': cipd_dir.join('bin', 'llvm-objcopy.exe'),
-                    'objdump': cipd_dir.join('bin', 'llvm-objdump.exe'),
-                    'ranlib': cipd_dir.join('bin', 'llvm-ranlib.exe'),
+                    "cc": cipd_dir.join("bin", "clang-cl.exe"),
+                    "cxx": cipd_dir.join("bin", "clang-cl.exe"),
+                    "ar": cipd_dir.join("bin", "llvm-ar.exe"),
+                    "ld": cipd_dir.join("bin", "lld-link.exe"),
+                    "nm": cipd_dir.join("bin", "llvm-nm.exe"),
+                    "objcopy": cipd_dir.join("bin", "llvm-objcopy.exe"),
+                    "objdump": cipd_dir.join("bin", "llvm-objdump.exe"),
+                    "ranlib": cipd_dir.join("bin", "llvm-ranlib.exe"),
                     "readelf": cipd_dir.join("bin", "llvm-readelf.exe"),
-                    'strip': cipd_dir.join('bin', 'llvm-strip.exe'),
+                    "strip": cipd_dir.join("bin", "llvm-strip.exe"),
                     "ninja": cipd_dir.join("ninja.exe"),
                 }
             )
@@ -662,14 +662,18 @@ def RunSteps(api, repository, revision, platform):
             llvm_dir.join(project, "LICENSE.TXT")
             for project in llvm_projects + llvm_runtimes
         ]
-        + ([
-            "--extract",
-            api.path["start_dir"].join("libxml2", "src", "Copyright"),
-            "-",
-            "--extract",
-            api.path["start_dir"].join("zlib", "src", "zlib.h"),
-            "4-22",
-        ] if not api.platform.is_win else []),
+        + (
+            [
+                "--extract",
+                api.path["start_dir"].join("libxml2", "src", "Copyright"),
+                "-",
+                "--extract",
+                api.path["start_dir"].join("zlib", "src", "zlib.h"),
+                "4-22",
+            ]
+            if not api.platform.is_win
+            else []
+        ),
         stdout=api.raw_io.output(leak_to=pkg_dir.join("LICENSE")),
     )
 

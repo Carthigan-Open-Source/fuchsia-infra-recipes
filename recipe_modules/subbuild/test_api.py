@@ -4,8 +4,9 @@
 from google.protobuf import json_format
 
 from recipe_engine import recipe_test_api
-from PB.go.chromium.org.luci.buildbucket.proto import (builds_service as
-                                                       builds_service_pb2)
+from PB.go.chromium.org.luci.buildbucket.proto import (
+    builds_service as builds_service_pb2,
+)
 from PB.go.chromium.org.luci.led.job import job as job_pb2
 
 
@@ -20,10 +21,10 @@ class SubbuildTestApi(recipe_test_api.RecipeTestApi):
 
         See BuildBucketTestApi.ci_build_message for full parameter documentation.
         """
-        project = kwargs.pop('project', 'fuchsia')
-        msg = self.m.buildbucket.ci_build_message(builder=builder,
-                                                  project=project,
-                                                  **kwargs)
+        project = kwargs.pop("project", "fuchsia")
+        msg = self.m.buildbucket.ci_build_message(
+            builder=builder, project=project, **kwargs
+        )
         msg.output.properties.update(output_props if output_props else {})
         return msg
 
@@ -37,10 +38,10 @@ class SubbuildTestApi(recipe_test_api.RecipeTestApi):
 
         See BuildBucketTestApi.try_build_message for full parameter documentation.
         """
-        project = kwargs.pop('project', 'fuchsia')
-        msg = self.m.buildbucket.try_build_message(builder=builder,
-                                                   project=project,
-                                                   **kwargs)
+        project = kwargs.pop("project", "fuchsia")
+        msg = self.m.buildbucket.try_build_message(
+            builder=builder, project=project, **kwargs
+        )
         msg.output.properties.update(output_props if output_props else {})
         return msg
 
@@ -57,8 +58,7 @@ class SubbuildTestApi(recipe_test_api.RecipeTestApi):
             )
         mock_schedule_data = self.m.buildbucket.simulated_schedule_output(
             step_name="%s.schedule" % launch_step,
-            batch_response=builds_service_pb2.BatchResponse(
-                responses=responses,),
+            batch_response=builds_service_pb2.BatchResponse(responses=responses,),
         )
 
         mock_collect_data = self.m.buildbucket.simulated_collect_output(
@@ -67,9 +67,7 @@ class SubbuildTestApi(recipe_test_api.RecipeTestApi):
         return mock_schedule_data + mock_collect_data
 
     def child_led_steps(
-        self,
-        builds,
-        collect_step="build",
+        self, builds, collect_step="build",
     ):
         """Generates step data to schedule and collect from child builds.
 
@@ -85,19 +83,21 @@ class SubbuildTestApi(recipe_test_api.RecipeTestApi):
             if i > 1:
                 suffix = " (%d)" % i
 
-            task_id = 'fake-task-id-%d' % (i,)
+            task_id = "fake-task-id-%d" % (i,)
 
             # led launch mock will take ....infra.swarming.task_id as this
             # build's launched swarming ID.
             jd = job_pb2.Definition()
             jd.buildbucket.bbagent_args.build.CopyFrom(build)
             jd.buildbucket.bbagent_args.build.infra.swarming.task_id = task_id
-            step_data.append(self.m.led.mock_get_builder(
-                jd,
-                build.builder.project,
-                build.builder.bucket,
-                build.builder.builder,
-            ))
+            step_data.append(
+                self.m.led.mock_get_builder(
+                    jd,
+                    build.builder.project,
+                    build.builder.bucket,
+                    build.builder.builder,
+                )
+            )
             task_results.append(
                 self.m.swarming.task_result(id=task_id, name=build.builder.builder)
             )

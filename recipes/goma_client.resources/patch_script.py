@@ -15,6 +15,7 @@ DEFAULT_GOMA_BACKEND = "clients5.google.com"
 DEFAULT_GOMA_PORT = "8088"
 DEFAULT_GOMA_IPC = "goma.ipc"
 
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--file")
@@ -23,7 +24,7 @@ def main():
     parser.add_argument("--port")
     args = parser.parse_args()
 
-    with open(args.file, 'r+') as f:
+    with open(args.file, "r+") as f:
         content = f.readlines()
         newcontent = []
         for line in content:
@@ -38,6 +39,7 @@ def main():
         f.seek(0, 0)
         f.truncate()
         f.writelines(newcontent)
+
 
 if __name__ == "__main__":
     sys.exit(main())
