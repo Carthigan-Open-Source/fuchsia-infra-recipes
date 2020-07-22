@@ -75,8 +75,8 @@ def RunSteps(api, repository, revision, platform, clang_toolchain):
             cipd_dir = api.path["start_dir"].join("cipd")
             # TODO: deduplicate this and the clang toolchain recipe
             pkgs = api.cipd.EnsureFile()
-            pkgs.add_package("infra/cmake/${platform}", "version:3.9.2")
-            pkgs.add_package("infra/ninja/${platform}", "version:1.8.2")
+            pkgs.add_package("infra/3pp/tools/cmake/${platform}", "version:3.13.5")
+            pkgs.add_package("infra/3pp/tools/ninja/${platform}", "version:1.9.0")
             pkgs.add_package("fuchsia/third_party/clang/${platform}", clang_toolchain)
             if platform.startswith("linux"):
                 pkgs.add_package("fuchsia/sysroot/%s" % platform, "latest", "sysroot")
