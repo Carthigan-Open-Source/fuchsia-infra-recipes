@@ -91,7 +91,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/llvm_tmp_1/root"
+      "[START_DIR]/staging/root"
     ],
     "infra_step": true,
     "name": "create pkg root dir"
@@ -363,7 +363,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/llvm_tmp_1/llvm_x86_64_fuchsia_build_dir"
+      "[START_DIR]/staging/llvm_x86_64_fuchsia_build_dir"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
@@ -381,7 +381,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/llvm_tmp_1/llvm_x86_64_fuchsia_install_dir"
+      "[START_DIR]/staging/llvm_x86_64_fuchsia_install_dir"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
@@ -426,7 +426,7 @@
       "-DCMAKE_SYSTEM_NAME=Fuchsia",
       "[START_DIR]/llvm-project/llvm"
     ],
-    "cwd": "[CLEANUP]/llvm_tmp_1/llvm_x86_64_fuchsia_build_dir",
+    "cwd": "[START_DIR]/staging/llvm_x86_64_fuchsia_build_dir",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
@@ -438,7 +438,7 @@
       "distribution",
       "-j80"
     ],
-    "cwd": "[CLEANUP]/llvm_tmp_1/llvm_x86_64_fuchsia_build_dir",
+    "cwd": "[START_DIR]/staging/llvm_x86_64_fuchsia_build_dir",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
@@ -449,9 +449,9 @@
       "[START_DIR]/cipd/ninja",
       "install-distribution"
     ],
-    "cwd": "[CLEANUP]/llvm_tmp_1/llvm_x86_64_fuchsia_build_dir",
+    "cwd": "[START_DIR]/staging/llvm_x86_64_fuchsia_build_dir",
     "env": {
-      "DESTDIR": "[CLEANUP]/llvm_tmp_1/llvm_x86_64_fuchsia_install_dir",
+      "DESTDIR": "[START_DIR]/staging/llvm_x86_64_fuchsia_install_dir",
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "install x86_64-fuchsia llvm"
@@ -464,8 +464,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copytree",
-      "[CLEANUP]/llvm_tmp_1/llvm_x86_64_fuchsia_install_dir/lib",
-      "[CLEANUP]/llvm_tmp_1/root/arch/x64/lib"
+      "[START_DIR]/staging/llvm_x86_64_fuchsia_install_dir/lib",
+      "[START_DIR]/staging/root/arch/x64/lib"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
@@ -483,7 +483,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/llvm_tmp_1/llvm_aarch64_fuchsia_build_dir"
+      "[START_DIR]/staging/llvm_aarch64_fuchsia_build_dir"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
@@ -501,7 +501,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/llvm_tmp_1/llvm_aarch64_fuchsia_install_dir"
+      "[START_DIR]/staging/llvm_aarch64_fuchsia_install_dir"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
@@ -546,7 +546,7 @@
       "-DCMAKE_SYSTEM_NAME=Fuchsia",
       "[START_DIR]/llvm-project/llvm"
     ],
-    "cwd": "[CLEANUP]/llvm_tmp_1/llvm_aarch64_fuchsia_build_dir",
+    "cwd": "[START_DIR]/staging/llvm_aarch64_fuchsia_build_dir",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
@@ -558,7 +558,7 @@
       "distribution",
       "-j80"
     ],
-    "cwd": "[CLEANUP]/llvm_tmp_1/llvm_aarch64_fuchsia_build_dir",
+    "cwd": "[START_DIR]/staging/llvm_aarch64_fuchsia_build_dir",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
@@ -569,9 +569,9 @@
       "[START_DIR]/cipd/ninja",
       "install-distribution"
     ],
-    "cwd": "[CLEANUP]/llvm_tmp_1/llvm_aarch64_fuchsia_build_dir",
+    "cwd": "[START_DIR]/staging/llvm_aarch64_fuchsia_build_dir",
     "env": {
-      "DESTDIR": "[CLEANUP]/llvm_tmp_1/llvm_aarch64_fuchsia_install_dir",
+      "DESTDIR": "[START_DIR]/staging/llvm_aarch64_fuchsia_install_dir",
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "install aarch64-fuchsia llvm"
@@ -584,8 +584,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copytree",
-      "[CLEANUP]/llvm_tmp_1/llvm_aarch64_fuchsia_install_dir/lib",
-      "[CLEANUP]/llvm_tmp_1/root/arch/arm64/lib"
+      "[START_DIR]/staging/llvm_aarch64_fuchsia_install_dir/lib",
+      "[START_DIR]/staging/root/arch/arm64/lib"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
@@ -599,13 +599,13 @@
       "-u",
       "RECIPE[fuchsia::llvm].resources/merge_headers.py",
       "--out",
-      "[CLEANUP]/llvm_tmp_1/root/pkg/llvm/include",
+      "[START_DIR]/staging/root/pkg/llvm/include",
       "--def1",
       "__aarch64__",
       "--def2",
       "__x86_64__",
-      "[CLEANUP]/llvm_tmp_1/llvm_x86_64_fuchsia_install_dir/include",
-      "[CLEANUP]/llvm_tmp_1/llvm_aarch64_fuchsia_install_dir/include"
+      "[START_DIR]/staging/llvm_x86_64_fuchsia_install_dir/include",
+      "[START_DIR]/staging/llvm_aarch64_fuchsia_install_dir/include"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
@@ -828,7 +828,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/llvm_tmp_1/root/pkg/llvm/include/llvm/Config/llvm-config.h",
+      "[START_DIR]/staging/root/pkg/llvm/include/llvm/Config/llvm-config.h",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -902,7 +902,7 @@
       "-dump-hash",
       "/path/to/tmp/",
       "-dirs",
-      "[CLEANUP]/llvm_tmp_1/root:."
+      "[START_DIR]/staging/root:."
     ],
     "infra_step": true,
     "name": "isolate",
@@ -924,7 +924,7 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/llvm.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/lib/llvm/fuchsia\", \"root\": \"[CLEANUP]/llvm_tmp_1/root\"}",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/llvm.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/lib/llvm/fuchsia\", \"root\": \"[START_DIR]/staging/root\"}",
       "-out",
       "[CLEANUP]/llvm.cipd",
       "-hash-algo",

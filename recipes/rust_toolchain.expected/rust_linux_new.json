@@ -409,7 +409,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/rust_tmp_1/build"
+      "[START_DIR]/staging/build"
     ],
     "infra_step": true,
     "name": "build"
@@ -424,7 +424,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/rust_tmp_1/rust"
+      "[START_DIR]/staging/rust"
     ],
     "infra_step": true,
     "name": "create pkg_dir"
@@ -466,7 +466,7 @@
       "[START_DIR]/cipd",
       "config_toml",
       "--prefix",
-      "[CLEANUP]/rust_tmp_1/rust",
+      "[START_DIR]/staging/rust",
       "--host-sysroot",
       "[START_DIR]/cipd/linux-amd64",
       "--goma-dir",
@@ -514,7 +514,7 @@
       "--config",
       "config.toml"
     ],
-    "cwd": "[CLEANUP]/rust_tmp_1/build",
+    "cwd": "[START_DIR]/staging/build",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "RUST_BACKTRACE": "1"
@@ -724,7 +724,7 @@
       "-dump-hash",
       "/path/to/tmp/",
       "-dirs",
-      "[CLEANUP]/rust_tmp_1/rust:."
+      "[START_DIR]/staging/rust:."
     ],
     "infra_step": true,
     "name": "isolated.isolate",
@@ -735,7 +735,7 @@
   },
   {
     "cmd": [
-      "[CLEANUP]/rust_tmp_1/rust/bin/rustc",
+      "[START_DIR]/staging/rust/bin/rustc",
       "--version"
     ],
     "name": "rust version"
@@ -754,7 +754,7 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/rust.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/rust/${platform}\", \"root\": \"[CLEANUP]/rust_tmp_1/rust\"}",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/rust.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/rust/${platform}\", \"root\": \"[START_DIR]/staging/rust\"}",
       "-out",
       "[CLEANUP]/rust.cipd",
       "-hash-algo",

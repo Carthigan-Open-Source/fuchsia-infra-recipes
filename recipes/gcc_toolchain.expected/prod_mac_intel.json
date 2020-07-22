@@ -684,7 +684,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/gcc_tmp_1/gcc-darwin"
+      "[START_DIR]/staging/gcc-darwin"
     ],
     "infra_step": true,
     "name": "create pkg dir"
@@ -698,7 +698,7 @@
       "/path/to/tmp/json",
       "copy",
       "#!/bin/sh\nexec [CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang --sysroot=/some/xcode/path \"$@\"\n",
-      "[CLEANUP]/gcc_tmp_1/host-cc"
+      "[START_DIR]/staging/host-cc"
     ],
     "infra_step": true,
     "name": "write host-cc script",
@@ -712,7 +712,7 @@
     "cmd": [
       "chmod",
       "+x",
-      "[CLEANUP]/gcc_tmp_1/host-cc"
+      "[START_DIR]/staging/host-cc"
     ],
     "name": "make host-cc executable"
   },
@@ -725,7 +725,7 @@
       "/path/to/tmp/json",
       "copy",
       "#!/bin/sh\nextra=(-nostdlib++ [START_DIR]/cipd/lib/libc++.a)\nfor arg; do\n  case \"$arg\" in\n  -[cE])\n    extra=()\n    break\n    ;;\n  esac\ndone\nexec [CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang++ --sysroot=/some/xcode/path \"$@\" \"${extra[@]}\"\n",
-      "[CLEANUP]/gcc_tmp_1/host-cxx"
+      "[START_DIR]/staging/host-cxx"
     ],
     "infra_step": true,
     "name": "write host-cxx script",
@@ -748,7 +748,7 @@
     "cmd": [
       "chmod",
       "+x",
-      "[CLEANUP]/gcc_tmp_1/host-cxx"
+      "[START_DIR]/staging/host-cxx"
     ],
     "name": "make host-cxx executable"
   },
@@ -762,7 +762,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/gcc_tmp_1/mock-include"
+      "[START_DIR]/staging/mock-include"
     ],
     "infra_step": true,
     "name": "create mock include dir"
@@ -776,7 +776,7 @@
       "/path/to/tmp/json",
       "copy",
       "/* dummy */",
-      "[CLEANUP]/gcc_tmp_1/mock-include/limits.h"
+      "[START_DIR]/staging/mock-include/limits.h"
     ],
     "infra_step": true,
     "name": "write dummy <limits.h>",
@@ -835,7 +835,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/gcc_tmp_1/binutils_aarch64_build_dir"
+      "[START_DIR]/staging/binutils_aarch64_build_dir"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
@@ -852,9 +852,9 @@
       "--with-pkgversion=https://gnu.googlesource.com/binutils-gdb 3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f",
       "--enable-deterministic-archives",
       "--enable-targets=arm-eabi",
-      "CC=[CLEANUP]/gcc_tmp_1/host-cc",
+      "CC=[START_DIR]/staging/host-cc",
       "CFLAGS=-O3",
-      "CXX=[CLEANUP]/gcc_tmp_1/host-cxx",
+      "CXX=[START_DIR]/staging/host-cxx",
       "CXXFLAGS=-O3",
       "--prefix=",
       "--target=aarch64-elf",
@@ -866,7 +866,7 @@
       "--disable-nls",
       "--with-included-gettext"
     ],
-    "cwd": "[CLEANUP]/gcc_tmp_1/binutils_aarch64_build_dir",
+    "cwd": "[START_DIR]/staging/binutils_aarch64_build_dir",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
@@ -885,7 +885,7 @@
       "all-ld",
       "all-gold"
     ],
-    "cwd": "[CLEANUP]/gcc_tmp_1/binutils_aarch64_build_dir",
+    "cwd": "[START_DIR]/staging/binutils_aarch64_build_dir",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
@@ -905,7 +905,7 @@
       "check-ld",
       "check-gold"
     ],
-    "cwd": "[CLEANUP]/gcc_tmp_1/binutils_aarch64_build_dir",
+    "cwd": "[START_DIR]/staging/binutils_aarch64_build_dir",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
@@ -918,14 +918,14 @@
     "cmd": [
       "make",
       "-j1",
-      "DESTDIR=[CLEANUP]/gcc_tmp_1/gcc-darwin",
+      "DESTDIR=[START_DIR]/staging/gcc-darwin",
       "MAKEOVERRIDES=editcc=-eb",
       "install-strip-binutils",
       "install-strip-gas",
       "install-strip-ld",
       "install-strip-gold"
     ],
-    "cwd": "[CLEANUP]/gcc_tmp_1/binutils_aarch64_build_dir",
+    "cwd": "[START_DIR]/staging/binutils_aarch64_build_dir",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
@@ -948,7 +948,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir"
+      "[START_DIR]/staging/gcc_aarch64_build_dir"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
@@ -967,9 +967,9 @@
       "--disable-libstdcxx",
       "--disable-libssp",
       "--disable-libquadmath",
-      "CC=[CLEANUP]/gcc_tmp_1/host-cc",
+      "CC=[START_DIR]/staging/host-cc",
       "CFLAGS=-O3",
-      "CXX=[CLEANUP]/gcc_tmp_1/host-cxx",
+      "CXX=[START_DIR]/staging/host-cxx",
       "CXXFLAGS=-O3",
       "--prefix=",
       "--target=aarch64-elf",
@@ -982,13 +982,13 @@
       "--with-included-gettext",
       "CFLAGS_FOR_TARGET=-g -O2 -ffixed-x18"
     ],
-    "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
+    "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "env_prefixes": {
       "PATH": [
-        "[CLEANUP]/gcc_tmp_1/gcc-darwin/bin"
+        "[START_DIR]/staging/gcc-darwin/bin"
       ]
     },
     "name": "aarch64 gcc.configure",
@@ -1000,15 +1000,15 @@
     "cmd": [
       "/bin/sh",
       "-c",
-      "make -j80 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include' all-gcc all-target-libgcc 2>&1"
+      "make -j80 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [START_DIR]/staging/mock-include' all-gcc all-target-libgcc 2>&1"
     ],
-    "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
+    "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "env_prefixes": {
       "PATH": [
-        "[CLEANUP]/gcc_tmp_1/gcc-darwin/bin"
+        "[START_DIR]/staging/gcc-darwin/bin"
       ]
     },
     "name": "aarch64 gcc.build",
@@ -1021,15 +1021,15 @@
     "cmd": [
       "/bin/sh",
       "-c",
-      "make -j1 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include' 'DESTDIR=[CLEANUP]/gcc_tmp_1/gcc-darwin' install-strip-gcc install-strip-target-libgcc 2>&1"
+      "make -j1 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [START_DIR]/staging/mock-include' 'DESTDIR=[START_DIR]/staging/gcc-darwin' install-strip-gcc install-strip-target-libgcc 2>&1"
     ],
-    "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
+    "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "env_prefixes": {
       "PATH": [
-        "[CLEANUP]/gcc_tmp_1/gcc-darwin/bin"
+        "[START_DIR]/staging/gcc-darwin/bin"
       ]
     },
     "name": "aarch64 gcc.install",
@@ -1051,7 +1051,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir"
+      "[START_DIR]/staging/binutils_x86_64_build_dir"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
@@ -1068,9 +1068,9 @@
       "--with-pkgversion=https://gnu.googlesource.com/binutils-gdb 3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f",
       "--enable-deterministic-archives",
       "--enable-targets=x86_64-pep",
-      "CC=[CLEANUP]/gcc_tmp_1/host-cc",
+      "CC=[START_DIR]/staging/host-cc",
       "CFLAGS=-O3",
-      "CXX=[CLEANUP]/gcc_tmp_1/host-cxx",
+      "CXX=[START_DIR]/staging/host-cxx",
       "CXXFLAGS=-O3",
       "--prefix=",
       "--target=x86_64-elf",
@@ -1082,7 +1082,7 @@
       "--disable-nls",
       "--with-included-gettext"
     ],
-    "cwd": "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir",
+    "cwd": "[START_DIR]/staging/binutils_x86_64_build_dir",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
@@ -1101,7 +1101,7 @@
       "all-ld",
       "all-gold"
     ],
-    "cwd": "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir",
+    "cwd": "[START_DIR]/staging/binutils_x86_64_build_dir",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
@@ -1121,7 +1121,7 @@
       "check-ld",
       "check-gold"
     ],
-    "cwd": "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir",
+    "cwd": "[START_DIR]/staging/binutils_x86_64_build_dir",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
@@ -1134,14 +1134,14 @@
     "cmd": [
       "make",
       "-j1",
-      "DESTDIR=[CLEANUP]/gcc_tmp_1/gcc-darwin",
+      "DESTDIR=[START_DIR]/staging/gcc-darwin",
       "MAKEOVERRIDES=editcc=-eb",
       "install-strip-binutils",
       "install-strip-gas",
       "install-strip-ld",
       "install-strip-gold"
     ],
-    "cwd": "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir",
+    "cwd": "[START_DIR]/staging/binutils_x86_64_build_dir",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
@@ -1164,7 +1164,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/gcc_tmp_1/gcc_x86_64_build_dir"
+      "[START_DIR]/staging/gcc_x86_64_build_dir"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
@@ -1183,9 +1183,9 @@
       "--disable-libstdcxx",
       "--disable-libssp",
       "--disable-libquadmath",
-      "CC=[CLEANUP]/gcc_tmp_1/host-cc",
+      "CC=[START_DIR]/staging/host-cc",
       "CFLAGS=-O3",
-      "CXX=[CLEANUP]/gcc_tmp_1/host-cxx",
+      "CXX=[START_DIR]/staging/host-cxx",
       "CXXFLAGS=-O3",
       "--prefix=",
       "--target=x86_64-elf",
@@ -1197,13 +1197,13 @@
       "--disable-nls",
       "--with-included-gettext"
     ],
-    "cwd": "[CLEANUP]/gcc_tmp_1/gcc_x86_64_build_dir",
+    "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "env_prefixes": {
       "PATH": [
-        "[CLEANUP]/gcc_tmp_1/gcc-darwin/bin"
+        "[START_DIR]/staging/gcc-darwin/bin"
       ]
     },
     "name": "x86_64 gcc.configure",
@@ -1215,15 +1215,15 @@
     "cmd": [
       "/bin/sh",
       "-c",
-      "make -j80 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include' all-gcc all-target-libgcc 2>&1"
+      "make -j80 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [START_DIR]/staging/mock-include' all-gcc all-target-libgcc 2>&1"
     ],
-    "cwd": "[CLEANUP]/gcc_tmp_1/gcc_x86_64_build_dir",
+    "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "env_prefixes": {
       "PATH": [
-        "[CLEANUP]/gcc_tmp_1/gcc-darwin/bin"
+        "[START_DIR]/staging/gcc-darwin/bin"
       ]
     },
     "name": "x86_64 gcc.build",
@@ -1236,15 +1236,15 @@
     "cmd": [
       "/bin/sh",
       "-c",
-      "make -j1 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include' 'DESTDIR=[CLEANUP]/gcc_tmp_1/gcc-darwin' install-strip-gcc install-strip-target-libgcc 2>&1"
+      "make -j1 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [START_DIR]/staging/mock-include' 'DESTDIR=[START_DIR]/staging/gcc-darwin' install-strip-gcc install-strip-target-libgcc 2>&1"
     ],
-    "cwd": "[CLEANUP]/gcc_tmp_1/gcc_x86_64_build_dir",
+    "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "env_prefixes": {
       "PATH": [
-        "[CLEANUP]/gcc_tmp_1/gcc-darwin/bin"
+        "[START_DIR]/staging/gcc-darwin/bin"
       ]
     },
     "name": "x86_64 gcc.install",
@@ -1578,7 +1578,7 @@
       "-dump-hash",
       "/path/to/tmp/",
       "-dirs",
-      "[CLEANUP]/gcc_tmp_1/gcc-darwin:."
+      "[START_DIR]/staging/gcc-darwin:."
     ],
     "infra_step": true,
     "name": "isolated.isolate",
@@ -1596,7 +1596,7 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/gcc.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/gcc/${platform}\", \"root\": \"[CLEANUP]/gcc_tmp_1/gcc-darwin\"}",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/gcc.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/gcc/${platform}\", \"root\": \"[START_DIR]/staging/gcc-darwin\"}",
       "-out",
       "[CLEANUP]/gcc.cipd",
       "-hash-algo",

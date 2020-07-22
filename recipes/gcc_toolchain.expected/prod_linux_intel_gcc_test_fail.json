@@ -613,7 +613,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/gcc_tmp_1/gcc-linux"
+      "[START_DIR]/staging/gcc-linux"
     ],
     "infra_step": true,
     "name": "create pkg dir"
@@ -627,7 +627,7 @@
       "/path/to/tmp/json",
       "copy",
       "#!/bin/sh\nexec [CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang --sysroot=[START_DIR]/cipd \"$@\"\n",
-      "[CLEANUP]/gcc_tmp_1/host-cc"
+      "[START_DIR]/staging/host-cc"
     ],
     "infra_step": true,
     "name": "write host-cc script",
@@ -641,7 +641,7 @@
     "cmd": [
       "chmod",
       "+x",
-      "[CLEANUP]/gcc_tmp_1/host-cc"
+      "[START_DIR]/staging/host-cc"
     ],
     "name": "make host-cc executable"
   },
@@ -654,7 +654,7 @@
       "/path/to/tmp/json",
       "copy",
       "#!/bin/sh\nexec [CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang++ --sysroot=[START_DIR]/cipd \"$@\"\n",
-      "[CLEANUP]/gcc_tmp_1/host-cxx"
+      "[START_DIR]/staging/host-cxx"
     ],
     "infra_step": true,
     "name": "write host-cxx script",
@@ -668,7 +668,7 @@
     "cmd": [
       "chmod",
       "+x",
-      "[CLEANUP]/gcc_tmp_1/host-cxx"
+      "[START_DIR]/staging/host-cxx"
     ],
     "name": "make host-cxx executable"
   },
@@ -682,7 +682,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/gcc_tmp_1/mock-include"
+      "[START_DIR]/staging/mock-include"
     ],
     "infra_step": true,
     "name": "create mock include dir"
@@ -696,7 +696,7 @@
       "/path/to/tmp/json",
       "copy",
       "/* dummy */",
-      "[CLEANUP]/gcc_tmp_1/mock-include/limits.h"
+      "[START_DIR]/staging/mock-include/limits.h"
     ],
     "infra_step": true,
     "name": "write dummy <limits.h>",
@@ -745,7 +745,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/gcc_tmp_1/binutils_aarch64_build_dir"
+      "[START_DIR]/staging/binutils_aarch64_build_dir"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
@@ -762,9 +762,9 @@
       "--with-pkgversion=https://gnu.googlesource.com/binutils-gdb 3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f",
       "--enable-deterministic-archives",
       "--enable-targets=arm-eabi",
-      "CC=[CLEANUP]/gcc_tmp_1/host-cc",
+      "CC=[START_DIR]/staging/host-cc",
       "CFLAGS=-O3 -flto",
-      "CXX=[CLEANUP]/gcc_tmp_1/host-cxx",
+      "CXX=[START_DIR]/staging/host-cxx",
       "CXXFLAGS=-O3 -flto -static-libstdc++",
       "--prefix=",
       "--target=aarch64-elf",
@@ -776,7 +776,7 @@
       "--disable-nls",
       "--with-included-gettext"
     ],
-    "cwd": "[CLEANUP]/gcc_tmp_1/binutils_aarch64_build_dir",
+    "cwd": "[START_DIR]/staging/binutils_aarch64_build_dir",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
@@ -795,7 +795,7 @@
       "all-ld",
       "all-gold"
     ],
-    "cwd": "[CLEANUP]/gcc_tmp_1/binutils_aarch64_build_dir",
+    "cwd": "[START_DIR]/staging/binutils_aarch64_build_dir",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
@@ -815,7 +815,7 @@
       "check-ld",
       "check-gold"
     ],
-    "cwd": "[CLEANUP]/gcc_tmp_1/binutils_aarch64_build_dir",
+    "cwd": "[START_DIR]/staging/binutils_aarch64_build_dir",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
@@ -828,14 +828,14 @@
     "cmd": [
       "make",
       "-j1",
-      "DESTDIR=[CLEANUP]/gcc_tmp_1/gcc-linux",
+      "DESTDIR=[START_DIR]/staging/gcc-linux",
       "MAKEOVERRIDES=editcc=-eb",
       "install-strip-binutils",
       "install-strip-gas",
       "install-strip-ld",
       "install-strip-gold"
     ],
-    "cwd": "[CLEANUP]/gcc_tmp_1/binutils_aarch64_build_dir",
+    "cwd": "[START_DIR]/staging/binutils_aarch64_build_dir",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
@@ -861,7 +861,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir"
+      "[START_DIR]/staging/gcc_aarch64_build_dir"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
@@ -880,9 +880,9 @@
       "--disable-libstdcxx",
       "--disable-libssp",
       "--disable-libquadmath",
-      "CC=[CLEANUP]/gcc_tmp_1/host-cc",
+      "CC=[START_DIR]/staging/host-cc",
       "CFLAGS=-O3 -flto",
-      "CXX=[CLEANUP]/gcc_tmp_1/host-cxx",
+      "CXX=[START_DIR]/staging/host-cxx",
       "CXXFLAGS=-O3 -flto -static-libstdc++",
       "--prefix=",
       "--target=aarch64-elf",
@@ -895,13 +895,13 @@
       "--with-included-gettext",
       "CFLAGS_FOR_TARGET=-g -O2 -ffixed-x18"
     ],
-    "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
+    "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "env_prefixes": {
       "PATH": [
-        "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
+        "[START_DIR]/staging/gcc-linux/bin"
       ]
     },
     "name": "aarch64 gcc.configure",
@@ -913,15 +913,15 @@
     "cmd": [
       "/bin/sh",
       "-c",
-      "make -j80 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include' all-gcc all-target-libgcc 2>&1"
+      "make -j80 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [START_DIR]/staging/mock-include' all-gcc all-target-libgcc 2>&1"
     ],
-    "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
+    "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "env_prefixes": {
       "PATH": [
-        "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
+        "[START_DIR]/staging/gcc-linux/bin"
       ]
     },
     "name": "aarch64 gcc.build",
@@ -934,15 +934,15 @@
     "cmd": [
       "/bin/sh",
       "-c",
-      "make -j8 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include' check-gcc 2>&1"
+      "make -j8 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [START_DIR]/staging/mock-include' check-gcc 2>&1"
     ],
-    "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
+    "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "env_prefixes": {
       "PATH": [
-        "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
+        "[START_DIR]/staging/gcc-linux/bin"
       ]
     },
     "name": "aarch64 gcc.test",
@@ -959,16 +959,16 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir/gcc/testsuite/gcc/gcc.log",
+      "[START_DIR]/staging/gcc_aarch64_build_dir/gcc/testsuite/gcc/gcc.log",
       "/path/to/tmp/"
     ],
-    "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
+    "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "env_prefixes": {
       "PATH": [
-        "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
+        "[START_DIR]/staging/gcc-linux/bin"
       ]
     },
     "infra_step": true,
@@ -986,16 +986,16 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir/gcc/testsuite/g++/g++.log",
+      "[START_DIR]/staging/gcc_aarch64_build_dir/gcc/testsuite/g++/g++.log",
       "/path/to/tmp/"
     ],
-    "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
+    "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "env_prefixes": {
       "PATH": [
-        "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
+        "[START_DIR]/staging/gcc-linux/bin"
       ]
     },
     "infra_step": true,

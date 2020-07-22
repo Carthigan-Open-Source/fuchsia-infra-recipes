@@ -84,7 +84,7 @@ def RunSteps(api, repository, revision, platform, clang_toolchain):
                 pkgs.add_package("fuchsia/sdk/${platform}", "latest", "sdk")
             api.cipd.ensure(cipd_dir, pkgs)
 
-    staging_dir = api.path.mkdtemp("llvm")
+    staging_dir = api.path["start_dir"].join("staging")
     pkg_dir = staging_dir.join("root")
     api.file.ensure_directory("create pkg root dir", pkg_dir)
 

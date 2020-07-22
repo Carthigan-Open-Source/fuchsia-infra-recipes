@@ -91,7 +91,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/llvm_tmp_1/root"
+      "[START_DIR]/staging/root"
     ],
     "infra_step": true,
     "name": "create pkg root dir"
@@ -363,7 +363,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/llvm_tmp_1/llvm_x86_64_linux_gnu_build_dir"
+      "[START_DIR]/staging/llvm_x86_64_linux_gnu_build_dir"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
@@ -409,7 +409,7 @@
       "-DCMAKE_EXE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread",
       "[START_DIR]/llvm-project/llvm"
     ],
-    "cwd": "[CLEANUP]/llvm_tmp_1/llvm_x86_64_linux_gnu_build_dir",
+    "cwd": "[START_DIR]/staging/llvm_x86_64_linux_gnu_build_dir",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
@@ -421,7 +421,7 @@
       "distribution",
       "-j80"
     ],
-    "cwd": "[CLEANUP]/llvm_tmp_1/llvm_x86_64_linux_gnu_build_dir",
+    "cwd": "[START_DIR]/staging/llvm_x86_64_linux_gnu_build_dir",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
@@ -432,9 +432,9 @@
       "[START_DIR]/cipd/ninja",
       "install-distribution"
     ],
-    "cwd": "[CLEANUP]/llvm_tmp_1/llvm_x86_64_linux_gnu_build_dir",
+    "cwd": "[START_DIR]/staging/llvm_x86_64_linux_gnu_build_dir",
     "env": {
-      "DESTDIR": "[CLEANUP]/llvm_tmp_1/root",
+      "DESTDIR": "[START_DIR]/staging/root",
       "GOMA_TMP_DIR": "[CLEANUP]/goma"
     },
     "name": "install x86_64-linux-gnu llvm"
@@ -655,7 +655,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/llvm_tmp_1/root/include/llvm/Config/llvm-config.h",
+      "[START_DIR]/staging/root/include/llvm/Config/llvm-config.h",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -729,7 +729,7 @@
       "-dump-hash",
       "/path/to/tmp/",
       "-dirs",
-      "[CLEANUP]/llvm_tmp_1/root:."
+      "[START_DIR]/staging/root:."
     ],
     "infra_step": true,
     "name": "isolate",
@@ -751,7 +751,7 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/llvm.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/lib/llvm/linux-amd64\", \"root\": \"[CLEANUP]/llvm_tmp_1/root\"}",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/llvm.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/lib/llvm/linux-amd64\", \"root\": \"[START_DIR]/staging/root\"}",
       "-out",
       "[CLEANUP]/llvm.cipd",
       "-hash-algo",

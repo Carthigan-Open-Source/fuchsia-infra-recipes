@@ -82,7 +82,7 @@ def RunSteps(api, repository, branch, revision, package):
         api.git.checkout(repository, rust_dir, ref=revision, recursive=True)
 
     # build rust
-    staging_dir = api.path.mkdtemp("rust")
+    staging_dir = api.path["start_dir"].join("staging")
     build_dir = staging_dir.join("build")
     api.file.ensure_directory("build", build_dir)
     pkg_dir = staging_dir.join("rust")

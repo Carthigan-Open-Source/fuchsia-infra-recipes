@@ -122,7 +122,7 @@ def RunSteps(api):
             [gcc_dir.join("contrib", "download_prerequisites")],
         )
 
-    staging_dir = api.path.mkdtemp("gcc")
+    staging_dir = api.path["start_dir"].join("staging")
     pkg_name = "gcc-%s" % api.platform.name.replace("mac", "darwin")
     pkg_dir = staging_dir.join(pkg_name)
     api.file.ensure_directory("create pkg dir", pkg_dir)

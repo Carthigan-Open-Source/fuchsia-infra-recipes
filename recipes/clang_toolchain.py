@@ -257,7 +257,7 @@ def RunSteps(api, repository, revision, platform):
                 for pin in pins:
                     directory.cipd_package[pin.package].instance_id = pin.instance_id
 
-    staging_dir = api.path.mkdtemp("clang")
+    staging_dir = api.path["start_dir"].join("staging")
     pkg_dir = staging_dir.join("llvm_install")
     api.file.ensure_directory("create pkg dir", pkg_dir)
 
