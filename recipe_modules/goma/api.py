@@ -204,6 +204,8 @@ class GomaApi(recipe_api.RecipeApi):
                     self._goma_ctl_env["GOMA_LOCAL_OUTPUT_CACHE_DIR"] = self.m.path[
                         "cache"
                     ].join("goma", "localoutputcache")
+                if "GOMA_STORE_LOCAL_RUN_OUTPUT" not in env:
+                    self._goma_ctl_env["GOMA_STORE_LOCAL_RUN_OUTPUT"] = True
             if self._server:
                 if "GOMA_SERVER_HOST" not in env:
                     self._goma_ctl_env["GOMA_SERVER_HOST"] = self._server
