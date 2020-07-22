@@ -3705,7 +3705,7 @@
   },
   {
     "cmd": [],
-    "name": "logging or'chestration_inputs_hash",
+    "name": "logging orchestration_inputs_hash",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@checkout_root@\"[START_DIR]/fuchsia\"@@@",
       "@@@SET_BUILD_PROPERTY@test_orchestration_inputs_hash@\"[dummy hash]\"@@@"
@@ -6467,7 +6467,7 @@
   },
   {
     "cmd": [],
-    "name": "build without CL.logging or'chestration_inputs_hash",
+    "name": "build without CL.logging orchestration_inputs_hash",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@SET_BUILD_PROPERTY@checkout_root@\"[START_DIR]/fuchsia\"@@@",
