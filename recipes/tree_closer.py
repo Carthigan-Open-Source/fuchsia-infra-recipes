@@ -6,6 +6,7 @@
 import collections
 import datetime
 import hashlib
+import re
 
 import attr
 
@@ -49,6 +50,11 @@ def RunSteps(api, props):
         datetime.timedelta(seconds=props.grace_period_seconds) or DEFAULT_GRACE_PERIOD
     )
 
+    if not props.rules:  # pragma: no cover
+        return RawResult(
+            summary_markdown="no rules to check", status=common_pb2.SUCCESS,
+        )
+
     with api.context(infra_steps=True):
         if not _can_close_tree(api, props.tree_status_host, grace_period):
             # The tree is already closed or the status has been changed recently,
@@ -65,9 +71,7 @@ def RunSteps(api, props):
         assert console, "no console with name %r" % props.console_name
 
         with api.step.nest("check console health"):
-            closure_reason = _get_tree_closure_reason(
-                api, console, props.concurrent_failures, props.consecutive_failures
-            )
+            closure_reason = _get_tree_closure_reason(api, console, props.rules)
 
         if not closure_reason:
             # Builders are green enough, so no need to close the tree.
@@ -153,36 +157,94 @@ def _build_link(build):
     return "https://ci.chromium.org/b/%d" % build.id
 
 
-def _get_tree_closure_reason(api, console, concurrent_failures, consecutive_failures):
+def _get_tree_closure_reason(api, console, rules):
     """Determines if and why the tree should be closed.
+
+    Args:
+        console (str): The Milo console to check the builders of.
+        rules (seq of Rule proto): The conditions under which the tree should
+            be closed.
 
     Returns:
         A TreeClosureReason if the tree should be closed, otherwise None.
     """
     failing_builders = collections.OrderedDict()
 
+    concurrent_failures_rules = [r for r in rules if r.concurrent_failures > 0]
+    consecutive_failures_rules = [r for r in rules if r.consecutive_failures > 0]
+
+    # Search back in history by the maximum number of builds required by any
+    # rule. If no rule specifies a `consecutive_failures` value, then we only
+    # need to check the most recent build of each builder for each concurrent
+    # failure rule.
+    if consecutive_failures_rules:
+        count_to_fetch = max(r.consecutive_failures for r in consecutive_failures_rules)
+    else:
+        count_to_fetch = 1
+
     # TODO(olivernewman): Combine the search requests into a single batch RPC
     # request rather than doing them serially. This will likely be
     # significantly more efficient.
     for builder in console.builders:
-        builds = _last_n_builds(api, builder, consecutive_failures)
-        if len(builds) < consecutive_failures:
-            # This builder doesn't yet have enough history to determine whether
-            # it should be closed.
+        builds = _last_n_builds(api, builder, count_to_fetch)
+        # Rules only apply to builds that failed, so no need to even iterate
+        # over the rules if all of its builds passed.
+        if all(build.status == common_pb2.SUCCESS for build in builds):
             continue
+
         builder_name = builder.name.split("/")[-1]
-        if all(build.status != common_pb2.SUCCESS for build in builds):
-            return ReasonConsecutiveFailures(
-                builder=builder_name, failed_builds=builds,
-            )
-
         latest_build = max(builds, key=lambda b: b.start_time.seconds)
-        if latest_build.status != common_pb2.SUCCESS:
-            failing_builders[builder_name] = latest_build
 
-    if len(failing_builders) >= concurrent_failures:
-        return ReasonConcurrentFailures(failing_builders)
+        # Likewise, if a builder's most recent build passed, then there's no
+        # need to close the tree for this builder.
+        if latest_build.status == common_pb2.SUCCESS:
+            continue
 
+        builder_name = builder.name.split("/")[-1]
+        latest_build = max(builds, key=lambda b: b.start_time.seconds)
+        failing_builders[builder_name] = latest_build
+
+        for rule in consecutive_failures_rules:
+            if len(builds) < rule.consecutive_failures:
+                # This builder doesn't yet have enough history to determine whether
+                # it should be closed.
+                continue
+
+            builds_to_check = builds[: rule.consecutive_failures]
+            rule_matched = True
+            for build in builds_to_check:
+                if build.status == common_pb2.SUCCESS:
+                    rule_matched = False
+                    break
+                failed_step = _find_failed_step_match(build, rule.failed_step_regexp)
+                if not failed_step:
+                    rule_matched = False
+                    break
+
+            if rule_matched:
+                return ReasonConsecutiveFailures(
+                    builder=builder_name, failed_builds=builds_to_check,
+                )
+
+    for rule in concurrent_failures_rules:
+        matched_builders = {}
+        # We only consider the most recent build of each builder when checking
+        # for concurrently failing builders.
+        for builder, latest_build in failing_builders.items():
+            failed_step = _find_failed_step_match(latest_build, rule.failed_step_regexp)
+            if failed_step:
+                matched_builders[builder] = latest_build
+
+        if len(matched_builders) >= rule.concurrent_failures:
+            return ReasonConcurrentFailures(matched_builders)
+
+    return None
+
+
+def _find_failed_step_match(build, step_regex):
+    for step in build.steps:
+        if step.status != common_pb2.SUCCESS and re.search(step_regex, step.name):
+            return step
     return None
 
 
@@ -197,7 +259,10 @@ def _last_n_builds(api, console_builder, n):
         ),
         status=common_pb2.ENDED_MASK,  # Include only completed builds.
     )
-    builds = api.buildbucket.search(predicate, limit=n, step_name=builder_name)
+    fields = {"steps.*.name", "steps.*.status"}.union(api.buildbucket.DEFAULT_FIELDS)
+    builds = api.buildbucket.search(
+        predicate, limit=n, step_name=builder_name, fields=fields
+    )
     return builds
 
 
@@ -269,8 +334,7 @@ def GenTests(api):
         builder_history=None,
         should_check_console=True,
         should_close_tree=False,
-        concurrent_failures=2,
-        consecutive_failures=2,
+        rules=None,
         tree_status="open",
         tree_status_age=DEFAULT_GRACE_PERIOD + datetime.timedelta(minutes=1),
     ):
@@ -286,14 +350,18 @@ def GenTests(api):
                 query luci-config and Buildbucket for builders and build results.
             should_close_tree (bool): Whether the recipe is expected to close
                 the tree. Ignored if should_check_console is False.
-            concurrent_failures (int): Passed as a property to RunSteps.
-            consecutive_failures (int): Passed as a property to RunSteps.
+            rules (seq of Rule): Passed as a recipe property.
             tree_status (str): Mock current status for the tree.
             tree_status_age (str): Mocked duration since the last tree status
                 update.
         """
         if not builder_history:
             builder_history = {}
+
+        if rules is None:
+            rules = [
+                dict(concurrent_failures=2, consecutive_failures=2),
+            ]
 
         project = "fuchsia"
         bucket = "global.ci"
@@ -306,8 +374,7 @@ def GenTests(api):
             + api.buildbucket.try_build(project=project)
             + api.properties(
                 console_name=console_name,
-                concurrent_failures=concurrent_failures,
-                consecutive_failures=consecutive_failures,
+                rules=rules,
                 tree_status_host="example.com",
                 tree_status_password="pa$$word",
                 monorail_cipd_package="fuchsia/infra/monorail/${platform}",
@@ -364,14 +431,10 @@ def GenTests(api):
         # History is a list of builder statuses, most recent first.
         for builder, history in builder_history.items():
             search_results = []
-            for i, status in enumerate(history):
-                build = api.buildbucket.ci_build_message(
-                    builder=builder,
-                    bucket=bucket,
-                    project=project,
-                    build_id=pseudo_random_build_id(builder + str(i)),
-                    status=status,
-                )
+            for i, build in enumerate(history):
+                bp = build.builder
+                bp.builder, bp.bucket, bp.project = builder, bucket, project
+                build.id = pseudo_random_build_id(builder + str(i))
                 build.start_time.seconds = int(
                     now - datetime.timedelta(days=i).total_seconds()
                 )
@@ -382,14 +445,40 @@ def GenTests(api):
 
         return res
 
+    def _build(build_status, steps=None):
+        """Returns a Build proto for mocking buildbucket.search requests.
+
+        Args:
+            build_status (str): A string corresponding to a common_pb2.Status
+                value.
+            steps (dict): A mapping from step names (with nestings indicated
+                by | pipes) to status strings, also corresponding to
+                common_pb2.Status values.
+        """
+        steps = steps or {}
+        b = api.buildbucket.ci_build_message(status=build_status)
+        for step_name, status in steps.items():
+            step = b.steps.add()
+            step.name = step_name
+            step.status = common_pb2.Status.Value(status)
+        return b
+
+    def success(**kwargs):
+        """Returns a Build proto with a successful status."""
+        return _build("SUCCESS", **kwargs)
+
+    def failure(**kwargs):
+        """Returns a Build proto with a failure status."""
+        return _build("FAILURE", **kwargs)
+
     # As long as the most recent build for each builder is green, we shouldn't
     # close the tree.
     yield test(
         name="all_green",
         builder_history=collections.OrderedDict(
             [
-                ("core.arm64-asan", ["SUCCESS", "FAILURE"]),
-                ("core.x64-asan", ["SUCCESS", "FAILURE"]),
+                ("core.arm64-asan", [success(), failure()]),
+                ("core.x64-asan", [success(), failure()]),
             ],
         ),
     )
@@ -400,11 +489,38 @@ def GenTests(api):
         name="consecutive_failures",
         builder_history=collections.OrderedDict(
             [
-                ("core.arm64-asan", ["SUCCESS", "SUCCESS"]),
-                ("core.x64-asan", ["FAILURE", "FAILURE"]),
+                ("core.arm64-asan", [failure(steps={"foo": "FAILURE"}), success()]),
+                (
+                    "core.x64-asan",
+                    [
+                        failure(steps={"foo": "FAILURE"}),
+                        failure(steps={"bar": "SUCCESS", "foo": "FAILURE"}),
+                    ],
+                ),
             ],
         ),
+        rules=[dict(consecutive_failures=2, failed_step_regexp="foo")],
         should_close_tree=True,
+    )
+
+    # Even if a builder has failed more than `consecutive_failures` times in a
+    # row, don't close the tree unless all the failed builds have a failed step
+    # matching `failed_step_regexp`.
+    yield test(
+        name="consecutive_failures_no_matched_step",
+        builder_history=collections.OrderedDict(
+            [
+                (
+                    "core.x64-asan",
+                    [
+                        failure(steps={"foo": "FAILURE"}),
+                        failure(steps={"bar": "FAILURE"}),
+                    ],
+                ),
+            ],
+        ),
+        rules=[dict(consecutive_failures=2, failed_step_regexp="foo")],
+        should_close_tree=False,
     )
 
     # If `concurrent_failures` or more builders' most recent builds have all
@@ -412,12 +528,36 @@ def GenTests(api):
     yield test(
         name="concurrent_failures",
         builder_history=collections.OrderedDict(
-            [
-                ("core.arm64-asan", ["FAILURE", "SUCCESS"]),
-                ("core.x64-asan", ["FAILURE", "SUCCESS"]),
-            ],
+            {
+                "bringup.arm64-asan": [success()],
+                "core.arm64-asan": [failure(steps={"foo": "FAILURE"})],
+                "core.x64-asan": [
+                    failure(steps={"bar": "SUCCESS", "foo|x": "FAILURE"})
+                ],
+            },
         ),
+        rules=[dict(concurrent_failures=2, failed_step_regexp="foo")],
         should_close_tree=True,
+    )
+
+    # Even if `concurrent_failures` or more builders' most recent builds have
+    # all failed, don't close the tree if they don't all have a failed step
+    # matching `failed_step_regexp`.
+    yield test(
+        name="concurrent_failures_no_matched_step",
+        builder_history=collections.OrderedDict(
+            {
+                "bringup.arm64-asan": [failure()],
+                "core.arm64-asan": [failure(steps={"bar": "FAILURE"})],
+                # Only this builder has a failed step matching
+                # `failed_step_regexp`.
+                "core.x64-asan": [
+                    failure(steps={"bar": "SUCCESS", "foo|x": "FAILURE"}),
+                ],
+            },
+        ),
+        rules=[dict(concurrent_failures=2, failed_step_regexp="foo")],
+        should_close_tree=False,
     )
 
     # The tree status shouldn't be changed if it was only recently opened.
@@ -443,6 +583,6 @@ def GenTests(api):
     # tree status.
     yield test(
         name="not_enough_history",
-        builder_history={"core.arm64-asan": ["FAILURE"]},
+        builder_history={"core.arm64-asan": [failure()]},
         should_close_tree=False,
     )

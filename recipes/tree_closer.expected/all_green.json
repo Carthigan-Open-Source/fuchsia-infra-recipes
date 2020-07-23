@@ -72,7 +72,7 @@
       "-n",
       "2",
       "-fields",
-      "builder,create_time,created_by,critical,end_time,id,input,number,output,start_time,status,update_time",
+      "builder,create_time,created_by,critical,end_time,id,input,number,output,start_time,status,steps.*.name,steps.*.status,update_time",
       "-predicate",
       "{\"builder\": {\"bucket\": \"global.ci\", \"builder\": \"core.arm64-asan\", \"project\": \"fuchsia\"}, \"status\": \"ENDED_MASK\"}"
     ],
@@ -80,8 +80,8 @@
     "name": "check console health.core.arm64-asan",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text@{\"status\": \"SUCCESS\", \"createdBy\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \"builder\": {\"project\": \"fuchsia\", \"builder\": \"core.arm64-asan\", \"bucket\": \"global.ci\"}, \"createTime\": \"2018-05-25T23:50:17Z\", \"startTime\": \"2020-06-20T12:00:00Z\", \"input\": {\"gitilesCommit\": {\"project\": \"fuchsia\", \"host\": \"chromium.googlesource.com\", \"ref\": \"refs/heads/master\", \"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\"}}, \"infra\": {\"swarming\": {\"priority\": 30}, \"resultdb\": {\"invocation\": \"invocations/build:21068288\"}}, \"id\": \"21068288\"}@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text@{\"status\": \"FAILURE\", \"createdBy\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \"builder\": {\"project\": \"fuchsia\", \"builder\": \"core.arm64-asan\", \"bucket\": \"global.ci\"}, \"createTime\": \"2018-05-25T23:50:17Z\", \"startTime\": \"2020-06-19T12:00:00Z\", \"input\": {\"gitilesCommit\": {\"project\": \"fuchsia\", \"host\": \"chromium.googlesource.com\", \"ref\": \"refs/heads/master\", \"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\"}}, \"infra\": {\"swarming\": {\"priority\": 30}, \"resultdb\": {\"invocation\": \"invocations/build:39193856\"}}, \"id\": \"39193856\"}@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@{\"status\": \"SUCCESS\", \"createdBy\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \"builder\": {\"project\": \"fuchsia\", \"builder\": \"core.arm64-asan\", \"bucket\": \"global.ci\"}, \"createTime\": \"2018-05-25T23:50:17Z\", \"startTime\": \"2020-06-20T12:00:00Z\", \"input\": {\"gitilesCommit\": {\"project\": \"project\", \"host\": \"chromium.googlesource.com\", \"ref\": \"refs/heads/master\", \"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\"}}, \"infra\": {\"swarming\": {\"priority\": 30}, \"resultdb\": {\"invocation\": \"invocations/build:8945511751514863184\"}}, \"id\": \"21068288\"}@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@{\"status\": \"FAILURE\", \"createdBy\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \"builder\": {\"project\": \"fuchsia\", \"builder\": \"core.arm64-asan\", \"bucket\": \"global.ci\"}, \"createTime\": \"2018-05-25T23:50:17Z\", \"startTime\": \"2020-06-19T12:00:00Z\", \"input\": {\"gitilesCommit\": {\"project\": \"project\", \"host\": \"chromium.googlesource.com\", \"ref\": \"refs/heads/master\", \"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\"}}, \"infra\": {\"swarming\": {\"priority\": 30}, \"resultdb\": {\"invocation\": \"invocations/build:8945511751514863184\"}}, \"id\": \"39193856\"}@@@",
       "@@@STEP_LOG_END@raw_io.output_text@@@",
       "@@@STEP_LINK@21068288@https://cr-buildbucket.appspot.com/build/21068288@@@",
       "@@@STEP_LINK@39193856@https://cr-buildbucket.appspot.com/build/39193856@@@"
@@ -98,7 +98,7 @@
       "-n",
       "2",
       "-fields",
-      "builder,create_time,created_by,critical,end_time,id,input,number,output,start_time,status,update_time",
+      "builder,create_time,created_by,critical,end_time,id,input,number,output,start_time,status,steps.*.name,steps.*.status,update_time",
       "-predicate",
       "{\"builder\": {\"bucket\": \"global.ci\", \"builder\": \"core.x64-asan\", \"project\": \"fuchsia\"}, \"status\": \"ENDED_MASK\"}"
     ],
@@ -106,8 +106,8 @@
     "name": "check console health.core.x64-asan",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text@{\"status\": \"SUCCESS\", \"createdBy\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \"builder\": {\"project\": \"fuchsia\", \"builder\": \"core.x64-asan\", \"bucket\": \"global.ci\"}, \"createTime\": \"2018-05-25T23:50:17Z\", \"startTime\": \"2020-06-20T12:00:00Z\", \"input\": {\"gitilesCommit\": {\"project\": \"fuchsia\", \"host\": \"chromium.googlesource.com\", \"ref\": \"refs/heads/master\", \"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\"}}, \"infra\": {\"swarming\": {\"priority\": 30}, \"resultdb\": {\"invocation\": \"invocations/build:68850688\"}}, \"id\": \"68850688\"}@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text@{\"status\": \"FAILURE\", \"createdBy\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \"builder\": {\"project\": \"fuchsia\", \"builder\": \"core.x64-asan\", \"bucket\": \"global.ci\"}, \"createTime\": \"2018-05-25T23:50:17Z\", \"startTime\": \"2020-06-19T12:00:00Z\", \"input\": {\"gitilesCommit\": {\"project\": \"fuchsia\", \"host\": \"chromium.googlesource.com\", \"ref\": \"refs/heads/master\", \"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\"}}, \"infra\": {\"swarming\": {\"priority\": 30}, \"resultdb\": {\"invocation\": \"invocations/build:66545664\"}}, \"id\": \"66545664\"}@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@{\"status\": \"SUCCESS\", \"createdBy\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \"builder\": {\"project\": \"fuchsia\", \"builder\": \"core.x64-asan\", \"bucket\": \"global.ci\"}, \"createTime\": \"2018-05-25T23:50:17Z\", \"startTime\": \"2020-06-20T12:00:00Z\", \"input\": {\"gitilesCommit\": {\"project\": \"project\", \"host\": \"chromium.googlesource.com\", \"ref\": \"refs/heads/master\", \"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\"}}, \"infra\": {\"swarming\": {\"priority\": 30}, \"resultdb\": {\"invocation\": \"invocations/build:8945511751514863184\"}}, \"id\": \"68850688\"}@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@{\"status\": \"FAILURE\", \"createdBy\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \"builder\": {\"project\": \"fuchsia\", \"builder\": \"core.x64-asan\", \"bucket\": \"global.ci\"}, \"createTime\": \"2018-05-25T23:50:17Z\", \"startTime\": \"2020-06-19T12:00:00Z\", \"input\": {\"gitilesCommit\": {\"project\": \"project\", \"host\": \"chromium.googlesource.com\", \"ref\": \"refs/heads/master\", \"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\"}}, \"infra\": {\"swarming\": {\"priority\": 30}, \"resultdb\": {\"invocation\": \"invocations/build:8945511751514863184\"}}, \"id\": \"66545664\"}@@@",
       "@@@STEP_LOG_END@raw_io.output_text@@@",
       "@@@STEP_LINK@68850688@https://cr-buildbucket.appspot.com/build/68850688@@@",
       "@@@STEP_LINK@66545664@https://cr-buildbucket.appspot.com/build/66545664@@@"
