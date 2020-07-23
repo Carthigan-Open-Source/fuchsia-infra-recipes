@@ -77,7 +77,7 @@ PROPERTIES = {
     "enforce_ninja_converges": Property(
         kind=bool,
         help="Whether a second run of Ninja indicating that there is remaining work to do is considered a step failure",
-        default=False,
+        default=True,
     ),
 }
 
