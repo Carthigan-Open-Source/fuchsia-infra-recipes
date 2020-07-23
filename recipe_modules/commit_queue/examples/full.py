@@ -44,3 +44,10 @@ def GenTests(api):
         + api.commit_queue.test_data()
         + api.post_process(StatusSuccess)
     )
+
+    yield (
+        api.status_check.test("includable_only")
+        + api.buildbucket.try_build()
+        + api.commit_queue.test_data("includable_only")
+        + api.post_process(StatusSuccess)
+    )
