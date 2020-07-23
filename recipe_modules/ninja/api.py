@@ -140,9 +140,11 @@ class NinjaApi(recipe_api.RecipeApi):
             ninja_explain_step_result.presentation.logs[
                 "ninja -d explain -n -v"
             ] = ninja_explain_step_result.stdout
-            ninja_explain_step_result.presentation.status = self.m.step.FAILURE
             if enforce_ninja_converges:
+                ninja_explain_step_result.presentation.status = self.m.step.FAILURE
                 raise self.m.step.StepFailure("Ninja build did not converge to no-op")
+            else:
+                ninja_explain_step_result.presentation.status = self.m.step.WARNING
 
         return ninja_step_result
 
