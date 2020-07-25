@@ -10,6 +10,7 @@ DEPS = [
     "fuchsia/git",
     "fuchsia/gitiles",
     "fuchsia/goma",
+    "fuchsia/macos_sdk",
     "fuchsia/upload",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -526,7 +527,7 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod):
                 "--disable-vvfat",
                 "--disable-werror",
                 "--disable-xen",
-                "--enable-slirp=git", # Use slirp built from source, not system one
+                "--enable-slirp=git",  # Use slirp built from source, not system one
                 "--prefix=",
                 "--target-list=aarch64-softmmu,arm-softmmu,riscv64-softmmu,x86_64-softmmu",
                 "--without-system-fdt",
@@ -652,7 +653,9 @@ def RunSteps(api, repository, branch, revision, platform, prod):
         ),
     }
 
-    with api.context(env=variables, env_prefixes={"PATH": [pkg_dir.join("bin")]}):
+    with api.macos_sdk(), api.context(
+        env=variables, env_prefixes={"PATH": [pkg_dir.join("bin")]}
+    ):
         with api.step.nest("make"):
             build_make(api, cipd_dir, pkg_dir, host_platform, host_platform)
 
