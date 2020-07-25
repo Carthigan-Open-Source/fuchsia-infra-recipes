@@ -452,7 +452,9 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod):
         ],
     }[platform.split("-")[0]]
 
-    variables = {}
+    # NOTE: We don't want to pass --static to configure since we still link libc
+    # as a shared library, but we want everything else to use static linking.
+    variables = {"QEMU_PKG_CONFIG_FLAGS": "--static"}
     if platform.startswith("linux"):
         variables.update(
             {
@@ -469,34 +471,42 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod):
             "configure qemu",
             [
                 src_dir.join("configure"),
-                "--prefix=",
-                "--target-list=aarch64-softmmu,arm-softmmu,x86_64-softmmu",
-                "--without-system-fdt",
                 "--disable-attr",
-                "--disable-bluez",
+                "--disable-auth-pam",
+                "--disable-bochs",
                 "--disable-brlapi",
                 "--disable-bzip2",
                 "--disable-cap-ng",
+                "--disable-cloop",
                 "--disable-curl",
                 "--disable-debug-info",
                 "--disable-debug-tcg",
+                "--disable-dmg",
                 "--disable-docs",
                 "--disable-gcrypt",
                 "--disable-glusterfs",
                 "--disable-gnutls",
                 "--disable-guest-agent",
+                "--disable-iconv",
                 "--disable-libiscsi",
                 "--disable-libnfs",
+                "--disable-libpmem",
                 "--disable-libusb",
                 "--disable-libxml2",
                 "--disable-linux-aio",
                 "--disable-lzo",
                 "--disable-nettle",
                 "--disable-opengl",
+                "--disable-parallels",
+                "--disable-plugins",
+                "--disable-qcow1",
+                "--disable-qed",
                 "--disable-qom-cast-debug",
                 "--disable-rbd",
                 "--disable-rdma",
+                "--disable-sdl-image",
                 "--disable-seccomp",
+                "--disable-sheepdog",
                 "--disable-smartcard",
                 "--disable-snappy",
                 "--disable-spice",
@@ -505,6 +515,7 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod):
                 "--disable-tcmalloc",
                 "--disable-tpm",
                 "--disable-usb-redir",
+                "--disable-vdi",
                 "--disable-vhost-scsi",
                 "--disable-vhost-vsock",
                 "--disable-virtfs",
@@ -512,8 +523,13 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod):
                 "--disable-vnc-png",
                 "--disable-vnc-sasl",
                 "--disable-vte",
+                "--disable-vvfat",
                 "--disable-werror",
                 "--disable-xen",
+                "--enable-slirp=git", # Use slirp built from source, not system one
+                "--prefix=",
+                "--target-list=aarch64-softmmu,arm-softmmu,riscv64-softmmu,x86_64-softmmu",
+                "--without-system-fdt",
             ]
             + extra_options,
         )
