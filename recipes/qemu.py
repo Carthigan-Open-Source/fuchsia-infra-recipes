@@ -238,9 +238,7 @@ def build_pixman(api, cipd_dir, pkg_dir, platform, host):
             ],
         )
         api.step("build", ["make", "-j%d" % api.goma.jobs])
-        api.step(
-            "install", ["make", "install", "DESTDIR=%s" % pkg_dir]
-        )
+        api.step("install", ["make", "install", "DESTDIR=%s" % pkg_dir])
 
 
 def build_sdl(
@@ -619,24 +617,24 @@ def RunSteps(api, repository, branch, revision, platform, prod):
             )
 
             pkgs.add_package(
-                "fuchsia/third_party/source/ncurses", "version:6.1", "source/ncurses"
+                "fuchsia/third_party/source/ncurses", "version:6.2", "source/ncurses"
             )
             pkgs.add_package(
                 "fuchsia/third_party/source/gettext",
-                "version:0.19.8.1",
+                "version:0.20.2",
                 "source/gettext",
             )
             pkgs.add_package(
                 "fuchsia/third_party/source/glib", "version:2.58.2", "source/glib"
             )
             pkgs.add_package(
-                "fuchsia/third_party/source/libffi", "version:3.3-rc0", "source/libffi"
+                "fuchsia/third_party/source/libffi", "version:3.3", "source/libffi"
             )
             pkgs.add_package(
                 "fuchsia/third_party/source/pixman", "version:0.36.0", "source/pixman"
             )
             pkgs.add_package(
-                "fuchsia/third_party/source/sdl", "version:2.0.9", "source/sdl"
+                "fuchsia/third_party/source/sdl", "version:2.0.12", "source/sdl"
             )
             pkgs.add_package(
                 "fuchsia/third_party/source/zlib", "version:1.2.11", "source/zlib"
