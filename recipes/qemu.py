@@ -63,13 +63,14 @@ def platform_sysroot(api, cipd_dir, platform):
 def environment(api, cipd_dir, platform, host, cflags=(), cxxflags=(), ldflags=()):
     sysroot = ["--sysroot=%s" % platform_sysroot(api, cipd_dir, platform)]
     target = ["--target=%s" % PLATFORM_TO_TRIPLE[platform]] if platform != host else []
+    opt = ["-O3"]  # TODO(phosek): also enable ["-flto", "-fwhole-program-vtables"]
     variables = {
         "CC": cipd_dir.join("bin", "clang"),
         "CXX": cipd_dir.join("bin", "clang++"),
-        "CFLAGS": " ".join(sysroot + target + list(cflags)),
-        "CPPFLAGS": " ".join(sysroot + target + list(cflags)),
-        "CXXFLAGS": " ".join(sysroot + target + list(cxxflags)),
-        "LDFLAGS": " ".join(sysroot + target + list(ldflags)),
+        "CFLAGS": " ".join(sysroot + target + opt + list(cflags)),
+        "CPPFLAGS": " ".join(sysroot + target + opt + list(cflags)),
+        "CXXFLAGS": " ".join(sysroot + target + opt + list(cxxflags)),
+        "LDFLAGS": " ".join(sysroot + target + opt + list(ldflags)),
     }
     if platform.startswith("linux"):
         variables.update(
@@ -237,7 +238,9 @@ def build_pixman(api, cipd_dir, pkg_dir, platform, host):
             ],
         )
         api.step("build", ["make", "-j%d" % api.goma.jobs])
-        api.step("install", ["make", "install", "DESTDIR=%s" % pkg_dir])
+        api.step(
+            "install", ["make", "install", "DESTDIR=%s" % pkg_dir]
+        )
 
 
 def build_sdl(
@@ -421,6 +424,7 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod):
 
     sysroot = ["--sysroot=%s" % platform_sysroot(api, cipd_dir, platform)]
     target = ["--target=%s" % PLATFORM_TO_TRIPLE[platform]] if platform != host else []
+    opt = ["-O3"]  # TODO(phosek): also enable ["-flto", "-fwhole-program-vtables"]
 
     extra_options = {
         "linux": [
@@ -428,13 +432,15 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod):
             "--cxx=%s" % cipd_dir.join("bin", "clang++"),
             "--build=%s" % PLATFORM_TO_TRIPLE[host],
             "--host=%s" % target,
-            "--extra-cflags=%s" % " ".join(sysroot + target),
-            "--extra-cxxflags=%s" % " ".join(sysroot + target),
+            "--extra-cflags=%s" % " ".join(sysroot + opt + target),
+            "--extra-cxxflags=%s" % " ".join(sysroot + opt + target),
             # Suppress warning about the unused arguments because QEMU ignores
             # --disable-werror at configure time which triggers an error because
             # -static-libstdc++ is unused when linking C code.
             "--extra-ldflags=%s"
-            % " ".join(sysroot + target + ["-static-libstdc++ -Qunused-arguments"]),
+            % " ".join(
+                sysroot + target + opt + ["-static-libstdc++ -Qunused-arguments"]
+            ),
             "--disable-gtk",
             "--disable-x11",
             "--enable-sdl",

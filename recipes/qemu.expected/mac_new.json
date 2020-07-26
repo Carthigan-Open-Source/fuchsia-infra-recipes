@@ -353,12 +353,12 @@
     "cmd": [
       "[START_DIR]/cipd/source/make/configure",
       "--prefix=[START_DIR]/pkgconfig",
-      "CPPFLAGS=--sysroot=/some/xcode/path",
-      "CFLAGS=--sysroot=/some/xcode/path",
+      "CPPFLAGS=--sysroot=/some/xcode/path -O3",
+      "CFLAGS=--sysroot=/some/xcode/path -O3",
       "CC=[START_DIR]/cipd/bin/clang",
-      "CXXFLAGS=--sysroot=/some/xcode/path",
+      "CXXFLAGS=--sysroot=/some/xcode/path -O3",
       "CXX=[START_DIR]/cipd/bin/clang++",
-      "LDFLAGS=--sysroot=/some/xcode/path"
+      "LDFLAGS=--sysroot=/some/xcode/path -O3"
     ],
     "cwd": "[START_DIR]/make",
     "env": {
@@ -484,12 +484,12 @@
     "cmd": [
       "[START_DIR]/cipd/source/m4/configure",
       "--prefix=[START_DIR]/pkgconfig",
-      "CPPFLAGS=--sysroot=/some/xcode/path",
-      "CFLAGS=--sysroot=/some/xcode/path",
+      "CPPFLAGS=--sysroot=/some/xcode/path -O3",
+      "CFLAGS=--sysroot=/some/xcode/path -O3",
       "CC=[START_DIR]/cipd/bin/clang",
-      "CXXFLAGS=--sysroot=/some/xcode/path",
+      "CXXFLAGS=--sysroot=/some/xcode/path -O3",
       "CXX=[START_DIR]/cipd/bin/clang++",
-      "LDFLAGS=--sysroot=/some/xcode/path"
+      "LDFLAGS=--sysroot=/some/xcode/path -O3"
     ],
     "cwd": "[START_DIR]/m4",
     "env": {
@@ -615,12 +615,12 @@
     "cmd": [
       "[START_DIR]/cipd/source/autoconf/configure",
       "--prefix=[START_DIR]/pkgconfig",
-      "CPPFLAGS=--sysroot=/some/xcode/path",
-      "CFLAGS=--sysroot=/some/xcode/path",
+      "CPPFLAGS=--sysroot=/some/xcode/path -O3",
+      "CFLAGS=--sysroot=/some/xcode/path -O3",
       "CC=[START_DIR]/cipd/bin/clang",
-      "CXXFLAGS=--sysroot=/some/xcode/path",
+      "CXXFLAGS=--sysroot=/some/xcode/path -O3",
       "CXX=[START_DIR]/cipd/bin/clang++",
-      "LDFLAGS=--sysroot=/some/xcode/path"
+      "LDFLAGS=--sysroot=/some/xcode/path -O3"
     ],
     "cwd": "[START_DIR]/autoconf",
     "env": {
@@ -746,12 +746,12 @@
     "cmd": [
       "[START_DIR]/cipd/source/automake/configure",
       "--prefix=[START_DIR]/pkgconfig",
-      "CPPFLAGS=--sysroot=/some/xcode/path",
-      "CFLAGS=--sysroot=/some/xcode/path",
+      "CPPFLAGS=--sysroot=/some/xcode/path -O3",
+      "CFLAGS=--sysroot=/some/xcode/path -O3",
       "CC=[START_DIR]/cipd/bin/clang",
-      "CXXFLAGS=--sysroot=/some/xcode/path",
+      "CXXFLAGS=--sysroot=/some/xcode/path -O3",
       "CXX=[START_DIR]/cipd/bin/clang++",
-      "LDFLAGS=--sysroot=/some/xcode/path"
+      "LDFLAGS=--sysroot=/some/xcode/path -O3"
     ],
     "cwd": "[START_DIR]/automake",
     "env": {
@@ -877,12 +877,12 @@
     "cmd": [
       "[START_DIR]/cipd/source/libtool/configure",
       "--prefix=[START_DIR]/pkgconfig",
-      "CPPFLAGS=--sysroot=/some/xcode/path",
-      "CFLAGS=--sysroot=/some/xcode/path",
+      "CPPFLAGS=--sysroot=/some/xcode/path -O3",
+      "CFLAGS=--sysroot=/some/xcode/path -O3",
       "CC=[START_DIR]/cipd/bin/clang",
-      "CXXFLAGS=--sysroot=/some/xcode/path",
+      "CXXFLAGS=--sysroot=/some/xcode/path -O3",
       "CXX=[START_DIR]/cipd/bin/clang++",
-      "LDFLAGS=--sysroot=/some/xcode/path"
+      "LDFLAGS=--sysroot=/some/xcode/path -O3"
     ],
     "cwd": "[START_DIR]/libtool",
     "env": {
@@ -1011,12 +1011,12 @@
       "--with-internal-glib",
       "--disable-host-tool",
       "--disable-debug",
-      "CPPFLAGS=--sysroot=/some/xcode/path",
-      "CFLAGS=--sysroot=/some/xcode/path",
+      "CPPFLAGS=--sysroot=/some/xcode/path -O3",
+      "CFLAGS=--sysroot=/some/xcode/path -O3",
       "CC=[START_DIR]/cipd/bin/clang",
-      "CXXFLAGS=--sysroot=/some/xcode/path",
+      "CXXFLAGS=--sysroot=/some/xcode/path -O3",
       "CXX=[START_DIR]/cipd/bin/clang++",
-      "LDFLAGS=--sysroot=/some/xcode/path -framework CoreFoundation -framework CoreServices"
+      "LDFLAGS=--sysroot=/some/xcode/path -O3 -framework CoreFoundation -framework CoreServices"
     ],
     "cwd": "[START_DIR]/pkg-config",
     "env": {
@@ -1146,11 +1146,11 @@
     "cwd": "[START_DIR]/zlib",
     "env": {
       "CC": "[START_DIR]/cipd/bin/clang",
-      "CFLAGS": "--sysroot=/some/xcode/path -fPIC",
-      "CPPFLAGS": "--sysroot=/some/xcode/path -fPIC",
+      "CFLAGS": "--sysroot=/some/xcode/path -O3 -fPIC",
+      "CPPFLAGS": "--sysroot=/some/xcode/path -O3 -fPIC",
       "CXX": "[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS": "--sysroot=/some/xcode/path",
-      "LDFLAGS": "--sysroot=/some/xcode/path",
+      "CXXFLAGS": "--sysroot=/some/xcode/path -O3",
+      "LDFLAGS": "--sysroot=/some/xcode/path -O3",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
@@ -1174,11 +1174,11 @@
     "cwd": "[START_DIR]/zlib",
     "env": {
       "CC": "[START_DIR]/cipd/bin/clang",
-      "CFLAGS": "--sysroot=/some/xcode/path -fPIC",
-      "CPPFLAGS": "--sysroot=/some/xcode/path -fPIC",
+      "CFLAGS": "--sysroot=/some/xcode/path -O3 -fPIC",
+      "CPPFLAGS": "--sysroot=/some/xcode/path -O3 -fPIC",
       "CXX": "[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS": "--sysroot=/some/xcode/path",
-      "LDFLAGS": "--sysroot=/some/xcode/path",
+      "CXXFLAGS": "--sysroot=/some/xcode/path -O3",
+      "LDFLAGS": "--sysroot=/some/xcode/path -O3",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
@@ -1203,11 +1203,11 @@
     "cwd": "[START_DIR]/zlib",
     "env": {
       "CC": "[START_DIR]/cipd/bin/clang",
-      "CFLAGS": "--sysroot=/some/xcode/path -fPIC",
-      "CPPFLAGS": "--sysroot=/some/xcode/path -fPIC",
+      "CFLAGS": "--sysroot=/some/xcode/path -O3 -fPIC",
+      "CPPFLAGS": "--sysroot=/some/xcode/path -O3 -fPIC",
       "CXX": "[START_DIR]/cipd/bin/clang++",
-      "CXXFLAGS": "--sysroot=/some/xcode/path",
-      "LDFLAGS": "--sysroot=/some/xcode/path",
+      "CXXFLAGS": "--sysroot=/some/xcode/path -O3",
+      "LDFLAGS": "--sysroot=/some/xcode/path -O3",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
       "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
@@ -1292,12 +1292,12 @@
       "--enable-static",
       "--prefix=",
       "--with-pic",
-      "CPPFLAGS=--sysroot=/some/xcode/path",
-      "CFLAGS=--sysroot=/some/xcode/path",
+      "CPPFLAGS=--sysroot=/some/xcode/path -O3",
+      "CFLAGS=--sysroot=/some/xcode/path -O3",
       "CC=[START_DIR]/cipd/bin/clang",
-      "CXXFLAGS=--sysroot=/some/xcode/path",
+      "CXXFLAGS=--sysroot=/some/xcode/path -O3",
       "CXX=[START_DIR]/cipd/bin/clang++",
-      "LDFLAGS=--sysroot=/some/xcode/path"
+      "LDFLAGS=--sysroot=/some/xcode/path -O3"
     ],
     "cwd": "[START_DIR]/pixman",
     "env": {
@@ -1430,12 +1430,12 @@
       "--prefix=",
       "--target=x86_64-apple-darwin",
       "--with-pic",
-      "CPPFLAGS=--sysroot=/some/xcode/path",
-      "CFLAGS=--sysroot=/some/xcode/path",
+      "CPPFLAGS=--sysroot=/some/xcode/path -O3",
+      "CFLAGS=--sysroot=/some/xcode/path -O3",
       "CC=[START_DIR]/cipd/bin/clang",
-      "CXXFLAGS=--sysroot=/some/xcode/path",
+      "CXXFLAGS=--sysroot=/some/xcode/path -O3",
       "CXX=[START_DIR]/cipd/bin/clang++",
-      "LDFLAGS=--sysroot=/some/xcode/path"
+      "LDFLAGS=--sysroot=/some/xcode/path -O3"
     ],
     "cwd": "[START_DIR]/libffi",
     "env": {
@@ -1571,12 +1571,12 @@
       "--without-progs",
       "--without-cxx-binding",
       "--with-pic",
-      "CPPFLAGS=--sysroot=/some/xcode/path",
-      "CFLAGS=--sysroot=/some/xcode/path",
+      "CPPFLAGS=--sysroot=/some/xcode/path -O3",
+      "CFLAGS=--sysroot=/some/xcode/path -O3",
       "CC=[START_DIR]/cipd/bin/clang",
-      "CXXFLAGS=--sysroot=/some/xcode/path",
+      "CXXFLAGS=--sysroot=/some/xcode/path -O3",
       "CXX=[START_DIR]/cipd/bin/clang++",
-      "LDFLAGS=--sysroot=/some/xcode/path"
+      "LDFLAGS=--sysroot=/some/xcode/path -O3"
     ],
     "cwd": "[START_DIR]/ncurses",
     "env": {
@@ -1720,12 +1720,12 @@
       "--without-git",
       "--without-cvs",
       "--without-xz",
-      "CPPFLAGS=--sysroot=/some/xcode/path",
-      "CFLAGS=--sysroot=/some/xcode/path",
+      "CPPFLAGS=--sysroot=/some/xcode/path -O3",
+      "CFLAGS=--sysroot=/some/xcode/path -O3",
       "CC=[START_DIR]/cipd/bin/clang",
-      "CXXFLAGS=--sysroot=/some/xcode/path",
+      "CXXFLAGS=--sysroot=/some/xcode/path -O3",
       "CXX=[START_DIR]/cipd/bin/clang++",
-      "LDFLAGS=--sysroot=/some/xcode/path"
+      "LDFLAGS=--sysroot=/some/xcode/path -O3"
     ],
     "cwd": "[START_DIR]/gettext",
     "env": {
@@ -1883,12 +1883,12 @@
       "--prefix=",
       "--with-pic",
       "--with-pcre=internal",
-      "CPPFLAGS=--sysroot=/some/xcode/path -I[START_DIR]/pkgconfig/include",
-      "CFLAGS=--sysroot=/some/xcode/path -I[START_DIR]/pkgconfig/include",
+      "CPPFLAGS=--sysroot=/some/xcode/path -O3 -I[START_DIR]/pkgconfig/include",
+      "CFLAGS=--sysroot=/some/xcode/path -O3 -I[START_DIR]/pkgconfig/include",
       "CC=[START_DIR]/cipd/bin/clang",
-      "CXXFLAGS=--sysroot=/some/xcode/path -I[START_DIR]/pkgconfig/include",
+      "CXXFLAGS=--sysroot=/some/xcode/path -O3 -I[START_DIR]/pkgconfig/include",
       "CXX=[START_DIR]/cipd/bin/clang++",
-      "LDFLAGS=--sysroot=/some/xcode/path -L[START_DIR]/pkgconfig/lib"
+      "LDFLAGS=--sysroot=/some/xcode/path -O3 -L[START_DIR]/pkgconfig/lib"
     ],
     "cwd": "[START_DIR]/glib",
     "env": {
