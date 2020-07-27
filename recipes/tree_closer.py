@@ -318,7 +318,7 @@ def _can_close_tree(api, tree_hostname, grace_period):
     step.presentation.step_text = status["general_state"]
     step.presentation.links[tree_hostname] = "https://%s" % tree_hostname
     # No need to close the tree if it's already closed.
-    if status["general_state"] != "open":
+    if status["general_state"] not in ("open", "throttled"):
         return False
     open_date = datetime.datetime.strptime(status["date"], TREE_STATUS_DATE_FORMAT)
     open_duration = api.time.utcnow() - open_date
@@ -574,7 +574,10 @@ def GenTests(api):
 
     # Builders with no builds shouldn't affect the tree status.
     yield test(
-        name="no_history",
+        name="throttled__no_history",
+        # If the tree is "throttled" then it's open, so the closer should still
+        # check the console for failures.
+        tree_status="throttled",
         builder_history={"core.arm64-asan": []},
         should_close_tree=False,
     )
