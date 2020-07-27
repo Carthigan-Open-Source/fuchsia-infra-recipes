@@ -12,13 +12,10 @@ from RECIPE_MODULES.fuchsia.swarming_retry import api as swarming_retry_api
 from RECIPE_MODULES.fuchsia.testing_requests import api as testing_requests_api
 from RECIPE_MODULES.fuchsia.utils import nice_duration, pluralize
 
-# List of available targets.
-TARGETS = ["x64", "arm64"]
-
-# Name of BigQuery project and table for uploading artifacts.
-BIGQUERY_PROJECT = "fuchsia-infra"
-BIGQUERY_ARTIFACTS_DATASET = "artifacts"
+# Name of the file produced by a testing task that contains results and outputs
+# of the tests that were run.
 TEST_SUMMARY_JSON = "summary.json"
+
 # What to name the file that contains the swarming task output.
 TEST_TASK_OUTPUT_FILE = "infra_and_test_std_and_klog.txt"
 
