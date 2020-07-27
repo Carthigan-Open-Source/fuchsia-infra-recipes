@@ -621,7 +621,7 @@ def RunSteps(api, repository, branch, revision, platform, prod):
             )
             pkgs.add_package(
                 "fuchsia/third_party/source/gettext",
-                "version:0.20.2",
+                "version:0.19.8.1",
                 "source/gettext",
             )
             pkgs.add_package(
