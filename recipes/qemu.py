@@ -617,7 +617,7 @@ def RunSteps(api, repository, branch, revision, platform, prod):
             )
 
             pkgs.add_package(
-                "fuchsia/third_party/source/ncurses", "version:6.2", "source/ncurses"
+                "fuchsia/third_party/source/ncurses", "version:6.1", "source/ncurses"
             )
             pkgs.add_package(
                 "fuchsia/third_party/source/gettext",
