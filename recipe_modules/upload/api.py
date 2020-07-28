@@ -124,7 +124,9 @@ class UploadApi(recipe_api.RecipeApi):
         with self.m.step.nest("upload %s" % basename):
             self.m.catapult.upload(input_file=filepath, timeout="60s")
 
-    def test_results_to_resultdb(self, resultdb_bin_path, summary_filepaths):
+    def test_results_to_resultdb(
+        self, resultdb_bin_path, summary_filepaths, outputs_dir
+    ):
         """Upload summary.json file contents to ResultDB.
 
         Requires ResultDB enabled builders.
@@ -132,9 +134,13 @@ class UploadApi(recipe_api.RecipeApi):
         Args:
             resultdb_bin_path: Absolute path to resultdb tool in isolate archive.
             summary_filepaths: Array containing summary.json file paths.
+            outputs_dir: Path to directory that contains test output.
+                This value will be joined with "output_file" field in summary.json
         """
         if self.m.resultdb.enabled and resultdb_bin_path and summary_filepaths:
             cmd = [resultdb_bin_path]
+            if outputs_dir:
+                cmd.append("--output=%s" % outputs_dir)
             for summary in summary_filepaths:
                 cmd.append("--summary=%s" % summary)
             self.m.step(

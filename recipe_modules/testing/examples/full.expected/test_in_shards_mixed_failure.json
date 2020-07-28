@@ -4637,6 +4637,7 @@
       "builder=builder",
       "--",
       "[START_DIR]/out/default/linux_x64/resultdb",
+      "--output=[CLEANUP]/test_results/610",
       "--summary=[CLEANUP]/swarming_tmp_5/610/summary.json"
     ],
     "name": "upload fuchsia-0000 test results.resultdb",
@@ -4813,6 +4814,7 @@
       "builder=builder",
       "--",
       "[START_DIR]/out/default/linux_x64/resultdb",
+      "--output=[CLEANUP]/test_results/711",
       "--summary=[CLEANUP]/swarming_tmp_5/711/summary.json"
     ],
     "name": "upload fuchsia-0001 test results.resultdb",
@@ -5054,6 +5056,7 @@
       "builder=builder",
       "--",
       "[START_DIR]/out/default/linux_x64/resultdb",
+      "--output=[CLEANUP]/test_results/911",
       "--summary=[CLEANUP]/swarming_tmp_5/911/summary.json"
     ],
     "name": "upload fuchsia-0003 test results.resultdb",

@@ -2069,6 +2069,7 @@
       "builder=builder",
       "--",
       "[START_DIR]/out/default/linux_x64/resultdb",
+      "--output=[CLEANUP]/test_results/611",
       "--summary=[CLEANUP]/swarming_tmp_2/611/summary.json"
     ],
     "name": "upload fuchsia-0000 test results.resultdb",

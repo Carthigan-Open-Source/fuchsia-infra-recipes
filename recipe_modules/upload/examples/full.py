@@ -60,6 +60,7 @@ def RunSteps(api, upload_to_catapult, parent_build_id):
     )
     api.upload.test_results_to_resultdb(
         resultdb_bin_path="resultdb",
+        outputs_dir=api.path["cleanup"],
         summary_filepaths=["summary1.json", "summary2.json"],
     )
 

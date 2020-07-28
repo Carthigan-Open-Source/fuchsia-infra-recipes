@@ -877,6 +877,7 @@
       "builder=builder",
       "--",
       "[CLEANUP]/test-orchestration-inputs_tmp_2/resultdb",
+      "--output=[CLEANUP]/test_results/610",
       "--summary=[CLEANUP]/swarming_tmp_3/610/summary.json"
     ],
     "name": "upload test results.upload QEMU test results.resultdb",

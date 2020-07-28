@@ -2033,6 +2033,7 @@
       "builder=builder",
       "--",
       "[START_DIR]/out/default/linux_x64/resultdb",
+      "--output=[CLEANUP]/test_results/0",
       "--summary=[CLEANUP]/swarming_tmp_2/0/summary.json"
     ],
     "name": "upload Linux test results.resultdb",

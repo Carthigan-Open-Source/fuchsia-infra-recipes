@@ -176,6 +176,7 @@ class FuchsiaTestResults(object):
                 )
                 self._api.upload.test_results_to_resultdb(
                     resultdb_bin_path=orchestration_inputs.resultdb,
+                    outputs_dir=self.results_dir,
                     summary_filepaths=[summary_path],
                 )
             bugreport_zip = self.results_dir.join(testing_requests_api.BUGREPORT_NAME)

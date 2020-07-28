@@ -1478,6 +1478,7 @@
       "builder=builder",
       "--",
       "[CLEANUP]/test-orchestration-inputs_tmp_2/resultdb",
+      "--output=[CLEANUP]/test_results/501",
       "--summary=[CLEANUP]/swarming_tmp_3/501/summary.json"
     ],
     "name": "upload test results.upload affected:Shard1 test results (2).resultdb",

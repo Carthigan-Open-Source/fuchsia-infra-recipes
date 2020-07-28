@@ -270,6 +270,7 @@
       "builder=builder",
       "--",
       "resultdb",
+      "--output=[CLEANUP]",
       "--summary=summary1.json",
       "--summary=summary2.json"
     ],

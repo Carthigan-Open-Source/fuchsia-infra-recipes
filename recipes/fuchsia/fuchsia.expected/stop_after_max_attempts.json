@@ -1696,6 +1696,7 @@
       "builder=builder",
       "--",
       "[CLEANUP]/test-orchestration-inputs_tmp_2/resultdb",
+      "--output=[CLEANUP]/test_results/600",
       "--summary=[CLEANUP]/swarming_tmp_3/600/summary.json"
     ],
     "name": "upload test results.upload Shard2 test results.resultdb",

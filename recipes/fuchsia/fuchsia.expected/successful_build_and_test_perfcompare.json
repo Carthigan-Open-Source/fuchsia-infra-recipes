@@ -1355,6 +1355,7 @@
       "builder=builder",
       "--",
       "[CLEANUP]/test-orchestration-inputs_tmp_2/resultdb",
+      "--output=[CLEANUP]/test_results/9900100",
       "--summary=[CLEANUP]/swarming_tmp_4/9900100/summary.json"
     ],
     "name": "upload test results.upload QEMU test results.resultdb",
@@ -1534,6 +1535,7 @@
       "builder=builder",
       "--",
       "[CLEANUP]/test-orchestration-inputs_tmp_2/resultdb",
+      "--output=[CLEANUP]/test_results/9900101",
       "--summary=[CLEANUP]/swarming_tmp_4/9900101/summary.json"
     ],
     "name": "upload test results.upload QEMU test results (2).resultdb",
@@ -2295,6 +2297,7 @@
       "builder=builder",
       "--",
       "[CLEANUP]/test-orchestration-inputs_tmp_3/resultdb",
+      "--output=[CLEANUP]/test_results/9900200",
       "--summary=[CLEANUP]/swarming_tmp_7/9900200/summary.json"
     ],
     "name": "test without CL.upload test results.upload QEMU test results.resultdb",
@@ -2419,6 +2422,7 @@
       "builder=builder",
       "--",
       "[CLEANUP]/test-orchestration-inputs_tmp_3/resultdb",
+      "--output=[CLEANUP]/test_results/9900201",
       "--summary=[CLEANUP]/swarming_tmp_7/9900201/summary.json"
     ],
     "name": "test without CL.upload test results.upload QEMU test results (2).resultdb",
