@@ -113,6 +113,8 @@ class _FuchsiaBuildResults(object):
     _generated_sources = attr.ib(init=False, default=None)
     affected_tests_file = attr.ib(init=False, default=None)
     ninja_dry_run_file = attr.ib(init=False, default=None)
+    fuchsia_targets = attr.ib(default=[])
+    zircon_targets = attr.ib(default=[])
 
     def __attrs_post_init__(self):
         self.authorized_key = self.checkout.root_dir.join(CHECKOUT_AUTHORIZED_KEY)
@@ -1245,6 +1247,8 @@ NoBuild
         if build_canonical_zircon_targets:
             zircon_targets.extend(gn_results.canonical_zircon_ninja_targets)
 
+        built_zircon_targets = []
+        built_fuchsia_targets = []
         with self.m.macos_sdk(), self.m.step.nest("ninja"):
             with self._toolchain_context():
                 jobs = self._toolchain_context.ninja_jobs
@@ -1258,6 +1262,7 @@ NoBuild
                         gcs_bucket,
                         enforce_ninja_converges,
                     )
+                    built_zircon_targets = zircon_targets
                 if build_fuchsia:
                     self._run_ninja(
                         "fuchsia",
@@ -1268,6 +1273,8 @@ NoBuild
                         gcs_bucket,
                         enforce_ninja_converges,
                     )
+                    built_fuchsia_targets = targets
+        return built_zircon_targets, built_fuchsia_targets
 
     def _with_options(
         self,
@@ -1355,7 +1362,7 @@ NoBuild
             if archive["name"] in archives_to_build
         }
 
-        self.ninja(
+        zircon_targets, fuchsia_targets = self.ninja(
             gn_results=gn_results,
             gcs_bucket=gcs_bucket,
             targets=ninja_targets,
@@ -1381,6 +1388,8 @@ NoBuild
             gn_results=gn_results,
             images=images,
             archives=archives,
+            fuchsia_targets=fuchsia_targets,
+            zircon_targets=zircon_targets,
         )
 
     def _upload_build_results(
