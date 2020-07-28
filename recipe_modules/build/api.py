@@ -1096,6 +1096,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         changed_files = checkout.changed_files(bb_input)
         if changed_files is None:
             return True
+
         # Rebase paths to be relative to the checkout root, and prefix with "//"
         # to indicate source-relative paths.
         changed_files = [
@@ -1108,36 +1109,69 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         with self.m.step.nest("affected targets"):
             self.ninja(gn_results, targets=(target_name,), build_zircon=False)
 
-            result = self.m.step(
-                "find affected targets",
-                [
-                    affected_targets_path,
-                    "--build-directory",
-                    fuchsia_build_dir,
-                    "--source-directory",
-                    checkout.root_dir,
-                    "--gn-path",
-                    self._prebuilt_path(checkout.root_dir, "third_party", "gn").join(
-                        "gn"
-                    ),
-                ]
-                + changed_files,
-                stdout=self.m.raw_io.output(),
-                step_test_data=lambda: self.m.raw_io.test_api.stream_output(
-                    """Analyzing...
+            result = self.run_affected_targets(
+                "zircon",
+                affected_targets_path,
+                checkout,
+                gn_results.zircon_build_dir,
+                checkout.root_dir.join("zircon"),
+                changed_files,
+            )
+            result.presentation.logs["affected_targets_zircon"] = result.stdout
+            build_zircon = result.stdout.strip().split("\n")[-1]
+            result.presentation.properties["affected_targets_zircon"] = build_zircon
+
+            result = self.run_affected_targets(
+                "fuchsia",
+                affected_targets_path,
+                checkout,
+                fuchsia_build_dir,
+                checkout.root_dir,
+                changed_files,
+            )
+            result.presentation.logs["affected_targets"] = result.stdout
+            build_fuchsia = result.stdout.strip().split("\n")[-1]
+            result.presentation.properties["affected_targets"] = build_fuchsia
+
+            return build_zircon != "NoBuild" and build_fuchsia != "NoBuild"
+
+    def run_affected_targets(
+        self,
+        step_name,
+        affected_targets_path,
+        checkout,
+        build_dir,
+        source_dir,
+        changed_files,
+    ):
+        """Runs the affected_targets tool against the provided build.
+
+        Returns the result of running the affected_targets tool with the provided
+        changed_files against the specified build directory.
+        """
+        return self.m.step(
+            step_name,
+            [
+                affected_targets_path,
+                "--build-directory",
+                build_dir,
+                "--source-directory",
+                source_dir,
+                "--gn-path",
+                self._prebuilt_path(checkout.root_dir, "third_party", "gn").join("gn"),
+            ]
+            + changed_files,
+            stdout=self.m.raw_io.output(),
+            step_test_data=lambda: self.m.raw_io.test_api.stream_output(
+                """Analyzing...
 Build Directory: "out/default"
 GN Path: "prebuilt/third_party/gn/linux-x64/gn"
 Changed Files: ["//src/modular/bin/sessionmgr/sessionmgr_impl.h"]
 NoBuild
 """
-                ),
-                ok_ret="all",
-            )
-
-            result.presentation.logs["affected_targets"] = result.stdout
-            last_line = result.stdout.strip().split("\n")[-1]
-            result.presentation.properties["affected_targets"] = last_line
-            return last_line != "NoBuild"
+            ),
+            ok_ret="all",
+        )
 
     def ninja(
         self,

@@ -2051,6 +2051,30 @@
     "cmd": [
       "[START_DIR]/fuchsia/out/not-default/linux_x64/affected_targets",
       "--build-directory",
+      "[START_DIR]/fuchsia/out/default.zircon",
+      "--source-directory",
+      "[START_DIR]/fuchsia/zircon",
+      "--gn-path",
+      "[START_DIR]/fuchsia/prebuilt/third_party/gn/linux-x64/gn",
+      "//fuchsia/foo.cc",
+      "//fuchsia/bar.cc"
+    ],
+    "name": "build.affected targets.zircon",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@affected_targets_zircon@Analyzing...@@@",
+      "@@@STEP_LOG_LINE@affected_targets_zircon@Build Directory: \"out/default\"@@@",
+      "@@@STEP_LOG_LINE@affected_targets_zircon@GN Path: \"prebuilt/third_party/gn/linux-x64/gn\"@@@",
+      "@@@STEP_LOG_LINE@affected_targets_zircon@Changed Files: [\"//src/modular/bin/sessionmgr/sessionmgr_impl.h\"]@@@",
+      "@@@STEP_LOG_LINE@affected_targets_zircon@NoBuild@@@",
+      "@@@STEP_LOG_END@affected_targets_zircon@@@",
+      "@@@SET_BUILD_PROPERTY@affected_targets_zircon@\"NoBuild\"@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/affected_targets",
+      "--build-directory",
       "[START_DIR]/fuchsia/out/not-default",
       "--source-directory",
       "[START_DIR]/fuchsia",
@@ -2059,7 +2083,7 @@
       "//fuchsia/foo.cc",
       "//fuchsia/bar.cc"
     ],
-    "name": "build.affected targets.find affected targets",
+    "name": "build.affected targets.fuchsia",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@affected_targets@Analyzing...@@@",
