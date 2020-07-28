@@ -25,7 +25,16 @@ def main():
     )
     parser.add_argument("--ninja", required=True, help="Path to the Ninja executable")
     parser.add_argument(
-        "--out-dir", required=True, help="Path to the Fuchsia build directory"
+        "--zircon_targets", required=False, nargs="*", help="Ninja targets for Zircon"
+    )
+    parser.add_argument(
+        "--fuchsia_targets", required=False, nargs="*", help="Ninja targets for Fuchsia"
+    )
+    parser.add_argument(
+        "--zircon-out-dir", required=True, help="Path to the Zircon out directory"
+    )
+    parser.add_argument(
+        "--fuchsia-out-dir", required=True, help="Path to the Fuchsia out directory"
     )
     parser.add_argument(
         "--ninja-out", required=False, help="Path to write Ninja output to"
@@ -50,29 +59,24 @@ def main():
         if os.path.exists(changed) and not changed.endswith("BUILD.gn"):
             os.utime(changed, None)
 
-    # Find all stale stamps
-    ninja_output = []
-    for buildtype in (".zircon", ""):
-        ninja_output += (
-            subprocess.check_output(
-                [
-                    args.ninja,
-                    "-C",
-                    args.out_dir + buildtype,
-                    "-d",
-                    "explain",
-                    "-n",
-                    "-v",
-                ],
-                stderr=subprocess.STDOUT,
-            )
-            .decode("UTF-8")
-            .splitlines()
-        )
-    stale_stamps = [line.partition("] ")[2] for line in ninja_output]
+    # Build Zircon
+    ninja_output = subprocess.check_output(
+        [args.ninja, "-C", args.zircon_out_dir, "-d", "explain", "-n", "-v",]
+        + args.zircon_targets,
+        stderr=subprocess.STDOUT,
+    ).decode("UTF-8")
+    # Build Fuchsia
+    ninja_output += subprocess.check_output(
+        [args.ninja, "-C", args.fuchsia_out_dir, "-d", "explain", "-n", "-v",]
+        + args.fuchsia_targets,
+        stderr=subprocess.STDOUT,
+    ).decode("UTF-8")
     if args.ninja_out:
         with open(args.ninja_out, "wt") as outfile:
-            outfile.write("\n".join(ninja_output))
+            outfile.write(ninja_output)
+
+    # Find all stale stamps
+    stale_stamps = [line.partition("] ")[2] for line in ninja_output.splitlines()]
 
     # Check stale stamps against test names
     affected_tests = set()

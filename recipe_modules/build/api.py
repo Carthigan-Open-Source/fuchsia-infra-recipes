@@ -223,7 +223,15 @@ class _FuchsiaBuildResults(object):
                 self.gn_results.test_manifest_filename,
                 "--ninja",
                 self.tool("ninja"),
-                "--out-dir",
+                "--zircon_targets",
+            ]
+            + sorted(self.zircon_targets)
+            + ["--fuchsia_targets",]
+            + sorted(self.fuchsia_targets)
+            + [
+                "--zircon-out-dir",
+                self.zircon_build_dir,
+                "--fuchsia-out-dir",
                 self.fuchsia_build_dir,
                 "--ninja-out",
                 self.ninja_dry_run_file,
