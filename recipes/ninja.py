@@ -91,7 +91,12 @@ def RunSteps(api):
 
         if api.platform.is_linux:
             options.extend(
-                ["-DCMAKE_SYSROOT=%s" % cipd_dir.join("sysroot"),]
+                [
+                    "-DCMAKE_SYSROOT=%s" % cipd_dir.join("sysroot"),
+                    # TODO(phosek): see https://github.com/ninja-build/ninja/issues/1821
+                    "-DCMAKE_C_FLAGS=-DUSE_PPOLL",
+                    "-DCMAKE_CXX_FLAGS=-DUSE_PPOLL",
+                ]
             )
         elif api.platform.is_mac:
             options.extend(
