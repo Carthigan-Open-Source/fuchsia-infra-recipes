@@ -102,10 +102,23 @@ PROPERTIES = {
         ),
         default=5,
     ),
+    # TODO(ihuh): Remove once experiment is done.
+    "no_retry_test_failure": Property(
+        kind=bool,
+        help="If true, don't retry shards on test failures except for tefmocheck failures.",
+        default=False,
+    ),
 }
 
 
-def RunSteps(api, child_build_id, spec_remote, perfcompare, boots_per_revision):
+def RunSteps(
+    api,
+    child_build_id,
+    spec_remote,
+    perfcompare,
+    boots_per_revision,
+    no_retry_test_failure,
+):
     # At some stage BuildBucket stores properties as google.protobuf.Value,
     # which converts all numbers (including ints) to floats, which is
     # lossy, so we have to use a string properties and convert to int
@@ -157,12 +170,16 @@ def RunSteps(api, child_build_id, spec_remote, perfcompare, boots_per_revision):
     if spec.build.run_tests:
         runs_per_shard = boots_per_revision if perfcompare else 1
         results_with_cl = run_test_steps(
-            api, orchestration_inputs, spec, runs_per_shard
+            api, orchestration_inputs, spec, runs_per_shard, no_retry_test_failure
         )
         if perfcompare:
             with api.step.nest("test without CL"):
                 results_without_cl = run_test_steps(
-                    api, orchestration_inputs_without_cl, spec, runs_per_shard
+                    api,
+                    orchestration_inputs_without_cl,
+                    spec,
+                    runs_per_shard,
+                    no_retry_test_failure,
                 )
         else:
             results_without_cl = None
@@ -227,7 +244,9 @@ def run_build_steps(api, presentation, child_build_id, spec_revision, orchestrat
     return output_build
 
 
-def run_test_steps(api, orchestration_inputs, spec, runs_per_shard):
+def run_test_steps(
+    api, orchestration_inputs, spec, runs_per_shard, no_retry_test_failure
+):
     tryjob = api.buildbucket_util.is_tryjob
 
     testing_tasks = api.testing.run_test_tasks(
@@ -236,6 +255,7 @@ def run_test_steps(api, orchestration_inputs, spec, runs_per_shard):
         max_attempts=spec.test.max_attempts,
         rerun_budget_secs=spec.test.rerun_budget_secs,
         runs_per_shard=runs_per_shard,
+        no_retry_test_failure=no_retry_test_failure,
     )
 
     all_results = []

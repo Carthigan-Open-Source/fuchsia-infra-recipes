@@ -164,6 +164,7 @@ def RunSteps(
         orchestration_inputs=orchestration_inputs,
         max_attempts=spec.test.max_attempts,
         rerun_budget_secs=spec.test.rerun_budget_secs,
+        no_retry_test_failure=True,
     )
 
     # Upload test results
@@ -327,13 +328,24 @@ def GenTests(api):
                 ],
             ),
             api.testing.test_step_data(
-                shard_name="fuchsia-0001", legacy_qemu=False, failure=True, iteration=0
+                shard_name="fuchsia-0001",
+                legacy_qemu=False,
+                failure=True,
+                tefmocheck_failure=True,
+                iteration=0,
             ),
             api.testing.test_step_data(
-                shard_name="fuchsia-0001", failure=True, iteration=1
+                shard_name="fuchsia-0001",
+                failure=True,
+                tefmocheck_failure=True,
+                iteration=1,
             ),
             api.testing.test_step_data(
-                shard_name="fuchsia-0003", legacy_qemu=False, failure=True, iteration=0
+                shard_name="fuchsia-0003",
+                legacy_qemu=False,
+                failure=True,
+                tefmocheck_failure=True,
+                iteration=0,
             ),
             api.testing.test_step_data(
                 shard_name="fuchsia-0003", legacy_qemu=False, iteration=1
@@ -556,16 +568,14 @@ def GenTests(api):
                 iteration=0,
                 collect_iteration=-1,
             ),
-            # affected:fuchsia-0000 and fuchsia-0001 fail.
+            # fuchsia-0001 fails with a task failure.
             api.testing.task_retry_step_data(
                 [
                     api.swarming.task_result(
-                        id="610",
-                        name="affected:fuchsia-0000",
+                        id="710",
+                        name="fuchsia-0001",
                         outputs=test_task_outputs,
-                    ),
-                    api.swarming.task_result(
-                        id="710", name="fuchsia-0001", outputs=test_task_outputs,
+                        failure=True,
                     ),
                 ],
                 iteration=-1,
@@ -574,11 +584,6 @@ def GenTests(api):
             # relaunch failed tasks.
             api.testing.task_retry_step_data(
                 [
-                    api.swarming.task_result(
-                        id="611",
-                        name="affected:fuchsia-0000",
-                        outputs=test_task_outputs,
-                    ),
                     api.swarming.task_result(
                         id="711", name="fuchsia-0001", outputs=test_task_outputs,
                     ),
@@ -590,7 +595,7 @@ def GenTests(api):
             api.testing.task_retry_step_data(
                 [
                     api.swarming.task_result(
-                        id="611",
+                        id="610",
                         name="affected:fuchsia-0000",
                         outputs=test_task_outputs,
                     ),
@@ -601,9 +606,11 @@ def GenTests(api):
                 iteration=-1,
                 collect_iteration=1,
             ),
-            # affected:fuchsia-0002 passes. We stop launching and collecting
-            # since all affected tasks have completed and one failed after the
-            # max attempts.
+            # affected:fuchsia-0000 failed with a non-tefmocheck failure, so we
+            # don't relaunch.
+            # affected:fuchsia-0002 passes. We stop collecting since all
+            # affected tasks have completed and one failed after the max
+            # attempts.
             api.testing.task_retry_step_data(
                 [
                     api.swarming.task_result(
@@ -616,13 +623,7 @@ def GenTests(api):
                 collect_iteration=2,
             ),
             api.testing.test_step_data(
-                shard_name="affected:fuchsia-0000", failure=True, iteration=0,
-            ),
-            api.testing.test_step_data(
                 shard_name="affected:fuchsia-0000", failure=True, iteration=1
-            ),
-            api.testing.test_step_data(
-                shard_name="fuchsia-0001", failure=True, iteration=0
             ),
             api.testing.test_step_data(shard_name="affected:fuchsia-0002", iteration=2),
             api.testing.test_step_data(shard_name="fuchsia-0003", iteration=1),

@@ -93,7 +93,6 @@ class TaskTracker(object):
         self._task = task
         self._launch_deadline_time = launch_deadline_time
         self._current_time = 0
-        self._max_attempts = task.max_attempts
         self._attempts = []
         self._in_progress_attempts = []
         self._successes_required = run_count
@@ -130,7 +129,7 @@ class TaskTracker(object):
         # "max attempts per successful run needed", so that the same
         # max_attempts value can be used for both perfcompare and regular
         # builders.
-        attempts_allowed = self._max_attempts * self._successes_required
+        attempts_allowed = self._task.max_attempts * self._successes_required
         remaining_needed = self._successes_required - self._successes_got
         remaining_allowed = attempts_allowed - len(self._attempts)
         if remaining_needed > remaining_allowed:
