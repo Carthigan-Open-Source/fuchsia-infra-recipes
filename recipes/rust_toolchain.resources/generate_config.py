@@ -9,8 +9,8 @@ import argparse
 import platform
 import sys
 
-EXTRA_TOOLS = ["cargo", "rls", "rustfmt", "cargo-fmt", "clippy", "miri"]
-DEFAULT_TOOLS = ["cargo", "rls", "rustfmt", "cargo-fmt", "clippy", "src"]
+EXTRA_TOOLS = ["cargo", "rls", "rustfmt", "cargo-fmt", "miri"]
+DEFAULT_TOOLS = ["cargo", "clippy", "src"]
 
 FUCHSIA_TRIPLE_TO_ARCH = {
     "x86_64-fuchsia": "x64",
