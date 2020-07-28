@@ -60,6 +60,7 @@ outputting the final runtimes.json spec. Refinement means adding possible
 
 import argparse
 import collections
+import glob
 import json
 import jsonschema
 import os
@@ -88,6 +89,7 @@ SCHEMA = {
             },
             "cflags": {"type": "array", "items": {"type": "string"}},
             "ldflags": {"type": "array", "items": {"type": "string"}},
+            "rustflags": {"type": "array", "items": {"type": "string"}},
         },
     },
 }
@@ -108,19 +110,47 @@ def read_build_id(readelf, filename):
     return match.group(1)
 
 
-def refine_entry(dirname, build_id_repo, readelf, dump_syms, entry):
-    def full_filename(filename):
+def strip_and_populate_build_id(build_id_path, runtime, debug_file, objcopy):
+    # If objcopy was supplied, assume the library still needs to be
+    # stripped and build-id entries need to be created.
+    assert not os.path.exists(
+        build_id_path
+    ), "Stripping was requested, but the build-id repo is already populated"
+    os.makedirs(os.path.dirname(build_id_path))
+    subprocess.check_call([objcopy, "--strip-all", runtime, build_id_path])
+    os.rename(runtime, debug_file)
+    os.link(build_id_path, runtime)
+
+
+def finalize_entry(dirname, build_id_repo, readelf, dump_syms, objcopy, entry):
+    pattern = entry["dist"]
+    filenames = glob.glob(os.path.join(dirname, pattern))
+    if len(filenames) != 1:
+        raise ValueError(
+            "Expected the pattern '%s' to match exactly one file, but got these matches: %r"
+            % (pattern, filenames)
+        )
+    filename = os.path.relpath(filenames[0], dirname)
+
+    def full_path(filename):
         return os.path.realpath(os.path.join(dirname, filename))
 
-    build_id = read_build_id(readelf, full_filename(entry["dist"]))
+    build_id = read_build_id(readelf, full_path(filename))
     build_id_path = build_id_repo + "/%s/%s" % (build_id[0:2], build_id[2:])
     debug_file = build_id_path + ".debug"
     entry["debug"] = build_id_path + ".debug"
-    if dump_syms is not None:
+    if objcopy:
+        strip_and_populate_build_id(
+            full_path(build_id_path),
+            full_path(filename),
+            full_path(debug_file),
+            objcopy,
+        )
+    if dump_syms:
         breakpad_file = build_id_path + ".sym"
-        with open(full_filename(breakpad_file), "w") as f:
+        with open(full_path(breakpad_file), "w") as f:
             subprocess.check_call(
-                [dump_syms] + DUMP_SYMS_SWITCHES + [full_filename(debug_file)], stdout=f
+                [dump_syms] + DUMP_SYMS_SWITCHES + [full_path(debug_file)], stdout=f
             )
         entry["breakpad"] = breakpad_file
     return entry
@@ -134,16 +164,25 @@ def main():
         default=".build-id",
         help="build-id repo path, relative to runtime.json directory",
     )
-    parser.add_argument("--dump_syms", help="path to Breakpad dump_syms utility")
     parser.add_argument("--readelf", required=True, help="path to readelf utility")
+    parser.add_argument(
+        "--objcopy",
+        help="path to llvm-objcopy, used for stripping and populating .build-id",
+    )
+    parser.add_argument("--dump_syms", help="path to Breakpad dump_syms utility")
     args = parser.parse_args()
 
     runtimes = json.load(sys.stdin)
     jsonschema.validate(runtimes, schema=SCHEMA)
     for configuration in runtimes:
         for runtime in configuration["runtime"]:
-            runtime = refine_entry(
-                args.dir, args.build_id_repo, args.readelf, args.dump_syms, runtime
+            runtime = finalize_entry(
+                args.dir,
+                args.build_id_repo,
+                args.readelf,
+                args.dump_syms,
+                args.objcopy,
+                runtime,
             )
 
     json.dump(runtimes, sys.stdout, indent=2, sort_keys=True)

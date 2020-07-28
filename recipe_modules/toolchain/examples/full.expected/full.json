@@ -30,7 +30,9 @@
       "--readelf",
       "[START_DIR]/cipd/bin/llvm-readelf",
       "--dump_syms",
-      "[START_DIR]/cipd/breakpad/dump_syms/dump_syms"
+      "[START_DIR]/cipd/breakpad/dump_syms/dump_syms",
+      "--objcopy",
+      "[START_DIR]/cipd/bin/llvm-objcopy"
     ],
     "name": "generate runtime.json",
     "stdin": "[{\"runtime\": [{\"dist\": \"flang/lib/x86_64-unknown-fuchsia/libflang_rt.so\", \"soname\": \"libflang_rt.so\"}], \"target\": [\"x86_64-unknown-fuchsia\", \"x86_64-fuchsia\"]}, {\"runtime\": [{\"dist\": \"flang/lib/aarch64-unknown-fuchsia/libflang_rt.so\", \"soname\": \"libflang_rt.so\"}], \"target\": [\"aarch64-unknown-fuchsia\", \"aarch64-fuchsia\"]}]",

@@ -57,12 +57,13 @@ def RunSteps(api):
             ],
         },
     ]
-    api.toolchain.finalize_runtimes(
+    api.toolchain.strip_runtimes(
         "generate runtime.json",
         spec=RUNTIMES_SPEC,
         path=pkg_dir.join("lib"),
         build_id_subpath="debug/.build-id",
         readelf=cipd_dir.join("bin", "llvm-readelf"),
+        objcopy=cipd_dir.join("bin", "llvm-objcopy"),
         dump_syms=cipd_dir.join("breakpad", "dump_syms", "dump_syms"),
     )
 

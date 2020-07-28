@@ -638,7 +638,7 @@ def RunSteps(api, repository, revision, platform):
     assert m, "Cannot determine Clang version"
     clang_version = m.group(1)
 
-    api.toolchain.finalize_runtimes(
+    api.toolchain.strip_runtimes(
         "generate runtime.json",
         spec=make_runtimes_spec(clang_version),
         path=pkg_dir.join("lib"),

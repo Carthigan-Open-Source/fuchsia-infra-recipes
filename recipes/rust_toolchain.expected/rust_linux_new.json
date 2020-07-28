@@ -113,7 +113,7 @@
       "-root",
       "[START_DIR]/cipd",
       "-ensure-file",
-      "infra/cmake/${platform} version:3.9.2\ninfra/ninja/${platform} version:1.8.2\ninfra/swig/${platform} version:3.0.12\nfuchsia/third_party/clang/${platform} goma\n@Subdir linux-amd64\nfuchsia/sysroot/linux-amd64 latest\n@Subdir linux-arm64\nfuchsia/sysroot/linux-arm64 latest\n@Subdir sdk\nfuchsia/sdk/core/${platform} latest",
+      "infra/cmake/${platform} version:3.9.2\ninfra/ninja/${platform} version:1.8.2\ninfra/swig/${platform} version:3.0.12\nfuchsia/third_party/clang/${platform} goma\n@Subdir breakpad\nfuchsia/tools/breakpad/${platform} latest\n@Subdir linux-amd64\nfuchsia/sysroot/linux-amd64 latest\n@Subdir linux-arm64\nfuchsia/sysroot/linux-arm64 latest\n@Subdir sdk\nfuchsia/sdk/core/${platform} latest",
       "-max-threads",
       "0",
       "-json-output",
@@ -141,6 +141,12 @@
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:3.0.12--\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/swig/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ], @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"breakpad\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/breakpad/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"linux-amd64\": [@@@",
@@ -661,6 +667,30 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@goma_stats.json@{}@@@",
       "@@@STEP_LOG_END@goma_stats.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[fuchsia::toolchain]/resources/runtimes.py",
+      "--dir",
+      "[START_DIR]/staging/rust/lib",
+      "--build-id-repo",
+      "debug/.build-id",
+      "--readelf",
+      "[START_DIR]/cipd/bin/llvm-readelf",
+      "--dump_syms",
+      "[START_DIR]/cipd/breakpad/dump_syms/dump_syms",
+      "--objcopy",
+      "[START_DIR]/cipd/bin/llvm-objcopy"
+    ],
+    "name": "Generate runtime.json",
+    "stdin": "[{\"runtime\": [], \"rustflags\": [], \"target\": [\"aarch64-unknown-fuchsia\", \"aarch64-fuchsia\"]}, {\"runtime\": [{\"dist\": \"rustlib/aarch64-fuchsia/lib/libstd-*.so\", \"soname\": \"libstd.so\"}, {\"dist\": \"rustlib/aarch64-fuchsia/lib/libtest-*.so\", \"soname\": \"libtest.so\"}], \"rustflags\": [\"-Cprefer-dynamic\"], \"target\": [\"aarch64-unknown-fuchsia\", \"aarch64-fuchsia\"]}, {\"runtime\": [], \"rustflags\": [], \"target\": [\"x86_64-unknown-fuchsia\", \"x86_64-fuchsia\"]}, {\"runtime\": [{\"dist\": \"rustlib/x86_64-fuchsia/lib/libstd-*.so\", \"soname\": \"libstd.so\"}, {\"dist\": \"rustlib/x86_64-fuchsia/lib/libtest-*.so\", \"soname\": \"libtest.so\"}], \"rustflags\": [\"-Cprefer-dynamic\"], \"target\": [\"x86_64-unknown-fuchsia\", \"x86_64-fuchsia\"]}]",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output[runtime.json] (read error)@JSON file was missing or unreadable:@@@",
+      "@@@STEP_LOG_LINE@json.output[runtime.json] (read error)@  [START_DIR]/staging/rust/lib/runtime.json@@@",
+      "@@@STEP_LOG_END@json.output[runtime.json] (read error)@@@"
     ]
   },
   {

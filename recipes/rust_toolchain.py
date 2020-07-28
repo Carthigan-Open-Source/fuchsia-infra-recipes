@@ -13,6 +13,7 @@ DEPS = [
     "fuchsia/gitiles",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
+    "fuchsia/toolchain",
     "fuchsia/upload",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -48,6 +49,33 @@ PROPERTIES = {
     ),
 }
 
+ARCHES = ["aarch64", "x86_64"]
+
+
+def make_runtimes_spec():
+    runtimes = []
+    for arch in ARCHES:
+        for dynlink_flags in [[], ["-Cprefer-dynamic"]]:
+            runtime = []
+            if dynlink_flags:
+                for lib in ["libstd", "libtest"]:
+                    runtime.append(
+                        {
+                            # The runtimes module will expand this wildcard
+                            # (it must match exactly one file.)
+                            "dist": "rustlib/%s-fuchsia/lib/%s-*.so" % (arch, lib),
+                            "soname": lib + ".so",
+                        }
+                    )
+            runtimes.append(
+                {
+                    "target": ["%s-unknown-fuchsia" % arch, "%s-fuchsia" % arch],
+                    "rustflags": dynlink_flags,
+                    "runtime": runtime,
+                }
+            )
+    return runtimes
+
 
 def RunSteps(api, repository, branch, revision, package):
     api.goma.ensure()
@@ -63,6 +91,8 @@ def RunSteps(api, repository, branch, revision, package):
         ][api.platform.bits],
     )
 
+    use_breakpad = host_platform == "linux-amd64"
+
     with api.step.nest("ensure_packages"):
         with api.context(infra_steps=True):
             pkgs = api.cipd.EnsureFile()
@@ -73,6 +103,10 @@ def RunSteps(api, repository, branch, revision, package):
             pkgs.add_package("fuchsia/sysroot/linux-amd64", "latest", "linux-amd64")
             pkgs.add_package("fuchsia/sysroot/linux-arm64", "latest", "linux-arm64")
             pkgs.add_package("fuchsia/sdk/core/${platform}", "latest", "sdk")
+            if use_breakpad:
+                pkgs.add_package(
+                    "fuchsia/tools/breakpad/${platform}", "latest", "breakpad"
+                )
             cipd_dir = api.path["start_dir"].join("cipd")
             api.cipd.ensure(cipd_dir, pkgs)
             sdk_dir = cipd_dir.join("sdk")
@@ -172,6 +206,20 @@ def RunSteps(api, repository, branch, revision, package):
                 rust_dir.join("x.py"),
                 args=["install", "--config", config_file],
             )
+
+    api.toolchain.strip_runtimes(
+        name="Generate runtime.json",
+        spec=make_runtimes_spec(),
+        path=pkg_dir.join("lib"),
+        build_id_subpath="debug/.build-id",
+        readelf=cipd_dir.join("bin", "llvm-readelf"),
+        objcopy=cipd_dir.join("bin", "llvm-objcopy"),
+        dump_syms=(
+            cipd_dir.join("breakpad", "dump_syms", "dump_syms")
+            if use_breakpad
+            else None
+        ),
+    )
 
     api.upload.upload_isolated(pkg_dir)
 
