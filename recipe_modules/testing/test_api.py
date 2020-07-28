@@ -160,6 +160,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
         self,
         base_name=None,
         failure=False,
+        tefmocheck_failure=False,
         shard_name=None,
         iteration=0,
         tests_json=None,
@@ -173,6 +174,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
 
         Args:
           failure (bool): Whether a test failed or not.
+          tefmocheck_failure (bool): Whether a test failed for a testing_failure_mode.
           shard_name (str): name of the shard for step name
           iteration (int): iteration of launch/collect step for step name
           tests_json (seq(dict)): The tests.json to mock. Defaults to
@@ -191,7 +193,10 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
         extract_step_name = base_name + ".get extracted files"
         if output_dir_contents is None:
             output_dir_contents = self._output_dir_contents(
-                failure=failure, tests_json=tests_json, legacy_qemu=legacy_qemu
+                failure=failure,
+                tefmocheck_failure=tefmocheck_failure,
+                tests_json=tests_json,
+                legacy_qemu=legacy_qemu,
             )
         steps = self.step_data(
             extract_step_name, self.m.file.listdir(output_dir_contents.keys())
@@ -204,7 +209,11 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
         return steps
 
     def _output_dir_contents(
-        self, failure=False, tests_json=None, legacy_qemu=True,
+        self,
+        failure=False,
+        tefmocheck_failure=False,
+        tests_json=None,
+        legacy_qemu=True,
     ):
         """Returns mock data for the test results directory.
 
@@ -229,6 +238,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
                 "name": test["path"] if legacy_qemu else name,
                 "result": result,
                 "output_file": output_file,
+                "is_testing_failure_mode": tefmocheck_failure,
             }
             if not legacy_qemu:
                 summary_test["gn_label"] = "//path/to/%s:%s(//toolchain)" % (name, name)
