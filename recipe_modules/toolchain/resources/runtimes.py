@@ -131,6 +131,7 @@ def finalize_entry(dirname, build_id_repo, readelf, dump_syms, objcopy, entry):
             % (pattern, filenames)
         )
     filename = os.path.relpath(filenames[0], dirname)
+    entry["dist"] = filename
 
     def full_path(filename):
         return os.path.realpath(os.path.join(dirname, filename))
