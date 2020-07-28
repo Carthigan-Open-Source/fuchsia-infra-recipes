@@ -814,7 +814,8 @@
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
       "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
     "name": "pre_goma.start_goma",
@@ -839,7 +840,8 @@
       "[START_DIR]/staging/binutils_aarch64_build_dir"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
     "name": "aarch64 binutils.create build dir",
@@ -869,7 +871,8 @@
     ],
     "cwd": "[START_DIR]/staging/binutils_aarch64_build_dir",
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "name": "aarch64 binutils.configure",
     "~followup_annotations": [
@@ -888,7 +891,8 @@
     ],
     "cwd": "[START_DIR]/staging/binutils_aarch64_build_dir",
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "name": "aarch64 binutils.build",
     "~followup_annotations": [
@@ -908,7 +912,8 @@
     ],
     "cwd": "[START_DIR]/staging/binutils_aarch64_build_dir",
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "name": "aarch64 binutils.test",
     "~followup_annotations": [
@@ -928,7 +933,8 @@
     ],
     "cwd": "[START_DIR]/staging/binutils_aarch64_build_dir",
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "name": "aarch64 binutils.install",
     "~followup_annotations": [
@@ -952,7 +958,8 @@
       "[START_DIR]/staging/gcc_aarch64_build_dir"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
     "name": "aarch64 gcc.create build dir",
@@ -985,7 +992,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "env_prefixes": {
       "PATH": [
@@ -1005,7 +1013,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "env_prefixes": {
       "PATH": [
@@ -1026,7 +1035,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "env_prefixes": {
       "PATH": [
@@ -1055,7 +1065,8 @@
       "[START_DIR]/staging/binutils_x86_64_build_dir"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
     "name": "x86_64 binutils.create build dir",
@@ -1085,7 +1096,8 @@
     ],
     "cwd": "[START_DIR]/staging/binutils_x86_64_build_dir",
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "name": "x86_64 binutils.configure",
     "~followup_annotations": [
@@ -1104,7 +1116,8 @@
     ],
     "cwd": "[START_DIR]/staging/binutils_x86_64_build_dir",
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "name": "x86_64 binutils.build",
     "~followup_annotations": [
@@ -1124,7 +1137,8 @@
     ],
     "cwd": "[START_DIR]/staging/binutils_x86_64_build_dir",
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "name": "x86_64 binutils.test",
     "~followup_annotations": [
@@ -1144,7 +1158,8 @@
     ],
     "cwd": "[START_DIR]/staging/binutils_x86_64_build_dir",
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "name": "x86_64 binutils.install",
     "~followup_annotations": [
@@ -1168,7 +1183,8 @@
       "[START_DIR]/staging/gcc_x86_64_build_dir"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
     "name": "x86_64 gcc.create build dir",
@@ -1200,7 +1216,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "env_prefixes": {
       "PATH": [
@@ -1220,7 +1237,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "env_prefixes": {
       "PATH": [
@@ -1241,7 +1259,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "env_prefixes": {
       "PATH": [
@@ -1273,7 +1292,8 @@
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
       "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "name": "post_goma.goma_jsonstatus",
     "~followup_annotations": [
@@ -1306,7 +1326,8 @@
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
       "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "name": "post_goma.goma_stats",
     "~followup_annotations": [
@@ -1328,7 +1349,8 @@
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
       "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "name": "post_goma.stop_goma",
     "~followup_annotations": [
@@ -1347,7 +1369,8 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
     "name": "post_goma.read goma_client warning log",
@@ -1369,7 +1392,8 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
     "name": "post_goma.read goma_stats.json",
@@ -1391,7 +1415,8 @@
       "[CACHE]/goma/client/goma_stats.json"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
     "name": "post_goma.write goma_stats.json",
@@ -1431,7 +1456,8 @@
       "/path/to/tmp/json"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
     "name": "post_goma.ensure bqupload.ensure_installed",
@@ -1457,7 +1483,8 @@
       "[CACHE]/goma/client/goma_stats.json"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "name": "post_goma.upload goma_stats_to BQ: fuchsia-infra/artifacts/builds_beta_goma",
     "~followup_annotations": [

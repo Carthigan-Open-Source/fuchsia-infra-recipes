@@ -26,7 +26,8 @@
       "GOMA_DUMP_STATS_FILE": "path/to/goma/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
     "name": "pre_goma.start_goma",
@@ -40,7 +41,8 @@
       "80"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "name": "echo goma jobs"
   },
@@ -50,7 +52,8 @@
       "80"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "name": "echo goma jobs second"
   },
@@ -73,7 +76,8 @@
       "GOMA_DUMP_STATS_FILE": "path/to/goma/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "name": "post_goma.goma_jsonstatus",
     "~followup_annotations": [
@@ -105,7 +109,8 @@
       "GOMA_DUMP_STATS_FILE": "path/to/goma/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "name": "post_goma.goma_stats",
     "~followup_annotations": [
@@ -126,7 +131,8 @@
       "GOMA_DUMP_STATS_FILE": "path/to/goma/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "name": "post_goma.stop_goma",
     "~followup_annotations": [
@@ -145,7 +151,8 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
     "name": "post_goma.read goma_client warning log",
@@ -167,7 +174,8 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
     "name": "post_goma.read goma_stats.json",

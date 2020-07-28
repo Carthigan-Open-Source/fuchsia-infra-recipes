@@ -1565,7 +1565,8 @@
       "GOMA_PING_TIMEOUT_SEC": "100",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
       "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
     "name": "arm64.build.ninja.pre_goma.start_goma",
@@ -1592,7 +1593,8 @@
       "manifest-$cpu"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "name": "arm64.build.ninja.zircon",
     "~followup_annotations": [
@@ -1622,7 +1624,8 @@
       "-v"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "name": "arm64.build.ninja.zircon confirm no-op",
     "~followup_annotations": [
@@ -1654,7 +1657,8 @@
       "gen/prebuilt_binary_manifest.json"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "name": "arm64.build.ninja.fuchsia",
     "~followup_annotations": [
@@ -1690,7 +1694,8 @@
       "-v"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "name": "arm64.build.ninja.fuchsia confirm no-op",
     "~followup_annotations": [
@@ -1720,7 +1725,8 @@
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
       "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "name": "arm64.build.ninja.post_goma.goma_jsonstatus",
     "~followup_annotations": [
@@ -1753,7 +1759,8 @@
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
       "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "name": "arm64.build.ninja.post_goma.goma_stats",
     "~followup_annotations": [
@@ -1775,7 +1782,8 @@
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
       "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "name": "arm64.build.ninja.post_goma.stop_goma",
     "~followup_annotations": [
@@ -1794,7 +1802,8 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
     "name": "arm64.build.ninja.post_goma.read goma_client warning log",
@@ -1816,7 +1825,8 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
     "name": "arm64.build.ninja.post_goma.read goma_stats.json",
@@ -1838,7 +1848,8 @@
       "[START_DIR]/prebuilt/third_party/goma/linux-x64/goma_stats.json"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
     "name": "arm64.build.ninja.post_goma.write goma_stats.json",
@@ -1878,7 +1889,8 @@
       "/path/to/tmp/json"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
     "name": "arm64.build.ninja.post_goma.ensure bqupload.ensure_installed",
@@ -1904,7 +1916,8 @@
       "[START_DIR]/prebuilt/third_party/goma/linux-x64/goma_stats.json"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "name": "arm64.build.ninja.post_goma.upload goma_stats_to BQ: fuchsia-infra/artifacts/builds_beta_goma",
     "~followup_annotations": [
@@ -3807,7 +3820,8 @@
       "GOMA_PING_TIMEOUT_SEC": "100",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
       "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
     "name": "x64.build.ninja.pre_goma.start_goma",
@@ -3834,7 +3848,8 @@
       "manifest-$cpu"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "name": "x64.build.ninja.zircon",
     "~followup_annotations": [
@@ -3864,7 +3879,8 @@
       "-v"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "name": "x64.build.ninja.zircon confirm no-op",
     "~followup_annotations": [
@@ -3896,7 +3912,8 @@
       "x64-ubsan-shared/libffmpeg.so"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "name": "x64.build.ninja.fuchsia",
     "~followup_annotations": [
@@ -3932,7 +3949,8 @@
       "-v"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "name": "x64.build.ninja.fuchsia confirm no-op",
     "~followup_annotations": [
@@ -3962,7 +3980,8 @@
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
       "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "name": "x64.build.ninja.post_goma.goma_jsonstatus",
     "~followup_annotations": [
@@ -3995,7 +4014,8 @@
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
       "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "name": "x64.build.ninja.post_goma.goma_stats",
     "~followup_annotations": [
@@ -4017,7 +4037,8 @@
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
       "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "name": "x64.build.ninja.post_goma.stop_goma",
     "~followup_annotations": [
@@ -4036,7 +4057,8 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
     "name": "x64.build.ninja.post_goma.read goma_client warning log",
@@ -4058,7 +4080,8 @@
       "/path/to/tmp/"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
     "name": "x64.build.ninja.post_goma.read goma_stats.json",
@@ -4080,7 +4103,8 @@
       "[START_DIR]/prebuilt/third_party/goma/linux-x64/goma_stats.json"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
     "name": "x64.build.ninja.post_goma.write goma_stats.json",
@@ -4106,7 +4130,8 @@
       "[START_DIR]/prebuilt/third_party/goma/linux-x64/goma_stats.json"
     ],
     "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma"
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
     },
     "name": "x64.build.ninja.post_goma.upload goma_stats_to BQ: fuchsia-infra/artifacts/builds_beta_goma",
     "~followup_annotations": [
