@@ -61,7 +61,12 @@ class FxtApi(recipe_api.RecipeApi):
             "-request-id",
             request_id,
         ]
-        self(step_name, args)
+        try:
+            self(step_name, args)
+        except self.m.step.StepFailure:
+            raise self.m.step.StepFailure(
+                "external tests failed: see [tests UI](http://test/%s)" % request_id
+            )
 
     def cleanup(self, step_name, workspace):
         """Cleanup external workspace.

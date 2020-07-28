@@ -108,7 +108,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "Step('test.monitor tests') (retcode: 1)"
+      "humanReason": "external tests failed: see [tests UI](http://test/test-id)"
     },
     "name": "$result"
   }
