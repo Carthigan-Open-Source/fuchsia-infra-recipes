@@ -102,7 +102,7 @@ DUMP_SYMS_SWITCHES = ["-r", "-n", "<_>", "-o", "Fuchsia"]
 
 def read_soname_and_build_id(readelf, filename):
     p = subprocess.Popen(
-        [readelf, "-n", filename], stdout=subprocess.PIPE, env={"LC_ALL": "C"}
+        [readelf, "-Wnd", filename], stdout=subprocess.PIPE, env={"LC_ALL": "C"}
     )
     stdout, _ = p.communicate()
     if p.returncode != 0:

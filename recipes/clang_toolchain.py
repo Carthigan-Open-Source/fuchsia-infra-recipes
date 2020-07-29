@@ -150,10 +150,7 @@ def make_runtimes_spec(clang_version):
                 ]
                 if not mode_ldflags:
                     cxx_lib = [
-                        {
-                            "soname": soname,
-                            "dist": cxx_lib_dir + "/" + mode_multilib + soname,
-                        }
+                        {"dist": cxx_lib_dir + "/" + mode_multilib + soname,}
                         for soname in [
                             "libc++.so.2",
                             "libc++abi.so.1",
