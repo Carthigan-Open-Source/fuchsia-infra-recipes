@@ -166,6 +166,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
         tests_json=None,
         legacy_qemu=True,
         output_dir_contents=None,
+        run_count_per_test=1,
     ):
         """Returns mock step data for test results.
 
@@ -181,6 +182,9 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
             `testing_requests.EXAMPLE_TESTS_JSON`.
           legacy_qemu (bool): Whether the tests are being run on QEMU using
             runtests (not testrunner).
+          run_count_per_test (int): How many times to present each test in the
+            summary.json. This represents the number of times the test was
+            attempted. All attempts except the last is a flake.
 
         Returns:
           RecipeTestApi.step_data for the extract_results step and related steps.
@@ -197,6 +201,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
                 tefmocheck_failure=tefmocheck_failure,
                 tests_json=tests_json,
                 legacy_qemu=legacy_qemu,
+                run_count_per_test=run_count_per_test,
             )
         steps = self.step_data(
             extract_step_name, self.m.file.listdir(output_dir_contents.keys())
@@ -214,6 +219,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
         tefmocheck_failure=False,
         tests_json=None,
         legacy_qemu=True,
+        run_count_per_test=1,
     ):
         """Returns mock data for the test results directory.
 
@@ -233,16 +239,22 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
             test = item["test"]
             name = test["name"]
             output_file = name if "." in name else "%s.out" % name
-            summary_test = {
-                # QEMU outputs path as the name field.
-                "name": test["path"] if legacy_qemu else name,
-                "result": result,
-                "output_file": output_file,
-                "is_testing_failure_mode": tefmocheck_failure,
-            }
-            if not legacy_qemu:
-                summary_test["gn_label"] = "//path/to/%s:%s(//toolchain)" % (name, name)
-            summary_tests.append(summary_test)
+            for attempt_index in range(run_count_per_test):
+                summary_test = {
+                    # QEMU outputs path as the name field.
+                    "name": test["path"] if legacy_qemu else name,
+                    "result": result,
+                    "output_file": output_file,
+                    "is_testing_failure_mode": tefmocheck_failure,
+                }
+                if not legacy_qemu:
+                    summary_test["gn_label"] = "//path/to/%s:%s(//toolchain)" % (
+                        name,
+                        name,
+                    )
+                if attempt_index + 1 < run_count_per_test:
+                    summary_test["result"] = "FAIL"
+                summary_tests.append(summary_test)
             # Use the test name as the mocked contents of the test's output file, for
             # lack of a better option.
             output_dir_contents[output_file] = name

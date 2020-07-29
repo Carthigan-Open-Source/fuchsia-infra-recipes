@@ -2400,6 +2400,15 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).failed: /pkgfs/packages/path/to/test00 (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@stdio@output@@@",
+      "@@@STEP_LOG_END@stdio@@@"
+    ]
+  },
+  {
     "cmd": [
       "vpython",
       "-u",
@@ -2762,15 +2771,6 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).failed: /pkgfs/packages/path/to/test00 (2)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@stdio@output@@@",
-      "@@@STEP_LOG_END@stdio@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).all passed tests",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
@@ -2832,6 +2832,16 @@
   {
     "cmd": [],
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: /pkgfs/packages/path/to/test00",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@stdio@output@@@",
+      "@@@STEP_LOG_END@stdio@@@",
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "failures.fuchsia-0000.attempt 0 (fail).failed: /pkgfs/packages/path/to/test00 (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@stdio@output@@@",
@@ -3022,16 +3032,6 @@
   {
     "cmd": [],
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: /pkgfs/packages/path/to/test19",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@stdio@output@@@",
-      "@@@STEP_LOG_END@stdio@@@",
-      "@@@STEP_FAILURE@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "failures.fuchsia-0000.attempt 0 (fail).failed: /pkgfs/packages/path/to/test00 (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@stdio@output@@@",
@@ -3928,7 +3928,7 @@
     "cmd": [],
     "name": "record failed_test_names",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@failed_test_names@[\"/pkgfs/packages/path/to/test00\", \"/pkgfs/packages/path/to/test01\", \"/pkgfs/packages/path/to/test02\", \"/pkgfs/packages/path/to/test03\", \"/pkgfs/packages/path/to/test04\", \"/pkgfs/packages/path/to/test05\", \"/pkgfs/packages/path/to/test06\", \"/pkgfs/packages/path/to/test07\", \"/pkgfs/packages/path/to/test08\", \"/pkgfs/packages/path/to/test09\", \"/pkgfs/packages/path/to/test10\", \"/pkgfs/packages/path/to/test11\", \"/pkgfs/packages/path/to/test12\", \"/pkgfs/packages/path/to/test13\", \"/pkgfs/packages/path/to/test14\", \"/pkgfs/packages/path/to/test15\", \"/pkgfs/packages/path/to/test16\", \"/pkgfs/packages/path/to/test17\", \"/pkgfs/packages/path/to/test18\", \"/pkgfs/packages/path/to/test19\", \"/pkgfs/packages/path/to/test00\"]@@@"
+      "@@@SET_BUILD_PROPERTY@failed_test_names@[\"/pkgfs/packages/path/to/test00\", \"/pkgfs/packages/path/to/test00\", \"/pkgfs/packages/path/to/test01\", \"/pkgfs/packages/path/to/test02\", \"/pkgfs/packages/path/to/test03\", \"/pkgfs/packages/path/to/test04\", \"/pkgfs/packages/path/to/test05\", \"/pkgfs/packages/path/to/test06\", \"/pkgfs/packages/path/to/test07\", \"/pkgfs/packages/path/to/test08\", \"/pkgfs/packages/path/to/test09\", \"/pkgfs/packages/path/to/test10\", \"/pkgfs/packages/path/to/test11\", \"/pkgfs/packages/path/to/test12\", \"/pkgfs/packages/path/to/test13\", \"/pkgfs/packages/path/to/test14\", \"/pkgfs/packages/path/to/test15\", \"/pkgfs/packages/path/to/test16\", \"/pkgfs/packages/path/to/test17\", \"/pkgfs/packages/path/to/test18\", \"/pkgfs/packages/path/to/test19\"]@@@"
     ]
   },
   {

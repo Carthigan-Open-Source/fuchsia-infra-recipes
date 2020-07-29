@@ -44,6 +44,8 @@ class FuchsiaTestResults(object):
       api (RecipeApi): The api to use for accessing recipe modules from this
         object.
       summary_bytes (bytes): The contents of TEST_SUMMARY_JSON.
+      is_multiplied (bool): Whether the test results are for a multiplier
+        shard.
     """
 
     from_fuchsia = attr.ib(type=bool)
@@ -53,6 +55,7 @@ class FuchsiaTestResults(object):
     _env_name = attr.ib(type=str)
     _api = attr.ib(type=recipe_api.RecipeApi)
     _summary_bytes = attr.ib(type=bytes)
+    _is_multiplied = attr.ib(type=bool)
 
     # A mapping of relative paths to files in the results_dir containing
     # stdout+stderr data to strings containing those contents.
@@ -60,6 +63,8 @@ class FuchsiaTestResults(object):
 
     # Set lazily by the `summary` property, not a parameter to __init__.
     _summary = attr.ib(None, init=False)
+    _pass_name_to_tests = attr.ib(factory=dict, init=False)
+    _fail_name_to_tests = attr.ib(factory=dict, init=False)
 
     # Constants representing the result of running a test. These enumerate the
     # values of the 'results' field of the entries in the summary.json file
@@ -77,29 +82,54 @@ class FuchsiaTestResults(object):
     @property
     def passed_tests(self):
         """All entries in |self._outputs| for tests that passed."""
-        return self._filter_tests_by_result(self._TEST_RESULT_PASS)
+        self._separate_tests_by_result()
+        passed_tests = []
+        for tests in self._pass_name_to_tests.itervalues():
+            passed_tests.extend(tests)
+        return passed_tests
 
     @property
     def failed_tests(self):
         """All entries in |self._outputs| for tests that failed."""
-        return self._filter_tests_by_result(self._TEST_RESULT_FAIL)
+        self._separate_tests_by_result()
+        failed_tests = []
+        for name, tests in self._fail_name_to_tests.iteritems():
+            if self._is_multiplied or name not in self._pass_name_to_tests:
+                failed_tests.extend(tests)
+        return failed_tests
 
-    def _filter_tests_by_result(self, result):
-        """Returns all entries in |self._outputs| whose result is |result|.
+    @property
+    def flaked_tests(self):
+        """All entries in |self._outputs| for tests that flaked."""
+        self._separate_tests_by_result()
+        flaked_tests = []
+        for name, tests in self._fail_name_to_tests.iteritems():
+            if not self._is_multiplied and name in self._pass_name_to_tests:
+                flaked_tests.extend(tests)
+        return flaked_tests
 
-        Args:
-          result (String): one of the _TEST_RESULT_* constants from this class.
+    def _separate_tests_by_result(self):
+        """Separates entries in |self._outputs| into maps based on test result.
 
-        Returns:
-          A dict whose keys are the test names and whose values are the paths to
-          the files containing each test's stderr+stdout data.
+        Passed tests will be stored in self._pass_name_to_tests and failed
+        tests will be stored in self._fail_name_to_tests.
         """
-        return [
-            # tests may be present but set to None.
-            test
-            for test in (self.summary.get("tests") or ())
-            if test["result"] == result
-        ]
+        if not self._pass_name_to_tests or not self._fail_name_to_tests:
+            # Using OrderedDict() will keep the tests in the same order as they
+            # ran in. This doesn't really matter for displaying results, but it
+            # keeps the expectation files from changing by maintaining the same
+            # order of tests.
+            self._pass_name_to_tests = collections.OrderedDict()
+            self._fail_name_to_tests = collections.OrderedDict()
+            for test in self.summary.get("tests") or ():
+                if test["result"] == self._TEST_RESULT_PASS:
+                    tests = self._pass_name_to_tests.get(test["name"], [])
+                    tests.append(test)
+                    self._pass_name_to_tests[test["name"]] = tests
+                else:
+                    tests = self._fail_name_to_tests.get(test["name"], [])
+                    tests.append(test)
+                    self._fail_name_to_tests[test["name"]] = tests
 
     def _parse_summary(self):
         if not self._summary_bytes:
@@ -114,24 +144,30 @@ class FuchsiaTestResults(object):
             )
 
     def present_tests(self, show_failures_in_red, show_passed):
-        for test in self.failed_tests:
-            name = "failed: %s" % test["name"]
-            stdio_file = test["output_file"]
-            if stdio_file and stdio_file not in self._outputs:
-                self._outputs[stdio_file] = self._api.file.read_text(
-                    name, self.results_dir.join(stdio_file), test_data="output"
-                )
-                step = self._api.step.active_result
-                # file.read_text creates a step that displays a log of the file contents
-                # with the name as the basename of the file read. We want to remove this
-                # log and rename it to `stdio`.
-                step.presentation.logs.pop(self._api.path.basename(stdio_file))
-            else:
-                step = self._api.step(name, None)
-            if stdio_file:
-                step.presentation.logs["stdio"] = self._outputs[stdio_file].splitlines()
-            if show_failures_in_red:
-                step.presentation.status = self._api.step.FAILURE
+        def show_tests(tests, status):
+            for test in tests:
+                name = "%s: %s" % (status, test["name"])
+                stdio_file = test["output_file"]
+                if stdio_file and stdio_file not in self._outputs:
+                    self._outputs[stdio_file] = self._api.file.read_text(
+                        name, self.results_dir.join(stdio_file), test_data="output"
+                    )
+                    step = self._api.step.active_result
+                    # file.read_text creates a step that displays a log of the file contents
+                    # with the name as the basename of the file read. We want to remove this
+                    # log and rename it to `stdio`.
+                    step.presentation.logs.pop(self._api.path.basename(stdio_file))
+                else:
+                    step = self._api.step(name, None)
+                if stdio_file:
+                    step.presentation.logs["stdio"] = self._outputs[
+                        stdio_file
+                    ].splitlines()
+                if show_failures_in_red:
+                    step.presentation.status = self._api.step.FAILURE
+
+        show_tests(self.failed_tests, "failed")
+        show_tests(self.flaked_tests, "flaked")
 
         # There's recipe overhead that makes step creation slow, which we mitigate
         # by cramming all the passed tests into a single step. We also skip
@@ -242,6 +278,9 @@ class Task(swarming_retry_api.TriggeredTask):
         # goal is to see if they fail not to get them to pass.
         if self.name.startswith("multiplied:"):
             self.max_attempts = 1
+            self._is_multiplied = True
+        else:
+            self._is_multiplied = False
         # Test shards with the 'affected:' prefix run affected tests.
         # If one of these tasks fail, we should abort early without waiting for
         # the rest of the tasks to finish.
@@ -365,8 +404,10 @@ class Task(swarming_retry_api.TriggeredTask):
             api=self._api,
             output_dir=result.output_dir,
             summary_bytes=summary_bytes,
+            is_multiplied=self._is_multiplied,
         )
         attempt.test_results = test_results
+        flaked_tests = test_results.flaked_tests
         failed_tests = test_results.failed_tests
         if not result.success:
             if result.state == self._api.swarming.TaskState.COMPLETED:

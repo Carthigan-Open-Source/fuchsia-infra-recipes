@@ -626,6 +626,8 @@ def GenTests(api):
                 shard_name="affected:fuchsia-0000", failure=True, iteration=1
             ),
             api.testing.test_step_data(shard_name="affected:fuchsia-0002", iteration=2),
-            api.testing.test_step_data(shard_name="fuchsia-0003", iteration=1),
+            api.testing.test_step_data(
+                shard_name="fuchsia-0003", iteration=1, run_count_per_test=2
+            ),
         ],
     )
