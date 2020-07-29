@@ -2860,7 +2860,7 @@
     "name": "upload all tests test results.upload all tests/0 to ###fuchsia-build###",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@all tests/0@https://console.cloud.google.com/storage/browser/###fuchsia-build###/builds/8945511751514863184/all tests/0@@@"
+      "@@@STEP_LINK@all tests/0@https://console.cloud.google.com/storage/browser/###fuchsia-build###/builds/8945511751514863184/all%20tests/0@@@"
     ]
   },
   {

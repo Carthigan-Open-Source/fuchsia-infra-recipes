@@ -62,18 +62,19 @@ class GSUtilApi(recipe_api.RecipeApi):
         """Constructs a GS path from composite parts."""
         return "/".join(p.strip("/") for p in parts)
 
-    @classmethod
-    def _http_url(cls, bucket, dest, unauthenticated_url=False):
+    def _http_url(self, bucket, dest, unauthenticated_url=False):
         if unauthenticated_url:
             base = "https://storage.googleapis.com/%s/%s"
         else:
             base = "https://storage.cloud.google.com/%s/%s"
-        return base % (bucket, dest)
+        return base % (bucket, self.m.url.quote(dest))
 
-    @classmethod
-    def _directory_listing_url(cls, bucket, dest):
+    def _directory_listing_url(self, bucket, dest):
         """Returns the URL for a GCS bucket subdirectory listing in the GCP console."""
-        return "https://console.cloud.google.com/storage/browser/%s/%s" % (bucket, dest)
+        return "https://console.cloud.google.com/storage/browser/%s/%s" % (
+            bucket,
+            self.m.url.quote(dest),
+        )
 
     @staticmethod
     def _get_metadata_field(name, provider_prefix=None):

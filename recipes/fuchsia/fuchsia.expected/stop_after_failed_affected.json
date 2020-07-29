@@ -1439,7 +1439,7 @@
     "name": "upload test results.upload affected:Shard1 test results.upload affected:Shard1/500 to gcs-bucket",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@affected:Shard1/500@https://console.cloud.google.com/storage/browser/gcs-bucket/builds/8945511751514863184/affected:Shard1/500@@@"
+      "@@@STEP_LINK@affected:Shard1/500@https://console.cloud.google.com/storage/browser/gcs-bucket/builds/8945511751514863184/affected%3AShard1/500@@@"
     ]
   },
   {
@@ -1634,7 +1634,7 @@
     "name": "upload test results.upload affected:Shard1 test results (2).upload affected:Shard1/501 to gcs-bucket",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@affected:Shard1/501@https://console.cloud.google.com/storage/browser/gcs-bucket/builds/8945511751514863184/affected:Shard1/501@@@"
+      "@@@STEP_LINK@affected:Shard1/501@https://console.cloud.google.com/storage/browser/gcs-bucket/builds/8945511751514863184/affected%3AShard1/501@@@"
     ]
   },
   {

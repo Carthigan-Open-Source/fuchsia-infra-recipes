@@ -2510,7 +2510,7 @@
     "name": "relocate sdk image(s).###OTHER_SDK_IMAGE###.gsutil cp",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@gsutil.copy@https://storage.cloud.google.com/###OTHER_DEV_BUCKET###/development/0.20191018.0.1/images/###OTHER_SDK_IMAGE###.tgz@@@"
+      "@@@STEP_LINK@gsutil.copy@https://storage.cloud.google.com/###OTHER_DEV_BUCKET###/development/0.20191018.0.1/images/%23%23%23OTHER_SDK_IMAGE%23%23%23.tgz@@@"
     ]
   },
   {
@@ -2530,7 +2530,7 @@
     "name": "relocate sdk image(s).###OTHER_SDK_IMAGE###.gsutil cp (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@gsutil.copy@https://storage.cloud.google.com/###OTHER_DEV_BUCKET###/development/0.20191018.0.1/packages/###OTHER_SDK_IMAGE###.tar.gz@@@"
+      "@@@STEP_LINK@gsutil.copy@https://storage.cloud.google.com/###OTHER_DEV_BUCKET###/development/0.20191018.0.1/packages/%23%23%23OTHER_SDK_IMAGE%23%23%23.tar.gz@@@"
     ]
   },
   {
@@ -2557,7 +2557,7 @@
     "name": "relocate sdk image(s).###SDK_IMAGE###.gsutil cp",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@gsutil.copy@https://storage.cloud.google.com/###DEV_BUCKET###/development/0.20191018.0.1/images/###SDK_IMAGE###.tgz@@@"
+      "@@@STEP_LINK@gsutil.copy@https://storage.cloud.google.com/###DEV_BUCKET###/development/0.20191018.0.1/images/%23%23%23SDK_IMAGE%23%23%23.tgz@@@"
     ]
   },
   {
@@ -2577,7 +2577,7 @@
     "name": "relocate sdk image(s).###SDK_IMAGE###.gsutil cp (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@gsutil.copy@https://storage.cloud.google.com/###DEV_BUCKET###/development/0.20191018.0.1/packages/###SDK_IMAGE###.tar.gz@@@"
+      "@@@STEP_LINK@gsutil.copy@https://storage.cloud.google.com/###DEV_BUCKET###/development/0.20191018.0.1/packages/%23%23%23SDK_IMAGE%23%23%23.tar.gz@@@"
     ]
   },
   {

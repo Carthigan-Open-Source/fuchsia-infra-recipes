@@ -5,4 +5,5 @@
 DEPS = [
     "recipe_engine/cipd",
     "recipe_engine/python",
+    "recipe_engine/url",
 ]
