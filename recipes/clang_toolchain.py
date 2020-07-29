@@ -146,8 +146,7 @@ def make_runtimes_spec(clang_version):
                 (["-fsanitize=undefined"], "", ["libclang_rt.ubsan_standalone.so"]),
             ]:
                 runtime = [
-                    {"soname": soname, "dist": runtime_dir + "/" + soname}
-                    for soname in mode_runtimes
+                    {"dist": runtime_dir + "/" + soname} for soname in mode_runtimes
                 ]
                 if not mode_ldflags:
                     cxx_lib = [

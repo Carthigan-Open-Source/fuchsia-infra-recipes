@@ -82,9 +82,12 @@ SCHEMA = {
                     "type": "object",
                     "properties": {
                         "dist": {"type": "string"},
-                        "soname": {"type": "string"},
+                        # populated in the output:
+                        # - soname (if present)
+                        # - debug (optional)
+                        # - breakpad (optional)
                     },
-                    "required": ["dist", "soname"],
+                    "required": ["dist"],
                 },
             },
             "cflags": {"type": "array", "items": {"type": "string"}},
@@ -97,17 +100,20 @@ SCHEMA = {
 DUMP_SYMS_SWITCHES = ["-r", "-n", "<_>", "-o", "Fuchsia"]
 
 
-def read_build_id(readelf, filename):
+def read_soname_and_build_id(readelf, filename):
     p = subprocess.Popen(
         [readelf, "-n", filename], stdout=subprocess.PIPE, env={"LC_ALL": "C"}
     )
     stdout, _ = p.communicate()
     if p.returncode != 0:
         raise Exception("failed to read notes")
+    match = re.search(r"Library soname: \[([a-zA-Z0-9.+_-]+)\]", stdout)
+    soname = match.group(1) if match else None
     match = re.search(r"Build ID: ([a-zA-Z0-9_-]+)", stdout)
     if not match:
         raise Exception("build ID missing")
-    return match.group(1)
+    build_id = match.group(1)
+    return soname, build_id
 
 
 def strip_and_populate_build_id(build_id_path, runtime, debug_file, objcopy):
@@ -136,7 +142,10 @@ def finalize_entry(dirname, build_id_repo, readelf, dump_syms, objcopy, entry):
     def full_path(filename):
         return os.path.realpath(os.path.join(dirname, filename))
 
-    build_id = read_build_id(readelf, full_path(filename))
+    soname, build_id = read_soname_and_build_id(readelf, full_path(filename))
+    if soname:
+        entry["soname"] = soname
+
     build_id_path = build_id_repo + "/%s/%s" % (build_id[0:2], build_id[2:])
     debug_file = build_id_path + ".debug"
     entry["debug"] = build_id_path + ".debug"

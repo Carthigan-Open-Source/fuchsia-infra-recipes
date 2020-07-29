@@ -27,7 +27,7 @@ class ToolchainApi(recipe_api.RecipeApi):
           spec (list): The runtime spec.
             //zircon/public/gn/toolchain/clang.gni:clang_runtime sets the schema.
             "dist" keys may optionally be a glob pattern matching exactly one
-            file. "debug" and "breakpad" keys will be filled in.
+            file. "soname", "debug", and "breakpad" keys will be filled in.
           path (Path): The path where runtime.json will be generated.
           build_id_subpath (str): The subpath relative to path where the
             build-id repo lives.
