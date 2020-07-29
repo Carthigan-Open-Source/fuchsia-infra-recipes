@@ -2,6 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+import re
+
 from recipe_engine import recipe_api
 
 
@@ -11,6 +13,9 @@ class NinjaApi(recipe_api.RecipeApi):
     Clients must call set_path before using this module, to point to the
     prebuilt Ninja binary.
     """
+
+    NO_WORK_OUTPUT = "ninja: no work to do."
+    NO_WORK_PAT = re.compile(r"ninja: Entering directory \S+\n" + NO_WORK_OUTPUT)
 
     def __init__(self, *args, **kwargs):
         super(NinjaApi, self).__init__(*args, **kwargs)
@@ -119,8 +124,6 @@ class NinjaApi(recipe_api.RecipeApi):
                 % ninja_step_result.raw_io.outputs["failure_raw_summary"]
             )
 
-        ninja_no_work = "ninja: no work to do."
-
         # Run ninja again in dry run mode with dependency explanation on.
         # The expected outcome is for there to be no work to do.
         ninja_wrapper_explain_args = ninja_wrapper_args + ["-d", "explain", "-n", "-v"]
@@ -131,12 +134,14 @@ class NinjaApi(recipe_api.RecipeApi):
             args=ninja_wrapper_explain_args,
             stdout=self.m.raw_io.output_text(),
             step_test_data=(
-                lambda: self.m.raw_io.test_api.stream_output(ninja_no_work)
+                lambda: self.m.raw_io.test_api.stream_output(
+                    "ninja: Entering directory foo\n" + self.NO_WORK_OUTPUT
+                )
             ),
         )
 
         # There shouldn't still be work to do.
-        if ninja_no_work not in ninja_explain_step_result.stdout:
+        if not re.search(self.NO_WORK_PAT, ninja_explain_step_result.stdout):
             ninja_explain_step_result.presentation.logs[
                 "ninja -d explain -n -v"
             ] = ninja_explain_step_result.stdout

@@ -1787,6 +1787,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "affected tests"
+  },
+  {
     "cmd": [
       "python",
       "-u",

@@ -2408,6 +2408,10 @@
   },
   {
     "cmd": [],
+    "name": "affected tests"
+  },
+  {
+    "cmd": [],
     "name": "upload affected tests"
   },
   {

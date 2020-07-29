@@ -9,6 +9,8 @@ import os
 import subprocess
 import sys
 
+NO_WORK_TEMPLATE = "ninja: Entering directory `%s'\nninja: no work to do."
+
 
 def main():
     parser = argparse.ArgumentParser(
@@ -39,6 +41,14 @@ def main():
     parser.add_argument(
         "--ninja-out", required=False, help="Path to write Ninja output to"
     )
+    parser.add_argument(
+        "--no-work-status",
+        required=False,
+        help=(
+            "Path to write a JSON boolean indicating whether we concluded there "
+            "was no work to do"
+        ),
+    )
     args = parser.parse_args()
 
     # Index tests.json
@@ -55,9 +65,15 @@ def main():
         stamp_to_test_names[stamp].add(name)
 
     # Touch all changed files so they're newer than any stamps
+    touched_all_files = True
     for changed in args.changed_srcs:
-        if os.path.exists(changed) and not changed.endswith("BUILD.gn"):
+        if os.path.exists(changed) and os.path.splitext(changed)[1] not in (
+            ".gn",
+            ".gni",
+        ):
             os.utime(changed, None)
+        else:
+            touched_all_files = False
 
     # Build Zircon
     ninja_output = subprocess.check_output(
@@ -65,6 +81,7 @@ def main():
         + args.zircon_targets,
         stderr=subprocess.STDOUT,
     ).decode("UTF-8")
+
     # Build Fuchsia
     ninja_output += subprocess.check_output(
         [args.ninja, "-C", args.fuchsia_out_dir, "-d", "explain", "-n", "-v",]
@@ -74,6 +91,15 @@ def main():
     if args.ninja_out:
         with open(args.ninja_out, "wt") as outfile:
             outfile.write(ninja_output)
+
+    no_work = (
+        touched_all_files
+        and (NO_WORK_TEMPLATE % args.zircon_out_dir) in ninja_output
+        and (NO_WORK_TEMPLATE % args.fuchsia_out_dir) in ninja_output
+    )
+    if args.no_work_status:
+        with open(args.no_work_status, "w") as f:
+            json.dump(no_work, f)
 
     # Find all stale stamps
     stale_stamps = [line.partition("] ")[2] for line in ninja_output.splitlines()]

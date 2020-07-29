@@ -8,6 +8,7 @@ from contextlib import contextmanager
 from recipe_engine import recipe_api
 
 import copy
+import functools
 import os
 import re
 
@@ -206,43 +207,53 @@ class _FuchsiaBuildResults(object):
                 raise self._api.step.StepFailure(". ".join(error_messages))
 
     def calculate_affected_tests(self, bb_input):
-        changed_files = self.checkout.changed_files(bb_input)
-        # In CI runs we won't have changed files to analyze and this is expected.
-        if changed_files is None:
-            return []
+        with self._api.step.nest("affected tests") as presentation:
+            changed_files = self.checkout.changed_files(bb_input)
+            # In CI runs we won't have changed files to analyze and this is expected.
+            if changed_files is None:
+                return []
 
-        self.affected_tests_file = self._api.path.mkstemp()
-        self.ninja_dry_run_file = self._api.path.mkstemp()
-        result = self._api.python(
-            "find affected tests",
-            self._api.build.resource("affected_tests.py"),
-            ["--changed-srcs",]
-            + changed_files
-            + [
-                "--tests-json",
-                self.gn_results.test_manifest_filename,
-                "--ninja",
-                self.tool("ninja"),
-                "--zircon_targets",
-            ]
-            + sorted(self.zircon_targets)
-            + ["--fuchsia_targets",]
-            + sorted(self.fuchsia_targets)
-            + [
-                "--zircon-out-dir",
-                self.zircon_build_dir,
-                "--fuchsia-out-dir",
-                self.fuchsia_build_dir,
-                "--ninja-out",
-                self.ninja_dry_run_file,
-            ],
-            stdout=self._api.raw_io.output(leak_to=self.affected_tests_file),
-            step_test_data=lambda: self._api.raw_io.test_api.stream_output(
-                "test1\ntest2\n"
-            ),
-        )
+            self.affected_tests_file = self._api.path.mkstemp()
+            self.ninja_dry_run_file = self._api.path.mkstemp()
+            no_work_status_file = self._api.path.mkstemp()
+            result = self._api.python(
+                "find affected tests",
+                self._api.build.resource("affected_tests.py"),
+                ["--changed-srcs",]
+                + changed_files
+                + [
+                    "--tests-json",
+                    self.gn_results.test_manifest_filename,
+                    "--ninja",
+                    self.tool("ninja"),
+                    "--zircon_targets",
+                ]
+                + sorted(self.zircon_targets)
+                + ["--fuchsia_targets",]
+                + sorted(self.fuchsia_targets)
+                + [
+                    "--zircon-out-dir",
+                    self.zircon_build_dir,
+                    "--fuchsia-out-dir",
+                    self.fuchsia_build_dir,
+                    "--ninja-out",
+                    self.ninja_dry_run_file,
+                    "--no-work-status",
+                    no_work_status_file,
+                ],
+                stdout=self._api.raw_io.output(leak_to=self.affected_tests_file),
+                step_test_data=lambda: self._api.raw_io.test_api.stream_output(
+                    "test1\ntest2\n"
+                ),
+            )
 
-        result.presentation.logs["affected_tests.txt"] = result.stdout
+            presentation.logs["affected_tests.txt"] = result.stdout
+            presentation.properties["affected_tests_no_work"] = self._api.json.read(
+                "read no work status",
+                no_work_status_file,
+                step_test_data=functools.partial(self._api.json.test_api.output, False),
+            ).json.output
+
         return result.stdout.splitlines()
 
     def upload_results(self, gcs_bucket, is_release_version=False, namespace=None):
