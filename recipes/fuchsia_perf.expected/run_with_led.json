@@ -2473,6 +2473,8 @@
       "[START_DIR]/fuchsia/out/not-default/linux_x64/tefmocheck",
       "-swarming-summary-json",
       "[CLEANUP]/tmp_tmp_3",
+      "-swarming-host",
+      "example.swarmingserver.appspot.com",
       "-swarming-output",
       "[CLEANUP]/swarming_tmp_2/0/infra_and_test_std_and_klog.txt",
       "-outputs-dir",

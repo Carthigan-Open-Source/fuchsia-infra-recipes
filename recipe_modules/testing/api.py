@@ -322,6 +322,8 @@ class Task(swarming_retry_api.TriggeredTask):
             self._tefmocheck,
             "-swarming-summary-json",
             swarming_summary_path,
+            "-swarming-host",
+            attempt.host,
         ]
 
         to_process = [
