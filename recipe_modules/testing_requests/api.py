@@ -838,7 +838,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             # with a temporary directory into which files will be automatically
             # collected upon exit of a task.
             FUCHSIA_TEST_OUTDIR="${ISOLATED_OUTDIR}",
-            BUILDBUCKET_ID=str(build.id),
+            # Don't set BUILDBUCKET_ID for builds run using led.
+            BUILDBUCKET_ID=str(build.id) if build.id else None,
             BUILD_BOARD=build_results.board,
             BUILD_TYPE=build_results.build_type,
             BUILD_PRODUCT=build_results.product,
