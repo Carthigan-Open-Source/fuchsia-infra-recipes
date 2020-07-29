@@ -395,7 +395,7 @@ def RunSteps(
     with api.step.nest("launch SDK subbuilds") as presentation:
         sdk_builds = api.subbuild.launch(
             builder_names=[
-                "sdk-%s-%s-%s-build_only" % (sdk_name, api.platform.name, target)
+                "%s-%s-build_only" % (build.builder.builder, target)
                 for target in TARGETS
             ],
             presentation=presentation,
