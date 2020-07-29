@@ -480,7 +480,7 @@
       "--count",
       "HEAD"
     ],
-    "name": "upload checkout results.git -C",
+    "name": "upload checkout results.set integration-revision-count property",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

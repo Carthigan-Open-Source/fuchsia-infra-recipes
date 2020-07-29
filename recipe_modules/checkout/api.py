@@ -81,6 +81,7 @@ class _CheckoutResults(object):
                     "rev-list",
                     "--count",
                     "HEAD",
+                    name="set %s property" % REVISION_COUNT_PROPERTY,
                     step_test_data=lambda: self._api.raw_io.test_api.stream_output("1"),
                     stdout=self._api.raw_io.output(),
                 ).stdout.strip()
