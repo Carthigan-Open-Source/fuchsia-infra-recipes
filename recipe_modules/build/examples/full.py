@@ -145,14 +145,10 @@ def RunSteps(
         include_archives=include_archives,
         exclude_images=exclude_images,
         skip_if_unaffected=skip_if_unaffected,
+        upload_results=bool(gcs_bucket),
     )
     build = api.build.from_spec(
-        build_spec,
-        checkout,
-        pave=pave,
-        sdk_id=sdk_id,
-        gcs_bucket=gcs_bucket,
-        collect_build_metrics=True,
+        build_spec, checkout, pave=pave, sdk_id=sdk_id, gcs_bucket=gcs_bucket,
     )
     if not build:
         assert skip_if_unaffected

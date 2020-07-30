@@ -209,16 +209,13 @@ def run_build_steps(
     use_affected_tests,
     enforce_ninja_converges,
 ):
-    collect_build_metrics = False
     if spec.build.upload_results:
         assert spec.gcs_bucket, "gcs_bucket must be set if checkout.upload_results is"
-        collect_build_metrics = True
     # If SDK subbuild, set SDK ID to parent ID.
     sdk_id = parent_id if spec.build.sdk_subbuild else None
     build = api.build.from_spec(
         spec.build,
         checkout,
-        collect_build_metrics,
         pave=spec.test.pave,
         sdk_id=sdk_id,
         gcs_bucket=spec.gcs_bucket,
