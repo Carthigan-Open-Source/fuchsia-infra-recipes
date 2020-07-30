@@ -12,7 +12,7 @@ class CLUtilTestApi(recipe_test_api.RecipeTestApi):
     def trigger_cq(self, step_name, success=True):
         return self.step_data(step_name, retcode=0 if success else 1)
 
-    def collect_tryjobs(self, step_name, builders):
+    def collect_tryjobs(self, step_name, builders, status="SUCCESS"):
         tryjob_msgs = []
         for idx, builder in enumerate(builders):
             project, bucket, builder_name = builder.split("/")
@@ -21,6 +21,7 @@ class CLUtilTestApi(recipe_test_api.RecipeTestApi):
                 bucket=bucket,
                 project=project,
                 build_id=(idx + 1) * 1234567890,
+                status=status,
             )
             tryjob_msgs.append(msg)
         search_results = self.m.buildbucket.simulated_search_results(

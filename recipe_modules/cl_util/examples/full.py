@@ -51,9 +51,9 @@ def GenTests(api):
             revisions={"foo": gerrit_pb2.RevisionInfo(number=1)},
         ),
     )
+    tryjobs = ["fuchsia/try/foo.x64-debug", "fuchsia/try/foo.arm64-debug"]
     collect_tryjobs_test_data = api.cl_util.collect_tryjobs(
-        "collect tryjobs",
-        builders=["fuchsia/try/foo.x64-debug", "fuchsia/try/foo.arm64-debug"],
+        "collect tryjobs", builders=tryjobs
     )
     yield api.test("successful_cq") + create_cl_test_data + collect_tryjobs_test_data
     yield api.test("successful_dry_run") + create_cl_test_data + api.properties(
@@ -61,4 +61,9 @@ def GenTests(api):
     ) + collect_tryjobs_test_data
     yield api.test("failed_cq") + create_cl_test_data + api.cl_util.trigger_cq(
         "trigger CQ", success=False
+    )
+    yield api.test("failed_tryjobs") + create_cl_test_data + api.cl_util.trigger_cq(
+        "trigger CQ"
+    ) + api.cl_util.collect_tryjobs(
+        "collect tryjobs", builders=tryjobs, status="FAILURE"
     )

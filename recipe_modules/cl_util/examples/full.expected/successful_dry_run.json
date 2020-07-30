@@ -103,10 +103,7 @@
   },
   {
     "cmd": [],
-    "name": "collect tryjobs",
-    "~followup_annotations": [
-      "@@@STEP_WARNINGS@@@"
-    ]
+    "name": "collect tryjobs"
   },
   {
     "cmd": [
@@ -129,8 +126,8 @@
     "name": "collect tryjobs.search",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text@{\"tags\": [{\"value\": \"false\", \"key\": \"cq_experimental\"}], \"builder\": {\"project\": \"fuchsia\", \"builder\": \"foo.x64-debug\", \"bucket\": \"try\"}, \"createTime\": \"2018-05-25T23:50:17Z\", \"infra\": {\"swarming\": {\"priority\": 30}, \"resultdb\": {\"invocation\": \"invocations/build:1234567890\"}}, \"createdBy\": \"user:commit-bot@chromium.org\", \"input\": {\"gerritChanges\": [{\"project\": \"fuchsia\", \"host\": \"chromium-review.googlesource.com\", \"patchset\": \"7\", \"change\": \"123456\"}]}, \"id\": \"1234567890\"}@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text@{\"tags\": [{\"value\": \"false\", \"key\": \"cq_experimental\"}], \"builder\": {\"project\": \"fuchsia\", \"builder\": \"foo.arm64-debug\", \"bucket\": \"try\"}, \"createTime\": \"2018-05-25T23:50:17Z\", \"infra\": {\"swarming\": {\"priority\": 30}, \"resultdb\": {\"invocation\": \"invocations/build:2469135780\"}}, \"createdBy\": \"user:commit-bot@chromium.org\", \"input\": {\"gerritChanges\": [{\"project\": \"fuchsia\", \"host\": \"chromium-review.googlesource.com\", \"patchset\": \"7\", \"change\": \"123456\"}]}, \"id\": \"2469135780\"}@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@{\"status\": \"SUCCESS\", \"tags\": [{\"value\": \"false\", \"key\": \"cq_experimental\"}], \"builder\": {\"project\": \"fuchsia\", \"builder\": \"foo.x64-debug\", \"bucket\": \"try\"}, \"createTime\": \"2018-05-25T23:50:17Z\", \"createdBy\": \"user:commit-bot@chromium.org\", \"input\": {\"gerritChanges\": [{\"project\": \"fuchsia\", \"host\": \"chromium-review.googlesource.com\", \"patchset\": \"7\", \"change\": \"123456\"}]}, \"infra\": {\"swarming\": {\"priority\": 30}, \"resultdb\": {\"invocation\": \"invocations/build:1234567890\"}}, \"id\": \"1234567890\"}@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@{\"status\": \"SUCCESS\", \"tags\": [{\"value\": \"false\", \"key\": \"cq_experimental\"}], \"builder\": {\"project\": \"fuchsia\", \"builder\": \"foo.arm64-debug\", \"bucket\": \"try\"}, \"createTime\": \"2018-05-25T23:50:17Z\", \"createdBy\": \"user:commit-bot@chromium.org\", \"input\": {\"gerritChanges\": [{\"project\": \"fuchsia\", \"host\": \"chromium-review.googlesource.com\", \"patchset\": \"7\", \"change\": \"123456\"}]}, \"infra\": {\"swarming\": {\"priority\": 30}, \"resultdb\": {\"invocation\": \"invocations/build:2469135780\"}}, \"id\": \"2469135780\"}@@@",
       "@@@STEP_LOG_END@raw_io.output_text@@@",
       "@@@STEP_LINK@1234567890@https://cr-buildbucket.appspot.com/build/1234567890@@@",
       "@@@STEP_LINK@2469135780@https://cr-buildbucket.appspot.com/build/2469135780@@@"
@@ -203,6 +200,7 @@
       "@@@STEP_LOG_LINE@json.output@            }@@@",
       "@@@STEP_LOG_LINE@json.output@          ]@@@",
       "@@@STEP_LOG_LINE@json.output@        }, @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"status\": \"SUCCESS\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"tags\": [@@@",
       "@@@STEP_LOG_LINE@json.output@          {@@@",
       "@@@STEP_LOG_LINE@json.output@            \"key\": \"cq_experimental\", @@@",
@@ -239,6 +237,7 @@
       "@@@STEP_LOG_LINE@json.output@            }@@@",
       "@@@STEP_LOG_LINE@json.output@          ]@@@",
       "@@@STEP_LOG_LINE@json.output@        }, @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"status\": \"SUCCESS\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"tags\": [@@@",
       "@@@STEP_LOG_LINE@json.output@          {@@@",
       "@@@STEP_LOG_LINE@json.output@            \"key\": \"cq_experimental\", @@@",
@@ -275,8 +274,7 @@
     "cmd": [],
     "name": "collect tryjobs.display",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_WARNINGS@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -284,8 +282,7 @@
     "name": "collect tryjobs.display.foo.x64-debug",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@1234567890@https://cr-buildbucket.appspot.com/build/1234567890@@@",
-      "@@@STEP_WARNINGS@@@"
+      "@@@STEP_LINK@1234567890@https://cr-buildbucket.appspot.com/build/1234567890@@@"
     ]
   },
   {
@@ -293,8 +290,7 @@
     "name": "collect tryjobs.display.foo.arm64-debug",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@2469135780@https://cr-buildbucket.appspot.com/build/2469135780@@@",
-      "@@@STEP_WARNINGS@@@"
+      "@@@STEP_LINK@2469135780@https://cr-buildbucket.appspot.com/build/2469135780@@@"
     ]
   },
   {

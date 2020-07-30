@@ -6,6 +6,8 @@ from PB.go.chromium.org.luci.common.proto.gerrit import gerrit as gerrit_pb2
 
 from recipe_engine import recipe_api
 
+from RECIPE_MODULES.fuchsia.utils import pluralize
+
 from PB.go.chromium.org.luci.buildbucket.proto import builder as builder_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import (
@@ -147,11 +149,31 @@ class CLUtilApi(recipe_api.RecipeApi):
                 build_ids=[r.id for r in search_results],
                 timeout=timeout_secs,
             )
-            self.m.display_util.display_builds(
-                step_name="display",
-                builds=builds.itervalues(),
-                raise_on_failure=raise_on_failure,
-            )
+            try:
+                self.m.display_util.display_builds(
+                    step_name="display",
+                    builds=builds.itervalues(),
+                    raise_on_failure=raise_on_failure,
+                )
+            except self.m.step.StepFailure:
+                gerrit_link = "https://%s/c/%s/+/%d" % (
+                    self.gerrit_host,
+                    self.gerrit_project,
+                    change_num,
+                )
+                failed_tryjobs = [
+                    b.builder.builder
+                    for b in builds.itervalues()
+                    if b.status != common_pb2.SUCCESS
+                ]
+                raise self.m.step.StepFailure(
+                    "%s failed: see [gerrit UI](%s):\n\n%s"
+                    % (
+                        pluralize("external tryjob", len(failed_tryjobs)),
+                        gerrit_link,
+                        "\n".join(["- %s" % t for t in failed_tryjobs]),
+                    )
+                )
             return builds
 
     def __call__(self, step_name, subcmd_name, args, infra_step=False):
