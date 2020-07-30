@@ -4,6 +4,7 @@
 
 DEPS = [
     "fuchsia/bqupload",
+    "fuchsia/daemonizer",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -36,6 +37,8 @@ PROPERTIES = {
             deps_cache=Single(bool),
             # Whether or not to use local cache.
             local_output_cache=Single(bool),
+            # Whether or not to use http2 proxy.
+            use_http2=Single(bool),
         ),
         default={"server": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",},
     ),

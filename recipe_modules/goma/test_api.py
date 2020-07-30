@@ -14,6 +14,7 @@ class GomaTestApi(recipe_test_api.RecipeTestApi):
         local_output_cache=None,
         server=None,
         enable_arbritrary_toolchains=None,
+        use_http2=None,
     ):
         """Simulate pre-configured Goma through properties."""
         assert not jobs or isinstance(jobs, int)
@@ -44,5 +45,9 @@ class GomaTestApi(recipe_test_api.RecipeTestApi):
         if enable_arbritrary_toolchains:
             ret.properties["$fuchsia/goma"].update(
                 {"enable_arbritrary_toolchains": enable_arbritrary_toolchains,}
+            )
+        if use_http2:
+            ret.properties["$fuchsia/goma"].update(
+                {"use_http2": use_http2,}
             )
         return ret

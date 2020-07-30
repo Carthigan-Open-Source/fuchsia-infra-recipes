@@ -26,6 +26,9 @@ class GomaApi(recipe_api.RecipeApi):
         self._goma_log_dir = None
         self._jobs = goma_properties.get("jobs", None)
         self._server = goma_properties.get("server", None)
+        self._use_http2 = goma_properties.get("use_http2", False)
+        self._http2_proxy_port = 8199
+        self._http2_proxy_pid_file = None
         self._recommended_jobs = None
         self._jsonstatus = None
 
@@ -208,10 +211,30 @@ class GomaApi(recipe_api.RecipeApi):
                     ].join("goma", "localoutputcache")
                 if "GOMA_STORE_LOCAL_RUN_OUTPUT" not in env:
                     self._goma_ctl_env["GOMA_STORE_LOCAL_RUN_OUTPUT"] = True
-            if self._server:
-                if "GOMA_SERVER_HOST" not in env:
-                    self._goma_ctl_env["GOMA_SERVER_HOST"] = self._server
-            if self.m.platform.name == "win":
+            if "GOMA_SERVER_HOST" in env:  # pragma: no cover
+                self._server = env["GOMA_SERVER_HOST"]
+
+            if self._use_http2:
+                self._http2_proxy_pid_file = self.m.path["tmp_base"].join(
+                    "goma_http2_proxy.pid"
+                )
+                self.m.daemonizer.start(
+                    self._http2_proxy_pid_file,
+                    [
+                        self._goma_dir.join("http_proxy"),
+                        "-server-host",
+                        self._server,
+                        "-port",
+                        self._http2_proxy_port,
+                    ],
+                )
+                self._goma_ctl_env["GOMA_SERVER_HOST"] = "127.0.0.1"
+                self._goma_ctl_env["GOMA_SERVER_PORT"] = str(self._http2_proxy_port)
+                self._goma_ctl_env["GOMA_USE_SSL"] = "false"
+            else:
+                self._goma_ctl_env["GOMA_SERVER_HOST"] = self._server
+
+            if self.m.platform.is_win:
                 self._enable_arbritrary_toolchains = True
             if self._enable_arbritrary_toolchains:
                 if "GOMA_ARBITRARY_TOOLCHAIN_SUPPORT" not in env:
@@ -237,6 +260,8 @@ class GomaApi(recipe_api.RecipeApi):
             except self.m.step.InfraFailure as e:  # pragma: no cover
                 with self.m.step.defer_results():
                     self._run_jsonstatus()
+                    if self._use_http2:
+                        self.m.daemonizer.stop(self._http2_proxy_pid_file)
 
                     with self.m.context(env=self._goma_ctl_env):
                         self.m.python(
@@ -264,6 +289,8 @@ class GomaApi(recipe_api.RecipeApi):
             try:
                 with self.m.step.defer_results():
                     self._run_jsonstatus()
+                    if self._use_http2:
+                        self.m.daemonizer.stop(self._http2_proxy_pid_file)
 
                     with self.m.context(env=self._goma_ctl_env):
                         self.m.python(
