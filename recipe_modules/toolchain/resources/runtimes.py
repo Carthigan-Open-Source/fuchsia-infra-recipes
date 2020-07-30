@@ -82,6 +82,7 @@ SCHEMA = {
                     "type": "object",
                     "properties": {
                         "dist": {"type": "string"},
+                        "name": {"type": "string"},
                         # populated in the output:
                         # - soname (if present)
                         # - debug (optional)

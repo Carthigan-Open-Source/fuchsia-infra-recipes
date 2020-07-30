@@ -63,8 +63,8 @@ def make_runtimes_spec():
                         {
                             # The runtimes module will expand this wildcard
                             # (it must match exactly one file.)
-                            "dist": "rustlib/%s-fuchsia/lib/%s-*.so"
-                            % (arch, lib),
+                            "dist": "rustlib/%s-fuchsia/lib/%s-*.so" % (arch, lib),
+                            "name": lib,
                         }
                     )
             runtimes.append(
