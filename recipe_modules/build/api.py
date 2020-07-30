@@ -213,6 +213,12 @@ class _FuchsiaBuildResults(object):
             if changed_files is None:
                 return []
 
+            # The affected tests analysis is not valid for changes to integration.
+            # In particular for both infra configs and jiri manifests.
+            if bb_input.gerrit_changes[0].project == "integration":
+                presentation.properties["affected_tests_no_work"] = False
+                return []
+
             self.affected_tests_file = self._api.path.mkstemp()
             self.ninja_dry_run_file = self._api.path.mkstemp()
             no_work_status_file = self._api.path.mkstemp()

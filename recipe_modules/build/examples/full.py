@@ -251,6 +251,12 @@ def GenTests(api):
     )
 
     yield api.build.test(
+        "skip_affected_tests_on_integration_repo",
+        tryjob=True,
+        git_repo="https://fuchsia.googlesource.com/integration",
+    )
+
+    yield api.build.test(
         "skip_if_unaffected",
         properties={"skip_if_unaffected": True},
         tryjob=True,

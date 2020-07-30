@@ -23,6 +23,7 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
         create_shards=True,
         with_multipliers=False,
         status="success",
+        git_repo="https://fuchsia.googlesource.com/fuchsia",
     ):
         """Returns a test case appropriate for yielding from GenTests().
 
@@ -43,6 +44,7 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
           status (str): One of 'success' (default), 'failure', or
             'infra_failure'. The result of the test case will be required to
             match this.
+        git_repo (str): Repo URL to set in the BuildBucket input.
 
         Returns:
           TestData object.
@@ -63,14 +65,10 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
 
         # Add buildbucket properties
         if tryjob:
-            ret += self.m.buildbucket.try_build(
-                project="fuchsia", git_repo="https://fuchsia.googlesource.com/fuchsia",
-            )
+            ret += self.m.buildbucket.try_build(project="fuchsia", git_repo=git_repo,)
         else:
             final_properties["gcs_bucket"] = "###fuchsia-build###"
-            ret += self.m.buildbucket.ci_build(
-                project="fuchsia", git_repo="https://fuchsia.googlesource.com/fuchsia",
-            )
+            ret += self.m.buildbucket.ci_build(project="fuchsia", git_repo=git_repo,)
 
         ret += self.m.properties(**final_properties)
 
