@@ -23,9 +23,6 @@ def RunSteps(api):
     ).stdout
     assert result == "success!"
 
-    assert api.catapult.is_catapult_file("path/to/file.catapult_json")
-    assert not api.catapult.is_catapult_file("path/to/file.json")
-
     # Upload a histogram set without timeout.
     api.catapult.upload(input_file=api.json.input({}))
 

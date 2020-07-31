@@ -50,8 +50,3 @@ class CatapultApi(recipe_api.RecipeApi):
         args.append(input_file)
 
         return self(*args, **kwargs)
-
-    # TODO(olivernewman): Delete this method once the fuchsia_perf recipe is
-    # removed, and just rely on glob searches for catapult files.
-    def is_catapult_file(self, path):
-        return fnmatch.fnmatch(path, self.FILE_PATTERN)
