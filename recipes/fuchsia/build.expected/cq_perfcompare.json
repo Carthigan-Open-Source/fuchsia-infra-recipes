@@ -3034,8 +3034,7 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@affected_tests.txt@test1@@@",
       "@@@STEP_LOG_LINE@affected_tests.txt@test2@@@",
-      "@@@STEP_LOG_END@affected_tests.txt@@@",
-      "@@@SET_BUILD_PROPERTY@affected_tests_no_work@false@@@"
+      "@@@STEP_LOG_END@affected_tests.txt@@@"
     ]
   },
   {
@@ -3095,6 +3094,13 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@false@@@",
       "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "record affected_tests_no_work",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@affected_tests_no_work@false@@@"
     ]
   },
   {

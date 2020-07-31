@@ -244,6 +244,7 @@ def GenTests(api):
         properties={"include_archives": False, "gcs_bucket": "fuchsia-build"},
         tryjob=True,
         with_multipliers=True,
+        affected_tests_no_work=False,
     )
 
     yield api.build.test(

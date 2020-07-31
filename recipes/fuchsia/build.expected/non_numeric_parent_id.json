@@ -2410,6 +2410,13 @@
   },
   {
     "cmd": [],
+    "name": "record affected_tests_no_work",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@affected_tests_no_work@false@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "upload affected tests"
   },
   {

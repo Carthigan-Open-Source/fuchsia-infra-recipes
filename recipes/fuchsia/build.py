@@ -27,6 +27,7 @@ DEPS = [
     "fuchsia/git",
     "fuchsia/gitiles",
     "fuchsia/jiri",
+    "fuchsia/recipe_testing",
     "fuchsia/spec",
     "fuchsia/status_check",
     "fuchsia/testing_requests",
@@ -79,6 +80,12 @@ PROPERTIES = {
         help="Whether a second run of Ninja indicating that there is remaining work to do is considered a step failure",
         default=True,
     ),
+    # TODO(garymm): Remove after rollout successful.
+    "allow_early_exit": Property(
+        kind=bool,
+        help="Whether to early exit if affected tests tool says 'no work'",
+        default=False,
+    ),
 }
 
 
@@ -92,6 +99,7 @@ def RunSteps(
     use_affected_tests,
     # TODO(fxb/36581): when true everywhere, delete
     enforce_ninja_converges,
+    allow_early_exit,
 ):
     spec, spec_revision = api.fuchsia.setup_with_spec(spec_remote, spec_revision)
 
@@ -166,6 +174,7 @@ def RunSteps(
         comment_led=comment_led,
         use_affected_tests=use_affected_tests,
         enforce_ninja_converges=enforce_ninja_converges,
+        allow_early_exit=allow_early_exit,
     )
     if perfcompare:
         with api.step.nest("build without CL"):
@@ -193,6 +202,7 @@ def RunSteps(
                 comment_led=comment_led,
                 use_affected_tests=use_affected_tests,
                 enforce_ninja_converges=enforce_ninja_converges,
+                allow_early_exit=allow_early_exit,
             )
 
 
@@ -208,6 +218,7 @@ def run_build_steps(
     comment_led,
     use_affected_tests,
     enforce_ninja_converges,
+    allow_early_exit,
 ):
     if spec.build.upload_results:
         assert spec.gcs_bucket, "gcs_bucket must be set if checkout.upload_results is"
@@ -229,8 +240,12 @@ def run_build_steps(
     if without_cl:
         upload_namespace += "_without_cl"
 
-    if spec.build.run_tests and spec.gcs_bucket and not without_cl:
-        affected_tests = build.calculate_affected_tests(bb_input)
+    if spec.build.run_tests and not without_cl:
+        affected_tests, no_work = build.calculate_affected_tests(bb_input)
+        with api.step.nest("record affected_tests_no_work") as presentation:
+            presentation.properties["affected_tests_no_work"] = no_work
+        if no_work and allow_early_exit and not api.recipe_testing.enabled:
+            return
         # Add modifiers to specify that these tests are affected.
         if use_affected_tests and affected_tests:
             modifiers.extend(api.testsharder.affected_test_modifiers(affected_tests))
@@ -242,7 +257,8 @@ def run_build_steps(
                     max_attempts=spec.test.max_attempts_per_test or 1,
                 )
             )
-        api.build.upload_affected_tests(build, spec.gcs_bucket, upload_namespace)
+        if spec.gcs_bucket:
+            api.build.upload_affected_tests(build, spec.gcs_bucket, upload_namespace)
 
     with api.step.nest("check sizes") as presentation:
         check_sizes_result = api.step(
@@ -582,6 +598,21 @@ def GenTests(api):
         + api.build_input_resolver.set_gerrit_branch("master")
         + default_gitiles_refs_steps
         + api.properties(**properties)
+    )
+
+    yield (
+        api.checkout.test("affected_tests_no_work", tryjob=True)
+        + api.build.test(
+            "affected_tests_no_work",
+            tryjob=True,
+            create_shards=False,
+            affected_tests_no_work=True,
+        )
+        + api.buildbucket.try_build()
+        + api.build_input_resolver.set_gerrit_branch("master")
+        + default_gitiles_refs_steps
+        + spec_data()
+        + api.properties(allow_early_exit=True, **properties)
     )
 
     yield (

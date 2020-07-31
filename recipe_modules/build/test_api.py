@@ -24,6 +24,7 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
         with_multipliers=False,
         status="success",
         git_repo="https://fuchsia.googlesource.com/fuchsia",
+        affected_tests_no_work=None,
     ):
         """Returns a test case appropriate for yielding from GenTests().
 
@@ -66,6 +67,11 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
         # Add buildbucket properties
         if tryjob:
             ret += self.m.buildbucket.try_build(project="fuchsia", git_repo=git_repo,)
+            if affected_tests_no_work is not None:
+                ret += self.step_data(
+                    "affected tests.read no work status",
+                    self.m.json.output(affected_tests_no_work),
+                )
         else:
             final_properties["gcs_bucket"] = "###fuchsia-build###"
             ret += self.m.buildbucket.ci_build(project="fuchsia", git_repo=git_repo,)

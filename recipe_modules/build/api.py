@@ -207,17 +207,18 @@ class _FuchsiaBuildResults(object):
                 raise self._api.step.StepFailure(". ".join(error_messages))
 
     def calculate_affected_tests(self, bb_input):
+        """Returns (list of affected tests, whether all testing can be skipped)."""
+        no_work = False
         with self._api.step.nest("affected tests") as presentation:
             changed_files = self.checkout.changed_files(bb_input)
             # In CI runs we won't have changed files to analyze and this is expected.
             if changed_files is None:
-                return []
+                return [], no_work
 
             # The affected tests analysis is not valid for changes to integration.
             # In particular for both infra configs and jiri manifests.
             if bb_input.gerrit_changes[0].project == "integration":
-                presentation.properties["affected_tests_no_work"] = False
-                return []
+                return [], no_work
 
             self.affected_tests_file = self._api.path.mkstemp()
             self.ninja_dry_run_file = self._api.path.mkstemp()
@@ -252,15 +253,14 @@ class _FuchsiaBuildResults(object):
                     "test1\ntest2\n"
                 ),
             )
-
             presentation.logs["affected_tests.txt"] = result.stdout
-            presentation.properties["affected_tests_no_work"] = self._api.json.read(
+            no_work = self._api.json.read(
                 "read no work status",
                 no_work_status_file,
                 step_test_data=functools.partial(self._api.json.test_api.output, False),
             ).json.output
 
-        return result.stdout.splitlines()
+        return result.stdout.splitlines(), no_work
 
     def upload_results(self, gcs_bucket, is_release_version=False, namespace=None):
         """Uploads artifacts from the build to Google Cloud Storage.

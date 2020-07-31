@@ -52,6 +52,7 @@ DEPS = [
     "fuchsia/fuchsia",
     "fuchsia/fxt",
     "fuchsia/gitiles",
+    "fuchsia/recipe_testing",
     "fuchsia/spec",
     "fuchsia/subbuild",
     "fuchsia/swarming_retry",
@@ -108,6 +109,12 @@ PROPERTIES = {
         help="If true, don't retry shards on test failures except for tefmocheck failures.",
         default=False,
     ),
+    # TODO(garymm): Remove after rollout successful.
+    "allow_early_exit": Property(
+        kind=bool,
+        help="Whether to early exit if affected tests tool says 'no work'",
+        default=False,
+    ),
 }
 
 
@@ -118,6 +125,7 @@ def RunSteps(
     perfcompare,
     boots_per_revision,
     no_retry_test_failure,
+    allow_early_exit,
 ):
     # At some stage BuildBucket stores properties as google.protobuf.Value,
     # which converts all numbers (including ints) to floats, which is
@@ -139,7 +147,15 @@ def RunSteps(
         )
         if spec.build.run_tests:
             child_props = json_format.MessageToDict(child_build.output.properties)
-            if child_props.get("skipped_because_unaffected"):
+            if (
+                child_props.get("skipped_because_unaffected")
+                or child_props.get("affected_tests_no_work")
+                and allow_early_exit
+                and not api.recipe_testing.enabled
+            ):
+                presentation.step_text = (
+                    "Testing skipped because the change did not affect the build graph"
+                )
                 return
             (
                 orchestration_inputs,
