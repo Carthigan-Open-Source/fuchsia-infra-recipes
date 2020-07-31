@@ -305,7 +305,10 @@ def run_external_test_steps(api, presentation, spec):
         projects=spec.external_tests.tap_projects,
         presentation=presentation,
     )
-    api.fxt.monitor(step_name="monitor", request_id=resp["request_id"])
+    try:
+        api.fxt.monitor(step_name="monitor", request_id=resp["request_id"])
+    finally:
+        api.fxt.cleanup(step_name="cleanup", workspace=resp["workspace"])
 
 
 def collect_test_orchestration_inputs(api, build_props, without_cl):

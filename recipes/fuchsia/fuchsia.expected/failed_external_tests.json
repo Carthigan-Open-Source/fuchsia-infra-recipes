@@ -460,6 +460,19 @@
     ]
   },
   {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A7/fxt",
+      "cleanup",
+      "-workspace",
+      "test-ws"
+    ],
+    "infra_step": true,
+    "name": "run external tests.cleanup",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "failure": {
       "failure": {},
       "humanReason": "external tests failed: see [tests UI](http://test/test-id)"
