@@ -6,5 +6,7 @@ syntax = "proto3";
 package recipe_modules.fuchsia.recipe_testing;
 
 message InputProperties {
-    int32 recipe_depth = 1;
+  int32 recipe_depth = 1;
+  // Set to true to expose to recipes that they are being tested by this module.
+  bool enabled = 2;
 }

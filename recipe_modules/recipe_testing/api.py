@@ -5,9 +5,11 @@
 
 import datetime
 import fnmatch
-import json
+
+from google.protobuf import json_format
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+from PB.recipe_modules.fuchsia.recipe_testing import properties as properties_pb2
 from recipe_engine import recipe_api
 from RECIPE_MODULES.fuchsia.swarming_retry import api as swarming_retry_api
 from RECIPE_MODULES.fuchsia.utils import memoize
@@ -20,10 +22,11 @@ class Build(swarming_retry_api.LedTask):
     def include_recipe_bundle(self):
         self._led_data = self._led_data.then("edit-recipe-bundle")
 
-    def set_recipe_depth(self, recipe_depth):
-        properties = json.dumps({"recipe_depth": recipe_depth})
+    def set_recipe_testing_properties(self, properties):
         self._led_data = self._led_data.then(
-            "edit", "-pa", "$fuchsia/recipe_testing=%s" % properties
+            "edit",
+            "-pa",
+            "$fuchsia/recipe_testing=%s" % json_format.MessageToJson(properties),
         )
 
 
@@ -38,6 +41,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
     def __init__(self, props, *args, **kwargs):
         super(RecipeTestingApi, self).__init__(*args, **kwargs)
         self._recipe_depth = props.recipe_depth
+        self.enabled = props.enabled
         self.max_build_age_seconds = int(datetime.timedelta(days=28).total_seconds())
         self.projects = ("fuchsia",)
 
@@ -188,9 +192,11 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         led_data = led_data.then("edit", "-name", led_task_name(builder.builder))
         build = Build(api=self.m, name=builder.builder, led_data=led_data)
 
+        # Signal to the launched build that it's being tested by this module.
+        properties = properties_pb2.InputProperties(enabled=True)
         if orig_build.input.properties["recipe"] == "recipes":
             build.include_cl(selftest_cl)
-            build.set_recipe_depth(self._recipe_depth + 1)
+            properties.recipe_depth = self._recipe_depth + 1
         elif orig_build.input.gerrit_changes:
             orig_cl = orig_build.input.gerrit_changes[0]
             cl_id = self._get_latest_cl(orig_cl.host, orig_cl.project)
@@ -205,6 +211,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
             if patchset is not None:
                 url = "%s/%d" % (url, patchset)
             build.include_cl(url)
+        build.set_recipe_testing_properties(properties)
 
         return build
 
