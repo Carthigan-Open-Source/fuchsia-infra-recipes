@@ -39,6 +39,7 @@ DEPS = [
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/python",
+    "recipe_engine/raw_io",
     "recipe_engine/step",
     "recipe_engine/swarming",
 ]
@@ -86,6 +87,12 @@ PROPERTIES = {
         help="Whether to early exit if affected tests tool says 'no work'",
         default=False,
     ),
+    # TODO(ihuh): Remove once experiment is done.
+    "no_retry_test_failure": Property(
+        kind=bool,
+        help="If true, don't retry shards on test failures except for tefmocheck failures.",
+        default=False,
+    ),
 }
 
 
@@ -100,6 +107,7 @@ def RunSteps(
     # TODO(fxb/36581): when true everywhere, delete
     enforce_ninja_converges,
     allow_early_exit,
+    no_retry_test_failure,
 ):
     spec, spec_revision = api.fuchsia.setup_with_spec(spec_remote, spec_revision)
 
@@ -175,6 +183,7 @@ def RunSteps(
         use_affected_tests=use_affected_tests,
         enforce_ninja_converges=enforce_ninja_converges,
         allow_early_exit=allow_early_exit,
+        no_retry_test_failure=no_retry_test_failure,
     )
     if perfcompare:
         with api.step.nest("build without CL"):
@@ -203,6 +212,7 @@ def RunSteps(
                 use_affected_tests=use_affected_tests,
                 enforce_ninja_converges=enforce_ninja_converges,
                 allow_early_exit=allow_early_exit,
+                no_retry_test_failure=no_retry_test_failure,
             )
 
 
@@ -219,6 +229,7 @@ def run_build_steps(
     use_affected_tests,
     enforce_ninja_converges,
     allow_early_exit,
+    no_retry_test_failure,
 ):
     if spec.build.upload_results:
         assert spec.gcs_bucket, "gcs_bucket must be set if checkout.upload_results is"
@@ -246,15 +257,21 @@ def run_build_steps(
             presentation.properties["affected_tests_no_work"] = no_work
         if no_work and allow_early_exit and not api.recipe_testing.enabled:
             return
+        max_attempts_per_test = 1
+        if no_retry_test_failure:
+            # TODO(ihuh): Use DEFAULT_MAX_ATTEMPTS from swarming_retry module.
+            max_attempts_per_test = 2
         # Add modifiers to specify that these tests are affected.
         if use_affected_tests and affected_tests:
             modifiers.extend(api.testsharder.affected_test_modifiers(affected_tests))
-            # Add a default modifier to increase retries for any other tests.
+            max_attempts_per_test = (
+                spec.test.max_attempts_per_test or max_attempts_per_test
+            )
+        if use_affected_tests or no_retry_test_failure:
+            # Add a default modifier to set max attempts for any other tests.
             modifiers.append(
                 api.testsharder.TestModifier(
-                    name="*",
-                    total_runs=-1,
-                    max_attempts=spec.test.max_attempts_per_test or 1,
+                    name="*", total_runs=-1, max_attempts=max_attempts_per_test,
                 )
             )
         if spec.gcs_bucket:
@@ -588,7 +605,30 @@ def GenTests(api):
         )
         + api.build_input_resolver.set_gerrit_branch("master")
         + default_gitiles_refs_steps
-        + api.properties(use_affected_tests=True, **properties)
+        + api.properties(
+            use_affected_tests=True, no_retry_test_failure=True, **properties
+        )
+    )
+
+    yield (
+        api.checkout.test("default_cq_no_affected_no_retry_test_failure", tryjob=True)
+        + api.build.test("default_cq_no_affected_no_retry_test_failure", tryjob=True)
+        + spec_data(gcs_bucket="fuchsia-infra", run_tests=True, max_attempts_per_test=5)
+        + api.buildbucket.try_build(
+            # Values chosen to match the test data in jiri/test_api.py
+            # example_source_manifest() so that we trigger the test multipliers
+            # code path.
+            project="manifest",
+            git_repo="https://fuchsia.googlesource.com/manifest",
+        )
+        + api.build_input_resolver.set_gerrit_branch("master")
+        + default_gitiles_refs_steps
+        + api.step_data(
+            "affected tests.find affected tests", api.raw_io.stream_output("")
+        )
+        + api.properties(
+            use_affected_tests=True, no_retry_test_failure=True, **properties
+        )
     )
 
     yield (
