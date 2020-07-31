@@ -5,8 +5,8 @@
 from recipe_engine import recipe_api
 
 VDL_CIPD_PREFIX = "fuchsia_internal/vdl/${platform}"
-VDL_VERSION_TAG = "latest"
-AEMU_VERSION_TAG = "git_revision:1e1851f8e59d8722f219bcc115d7d26288b246a9"
+DEFAULT_VDL_VERSION_TAG = "latest"
+DEFAULT_AEMU_VERSION_TAG = "git_revision:1e1851f8e59d8722f219bcc115d7d26288b246a9"
 
 
 _DEVICE_SPEC_TEMPLATE = """
@@ -26,6 +26,8 @@ class VDLApi(recipe_api.RecipeApi):
 
     def __init__(self, *args, **kwargs):
         super(VDLApi, self).__init__(*args, **kwargs)
+        self._aemu_version_tag = DEFAULT_AEMU_VERSION_TAG
+        self._vdl_version_tag = DEFAULT_VDL_VERSION_TAG
         self._vdl_path = None
         self._aemu_dir = None
         self._device_proto_path = None
@@ -35,7 +37,7 @@ class VDLApi(recipe_api.RecipeApi):
         with self.m.step.nest("ensure vdl"):
             with self.m.context(infra_steps=True):
                 ensure_file = self.m.cipd.EnsureFile()
-                ensure_file.add_package(VDL_CIPD_PREFIX, VDL_VERSION_TAG)
+                ensure_file.add_package(VDL_CIPD_PREFIX, self._vdl_version_tag)
                 cache_path = self.m.buildbucket.builder_cache_path.join("vdl")
                 self.m.cipd.ensure(root=cache_path, ensure_file=ensure_file)
                 self._vdl_path = cache_path.join("device_launcher")
@@ -46,7 +48,7 @@ class VDLApi(recipe_api.RecipeApi):
             with self.m.context(infra_steps=True):
                 ensure_file = self.m.cipd.EnsureFile()
                 ensure_file.add_package(
-                    "fuchsia/third_party/aemu/${platform}", AEMU_VERSION_TAG
+                    "fuchsia/third_party/aemu/${platform}", self._aemu_version_tag
                 )
                 cache_path = self.m.buildbucket.builder_cache_path.join("aemu")
                 self.m.cipd.ensure(root=cache_path, ensure_file=ensure_file)
@@ -91,6 +93,20 @@ class VDLApi(recipe_api.RecipeApi):
         if not self._aemu_dir:
             self._ensure_aemu()
         return self._aemu_dir
+
+    def set_aemu_cipd_tag(self, tag):
+        """Changes the default aemu cipd package tag.
+
+        Must be called before calling `aemu_dir`.
+        """
+        self._aemu_version_tag = tag
+
+    def set_vdl_cipd_tag(self, tag):
+        """Changes the default vdl cipd package tag.
+
+        Must be called before calling `vdl_path`.
+        """
+        self._vdl_version_tag = tag
 
     @property
     def device_proto_path(self):

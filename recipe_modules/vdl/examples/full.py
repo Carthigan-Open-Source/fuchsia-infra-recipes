@@ -9,6 +9,11 @@ DEPS = [
 
 
 def RunSteps(api):
+    # Update cipd package tag
+    api.vdl.set_aemu_cipd_tag(
+        tag="git_revision:825431f5e4eb46770606ad91697974348d3706da"
+    )
+    api.vdl.set_vdl_cipd_tag(tag="g3-revision:vdl_fuchsia_20200729_RC00")
     assert api.vdl.vdl_path
     assert api.vdl.aemu_dir
     assert api.vdl.create_device_proto(horizontal_resolution=10)
