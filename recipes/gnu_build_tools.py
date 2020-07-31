@@ -96,7 +96,7 @@ def build(
             )
         api.step(
             "configure",
-            [src_dir.join("configure"), "--prefix="]
+            [src_dir.join("configure"), "--prefix=", "--disable-silent-rules"]
             + list(options)
             + sorted(["%s=%s" % (k, v) for k, v in variables.iteritems()]),
         )
@@ -196,6 +196,27 @@ def RunSteps(api):
             ldflags=["-framework CoreFoundation", "-framework CoreServices"]
             if api.platform.is_mac
             else [],
+        ),
+        Package(
+            name="bison",
+            version="3.7",
+            options=[
+                "--disable-dependency-tracking",
+                "--enable-relocatable",
+                "--disable-rpath",
+                "--disable-nls",
+            ],
+        ),
+        Package(
+            name="flex",
+            version="2.6.4",
+            options=[
+                "--disable-dependency-tracking",
+                "--disable-shared",
+                "--disable-bootstrap",
+                "--disable-rpath",
+                "--disable-nls",
+            ],
         ),
     ]
 
