@@ -93,6 +93,13 @@ def RunSteps(api):
                 if use_goma
                 else "git_revision:ea93d7d6421612e9ea51b321eaf97fbdd64fe39b",
             )
+            pkgs.add_package("fuchsia/third_party/make/${platform}", "version:4.3")
+            pkgs.add_package("fuchsia/third_party/libtool/${platform}", "version:2.4.6")
+            pkgs.add_package(
+                "fuchsia/third_party/pkg-config/${platform}", "version:0.29.2"
+            )
+            pkgs.add_package("fuchsia/third_party/bison/${platform}", "version:3.7")
+            pkgs.add_package("fuchsia/third_party/flex/${platform}", "version:2.6.4")
             if api.platform.name == "linux":
                 pkgs.add_package("fuchsia/sysroot/${platform}", "latest")
             cipd_dir = api.path["start_dir"].join("cipd")
@@ -208,7 +215,9 @@ exec %s %s --sysroot=%s "$@"
         "write dummy <limits.h>", mock_include_dir.join("limits.h"), "/* dummy */"
     )
 
-    with api.macos_sdk(), goma_context():
+    with api.macos_sdk(), goma_context(), api.context(
+        env_prefixes={"PATH": [cipd_dir.join("bin")]}
+    ):
         for target, enable_targets in [
             ("aarch64", "arm-eabi"),
             ("x86_64", "x86_64-pep"),

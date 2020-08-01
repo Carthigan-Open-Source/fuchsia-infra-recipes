@@ -569,7 +569,7 @@
       "-root",
       "[START_DIR]/cipd",
       "-ensure-file",
-      "fuchsia/third_party/clang/${platform} goma\nfuchsia/sysroot/${platform} latest",
+      "fuchsia/third_party/clang/${platform} goma\nfuchsia/third_party/make/${platform} version:4.3\nfuchsia/third_party/libtool/${platform} version:2.4.6\nfuchsia/third_party/pkg-config/${platform} version:0.29.2\nfuchsia/third_party/bison/${platform} version:3.7\nfuchsia/third_party/flex/${platform} version:2.6.4\nfuchsia/sysroot/${platform} latest",
       "-max-threads",
       "0",
       "-json-output",
@@ -587,8 +587,28 @@
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/sysroot/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }, @@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:3.7-----\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/bison/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-goma------------\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/clang/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:2.6.4---\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/flex/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:2.4.6---\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/libtool/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:4.3-----\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/make/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:0.29.2--\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/pkg-config/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -753,6 +773,11 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "infra_step": true,
     "name": "aarch64 binutils.create build dir",
     "~followup_annotations": [
@@ -784,6 +809,11 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "name": "aarch64 binutils.configure",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -803,6 +833,11 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
     },
     "name": "aarch64 binutils.build",
     "~followup_annotations": [
@@ -825,6 +860,11 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "name": "aarch64 binutils.test",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -845,6 +885,11 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
     },
     "name": "aarch64 binutils.install",
     "~followup_annotations": [
@@ -870,6 +915,11 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
     },
     "infra_step": true,
     "name": "aarch64 gcc.create build dir",
@@ -907,7 +957,8 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/staging/gcc-linux/bin"
+        "[START_DIR]/staging/gcc-linux/bin",
+        "[START_DIR]/cipd/bin"
       ]
     },
     "name": "aarch64 gcc.configure",
@@ -928,7 +979,8 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/staging/gcc-linux/bin"
+        "[START_DIR]/staging/gcc-linux/bin",
+        "[START_DIR]/cipd/bin"
       ]
     },
     "name": "aarch64 gcc.build",
@@ -950,7 +1002,8 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/staging/gcc-linux/bin"
+        "[START_DIR]/staging/gcc-linux/bin",
+        "[START_DIR]/cipd/bin"
       ]
     },
     "name": "aarch64 gcc.test",
@@ -976,7 +1029,8 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/staging/gcc-linux/bin"
+        "[START_DIR]/staging/gcc-linux/bin",
+        "[START_DIR]/cipd/bin"
       ]
     },
     "infra_step": true,
@@ -1004,7 +1058,8 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/staging/gcc-linux/bin"
+        "[START_DIR]/staging/gcc-linux/bin",
+        "[START_DIR]/cipd/bin"
       ]
     },
     "infra_step": true,
@@ -1036,7 +1091,8 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/staging/gcc-linux/bin"
+        "[START_DIR]/staging/gcc-linux/bin",
+        "[START_DIR]/cipd/bin"
       ]
     },
     "name": "aarch64 gcc.install",
@@ -1063,6 +1119,11 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
     },
     "infra_step": true,
     "name": "x86_64 binutils.create build dir",
@@ -1095,6 +1156,11 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "name": "x86_64 binutils.configure",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -1114,6 +1180,11 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
     },
     "name": "x86_64 binutils.build",
     "~followup_annotations": [
@@ -1136,6 +1207,11 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
     "name": "x86_64 binutils.test",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -1156,6 +1232,11 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
     },
     "name": "x86_64 binutils.install",
     "~followup_annotations": [
@@ -1181,6 +1262,11 @@
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
     },
     "infra_step": true,
     "name": "x86_64 gcc.create build dir",
@@ -1217,7 +1303,8 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/staging/gcc-linux/bin"
+        "[START_DIR]/staging/gcc-linux/bin",
+        "[START_DIR]/cipd/bin"
       ]
     },
     "name": "x86_64 gcc.configure",
@@ -1238,7 +1325,8 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/staging/gcc-linux/bin"
+        "[START_DIR]/staging/gcc-linux/bin",
+        "[START_DIR]/cipd/bin"
       ]
     },
     "name": "x86_64 gcc.build",
@@ -1260,7 +1348,8 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/staging/gcc-linux/bin"
+        "[START_DIR]/staging/gcc-linux/bin",
+        "[START_DIR]/cipd/bin"
       ]
     },
     "name": "x86_64 gcc.test",
@@ -1286,7 +1375,8 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/staging/gcc-linux/bin"
+        "[START_DIR]/staging/gcc-linux/bin",
+        "[START_DIR]/cipd/bin"
       ]
     },
     "infra_step": true,
@@ -1314,7 +1404,8 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/staging/gcc-linux/bin"
+        "[START_DIR]/staging/gcc-linux/bin",
+        "[START_DIR]/cipd/bin"
       ]
     },
     "infra_step": true,
@@ -1346,7 +1437,8 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/staging/gcc-linux/bin"
+        "[START_DIR]/staging/gcc-linux/bin",
+        "[START_DIR]/cipd/bin"
       ]
     },
     "name": "x86_64 gcc.install",
