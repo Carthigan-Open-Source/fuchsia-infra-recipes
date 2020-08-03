@@ -113,7 +113,7 @@ PROPERTIES = {
     "allow_early_exit": Property(
         kind=bool,
         help="Whether to early exit if affected tests tool says 'no work'",
-        default=False,
+        default=True,
     ),
 }
 

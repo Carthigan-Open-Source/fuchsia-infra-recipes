@@ -85,7 +85,7 @@ PROPERTIES = {
     "allow_early_exit": Property(
         kind=bool,
         help="Whether to early exit if affected tests tool says 'no work'",
-        default=False,
+        default=True,
     ),
     # TODO(ihuh): Remove once experiment is done.
     "no_retry_test_failure": Property(
