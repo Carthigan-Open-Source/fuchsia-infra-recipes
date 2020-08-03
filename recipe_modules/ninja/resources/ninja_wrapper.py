@@ -71,9 +71,9 @@ _GRAPH_IGNORED_LINES = [
     "}",
 ]
 
-_RULE_RE = re.compile(r"^\[\d+/\d+\] (\S+)")
-_FAILED_RE = re.compile(r"^FAILED: (.*)$")
-_FAILED_END_RE = re.compile(r"^ninja: build stopped:.*")
+_RULE_RE = re.compile(r"^\s*\[\d+/\d+\] (\S+)")
+_FAILED_RE = re.compile(r"^\s*FAILED: (.*)$")
+_FAILED_END_RE = re.compile(r"^\s*ninja: build stopped:.*")
 
 
 class WarningCollector(object):
@@ -328,7 +328,10 @@ class NinjaBuildOutputStreamingParser(object):
         self.failure_outputs = ""
 
     def parse(self, line):
-        line = line.strip()
+        # Trailing whitespace isn't significant, as it doesn't effect the way
+        # the line shows up in the logs. However, leading whitespace may be
+        # significant, especially for compiler error messages.
+        line = line.rstrip()
         if self._failure_begins and self._last_target:
             if not _RULE_RE.match(line) and not _FAILED_END_RE.match(line):
                 self._last_target["output"] += line + "\n"
