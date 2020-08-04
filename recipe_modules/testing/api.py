@@ -419,11 +419,17 @@ class Task(swarming_retry_api.TriggeredTask):
                 attempt.failure_reason = result.state.name.lower().replace("_", " ")
         elif failed_tests:
             attempt.failure_reason = "%s failed" % pluralize("test", failed_tests)
-            # If any of the failures are actual test failures and not a
-            # testing_failure_mode check, then do not retry.
-            if self._no_retry_test_failure and any(
-                not t.get("is_testing_failure_mode") for t in failed_tests
-            ):
+            # Only retry if all the failures are testing_failure_mode checks.
+            # Sometimes, a problem can occur in the system that causes all tests
+            # to fail after that point, in which case we should also retry.
+            # The number of failed tests to check for in this case should match
+            # that of the mass_test_failure_check here:
+            # https://fuchsia.googlesource.com/fuchsia/+/e2f3065a52c5bd69090d0c2dcd8cbc76a75d601c/tools/testing/tefmocheck/cmd/main.go#125
+            should_retry = (
+                all(t.get("is_testing_failure_mode") for t in failed_tests)
+                or len(failed_tests) > 5
+            )
+            if self._no_retry_test_failure and not should_retry:
                 self.max_attempts = 1
         # Log the contents of each output file mentioned in the summary.
         # Note this assumes the outputs are all valid UTF-8 (See fxb/9500).
