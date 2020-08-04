@@ -26,13 +26,16 @@
     ],
     "name": "ninja",
     "~followup_annotations": [
+      "@@@STEP_LOG_LINE@failure summary@[1/1] CXX a.o@@@",
+      "@@@STEP_LOG_LINE@failure summary@error info@@@",
+      "@@@STEP_LOG_END@failure summary@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
   {
     "failure": {
       "failure": {},
-      "humanReason": "```\n[1/1] CXX a.o\nerror info\n\n```"
+      "humanReason": "```\n[1/1] CXX a.o\nerror info\n```"
     },
     "name": "$result"
   }

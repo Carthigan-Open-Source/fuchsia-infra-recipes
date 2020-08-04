@@ -6,6 +6,10 @@ import re
 
 from recipe_engine import recipe_api
 
+# The maximum number of bytes allowed in a Buildbucket build's summary
+# markdown.
+BUILDBUCKET_MAX_SUMMARY_SIZE = 4000
+
 
 class NinjaApi(recipe_api.RecipeApi):
     """APIs for interacting with Ninja.
@@ -116,12 +120,57 @@ class NinjaApi(recipe_api.RecipeApi):
         # Handle failure ourselves so we can include the failure summary.
         if ninja_step_result.exc_result.retcode:
             ninja_step_result.presentation.status = self.m.step.FAILURE
+
+            failure_summary_link = "failure summary"
+            failure_summary = ninja_step_result.raw_io.outputs["failure_raw_summary"]
+            ninja_step_result.presentation.logs[failure_summary_link] = failure_summary
+            # Trailing newlines take up extra space in the build summary and
+            # are almost certainly safe to remove without affecting the meaning
+            # of the failure message.
+            failure_summary = failure_summary.rstrip()
+
+            # TODO(olivernewman): Add a recipe engine method to construct the
+            # Logdog stream URL for a log file, and use that to link directly
+            # to the log here instead of referencing the link name.
+            # Deterministically constructing the URL requires that the recipe
+            # be running under bbagent, so this will not work until bbagent is
+            # rolled out to all builders.
+            truncation_message = (
+                "\n\n(failure summary truncated, see the subbuild's %r link for full "
+                "failure details)"
+            ) % failure_summary_link
+
+            truncate_length = (
+                BUILDBUCKET_MAX_SUMMARY_SIZE
+                - len(truncation_message)
+                # Include an extra buffer so that a parent build can expose its
+                # child's summary as its own summary, with a prefix.
+                - 150
+            )
+
+            truncated_line = False
+            max_line_length = 200
+            failure_lines = []
+            for line in failure_summary.split("\n"):
+                if len(line) > max_line_length:
+                    line = line[:max_line_length] + "..."
+                    truncated_line = True
+                failure_lines.append(line)
+
+            final_summary = "\n".join(failure_lines)
+            if len(final_summary) > truncate_length:
+                final_summary = final_summary[:truncate_length] + "..."
+            elif not truncated_line:
+                # No need to include a truncation warning if we didn't truncate
+                # any lines or the entire failure summary.
+                truncation_message = ""
+
             raise self.m.step.StepFailure(
                 # Render the error details as code in the Milo build summary so
                 # that whitespace is respected; otherwise it would be ignored
                 # by Milo's markdown renderer.
-                "```\n%s\n```"
-                % ninja_step_result.raw_io.outputs["failure_raw_summary"]
+                "```\n%s\n```%s"
+                % (final_summary, truncation_message)
             )
 
         # Run ninja again in dry run mode with dependency explanation on.

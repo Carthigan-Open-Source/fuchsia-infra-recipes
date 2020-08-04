@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 
 from recipe_engine.recipe_api import Property
+from RECIPE_MODULES.fuchsia.ninja.api import BUILDBUCKET_MAX_SUMMARY_SIZE
 
 
 DEPS = [
@@ -40,8 +41,40 @@ def RunSteps(api, enforce_ninja_converges):
 
 def GenTests(api):
     yield api.status_check.test("basic")
+
     yield api.status_check.test("fail", status="failure") + api.step_data(
-        "ninja", retcode=1
+        "ninja", retcode=1,
+    )
+
+    # Mock a very long failure summary (with a single very long line) so we
+    # trigger the build summary truncation logic.
+    mock_failure_line = "failed to build\n"
+    count = (BUILDBUCKET_MAX_SUMMARY_SIZE / len(mock_failure_line)) + 1
+    mock_failure_summary = mock_failure_line * count
+    yield (
+        api.status_check.test("long_failure_summary", status="failure")
+        + api.step_data(
+            "ninja",
+            api.raw_io.output(mock_failure_summary, name="failure_raw_summary"),
+            retcode=1,
+        )
+    )
+
+    # Long lines should be truncated, and if truncating those lines brings the
+    # summary under the Buildbucket limit, then all shorter lines should be
+    # shown in full.
+    mock_failure_cmd = "cmd "
+    count = (BUILDBUCKET_MAX_SUMMARY_SIZE / len(mock_failure_cmd)) + 1
+    yield (
+        api.status_check.test("one_long_line_failure_summary", status="failure")
+        + api.step_data(
+            "ninja",
+            api.raw_io.output(
+                (mock_failure_cmd * count) + "\nfailed to build",
+                name="failure_raw_summary",
+            ),
+            retcode=1,
+        )
     )
 
     # Ninja not converging is a failure
