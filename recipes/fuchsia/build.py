@@ -81,12 +81,6 @@ PROPERTIES = {
         help="Whether a second run of Ninja indicating that there is remaining work to do is considered a step failure",
         default=True,
     ),
-    # TODO(garymm): Remove after rollout successful.
-    "allow_early_exit": Property(
-        kind=bool,
-        help="Whether to early exit if affected tests tool says 'no work'",
-        default=True,
-    ),
     # TODO(ihuh): Remove once experiment is done.
     "no_retry_test_failure": Property(
         kind=bool,
@@ -106,7 +100,6 @@ def RunSteps(
     use_affected_tests,
     # TODO(fxb/36581): when true everywhere, delete
     enforce_ninja_converges,
-    allow_early_exit,
     no_retry_test_failure,
 ):
     spec, spec_revision = api.fuchsia.setup_with_spec(spec_remote, spec_revision)
@@ -182,7 +175,6 @@ def RunSteps(
         comment_led=comment_led,
         use_affected_tests=use_affected_tests,
         enforce_ninja_converges=enforce_ninja_converges,
-        allow_early_exit=allow_early_exit,
         no_retry_test_failure=no_retry_test_failure,
     )
     if perfcompare:
@@ -211,7 +203,6 @@ def RunSteps(
                 comment_led=comment_led,
                 use_affected_tests=use_affected_tests,
                 enforce_ninja_converges=enforce_ninja_converges,
-                allow_early_exit=allow_early_exit,
                 no_retry_test_failure=no_retry_test_failure,
             )
 
@@ -228,7 +219,6 @@ def run_build_steps(
     comment_led,
     use_affected_tests,
     enforce_ninja_converges,
-    allow_early_exit,
     no_retry_test_failure,
 ):
     if spec.build.upload_results:
@@ -255,7 +245,7 @@ def run_build_steps(
         affected_tests, no_work = build.calculate_affected_tests(bb_input)
         with api.step.nest("record affected_tests_no_work") as presentation:
             presentation.properties["affected_tests_no_work"] = no_work
-        if no_work and allow_early_exit and not api.recipe_testing.enabled:
+        if no_work and not api.recipe_testing.enabled:
             return
         max_attempts_per_test = 1
         if no_retry_test_failure:
@@ -652,7 +642,7 @@ def GenTests(api):
         + api.build_input_resolver.set_gerrit_branch("master")
         + default_gitiles_refs_steps
         + spec_data()
-        + api.properties(allow_early_exit=True, **properties)
+        + api.properties(**properties)
     )
 
     yield (
