@@ -163,7 +163,7 @@ for arg; do
     ;;
   esac
 done
-exec %s %s --sysroot=%s "$@" "${extra[@]}"
+exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
 """ % (
                 cipd_dir.join("lib", "libc++.a"),
                 gomacc_path,
@@ -172,7 +172,7 @@ exec %s %s --sysroot=%s "$@" "${extra[@]}"
             )
         else:
             script_text = """#!/bin/sh
-exec %s %s --sysroot=%s "$@"
+%s %s -no-canonical-prefixes --sysroot=%s "$@"
 """ % (
                 gomacc_path,
                 compiler_path,
@@ -194,6 +194,7 @@ exec %s %s --sysroot=%s "$@"
         "CXX": "%s" % cxx_path,
         "CFLAGS": host_cflags,
         "CXXFLAGS": host_cflags,
+        "M4": "%s" % cipd_dir.join("bin", "m4"),
     }
 
     if api.platform.name != "mac":
@@ -216,7 +217,14 @@ exec %s %s --sysroot=%s "$@"
     )
 
     with api.macos_sdk(), goma_context(), api.context(
-        env_prefixes={"PATH": [cipd_dir.join("bin")]}
+        env_prefixes={
+            "PATH": [cipd_dir.join("bin")]
+            + (
+                [api.macos_sdk.sdk_dir.join("Developer", "usr", "bin")]
+                if api.platform.name == "mac"
+                else []
+            )
+        }
     ):
         for target, enable_targets in [
             ("aarch64", "arm-eabi"),
@@ -265,16 +273,24 @@ exec %s %s --sysroot=%s "$@"
                             ],
                         )
 
-                    api.step(
-                        "configure",
-                        [
-                            binutils_dir.join("configure"),
-                            "--with-pkgversion=%s" % binutils_pkgversion,
-                            "--enable-deterministic-archives",  # more deterministic builds
-                            "--enable-targets=%s" % enable_targets,
-                        ]
-                        + common_args,
-                    )
+                    try:
+                        api.step(
+                            "configure",
+                            [
+                                binutils_dir.join("configure"),
+                                "--with-pkgversion=%s" % binutils_pkgversion,
+                                "--enable-deterministic-archives",  # more deterministic builds
+                                "--enable-targets=%s" % enable_targets,
+                            ]
+                            + common_args,
+                        )
+                    except StepFailure as error:
+                        log = api.file.read_text(
+                            "config.log", binutils_build_dir.join("config.log")
+                        ).splitlines()
+                        step_result = api.step("binutils configure failure", cmd=None)
+                        step_result.presentation.logs["config.log"] = log
+                        raise error
                     binutils_make_step("build", "all", compile_jobs)
                     try:
                         binutils_make_step(
@@ -295,7 +311,7 @@ exec %s %s --sysroot=%s "$@"
                         step_result = api.step("binutils test failure", cmd=None)
                         for name, text in logs.iteritems():
                             step_result.presentation.logs[name] = text
-                            raise error
+                        raise error
                     binutils_make_step(
                         "install", "install-strip", 1, ["DESTDIR=%s" % pkg_dir]
                     )
@@ -530,6 +546,18 @@ def GenTests(api):
                         )
                         + api.step_data("gcc version", api.file.read_text("7.1.2\n"))
                     )
+                yield (
+                    Test(
+                        "%s_%s_binutils_configure_fail%s" % (platform, arch, salt),
+                        git_repo=BINUTILS_GIT,
+                        revision=binutils_revision,
+                        fail=True,
+                    )
+                    + api.step_data(
+                        "gcc.git rev-parse", api.raw_io.stream_output(gcc_revision)
+                    )
+                    + api.step_data("x86_64 binutils.configure", retcode=1)
+                )
                 yield (
                     Test(
                         "%s_%s_binutils_test_fail%s" % (platform, arch, salt),

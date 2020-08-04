@@ -717,14 +717,14 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "#!/bin/sh\nexec [CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang --sysroot=/some/xcode/path \"$@\"\n",
+      "#!/bin/sh\n[CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang -no-canonical-prefixes --sysroot=/some/xcode/path \"$@\"\n",
       "[START_DIR]/staging/host-cc"
     ],
     "infra_step": true,
     "name": "write host-cc script",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@host-cc@#!/bin/sh@@@",
-      "@@@STEP_LOG_LINE@host-cc@exec [CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang --sysroot=/some/xcode/path \"$@\"@@@",
+      "@@@STEP_LOG_LINE@host-cc@[CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang -no-canonical-prefixes --sysroot=/some/xcode/path \"$@\"@@@",
       "@@@STEP_LOG_END@host-cc@@@"
     ]
   },
@@ -744,7 +744,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "#!/bin/sh\nextra=(-nostdlib++ [START_DIR]/cipd/lib/libc++.a)\nfor arg; do\n  case \"$arg\" in\n  -[cE])\n    extra=()\n    break\n    ;;\n  esac\ndone\nexec [CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang++ --sysroot=/some/xcode/path \"$@\" \"${extra[@]}\"\n",
+      "#!/bin/sh\nextra=(-nostdlib++ [START_DIR]/cipd/lib/libc++.a)\nfor arg; do\n  case \"$arg\" in\n  -[cE])\n    extra=()\n    break\n    ;;\n  esac\ndone\nexec [CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang++ -no-canonical-prefixes --sysroot=/some/xcode/path \"$@\" \"${extra[@]}\"\n",
       "[START_DIR]/staging/host-cxx"
     ],
     "infra_step": true,
@@ -760,7 +760,7 @@
       "@@@STEP_LOG_LINE@host-cxx@    ;;@@@",
       "@@@STEP_LOG_LINE@host-cxx@  esac@@@",
       "@@@STEP_LOG_LINE@host-cxx@done@@@",
-      "@@@STEP_LOG_LINE@host-cxx@exec [CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang++ --sysroot=/some/xcode/path \"$@\" \"${extra[@]}\"@@@",
+      "@@@STEP_LOG_LINE@host-cxx@exec [CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang++ -no-canonical-prefixes --sysroot=/some/xcode/path \"$@\" \"${extra[@]}\"@@@",
       "@@@STEP_LOG_END@host-cxx@@@"
     ]
   },
@@ -865,7 +865,8 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/cipd/bin"
+        "[START_DIR]/cipd/bin",
+        "[CACHE]/macos_sdk/XCode.app/Developer/usr/bin"
       ]
     },
     "infra_step": true,
@@ -884,6 +885,7 @@
       "CFLAGS=-O3",
       "CXX=[START_DIR]/staging/host-cxx",
       "CXXFLAGS=-O3",
+      "M4=[START_DIR]/cipd/bin/m4",
       "--prefix=",
       "--target=aarch64-elf",
       "--enable-initfini-array",
@@ -901,7 +903,8 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/cipd/bin"
+        "[START_DIR]/cipd/bin",
+        "[CACHE]/macos_sdk/XCode.app/Developer/usr/bin"
       ]
     },
     "name": "aarch64 binutils.configure",
@@ -926,7 +929,8 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/cipd/bin"
+        "[START_DIR]/cipd/bin",
+        "[CACHE]/macos_sdk/XCode.app/Developer/usr/bin"
       ]
     },
     "name": "aarch64 binutils.build",
@@ -952,7 +956,8 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/cipd/bin"
+        "[START_DIR]/cipd/bin",
+        "[CACHE]/macos_sdk/XCode.app/Developer/usr/bin"
       ]
     },
     "name": "aarch64 binutils.test",
@@ -978,7 +983,8 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/cipd/bin"
+        "[START_DIR]/cipd/bin",
+        "[CACHE]/macos_sdk/XCode.app/Developer/usr/bin"
       ]
     },
     "name": "aarch64 binutils.install",
@@ -1008,7 +1014,8 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/cipd/bin"
+        "[START_DIR]/cipd/bin",
+        "[CACHE]/macos_sdk/XCode.app/Developer/usr/bin"
       ]
     },
     "infra_step": true,
@@ -1029,6 +1036,7 @@
       "CFLAGS=-O3",
       "CXX=[START_DIR]/staging/host-cxx",
       "CXXFLAGS=-O3",
+      "M4=[START_DIR]/cipd/bin/m4",
       "--prefix=",
       "--target=aarch64-elf",
       "--enable-initfini-array",
@@ -1048,7 +1056,8 @@
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/gcc-darwin/bin",
-        "[START_DIR]/cipd/bin"
+        "[START_DIR]/cipd/bin",
+        "[CACHE]/macos_sdk/XCode.app/Developer/usr/bin"
       ]
     },
     "name": "aarch64 gcc.configure",
@@ -1070,7 +1079,8 @@
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/gcc-darwin/bin",
-        "[START_DIR]/cipd/bin"
+        "[START_DIR]/cipd/bin",
+        "[CACHE]/macos_sdk/XCode.app/Developer/usr/bin"
       ]
     },
     "name": "aarch64 gcc.build",
@@ -1093,7 +1103,8 @@
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/gcc-darwin/bin",
-        "[START_DIR]/cipd/bin"
+        "[START_DIR]/cipd/bin",
+        "[CACHE]/macos_sdk/XCode.app/Developer/usr/bin"
       ]
     },
     "name": "aarch64 gcc.install",
@@ -1123,7 +1134,8 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/cipd/bin"
+        "[START_DIR]/cipd/bin",
+        "[CACHE]/macos_sdk/XCode.app/Developer/usr/bin"
       ]
     },
     "infra_step": true,
@@ -1142,6 +1154,7 @@
       "CFLAGS=-O3",
       "CXX=[START_DIR]/staging/host-cxx",
       "CXXFLAGS=-O3",
+      "M4=[START_DIR]/cipd/bin/m4",
       "--prefix=",
       "--target=x86_64-elf",
       "--enable-initfini-array",
@@ -1159,7 +1172,8 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/cipd/bin"
+        "[START_DIR]/cipd/bin",
+        "[CACHE]/macos_sdk/XCode.app/Developer/usr/bin"
       ]
     },
     "name": "x86_64 binutils.configure",
@@ -1184,7 +1198,8 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/cipd/bin"
+        "[START_DIR]/cipd/bin",
+        "[CACHE]/macos_sdk/XCode.app/Developer/usr/bin"
       ]
     },
     "name": "x86_64 binutils.build",
@@ -1210,7 +1225,8 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/cipd/bin"
+        "[START_DIR]/cipd/bin",
+        "[CACHE]/macos_sdk/XCode.app/Developer/usr/bin"
       ]
     },
     "name": "x86_64 binutils.test",
@@ -1236,7 +1252,8 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/cipd/bin"
+        "[START_DIR]/cipd/bin",
+        "[CACHE]/macos_sdk/XCode.app/Developer/usr/bin"
       ]
     },
     "name": "x86_64 binutils.install",
@@ -1266,7 +1283,8 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/cipd/bin"
+        "[START_DIR]/cipd/bin",
+        "[CACHE]/macos_sdk/XCode.app/Developer/usr/bin"
       ]
     },
     "infra_step": true,
@@ -1287,6 +1305,7 @@
       "CFLAGS=-O3",
       "CXX=[START_DIR]/staging/host-cxx",
       "CXXFLAGS=-O3",
+      "M4=[START_DIR]/cipd/bin/m4",
       "--prefix=",
       "--target=x86_64-elf",
       "--enable-initfini-array",
@@ -1305,7 +1324,8 @@
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/gcc-darwin/bin",
-        "[START_DIR]/cipd/bin"
+        "[START_DIR]/cipd/bin",
+        "[CACHE]/macos_sdk/XCode.app/Developer/usr/bin"
       ]
     },
     "name": "x86_64 gcc.configure",
@@ -1327,7 +1347,8 @@
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/gcc-darwin/bin",
-        "[START_DIR]/cipd/bin"
+        "[START_DIR]/cipd/bin",
+        "[CACHE]/macos_sdk/XCode.app/Developer/usr/bin"
       ]
     },
     "name": "x86_64 gcc.build",
@@ -1350,7 +1371,8 @@
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/gcc-darwin/bin",
-        "[START_DIR]/cipd/bin"
+        "[START_DIR]/cipd/bin",
+        "[CACHE]/macos_sdk/XCode.app/Developer/usr/bin"
       ]
     },
     "name": "x86_64 gcc.install",
