@@ -24,14 +24,6 @@ option (luci.file_metadata) = {
 // For example, renaming a field or marking a field as "reserved" in this
 // message will break deserialization of any textprotos that have that field
 // set. Be very careful when making changes to fields in this message.
-//
-// TODO(IN-1102):
-//
-// * Improve the docs of the fields in this message, since this is the User
-//   facing API for the recipe.
-// * Use Enums instead of strings where appropriate once we have starlark and
-//   support for human-readable constant values. Enums are just int literals in
-//   textprotos.
 message Fuchsia {
   // (required) How to obtain the Fuchsia build inputs. See Checkout docs.
   Checkout checkout = 1;
@@ -106,10 +98,7 @@ message Fuchsia {
     // Extra args to pass to GN.
     repeated string gn_args = 6;
 
-    // Whether to generate and upload breakpad symbols as part of this build.
-    bool include_breakpad_symbols = 7;
-
-    reserved 8;
+    reserved 7, 8;
 
     // Extra targets to pass to Ninja.
     repeated string ninja_targets = 9;
@@ -132,7 +121,6 @@ message Fuchsia {
     // --variant arguments to GN in `select_variant`
     repeated string variants = 15;
 
-    // Now unused.
     reserved 16;
 
     // Whether to enforce build size limits. By convention,
@@ -143,7 +131,6 @@ message Fuchsia {
     // Whether build is an SDK subbuild.
     bool sdk_subbuild = 18;
 
-    // Now unused.
     reserved 19;
 
     // Whether or not to upload build results to cloud storage.
@@ -211,8 +198,6 @@ message Fuchsia {
     // will use a non-zero default for the maximum number of attempts.
     int32 max_attempts = 12;
 
-    // collect_timeout_secs is no longer used since we use eager mode for
-    // swarming collect calls.
     reserved 13;
 
     // Whether to use runtests by default when running fuchsia tests; if false,
