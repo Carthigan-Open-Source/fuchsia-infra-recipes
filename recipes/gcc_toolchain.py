@@ -102,6 +102,7 @@ def RunSteps(api):
             )
             pkgs.add_package("fuchsia/third_party/bison/${platform}", "version:3.7")
             pkgs.add_package("fuchsia/third_party/flex/${platform}", "version:2.6.4")
+            pkgs.add_package("fuchsia/third_party/m4/${platform}", "version:1.4.18")
             if api.platform.name == "linux":
                 pkgs.add_package("fuchsia/sysroot/${platform}", "latest")
             cipd_dir = api.path["start_dir"].join("cipd")
