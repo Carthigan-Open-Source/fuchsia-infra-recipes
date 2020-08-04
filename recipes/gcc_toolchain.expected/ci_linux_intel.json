@@ -1,40 +1,6 @@
 [
   {
     "cmd": [],
-    "name": "ensure goma"
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[CACHE]/goma/client",
-      "-ensure-file",
-      "fuchsia/third_party/goma/client/${platform} release",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "name": "ensure goma.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-release---------\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/goma/client/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "binutils-gdb"
   },
   {
@@ -569,7 +535,7 @@
       "-root",
       "[START_DIR]/cipd",
       "-ensure-file",
-      "fuchsia/third_party/clang/${platform} goma\nfuchsia/third_party/make/${platform} version:4.3\nfuchsia/third_party/libtool/${platform} version:2.4.6\nfuchsia/third_party/pkg-config/${platform} version:0.29.2\nfuchsia/third_party/bison/${platform} version:3.7\nfuchsia/third_party/flex/${platform} version:2.6.4\nfuchsia/sysroot/${platform} latest",
+      "fuchsia/third_party/clang/${platform} git_revision:ea93d7d6421612e9ea51b321eaf97fbdd64fe39b\nfuchsia/third_party/make/${platform} version:4.3\nfuchsia/third_party/libtool/${platform} version:2.4.6\nfuchsia/third_party/pkg-config/${platform} version:0.29.2\nfuchsia/third_party/bison/${platform} version:3.7\nfuchsia/third_party/flex/${platform} version:2.6.4\nfuchsia/sysroot/${platform} latest",
       "-max-threads",
       "0",
       "-json-output",
@@ -591,7 +557,7 @@
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/bison/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }, @@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-goma------------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:ea9\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/clang/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }, @@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
@@ -646,14 +612,14 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "#!/bin/sh\n[CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang -no-canonical-prefixes --sysroot=[START_DIR]/cipd \"$@\"\n",
+      "#!/bin/sh\n [START_DIR]/cipd/bin/clang -no-canonical-prefixes --sysroot=[START_DIR]/cipd \"$@\"\n",
       "[START_DIR]/staging/host-cc"
     ],
     "infra_step": true,
     "name": "write host-cc script",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@host-cc@#!/bin/sh@@@",
-      "@@@STEP_LOG_LINE@host-cc@[CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang -no-canonical-prefixes --sysroot=[START_DIR]/cipd \"$@\"@@@",
+      "@@@STEP_LOG_LINE@host-cc@ [START_DIR]/cipd/bin/clang -no-canonical-prefixes --sysroot=[START_DIR]/cipd \"$@\"@@@",
       "@@@STEP_LOG_END@host-cc@@@"
     ]
   },
@@ -673,14 +639,14 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "#!/bin/sh\n[CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang++ -no-canonical-prefixes --sysroot=[START_DIR]/cipd \"$@\"\n",
+      "#!/bin/sh\n [START_DIR]/cipd/bin/clang++ -no-canonical-prefixes --sysroot=[START_DIR]/cipd \"$@\"\n",
       "[START_DIR]/staging/host-cxx"
     ],
     "infra_step": true,
     "name": "write host-cxx script",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@host-cxx@#!/bin/sh@@@",
-      "@@@STEP_LOG_LINE@host-cxx@[CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang++ -no-canonical-prefixes --sysroot=[START_DIR]/cipd \"$@\"@@@",
+      "@@@STEP_LOG_LINE@host-cxx@ [START_DIR]/cipd/bin/clang++ -no-canonical-prefixes --sysroot=[START_DIR]/cipd \"$@\"@@@",
       "@@@STEP_LOG_END@host-cxx@@@"
     ]
   },
@@ -727,34 +693,6 @@
   },
   {
     "cmd": [],
-    "name": "pre_goma"
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "[CACHE]/goma/client/goma_ctl.py",
-      "restart"
-    ],
-    "env": {
-      "GLOG_log_dir": "[CLEANUP]",
-      "GOMA_CACHE_DIR": "[CACHE]/goma",
-      "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
-      "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
-      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
-      "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "infra_step": true,
-    "name": "pre_goma.start_goma",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "aarch64 binutils"
   },
   {
@@ -769,10 +707,6 @@
       "0777",
       "[START_DIR]/staging/binutils_aarch64_build_dir"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -806,10 +740,6 @@
       "--with-included-gettext"
     ],
     "cwd": "[START_DIR]/staging/binutils_aarch64_build_dir",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -823,7 +753,7 @@
   {
     "cmd": [
       "make",
-      "-j80",
+      "-j8",
       "MAKEOVERRIDES=editcc=-eb",
       "all-binutils",
       "all-gas",
@@ -831,10 +761,6 @@
       "all-gold"
     ],
     "cwd": "[START_DIR]/staging/binutils_aarch64_build_dir",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -857,10 +783,6 @@
       "check-gold"
     ],
     "cwd": "[START_DIR]/staging/binutils_aarch64_build_dir",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -883,10 +805,6 @@
       "install-strip-gold"
     ],
     "cwd": "[START_DIR]/staging/binutils_aarch64_build_dir",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -913,10 +831,6 @@
       "0777",
       "[START_DIR]/staging/gcc_aarch64_build_dir"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -953,10 +867,6 @@
       "CFLAGS_FOR_TARGET=-g -O2 -ffixed-x18"
     ],
     "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/gcc-linux/bin",
@@ -972,13 +882,9 @@
     "cmd": [
       "/bin/sh",
       "-c",
-      "make -j80 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [START_DIR]/staging/mock-include' all-gcc all-target-libgcc 2>&1"
+      "make -j8 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [START_DIR]/staging/mock-include' all-gcc all-target-libgcc 2>&1"
     ],
     "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/gcc-linux/bin",
@@ -998,10 +904,6 @@
       "make -j8 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [START_DIR]/staging/mock-include' check-gcc 2>&1"
     ],
     "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/gcc-linux/bin",
@@ -1025,10 +927,6 @@
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/gcc-linux/bin",
@@ -1054,10 +952,6 @@
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/gcc-linux/bin",
@@ -1087,10 +981,6 @@
       "make -j1 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [START_DIR]/staging/mock-include' 'DESTDIR=[START_DIR]/staging/gcc-linux' install-strip-gcc install-strip-target-libgcc 2>&1"
     ],
     "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/gcc-linux/bin",
@@ -1118,10 +1008,6 @@
       "0777",
       "[START_DIR]/staging/binutils_x86_64_build_dir"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -1155,10 +1041,6 @@
       "--with-included-gettext"
     ],
     "cwd": "[START_DIR]/staging/binutils_x86_64_build_dir",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -1172,7 +1054,7 @@
   {
     "cmd": [
       "make",
-      "-j80",
+      "-j8",
       "MAKEOVERRIDES=editcc=-eb",
       "all-binutils",
       "all-gas",
@@ -1180,10 +1062,6 @@
       "all-gold"
     ],
     "cwd": "[START_DIR]/staging/binutils_x86_64_build_dir",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -1206,10 +1084,6 @@
       "check-gold"
     ],
     "cwd": "[START_DIR]/staging/binutils_x86_64_build_dir",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -1232,10 +1106,6 @@
       "install-strip-gold"
     ],
     "cwd": "[START_DIR]/staging/binutils_x86_64_build_dir",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -1262,10 +1132,6 @@
       "0777",
       "[START_DIR]/staging/gcc_x86_64_build_dir"
     ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -1301,10 +1167,6 @@
       "--with-included-gettext"
     ],
     "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/gcc-linux/bin",
@@ -1320,13 +1182,9 @@
     "cmd": [
       "/bin/sh",
       "-c",
-      "make -j80 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [START_DIR]/staging/mock-include' all-gcc all-target-libgcc 2>&1"
+      "make -j8 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [START_DIR]/staging/mock-include' all-gcc all-target-libgcc 2>&1"
     ],
     "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/gcc-linux/bin",
@@ -1346,10 +1204,6 @@
       "make -j8 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [START_DIR]/staging/mock-include' check-gcc 2>&1"
     ],
     "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/gcc-linux/bin",
@@ -1373,10 +1227,6 @@
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/gcc-linux/bin",
@@ -1402,10 +1252,6 @@
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/gcc-linux/bin",
@@ -1435,10 +1281,6 @@
       "make -j1 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [START_DIR]/staging/mock-include' 'DESTDIR=[START_DIR]/staging/gcc-linux' install-strip-gcc install-strip-target-libgcc 2>&1"
     ],
     "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/gcc-linux/bin",
@@ -1446,225 +1288,6 @@
       ]
     },
     "name": "x86_64 gcc.install",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "post_goma"
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "[CACHE]/goma/client/goma_ctl.py",
-      "jsonstatus",
-      "[CACHE]/goma/client/jsonstatus"
-    ],
-    "env": {
-      "GLOG_log_dir": "[CLEANUP]",
-      "GOMA_CACHE_DIR": "[CACHE]/goma",
-      "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
-      "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
-      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
-      "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "name": "post_goma.goma_jsonstatus",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"notice\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@    {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"infra_status\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"num_user_error\": 0, @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"ping_status_code\": 200@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  ]@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "[CACHE]/goma/client/goma_ctl.py",
-      "stat"
-    ],
-    "env": {
-      "GLOG_log_dir": "[CLEANUP]",
-      "GOMA_CACHE_DIR": "[CACHE]/goma",
-      "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
-      "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
-      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
-      "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "name": "post_goma.goma_stats",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "[CACHE]/goma/client/goma_ctl.py",
-      "stop"
-    ],
-    "env": {
-      "GLOG_log_dir": "[CLEANUP]",
-      "GOMA_CACHE_DIR": "[CACHE]/goma",
-      "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
-      "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
-      "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
-      "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "name": "post_goma.stop_goma",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/compiler_proxy.WARNING",
-      "/path/to/tmp/"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "infra_step": true,
-    "name": "post_goma.read goma_client warning log",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@compiler_proxy.WARNING@test log@@@",
-      "@@@STEP_LOG_END@compiler_proxy.WARNING@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CACHE]/goma/client/goma_stats.json",
-      "/path/to/tmp/"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "infra_step": true,
-    "name": "post_goma.read goma_stats.json",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@goma_stats.json@{}@@@",
-      "@@@STEP_LOG_END@goma_stats.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "{\"build_info\": {\"build_id\": 8945511751514863184, \"builder\": \"builder\", \"time_stamp\": \"2012-05-14 12:53:21.500000\", \"time_stamp_int\": 1337000003000}}",
-      "[CACHE]/goma/client/goma_stats.json"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "infra_step": true,
-    "name": "post_goma.write goma_stats.json",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@goma_stats.json@{\"build_info\": {\"build_id\": 8945511751514863184, \"builder\": \"builder\", \"time_stamp\": \"2012-05-14 12:53:21.500000\", \"time_stamp_int\": 1337000003000}}@@@",
-      "@@@STEP_LOG_END@goma_stats.json@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"build_info\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"build_id\": 8945511751514863184, @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"builder\": \"builder\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"time_stamp\": \"2012-05-14 12:53:21.500000\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"time_stamp_int\": 1337000003000@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "post_goma.ensure bqupload",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[START_DIR]/cipd/bqupload",
-      "-ensure-file",
-      "infra/tools/bqupload/${platform} git_revision:d85fe78f303c3e969f815121e17c8b08868039ef",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "infra_step": true,
-    "name": "post_goma.ensure bqupload.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:d85\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/bqupload/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd/bqupload/bqupload",
-      "fuchsia-infra.artifacts.builds_beta_goma",
-      "[CACHE]/goma/client/goma_stats.json"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "name": "post_goma.upload goma_stats_to BQ: fuchsia-infra/artifacts/builds_beta_goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1866,7 +1489,7 @@
     ],
     "infra_step": true,
     "name": "luci-scheduler.EmitTriggers",
-    "stdin": "{\"batches\": [{\"jobs\": [{\"job\": \"gcc_toolchain.bringup.arm64-gcc-qemu_kvm\", \"project\": \"fuchsia\"}, {\"job\": \"gcc_toolchain.bringup.x64-gcc-qemu_kvm\", \"project\": \"fuchsia\"}, {\"job\": \"gcc_toolchain.zbi_tests-arm64-gcc\", \"project\": \"fuchsia\"}, {\"job\": \"gcc_toolchain.zbi_tests-x64-gcc\", \"project\": \"fuchsia\"}], \"trigger\": {\"buildbucket\": {\"properties\": {\"build.gcc_toolchain\": {\"instance\": \"[dummy hash]\", \"type\": \"isolated\"}, \"checkout.buildset\": \"commit/gitiles/fuchsia.googlesource.com/fuchsia/+/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\", \"gcc_toolchain\": {\"git_repository\": \"https://gnu.googlesource.com/gcc,https://gnu.googlesource.com/binutils-gdb\", \"git_revision\": \"4b5e15daff8b54440e3fda451c318ad31e532fab,3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f\"}}, \"tags\": [\"buildset:commit/gitiles/gnu.googlesource.com/gcc/+/4b5e15daff8b54440e3fda451c318ad31e532fab\", \"gitiles_ref:refs/heads/master\", \"parent_buildername:builder\", \"user_agent:recipe\"]}, \"id\": \"6a0a73b0-070b-492b-9135-9f26a2a00001\", \"title\": \"builder/0\"}}], \"timestamp\": 1337000004500000}",
+    "stdin": "{\"batches\": [{\"jobs\": [{\"job\": \"gcc_toolchain.bringup.arm64-gcc-qemu_kvm\", \"project\": \"fuchsia\"}, {\"job\": \"gcc_toolchain.bringup.x64-gcc-qemu_kvm\", \"project\": \"fuchsia\"}, {\"job\": \"gcc_toolchain.zbi_tests-arm64-gcc\", \"project\": \"fuchsia\"}, {\"job\": \"gcc_toolchain.zbi_tests-x64-gcc\", \"project\": \"fuchsia\"}], \"trigger\": {\"buildbucket\": {\"properties\": {\"build.gcc_toolchain\": {\"instance\": \"[dummy hash]\", \"type\": \"isolated\"}, \"checkout.buildset\": \"commit/gitiles/fuchsia.googlesource.com/fuchsia/+/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\", \"gcc_toolchain\": {\"git_repository\": \"https://gnu.googlesource.com/gcc,https://gnu.googlesource.com/binutils-gdb\", \"git_revision\": \"4b5e15daff8b54440e3fda451c318ad31e532fab,3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f\"}}, \"tags\": [\"buildset:commit/gitiles/gnu.googlesource.com/gcc/+/4b5e15daff8b54440e3fda451c318ad31e532fab\", \"gitiles_ref:refs/heads/master\", \"parent_buildername:builder\", \"user_agent:recipe\"]}, \"id\": \"6a0a73b0-070b-492b-9135-9f26a2a00001\", \"title\": \"builder/0\"}}], \"timestamp\": 1337000001500000}",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@input@{@@@",
       "@@@STEP_LOG_LINE@input@    \"batches\": [@@@",
@@ -1914,7 +1537,7 @@
       "@@@STEP_LOG_LINE@input@            }@@@",
       "@@@STEP_LOG_LINE@input@        }@@@",
       "@@@STEP_LOG_LINE@input@    ], @@@",
-      "@@@STEP_LOG_LINE@input@    \"timestamp\": 1337000004500000@@@",
+      "@@@STEP_LOG_LINE@input@    \"timestamp\": 1337000001500000@@@",
       "@@@STEP_LOG_LINE@input@}@@@",
       "@@@STEP_LOG_END@input@@@"
     ]

@@ -42,7 +42,9 @@ RECIPE_SALT = ""
 
 def RunSteps(api):
     use_goma = api.platform.arch != "arm"
-    if use_goma:
+    # TODO(mcgrathr): temporarily disable goma while working on some bugs
+    use_goma = False
+    if use_goma:  # pragma: no cover
         api.goma.ensure()
         compile_jobs = api.goma.jobs
         goma_context = lambda: api.goma.build_with_goma()
