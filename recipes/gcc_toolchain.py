@@ -293,7 +293,24 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
                         step_result = api.step("binutils configure failure", cmd=None)
                         step_result.presentation.logs["config.log"] = log
                         raise error
-                    binutils_make_step("build", "all", compile_jobs)
+                    try:
+                        binutils_make_step("build", "all", compile_jobs)
+                    except StepFailure as error:
+                        logs = {
+                            l[0]: api.file.read_text(
+                                "/".join(l), binutils_build_dir.join(*l)
+                            ).splitlines()
+                            for l in [
+                                ("gas", "config.log"),
+                                ("binutils", "config.log"),
+                                ("ld", "config.log"),
+                                ("gold", "config.log"),
+                            ]
+                        }
+                        step_result = api.step("binutils build failure", cmd=None)
+                        for name, text in logs.iteritems():
+                            step_result.presentation.logs[name] = text
+                        raise error
                     try:
                         binutils_make_step(
                             "test", "check", api.platform.cpu_count, ["-k"]
@@ -559,6 +576,18 @@ def GenTests(api):
                         "gcc.git rev-parse", api.raw_io.stream_output(gcc_revision)
                     )
                     + api.step_data("x86_64 binutils.configure", retcode=1)
+                )
+                yield (
+                    Test(
+                        "%s_%s_binutils_build_fail%s" % (platform, arch, salt),
+                        git_repo=BINUTILS_GIT,
+                        revision=binutils_revision,
+                        fail=True,
+                    )
+                    + api.step_data(
+                        "gcc.git rev-parse", api.raw_io.stream_output(gcc_revision)
+                    )
+                    + api.step_data("x86_64 binutils.build", retcode=1)
                 )
                 yield (
                     Test(
