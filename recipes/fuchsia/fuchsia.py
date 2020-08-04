@@ -352,10 +352,14 @@ def display_performance_results(
     without_cl_dir = dest_dir.join("without_cl")
     if results_without_cl:
         dir_to_upload = dest_dir
+        dirs_to_display = [without_cl_dir, with_cl_dir]
         property_name = "perfcompare_dataset_hash"
+        display_step_name = "compare perf test results without and with CL"
     else:
         dir_to_upload = with_cl_dir
+        dirs_to_display = [with_cl_dir]
         property_name = "perf_dataset_hash"
+        display_step_name = "summary of perf test results"
 
     with api.step.nest("aggregate task outputs into single directory") as presentation:
         api.file.ensure_directory("make directory", dest_dir)
@@ -373,12 +377,11 @@ def display_performance_results(
         dataset_hash = isolated.archive("isolate")
         presentation.properties[property_name] = dataset_hash
 
-    if results_without_cl:
-        api.python(
-            "compare perf test results without and with CL",
-            perfcompare_tool_dir.join("perfcompare.py"),
-            ["compare_perf", without_cl_dir, with_cl_dir],
-        )
+    api.python(
+        display_step_name,
+        perfcompare_tool_dir.join("perfcompare.py"),
+        ["compare_perf"] + dirs_to_display,
+    )
 
 
 # Convert test results into the directory layout accepted by the
