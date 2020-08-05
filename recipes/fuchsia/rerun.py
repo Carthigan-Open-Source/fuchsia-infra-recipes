@@ -50,7 +50,7 @@ def RunSteps(api, source_bucket, source_builder, target_builder, num_builds):
     last_build_status = common_pb2.SUCCESS
     # Flaky builders are rarely successful, so we take any build.
     if source_builder.endswith("-flaky"):
-        last_build_status = None
+        last_build_status = common_pb2.ENDED_MASK
 
     source_build = api.buildbucket_util.last_build(
         my_build.builder.project,
