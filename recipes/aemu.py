@@ -72,8 +72,9 @@ def RunSteps(api, platform):
             qemu_dir.join("android", "build", "python", "cmake.py"),
             "--cmake_option",
             "ANDROIDSTUDIO=OFF",
-            "--crash",
-            "prod",
+            # TODO(nmulcahey): Re-enable when symbol uploads work again.
+            # "--crash",
+            # "prod",
             "--minbuild",
             "--dist",
             install_dir,

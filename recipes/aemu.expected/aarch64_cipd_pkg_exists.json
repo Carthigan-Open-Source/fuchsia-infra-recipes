@@ -90,8 +90,6 @@
       "[START_DIR]/aemu/src/external/qemu/android/build/python/cmake.py",
       "--cmake_option",
       "ANDROIDSTUDIO=OFF",
-      "--crash",
-      "prod",
       "--minbuild",
       "--dist",
       "[START_DIR]/aemu/install",
