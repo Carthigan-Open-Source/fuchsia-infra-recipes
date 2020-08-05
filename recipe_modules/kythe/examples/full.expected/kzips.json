@@ -1,0 +1,182 @@
+[
+  {
+    "cmd": [],
+    "name": "ensure kythe"
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd",
+      "-ensure-file",
+      "fuchsia/third_party/kythe latest",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure kythe.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/kythe\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/kythe-output"
+    ],
+    "infra_step": true,
+    "name": "cxx kzip"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/kythe/tools/runextractor",
+      "compdb",
+      "-extractor",
+      "[START_DIR]/cipd/kythe/extractors/cxx_extractor_static",
+      "-path",
+      "[START_DIR]/build/compile_commands.json"
+    ],
+    "cwd": "[START_DIR]/build",
+    "env": {
+      "KYTHE_CORPUS": "corpus",
+      "KYTHE_OUTPUT_DIRECTORY": "[START_DIR]/kythe-output",
+      "KYTHE_ROOT_DIRECTORY": "[START_DIR]/checkout"
+    },
+    "name": "extract kzips"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "glob",
+      "[START_DIR]/kythe-output",
+      "*.kzip"
+    ],
+    "infra_step": true,
+    "name": "glob kzips",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@glob@[START_DIR]/kythe-output/bar.kzip@@@",
+      "@@@STEP_LOG_LINE@glob@[START_DIR]/kythe-output/foo.kzip@@@",
+      "@@@STEP_LOG_END@glob@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/kythe/tools/kzip",
+      "merge",
+      "--output",
+      "[START_DIR]/kythe-output/intermediate_0.kzip",
+      "[START_DIR]/kythe-output/bar.kzip",
+      "[START_DIR]/kythe-output/foo.kzip"
+    ],
+    "name": "merge next 10000 kzips (total 10000)"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/kythe/tools/kzip",
+      "merge",
+      "--output",
+      "[START_DIR]/kythe-output/merged.kzip",
+      "[START_DIR]/kythe-output/intermediate_0.kzip"
+    ],
+    "name": "merge into final kzip"
+  },
+  {
+    "cmd": [],
+    "name": "install infra/gsutil"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/infra/gsutil/version%3A4.41"
+    ],
+    "infra_step": true,
+    "name": "install infra/gsutil.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CACHE]/cipd/infra/gsutil/version%3A4.41",
+      "-ensure-file",
+      "infra/gsutil version:4.41",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "install infra/gsutil.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:4.41----\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/gsutil\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "[START_DIR]/kythe-output/merged.kzip",
+      "gs://bucket/filename"
+    ],
+    "infra_step": true,
+    "name": "upload kzip",
+    "~followup_annotations": [
+      "@@@STEP_LINK@gsutil.upload@https://storage.cloud.google.com/bucket/filename@@@"
+    ]
+  },
+  {
+    "name": "$result"
+  }
+]
