@@ -10,8 +10,6 @@ from recipe_engine import recipe_api
 AUTHORIZED_KEY_PATH = "data/ssh/authorized_keys"
 # The path to the botanist config on the host.
 BOTANIST_DEVICE_CONFIG = "/etc/botanist/config.json"
-# The path to the catalyst config on the host.
-CATALYST_DEVICE_CONFIG = "/etc/catalyst/config.json"
 # The log level to use for botanist invocations in test tasks. Can be one of
 # "fatal", "error", "warning", "info", "debug", or "trace", where "trace" is
 # the most verbose, and fatal is the least.
@@ -28,7 +26,7 @@ TEST_FS_PCI_ADDR = "06.0"
 
 _PRIVATE_KEY_PATH = "private_key"
 
-CATALYST_CIPD_REVISION = "git_revision:b8978f3d20507feb2b38f802a932cb1b59b31a28"
+CATALYST_CIPD_REVISION = "git_revision:d0f1c217a82b83a5566b8a66427a8c80a75c0293"
 GCSPROXY_CIPD_REVISION = "git_revision:0cc1113899f4b755d22fe878723270fb24e65af7"
 
 SERIAL_LOG_NAME = "serial_log.txt"
@@ -167,17 +165,7 @@ class _TaskRequester(object):
                 ensure_file.add_package(
                     "fuchsia/infra/catalyst/${platform}", CATALYST_CIPD_REVISION
                 )
-                cmd.extend(
-                    [
-                        "./catalyst",
-                        "-images",
-                        image_manifest,
-                        "-bootserver",
-                        "./bootserver_new",
-                        "-config",
-                        CATALYST_DEVICE_CONFIG,
-                    ]
-                )
+                cmd.append("./catalyst")
 
             botanist_cmd = [
                 "./botanist",
@@ -706,17 +694,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         )
 
         # Construct the catalyst command.
-        cmd.extend(
-            [
-                "./catalyst",
-                "-images",
-                image_manifest,
-                "-bootserver",
-                "./bootserver_new",
-                "-config",
-                CATALYST_DEVICE_CONFIG,
-            ]
-        )
+        cmd.append("./catalyst")
 
         # Construct the botanist command.
         cmd.extend(
@@ -799,22 +777,6 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             ),
         )
 
-    def _catalyst_image_path(self, build_results, arg_filter, from_artifacts=True):
-        # This path will be used by the swarming bots to get the images needed for
-        # paving zedboot onto the device before running a task.
-        image = next(
-            (
-                image
-                for image in build_results.images.values()
-                if arg_filter in image.get("bootserver_pave_zedboot", [])
-            ),
-            None,
-        )
-        if not image:
-            return ""
-        prefix = "%s/" % self.m.artifacts.image_url() if from_artifacts else ""
-        return "%s%s" % (prefix, image["path"])
-
     def test_task_env_vars(
         self,
         build,
@@ -860,20 +822,11 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             INPUT_COMMIT_PROJECT=commit.project,
             INPUT_COMMIT_REF=commit.ref,
             RELEASE_VERSION=release_version,
-            # Used for paving zedboot
-            CATALYST_ZIRCONA_PATH=self._catalyst_image_path(
-                build_results, "--zircona", from_artifacts=not image_manifest
-            ),
-            CATALYST_VBMETAA_PATH=self._catalyst_image_path(
-                build_results, "--vbmetaa", from_artifacts=not image_manifest
-            ),
-            BOOTLOADER_PATH=self._catalyst_image_path(
-                build_results, "--bootloader", from_artifacts=not image_manifest
-            ),
             BOOTSERVER_PATH="./"
             + self.m.path.basename(build_results.tool("bootserver_new")),
             IMAGE_MANIFEST_PATH=image_manifest
             or "%s/%s" % (self.m.artifacts.image_url(), IMAGES_JSON),
+            SWARMING_BOT_FILE="${SWARMING_BOT_FILE}",
         )
         env_vars.update(
             self.get_catapult_dashboard_env_vars(
