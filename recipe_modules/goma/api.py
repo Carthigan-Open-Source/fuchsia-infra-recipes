@@ -199,6 +199,9 @@ class GomaApi(recipe_api.RecipeApi):
                 self._goma_log_dir = self.m.path["cleanup"]
                 self._goma_ctl_env["GLOG_log_dir"] = self._goma_log_dir
 
+            # TODO(57683): Remove this once the bug is fixed in upstream.
+            if "GOMA_SEND_EXPECTED_OUTPUTS" not in env:
+                env["GOMA_SEND_EXPECTED_OUTPUTS"] = True
             if "GOMA_CACHE_DIR" not in env:
                 self._goma_ctl_env["GOMA_CACHE_DIR"] = self.m.path["cache"].join("goma")
             if self._deps_cache:
