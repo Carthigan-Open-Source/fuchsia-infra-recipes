@@ -4,7 +4,7 @@
 
 from recipe_engine import recipe_api
 
-VDL_CIPD_PREFIX = "fuchsia_internal/vdl/${platform}"
+VDL_CIPD_PREFIX = "fuchsia/vdl/${platform}"
 DEFAULT_VDL_VERSION_TAG = "latest"
 DEFAULT_AEMU_VERSION_TAG = "git_revision:1e1851f8e59d8722f219bcc115d7d26288b246a9"
 
