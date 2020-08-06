@@ -89,12 +89,7 @@ def RunSteps(api):
     with api.step.nest("ensure_packages"):
         with api.context(infra_steps=True):
             pkgs = api.cipd.EnsureFile()
-            pkgs.add_package(
-                "fuchsia/third_party/clang/${platform}",
-                "goma"
-                if use_goma
-                else "git_revision:ea93d7d6421612e9ea51b321eaf97fbdd64fe39b",
-            )
+            pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
             pkgs.add_package("fuchsia/third_party/make/${platform}", "version:4.3")
             pkgs.add_package("fuchsia/third_party/libtool/${platform}", "version:2.4.6")
             pkgs.add_package(

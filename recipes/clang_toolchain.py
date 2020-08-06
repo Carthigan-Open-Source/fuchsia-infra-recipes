@@ -238,7 +238,7 @@ def RunSteps(api, repository, revision, platform):
                     output_dir=cipd_dir,
                 )
             else:
-                pkgs.add_package("fuchsia/third_party/clang/${platform}", "goma")
+                pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
                 pkgs.add_package("infra/3pp/tools/cmake/${platform}", "version:3.13.5")
                 pkgs.add_package("infra/3pp/tools/ninja/${platform}", "version:1.9.0")
             pkgs.add_package("fuchsia/sysroot/linux-386", "latest", "linux-i386")

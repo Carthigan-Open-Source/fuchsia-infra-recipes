@@ -48,7 +48,7 @@ PROPERTIES = {
     "revision": Property(kind=str, help="Revision", default=None),
     "platform": Property(kind=str, help="CIPD platform for the target", default=None),
     "clang_toolchain": Property(
-        kind=str, help="Clang toolchain used to build", default="goma"
+        kind=str, help="Clang toolchain used to build", default="integration"
     ),
 }
 

@@ -99,7 +99,7 @@ def RunSteps(api, repository, branch, revision, package):
             pkgs.add_package("infra/cmake/${platform}", "version:3.9.2")
             pkgs.add_package("infra/ninja/${platform}", "version:1.8.2")
             pkgs.add_package("infra/swig/${platform}", "version:3.0.12")
-            pkgs.add_package("fuchsia/third_party/clang/${platform}", "goma")
+            pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
             pkgs.add_package("fuchsia/sysroot/linux-amd64", "latest", "linux-amd64")
             pkgs.add_package("fuchsia/sysroot/linux-arm64", "latest", "linux-arm64")
             pkgs.add_package("fuchsia/sdk/core/${platform}", "latest", "sdk")

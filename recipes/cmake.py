@@ -48,7 +48,7 @@ def RunSteps(api):
     with api.step.nest("ensure packages"), api.context(infra_steps=True):
         cipd_dir = api.path["start_dir"].join("cipd")
         pkgs = api.cipd.EnsureFile()
-        pkgs.add_package("fuchsia/third_party/clang/${platform}", "goma")
+        pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
         if api.platform.is_linux:
             pkgs.add_package(
                 "fuchsia/sysroot/${platform}",

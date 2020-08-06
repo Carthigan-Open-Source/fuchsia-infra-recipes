@@ -159,7 +159,11 @@ def GenTests(api):
         + api.properties(
             analyses=["GoFmt"],
             cipd_packages=[
-                {"name": "fuchsia/go/${platform}", "version": "goma", "subdir": "go",}
+                {
+                    "name": "fuchsia/go/${platform}",
+                    "version": "integration",
+                    "subdir": "go",
+                }
             ],
         )
         + changed_files_data(["BUILD.gn", "hello.go"])
