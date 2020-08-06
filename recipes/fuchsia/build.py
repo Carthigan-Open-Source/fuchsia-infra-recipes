@@ -73,7 +73,7 @@ PROPERTIES = {
         default=False,
     ),
     "use_affected_tests": Property(
-        kind=bool, help="Whether to shard affected tests separately", default=False,
+        kind=bool, help="Whether to shard affected tests separately", default=True,
     ),
     # TODO(fxb/36581): when true everywhere, delete
     "enforce_ninja_converges": Property(
