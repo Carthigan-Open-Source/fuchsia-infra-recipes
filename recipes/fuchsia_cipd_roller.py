@@ -63,6 +63,11 @@ PROPERTIES = {
         default=False,
         help="Whether to dry-run the auto-roller (CQ+1 and abandon the change)",
     ),
+    "force_submit": Property(
+        kind=bool,
+        default=False,
+        help="Whether to force-submit the change, bypassing CQ",
+    ),
     "commit_divider": Property(
         kind=str,
         default="",
@@ -342,6 +347,7 @@ def RunSteps(
     debug_symbol_gcs_paths,
     lockfiles,
     dry_run,
+    force_submit,
     commit_divider,
     tag,
     ref,
@@ -433,6 +439,7 @@ def RunSteps(
             repo_dir=project_dir,
             commit_message=message,
             dry_run=dry_run,
+            force_submit=force_submit,
         )
         rolled = change and change.success
 
