@@ -46,7 +46,13 @@ def RunSteps(api, manifest, remote, packages, ref):
     package_data = api.jiri.package(packages).json.output
 
     for package in package_data:
-        for platform in package["platforms"]:
+        platforms = package.get("platforms", None)
+        if not platforms:
+            api.cipd.set_ref(
+                package_name=package["name"], version=package["version"], refs=[ref]
+            )
+            continue
+        for platform in platforms:
             package_name = package["name"].replace("${platform}", platform)
             api.cipd.set_ref(
                 package_name=package_name, version=package["version"], refs=[ref]
@@ -60,11 +66,7 @@ def GenTests(api):
             "platforms": ["linux-x64", "mac-x64"],
             "version": "0123456789ABCDEF",
         },
-        {
-            "name": "ref-set/linux-arm64",
-            "platforms": ["linux-arm64"],
-            "version": "0123456789ABCDEF,1",
-        },
+        {"name": "ref-set/linux-arm64", "version": "0123456789ABCDEF,1",},
         {
             "name": "ref-unset/${platform}",
             "platforms": ["linux-x64"],
