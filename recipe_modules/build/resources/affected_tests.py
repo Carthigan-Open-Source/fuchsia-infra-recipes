@@ -64,42 +64,42 @@ def main():
         )
         stamp_to_test_names[stamp].add(name)
 
-    # Touch all changed files so they're newer than any stamps
-    touched_all_files = True
-    for changed in args.changed_srcs:
-        if os.path.exists(changed) and os.path.splitext(changed)[1] not in (
-            ".gn",
-            ".gni",
-        ):
-            os.utime(changed, None)
-        else:
-            touched_all_files = False
+    def touch_and_dry_run(srcs, ignore_extensions):
+        ignored = []
+        # Touch all changed files so they're newer than any stamps
+        for src in srcs:
+            if os.path.exists(src):
+                if os.path.splitext(src)[1] in ignore_extensions:
+                    ignored.append(src)
+                else:
+                    os.utime(src, None)
 
-    # Build Zircon
-    ninja_output = subprocess.check_output(
-        [args.ninja, "-C", args.zircon_out_dir, "-d", "explain", "-n", "-v",]
-        + args.zircon_targets,
-        stderr=subprocess.STDOUT,
-    ).decode("UTF-8")
+        # Build Zircon
+        ninja_output = subprocess.check_output(
+            [args.ninja, "-C", args.zircon_out_dir, "-d", "explain", "-n", "-v",]
+            + args.zircon_targets,
+            stderr=subprocess.STDOUT,
+        ).decode("UTF-8")
 
-    # Build Fuchsia
-    ninja_output += subprocess.check_output(
-        [args.ninja, "-C", args.fuchsia_out_dir, "-d", "explain", "-n", "-v",]
-        + args.fuchsia_targets,
-        stderr=subprocess.STDOUT,
-    ).decode("UTF-8")
+        # Build Fuchsia
+        ninja_output += subprocess.check_output(
+            [args.ninja, "-C", args.fuchsia_out_dir, "-d", "explain", "-n", "-v",]
+            + args.fuchsia_targets,
+            stderr=subprocess.STDOUT,
+        ).decode("UTF-8")
+
+        return ninja_output, ignored
+
+    # Our Ninja graph is set up in such a way that touching any GN files
+    # triggers an action to regenerate the entire graph. So if GN files
+    # were modified and we touched them then the following dry run results
+    # are not useful for determining affected tests.
+    ignore_extensions = (".gn", ".gni")
+    ninja_output, ignored = touch_and_dry_run(args.changed_srcs, ignore_extensions)
+
     if args.ninja_out:
         with open(args.ninja_out, "wt") as outfile:
             outfile.write(ninja_output)
-
-    no_work = (
-        touched_all_files
-        and (NO_WORK_TEMPLATE % args.zircon_out_dir) in ninja_output
-        and (NO_WORK_TEMPLATE % args.fuchsia_out_dir) in ninja_output
-    )
-    if args.no_work_status:
-        with open(args.no_work_status, "w") as f:
-            json.dump(no_work, f)
 
     # Find all stale stamps
     stale_stamps = [line.partition("] ")[2] for line in ninja_output.splitlines()]
@@ -113,6 +113,17 @@ def main():
 
     for test in sorted(affected_tests):
         print(test)
+
+    if args.no_work_status:
+        # For determination of "no work to do", we want to consider all files.
+        if ignored:
+            ninja_output, _ = touch_and_dry_run(ignored, ())
+
+        no_work = ((NO_WORK_TEMPLATE % args.zircon_out_dir) in ninja_output) and (
+            (NO_WORK_TEMPLATE % args.fuchsia_out_dir) in ninja_output
+        )
+        with open(args.no_work_status, "w") as f:
+            json.dump(no_work, f)
 
 
 if __name__ == "__main__":
