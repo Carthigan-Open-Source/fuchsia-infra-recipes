@@ -27,9 +27,10 @@
     "env": {
       "KYTHE_CORPUS": "corpus",
       "KYTHE_OUTPUT_DIRECTORY": "[START_DIR]/kythe-output",
-      "KYTHE_ROOT_DIRECTORY": "[START_DIR]/checkout"
+      "KYTHE_ROOT_DIRECTORY": "[START_DIR]/checkout",
+      "LD_LIBRARY_PATH": "[START_DIR]/linux-amd64"
     },
-    "name": "extract kzips"
+    "name": "extract c++ kzips"
   },
   {
     "cmd": [

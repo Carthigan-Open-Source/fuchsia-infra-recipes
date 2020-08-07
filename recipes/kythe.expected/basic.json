@@ -200,7 +200,7 @@
       "gen",
       "[START_DIR]/fuchsia/out/not-default",
       "--check=system",
-      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  build_info_board=\"x64\" build_info_product=\"core\" goma_dir=\"[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64\" is_debug=true target_cpu=\"x64\" test_durations_file=\"integration/infra/test_durations/.json\" use_goma=true"
+      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  build_info_board=\"x64\" build_info_product=\"core\" goma_dir=\"[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64\" is_analysis=true is_debug=true target_cpu=\"x64\" test_durations_file=\"integration/infra/test_durations/.json\" use_goma=true"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "build.gn gen",
@@ -2085,7 +2085,7 @@
       "-root",
       "[START_DIR]/cipd",
       "-ensure-file",
-      "fuchsia/third_party/kythe latest",
+      "fuchsia/third_party/kythe latest\nfuchsia/third_party/kythe-libs/linux-amd64 latest",
       "-max-threads",
       "0",
       "-json-output",
@@ -2101,6 +2101,10 @@
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/kythe\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/kythe-libs/linux-amd64\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -2136,9 +2140,10 @@
     "env": {
       "KYTHE_CORPUS": "fuchsia.googlesource.com/fuchsia",
       "KYTHE_OUTPUT_DIRECTORY": "[START_DIR]/kythe-output",
-      "KYTHE_ROOT_DIRECTORY": "[START_DIR]/fuchsia"
+      "KYTHE_ROOT_DIRECTORY": "[START_DIR]/fuchsia",
+      "LD_LIBRARY_PATH": "[START_DIR]/cipd/linux-amd64"
     },
-    "name": "extract kzips"
+    "name": "extract c++ kzips"
   },
   {
     "cmd": [

@@ -69,6 +69,7 @@ def RunSteps(api, target, build_type, product, board, gcs_bucket, dry_run):
         packages=(),
         product=product,
         board=board,
+        gn_args=["is_analysis=true"],
     )
     fuchsia_build_dir = build_results.fuchsia_build_dir
 
