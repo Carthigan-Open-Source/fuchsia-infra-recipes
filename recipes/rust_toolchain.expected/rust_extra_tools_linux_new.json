@@ -791,7 +791,7 @@
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@git_revision@\"75b05681239cb309a23fcb4f8864f177e5aa62da\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
-      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/rust_extra_tools/resolved-platform\"@@@"
+      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/rust_extra_tools/resolved-platform\"@@@"
     ]
   },
   {
@@ -799,7 +799,7 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/rust_extra_tools.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/rust_extra_tools/${platform}\", \"root\": \"[START_DIR]/staging/rust\"}",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/rust_extra_tools.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/rust_extra_tools/${platform}\", \"root\": \"[START_DIR]/staging/rust\"}",
       "-out",
       "[CLEANUP]/rust_extra_tools.cipd",
       "-hash-algo",
@@ -807,13 +807,13 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd.build fuchsia/rust_extra_tools/${platform}",
+    "name": "cipd.build fuchsia/third_party/rust_extra_tools/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/rust_extra_tools/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/rust_extra_tools/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -823,13 +823,13 @@
     "cmd": [
       "cipd",
       "search",
-      "fuchsia/rust_extra_tools/${platform}",
+      "fuchsia/third_party/rust_extra_tools/${platform}",
       "-tag",
       "git_revision:75b05681239cb309a23fcb4f8864f177e5aa62da",
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd.cipd search fuchsia/rust_extra_tools/${platform} git_revision:75b05681239cb309a23fcb4f8864f177e5aa62da",
+    "name": "cipd.cipd search fuchsia/third_party/rust_extra_tools/${platform} git_revision:75b05681239cb309a23fcb4f8864f177e5aa62da",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -854,17 +854,17 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd.register fuchsia/rust_extra_tools/${platform}",
+    "name": "cipd.register fuchsia/third_party/rust_extra_tools/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/rust_extra_tools/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/rust_extra_tools/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@fuchsia/rust_extra_tools/resolved-platform@https://chrome-infra-packages.appspot.com/p/fuchsia/rust_extra_tools/resolved-platform/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@fuchsia/third_party/rust_extra_tools/resolved-platform@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/rust_extra_tools/resolved-platform/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {

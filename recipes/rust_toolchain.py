@@ -237,7 +237,7 @@ def RunSteps(api, repository, branch, revision, package):
     version = m.group(1)
 
     api.upload.cipd_package(
-        "fuchsia/%s/${platform}" % package,
+        "fuchsia/third_party/%s/${platform}" % package,
         pkg_dir,
         [api.upload.DirectoryPath(pkg_dir)],
         {"git_revision": revision},
@@ -262,7 +262,7 @@ def GenTests(api):
                 + api.properties(package=package)
                 + api.gitiles.refs("refs", ("refs/heads/master", revision))
                 + api.step_data(
-                    "cipd.cipd search fuchsia/%s/${platform} " % package
+                    "cipd.cipd search fuchsia/third_party/%s/${platform} " % package
                     + "git_revision:"
                     + revision,
                     api.json.output({"result": []}),
