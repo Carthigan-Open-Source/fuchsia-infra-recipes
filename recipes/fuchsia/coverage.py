@@ -116,7 +116,7 @@ def process_coverage(
     llvm_profdata,
     llvm_cov,
     gcs_bucket,
-    path_remappings,
+    base_dir,
 ):
     output_dir = api.path["cleanup"].join("coverage")
     report_dir = api.path["cleanup"].join("metadata")
@@ -145,15 +145,9 @@ def process_coverage(
         temp_dir,
         "-report-dir",
         report_dir,
-        # TODO(ihuh): is there a way to recover this path?
         "-base",
-        "/b/s/w/ir/k/fuchsia",
+        base_dir or "/b/s/w/ir/x/w/fuchsia",
     ]
-
-    # TODO(ihuh): Make sure llvm-cov supports multiple remappings before adding
-    # more profile builders to be triggered by this recipe..
-    for remapping in path_remappings:
-        cmd.extend(["-path-equivalence", "%s,%s" % (remapping[0], remapping[1])])
 
     for summary_file in summary_files:
         cmd.extend(["-summary", summary_file])
@@ -241,14 +235,12 @@ def RunSteps(api, spec_remote, profile_builder_names):
     # Get orchestration_inputs_hash from any build. The artifacts used from here
     # are host tools that should be the same across all builders.
     orchestration_inputs_hash = None
-    path_remappings = []
+    base_dir = ""
     for build in builds:
         orchestration_inputs_hash = _get_output_property(
             build, api.build.TEST_ORCHESTRATION_INPUTS_HASH_PROPERTY
         )
-        checkout_root = _get_output_property(build, api.checkout.ROOT_DIR_PROPERTY)
-        if checkout_root:
-            path_remappings.append((checkout_root, checkout.root_dir))
+        base_dir = _get_output_property(build, api.checkout.ROOT_DIR_PROPERTY)
         if orchestration_inputs_hash:
             # Collect generated sources from all builds.
             orchestration_inputs = api.build.download_test_orchestration_inputs(
@@ -317,7 +309,7 @@ def RunSteps(api, spec_remote, profile_builder_names):
         llvm_profdata=orchestration_inputs.llvm_profdata,
         llvm_cov=orchestration_inputs.llvm_cov,
         gcs_bucket=spec.gcs_bucket,
-        path_remappings=path_remappings,
+        base_dir=base_dir,
     )
 
 
