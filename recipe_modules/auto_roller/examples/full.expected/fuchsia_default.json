@@ -457,6 +457,9 @@
       "\n      {\n        \"gerrithost\": \"{{.GerritHost}}\",\n        \"githooks\": \"{{.GitHooks}}\",\n        \"historydepth\": \"{{.HistoryDepth}}\",\n        \"name\": \"{{.Name}}\",\n        \"path\": \"{{.Path}}\",\n        \"remote\": \"{{.Remote}}\",\n        \"remotebranch\": \"{{.RemoteBranch}}\",\n        \"revision\": \"{{.Revision}}\"\n      }\n      ",
       "minimal"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "name": "read_manifest_fuchsia.jiri manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -479,6 +482,9 @@
       "fuchsia=revision",
       "minimal"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "name": "jiri edit fuchsia",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -657,6 +663,9 @@
       "package_name=git_revision:revision",
       "minimal"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "name": "jiri edit package_name",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",

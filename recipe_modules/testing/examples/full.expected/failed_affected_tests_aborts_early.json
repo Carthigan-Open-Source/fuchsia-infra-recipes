@@ -1605,6 +1605,9 @@
       "/path/to/tmp/json",
       "fuchsia/third_party/qemu/${platform}"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "name": "shard affected:fuchsia-0000.jiri package",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -1866,6 +1869,9 @@
       "/path/to/tmp/json",
       "fuchsia/third_party/qemu/${platform}"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "name": "shard affected:fuchsia-0002.jiri package",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",

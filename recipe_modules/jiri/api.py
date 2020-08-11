@@ -37,7 +37,9 @@ class JiriApi(recipe_api.RecipeApi):
 
         name = kwargs.pop("name", "jiri " + subcommand)
 
-        return self.m.step(name, full_cmd, **kwargs)
+        # Set env so Jiri hooks can behave differently in infrastructure.
+        with self.m.context(env={"INFRA_RECIPES": "1"}):
+            return self.m.step(name, full_cmd, **kwargs)
 
     @property
     def _jiri_executable(self):

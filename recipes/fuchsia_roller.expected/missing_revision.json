@@ -77,6 +77,9 @@
       "-cache",
       "[CACHE]/git"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "infra_step": true,
     "name": "checkout.jiri init",
     "~followup_annotations": [
@@ -95,6 +98,9 @@
       "minimal",
       "https://fuchsia.googlesource.com/integration"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "infra_step": true,
     "name": "checkout.jiri import",
     "~followup_annotations": [
@@ -112,6 +118,9 @@
       "-attempts=3",
       "-run-hooks=false"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "infra_step": true,
     "name": "checkout.jiri update",
     "~followup_annotations": [
@@ -143,6 +152,9 @@
       "manifest/third_party"
     ],
     "cwd": "[START_DIR]/integration",
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "infra_step": true,
     "name": "edit manifest.read_manifest_fuchsia.jiri manifest",
     "~followup_annotations": [
@@ -244,6 +256,9 @@
       "manifest/third_party"
     ],
     "cwd": "[START_DIR]/integration",
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "infra_step": true,
     "name": "edit manifest.jiri edit",
     "~followup_annotations": [

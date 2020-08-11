@@ -82,6 +82,9 @@
       "[CACHE]/git",
       "-enable-lockfile=true"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "infra_step": true,
     "name": "jiri-manifests.jiri init",
     "~followup_annotations": [
@@ -100,6 +103,9 @@
       "other/dependency",
       "sso://fuchsia/integration"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "infra_step": true,
     "name": "jiri-manifests.jiri import",
     "~followup_annotations": [
@@ -118,6 +124,9 @@
       "fuchsia/flower",
       "sso://fuchsia/integration"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "infra_step": true,
     "name": "jiri-manifests.jiri import (2)",
     "~followup_annotations": [
@@ -135,6 +144,9 @@
       "-attempts=3",
       "-run-hooks=false"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "infra_step": true,
     "name": "jiri-manifests.jiri update",
     "~followup_annotations": [
@@ -150,6 +162,9 @@
       "-j=16",
       "-attempts=3"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "infra_step": true,
     "name": "jiri-manifests.jiri run-hooks",
     "~followup_annotations": [
@@ -167,6 +182,9 @@
       "/path/to/tmp/json",
       "fuchsia/orchestrator"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "name": "jiri package",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",
@@ -295,6 +313,9 @@
       "/path/to/tmp/json",
       "flutter/fuchsia"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "name": "jiri package (2)",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",
@@ -325,6 +346,9 @@
       "dart/sdk=dart_version_xyz",
       "fuchsia/prebuilts"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "name": "edit jiri manifests.dart/sdk",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -357,6 +381,9 @@
       "skia=skia_version_xyz",
       "fuchsia/prebuilts"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "name": "edit jiri manifests.skia",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -389,6 +416,9 @@
       "flutter/fuchsia=git_revision:engine_version_xyz",
       "fuchsia/prebuilts"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "name": "edit jiri manifests.flutter/fuchsia",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -419,6 +449,9 @@
       "fuchsia/orchestrator=git_revision:revision_jkl",
       "fuchsia/prebuilts"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "name": "edit jiri manifests.fuchsia/orchestrator",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -451,6 +484,9 @@
       "/path/to/tmp/json",
       "dart/sdk"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "name": "dart sdk checkout.jiri project",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",

@@ -105,6 +105,9 @@
       "[CACHE]/git",
       "[START_DIR]"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "name": "checkout.jiri init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -124,6 +127,9 @@
       "fuchsia",
       "https://fuchsia.googlesource.com/fuchsia"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "name": "checkout.jiri import",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -141,6 +147,9 @@
       "fuchsia",
       "https://fuchsia.googlesource.com/fuchsia"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "name": "checkout.jiri override",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -157,6 +166,9 @@
       "-attempts=3",
       "-run-hooks=false"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "name": "checkout.jiri update",
     "timeout": 1800,
     "~followup_annotations": [
@@ -172,6 +184,9 @@
       "-j=16",
       "-attempts=3"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "name": "checkout.jiri run-hooks",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -186,6 +201,9 @@
       "-j=16",
       "/path/to/tmp/json"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "name": "checkout.jiri source-manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -211,6 +229,9 @@
       "-j=16",
       "[CLEANUP]/jiri.snapshot"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "infra_step": true,
     "name": "checkout.jiri snapshot",
     "~followup_annotations": [
@@ -313,6 +334,9 @@
       "-json-output",
       "[CLEANUP]/projects.json"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "name": "gndoc.jiri project",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -354,6 +378,9 @@
       "-json-output",
       "[CLEANUP]/projects.json"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "name": "gndoc.jiri project (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",

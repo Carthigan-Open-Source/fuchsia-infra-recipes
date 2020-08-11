@@ -71,6 +71,9 @@
       "[CACHE]/git",
       "[START_DIR]"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "name": "checkout.jiri init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -179,6 +182,9 @@
       "third_party/ffmpeg",
       "https://fuchsia.googlesource.com/integration"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "name": "checkout.jiri import",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -196,6 +202,9 @@
       "-run-hooks=false",
       "-fetch-packages=false"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "name": "checkout.jiri update",
     "timeout": 1800,
     "~followup_annotations": [
@@ -216,6 +225,9 @@
       "-rebase=true",
       "refs/changes/00/100/7"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "name": "checkout.jiri patch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -232,6 +244,9 @@
       "/path/to/tmp/json",
       "third_party/ffmpeg"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "name": "checkout.jiri project",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -275,6 +290,9 @@
       "-attempts=3",
       "-local-manifest=true"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "name": "checkout.jiri run-hooks",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -290,6 +308,9 @@
       "-attempts=3",
       "-local-manifest=true"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "name": "checkout.jiri fetch-packages",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -304,6 +325,9 @@
       "-j=16",
       "/path/to/tmp/json"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "name": "checkout.jiri source-manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -329,6 +353,9 @@
       "-j=16",
       "[CLEANUP]/jiri.snapshot"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "infra_step": true,
     "name": "checkout.jiri snapshot",
     "~followup_annotations": [
@@ -416,6 +443,9 @@
       "/path/to/tmp/json",
       "third_party/ffmpeg"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "name": "arm64.build.get changed files.jiri project",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",

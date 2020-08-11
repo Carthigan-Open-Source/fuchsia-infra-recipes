@@ -64,6 +64,9 @@
       "[CACHE]/git",
       "-enable-lockfile=true"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "infra_step": true,
     "name": "jiri init"
   },
@@ -79,6 +82,9 @@
       "fuchsia/minimal",
       "sso://integration"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "infra_step": true,
     "name": "jiri import"
   },
@@ -93,6 +99,9 @@
       "-attempts=3",
       "-run-hooks=false"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "infra_step": true,
     "name": "jiri update"
   },
@@ -189,6 +198,9 @@
       "\n      {\n        \"gerrithost\": \"{{.GerritHost}}\",\n        \"githooks\": \"{{.GitHooks}}\",\n        \"historydepth\": \"{{.HistoryDepth}}\",\n        \"name\": \"{{.Name}}\",\n        \"path\": \"{{.Path}}\",\n        \"remote\": \"{{.Remote}}\",\n        \"remotebranch\": \"{{.RemoteBranch}}\",\n        \"revision\": \"{{.Revision}}\"\n      }\n      ",
       "[START_DIR]/integration/fuchsia/third_party/flower"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "name": "crashpad.read_manifest_third_party/crashpad.jiri manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -211,6 +223,9 @@
       "third_party/crashpad=fc4dc762688d2263b254208f444f5c0a4b91bc07",
       "[START_DIR]/integration/fuchsia/third_party/flower"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "name": "crashpad.jiri edit third_party/crashpad",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -609,6 +624,9 @@
       "\n      {\n        \"gerrithost\": \"{{.GerritHost}}\",\n        \"githooks\": \"{{.GitHooks}}\",\n        \"historydepth\": \"{{.HistoryDepth}}\",\n        \"name\": \"{{.Name}}\",\n        \"path\": \"{{.Path}}\",\n        \"remote\": \"{{.Remote}}\",\n        \"remotebranch\": \"{{.RemoteBranch}}\",\n        \"revision\": \"{{.Revision}}\"\n      }\n      ",
       "[START_DIR]/integration/fuchsia/third_party/flower"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "name": "mini_chromium.read_manifest_third_party/mini_chromium.jiri manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -631,6 +649,9 @@
       "third_party/mini_chromium=8048ece6c16c91acfe0d36d1d3cc0890ab6e945c",
       "[START_DIR]/integration/fuchsia/third_party/flower"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "name": "mini_chromium.jiri edit third_party/mini_chromium",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -665,6 +686,9 @@
       "\n      {\n        \"gerrithost\": \"{{.GerritHost}}\",\n        \"githooks\": \"{{.GitHooks}}\",\n        \"historydepth\": \"{{.HistoryDepth}}\",\n        \"name\": \"{{.Name}}\",\n        \"path\": \"{{.Path}}\",\n        \"remote\": \"{{.Remote}}\",\n        \"remotebranch\": \"{{.RemoteBranch}}\",\n        \"revision\": \"{{.Revision}}\"\n      }\n      ",
       "[START_DIR]/integration/fuchsia/third_party/flower"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "name": "lss.read_manifest_third_party/lss.jiri manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -687,6 +711,9 @@
       "third_party/lss=8048ece6c16c91acfe0d36d1d3cc0890ab6e945c",
       "[START_DIR]/integration/fuchsia/third_party/flower"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "name": "lss.jiri edit third_party/lss",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",

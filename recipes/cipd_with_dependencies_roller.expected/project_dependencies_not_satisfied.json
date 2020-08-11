@@ -71,6 +71,9 @@
       "[CACHE]/git",
       "-enable-lockfile=true"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "infra_step": true,
     "name": "jiri init"
   },
@@ -86,6 +89,9 @@
       "other/dependency",
       "sso://fuchsia/integration"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "infra_step": true,
     "name": "jiri import"
   },
@@ -101,6 +107,9 @@
       "fuchsia/flower",
       "sso://fuchsia/integration"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "infra_step": true,
     "name": "jiri import (2)"
   },
@@ -115,6 +124,9 @@
       "-attempts=3",
       "-run-hooks=false"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "infra_step": true,
     "name": "jiri update"
   },
@@ -127,6 +139,9 @@
       "-j=16",
       "-attempts=3"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "infra_step": true,
     "name": "jiri run-hooks"
   },
@@ -141,6 +156,9 @@
       "/path/to/tmp/json",
       "flutter/dependent/${platform}"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "infra_step": true,
     "name": "jiri package",
     "~followup_annotations": [
@@ -273,6 +291,9 @@
       "/path/to/tmp/json",
       "flutter/fuchsia"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "infra_step": true,
     "name": "jiri package (2)",
     "~followup_annotations": [
@@ -298,6 +319,9 @@
       "/path/to/tmp/json",
       "dart/sdk"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "infra_step": true,
     "name": "jiri project",
     "~followup_annotations": [

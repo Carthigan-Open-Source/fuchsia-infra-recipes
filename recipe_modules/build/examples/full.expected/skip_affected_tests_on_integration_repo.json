@@ -110,6 +110,9 @@
       "/path/to/tmp/json",
       "integration"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "name": "build.get changed files.jiri project",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",

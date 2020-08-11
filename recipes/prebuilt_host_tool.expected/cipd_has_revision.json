@@ -71,6 +71,9 @@
       "[CACHE]/git",
       "[START_DIR]"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "infra_step": true,
     "name": "checkout.jiri init",
     "~followup_annotations": [
@@ -91,6 +94,9 @@
       "manifest/build",
       "https://fuchsia.googlesource.com/build"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "infra_step": true,
     "name": "checkout.jiri import",
     "~followup_annotations": [
@@ -109,6 +115,9 @@
       "build",
       "https://fuchsia.googlesource.com/build"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "infra_step": true,
     "name": "checkout.jiri override",
     "~followup_annotations": [
@@ -126,6 +135,9 @@
       "-attempts=3",
       "-run-hooks=false"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "infra_step": true,
     "name": "checkout.jiri update",
     "timeout": 1800,
@@ -142,6 +154,9 @@
       "-j=16",
       "-attempts=3"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "infra_step": true,
     "name": "checkout.jiri run-hooks",
     "~followup_annotations": [
@@ -157,6 +172,9 @@
       "-j=16",
       "/path/to/tmp/json"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "infra_step": true,
     "name": "checkout.jiri source-manifest",
     "~followup_annotations": [
@@ -183,6 +201,9 @@
       "-j=16",
       "[CLEANUP]/jiri.snapshot"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "infra_step": true,
     "name": "checkout.jiri snapshot",
     "~followup_annotations": [

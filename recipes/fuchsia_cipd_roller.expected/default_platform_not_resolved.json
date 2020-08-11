@@ -64,6 +64,9 @@
       "[CACHE]/git",
       "-enable-lockfile=true"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "infra_step": true,
     "name": "jiri init"
   },
@@ -79,6 +82,9 @@
       "minimal",
       "https://fuchsia.googlesource.com"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "infra_step": true,
     "name": "jiri import"
   },
@@ -93,6 +99,9 @@
       "-attempts=3",
       "-run-hooks=false"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "infra_step": true,
     "name": "jiri update"
   },
@@ -105,6 +114,9 @@
       "-j=16",
       "-attempts=3"
     ],
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "infra_step": true,
     "name": "jiri run-hooks"
   },
@@ -212,6 +224,9 @@
       "fuchsia/prebuilts"
     ],
     "cwd": "[START_DIR]/integration",
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "name": "jiri edit",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -248,6 +263,9 @@
       "integration/flower"
     ],
     "cwd": "[START_DIR]/integration",
+    "env": {
+      "INFRA_RECIPES": "1"
+    },
     "name": "jiri resolve",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@output@@@@",
