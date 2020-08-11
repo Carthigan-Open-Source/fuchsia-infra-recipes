@@ -9,6 +9,7 @@ DEPS = [
     "fuchsia/git",
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
+    "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/path",
     "recipe_engine/properties",
@@ -16,11 +17,14 @@ DEPS = [
 ]
 
 PROPERTIES = {
-    "script": Property(kind=str, help="Relative path to the script to run",),
+    "script": Property(kind=str, help="Relative path to the script to run."),
+    "upload_to_cipd": Property(
+        kind=bool, help="Whether to upload a package to CIPD.", default=False
+    ),
 }
 
 
-def RunSteps(api, script):
+def RunSteps(api, script, upload_to_cipd):
     bb_input = api.buildbucket.build.input
 
     with api.step.nest("checkout"), api.context(infra_steps=True):
@@ -37,7 +41,25 @@ def RunSteps(api, script):
             )
 
     with api.context(cwd=checkout_dir):
-        api.step("run %s" % script, [script])
+        script_cmd = [script]
+        if upload_to_cipd:
+            # Script must emit a CIPD yaml.
+            assert bb_input.gitiles_commit.project, "we should only be uploading in CI"
+            cipd_yaml_path = api.path.mkstemp()
+            script_cmd += ["--cipd-yaml-path", cipd_yaml_path]
+
+        api.step("run %s" % script, script_cmd)
+
+        if upload_to_cipd:
+            # Create a package from the script's emitted CIPD yaml. Note that
+            # this command is run with the checkout dir as the working dir,
+            # so the paths within the yaml must either be relative to the
+            # checkout dir, or absolute.
+            api.cipd.create_from_yaml(
+                cipd_yaml_path,
+                refs=["latest"],
+                tags={"git_revision": bb_input.gitiles_commit.id},
+            )
 
 
 def GenTests(api):
@@ -46,6 +68,12 @@ def GenTests(api):
     yield (
         api.status_check.test("ci")
         + api.properties(script="run-tests.sh")
+        + api.buildbucket.ci_build(git_repo=repo)
+    )
+
+    yield (
+        api.status_check.test("ci_upload")
+        + api.properties(script="build-pkg.sh", upload_to_cipd=True)
         + api.buildbucket.ci_build(git_repo=repo)
     )
 
