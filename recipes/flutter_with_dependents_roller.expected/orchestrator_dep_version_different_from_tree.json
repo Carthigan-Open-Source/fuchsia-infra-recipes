@@ -836,7 +836,7 @@
     "cmd": [
       "git",
       "hash-object",
-      "a diff"
+      "a diff[roll] Update third-party dart packages\n"
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
     "infra_step": true,
@@ -1088,7 +1088,7 @@
     "cmd": [
       "git",
       "hash-object",
-      "a diff"
+      "a diff[roll] Roll flutter packages and projects:\n\nproject dart/sdk rolled from [OLD_REVISION] to dart_version_xyz\n\nproject skia rolled from [OLD_REVISION] to skia_version_xyz\n\npackage flutter/fuchsia rolled from [OLD_VERSION] to git_revision:engine_version_xyz\n\npackage fuchsia/orchestrator rolled from [OLD_VERSION] to git_revision:revision_jkl\n\nTest: CQ\nCQ-Do-Not-Cancel-Tryjobs: true"
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,

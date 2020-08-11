@@ -247,7 +247,7 @@
     "cmd": [
       "git",
       "hash-object",
-      "a diff"
+      "a diffhello world!"
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,

@@ -231,7 +231,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
             # that this CL will collide with any older identical CLs.
             hash_step = self.m.git(
                 "hash-object",
-                self.m.raw_io.input(diff_step.stdout),
+                self.m.raw_io.input(diff_step.stdout + commit_message),
                 stdout=self.m.raw_io.output(),
                 step_test_data=(
                     lambda: self.m.raw_io.test_api.stream_output("abc1" * 10)

@@ -393,7 +393,7 @@
     "cmd": [
       "git",
       "hash-object",
-      "a diff"
+      "a diff[roll] Roll flutter-dependent CIPD packages:\n\nflutter/dependent old:https://chrome-infra-packages.appspot.com/p/flutter/dependent/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/flutter/dependent/+/git_revision:dependent_revision_lmn\n\nFrom: [OLD_VERSION]\nTo: git_revision:dependent_revision_lmn\n\nTest: CQ\nCq-Cl-Tag: roller-builder:flutter-dependent-roller\nCq-Cl-Tag: roller-bid:8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true"
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,

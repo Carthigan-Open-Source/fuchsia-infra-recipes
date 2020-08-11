@@ -839,7 +839,7 @@
     "cmd": [
       "git",
       "hash-object",
-      "a diff"
+      "a diff[roll] Update third-party dart packages\n"
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
     "infra_step": true,

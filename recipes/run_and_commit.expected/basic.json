@@ -266,7 +266,7 @@
     "cmd": [
       "git",
       "hash-object",
-      "a diff"
+      "a diffUpdating with \"example/script.sh\""
     ],
     "cwd": "[START_DIR]/samples",
     "infra_step": true,
