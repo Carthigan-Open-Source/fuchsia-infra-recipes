@@ -260,6 +260,25 @@ def GenTests(api):
         create_shards=False,
     )
 
+    yield (
+        api.build.test(
+            "skip_if_unaffected_mixed",
+            properties={"skip_if_unaffected": True},
+            tryjob=True,
+            create_shards=False,
+        )
+        + api.step_data(
+            "build.affected targets.zircon",
+            stdout=api.json.output({"result": "Build"}),
+            override=True,
+        )
+        + api.step_data(
+            "build.affected targets.fuchsia",
+            stdout=api.json.output({"result": "NoBuild"}),
+            override=True,
+        )
+    )
+
     yield api.build.test("netboot", properties={"pave": False})
 
     yield (
