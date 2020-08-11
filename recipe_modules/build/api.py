@@ -1118,7 +1118,10 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         affect the build.
         """
         changed_files = checkout.changed_files(bb_input)
-        if changed_files is None:
+        # changed_files = None -> CI, which we always want to test.
+        # The analysis is not valid for changes to integration.
+        # In particular for both infra configs and jiri manifests.
+        if changed_files is None or bb_input.gerrit_changes[0].project == "integration":
             return True
 
         # Rebase paths to be relative to the checkout root, and prefix with "//"
