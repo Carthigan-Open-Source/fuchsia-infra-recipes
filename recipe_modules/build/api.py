@@ -1127,6 +1127,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             "//" + self.m.path.relpath(changed, checkout.root_dir)
             for changed in changed_files
         ]
+        changed_files_zircon = [cf.replace("//zircon/", "//") for cf in changed_files]
         affected_targets_path = gn_results.tool("affected_targets")
         target_name = self.m.path.relpath(affected_targets_path, fuchsia_build_dir)
 
@@ -1139,10 +1140,20 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 checkout,
                 gn_results.zircon_build_dir,
                 checkout.root_dir.join("zircon"),
-                changed_files,
+                changed_files_zircon,
             )
             result.presentation.logs["affected_targets_zircon"] = result.stdout
-            build_zircon = result.stdout.strip().split("\n")[-1]
+            last_line = result.stdout.strip().split("\n")[-1]
+            # TODO(garymm): switch to only parsing the structured output once
+            # fxrev.dev/414855 has been in the tree for a while.
+            try:
+                structured_output = self.m.json.loads(last_line)
+                result.presentation.properties[
+                    "affected_targets_structured_zircon"
+                ] = structured_output
+                build_zircon = structured_output["result"]
+            except ValueError, KeyError:  # pragma: nocover
+                build_zircon = last_line
             result.presentation.properties["affected_targets_zircon"] = build_zircon
 
             result = self.run_affected_targets(
@@ -1154,7 +1165,16 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 changed_files,
             )
             result.presentation.logs["affected_targets"] = result.stdout
-            build_fuchsia = result.stdout.strip().split("\n")[-1]
+            last_line = result.stdout.strip().split("\n")[-1]
+            # TODO(garymm): switch to only parsing the structured output.
+            try:
+                structured_output = self.m.json.loads(last_line)
+                result.presentation.properties[
+                    "affected_targets_structured"
+                ] = structured_output
+                build_fuchsia = structured_output["result"]
+            except ValueError, KeyError:  # pragma: nocover
+                build_fuchsia = last_line
             result.presentation.properties["affected_targets"] = build_fuchsia
 
             return build_zircon != "NoBuild" and build_fuchsia != "NoBuild"
@@ -1183,6 +1203,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 source_dir,
                 "--gn-path",
                 self._prebuilt_path(checkout.root_dir, "third_party", "gn").join("gn"),
+                # We're not confident in C++ results yet.
+                "--disable-cpp",
             ]
             + changed_files,
             stdout=self.m.raw_io.output(),
@@ -1190,8 +1212,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 """Analyzing...
 Build Directory: "out/default"
 GN Path: "prebuilt/third_party/gn/linux-x64/gn"
-Changed Files: ["//src/modular/bin/sessionmgr/sessionmgr_impl.h"]
-NoBuild
+Changed Files: ["//src/modular/bin/sessionmgr/sessionmgr_impl.rs"]
+{"result": "NoBuild", "explicitly_disabled_file_types": false}
 """
             ),
             ok_ret="all",

@@ -1723,6 +1723,7 @@
       "[START_DIR]/zircon",
       "--gn-path",
       "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
+      "--disable-cpp",
       "//integration/foo.cc",
       "//integration/bar.cc"
     ],
@@ -1732,9 +1733,10 @@
       "@@@STEP_LOG_LINE@affected_targets_zircon@Analyzing...@@@",
       "@@@STEP_LOG_LINE@affected_targets_zircon@Build Directory: \"out/default\"@@@",
       "@@@STEP_LOG_LINE@affected_targets_zircon@GN Path: \"prebuilt/third_party/gn/linux-x64/gn\"@@@",
-      "@@@STEP_LOG_LINE@affected_targets_zircon@Changed Files: [\"//src/modular/bin/sessionmgr/sessionmgr_impl.h\"]@@@",
-      "@@@STEP_LOG_LINE@affected_targets_zircon@NoBuild@@@",
+      "@@@STEP_LOG_LINE@affected_targets_zircon@Changed Files: [\"//src/modular/bin/sessionmgr/sessionmgr_impl.rs\"]@@@",
+      "@@@STEP_LOG_LINE@affected_targets_zircon@{\"result\": \"NoBuild\", \"explicitly_disabled_file_types\": false}@@@",
       "@@@STEP_LOG_END@affected_targets_zircon@@@",
+      "@@@SET_BUILD_PROPERTY@affected_targets_structured_zircon@{\"explicitly_disabled_file_types\": false, \"result\": \"NoBuild\"}@@@",
       "@@@SET_BUILD_PROPERTY@affected_targets_zircon@\"NoBuild\"@@@"
     ]
   },
@@ -1747,6 +1749,7 @@
       "[START_DIR]",
       "--gn-path",
       "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
+      "--disable-cpp",
       "//integration/foo.cc",
       "//integration/bar.cc"
     ],
@@ -1756,10 +1759,11 @@
       "@@@STEP_LOG_LINE@affected_targets@Analyzing...@@@",
       "@@@STEP_LOG_LINE@affected_targets@Build Directory: \"out/default\"@@@",
       "@@@STEP_LOG_LINE@affected_targets@GN Path: \"prebuilt/third_party/gn/linux-x64/gn\"@@@",
-      "@@@STEP_LOG_LINE@affected_targets@Changed Files: [\"//src/modular/bin/sessionmgr/sessionmgr_impl.h\"]@@@",
-      "@@@STEP_LOG_LINE@affected_targets@NoBuild@@@",
+      "@@@STEP_LOG_LINE@affected_targets@Changed Files: [\"//src/modular/bin/sessionmgr/sessionmgr_impl.rs\"]@@@",
+      "@@@STEP_LOG_LINE@affected_targets@{\"result\": \"NoBuild\", \"explicitly_disabled_file_types\": false}@@@",
       "@@@STEP_LOG_END@affected_targets@@@",
-      "@@@SET_BUILD_PROPERTY@affected_targets@\"NoBuild\"@@@"
+      "@@@SET_BUILD_PROPERTY@affected_targets@\"NoBuild\"@@@",
+      "@@@SET_BUILD_PROPERTY@affected_targets_structured@{\"explicitly_disabled_file_types\": false, \"result\": \"NoBuild\"}@@@"
     ]
   },
   {
