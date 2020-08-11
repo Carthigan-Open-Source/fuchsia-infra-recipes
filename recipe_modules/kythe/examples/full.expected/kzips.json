@@ -8,9 +8,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd",
+      "[START_DIR]/kythe",
       "-ensure-file",
-      "fuchsia/third_party/kythe latest\nfuchsia/third_party/kythe-libs/linux-amd64 latest",
+      "fuchsia/third_party/kythe latest",
       "-max-threads",
       "0",
       "-json-output",
@@ -26,10 +26,6 @@
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/kythe\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }, @@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/kythe-libs/linux-amd64\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -54,10 +50,10 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/kythe/tools/runextractor",
+      "[START_DIR]/kythe/tools/runextractor",
       "compdb",
       "-extractor",
-      "[START_DIR]/cipd/kythe/extractors/cxx_extractor_static",
+      "[START_DIR]/kythe/extractors/cxx_extractor_static",
       "-path",
       "[START_DIR]/build/compile_commands.json"
     ],
@@ -65,8 +61,7 @@
     "env": {
       "KYTHE_CORPUS": "corpus",
       "KYTHE_OUTPUT_DIRECTORY": "[START_DIR]/kythe-output",
-      "KYTHE_ROOT_DIRECTORY": "[START_DIR]/checkout",
-      "LD_LIBRARY_PATH": "[START_DIR]/cipd/linux-amd64"
+      "KYTHE_ROOT_DIRECTORY": "[START_DIR]/checkout"
     },
     "name": "extract c++ kzips"
   },
@@ -91,7 +86,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/kythe/tools/kzip",
+      "[START_DIR]/kythe/tools/kzip",
       "merge",
       "--output",
       "[START_DIR]/kythe-output/intermediate_0.kzip",
@@ -102,7 +97,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/kythe/tools/kzip",
+      "[START_DIR]/kythe/tools/kzip",
       "merge",
       "--output",
       "[START_DIR]/kythe-output/merged.kzip",

@@ -18,19 +18,14 @@ class KytheApi(recipe_api.RecipeApi):
             return
 
         # Fetch kythe binaries from CIPD
-        cipd_dir = self.m.path["start_dir"].join("cipd")
+        kythe_dir = self.m.path["start_dir"].join("kythe")
         # Can't use parens around with statement arguments.
         with self.m.step.nest("ensure kythe"):
             with self.m.context(infra_steps=True):
                 pkgs = self.m.cipd.EnsureFile()
                 pkgs.add_package("fuchsia/third_party/kythe", "latest")
-                pkgs.add_package("fuchsia/third_party/kythe-libs/linux-amd64",
-                                 "latest")
-                self.m.cipd.ensure(cipd_dir, pkgs)
-                self.kythe_dir = cipd_dir.join("kythe")
-                # TODO(fmil): Is this the directory that the libs will end up
-                # in?
-                self.kythe_libs_dir = cipd_dir.join("linux-amd64")
+                self.m.cipd.ensure(kythe_dir, pkgs)
+                self.kythe_dir = kythe_dir
 
     def _merge_kzips(self, name, kzips, output_path):
         cmd = [
@@ -66,7 +61,6 @@ class KytheApi(recipe_api.RecipeApi):
                 "KYTHE_ROOT_DIRECTORY": checkout_dir,
                 "KYTHE_OUTPUT_DIRECTORY": kzip_dir,
                 "KYTHE_CORPUS": corpus,
-                "LD_LIBRARY_PATH" : self.kythe_libs_dir,
             },
         ):
             # TODO(fxbug.dev/56072) Support multiple extractors.
