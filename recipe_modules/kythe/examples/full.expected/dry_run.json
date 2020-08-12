@@ -27,9 +27,31 @@
     "env": {
       "KYTHE_CORPUS": "corpus",
       "KYTHE_OUTPUT_DIRECTORY": "[START_DIR]/kythe-output",
-      "KYTHE_ROOT_DIRECTORY": "[START_DIR]/checkout"
+      "KYTHE_ROOT_DIRECTORY": "[START_DIR]/checkout",
+      "LD_LIBRARY_PATH": "[START_DIR]/linux-amd64"
     },
-    "name": "extract c++ kzips"
+    "name": "extract C++ kzips"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/kythe/extractors/fuchsia_extractor",
+      "--basedir",
+      "[START_DIR]/build",
+      "--inputdir",
+      "[START_DIR]/build/save-analysis-temp",
+      "--output",
+      "[START_DIR]/kythe-output",
+      "--revisions",
+      "unknown"
+    ],
+    "cwd": "[START_DIR]/build",
+    "env": {
+      "KYTHE_CORPUS": "corpus",
+      "KYTHE_OUTPUT_DIRECTORY": "[START_DIR]/kythe-output",
+      "KYTHE_ROOT_DIRECTORY": "[START_DIR]/checkout",
+      "LD_LIBRARY_PATH": "[START_DIR]/linux-amd64"
+    },
+    "name": "extract Rust kzips"
   },
   {
     "cmd": [

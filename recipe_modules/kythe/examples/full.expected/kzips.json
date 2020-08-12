@@ -8,9 +8,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/kythe",
+      "[START_DIR]",
       "-ensure-file",
-      "fuchsia/third_party/kythe latest",
+      "@Subdir kythe\nfuchsia/third_party/kythe latest\n@Subdir kythe-libs\nfuchsia/third_party/kythe-libs/linux-amd64 latest",
       "-max-threads",
       "0",
       "-json-output",
@@ -22,10 +22,16 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"kythe\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/kythe\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ], @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"kythe-libs\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/kythe-libs/linux-amd64\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -61,9 +67,31 @@
     "env": {
       "KYTHE_CORPUS": "corpus",
       "KYTHE_OUTPUT_DIRECTORY": "[START_DIR]/kythe-output",
-      "KYTHE_ROOT_DIRECTORY": "[START_DIR]/checkout"
+      "KYTHE_ROOT_DIRECTORY": "[START_DIR]/checkout",
+      "LD_LIBRARY_PATH": "[START_DIR]/kythe-libs"
     },
-    "name": "extract c++ kzips"
+    "name": "extract C++ kzips"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/kythe/extractors/fuchsia_extractor",
+      "--basedir",
+      "[START_DIR]/build",
+      "--inputdir",
+      "[START_DIR]/build/save-analysis-temp",
+      "--output",
+      "[START_DIR]/kythe-output",
+      "--revisions",
+      "unknown"
+    ],
+    "cwd": "[START_DIR]/build",
+    "env": {
+      "KYTHE_CORPUS": "corpus",
+      "KYTHE_OUTPUT_DIRECTORY": "[START_DIR]/kythe-output",
+      "KYTHE_ROOT_DIRECTORY": "[START_DIR]/checkout",
+      "LD_LIBRARY_PATH": "[START_DIR]/kythe-libs"
+    },
+    "name": "extract Rust kzips"
   },
   {
     "cmd": [

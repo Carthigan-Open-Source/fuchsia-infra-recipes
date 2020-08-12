@@ -18,14 +18,19 @@ class KytheApi(recipe_api.RecipeApi):
             return
 
         # Fetch kythe binaries from CIPD
-        kythe_dir = self.m.path["start_dir"].join("kythe")
+        start_dir = self.m.path["start_dir"]
+        kythe_dir = start_dir.join("kythe")
+        kythe_libs_dir = start_dir.join("kythe-libs")
         # Can't use parens around with statement arguments.
         with self.m.step.nest("ensure kythe"):
             with self.m.context(infra_steps=True):
                 pkgs = self.m.cipd.EnsureFile()
-                pkgs.add_package("fuchsia/third_party/kythe", "latest")
-                self.m.cipd.ensure(kythe_dir, pkgs)
+                pkgs.add_package("fuchsia/third_party/kythe", "latest", "kythe")
+                pkgs.add_package("fuchsia/third_party/kythe-libs/linux-amd64",
+                                 "latest", "kythe-libs")
+                self.m.cipd.ensure(start_dir, pkgs)
                 self.kythe_dir = kythe_dir
+                self.kythe_libs_dir = kythe_libs_dir
 
     def _merge_kzips(self, name, kzips, output_path):
         cmd = [
@@ -61,11 +66,12 @@ class KytheApi(recipe_api.RecipeApi):
                 "KYTHE_ROOT_DIRECTORY": checkout_dir,
                 "KYTHE_OUTPUT_DIRECTORY": kzip_dir,
                 "KYTHE_CORPUS": corpus,
+                "LD_LIBRARY_PATH": self.kythe_libs_dir,
             },
         ):
             # TODO(fxbug.dev/56072) Support multiple extractors.
             self.m.step(
-                "extract c++ kzips",
+                "extract C++ kzips",
                 [
                     self.kythe_dir.join("tools", "runextractor"),
                     "compdb",
@@ -80,6 +86,20 @@ class KytheApi(recipe_api.RecipeApi):
                 # fail, because `runextractor` produces valid output for all
                 # the commands that succeed and returns exit code 1 if any fail.
                 ok_ret=(0, 1),
+            )
+            self.m.step(
+                "extract Rust kzips",
+                [
+                    self.kythe_dir.join("extractors", "fuchsia_extractor"),
+                    "--basedir",
+                    build_dir,
+                    "--inputdir",
+                    build_dir.join("save-analysis-temp"),
+                    "--output",
+                    kzip_dir,
+                    "--revisions",
+                    "unknown",
+                ],
             )
 
         # Merge kzips
