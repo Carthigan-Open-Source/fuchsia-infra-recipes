@@ -35,7 +35,7 @@ PLATFORM_TO_TRIPLE = {
 }
 PLATFORMS = PLATFORM_TO_TRIPLE.keys()
 
-PACKAGES = ["rust", "rust_extra_tools"]
+PACKAGES = ["rust", "rust_tools"]
 
 PROPERTIES = {
     "repository": Property(
@@ -183,7 +183,7 @@ def RunSteps(api, repository, branch, revision, package):
                 host_sysroot,
             ]
             + (["--goma-dir", api.goma.goma_dir] if use_goma else [])
-            + (["--extra-tools-only"] if package == "rust_extra_tools" else []),
+            + (["--extra-tools-only"] if package == "rust_tools" else []),
             stdout=api.raw_io.output(leak_to=build_dir.join(config_file)),
         )
 
@@ -267,7 +267,7 @@ def RunSteps(api, repository, branch, revision, package):
 def GenTests(api):
     revision = "75b05681239cb309a23fcb4f8864f177e5aa62da"
     for platform in ("linux", "mac"):
-        for package in ("rust", "rust_extra_tools"):
+        for package in ("rust", "rust_tools"):
             for arch in ("intel", "arm") if platform == "linux" else ("intel",):
                 yield (
                     api.test("%s_%s_%s" % (package, arch, platform))
