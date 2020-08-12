@@ -1180,7 +1180,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 build_fuchsia = last_line
             result.presentation.properties["affected_targets"] = build_fuchsia
 
-            return build_zircon != "NoBuild" and build_fuchsia != "NoBuild"
+            return build_zircon != "NoBuild" or build_fuchsia != "NoBuild"
 
     def run_affected_targets(
         self,

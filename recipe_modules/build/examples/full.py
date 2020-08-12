@@ -265,7 +265,6 @@ def GenTests(api):
             "skip_if_unaffected_mixed",
             properties={"skip_if_unaffected": True},
             tryjob=True,
-            create_shards=False,
         )
         + api.step_data(
             "build.affected targets.zircon",
