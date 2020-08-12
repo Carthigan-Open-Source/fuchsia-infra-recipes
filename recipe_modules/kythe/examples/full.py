@@ -23,7 +23,7 @@ def RunSteps(api, dry_run):
     # and not set for coverage to be complete, and this was easy.
     if dry_run:
         api.kythe.kythe_dir = api.path["start_dir"].join("kythe")
-        api.kythe.kythe_libs_dir = api.path["start_dir"].join("linux-amd64")
+        api.kythe.kythe_libs_dir = api.path["start_dir"].join("kythe-libs")
 
     api.kythe.extract_and_upload(
         checkout_dir=api.path["start_dir"].join("checkout"),
