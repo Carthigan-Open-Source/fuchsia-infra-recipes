@@ -466,11 +466,11 @@
       "search",
       "fuchsia/third_party/jq/mac-amd64",
       "-tag",
-      "version:a17dd3248a666d01be75f6b16be37e80e20b0954",
+      "git_revision:a17dd3248a666d01be75f6b16be37e80e20b0954",
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd.cipd search fuchsia/third_party/jq/mac-amd64 version:a17dd3248a666d01be75f6b16be37e80e20b0954",
+    "name": "cipd.cipd search fuchsia/third_party/jq/mac-amd64 git_revision:a17dd3248a666d01be75f6b16be37e80e20b0954",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

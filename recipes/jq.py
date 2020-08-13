@@ -151,7 +151,7 @@ def RunSteps(api):
             "fuchsia/third_party/jq/%s" % platform,
             install_dir,
             [api.upload.DirectoryPath(install_dir)],
-            {"version": JQ_REPO_REVISION},
+            {"git_revision": JQ_REPO_REVISION},
         )
 
 
