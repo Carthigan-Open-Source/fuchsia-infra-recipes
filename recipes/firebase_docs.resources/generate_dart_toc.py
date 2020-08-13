@@ -187,7 +187,7 @@ def main():
         return 1
 
     with open(args.outfile, "w") as f:
-        yaml.dump(content, f)
+        yaml.dump(content, f, default_flow_style=False)
 
 
 if __name__ == "__main__":
