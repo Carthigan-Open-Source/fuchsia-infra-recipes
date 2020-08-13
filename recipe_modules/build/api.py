@@ -1666,8 +1666,8 @@ Changed Files: ["//src/modular/bin/sessionmgr/sessionmgr_impl.rs"]
         blobstats_src_dir = root_dir.join("scripts", "blobstats")
         command = [
             dart_binary_path,
-            "--packages=%s" % blobstats_src_dir.join("blobstats.packages"),
-            blobstats_src_dir.join("blobstats.dart"),
+            "--packages=%s" % blobstats_src_dir.join("package_config.json"),
+            blobstats_src_dir.join("bin", "main.dart"),
             "--output=%s" % output_dir,
         ]
         with self.m.context(cwd=build_results.fuchsia_build_dir):
