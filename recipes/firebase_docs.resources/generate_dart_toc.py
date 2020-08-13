@@ -149,6 +149,10 @@ def element_to_toc_item(element):
 
         current_type = None
         for member in element["members"]:
+            # Skip leaf nodes to prevent the toc from becoming too large.
+            if member["type"] not in ENCLOSING_TYPES:
+                continue
+
             # Insert a heading when we encounter a new type grouping.
             if current_type != member["type"]:
                 current_type = member["type"]
