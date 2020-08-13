@@ -2060,8 +2060,8 @@
       "--gn-path",
       "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
       "--disable-cpp",
-      "//third_party/ffmpeg/foo.cc",
-      "//third_party/ffmpeg/bar.cc"
+      "//../third_party/ffmpeg/foo.cc",
+      "//../third_party/ffmpeg/bar.cc"
     ],
     "name": "arm64.build.affected targets.zircon",
     "~followup_annotations": [
@@ -4611,8 +4611,8 @@
       "--gn-path",
       "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
       "--disable-cpp",
-      "//third_party/ffmpeg/foo.cc",
-      "//third_party/ffmpeg/bar.cc"
+      "//../third_party/ffmpeg/foo.cc",
+      "//../third_party/ffmpeg/bar.cc"
     ],
     "name": "x64.build.affected targets.zircon",
     "~followup_annotations": [

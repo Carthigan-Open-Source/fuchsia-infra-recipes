@@ -1126,11 +1126,14 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
         # Rebase paths to be relative to the checkout root, and prefix with "//"
         # to indicate source-relative paths.
-        changed_files = [
+        changed_files_fuchsia = [
             "//" + self.m.path.relpath(changed, checkout.root_dir)
             for changed in changed_files
         ]
-        changed_files_zircon = [cf.replace("//zircon/", "//") for cf in changed_files]
+        changed_files_zircon = [
+            "//" + self.m.path.relpath(changed, checkout.root_dir.join("zircon"))
+            for changed in changed_files
+        ]
         affected_targets_path = gn_results.tool("affected_targets")
         target_name = self.m.path.relpath(affected_targets_path, fuchsia_build_dir)
 
@@ -1165,7 +1168,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 checkout,
                 fuchsia_build_dir,
                 checkout.root_dir,
-                changed_files,
+                changed_files_fuchsia,
             )
             result.presentation.logs["affected_targets"] = result.stdout
             last_line = result.stdout.strip().split("\n")[-1]

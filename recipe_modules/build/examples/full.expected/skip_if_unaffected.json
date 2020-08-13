@@ -1727,8 +1727,8 @@
       "--gn-path",
       "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
       "--disable-cpp",
-      "//fuchsia/foo.cc",
-      "//fuchsia/bar.cc"
+      "//../fuchsia/foo.cc",
+      "//../fuchsia/bar.cc"
     ],
     "name": "build.affected targets.zircon",
     "~followup_annotations": [

@@ -2459,8 +2459,8 @@
       "--gn-path",
       "[START_DIR]/fuchsia/prebuilt/third_party/gn/linux-x64/gn",
       "--disable-cpp",
-      "//manifest/foo.cc",
-      "//manifest/bar.cc"
+      "//../manifest/foo.cc",
+      "//../manifest/bar.cc"
     ],
     "name": "build.affected targets.zircon",
     "~followup_annotations": [
