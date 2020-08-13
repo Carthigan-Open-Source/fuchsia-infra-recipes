@@ -26,8 +26,9 @@ class KytheApi(recipe_api.RecipeApi):
             with self.m.context(infra_steps=True):
                 pkgs = self.m.cipd.EnsureFile()
                 pkgs.add_package("fuchsia/third_party/kythe", "latest", "kythe")
-                pkgs.add_package("fuchsia/third_party/kythe-libs/linux-amd64",
-                                 "latest", "kythe-libs")
+                pkgs.add_package(
+                    "fuchsia/third_party/kythe-libs/linux-amd64", "latest", "kythe-libs"
+                )
                 self.m.cipd.ensure(start_dir, pkgs)
                 self.kythe_dir = kythe_dir
                 self.kythe_libs_dir = kythe_libs_dir
@@ -36,7 +37,9 @@ class KytheApi(recipe_api.RecipeApi):
         cmd = [
             self.kythe_dir.join("tools", "kzip"),
             "merge",
-            "--output",
+            "-encoding",
+            "PROTO",
+            "-output",
             output_path,
         ]
         for kzip in kzips:

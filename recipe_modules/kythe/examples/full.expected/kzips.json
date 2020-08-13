@@ -116,7 +116,9 @@
     "cmd": [
       "[START_DIR]/kythe/tools/kzip",
       "merge",
-      "--output",
+      "-encoding",
+      "PROTO",
+      "-output",
       "[START_DIR]/kythe-output/intermediate_0.kzip",
       "[START_DIR]/kythe-output/bar.kzip",
       "[START_DIR]/kythe-output/foo.kzip"
@@ -127,7 +129,9 @@
     "cmd": [
       "[START_DIR]/kythe/tools/kzip",
       "merge",
-      "--output",
+      "-encoding",
+      "PROTO",
+      "-output",
       "[START_DIR]/kythe-output/merged.kzip",
       "[START_DIR]/kythe-output/intermediate_0.kzip"
     ],

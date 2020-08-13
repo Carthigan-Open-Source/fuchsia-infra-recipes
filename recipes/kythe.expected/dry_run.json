@@ -2210,7 +2210,9 @@
     "cmd": [
       "[START_DIR]/kythe/tools/kzip",
       "merge",
-      "--output",
+      "-encoding",
+      "PROTO",
+      "-output",
       "[START_DIR]/kythe-output/merged.kzip"
     ],
     "name": "merge into final kzip"
