@@ -96,7 +96,11 @@ PROPERTIES = {
     ),
 }
 
-COMMIT_MESSAGE = """[roll] Roll {roller} CIPD packages:
+COMMIT_MESSAGE_TITLE = """{prepend}[{type}] {type_descr} {roller} CIPD packages:"""
+
+COMMIT_MESSAGE_DO_NOT_SUBMIT = "DO NOT SUBMIT "
+
+COMMIT_MESSAGE = """
 
 {packages}
 
@@ -137,6 +141,33 @@ def _append_urls(packages, old_version, new_version):
                 )
             )
     return packages_with_urls
+
+
+def _generate_message(builder_name, packages, old_version, version, build_id, dry_run):
+    roller_string = builder_name.replace("-roller", "").replace("-dryrun", "")
+
+    if dry_run:
+        message_title = COMMIT_MESSAGE_TITLE.format(
+            prepend=COMMIT_MESSAGE_DO_NOT_SUBMIT,
+            type="dryrun",
+            type_descr="Dry run",
+            roller=roller_string,
+        )
+    else:
+        message_title = COMMIT_MESSAGE_TITLE.format(
+            prepend="", type="roll", type_descr="Roll", roller=roller_string,
+        )
+
+    message_body = COMMIT_MESSAGE.format(
+        roller=roller_string,
+        packages=packages,
+        old_version=old_version,
+        version=version,
+        builder=builder_name,
+        build_id=build_id,
+    )
+
+    return "".join([message_title, message_body])
 
 
 def RunSteps(
@@ -218,14 +249,13 @@ def RunSteps(
         exact_packages = sorted(exact_packages)
         packages_with_urls = _append_urls(exact_packages, old_version, version)
 
-        roller_name = api.buildbucket.builder_name.rstrip("-roller")
-        message = COMMIT_MESSAGE.format(
-            roller=roller_name,
+        message = _generate_message(
+            builder_name=api.buildbucket.builder_name,
             packages="\n".join(packages_with_urls),
             old_version=old_version,
             version=version,
-            builder=api.buildbucket.builder_name,
             build_id=api.buildbucket_util.id,
+            dry_run=dry_run,
         )
 
         # Land the changes.
@@ -262,6 +292,7 @@ def GenTests(api):
         "package_dependencies": ["flutter/fuchsia=engine_version"],
         "project_dependencies": ["dart/sdk=dart_version"],
         "owners": ["abc@google.com"],
+        "dry_run": False,
     }
     flutter_dependent_no_match_test_data = api.step_data(
         "cipd describe flutter/dependent/${platform}",
@@ -280,9 +311,22 @@ def GenTests(api):
         },
     ]
     default_properties = api.properties(**properties)
+
+    # Dry run specific properties
+    properties_no_dryrun = copy.deepcopy(properties)
+    properties_no_dryrun["dry_run"] = True
+    default_properties_dryrun = api.properties(**properties_no_dryrun)
+
     yield (
         api.test("nothing_to_roll")
         + default_properties
+        + flutter_dependent_no_match_test_data
+        + api.step_data("jiri package", api.jiri.package(package_test_data))
+    )
+
+    yield (
+        api.test("nothing_to_roll_dryrun")
+        + default_properties_dryrun
         + flutter_dependent_no_match_test_data
         + api.step_data("jiri package", api.jiri.package(package_test_data))
     )
@@ -320,6 +364,20 @@ def GenTests(api):
         )
     )
 
+    yield (
+        api.test("package_dependencies_not_satisfied_dryrun")
+        + default_properties_dryrun
+        + flutter_dependent_match_test_data
+        + api.step_data("jiri package", api.jiri.package(package_test_data))
+        + api.step_data(
+            "jiri package (2)", api.jiri.package(dependencies_package_test_data)
+        )
+        + api.step_data(
+            "read versions",
+            api.file.read_json(json_content=versions_json_deps_not_satisfied),
+        )
+    )
+
     deps_satisfied = {
         "engine_version": "engine_revision_abc",
         "dart_version": "dart_version_abc",
@@ -332,9 +390,12 @@ def GenTests(api):
             "manifest": "manifest1",
         }
     ]
+
+    # Updating properties
     properties_no_platform = copy.deepcopy(properties)
     properties_no_platform["package"] = "flutter/dependent"
     default_properties = api.properties(**properties_no_platform)
+
     flutter_dependent_match_test_data_no_platform = api.step_data(
         "cipd describe flutter/dependent",
         api.cipd.example_describe(
@@ -364,7 +425,9 @@ def GenTests(api):
         )
     )
 
+    # Setting properties back to default
     default_properties = api.properties(**properties)
+
     yield (
         api.test("dependencies_satisfied")
         + default_properties
@@ -386,6 +449,29 @@ def GenTests(api):
             api.buildbucket.ci_build_message(builder="flutter-dependent-roller")
         )
     )
+
+    yield (
+        api.test("dependencies_satisfied_dryrun")
+        + default_properties_dryrun
+        + flutter_dependent_match_test_data
+        + api.step_data("jiri package", api.jiri.package(package_test_data))
+        + api.step_data(
+            "jiri resolve",
+            stdout=api.jiri.example_resolve_data("flutter/dependent/${platform}"),
+        )
+        + api.step_data(
+            "jiri package (2)", api.jiri.package(dependencies_package_test_data)
+        )
+        + api.step_data("jiri project", api.jiri.project(project_test_data))
+        + api.step_data(
+            "read versions", api.file.read_json(json_content=deps_satisfied)
+        )
+        + api.auto_roller.dry_run_success()
+        + api.buildbucket.build(
+            api.buildbucket.ci_build_message(builder="flutter-dependent-roller")
+        )
+    )
+
     project_test_data_not_satisfied = [
         {
             "name": "dart/sdk",
@@ -397,6 +483,22 @@ def GenTests(api):
     yield (
         api.test("project_dependencies_not_satisfied")
         + default_properties
+        + flutter_dependent_match_test_data
+        + api.step_data("jiri package", api.jiri.package(package_test_data))
+        + api.step_data(
+            "jiri package (2)", api.jiri.package(dependencies_package_test_data)
+        )
+        + api.step_data(
+            "jiri project", api.jiri.project(project_test_data_not_satisfied)
+        )
+        + api.step_data(
+            "read versions", api.file.read_json(json_content=deps_satisfied)
+        )
+    )
+
+    yield (
+        api.test("project_dependencies_not_satisfied_dryrun")
+        + default_properties_dryrun
         + flutter_dependent_match_test_data
         + api.step_data("jiri package", api.jiri.package(package_test_data))
         + api.step_data(
