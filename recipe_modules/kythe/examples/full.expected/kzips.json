@@ -52,7 +52,7 @@
       "[START_DIR]/kythe-output"
     ],
     "infra_step": true,
-    "name": "cxx kzip"
+    "name": "kzip directory"
   },
   {
     "cmd": [

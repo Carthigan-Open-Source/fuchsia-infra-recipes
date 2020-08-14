@@ -39,6 +39,5 @@ def GenTests(api):
 
     yield (
         api.status_check.test("kzips")
-        + api.step_data("glob kzips",
-                        api.file.glob_paths(["foo.kzip", "bar.kzip"]))
+        + api.step_data("glob kzips", api.file.glob_paths(["foo.kzip", "bar.kzip"]))
     )

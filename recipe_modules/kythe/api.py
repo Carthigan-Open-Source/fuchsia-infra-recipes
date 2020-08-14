@@ -46,6 +46,41 @@ class KytheApi(recipe_api.RecipeApi):
             cmd.append(str(kzip))
         self.m.step(name, cmd)
 
+    def _extract_cxx_kzips(self, compdb_path):
+        self.m.step(
+            "extract C++ kzips",
+            [
+                self.kythe_dir.join("tools", "runextractor"),
+                "compdb",
+                "-extractor",
+                self.kythe_dir.join("extractors", "cxx_extractor"),
+                "-path",
+                compdb_path,
+            ],
+            # TODO(fxbug.dev/56412): Address the ~3% of ~30k compile
+            # commands in fuchsia.git that fail to extract with kythe's
+            # tool. Allow non-zero exit status in case some compilations
+            # fail, because `runextractor` produces valid output for all
+            # the commands that succeed and returns exit code 1 if any fail.
+            ok_ret=(0, 1),
+        )
+
+    def _extract_rust_kzips(self, build_dir, kzip_dir):
+        self.m.step(
+            "extract Rust kzips",
+            [
+                self.kythe_dir.join("extractors", "fuchsia_extractor"),
+                "--basedir",
+                build_dir,
+                "--inputdir",
+                build_dir.join("save-analysis-temp"),
+                "--output",
+                kzip_dir,
+                "--revisions",
+                "unknown",
+            ],
+        )
+
     def extract_and_upload(
         self,
         checkout_dir,
@@ -53,6 +88,7 @@ class KytheApi(recipe_api.RecipeApi):
         corpus,
         gcs_bucket,
         gcs_filename,
+        langs=("cxx", "rust"),
         compdb_path=None,
     ):
         if compdb_path is None:
@@ -62,7 +98,7 @@ class KytheApi(recipe_api.RecipeApi):
 
         # Run `runextractor` on compile_commands.json
         kzip_dir = self.m.path["start_dir"].join("kythe-output")
-        self.m.file.ensure_directory("cxx kzip", kzip_dir)
+        self.m.file.ensure_directory("kzip directory", kzip_dir)
         with self.m.context(
             cwd=build_dir,
             env={
@@ -72,38 +108,10 @@ class KytheApi(recipe_api.RecipeApi):
                 "LD_LIBRARY_PATH": self.kythe_libs_dir,
             },
         ):
-            # TODO(fxbug.dev/56072) Support multiple extractors.
-            self.m.step(
-                "extract C++ kzips",
-                [
-                    self.kythe_dir.join("tools", "runextractor"),
-                    "compdb",
-                    "-extractor",
-                    self.kythe_dir.join("extractors", "cxx_extractor"),
-                    "-path",
-                    compdb_path,
-                ],
-                # TODO(fxbug.dev/56412): Address the ~3% of ~30k compile
-                # commands in fuchsia.git that fail to extract with kythe's
-                # tool. Allow non-zero exit status in case some compilations
-                # fail, because `runextractor` produces valid output for all
-                # the commands that succeed and returns exit code 1 if any fail.
-                ok_ret=(0, 1),
-            )
-            self.m.step(
-                "extract Rust kzips",
-                [
-                    self.kythe_dir.join("extractors", "fuchsia_extractor"),
-                    "--basedir",
-                    build_dir,
-                    "--inputdir",
-                    build_dir.join("save-analysis-temp"),
-                    "--output",
-                    kzip_dir,
-                    "--revisions",
-                    "unknown",
-                ],
-            )
+            if "cxx" in langs:
+                self._extract_cxx_kzips(compdb_path)
+            if "rust" in langs:
+                self._extract_rust_kzips(build_dir, kzip_dir)
 
         # Merge kzips
         kzips = self.m.file.glob_paths("glob kzips", kzip_dir, "*.kzip")

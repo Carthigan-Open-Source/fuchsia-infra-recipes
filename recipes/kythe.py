@@ -107,6 +107,7 @@ def RunSteps(api, target, build_type, product, board, gcs_bucket, dry_run):
         corpus=KYTHE_CORPUS,
         gcs_bucket=gcs_bucket,
         gcs_filename=final_path,
+        langs=("cxx", "rust"),
     )
 
 
