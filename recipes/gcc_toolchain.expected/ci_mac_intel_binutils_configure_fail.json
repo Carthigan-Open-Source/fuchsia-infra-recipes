@@ -650,12 +650,10 @@
   },
   {
     "cmd": [
-      "sudo",
-      "xcode-select",
-      "--reset"
+      "/usr/bin/ld",
+      "-v"
     ],
-    "infra_step": true,
-    "name": "reset XCode"
+    "name": "/usr/bin/ld -v"
   },
   {
     "cmd": [
@@ -776,16 +774,6 @@
     ]
   },
   {
-    "cmd": [
-      "sudo",
-      "xcode-select",
-      "--switch",
-      "[CACHE]/macos_sdk/XCode.app"
-    ],
-    "infra_step": true,
-    "name": "select XCode (2)"
-  },
-  {
     "cmd": [],
     "name": "aarch64 binutils"
   },
@@ -803,8 +791,7 @@
     ],
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/cipd/bin",
-        "[CACHE]/macos_sdk/XCode.app/Developer/usr/bin"
+        "[START_DIR]/cipd/bin"
       ]
     },
     "infra_step": true,
@@ -837,8 +824,7 @@
     "cwd": "[START_DIR]/staging/binutils_aarch64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/cipd/bin",
-        "[CACHE]/macos_sdk/XCode.app/Developer/usr/bin"
+        "[START_DIR]/cipd/bin"
       ]
     },
     "name": "aarch64 binutils.configure",
@@ -859,8 +845,7 @@
     "cwd": "[START_DIR]/staging/binutils_aarch64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/cipd/bin",
-        "[CACHE]/macos_sdk/XCode.app/Developer/usr/bin"
+        "[START_DIR]/cipd/bin"
       ]
     },
     "name": "aarch64 binutils.build",
@@ -882,8 +867,7 @@
     "cwd": "[START_DIR]/staging/binutils_aarch64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/cipd/bin",
-        "[CACHE]/macos_sdk/XCode.app/Developer/usr/bin"
+        "[START_DIR]/cipd/bin"
       ]
     },
     "name": "aarch64 binutils.test",
@@ -905,8 +889,7 @@
     "cwd": "[START_DIR]/staging/binutils_aarch64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/cipd/bin",
-        "[CACHE]/macos_sdk/XCode.app/Developer/usr/bin"
+        "[START_DIR]/cipd/bin"
       ]
     },
     "name": "aarch64 binutils.install",
@@ -932,8 +915,7 @@
     ],
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/cipd/bin",
-        "[CACHE]/macos_sdk/XCode.app/Developer/usr/bin"
+        "[START_DIR]/cipd/bin"
       ]
     },
     "infra_step": true,
@@ -970,8 +952,7 @@
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/gcc-darwin/bin",
-        "[START_DIR]/cipd/bin",
-        "[CACHE]/macos_sdk/XCode.app/Developer/usr/bin"
+        "[START_DIR]/cipd/bin"
       ]
     },
     "name": "aarch64 gcc.configure",
@@ -989,8 +970,7 @@
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/gcc-darwin/bin",
-        "[START_DIR]/cipd/bin",
-        "[CACHE]/macos_sdk/XCode.app/Developer/usr/bin"
+        "[START_DIR]/cipd/bin"
       ]
     },
     "name": "aarch64 gcc.build",
@@ -1009,8 +989,7 @@
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/gcc-darwin/bin",
-        "[START_DIR]/cipd/bin",
-        "[CACHE]/macos_sdk/XCode.app/Developer/usr/bin"
+        "[START_DIR]/cipd/bin"
       ]
     },
     "name": "aarch64 gcc.install",
@@ -1039,8 +1018,7 @@
     ],
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/cipd/bin",
-        "[CACHE]/macos_sdk/XCode.app/Developer/usr/bin"
+        "[START_DIR]/cipd/bin"
       ]
     },
     "infra_step": true,
@@ -1073,8 +1051,7 @@
     "cwd": "[START_DIR]/staging/binutils_x86_64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/cipd/bin",
-        "[CACHE]/macos_sdk/XCode.app/Developer/usr/bin"
+        "[START_DIR]/cipd/bin"
       ]
     },
     "name": "x86_64 binutils.configure",
@@ -1097,8 +1074,7 @@
     "cwd": "[START_DIR]/staging/binutils_x86_64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/cipd/bin",
-        "[CACHE]/macos_sdk/XCode.app/Developer/usr/bin"
+        "[START_DIR]/cipd/bin"
       ]
     },
     "infra_step": true,
@@ -1123,7 +1099,7 @@
       "--reset"
     ],
     "infra_step": true,
-    "name": "reset XCode (2)"
+    "name": "reset XCode"
   },
   {
     "failure": {
