@@ -138,7 +138,7 @@ def RunSteps(
         child_build = run_build_steps(
             api, presentation, child_build_id, spec_revision, orchestrator_id
         )
-        if spec.build.run_tests:
+        if spec.build.run_tests or spec.external_tests.tap_projects:
             child_props = json_format.MessageToDict(child_build.output.properties)
             if (
                 child_props.get("skipped_because_unaffected")
@@ -149,6 +149,7 @@ def RunSteps(
                     "Testing skipped because the change did not affect the build graph"
                 )
                 return
+        if spec.build.run_tests:
             (
                 orchestration_inputs,
                 orchestration_inputs_hash,
