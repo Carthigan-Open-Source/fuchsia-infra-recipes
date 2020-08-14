@@ -2155,7 +2155,7 @@
       "[START_DIR]/kythe/tools/runextractor",
       "compdb",
       "-extractor",
-      "[START_DIR]/kythe/extractors/cxx_extractor_static",
+      "[START_DIR]/kythe/extractors/cxx_extractor",
       "-path",
       "[CLEANUP]/compile_commands.json"
     ],

@@ -79,7 +79,7 @@ class KytheApi(recipe_api.RecipeApi):
                     self.kythe_dir.join("tools", "runextractor"),
                     "compdb",
                     "-extractor",
-                    self.kythe_dir.join("extractors", "cxx_extractor_static"),
+                    self.kythe_dir.join("extractors", "cxx_extractor"),
                     "-path",
                     compdb_path,
                 ],
