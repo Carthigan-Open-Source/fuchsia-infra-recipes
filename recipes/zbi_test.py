@@ -18,6 +18,7 @@ DEPS = [
     "fuchsia/build",
     "fuchsia/checkout",
     "fuchsia/emu",
+    "fuchsia/recipe_testing",
     "fuchsia/status_check",
     "fuchsia/swarming_retry",
     "fuchsia/symbolize",
@@ -142,23 +143,18 @@ class Task(swarming_retry_api.TriggeredTask):
         self,
         api,
         name,
+        build_results,
         zbi_test,
         qemu_kernel,
         zedboot_images,
-        checkout,
-        gn_results,
-        target_cpu,
         device_type,
-        build_type,
-        product,
-        variants,
         test_pool,
         **kwargs
     ):
         self._request = api.swarming.task_request().with_name(name)
         super(Task, self).__init__(self._request, api, **kwargs)
-        self._checkout = checkout
-        self._gn_results = gn_results
+        self._checkout = build_results.checkout
+        self._gn_results = build_results.gn_results
 
         is_emu_type = api.emu.is_emulator_type(device_type)
         images = [zbi_test]
@@ -179,19 +175,21 @@ class Task(swarming_retry_api.TriggeredTask):
         for img in images:
             new_path = api.path.basename(img["path"])
             isolate_tree.register_link(
-                target=gn_results.fuchsia_build_dir.join(img["path"]),
+                target=self._gn_results.fuchsia_build_dir.join(img["path"]),
                 linkname=isolate_tree.root.join(new_path),
             )
             img["path"] = new_path
 
+        build_results.images = {image["name"]: image for image in images}
+
         # We emulate arm64 guests on arm64 hosts; in every other case we use an x64
         # host in the test task.
         host_cpu = "x64"
-        if is_emu_type and target_cpu == "arm64":
+        if is_emu_type and build_results.target == "arm64":
             host_cpu = "arm64"
         for tool in ("bootserver_new", "botanist", "seriallistener"):
             isolate_tree.register_link(
-                target=gn_results.tool(tool, host_cpu),
+                target=self._gn_results.tool(tool, host_cpu),
                 linkname=isolate_tree.root.join(tool),
             )
 
@@ -203,12 +201,12 @@ class Task(swarming_retry_api.TriggeredTask):
         ensure_file = api.cipd.EnsureFile()
         if device_type == "QEMU":
             api.emu.add_qemu_to_ensure_file(
-                ensure_file, checkout=checkout.root_dir, subdir="qemu"
+                ensure_file, checkout=self._checkout.root_dir, subdir="qemu"
             )
 
         if device_type == "AEMU":
             api.emu.add_aemu_to_ensure_file(
-                ensure_file, checkout=checkout.root_dir, subdir="aemu/bin"
+                ensure_file, checkout=self._checkout.root_dir, subdir="aemu/bin"
             )
 
         if is_emu_type:
@@ -277,32 +275,17 @@ class Task(swarming_retry_api.TriggeredTask):
 
         outputs = [api.testing_requests.SERIAL_LOG_NAME]
 
-        # Construct a FuchsiaBuildResults to pass to
-        # api.testing_requests.test_task_env_vars().
-        images_dict = {image["name"]: image for image in images}
-        build_results = api.build.build_results(
-            board=None,
-            target=target_cpu,
-            variants=variants,
-            build_type=build_type,
-            fuchsia_build_dir=gn_results.fuchsia_build_dir,
-            zircon_build_dir=gn_results.zircon_build_dir,
-            checkout=self._checkout,
-            product=product,
-            gn_results=self._gn_results,
-            images=images_dict,
-        )
         env_name = "%s-%s" % (device_type, zbi_test["cpu"])
         tags = {
-            "board": target_cpu,
-            "build_type": build_type,
+            "board": build_results.target,
+            "build_type": build_results.build_type,
             "buildbucket_bucket": api.buildbucket.build.builder.bucket,
             "buildbucket_builder": api.buildbucket.build.builder.builder,
-            "product": product,
+            "product": build_results.product,
             "role": "tester",
             "task_name": self.name,
             "test_environment_name": env_name,
-            "variants": variants,
+            "variants": build_results.variants,
         }
         self._request = self._request.with_tags(
             api.testing_requests.create_swarming_tags(tags)
@@ -452,13 +435,32 @@ def RunSteps(
         for img in zedboot_imgs:
             path_targets.add(img["path"])
 
-        # Remove duplicate QEMU kernel specifications.
-        api.build.ninja(
+        zircon_targets, fuchsia_targets = api.build.ninja(
             gn_results=gn_results,
             targets=ninja_targets,
             path_targets=path_targets,
             build_zbi_tests=True,
         )
+
+        build_results = api.build.build_results(
+            board=None,
+            target=target_cpu,
+            variants=variants,
+            build_type=build_type,
+            fuchsia_build_dir=gn_results.fuchsia_build_dir,
+            zircon_build_dir=gn_results.zircon_build_dir,
+            checkout=checkout,
+            product=product,
+            gn_results=gn_results,
+            fuchsia_targets=fuchsia_targets,
+            zircon_targets=zircon_targets,
+        )
+
+    _, no_work = build_results.calculate_affected_tests(api.buildbucket.build.input)
+    with api.step.nest("record affected_tests_no_work") as presentation:
+        presentation.properties["affected_tests_no_work"] = no_work
+    if no_work and not api.recipe_testing.enabled:
+        return
 
     tasks = []
     for name, zbi_test in gn_results.zbi_tests.iteritems():
@@ -475,18 +477,13 @@ def RunSteps(
                     Task(
                         api,
                         name=task_name,
+                        build_results=build_results,
                         # Copy the image objects, as they are shared across different
                         # task requests and each may need to modify its object.
                         zbi_test=copy.deepcopy(zbi_test),
                         qemu_kernel=copy.deepcopy(qemu_kernels[name]),
                         zedboot_images=zedboot_imgs,
-                        checkout=checkout,
-                        gn_results=gn_results,
-                        target_cpu=target_cpu,
                         device_type=device_type,
-                        build_type=build_type,
-                        product=product,
-                        variants=variants,
                         test_pool=test_pool,
                     )
                 )
@@ -590,3 +587,17 @@ def GenTests(api):
                 test(name, zbi_test, "success", [success_string])
                 + api.post_process(StatusSuccess)
             )
+
+    yield (
+        api.status_check.test("affected_tests_no_work", "success")
+        + api.properties(
+            manifest="manifest",
+            remote="https://fuchsia.googlesource.com/fuchsia",
+            target_cpu="x64",
+            variants=["clang"],
+            allowed_device_types=["QEMU"],
+            test_pool="fuchsia.tests",
+        )
+        + api.buildbucket.try_build()
+        + api.step_data("affected tests.read no work status", api.json.output(True))
+    )

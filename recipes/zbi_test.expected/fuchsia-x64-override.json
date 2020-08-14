@@ -2029,6 +2029,17 @@
   },
   {
     "cmd": [],
+    "name": "affected tests"
+  },
+  {
+    "cmd": [],
+    "name": "record affected_tests_no_work",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@affected_tests_no_work@false@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "prepare test: zbi-test-x64 - QEMU"
   },
   {
