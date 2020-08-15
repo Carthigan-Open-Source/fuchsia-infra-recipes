@@ -109,9 +109,9 @@ def RunSteps(api, repository, branch, revision, package):
     with api.step.nest("ensure_packages"):
         with api.context(infra_steps=True):
             pkgs = api.cipd.EnsureFile()
-            pkgs.add_package("infra/cmake/${platform}", "version:3.9.2")
-            pkgs.add_package("infra/ninja/${platform}", "version:1.8.2")
-            pkgs.add_package("infra/swig/${platform}", "version:3.0.12")
+            pkgs.add_package("infra/3pp/tools/cmake/${platform}", "version:3.13.5")
+            pkgs.add_package("infra/3pp/tools/ninja/${platform}", "version:1.9.0")
+            pkgs.add_package("infra/3pp/tools/swig/${platform}", "version:4.0.2")
             pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
             pkgs.add_package("fuchsia/sysroot/linux-amd64", "latest", "linux-amd64")
             pkgs.add_package("fuchsia/sysroot/linux-arm64", "latest", "linux-arm64")
