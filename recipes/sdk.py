@@ -301,7 +301,6 @@ def run_external_tests(
             (version_filepath, sdk_id),
             (version_list_filepath, version_list_contents),
         ],
-        presentation=presentation,
     )
     with api.step.defer_results():
         api.cl_util.trigger_cq(

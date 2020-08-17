@@ -2329,10 +2329,7 @@
   },
   {
     "cmd": [],
-    "name": "run external tests",
-    "~followup_annotations": [
-      "@@@STEP_LINK@gerrit_link@https://chromium-review.googlesource.com/c/chromium/src/+/123456@@@"
-    ]
+    "name": "run external tests"
   },
   {
     "cmd": [],
@@ -2421,7 +2418,8 @@
       "@@@STEP_LOG_LINE@proto.output@    }@@@",
       "@@@STEP_LOG_LINE@proto.output@  }@@@",
       "@@@STEP_LOG_LINE@proto.output@}@@@",
-      "@@@STEP_LOG_END@proto.output@@@"
+      "@@@STEP_LOG_END@proto.output@@@",
+      "@@@STEP_LINK@gerrit_link@https://chromium-review.googlesource.com/c/chromium/src/+/123456@@@"
     ]
   },
   {
