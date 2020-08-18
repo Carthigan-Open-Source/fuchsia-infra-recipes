@@ -91,6 +91,9 @@ PROPERTIES = {
         help="The swarming pool to run test tasks in",
         default="fuchsia.tests",
     ),
+    "gn_args": Property(
+        kind=List(basestring), help="GN args to pass to build", default=[]
+    ),
 }
 
 
@@ -384,7 +387,14 @@ def zedboot_images(api, gn_results):
 
 
 def RunSteps(
-    api, manifest, remote, target_cpu, variants, allowed_device_types, test_pool
+    api,
+    manifest,
+    remote,
+    target_cpu,
+    variants,
+    allowed_device_types,
+    test_pool,
+    gn_args,
 ):
     """Builds and executes Zircon tests in QEMU on a different machine."""
 
@@ -412,6 +422,7 @@ def RunSteps(
             # is necessary in order to generate the zbi test build API.
             # //bundles:infratools is necessary to build botanist.
             packages=["//garnet/tests/zircon:zbi_tests", "//bundles:infratools"],
+            args=gn_args,
         )
 
         # ZBI tests may specify another image to be run as the QEMU kernel.
