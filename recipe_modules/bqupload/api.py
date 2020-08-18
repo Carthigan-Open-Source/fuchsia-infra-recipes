@@ -4,6 +4,8 @@
 
 from recipe_engine import recipe_api
 
+from RECIPE_MODULES.fuchsia.utils import context
+
 BQUPLOAD_CIPD_VERSION = "git_revision:d85fe78f303c3e969f815121e17c8b08868039ef"
 
 
@@ -14,20 +16,18 @@ class BquploadApi(recipe_api.RecipeApi):
         super(BquploadApi, self).__init__(*args, **kwargs)
         self._bqupload_tool = None
 
+    @context(infra_steps=True)
     def _ensure_bqupload(self):
         """Ensures that the bqupload Go binary is installed."""
         if self._bqupload_tool:
             return  # pragma: no cover
 
         with self.m.step.nest("ensure bqupload"):
-            with self.m.context(infra_steps=True):
-                pkgs = self.m.cipd.EnsureFile()
-                pkgs.add_package(
-                    "infra/tools/bqupload/${platform}", BQUPLOAD_CIPD_VERSION
-                )
-                cipd_dir = self.m.path["start_dir"].join("cipd", "bqupload")
-                self.m.cipd.ensure(cipd_dir, pkgs)
-                self._bqupload_tool = cipd_dir.join("bqupload")
+            pkgs = self.m.cipd.EnsureFile()
+            pkgs.add_package("infra/tools/bqupload/${platform}", BQUPLOAD_CIPD_VERSION)
+            cipd_dir = self.m.path["start_dir"].join("cipd", "bqupload")
+            self.m.cipd.ensure(cipd_dir, pkgs)
+            self._bqupload_tool = cipd_dir.join("bqupload")
 
     def _run(self, name, cmd, ignore_failure=False, step_test_data=None):
         """Returns a bqupload command step."""

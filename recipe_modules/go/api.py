@@ -6,6 +6,8 @@ from recipe_engine import recipe_api
 
 import textwrap
 
+from RECIPE_MODULES.fuchsia.utils import context
+
 
 class GoApi(recipe_api.RecipeApi):
     """GoApi provides support for Go."""
@@ -26,17 +28,17 @@ class GoApi(recipe_api.RecipeApi):
             go_cmd = [self.go_executable]
             return self.m.step(name, go_cmd + list(args or []), **kwargs)
 
+    @context(infra_steps=True)
     def _ensure(self):
         """Ensures that go distribution is installed."""
         if self._go_dir:
             return
 
         with self.m.step.nest("ensure go"):
-            with self.m.context(infra_steps=True):
-                pkgs = self.m.cipd.EnsureFile()
-                pkgs.add_package("infra/go/${platform}", "latest")
-                self._go_dir = self.m.path["start_dir"].join("cipd", "go")
-                self.m.cipd.ensure(self._go_dir, pkgs)
+            pkgs = self.m.cipd.EnsureFile()
+            pkgs.add_package("infra/go/${platform}", "latest")
+            self._go_dir = self.m.path["start_dir"].join("cipd", "go")
+            self.m.cipd.ensure(self._go_dir, pkgs)
 
     @property
     def go_root(self):

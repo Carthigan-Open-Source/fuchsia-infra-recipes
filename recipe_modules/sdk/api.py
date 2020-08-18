@@ -7,6 +7,8 @@ import attr
 from recipe_engine import recipe_api
 from recipe_engine.config_types import Path
 
+from RECIPE_MODULES.fuchsia.utils import context
+
 SDK_GCS_BUCKET = "fuchsia"
 
 
@@ -92,136 +94,136 @@ class SDKApi(recipe_api.RecipeApi):
         self._sdk_path = None
         self._version = None
 
+    @context(infra_steps=True)
     def _fetch_sdk(self):
         """Downloads Fuchsia SDK from GCS and untar."""
         with self.m.step.nest("ensure sdk"):
-            with self.m.context(infra_steps=True):
-                arch = self._select_arch()
-                # Ensure cache path has the correct permission
-                cache_path = self.m.buildbucket.builder_cache_path.join(
-                    self.version, "fuchsia_sdk", self.platform_name
+            arch = self._select_arch()
+            # Ensure cache path has the correct permission
+            cache_path = self.m.buildbucket.builder_cache_path.join(
+                self.version, "fuchsia_sdk", self.platform_name
+            )
+            self.m.file.ensure_directory("init fuchsia_sdk cache", cache_path)
+            if not self.m.file.listdir(
+                name="check sdk cache content", source=cache_path, test_data=()
+            ):
+                # Copy GN image to temp directory
+                sdk_file = "gn.tar.gz"
+                local_tmp_root = self.m.path.mkdtemp("fuchsia_sdk_tmp")
+                self.m.gsutil.download(
+                    src_bucket=SDK_GCS_BUCKET,
+                    src=self.m.path.join(
+                        "development",
+                        self.version,
+                        "sdk",
+                        self.sdk_platform_name,
+                        sdk_file,
+                    ),
+                    dest=local_tmp_root,
                 )
-                self.m.file.ensure_directory("init fuchsia_sdk cache", cache_path)
-                if not self.m.file.listdir(
-                    name="check sdk cache content", source=cache_path, test_data=()
-                ):
-                    # Copy GN image to temp directory
-                    sdk_file = "gn.tar.gz"
-                    local_tmp_root = self.m.path.mkdtemp("fuchsia_sdk_tmp")
-                    self.m.gsutil.download(
-                        src_bucket=SDK_GCS_BUCKET,
-                        src=self.m.path.join(
-                            "development",
-                            self.version,
-                            "sdk",
-                            self.sdk_platform_name,
-                            sdk_file,
-                        ),
-                        dest=local_tmp_root,
-                    )
-                    # Extract sdk
-                    self.m.tar.extract(
-                        step_name="extract sdk gz",
-                        path=self.m.path.join(local_tmp_root, sdk_file),
-                        directory=cache_path,
-                    )
+                # Extract sdk
+                self.m.tar.extract(
+                    step_name="extract sdk gz",
+                    path=self.m.path.join(local_tmp_root, sdk_file),
+                    directory=cache_path,
+                )
 
-                # Save cache path
-                self._sdk_path = cache_path
+        # Save cache path
+        self._sdk_path = cache_path
 
+    @context(infra_steps=True)
     def _fetch_image(self):
         """Downloads Fuchsia image from GCS. Untar and store the required paths for FEMU."""
         with self.m.step.nest("ensure image"):
-            with self.m.context(infra_steps=True):
-                image_to_download = self._select_image_to_download()
-                # Ensure cache path has the correct permission
-                cache_path = self.m.buildbucket.builder_cache_path.join(
-                    self.version, "fuchsia_image", self.platform_name
-                )
-                self.m.file.ensure_directory("init fuchsia_image cache", cache_path)
+            image_to_download = self._select_image_to_download()
+            # Ensure cache path has the correct permission
+            cache_path = self.m.buildbucket.builder_cache_path.join(
+                self.version, "fuchsia_image", self.platform_name
+            )
+            self.m.file.ensure_directory("init fuchsia_image cache", cache_path)
 
-                if not self.m.file.listdir(
-                    name="check image cache content", source=cache_path, test_data=()
-                ):
-                    # Copy image to temp directory
-                    local_tmp_path = self.m.path.mkdtemp("fuchsia_image_tmp")
-                    self.m.gsutil.download(
-                        src_bucket=SDK_GCS_BUCKET,
-                        src=self.m.path.join(
-                            "development", self.version, "images", image_to_download
-                        ),
-                        dest=local_tmp_path,
-                    )
-
-                    # Extract image
-                    self.m.tar.extract(
-                        step_name="extract image tgz",
-                        path=self.m.path.join(local_tmp_path, image_to_download),
-                        directory=cache_path,
-                    )
-                # Assemble files required for FEMU
-                for p in self.m.file.listdir(
-                    name="set image files",
-                    source=cache_path,
-                    test_data=(
-                        "buildargs.gn",
-                        "qemu-kernel.kernel",
-                        "zircon-a.zbi",
-                        "zircon-r.zbi",
-                        "storage-sparse.blk",
-                        "storage-full.blk",
+            if not self.m.file.listdir(
+                name="check image cache content", source=cache_path, test_data=()
+            ):
+                # Copy image to temp directory
+                local_tmp_path = self.m.path.mkdtemp("fuchsia_image_tmp")
+                self.m.gsutil.download(
+                    src_bucket=SDK_GCS_BUCKET,
+                    src=self.m.path.join(
+                        "development", self.version, "images", image_to_download
                     ),
-                ):
-                    base = self.m.path.basename(p)
-                    if base == "buildargs.gn":
-                        self._image_paths.build_args = p
-                    elif base == "qemu-kernel.kernel":
-                        self._image_paths.kernel_file = p
-                    elif base == "storage-full.blk":
-                        self._image_paths.system_fvm = p
-                    elif base == "zircon-a.zbi":
-                        self._image_paths.zircona = p
+                    dest=local_tmp_path,
+                )
 
+                # Extract image
+                self.m.tar.extract(
+                    step_name="extract image tgz",
+                    path=self.m.path.join(local_tmp_path, image_to_download),
+                    directory=cache_path,
+                )
+            # Assemble files required for FEMU
+            for p in self.m.file.listdir(
+                name="set image files",
+                source=cache_path,
+                test_data=(
+                    "buildargs.gn",
+                    "qemu-kernel.kernel",
+                    "zircon-a.zbi",
+                    "zircon-r.zbi",
+                    "storage-sparse.blk",
+                    "storage-full.blk",
+                ),
+            ):
+                base = self.m.path.basename(p)
+                if base == "buildargs.gn":
+                    self._image_paths.build_args = p
+                elif base == "qemu-kernel.kernel":
+                    self._image_paths.kernel_file = p
+                elif base == "storage-full.blk":
+                    self._image_paths.system_fvm = p
+                elif base == "zircon-a.zbi":
+                    self._image_paths.zircona = p
+
+    @context(infra_steps=True)
     def _fetch_packages(self):
         with self.m.step.nest("ensure packages"):
-            with self.m.context(infra_steps=True):
-                package_to_download = self._select_package_to_download()
-                # Ensure cache path has the correct permission
-                cache_path = self.m.buildbucket.builder_cache_path.join(
-                    self.version, "fuchsia_packages", self.platform_name
+            package_to_download = self._select_package_to_download()
+            # Ensure cache path has the correct permission
+            cache_path = self.m.buildbucket.builder_cache_path.join(
+                self.version, "fuchsia_packages", self.platform_name
+            )
+            self.m.file.ensure_directory("init fuchsia_packages cache", cache_path)
+
+            if not self.m.file.listdir(
+                name="check packages cache content", source=cache_path, test_data=()
+            ):
+                # Copy packages to cache directory.
+                # TODO(yuanzhi) Copy to tmp. We need to keep this in cache because fuchsia_ctl
+                # used by the flutter team expects packages as .tar.gz input. However, we should
+                # use fuchsia device controller (FDC) that comes with VDL for FEMU based testing
+                # eventually.
+                self.m.gsutil.download(
+                    src_bucket=SDK_GCS_BUCKET,
+                    src=self.m.path.join(
+                        "development", self.version, "packages", package_to_download
+                    ),
+                    dest=cache_path,
                 )
-                self.m.file.ensure_directory("init fuchsia_packages cache", cache_path)
 
-                if not self.m.file.listdir(
-                    name="check packages cache content", source=cache_path, test_data=()
-                ):
-                    # Copy packages to cache directory.
-                    # TODO(yuanzhi) Copy to tmp. We need to keep this in cache because fuchsia_ctl
-                    # used by the flutter team expects packages as .tar.gz input. However, we should
-                    # use fuchsia device controller (FDC) that comes with VDL for FEMU based testing
-                    # eventually.
-                    self.m.gsutil.download(
-                        src_bucket=SDK_GCS_BUCKET,
-                        src=self.m.path.join(
-                            "development", self.version, "packages", package_to_download
-                        ),
-                        dest=cache_path,
-                    )
-
-                    # Extract package, this will produce the following subdirectories:
-                    # |cache_path|
-                    #   |__ amber-files
-                    #      |__ keys
-                    #      |__ repository
-                    #   |__ pm
-                    self.m.tar.extract(
-                        step_name="extract package tar.gz",
-                        path=self.m.path.join(cache_path, package_to_download),
-                        directory=cache_path,
-                    )
-                self._package_paths.tar_file = cache_path.join(package_to_download)
-                self._package_paths.amber_files = cache_path.join("amber-files")
-                self._package_paths.pm = cache_path.join("pm")
+                # Extract package, this will produce the following subdirectories:
+                # |cache_path|
+                #   |__ amber-files
+                #      |__ keys
+                #      |__ repository
+                #   |__ pm
+                self.m.tar.extract(
+                    step_name="extract package tar.gz",
+                    path=self.m.path.join(cache_path, package_to_download),
+                    directory=cache_path,
+                )
+            self._package_paths.tar_file = cache_path.join(package_to_download)
+            self._package_paths.amber_files = cache_path.join("amber-files")
+            self._package_paths.pm = cache_path.join("pm")
 
     def authorize_zbi(
         self, ssh_key_path, zbi_input_path, zbi_output_path=None, zbi_tool_path=None

@@ -4,6 +4,8 @@
 
 from recipe_engine import recipe_api
 
+from RECIPE_MODULES.fuchsia.utils import context
+
 BUILDSETLOOKUP_VERSION = "git_revision:6d396fabbcf4777d512466990d247bdde55c3e46"
 
 
@@ -64,16 +66,15 @@ class BuildSetLookupApi(recipe_api.RecipeApi):
                 else:
                     raise
 
+    @context(infra_steps=True)
     def ensure(self):
         """Ensures that the buildset lookup tool is installed."""
         if not self._buildset_lookup_tool:
             with self.m.step.nest("ensure buildset lookup"):
-                with self.m.context(infra_steps=True):
-                    pkgs = self.m.cipd.EnsureFile()
-                    pkgs.add_package(
-                        "fuchsia/infra/buildsetlookup/${platform}",
-                        BUILDSETLOOKUP_VERSION,
-                    )
-                    cipd_dir = self.m.path["start_dir"].join("cipd", "buildsetlookup")
-                    self.m.cipd.ensure(cipd_dir, pkgs)
-                    self._buildset_lookup_tool = cipd_dir.join("buildsetlookup")
+                pkgs = self.m.cipd.EnsureFile()
+                pkgs.add_package(
+                    "fuchsia/infra/buildsetlookup/${platform}", BUILDSETLOOKUP_VERSION,
+                )
+                cipd_dir = self.m.path["start_dir"].join("cipd", "buildsetlookup")
+                self.m.cipd.ensure(cipd_dir, pkgs)
+                self._buildset_lookup_tool = cipd_dir.join("buildsetlookup")

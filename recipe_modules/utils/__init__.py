@@ -6,6 +6,8 @@ import collections
 import functools
 import operator
 
+from recipe_engine import recipe_api
+
 DEPS = [
     "recipe_engine/step",
     "recipe_engine/time",
@@ -14,6 +16,49 @@ DEPS = [
 # We store top-level util functions in __init__.py rather than api.py to make
 # them slightly less verbose to import.
 # Example: `from RECIPE_MODULES.fuchsia.utils import memoize`
+
+
+def context(**context_kwargs):
+    """A decorator to wrap a function in `with api.context(...)`.
+
+    This decorator can be used on:
+    - recipe module methods (only regular methods, not classmethods or
+      staticmethods)
+    - top-level recipe functions that take an `api` as the first argument,
+      but *not* RunSteps functions pre-Python 3.4. The recipe engine
+      dynamically inspects the signature of RunSteps functions, and
+      `@functools.wraps` didn't copy the wrapped function's signature to the
+      wrapper until Python 3.4.
+
+    For example:
+
+        from RECIPE_MODULES.fuchsia.utils import context
+
+        @context(infra_steps=True)
+        def some_recipe_helper(api, args):
+            api.step("step_name", [args])  # this step will be an infra step.
+
+    Any recipe or recipe module that uses this decorator must still include
+    "recipe_engine/context" in its deps.
+    """
+
+    def decorator(func):
+        @functools.wraps(func)
+        def wrapper(api, *args, **kwargs):
+            if isinstance(api, recipe_api.RecipeApi):  # pragma: no cover
+                # Used on a recipe module method.
+                self = api
+                actual_api = self.m
+            else:
+                # Used on a top-level function that takes an api as the first
+                # argument.
+                actual_api = api
+            with actual_api.context(**context_kwargs):
+                return func(api, *args, **kwargs)
+
+        return wrapper
+
+    return decorator
 
 
 def memoize(func):

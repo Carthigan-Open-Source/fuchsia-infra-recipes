@@ -6,6 +6,8 @@ from contextlib import contextmanager
 
 from recipe_engine import recipe_api
 
+from RECIPE_MODULES.fuchsia.utils import context
+
 
 class GomaApi(recipe_api.RecipeApi):
     """GomaApi contains helper functions for using goma."""
@@ -90,6 +92,7 @@ class GomaApi(recipe_api.RecipeApi):
     def set_path(self, path):
         self._goma_dir = path
 
+    @context(infra_steps=True)
     def ensure(self, canary=False):
         if self._is_local:
             return self._goma_dir
@@ -99,16 +102,15 @@ class GomaApi(recipe_api.RecipeApi):
                 step_result.presentation.step_text = "using canary goma client"
                 step_result.presentation.status = self.m.step.WARNING
 
-            with self.m.context(infra_steps=True):
-                pkgs = self.m.cipd.EnsureFile()
-                ref = "release"
-                if canary:
-                    ref = "candidate"
-                pkgs.add_package("fuchsia/third_party/goma/client/${platform}", ref)
-                self._goma_dir = self.m.path["cache"].join("goma", "client")
+            pkgs = self.m.cipd.EnsureFile()
+            ref = "release"
+            if canary:
+                ref = "candidate"
+            pkgs.add_package("fuchsia/third_party/goma/client/${platform}", ref)
+            self._goma_dir = self.m.path["cache"].join("goma", "client")
 
-                self.m.cipd.ensure(self._goma_dir, pkgs)
-                return self._goma_dir
+            self.m.cipd.ensure(self._goma_dir, pkgs)
+            return self._goma_dir
 
     def _run_jsonstatus(self):
         with self.m.context(env=self._goma_ctl_env):

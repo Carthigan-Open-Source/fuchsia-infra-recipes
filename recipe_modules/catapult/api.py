@@ -2,9 +2,9 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-import fnmatch
-
 from recipe_engine import recipe_api
+
+from RECIPE_MODULES.fuchsia.utils import context
 
 CATAPULT_URL = "https://chromeperf.appspot.com"
 
@@ -14,6 +14,7 @@ class CatapultApi(recipe_api.RecipeApi):
 
     FILE_PATTERN = "*.catapult_json"
 
+    @context(infra_steps=True)
     def __call__(self, subcommand, *flags, **kwargs):
         """Return a catapult command step.
 
@@ -25,8 +26,7 @@ class CatapultApi(recipe_api.RecipeApi):
         cmd = [self._catapult, subcommand]
         cmd.extend(flags)
         name = kwargs.pop("name", "catapult " + subcommand)
-        with self.m.context(infra_steps=True):
-            return self.m.step(name, cmd, **kwargs)
+        return self.m.step(name, cmd, **kwargs)
 
     @property
     def _catapult(self):

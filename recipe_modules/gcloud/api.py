@@ -4,6 +4,8 @@
 
 from recipe_engine import recipe_api
 
+from RECIPE_MODULES.fuchsia.utils import context
+
 # Pinned gcloud version.
 GCLOUD_VERSION = "version:266.0.0.chromium0"
 
@@ -22,24 +24,22 @@ class GCloudApi(recipe_api.RecipeApi):
         cmd = [self._gcloud_executable]
         return self.m.step(step_name, cmd + list(args), **kwargs)
 
+    @context(infra_steps=True)
     def _ensure(self):
         if self._gcloud_executable:
             return
         with self.m.step.nest("ensure gcloud"):
-            with self.m.context(infra_steps=True):
-                pkgs = self.m.cipd.EnsureFile()
-                pkgs.add_package("infra/gcloud/${platform}", GCLOUD_VERSION)
-                cipd_dir = self.m.path["start_dir"].join("cipd", "gcloud")
-                self.m.cipd.ensure(cipd_dir, pkgs)
-                self.m.file.remove(
-                    "remove gcloud wrapper", cipd_dir.join("bin", "gcloud")
-                )
-                self.m.file.copy(
-                    "copy patched gcloud",
-                    self.resource("gcloud"),
-                    cipd_dir.join("bin", "gcloud"),
-                )
-                self._gcloud_executable = cipd_dir.join("bin").join("gcloud")
+            pkgs = self.m.cipd.EnsureFile()
+            pkgs.add_package("infra/gcloud/${platform}", GCLOUD_VERSION)
+            cipd_dir = self.m.path["start_dir"].join("cipd", "gcloud")
+            self.m.cipd.ensure(cipd_dir, pkgs)
+            self.m.file.remove("remove gcloud wrapper", cipd_dir.join("bin", "gcloud"))
+            self.m.file.copy(
+                "copy patched gcloud",
+                self.resource("gcloud"),
+                cipd_dir.join("bin", "gcloud"),
+            )
+            self._gcloud_executable = cipd_dir.join("bin").join("gcloud")
 
     def container_image_exists(self, image):
         step_result = self(
