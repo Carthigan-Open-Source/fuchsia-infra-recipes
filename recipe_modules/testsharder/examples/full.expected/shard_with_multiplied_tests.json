@@ -13,7 +13,7 @@
       "-max-shards-per-env",
       "8",
       "-modifiers",
-      "[{\"affected\": true, \"max_attempts\": 1, \"name\": \"test1\", \"os\": \"\", \"total_runs\": 0}, {\"affected\": true, \"max_attempts\": 1, \"name\": \"test2\", \"os\": \"\", \"total_runs\": 0}]",
+      "[{\"affected\": true, \"max_attempts\": 2, \"name\": \"test1\", \"os\": \"\", \"total_runs\": 0}, {\"affected\": true, \"max_attempts\": 2, \"name\": \"test2\", \"os\": \"\", \"total_runs\": 0}]",
       "-tag",
       "one-tag",
       "-tag",

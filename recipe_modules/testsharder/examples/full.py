@@ -24,7 +24,7 @@ def RunSteps(api, multiplied_tests):
     multiplier_unittests(api)
 
     modifiers = [TestModifier(name=t) for t in multiplied_tests]
-    modifiers.extend(api.testsharder.affected_test_modifiers(multiplied_tests))
+    modifiers.extend(api.testsharder.affected_test_modifiers(multiplied_tests, 2))
 
     # Run the testsharder.
     shards = api.testsharder.execute(

@@ -182,7 +182,7 @@ class TestModifier(object):
         for field in attr.fields(TestModifier):
             v1 = getattr(self, field.name)
             v2 = getattr(mod, field.name)
-            if field.name == "total_runs":
+            if field.name in ["total_runs", "max_attempts"]:
                 # A total_runs of 0 means to run as many times as will fit in one
                 # shard whereas a negative total_runs value means to not multiply it
                 # at all. Thus, we should take the value of 0 over a negative value.
@@ -299,13 +299,18 @@ class TestsharderApi(recipe_api.RecipeApi):
                 mod_map[m.name] = m
         return mod_map.itervalues()
 
-    def affected_test_modifiers(self, tests):
+    def affected_test_modifiers(self, tests, max_attempts):
         """Returns TestModifiers for the given tests with the affected property set.
 
         The total_runs should be set to a negative number so that the test
         doesn't get counted as a multiplier.
         """
-        return [TestModifier(name=test, total_runs=-1, affected=True) for test in tests]
+        return [
+            TestModifier(
+                name=test, total_runs=-1, affected=True, max_attempts=max_attempts
+            )
+            for test in tests
+        ]
 
     def extract_multipliers(self, commit_message):
         """Extracts the value of the "Multiply/MULTIPLY" footer.

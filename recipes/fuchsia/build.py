@@ -253,7 +253,12 @@ def run_build_steps(
             max_attempts_per_test = 2
         # Add modifiers to specify that these tests are affected.
         if use_affected_tests and affected_tests:
-            modifiers.extend(api.testsharder.affected_test_modifiers(affected_tests))
+            modifiers.extend(
+                api.testsharder.affected_test_modifiers(
+                    affected_tests, max_attempts_per_test
+                )
+            )
+            # Set max_attempts for unaffected tests from the spec.
             max_attempts_per_test = (
                 spec.test.max_attempts_per_test or max_attempts_per_test
             )
