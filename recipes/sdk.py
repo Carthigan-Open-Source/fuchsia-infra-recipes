@@ -58,7 +58,7 @@ fail here.
 
 from PB.go.chromium.org.luci.common.proto.gerrit import gerrit as gerrit_pb2
 
-from recipe_engine.config import List
+from recipe_engine.config import List, Single
 from recipe_engine.recipe_api import Property
 
 DEPS = [
@@ -133,7 +133,9 @@ PROPERTIES = {
         default=(),
     ),
     "subbuild_collect_timeout_secs": Property(
-        kind=int, help="Timeout for collecting subbuilds.", default=3600
+        kind=Single((int, float)),
+        help="Timeout for collecting subbuilds.",
+        default=3600,
     ),
     "external_gerrit_host": Property(
         kind=str, help="Gerrit hostname to test the SDK against.", default=""
@@ -154,7 +156,9 @@ PROPERTIES = {
         kind=str, help="Contents of the SDK version list.", default=""
     ),
     "external_timeout_secs": Property(
-        kind=int, help="How long to wait for external tests to complete.", default=3600,
+        kind=Single((int, float)),
+        help="How long to wait for external tests to complete.",
+        default=3600,
     ),
     "external_tryjobs": Property(
         kind=List(basestring),
@@ -170,7 +174,7 @@ PROPERTIES = {
         default="",
     ),
     "external_tryjobs_wait_secs": Property(
-        kind=int,
+        kind=Single((int, float)),
         help="How long to wait for tryjobs to initialize after applying CQ label.",
         default=60,
     ),
@@ -347,6 +351,14 @@ def RunSteps(
     external_tryjobs_gerrit_host,
     external_tryjobs_wait_secs,
 ):
+    # Properties are hacked to allow either int/float to account for JSON int
+    # limitations. Cast from int/float properties to -> int to ensure that
+    # floats are not passed to functions which expect ints.
+    # TODO(atyfto): Convert properties to proto.
+    subbuild_collect_timeout_secs = int(subbuild_collect_timeout_secs)
+    external_timeout_secs = int(external_timeout_secs)
+    external_tryjobs_wait_secs = int(external_tryjobs_wait_secs)
+
     api.build_input_resolver.resolve(
         default_project_url="https://fuchsia.googlesource.com/fuchsia"
     )
