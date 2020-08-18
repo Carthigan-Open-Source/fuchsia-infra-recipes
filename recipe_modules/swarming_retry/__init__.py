@@ -8,3 +8,14 @@ DEPS = [
     "recipe_engine/swarming",
     "recipe_engine/time",
 ]
+
+from recipe_engine.recipe_api import Property
+from recipe_engine.config import ConfigGroup, Single
+
+PROPERTIES = {
+    "$fuchsia/swarming_retry": Property(
+        kind=ConfigGroup(aggressive_gc=Single(bool)),
+        param_name="module_props",
+        default={},
+    ),
+}

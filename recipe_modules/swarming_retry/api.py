@@ -4,6 +4,7 @@
 """Launch and retry swarming jobs until they pass or we hit max attempts."""
 
 import itertools
+import gc
 import traceback
 import urlparse
 
@@ -449,10 +450,11 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
 
     Attempt = Attempt  # pylint: disable=invalid-name
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, module_props, *args, **kwargs):
         super(RetrySwarmingApi, self).__init__(*args, **kwargs)
         self._task_ids_seen = set()
         self._prune_tracebacks = False
+        self._aggressive_gc = module_props.get("aggressive_gc", False)
 
     def prune_tracebacks_for_testing(self):
         assert self._test_data.enabled
@@ -700,6 +702,8 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
                         present=present,
                     ):
                         break
+                    if self._aggressive_gc:
+                        gc.collect()
 
         return tasks
 

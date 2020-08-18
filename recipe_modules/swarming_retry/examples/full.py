@@ -248,7 +248,9 @@ def GenTests(api):  # pylint: disable=invalid-name
 
     yield (
         api.status_check.test("full_test", status="failure")
-        + api.properties(full=True)
+        + api.properties(
+            **{"full": True, "$fuchsia/swarming_retry": {"aggressive_gc": True}}
+        )
         + test_api.collect_data(
             [
                 test_api.passed_task("pass", 100),
