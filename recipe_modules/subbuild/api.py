@@ -202,6 +202,7 @@ class SubbuildApi(recipe_api.RecipeApi):
         # We never want this step to time out. We'd rather the whole build time out.
         builds = self.m.buildbucket.collect_builds(
             [int(build_id) for build_id in build_ids],
+            interval=20,  # Lower from default of 60 b/c we're impatient.
             timeout=24 * 60 * 60,
             step_name="collect",
             fields=bb_fields,

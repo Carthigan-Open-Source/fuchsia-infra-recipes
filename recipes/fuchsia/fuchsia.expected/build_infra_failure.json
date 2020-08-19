@@ -287,7 +287,7 @@
       "-host",
       "cr-buildbucket.appspot.com",
       "-interval",
-      "60s",
+      "20s",
       "8945511751514863184"
     ],
     "infra_step": true,

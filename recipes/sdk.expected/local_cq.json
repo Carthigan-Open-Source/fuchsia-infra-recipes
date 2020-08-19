@@ -635,7 +635,7 @@
       "-host",
       "cr-buildbucket.appspot.com",
       "-interval",
-      "60s",
+      "20s",
       "123",
       "456"
     ],
