@@ -221,13 +221,16 @@ def _sanitize_lines(lines):
     Prepend 'Original-' to lines which begin with ESCAPE_TAGS. Filter
     out lines which begin with FILTER_TAGS.
     """
-    return [
-        "Original-" + line
-        if any((line.startswith(tag) for tag in ESCAPE_TAGS))
-        else line
-        for line in lines
-        if not any((tag in line for tag in FILTER_TAGS))
-    ]
+    lowercase_filter_tags = [tag.lower() for tag in FILTER_TAGS]
+    sanitized_lines = []
+    for line in lines:
+        lowercase_line = line.lower()
+        if any((line.startswith(tag) for tag in ESCAPE_TAGS)):
+            line = "Original-" + line
+        elif any((tag in lowercase_line for tag in lowercase_filter_tags)):
+            continue
+        sanitized_lines.append(line)
+    return sanitized_lines
 
 
 # This recipe has two 'modes' of operation: production and dry-run. Which mode
