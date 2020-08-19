@@ -151,7 +151,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             # Build the tool.
             self.m.build.ninja(
                 gn_results=self._gn_results,
-                targets=["src/sys/cmc:install"],
+                targets=["tools/cmc:install"],
                 build_canonical_zircon_targets=False,
             )
 
