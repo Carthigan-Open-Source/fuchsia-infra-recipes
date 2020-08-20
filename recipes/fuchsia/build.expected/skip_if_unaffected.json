@@ -2459,7 +2459,6 @@
       "[START_DIR]/fuchsia/zircon",
       "--gn-path",
       "[START_DIR]/fuchsia/prebuilt/third_party/gn/linux-x64/gn",
-      "--disable-cpp",
       "//../fuchsia/foo.cc",
       "//../fuchsia/bar.cc"
     ],
@@ -2485,7 +2484,6 @@
       "[START_DIR]/fuchsia",
       "--gn-path",
       "[START_DIR]/fuchsia/prebuilt/third_party/gn/linux-x64/gn",
-      "--disable-cpp",
       "//fuchsia/foo.cc",
       "//fuchsia/bar.cc"
     ],

@@ -2051,7 +2051,6 @@
       "[START_DIR]/zircon",
       "--gn-path",
       "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
-      "--disable-cpp",
       "//../foo.cc",
       "//../bar.cc"
     ],
@@ -2077,7 +2076,6 @@
       "[START_DIR]",
       "--gn-path",
       "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
-      "--disable-cpp",
       "//foo.cc",
       "//bar.cc"
     ],

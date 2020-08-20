@@ -1213,8 +1213,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 source_dir,
                 "--gn-path",
                 self._prebuilt_path(checkout.root_dir, "third_party", "gn").join("gn"),
-                # We're not confident in C++ results yet.
-                "--disable-cpp",
             ]
             + changed_files,
             stdout=self.m.raw_io.output(),
