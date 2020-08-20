@@ -724,11 +724,43 @@
     "name": "test sdk"
   },
   {
+    "cmd": [],
+    "name": "test sdk.ensure XCode 11c29",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "test sdk.ensure XCode 11c29.install infra/tools/mac_toolchain",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/infra/tools/mac_toolchain/git_revision%3Aaf9d7e0e0a44285a6830784b4b848223e7b3179f"
+    ],
+    "infra_step": true,
+    "name": "test sdk.ensure XCode 11c29.install infra/tools/mac_toolchain.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
     "cmd": [
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/macos_sdk",
+      "[CACHE]/cipd/infra/tools/mac_toolchain/git_revision%3Aaf9d7e0e0a44285a6830784b4b848223e7b3179f",
       "-ensure-file",
       "infra/tools/mac_toolchain/${platform} git_revision:af9d7e0e0a44285a6830784b4b848223e7b3179f",
       "-max-threads",
@@ -737,9 +769,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "test sdk.ensure_installed",
+    "name": "test sdk.ensure XCode 11c29.install infra/tools/mac_toolchain.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -755,7 +787,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/macos_sdk/mac_toolchain",
+      "[CACHE]/cipd/infra/tools/mac_toolchain/git_revision%3Aaf9d7e0e0a44285a6830784b4b848223e7b3179f/mac_toolchain",
       "install",
       "-kind",
       "mac",
@@ -765,9 +797,9 @@
       "[CACHE]/macos_sdk/XCode.app"
     ],
     "infra_step": true,
-    "name": "test sdk.install xcode",
+    "name": "test sdk.ensure XCode 11c29.install XCode 11c29",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -778,9 +810,9 @@
       "[CACHE]/macos_sdk/XCode.app"
     ],
     "infra_step": true,
-    "name": "test sdk.select XCode",
+    "name": "test sdk.ensure XCode 11c29.select XCode 11c29",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2080,6 +2112,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "test sdk.ensure XCode 11c29 (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "sudo",
       "xcode-select",
@@ -2087,9 +2126,9 @@
       "[CACHE]/macos_sdk/XCode.app"
     ],
     "infra_step": true,
-    "name": "test sdk.select XCode (2)",
+    "name": "test sdk.ensure XCode 11c29 (2).select XCode 11c29",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {

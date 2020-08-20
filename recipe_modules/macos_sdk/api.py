@@ -23,6 +23,8 @@ class MacOSSDKApi(recipe_api.RecipeApi):
         self._cipd_package = cipd_package
         self._cipd_version = cipd_version
 
+        self._mac_toolchain = None
+
     @property
     def sdk_dir(self):
         assert self._sdk_dir
@@ -69,41 +71,49 @@ class MacOSSDKApi(recipe_api.RecipeApi):
             yield
             return
         try:
-            with self.m.context(infra_steps=True):
+            with self.m.context(infra_steps=True), self.m.step.nest(
+                "ensure XCode %s" % self._sdk_version
+            ):
+                cache_dir = self.m.path["cache"].join("macos_sdk")
+                if not self._mac_toolchain:
+                    self._mac_toolchain = self.m.cipd.ensure_tool(
+                        self._cipd_package, self._cipd_version
+                    )
                 if not self._sdk_dir:
-                    self._sdk_dir = self._ensure_sdk(kind)
+                    self._sdk_dir = self._ensure_xcode(
+                        kind, self._sdk_version, cache_dir
+                    )
                 self.m.step(
-                    "select XCode", ["sudo", "xcode-select", "--switch", self._sdk_dir]
+                    "select XCode %s" % self._sdk_version,
+                    ["sudo", "xcode-select", "--switch", self._sdk_dir],
                 )
             yield
         finally:
             with self.m.context(infra_steps=True):
                 self.m.step("reset XCode", ["sudo", "xcode-select", "--reset"])
 
-    def _ensure_sdk(self, kind):
-        """Ensures the mac_toolchain tool and MacOS SDK packages are installed.
+    def _ensure_xcode(self, kind, version, dir):
+        """Ensures the MacOS SDK packages are installed.
 
         Args:
           kind (str): A type of SDK to install, can be mac or ios.
+          version (str): The XCode version to install.
+          dir (str): The directory to install XCode into.
 
         Returns:
-          Path to the installed sdk app bundle.
+          Path to the installed XCode bundle.
         """
         assert kind in ("mac", "ios"), "invalid kind"
-        cache_dir = self.m.path["cache"].join("macos_sdk")
-        pkgs = self.m.cipd.EnsureFile()
-        pkgs.add_package(self._cipd_package, self._cipd_version)
-        self.m.cipd.ensure(cache_dir, pkgs)
-        sdk_dir = cache_dir.join("XCode.app")
+        sdk_dir = dir.join("XCode.app")
         self.m.step(
-            "install xcode",
+            "install XCode %s" % version,
             [
-                cache_dir.join("mac_toolchain"),
+                self._mac_toolchain,
                 "install",
                 "-kind",
                 kind,
                 "-xcode-version",
-                self._sdk_version,
+                version,
                 "-output-dir",
                 sdk_dir,
             ],
