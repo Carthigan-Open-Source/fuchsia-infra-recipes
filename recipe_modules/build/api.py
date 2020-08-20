@@ -578,7 +578,7 @@ class ToolchainContext(object):
 
         self._gn_args = []
 
-        use_goma = True
+        use_goma = api.build._use_goma
 
         if api.build._clang_toolchain:
             use_goma = False
@@ -680,6 +680,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         self._clang_toolchain = clang_toolchain
         self._gcc_toolchain = gcc_toolchain
         self._rust_toolchain = rust_toolchain
+        self._use_goma = True
         self.__toolchain_context = None
 
     def gn_results(self, *args, **kwargs):
@@ -755,6 +756,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             # This will build the amber-files tree that was included in the
             # packages archive.
             ninja_targets.append("build/images:updates")
+
+        # TODO(fxbug.dev/58516): Uncomment once default is set to true in specs.
+        # self._use_goma = build_spec.use_goma
 
         return self.with_options(
             checkout=checkout,

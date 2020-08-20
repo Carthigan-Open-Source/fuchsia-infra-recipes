@@ -96,6 +96,7 @@ PROPERTIES = {
         help="Whether to skip the build if modified files don't affect it",
         default=False,
     ),
+    "use_goma": Property(kind=bool, help="Whether to use goma to build", default=True,),
 }
 
 
@@ -119,6 +120,7 @@ def RunSteps(
     include_archives,
     pave,
     skip_if_unaffected,
+    use_goma,
 ):
     checkout = api.checkout.CheckoutResults(
         root_dir=api.path["start_dir"],
@@ -146,6 +148,7 @@ def RunSteps(
         exclude_images=exclude_images,
         skip_if_unaffected=skip_if_unaffected,
         upload_results=bool(gcs_bucket),
+        use_goma=use_goma,
     )
     build = api.build.from_spec(
         build_spec, checkout, pave=pave, sdk_id=sdk_id, gcs_bucket=gcs_bucket,

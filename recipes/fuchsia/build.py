@@ -530,6 +530,7 @@ def GenTests(api):
                 enforce_size_limits=enforce_size_limits,
                 upload_results=bool(gcs_bucket),
                 skip_if_unaffected=skip_if_unaffected,
+                use_goma=True,
             ),
             test=test_spec,
             gcs_bucket=gcs_bucket,

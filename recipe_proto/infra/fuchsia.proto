@@ -150,6 +150,9 @@ message Fuchsia {
     // 1. The buidlbucket build is testing a specific Gerrit change (i.e. CQ).
     // 2. The GN graph indicates that the changed files don't affect the build.
     bool skip_if_unaffected = 24;
+
+    // Whether to use goma to build.
+    bool use_goma = 25;
   }
 
   // Describes how to test Fuchsia.

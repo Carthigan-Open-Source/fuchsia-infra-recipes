@@ -16,6 +16,7 @@
       "@@@STEP_LOG_LINE@textproto@  run_tests: true@@@",
       "@@@STEP_LOG_LINE@textproto@  target: \"x64\"@@@",
       "@@@STEP_LOG_LINE@textproto@  upload_results: true@@@",
+      "@@@STEP_LOG_LINE@textproto@  use_goma: true@@@",
       "@@@STEP_LOG_LINE@textproto@}@@@",
       "@@@STEP_LOG_LINE@textproto@test {@@@",
       "@@@STEP_LOG_LINE@textproto@  device_type: \"QEMU\"@@@",
