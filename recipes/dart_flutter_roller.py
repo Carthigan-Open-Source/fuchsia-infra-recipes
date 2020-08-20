@@ -84,7 +84,6 @@ PROPERTIES = {
 FLUTTER_NAME = "external/github.com/flutter/flutter"
 ENGINE_REMOTE = "https://chromium.googlesource.com/external/github.com/flutter/engine"
 DART_SDK_NAME = "dart/sdk"
-DART_SDK_PKG_NAME = "fuchsia/dart-sdk/${platform}"
 DEBUG_SYMBOL_PACKAGES = [
     "flutter/fuchsia-debug-symbols-x64",
     "flutter/fuchsia-debug-symbols-arm64",
@@ -119,45 +118,6 @@ THIRD_PARTY_DART_PKG_COMMIT_MSG = """\
 Updated:
 {updated}
 """
-
-
-def extract_dependency_version_from_deps(api, deps_path, dependency):
-    """Extracts the dependency version from a flutter/engine's DEPS file.
-
-    Args:
-      api (RecipeApi): Recipe API object.
-      deps_path (Path): A path to a DEPS file.
-      manifest_path (Path): A path to the Jiri manifest to overwrite.
-      dependency (str): The name of a dependency to extract from the DEPS file.
-    """
-    dependency_revision = "%s_revision" % dependency
-    contents = api.file.read_text(
-        name="read DEPS file for %s" % dependency,
-        source=deps_path,
-        test_data="'%s': 'abcdeabcdeabcdeabcdeabcdeabcdeabcdeabcde'"
-        % dependency_revision,
-    )
-    m = re.search(
-        r"'%s':\s*'(?P<revision>[0-9a-f]{40})'" % dependency_revision, contents
-    )
-    if not m:
-        raise api.step.InfraFailure("failed to find %s in DEPS" % dependency_revision)
-    return m.group("revision")
-
-
-def update_pkg_manifest(api, dart_path, manifest_path):
-    """Overwrites a dart third party package manifest.
-
-    Args:
-      api (RecipeApi): Recipe API object.
-      dart_path (Path): A path to the dart/sdk repository.
-      manifest_path (Path): A path to the Jiri manifest to overwrite.
-    """
-    api.python(
-        name="update %s" % api.path.basename(manifest_path),
-        script=dart_path.join("tools", "create_pkg_manifest.py"),
-        args=["-d", dart_path.join("DEPS"), "-o", manifest_path],
-    )
 
 
 def roll_changes(api, deps, dry_run):
@@ -252,35 +212,6 @@ def update_deps(
                 version="git_revision:%s" % engine_revision,
                 updated_deps=updated_deps,
             )
-
-    with api.step.nest("dart sdk"):
-        dart_revision = extract_dependency_version_from_deps(
-            api, engine_path.join("DEPS"), "dart"
-        )
-        dart_remote = api.auto_roller.update_manifest_project(
-            manifest=dart_manifest_path,
-            project_name=DART_SDK_NAME,
-            revision=dart_revision,
-            updated_deps=updated_deps,
-        )
-
-        # Update prebuilt for dart/sdk
-        api.jiri.edit_manifest(
-            manifest=prebuilt_manifest_path,
-            packages=[(DART_SDK_PKG_NAME, "git_revision:" + dart_revision)],
-        )
-
-        # Get dart/sdk.
-        dart_path = sandbox_dir.join("dart")
-        api.git.checkout(
-            url=dart_remote, path=dart_path, ref=dart_revision,
-        )
-
-    # Update the package manifests.
-    with api.step.nest("dart third-party packages"):
-        update_pkg_manifest(
-            api, dart_path=dart_path, manifest_path=dart_third_party_pkg_manifest_path,
-        )
 
     # Update fuchsia's third-party dart packages, not to be confused with
     # the previous updating of dart's own third-party packages.
@@ -437,24 +368,12 @@ def GenTests(api):
         )
         + flutter_check_data
         + flutter_log_data
-        + dart_sdk_check_data
         + third_party_dart_pkg_log_data
         + third_party_dart_pkg_check_data
         + api.auto_roller.success(
             name="third-party dart packages.check for completion.check if done (0)"
         )
-        + noop_edit("dart sdk")
         + api.auto_roller.success()
-    )
-
-    yield (
-        api.test("cannot find dart version")
-        + api.properties(revision="abc123")
-        + flutter_check_data
-        + flutter_log_data
-        + api.step_data(
-            "dart sdk.read DEPS file for dart", api.raw_io.output_text("stuff")
-        )
     )
 
     yield (
@@ -462,8 +381,6 @@ def GenTests(api):
         + api.properties(revision="abc123")
         + flutter_check_data
         + flutter_log_data
-        + dart_sdk_check_data
-        + dart_sdk_log_data
         + third_party_dart_pkg_log_data
         + third_party_dart_pkg_check_data
         + api.auto_roller.success(
@@ -477,8 +394,6 @@ def GenTests(api):
         + api.properties(revision="abc123", dry_run=True)
         + flutter_check_data
         + flutter_log_data
-        + dart_sdk_check_data
-        + dart_sdk_log_data
         + third_party_dart_pkg_log_data
         + third_party_dart_pkg_check_data
         + api.auto_roller.success(
@@ -491,8 +406,6 @@ def GenTests(api):
         api.test("no revision")
         + flutter_check_data
         + flutter_log_data
-        + dart_sdk_check_data
-        + dart_sdk_log_data
         + third_party_dart_pkg_log_data
         + third_party_dart_pkg_check_data
         + api.auto_roller.success(
@@ -510,8 +423,6 @@ def GenTests(api):
         )
         + flutter_check_data
         + flutter_log_data
-        + dart_sdk_check_data
-        + noop_edit("dart sdk")
         + third_party_dart_pkg_log_data
         + third_party_dart_pkg_check_data
         + api.auto_roller.success(name="check for completion.check if done (0)")
