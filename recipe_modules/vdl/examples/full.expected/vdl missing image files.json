@@ -90,7 +90,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "\ndevice_spec {\n  horizontal_resolution: 10\n  vertical_resolution: 800\n  vm_heap: 192\n  ram: 4096\n  cache: 32\n  screen_density: 240\n}\n",
+      "\ndevice_spec {\n  horizontal_resolution: 480\n  vertical_resolution: 800\n  vm_heap: 192\n  ram: 4096\n  cache: 32\n  screen_density: 240\n}\n",
       "[CACHE]/builder/device_spec/virtual_device.textproto"
     ],
     "infra_step": true,
@@ -98,7 +98,7 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@virtual_device.textproto@@@@",
       "@@@STEP_LOG_LINE@virtual_device.textproto@device_spec {@@@",
-      "@@@STEP_LOG_LINE@virtual_device.textproto@  horizontal_resolution: 10@@@",
+      "@@@STEP_LOG_LINE@virtual_device.textproto@  horizontal_resolution: 480@@@",
       "@@@STEP_LOG_LINE@virtual_device.textproto@  vertical_resolution: 800@@@",
       "@@@STEP_LOG_LINE@virtual_device.textproto@  vm_heap: 192@@@",
       "@@@STEP_LOG_LINE@virtual_device.textproto@  ram: 4096@@@",
@@ -109,10 +109,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "ensure image"
-  },
-  {
     "cmd": [
       "vpython",
       "-u",
@@ -122,13 +118,10 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/builder/0.20200101.0.1/fuchsia_image/linux_intel_64"
+      "[CACHE]/builder/ssh"
     ],
     "infra_step": true,
-    "name": "ensure image.init fuchsia_image cache",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
+    "name": "init ssh cache"
   },
   {
     "cmd": [
@@ -138,187 +131,51 @@
       "--json-output",
       "/path/to/tmp/json",
       "listdir",
-      "[CACHE]/builder/0.20200101.0.1/fuchsia_image/linux_intel_64"
+      "[CACHE]/builder/ssh"
     ],
     "infra_step": true,
-    "name": "ensure image.check image cache content",
+    "name": "check ssh cache content",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@listdir@@@"
     ]
   },
   {
-    "cmd": [],
-    "name": "ensure image.install infra/gsutil",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
     "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[CACHE]/cipd/infra/gsutil/version%3A4.41"
-    ],
-    "infra_step": true,
-    "name": "ensure image.install infra/gsutil.ensure package directory",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[CACHE]/cipd/infra/gsutil/version%3A4.41",
-      "-ensure-file",
-      "infra/gsutil version:4.41",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "name": "ensure image.install infra/gsutil.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:4.41----\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/gsutil\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "gs://fuchsia/development/0.20200101.0.1/images/qemu-x64.tgz",
-      "[CLEANUP]/fuchsia_image_tmp_tmp_1"
-    ],
-    "infra_step": true,
-    "name": "ensure image.gsutil cp",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "ensure image.install fuchsia/tools/bsdtar",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[CACHE]/cipd/fuchsia/tools/bsdtar/latest"
-    ],
-    "infra_step": true,
-    "name": "ensure image.install fuchsia/tools/bsdtar.ensure package directory",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[CACHE]/cipd/fuchsia/tools/bsdtar/latest",
-      "-ensure-file",
-      "fuchsia/tools/bsdtar/${platform} latest",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "name": "ensure image.install fuchsia/tools/bsdtar.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/bsdtar/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CACHE]/cipd/fuchsia/tools/bsdtar/latest/bsdtar",
-      "--extract",
-      "--verbose",
+      "ssh-keygen",
+      "-t",
+      "ed25519",
+      "-h",
       "-f",
-      "[CLEANUP]/fuchsia_image_tmp_tmp_1/qemu-x64.tgz",
-      "-C",
-      "[CACHE]/builder/0.20200101.0.1/fuchsia_image/linux_intel_64"
+      "[CACHE]/builder/ssh/ssh_host_key",
+      "-P",
+      "",
+      "-N",
+      ""
     ],
     "infra_step": true,
-    "name": "ensure image.extract image tgz",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
+    "name": "ssh-keygen host",
+    "timeout": 600
   },
   {
     "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "listdir",
-      "[CACHE]/builder/0.20200101.0.1/fuchsia_image/linux_intel_64"
+      "ssh-keygen",
+      "-t",
+      "ed25519",
+      "-f",
+      "[CACHE]/builder/ssh/id_ed25519",
+      "-P",
+      "",
+      "-N",
+      ""
     ],
     "infra_step": true,
-    "name": "ensure image.set image files",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@listdir@[CACHE]/builder/0.20200101.0.1/fuchsia_image/linux_intel_64/buildargs.gn@@@",
-      "@@@STEP_LOG_LINE@listdir@[CACHE]/builder/0.20200101.0.1/fuchsia_image/linux_intel_64/qemu-kernel.kernel@@@",
-      "@@@STEP_LOG_LINE@listdir@[CACHE]/builder/0.20200101.0.1/fuchsia_image/linux_intel_64/storage-full.blk@@@",
-      "@@@STEP_LOG_LINE@listdir@[CACHE]/builder/0.20200101.0.1/fuchsia_image/linux_intel_64/storage-sparse.blk@@@",
-      "@@@STEP_LOG_LINE@listdir@[CACHE]/builder/0.20200101.0.1/fuchsia_image/linux_intel_64/zircon-a.zbi@@@",
-      "@@@STEP_LOG_LINE@listdir@[CACHE]/builder/0.20200101.0.1/fuchsia_image/linux_intel_64/zircon-r.zbi@@@",
-      "@@@STEP_LOG_END@listdir@@@"
-    ]
+    "name": "ssh-keygen device",
+    "timeout": 600
   },
   {
     "failure": {
       "failure": {},
-      "humanReason": "Image paths do not exist. [Path([CACHE], 'builder', '0.20200101.0.1', 'fuchsia_image', 'linux_intel_64', 'buildargs.gn'), Path([CACHE], 'builder', '0.20200101.0.1', 'fuchsia_image', 'linux_intel_64', 'qemu-kernel.kernel'), Path([CACHE], 'builder', '0.20200101.0.1', 'fuchsia_image', 'linux_intel_64', 'storage-full.blk'), Path([CACHE], 'builder', '0.20200101.0.1', 'fuchsia_image', 'linux_intel_64', 'zircon-a.zbi')]"
+      "humanReason": "SSH paths do not exist. [Path([CACHE], 'builder', 'ssh', 'ssh_host_key')]"
     },
     "name": "$result"
   }

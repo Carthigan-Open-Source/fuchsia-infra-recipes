@@ -9,19 +9,15 @@ DEPS = [
 
 
 def RunSteps(api):
-    # Update cipd package tag
-    api.vdl.set_aemu_cipd_tag(
-        tag="git_revision:825431f5e4eb46770606ad91697974348d3706da"
+    api.vdl.assemble_femu_startup_files(
+        sdk_version="0.20200101.0.1",
+        vdl_tag="g3-revision:vdl_fuchsia_20200729_RC00",
+        aemu_tag="git_revision:825431f5e4eb46770606ad91697974348d3706da",
+        extra_files={
+            api.path["cache"].join("file1"): "foo",
+            api.path["cache"].join("file2"): "bar",
+        },
     )
-    api.vdl.set_vdl_cipd_tag(tag="g3-revision:vdl_fuchsia_20200729_RC00")
-    assert api.vdl.vdl_path
-    assert api.vdl.aemu_dir
-    assert api.vdl.create_device_proto(horizontal_resolution=10)
-    assert api.vdl.device_proto_path
-
-    api.vdl.get_image_paths(sdk_version="0.20200101.0.1")
-    api.vdl.get_package_paths(sdk_version="0.20200101.0.1")
-    api.vdl.gen_ssh_files()
 
 
 def GenTests(api):
@@ -53,6 +49,8 @@ def GenTests(api):
             api.path["cache"].join("builder/ssh/id_ed25519"),
             api.path["cache"].join("builder/ssh/ssh_host_key.pub"),
             api.path["cache"].join("builder/ssh/ssh_host_key"),
+            api.path["cache"].join("file1"),
+            api.path["cache"].join("file2"),
         ),
     )
 
