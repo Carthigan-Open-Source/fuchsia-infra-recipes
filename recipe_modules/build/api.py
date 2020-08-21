@@ -1152,9 +1152,13 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 changed_files_zircon,
             )
 
-            def truncate(val):
+            def truncate(d):
                 # Length is somewhat arbitrary but must be longer than "NoBuild".
-                return val[:256] if isinstance(val, basestring) else val
+                for key, val in d.items():
+                    if isinstance(val, basestring):
+                        d[key] = val[:256]
+                    elif isinstance(val, dict):
+                        truncate(val)
 
             result.presentation.logs["affected_targets_zircon"] = result.stdout
             last_line = result.stdout.strip().split("\n")[-1]
@@ -1164,8 +1168,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 structured_output = self.m.json.loads(last_line)
                 # The tool can output a huge result in the case of GN warnings.
                 # Truncate the output to avoid causing problems for BuildBucket.
-                for key, val in structured_output.items():
-                    structured_output[key] = truncate(val)
+                truncate(structured_output)
                 result.presentation.properties[
                     "affected_targets_structured_zircon"
                 ] = structured_output
@@ -1189,8 +1192,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 structured_output = self.m.json.loads(last_line)
                 # The tool can output a huge result in the case of GN warnings.
                 # Truncate the output to avoid causing problems for BuildBucket.
-                for key, val in structured_output.items():
-                    structured_output[key] = truncate(val)
+                truncate(structured_output)
                 result.presentation.properties[
                     "affected_targets_structured"
                 ] = structured_output
@@ -1233,7 +1235,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 Build Directory: "out/default"
 GN Path: "prebuilt/third_party/gn/linux-x64/gn"
 Changed Files: ["//src/modular/bin/sessionmgr/sessionmgr_impl.rs"]
-{"result": "NoBuild", "explicitly_disabled_file_types": false}
+{"result": "NoBuild", "explicitly_disabled_file_types": false, "some_dict": {"foo": "bar"}}
 """
             ),
             ok_ret="all",
