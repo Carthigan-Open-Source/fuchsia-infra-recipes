@@ -5,11 +5,15 @@
 from recipe_engine import recipe_api
 
 FXT_PATH = "fuchsia_internal/infra/fxt/${platform}"
-FXT_VERSION = "version:7"
+FXT_VERSION = "version:9"
 
 
 class FxtApi(recipe_api.RecipeApi):
     """APIs for the Fuchsia external tests client."""
+
+    def __init__(self, *args, **kwargs):
+        super(FxtApi, self).__init__(*args, **kwargs)
+        self.use_staging_host = False
 
     def launch(self, step_name, bucket, uuid, name, projects, presentation=None):
         """Launch tests in external infrastructure.
@@ -84,6 +88,8 @@ class FxtApi(recipe_api.RecipeApi):
 
     def __call__(self, step_name, args, infra_step=False):
         cmd = [self._fxt_client] + args
+        if self.use_staging_host:
+            cmd.append("-use-staging-host")
         return self.m.step(step_name, cmd, infra_step=infra_step)
 
     @property

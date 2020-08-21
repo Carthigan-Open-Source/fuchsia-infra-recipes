@@ -21,6 +21,11 @@ def RunSteps(api):
         api.fxt.monitor("monitor tests", request_id=resp["request_id"])
         api.fxt.cleanup("cleanup workspace", workspace=resp["workspace"])
 
+        api.fxt.use_staging_host = True
+        api.fxt.monitor(
+            "monitor tests using staging host", request_id=resp["request_id"]
+        )
+
 
 def GenTests(api):
     test_data = {"request_id": "test-id", "workspace": "test-ws", "change_num": 12345}

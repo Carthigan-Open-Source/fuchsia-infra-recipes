@@ -306,6 +306,7 @@ def run_test_steps(
 
 
 def run_external_test_steps(api, presentation, spec):
+    api.fxt.use_staging_host = spec.external_tests.use_staging_host
     resp = api.fxt.launch(
         step_name="launch",
         bucket=api.artifacts.gcs_bucket,

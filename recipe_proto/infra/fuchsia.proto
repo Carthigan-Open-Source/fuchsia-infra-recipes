@@ -264,5 +264,8 @@ message Fuchsia {
 
     // TAP projects to trigger.
     repeated string tap_projects = 2;
+
+    // Whether to use staging host for RPCs.
+    bool use_staging_host = 3;
   }
 }
