@@ -757,8 +757,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             # packages archive.
             ninja_targets.append("build/images:updates")
 
-        # TODO(fxbug.dev/58516): Uncomment once default is set to true in specs.
-        # self._use_goma = build_spec.use_goma
+        self._use_goma = build_spec.use_goma
 
         return self.with_options(
             checkout=checkout,

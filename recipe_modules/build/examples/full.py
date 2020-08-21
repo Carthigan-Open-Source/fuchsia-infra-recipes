@@ -351,7 +351,7 @@ def GenTests(api):
     )
 
     yield api.build.test(
-        "exclude_images", properties={"exclude_images": True,},
+        "exclude_images", properties={"exclude_images": True, "use_goma": False},
     )
 
     filesystem_sizes_too_large = [
