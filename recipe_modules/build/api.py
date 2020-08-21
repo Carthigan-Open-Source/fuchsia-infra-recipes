@@ -1151,12 +1151,21 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 checkout.root_dir.join("zircon"),
                 changed_files_zircon,
             )
+
+            def truncate(val):
+                # Length is somewhat arbitrary but must be longer than "NoBuild".
+                return val[:256] if isinstance(val, basestring) else val
+
             result.presentation.logs["affected_targets_zircon"] = result.stdout
             last_line = result.stdout.strip().split("\n")[-1]
             # TODO(garymm): switch to only parsing the structured output once
             # fxrev.dev/414855 has been in the tree for a while.
             try:
                 structured_output = self.m.json.loads(last_line)
+                # The tool can output a huge result in the case of GN warnings.
+                # Truncate the output to avoid causing problems for BuildBucket.
+                for key, val in structured_output.items():
+                    structured_output[key] = truncate(val)
                 result.presentation.properties[
                     "affected_targets_structured_zircon"
                 ] = structured_output
@@ -1178,6 +1187,10 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             # TODO(garymm): switch to only parsing the structured output.
             try:
                 structured_output = self.m.json.loads(last_line)
+                # The tool can output a huge result in the case of GN warnings.
+                # Truncate the output to avoid causing problems for BuildBucket.
+                for key, val in structured_output.items():
+                    structured_output[key] = truncate(val)
                 result.presentation.properties[
                     "affected_targets_structured"
                 ] = structured_output
