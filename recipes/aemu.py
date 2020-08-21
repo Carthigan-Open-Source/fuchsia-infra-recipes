@@ -64,7 +64,9 @@ def RunSteps(api, platform):
         )
         qemu_dir = src_dir.join("external", "qemu")
 
-    with api.macos_sdk(), api.context(cwd=qemu_dir):
+    with api.macos_sdk(additional_sdks=[("MacOSX10.13.sdk", "9f2000")]), api.context(
+        cwd=qemu_dir
+    ):
         repository = api.git.get_remote_url("aosp")
         revision = api.git.get_hash()
 
@@ -117,8 +119,18 @@ def GenTests(api):
             git_repo="https://android.googlesource.com/platform/external/qemu/",
             revision="a" * 40,
         )
-        + api.runtime(is_luci=True, is_experimental=False)
         + api.platform.name("linux")
+    )
+
+    yield (
+        api.test("mac")
+        + api.buildbucket.ci_build(
+            project="fuchsia",
+            bucket="prod",
+            git_repo="https://android.googlesource.com/platform/external/qemu/",
+            revision="a" * 40,
+        )
+        + api.platform.name("mac")
     )
 
     yield (
@@ -129,7 +141,6 @@ def GenTests(api):
             git_repo="https://android.googlesource.com/platform/external/qemu/",
             revision="a" * 40,
         )
-        + api.runtime(is_luci=True, is_experimental=False)
         + api.properties(platform="linux-arm64")
     )
 

@@ -31,7 +31,7 @@ class MacOSSDKApi(recipe_api.RecipeApi):
         return self._sdk_dir
 
     @contextmanager
-    def __call__(self, kind="mac"):
+    def __call__(self, kind="mac", additional_sdks=None):
         """Sets up the XCode SDK environment.
 
         This call is a no-op on non-Mac platforms.
@@ -63,6 +63,9 @@ class MacOSSDKApi(recipe_api.RecipeApi):
 
         Args:
           kind (str): A type of SDK to install, can be mac or ios (default: mac).
+          additional_sdks (List(tuple)): A list of (sdk_version, xcode_version)
+            where xcode_version contains the sdk_version to be installed in the
+            selected XCode.
 
         Raises:
           StepFailure or InfraFailure.
@@ -83,6 +86,8 @@ class MacOSSDKApi(recipe_api.RecipeApi):
                     self._sdk_dir = self._ensure_xcode(
                         kind, self._sdk_version, cache_dir
                     )
+                for sdk_version, xcode_version in additional_sdks or []:
+                    self._ensure_sdk(kind, sdk_version, xcode_version, cache_dir)
                 self.m.step(
                     "select XCode %s" % self._sdk_version,
                     ["sudo", "xcode-select", "--switch", self._sdk_dir],
@@ -119,3 +124,28 @@ class MacOSSDKApi(recipe_api.RecipeApi):
             ],
         )
         return sdk_dir
+
+    def _ensure_sdk(self, kind, sdk_version, xcode_version, cache_dir):
+        """Ensures SDK package is installed.
+
+        Args:
+          kind (str): A type of SDK to install, can be mac or ios.
+          sdk_version (str): The SDK to install.
+          xcode_version (str): The XCode version that contains the SDK.
+          cache_dir (str): The directory to install XCode into.
+        """
+        xcode_dir = cache_dir.join(xcode_version)
+        sdk_path = [
+            "Contents",
+            "Developer",
+            "Platforms",
+            "MacOSX.platform",
+            "Developer",
+            "SDKs",
+        ]
+        self._ensure_xcode(kind, xcode_version, xcode_dir)
+        self.m.file.symlink(
+            "install %s" % sdk_version,
+            xcode_dir.join("XCode.app", *sdk_path).join("MacOSX.sdk"),
+            cache_dir.join("XCode.app", *sdk_path).join(sdk_version),
+        )
