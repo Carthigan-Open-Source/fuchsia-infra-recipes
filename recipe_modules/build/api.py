@@ -968,6 +968,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         record_tracelogs=False,
         export_compdb=False,
         export_project=False,
+        fail_on_unused_args=True,
     ):
         """Sets up and calls `gn gen`.
 
@@ -988,6 +989,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           record_tracelogs (bool): Whether to record tracelogs.
           export_compdb (bool): Whether to generate a compilation database.
           export_project (bool): Whether to generate project.json.
+          fail_on_unused_args (bool): Treat unused build args warnings as errors.
 
         Returns:
           A _GNResults object.
@@ -1108,6 +1110,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             gen_options.append(
                 "--tracelog=%s" % str(self.m.path["cleanup"].join("gn_trace.json"))
             )
+
+        if fail_on_unused_args:
+            gen_options.append("--fail-on-unused-args")
 
         with self.m.macos_sdk(), self.m.context(cwd=checkout_root):
             self.m.gn("gen", *gen_options)

@@ -238,7 +238,8 @@
       "gen",
       "[START_DIR]/out/not-default",
       "--check=system",
-      "--args=base_package_labels=[\"//build/packages:json_validator\"] goma_dir=\"[START_DIR]/prebuilt/third_party/goma/linux-x64\" is_debug=false target_cpu=\"x64\" test_durations_file=\"integration/infra/test_durations/builder.json\" use_goma=true"
+      "--args=base_package_labels=[\"//build/packages:json_validator\"] goma_dir=\"[START_DIR]/prebuilt/third_party/goma/linux-x64\" is_debug=false target_cpu=\"x64\" test_durations_file=\"integration/infra/test_durations/builder.json\" use_goma=true",
+      "--fail-on-unused-args"
     ],
     "name": "build.gn gen",
     "~followup_annotations": [
