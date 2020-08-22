@@ -300,7 +300,7 @@
     "cmd": [
       "git",
       "hash-object",
-      "a diff[roll] Roll tools CIPD packages:\n\npkgM/${platform}\npkgN/${platform}\n\nFrom: [OLD_VERSION]\nTo: git_revision:a\n\n\nCq-Cl-Tag: roller-builder:tools-roller\nCq-Cl-Tag: roller-bid:8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true"
+      "a difftools-roller"
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,

@@ -222,18 +222,13 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 step_test_data=lambda: self.m.raw_io.test_api.stream_output("a diff"),
             )
 
-            # TODO(mknyszek): Include the committer's personal information (such as
-            # the service account email for this recipe run) to the value that's
-            # hashed in order to reduce the chance that two change IDs conflict. It's OK
-            # not to include it now because human-created changes will always have the
-            # change ID based on additional info and rollers do not have conflicting diffs
-            # (and do not conflict with themselves).
-
             # Use the hash of the diff and commit information as the change ID so
             # that this CL will collide with any older identical CLs.
             hash_step = self.m.git(
                 "hash-object",
-                self.m.raw_io.input(diff_step.stdout + commit_message),
+                self.m.raw_io.input(
+                    diff_step.stdout + str(self.m.buildbucket.builder_name)
+                ),
                 stdout=self.m.raw_io.output(),
                 step_test_data=(
                     lambda: self.m.raw_io.test_api.stream_output("abc1" * 10)

@@ -8,6 +8,7 @@ DEPS = [
     "fuchsia/gitiles",
     "fuchsia/jiri",
     "fuchsia/utils",
+    "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/json",
     "recipe_engine/raw_io",

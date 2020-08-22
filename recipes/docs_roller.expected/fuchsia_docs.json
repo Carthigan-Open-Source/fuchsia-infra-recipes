@@ -382,7 +382,7 @@
     "cmd": [
       "git",
       "hash-object",
-      "a diff[gndoc] Update GN build arguments documentation\n\n"
+      "a diffbuilder"
     ],
     "infra_step": true,
     "name": "git hash-object"
