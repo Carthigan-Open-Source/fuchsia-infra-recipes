@@ -3931,7 +3931,7 @@
   {
     "cmd": [
       "[START_DIR]/out/not-default/mac_x64/ninjatrace",
-      "-filename",
+      "-ninjalog",
       "[START_DIR]/out/not-default/.ninja_log",
       "-trace-json",
       "[CLEANUP]/ninja_trace.json"
@@ -3958,7 +3958,7 @@
   {
     "cmd": [
       "[START_DIR]/out/not-default/mac_x64/ninjatrace",
-      "-filename",
+      "-ninjalog",
       "[START_DIR]/out/default.zircon/.ninja_log",
       "-trace-json",
       "[CLEANUP]/zircon_ninja_trace.json"

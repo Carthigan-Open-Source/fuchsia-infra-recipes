@@ -1766,7 +1766,7 @@ Changed Files: ["//src/modular/bin/sessionmgr/sessionmgr_impl.rs"]
             "ninja tracing",
             [
                 ninjatrace_tool,
-                "-filename",
+                "-ninjalog",
                 build_dir.join(".ninja_log"),
                 "-trace-json",
                 trace,

@@ -3245,7 +3245,7 @@
   {
     "cmd": [
       "[START_DIR]/fuchsia/out/not-default/linux_x64/ninjatrace",
-      "-filename",
+      "-ninjalog",
       "[START_DIR]/fuchsia/out/not-default/.ninja_log",
       "-trace-json",
       "[CLEANUP]/ninja_trace.json"
@@ -3272,7 +3272,7 @@
   {
     "cmd": [
       "[START_DIR]/fuchsia/out/not-default/linux_x64/ninjatrace",
-      "-filename",
+      "-ninjalog",
       "[START_DIR]/fuchsia/out/default.zircon/.ninja_log",
       "-trace-json",
       "[CLEANUP]/zircon_ninja_trace.json"
@@ -6100,7 +6100,7 @@
   {
     "cmd": [
       "[START_DIR]/fuchsia/out/not-default/linux_x64/ninjatrace",
-      "-filename",
+      "-ninjalog",
       "[START_DIR]/fuchsia/out/not-default/.ninja_log",
       "-trace-json",
       "[CLEANUP]/ninja_trace.json"
@@ -6127,7 +6127,7 @@
   {
     "cmd": [
       "[START_DIR]/fuchsia/out/not-default/linux_x64/ninjatrace",
-      "-filename",
+      "-ninjalog",
       "[START_DIR]/fuchsia/out/default.zircon/.ninja_log",
       "-trace-json",
       "[CLEANUP]/zircon_ninja_trace.json"
