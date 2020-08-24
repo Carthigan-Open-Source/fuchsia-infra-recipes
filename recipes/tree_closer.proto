@@ -54,4 +54,8 @@ message InputProperties {
     // in a row.
     int32 consecutive_failures = 3;
   }
+
+  // If the build summary matches one of these regexps, then skip it when
+  // checking tree closure rules.
+  repeated string summary_regexp_ignore = 12;
 }

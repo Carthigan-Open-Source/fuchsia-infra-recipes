@@ -70,7 +70,7 @@
       "-json",
       "-nopage",
       "-n",
-      "2",
+      "5",
       "-fields",
       "builder,create_time,created_by,critical,end_time,id,input,number,output,start_time,status,steps.*.name,steps.*.status,update_time",
       "-predicate",

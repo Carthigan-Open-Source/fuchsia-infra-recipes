@@ -71,7 +71,10 @@ def RunSteps(api, props):
         assert console, "no console with name %r" % props.console_name
 
         with api.step.nest("check console health"):
-            closure_reason = _get_tree_closure_reason(api, console, props.rules)
+            summary_regexp_ignore = [re.compile(r) for r in props.summary_regexp_ignore]
+            closure_reason = _get_tree_closure_reason(
+                api, console, props.rules, summary_regexp_ignore
+            )
 
         if not closure_reason:
             # Builders are green enough, so no need to close the tree.
@@ -157,13 +160,16 @@ def _build_link(build):
     return "https://ci.chromium.org/b/%d" % build.id
 
 
-def _get_tree_closure_reason(api, console, rules):
+def _get_tree_closure_reason(api, console, rules, summary_regexp_ignore):
     """Determines if and why the tree should be closed.
 
     Args:
         console (str): The Milo console to check the builders of.
         rules (seq of Rule proto): The conditions under which the tree should
             be closed.
+        summary_regexp_ignore (seq of re.Pattern): Any build whose summary matches
+            one of these regexes will not be considered for the purpose of
+            closing the tree.
 
     Returns:
         A TreeClosureReason if the tree should be closed, otherwise None.
@@ -178,9 +184,13 @@ def _get_tree_closure_reason(api, console, rules):
     # need to check the most recent build of each builder for each concurrent
     # failure rule.
     if consecutive_failures_rules:
-        count_to_fetch = max(r.consecutive_failures for r in consecutive_failures_rules)
+        count_to_check = max(r.consecutive_failures for r in consecutive_failures_rules)
     else:
-        count_to_fetch = 1
+        count_to_check = 1
+
+    # Fetch more builds than we actually need in case some match one of
+    # `summary_regexp_ignore`.
+    count_to_fetch = max(5, count_to_check * 2)
 
     # TODO(olivernewman): Combine the search requests into a single batch RPC
     # request rather than doing them serially. This will likely be
@@ -192,8 +202,22 @@ def _get_tree_closure_reason(api, console, rules):
         if all(build.status == common_pb2.SUCCESS for build in builds):
             continue
 
+        # The buildbucket API is supposed to return builds newest-first, but
+        # we'll sort again here just to be safe.
+        builds.sort(key=lambda b: b.start_time.seconds, reverse=True)
+
+        builds = [
+            b
+            for b in builds
+            if not any(r.search(b.summary_markdown) for r in summary_regexp_ignore)
+        ][:count_to_check]
+        if not builds:
+            # Either builder has no history, or all of its recent builds match
+            # one of summary_regexp_ignore.
+            continue
+
         builder_name = builder.name.split("/")[-1]
-        latest_build = max(builds, key=lambda b: b.start_time.seconds)
+        latest_build = builds[0]
 
         # Likewise, if a builder's most recent build passed, then there's no
         # need to close the tree for this builder.
@@ -201,7 +225,6 @@ def _get_tree_closure_reason(api, console, rules):
             continue
 
         builder_name = builder.name.split("/")[-1]
-        latest_build = max(builds, key=lambda b: b.start_time.seconds)
         failing_builders[builder_name] = latest_build
 
         for rule in consecutive_failures_rules:
@@ -335,6 +358,7 @@ def GenTests(api):
         should_check_console=True,
         should_close_tree=False,
         rules=None,
+        summary_regexp_ignore=(),
         tree_status="open",
         tree_status_age=DEFAULT_GRACE_PERIOD + datetime.timedelta(minutes=1),
     ):
@@ -351,6 +375,7 @@ def GenTests(api):
             should_close_tree (bool): Whether the recipe is expected to close
                 the tree. Ignored if should_check_console is False.
             rules (seq of Rule): Passed as a recipe property.
+            summary_regexp_ignore (seq of str): Passed as a recipe property.
             tree_status (str): Mock current status for the tree.
             tree_status_age (str): Mocked duration since the last tree status
                 update.
@@ -375,6 +400,7 @@ def GenTests(api):
             + api.properties(
                 console_name=console_name,
                 rules=rules,
+                summary_regexp_ignore=list(summary_regexp_ignore),
                 tree_status_host="example.com",
                 tree_status_password="pa$$word",
                 monorail_cipd_package="fuchsia/infra/monorail/${platform}",
@@ -445,7 +471,7 @@ def GenTests(api):
 
         return res
 
-    def _build(build_status, steps=None):
+    def _build(build_status, steps=None, summary_markdown=""):
         """Returns a Build proto for mocking buildbucket.search requests.
 
         Args:
@@ -454,9 +480,11 @@ def GenTests(api):
             steps (dict): A mapping from step names (with nestings indicated
                 by | pipes) to status strings, also corresponding to
                 common_pb2.Status values.
+            summary_markdown (str): The summary to set for the build.
         """
         steps = steps or {}
         b = api.buildbucket.ci_build_message(status=build_status)
+        b.summary_markdown = summary_markdown
         for step_name, status in steps.items():
             step = b.steps.add()
             step.name = step_name
@@ -501,6 +529,26 @@ def GenTests(api):
         ),
         rules=[dict(consecutive_failures=2, failed_step_regexp="foo")],
         should_close_tree=True,
+    )
+
+    yield test(
+        name="summary_regexp_ignore",
+        builder_history=collections.OrderedDict(
+            [
+                (
+                    "core.x64-asan",
+                    [
+                        failure(
+                            summary_markdown="step failed: checkout.jiri update",
+                            steps={"foo": "FAILURE"},
+                        ),
+                    ],
+                ),
+            ],
+        ),
+        rules=[dict(consecutive_failures=1)],
+        summary_regexp_ignore=["checkout"],
+        should_close_tree=False,
     )
 
     # Even if a builder has failed more than `consecutive_failures` times in a
