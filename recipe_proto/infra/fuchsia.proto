@@ -255,6 +255,9 @@ message Fuchsia {
 
     // Max attempts to run each individual test. A value of 0 will default to 1.
     int32 max_attempts_per_test = 26;
+
+    // Whether to enable task-level retries for test failures.
+    bool retry_task_on_test_failure = 27;
   }
 
   // Describes how to test Fuchsia in external infrastructures.
