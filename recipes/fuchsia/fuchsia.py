@@ -107,7 +107,7 @@ PROPERTIES = {
     "no_retry_test_failure": Property(
         kind=bool,
         help="If true, don't retry shards on test failures except for tefmocheck failures.",
-        default=False,
+        default=True,
     ),
 }
 

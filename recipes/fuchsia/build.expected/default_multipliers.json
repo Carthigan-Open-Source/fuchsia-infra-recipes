@@ -3135,7 +3135,7 @@
       "-max-shards-per-env",
       "8",
       "-modifiers",
-      "[{\"affected\": true, \"max_attempts\": 1, \"name\": \"test1\", \"os\": \"\", \"total_runs\": -1}, {\"affected\": false, \"max_attempts\": 1, \"name\": \"*\", \"os\": \"\", \"total_runs\": -1}, {\"affected\": true, \"max_attempts\": 1, \"name\": \"test2\", \"os\": \"\", \"total_runs\": -1}]"
+      "[{\"affected\": true, \"max_attempts\": 2, \"name\": \"test1\", \"os\": \"\", \"total_runs\": -1}, {\"affected\": false, \"max_attempts\": 2, \"name\": \"*\", \"os\": \"\", \"total_runs\": -1}, {\"affected\": true, \"max_attempts\": 2, \"name\": \"test2\", \"os\": \"\", \"total_runs\": -1}]"
     ],
     "name": "create test shards",
     "~followup_annotations": [

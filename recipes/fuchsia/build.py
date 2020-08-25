@@ -85,7 +85,7 @@ PROPERTIES = {
     "no_retry_test_failure": Property(
         kind=bool,
         help="If true, don't retry shards on test failures except for tefmocheck failures.",
-        default=False,
+        default=True,
     ),
 }
 
@@ -250,7 +250,9 @@ def run_build_steps(
         max_attempts_per_test = 1
         if no_retry_test_failure:
             # TODO(ihuh): Use DEFAULT_MAX_ATTEMPTS from swarming_retry module.
-            max_attempts_per_test = 2
+            # Use the number of task-level attempts if set. Otherwise, use
+            # DEFAULT_MAX_ATTEMPTS.
+            max_attempts_per_test = spec.test.max_attempts or 2
         # Add modifiers to specify that these tests are affected.
         if use_affected_tests and affected_tests:
             modifiers.extend(

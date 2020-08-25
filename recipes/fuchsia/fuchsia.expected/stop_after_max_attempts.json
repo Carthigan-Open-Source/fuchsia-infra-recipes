@@ -1113,7 +1113,7 @@
     "name": "launch/collect.2",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_SUMMARY_TEXT@Shard2 failed, Shard1 failed after max attempts@@@"
+      "@@@STEP_SUMMARY_TEXT@Shard2 failed, 2 failed after max attempts@@@"
     ]
   },
   {
