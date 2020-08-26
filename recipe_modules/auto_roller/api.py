@@ -6,8 +6,6 @@ import attr
 
 from recipe_engine import recipe_api
 
-from RECIPE_MODULES.fuchsia.utils import context
-
 UPSTREAM_REF = "master"
 
 PROJECT_LOG_FORMAT = """\
@@ -304,11 +302,11 @@ class AutoRollerApi(recipe_api.RecipeApi):
         # errors, so we disable key checking.
         return self.m.git.push(push_ref, options=["nokeycheck"], timeout=3 * 60)
 
-    @context(infra_steps=True)
     def _is_cq_complete(self, iteration, change, dry_run):
-        details = self.m.gerrit.change_details(
-            "check if done (%d)" % iteration, change.full_id
-        ).json.output
+        with self.m.context(infra_steps=True):
+            details = self.m.gerrit.change_details(
+                "check if done (%d)" % iteration, change.full_id
+            ).json.output
 
         # If the CQ label is un-set, then that means either:
         # * CQ failed (production mode), or

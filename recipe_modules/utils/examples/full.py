@@ -4,18 +4,16 @@
 
 from datetime import timedelta
 
-from RECIPE_MODULES.fuchsia.utils import context, memoize, nice_duration, pluralize
+from RECIPE_MODULES.fuchsia.utils import memoize, nice_duration, pluralize
 
 DEPS = [
     "fuchsia/status_check",
     "fuchsia/utils",
-    "recipe_engine/context",
     "recipe_engine/python",
     "recipe_engine/step",
 ]
 
 
-@context(infra_steps=True)  # For code coverage.
 def test_retry(api):
     max_attempts = 2
 

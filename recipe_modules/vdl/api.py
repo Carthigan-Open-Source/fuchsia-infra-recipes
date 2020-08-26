@@ -4,8 +4,6 @@
 
 from recipe_engine import recipe_api
 
-from RECIPE_MODULES.fuchsia.utils import context
-
 VDL_CIPD_PREFIX = "fuchsia/vdl/${platform}"
 DEFAULT_VDL_VERSION_TAG = "latest"
 # Fuchsia provides back-tagging for certain packages when they are rolled
@@ -38,27 +36,27 @@ class VDLApi(recipe_api.RecipeApi):
         self._aemu_dir = None
         self._device_proto_path = None
 
-    @context(infra_steps=True)
     def _ensure_vdl(self):
         """Fetches and installs VDL from CIPD."""
         with self.m.step.nest("ensure vdl"):
-            ensure_file = self.m.cipd.EnsureFile()
-            ensure_file.add_package(VDL_CIPD_PREFIX, self._vdl_version_tag)
-            cache_path = self.m.buildbucket.builder_cache_path.join("vdl")
-            self.m.cipd.ensure(root=cache_path, ensure_file=ensure_file)
-            self._vdl_path = cache_path.join("device_launcher")
+            with self.m.context(infra_steps=True):
+                ensure_file = self.m.cipd.EnsureFile()
+                ensure_file.add_package(VDL_CIPD_PREFIX, self._vdl_version_tag)
+                cache_path = self.m.buildbucket.builder_cache_path.join("vdl")
+                self.m.cipd.ensure(root=cache_path, ensure_file=ensure_file)
+                self._vdl_path = cache_path.join("device_launcher")
 
-    @context(infra_steps=True)
     def _ensure_aemu(self):
         """Fetches and installs AEMU from CIPD."""
         with self.m.step.nest("ensure aemu"):
-            ensure_file = self.m.cipd.EnsureFile()
-            ensure_file.add_package(
-                "fuchsia/third_party/aemu/${platform}", self._aemu_version_tag
-            )
-            cache_path = self.m.buildbucket.builder_cache_path.join("aemu")
-            self.m.cipd.ensure(root=cache_path, ensure_file=ensure_file)
-            self._aemu_dir = cache_path
+            with self.m.context(infra_steps=True):
+                ensure_file = self.m.cipd.EnsureFile()
+                ensure_file.add_package(
+                    "fuchsia/third_party/aemu/${platform}", self._aemu_version_tag
+                )
+                cache_path = self.m.buildbucket.builder_cache_path.join("aemu")
+                self.m.cipd.ensure(root=cache_path, ensure_file=ensure_file)
+                self._aemu_dir = cache_path
 
     def create_device_proto(
         self,

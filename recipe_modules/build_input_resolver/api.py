@@ -7,8 +7,6 @@ from urlparse import urlparse
 from recipe_engine import recipe_api
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 
-from RECIPE_MODULES.fuchsia.utils import context
-
 _DEFAULT_REF = "refs/heads/master"
 
 
@@ -50,7 +48,6 @@ class BuildInputResolverApi(recipe_api.RecipeApi):
         super(BuildInputResolverApi, self).__init__(*args, **kwargs)
         self._resolved_commit = None
 
-    @context(infra_steps=True)
     def resolve(self, default_project_url=None):
         """Resolves the current Buildbucket input commit by modifying it in-place.
 
@@ -59,9 +56,10 @@ class BuildInputResolverApi(recipe_api.RecipeApi):
             output BuildInput when the original build input is empty. Must
             but a valid URL matching: $scheme://$netloc/$path
         """
-        if not self._resolved_commit:
-            self._resolved_commit = self._resolve_once(default_project_url)
-            self._bb_input.gitiles_commit.CopyFrom(self._resolved_commit)
+        with self.m.context(infra_steps=True):
+            if not self._resolved_commit:
+                self._resolved_commit = self._resolve_once(default_project_url)
+                self._bb_input.gitiles_commit.CopyFrom(self._resolved_commit)
 
     @property
     def _bb_input(self):

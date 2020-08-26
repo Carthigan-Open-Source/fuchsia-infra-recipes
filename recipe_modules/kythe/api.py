@@ -4,8 +4,6 @@
 
 from recipe_engine import recipe_api
 
-from RECIPE_MODULES.fuchsia.utils import context
-
 
 class KytheApi(recipe_api.RecipeApi):
     """Module for polling parsing commit-queue.cfg."""
@@ -15,7 +13,6 @@ class KytheApi(recipe_api.RecipeApi):
         self.kythe_dir = None
         self.kythe_libs_dir = None
 
-    @context(infra_steps=True)
     def _ensure(self):
         if self.kythe_dir and self.kythe_libs_dir:
             return
@@ -24,15 +21,17 @@ class KytheApi(recipe_api.RecipeApi):
         start_dir = self.m.path["start_dir"]
         kythe_dir = start_dir.join("kythe")
         kythe_libs_dir = start_dir.join("kythe-libs")
+        # Can't use parens around with statement arguments.
         with self.m.step.nest("ensure kythe"):
-            pkgs = self.m.cipd.EnsureFile()
-            pkgs.add_package("fuchsia/third_party/kythe", "latest", "kythe")
-            pkgs.add_package(
-                "fuchsia/third_party/kythe-libs/linux-amd64", "latest", "kythe-libs"
-            )
-            self.m.cipd.ensure(start_dir, pkgs)
-            self.kythe_dir = kythe_dir
-            self.kythe_libs_dir = kythe_libs_dir
+            with self.m.context(infra_steps=True):
+                pkgs = self.m.cipd.EnsureFile()
+                pkgs.add_package("fuchsia/third_party/kythe", "latest", "kythe")
+                pkgs.add_package(
+                    "fuchsia/third_party/kythe-libs/linux-amd64", "latest", "kythe-libs"
+                )
+                self.m.cipd.ensure(start_dir, pkgs)
+                self.kythe_dir = kythe_dir
+                self.kythe_libs_dir = kythe_libs_dir
 
     def _merge_kzips(self, name, kzips, output_path):
         cmd = [
