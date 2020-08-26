@@ -8,7 +8,11 @@ from RECIPE_MODULES.fuchsia.utils import context
 
 VDL_CIPD_PREFIX = "fuchsia/vdl/${platform}"
 DEFAULT_VDL_VERSION_TAG = "latest"
-DEFAULT_AEMU_VERSION_TAG = "git_revision:1e1851f8e59d8722f219bcc115d7d26288b246a9"
+# Fuchsia provides back-tagging for certain packages when they are rolled
+# into the Fuchsia tree. This `integration` ref will always point at what
+# is currently used by Fuchsia @ HEAD. It would be better to export this
+# in the SDK so it is coupled to the SDK version but that is not done.
+DEFAULT_AEMU_VERSION_TAG = "integration"
 
 
 _DEVICE_SPEC_TEMPLATE = """
