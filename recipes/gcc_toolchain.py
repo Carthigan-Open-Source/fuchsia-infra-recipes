@@ -500,8 +500,8 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
             jobs=[
                 "gcc_toolchain.%s" % bot
                 for bot in [
-                    "bringup.arm64-gcc-aemu_kvm",
                     "bringup.arm64-gcc-qemu_kvm",
+                    "bringup.x64-gcc-aemu_kvm",
                     "bringup.x64-gcc-qemu_kvm",
                     "zbi_tests-arm64-gcc",
                     "zbi_tests-x64-gcc",
