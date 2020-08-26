@@ -135,7 +135,7 @@ class MacOSSDKApi(recipe_api.RecipeApi):
           cache_dir (str): The directory to install XCode into.
         """
         xcode_dir = cache_dir.join(xcode_version)
-        sdk_path = [
+        sdk_path_part = [
             "Contents",
             "Developer",
             "Platforms",
@@ -143,9 +143,11 @@ class MacOSSDKApi(recipe_api.RecipeApi):
             "Developer",
             "SDKs",
         ]
-        self._ensure_xcode(kind, xcode_version, xcode_dir)
-        self.m.file.symlink(
-            "install %s" % sdk_version,
-            xcode_dir.join("XCode.app", *sdk_path).join("MacOSX.sdk"),
-            cache_dir.join("XCode.app", *sdk_path).join(sdk_version),
-        )
+        sdk_path = cache_dir.join("XCode.app", *sdk_path_part).join(sdk_version)
+        if not self.m.path.exists(sdk_path):
+            self._ensure_xcode(kind, xcode_version, xcode_dir)
+            self.m.file.symlink(
+                "install %s" % sdk_version,
+                xcode_dir.join("XCode.app", *sdk_path_part).join("MacOSX.sdk"),
+                sdk_path,
+            )
