@@ -130,7 +130,11 @@ class ReasonConsecutiveFailures(TreeClosureReason):
             "Failed builds:",
             "",
         ]
-        lines.extend(["- %s" % _build_link(b) for b in self._failed_builds])
+        for build in self._failed_builds:
+            lines.append("- %s" % _build_link(build))
+            if build.summary_markdown:
+                lines.extend(_formatted_summary_lines(build))
+
         return "\n".join(lines)
 
 
@@ -153,11 +157,20 @@ class ReasonConcurrentFailures(TreeClosureReason):
         ]
         for builder, latest_build in self._failed_builds_by_builder.items():
             lines.append("- %s: %s" % (builder, _build_link(latest_build)))
+            if latest_build.summary_markdown:
+                lines.extend(_formatted_summary_lines(latest_build))
         return "\n".join(lines)
 
 
 def _build_link(build):
     return "https://ci.chromium.org/b/%d" % build.id
+
+
+def _formatted_summary_lines(build):
+    lines = [""]
+    lines.extend("  > " + line for line in build.summary_markdown.split("\n"))
+    lines.append("")
+    return lines
 
 
 def _get_tree_closure_reason(api, console, rules, summary_regexp_ignore):
@@ -497,9 +510,9 @@ def GenTests(api):
         """Returns a Build proto with a successful status."""
         return _build("SUCCESS", **kwargs)
 
-    def failure(**kwargs):
+    def failure(summary_markdown="5 tests failed", **kwargs):
         """Returns a Build proto with a failure status."""
-        return _build("FAILURE", **kwargs)
+        return _build("FAILURE", summary_markdown=summary_markdown, **kwargs)
 
     # As long as the most recent build for each builder is green, we shouldn't
     # close the tree.
