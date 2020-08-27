@@ -167,14 +167,14 @@ class GitApi(recipe_api.RecipeApi):
                     )
             return sha
 
-    def checkout_commit(self, commit, **kwargs):
+    def checkout_commit(self, commit, path, **kwargs):
         """Checks out a gitiles commit.
 
         Args (see `checkout()` for others):   commit
         (common_pb2.GitilesCommit): the commit to check out
         """
         url = "https://%s/%s" % (commit.host, commit.project)
-        return self.checkout(url, ref=commit.id, **kwargs)
+        return self.checkout(url, path=path, ref=commit.id, **kwargs)
 
     def checkout_cl(self, cl, path, rebase_merges=False, **kwargs):
         """Checks out a CL and rebases it on top of master.
@@ -190,6 +190,26 @@ class GitApi(recipe_api.RecipeApi):
         with self.m.context(cwd=path):
             self.rebase(master_ref, rebase_merges=rebase_merges)
         return checkout_result
+
+    def checkout_from_build_input(self, path, rebase_merges=False, **kwargs):
+        """Use the Buildbucket input to checkout the triggering revision.
+
+        Checks out the triggering CL in CQ, or the triggering commit in CI.
+        """
+        build_input = self.m.buildbucket.build.input
+        if build_input.gerrit_changes:
+            return self.checkout_cl(
+                build_input.gerrit_changes[0],
+                path=path,
+                rebase_merges=rebase_merges,
+                **kwargs
+            )
+        elif build_input.gitiles_commit.project:
+            return self.checkout_commit(build_input.gitiles_commit, path=path, **kwargs)
+        else:  # pragma: no cover
+            raise self.m.step.InfraFailure(
+                "gitiles_commit or gerrit_changes must be populated"
+            )
 
     def commit(
         self,

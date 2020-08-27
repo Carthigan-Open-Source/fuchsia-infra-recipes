@@ -6,6 +6,7 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
     "fuchsia/git",
+    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -53,13 +54,9 @@ def RunSteps(
         checkout_file=checkout_file,
         cache=cache,
     )
-    bb_input = api.buildbucket.build.input
-    if bb_input.gerrit_changes:
-        api.git.checkout_cl(
-            bb_input.gerrit_changes[0], rebase_merges=True, **checkout_kwargs
-        )
-    elif bb_input.gitiles_commit.host:
-        api.git.checkout_commit(bb_input.gitiles_commit, **checkout_kwargs)
+    build_input = api.buildbucket.build.input
+    if build_input.gerrit_changes or build_input.gitiles_commit.project:
+        api.git.checkout_from_build_input(rebase_merges=True, **checkout_kwargs)
     else:
         api.git.checkout(URL, ref=revision, **checkout_kwargs)
 
@@ -155,33 +152,36 @@ def RunSteps(
 
 
 def GenTests(api):
-    api.step_data("git describe", retcode=1)
-    yield api.test("basic")
-    yield api.test("basic_ci") + api.buildbucket.ci_build(git_repo=URL)
-    yield api.test("basic_cq") + api.buildbucket.try_build(git_repo=URL)
-    yield api.test("basic_path") + api.properties(path="foo")
-    yield api.test("basic_ref") + api.properties(revision="refs/foo/bar")
-    yield api.test("basic_branch") + api.properties(revision="refs/heads/testing")
-    yield api.test("basic_hash") + api.properties(
+    yield api.status_check.test("basic")
+    yield api.status_check.test("basic_ci") + api.buildbucket.ci_build(git_repo=URL)
+    yield api.status_check.test("basic_cq") + api.buildbucket.try_build(git_repo=URL)
+    yield api.status_check.test("basic_path") + api.properties(path="foo")
+    yield api.status_check.test("basic_ref") + api.properties(revision="refs/foo/bar")
+    yield api.status_check.test("basic_branch") + api.properties(
+        revision="refs/heads/testing"
+    )
+    yield api.status_check.test("basic_hash") + api.properties(
         revision="abcdef0123456789abcdef0123456789abcdef01"
     )
-    yield api.test("basic_file") + api.properties(checkout_file="README.md")
-    yield api.test("basic_cache") + api.properties(cache=True)
-    yield api.test("basic_ref_cache") + api.properties(
+    yield api.status_check.test("basic_file") + api.properties(
+        checkout_file="README.md"
+    )
+    yield api.status_check.test("basic_cache") + api.properties(cache=True)
+    yield api.status_check.test("basic_ref_cache") + api.properties(
         revision="refs/foo/bar", cache=True
     )
-    yield api.test("basic_branch_cache") + api.properties(
+    yield api.status_check.test("basic_branch_cache") + api.properties(
         revision="refs/heads/testing", cache=True
     )
-    yield api.test("basic_hash_cache") + api.properties(
+    yield api.status_check.test("basic_hash_cache") + api.properties(
         revision="abcdef0123456789abcdef0123456789abcdef01", cache=True
     )
-    yield api.test("snap") + api.properties(
+    yield api.status_check.test("snap") + api.properties(
         snap_ref="5n4p", branch="snap_branch",
     )
-    yield api.test("snap_path") + api.properties(
+    yield api.status_check.test("snap_path") + api.properties(
         snap_ref="5n4p", branch="snap_branch", snap_path="snap_workdir",
     )
-    yield api.test("snap_to_same_ref") + api.properties(
+    yield api.status_check.test("snap_to_same_ref") + api.properties(
         snap_ref="deadbeef", branch="snap_branch",
     )

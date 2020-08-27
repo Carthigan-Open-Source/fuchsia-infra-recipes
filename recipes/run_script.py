@@ -14,6 +14,7 @@ DEPS = [
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/step",
+    "recipe_engine/url",
 ]
 
 PROPERTIES = {
@@ -28,17 +29,10 @@ def RunSteps(api, script, upload_to_cipd):
     bb_input = api.buildbucket.build.input
 
     with api.step.nest("checkout"), api.context(infra_steps=True):
-        if bb_input.gerrit_changes:
-            cl = bb_input.gerrit_changes[0]
-            checkout_dir = api.path["start_dir"].join(cl.project)
-            api.git.checkout_cl(cl, path=checkout_dir)
-        elif bb_input.gitiles_commit.project:
-            checkout_dir = api.path["start_dir"].join(bb_input.gitiles_commit.project)
-            api.git.checkout_commit(bb_input.gitiles_commit, path=checkout_dir)
-        else:
-            raise api.step.InfraFailure(
-                "gitiles_commit or gerrit_changes must be populated"
-            )
+        checkout_dir = api.path["start_dir"].join(
+            "run-script-%s" % api.url.quote(script.replace(".", "-"))
+        )
+        api.git.checkout_from_build_input(path=checkout_dir)
 
     with api.context(cwd=checkout_dir):
         script_cmd = [script]

@@ -115,13 +115,7 @@ def RunSteps(api, repository, revision, platform):
 
     src_dir = api.path["start_dir"].join("bloaty_src")
     with api.step.nest("checkout"), api.context(infra_steps=True):
-        build_input = api.buildbucket.build.input
-        if build_input.gerrit_changes:
-            revision = api.git.checkout_cl(
-                build_input.gerrit_changes[0], path=src_dir, rebase_merges=True
-            )
-        else:
-            revision = api.git.checkout_commit(build_input.gitiles_commit, path=src_dir)
+        revision = api.git.checkout_from_build_input(src_dir, rebase_merges=True)
 
     build_dir = api.path["start_dir"].join("bloaty_build")
     api.file.ensure_directory("ensure build dir", build_dir)

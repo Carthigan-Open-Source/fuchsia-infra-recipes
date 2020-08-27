@@ -279,7 +279,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/foo"
+      "[START_DIR]/run-script-run-tests-sh"
     ],
     "infra_step": true,
     "name": "checkout.makedirs",
@@ -290,13 +290,11 @@
   {
     "cmd": [
       "git",
-      "config",
-      "--remove-section",
-      "remote.origin"
+      "init"
     ],
-    "cwd": "[START_DIR]/foo",
+    "cwd": "[START_DIR]/run-script-run-tests-sh",
     "infra_step": true,
-    "name": "checkout.git config",
+    "name": "checkout.git init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -309,7 +307,7 @@
       "origin",
       "https://fuchsia.googlesource.com/foo"
     ],
-    "cwd": "[START_DIR]/foo",
+    "cwd": "[START_DIR]/run-script-run-tests-sh",
     "infra_step": true,
     "name": "checkout.git remote",
     "~followup_annotations": [
@@ -335,7 +333,7 @@
       "0777",
       "[CACHE]/git/fuchsia.googlesource.com-foo"
     ],
-    "cwd": "[START_DIR]/foo",
+    "cwd": "[START_DIR]/run-script-run-tests-sh",
     "infra_step": true,
     "name": "checkout.cache.makedirs",
     "~followup_annotations": [
@@ -410,9 +408,9 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/foo/.git/objects/info"
+      "[START_DIR]/run-script-run-tests-sh/.git/objects/info"
     ],
-    "cwd": "[START_DIR]/foo",
+    "cwd": "[START_DIR]/run-script-run-tests-sh",
     "infra_step": true,
     "name": "checkout.cache.makedirs object/info",
     "~followup_annotations": [
@@ -428,9 +426,9 @@
       "/path/to/tmp/json",
       "copy",
       "[CACHE]/git/fuchsia.googlesource.com-foo/objects\n",
-      "[START_DIR]/foo/.git/objects/info/alternates"
+      "[START_DIR]/run-script-run-tests-sh/.git/objects/info/alternates"
     ],
-    "cwd": "[START_DIR]/foo",
+    "cwd": "[START_DIR]/run-script-run-tests-sh",
     "infra_step": true,
     "name": "checkout.cache.alternates",
     "~followup_annotations": [
@@ -447,7 +445,7 @@
       "origin",
       "refs/changes/56/123456/7"
     ],
-    "cwd": "[START_DIR]/foo",
+    "cwd": "[START_DIR]/run-script-run-tests-sh",
     "infra_step": true,
     "name": "checkout.git fetch",
     "~followup_annotations": [
@@ -461,7 +459,7 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[START_DIR]/foo",
+    "cwd": "[START_DIR]/run-script-run-tests-sh",
     "infra_step": true,
     "name": "checkout.git checkout",
     "~followup_annotations": [
@@ -474,7 +472,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/foo",
+    "cwd": "[START_DIR]/run-script-run-tests-sh",
     "infra_step": true,
     "name": "checkout.git rev-parse",
     "~followup_annotations": [
@@ -489,7 +487,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[START_DIR]/foo",
+    "cwd": "[START_DIR]/run-script-run-tests-sh",
     "infra_step": true,
     "name": "checkout.git clean",
     "~followup_annotations": [
@@ -509,7 +507,7 @@
       "submodule",
       "sync"
     ],
-    "cwd": "[START_DIR]/foo",
+    "cwd": "[START_DIR]/run-script-run-tests-sh",
     "infra_step": true,
     "name": "checkout.submodule.git submodule sync",
     "~followup_annotations": [
@@ -523,7 +521,7 @@
       "update",
       "--init"
     ],
-    "cwd": "[START_DIR]/foo",
+    "cwd": "[START_DIR]/run-script-run-tests-sh",
     "infra_step": true,
     "name": "checkout.submodule.git submodule update",
     "~followup_annotations": [
@@ -536,7 +534,7 @@
       "rebase",
       "deadbeef"
     ],
-    "cwd": "[START_DIR]/foo",
+    "cwd": "[START_DIR]/run-script-run-tests-sh",
     "infra_step": true,
     "name": "checkout.git rebase",
     "~followup_annotations": [
@@ -547,7 +545,7 @@
     "cmd": [
       "run-tests.sh"
     ],
-    "cwd": "[START_DIR]/foo",
+    "cwd": "[START_DIR]/run-script-run-tests-sh",
     "name": "run run-tests.sh"
   },
   {
