@@ -152,28 +152,22 @@ class ReleaseApi(recipe_api.RecipeApi):
     def get_next_candidate_version(self, ref, repo_path, add_track=False):
         """Get next candidate version for a ref.
 
-        The next candidate version is the maximum release version reachable on ref
-        with its candidate version incremented by 1. Note that a candidate cannot
-        be created on a revision without at least one existing release version in
-        the ref's history.
+        The next candidate version is ref's release version with its candidate
+        version incremented by 1.
 
         Args:
           ref (str): Target git ref.
-          repo_path (Path): Local git repository to query release versions.
+          repo_path (Path): Local git repository to resolve release version.
           add_track (bool): Whether to start a new track.
 
         Returns:
           ReleaseVersion: Next candidate version.
 
         Raises:
-          StepFailure: No release versions found in ref's history.
+          StepFailure: input ref is not a git tag, or it is a tag but not a
+            valid release version.
         """
-        release_versions = self.get_release_versions(ref=ref, repo_path=repo_path)
-        # There must be existing release versions in ref's history.
-        if not release_versions:
-            raise self.m.step.StepFailure("No release versions found")
-        # Take the latest release version and increment its candidate version.
-        release_version = max(release_versions)
+        release_version = self.ref_to_release_version(ref=ref, repo_path=repo_path)
         if add_track:
             next_candidate = int(str(release_version.candidate) + "001")
         else:

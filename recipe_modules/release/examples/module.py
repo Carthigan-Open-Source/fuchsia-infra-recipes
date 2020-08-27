@@ -46,6 +46,12 @@ def GenTests(api):
             "git describe", api.raw_io.stream_output("releases/0.20191019.1.1")
         )
         + api.step_data(
+            "git describe (2)", api.raw_io.stream_output("releases/0.20191019.1.1")
+        )
+        + api.step_data(
+            "git describe (3)", api.raw_io.stream_output("releases/0.20191019.1.1")
+        )
+        + api.step_data(
             "get release versions on foo.git --no-pager",
             api.raw_io.stream_output("\n".join(test_tags)),
         )
@@ -53,26 +59,7 @@ def GenTests(api):
             "get release versions on foo (2).git --no-pager",
             api.raw_io.stream_output("\n".join(test_tags)),
         )
-        + api.step_data(
-            "get release versions on foo (3).git --no-pager",
-            api.raw_io.stream_output("\n".join(test_tags)),
-        )
-        + api.step_data(
-            "get release versions on foo (4).git --no-pager",
-            api.raw_io.stream_output("\n".join(test_tags)),
-        )
         + api.status_check.status("success")
-    )
-    yield (
-        api.test("no_release_versions")
-        + api.properties(date="20191019", ref="foo")
-        + api.step_data(
-            "git describe", api.raw_io.stream_output("releases/0.20191019.1.1")
-        )
-        + api.step_data(
-            "get release versions on foo.git --no-pager", api.raw_io.stream_output("")
-        )
-        + api.status_check.status("failure")
     )
     yield (
         api.test("not_a_release_version")
