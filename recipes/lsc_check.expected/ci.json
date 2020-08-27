@@ -1,0 +1,21 @@
+[
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "import sys; sys.exit(1)"
+    ],
+    "name": "not a CQ build",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@LSC checks are only available in CQ@@@",
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "failure": {
+      "failure": {},
+      "humanReason": "Step('not a CQ build') (retcode: 1)"
+    },
+    "name": "$result"
+  }
+]

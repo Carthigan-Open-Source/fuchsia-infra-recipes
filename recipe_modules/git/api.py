@@ -569,3 +569,25 @@ class GitApi(recipe_api.RecipeApi):
         ).stdout.strip()
         # Parse out the commit SHA1.
         return tag_output.split()[0] if tag_output else tag_output
+
+    def read_commit_footer(self, commit_msg, footer, sep=": "):
+        """Given a commit message, parse a footer value from it.
+
+        Args:
+            commit_msg (str): The commit message to parse.
+            footer (str): The name of the footer to parse, e.g. "Change-Id".
+            sep (str or seq(str)): The separator between footer name and footer value.
+                If multiple separators are allowed (e.g. "=" and ": "), they
+                can be passed as a list.
+
+        Returns (str): The footer value if the footer was found in the commit
+        message, otherwise None.
+        """
+        if isinstance(sep, str):
+            sep = [sep]
+        possible_prefixes = [footer + s for s in sep]
+        for line in reversed(commit_msg.splitlines()):
+            for prefix in possible_prefixes:
+                if line.startswith(prefix):
+                    return line[len(prefix) :].strip()
+        return None

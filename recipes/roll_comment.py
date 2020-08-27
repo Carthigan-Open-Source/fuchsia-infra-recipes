@@ -9,6 +9,7 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
     "fuchsia/gerrit",
+    "fuchsia/git",
     "fuchsia/gitiles",
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
@@ -40,14 +41,6 @@ CHANGE_ID_FOOTER = "Change-Id"
 COPYBARA_PIPER_REV_FOOTER = "PiperOrigin-RevId"
 
 
-def read_footer(commit_msg, footer_name):
-    footer_line_prefix = "%s: " % footer_name
-    for line in reversed(commit_msg.splitlines()):
-        if line.startswith(footer_line_prefix):
-            return line[len(footer_line_prefix) :].strip()
-    return None
-
-
 def gitiles_to_gerrit_host(gitiles_url):
     gitiles_host_parts = urlparse(gitiles_url).netloc.split(".")
     gerrit_hostname = ".".join(
@@ -68,12 +61,12 @@ def RunSteps(api, max_attempts):
     )
     commit_msg = dest_log[0]["message"]
 
-    source_repo = read_footer(commit_msg, ROLLED_REPO_FOOTER)
+    source_repo = api.git.read_commit_footer(commit_msg, ROLLED_REPO_FOOTER)
     if not source_repo:
         api.step('no "%s" footer in commit message' % ROLLED_REPO_FOOTER, None)
         return
 
-    commit_range = read_footer(commit_msg, ROLLED_COMMITS_FOOTER)
+    commit_range = api.git.read_commit_footer(commit_msg, ROLLED_COMMITS_FOOTER)
     assert commit_range, 'found "%s" footer but no "%s" footer' % (
         ROLLED_REPO_FOOTER,
         ROLLED_COMMITS_FOOTER,
@@ -91,8 +84,8 @@ def RunSteps(api, max_attempts):
             revision = rolled_commit["id"]
             commit_msg = rolled_commit["message"]
 
-            change_id = read_footer(commit_msg, CHANGE_ID_FOOTER)
-            reviewed_on = read_footer(commit_msg, REVIEWED_ON_FOOTER)
+            change_id = api.git.read_commit_footer(commit_msg, CHANGE_ID_FOOTER)
+            reviewed_on = api.git.read_commit_footer(commit_msg, REVIEWED_ON_FOOTER)
 
             # TODO(47289): If we make the error output of the gerrit CLI more
             # structured and informative, we can remove this footer-checking logic.
@@ -106,7 +99,7 @@ def RunSteps(api, max_attempts):
                 # cherry-picking and are less reliable than a change number at uniquely
                 # identifying a CL.
                 skip_reason = "no %s" % CHANGE_ID_FOOTER
-            elif read_footer(commit_msg, COPYBARA_PIPER_REV_FOOTER):
+            elif api.git.read_commit_footer(commit_msg, COPYBARA_PIPER_REV_FOOTER):
                 # Skip any commits made by Copybara that bypassed Gerrit.
                 skip_reason = "copybara bypassed gerrit"
             elif reviewed_on:

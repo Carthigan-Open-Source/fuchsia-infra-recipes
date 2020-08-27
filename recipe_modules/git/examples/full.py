@@ -139,6 +139,9 @@ def RunSteps(
         # Atomically push multiple refs.
         api.git.push(["HEAD:refs/heads/master", "refs/tags/foo"], atomic=True)
 
+    assert api.git.read_commit_footer("Foo\n\nBar: Iabc", "Bar") == "Iabc"
+    assert api.git.read_commit_footer("Foo\n\nBar: 123", "No-Such-Footer") is None
+
     if snap_ref:
         # Snap branch to snap ref.
         api.git.snap_branch(
