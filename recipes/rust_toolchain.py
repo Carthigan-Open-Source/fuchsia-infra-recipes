@@ -50,33 +50,6 @@ PROPERTIES = {
     ),
 }
 
-ARCHES = ["aarch64", "x86_64"]
-
-
-def make_runtimes_spec():
-    runtimes = []
-    for arch in ARCHES:
-        for dynlink_flags in [[], ["-Cprefer-dynamic"]]:
-            runtime = []
-            if dynlink_flags:
-                for lib in ["libstd", "libtest"]:
-                    runtime.append(
-                        {
-                            # The runtimes module will expand this wildcard
-                            # (it must match exactly one file.)
-                            "dist": "rustlib/%s-fuchsia/lib/%s-*.so" % (arch, lib),
-                            "name": lib,
-                        }
-                    )
-            runtimes.append(
-                {
-                    "target": ["%s-unknown-fuchsia" % arch, "%s-fuchsia" % arch],
-                    "rustflags": dynlink_flags,
-                    "runtime": runtime,
-                }
-            )
-    return runtimes
-
 
 def RunSteps(api, repository, branch, revision, package):
     use_goma = (
@@ -172,11 +145,11 @@ def RunSteps(api, repository, branch, revision, package):
             "generate config.toml",
             api.resource("generate_config.py"),
             args=[
+                "config_toml",
                 "--targets",
                 ",".join(targets),
                 "--clang-prefix",
                 cipd_dir,
-                "config_toml",
                 "--prefix",
                 pkg_dir,
                 "--host-sysroot",
@@ -191,11 +164,11 @@ def RunSteps(api, repository, branch, revision, package):
             "generate environment",
             api.resource("generate_config.py"),
             args=[
+                "environment",
                 "--targets",
                 ",".join(targets),
                 "--clang-prefix",
                 cipd_dir,
-                "environment",
                 "--sdk-dir",
                 sdk_dir,
                 "--revision",
@@ -225,9 +198,15 @@ def RunSteps(api, repository, branch, revision, package):
                 args=["install", "--config", config_file],
             )
 
+    runtime_result = api.python(
+        "generate runtime spec",
+        api.resource("generate_config.py"),
+        args=["runtime"],
+        stdout=api.json.output(),
+    )
     api.toolchain.strip_runtimes(
-        name="Generate runtime.json",
-        spec=make_runtimes_spec(),
+        name="generate runtime.json",
+        spec=runtime_result.stdout,
         path=pkg_dir.join("lib"),
         build_id_subpath="debug/.build-id",
         readelf=cipd_dir.join("bin", "llvm-readelf"),
@@ -275,6 +254,7 @@ def GenTests(api):
                     + api.platform.arch(arch)
                     + api.properties(package=package)
                     + api.gitiles.refs("refs", ("refs/heads/master", revision))
+                    + api.step_data("generate runtime spec", stdout=api.json.output([]))
                 )
                 yield (
                     api.test("%s_%s_%s_new" % (package, arch, platform))
@@ -282,6 +262,7 @@ def GenTests(api):
                     + api.platform.arch(arch)
                     + api.properties(package=package)
                     + api.gitiles.refs("refs", ("refs/heads/master", revision))
+                    + api.step_data("generate runtime spec", stdout=api.json.output([]))
                     + api.step_data(
                         "cipd.cipd search fuchsia/third_party/%s/${platform} " % package
                         + "git_revision:"

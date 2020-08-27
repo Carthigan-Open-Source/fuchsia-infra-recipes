@@ -400,11 +400,11 @@
       "python",
       "-u",
       "RECIPE[fuchsia::rust_toolchain].resources/generate_config.py",
+      "config_toml",
       "--targets",
       "x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,wasm32-unknown-unknown",
       "--clang-prefix",
       "[START_DIR]/cipd",
-      "config_toml",
       "--prefix",
       "[START_DIR]/staging/rust",
       "--host-sysroot",
@@ -417,11 +417,11 @@
       "python",
       "-u",
       "RECIPE[fuchsia::rust_toolchain].resources/generate_config.py",
+      "environment",
       "--targets",
       "x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,wasm32-unknown-unknown",
       "--clang-prefix",
       "[START_DIR]/cipd",
-      "environment",
       "--sdk-dir",
       "[START_DIR]/cipd/sdk",
       "--revision",
@@ -460,6 +460,19 @@
   },
   {
     "cmd": [
+      "python",
+      "-u",
+      "RECIPE[fuchsia::rust_toolchain].resources/generate_config.py",
+      "runtime"
+    ],
+    "name": "generate runtime spec",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@[]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
       "vpython",
       "-u",
       "RECIPE_MODULE[fuchsia::toolchain]/resources/runtimes.py",
@@ -472,8 +485,8 @@
       "--objcopy",
       "[START_DIR]/cipd/bin/llvm-objcopy"
     ],
-    "name": "Generate runtime.json",
-    "stdin": "[{\"runtime\": [], \"rustflags\": [], \"target\": [\"aarch64-unknown-fuchsia\", \"aarch64-fuchsia\"]}, {\"runtime\": [{\"dist\": \"rustlib/aarch64-fuchsia/lib/libstd-*.so\", \"name\": \"libstd\"}, {\"dist\": \"rustlib/aarch64-fuchsia/lib/libtest-*.so\", \"name\": \"libtest\"}], \"rustflags\": [\"-Cprefer-dynamic\"], \"target\": [\"aarch64-unknown-fuchsia\", \"aarch64-fuchsia\"]}, {\"runtime\": [], \"rustflags\": [], \"target\": [\"x86_64-unknown-fuchsia\", \"x86_64-fuchsia\"]}, {\"runtime\": [{\"dist\": \"rustlib/x86_64-fuchsia/lib/libstd-*.so\", \"name\": \"libstd\"}, {\"dist\": \"rustlib/x86_64-fuchsia/lib/libtest-*.so\", \"name\": \"libtest\"}], \"rustflags\": [\"-Cprefer-dynamic\"], \"target\": [\"x86_64-unknown-fuchsia\", \"x86_64-fuchsia\"]}]",
+    "name": "generate runtime.json",
+    "stdin": "[]",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output[runtime.json] (read error)@JSON file was missing or unreadable:@@@",
       "@@@STEP_LOG_LINE@json.output[runtime.json] (read error)@  [START_DIR]/staging/rust/lib/runtime.json@@@",

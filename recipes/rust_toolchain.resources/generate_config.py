@@ -6,6 +6,7 @@
 from collections import OrderedDict
 from os import path
 import argparse
+import json
 import platform
 import sys
 
@@ -17,6 +18,7 @@ FUCHSIA_TRIPLE_TO_ARCH = {
     "aarch64-fuchsia": "arm64",
 }
 FUCHSIA_TRIPLES = FUCHSIA_TRIPLE_TO_ARCH.keys()
+FUCHSIA_RUNTIME_ARCHES = ["aarch64", "x86_64"]
 
 BUILD_CONFIG = """
 [llvm]
@@ -192,6 +194,31 @@ def generate_env(args):
             print("%s=%s" % (key, val))
 
 
+def generate_runtimes_spec(args):
+    runtimes = []
+    for arch in FUCHSIA_RUNTIME_ARCHES:
+        for dynlink_flags in [[], ["-Cprefer-dynamic"]]:
+            runtime = []
+            if dynlink_flags:
+                for lib in ["libstd", "libtest"]:
+                    runtime.append(
+                        {
+                            # The runtimes module will expand this wildcard
+                            # (it must match exactly one file.)
+                            "dist": "rustlib/%s-fuchsia/lib/%s-*.so" % (arch, lib),
+                            "name": lib,
+                        }
+                    )
+            runtimes.append(
+                {
+                    "target": ["%s-unknown-fuchsia" % arch, "%s-fuchsia" % arch],
+                    "rustflags": dynlink_flags,
+                    "runtime": runtime,
+                }
+            )
+    print(json.dumps(runtimes))
+
+
 def main():
     is_mac = platform.system() == "Darwin"
     default_targets = [
@@ -203,14 +230,21 @@ def main():
         default_targets.append("x86_64-apple-darwin")
 
     parser = argparse.ArgumentParser()
-    parser.add_argument(
-        "--targets",
-        default=",".join(default_targets),
-        help="comma-separated list of targets to build for, in addition to Fuchsia",
-    )
-    parser.add_argument("--clang-prefix", help="path to clang toolchain", required=True)
     subparsers = parser.add_subparsers()
     parser_config = subparsers.add_parser("config_toml")
+    parser_env = subparsers.add_parser("environment")
+    parser_runtime = subparsers.add_parser("runtime")
+
+    for subcommand in [parser_config, parser_env]:
+        subcommand.add_argument(
+            "--targets",
+            default=",".join(default_targets),
+            help="comma-separated list of targets to build for, in addition to Fuchsia",
+        )
+        subcommand.add_argument(
+            "--clang-prefix", help="path to clang toolchain", required=True
+        )
+
     parser_config.add_argument("--prefix", help="installation prefix", required=True)
     parser_config.add_argument(
         "--host-sysroot", help="path to host sysroot", required=True
@@ -233,7 +267,6 @@ def main():
     parser_config.set_defaults(func=generate_config_toml)
     parser_config.set_defaults(is_mac=is_mac)
 
-    parser_env = subparsers.add_parser("environment")
     parser_env.add_argument("--sdk-dir", help="path to Fuchsia SDK", required=True)
     parser_env.add_argument("--linux-amd64-sysroot", help="path to Linux amd64 sysroot")
     parser_env.add_argument("--linux-arm64-sysroot", help="path to Linux arm64 sysroot")
@@ -248,6 +281,8 @@ def main():
         help="format output for evaluating in a terminal",
     )
     parser_env.set_defaults(func=generate_env)
+
+    parser_runtime.set_defaults(func=generate_runtimes_spec)
 
     args = parser.parse_args()
     args.func(args)
