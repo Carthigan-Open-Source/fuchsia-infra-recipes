@@ -4,6 +4,8 @@
 
 import attr
 
+from PB.recipe_engine import result
+from PB.go.chromium.org.luci.buildbucket.proto import common
 from recipe_engine import recipe_api
 
 UPSTREAM_REF = "master"
@@ -107,15 +109,28 @@ class GerritChange(object):
     def raise_if_failed(self):
         """Raise an informative StepFailure if CQ failed."""
         if not self.success:
-            # TODO(olivernewman): Display the gerrit link in the build
-            # summary_markdown once luci_runner is deployed and Milo is able to
-            # display summary_markdown for passed builds.
             msg = "Failed to roll changes: {reason}.\n\n[{link_name}]({url})".format(
                 reason=FAILURE_REASONS[self.cq_result],
                 link_name=GERRIT_LINK_NAME,
                 url=self.url,
             )
             raise recipe_api.StepFailure(msg)
+
+    def raw_result(self):
+        """Return a RawResult object containing a Gerrit link.
+
+        This is meant to be returned from RunSteps. If done so, it results in
+        the Gerrit link being included in the run summary at the top of the
+        build page in MILO and in the "Summary" column of the builder page.
+        """
+
+        # Possibly redundant, but doesn't hurt anything.
+        self.raise_if_failed()
+
+        return result.RawResult(
+            summary_markdown="[gerrit link]({})".format(self.url),
+            status=common.SUCCESS,
+        )
 
 
 class AutoRollerApi(recipe_api.RecipeApi):

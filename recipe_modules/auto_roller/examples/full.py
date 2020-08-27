@@ -52,8 +52,9 @@ def RunSteps(api, project, remote, commit_untracked_files, dry_run, force_submit
         force_submit=force_submit,
         dry_run=dry_run,
     )
-    if change:
-        assert change.public_url  # For code coverage.
+    if change:  # For code coverage.
+        assert change.public_url
+        change.raw_result()
 
     # Update project manifest
     api.auto_roller.update_manifest_project(

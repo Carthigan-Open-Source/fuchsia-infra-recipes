@@ -351,7 +351,9 @@ def RunSteps(
             raise_on_failure=False,
         )
 
-        change.raise_if_failed()
+        if change:
+            change.raise_if_failed()
+            return change.raw_result()
 
 
 def GenTests(api):

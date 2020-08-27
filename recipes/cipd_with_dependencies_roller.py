@@ -261,12 +261,14 @@ def RunSteps(
         # Land the changes.
         project_dir = api.path["start_dir"].join(*project.split("/"))
         with api.context(cwd=project_dir):
-            api.auto_roller.attempt_roll(
+            change = api.auto_roller.attempt_roll(
                 gerrit_project=project,
                 repo_dir=project_dir,
                 commit_message=message,
                 dry_run=dry_run,
             )
+            if change:
+                return change.raw_result()
 
 
 def GenTests(api):

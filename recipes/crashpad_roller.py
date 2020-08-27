@@ -174,9 +174,11 @@ def RunSteps(api, manifest, remote, project, revision, import_in, lockfiles):
         builder=api.buildbucket.builder_name,
         build_id=api.buildbucket_util.id,
     )
-    api.auto_roller.attempt_roll(
+    change = api.auto_roller.attempt_roll(
         gerrit_project=project, repo_dir=manifest_repo, commit_message=commit_message,
     )
+    if change:
+        return change.raw_result()
 
 
 def GenTests(api):

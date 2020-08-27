@@ -42,13 +42,16 @@ def RunSteps(api, remote, commit_untracked_files, script, dry_run):
         api.step("run %s" % script, [script])
 
     # Land the changes made by the script
-    api.auto_roller.attempt_roll(
+    change = api.auto_roller.attempt_roll(
         gerrit_project=project,
         repo_dir=repo_dir,
         commit_message='Updating with "%s"' % script,
         commit_untracked=commit_untracked_files,
         dry_run=dry_run,
     )
+
+    if change:
+        return change.raw_result()
 
 
 def GenTests(api):

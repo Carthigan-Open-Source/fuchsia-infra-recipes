@@ -160,11 +160,14 @@ def RunSteps(api, manifest, remote, packages, run_gndoc, do_zircon):
         with api.step.nest("gndoc"):
             gen_gndoc(api, packages, platform, do_zircon)
 
-    api.auto_roller.attempt_roll(
+    change = api.auto_roller.attempt_roll(
         gerrit_project="fuchsia",
         repo_dir=checkout.root_dir,
         commit_message=COMMIT_MESSAGE,
     )
+
+    if change:
+        return change.raw_result()
 
 
 def GenTests(api):

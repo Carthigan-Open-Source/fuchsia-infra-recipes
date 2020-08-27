@@ -369,6 +369,9 @@ def RunSteps(
             gcs_paths=debug_symbol_gcs_paths,
         )
 
+    if change:
+        return change.raw_result()
+
 
 def GenTests(api):
     """Tests for cipd with dependents roller."""
