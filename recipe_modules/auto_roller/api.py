@@ -128,7 +128,9 @@ class GerritChange(object):
         self.raise_if_failed()
 
         return result.RawResult(
-            summary_markdown="[gerrit link]({})".format(self.url),
+            summary_markdown="Roll succeeded. [{}]({})".format(
+                GERRIT_LINK_NAME, self.url
+            ),
             status=common.SUCCESS,
         )
 
