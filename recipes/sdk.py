@@ -58,8 +58,7 @@ fail here.
 
 from PB.go.chromium.org.luci.common.proto.gerrit import gerrit as gerrit_pb2
 
-from recipe_engine.config import List, Single
-from recipe_engine.recipe_api import Property
+from PB.infra.sdk import Sdk
 
 DEPS = [
     "fuchsia/build",
@@ -98,87 +97,7 @@ ISOLATED_OUTPUT_KEY = "isolated_output_hash"
 
 TARGETS = ["arm64", "x64"]
 
-PROPERTIES = {
-    "manifest": Property(kind=str, help="Jiri manifest to use"),
-    "remote": Property(kind=str, help="Remote manifest repository"),
-    "gcs_bucket": Property(kind=str, help="GCS bucket for uploading the sdk."),
-    "sdk_name": Property(
-        kind=str, help="The name of the sdk to build.", default="core",
-    ),
-    "cipd_root": Property(
-        kind=str, help="The CIPD package root for upload.", default="fuchsia"
-    ),
-    "companion_images": Property(
-        kind=List(dict),
-        help="""
-              The Fuchsia images built with a version of the SDK.
-                name: Name of the image when referred to in the SDK.
-                builder: Name of the builder generating the image.
-                bucket: GCS bucket to install images.
-            """,
-        default=(),
-    ),
-    "is_release_version": Property(
-        kind=bool,
-        help="Overwrite SDK version to match the incoming release version.",
-        default=False,
-    ),
-    "ref_settings": Property(
-        kind=List(dict),
-        help="""
-              Branch and ref settings for the SDK.
-                branch: Update refs and stamps if input is release version reachable on this branch.
-                update_ref: Update this ref in CIPD, and stamp in GCS.
-            """,
-        default=(),
-    ),
-    "subbuild_collect_timeout_secs": Property(
-        kind=Single((int, float)),
-        help="Timeout for collecting subbuilds.",
-        default=3600,
-    ),
-    "external_gerrit_host": Property(
-        kind=str, help="Gerrit hostname to test the SDK against.", default=""
-    ),
-    "external_gerrit_project": Property(
-        kind=str, help="Gerrit project to test the SDK against.", default=""
-    ),
-    "external_bucket_filepath": Property(
-        kind=str, help="Filepath to override the SDK bucket.", default=""
-    ),
-    "external_version_filepath": Property(
-        kind=str, help="Filepath to override the SDK version.", default=""
-    ),
-    "external_version_list_filepath": Property(
-        kind=str, help="Filepath to override the SDK version list.", default=""
-    ),
-    "external_version_list_contents": Property(
-        kind=str, help="Contents of the SDK version list.", default=""
-    ),
-    "external_timeout_secs": Property(
-        kind=Single((int, float)),
-        help="How long to wait for external tests to complete.",
-        default=3600,
-    ),
-    "external_tryjobs": Property(
-        kind=List(basestring),
-        help="Builder names of tryjobs to collect after CQ+1.",
-        default=(),
-    ),
-    "external_tryjobs_gerrit_host": Property(
-        kind=str,
-        help="""
-             Alternate Gerrit hostname for searching tryjobs, as they may be
-             registered under a different host. Defaults to external_gerrit_host.
-            """,
-        default="",
-    ),
-    "external_tryjobs_wait_secs": Property(
-        kind=Single((int, float)),
-        help="How long to wait for tryjobs to initialize after applying CQ label.",
-        default=60,
-    ),
-}
+PROPERTIES = Sdk
 
 
 def fetch_sdk_artifacts(api, checkout_root, builds):
@@ -213,9 +132,9 @@ def relocate_artifacts(api, builds, companion_images, sdk_id):
     with api.step.nest("relocate sdk image(s)"):
         for build in builds:
             image_name, image_bucket = next(
-                (image["name"], image["bucket"])
+                (image.name, image.bucket)
                 for image in companion_images
-                if image["builder"] == build.builder.builder
+                if image.builder == build.builder.builder
             )
             with api.step.nest(image_name):
                 build_gcs_bucket = build.output.properties["gcs_bucket"].strip('"')
@@ -246,64 +165,32 @@ def resolve_ref_to_update(api, ref_settings, remote, integration_repo, release_v
     """
     for settings in ref_settings:
         branch_head = api.git.get_remote_branch_head(
-            api.sso.sso_to_https(remote), settings["branch"]
+            api.sso.sso_to_https(remote), settings.branch
         )
         if release_version in api.release.get_release_versions(
             ref=branch_head, repo_path=integration_repo
         ):
-            return settings["update_ref"]
+            return settings.update_ref
 
 
-def run_external_tests(
-    api,
-    presentation,
-    gerrit_host,
-    gerrit_project,
-    bucket_filepath,
-    version_filepath,
-    version_list_filepath,
-    version_list_contents,
-    timeout_secs,
-    sdk_id,
-    bucket,
-    tryjobs=None,
-    tryjobs_gerrit_host=None,
-    tryjobs_wait_secs=60,
-):
+def run_external_tests(api, presentation, sdk_id, bucket, external_testing):
     """Dry-run SDK in an external Gerrit-based CQ.
 
     The external repository must support SDK version and bucket overrides via
     `version_filepath` and `bucket_filepath` files.
-
-    Args:
-      api (RecipeApi): Recipe API to use.
-      sdk_id (str): SDK version to tests.
-      gerrit_host (str): External gerrit hostname.
-      gerrit_project (str): External gerrit project.
-      bucket_filepath (str): Bucket filepath relative to root of the external
-        repository.
-      version_filepath (str): Version filepath relative to root of the external
-        repository.
-      version_list_filepath (str): Version list filepath relative to root of the
-        external repository.
-      version_list_contents (str): File contents of the version list.
-      timeout_secs (int): How long to wait for external tests to complete.
-      tryjobs (seq(str)): A sequence of tryjob builder names to collect. If not
-        specified, CQ+1 result is used.
-      tryjobs_gerrit_host (str): Gerrit hostname which tryjobs are registered
-        under. If not specified, gerrit_host is used.
-      tryjobs_wait_secs (int): How long to wait for tryjobs to start after CQ
-        label is applied in seconds.
     """
-    api.cl_util.gerrit_host = gerrit_host
-    api.cl_util.gerrit_project = gerrit_project
+    api.cl_util.gerrit_host = external_testing.gerrit_host
+    api.cl_util.gerrit_project = external_testing.gerrit_project
     change_info = api.cl_util.create_cl(
         "create CL",
         subject="[test] Dryrun SDK version %s" % sdk_id,
         file_edits=[
-            (bucket_filepath, bucket),
-            (version_filepath, sdk_id),
-            (version_list_filepath, version_list_contents),
+            (external_testing.bucket_filepath, bucket),
+            (external_testing.version_filepath, sdk_id),
+            (
+                external_testing.version_list_filepath,
+                external_testing.version_list_contents,
+            ),
         ],
     )
     with api.step.defer_results():
@@ -312,53 +199,24 @@ def run_external_tests(
             change_num=change_info.number,
             dry_run=True,
             # If we're collecting tryjobs, don't wait on CQ to complete.
-            wait=not bool(tryjobs),
-            timeout_secs=timeout_secs,
+            wait=not bool(external_testing.tryjobs),
+            timeout_secs=external_testing.timeout_secs,
         )
-        if tryjobs:
+        if external_testing.tryjobs:
             # Give tryjobs time to start after applying CQ label.
-            api.time.sleep(tryjobs_wait_secs)
+            api.time.sleep(external_testing.tryjobs_wait_secs)
             api.cl_util.collect_tryjobs(
                 "collect tryjobs",
                 change_num=change_info.number,
                 patchset_num=change_info.revisions[change_info.current_revision].number,
-                builders=tryjobs,
-                gerrit_host=tryjobs_gerrit_host,
-                timeout_secs=timeout_secs,
+                builders=external_testing.tryjobs,
+                gerrit_host=external_testing.tryjobs_gerrit_host,
+                timeout_secs=external_testing.timeout_secs,
             )
         api.cl_util.abandon_cl("abandon CL", change_num=change_info.number)
 
 
-def RunSteps(
-    api,
-    manifest,
-    remote,
-    gcs_bucket,
-    sdk_name,
-    cipd_root,
-    is_release_version,
-    companion_images,
-    ref_settings,
-    subbuild_collect_timeout_secs,
-    external_gerrit_host,
-    external_gerrit_project,
-    external_bucket_filepath,
-    external_version_filepath,
-    external_version_list_filepath,
-    external_version_list_contents,
-    external_timeout_secs,
-    external_tryjobs,
-    external_tryjobs_gerrit_host,
-    external_tryjobs_wait_secs,
-):
-    # Properties are hacked to allow either int/float to account for JSON int
-    # limitations. Cast from int/float properties to -> int to ensure that
-    # floats are not passed to functions which expect ints.
-    # TODO(atyfto): Convert properties to proto.
-    subbuild_collect_timeout_secs = int(subbuild_collect_timeout_secs)
-    external_timeout_secs = int(external_timeout_secs)
-    external_tryjobs_wait_secs = int(external_tryjobs_wait_secs)
-
+def RunSteps(api, props):
     api.build_input_resolver.resolve(
         default_project_url="https://fuchsia.googlesource.com/fuchsia"
     )
@@ -367,13 +225,13 @@ def RunSteps(
     sdk_id = api.buildbucket_util.id
     checkout_root = api.path["start_dir"].join("fuchsia")
     checkout = api.checkout.fuchsia_with_options(
-        path=checkout_root, build=build, manifest=manifest, remote=remote
+        path=checkout_root, build=build, manifest=props.manifest, remote=props.remote,
     )
 
     integration_repo = checkout_root.join("integration")
     # Resolve the incoming release version and update refs.
     update_refs = []
-    if is_release_version:
+    if props.is_release_version:
         release_version = api.release.ref_to_release_version(
             ref=revision, repo_path=integration_repo
         )
@@ -381,8 +239,8 @@ def RunSteps(
         sdk_id = str(release_version).replace("releases/", "")
         update_ref = resolve_ref_to_update(
             api=api,
-            ref_settings=ref_settings,
-            remote=remote,
+            ref_settings=props.ref_settings,
+            remote=props.remote,
             integration_repo=integration_repo,
             release_version=release_version,
         )
@@ -390,10 +248,10 @@ def RunSteps(
             update_refs.append(update_ref)
 
     image_builds = {}
-    if companion_images:
+    if props.companion_images:
         with api.step.nest("launch image subbuilds") as presentation:
             image_builds = api.subbuild.launch(
-                builder_names=[i["builder"] for i in companion_images],
+                builder_names=[i.builder for i in props.companion_images],
                 presentation=presentation,
                 extra_properties={"sdk_id": sdk_id},
                 # TODO(olivernewman): Swarming currently breaks if many builds
@@ -567,7 +425,7 @@ def RunSteps(
         relocate_artifacts(
             api,
             [b.build_proto for b in image_builds.itervalues()],
-            companion_images,
+            props.companion_images,
             sdk_id,
         )
 
@@ -575,19 +433,19 @@ def RunSteps(
     gcs_archive_path = "development/%s/sdk/%s-amd64/%s.tar.gz" % (
         sdk_id,
         api.platform.name,
-        sdk_name,
+        props.sdk_name,
     )
-    cipd_pkg_name = "%s/sdk/%s/${platform}" % (cipd_root, sdk_name)
+    cipd_pkg_name = "%s/sdk/%s/${platform}" % (props.cipd_root, props.sdk_name)
     extra_cipd_tags = {
         "jiri_snapshot": sdk_id,
         "version": sdk_id,
     }
     upload_core(
         api,
-        sdk_name=sdk_name,
-        gcs_archive_bucket=gcs_bucket,
+        sdk_name=props.sdk_name,
+        gcs_archive_bucket=props.gcs_bucket,
         gcs_archive_path=gcs_archive_path,
-        cipd_pkg_name=cipd_pkg_name if is_release_version else None,
+        cipd_pkg_name=cipd_pkg_name if props.is_release_version else None,
         archive_path=full_archive_path,
         extra_cipd_tags=extra_cipd_tags,
         update_refs=update_refs,
@@ -601,7 +459,7 @@ def RunSteps(
         # Upload SDK dir to CIPD and tarball to GCS.
         gcs_path = "development/%s/sdk/%s-amd64/gn.tar.gz" % (sdk_id, api.platform.name)
         api.gsutil.upload(
-            bucket=gcs_bucket,
+            bucket=props.gcs_bucket,
             src=gn_sdk_archive,
             dst=gcs_path,
             name="upload gn fuchsia-sdk %s" % sdk_id,
@@ -610,9 +468,9 @@ def RunSteps(
         )
 
         # Upload GN SDK CIPD.
-        if is_release_version:
+        if props.is_release_version:
             api.upload.cipd_package(
-                "%s/sdk/gn/${platform}" % cipd_root,
+                "%s/sdk/gn/${platform}" % props.cipd_root,
                 gn_sdk_dir,
                 [api.upload.DirectoryPath(gn_sdk_dir)],
                 {"git_revision": revision},
@@ -621,23 +479,14 @@ def RunSteps(
                 extra_tags=extra_cipd_tags,
             )
 
-    if external_gerrit_host:
+    if props.external_testing.gerrit_host:
         with api.step.nest("run external tests") as presentation:
             run_external_tests(
                 api,
                 presentation=presentation,
-                gerrit_host=external_gerrit_host,
-                gerrit_project=external_gerrit_project,
-                version_filepath=external_version_filepath,
-                version_list_filepath=external_version_list_filepath,
-                version_list_contents=external_version_list_contents,
-                timeout_secs=external_timeout_secs,
                 sdk_id=sdk_id,
-                bucket_filepath=external_bucket_filepath,
-                bucket=gcs_bucket,
-                tryjobs=external_tryjobs,
-                tryjobs_gerrit_host=external_tryjobs_gerrit_host,
-                tryjobs_wait_secs=external_tryjobs_wait_secs,
+                bucket=props.gcs_bucket,
+                external_testing=props.external_testing,
             )
 
 
@@ -723,10 +572,17 @@ def GenTests(api):
 
     revision = api.jiri.example_revision
 
-    topaz_properties = api.properties(
+    default_properties = api.properties(
+        gcs_bucket="fuchsia",
+        sdk_name="core",
+        cipd_root="fuchsia",
+        is_release_version=False,
+        subbuild_collect_timeout_secs=3600,
+    )
+
+    topaz_properties = default_properties + api.properties(
         project="integration",
         manifest="fuchsia/topaz/topaz",
-        gcs_bucket="fuchsia",
         remote="https://fuchsia.googlesource.com/integration",
     )
 
@@ -928,15 +784,17 @@ def GenTests(api):
         )
         + api.properties(
             ref_settings=ref_settings,
-            external_gerrit_host="chromium-review.googlesource.com",
-            external_gerrit_project="chromium/src",
-            external_bucket_filepath="build/fuchsia/sdk-bucket.txt",
-            external_version_filepath="build/fuchsia/sdk.version",
-            external_version_list_filepath="build/fuchsia/sdk.list",
-            external_version_list_contents="sdk.version",
-            external_timeout_secs=7200,
-            external_tryjobs=["chromium/try/fuchsia_x64"],
-            external_tryjobs_wait_secs=180,
+            external_testing=Sdk.ExternalTesting(
+                gerrit_host="chromium-review.googlesource.com",
+                gerrit_project="chromium/src",
+                bucket_filepath="build/fuchsia/sdk-bucket.txt",
+                version_filepath="build/fuchsia/sdk.version",
+                version_list_filepath="build/fuchsia/sdk.list",
+                version_list_contents="sdk.version",
+                timeout_secs=7200,
+                tryjobs=["chromium/try/fuchsia_x64"],
+                tryjobs_wait_secs=180,
+            ),
         )
     )
     yield (
