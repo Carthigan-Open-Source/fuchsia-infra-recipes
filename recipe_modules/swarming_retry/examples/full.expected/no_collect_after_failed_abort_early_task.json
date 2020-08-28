@@ -521,7 +521,15 @@
     "cmd": [],
     "name": "flakes",
     "~followup_annotations": [
-      "@@@STEP_SUMMARY_TEXT@0 flaked@@@"
+      "@@@STEP_SUMMARY_TEXT@1 flaked@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "flakes.pass",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@attempt 0 (pass)@https://testhost/task?id=100@@@"
     ]
   },
   {

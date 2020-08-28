@@ -167,7 +167,7 @@ class FuchsiaTestResults(object):
                     step.presentation.status = self._api.step.FAILURE
 
         show_tests(self.failed_tests, "failed")
-        show_tests(self.flaked_tests, "flaked")
+        show_tests(self.flaked_tests, "failed")
 
         # There's recipe overhead that makes step creation slow, which we mitigate
         # by cramming all the passed tests into a single step. We also skip
@@ -419,20 +419,23 @@ class Task(swarming_retry_api.TriggeredTask):
             else:
                 # "BOT_DIED" -> "bot died"
                 attempt.failure_reason = result.state.name.lower().replace("_", " ")
-        elif failed_tests:
-            attempt.failure_reason = "%s failed" % pluralize("test", failed_tests)
-            # Only retry if all the failures are testing_failure_mode checks.
-            # Sometimes, a problem can occur in the system that causes all tests
-            # to fail after that point, in which case we should also retry.
-            # The number of failed tests to check for in this case should match
-            # that of the mass_test_failure_check here:
-            # https://fuchsia.googlesource.com/fuchsia/+/e2f3065a52c5bd69090d0c2dcd8cbc76a75d601c/tools/testing/tefmocheck/cmd/main.go#125
-            should_retry = (
-                all(t.get("is_testing_failure_mode") for t in failed_tests)
-                or len(failed_tests) > 5
-            )
-            if self._no_retry_test_failure and not should_retry:
-                self.max_attempts = 1
+        else:
+            if flaked_tests:
+                attempt.has_flakes = True
+            if failed_tests:
+                attempt.failure_reason = "%s failed" % pluralize("test", failed_tests)
+                # Only retry if all the failures are testing_failure_mode checks.
+                # Sometimes, a problem can occur in the system that causes all tests
+                # to fail after that point, in which case we should also retry.
+                # The number of failed tests to check for in this case should match
+                # that of the mass_test_failure_check here:
+                # https://fuchsia.googlesource.com/fuchsia/+/e2f3065a52c5bd69090d0c2dcd8cbc76a75d601c/tools/testing/tefmocheck/cmd/main.go#125
+                should_retry = (
+                    all(t.get("is_testing_failure_mode") for t in failed_tests)
+                    or len(failed_tests) > 5
+                )
+                if self._no_retry_test_failure and not should_retry:
+                    self.max_attempts = 1
         # Log the contents of each output file mentioned in the summary.
         # Note this assumes the outputs are all valid UTF-8 (See fxb/9500).
         for output_name, output_path in test_results.summary.get(
@@ -458,9 +461,15 @@ class Task(swarming_retry_api.TriggeredTask):
         if category == "passes" or category == "incomplete":
             show_failures_in_red = False
 
-        name = "%s (%s)" % (attempt.name, "pass" if attempt.success else "fail")
+        attempt_status = "fail"
+        if attempt.success:
+            if attempt.has_flakes:
+                attempt_status = "flake"
+            else:
+                attempt_status = "pass"
+        name = "%s (%s)" % (attempt.name, attempt_status)
         with self._api.step.nest(name) as presentation:
-            if show_failures_in_red and not attempt.success:
+            if show_failures_in_red and (not attempt.success or attempt.has_flakes):
                 presentation.status = self._api.step.FAILURE
             self._present(
                 presentation,

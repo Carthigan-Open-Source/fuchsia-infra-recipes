@@ -30,6 +30,7 @@ class Attempt(object):
     # indicates that even though at the swarming level the task may have
     # passed something failed inside that larger task.
     failure_reason = attr.ib(type=str, default="")
+    has_flakes = attr.ib(type=bool, default=False)
     task_outputs_link = attr.ib(type=str, default=None)
     logs = attr.ib(type=dict, default=attr.Factory(dict))
 
@@ -102,6 +103,7 @@ class TaskTracker(object):
         self._successes_required = run_count
         self._successes_got = 0
         self._failures_got = 0
+        self._flakes_got = 0
 
     @property
     def name(self):
@@ -224,7 +226,9 @@ class TaskTracker(object):
         return state == self._OVERALL_FAILURE
 
     def has_flakes(self):
-        return self._successes_got > 0 and self._failures_got > 0
+        return self._flakes_got > 0 or (
+            self._successes_got > 0 and self._failures_got > 0
+        )
 
     def process_result(self, attempt, result, traceback_format_exc):
         with self._api.step.nest(result.name):
@@ -241,6 +245,8 @@ class TaskTracker(object):
                 attempt.failure_reason = "exception during result processing"
             if attempt.success:
                 self._successes_got += 1
+                if attempt.has_flakes:
+                    self._flakes_got += 1
             else:
                 self._failures_got += 1
 

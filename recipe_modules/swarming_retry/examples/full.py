@@ -94,6 +94,11 @@ class Task(swarming_retry_api.Task):
         return attempt
 
 
+class FlakeTask(Task):
+    def process_result(self, attempt):
+        attempt.has_flakes = True
+
+
 class InternalFailureTask(Task):
     def process_result(self, attempt):
         attempt.failure_reason = "internal failure"
@@ -185,6 +190,7 @@ def RunSteps(
 
     task_types = {
         "test": Task,
+        "flake_task": FlakeTask,
         "internal_failure": InternalFailureTask,
         "raising": RaisingTask,
         "led": LedTask,
@@ -451,7 +457,7 @@ def GenTests(api):  # pylint: disable=invalid-name
         api.status_check.test(
             "no_collect_after_failed_abort_early_task", status="failure"
         )
-        + api.properties(full=True, abort_early=True)
+        + api.properties(full=True, abort_early=True, task_type="flake_task")
         + test_api.collect_data(
             [
                 test_api.failed_task("abort_early_task", 700),
