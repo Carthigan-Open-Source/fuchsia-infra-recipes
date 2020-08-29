@@ -63,6 +63,24 @@ def RunSteps(api, suggest_fx):
 
 
 def GenTests(api):
+    DIFF = """diff --git a/{0} b/{0}
+index e684c1e..a76a10e 100644
+--- a/{0}
++++ b/{0}
+@@ -1,2 +1,4 @@
++  foo
++  bar
+"""
+    changed_files_data = lambda files: api.step_data(
+        "analyze [START_DIR]/%s.get changed files" % files[0],
+        api.raw_io.stream_output("\n".join(DIFF.format(f) for f in files)),
+    )
+
+    formatted_files_data = lambda files: api.step_data(
+        "analyze [START_DIR]/%s.get formatted files" % files[0],
+        api.raw_io.stream_output("\n".join(DIFF.format(f) for f in files)),
+    )
+
     clang_tidy_errors_json = {
         "Diagnostics": [
             {
@@ -157,10 +175,8 @@ go: extracting golang.org/x/text v0.3.2
         api.test("black")
         + try_build
         + api.properties(**{"analyses": ["Black"]})
-        + api.step_data(
-            "analyze [START_DIR]/path/to/file.py.check file formatting",
-            stdout=api.raw_io.output("path/to/file.py"),
-        )
+        + changed_files_data(["path/to/file.py"])
+        + formatted_files_data(["path/to/file.py"])
     )
 
     yield (
@@ -227,98 +243,78 @@ go: extracting golang.org/x/text v0.3.2
         api.test("clang_format")
         + try_build
         + api.properties(**{"analyses": ["ClangFormat"]})
-        + api.step_data(
-            "analyze [START_DIR]/path/to/file.cpp.check file formatting",
-            stdout=api.raw_io.output("path/to/file.cpp"),
-        )
+        + changed_files_data(["path/to/file.cpp"])
+        + formatted_files_data(["path/to/file.cpp"])
     )
 
     yield (
         api.test("gofmt")
         + try_build
         + api.properties(**{"analyses": ["GoFmt"]})
-        + api.step_data(
-            "analyze [START_DIR]/path/to/file.go.check file formatting",
-            stdout=api.raw_io.output("path/to/file.go"),
-        )
+        + changed_files_data(["path/to/file.go"])
+        + formatted_files_data(["path/to/file.go"])
     )
 
     yield (
         api.test("gn_format")
         + try_build
         + api.properties(**{"analyses": ["GNFormat"]})
-        + api.step_data(
-            "analyze [START_DIR]/path/to/file.gn.check file formatting",
-            stdout=api.raw_io.output("path/to/file.gn"),
-        )
+        + changed_files_data(["path/to/file.gn"])
+        + formatted_files_data(["path/to/file.gn"])
     )
 
     yield (
         api.test("rustfmt")
         + try_build
         + api.properties(**{"analyses": ["RustFmt"]})
-        + api.step_data(
-            "analyze [START_DIR]/path/to/file.rs.check file formatting",
-            stdout=api.raw_io.output("path/to/file.rs"),
-        )
+        + changed_files_data(["path/to/file.rs"])
+        + formatted_files_data(["path/to/file.rs"])
     )
 
     yield (
         api.test("yapf")
         + try_build
         + api.properties(**{"analyses": ["Yapf"]})
-        + api.step_data(
-            "analyze [START_DIR]/path/to/file.py.check file formatting",
-            stdout=api.raw_io.output("path/to/file.py"),
-        )
+        + changed_files_data(["path/to/file.py"])
+        + formatted_files_data(["path/to/file.py"])
     )
 
     yield (
         api.test("yapf-no-fx")
         + try_build
         + api.properties(**{"analyses": ["Yapf"], "suggest_fx": False})
-        + api.step_data(
-            "analyze [START_DIR]/path/to/file.py.check file formatting",
-            stdout=api.raw_io.output("path/to/file.py"),
-        )
+        + changed_files_data(["path/to/file.py"])
+        + formatted_files_data(["path/to/file.py"])
     )
 
     yield (
         api.test("dartfmt")
         + try_build
         + api.properties(**{"analyses": ["DartFmt"]})
-        + api.step_data(
-            "analyze [START_DIR]/path/to/file.dart.check file formatting",
-            stdout=api.raw_io.output("path/to/file.dart"),
-        )
+        + changed_files_data(["path/to/file.dart"])
+        + formatted_files_data(["path/to/file.dart"])
     )
 
     yield (
         api.test("fidl_format")
         + try_build
         + api.properties(**{"analyses": ["FidlFormat"]})
-        + api.step_data(
-            "analyze [START_DIR]/path/to/file.fidl.check file formatting",
-            stdout=api.raw_io.output("path/to/file.fidl"),
-        )
+        + changed_files_data(["path/to/file.fidl"])
+        + formatted_files_data(["path/to/file.fidl"])
     )
 
     yield (
         api.test("cmc")
         + try_build
         + api.properties(**{"analyses": ["CmlFormat"]})
-        + api.step_data(
-            "analyze [START_DIR]/path/to/file.cml.check file formatting",
-            stdout=api.raw_io.output("path/to/file.cml"),
-        )
+        + changed_files_data(["path/to/file.cml"])
+        + formatted_files_data(["path/to/file.cml"])
     )
 
     yield (
         api.test("json5")
         + try_build
         + api.properties(**{"analyses": ["Json5Format"]})
-        + api.step_data(
-            "analyze [START_DIR]/path/to/file.triage.check file formatting",
-            stdout=api.raw_io.output("path/to/file.triage"),
-        )
+        + changed_files_data(["path/to/file.triage"])
+        + formatted_files_data(["path/to/file.triage"])
     )

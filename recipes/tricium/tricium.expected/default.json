@@ -448,6 +448,23 @@
     "name": "analyze BUILD.gn"
   },
   {
+    "cmd": [
+      "git",
+      "diff-tree",
+      "--no-commit-id",
+      "--diff-filter=d",
+      "-U0",
+      "HEAD"
+    ],
+    "cwd": "[START_DIR]/path/to/topaz",
+    "name": "analyze BUILD.gn.get changed files",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@ranges_of_changed_files@{'BUILD.gn': [Range(start=1, end=5)]}@@@",
+      "@@@STEP_LOG_END@ranges_of_changed_files@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "analyze BUILD.gn.gn format",
     "~followup_annotations": [
@@ -1754,13 +1771,18 @@
   {
     "cmd": [
       "git",
-      "diff",
-      "--name-only"
+      "diff-index",
+      "--no-commit-id",
+      "--diff-filter=d",
+      "-U0",
+      "HEAD"
     ],
     "cwd": "[START_DIR]/path/to/topaz",
-    "name": "analyze BUILD.gn.check file formatting",
+    "name": "analyze BUILD.gn.get formatted files",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@ranges_of_formatted_files@{'BUILD.gn': [Range(start=1, end=3)]}@@@",
+      "@@@STEP_LOG_END@ranges_of_formatted_files@@@"
     ]
   },
   {

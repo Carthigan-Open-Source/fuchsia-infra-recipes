@@ -2,9 +2,16 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+from contextlib import contextmanager
+
 from recipe_engine import recipe_api
 
+import collections
 import os
+import re
+import sys
+
+Range = collections.namedtuple("Range", "start end")
 
 FORMATTING_MESSAGE = """File not formatted properly.
 Run the following to format:
@@ -14,6 +21,9 @@ Run the following to format:
 
 class TriciumAnalyzeApi(recipe_api.RecipeApi):
     """API for running analyses on Tricium."""
+
+    _FILENAME_RE = re.compile(r"^\+\+\+\ [^/]+/(.*)")
+    _CHUNK_RE = re.compile(r"^@@ \-(\d+)(,(\d+))? \+(\d+)(,(\d+))?")
 
     def __init__(self, analyses, compdb_filtered_paths, *args, **kwargs):
         super(TriciumAnalyzeApi, self).__init__(*args, **kwargs)
@@ -89,16 +99,57 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                 if analysis.__name__.lstrip("_").lower() in self._enabled:
                     analysis(filename)
 
+    @contextmanager
     def _diff_format(self, category, filename, cmd_format="fx format-code --files=%s"):
-        diff_result = (
-            self.m.git(
-                "diff",
-                "--name-only",
-                name="check file formatting",
-                stdout=self.m.raw_io.output(),
-            )
-            .stdout.strip()
-            .split("\n")
+        # This step get the changed ranges between parent commit and current CL.
+        # The diff_tree will have following format
+        #
+        # diff --git a/filename b/filename
+        # --- a/filename
+        # --- b/filename
+        # @@ PARENT_START_LINE, LINE_COUNT(optional) CL_START_LINE, LINE_COUNT(optional) @@ CONTEXT
+        # CHANGE_DETAILS
+        #
+        diff_tree = self.m.git(
+            "diff-tree",
+            "--no-commit-id",
+            "--diff-filter=d",
+            "-U0",
+            "HEAD",
+            name="get changed files",
+            stdout=self.m.raw_io.output(),
+        ).stdout
+        ranges_tree = self._get_ranges_from_diff(diff_tree, False, True)
+        self.m.step.active_result.presentation.logs["ranges_of_changed_files"] = str(
+            ranges_tree
+        )
+
+        yield ranges_tree.keys()
+        # This step get the changed ranges between current CL and formatted CL.
+        # The diff_tree will have following format
+        #
+        # diff --git a/filename b/filename
+        # --- a/filename
+        # --- b/filename
+        # @@ CL_START_LINE, LINE_COUNT(optional) FORMATTED_CL_START_LINE, LINE_COUNT(optional) @@ CONTEXT
+        # CHANGE_DETAILS
+        #
+        diff_index = self.m.git(
+            "diff-index",
+            "--no-commit-id",
+            "--diff-filter=d",
+            "-U0",
+            "HEAD",
+            name="get formatted files",
+            stdout=self.m.raw_io.output(),
+        ).stdout
+        # range_tree contains ranges of changed lines in current cl compared to its parent commit
+        # range_index contains ranges of changed lines in current cl that changed by formatter
+        # the intersection of 'range_tree' and 'range_index' will reveal the ranges in the cl
+        # affected by formatter.
+        ranges_index = self._get_ranges_from_diff(diff_index, True, False)
+        self.m.step.active_result.presentation.logs["ranges_of_formatted_files"] = str(
+            ranges_index
         )
 
         # Ideally we'd have a generic way to support self.suggest_fx == False in this
@@ -106,8 +157,11 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         # and restructuring the code around this use case would add complexity on net.
         # If we start supporting this for many analyzers we should reconsider, perhaps
         # by having a class per analyzer rather than just a function.
-        for filename in diff_result:
-            if filename:  # ignore whitespace-only lines
+        for filename in ranges_index:
+            intersection = self._intersect_ranges(
+                ranges_tree[filename], ranges_index[filename]
+            )
+            if intersection:  # ignore whitespace-only lines
                 self.m.tricium.add_comment(
                     "Format/%s" % category,
                     "%s%s" % (FORMATTING_MESSAGE, cmd_format % filename),
@@ -116,9 +170,9 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         self.m.git("reset", "--hard", "HEAD", name="reset")
 
     def _Black(self, filename):
-        self.m.step("black", [self.black, filename])
-        self._analyses_run.append("Black")
-        self._diff_format("Black", filename, cmd_format="black %s")
+        with self._diff_format("Black", filename, cmd_format="black %s"):
+            self.m.step("black", [self.black, filename])
+            self._analyses_run.append("Black")
 
     def _FidlFormat(self, filename):
         assert self.checkout
@@ -126,117 +180,116 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         # so they should be skipped.
         if str(filename).endswith(".test.fidl"):
             return
+        with self._diff_format("FidlFormat", filename):
+            with self.m.step.nest("fidl-format"):
+                # Both fidl-lint and fidl-format build the same thing.
+                if (
+                    "FidlLint" not in self._analyses_run
+                    and "FidlFormat" not in self._analyses_run
+                ):
+                    # Build the tool.
+                    self.m.build.ninja(
+                        gn_results=self._gn_results,
+                        zircon_targets=["tools"],
+                        build_canonical_zircon_targets=False,
+                        build_fuchsia=False,
+                    )
 
-        with self.m.step.nest("fidl-format"):
-            # Both fidl-lint and fidl-format build the same thing.
-            if (
-                "FidlLint" not in self._analyses_run
-                and "FidlFormat" not in self._analyses_run
-            ):
-                # Build the tool.
-                self.m.build.ninja(
-                    gn_results=self._gn_results,
-                    zircon_targets=["tools"],
-                    build_canonical_zircon_targets=False,
-                    build_fuchsia=False,
+                self.m.step(
+                    "run", [self._gn_results.tool("fidl-format"), "-i", filename,]
                 )
-
-            self.m.step("run", [self._gn_results.tool("fidl-format"), "-i", filename,])
-        self._analyses_run.append("FidlFormat")
-        self._diff_format("FidlFormat", filename)
+            self._analyses_run.append("FidlFormat")
 
     def _CmlFormat(self, filename):
         assert self.checkout
-        with self.m.step.nest("cmc"):
-            # Build the tool.
-            self.m.build.ninja(
-                gn_results=self._gn_results,
-                targets=["tools/cmc:install"],
-                build_canonical_zircon_targets=False,
-            )
+        with self._diff_format("CmlFormat", filename):
+            with self.m.step.nest("cmc"):
+                # Build the tool.
+                self.m.build.ninja(
+                    gn_results=self._gn_results,
+                    targets=["tools/cmc:install"],
+                    build_canonical_zircon_targets=False,
+                )
 
-            self.m.step(
-                "run",
-                [
-                    self._gn_results.tool("cmc"),
-                    "format",
-                    "--cml",
-                    "--in-place",
-                    filename,
-                ],
-            )
-        self._analyses_run.append("CmlFormat")
-        self._diff_format("CmlFormat", filename)
+                self.m.step(
+                    "run",
+                    [
+                        self._gn_results.tool("cmc"),
+                        "format",
+                        "--cml",
+                        "--in-place",
+                        filename,
+                    ],
+                )
+            self._analyses_run.append("CmlFormat")
 
     def _GoFmt(self, filename):
-        with self.m.step.nest("gofmt"):
-            if not self.gofmt:
-                self.gofmt = self._gn_results.tool("gofmt")
-            self.m.step("run", [self.gofmt, "-w", "-s", filename])
-        self._analyses_run.append("GoFmt")
-        self._diff_format("GoFmt", filename)
+        with self._diff_format("GoFmt", filename):
+            with self.m.step.nest("gofmt"):
+                if not self.gofmt:
+                    self.gofmt = self._gn_results.tool("gofmt")
+                self.m.step("run", [self.gofmt, "-w", "-s", filename])
+            self._analyses_run.append("GoFmt")
 
     def _GNFormat(self, filename):
-        with self.m.step.nest("gn format"):
-            self.m.step("run", [self._gn_results.tool("gn"), "format", filename])
-        self._analyses_run.append("GNFormat")
-        self._diff_format("GNFormat", filename)
+        with self._diff_format("GNFormat", filename):
+            with self.m.step.nest("gn format"):
+                self.m.step("run", [self._gn_results.tool("gn"), "format", filename])
+            self._analyses_run.append("GNFormat")
 
     def _RustFmt(self, filename):
-        with self.m.step.nest("rustfmt"):
-            self.m.step("run", [self._gn_results.tool("rustfmt"), filename,])
-        self._analyses_run.append("RustFmt")
-        self._diff_format("RustFmt", filename)
+        with self._diff_format("RustFmt", filename):
+            with self.m.step.nest("rustfmt"):
+                self.m.step("run", [self._gn_results.tool("rustfmt"), filename,])
+            self._analyses_run.append("RustFmt")
 
     def _Yapf(self, filename):
-        with self.m.step.nest("yapf"):
-            if not self.yapf:
-                self.yapf = self._gn_results.tool("yapf")
-            self.m.step("run", [self.yapf, "--in-place", filename])
-        self._analyses_run.append("YAPF")
-
-        if self.suggest_fx:
-            self._diff_format("YAPF", filename)
-        else:
-            self._diff_format("YAPF", filename, cmd_format="yapf --in-place %s")
+        cmd_format = "fx format-code --files=%s"
+        if not self.suggest_fx:
+            cmd_format = "yapf --in-place %s"
+        with self._diff_format("YAPF", filename, cmd_format):
+            with self.m.step.nest("yapf"):
+                if not self.yapf:
+                    self.yapf = self._gn_results.tool("yapf")
+                self.m.step("run", [self.yapf, "--in-place", filename])
+            self._analyses_run.append("YAPF")
 
     def _DartFmt(self, filename):
-        with self.m.step.nest("dartfmt"):
-            self.m.step("run", [self._gn_results.tool("dartfmt"), "-w", filename])
-        self._analyses_run.append("DartFmt")
-        self._diff_format("DartFmt", filename)
+        with self._diff_format("DartFmt", filename):
+            with self.m.step.nest("dartfmt"):
+                self.m.step("run", [self._gn_results.tool("dartfmt"), "-w", filename])
+            self._analyses_run.append("DartFmt")
 
     def _ClangFormat(self, filename):
         # If clang-format has been run already, it needn't be run again as it runs on the whole diff.
         if "ClangFormat" in self._analyses_run:
             return
+        with self._diff_format("ClangFormat", filename):
+            with self.m.step.nest("clang-format"):
+                paths = self.m.git(
+                    "diff",
+                    "-U0",
+                    "--no-color",
+                    "HEAD^",
+                    name="get changed files",
+                    stdout=self.m.raw_io.output(),
+                )
 
-        with self.m.step.nest("clang-format"):
-            paths = self.m.git(
-                "diff",
-                "-U0",
-                "--no-color",
-                "HEAD^",
-                name="get changed files",
-                stdout=self.m.raw_io.output(),
-            )
+                self.m.python(
+                    name="clang-format-diff.py",
+                    script=self._gn_results.tool("clang-format-diff"),
+                    args=[
+                        "-p1",
+                        "-i",
+                        "-style=file",
+                        "-sort-includes",
+                        "-binary",
+                        self._gn_results.tool("clang-format"),
+                    ],
+                    stdin=self.m.raw_io.input_text(data=paths.stdout),
+                )
 
-            self.m.python(
-                name="clang-format-diff.py",
-                script=self._gn_results.tool("clang-format-diff"),
-                args=[
-                    "-p1",
-                    "-i",
-                    "-style=file",
-                    "-sort-includes",
-                    "-binary",
-                    self._gn_results.tool("clang-format"),
-                ],
-                stdin=self.m.raw_io.input_text(data=paths.stdout),
-            )
-
-        self._analyses_run.append("ClangFormat")
-        self._diff_format("ClangFormat", filename)
+            self._analyses_run.append("ClangFormat")
 
     def _capitalize_msg(self, message):
         if not message or message[0].isupper():
@@ -455,19 +508,20 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
 
     def _Json5Format(self, filename):
         assert self.checkout
-        with self.m.step.nest("json5"):
-            # Build the tool.
-            self.m.build.ninja(
-                gn_results=self._gn_results,
-                targets=["src/sys/lib/json5format:formatjson5"],
-                build_canonical_zircon_targets=False,
-            )
+        with self._diff_format("Json5Format", filename):
+            with self.m.step.nest("json5"):
+                # Build the tool.
+                self.m.build.ninja(
+                    gn_results=self._gn_results,
+                    targets=["src/sys/lib/json5format:formatjson5"],
+                    build_canonical_zircon_targets=False,
+                )
 
-            self.m.step(
-                "run", [self._gn_results.tool("formatjson5"), "--replace", filename,]
-            )
-        self._analyses_run.append("Json5Format")
-        self._diff_format("Json5Format", filename)
+                self.m.step(
+                    "run",
+                    [self._gn_results.tool("formatjson5"), "--replace", filename,],
+                )
+            self._analyses_run.append("Json5Format")
 
     def _parse_warnings(self, warnings_file):
         """Parse all warnings output by clang-tidy.
@@ -560,3 +614,54 @@ newlineoutput""",
             if i + 1 == offset:
                 return line, char
         return 0, 0
+
+    def _get_ranges_from_diff(self, diff, include_before=False, include_after=False):
+        """Compute sequence of ranges of changed lines from diff.
+
+        Args:
+        diff (str): Unified diff.
+        """
+        matches = {}
+        for line in diff.splitlines():
+            match = self._FILENAME_RE.search(line)
+            if match:
+                filename = match.group(1).rstrip("\r\n")
+            match = self._CHUNK_RE.search(line)
+            if match:
+                if include_before:
+                    start_line = int(match.group(1))
+                    line_count = 1
+                    if match.group(3):
+                        line_count = int(match.group(3))
+                    if line_count > 0:
+                        matches.setdefault(filename, []).append(
+                            Range(start_line, start_line + line_count)
+                        )
+                if include_after:
+                    start_line = int(match.group(4))
+                    line_count = 1
+                    if match.group(6):
+                        line_count = int(match.group(6))
+                    if line_count > 0:
+                        matches.setdefault(filename, []).append(
+                            Range(start_line, start_line + line_count)
+                        )
+        return matches
+
+    def _intersect_ranges(self, a, b):
+        ranges = []
+        i = j = 0
+        while i < len(a) and j < len(b):  # pragma: no cover
+            a_start, a_end = a[i]
+            b_start, b_end = b[j]
+            if a_end < b_end:
+                i += 1
+            else:
+                j += 1
+            if a_end >= b_start and b_end >= a_start:
+                points = sorted([a_start, a_end, b_start, b_end])
+                ranges.append(Range(points[1], points[2]))
+        for i in range(len(ranges) - 1):  # pragma: no cover
+            if ranges[i].end == ranges[i + 1].start:
+                ranges[i : i + 2] = Range(ranges[i].start, ranges[i + 1].end)
+        return ranges

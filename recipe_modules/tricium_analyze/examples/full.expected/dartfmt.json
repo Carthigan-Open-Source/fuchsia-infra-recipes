@@ -401,6 +401,22 @@
     "name": "analyze [START_DIR]/path/to/file.dart"
   },
   {
+    "cmd": [
+      "git",
+      "diff-tree",
+      "--no-commit-id",
+      "--diff-filter=d",
+      "-U0",
+      "HEAD"
+    ],
+    "name": "analyze [START_DIR]/path/to/file.dart.get changed files",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@ranges_of_changed_files@{'path/to/file.dart': [Range(start=1, end=5)]}@@@",
+      "@@@STEP_LOG_END@ranges_of_changed_files@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "analyze [START_DIR]/path/to/file.dart.dartfmt",
     "~followup_annotations": [
@@ -1705,12 +1721,17 @@
   {
     "cmd": [
       "git",
-      "diff",
-      "--name-only"
+      "diff-index",
+      "--no-commit-id",
+      "--diff-filter=d",
+      "-U0",
+      "HEAD"
     ],
-    "name": "analyze [START_DIR]/path/to/file.dart.check file formatting",
+    "name": "analyze [START_DIR]/path/to/file.dart.get formatted files",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@ranges_of_formatted_files@{'path/to/file.dart': [Range(start=1, end=3)]}@@@",
+      "@@@STEP_LOG_END@ranges_of_formatted_files@@@"
     ]
   },
   {

@@ -126,8 +126,25 @@ def RunSteps(api, manifest, remote, cipd_packages):
 
 
 def GenTests(api):
+    DIFF = """diff --git a/{0} b/{0}
+index e684c1e..a76a10e 100644
+--- a/{0}
++++ b/{0}
+@@ -1,2 +1,4 @@
++  foo
++  bar
+"""
     changed_files_data = lambda files: api.step_data(
         "get changed files", api.raw_io.stream_output("\n".join(files)),
+    )
+    get_changed_files_data = lambda files: api.step_data(
+        "analyze %s.get changed files" % files[0],
+        api.raw_io.stream_output("\n".join(DIFF.format(f) for f in files)),
+    )
+
+    formatted_files_data = lambda files: api.step_data(
+        "analyze %s.get formatted files" % files[0],
+        api.raw_io.stream_output("\n".join(DIFF.format(f) for f in files)),
     )
 
     try_build = api.buildbucket.try_build(
@@ -146,10 +163,8 @@ def GenTests(api):
         + basic_properties
         + api.properties(analyses=["ClangFormat", "GNFormat"],)
         + changed_files_data(["BUILD.gn", "hello.go"])
-        + api.step_data(
-            "analyze BUILD.gn.check file formatting",
-            api.raw_io.stream_output("BUILD.gn"),
-        )
+        + get_changed_files_data(["BUILD.gn"])
+        + formatted_files_data(["BUILD.gn"])
     )
 
     yield (
@@ -167,10 +182,8 @@ def GenTests(api):
             ],
         )
         + changed_files_data(["BUILD.gn", "hello.go"])
-        + api.step_data(
-            "analyze hello.go.check file formatting",
-            api.raw_io.stream_output("hello.go"),
-        )
+        + get_changed_files_data(["hello.go"])
+        + formatted_files_data(["hello.go"])
     )
 
     yield (

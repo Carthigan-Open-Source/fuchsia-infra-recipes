@@ -497,6 +497,23 @@
     "name": "analyze hello.go"
   },
   {
+    "cmd": [
+      "git",
+      "diff-tree",
+      "--no-commit-id",
+      "--diff-filter=d",
+      "-U0",
+      "HEAD"
+    ],
+    "cwd": "[START_DIR]/path/to/topaz",
+    "name": "analyze hello.go.get changed files",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@ranges_of_changed_files@{'hello.go': [Range(start=1, end=5)]}@@@",
+      "@@@STEP_LOG_END@ranges_of_changed_files@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "analyze hello.go.gofmt",
     "~followup_annotations": [
@@ -519,13 +536,18 @@
   {
     "cmd": [
       "git",
-      "diff",
-      "--name-only"
+      "diff-index",
+      "--no-commit-id",
+      "--diff-filter=d",
+      "-U0",
+      "HEAD"
     ],
     "cwd": "[START_DIR]/path/to/topaz",
-    "name": "analyze hello.go.check file formatting",
+    "name": "analyze hello.go.get formatted files",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@ranges_of_formatted_files@{'hello.go': [Range(start=1, end=3)]}@@@",
+      "@@@STEP_LOG_END@ranges_of_formatted_files@@@"
     ]
   },
   {
