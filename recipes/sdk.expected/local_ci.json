@@ -246,7 +246,7 @@
     ],
     "infra_step": true,
     "name": "launch SDK subbuilds.schedule",
-    "stdin": "{\"requests\": [{\"scheduleBuild\": {\"builder\": {\"bucket\": \"ci\", \"builder\": \"builder-arm64-build_only\", \"project\": \"project\"}, \"experimental\": \"NO\", \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", \"gitilesCommit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"project\": \"topaz\", \"ref\": \"refs/heads/master\"}, \"properties\": {\"cipd_root\": \"fuchsia\", \"gcs_bucket\": \"fuchsia\", \"is_release_version\": false, \"manifest\": \"fuchsia/topaz/topaz\", \"parent_id\": \"8945511751514863184\", \"project\": \"integration\", \"remote\": \"https://fuchsia.googlesource.com/integration\", \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"sdk_name\": \"core\", \"subbuild_collect_timeout_secs\": 3600}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-000000001337\", \"tags\": [{\"key\": \"user_agent\", \"value\": \"recipe\"}]}}, {\"scheduleBuild\": {\"builder\": {\"bucket\": \"ci\", \"builder\": \"builder-x64-build_only\", \"project\": \"project\"}, \"experimental\": \"NO\", \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", \"gitilesCommit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"project\": \"topaz\", \"ref\": \"refs/heads/master\"}, \"properties\": {\"cipd_root\": \"fuchsia\", \"gcs_bucket\": \"fuchsia\", \"is_release_version\": false, \"manifest\": \"fuchsia/topaz/topaz\", \"parent_id\": \"8945511751514863184\", \"project\": \"integration\", \"remote\": \"https://fuchsia.googlesource.com/integration\", \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"sdk_name\": \"core\", \"subbuild_collect_timeout_secs\": 3600}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-00000000133a\", \"tags\": [{\"key\": \"user_agent\", \"value\": \"recipe\"}]}}]}",
+    "stdin": "{\"requests\": [{\"scheduleBuild\": {\"builder\": {\"bucket\": \"ci\", \"builder\": \"builder-arm64-build_only\", \"project\": \"project\"}, \"experimental\": \"NO\", \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", \"gitilesCommit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"project\": \"topaz\", \"ref\": \"refs/heads/master\"}, \"properties\": {\"cipd_root\": \"fuchsia\", \"gcs_bucket\": \"fuchsia\", \"is_release_version\": false, \"manifest\": \"fuchsia/topaz/topaz\", \"parent_id\": \"8945511751514863184\", \"project\": \"integration\", \"remote\": \"https://fuchsia.googlesource.com/integration\", \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"sdk_name\": \"core\", \"subbuild_collect_timeout_secs\": 3600, \"tap_testing\": {\"tap_projects\": [\"foo\"]}}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-000000001337\", \"tags\": [{\"key\": \"user_agent\", \"value\": \"recipe\"}]}}, {\"scheduleBuild\": {\"builder\": {\"bucket\": \"ci\", \"builder\": \"builder-x64-build_only\", \"project\": \"project\"}, \"experimental\": \"NO\", \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", \"gitilesCommit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"project\": \"topaz\", \"ref\": \"refs/heads/master\"}, \"properties\": {\"cipd_root\": \"fuchsia\", \"gcs_bucket\": \"fuchsia\", \"is_release_version\": false, \"manifest\": \"fuchsia/topaz/topaz\", \"parent_id\": \"8945511751514863184\", \"project\": \"integration\", \"remote\": \"https://fuchsia.googlesource.com/integration\", \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"sdk_name\": \"core\", \"subbuild_collect_timeout_secs\": 3600, \"tap_testing\": {\"tap_projects\": [\"foo\"]}}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-00000000133a\", \"tags\": [{\"key\": \"user_agent\", \"value\": \"recipe\"}]}}]}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -301,7 +301,12 @@
       "@@@STEP_LOG_LINE@request@          \"remote\": \"https://fuchsia.googlesource.com/integration\", @@@",
       "@@@STEP_LOG_LINE@request@          \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", @@@",
       "@@@STEP_LOG_LINE@request@          \"sdk_name\": \"core\", @@@",
-      "@@@STEP_LOG_LINE@request@          \"subbuild_collect_timeout_secs\": 3600@@@",
+      "@@@STEP_LOG_LINE@request@          \"subbuild_collect_timeout_secs\": 3600, @@@",
+      "@@@STEP_LOG_LINE@request@          \"tap_testing\": {@@@",
+      "@@@STEP_LOG_LINE@request@            \"tap_projects\": [@@@",
+      "@@@STEP_LOG_LINE@request@              \"foo\"@@@",
+      "@@@STEP_LOG_LINE@request@            ]@@@",
+      "@@@STEP_LOG_LINE@request@          }@@@",
       "@@@STEP_LOG_LINE@request@        }, @@@",
       "@@@STEP_LOG_LINE@request@        \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-000000001337\", @@@",
       "@@@STEP_LOG_LINE@request@        \"tags\": [@@@",
@@ -337,7 +342,12 @@
       "@@@STEP_LOG_LINE@request@          \"remote\": \"https://fuchsia.googlesource.com/integration\", @@@",
       "@@@STEP_LOG_LINE@request@          \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", @@@",
       "@@@STEP_LOG_LINE@request@          \"sdk_name\": \"core\", @@@",
-      "@@@STEP_LOG_LINE@request@          \"subbuild_collect_timeout_secs\": 3600@@@",
+      "@@@STEP_LOG_LINE@request@          \"subbuild_collect_timeout_secs\": 3600, @@@",
+      "@@@STEP_LOG_LINE@request@          \"tap_testing\": {@@@",
+      "@@@STEP_LOG_LINE@request@            \"tap_projects\": [@@@",
+      "@@@STEP_LOG_LINE@request@              \"foo\"@@@",
+      "@@@STEP_LOG_LINE@request@            ]@@@",
+      "@@@STEP_LOG_LINE@request@          }@@@",
       "@@@STEP_LOG_LINE@request@        }, @@@",
       "@@@STEP_LOG_LINE@request@        \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-00000000133a\", @@@",
       "@@@STEP_LOG_LINE@request@        \"tags\": [@@@",
@@ -2300,6 +2310,122 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@gsutil.upload@https://storage.googleapis.com/fuchsia/development/8945511751514863184/sdk/linux-amd64/gn.tar.gz@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "run tap tests",
+    "~followup_annotations": [
+      "@@@STEP_LINK@changelist@http://cl/12345@@@",
+      "@@@STEP_LINK@tests@http://test/test-id@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "run tap tests.install fuchsia_internal/infra/fxt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A11"
+    ],
+    "infra_step": true,
+    "name": "run tap tests.install fuchsia_internal/infra/fxt.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A11",
+      "-ensure-file",
+      "fuchsia_internal/infra/fxt/${platform} version:11",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "run tap tests.install fuchsia_internal/infra/fxt.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:11------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia_internal/infra/fxt/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A11/fxt",
+      "launch",
+      "-gcs-bucket",
+      "fuchsia",
+      "-uuid",
+      "8945511751514863184",
+      "-name",
+      "builder",
+      "-json-output",
+      "/path/to/tmp/json",
+      "-project",
+      "foo",
+      "-sdk"
+    ],
+    "infra_step": true,
+    "name": "run tap tests.launch",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"change_num\": 12345, @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"request_id\": \"test-id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"workspace\": \"test-ws\"@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A11/fxt",
+      "monitor",
+      "-request-id",
+      "test-id"
+    ],
+    "name": "run tap tests.monitor",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A11/fxt",
+      "cleanup",
+      "-workspace",
+      "test-ws"
+    ],
+    "infra_step": true,
+    "name": "run tap tests.cleanup",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {

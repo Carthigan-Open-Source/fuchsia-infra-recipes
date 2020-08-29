@@ -53,7 +53,15 @@ compatible.
 ## Collect external tests
 
 If external tests were triggered, wait on CQ to complete, and report success or
-fail here.
+fail.
+
+## Trigger TAP tests
+
+Optionally trigger tests against TAP to test that the new SDK is compatible.
+
+## Collect TAP tests
+
+If TAP tests were triggered, wait on TAP to complete and report success or fail.
 """
 
 from PB.go.chromium.org.luci.common.proto.gerrit import gerrit as gerrit_pb2
@@ -67,6 +75,7 @@ DEPS = [
     "fuchsia/checkout",
     "fuchsia/cl_util",
     "fuchsia/display_util",
+    "fuchsia/fxt",
     "fuchsia/git",
     "fuchsia/gitiles",
     "fuchsia/gsutil",
@@ -214,6 +223,28 @@ def run_external_tests(api, presentation, sdk_id, bucket, external_testing):
                 timeout_secs=external_testing.timeout_secs,
             )
         api.cl_util.abandon_cl("abandon CL", change_num=change_info.number)
+
+
+def run_tap_tests(api, presentation, sdk_id, bucket, tap_testing):
+    """Dry-run SDK against one or more TAP projects.
+
+    The TAP projects must respect custom Fuchsia SDK parameters on a CL, which
+    are specified by the bucket and uuid overrides.
+    """
+    api.fxt.use_staging_host = tap_testing.use_staging_host
+    resp = api.fxt.launch(
+        step_name="launch",
+        bucket=bucket,
+        uuid=sdk_id,
+        name=api.buildbucket.builder_name,
+        projects=tap_testing.tap_projects,
+        sdk_mode=True,
+        presentation=presentation,
+    )
+    try:
+        api.fxt.monitor(step_name="monitor", request_id=resp["request_id"])
+    finally:
+        api.fxt.cleanup(step_name="cleanup", workspace=resp["workspace"])
 
 
 def RunSteps(api, props):
@@ -488,6 +519,19 @@ def RunSteps(api, props):
                 bucket=props.gcs_bucket,
                 external_testing=props.external_testing,
             )
+    # TODO(atyfto): Currently we trigger and collect Gerrit-based external tests
+    # and TAP tests serially, which is not efficient if both are specified by
+    # the proto. If we ever have builders which want to run both, we should
+    # frontload both triggers ahead of their respective collects.
+    if props.tap_testing.tap_projects:
+        with api.step.nest("run tap tests") as presentation:
+            run_tap_tests(
+                api,
+                presentation=presentation,
+                sdk_id=sdk_id,
+                bucket=props.gcs_bucket,
+                tap_testing=props.tap_testing,
+            )
 
 
 def upload_core(
@@ -759,7 +803,23 @@ def GenTests(api):
         },
     ]
 
-    yield (api.test("local_ci") + topaz_local_ci + ci_subbuilds)
+    yield (
+        api.test("local_ci")
+        + topaz_local_ci
+        + ci_subbuilds
+        + api.fxt.launch(
+            "run tap tests.launch",
+            test_data={
+                "request_id": "test-id",
+                "workspace": "test-ws",
+                "change_num": 12345,
+            },
+        )
+        + api.fxt.monitor("run tap tests.monitor", success=True)
+        + api.properties(
+            tap_testing=Sdk.TapTesting(tap_projects=["foo"], use_staging_host=False),
+        )
+    )
     yield (api.test("local_cq") + topaz_local_cq + cq_subbuilds)
     yield (
         api.test("local_ci_mac")

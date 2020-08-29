@@ -16,6 +16,7 @@ def RunSteps(api):
             uuid="123456",
             name="test-name",
             projects=["test-project1", "test-project2"],
+            sdk_mode=True,
             presentation=presentation,
         )
         api.fxt.monitor("monitor tests", request_id=resp["request_id"])

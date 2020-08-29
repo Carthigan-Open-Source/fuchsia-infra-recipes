@@ -89,4 +89,15 @@ message Sdk {
     // Time to wait for tryjobs to initialize after applying CQ label.
     int32 tryjobs_wait_secs = 10;
   }
+
+  // How to test the SDK in TAP. See TapTesting docs.
+  TapTesting tap_testing = 11;
+
+  message TapTesting {
+    // TAP projects to trigger.
+    repeated string tap_projects = 1;
+
+    // Whether to use staging host for RPCs.
+    bool use_staging_host = 2;
+  }
 }
