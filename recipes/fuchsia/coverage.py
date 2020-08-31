@@ -34,6 +34,7 @@ DEPS = [
     "fuchsia/artifacts",
     "fuchsia/build",
     "fuchsia/buildbucket_util",
+    "fuchsia/build_input_resolver",
     "fuchsia/checkout",
     "fuchsia/fuchsia",
     "fuchsia/gitiles",
@@ -166,7 +167,12 @@ def process_coverage(
 
     # Upload the coverage report to the Chromium coverage service.
     gitiles_commit = api.buildbucket.build.input.gitiles_commit
-    if gitiles_commit.host and gitiles_commit.project and gitiles_commit.id:
+    if (
+        not api.buildbucket.build.input.gerrit_changes
+        and gitiles_commit.host
+        and gitiles_commit.project
+        and gitiles_commit.id
+    ):
         dst = CODE_COVERAGE_PATH.format(
             type="postsubmit",
             host=gitiles_commit.host,
@@ -367,7 +373,7 @@ def GenTests(api):
         )
         return api.spec.spec_loaded_ok(step_name="load spec.build_init", message=spec)
 
-    default_gitiles_refs_steps = api.gitiles.refs(
+    default_gitiles_refs_steps = api.build_input_resolver.set_gerrit_branch() + api.gitiles.refs(
         "refs", ["refs/heads/master", "deadbeef",]
     )
 
@@ -452,10 +458,11 @@ def GenTests(api):
     )
 
     yield (
-        api.checkout.test("default_led", tryjob=False)
-        + api.build.test("default_led", create_shards=False)
+        api.checkout.test("default_led", tryjob=True)
+        + api.build.test("default_led", create_shards=False, tryjob=True)
         + spec_data(gcs_bucket="fuchsia-infra", run_tests=True)
         + api.properties(**led_properties)
+        + default_gitiles_refs_steps
         + collect_steps
         + api.subbuild.child_led_steps(
             builds=[profile_build, profile_build_without_tasks],
