@@ -8,6 +8,7 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
     "fuchsia/cl_util",
+    "recipe_engine/buildbucket",
     "recipe_engine/properties",
 ]
 
@@ -32,11 +33,24 @@ def RunSteps(api, dry_run):
     api.cl_util.trigger_cq(
         "trigger CQ", change_num=change_info.number, wait=True, dry_run=dry_run
     )
+    patchset_num = change_info.revisions[change_info.current_revision].number
     api.cl_util.collect_tryjobs(
         "collect tryjobs",
         change_num=change_info.number,
-        patchset_num=change_info.revisions[change_info.current_revision].number,
+        patchset_num=patchset_num,
         builders=["fuchsia/try/foo.x64-debug", "fuchsia/try/foo.arm64-debug"],
+    )
+    builds = api.cl_util.trigger_tryjobs(
+        "trigger tryjobs",
+        change_num=change_info.number,
+        patchset_num=patchset_num,
+        builders=["fuchsia/try/bar.x64-debug"],
+    )
+    api.cl_util.collect_tryjobs(
+        "collect explicit tryjobs",
+        change_num=change_info.number,
+        patchset_num=patchset_num,
+        build_ids=[b.id for b in builds],
     )
     if dry_run:
         api.cl_util.abandon_cl("abandon CL", change_num=change_info.number)
@@ -55,10 +69,23 @@ def GenTests(api):
     collect_tryjobs_test_data = api.cl_util.collect_tryjobs(
         "collect tryjobs", builders=tryjobs
     )
-    yield api.test("successful_cq") + create_cl_test_data + collect_tryjobs_test_data
+    tryjob_msgs = [
+        api.buildbucket.try_build_message(
+            project="fuchsia", bucket="try", builder="bar.x64-debug",
+        ),
+    ]
+    trigger_tryjobs_test_data = api.cl_util.trigger_tryjobs(
+        "trigger tryjobs", tryjob_msgs=tryjob_msgs,
+    )
+    collect_explicit_tryjobs_test_data = api.cl_util.collect_tryjobs(
+        "collect explicit tryjobs", tryjob_msgs=tryjob_msgs,
+    )
+    yield api.test(
+        "successful_cq"
+    ) + create_cl_test_data + trigger_tryjobs_test_data + collect_explicit_tryjobs_test_data
     yield api.test("successful_dry_run") + create_cl_test_data + api.properties(
         dry_run=True
-    ) + collect_tryjobs_test_data
+    ) + collect_tryjobs_test_data + trigger_tryjobs_test_data + collect_explicit_tryjobs_test_data
     yield api.test("failed_cq") + create_cl_test_data + api.cl_util.trigger_cq(
         "trigger CQ", success=False
     )

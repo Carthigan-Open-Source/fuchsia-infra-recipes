@@ -202,26 +202,51 @@ def run_external_tests(api, presentation, sdk_id, bucket, external_testing):
             ),
         ],
     )
-    with api.step.defer_results():
-        api.cl_util.trigger_cq(
-            "trigger CQ+1",
-            change_num=change_info.number,
-            dry_run=True,
-            # If we're collecting tryjobs, don't wait on CQ to complete.
-            wait=not bool(external_testing.tryjobs),
-            timeout_secs=external_testing.timeout_secs,
-        )
+    try:
+        # If we aren't explicitly triggering tryjobs, build ids are resolved
+        # during collection.
+        build_ids = None
+        patchset_num = change_info.revisions[change_info.current_revision].number
+        # If we are, build ids are provided by the trigger output.
+        if external_testing.trigger_tryjobs:
+            build_ids = [
+                b.id
+                for b in api.cl_util.trigger_tryjobs(
+                    "trigger tryjobs",
+                    change_num=change_info.number,
+                    patchset_num=patchset_num,
+                    builders=external_testing.tryjobs,
+                    gerrit_host=external_testing.tryjobs_gerrit_host,
+                )
+            ]
+        else:
+            api.cl_util.trigger_cq(
+                "trigger CQ+1",
+                change_num=change_info.number,
+                dry_run=True,
+                # If we're collecting tryjobs, don't wait on CQ to complete.
+                wait=not bool(external_testing.tryjobs),
+                timeout_secs=external_testing.timeout_secs,
+            )
         if external_testing.tryjobs:
             # Give tryjobs time to start after applying CQ label.
-            api.time.sleep(external_testing.tryjobs_wait_secs)
+            # This is only required in the case that we used CQ to trigger
+            # tryjobs, not when we have triggered the tryjobs explicitly.
+            if not external_testing.trigger_tryjobs:
+                api.time.sleep(external_testing.tryjobs_wait_secs)
             api.cl_util.collect_tryjobs(
                 "collect tryjobs",
                 change_num=change_info.number,
-                patchset_num=change_info.revisions[change_info.current_revision].number,
-                builders=external_testing.tryjobs,
+                patchset_num=patchset_num,
+                # If build ids are not known, then we implicitly created tryjobs
+                # by applying CQ label, and must specify the builders to search
+                # for.
+                builders=external_testing.tryjobs if not build_ids else None,
+                build_ids=build_ids,
                 gerrit_host=external_testing.tryjobs_gerrit_host,
                 timeout_secs=external_testing.timeout_secs,
             )
+    finally:
         api.cl_util.abandon_cl("abandon CL", change_num=change_info.number)
 
 
@@ -853,6 +878,45 @@ def GenTests(api):
                 version_list_contents="sdk.version",
                 timeout_secs=7200,
                 tryjobs=["chromium/try/fuchsia_x64"],
+                tryjobs_wait_secs=180,
+            ),
+        )
+    )
+    tryjob_msgs = [
+        api.buildbucket.try_build_message(
+            project="chromium", bucket="try", builder="fuchsia_x64",
+        ),
+    ]
+    yield (
+        api.test("explicit_tryjobs")
+        + topaz_global_ci
+        + ci_subbuilds
+        + api.cl_util.create_cl(
+            "run external tests.create CL",
+            test_data=gerrit_pb2.ChangeInfo(
+                number=123456,
+                current_revision="foo",
+                revisions={"foo": gerrit_pb2.RevisionInfo(number=1)},
+            ),
+        )
+        + api.cl_util.trigger_tryjobs(
+            "run external tests.trigger tryjobs", tryjob_msgs=tryjob_msgs
+        )
+        + api.cl_util.collect_tryjobs(
+            "run external tests.collect tryjobs", tryjob_msgs=tryjob_msgs
+        )
+        + api.properties(
+            ref_settings=ref_settings,
+            external_testing=Sdk.ExternalTesting(
+                gerrit_host="chromium-review.googlesource.com",
+                gerrit_project="chromium/src",
+                bucket_filepath="build/fuchsia/sdk-bucket.txt",
+                version_filepath="build/fuchsia/sdk.version",
+                version_list_filepath="build/fuchsia/sdk.list",
+                version_list_contents="sdk.version",
+                timeout_secs=7200,
+                tryjobs=["chromium/try/fuchsia_x64"],
+                trigger_tryjobs=True,
                 tryjobs_wait_secs=180,
             ),
         )

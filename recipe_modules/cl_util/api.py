@@ -97,12 +97,47 @@ class CLUtilApi(recipe_api.RecipeApi):
         ]
         self(step_name, "abandon-cl", args, infra_step=True)
 
+    def trigger_tryjobs(
+        self, step_name, change_num, patchset_num, builders, gerrit_host=None
+    ):
+        """Trigger tryjobs on a change's patchset.
+
+        Args:
+            step_name (str): Name of the step.
+            change_num (int): Gerrit change number.
+            patchset_num (int): Gerrit change's patchset number.
+            builders (seq(str)): A sequence of builder names to trigger.
+            gerrit_host (str): If specified, trigger tryjobs under this Gerrit
+              host. Otherwise, use module's Gerrit host.
+        """
+        reqs = []
+        for builder in builders:
+            project, bucket, builder_name = builder.split("/")
+            req = self.m.buildbucket.schedule_request(
+                builder=builder_name,
+                project=project,
+                bucket=bucket,
+                # Emulate "Choose Tryjobs" plugin.
+                gerrit_changes=[
+                    common_pb2.GerritChange(
+                        host=gerrit_host or self.gerrit_host,
+                        project=self.gerrit_project,
+                        change=change_num,
+                        patchset=patchset_num,
+                    ),
+                ],
+            )
+            reqs.append(req)
+        with self.m.step.nest(step_name):
+            return self.m.buildbucket.schedule(reqs, step_name="schedule")
+
     def collect_tryjobs(
         self,
         step_name,
         change_num,
         patchset_num,
-        builders,
+        builders=None,
+        build_ids=None,
         gerrit_host=None,
         timeout_secs=3600,
         raise_on_failure=True,
@@ -113,7 +148,10 @@ class CLUtilApi(recipe_api.RecipeApi):
           step_name (str): Name of the step.
           change_num (int): Gerrit change number.
           patchset_num (int): Gerrit change's patchset number.
-          builders (seq(str)): A sequence of builder names to collect.
+          builders (seq(str)): A sequence of builder names to collect. Cannot
+            be combined with `build_ids`.
+          build_ids (seq(str)): A sequence of build ids to collect. Cannot be
+            be combined with `builders`.
           gerrit_host (str): If specified, search tryjobs registered under this
             Gerrit host. Otherwise, use module's Gerrit host.
           timeout_secs (int): How long to attempt collection in seconds.
@@ -124,30 +162,35 @@ class CLUtilApi(recipe_api.RecipeApi):
           StepFailure: One or more tryjobs completed with FAILURE status.
         """
         with self.m.step.nest(step_name):
-            predicates = []
-            for builder in builders:
-                project, bucket, builder_name = builder.split("/")
-                predicate = builds_service_pb2.BuildPredicate(
-                    builder=builder_pb2.BuilderID(
-                        project=project, bucket=bucket, builder=builder_name,
-                    ),
-                    gerrit_changes=[
-                        common_pb2.GerritChange(
-                            host=gerrit_host or self.gerrit_host,
-                            project=self.gerrit_project,
-                            change=change_num,
-                            patchset=patchset_num,
+            assert (
+                builders or build_ids
+            ), "only one of builders or build_ids may be specified"
+            if builders:
+                predicates = []
+                for builder in builders:
+                    project, bucket, builder_name = builder.split("/")
+                    predicate = builds_service_pb2.BuildPredicate(
+                        builder=builder_pb2.BuilderID(
+                            project=project, bucket=bucket, builder=builder_name,
                         ),
-                    ],
-                )
-                predicates.append(predicate)
-            search_results = self.m.buildbucket.search(
-                step_name="search", predicate=predicates,
-            )
+                        gerrit_changes=[
+                            common_pb2.GerritChange(
+                                host=gerrit_host or self.gerrit_host,
+                                project=self.gerrit_project,
+                                change=change_num,
+                                patchset=patchset_num,
+                            ),
+                        ],
+                    )
+                    predicates.append(predicate)
+                build_ids = [
+                    b.id
+                    for b in self.m.buildbucket.search(
+                        step_name="search", predicate=predicates,
+                    )
+                ]
             builds = self.m.buildbucket.collect_builds(
-                step_name="collect",
-                build_ids=[r.id for r in search_results],
-                timeout=timeout_secs,
+                step_name="collect", build_ids=build_ids, timeout=timeout_secs,
             )
             try:
                 self.m.display_util.display_builds(

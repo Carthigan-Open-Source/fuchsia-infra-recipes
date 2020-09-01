@@ -88,6 +88,9 @@ message Sdk {
 
     // Time to wait for tryjobs to initialize after applying CQ label.
     int32 tryjobs_wait_secs = 10;
+
+    // Whether to explicitly trigger tryjobs instead of applying CQ label.
+    bool trigger_tryjobs = 11;
   }
 
   // How to test the SDK in TAP. See TapTesting docs.
