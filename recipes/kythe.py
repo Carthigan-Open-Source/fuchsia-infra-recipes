@@ -66,7 +66,7 @@ def RunSteps(api, target, build_type, product, board, gcs_bucket, dry_run):
         checkout=checkout,
         target=target,
         build_type=build_type,
-        packages=(),
+        packages=["//bundles:kitchen_sink"],
         product=product,
         board=board,
         gn_args=["is_analysis=true"],
