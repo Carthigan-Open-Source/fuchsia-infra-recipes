@@ -25,7 +25,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A11"
+      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A12"
     ],
     "infra_step": true,
     "name": "test.install fuchsia_internal/infra/fxt.ensure package directory",
@@ -38,9 +38,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A11",
+      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A12",
       "-ensure-file",
-      "fuchsia_internal/infra/fxt/${platform} version:11",
+      "fuchsia_internal/infra/fxt/${platform} version:12",
       "-max-threads",
       "0",
       "-json-output",
@@ -54,7 +54,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:11------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:12------\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia_internal/infra/fxt/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
@@ -65,7 +65,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A11/fxt",
+      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A12/fxt",
       "launch",
       "-gcs-bucket",
       "foo-bucket",
@@ -95,7 +95,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A11/fxt",
+      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A12/fxt",
       "monitor",
       "-request-id",
       "test-id"

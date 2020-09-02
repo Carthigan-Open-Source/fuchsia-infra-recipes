@@ -5,7 +5,7 @@
 from recipe_engine import recipe_api
 
 FXT_PATH = "fuchsia_internal/infra/fxt/${platform}"
-FXT_VERSION = "version:11"
+FXT_VERSION = "version:12"
 
 
 class FxtApi(recipe_api.RecipeApi):
