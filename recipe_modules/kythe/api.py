@@ -6,7 +6,7 @@ from recipe_engine import recipe_api
 
 
 class KytheApi(recipe_api.RecipeApi):
-    """Module for polling parsing commit-queue.cfg."""
+    """KytheApi provides support for extracting and uploading KZIPs using Kythe tools."""
 
     def __init__(self, *args, **kwargs):
         super(KytheApi, self).__init__(*args, **kwargs)
