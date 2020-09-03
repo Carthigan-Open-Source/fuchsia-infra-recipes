@@ -34,7 +34,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/kythe/extractors/fuchsia_extractor",
+      "[START_DIR]/kythe/extractors/fuchsia_rust_extractor",
       "--basedir",
       "[START_DIR]/build",
       "--inputdir",

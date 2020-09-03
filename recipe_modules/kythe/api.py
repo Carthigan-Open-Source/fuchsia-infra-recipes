@@ -25,7 +25,7 @@ class KytheApi(recipe_api.RecipeApi):
         with self.m.step.nest("ensure kythe"):
             with self.m.context(infra_steps=True):
                 pkgs = self.m.cipd.EnsureFile()
-                pkgs.add_package("fuchsia/third_party/kythe", "version:1.0.0", "kythe")
+                pkgs.add_package("fuchsia/third_party/kythe", "version:1.0.1", "kythe")
                 pkgs.add_package(
                     "fuchsia/third_party/kythe-libs/linux-amd64", "latest", "kythe-libs"
                 )
@@ -69,7 +69,7 @@ class KytheApi(recipe_api.RecipeApi):
         self.m.step(
             "extract Rust kzips",
             [
-                self.kythe_dir.join("extractors", "fuchsia_extractor"),
+                self.kythe_dir.join("extractors", "fuchsia_rust_extractor"),
                 "--basedir",
                 build_dir,
                 "--inputdir",
