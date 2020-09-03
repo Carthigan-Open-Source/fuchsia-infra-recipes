@@ -1030,11 +1030,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/test_results/610/bugreport.zip",
-      "[CLEANUP]/swarming_tmp_3/610/bugreport.zip"
+      "[CLEANUP]/test_results/610/snapshot.zip",
+      "[CLEANUP]/swarming_tmp_3/610/snapshot.zip"
     ],
     "infra_step": true,
-    "name": "upload test results.upload QEMU test results.move bugreport to output dir",
+    "name": "upload test results.upload QEMU test results.move snapshot to output dir",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

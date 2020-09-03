@@ -31,7 +31,7 @@ GCSPROXY_CIPD_REVISION = "git_revision:0cc1113899f4b755d22fe878723270fb24e65af7"
 
 SERIAL_LOG_NAME = "serial_log.txt"
 SYSLOG_NAME = "syslog.txt"
-BUGREPORT_NAME = "bugreport.zip"
+SNAPSHOT_NAME = "snapshot.zip"
 
 
 class _TaskRequester(object):
@@ -257,8 +257,8 @@ class _TaskRequester(object):
                 "./testrunner",
                 "-out-dir",
                 self._api.testing_requests.TEST_RESULTS_DIR_NAME,
-                "-bugreport-output",
-                BUGREPORT_NAME,
+                "-snapshot-output",
+                SNAPSHOT_NAME,
             ]
         )
         if self._use_runtests:

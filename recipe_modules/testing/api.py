@@ -215,13 +215,13 @@ class FuchsiaTestResults(object):
                     outputs_dir=self.results_dir,
                     summary_filepaths=[summary_path],
                 )
-            bugreport_zip = self.results_dir.join(testing_requests_api.BUGREPORT_NAME)
-            self._api.path.mock_add_paths(bugreport_zip)
-            if self._api.path.exists(bugreport_zip):
+            snapshot_zip = self.results_dir.join(testing_requests_api.SNAPSHOT_NAME)
+            self._api.path.mock_add_paths(snapshot_zip)
+            if self._api.path.exists(snapshot_zip):
                 self._api.file.move(
-                    "move bugreport to output dir",
-                    bugreport_zip,
-                    self.output_dir.join(testing_requests_api.BUGREPORT_NAME),
+                    "move snapshot to output dir",
+                    snapshot_zip,
+                    self.output_dir.join(testing_requests_api.SNAPSHOT_NAME),
                 )
 
             # If an output was important enough to present (meaning it's in _outputs),

@@ -1520,11 +1520,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/test_results/500/bugreport.zip",
-      "[CLEANUP]/swarming_tmp_3/500/bugreport.zip"
+      "[CLEANUP]/test_results/500/snapshot.zip",
+      "[CLEANUP]/swarming_tmp_3/500/snapshot.zip"
     ],
     "infra_step": true,
-    "name": "upload test results.upload Shard1 test results.move bugreport to output dir",
+    "name": "upload test results.upload Shard1 test results.move snapshot to output dir",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1628,11 +1628,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/test_results/501/bugreport.zip",
-      "[CLEANUP]/swarming_tmp_3/501/bugreport.zip"
+      "[CLEANUP]/test_results/501/snapshot.zip",
+      "[CLEANUP]/swarming_tmp_3/501/snapshot.zip"
     ],
     "infra_step": true,
-    "name": "upload test results.upload Shard1 test results (2).move bugreport to output dir",
+    "name": "upload test results.upload Shard1 test results (2).move snapshot to output dir",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1718,11 +1718,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/test_results/600/bugreport.zip",
-      "[CLEANUP]/swarming_tmp_3/600/bugreport.zip"
+      "[CLEANUP]/test_results/600/snapshot.zip",
+      "[CLEANUP]/swarming_tmp_3/600/snapshot.zip"
     ],
     "infra_step": true,
-    "name": "upload test results.upload Shard2 test results.move bugreport to output dir",
+    "name": "upload test results.upload Shard2 test results.move snapshot to output dir",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
