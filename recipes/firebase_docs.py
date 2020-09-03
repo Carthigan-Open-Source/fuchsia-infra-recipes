@@ -212,16 +212,31 @@ def gen_dartdoc(api, out_dir, docs_dir, cipd_dir, output_name, dry_run):
     with api.step.nest("checkout reference-docs"):
         api.git.checkout(REFERENCE_DOCS_REPOSITORY, path=reference_docs_dir)
     with api.context(cwd=reference_docs_dir):
+        reference_docs_dart_dir = reference_docs_dir.join(output_name, "dart")
         # Clear the prior dart docs and move results in.
         api.file.rmtree(
             name="Clear reference-docs/out/dart",
-            source=reference_docs_dir.join(output_name, "dart"),
+            source=reference_docs_dart_dir,
         )
         api.file.move(
             name="Move docs to reference-docs/out/dart",
             source=md_docs_dir,
-            dest=reference_docs_dir.join(output_name, "dart"),
+            dest=reference_docs_dart_dir,
         )
+        # Remove artifacts of dartdoc that will not be used.
+        api.file.remove(
+            name="Remove reference-docs/out/dart/index.json",
+            source=reference_docs_dart_dir.join("index.json"),
+        )
+        api.file.remove(
+            name="Remove reference-docs/out/dart/categories.json",
+            source=reference_docs_dart_dir.join("categories.json"),
+        )
+        api.file.remove(
+            name="Remove reference-docs/out/dart/__404error.md",
+            source=reference_docs_dart_dir.join("__404error.md"),
+        )
+
         # Add all modified files to git cache
         api.git("add", "-A")
         # Only commit and push if there's a diff, otherwise commit fails.

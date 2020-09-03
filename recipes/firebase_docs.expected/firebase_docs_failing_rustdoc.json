@@ -2805,6 +2805,57 @@
   },
   {
     "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[START_DIR]/reference-docs/all/dart/index.json"
+    ],
+    "cwd": "[START_DIR]/reference-docs",
+    "infra_step": true,
+    "name": "dartdoc.Remove reference-docs/out/dart/index.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[START_DIR]/reference-docs/all/dart/categories.json"
+    ],
+    "cwd": "[START_DIR]/reference-docs",
+    "infra_step": true,
+    "name": "dartdoc.Remove reference-docs/out/dart/categories.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[START_DIR]/reference-docs/all/dart/__404error.md"
+    ],
+    "cwd": "[START_DIR]/reference-docs",
+    "infra_step": true,
+    "name": "dartdoc.Remove reference-docs/out/dart/__404error.md",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
       "git",
       "add",
       "-A"
