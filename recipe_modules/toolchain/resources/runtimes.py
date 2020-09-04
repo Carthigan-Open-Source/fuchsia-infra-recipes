@@ -98,8 +98,6 @@ SCHEMA = {
     },
 }
 
-DUMP_SYMS_SWITCHES = ["-r", "-n", "<_>", "-o", "Fuchsia"]
-
 
 def read_soname_and_build_id(readelf, filename):
     p = subprocess.Popen(
@@ -160,8 +158,10 @@ def finalize_entry(dirname, build_id_repo, readelf, dump_syms, objcopy, entry):
     if dump_syms:
         breakpad_file = build_id_path + ".sym"
         with open(full_path(breakpad_file), "w") as f:
+            soname = soname or os.path.basename(filename)
             subprocess.check_call(
-                [dump_syms] + DUMP_SYMS_SWITCHES + [full_path(debug_file)], stdout=f
+                [dump_syms, "-r", "-n", soname, "-o", "Fuchsia", full_path(debug_file)],
+                stdout=f,
             )
         entry["breakpad"] = breakpad_file
     return entry
