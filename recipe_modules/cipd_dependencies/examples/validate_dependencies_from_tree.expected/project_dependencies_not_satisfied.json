@@ -62,9 +62,6 @@
       "/path/to/tmp/json",
       "abc/dependency"
     ],
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "name": "jiri project",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",

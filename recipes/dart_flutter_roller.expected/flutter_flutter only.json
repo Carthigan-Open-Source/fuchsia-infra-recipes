@@ -63,9 +63,6 @@
       "-cache",
       "[CACHE]/git"
     ],
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "infra_step": true,
     "name": "jiri init"
   },
@@ -81,9 +78,6 @@
       "topaz/topaz",
       "https://fuchsia.googlesource.com/integration"
     ],
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "infra_step": true,
     "name": "jiri import"
   },
@@ -98,9 +92,6 @@
       "-attempts=3",
       "-run-hooks=false"
     ],
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "infra_step": true,
     "name": "jiri update"
   },
@@ -128,9 +119,6 @@
       "\n      {\n        \"gerrithost\": \"{{.GerritHost}}\",\n        \"githooks\": \"{{.GitHooks}}\",\n        \"historydepth\": \"{{.HistoryDepth}}\",\n        \"name\": \"{{.Name}}\",\n        \"path\": \"{{.Path}}\",\n        \"remote\": \"{{.Remote}}\",\n        \"remotebranch\": \"{{.RemoteBranch}}\",\n        \"revision\": \"{{.Revision}}\"\n      }\n      ",
       "[START_DIR]/integration/topaz/flutter"
     ],
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "infra_step": true,
     "name": "flutter/flutter.read_manifest_external/github.com/flutter/flutter.jiri manifest",
     "~followup_annotations": [
@@ -154,9 +142,6 @@
       "external/github.com/flutter/flutter=abc123",
       "[START_DIR]/integration/topaz/flutter"
     ],
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "infra_step": true,
     "name": "flutter/flutter.jiri edit external/github.com/flutter/flutter",
     "~followup_annotations": [
@@ -883,9 +868,6 @@
       "flutter/fuchsia=git_revision:xyz000",
       "[START_DIR]/integration/fuchsia/prebuilts"
     ],
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "infra_step": true,
     "name": "flutter/engine.jiri edit flutter/fuchsia",
     "~followup_annotations": [
@@ -914,9 +896,6 @@
       "flutter/sky_engine=git_revision:xyz000",
       "[START_DIR]/integration/fuchsia/prebuilts"
     ],
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "infra_step": true,
     "name": "flutter/engine.jiri edit flutter/sky_engine",
     "~followup_annotations": [
@@ -945,9 +924,6 @@
       "flutter/fuchsia-debug-symbols-x64=git_revision:xyz000",
       "[START_DIR]/integration/fuchsia/prebuilts"
     ],
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "infra_step": true,
     "name": "flutter/engine.jiri edit flutter/fuchsia-debug-symbols-x64",
     "~followup_annotations": [
@@ -976,9 +952,6 @@
       "flutter/fuchsia-debug-symbols-arm64=git_revision:xyz000",
       "[START_DIR]/integration/fuchsia/prebuilts"
     ],
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "infra_step": true,
     "name": "flutter/engine.jiri edit flutter/fuchsia-debug-symbols-arm64",
     "~followup_annotations": [
@@ -1287,9 +1260,6 @@
       "\n      {\n        \"gerrithost\": \"{{.GerritHost}}\",\n        \"githooks\": \"{{.GitHooks}}\",\n        \"historydepth\": \"{{.HistoryDepth}}\",\n        \"name\": \"{{.Name}}\",\n        \"path\": \"{{.Path}}\",\n        \"remote\": \"{{.Remote}}\",\n        \"remotebranch\": \"{{.RemoteBranch}}\",\n        \"revision\": \"{{.Revision}}\"\n      }\n      ",
       "[START_DIR]/integration/topaz/dart"
     ],
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "infra_step": true,
     "name": "third-party dart packages.read_manifest_third_party/dart-pkg.jiri manifest",
     "~followup_annotations": [
@@ -1313,9 +1283,6 @@
       "third_party/dart-pkg=deadbeef",
       "[START_DIR]/integration/topaz/dart"
     ],
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "infra_step": true,
     "name": "third-party dart packages.jiri edit third_party/dart-pkg",
     "~followup_annotations": [
@@ -1565,9 +1532,6 @@
       "/path/to/tmp/json",
       "flutter/fuchsia"
     ],
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "infra_step": true,
     "name": "fetch and upload debug symbols.jiri package",
     "~followup_annotations": [

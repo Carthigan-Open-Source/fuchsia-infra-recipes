@@ -1464,9 +1464,6 @@
       "/path/to/tmp/json",
       "fuchsia/third_party/aemu/${platform}"
     ],
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "name": "shard NAME.jiri package",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",

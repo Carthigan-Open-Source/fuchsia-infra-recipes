@@ -366,7 +366,8 @@ def RunSteps(
         api.jiri.init(use_lock_file=True)
         api.jiri.import_manifest(manifest, remote, project)
         api.jiri.update(run_hooks=False)
-        api.jiri.run_hooks()
+        with api.context(cwd=api.path["start_dir"]):
+            api.jiri.run_hooks()
 
     project_dir = api.path["start_dir"].join(*project.split("/"))
 

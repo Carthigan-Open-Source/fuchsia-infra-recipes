@@ -397,9 +397,6 @@
       "[CACHE]/git",
       "[START_DIR]"
     ],
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "name": "checkout fuchsia.checkout.jiri init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -419,9 +416,6 @@
       "topaz/topaz",
       "https://fuchsia.googlesource.com/integration"
     ],
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "name": "checkout fuchsia.checkout.jiri import",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -439,9 +433,6 @@
       "topaz",
       "https://fuchsia.googlesource.com/topaz"
     ],
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "name": "checkout fuchsia.checkout.jiri override",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -458,9 +449,6 @@
       "-attempts=3",
       "-run-hooks=false"
     ],
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "name": "checkout fuchsia.checkout.jiri update",
     "timeout": 1800,
     "~followup_annotations": [
@@ -477,6 +465,7 @@
       "-attempts=3"
     ],
     "env": {
+      "HOME": "[START_DIR]",
       "INFRA_RECIPES": "1"
     },
     "name": "checkout fuchsia.checkout.jiri run-hooks",
@@ -493,9 +482,6 @@
       "-j=16",
       "/path/to/tmp/json"
     ],
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "name": "checkout fuchsia.checkout.jiri source-manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -521,9 +507,6 @@
       "-j=16",
       "[CLEANUP]/jiri.snapshot"
     ],
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "infra_step": true,
     "name": "checkout fuchsia.checkout.jiri snapshot",
     "~followup_annotations": [

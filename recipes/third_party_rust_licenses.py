@@ -17,7 +17,8 @@ def RunSteps(api):
         api.jiri.import_manifest(
             "flower", "https://fuchsia.googlesource.com/integration"
         )
-        api.jiri.update()
+        with api.context(cwd=api.path["start_dir"]):
+            api.jiri.update()
 
     api.step(
         "verify licenses",

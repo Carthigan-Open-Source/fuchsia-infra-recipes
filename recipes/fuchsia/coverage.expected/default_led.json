@@ -840,9 +840,6 @@
       "[CACHE]/git",
       "[START_DIR]/fuchsia"
     ],
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "name": "checkout.jiri init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -897,9 +894,6 @@
       "https://fuchsia.googlesource.com/manifest"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "name": "checkout.jiri import",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -918,9 +912,6 @@
       "-fetch-packages=false"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "name": "checkout.jiri update",
     "timeout": 1800,
     "~followup_annotations": [
@@ -942,9 +933,6 @@
       "refs/changes/00/100/7"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "name": "checkout.jiri patch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -962,9 +950,6 @@
       "fuchsia"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "name": "checkout.jiri project",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -1011,6 +996,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
+      "HOME": "[START_DIR]/fuchsia",
       "INFRA_RECIPES": "1"
     },
     "name": "checkout.jiri run-hooks",
@@ -1029,9 +1015,6 @@
       "-local-manifest=true"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "name": "checkout.jiri fetch-packages",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -1047,9 +1030,6 @@
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "name": "checkout.jiri source-manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -1076,9 +1056,6 @@
       "[CLEANUP]/jiri.snapshot"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "infra_step": true,
     "name": "checkout.jiri snapshot",
     "~followup_annotations": [

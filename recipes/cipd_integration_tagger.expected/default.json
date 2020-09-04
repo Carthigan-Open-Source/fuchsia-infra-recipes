@@ -71,9 +71,6 @@
       "[CACHE]/git",
       "[START_DIR]"
     ],
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "name": "checkout.jiri init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -93,9 +90,6 @@
       "flower",
       "https://fuchsia.googlesource.com/integration"
     ],
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "name": "checkout.jiri import",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -112,9 +106,6 @@
       "-attempts=3",
       "-run-hooks=false"
     ],
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "name": "checkout.jiri update",
     "timeout": 1800,
     "~followup_annotations": [
@@ -131,6 +122,7 @@
       "-attempts=3"
     ],
     "env": {
+      "HOME": "[START_DIR]",
       "INFRA_RECIPES": "1"
     },
     "name": "checkout.jiri run-hooks",
@@ -147,9 +139,6 @@
       "-j=16",
       "/path/to/tmp/json"
     ],
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "name": "checkout.jiri source-manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -175,9 +164,6 @@
       "-j=16",
       "[CLEANUP]/jiri.snapshot"
     ],
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "infra_step": true,
     "name": "checkout.jiri snapshot",
     "~followup_annotations": [
@@ -214,9 +200,6 @@
       "ref-set",
       "ref-unset"
     ],
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "name": "jiri package",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",

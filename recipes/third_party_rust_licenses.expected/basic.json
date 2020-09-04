@@ -63,9 +63,6 @@
       "-cache",
       "[CACHE]/git"
     ],
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "infra_step": true,
     "name": "jiri init"
   },
@@ -79,9 +76,6 @@
       "flower",
       "https://fuchsia.googlesource.com/integration"
     ],
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "infra_step": true,
     "name": "jiri import"
   },
@@ -95,9 +89,6 @@
       "-autoupdate=false",
       "-attempts=3"
     ],
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "infra_step": true,
     "name": "jiri update"
   },

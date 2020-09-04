@@ -36,10 +36,7 @@ class JiriApi(recipe_api.RecipeApi):
         full_cmd = [self._jiri_executable, subcommand] + flags
 
         name = kwargs.pop("name", "jiri " + subcommand)
-
-        # Set env so Jiri hooks can behave differently in infrastructure.
-        with self.m.context(env={"INFRA_RECIPES": "1"}):
-            return self.m.step(name, full_cmd, **kwargs)
+        return self.m.step(name, full_cmd, **kwargs)
 
     @property
     def _jiri_executable(self):
@@ -182,6 +179,7 @@ class JiriApi(recipe_api.RecipeApi):
             "-autoupdate=false",
             "-attempts=%d" % attempts,
         ]
+        env = {}
         if gc:
             cmd.append("-gc=true")
         if rebase_tracked:
@@ -190,6 +188,8 @@ class JiriApi(recipe_api.RecipeApi):
             cmd.append("-local-manifest=true")
         if not run_hooks:
             cmd.append("-run-hooks=false")
+        else:
+            env.update(self.runhooks_env)
         if not fetch_packages:
             cmd.append("-fetch-packages=false")
         if override_optional:
@@ -212,7 +212,8 @@ class JiriApi(recipe_api.RecipeApi):
         ]
         if local_manifest:
             cmd.append("-local-manifest=true")
-        return self(*cmd)
+        with self.m.context(env=self.runhooks_env):
+            return self(*cmd)
 
     def fetch_packages(self, local_manifest=False, attempts=3):
         cmd = [
@@ -637,3 +638,15 @@ class JiriApi(recipe_api.RecipeApi):
             manifest,
             **kwargs
         )
+
+    @property
+    def runhooks_env(self):
+        """Returns env so Jiri hooks can behave differently in infrastructure.
+
+        See http://fxb/59015 for why $HOME is overridden.
+        """
+        assert self.m.context.cwd
+        return {
+            "HOME": self.m.context.cwd,
+            "INFRA_RECIPES": "1",
+        }

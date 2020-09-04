@@ -64,9 +64,6 @@
       "[CACHE]/git",
       "-enable-lockfile=true"
     ],
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "infra_step": true,
     "name": "jiri init"
   },
@@ -82,9 +79,6 @@
       "minimal",
       "https://fuchsia.googlesource.com"
     ],
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "infra_step": true,
     "name": "jiri import"
   },
@@ -99,9 +93,6 @@
       "-attempts=3",
       "-run-hooks=false"
     ],
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "infra_step": true,
     "name": "jiri update"
   },
@@ -115,6 +106,7 @@
       "-attempts=3"
     ],
     "env": {
+      "HOME": "[START_DIR]",
       "INFRA_RECIPES": "1"
     },
     "infra_step": true,
@@ -356,9 +348,6 @@
       "chromium/chromium"
     ],
     "cwd": "[START_DIR]/integration",
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "name": "jiri edit",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -410,9 +399,6 @@
       "integration/flower"
     ],
     "cwd": "[START_DIR]/integration",
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "name": "jiri resolve",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@output@@@@",
@@ -611,9 +597,6 @@
       "chromium/chromium"
     ],
     "cwd": "[START_DIR]/integration",
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "name": "fetch and upload debug symbols.read_manifest_pkgA.jiri manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -644,9 +627,6 @@
       "chromium/chromium"
     ],
     "cwd": "[START_DIR]/integration",
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "name": "fetch and upload debug symbols.read_manifest_pkgB.jiri manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -677,9 +657,6 @@
       "chromium/chromium"
     ],
     "cwd": "[START_DIR]/integration",
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "name": "fetch and upload debug symbols.read_manifest_pkgC.jiri manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -710,9 +687,6 @@
       "chromium/chromium"
     ],
     "cwd": "[START_DIR]/integration",
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "name": "fetch and upload debug symbols.read_manifest_pkgX/debug.jiri manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -744,9 +718,6 @@
       "chromium/chromium"
     ],
     "cwd": "[START_DIR]/integration",
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "name": "fetch and upload debug symbols.read_manifest_pkgY/debug.jiri manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",

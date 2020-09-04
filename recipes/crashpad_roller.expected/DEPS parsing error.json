@@ -64,9 +64,6 @@
       "[CACHE]/git",
       "-enable-lockfile=true"
     ],
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "infra_step": true,
     "name": "jiri init"
   },
@@ -82,9 +79,6 @@
       "fuchsia/minimal",
       "sso://integration"
     ],
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "infra_step": true,
     "name": "jiri import"
   },
@@ -99,9 +93,6 @@
       "-attempts=3",
       "-run-hooks=false"
     ],
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "infra_step": true,
     "name": "jiri update"
   },
@@ -129,9 +120,6 @@
       "\n      {\n        \"gerrithost\": \"{{.GerritHost}}\",\n        \"githooks\": \"{{.GitHooks}}\",\n        \"historydepth\": \"{{.HistoryDepth}}\",\n        \"name\": \"{{.Name}}\",\n        \"path\": \"{{.Path}}\",\n        \"remote\": \"{{.Remote}}\",\n        \"remotebranch\": \"{{.RemoteBranch}}\",\n        \"revision\": \"{{.Revision}}\"\n      }\n      ",
       "[START_DIR]/integration/fuchsia/third_party/flower"
     ],
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "name": "crashpad.read_manifest_third_party/crashpad.jiri manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -154,9 +142,6 @@
       "third_party/crashpad=abc123",
       "[START_DIR]/integration/fuchsia/third_party/flower"
     ],
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "name": "crashpad.jiri edit third_party/crashpad",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",

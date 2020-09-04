@@ -1545,9 +1545,6 @@
       "/path/to/tmp/json",
       "fuchsia/third_party/aemu/${platform}"
     ],
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "name": "jiri package",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",

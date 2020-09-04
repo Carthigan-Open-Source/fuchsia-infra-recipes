@@ -7,6 +7,7 @@ from recipe_engine.recipe_api import Property
 DEPS = [
     "fuchsia/jiri",
     "fuchsia/status_check",
+    "recipe_engine/context",
     "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/properties",
@@ -57,13 +58,14 @@ def RunSteps(api, override):
         )
 
     # Download all projects.
-    api.jiri.update(
-        gc=True,
-        snapshot="snapshot",
-        local_manifest=True,
-        override_optional=True,
-        timeout=10 * 60,
-    )
+    with api.context(cwd=api.path["start_dir"]):
+        api.jiri.update(
+            gc=True,
+            snapshot="snapshot",
+            local_manifest=True,
+            override_optional=True,
+            timeout=10 * 60,
+        )
 
     # Edit manifest.
     api.jiri.edit_manifest(
@@ -122,10 +124,12 @@ def RunSteps(api, override):
 
     # Run hooks separately.
     api.jiri.update(rebase_tracked=True, run_hooks=False)
-    api.jiri.run_hooks(local_manifest=True)
+    with api.context(cwd=api.path["start_dir"]):
+        api.jiri.run_hooks(local_manifest=True)
 
     # Fetch packages separately.
-    api.jiri.update(rebase_tracked=True, fetch_packages=False)
+    with api.context(cwd=api.path["start_dir"]):
+        api.jiri.update(rebase_tracked=True, fetch_packages=False)
     api.jiri.fetch_packages(local_manifest=True)
 
     # Take a snapshot.

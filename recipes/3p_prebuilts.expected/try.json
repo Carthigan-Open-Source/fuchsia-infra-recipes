@@ -78,9 +78,6 @@
       "[CACHE]/git",
       "[START_DIR]/3p_prebuilts"
     ],
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "infra_step": true,
     "name": "checkout.checkout.jiri init",
     "~followup_annotations": [
@@ -192,9 +189,6 @@
       "https://fuchsia.googlesource.com/manifest"
     ],
     "cwd": "[START_DIR]/3p_prebuilts",
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "infra_step": true,
     "name": "checkout.checkout.jiri import",
     "~followup_annotations": [
@@ -214,9 +208,6 @@
       "-fetch-packages=false"
     ],
     "cwd": "[START_DIR]/3p_prebuilts",
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "infra_step": true,
     "name": "checkout.checkout.jiri update",
     "~followup_annotations": [
@@ -238,9 +229,6 @@
       "refs/changes/00/100/7"
     ],
     "cwd": "[START_DIR]/3p_prebuilts",
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "name": "checkout.checkout.jiri patch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -258,9 +246,6 @@
       "project"
     ],
     "cwd": "[START_DIR]/3p_prebuilts",
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "name": "checkout.checkout.jiri project",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -307,6 +292,7 @@
     ],
     "cwd": "[START_DIR]/3p_prebuilts",
     "env": {
+      "HOME": "[START_DIR]/3p_prebuilts",
       "INFRA_RECIPES": "1"
     },
     "infra_step": true,
@@ -326,9 +312,6 @@
       "-local-manifest=true"
     ],
     "cwd": "[START_DIR]/3p_prebuilts",
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "infra_step": true,
     "name": "checkout.checkout.jiri fetch-packages",
     "~followup_annotations": [
@@ -345,9 +328,6 @@
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/3p_prebuilts",
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "infra_step": true,
     "name": "checkout.checkout.jiri source-manifest",
     "~followup_annotations": [
@@ -377,9 +357,6 @@
       "third_party/prebuilts"
     ],
     "cwd": "[START_DIR]/3p_prebuilts",
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "infra_step": true,
     "name": "checkout.jiri project",
     "~followup_annotations": [

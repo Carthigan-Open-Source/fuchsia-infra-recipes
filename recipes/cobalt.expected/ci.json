@@ -71,9 +71,6 @@
       "[CACHE]/git",
       "[START_DIR]"
     ],
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "infra_step": true,
     "name": "checkout.jiri init",
     "~followup_annotations": [
@@ -92,9 +89,6 @@
       "cobalt",
       "https://fuchsia.googlesource.com/manifest"
     ],
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "infra_step": true,
     "name": "checkout.jiri import",
     "~followup_annotations": [
@@ -112,9 +106,6 @@
       "-attempts=3",
       "-run-hooks=false"
     ],
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "infra_step": true,
     "name": "checkout.jiri update",
     "~followup_annotations": [
@@ -131,6 +122,7 @@
       "-attempts=3"
     ],
     "env": {
+      "HOME": "[START_DIR]",
       "INFRA_RECIPES": "1"
     },
     "infra_step": true,
@@ -148,9 +140,6 @@
       "-j=16",
       "/path/to/tmp/json"
     ],
-    "env": {
-      "INFRA_RECIPES": "1"
-    },
     "infra_step": true,
     "name": "checkout.jiri source-manifest",
     "~followup_annotations": [
