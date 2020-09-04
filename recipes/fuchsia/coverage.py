@@ -29,7 +29,6 @@ from PB.infra.fuchsia import Fuchsia
 from PB.recipe_modules.recipe_engine.led.properties import (
     InputProperties as LedInputProperties,
 )
-from RECIPE_MODULES.fuchsia.testing_requests import api as testing_requests_api
 
 DEPS = [
     "fuchsia/artifacts",
@@ -46,7 +45,6 @@ DEPS = [
     "fuchsia/testing",
     "fuchsia/upload",
     "recipe_engine/buildbucket",
-    "recipe_engine/file",
     "recipe_engine/isolated",
     "recipe_engine/json",
     "recipe_engine/path",
@@ -285,25 +283,16 @@ def RunSteps(api, spec_remote, profile_builder_names):
             if not api.testing.task_targets_fuchsia(result):
                 # TODO(fxb/27336): coverage is only supported for tests on Fuchsia.
                 continue
-            if testing_requests_api.SYSLOG_NAME not in result.outputs:
-                continue
             symbolizer_json_output = api.path["cleanup"].join(
                 "%s-%s-%s"
                 % (build.builder.builder, result.name, api.symbolize.OUTPUT_JSON)
             )
             with api.step.nest("process result for %s" % result.name) as presentation:
-                # TODO(crbug.com/1124935): We use the syslog instead of the task
-                # output because the task output gets truncated.
-                syslog_data = api.file.read_text(
-                    "read %s" % testing_requests_api.SYSLOG_NAME,
-                    result.outputs[testing_requests_api.SYSLOG_NAME],
-                    test_data="extra log contents",
-                )
                 presentation.logs["symbolized log"] = api.symbolize(
                     symbolize_tool=orchestration_inputs.symbolize_tool,
                     debug_symbol_url=api.artifacts.debug_symbol_url(),
                     llvm_symbolizer=orchestration_inputs.llvm_symbolizer,
-                    data=syslog_data,
+                    data=result.output,
                     json_output=symbolizer_json_output,
                 )
                 symbolizer_output_files.append(symbolizer_json_output)
@@ -411,10 +400,7 @@ def GenTests(api):
                         outputs=["out/path/to/output/file"],
                     ),
                     api.swarming.task_result(
-                        id="810", name="QEMU-(2)", outputs=["output.fs", "syslog.txt"],
-                    ),
-                    api.swarming.task_result(
-                        id="910", name="QEMU-(3)", outputs=["output.fs"],
+                        id="810", name="QEMU-(2)", outputs=["output.fs"],
                     ),
                 ]
             ),
@@ -442,7 +428,7 @@ def GenTests(api):
         build_id=8945511751514863184,
         builder="profile-builder",
         output_props={
-            "test-swarming-task-ids": ["610", "710", "810", "910"],
+            "test-swarming-task-ids": ["610", "710", "810"],
             "test_orchestration_inputs_hash": "abc",
             "checkout_root": "/checkout/root",
         },

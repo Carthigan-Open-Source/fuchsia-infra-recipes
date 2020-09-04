@@ -610,8 +610,7 @@
       "@@@STEP_LOG_LINE@json.output@            \"test-swarming-task-ids\": [@@@",
       "@@@STEP_LOG_LINE@json.output@              \"610\", @@@",
       "@@@STEP_LOG_LINE@json.output@              \"710\", @@@",
-      "@@@STEP_LOG_LINE@json.output@              \"810\", @@@",
-      "@@@STEP_LOG_LINE@json.output@              \"910\"@@@",
+      "@@@STEP_LOG_LINE@json.output@              \"810\"@@@",
       "@@@STEP_LOG_LINE@json.output@            ], @@@",
       "@@@STEP_LOG_LINE@json.output@            \"test_orchestration_inputs_hash\": \"abc\"@@@",
       "@@@STEP_LOG_LINE@json.output@          }@@@",
@@ -1041,8 +1040,7 @@
       "[CLEANUP]/swarming_tmp_4",
       "610",
       "710",
-      "810",
-      "910"
+      "810"
     ],
     "infra_step": true,
     "name": "collect",
@@ -1089,8 +1087,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"810\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"output.fs\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"syslog.txt\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"output.fs\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"bot_id\": \"vm-123\", @@@",
@@ -1105,25 +1102,6 @@
       "@@@STEP_LOG_LINE@json.output@      \"state\": \"COMPLETED\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"810\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  }, @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"910\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"output.fs\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    ], @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"bot_id\": \"vm-123\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"duration\": 62.35, @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"exit_code\": 0, @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"name\": \"QEMU-(3)\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"outputs_ref\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"isolated\": \"abc123\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"isolatedserver\": \"https://isolateserver.appspot.com\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"namespace\": \"default-gzip\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }, @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"state\": \"COMPLETED\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"910\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
@@ -1133,39 +1111,17 @@
       "@@@STEP_LOG_END@task stdout+stderr: QEMU@@@",
       "@@@STEP_LOG_LINE@task stdout+stderr: QEMU-(2)@hello world!@@@",
       "@@@STEP_LOG_END@task stdout+stderr: QEMU-(2)@@@",
-      "@@@STEP_LOG_LINE@task stdout+stderr: QEMU-(3)@hello world!@@@",
-      "@@@STEP_LOG_END@task stdout+stderr: QEMU-(3)@@@",
       "@@@STEP_LINK@task isolated outputs: Linux@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@",
       "@@@STEP_LINK@task isolated outputs: QEMU@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@",
-      "@@@STEP_LINK@task isolated outputs: QEMU-(2)@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@",
-      "@@@STEP_LINK@task isolated outputs: QEMU-(3)@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
+      "@@@STEP_LINK@task isolated outputs: QEMU-(2)@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
     ]
   },
   {
     "cmd": [],
     "name": "process result for QEMU-(2)",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@symbolized log@extra log contents@@@",
+      "@@@STEP_LOG_LINE@symbolized log@hello world!@@@",
       "@@@STEP_LOG_END@symbolized log@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/swarming_tmp_4/810/syslog.txt",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "process result for QEMU-(2).read syslog.txt",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@syslog.txt@@@"
     ]
   },
   {
@@ -1186,7 +1142,7 @@
     ],
     "infra_step": true,
     "name": "process result for QEMU-(2).symbolize logs",
-    "stdin": "extra log contents",
+    "stdin": "hello world!",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
