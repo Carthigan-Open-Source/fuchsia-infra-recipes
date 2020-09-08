@@ -238,6 +238,7 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
             "tefmocheck",
             "testrunner",
             "testsharder",
+            "triage",
         ]
 
         def tool_entry(tool_name, os, cpu, path):
