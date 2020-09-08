@@ -163,21 +163,6 @@ class GomaApi(recipe_api.RecipeApi):
             ignore_failure=True,
         )
 
-    def _read_log(self):
-        if not self._goma_log_dir:
-            return  # pragma: no cover
-        compiler_proxy_warning_log_path = self._goma_log_dir.join(
-            "compiler_proxy.WARNING"
-        )
-        # Not all builds use goma, so it might not exist.
-        self.m.path.mock_add_paths(compiler_proxy_warning_log_path)
-        if self.m.path.exists(compiler_proxy_warning_log_path):
-            self.m.file.read_text(
-                "read goma_client warning log",
-                compiler_proxy_warning_log_path,
-                test_data="test log",
-            )
-
     def start(self, env=None, **kwargs):
         """Start goma compiler_proxy.
 
@@ -311,7 +296,22 @@ class GomaApi(recipe_api.RecipeApi):
 
                 self._goma_started = False
 
-                self._read_log()
+                if self._goma_log_dir:
+                    compiler_proxy_warning_log_path = self._goma_log_dir.join(
+                        "compiler_proxy.WARNING"
+                    )
+                    # Not all builds use goma, so it might not exist.
+                    self.m.path.mock_add_paths(compiler_proxy_warning_log_path)
+                    if self.m.path.exists(compiler_proxy_warning_log_path):
+                        try:
+                            self.m.file.read_text(
+                                "read goma_client warning log",
+                                compiler_proxy_warning_log_path,
+                                test_data="test log",
+                            )
+                        except self.m.step.StepFailure:  # pragma: no cover
+                            # Ignore. Not a big deal.
+                            nested_result.presentation.status = self.m.step.EXCEPTION
                 # Upload stats to BigQuery
                 self._upload_goma_stats()
 
