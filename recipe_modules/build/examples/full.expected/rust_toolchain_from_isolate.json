@@ -3328,17 +3328,20 @@
   },
   {
     "cmd": [
-      "vpython",
+      "python",
       "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/another/out/all_fidl_json.txt",
-      "/path/to/tmp/"
+      "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
+      "[START_DIR]/another/out/generated_sources.json",
+      "/path/to/tmp/json"
     ],
-    "infra_step": true,
-    "name": "read generated sources"
+    "name": "read generated sources",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"generated_header.h\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"../default.zircon/generated_header.h\"@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
   },
   {
     "cmd": [
@@ -3466,7 +3469,7 @@
       "[START_DIR]/another/out",
       "-j",
       "80",
-      "//generated_fidl.json"
+      "generated_header.h"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -3492,7 +3495,7 @@
       "[START_DIR]/another/out",
       "-j",
       "80",
-      "//generated_fidl.json",
+      "generated_header.h",
       "-d",
       "explain",
       "-n",

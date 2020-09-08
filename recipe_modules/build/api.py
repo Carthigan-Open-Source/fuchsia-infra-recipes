@@ -420,12 +420,27 @@ class _GNResults(object):
 
         The returned paths are relative to the fuchsia build directory.
         """
+
+        filter_prefixes = [
+            # remove zircon targets from fuchsia generated_sources as they will
+            # cause build errors.
+            os.path.relpath(str(self.zircon_build_dir), str(self.fuchsia_build_dir)),
+        ]
         if not self._generated_sources:
-            self._generated_sources = self._api.file.read_raw(
+            all_targets = self._api.json.read(
                 "read generated sources",
-                self.fuchsia_build_dir.join("all_fidl_json.txt"),
-                "//generated_fidl.json",
-            ).splitlines()
+                self.fuchsia_build_dir.join("generated_sources.json"),
+                step_test_data=lambda: self._api.json.test_api.output(
+                    ["generated_header.h", "../default.zircon/generated_header.h"]
+                ),
+            ).json.output
+            self._generated_sources = []
+            for target in all_targets:
+                for filter_prefix in filter_prefixes:
+                    if target.startswith(filter_prefix):
+                        break
+                else:
+                    self._generated_sources.append(target)
         return self._generated_sources
 
     @property
