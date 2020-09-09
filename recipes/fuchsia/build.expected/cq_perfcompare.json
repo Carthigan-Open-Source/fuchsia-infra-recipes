@@ -3854,7 +3854,10 @@
     ],
     "infra_step": true,
     "name": "upload artifacts",
-    "timeout": 1800
+    "timeout": 1800,
+    "~followup_annotations": [
+      "@@@STEP_LINK@cloud_storage_browser@http://console.cloud.google.com/storage/browser/fuchsia-infra-artifacts/builds/8945511751514863184@@@"
+    ]
   },
   {
     "cmd": [],
@@ -6693,7 +6696,8 @@
     "name": "build without CL.upload artifacts",
     "timeout": 1800,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@cloud_storage_browser@http://console.cloud.google.com/storage/browser/fuchsia-infra-artifacts/builds/8945511751514863184_without_cl@@@"
     ]
   },
   {

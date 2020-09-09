@@ -215,8 +215,7 @@ def gen_dartdoc(api, out_dir, docs_dir, cipd_dir, output_name, dry_run):
         reference_docs_dart_dir = reference_docs_dir.join(output_name, "dart")
         # Clear the prior dart docs and move results in.
         api.file.rmtree(
-            name="Clear reference-docs/out/dart",
-            source=reference_docs_dart_dir,
+            name="Clear reference-docs/out/dart", source=reference_docs_dart_dir,
         )
         api.file.move(
             name="Move docs to reference-docs/out/dart",

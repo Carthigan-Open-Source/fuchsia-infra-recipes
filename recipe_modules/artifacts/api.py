@@ -30,6 +30,16 @@ class ArtifactsApi(recipe_api.RecipeApi):
         """Returns the URL (str) of the artifact bucket's debug symbol path."""
         return "%s/debug" % self._base_url()
 
+    def build_url(self, host=None):
+        """Returns the URL (str) of the uploaded build subdirectory.
+
+        Args:
+          host (str or None): The hosting address of the build artifacts; if
+            unprovided, the default GCS URL will be constructed.
+        """
+        assert self.uuid
+        return "%s/builds/%s" % (self._base_url(host), self.uuid)
+
     def package_repo_url(self, host=None):
         """Returns the URL (str) of an uploaded package repository.
 
@@ -39,8 +49,7 @@ class ArtifactsApi(recipe_api.RecipeApi):
           host (str or None): The hosting address of the package repository; if
            unprovided, the default GCS URL will be constructed.
         """
-        assert self.uuid
-        return "%s/builds/%s/packages/repository" % (self._base_url(host), self.uuid)
+        return "%s/packages/repository" % self.build_url(host)
 
     def package_blob_url(self, host=None):
         """Returns the URL (str) of the blobs of an uploaded package repository.
@@ -58,15 +67,12 @@ class ArtifactsApi(recipe_api.RecipeApi):
           host (str or None): The hosting address of the images; if unprovided, the
            default GCS URL will be constructed.
         """
-        assert self.uuid
-        return "%s/builds/%s/images" % (self._base_url(host), self.uuid)
+        return "%s/images" % self.build_url(host)
 
     def upload(self, step_name, build, sign_artifacts=False, timeout_secs=30 * 60):
         """Uploads built and assembled artifacts.
 
-        This includes package metadata, blobs and keys.
-        TODO(fxbug.dev/37264): This will eventually include most other uploads
-        (e.g., debug binaries).
+        This includes package metadata, blobs, keys, and debug binaries.
 
         Args:
           step_name (str): The name of the step.
@@ -88,4 +94,7 @@ class ArtifactsApi(recipe_api.RecipeApi):
             cmd.extend(["-pkey", RELEASE_PKEY_PATH])
 
         cmd.append(build.fuchsia_build_dir)
-        self.m.step(step_name, cmd, infra_step=True, timeout=timeout_secs)
+        step = self.m.step(step_name, cmd, infra_step=True, timeout=timeout_secs)
+        step.presentation.links["cloud_storage_browser"] = self.build_url(
+            host="console.cloud.google.com/storage/browser"
+        )
