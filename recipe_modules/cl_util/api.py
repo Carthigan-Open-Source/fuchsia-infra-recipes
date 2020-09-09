@@ -126,11 +126,15 @@ class CLUtilApi(recipe_api.RecipeApi):
                         patchset=patchset_num,
                     ),
                 ],
-                # Use the server-defined version rather than inheriting the
-                # parent build's version. The parent build's version should not
-                # necessarily match the tryjobs' version, e.g. when crossing
-                # infrastructures.
+                # Use the server-defined settings rather than inheriting the
+                # parent build's settings. The parent build's settings should
+                # not necessarily match the tryjobs' settings, e.g. when
+                # crossing infrastructures.
                 exe_cipd_version=None,
+                experimental=None,
+                inherit_buildsets=False,
+                gitiles_commit=None,
+                priority=None,
             )
             reqs.append(req)
         with self.m.step.nest(step_name):
