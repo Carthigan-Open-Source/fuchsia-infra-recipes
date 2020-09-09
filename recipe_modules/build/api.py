@@ -48,7 +48,6 @@ IMAGES_JSON = "images.json"
 PREBUILT_BINARIES_JSON = "prebuilt_binaries.json"
 TESTS_JSON = "tests.json"
 TOOL_PATHS_JSON = "tool_paths.json"
-TRIAGE_SOURCES_JSON = "triage_sources.json"
 ZIRCON_JSON = "zircon.json"
 
 # Name of BigQuery project and table for uploading artifacts.
@@ -124,7 +123,6 @@ class _FuchsiaBuildResults(object):
     ninja_dry_run_file = attr.ib(init=False, default=None)
     fuchsia_targets = attr.ib(default=[])
     zircon_targets = attr.ib(default=[])
-    _triage_sources = attr.ib(init=False, default=None)
 
     def __attrs_post_init__(self):
         self.authorized_key = self.checkout.root_dir.join(CHECKOUT_AUTHORIZED_KEY)
@@ -177,16 +175,6 @@ class _FuchsiaBuildResults(object):
                         self._api.path.relpath(abspath, self.checkout.root_dir)
                     )
         return self._generated_sources
-
-    @property
-    def triage_sources(self):
-        """The paths to the triage sources relative to the checkout root."""
-        if not self._triage_sources:
-            self._triage_sources = [
-                self._api.path.relpath(f, self.checkout.root_dir)
-                for f in self.gn_results.triage_sources
-            ]
-        return self._triage_sources
 
     def tool(self, name, cpu="x64", os=None):
         """The path to a tool of the given name and cpu."""
@@ -326,7 +314,6 @@ class _GNResults(object):
         self._archive_manifest = None
         self._test_manifest = None
         self._tools = None
-        self._triage_sources = None
         self._all_generated_sources = None
         self._generated_sources = None
         self._zircon_generated_sources = None
@@ -499,24 +486,6 @@ class _GNResults(object):
                 )
                 self._tools[key] = tool_path
         return self._tools.get((name, cpu, os), None)
-
-    @property
-    def triage_sources(self):
-        """Returns the absolute paths of the files defined in the triage_sources
-        manifest."""
-        if not self._triage_sources:
-            triage_sources_manifest = self._api.json.read(
-                "read triage_sources manifest",
-                self._fuchsia_build_dir.join(TRIAGE_SOURCES_JSON),
-                step_test_data=self._api.build.test_api.mock_triage_sources_manifest,
-            ).json.output
-            self._triage_sources = [
-                self._api.path.abs_to_path(
-                    self._api.path.realpath(self._fuchsia_build_dir.join(source))
-                )
-                for source in triage_sources_manifest
-            ]
-        return self._triage_sources
 
     @property
     def prebuilt_binaries(self):

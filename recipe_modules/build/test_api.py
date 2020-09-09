@@ -282,10 +282,6 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
                 )
         return self.m.json.output(entries)
 
-    def mock_triage_sources_manifest(self):
-        """Returns a mock triage_sources.json file."""
-        return self.m.json.output(["../../config.triage", "../../other/config.triage",])
-
     def mock_zircon_instructions(self):
         """Returns a mock zircon.json file."""
         return self.m.json.output(

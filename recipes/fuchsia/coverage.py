@@ -389,23 +389,11 @@ def GenTests(api):
     )
 
     task_request_jsonish = api.testing.task_request_jsonish(legacy_qemu=False)
-    download_step_data = (
-        api.testing.task_requests_step_data(
-            [task_request_jsonish],
-            "download test orchestration inputs.load task requests",
-        )
-        + api.step_data(
-            "download test orchestration inputs.load triage sources",
-            api.json.output(["triage/config.triage", "other/triage/config.triage"]),
-        )
-        + api.testing.task_requests_step_data(
-            [task_request_jsonish],
-            "download test orchestration inputs (2).load task requests",
-        )
-        + api.step_data(
-            "download test orchestration inputs (2).load triage sources",
-            api.json.output(["triage/config.triage", "other/triage/config.triage"]),
-        )
+    download_step_data = api.testing.task_requests_step_data(
+        [task_request_jsonish], "download test orchestration inputs.load task requests",
+    ) + api.testing.task_requests_step_data(
+        [task_request_jsonish],
+        "download test orchestration inputs (2).load task requests",
     )
 
     collect_steps = (

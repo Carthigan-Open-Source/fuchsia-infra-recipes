@@ -1598,23 +1598,6 @@
     ]
   },
   {
-    "cmd": [
-      "python",
-      "-u",
-      "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/default/triage_sources.json",
-      "/path/to/tmp/json"
-    ],
-    "name": "read triage_sources manifest",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@json.output@[@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"../../config.triage\", @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"../../other/config.triage\"@@@",
-      "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "launch/collect"
   },
