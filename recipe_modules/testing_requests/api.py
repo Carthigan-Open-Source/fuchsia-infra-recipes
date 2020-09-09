@@ -31,6 +31,7 @@ GCSPROXY_CIPD_REVISION = "git_revision:0cc1113899f4b755d22fe878723270fb24e65af7"
 
 SERIAL_LOG_NAME = "serial_log.txt"
 SYSLOG_NAME = "syslog.txt"
+SERIAL_NAME = "serial.log"
 SNAPSHOT_NAME = "snapshot.zip"
 
 
@@ -225,8 +226,10 @@ class _TaskRequester(object):
                         # Used to dynamically extend fvm.blk to fit downloaded test
                         # packages.
                         "fvm_tool": "fvm" if self._pave else "",
+                        "logfile": SERIAL_NAME,
                     }
                 ]
+                outputs.append(SERIAL_NAME)
 
                 if shard.device_type == "AEMU":
                     self._api.emu.add_aemu_to_ensure_file(
