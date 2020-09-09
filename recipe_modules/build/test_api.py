@@ -226,6 +226,7 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
             "artifactory",
             "bootserver_new",
             "botanist",
+            "buildstats",
             "cmc",
             "covargs",
             "debroot",

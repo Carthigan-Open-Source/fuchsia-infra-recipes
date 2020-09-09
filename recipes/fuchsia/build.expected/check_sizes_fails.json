@@ -933,6 +933,13 @@
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"x64\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/buildstats\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"buildstats\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"os\": \"linux\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"linux_x64/buildstats\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"x64\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/cmc\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"cmc\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"os\": \"linux\", @@@",
@@ -1245,6 +1252,13 @@
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"botanist\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"os\": \"linux\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"path\": \"linux_arm64/botanist\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"arm64\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/buildstats\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"buildstats\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"os\": \"linux\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"linux_arm64/buildstats\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"arm64\", @@@",
@@ -1563,6 +1577,13 @@
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"x64\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/buildstats\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"buildstats\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"os\": \"mac\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"mac_x64/buildstats\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"x64\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/cmc\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"cmc\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"os\": \"mac\", @@@",
@@ -1878,6 +1899,13 @@
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"arm64\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/buildstats\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"buildstats\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"os\": \"mac\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"mac_arm64/buildstats\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"arm64\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/cmc\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"cmc\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"os\": \"mac\", @@@",
@@ -2130,6 +2158,46 @@
   },
   {
     "cmd": [
+      "[START_DIR]/fuchsia/prebuilt/third_party/ninja/linux_x64/ninja",
+      "-C",
+      "[START_DIR]/fuchsia/out/default.zircon",
+      "-j",
+      "80",
+      "-t",
+      "graph",
+      "legacy-host_tests",
+      "manifest-$cpu"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "name": "build.ninja.zircon graph",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/fuchsia/prebuilt/third_party/ninja/linux_x64/ninja",
+      "-C",
+      "[START_DIR]/fuchsia/out/default.zircon",
+      "-j",
+      "80",
+      "-t",
+      "compdb"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "name": "build.ninja.zircon compbdb",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
       "python",
       "-u",
       "RECIPE_MODULE[fuchsia::ninja]/resources/ninja_wrapper.py",
@@ -2206,6 +2274,58 @@
       "GOMA_USE_LOCAL": "False"
     },
     "name": "build.ninja.fuchsia confirm no-op",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/fuchsia/prebuilt/third_party/ninja/linux_x64/ninja",
+      "-C",
+      "[START_DIR]/fuchsia/out/not-default",
+      "-j",
+      "80",
+      "-t",
+      "graph",
+      "build/images:record_filesystem_sizes",
+      "build/images:system_snapshot",
+      "build/images:updates",
+      "bundles:infratools",
+      "fuchsia.esp.blk",
+      "fuchsia.zbi",
+      "fvm.blk",
+      "fvm.sparse.blk",
+      "gen/prebuilt_binary_manifest.json",
+      "multiboot.bin",
+      "path/on/disk/to/test",
+      "pave.sh",
+      "zedboot.zbi",
+      "zircon-r.zbi"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "name": "build.ninja.fuchsia graph",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/fuchsia/prebuilt/third_party/ninja/linux_x64/ninja",
+      "-C",
+      "[START_DIR]/fuchsia/out/not-default",
+      "-j",
+      "80",
+      "-t",
+      "compdb"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "name": "build.ninja.fuchsia compbdb",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

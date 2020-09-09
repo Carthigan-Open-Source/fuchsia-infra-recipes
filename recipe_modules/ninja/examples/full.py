@@ -21,10 +21,11 @@ PROPERTIES = {
         help="Whether a second run of Ninja indicating that there is remaining work to do is considered a step failure",
         default=True,
     ),
+    "tool": Property(kind=str, help="Tool to run", default=None,),
 }
 
 
-def RunSteps(api, enforce_ninja_converges):
+def RunSteps(api, enforce_ninja_converges, tool):
     api.ninja.set_path(api.path["start_dir"].join("ninja"))
     api.ninja(
         build_dir=api.path["start_dir"].join("build"),
@@ -33,7 +34,7 @@ def RunSteps(api, enforce_ninja_converges):
         build_file=api.path["start_dir"].join("build.ninja"),
         fail_threshold=2,
         verbose=True,
-        tool="deps",
+        tool=tool,
         stdout=api.raw_io.output_text(),
         enforce_ninja_converges=enforce_ninja_converges,
     )
@@ -96,3 +97,5 @@ def GenTests(api):
         )
         + api.properties(enforce_ninja_converges=False)
     )
+
+    yield (api.status_check.test("tool") + api.properties(tool="graph"))

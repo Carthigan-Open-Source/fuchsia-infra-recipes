@@ -7,6 +7,7 @@ import attr
 from contextlib import contextmanager
 from recipe_engine import recipe_api
 
+import collections
 import copy
 import functools
 import os
@@ -74,6 +75,12 @@ RELEASE_PUBKEY_FILENAME = "publickey.pem"
 DURATION_FILES_DIR = "integration/infra/test_durations"
 
 QEMU_IMAGES = ("qemu-kernel", "zircon-a", STORAGE_FULL)
+
+# Name of Ninja Build metadata files.
+COMPDB_FILENAME = "compile_commands.json"
+GRAPH_FILENAME = "graph.dot"
+NINJA_LOG_FILENAME = ".ninja_log"
+BUILDSTATS_FILENAME = "buildstats.json"
 
 
 @attr.s
@@ -298,8 +305,6 @@ class _GNResults(object):
     ninja.
     """
 
-    _COMPDB_FILENAME = "compile_commands.json"
-
     def __init__(self, api, fuchsia_build_dir, compdb_exported=False):
         self._api = api
         self._fuchsia_build_dir = fuchsia_build_dir
@@ -331,9 +336,9 @@ class _GNResults(object):
         self._prebuilt_binaries = None
 
         if compdb_exported:
-            self._fuchsia_compdb = self._fuchsia_build_dir.join(self._COMPDB_FILENAME)
+            self._fuchsia_compdb = self._fuchsia_build_dir.join(COMPDB_FILENAME)
             api.path.mock_add_paths(self._fuchsia_compdb)
-            self._zircon_compdb = self._zircon_build_dir.join(self._COMPDB_FILENAME)
+            self._zircon_compdb = self._zircon_build_dir.join(COMPDB_FILENAME)
             api.path.mock_add_paths(self._zircon_compdb)
 
     @property
@@ -590,7 +595,7 @@ class _GNResults(object):
             return True
 
         compdb_filtered = [entry for entry in compdb if keep_in_compdb(entry)]
-        compdb_path = self._api.path["cleanup"].join("compile_commands.json")
+        compdb_path = self._api.path["cleanup"].join(COMPDB_FILENAME)
         self._api.file.write_json("write merged compdb", compdb_path, compdb_filtered)
         return compdb_path
 
@@ -949,6 +954,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         build_id,
         gcs_bucket,
         enforce_ninja_converges,
+        tool=None,
+        output_path=None,
     ):
         try:
             self.m.ninja(
@@ -957,7 +964,12 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 targets=ninja_targets,
                 job_count=jobs,
                 enforce_ninja_converges=enforce_ninja_converges,
+                tool=tool,
+                stdout=(
+                    self.m.raw_io.output(leak_to=output_path) if output_path else None
+                ),
             )
+
         except self.m.step.StepFailure:
             crashreports_dir = build_dir.join("clang-crashreports")
             self.m.path.mock_add_paths(crashreports_dir)
@@ -997,6 +1009,38 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                                 namespace=build_id,
                             )
             raise
+
+    def _gen_build_perf_data(
+        self, step_name, build_dir, ninja_targets, jobs, build_id, gcs_bucket
+    ):
+        # Generate Ninja build graph and compdb for build performance analysis.
+        out = build_dir.join(GRAPH_FILENAME)
+        self._run_ninja(
+            "%s graph" % step_name,
+            build_dir=build_dir,
+            # Pass in all targets to generate a complete graph for build analysis.
+            ninja_targets=ninja_targets,
+            jobs=jobs,
+            build_id=build_id,
+            gcs_bucket=gcs_bucket,
+            enforce_ninja_converges=True,
+            tool="graph",
+            output_path=out,
+        )
+
+        out = build_dir.join(COMPDB_FILENAME)
+        self._run_ninja(
+            "%s compbdb" % step_name,
+            build_dir=build_dir,
+            # Omit targets for all build edges to be generated.
+            ninja_targets=[],
+            jobs=jobs,
+            build_id=build_id,
+            gcs_bucket=gcs_bucket,
+            enforce_ninja_converges=True,
+            tool="compdb",
+            output_path=out,
+        )
 
     def gen(
         self,
@@ -1416,6 +1460,16 @@ Changed Files: ["//src/modular/bin/sessionmgr/sessionmgr_impl.rs"]
                         enforce_ninja_converges,
                     )
                     built_zircon_targets = zircon_targets
+
+                    self._gen_build_perf_data(
+                        "zircon",
+                        gn_results.zircon_build_dir,
+                        zircon_targets,
+                        jobs,
+                        self.m.buildbucket.build.id,
+                        gcs_bucket,
+                    )
+
                 if build_fuchsia:
                     self._run_ninja(
                         "fuchsia",
@@ -1427,6 +1481,16 @@ Changed Files: ["//src/modular/bin/sessionmgr/sessionmgr_impl.rs"]
                         enforce_ninja_converges,
                     )
                     built_fuchsia_targets = targets
+
+                    self._gen_build_perf_data(
+                        "fuchsia",
+                        gn_results.fuchsia_build_dir,
+                        targets,
+                        jobs,
+                        self.m.buildbucket.build.id,
+                        gcs_bucket,
+                    )
+
         return built_zircon_targets, built_fuchsia_targets
 
     def _with_options(
@@ -1588,6 +1652,7 @@ Changed Files: ["//src/modular/bin/sessionmgr/sessionmgr_impl.rs"]
         self._upload_tracing_data(build_results, gcs_bucket, build_id)
         self._upload_fileystem_sizes(build_results)
         self._upload_blobstats_output(build_results, gcs_bucket, build_id)
+        self._upload_buildstats_output(build_results, gcs_bucket, build_id)
 
     def _try_sign_archive(self, archive_path):
         args = [
@@ -1741,6 +1806,50 @@ Changed Files: ["//src/modular/bin/sessionmgr/sessionmgr_impl.rs"]
             result = self.m.step("blobstats", command, ok_ret="any")
         return result.retcode == 0
 
+    def _upload_buildstats_output(self, build_results, gcs_bucket, build_id):
+        """Runs the buildstats command for Zircon and Fuchsia and uploads the output files to GCS."""
+        buildstats_binary_path = build_results.tool("buildstats")
+        builds = collections.OrderedDict(
+            [
+                ("zircon", build_results.zircon_build_dir),
+                ("fuchsia", build_results.fuchsia_build_dir),
+            ]
+        )
+
+        for name, build_dir in builds.items():
+            output_name = "%s-%s" % (name, BUILDSTATS_FILENAME)
+            buildstats_output_path = self.m.path["cleanup"].join(output_name)
+            if self._run_buildstats(
+                "%s buildstats" % name,
+                buildstats_binary_path,
+                build_dir,
+                buildstats_output_path,
+            ):
+                self.m.upload.file_to_gcs(
+                    source=buildstats_output_path,
+                    bucket=gcs_bucket,
+                    subpath=output_name,
+                    namespace=build_id,
+                )
+
+    def _run_buildstats(
+        self, step_name, buildstats_binary_path, build_dir, output_path
+    ):
+        command = [
+            buildstats_binary_path,
+            "--ninjalog",
+            build_dir.join(NINJA_LOG_FILENAME),
+            "--compdb",
+            build_dir.join(COMPDB_FILENAME),
+            "--graph",
+            build_dir.join(GRAPH_FILENAME),
+            "--output",
+            output_path,
+        ]
+        with self.m.context(cwd=build_dir):
+            result = self.m.step(step_name, command, ok_ret="any")
+        return result.retcode == 0
+
     def upload_affected_tests(self, build_results, gcs_bucket, build_id):
         """Uploads the affected_tests file for this build to GCS."""
         with self.m.step.nest("upload affected tests"):
@@ -1813,7 +1922,7 @@ Changed Files: ["//src/modular/bin/sessionmgr/sessionmgr_impl.rs"]
             [
                 ninjatrace_tool,
                 "-ninjalog",
-                build_dir.join(".ninja_log"),
+                build_dir.join(NINJA_LOG_FILENAME),
                 "-trace-json",
                 trace,
             ],

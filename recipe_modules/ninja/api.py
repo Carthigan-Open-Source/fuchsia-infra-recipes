@@ -80,6 +80,13 @@ class NinjaApi(recipe_api.RecipeApi):
         # as a re-ordering of build logic will yield the same ninja invocation.
         ninja_command.extend(sorted(targets))
 
+        if tool:
+            # Run tools directly with ninja since ninja_wrapper.py provides no additional value.
+            ninja_step_result = self.m.step(
+                step_name, ninja_command, ok_ret="any", **kwargs
+            )
+            return ninja_step_result
+
         # Use ninja_wrapper to run ninja build
         ninja_wrapper_args = [
             "--ninja_info_output",
