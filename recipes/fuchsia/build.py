@@ -75,12 +75,6 @@ PROPERTIES = {
     "use_affected_tests": Property(
         kind=bool, help="Whether to shard affected tests separately", default=True,
     ),
-    # TODO(fxb/36581): when true everywhere, delete
-    "enforce_ninja_converges": Property(
-        kind=bool,
-        help="Whether a second run of Ninja indicating that there is remaining work to do is considered a step failure",
-        default=True,
-    ),
     # TODO(ihuh): Remove once experiment is done.
     "no_retry_test_failure": Property(
         kind=bool,
@@ -98,8 +92,6 @@ def RunSteps(
     perfcompare,
     comment_led,
     use_affected_tests,
-    # TODO(fxb/36581): when true everywhere, delete
-    enforce_ninja_converges,
     no_retry_test_failure,
 ):
     spec, spec_revision = api.fuchsia.setup_with_spec(spec_remote, spec_revision)
@@ -174,7 +166,6 @@ def RunSteps(
         without_cl=False,
         comment_led=comment_led,
         use_affected_tests=use_affected_tests,
-        enforce_ninja_converges=enforce_ninja_converges,
         no_retry_test_failure=no_retry_test_failure,
     )
     if perfcompare:
@@ -202,7 +193,6 @@ def RunSteps(
                 without_cl=True,
                 comment_led=comment_led,
                 use_affected_tests=use_affected_tests,
-                enforce_ninja_converges=enforce_ninja_converges,
                 no_retry_test_failure=no_retry_test_failure,
             )
 
@@ -218,7 +208,6 @@ def run_build_steps(
     without_cl,
     comment_led,
     use_affected_tests,
-    enforce_ninja_converges,
     no_retry_test_failure,
 ):
     if spec.build.upload_results:
@@ -231,7 +220,6 @@ def run_build_steps(
         pave=spec.test.pave,
         sdk_id=sdk_id,
         gcs_bucket=spec.gcs_bucket,
-        enforce_ninja_converges=enforce_ninja_converges,
     )
     with api.step.nest("check if build skipped") as presentation:
         presentation.properties["skipped_because_unaffected"] = not build

@@ -745,8 +745,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         pave,
         sdk_id=None,
         gcs_bucket=None,
-        # TODO(fxb/36581): when true everywhere, delete
-        enforce_ninja_converges=True,
     ):
         """Builds Fuchsia from a Jiri checkout.
 
@@ -799,7 +797,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             gcs_bucket=gcs_bucket,
             pave=pave,
             skip_if_unaffected=build_spec.skip_if_unaffected,
-            enforce_ninja_converges=enforce_ninja_converges,
         )
 
     def with_options(
@@ -823,8 +820,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         gcs_bucket=None,
         pave=True,
         skip_if_unaffected=False,
-        # TODO(fxb/36581): when true everywhere, delete
-        enforce_ninja_converges=True,
     ):
         """Builds Fuchsia from a Jiri checkout.
 
@@ -854,8 +849,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           pave (bool): Whether the resulting images will be paved (vs. netbooted).
           skip_if_unaffected (bool): Whether to skip building if the current
             gerrit change doesn't affect the build graph.
-          enforce_ninja_converges (bool): Whether running Ninja a second time and
-            seeing that there is still work to do is considered a step failure.
 
         Returns:
           A FuchsiaBuildResults, representing the recently completed build.
@@ -911,7 +904,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 gcs_bucket=gcs_bucket,
                 pave=pave,
                 skip_if_unaffected=skip_if_unaffected,
-                enforce_ninja_converges=enforce_ninja_converges,
             )
 
     def _run_ninja(
@@ -922,7 +914,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         jobs,
         build_id,
         gcs_bucket,
-        enforce_ninja_converges,
         tool=None,
         output_path=None,
     ):
@@ -932,7 +923,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 build_dir=build_dir,
                 targets=ninja_targets,
                 job_count=jobs,
-                enforce_ninja_converges=enforce_ninja_converges,
                 tool=tool,
                 stdout=(
                     self.m.raw_io.output(leak_to=output_path) if output_path else None
@@ -992,7 +982,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             jobs=jobs,
             build_id=build_id,
             gcs_bucket=gcs_bucket,
-            enforce_ninja_converges=True,
             tool="graph",
             output_path=out,
         )
@@ -1006,7 +995,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             jobs=jobs,
             build_id=build_id,
             gcs_bucket=gcs_bucket,
-            enforce_ninja_converges=True,
             tool="compdb",
             output_path=out,
         )
@@ -1322,8 +1310,6 @@ Changed Files: ["//src/modular/bin/sessionmgr/sessionmgr_impl.rs"]
         gcs_bucket=None,
         build_fuchsia=True,
         build_zircon=True,
-        # TODO(fxb/36581): when true everywhere, delete
-        enforce_ninja_converges=True,
     ):
         """A high-level ninja abstraction that consumes GN build APIs - exposed
         through _GNResults - in determining what to run.
@@ -1355,8 +1341,6 @@ Changed Files: ["//src/modular/bin/sessionmgr/sessionmgr_impl.rs"]
           build_zircon (bool): Don't run Ninja on Zircon, only Fuchsia. Useful when
             targets = () indicates no targets should be built for Zircon, rather
             than indicating all targets should be built.
-          enforce_ninja_converges (bool): Whether running Ninja a second time and
-            seeing that there is still work to do is considered a step failure.
         """
         # Set the path to Ninja executable since it is not installed from CIPD.
         self.m.ninja.set_path(gn_results.tool("ninja"))
@@ -1426,7 +1410,6 @@ Changed Files: ["//src/modular/bin/sessionmgr/sessionmgr_impl.rs"]
                         jobs,
                         self.m.buildbucket.build.id,
                         gcs_bucket,
-                        enforce_ninja_converges,
                     )
                     built_zircon_targets = zircon_targets
 
@@ -1447,7 +1430,6 @@ Changed Files: ["//src/modular/bin/sessionmgr/sessionmgr_impl.rs"]
                         jobs,
                         self.m.buildbucket.build.id,
                         gcs_bucket,
-                        enforce_ninja_converges,
                     )
                     built_fuchsia_targets = targets
 
@@ -1483,7 +1465,6 @@ Changed Files: ["//src/modular/bin/sessionmgr/sessionmgr_impl.rs"]
         gcs_bucket,
         pave,
         skip_if_unaffected,
-        enforce_ninja_converges,
     ):
         gn_results = self.gen(
             checkout_root=checkout.root_dir,
@@ -1559,7 +1540,6 @@ Changed Files: ["//src/modular/bin/sessionmgr/sessionmgr_impl.rs"]
             # At present, this is not an option we care to surface here,
             # especially as in the common case this is a no-op.
             build_prebuilt_binaries=True,
-            enforce_ninja_converges=enforce_ninja_converges,
         )
 
         return self.build_results(

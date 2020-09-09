@@ -35,8 +35,6 @@ class NinjaApi(recipe_api.RecipeApi):
         build_file=None,
         fail_threshold=None,
         verbose=False,
-        # TODO(fxb/36581): when true everywhere, delete
-        enforce_ninja_converges=True,
         **kwargs
     ):
         """Runs Ninja.
@@ -50,8 +48,6 @@ class NinjaApi(recipe_api.RecipeApi):
           fail_threshold (int): Keep going until this many jobs fail (Ninja default of 1).
           step_name (string): Step name (default: 'ninja').
           verbose (bool): Show all command lines when building.
-          enforce_ninja_converges (bool): If true then running Ninja a second time and seeing that
-            there is still work to be done results in a step failure.
 
         Returns:
           The step result of running Ninja.
@@ -201,11 +197,8 @@ class NinjaApi(recipe_api.RecipeApi):
             ninja_explain_step_result.presentation.logs[
                 "ninja -d explain -n -v"
             ] = ninja_explain_step_result.stdout
-            if enforce_ninja_converges:
-                ninja_explain_step_result.presentation.status = self.m.step.FAILURE
-                raise self.m.step.StepFailure("Ninja build did not converge to no-op")
-            else:
-                ninja_explain_step_result.presentation.status = self.m.step.WARNING
+            ninja_explain_step_result.presentation.status = self.m.step.FAILURE
+            raise self.m.step.StepFailure("Ninja build did not converge to no-op")
 
         return ninja_step_result
 
