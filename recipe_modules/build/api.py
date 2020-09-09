@@ -1413,14 +1413,15 @@ Changed Files: ["//src/modular/bin/sessionmgr/sessionmgr_impl.rs"]
                     )
                     built_zircon_targets = zircon_targets
 
-                    self._gen_build_perf_data(
-                        "zircon",
-                        gn_results.zircon_build_dir,
-                        zircon_targets,
-                        jobs,
-                        self.m.buildbucket.build.id,
-                        gcs_bucket,
-                    )
+                    if gcs_bucket:
+                        self._gen_build_perf_data(
+                            "zircon",
+                            gn_results.zircon_build_dir,
+                            zircon_targets,
+                            jobs,
+                            self.m.buildbucket.build.id,
+                            gcs_bucket,
+                        )
 
                 if build_fuchsia:
                     self._run_ninja(
@@ -1433,14 +1434,15 @@ Changed Files: ["//src/modular/bin/sessionmgr/sessionmgr_impl.rs"]
                     )
                     built_fuchsia_targets = targets
 
-                    self._gen_build_perf_data(
-                        "fuchsia",
-                        gn_results.fuchsia_build_dir,
-                        targets,
-                        jobs,
-                        self.m.buildbucket.build.id,
-                        gcs_bucket,
-                    )
+                    if gcs_bucket:
+                        self._gen_build_perf_data(
+                            "fuchsia",
+                            gn_results.fuchsia_build_dir,
+                            targets,
+                            jobs,
+                            self.m.buildbucket.build.id,
+                            gcs_bucket,
+                        )
 
         return built_zircon_targets, built_fuchsia_targets
 

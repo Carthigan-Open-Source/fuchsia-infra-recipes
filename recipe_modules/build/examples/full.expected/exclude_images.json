@@ -3091,39 +3091,6 @@
   },
   {
     "cmd": [
-      "[START_DIR]/prebuilt/third_party/ninja/linux_x64/ninja",
-      "-C",
-      "[START_DIR]/another/default.zircon",
-      "-j",
-      "8",
-      "-t",
-      "graph",
-      "//generated_header.h",
-      "legacy-host_tests",
-      "manifest-$cpu"
-    ],
-    "name": "ninja.zircon graph",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/prebuilt/third_party/ninja/linux_x64/ninja",
-      "-C",
-      "[START_DIR]/another/default.zircon",
-      "-j",
-      "8",
-      "-t",
-      "compdb"
-    ],
-    "name": "ninja.zircon compbdb",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
       "python",
       "-u",
       "RECIPE_MODULE[fuchsia::ninja]/resources/ninja_wrapper.py",
@@ -3166,37 +3133,6 @@
       "-v"
     ],
     "name": "ninja.fuchsia confirm no-op",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/prebuilt/third_party/ninja/linux_x64/ninja",
-      "-C",
-      "[START_DIR]/another/out",
-      "-j",
-      "8",
-      "-t",
-      "graph",
-      "generated_header.h"
-    ],
-    "name": "ninja.fuchsia graph",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/prebuilt/third_party/ninja/linux_x64/ninja",
-      "-C",
-      "[START_DIR]/another/out",
-      "-j",
-      "8",
-      "-t",
-      "compdb"
-    ],
-    "name": "ninja.fuchsia compbdb",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

@@ -1851,46 +1851,6 @@
   },
   {
     "cmd": [
-      "[START_DIR]/prebuilt/third_party/ninja/linux_x64/ninja",
-      "-C",
-      "[START_DIR]/out/default.zircon",
-      "-j",
-      "80",
-      "-t",
-      "graph",
-      "//generated_header.h",
-      "tools"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "name": "analyze [START_DIR]/path/to/file.cpp.clang-tidy.ninja.zircon graph",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/prebuilt/third_party/ninja/linux_x64/ninja",
-      "-C",
-      "[START_DIR]/out/default.zircon",
-      "-j",
-      "80",
-      "-t",
-      "compdb"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "name": "analyze [START_DIR]/path/to/file.cpp.clang-tidy.ninja.zircon compbdb",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
       "python",
       "-u",
       "RECIPE_MODULE[fuchsia::ninja]/resources/ninja_wrapper.py",
@@ -1941,45 +1901,6 @@
       "GOMA_USE_LOCAL": "False"
     },
     "name": "analyze [START_DIR]/path/to/file.cpp.clang-tidy.ninja.fuchsia confirm no-op",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/prebuilt/third_party/ninja/linux_x64/ninja",
-      "-C",
-      "[START_DIR]/out/default",
-      "-j",
-      "80",
-      "-t",
-      "graph",
-      "generated_header.h"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "name": "analyze [START_DIR]/path/to/file.cpp.clang-tidy.ninja.fuchsia graph",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/prebuilt/third_party/ninja/linux_x64/ninja",
-      "-C",
-      "[START_DIR]/out/default",
-      "-j",
-      "80",
-      "-t",
-      "compdb"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "name": "analyze [START_DIR]/path/to/file.cpp.clang-tidy.ninja.fuchsia compbdb",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]

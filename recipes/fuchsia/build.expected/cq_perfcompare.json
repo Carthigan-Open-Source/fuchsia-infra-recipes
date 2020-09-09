@@ -2290,45 +2290,6 @@
     ]
   },
   {
-    "cmd": [
-      "[START_DIR]/fuchsia/prebuilt/third_party/ninja/linux_x64/ninja",
-      "-C",
-      "[START_DIR]/fuchsia/out/not-default",
-      "-j",
-      "80",
-      "-t",
-      "graph",
-      "linux_x64/affected_targets"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "name": "build.affected targets.ninja.fuchsia graph",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/fuchsia/prebuilt/third_party/ninja/linux_x64/ninja",
-      "-C",
-      "[START_DIR]/fuchsia/out/not-default",
-      "-j",
-      "80",
-      "-t",
-      "compdb"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "name": "build.affected targets.ninja.fuchsia compbdb",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "build.affected targets.ninja.post_goma",
     "~followup_annotations": [
@@ -5559,45 +5520,6 @@
       "GOMA_USE_LOCAL": "False"
     },
     "name": "build without CL.build.affected targets.ninja.fuchsia confirm no-op",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/fuchsia/prebuilt/third_party/ninja/linux_x64/ninja",
-      "-C",
-      "[START_DIR]/fuchsia/out/not-default",
-      "-j",
-      "80",
-      "-t",
-      "graph",
-      "linux_x64/affected_targets"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "name": "build without CL.build.affected targets.ninja.fuchsia graph",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/fuchsia/prebuilt/third_party/ninja/linux_x64/ninja",
-      "-C",
-      "[START_DIR]/fuchsia/out/not-default",
-      "-j",
-      "80",
-      "-t",
-      "compdb"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "name": "build without CL.build.affected targets.ninja.fuchsia compbdb",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
