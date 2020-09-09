@@ -122,9 +122,10 @@ def RunSteps(
     skip_if_unaffected,
     use_goma,
 ):
+    checkout_root = api.path["start_dir"]
     checkout = api.checkout.CheckoutResults(
-        root_dir=api.path["start_dir"],
-        snapshot_file=api.path["start_dir"].join("snapshot"),
+        root_dir=checkout_root,
+        snapshot_file=checkout_root.join("snapshot"),
         release_version=release_version,
         source_manifest=api.jiri.test_api.example_source_manifest,
     )
@@ -495,6 +496,9 @@ def GenTests(api):
     download_orchestration_inputs = api.testing_requests.task_requests_step_data(
         [api.testing_requests.task_request_jsonish(legacy_qemu=True)],
         "download test orchestration inputs.load task requests",
+    ) + api.step_data(
+        "download test orchestration inputs.load triage sources",
+        api.json.output(["config.triage", "other/config.triage"]),
     )
 
     yield api.build.test(
