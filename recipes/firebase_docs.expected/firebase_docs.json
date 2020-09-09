@@ -3001,7 +3001,7 @@
       "git",
       "commit",
       "-m",
-      "[fidldoc] Updating dart reference docs"
+      "[dartdoc] Updating dart reference docs"
     ],
     "cwd": "[START_DIR]/reference-docs",
     "name": "dartdoc.git commit",

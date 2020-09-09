@@ -70,7 +70,7 @@ description: API documentation for fuchsia
 dependencies:
 """
 
-DARTDOC_COMMIT_MESSAGE = "[fidldoc] Updating dart reference docs"
+DARTDOC_COMMIT_MESSAGE = "[dartdoc] Updating dart reference docs"
 FIDLDOC_COMMIT_MESSAGE = "[fidldoc] Updating fidl reference docs"
 
 
