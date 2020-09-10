@@ -63,6 +63,7 @@ class GerritChange(object):
     project = attr.ib(type=str)
     upstream_ref = attr.ib(type=str)
     host = attr.ib(type=str)
+    dry_run = attr.ib(type=bool)
     cq_result = attr.ib(type=CQResult, default=None)
 
     def __attrs_post_init__(self):
@@ -128,8 +129,8 @@ class GerritChange(object):
         self.raise_if_failed()
 
         return result.RawResult(
-            summary_markdown="Roll succeeded. [{}]({})".format(
-                GERRIT_LINK_NAME, self.url
+            summary_markdown="{} succeeded. [{}]({})".format(
+                "Dry-run" if self.dry_run else "Roll", GERRIT_LINK_NAME, self.url
             ),
             status=common.SUCCESS,
         )
@@ -194,6 +195,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         commit_message,
         commit_untracked,
         labels,
+        dry_run,
         author_override=None,
         upstream_ref=UPSTREAM_REF,
     ):
@@ -288,6 +290,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 upstream_ref=upstream_ref,
                 id=change_id,
                 host=self.m.gerrit.host,
+                dry_run=dry_run,
             )
             link_step.presentation.links[GERRIT_LINK_NAME] = change.url
             return change
@@ -486,6 +489,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
             repo_dir=repo_dir,
             commit_message=commit_message,
             commit_untracked=commit_untracked,
+            dry_run=dry_run,
             upstream_ref=upstream_ref,
             labels=labels,
             author_override=author_override,
