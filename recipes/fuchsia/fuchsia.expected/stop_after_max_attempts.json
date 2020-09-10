@@ -26,6 +26,7 @@
       "@@@STEP_LOG_LINE@textproto@  timeout_secs: 1800@@@",
       "@@@STEP_LOG_LINE@textproto@  use_runtests: true@@@",
       "@@@STEP_LOG_LINE@textproto@  upload_results: true@@@",
+      "@@@STEP_LOG_LINE@textproto@  retry_task_on_test_failure: true@@@",
       "@@@STEP_LOG_LINE@textproto@}@@@",
       "@@@STEP_LOG_LINE@textproto@gcs_bucket: \"gcs-bucket\"@@@",
       "@@@STEP_LOG_LINE@textproto@artifact_gcs_bucket: \"gcs-bucket\"@@@",
@@ -1131,7 +1132,7 @@
     "name": "launch/collect.2",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_SUMMARY_TEXT@Shard2 failed, 2 failed after max attempts@@@"
+      "@@@STEP_SUMMARY_TEXT@Shard2 failed, Shard1 failed after max attempts@@@"
     ]
   },
   {

@@ -30,6 +30,7 @@ DEPS = [
     "fuchsia/recipe_testing",
     "fuchsia/spec",
     "fuchsia/status_check",
+    "fuchsia/swarming_retry",
     "fuchsia/testing_requests",
     "fuchsia/testsharder",
     "recipe_engine/buildbucket",
@@ -75,12 +76,6 @@ PROPERTIES = {
     "use_affected_tests": Property(
         kind=bool, help="Whether to shard affected tests separately", default=True,
     ),
-    # TODO(ihuh): Remove once experiment is done.
-    "no_retry_test_failure": Property(
-        kind=bool,
-        help="If true, don't retry shards on test failures except for tefmocheck failures.",
-        default=True,
-    ),
 }
 
 
@@ -92,7 +87,6 @@ def RunSteps(
     perfcompare,
     comment_led,
     use_affected_tests,
-    no_retry_test_failure,
 ):
     spec, spec_revision = api.fuchsia.setup_with_spec(spec_remote, spec_revision)
 
@@ -166,7 +160,6 @@ def RunSteps(
         without_cl=False,
         comment_led=comment_led,
         use_affected_tests=use_affected_tests,
-        no_retry_test_failure=no_retry_test_failure,
     )
     if perfcompare:
         with api.step.nest("build without CL"):
@@ -193,7 +186,6 @@ def RunSteps(
                 without_cl=True,
                 comment_led=comment_led,
                 use_affected_tests=use_affected_tests,
-                no_retry_test_failure=no_retry_test_failure,
             )
 
 
@@ -208,7 +200,6 @@ def run_build_steps(
     without_cl,
     comment_led,
     use_affected_tests,
-    no_retry_test_failure,
 ):
     if spec.build.upload_results:
         assert spec.gcs_bucket, "gcs_bucket must be set if checkout.upload_results is"
@@ -236,11 +227,10 @@ def run_build_steps(
         if no_work and not api.recipe_testing.enabled:
             return
         max_attempts_per_test = 1
-        if no_retry_test_failure:
-            # TODO(ihuh): Use DEFAULT_MAX_ATTEMPTS from swarming_retry module.
-            # Use the number of task-level attempts if set. Otherwise, use
-            # DEFAULT_MAX_ATTEMPTS.
-            max_attempts_per_test = spec.test.max_attempts or 2
+        if not spec.test.retry_task_on_test_failure:
+            max_attempts_per_test = (
+                spec.test.max_attempts or api.swarming_retry.DEFAULT_MAX_ATTEMPTS
+            )
         # Add modifiers to specify that these tests are affected.
         if use_affected_tests and affected_tests:
             modifiers.extend(
@@ -252,7 +242,7 @@ def run_build_steps(
             max_attempts_per_test = (
                 spec.test.max_attempts_per_test or max_attempts_per_test
             )
-        if use_affected_tests or no_retry_test_failure:
+        if use_affected_tests or not spec.test.retry_task_on_test_failure:
             # Add a default modifier to set max attempts for any other tests.
             modifiers.append(
                 api.testsharder.TestModifier(
@@ -480,6 +470,7 @@ def GenTests(api):
         catapult_dashboard_bot=None,
         max_attempts_per_test=0,
         skip_if_unaffected=False,
+        retry_task_on_test_failure=False,
     ):
         test_spec = None
         if run_tests:
@@ -499,6 +490,7 @@ def GenTests(api):
                 catapult_dashboard_master=catapult_dashboard_master,
                 catapult_dashboard_bot=catapult_dashboard_bot,
                 max_attempts_per_test=max_attempts_per_test,
+                retry_task_on_test_failure=retry_task_on_test_failure,
             )
 
         spec = Fuchsia(
@@ -591,15 +583,27 @@ def GenTests(api):
         )
         + api.build_input_resolver.set_gerrit_branch("master")
         + default_gitiles_refs_steps
-        + api.properties(
-            use_affected_tests=True, no_retry_test_failure=True, **properties
-        )
+        + api.properties(use_affected_tests=True, **properties)
     )
 
+    # Test that max_attempts_per_test is ignored if no affected tests are
+    # detected and default within-task attempts will be set to 1 if
+    # retry_task_on_test_failure is set to True.
     yield (
-        api.checkout.test("default_cq_no_affected_no_retry_test_failure", tryjob=True)
-        + api.build.test("default_cq_no_affected_no_retry_test_failure", tryjob=True)
-        + spec_data(gcs_bucket="fuchsia-infra", run_tests=True, max_attempts_per_test=5)
+        api.checkout.test(
+            "default_cq_no_affected_retry_task_on_test_failure", tryjob=True
+        )
+        + api.build.test(
+            "default_cq_no_affected_retry_task_on_test_failure", tryjob=True
+        )
+        + spec_data(
+            gcs_bucket="fuchsia-infra",
+            run_tests=True,
+            # This spec field will be ignored if no affected tests are detected.
+            max_attempts_per_test=5,
+            # This will cause default within-task attempts to be 1.
+            retry_task_on_test_failure=True,
+        )
         + api.buildbucket.try_build(
             # Values chosen to match the test data in jiri/test_api.py
             # example_source_manifest() so that we trigger the test multipliers
@@ -612,9 +616,7 @@ def GenTests(api):
         + api.step_data(
             "affected tests.find affected tests", api.raw_io.stream_output("")
         )
-        + api.properties(
-            use_affected_tests=True, no_retry_test_failure=True, **properties
-        )
+        + api.properties(use_affected_tests=True, **properties)
     )
 
     yield (

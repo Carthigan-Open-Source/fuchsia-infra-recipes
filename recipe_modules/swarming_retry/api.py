@@ -286,9 +286,6 @@ class Task(object):
     In most cases Task.max_attempts should be left alone. If the caller wants
     to ensure a task has a larger or smaller number of max attempts than the
     default for other tasks, set max_attempts to that number.
-
-    Task objects do not have any state that changes as attempts are launched
-    and produce results.
     """
 
     def __init__(self, api, name):
@@ -455,6 +452,8 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
     TriggeredTask = TriggeredTask  # pylint: disable=invalid-name
 
     Attempt = Attempt  # pylint: disable=invalid-name
+
+    DEFAULT_MAX_ATTEMPTS = DEFAULT_MAX_ATTEMPTS
 
     def __init__(self, module_props, *args, **kwargs):
         super(RetrySwarmingApi, self).__init__(*args, **kwargs)

@@ -164,7 +164,7 @@ def RunSteps(
         orchestration_inputs=orchestration_inputs,
         max_attempts=spec.test.max_attempts,
         rerun_budget_secs=spec.test.rerun_budget_secs,
-        no_retry_test_failure=True,
+        retry_task_on_test_failure=False,
     )
 
     # Upload test results

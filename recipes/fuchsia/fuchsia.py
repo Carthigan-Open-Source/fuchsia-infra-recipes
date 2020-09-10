@@ -104,22 +104,11 @@ PROPERTIES = {
         ),
         default=5,
     ),
-    # TODO(ihuh): Remove once experiment is done.
-    "no_retry_test_failure": Property(
-        kind=bool,
-        help="If true, don't retry shards on test failures except for tefmocheck failures.",
-        default=True,
-    ),
 }
 
 
 def RunSteps(
-    api,
-    child_build_id,
-    spec_remote,
-    perfcompare,
-    boots_per_revision,
-    no_retry_test_failure,
+    api, child_build_id, spec_remote, perfcompare, boots_per_revision,
 ):
     # At some stage BuildBucket stores properties as google.protobuf.Value,
     # which converts all numbers (including ints) to floats, which is
@@ -180,16 +169,12 @@ def RunSteps(
     if spec.build.run_tests:
         runs_per_shard = boots_per_revision if perfcompare else 1
         results_with_cl = run_test_steps(
-            api, orchestration_inputs, spec, runs_per_shard, no_retry_test_failure
+            api, orchestration_inputs, spec, runs_per_shard
         )
         if perfcompare:
             with api.step.nest("test without CL"):
                 results_without_cl = run_test_steps(
-                    api,
-                    orchestration_inputs_without_cl,
-                    spec,
-                    runs_per_shard,
-                    no_retry_test_failure,
+                    api, orchestration_inputs_without_cl, spec, runs_per_shard,
                 )
         else:
             results_without_cl = None
@@ -254,9 +239,7 @@ def run_build_steps(api, presentation, child_build_id, spec_revision, orchestrat
     return output_build
 
 
-def run_test_steps(
-    api, orchestration_inputs, spec, runs_per_shard, no_retry_test_failure
-):
+def run_test_steps(api, orchestration_inputs, spec, runs_per_shard):
     tryjob = api.buildbucket_util.is_tryjob
 
     testing_tasks = api.testing.run_test_tasks(
@@ -265,7 +248,7 @@ def run_test_steps(
         max_attempts=spec.test.max_attempts,
         rerun_budget_secs=spec.test.rerun_budget_secs,
         runs_per_shard=runs_per_shard,
-        no_retry_test_failure=no_retry_test_failure,
+        retry_task_on_test_failure=spec.test.retry_task_on_test_failure,
     )
 
     all_results = []
@@ -446,6 +429,7 @@ def GenTests(api):
         test_in_shards=True,
         gcs_bucket=None,
         max_attempts=None,
+        retry_task_on_test_failure=False,
     ):
         test_spec = None
         if run_tests:
@@ -460,6 +444,7 @@ def GenTests(api):
                 upload_results=bool(gcs_bucket),
                 use_runtests=True,
                 max_attempts=max_attempts,
+                retry_task_on_test_failure=retry_task_on_test_failure,
             )
         external_tests_spec = None
         if run_external_tests:
@@ -573,7 +558,14 @@ def GenTests(api):
                 status="failure",
                 steps=[api.subbuild.child_build_steps(builds=[child_build])],
             )
-            + spec_data(gcs_bucket="gcs-bucket", variants=("profile",))
+            + spec_data(
+                gcs_bucket="gcs-bucket",
+                variants=("profile",),
+                # This will cause Shard2 to want to retry after it fails, but it
+                # won't get to because Shard1 will have already failed the max
+                # attempts.
+                retry_task_on_test_failure=True,
+            )
             # Expectations for shard task descriptions.
             + api.testing.task_requests_step_data(
                 [

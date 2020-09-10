@@ -261,7 +261,7 @@ class Task(swarming_retry_api.TriggeredTask):
         debug_symbol_url,
         tefmocheck,
         minfs=None,
-        no_retry_test_failure=False,
+        retry_task_on_test_failure=False,
         **kwargs
     ):
         super(Task, self).__init__(request, api, **kwargs)
@@ -270,7 +270,7 @@ class Task(swarming_retry_api.TriggeredTask):
         self._debug_symbol_url = debug_symbol_url
         self._tefmocheck = tefmocheck
         self._minfs = minfs
-        self._no_retry_test_failure = no_retry_test_failure
+        self._retry_task_on_test_failure = retry_task_on_test_failure
         # Test shards with the 'multiplied:' prefix come from
         # tools/integration/testsharder/shard.go in fuchsia.git. They were
         # specifically created to run a test or set of tests many times to look
@@ -434,7 +434,7 @@ class Task(swarming_retry_api.TriggeredTask):
                     all(t.get("is_testing_failure_mode") for t in failed_tests)
                     or len(failed_tests) > 5
                 )
-                if self._no_retry_test_failure and not should_retry:
+                if not self._retry_task_on_test_failure and not should_retry:
                     self.max_attempts = 1
         # Log the contents of each output file mentioned in the summary.
         # Note this assumes the outputs are all valid UTF-8 (See fxb/9500).
@@ -621,7 +621,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         orchestration_inputs,
         rerun_budget_secs=None,
         runs_per_shard=1,
-        no_retry_test_failure=False,
+        retry_task_on_test_failure=False,
     ):
         """Tests a Fuchsia build by sharding.
 
@@ -637,8 +637,9 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         rerun_budget_secs (int): Will run tests repeatedly until this budget is.
             consumed. If set, max_attempts is ignored.
         runs_per_shard (int): Number of times to run each shard.
-        no_retry_test_failure (bool): Don't retry tasks on non-tefmocheck test
-            failures.
+        retry_task_on_test_failure (bool): Retry tasks on all test failures.
+            If false, retry whole tasks on tefmocheck failures but not on
+            regular test failures.
 
         Returns:
         A list of swarming_retry.Tasks representing the completed test
@@ -678,7 +679,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                     debug_symbol_url=debug_symbol_url,
                     tefmocheck=orchestration_inputs.tefmocheck,
                     minfs=orchestration_inputs.minfs,
-                    no_retry_test_failure=no_retry_test_failure,
+                    retry_task_on_test_failure=retry_task_on_test_failure,
                 )
             )
 
