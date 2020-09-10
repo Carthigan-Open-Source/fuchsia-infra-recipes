@@ -770,12 +770,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         return checkout_root.join("prebuilt", *path)
 
     def from_spec(
-        self,
-        build_spec,
-        checkout,
-        pave,
-        sdk_id=None,
-        gcs_bucket=None,
+        self, build_spec, checkout, pave, sdk_id=None, gcs_bucket=None,
     ):
         """Builds Fuchsia from a Jiri checkout.
 
@@ -1019,7 +1014,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
         out = build_dir.join(COMPDB_FILENAME)
         self._run_ninja(
-            "%s compbdb" % step_name,
+            "%s compdb" % step_name,
             build_dir=build_dir,
             # Omit targets for all build edges to be generated.
             ninja_targets=[],

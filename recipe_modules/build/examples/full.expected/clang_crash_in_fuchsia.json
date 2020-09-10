@@ -1645,7 +1645,7 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "build.ninja.zircon compbdb",
+    "name": "build.ninja.zircon compdb",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

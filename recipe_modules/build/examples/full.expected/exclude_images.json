@@ -1468,7 +1468,7 @@
       "-t",
       "compdb"
     ],
-    "name": "build.ninja.zircon compbdb",
+    "name": "build.ninja.zircon compdb",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1547,7 +1547,7 @@
       "-t",
       "compdb"
     ],
-    "name": "build.ninja.fuchsia compbdb",
+    "name": "build.ninja.fuchsia compdb",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
