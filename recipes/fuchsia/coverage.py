@@ -34,8 +34,8 @@ from RECIPE_MODULES.fuchsia.testing_requests import api as testing_requests_api
 DEPS = [
     "fuchsia/artifacts",
     "fuchsia/build",
-    "fuchsia/buildbucket_util",
     "fuchsia/build_input_resolver",
+    "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "fuchsia/fuchsia",
     "fuchsia/gitiles",
@@ -44,7 +44,6 @@ DEPS = [
     "fuchsia/subbuild",
     "fuchsia/symbolize",
     "fuchsia/testing",
-    "fuchsia/upload",
     "recipe_engine/buildbucket",
     "recipe_engine/file",
     "recipe_engine/isolated",

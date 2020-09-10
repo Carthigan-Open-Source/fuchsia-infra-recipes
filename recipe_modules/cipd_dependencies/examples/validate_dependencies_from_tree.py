@@ -10,7 +10,6 @@ from recipe_engine.post_process import StepSuccess, StepFailure
 DEPS = [
     "fuchsia/cipd_dependencies",
     "fuchsia/jiri",
-    "recipe_engine/cipd",
     "recipe_engine/properties",
     "recipe_engine/step",
 ]

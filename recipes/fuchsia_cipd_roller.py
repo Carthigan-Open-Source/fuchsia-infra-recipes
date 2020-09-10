@@ -13,7 +13,6 @@ from RECIPE_MODULES.fuchsia.utils import memoize
 
 DEPS = [
     "fuchsia/auto_roller",
-    "fuchsia/build",
     "fuchsia/buildbucket_util",
     "fuchsia/debug_symbols",
     "fuchsia/jiri",

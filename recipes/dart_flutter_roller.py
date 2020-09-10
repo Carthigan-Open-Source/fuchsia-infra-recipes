@@ -12,7 +12,6 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
     "fuchsia/auto_roller",
-    "fuchsia/build",
     "fuchsia/buildbucket_util",
     "fuchsia/dart_util",
     "fuchsia/debug_symbols",
@@ -25,8 +24,6 @@ DEPS = [
     "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/properties",
-    "recipe_engine/python",
-    "recipe_engine/raw_io",
     "recipe_engine/step",
 ]
 

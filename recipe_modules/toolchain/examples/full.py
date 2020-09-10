@@ -7,9 +7,8 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
     "fuchsia/toolchain",
-    "fuchsia/goma",
-    "recipe_engine/context",
     "recipe_engine/cipd",
+    "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/path",
     "recipe_engine/step",

@@ -148,13 +148,13 @@ def cleanup_recipe(path, repo_name):
     recipe_file = FileWithDEPS(path, repo_name)
     used_deps = set()
     for dep in recipe_file.original_deps:
-        dep_basename = dep.split("/")[-1]
         # This is a simple heuristic: for a dep "foo", consider it used if
         # "api.foo" is found anywhere in the file.
+        dep_regex = re.compile(r"api\.{}\b".format(dep.split("/")[-1]))
         for line in recipe_file.original_lines:
             if line.strip().startswith("#"):
                 continue
-            if "api.%s" % dep_basename in line:
+            if dep_regex.search(line):
                 used_deps.add(dep)
                 break
 

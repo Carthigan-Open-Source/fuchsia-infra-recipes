@@ -22,7 +22,6 @@ DEPS = [
     "fuchsia/status_check",
     "fuchsia/swarming_retry",
     "fuchsia/symbolize",
-    "fuchsia/testing",
     "fuchsia/testing_requests",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
