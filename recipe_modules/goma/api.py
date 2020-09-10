@@ -2,6 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+import os
+
 from contextlib import contextmanager
 
 from recipe_engine import recipe_api
@@ -177,7 +179,10 @@ class GomaApi(recipe_api.RecipeApi):
 
         with self.m.step.nest("pre_goma") as nested_result:
             if "GOMA_TMP_DIR" not in env:
-                self._goma_ctl_env["GOMA_TMP_DIR"] = self.m.path["cleanup"].join("goma")
+                # Allow user to override from the command line.
+                self._goma_ctl_env["GOMA_TMP_DIR"] = os.environ.get(
+                    "GOMA_TMP_DIR", self.m.path["cleanup"].join("goma")
+                )
             if "GOMA_USE_LOCAL" not in env:
                 self._goma_ctl_env["GOMA_USE_LOCAL"] = False
             if "GLOG_log_dir" not in env:
