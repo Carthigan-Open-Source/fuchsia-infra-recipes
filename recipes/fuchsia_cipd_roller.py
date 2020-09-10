@@ -30,9 +30,6 @@ DEPS = [
 
 PROPERTIES = {
     "project": Property(kind=str, help="Jiri remote manifest project", default=None),
-    # TODO(olivernewman): Delete "manifest" in favor of "checkout_manifest",
-    # and make "checkout_manifest" required.
-    "manifest": Property(kind=str, default="", help="Jiri manifest to checkout"),
     "checkout_manifest": Property(
         kind=str, default="", help="Jiri manifest to checkout"
     ),
@@ -44,18 +41,6 @@ PROPERTIES = {
             "Mapping from manifest path (relative to $project) to list of packages "
             "that are pinned in that manifest and should be rolled."
         ),
-    ),
-    # TODO(fxb/46010): Delete after all rollers have been migrated to
-    # `packages_by_manifest`.
-    "import_in": Property(
-        kind=str, default="", help="Path to the manifest to edit relative to $project"
-    ),
-    # TODO(fxb/46010): Delete after all rollers have been migrated to
-    # `packages_by_manifest`.
-    "packages": Property(
-        kind=List(str),
-        default=(),
-        help="The list of CIPD packages to update in $import_in",
     ),
     "packages_requiring_ref": Property(
         kind=List(str),
@@ -357,12 +342,9 @@ def _generate_message(
 def RunSteps(
     api,
     project,
-    manifest,
     checkout_manifest,
     remote,
     packages_by_manifest,
-    import_in,
-    packages,
     packages_requiring_ref,
     debug_symbol_attribute,
     debug_symbol_gcs_paths,
@@ -375,13 +357,6 @@ def RunSteps(
     owners,
     test_multipliers,
 ):
-    if not packages_by_manifest:
-        packages_by_manifest = {import_in: packages}
-        del import_in, packages
-    if not checkout_manifest:
-        checkout_manifest = manifest
-        del manifest
-
     all_packages = sorted(
         p for packages in packages_by_manifest.values() for p in packages
     )
@@ -524,19 +499,6 @@ def GenTests(api):
         commit_divider="BEGIN_FOOTER",
     )
 
-    # TODO(fxb/46010): Delete after all rollers have been migrated to
-    # `packages_by_manifest`.
-    deprecated_properties = api.properties(
-        project="integration",
-        manifest="minimal",
-        remote="https://fuchsia.googlesource.com",
-        import_in="chromium/chromium",
-        packages=default_packages,
-        lockfiles=default_lockfiles,
-        owners=["nobody@google.com", "noreply@google.com"],
-        commit_divider="BEGIN_FOOTER",
-    )
-
     debug_symbols_properties = api.properties(
         project="integration",
         checkout_manifest="minimal",
@@ -612,7 +574,7 @@ def GenTests(api):
 
     yield (
         api.status_check.test("last_package_out_of_date")
-        + deprecated_properties
+        + default_properties
         # These two packages share a version tag; all good so far.
         + cipd_describe("pkgA", instance_id="102", tags=["version:2"])
         + cipd_describe("pkgB", instance_id="202", tags=["version:2"])
