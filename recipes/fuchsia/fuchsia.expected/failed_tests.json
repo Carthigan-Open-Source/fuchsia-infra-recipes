@@ -535,6 +535,24 @@
     ]
   },
   {
+    "cmd": [
+      "python",
+      "-u",
+      "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
+      "[CLEANUP]/test-orchestration-inputs_tmp_2/triage_sources.json",
+      "/path/to/tmp/json"
+    ],
+    "name": "build.download test orchestration inputs.load triage sources",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"triage/config.triage\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"other/triage/config.triage\"@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "launch/collect"
   },

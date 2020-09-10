@@ -11,6 +11,7 @@ from recipe_engine.config_types import Path
 GENERATED_SOURCES_DIR = "generated_sources"
 # The path to the serialized task requests an isolate archive.
 TASK_REQUESTS_JSON = "task_requests.json"
+TRIAGE_SOURCES_JSON = "triage_sources.json"
 
 
 def tool_attrib(tool, isolate_path=None, **kwargs):
@@ -50,6 +51,8 @@ class _TestOrchestrationInputs(object):
     # generated_sources_root.
     generated_sources = attr.ib(type=list)
     generated_sources_root = attr.ib(type=Path)
+    triage_sources = attr.ib(type=list)
+    triage_sources_root = attr.ib(type=Path)
 
     # Tools that will be copied to the orchestrator via Isolate.
     covargs = tool_attrib(tool="covargs")
@@ -68,6 +71,7 @@ class _TestOrchestrationInputs(object):
         ),
         isolate_path="tefmocheck",
     )
+    triage = tool_attrib(tool="triage", isolate_path="triage")
 
     # Constant shared between recipes that produce and consume.
     # Property that holds the isolate hash of the test orchestration inputs.
@@ -89,6 +93,8 @@ class _TestOrchestrationInputs(object):
             ),
             task_requests=task_requests,
             generated_sources_root=build_results.checkout.root_dir,
+            triage_sources=build_results.triage_sources,
+            triage_sources_root=build_results.checkout.root_dir,
         )
         for attrib in attr.fields(cls):
             get_tool = attrib.metadata.get("get_tool")
@@ -141,6 +147,18 @@ class _TestOrchestrationInputs(object):
                 generated_sources=generated_sources,
                 generated_sources_root=generated_sources_root,
             )
+            triage_sources_json = (
+                api.json.read(
+                    "load triage sources", download_dir.join(TRIAGE_SOURCES_JSON),
+                ).json.output
+                or []
+            )
+            kwargs.update(
+                triage_sources=[
+                    download_dir.join(path) for path in triage_sources_json
+                ],
+                triage_sources_root=download_dir,
+            )
 
         for attrib in attr.fields(cls):
             isolate_path = attrib.metadata.get("isolate_path")
@@ -177,6 +195,10 @@ class _TestOrchestrationInputs(object):
                 linkname=root.join(GENERATED_SOURCES_DIR, path),
                 target=self.generated_sources_root.join(path),
             )
+        for path in self.triage_sources:
+            symlink_tree.register_link(
+                linkname=root.join(path), target=self.triage_sources_root.join(path),
+            )
 
         temp_dir = self._api.path.mkdtemp("test-orchestration-inputs")
         task_requests_file = temp_dir.join(TASK_REQUESTS_JSON)
@@ -189,11 +211,24 @@ class _TestOrchestrationInputs(object):
         symlink_tree.register_link(
             linkname=root.join(TASK_REQUESTS_JSON), target=task_requests_file
         )
+        triage_sources_json = temp_dir.join(TRIAGE_SOURCES_JSON)
+        self._api.file.write_json(
+            "write %s" % TRIAGE_SOURCES_JSON,
+            data=self.triage_sources,
+            dest=triage_sources_json,
+            indent=2,
+        )
+        symlink_tree.register_link(
+            linkname=root.join(TRIAGE_SOURCES_JSON), target=triage_sources_json
+        )
 
         for attrib in attr.fields(type(self)):
             isolate_path = attrib.metadata.get("isolate_path")
-            if not isolate_path:
+            target_path = getattr(self, attrib.name)
+            if not target_path or not isolate_path:
                 continue
-            symlink_tree.register_link(
-                linkname=root.join(isolate_path), target=getattr(self, attrib.name)
-            )
+            self._api.path.mock_add_paths(target_path)
+            if self._api.path.exists(target_path):
+                symlink_tree.register_link(
+                    linkname=root.join(isolate_path), target=target_path
+                )
