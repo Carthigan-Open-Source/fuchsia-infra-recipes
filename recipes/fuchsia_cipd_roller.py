@@ -5,7 +5,7 @@
 
 import re
 
-from recipe_engine.config import List
+from recipe_engine.config import Dict, List
 from recipe_engine.post_process import DoesNotRunRE
 from recipe_engine.recipe_api import Property
 
@@ -30,13 +30,32 @@ DEPS = [
 
 PROPERTIES = {
     "project": Property(kind=str, help="Jiri remote manifest project", default=None),
-    "manifest": Property(kind=str, help="Jiri manifest to use"),
-    "remote": Property(kind=str, help="Remote manifest repository"),
-    "import_in": Property(
-        kind=str, help="Path to the manifest to edit relative to $project"
+    # TODO(olivernewman): Delete "manifest" in favor of "checkout_manifest",
+    # and make "checkout_manifest" required.
+    "manifest": Property(kind=str, default="", help="Jiri manifest to checkout"),
+    "checkout_manifest": Property(
+        kind=str, default="", help="Jiri manifest to checkout"
     ),
+    "remote": Property(kind=str, help="Remote manifest repository"),
+    "packages_by_manifest": Property(
+        kind=Dict(),
+        default=None,
+        help=(
+            "Mapping from manifest path (relative to $project) to list of packages "
+            "that are pinned in that manifest and should be rolled."
+        ),
+    ),
+    # TODO(fxb/46010): Delete after all rollers have been migrated to
+    # `packages_by_manifest`.
+    "import_in": Property(
+        kind=str, default="", help="Path to the manifest to edit relative to $project"
+    ),
+    # TODO(fxb/46010): Delete after all rollers have been migrated to
+    # `packages_by_manifest`.
     "packages": Property(
-        kind=List(str), help="The list of CIPD packages to update in $import_in"
+        kind=List(str),
+        default=(),
+        help="The list of CIPD packages to update in $import_in",
     ),
     "packages_requiring_ref": Property(
         kind=List(str),
@@ -339,7 +358,9 @@ def RunSteps(
     api,
     project,
     manifest,
+    checkout_manifest,
     remote,
+    packages_by_manifest,
     import_in,
     packages,
     packages_requiring_ref,
@@ -354,9 +375,19 @@ def RunSteps(
     owners,
     test_multipliers,
 ):
+    if not packages_by_manifest:
+        packages_by_manifest = {import_in: packages}
+        del import_in, packages
+    if not checkout_manifest:
+        checkout_manifest = manifest
+        del manifest
+
+    all_packages = sorted(
+        p for packages in packages_by_manifest.values() for p in packages
+    )
     assert set(packages_requiring_ref).issubset(
-        packages
-    ), "`packages_requiring_ref` must be a subset of `packages`"
+        all_packages
+    ), "`packages_requiring_ref` must be a subset the specified packages"
 
     with api.context(infra_steps=True):
         if owners:
@@ -364,7 +395,7 @@ def RunSteps(
             owners_step.presentation.step_summary_text = ", ".join(owners)
 
         api.jiri.init(use_lock_file=True)
-        api.jiri.import_manifest(manifest, remote, project)
+        api.jiri.import_manifest(checkout_manifest, remote, project)
         api.jiri.update(run_hooks=False)
         with api.context(cwd=api.path["start_dir"]):
             api.jiri.run_hooks()
@@ -372,18 +403,23 @@ def RunSteps(
     project_dir = api.path["start_dir"].join(*project.split("/"))
 
     with api.step.nest("find common tag"):
-        version = find_common_tag(api, packages, packages_requiring_ref, tag, ref)
+        version = find_common_tag(api, all_packages, packages_requiring_ref, tag, ref)
 
     with api.context(cwd=project_dir):
-        changes = api.jiri.edit_manifest(
-            import_in, packages=[(package, version) for package in packages]
-        )
+        changed_packages = []
+        for manifest, packages in packages_by_manifest.iteritems():
+            changes = api.jiri.edit_manifest(
+                manifest,
+                packages=[(package, version) for package in packages],
+                name="jiri edit %s" % manifest,
+            )
+            changed_packages.extend(changes["packages"])
 
-        if not changes["packages"]:
+        if not changed_packages:
             api.step("manifest up-to-date; nothing to roll", None)
             return
 
-        old_version = changes["packages"][0]["old_version"]
+        old_version = changed_packages[0]["old_version"]
         exact_packages = set()
 
         # Test data for jiri.resolve
@@ -393,7 +429,7 @@ def RunSteps(
                 + package[: package.index("${platform}")]
                 + "${platform=linux-amd64,mac-amd64} git_revision:aa2dae.."
             )
-            for package in packages
+            for package in all_packages
             if "${platform}" in package
         ]
         test_data = "\n".join(package_test_data)
@@ -409,7 +445,7 @@ def RunSteps(
                 manifests=[manifest],
                 step_test_data=test_data,
             ).stdout
-            for p in packages:
+            for p in all_packages:
                 if "${platform}" in p:
                     platform_pkgs = _get_platform_specific_packages(p, resolve_output)
                     exact_packages = exact_packages.union(platform_pkgs)
@@ -446,12 +482,14 @@ def RunSteps(
 
     # If roll succeeded, upload any debug symbols that were rolled.
     if rolled and debug_symbol_gcs_paths:
-        with api.step.nest("fetch and upload debug symbols"):
-            debug_symbol_packages = []
-            with api.context(cwd=project_dir):
+        debug_symbol_packages = []
+        with api.step.nest("fetch and upload debug symbols"), api.context(
+            cwd=project_dir
+        ):
+            for manifest, packages in packages_by_manifest.iteritems():
                 for package in packages:
                     package_def = api.jiri.read_manifest_element(
-                        manifest=import_in, element_type="package", element_name=package
+                        manifest=manifest, element_type="package", element_name=package,
                     )
                     attributes = package_def.get("attributes", "").split(",")
                     if debug_symbol_attribute in attributes:
@@ -475,6 +513,21 @@ def GenTests(api):
 
     default_properties = api.properties(
         project="integration",
+        checkout_manifest="minimal",
+        remote="https://fuchsia.googlesource.com",
+        packages_by_manifest={
+            "chromium/chromium": default_packages[:1],
+            "chromium/chromium-other": default_packages[1:],
+        },
+        lockfiles=default_lockfiles,
+        owners=["nobody@google.com", "noreply@google.com"],
+        commit_divider="BEGIN_FOOTER",
+    )
+
+    # TODO(fxb/46010): Delete after all rollers have been migrated to
+    # `packages_by_manifest`.
+    deprecated_properties = api.properties(
+        project="integration",
         manifest="minimal",
         remote="https://fuchsia.googlesource.com",
         import_in="chromium/chromium",
@@ -486,20 +539,20 @@ def GenTests(api):
 
     debug_symbols_properties = api.properties(
         project="integration",
-        manifest="minimal",
+        checkout_manifest="minimal",
         remote="https://fuchsia.googlesource.com",
-        import_in="chromium/chromium",
-        packages=default_packages + debug_symbol_packages,
+        packages_by_manifest={
+            "chromium/chromium": default_packages + debug_symbol_packages
+        },
         debug_symbol_gcs_paths=[["foo-bucket", ""], ["bar-bucket", "namespace"]],
         lockfiles=default_lockfiles,
     )
 
     platform_pkg_properties = api.properties(
         project="integration",
-        manifest="minimal",
+        checkout_manifest="minimal",
         remote="https://fuchsia.googlesource.com",
-        import_in="fuchsia/prebuilts",
-        packages=platform_packages,
+        packages_by_manifest={"fuchsia/prebuilts": platform_packages},
         lockfiles=default_lockfiles,
         tag="git_revision",
     )
@@ -559,7 +612,7 @@ def GenTests(api):
 
     yield (
         api.status_check.test("last_package_out_of_date")
-        + default_properties
+        + deprecated_properties
         # These two packages share a version tag; all good so far.
         + cipd_describe("pkgA", instance_id="102", tags=["version:2"])
         + cipd_describe("pkgB", instance_id="202", tags=["version:2"])
@@ -685,7 +738,12 @@ def GenTests(api):
         + cipd_describe("pkgA", instance_id="A1", tags=["version:1"])
         + cipd_describe("pkgB", instance_id="B1", tags=["version:1"])
         + cipd_describe("pkgC", instance_id="C1", tags=["version:1"])
-        + api.step_data("jiri edit", api.json.output({"packages": []}))
+        + api.step_data(
+            "jiri edit chromium/chromium", api.json.output({"packages": []})
+        )
+        + api.step_data(
+            "jiri edit chromium/chromium-other", api.json.output({"packages": []})
+        )
     )
 
     yield (

@@ -382,7 +382,7 @@
       "chromium/chromium"
     ],
     "cwd": "[START_DIR]/integration",
-    "name": "jiri edit",
+    "name": "jiri edit chromium/chromium",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"imports\": [], @@@",

@@ -216,7 +216,7 @@
       "fuchsia/prebuilts"
     ],
     "cwd": "[START_DIR]/integration",
-    "name": "jiri edit",
+    "name": "jiri edit fuchsia/prebuilts",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"imports\": [], @@@",

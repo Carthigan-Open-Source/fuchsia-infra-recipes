@@ -348,7 +348,7 @@
       "chromium/chromium"
     ],
     "cwd": "[START_DIR]/integration",
-    "name": "jiri edit",
+    "name": "jiri edit chromium/chromium",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"imports\": [], @@@",
@@ -741,6 +741,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/integration",
     "name": "fetch and upload debug symbols.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -774,6 +775,7 @@
       "[CLEANUP]/tmp_tmp_1",
       "**/*.tar.bz2"
     ],
+    "cwd": "[START_DIR]/integration",
     "infra_step": true,
     "name": "fetch and upload debug symbols.find debug symbol archives",
     "~followup_annotations": [
@@ -792,6 +794,7 @@
       "--json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/integration",
     "name": "fetch and upload debug symbols.extract [CLEANUP]/tmp_tmp_1/[CLEANUP]/tmp_tmp_1/foo/symbols.tar.bz2",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -824,6 +827,7 @@
       "0777",
       "[CACHE]/cipd/fuchsia/tools/debugsyms/git_revision%3A8ac69fadcd5ab1c38a4b875d79b153825f0b1048"
     ],
+    "cwd": "[START_DIR]/integration",
     "infra_step": true,
     "name": "fetch and upload debug symbols.install fuchsia/tools/debugsyms.ensure package directory",
     "~followup_annotations": [
@@ -843,6 +847,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/integration",
     "infra_step": true,
     "name": "fetch and upload debug symbols.install fuchsia/tools/debugsyms.ensure_installed",
     "~followup_annotations": [
@@ -870,6 +875,7 @@
       "[CLEANUP]/tmp_tmp_1/pkgY/debug",
       "[CLEANUP]/tmp_tmp_2/out"
     ],
+    "cwd": "[START_DIR]/integration",
     "name": "fetch and upload debug symbols.upload debug symbols to foo-bucket",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -887,6 +893,7 @@
       "[CLEANUP]/tmp_tmp_1/pkgY/debug",
       "[CLEANUP]/tmp_tmp_2/out"
     ],
+    "cwd": "[START_DIR]/integration",
     "name": "fetch and upload debug symbols.upload debug symbols to bar-bucket",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

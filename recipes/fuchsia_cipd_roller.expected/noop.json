@@ -259,15 +259,35 @@
       "-json-output",
       "/path/to/tmp/json",
       "-package",
-      "pkgA=version:1",
-      "-package",
       "pkgB=version:1",
       "-package",
       "pkgC=version:1",
+      "chromium/chromium-other"
+    ],
+    "cwd": "[START_DIR]/integration",
+    "name": "jiri edit chromium/chromium-other",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"packages\": []@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
+      "edit",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-json-output",
+      "/path/to/tmp/json",
+      "-package",
+      "pkgA=version:1",
       "chromium/chromium"
     ],
     "cwd": "[START_DIR]/integration",
-    "name": "jiri edit",
+    "name": "jiri edit chromium/chromium",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"packages\": []@@@",
