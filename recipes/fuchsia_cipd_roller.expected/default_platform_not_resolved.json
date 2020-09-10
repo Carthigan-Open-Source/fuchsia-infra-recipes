@@ -129,7 +129,7 @@
     "name": "find common tag.cipd describe pkgM/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_SUMMARY_TEXT@\ngit_revision:a@@@",
+      "@@@STEP_TEXT@<br/>git_revision:a@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"pin\": {@@@",
@@ -171,7 +171,7 @@
     "name": "find common tag.cipd describe pkgN/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_SUMMARY_TEXT@\ngit_revision:a@@@",
+      "@@@STEP_TEXT@<br/>git_revision:a@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"pin\": {@@@",

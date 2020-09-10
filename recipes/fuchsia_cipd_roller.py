@@ -139,7 +139,7 @@ def get_tags_from_cipd(api, cipd_pkg, tag_prefix, version):
       the specified version wasn't found.
     """
     try:
-        cipd_tags = api.cipd.describe(cipd_pkg, version).tags
+        all_tags = api.cipd.describe(cipd_pkg, version).tags
     except api.cipd.Error as e:
         # If the ref wasn't found, return an empty set. If another error
         # occurred, propagate it.
@@ -147,11 +147,23 @@ def get_tags_from_cipd(api, cipd_pkg, tag_prefix, version):
             return set()
         raise
 
-    tags = set(t.tag for t in cipd_tags if t.tag.startswith(tag_prefix))
-    api.step.active_result.presentation.step_summary_text = "".join(
-        "\n" + tag for tag in sorted(tags)
+    filtered_tags = [t for t in all_tags if t.tag.startswith(tag_prefix)]
+    # Sort tags so that we'll present the newest ones first.
+    filtered_tags.sort(key=lambda t: t.registered_ts, reverse=True)
+
+    tag_names = [t.tag for t in filtered_tags]
+
+    step_text_lines = tag_names
+    max_step_text_lines = 10
+    if len(step_text_lines) > max_step_text_lines:
+        num_excluded = len(step_text_lines) - max_step_text_lines
+        step_text_lines = step_text_lines[:max_step_text_lines]
+        step_text_lines.append("(%d more)" % num_excluded)
+    api.step.active_result.presentation.step_text = "".join(
+        "\n" + line for line in step_text_lines
     )
-    return tags
+
+    return set(tag_names)
 
 
 def find_common_tag(api, packages, packages_requiring_ref, tag, ref):
@@ -566,7 +578,12 @@ def GenTests(api):
         + api.properties(test_multipliers=[{"name": "test1", "total_runs": 5},])
         + cipd_describe("pkgA", instance_id="A2", tags=["version:2"])
         + cipd_describe("pkgB", instance_id="B2", tags=["version:2"])
-        + cipd_describe("pkgC", instance_id="C2", tags=["version:2", "version:1"])
+        + cipd_describe(
+            # Cover presentation of large sets of tags.
+            "pkgC",
+            instance_id="C2",
+            tags=["version:%d" % i for i in range(1, 20)],
+        )
         + api.auto_roller.success()
         + api.buildbucket.ci_build(builder="chromium-roller")
     )
