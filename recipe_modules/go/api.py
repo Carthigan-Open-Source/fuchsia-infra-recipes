@@ -34,7 +34,10 @@ class GoApi(recipe_api.RecipeApi):
         with self.m.step.nest("ensure go"):
             with self.m.context(infra_steps=True):
                 pkgs = self.m.cipd.EnsureFile()
-                pkgs.add_package("infra/go/${platform}", "latest")
+                # The `fuchsia/go` CIPD package contains the Fuchsia fork of
+                # the Go toolchain and is therefore aware of Fuchsia as valid
+                # GOOS value.
+                pkgs.add_package("fuchsia/go/${platform}", "latest")
                 self._go_dir = self.m.path["start_dir"].join("cipd", "go")
                 self.m.cipd.ensure(self._go_dir, pkgs)
 
