@@ -101,13 +101,6 @@
     "name": "crashpad"
   },
   {
-    "cmd": [],
-    "name": "crashpad.read_manifest_third_party/crashpad",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
     "cmd": [
       "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
       "manifest",
@@ -120,9 +113,9 @@
       "\n      {\n        \"gerrithost\": \"{{.GerritHost}}\",\n        \"githooks\": \"{{.GitHooks}}\",\n        \"historydepth\": \"{{.HistoryDepth}}\",\n        \"name\": \"{{.Name}}\",\n        \"path\": \"{{.Path}}\",\n        \"remote\": \"{{.Remote}}\",\n        \"remotebranch\": \"{{.RemoteBranch}}\",\n        \"revision\": \"{{.Revision}}\"\n      }\n      ",
       "[START_DIR]/integration/fuchsia/third_party/flower"
     ],
-    "name": "crashpad.read_manifest_third_party/crashpad.jiri manifest",
+    "name": "crashpad.read manifest for third_party/crashpad",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"remote\": \"https://chromium.googlesource.com/crashpad/crashpad\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
@@ -577,13 +570,6 @@
     "name": "mini_chromium"
   },
   {
-    "cmd": [],
-    "name": "mini_chromium.read_manifest_third_party/mini_chromium",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
     "cmd": [
       "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
       "manifest",
@@ -596,9 +582,9 @@
       "\n      {\n        \"gerrithost\": \"{{.GerritHost}}\",\n        \"githooks\": \"{{.GitHooks}}\",\n        \"historydepth\": \"{{.HistoryDepth}}\",\n        \"name\": \"{{.Name}}\",\n        \"path\": \"{{.Path}}\",\n        \"remote\": \"{{.Remote}}\",\n        \"remotebranch\": \"{{.RemoteBranch}}\",\n        \"revision\": \"{{.Revision}}\"\n      }\n      ",
       "[START_DIR]/integration/fuchsia/third_party/flower"
     ],
-    "name": "mini_chromium.read_manifest_third_party/mini_chromium.jiri manifest",
+    "name": "mini_chromium.read manifest for third_party/mini_chromium",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"remote\": \"https://chromium.googlesource.com/crashpad/crashpad\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
@@ -633,13 +619,6 @@
     "name": "lss"
   },
   {
-    "cmd": [],
-    "name": "lss.read_manifest_third_party/lss",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
     "cmd": [
       "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
       "manifest",
@@ -652,9 +631,9 @@
       "\n      {\n        \"gerrithost\": \"{{.GerritHost}}\",\n        \"githooks\": \"{{.GitHooks}}\",\n        \"historydepth\": \"{{.HistoryDepth}}\",\n        \"name\": \"{{.Name}}\",\n        \"path\": \"{{.Path}}\",\n        \"remote\": \"{{.Remote}}\",\n        \"remotebranch\": \"{{.RemoteBranch}}\",\n        \"revision\": \"{{.Revision}}\"\n      }\n      ",
       "[START_DIR]/integration/fuchsia/third_party/flower"
     ],
-    "name": "lss.read_manifest_third_party/lss.jiri manifest",
+    "name": "lss.read manifest for third_party/lss",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"remote\": \"https://chromium.googlesource.com/crashpad/crashpad\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",

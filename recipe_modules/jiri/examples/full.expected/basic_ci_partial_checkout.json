@@ -206,10 +206,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "read_manifest_test/project"
-  },
-  {
     "cmd": [
       "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
       "manifest",
@@ -222,9 +218,8 @@
       "\n      {\n        \"gerrithost\": \"{{.GerritHost}}\",\n        \"githooks\": \"{{.GitHooks}}\",\n        \"historydepth\": \"{{.HistoryDepth}}\",\n        \"name\": \"{{.Name}}\",\n        \"path\": \"{{.Path}}\",\n        \"remote\": \"{{.Remote}}\",\n        \"remotebranch\": \"{{.RemoteBranch}}\",\n        \"revision\": \"{{.Revision}}\"\n      }\n      ",
       "minimal"
     ],
-    "name": "read_manifest_test/project.jiri manifest",
+    "name": "read manifest for test/project",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"gerrithost\": \"project_gerrit_host\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"githooks\": \"project_githooks\", @@@",
@@ -236,10 +231,6 @@
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
-  },
-  {
-    "cmd": [],
-    "name": "read_manifest_test/import"
   },
   {
     "cmd": [
@@ -254,9 +245,8 @@
       "\n      {\n        \"manifest\": \"{{.Manifest}}\",\n        \"name\": \"{{.Name}}\",\n        \"remote\": \"{{.Remote}}\",\n        \"revision\": \"{{.Revision}}\",\n        \"remotebranch\": \"{{.RemoteBranch}}\",\n        \"root\": \"{{.Root}}\"\n      }\n      ",
       "minimal"
     ],
-    "name": "read_manifest_test/import.jiri manifest",
+    "name": "read manifest for test/import",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"gerrithost\": \"project_gerrit_host\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"githooks\": \"project_githooks\", @@@",
@@ -268,10 +258,6 @@
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
-  },
-  {
-    "cmd": [],
-    "name": "read_manifest_test/package"
   },
   {
     "cmd": [
@@ -286,9 +272,8 @@
       "\n      {\n        \"name\": \"{{.Name}}\",\n        \"version\": \"{{.Version}}\",\n        \"path\": \"{{.Path}}\",\n        \"internal\": \"{{.Internal}}\",\n        \"attributes\": \"{{.Attributes}}\"\n      }\n      ",
       "minimal"
     ],
-    "name": "read_manifest_test/package.jiri manifest",
+    "name": "read manifest for test/package",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"gerrithost\": \"project_gerrit_host\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"githooks\": \"project_githooks\", @@@",

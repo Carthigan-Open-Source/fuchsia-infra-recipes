@@ -577,13 +577,6 @@
     "name": "fetch and upload debug symbols"
   },
   {
-    "cmd": [],
-    "name": "fetch and upload debug symbols.read_manifest_pkgA",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
     "cmd": [
       "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
       "manifest",
@@ -597,20 +590,13 @@
       "chromium/chromium"
     ],
     "cwd": "[START_DIR]/integration",
-    "name": "fetch and upload debug symbols.read_manifest_pkgA.jiri manifest",
+    "name": "fetch and upload debug symbols.read manifest for pkgA",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"path\": \"pkgA\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "fetch and upload debug symbols.read_manifest_pkgB",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -627,20 +613,13 @@
       "chromium/chromium"
     ],
     "cwd": "[START_DIR]/integration",
-    "name": "fetch and upload debug symbols.read_manifest_pkgB.jiri manifest",
+    "name": "fetch and upload debug symbols.read manifest for pkgB",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"path\": \"pkgB\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "fetch and upload debug symbols.read_manifest_pkgC",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -657,20 +636,13 @@
       "chromium/chromium"
     ],
     "cwd": "[START_DIR]/integration",
-    "name": "fetch and upload debug symbols.read_manifest_pkgC.jiri manifest",
+    "name": "fetch and upload debug symbols.read manifest for pkgC",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"path\": \"pkgC\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "fetch and upload debug symbols.read_manifest_pkgX/debug",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -687,21 +659,14 @@
       "chromium/chromium"
     ],
     "cwd": "[START_DIR]/integration",
-    "name": "fetch and upload debug symbols.read_manifest_pkgX/debug.jiri manifest",
+    "name": "fetch and upload debug symbols.read manifest for pkgX/debug",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"attributes\": \"debug-symbols,debug-symbols-amd64\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"path\": \"pkgX/debug\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "fetch and upload debug symbols.read_manifest_pkgY/debug",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -718,9 +683,9 @@
       "chromium/chromium"
     ],
     "cwd": "[START_DIR]/integration",
-    "name": "fetch and upload debug symbols.read_manifest_pkgY/debug.jiri manifest",
+    "name": "fetch and upload debug symbols.read manifest for pkgY/debug",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"attributes\": \"debug-symbols,debug-symbols-amd64\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"path\": \"pkgY/debug\"@@@",

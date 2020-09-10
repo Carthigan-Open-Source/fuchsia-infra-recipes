@@ -119,13 +119,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "edit manifest.read_manifest_cobalt",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
     "cmd": [
       "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
       "manifest",
@@ -140,9 +133,9 @@
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
-    "name": "edit manifest.read_manifest_cobalt.jiri manifest",
+    "name": "edit manifest.read manifest for cobalt",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]

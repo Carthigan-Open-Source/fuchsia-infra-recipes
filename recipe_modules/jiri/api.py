@@ -516,7 +516,9 @@ class JiriApi(recipe_api.RecipeApi):
         )
         return step.json.output
 
-    def read_manifest_element(self, manifest, element_type, element_name):
+    def read_manifest_element(
+        self, manifest, element_type, element_name, name=None, **kwargs
+    ):
         """Reads information about a <project>, <import> or <package> from a manifest
         file.
 
@@ -524,6 +526,8 @@ class JiriApi(recipe_api.RecipeApi):
           manifest (str or Path): Path to the manifest file.
           element_type (str): One of 'import', 'project' or 'package'.
           element_name (str): The name of the element.
+          name (str): The name of the step.
+          kwargs (dict): Passed through to __manifest.
 
         Returns:
           A dict containing the project fields.  Any fields that are missing or have
@@ -580,14 +584,17 @@ class JiriApi(recipe_api.RecipeApi):
         "attributes": "{{.Attributes}}"
       }
       """
-        # Parse the result as JSON
-        with self.m.step.nest("read_manifest_" + element_name):
-            element_json = self.__manifest(
-                manifest=manifest,
-                element_name=element_name,
-                template=template,
-                stdout=self.m.json.output(),
-            ).stdout
+
+        if not name:
+            name = "read manifest for %s" % element_name
+        element_json = self.__manifest(
+            manifest=manifest,
+            element_name=element_name,
+            template=template,
+            stdout=self.m.json.output(),
+            name=name,
+            **kwargs
+        ).stdout
 
         # Strip whitespace from any attribute values.  Discard empty values.
         return {k: v.strip() for k, v in element_json.iteritems() if v.strip()}

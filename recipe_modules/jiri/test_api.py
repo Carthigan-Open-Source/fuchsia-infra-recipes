@@ -17,6 +17,7 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
         element_name,
         test_output,
         nesting=None,
+        step_name=None,
     ):
         """Simulates a call to JiriApi.read_manifest_element.
 
@@ -39,9 +40,10 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
         # as parameters is intentionally done for parity between this method's and
         # JiriApi.read_manifest_element's signatures.
 
-        step_name = "read_manifest_%s.jiri manifest" % element_name
-        if nesting:
-            step_name = "%s.%s" % (nesting, step_name)  # pragma: no cover
+        if not step_name:
+            step_name = "read manifest for %s" % element_name
+            if nesting:
+                step_name = "%s.%s" % (nesting, step_name)  # pragma: no cover
         step_output = self.m.json.output(test_output)
         return self.step_data(step_name, stdout=step_output)
 
