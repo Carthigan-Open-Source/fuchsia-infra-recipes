@@ -121,7 +121,7 @@
   },
   {
     "cmd": [],
-    "name": "find common tag",
+    "name": "find common tags",
     "~followup_annotations": [
       "@@@STEP_FAILURE@@@"
     ]
@@ -136,7 +136,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "find common tag.cipd describe pkgA",
+    "name": "find common tags.cipd describe pkgA",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@<br/>version:2@@@",
@@ -178,7 +178,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "find common tag.cipd describe pkgB",
+    "name": "find common tags.cipd describe pkgB",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@<br/>version:2@@@",
@@ -220,7 +220,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "find common tag.cipd describe pkgC",
+    "name": "find common tags.cipd describe pkgC",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@<br/>version:1@@@",
@@ -262,7 +262,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "find common tag.cipd describe pkgC (2)",
+    "name": "find common tags.cipd describe pkgC (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -274,7 +274,7 @@
   },
   {
     "cmd": [],
-    "name": "find common tag.package out of date",
+    "name": "find common tags.package out of date",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_SUMMARY_TEXT@\nbacktracking to check older versions of previous packages@@@"
@@ -290,7 +290,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "find common tag.cipd describe pkgA (2)",
+    "name": "find common tags.cipd describe pkgA (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

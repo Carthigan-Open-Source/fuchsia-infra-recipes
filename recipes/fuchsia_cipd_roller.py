@@ -166,8 +166,9 @@ def get_tags_from_cipd(api, cipd_pkg, tag_prefix, version):
     return set(tag_names)
 
 
-def find_common_tag(api, packages, packages_requiring_ref, tag, ref):
-    """Returns a common tag shared by some instance of all the packages.
+def find_common_tags(api, packages, packages_requiring_ref, tag, ref):
+    """Returns the tags shared by the latest possible instances of all the
+    packages.
 
     The chosen instances of all of the packages listed in
     `packages_requiring_ref` will have the given `ref` (or else an
@@ -195,9 +196,19 @@ def find_common_tag(api, packages, packages_requiring_ref, tag, ref):
         "latest".
 
     Returns:
-      The name of a tag such that for every package, some instance of the
-      package has that tag. This will often, but not always, be the newest such
-      tag.
+        A set of tags such that:
+        - Either:
+            - each of the packages in `packages_requiring_ref` has an instance
+              with the specified `ref` that has all those tags.
+            - OR if `packages_requiring_ref` is empty, at least one package
+              in `packages` has an instance with the specified `ref` that has
+              all those tags.
+        - AND every other package in `packages` has *some* instance with all
+          of those tags (although not necessarily the instance with the
+          specified `ref`).
+
+        Conceptually, the packages can be considered "in sync" as long as
+        they're all pinned to one of these tags.
     """
     # The set of packages that don't need to be pinned to `ref`.
     # We use a list comprehension instead of set operations here to preserve the
@@ -287,9 +298,37 @@ def find_common_tag(api, packages, packages_requiring_ref, tag, ref):
             # be able to reconcile the tags by continuing.
             raise api.step.StepFailure("unable to find common tag to roll")
 
-    # Choose one of the common tags (it doesn't matter which) as the version to
-    # pin all packages to.
-    return common_tags.pop()
+    return common_tags
+
+
+def _manifest_up_to_date(api, manifest, packages, candidate_versions):
+    """Determines whether every package in the manifest is pinned to one of
+    the candidate versions.
+
+    Args:
+        manifest (str): The path to the jiri manifest where the packages are
+            pinned.
+        packages (seq of str): The names of the packages to check.
+        candidate_versions (set of str): Each package must be pinned to one
+            of these versions for it to be considered up-to-date. If any
+            package is pinned to a version that's *not* in this set, the
+            function will return False.
+    """
+    for package in packages:
+        element = api.jiri.read_manifest_element(
+            manifest,
+            name="current version of %s" % package,
+            element_type="package",
+            element_name=package,
+            step_test_data=lambda: api.json.test_api.output_stream(
+                {"version": "version:0"}
+            ),
+        )
+        current_version = element["version"]
+        api.step.active_result.presentation.step_summary_text = current_version
+        if current_version not in candidate_versions:
+            return False
+    return True
 
 
 def _get_platform_specific_packages(package, output):
@@ -388,12 +427,17 @@ def RunSteps(
 
     project_dir = api.path["start_dir"].join(*project.split("/"))
 
-    with api.step.nest("find common tag"):
-        version = find_common_tag(api, all_packages, packages_requiring_ref, tag, ref)
+    with api.step.nest("find common tags"):
+        candidate_versions = find_common_tags(
+            api, all_packages, packages_requiring_ref, tag, ref
+        )
+        version = sorted(candidate_versions)[-1]
 
-    with api.context(cwd=project_dir):
+    with api.step.nest("edit manifests") as presentation, api.context(cwd=project_dir):
         changed_packages = []
         for manifest, packages in packages_by_manifest.iteritems():
+            if _manifest_up_to_date(api, manifest, packages, candidate_versions):
+                continue
             changes = api.jiri.edit_manifest(
                 manifest,
                 packages=[(package, version) for package in packages],
@@ -402,7 +446,7 @@ def RunSteps(
             changed_packages.extend(changes["packages"])
 
         if not changed_packages:
-            api.step("manifest up-to-date; nothing to roll", None)
+            presentation.step_summary_text = "manifest up-to-date; nothing to roll"
             return
 
         old_version = changed_packages[0]["old_version"]
@@ -438,33 +482,33 @@ def RunSteps(
                 else:
                     exact_packages.add(p)
 
-        exact_packages = sorted(exact_packages)
-        packages_with_urls = _append_urls(exact_packages, old_version, version)
+    exact_packages = sorted(exact_packages)
+    packages_with_urls = _append_urls(exact_packages, old_version, version)
 
-        multiply = ""
-        if test_multipliers:
-            multiply = "\nMULTIPLY: `%s`\n" % api.json.dumps(test_multipliers, indent=2)
+    multiply = ""
+    if test_multipliers:
+        multiply = "\nMULTIPLY: `%s`\n" % api.json.dumps(test_multipliers, indent=2)
 
-        message = _generate_message(
-            builder_name=api.buildbucket.builder_name,
-            packages="\n".join(packages_with_urls),
-            old_version=old_version,
-            version=version,
-            build_id=api.buildbucket_util.id,
-            multiply=multiply,
-            divider=commit_divider,
-            dry_run=dry_run,
-        )
+    message = _generate_message(
+        builder_name=api.buildbucket.builder_name,
+        packages="\n".join(packages_with_urls),
+        old_version=old_version,
+        version=version,
+        build_id=api.buildbucket_util.id,
+        multiply=multiply,
+        divider=commit_divider,
+        dry_run=dry_run,
+    )
 
-        # Land the changes.
-        change = api.auto_roller.attempt_roll(
-            gerrit_project=project,
-            repo_dir=project_dir,
-            commit_message=message,
-            dry_run=dry_run,
-            force_submit=force_submit,
-        )
-        rolled = change and change.success
+    # Land the changes.
+    change = api.auto_roller.attempt_roll(
+        gerrit_project=project,
+        repo_dir=project_dir,
+        commit_message=message,
+        dry_run=dry_run,
+        force_submit=force_submit,
+    )
+    rolled = change and change.success
 
     # If roll succeeded, upload any debug symbols that were rolled.
     if rolled and debug_symbol_gcs_paths:
@@ -498,6 +542,16 @@ def GenTests(api):
     default_lockfiles = ["integration/flower=integration/jiri.lock"]
 
     default_properties = api.properties(
+        project="integration",
+        checkout_manifest="minimal",
+        remote="https://fuchsia.googlesource.com",
+        packages_by_manifest={"chromium/chromium": default_packages,},
+        lockfiles=default_lockfiles,
+        owners=["nobody@google.com", "noreply@google.com"],
+        commit_divider="BEGIN_FOOTER",
+    )
+
+    multiple_manifest_properties = api.properties(
         project="integration",
         checkout_manifest="minimal",
         remote="https://fuchsia.googlesource.com",
@@ -549,7 +603,7 @@ def GenTests(api):
           error (str or None): If set, the mock data will be an error
             response with this value in the "error" field.
         """
-        name = "find common tag.cipd describe {pkg}{suffix}".format(
+        name = "find common tags.cipd describe {pkg}{suffix}".format(
             pkg=pkg, suffix=" (2)" if backtracked or older else ""
         )
         if error is not None:
@@ -567,10 +621,21 @@ def GenTests(api):
     def cipd_describe_tag(pkg, instance_id, tag):
         return cipd_describe(pkg, instance_id, [tag], older=True, backtracked=True,)
 
+    def check_current_version(pkg, version):
+        return api.jiri.read_manifest_element(
+            element_name=pkg,
+            # read_manifest_element requires `manifest` and `element_type`
+            # arguments even though they're no-ops for test data.
+            manifest="",
+            element_type="package",
+            test_output={"version": version},
+            step_name="edit manifests.current version of %s" % pkg,
+        )
+
     # Use this to assert that no commit is made, and thus that no roll CL is
     # created.
     def assert_no_roll():
-        return api.post_process(DoesNotRunRE, "commit")
+        return api.post_process(DoesNotRunRE, r".*commit.*")
 
     yield (
         api.status_check.test("default_with_multipliers")
@@ -584,6 +649,20 @@ def GenTests(api):
             instance_id="C2",
             tags=["version:%d" % i for i in range(1, 20)],
         )
+        + api.auto_roller.success()
+        + api.buildbucket.ci_build(builder="chromium-roller")
+    )
+
+    yield (
+        api.status_check.test("one_manifest_up_to_date")
+        + multiple_manifest_properties
+        + api.properties(test_multipliers=[{"name": "test1", "total_runs": 5},])
+        + cipd_describe("pkgA", instance_id="A2", tags=["version:2"])
+        + cipd_describe("pkgB", instance_id="B2", tags=["version:2"])
+        + cipd_describe("pkgC", instance_id="C2", tags=["version:2", "version:1"])
+        # pkgA is already up-to-date and is the only package in its manifest,
+        # so that manifest need not be updated.
+        + check_current_version("pkgA", "version:2")
         + api.auto_roller.success()
         + api.buildbucket.ci_build(builder="chromium-roller")
     )
@@ -717,10 +796,8 @@ def GenTests(api):
         + cipd_describe("pkgB", instance_id="B1", tags=["version:1"])
         + cipd_describe("pkgC", instance_id="C1", tags=["version:1"])
         + api.step_data(
-            "jiri edit chromium/chromium", api.json.output({"packages": []})
-        )
-        + api.step_data(
-            "jiri edit chromium/chromium-other", api.json.output({"packages": []})
+            "edit manifests.jiri edit chromium/chromium",
+            api.json.output({"packages": []}),
         )
     )
 
@@ -738,7 +815,7 @@ def GenTests(api):
         + platform_pkg_properties
         + cipd_describe("pkgM/${platform}", instance_id="M1", tags=["git_revision:a"])
         + cipd_describe("pkgN/${platform}", instance_id="N1", tags=["git_revision:a"])
-        + api.step_data("jiri resolve", api.raw_io.stream_output(""))
+        + api.step_data("edit manifests.jiri resolve", api.raw_io.stream_output(""))
         + api.auto_roller.success()
         + api.buildbucket.ci_build(builder="tools-roller")
     )

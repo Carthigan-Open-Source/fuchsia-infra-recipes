@@ -121,7 +121,7 @@
   },
   {
     "cmd": [],
-    "name": "find common tag",
+    "name": "find common tags",
     "~followup_annotations": [
       "@@@STEP_FAILURE@@@"
     ]
@@ -136,7 +136,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "find common tag.cipd describe pkgA",
+    "name": "find common tags.cipd describe pkgA",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@<br/>version:1@@@",
@@ -178,7 +178,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "find common tag.cipd describe pkgB",
+    "name": "find common tags.cipd describe pkgB",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@<br/>version:1@@@",
@@ -220,7 +220,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "find common tag.cipd describe pkgC",
+    "name": "find common tags.cipd describe pkgC",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -240,7 +240,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "find common tag.cipd describe pkgC (2)",
+    "name": "find common tags.cipd describe pkgC (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@<br/>version:1@@@",
@@ -273,38 +273,29 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "edit manifests"
+  },
+  {
     "cmd": [
       "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
-      "edit",
+      "manifest",
       "-vv",
       "-time",
       "-j=16",
-      "-json-output",
-      "/path/to/tmp/json",
-      "-package",
-      "pkgB=version:1",
-      "-package",
-      "pkgC=version:1",
-      "chromium/chromium-other"
+      "-element",
+      "pkgA",
+      "-template",
+      "\n      {\n        \"name\": \"{{.Name}}\",\n        \"version\": \"{{.Version}}\",\n        \"path\": \"{{.Path}}\",\n        \"internal\": \"{{.Internal}}\",\n        \"attributes\": \"{{.Attributes}}\"\n      }\n      ",
+      "chromium/chromium"
     ],
     "cwd": "[START_DIR]/integration",
-    "name": "jiri edit chromium/chromium-other",
+    "name": "edit manifests.current version of pkgA",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_SUMMARY_TEXT@version:0@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"imports\": [], @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"packages\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@    {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"name\": \"pkgB\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"new_version\": \"version:1\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"old_version\": \"[OLD_VERSION]\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    }, @@@",
-      "@@@STEP_LOG_LINE@json.output@    {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"name\": \"pkgC\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"new_version\": \"version:1\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"old_version\": \"[OLD_VERSION]\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  ], @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"projects\": []@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"version\": \"version:0\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
@@ -320,16 +311,31 @@
       "/path/to/tmp/json",
       "-package",
       "pkgA=version:1",
+      "-package",
+      "pkgB=version:1",
+      "-package",
+      "pkgC=version:1",
       "chromium/chromium"
     ],
     "cwd": "[START_DIR]/integration",
-    "name": "jiri edit chromium/chromium",
+    "name": "edit manifests.jiri edit chromium/chromium",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"imports\": [], @@@",
       "@@@STEP_LOG_LINE@json.output@  \"packages\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"name\": \"pkgA\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"new_version\": \"version:1\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"old_version\": \"[OLD_VERSION]\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }, @@@",
+      "@@@STEP_LOG_LINE@json.output@    {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"pkgB\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"new_version\": \"version:1\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"old_version\": \"[OLD_VERSION]\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }, @@@",
+      "@@@STEP_LOG_LINE@json.output@    {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"pkgC\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"new_version\": \"version:1\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"old_version\": \"[OLD_VERSION]\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
@@ -354,8 +360,9 @@
       "integration/flower"
     ],
     "cwd": "[START_DIR]/integration",
-    "name": "jiri resolve",
+    "name": "edit manifests.jiri resolve",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@output@@@@",
       "@@@STEP_LOG_END@output@@@"
     ]
@@ -511,7 +518,6 @@
       "-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/integration",
     "infra_step": true,
     "name": "check for completion.check if done (0)",
     "~followup_annotations": [
