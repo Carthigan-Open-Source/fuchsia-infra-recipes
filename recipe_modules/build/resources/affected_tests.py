@@ -111,6 +111,18 @@ def main():
             test_names = stamp_to_test_names[stamp[stamp.index("obj/") :]]
             affected_tests = affected_tests.union(test_names)
 
+    # The following tests should never be considered affected
+    never_affected = (
+        # These tests use a system image as data, so they appear affected by a
+        # broad range of changes, but they're almost never actually sensitive
+        # to said changes.
+        "overnet_serial_tests",
+        "recovery_simulator_boot_test",
+        "recovery_simulator_serial_test",
+    )
+    for name in never_affected:
+        affected_tests.discard(name)
+
     for test in sorted(affected_tests):
         print(test)
 
