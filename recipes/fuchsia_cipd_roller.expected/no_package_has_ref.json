@@ -139,6 +139,7 @@
     "name": "find common tags.cipd describe pkgA",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@no such ref@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"error\": \"no such ref\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
@@ -159,6 +160,7 @@
     "name": "find common tags.cipd describe pkgB",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@no such ref@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"error\": \"no such ref\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
@@ -179,6 +181,7 @@
     "name": "find common tags.cipd describe pkgC",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@no such ref@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"error\": \"no such ref\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",

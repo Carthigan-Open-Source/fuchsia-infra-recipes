@@ -143,7 +143,9 @@ def get_tags_from_cipd(api, cipd_pkg, tag_prefix, version):
     except api.cipd.Error as e:
         # If the ref wasn't found, return an empty set. If another error
         # occurred, propagate it.
-        if MISSING_VERSION_REGEX.search(e.reason):
+        match = MISSING_VERSION_REGEX.search(e.reason)
+        if match:
+            api.step.active_result.presentation.step_text = match.group()
             return set()
         raise
 

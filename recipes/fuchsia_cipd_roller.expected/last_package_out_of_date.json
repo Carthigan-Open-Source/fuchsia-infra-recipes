@@ -265,6 +265,7 @@
     "name": "find common tags.cipd describe pkgC (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@no such ref@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"error\": \"no such ref\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
