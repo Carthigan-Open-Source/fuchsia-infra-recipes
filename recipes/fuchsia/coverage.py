@@ -281,31 +281,36 @@ def RunSteps(api, spec_remote, profile_builder_names):
         for result in results:
             if not result.success:
                 continue
-            if not api.testing.task_targets_fuchsia(result):
-                # TODO(fxb/27336): coverage is only supported for tests on Fuchsia.
-                continue
-            if testing_requests_api.SERIAL_NAME not in result.outputs:
-                continue
-            symbolizer_json_output = api.path["cleanup"].join(
-                "%s-%s-%s"
-                % (build.builder.builder, result.name, api.symbolize.OUTPUT_JSON)
-            )
             with api.step.nest("process result for %s" % result.name) as presentation:
-                # TODO(crbug.com/1124935): We use the serial_log instead of the task
-                # output because the task output gets truncated.
-                logfile_data = api.file.read_text(
-                    "read %s" % testing_requests_api.SERIAL_NAME,
-                    result.outputs[testing_requests_api.SERIAL_NAME],
-                    test_data="log contents",
-                )
-                presentation.logs["symbolized log"] = api.symbolize(
-                    symbolize_tool=orchestration_inputs.symbolize_tool,
-                    debug_symbol_url=api.artifacts.debug_symbol_url(),
-                    llvm_symbolizer=orchestration_inputs.llvm_symbolizer,
-                    data=logfile_data,
-                    json_output=symbolizer_json_output,
-                )
-                symbolizer_output_files.append(symbolizer_json_output)
+                if api.testing.task_targets_fuchsia(result):
+                    # TODO(crbug.com/1124935): We use the serial_log instead of the task
+                    # output because the task output gets truncated.
+                    if testing_requests_api.SERIAL_NAME not in result.outputs:
+                        presentation.step_text = (
+                            "%s not found; skipping" % testing_requests_api.SERIAL_NAME
+                        )
+                        continue
+                    logfile_data = api.file.read_text(
+                        "read %s" % testing_requests_api.SERIAL_NAME,
+                        result.outputs[testing_requests_api.SERIAL_NAME],
+                        test_data="log contents",
+                    )
+                    symbolizer_json_output = api.path["cleanup"].join(
+                        "%s-%s-%s"
+                        % (
+                            build.builder.builder,
+                            result.name,
+                            api.symbolize.OUTPUT_JSON,
+                        )
+                    )
+                    presentation.logs["symbolized log"] = api.symbolize(
+                        symbolize_tool=orchestration_inputs.symbolize_tool,
+                        debug_symbol_url=api.artifacts.debug_symbol_url(),
+                        llvm_symbolizer=orchestration_inputs.llvm_symbolizer,
+                        data=logfile_data,
+                        json_output=symbolizer_json_output,
+                    )
+                    symbolizer_output_files.append(symbolizer_json_output)
 
                 results_dir = api.testing.results_dir_on_host.join(result.id)
                 api.testing.extract_test_results(
@@ -422,9 +427,7 @@ def GenTests(api):
                         outputs=["out/path/to/output/file"],
                     ),
                     api.swarming.task_result(
-                        id="810",
-                        name="QEMU-(2)",
-                        outputs=["output.fs", "serial.log"],
+                        id="810", name="QEMU-(2)", outputs=["output.fs", "serial.log"],
                     ),
                     api.swarming.task_result(
                         id="910", name="QEMU-(3)", outputs=["output.fs"],

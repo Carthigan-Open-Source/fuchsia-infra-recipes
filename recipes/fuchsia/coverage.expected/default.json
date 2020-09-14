@@ -1179,6 +1179,44 @@
   },
   {
     "cmd": [],
+    "name": "process result for Linux"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/swarming_tmp_4/610/out",
+      "[CLEANUP]/test_results/610"
+    ],
+    "infra_step": true,
+    "name": "process result for Linux.extract",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "listdir",
+      "[CLEANUP]/test_results/610"
+    ],
+    "infra_step": true,
+    "name": "process result for Linux.get extracted files",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@listdir@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "process result for QEMU-(2)",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@symbolized log@log contents@@@",
@@ -1292,6 +1330,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "process result for QEMU-(3)",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@serial.log not found; skipping@@@"
+    ]
+  },
+  {
     "cmd": [
       "[CLEANUP]/test-orchestration-inputs_tmp_3/covargs",
       "-level",
@@ -1314,6 +1359,8 @@
       "[CLEANUP]/metadata",
       "-base",
       "/some/other/checkout/root",
+      "-summary",
+      "[CLEANUP]/test_results/610/summary.json",
       "-summary",
       "[CLEANUP]/test_results/810/summary.json",
       "-symbolize-dump",
