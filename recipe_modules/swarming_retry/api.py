@@ -525,9 +525,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
             )
         return text
 
-    def _launch_and_collect(
-        self, tasks, collect_output_dir, summary_presentation, present
-    ):
+    def _launch_and_collect(self, tasks, collect_output_dir, summary_presentation):
         """Launch necessary tasks and process those that complete.
 
         Launch any tasks that are not currently running, have not passed,
@@ -548,7 +546,6 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
             api.swarming.collect()
           summary_presentation (StepPresentation): where to attach the
             summary for this round of launch/collect.
-          present (bool): Whether or not to present detailed progress.
 
         Returns:
           Number of jobs still running or to be relaunched. As long as this
@@ -616,7 +613,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
             ("passed", passed_tasks),
             ("failed", failed_tasks),
         ]:
-            if task_list and present:
+            if task_list:
                 with self.m.step.nest("%s tasks" % list_name) as list_step:
                     for task, attempt in task_list:
                         task.present_status(list_step, attempt)
@@ -625,17 +622,17 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
                 )
 
         incomplete_tasks = [task for task in tasks if task.in_progress]
-        if present:
-            # Do minimal presentation of all in-progress Attempts.
-            links = []
-            for task in tasks:
-                for attempt in task.get_in_progress_attempts():
-                    name = "%s (%s)" % (task.name, attempt.name)
-                    links.append((name, attempt.task_ui_link))
-            if links:
-                with self.m.step.nest("incomplete tasks") as list_step_presentation:
-                    list_step_presentation.links.update(links)
-                summary.append(summary_entry("incomplete", incomplete_tasks))
+
+        # Do minimal presentation of all in-progress Attempts.
+        links = []
+        for task in tasks:
+            for attempt in task.get_in_progress_attempts():
+                name = "%s (%s)" % (task.name, attempt.name)
+                links.append((name, attempt.task_ui_link))
+        if links:
+            with self.m.step.nest("incomplete tasks") as list_step_presentation:
+                list_step_presentation.links.update(links)
+            summary.append(summary_entry("incomplete", incomplete_tasks))
 
         to_be_relaunched = self._get_tasks_to_launch(tasks)
         failed_after_max_attempts = [
@@ -646,8 +643,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
                 summary_entry("failed after max attempts", failed_after_max_attempts)
             )
 
-        if present:
-            summary_presentation.step_summary_text = ", ".join(summary)
+        summary_presentation.step_summary_text = ", ".join(summary)
 
         # Check if all abort_early_if_failed tasks are finished. If one or more
         # fail, don't wait on remaining tasks. They will be killed when the
@@ -671,7 +667,6 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
         max_attempts=0,
         launch_deadline_time=None,
         collect_output_dir=None,
-        present=True,
         run_count=1,
     ):
         """Launch all tasks, retry until max_attempts reached.
@@ -683,8 +678,6 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
           launch_deadline_time: see TaskTracker constructor.
           collect_output_dir (Path or None): output directory to pass to
             api.swarming.collect()
-          present (bool): Whether or not to present progress info.
-            Setting to False may reduce running time and memory usage.
         """
 
         max_attempts = max_attempts or DEFAULT_MAX_ATTEMPTS
@@ -704,7 +697,6 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
                         tasks=tasks,
                         collect_output_dir=collect_output_dir,
                         summary_presentation=presentation,
-                        present=present,
                     ):
                         break
                     if self._aggressive_gc:
