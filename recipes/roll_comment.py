@@ -41,14 +41,6 @@ CHANGE_ID_FOOTER = "Change-Id"
 COPYBARA_PIPER_REV_FOOTER = "PiperOrigin-RevId"
 
 
-def gitiles_to_gerrit_host(gitiles_url):
-    gitiles_host_parts = urlparse(gitiles_url).netloc.split(".")
-    gerrit_hostname = ".".join(
-        [gitiles_host_parts[0] + "-review"] + gitiles_host_parts[1:]
-    )
-    return "https://%s" % gerrit_hostname
-
-
 def RunSteps(api, max_attempts):
     commit = api.buildbucket.build.input.gitiles_commit
     assert (
@@ -74,7 +66,7 @@ def RunSteps(api, max_attempts):
 
     source_log = api.gitiles.log(source_repo, commit_range, step_name="log source repo")
 
-    api.gerrit.host = gitiles_to_gerrit_host(source_repo)
+    gerrit_host = api.gerrit.host_from_remote_url(source_repo)
     roll_cl_url = "http://go/roll-cl/%s" % commit.id
 
     # Defer results because comment failures shouldn't prevent the roller from
@@ -108,7 +100,7 @@ def RunSteps(api, max_attempts):
                 # Gerrit-managed repos, such as Go. It's not a perfect solution since
                 # not all Gerrit hosts add the Reviewed-on footer, but it's a decent
                 # heuristic for skipping some comments that would fail.
-                if urlparse(reviewed_on).netloc != urlparse(api.gerrit.host).netloc:
+                if urlparse(reviewed_on).netloc != gerrit_host:
                     skip_reason = "reviewed on different gerrit host"
 
             if skip_reason:
@@ -120,6 +112,7 @@ def RunSteps(api, max_attempts):
             step = api.gerrit.change_details(
                 "change details for %s" % change_id,
                 change_id,
+                host=gerrit_host,
                 test_data=api.json.test_api.output({"_number": 12345}),
             ).get_result()
             change = step.json.output
@@ -128,11 +121,12 @@ def RunSteps(api, max_attempts):
             api.gerrit.set_review(
                 "comment on %s" % revision,
                 change_number,
+                host=gerrit_host,
                 message="Change has been successfully rolled: %s" % roll_cl_url,
                 test_data=api.json.test_api.output({}),
                 max_attempts=max_attempts,
             )
-            cl_link = "%s/c/%s" % (api.gerrit.host, change_number)
+            cl_link = "https://%s/c/%s" % (gerrit_host, change_number)
             api.step.active_result.presentation.links["gerrit link"] = cl_link
 
 

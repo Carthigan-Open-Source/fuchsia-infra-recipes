@@ -42,6 +42,7 @@ DEPS = [
     "fuchsia/cipd_dependencies",
     "fuchsia/dart_util",
     "fuchsia/debug_symbols",
+    "fuchsia/gerrit",
     "fuchsia/jiri",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -320,7 +321,6 @@ def RunSteps(
 
     # Update fuchsia's third-party dart packages, not to be confused with
     # the previous updating of dart's own third-party packages.
-    manifest_repo = api.path["start_dir"].join("integration")
     with api.step.nest("third-party dart packages"):
         checkout_root = api.path["start_dir"]
         rolled_hash = api.dart_util.update_3p_packages(checkout_root=checkout_root)
@@ -354,6 +354,7 @@ def RunSteps(
     project_dir = api.path["start_dir"].join(*project.split("/"))
     with api.context(cwd=project_dir):
         change = api.auto_roller.attempt_roll(
+            api.gerrit.host_from_remote_url(manifests[0]["remote"]),
             gerrit_project=project,
             repo_dir=project_dir,
             commit_message=message,

@@ -80,9 +80,7 @@ class BuildInputResolverApi(recipe_api.RecipeApi):
         """Resolves a commit from a Gerrit change."""
         change = self._bb_input.gerrit_changes[0]
         details = self.m.gerrit.change_details(
-            "get_gerrit_details",
-            change_id=str(change.change),
-            gerrit_host="https://{}".format(change.host),
+            "get_gerrit_details", change_id=str(change.change), host=change.host,
         ).json.output
         host = change.host.replace("-review.googlesource", ".googlesource")
         url = "https://{}/{}".format(host, change.project)

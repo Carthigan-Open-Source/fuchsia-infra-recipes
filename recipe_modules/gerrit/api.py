@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 
 import re
+import urlparse
 
 from recipe_engine import recipe_api
 
@@ -10,16 +11,16 @@ from recipe_engine import recipe_api
 class GerritApi(recipe_api.RecipeApi):
     """Module for querying a Gerrit host through the Gerrit API."""
 
-    def __init__(self, gerrit_host, *args, **kwargs):
+    def __init__(self, *args, **kwargs):
         super(GerritApi, self).__init__(*args, **kwargs)
-        self._gerrit_host = gerrit_host
+        self._gerrit_host = None
 
     def __call__(
         self,
         name,
         subcmd,
         input_json,
-        gerrit_host=None,
+        host=None,
         test_data=None,
         max_attempts=1,
         **kwargs
@@ -30,21 +31,21 @@ class GerritApi(recipe_api.RecipeApi):
           name (str): The name of the step.
           subcmd (str): The subcommand to invoke.
           input_json (json): Input to the subcommand.
-          gerrit_host (str): The Gerrit host to make the query against.
-            Overrides the recipe module's global host property.
+          host (str): The Gerrit host to make the query against.
+            If not set, inferred from Buildbucket input.
           test_data (recipe_test_api.StepTestData): Test JSON output data for
             this step.
           max_attempts (int): The maximum number of times to attempt this
             command.
         """
-        if not gerrit_host:
-            assert self._gerrit_host
-            gerrit_host = self._gerrit_host
+        if not host:
+            assert self.host
+            host = self.host
         cmd = [
             self._gerrit_path,
             subcmd,
             "-host",
-            gerrit_host,
+            "https://" + host,
             "-input",
             self.m.json.input(input_json),
             "-output",
@@ -71,20 +72,29 @@ class GerritApi(recipe_api.RecipeApi):
                 ):
                     raise
 
+    def host_from_remote_url(self, remote):
+        """Given a git remote URL, returns the Gerrit host."""
+        parsed_remote = urlparse.urlparse(remote)
+        host = parsed_remote.netloc
+        host_parts = host.split(".")
+        if parsed_remote.scheme == "sso" and len(host_parts) == 1:
+            host_parts.extend(["googlesource", "com"])
+        host_parts[0] += "-review"
+        return ".".join(host_parts)
+
     @property
     def _gerrit_path(self):
         return self.m.cipd.ensure_tool("infra/tools/luci/gerrit/${platform}", "latest")
 
     @property
     def host(self):
+        if not self._gerrit_host:
+            bb_input = self.m.buildbucket.build.input
+            if bb_input.gerrit_changes:
+                self._gerrit_host = bb_input.gerrit_changes[0].host
+            elif bb_input.gitiles_commit.host:
+                self._gerrit_host = bb_input.gitiles_commit.host
         return self._gerrit_host
-
-    @host.setter
-    def host(self, host):
-        host_regex = r"^https://[\w-]+-review\.googlesource\.com$"
-        if not re.search(host_regex, host):
-            raise ValueError("bad host value, expected {}: {}".format(host_regex, host))
-        self._gerrit_host = host
 
     def abandon(self, name, change_id, message=None, **kwargs):
         """Abandons a change.
@@ -210,7 +220,7 @@ class GerritApi(recipe_api.RecipeApi):
             input_json["params"] = {"o": query_params}
         return self(name=name, subcmd="change-detail", input_json=input_json, **kwargs)
 
-    def restore_change(self, name, change_id, message=None):
+    def restore_change(self, name, change_id, message=None, **kwargs):
         """Restores a change.
 
         Returns the details of the change, after attempting to restore.
@@ -226,7 +236,7 @@ class GerritApi(recipe_api.RecipeApi):
         input_json = {"change_id": change_id}
         if message:
             input_json["input"] = {"message": message}
-        return self(name=name, subcmd="restore", input_json=input_json,)
+        return self(name=name, subcmd="restore", input_json=input_json, **kwargs)
 
     def change_query(self, name, query_params, **kwargs):
         """Searches for changes.

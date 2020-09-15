@@ -576,7 +576,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         return self.m.gerrit.change_details(
             name="get change details",
             change_id="%s~%s" % (gerrit_change.project, gerrit_change.change,),
-            gerrit_host="https://%s" % gerrit_change.host,
+            host=gerrit_change.host,
             query_params=["ALL_REVISIONS"],
             test_data=self.m.json.test_api.output(
                 {

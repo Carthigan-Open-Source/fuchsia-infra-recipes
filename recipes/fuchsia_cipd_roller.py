@@ -15,6 +15,7 @@ DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/buildbucket_util",
     "fuchsia/debug_symbols",
+    "fuchsia/gerrit",
     "fuchsia/jiri",
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
@@ -504,6 +505,7 @@ def RunSteps(
 
     # Land the changes.
     change = api.auto_roller.attempt_roll(
+        api.gerrit.host_from_remote_url(remote),
         gerrit_project=project,
         repo_dir=project_dir,
         commit_message=message,

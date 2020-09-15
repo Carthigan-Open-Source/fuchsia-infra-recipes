@@ -8,6 +8,7 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
     "fuchsia/auto_roller",
+    "fuchsia/gerrit",
     "fuchsia/git",
     "recipe_engine/context",
     "recipe_engine/path",
@@ -43,6 +44,7 @@ def RunSteps(api, remote, commit_untracked_files, script, dry_run):
 
     # Land the changes made by the script
     change = api.auto_roller.attempt_roll(
+        api.gerrit.host_from_remote_url(remote),
         gerrit_project=project,
         repo_dir=repo_dir,
         commit_message='Updating with "%s"' % script,

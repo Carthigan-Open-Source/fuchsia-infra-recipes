@@ -7,6 +7,7 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
     "fuchsia/auto_roller",
+    "fuchsia/gerrit",
     "fuchsia/git",
     "fuchsia/gitiles",
     "fuchsia/jiri",
@@ -40,11 +41,14 @@ def RunSteps(api, project, remote, commit_untracked_files, dry_run, force_submit
     # Check out the repo.
     api.git.checkout(remote)
 
+    gerrit_host = api.gerrit.host_from_remote_url(remote)
+
     # Do some changes to the repo.
     # ...
 
     # Land the changes.
     change = api.auto_roller.attempt_roll(
+        gerrit_host,
         gerrit_project=project,
         repo_dir=api.path["start_dir"].join(project),
         commit_message="hello world!",

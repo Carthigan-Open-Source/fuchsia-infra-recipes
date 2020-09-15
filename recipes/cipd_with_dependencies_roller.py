@@ -19,6 +19,7 @@ DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/buildbucket_util",
     "fuchsia/cipd_dependencies",
+    "fuchsia/gerrit",
     "fuchsia/jiri",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -50,14 +51,6 @@ PROPERTIES = {
         kind=bool,
         default=False,
         help="Whether to dry-run the auto-roller (CQ+1 and abandon the change)",
-    ),
-    "tag": Property(
-        kind=str,
-        default="version",
-        help=(
-            "A CIPD tag common to all $packages where a common version "
-            "can be extracted"
-        ),
     ),
     "ref": Property(
         kind=str,
@@ -177,7 +170,6 @@ def RunSteps(
     package,
     lockfiles,
     dry_run,
-    tag,
     ref,
     owners,
     package_dependencies,
@@ -186,8 +178,8 @@ def RunSteps(
     project,
 ):
     """Run the recipe steps."""
-    del tag
     with api.context(infra_steps=True):
+        gerrit_host = api.gerrit.host_from_remote_url(manifests[0]["remote"])
         if owners:
             with api.step.nest("owners") as owners_presentation:
                 owners_presentation.step_summary_text = ", ".join(owners)
@@ -263,6 +255,7 @@ def RunSteps(
         project_dir = api.path["start_dir"].join(*project.split("/"))
         with api.context(cwd=project_dir):
             change = api.auto_roller.attempt_roll(
+                gerrit_host,
                 gerrit_project=project,
                 repo_dir=project_dir,
                 commit_message=message,

@@ -15,6 +15,7 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/dart_util",
     "fuchsia/debug_symbols",
+    "fuchsia/gerrit",
     "fuchsia/git",
     "fuchsia/gitiles",
     "fuchsia/jiri",
@@ -117,7 +118,7 @@ Updated:
 """
 
 
-def roll_changes(api, deps, dry_run):
+def roll_changes(api, gerrit_host, deps, dry_run):
     """Rolls manifest changes in a git repository.
 
     Args:
@@ -134,6 +135,7 @@ def roll_changes(api, deps, dry_run):
 
     # Land the changes.
     return api.auto_roller.attempt_roll(
+        gerrit_host,
         gerrit_project="integration",
         repo_dir=api.path["start_dir"].join("integration"),
         commit_message=commit_message,
@@ -278,7 +280,9 @@ def RunSteps(
                 )
 
         if updated_deps:
-            change = roll_changes(api, updated_deps, dry_run)
+            change = roll_changes(
+                api, api.gerrit.host_from_remote_url(remote), updated_deps, dry_run
+            )
             rolled = change and change.success
             flutter_fuchsia_pkg_name = "flutter/fuchsia"
             if (

@@ -52,20 +52,14 @@ class DartApi(recipe_api.RecipeApi):
             self.m.git("checkout", "origin/master")
             current_hash = self.m.git.get_hash()
             self.run_update_3p_packages(checkout_root)
-            # We need to temporarily set gerrit host to fuchsia-review. Gerrit host is
-            # set at the beginning of the recipe execution using the gerrit_host
-            # property passed to the recipe and it may different from fuchsia-review
-            # if the recipe is interacting with several gerrit hosts.
-            old_gerrit_host = self.m.gerrit.host
-            self.m.gerrit.host = "https://fuchsia-review.googlesource.com"
             self.m.auto_roller.attempt_roll(
+                "fuchsia-review.googlesource.com",
                 gerrit_project="third_party/dart-pkg",
                 repo_dir=packages_root,
                 commit_message=commit_msg,
                 commit_untracked=True,
                 dry_run=dry_run,
             )
-            self.m.gerrit.host = old_gerrit_host
             current_hash = self.m.git.get_hash()
         self.m.step.active_result.presentation.logs["revision"] = [current_hash]
         return current_hash

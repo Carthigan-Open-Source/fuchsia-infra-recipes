@@ -440,13 +440,14 @@ def report_multipliers(api, shards, gerrit_change, build_url):
             has_multiplier_shards = True
             break
     if has_multiplier_shards:
-        api.gerrit.host = "https://" + gerrit_change.host
         try:
             api.gerrit.set_review(
                 "report multiplier shards",
                 str(gerrit_change.change),
-                message="A builder created multiplier shards. Click the following link for more details: %s"
-                % build_url,
+                message=(
+                    "A builder created multiplier shards. Click the following "
+                    "link for more details: %s" % build_url
+                ),
                 test_data=api.json.test_api.output({}),
             )
         except api.step.StepFailure:

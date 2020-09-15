@@ -69,7 +69,7 @@ class GerritChange(object):
     def __attrs_post_init__(self):
         # pylint: disable=attribute-defined-outside-init
         self._full_id = "~".join((self.project, self.upstream_ref, self.id))
-        self._url = "%s/q/%s" % (self.host, self.id)
+        self._url = "https://%s/q/%s" % (self.host, self.id)
         # pylint: enable=attribute-defined-outside-init
 
     @property
@@ -190,6 +190,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
     def _create_gerrit_change(
         self,
+        gerrit_host,
         gerrit_project,
         repo_dir,
         commit_message,
@@ -259,6 +260,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
             identical_changes = self.m.gerrit.change_query(
                 "check for identical roll",
                 {"change": change_id},
+                host=gerrit_host,
                 # The Gerrit API returns null if no changes are found.
                 test_data=self.m.json.test_api.output(None),
             ).json.output
@@ -274,12 +276,14 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 # make sure the labels are still set after the change has been
                 # restored.
                 link_step = self.m.gerrit.restore_change(
-                    "restore previous roll attempt", change_id
+                    "restore previous roll attempt", change_id, host=gerrit_host,
                 )
                 link_step.presentation.step_text = (
                     "\nfound a previous identical roll that was abandoned."
                 )
-                self.m.gerrit.set_review("set labels", change_id, labels=labels)
+                self.m.gerrit.set_review(
+                    "set labels", change_id, host=gerrit_host, labels=labels
+                )
             else:
                 link_step = self._commit_and_push(
                     commit_message, change_id, labels, author_override, upstream_ref
@@ -289,7 +293,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 project=gerrit_project,
                 upstream_ref=upstream_ref,
                 id=change_id,
-                host=self.m.gerrit.host,
+                host=gerrit_host,
                 dry_run=dry_run,
             )
             link_step.presentation.links[GERRIT_LINK_NAME] = change.url
@@ -322,10 +326,10 @@ class AutoRollerApi(recipe_api.RecipeApi):
         # errors, so we disable key checking.
         return self.m.git.push(push_ref, options=["nokeycheck"], timeout=3 * 60)
 
-    def _is_cq_complete(self, iteration, change, dry_run):
+    def _is_cq_complete(self, iteration, gerrit_host, change, dry_run):
         with self.m.context(infra_steps=True):
             details = self.m.gerrit.change_details(
-                "check if done (%d)" % iteration, change.full_id
+                "check if done (%d)" % iteration, change.full_id, host=gerrit_host
             ).json.output
 
         # If the CQ label is un-set, then that means either:
@@ -387,7 +391,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         # CQ is still running.
         return None
 
-    def _wait_for_cq(self, change_id, dry_run):
+    def _wait_for_cq(self, gerrit_host, change_id, dry_run):
         """Polls gerrit to see if CQ was successful.
 
         Returns a CQResult representing the status of CQ.
@@ -401,7 +405,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
             num_iterations = int(self.poll_timeout_secs / self.poll_interval_secs)
             for i in range(num_iterations + 1):
                 # Check the status of the CL.
-                status = self._is_cq_complete(i, change_id, dry_run)
+                status = self._is_cq_complete(i, gerrit_host, change_id, dry_run)
                 if status:
                     return status
 
@@ -417,6 +421,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
     def attempt_roll(
         self,
+        gerrit_host,
         gerrit_project,
         repo_dir,
         commit_message,
@@ -448,10 +453,10 @@ class AutoRollerApi(recipe_api.RecipeApi):
         It assumes that repo_dir contains unstaged changes to only tracked files.
 
         Args:
+          gerrit_host (str): The name of the gerrit host. e.g.
+            "fuchsia-review.googlesource.com".
           gerrit_project (str): The name of the project to roll to in Gerrit, which
-            is local to current Gerrit host as defined by api.gerrit.host(). For
-            example, "garnet" would be a valid gerrit_project for
-            fuchsia-review.googlesource.com.
+            is hosted on gerrit_host.
           repo_dir (Path): The path to the directory containing a local copy of the
             git repo with changes that will be rolled.
           commit_message (str): The commit message for the roll. Note that this method will
@@ -485,6 +490,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         # specified labels (which will trigger CQ if the Commit-Queue label is
         # set).
         change = self._create_gerrit_change(
+            gerrit_host=gerrit_host,
             gerrit_project=gerrit_project,
             repo_dir=repo_dir,
             commit_message=commit_message,
@@ -498,44 +504,50 @@ class AutoRollerApi(recipe_api.RecipeApi):
         if force_submit:
             change.cq_result = CQResult.SKIPPED
             if dry_run:
-                self._ensure_abandoned(change, reason="would force-submit")
+                self._ensure_abandoned(gerrit_host, change, reason="would force-submit")
             else:
-                self._force_submit(change)
+                self._force_submit(gerrit_host, change)
             return change
 
-        change.cq_result = self._wait_for_cq(change, dry_run)
+        change.cq_result = self._wait_for_cq(gerrit_host, change, dry_run)
 
         # Interpret the result and finish.
         if dry_run:
             # Only abandon the roll on success if it was a dry-run.
             self._ensure_abandoned(
-                change, reason="dry run %s" % ("passed" if change.success else "failed")
+                gerrit_host,
+                change,
+                reason="dry run %s" % ("passed" if change.success else "failed"),
             )
         elif not change.success:
-            self._ensure_abandoned(change)
+            self._ensure_abandoned(gerrit_host, change)
 
         if raise_on_failure:
             change.raise_if_failed()
 
         return change
 
-    def _ensure_abandoned(self, change, reason=""):
+    def _ensure_abandoned(self, gerrit_host, change, reason=""):
         if not reason:
             reason = FAILURE_REASONS[change.cq_result]
 
         if change.cq_result == CQResult.ABANDONED:
             step = self.m.step(reason, None)
         else:
-            step = self.m.gerrit.abandon("abandon roll", change.full_id)
+            step = self.m.gerrit.abandon(
+                "abandon roll", change.full_id, host=gerrit_host
+            )
             step.presentation.step_text = reason
 
         step.presentation.links[GERRIT_LINK_NAME] = change.url
         if not change.success:
             step.presentation.status = self.m.step.FAILURE
 
-    def _force_submit(self, change):
+    def _force_submit(self, gerrit_host, change):
         def submit_func():
-            step = self.m.gerrit.submit("force-submit change", change.full_id)
+            step = self.m.gerrit.submit(
+                "force-submit change", change.full_id, host=gerrit_host
+            )
             return step.retcode == 0
 
         # Retry submission in case Gerrit backend replication delays cause 404s.

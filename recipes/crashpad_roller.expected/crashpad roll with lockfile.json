@@ -777,7 +777,7 @@
       "[CACHE]/cipd/infra/tools/luci/gerrit/latest/gerrit",
       "change-query",
       "-host",
-      "https://fuchsia-review.googlesource.com",
+      "https://integration-review.googlesource.com",
       "-input",
       "{\"params\": {\"q\": \"change:Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\"}}",
       "-output",
@@ -817,7 +817,7 @@
     "name": "git push",
     "timeout": 180,
     "~followup_annotations": [
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1@@@"
+      "@@@STEP_LINK@gerrit link@https://integration-review.googlesource.com/q/Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1@@@"
     ]
   },
   {
@@ -829,7 +829,7 @@
       "[CACHE]/cipd/infra/tools/luci/gerrit/latest/gerrit",
       "change-detail",
       "-host",
-      "https://fuchsia-review.googlesource.com",
+      "https://integration-review.googlesource.com",
       "-input",
       "{\"change_id\": \"integration~master~Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\"}",
       "-output",

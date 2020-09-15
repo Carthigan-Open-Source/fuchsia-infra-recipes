@@ -15,6 +15,7 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/git",
     "fuchsia/gitiles",
+    "fuchsia/gerrit",
     "fuchsia/jiri",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
@@ -175,7 +176,10 @@ def RunSteps(api, manifest, remote, project, revision, import_in, lockfiles):
         build_id=api.buildbucket_util.id,
     )
     change = api.auto_roller.attempt_roll(
-        gerrit_project=project, repo_dir=manifest_repo, commit_message=commit_message,
+        api.gerrit.host_from_remote_url(remote),
+        gerrit_project=project,
+        repo_dir=manifest_repo,
+        commit_message=commit_message,
     )
     if change:
         return change.raw_result()

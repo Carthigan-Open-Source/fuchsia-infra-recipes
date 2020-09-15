@@ -4,25 +4,19 @@
 
 DEPS = [
     "fuchsia/gerrit",
+    "recipe_engine/buildbucket",
     "recipe_engine/json",
 ]
 
 
 def RunSteps(api):
-    try:
-        api.gerrit.host = "fuchsia"
-    except ValueError:
-        pass
-
-    api.gerrit.host = "https://fuchsia-review.googlesource.com"
-    assert api.gerrit.host == "https://fuchsia-review.googlesource.com"
-
     # Create a change.
     change = api.gerrit.create_change(
         "create change",
         "fuchsia/config",
         "hello",
         "master",
+        host=api.gerrit.host_from_remote_url("sso://fuchsia/manifest"),
         topic="some-topic",
         test_data=api.json.test_api.output({"id": "some id"}),
     ).json.output
@@ -33,9 +27,7 @@ def RunSteps(api):
 
     # Change details can override the Gerrit host.
     api.gerrit.change_details(
-        name="get details",
-        change_id=change_id,
-        gerrit_host="https://chromium-review.googlesource.com",
+        name="get details", change_id=change_id,
     )
 
     # Get change details with specific query parameters.
@@ -72,4 +64,12 @@ def RunSteps(api):
 
 
 def GenTests(api):
-    yield api.test("basic") + api.step_data("restore", retcode=1)
+    yield api.test("basic") + api.step_data(
+        "restore", retcode=1
+    ) + api.buildbucket.try_build(
+        project="manifest", git_repo="https://fuchsia.googlesource.com/manifest",
+    )
+
+    yield api.test("ci") + api.buildbucket.ci_build(
+        project="manifest", git_repo="https://fuchsia.googlesource.com/manifest",
+    )

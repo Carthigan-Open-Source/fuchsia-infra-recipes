@@ -93,7 +93,7 @@
       "[CACHE]/cipd/infra/tools/luci/gerrit/latest/gerrit",
       "change-detail",
       "-host",
-      "https://chromium-review.googlesource.com",
+      "https://fuchsia-review.googlesource.com",
       "-input",
       "{\"change_id\": \"some id\"}",
       "-output",

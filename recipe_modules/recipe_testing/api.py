@@ -238,6 +238,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
             step = self.m.gerrit.change_details(
                 "latest change details for %s" % project,
                 commit_hash,
+                host=gerrit_host,
                 test_data=self.m.json.test_api.output({"_number": 12345}),
                 ok_ret=(0, 1),
             )

@@ -135,11 +135,6 @@ def write_commit_message(
     commit_divider,
     send_comment,
 ):
-    current_host = api.gerrit.host
-    if origin_host:
-        # change gerrit host to get change details from correct host
-        api.gerrit.host = origin_host
-
     commit_lines = []
 
     with api.step.nest("get gerrit change numbers"):
@@ -147,9 +142,11 @@ def write_commit_message(
             commit_label = commit["id"][:7]
 
             if origin_host:
+                origin_host = urlparse(origin_host).netloc
                 step = api.gerrit.change_details(
                     "change details for %s" % commit_label,
                     commit["id"],
+                    host=origin_host,
                     test_data=api.json.test_api.output({"_number": 12345}),
                     ok_ret=(0, 1),
                 )
@@ -168,9 +165,6 @@ def write_commit_message(
                     commit=commit_label, subject=commit["message"].splitlines()[0],
                 )
             )
-
-    # reset host
-    api.gerrit.host = current_host
 
     # If we're rolling a single change, replace the roll header and body with
     # a sanitized version of the original change's commit message.
@@ -342,6 +336,7 @@ def RunSteps(
 
         # Land the changes.
         change = api.auto_roller.attempt_roll(
+            api.gerrit.host_from_remote_url(remote),
             gerrit_project=project,
             repo_dir=project_dir,
             commit_message=commit_message,

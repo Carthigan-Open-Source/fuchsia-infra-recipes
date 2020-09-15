@@ -37,7 +37,6 @@ def RunSteps(api):
         commit_msg = api.git.get_commit_message()
     footer_value = api.git.read_commit_footer(commit_msg, LSC_FOOTER, sep="=")
     if not footer_value:
-        api.gerrit.host = "https://" + gerrit_change.host
         api.gerrit.set_review(
             "comment on CL",
             str(gerrit_change.change),

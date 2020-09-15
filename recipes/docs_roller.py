@@ -16,6 +16,7 @@ COMMIT_MESSAGE = """\
 DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/checkout",
+    "fuchsia/gerrit",
     "fuchsia/jiri",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -161,6 +162,7 @@ def RunSteps(api, manifest, remote, packages, run_gndoc, do_zircon):
             gen_gndoc(api, packages, platform, do_zircon)
 
     change = api.auto_roller.attempt_roll(
+        api.gerrit.host_from_remote_url(remote),
         gerrit_project="fuchsia",
         repo_dir=checkout.root_dir,
         commit_message=COMMIT_MESSAGE,
