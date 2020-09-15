@@ -32,7 +32,7 @@ PROPERTIES = {
         default="fuchsia/third_party/clang",
     ),
     "version": Property(
-        kind=str, help="cipd version of the toolchain package", default=None
+        kind=str, help="CIPD version of the toolchain package", default=None
     ),
     "toolchain": Property(kind=str, help="type of the toolchain", default="clang"),
     "platforms": Property(
