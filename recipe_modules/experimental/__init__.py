@@ -17,4 +17,10 @@ PROPERTIES = {
         kind=bool,
         default=False,
     ),
+    "experimental.packfile_offload": Property(
+        help="Enables fetching git packfiles from CDN if available",
+        param_name="packfile_offload",
+        kind=bool,
+        default=False,
+    ),
 }
