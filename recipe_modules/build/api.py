@@ -1218,7 +1218,39 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         affected_targets_path = gn_results.tool("affected_targets")
         target_name = self.m.path.relpath(affected_targets_path, fuchsia_build_dir)
 
+        with self.m.step.nest("check should build"):
+            result = self.should_build(
+                "zircon",
+                checkout,
+                gn_results.zircon_build_dir,
+                checkout.root_dir.join("zircon"),
+                changed_files_zircon,
+            )
+
+            result.presentation.logs["should_build_zircon"] = (
+                result.stderr.splitlines() + result.stdout.splitlines()
+            )
+            structured_output = self.m.json.loads(result.stdout)
+            build_zircon = structured_output["result"]
+            result.presentation.properties["should_build_zircon"] = build_zircon
+
+            result = self.should_build(
+                "fuchsia",
+                checkout,
+                fuchsia_build_dir,
+                checkout.root_dir,
+                changed_files_fuchsia,
+            )
+            result.presentation.logs["should_build"] = (
+                result.stderr.splitlines() + result.stdout.splitlines()
+            )
+            structured_output = self.m.json.loads(result.stdout)
+            build_fuchsia = structured_output["result"]
+            result.presentation.properties["should_build"] = build_fuchsia
+
         with self.m.step.nest("affected targets"):
+            # TODO(fxbug.dev/57120): Remove once we confirm the python script
+            # produces the same results.
             self.ninja(gn_results, targets=(target_name,), build_zircon=False)
 
             result = self.run_affected_targets(
@@ -1230,23 +1262,12 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 changed_files_zircon,
             )
 
-            def truncate(d):
-                # Length is somewhat arbitrary but must be longer than "NoBuild".
-                for key, val in d.items():
-                    if isinstance(val, basestring):
-                        d[key] = val[:256]
-                    elif isinstance(val, dict):
-                        truncate(val)
-
             result.presentation.logs["affected_targets_zircon"] = result.stdout
             last_line = result.stdout.strip().split("\n")[-1]
             # TODO(garymm): switch to only parsing the structured output once
             # fxrev.dev/414855 has been in the tree for a while.
             try:
                 structured_output = self.m.json.loads(last_line)
-                # The tool can output a huge result in the case of GN warnings.
-                # Truncate the output to avoid causing problems for BuildBucket.
-                truncate(structured_output)
                 result.presentation.properties[
                     "affected_targets_structured_zircon"
                 ] = structured_output
@@ -1268,9 +1289,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             # TODO(garymm): switch to only parsing the structured output.
             try:
                 structured_output = self.m.json.loads(last_line)
-                # The tool can output a huge result in the case of GN warnings.
-                # Truncate the output to avoid causing problems for BuildBucket.
-                truncate(structured_output)
                 result.presentation.properties[
                     "affected_targets_structured"
                 ] = structured_output
@@ -1314,6 +1332,44 @@ Build Directory: "out/default"
 GN Path: "prebuilt/third_party/gn/linux-x64/gn"
 Changed Files: ["//src/modular/bin/sessionmgr/sessionmgr_impl.rs"]
 {"result": "NoBuild", "explicitly_disabled_file_types": false, "some_dict": {"foo": "bar"}}
+"""
+            ),
+            ok_ret="all",
+        )
+
+    def should_build(
+        self, step_name, checkout, build_dir, source_dir, changed_files,
+    ):
+        """Runs the should_build.py script to analyze the provided build.
+
+        Returns the result of running the should_build.py script with the
+        provided changed_files against the specified build directory.
+        """
+        return self.m.step(
+            step_name,
+            [
+                self.m.build.resource("should_build.py"),
+                "--build-directory",
+                build_dir,
+                "--source-directory",
+                source_dir,
+                "--gn-path",
+                self._prebuilt_path(checkout.root_dir, "third_party", "gn").join("gn"),
+            ]
+            + ["--changed-files",]
+            + changed_files,
+            stdout=self.m.raw_io.output(),
+            stderr=self.m.raw_io.output(),
+            step_test_data=lambda: self.m.raw_io.test_api.stream_output(
+                """Analyzing...
+Build Directory: out/default
+GN Path: prebuilt/third_party/gn/linux-x64/gn
+Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
+""",
+                stream="stderr",
+            )
+            + self.m.raw_io.test_api.stream_output(
+                """{"result": "NoBuild", "explicitly_disabled_file_types": false}
 """
             ),
             ok_ret="all",

@@ -1750,6 +1750,63 @@
   },
   {
     "cmd": [],
+    "name": "build.check should build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "RECIPE_MODULE[fuchsia::build]/resources/should_build.py",
+      "--build-directory",
+      "[START_DIR]/out/default.zircon",
+      "--source-directory",
+      "[START_DIR]/zircon",
+      "--gn-path",
+      "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
+      "--changed-files",
+      "//../foo.cc",
+      "//../bar.cc"
+    ],
+    "name": "build.check should build.zircon",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@should_build_zircon@Analyzing...@@@",
+      "@@@STEP_LOG_LINE@should_build_zircon@Build Directory: out/default@@@",
+      "@@@STEP_LOG_LINE@should_build_zircon@GN Path: prebuilt/third_party/gn/linux-x64/gn@@@",
+      "@@@STEP_LOG_LINE@should_build_zircon@Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']@@@",
+      "@@@STEP_LOG_LINE@should_build_zircon@{\"result\": \"NoBuild\", \"explicitly_disabled_file_types\": false}@@@",
+      "@@@STEP_LOG_END@should_build_zircon@@@",
+      "@@@SET_BUILD_PROPERTY@should_build_zircon@\"NoBuild\"@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "RECIPE_MODULE[fuchsia::build]/resources/should_build.py",
+      "--build-directory",
+      "[START_DIR]/out/not-default",
+      "--source-directory",
+      "[START_DIR]",
+      "--gn-path",
+      "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
+      "--changed-files",
+      "//foo.cc",
+      "//bar.cc"
+    ],
+    "name": "build.check should build.fuchsia",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@should_build@Analyzing...@@@",
+      "@@@STEP_LOG_LINE@should_build@Build Directory: out/default@@@",
+      "@@@STEP_LOG_LINE@should_build@GN Path: prebuilt/third_party/gn/linux-x64/gn@@@",
+      "@@@STEP_LOG_LINE@should_build@Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']@@@",
+      "@@@STEP_LOG_LINE@should_build@{\"result\": \"NoBuild\", \"explicitly_disabled_file_types\": false}@@@",
+      "@@@STEP_LOG_END@should_build@@@",
+      "@@@SET_BUILD_PROPERTY@should_build@\"NoBuild\"@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "build.affected targets",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
