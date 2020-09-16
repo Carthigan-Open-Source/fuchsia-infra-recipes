@@ -18,7 +18,6 @@ DEPS = [
     "recipe_engine/properties",
     "recipe_engine/python",
     "recipe_engine/raw_io",
-    "recipe_engine/runtime",
     "recipe_engine/step",
 ]
 
@@ -152,7 +151,6 @@ def GenTests(api):
             git_repo="https://android.googlesource.com/platform/external/qemu/",
             revision="a" * 40,
         )
-        + api.runtime(is_luci=True, is_experimental=False)
         + api.step_data("git rev-parse", api.raw_io.stream_output("a" * 40))
         + api.platform.name("linux")
         + api.step_data(

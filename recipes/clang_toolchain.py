@@ -29,7 +29,6 @@ DEPS = [
     "recipe_engine/properties",
     "recipe_engine/python",
     "recipe_engine/raw_io",
-    "recipe_engine/runtime",
     "recipe_engine/scheduler",
     "recipe_engine/step",
 ]
@@ -738,7 +737,6 @@ def GenTests(api):
                 git_repo="https://fuchsia.googlesource.com/third_party/llvm-project",
                 revision="a" * 40,
             )
-            + api.runtime(is_luci=True, is_experimental=False)
             + api.platform.name(os)
             + api.properties(platform=os + "-amd64")
         )
@@ -751,7 +749,6 @@ def GenTests(api):
                 git_repo="https://fuchsia.googlesource.com/third_party/llvm-project",
                 revision="a" * 40,
             )
-            + api.runtime(is_luci=True, is_experimental=False)
             + api.platform.name(os)
             + api.properties(platform=os + "-amd64")
             + api.gitiles.refs("refs", ("refs/heads/master", "b" * 40))
@@ -765,7 +762,6 @@ def GenTests(api):
             git_repo="https://fuchsia.googlesource.com/third_party/llvm-project",
             revision="a" * 40,
         )
-        + api.runtime(is_luci=True, is_experimental=False)
         + api.platform.name("win")
         + api.properties(platform="windows-amd64")
     )
@@ -778,7 +774,6 @@ def GenTests(api):
             git_repo="https://fuchsia.googlesource.com/third_party/llvm-project",
             revision="a" * 40,
         )
-        + api.runtime(is_luci=True, is_experimental=False)
         + api.platform.name("linux")
         + api.platform.arch("arm")
         + api.platform.bits(64)

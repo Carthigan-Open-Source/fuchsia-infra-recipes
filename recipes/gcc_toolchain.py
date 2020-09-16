@@ -23,7 +23,6 @@ DEPS = [
     "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/raw_io",
-    "recipe_engine/runtime",
     "recipe_engine/scheduler",
     "recipe_engine/step",
 ]
@@ -531,7 +530,6 @@ def GenTests(api):
                         git_repo=git_repo,
                         revision=revision,
                     )
-                    + api.runtime(is_luci=True, is_experimental=False)
                     + api.platform.name(platform)
                     + api.platform.arch(arch)
                     + api.platform.bits(64)
