@@ -11,6 +11,7 @@ DEPS = [
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/json",
+    "fuchsia/led",
     "recipe_engine/raw_io",
     "recipe_engine/step",
     "recipe_engine/time",

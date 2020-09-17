@@ -397,7 +397,7 @@
     "cmd": [
       "git",
       "hash-object",
-      "a diffflutter-dependent-roller"
+      "a diff####flutter-dependent-roller####dry-run####"
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,

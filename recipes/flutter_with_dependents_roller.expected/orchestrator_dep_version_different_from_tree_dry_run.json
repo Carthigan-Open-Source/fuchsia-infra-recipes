@@ -843,7 +843,7 @@
     "cmd": [
       "git",
       "hash-object",
-      "a diffflutter-dependents-roller"
+      "a diff####flutter-dependents-roller########"
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
     "infra_step": true,

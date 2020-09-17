@@ -242,11 +242,29 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
             # Use the hash of the diff and commit information as the change ID so
             # that this CL will collide with any older identical CLs.
+            # Also include:
+            # - Whether we're running in dry-run mode, because commit messages
+            #   intentionally differ between dry-run and non-dry-run rolls.
+            # - Whether this is a led build. If it is a led build it probably
+            #   means a developer is trying to test changes to a recipe, so we
+            #   don't want CLs created by the led job to collide with CLs created
+            #   by a production roller build.
+            hash_inputs = [
+                diff_step.stdout,
+                str(self.m.buildbucket.builder_name),
+                ("dry-run" if dry_run else ""),
+                # TODO(crbug.com/1129577): Use the name of the user who
+                # launched the led job instead of a boolean led/no-led so that
+                # multiple people can test the same recipe with led without
+                # stepping on each other's toes.
+                ("led" if self.m.led.launched_by_led else ""),
+            ]
             hash_step = self.m.git(
                 "hash-object",
-                self.m.raw_io.input(
-                    diff_step.stdout + str(self.m.buildbucket.builder_name)
-                ),
+                # Separate hash inputs with a special string just to be extra
+                # unambiguous about which part of the string corresponds to a
+                # separate parameter.
+                self.m.raw_io.input("####".join(hash_inputs)),
                 stdout=self.m.raw_io.output(),
                 step_test_data=(
                     lambda: self.m.raw_io.test_api.stream_output("abc1" * 10)

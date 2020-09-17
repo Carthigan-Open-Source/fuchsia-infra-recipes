@@ -389,7 +389,7 @@
     "cmd": [
       "git",
       "hash-object",
-      "a diff"
+      "a diff########dry-run####"
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
     "infra_step": true,
@@ -647,7 +647,7 @@
     "cmd": [
       "git",
       "hash-object",
-      "a diff"
+      "a diff############"
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
     "infra_step": true,

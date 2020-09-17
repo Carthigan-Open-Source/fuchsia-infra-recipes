@@ -410,7 +410,7 @@
     "cmd": [
       "git",
       "hash-object",
-      "a diffbuilder"
+      "a diff####builder########"
     ],
     "infra_step": true,
     "name": "git hash-object"

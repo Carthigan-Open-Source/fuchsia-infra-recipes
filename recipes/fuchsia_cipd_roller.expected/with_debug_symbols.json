@@ -467,7 +467,7 @@
     "cmd": [
       "git",
       "hash-object",
-      "a diffchromium-roller"
+      "a diff####chromium-roller########"
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,

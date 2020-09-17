@@ -381,7 +381,7 @@
     "cmd": [
       "git",
       "hash-object",
-      "a diffchromium-dryrun-roller"
+      "a diff####chromium-dryrun-roller####dry-run####"
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,

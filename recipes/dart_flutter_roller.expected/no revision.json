@@ -1065,7 +1065,7 @@
     "cmd": [
       "git",
       "hash-object",
-      "a diffbuilder"
+      "a diff####builder########"
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
     "infra_step": true,
@@ -1415,7 +1415,7 @@
     "cmd": [
       "git",
       "hash-object",
-      "a diffbuilder"
+      "a diff####builder########"
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,

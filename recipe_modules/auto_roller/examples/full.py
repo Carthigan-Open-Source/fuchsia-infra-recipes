@@ -148,11 +148,14 @@ def GenTests(api):
     # Test a successful roll of fuchsia into integration with the default poll
     # configuration, and include untracked files.
     yield (
-        api.status_check.test("fuchsia_untracked")
+        api.status_check.test("fuchsia_untracked__with_led")
         + api.properties(
-            project="integration",
-            remote="https://fuchsia.googlesource.com/integration",
-            commit_untracked_files=True,
+            **{
+                "project": "integration",
+                "remote": "https://fuchsia.googlesource.com/integration",
+                "commit_untracked_files": True,
+                "$recipe_engine/led": {"led_run_id": "led/user_example.com/abc123"},
+            }
         )
         + api.auto_roller.success()
         + mock_manifest_data

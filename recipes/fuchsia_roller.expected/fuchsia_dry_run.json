@@ -358,7 +358,7 @@
     "cmd": [
       "git",
       "hash-object",
-      "a diff"
+      "a diff########dry-run####"
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,

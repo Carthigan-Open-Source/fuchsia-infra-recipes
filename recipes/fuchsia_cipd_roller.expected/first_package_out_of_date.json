@@ -460,7 +460,7 @@
     "cmd": [
       "git",
       "hash-object",
-      "a difftools-roller"
+      "a diff####tools-roller########"
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
