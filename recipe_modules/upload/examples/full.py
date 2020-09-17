@@ -57,10 +57,15 @@ def RunSteps(api, upload_to_catapult, parent_build_id):
         "tools",
         extra_tags={"version": "abc1234", "extra_tag": "value"},
     )
+    base_variant = {
+        "board": "x64.gni",
+        "product": "core.gni",
+    }
     api.upload.test_results_to_resultdb(
         resultdb_bin_path="resultdb",
         outputs_dir=api.path["cleanup"],
         summary_filepaths=["summary1.json", "summary2.json"],
+        base_variant=base_variant,
     )
 
     if upload_to_catapult:

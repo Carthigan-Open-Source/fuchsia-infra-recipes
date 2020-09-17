@@ -2106,6 +2106,8 @@
       "bucket=ci",
       "-var",
       "builder=builder",
+      "-var",
+      "device_type_for_test=QEMU",
       "--",
       "[START_DIR]/out/default/linux_x64/resultdb",
       "--output=[CLEANUP]/test_results/0",

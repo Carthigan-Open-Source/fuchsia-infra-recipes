@@ -173,11 +173,15 @@ def RunSteps(
             for task in testing_tasks
             if task.get_all_attempts()[-1].test_results
         ]
+        resultdb_base_variant = {
+            "device_type_for_test": spec.test.device_type,
+        }
         for test_results in final_results:
             test_results.upload_results(
                 gcs_bucket=gcs_bucket,
                 upload_to_catapult=upload_to_catapult,
                 orchestration_inputs=orchestration_inputs,
+                resultdb_base_variant=resultdb_base_variant,
             )
 
     api.testing.raise_failures(testing_tasks)
