@@ -3,15 +3,19 @@
 # See:
 # https://chromium.googlesource.com/infra/luci/luci-go/+/master/vpython/api/vpython/spec.proto
 
-wheel <
+wheel: <
   name: "infra/python/wheels/google_compute_engine-py2_py3"
   version: "version:2.6.2"
 >
-wheel <
+wheel: <
   name: "infra/python/wheels/boto-py2_py3"
   version: "version:2.48.0"
 >
-
+# See the output of `gsutil help crcmod` for rationale.
+wheel: <
+  name: "infra/python/wheels/crcmod/linux-amd64_cp27_cp27mu"
+  version: "version:1.7"
+>
 # "gsutil" can require PyOpenSSL, which, in turn, requires
 # "cryptography".
 
