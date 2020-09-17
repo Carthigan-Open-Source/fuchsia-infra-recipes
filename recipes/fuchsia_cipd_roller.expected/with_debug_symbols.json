@@ -114,6 +114,10 @@
   },
   {
     "cmd": [],
+    "name": "resolve package platforms"
+  },
+  {
+    "cmd": [],
     "name": "find common tags"
   },
   {

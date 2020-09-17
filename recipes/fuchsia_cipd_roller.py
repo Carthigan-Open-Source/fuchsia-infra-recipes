@@ -124,6 +124,12 @@ CIPD_URL = "https://chrome-infra-packages.appspot.com/p/{package}/+/{version}"
 # version (identified by either a ref or a tag) of the package doesn't exist.
 MISSING_VERSION_REGEX = re.compile(r"no such (ref|tag)")
 
+# The CIPD CLI will substitute this string in a package name for the name of
+# the platform that the CLI is running on. Some Jiri manifests use this feature
+# to avoid requiring multiple manifest elements for packages that support
+# multiple platforms.
+CIPD_PLATFORM_MAGIC_STRING = "${platform}"
+
 
 @memoize
 def get_tags_from_cipd(api, cipd_pkg, tag_prefix, version):
@@ -221,7 +227,10 @@ def find_common_tags(api, packages, packages_requiring_ref, tag, ref):
     index = 0
     if packages_requiring_ref:
         common_tags = set.intersection(
-            *(get_tags_from_cipd(api, pkg, tag, ref) for pkg in packages_requiring_ref)
+            *(
+                get_tags_from_cipd(api, pkg, tag, ref)
+                for pkg in sorted(packages_requiring_ref)
+            )
         )
         if not common_tags:
             raise api.step.StepFailure("unable to find common tag to roll")
@@ -334,30 +343,56 @@ def _manifest_up_to_date(api, manifest, packages, candidate_versions):
     return True
 
 
-def _get_platform_specific_packages(package, output):
-    platform_regex = "(?<=" + package.replace("${platform}", r"\${platform=).*(?=})")
-    pattern = re.compile(platform_regex)
-    match = pattern.search(output)
-    if match:
-        platforms = match.group(0).split(",")
-        return [package.replace("${platform}", platform) for platform in platforms]
-    return [package]
+def _get_platform_specific_packages(api, manifest, package):
+    """Resolve the platform-specific versions of a package name.
+
+    Uses jiri to determine the platform-specific versions that are included
+    in the manifest.
+
+    For example:
+        - If the package doesn't have platform-specific versions:
+
+            "pkgA" -> ["pkgA"]
+
+        - If the manifest specifies that the package is supported on
+          mac-amd64 and linux-amd64:
+
+            "pkgA/${platform}" -> ["pkgA/mac-amd64", "pkgA/linux-amd64"]
+    """
+    if CIPD_PLATFORM_MAGIC_STRING not in package:
+        return [package]
+    package_def = api.jiri.read_manifest_element(manifest, "package", package)
+    platforms = [
+        p.strip() for p in package_def.get("platforms", "").split(",") if p.strip()
+    ]
+
+    # Jiri has default platforms that it uses for any platform-dependent
+    # package whose manifest element doesn't specify a `packages` field. So
+    # Jiri should always return a non-empty list of platforms as long as the
+    # package name contains `CIPD_PLATFORM_MAGIC_STRING`. This is just a safety
+    # check to ensure we exit early with a clear error message if that
+    # assumption is violated.
+    assert platforms, (
+        "package %s is platform-dependent but its jiri manifest doesn't specify any "
+        "platforms"
+    ) % package
+
+    return [
+        package.replace(CIPD_PLATFORM_MAGIC_STRING, platform) for platform in platforms
+    ]
 
 
 def _append_urls(packages, old_version, new_version):
     package_line = "{package} old:{old} new:{new}"
     packages_with_urls = []
     for package in packages:
-        if "${platform}" in package:
-            packages_with_urls.append(package)
-        else:
-            packages_with_urls.append(
-                package_line.format(
-                    old=CIPD_URL.format(package=package, version=old_version),
-                    new=CIPD_URL.format(package=package, version=new_version),
-                    package=package,
-                )
+        packages_with_urls.append(
+            package_line.format(
+                old=CIPD_URL.format(package=package, version=old_version),
+                new=CIPD_URL.format(package=package, version=new_version),
+                package=package,
             )
+        )
     return packages_with_urls
 
 
@@ -410,13 +445,6 @@ def RunSteps(
     owners,
     test_multipliers,
 ):
-    all_packages = sorted(
-        p for packages in packages_by_manifest.values() for p in packages
-    )
-    assert set(packages_requiring_ref).issubset(
-        all_packages
-    ), "`packages_requiring_ref` must be a subset the specified packages"
-
     with api.context(infra_steps=True):
         if owners:
             owners_step = api.step("owners", None)
@@ -430,7 +458,33 @@ def RunSteps(
 
     project_dir = api.path["start_dir"].join(*project.split("/"))
 
-    with api.step.nest("find common tags"):
+    packages_requiring_ref = set(packages_requiring_ref)
+
+    with api.step.nest("resolve package platforms"), api.context(cwd=project_dir):
+        unresolved_packages_by_manifest = packages_by_manifest
+        packages_by_manifest = {}
+
+        for manifest, packages in unresolved_packages_by_manifest.items():
+            manifest_resolved_packages = []
+            for package in packages:
+                resolved_packages = _get_platform_specific_packages(
+                    api, manifest, package
+                )
+                manifest_resolved_packages.extend(resolved_packages)
+                if package in packages_requiring_ref:
+                    packages_requiring_ref.remove(package)
+                    packages_requiring_ref.update(resolved_packages)
+
+            packages_by_manifest[manifest] = manifest_resolved_packages
+
+    all_packages = sorted(
+        p for packages in packages_by_manifest.values() for p in packages
+    )
+    assert packages_requiring_ref.issubset(
+        all_packages
+    ), "`packages_requiring_ref` must be a subset of the specified packages"
+
+    with api.step.nest("find common tags", status="last"):
         candidate_versions = find_common_tags(
             api, all_packages, packages_requiring_ref, tag, ref
         )
@@ -438,7 +492,9 @@ def RunSteps(
 
     with api.step.nest("edit manifests") as presentation, api.context(cwd=project_dir):
         changed_packages = []
-        for manifest, packages in packages_by_manifest.iteritems():
+        # We have to use the non-platform-specific packages here because those
+        # are the names that are in the manifests.
+        for manifest, packages in unresolved_packages_by_manifest.iteritems():
             if _manifest_up_to_date(api, manifest, packages, candidate_versions):
                 continue
             changes = api.jiri.edit_manifest(
@@ -453,40 +509,17 @@ def RunSteps(
             return
 
         old_version = changed_packages[0]["old_version"]
-        exact_packages = set()
-
-        # Test data for jiri.resolve
-        package_test_data = [
-            (
-                "@Subdir prebuilt/tools/buildbucket\n"
-                + package[: package.index("${platform}")]
-                + "${platform=linux-amd64,mac-amd64} git_revision:aa2dae.."
-            )
-            for package in all_packages
-            if "${platform}" in package
-        ]
-        test_data = "\n".join(package_test_data)
 
         # Update the lockfiles.
         for lock_entry in lockfiles:
             fields = lock_entry.split("=")
             manifest = fields[0]
             lock = fields[1]
-            resolve_output = api.jiri.resolve(
-                local_manifest=True,
-                output=lock,
-                manifests=[manifest],
-                step_test_data=test_data,
-            ).stdout
-            for p in all_packages:
-                if "${platform}" in p:
-                    platform_pkgs = _get_platform_specific_packages(p, resolve_output)
-                    exact_packages = exact_packages.union(platform_pkgs)
-                else:
-                    exact_packages.add(p)
+            api.jiri.resolve(
+                local_manifest=True, output=lock, manifests=[manifest],
+            )
 
-    exact_packages = sorted(exact_packages)
-    packages_with_urls = _append_urls(exact_packages, old_version, version)
+    packages_with_urls = _append_urls(sorted(all_packages), old_version, version)
 
     multiply = ""
     if test_multipliers:
@@ -634,6 +667,17 @@ def GenTests(api):
             element_type="package",
             test_output={"version": version},
             step_name="edit manifests.current version of %s" % pkg,
+        )
+
+    def get_platforms(pkg, platforms):
+        return api.jiri.read_manifest_element(
+            element_name=pkg,
+            # read_manifest_element requires `manifest` and `element_type`
+            # arguments even though they're no-ops for test data.
+            manifest="",
+            element_type="package",
+            test_output={"name": pkg, "platforms": ",".join(platforms)},
+            step_name="resolve package platforms.read manifest for %s" % pkg,
         )
 
     # Use this to assert that no commit is made, and thus that no roll CL is
@@ -808,18 +852,15 @@ def GenTests(api):
     yield (
         api.status_check.test("default_with_platform")
         + platform_pkg_properties
-        + cipd_describe("pkgM/${platform}", instance_id="M1", tags=["git_revision:a"])
-        + cipd_describe("pkgN/${platform}", instance_id="N1", tags=["git_revision:a"])
-        + api.auto_roller.success()
-        + api.buildbucket.ci_build(builder="tools-roller")
-    )
-
-    yield (
-        api.status_check.test("default_platform_not_resolved")
-        + platform_pkg_properties
-        + cipd_describe("pkgM/${platform}", instance_id="M1", tags=["git_revision:a"])
-        + cipd_describe("pkgN/${platform}", instance_id="N1", tags=["git_revision:a"])
-        + api.step_data("edit manifests.jiri resolve", api.raw_io.stream_output(""))
+        + get_platforms("pkgM/${platform}", ["mac-amd64", "linux-amd64"])
+        + get_platforms("pkgN/${platform}", ["linux-amd64"])
+        + cipd_describe(
+            "pkgM/mac-amd64",
+            instance_id="M1",
+            tags=["git_revision:a", "git_revision:b"],
+        )
+        + cipd_describe("pkgM/linux-amd64", instance_id="M2", tags=["git_revision:a"])
+        + cipd_describe("pkgN/linux-amd64", instance_id="N1", tags=["git_revision:a"])
         + api.auto_roller.success()
         + api.buildbucket.ci_build(builder="tools-roller")
     )

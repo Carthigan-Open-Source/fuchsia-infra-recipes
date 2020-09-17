@@ -121,10 +121,11 @@
   },
   {
     "cmd": [],
-    "name": "find common tags",
-    "~followup_annotations": [
-      "@@@STEP_FAILURE@@@"
-    ]
+    "name": "resolve package platforms"
+  },
+  {
+    "cmd": [],
+    "name": "find common tags"
   },
   {
     "cmd": [
