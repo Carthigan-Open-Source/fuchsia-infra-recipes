@@ -340,7 +340,7 @@
       "-element",
       "pkgA",
       "-template",
-      "\n      {\n        \"name\": \"{{.Name}}\",\n        \"version\": \"{{.Version}}\",\n        \"path\": \"{{.Path}}\",\n        \"internal\": \"{{.Internal}}\",\n        \"attributes\": \"{{.Attributes}}\"\n      }\n      ",
+      "\n      {\n        \"name\": \"{{.Name}}\",\n        \"version\": \"{{.Version}}\",\n        \"path\": \"{{.Path}}\",\n        \"internal\": \"{{.Internal}}\",\n        \"attributes\": \"{{.Attributes}}\",\n        \"platforms\": \"{{.Platforms}}\"\n      }\n      ",
       "chromium/chromium"
     ],
     "cwd": "[START_DIR]/integration",
@@ -615,7 +615,7 @@
       "-element",
       "pkgA",
       "-template",
-      "\n      {\n        \"name\": \"{{.Name}}\",\n        \"version\": \"{{.Version}}\",\n        \"path\": \"{{.Path}}\",\n        \"internal\": \"{{.Internal}}\",\n        \"attributes\": \"{{.Attributes}}\"\n      }\n      ",
+      "\n      {\n        \"name\": \"{{.Name}}\",\n        \"version\": \"{{.Version}}\",\n        \"path\": \"{{.Path}}\",\n        \"internal\": \"{{.Internal}}\",\n        \"attributes\": \"{{.Attributes}}\",\n        \"platforms\": \"{{.Platforms}}\"\n      }\n      ",
       "chromium/chromium"
     ],
     "cwd": "[START_DIR]/integration",
@@ -638,7 +638,7 @@
       "-element",
       "pkgB",
       "-template",
-      "\n      {\n        \"name\": \"{{.Name}}\",\n        \"version\": \"{{.Version}}\",\n        \"path\": \"{{.Path}}\",\n        \"internal\": \"{{.Internal}}\",\n        \"attributes\": \"{{.Attributes}}\"\n      }\n      ",
+      "\n      {\n        \"name\": \"{{.Name}}\",\n        \"version\": \"{{.Version}}\",\n        \"path\": \"{{.Path}}\",\n        \"internal\": \"{{.Internal}}\",\n        \"attributes\": \"{{.Attributes}}\",\n        \"platforms\": \"{{.Platforms}}\"\n      }\n      ",
       "chromium/chromium"
     ],
     "cwd": "[START_DIR]/integration",
@@ -661,7 +661,7 @@
       "-element",
       "pkgC",
       "-template",
-      "\n      {\n        \"name\": \"{{.Name}}\",\n        \"version\": \"{{.Version}}\",\n        \"path\": \"{{.Path}}\",\n        \"internal\": \"{{.Internal}}\",\n        \"attributes\": \"{{.Attributes}}\"\n      }\n      ",
+      "\n      {\n        \"name\": \"{{.Name}}\",\n        \"version\": \"{{.Version}}\",\n        \"path\": \"{{.Path}}\",\n        \"internal\": \"{{.Internal}}\",\n        \"attributes\": \"{{.Attributes}}\",\n        \"platforms\": \"{{.Platforms}}\"\n      }\n      ",
       "chromium/chromium"
     ],
     "cwd": "[START_DIR]/integration",
@@ -684,7 +684,7 @@
       "-element",
       "pkgX/debug",
       "-template",
-      "\n      {\n        \"name\": \"{{.Name}}\",\n        \"version\": \"{{.Version}}\",\n        \"path\": \"{{.Path}}\",\n        \"internal\": \"{{.Internal}}\",\n        \"attributes\": \"{{.Attributes}}\"\n      }\n      ",
+      "\n      {\n        \"name\": \"{{.Name}}\",\n        \"version\": \"{{.Version}}\",\n        \"path\": \"{{.Path}}\",\n        \"internal\": \"{{.Internal}}\",\n        \"attributes\": \"{{.Attributes}}\",\n        \"platforms\": \"{{.Platforms}}\"\n      }\n      ",
       "chromium/chromium"
     ],
     "cwd": "[START_DIR]/integration",
@@ -708,7 +708,7 @@
       "-element",
       "pkgY/debug",
       "-template",
-      "\n      {\n        \"name\": \"{{.Name}}\",\n        \"version\": \"{{.Version}}\",\n        \"path\": \"{{.Path}}\",\n        \"internal\": \"{{.Internal}}\",\n        \"attributes\": \"{{.Attributes}}\"\n      }\n      ",
+      "\n      {\n        \"name\": \"{{.Name}}\",\n        \"version\": \"{{.Version}}\",\n        \"path\": \"{{.Path}}\",\n        \"internal\": \"{{.Internal}}\",\n        \"attributes\": \"{{.Attributes}}\",\n        \"platforms\": \"{{.Platforms}}\"\n      }\n      ",
       "chromium/chromium"
     ],
     "cwd": "[START_DIR]/integration",
