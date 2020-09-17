@@ -3,10 +3,10 @@
 # found in the LICENSE file.
 
 DEPS = [
+    "fuchsia/led",
     "recipe_engine/buildbucket",
     "recipe_engine/file",
     "recipe_engine/json",
-    "recipe_engine/led",
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/swarming",
