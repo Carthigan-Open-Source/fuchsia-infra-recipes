@@ -142,7 +142,6 @@ def write_commit_message(
             commit_label = commit["id"][:7]
 
             if origin_host:
-                origin_host = urlparse(origin_host).netloc
                 step = api.gerrit.change_details(
                     "change details for %s" % commit_label,
                     commit["id"],
@@ -154,9 +153,9 @@ def write_commit_message(
                     change = step.json.output
                     # url.path contains a leading '/'.
                     project_repo = urlparse(roll_from_repo).path
-                    commit_label = "{label}:{gerrit_host}/c{project_repo}/+/{change_number}".format(
+                    commit_label = "{label}:https://{gerrit_host}/c{project_repo}/+/{change_number}".format(
                         label=commit_label,
-                        gerrit_host=origin_host.rstrip("/"),
+                        gerrit_host=origin_host,
                         project_repo=project_repo,
                         change_number=str(change["_number"]),
                     )
@@ -308,6 +307,14 @@ def RunSteps(
             if not roll_from_repo:
                 raise api.step.StepFailure("%s missing remote= attribute" % import_from)
 
+        origin_url = origin_manifest_element.get("gerrithost")
+        origin_host = None
+        if origin_url:
+            origin_host = urlparse(origin_url).netloc
+            assert origin_host, "gerrithost returned by jiri is not a valid URL: %r" % (
+                origin_url
+            )
+
         # Get the commit history and generate a commit message.
         log = api.gitiles.log(
             roll_from_repo, "%s..%s" % (old_rev, new_rev), step_name="log"
@@ -320,7 +327,7 @@ def RunSteps(
             import_from=import_from,
             old_rev=old_rev,
             new_rev=new_rev,
-            origin_host=origin_manifest_element.get("gerrithost"),
+            origin_host=origin_host,
             commit_divider=commit_divider,
             send_comment=send_comment,
         )
@@ -491,14 +498,17 @@ def GenTests(api):
             remote="https://fuchsia.googlesource.com/integration",
             revision="fc4dc762688d2263b254208f444f5c0a4b91bc07",
         )
-        + api.gitiles.log("log", "A", add_change_id=True)
+        + api.gitiles.log("log", "A", n=2, add_change_id=True)
         + success_step_data
         + api.jiri.read_manifest_element(
             manifest="minimal",
             element_name="third_party/foo",
             element_type="import",
             nesting="edit manifest",
-            test_output={"remote": "sso://host/foo"},
+            test_output={
+                "remote": "sso://host/foo",
+                "gerrithost": "https://host-review.googlesource.com",
+            },
         )
     )
 
