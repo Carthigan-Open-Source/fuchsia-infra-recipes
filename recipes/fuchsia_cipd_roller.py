@@ -553,7 +553,7 @@ def RunSteps(
         with api.step.nest("fetch and upload debug symbols"), api.context(
             cwd=project_dir
         ):
-            for manifest, packages in packages_by_manifest.iteritems():
+            for manifest, packages in unresolved_packages_by_manifest.iteritems():
                 for package in packages:
                     package_def = api.jiri.read_manifest_element(
                         manifest=manifest, element_type="package", element_name=package,
@@ -574,7 +574,7 @@ def RunSteps(
 
 def GenTests(api):
     default_packages = ["pkgA", "pkgB", "pkgC"]
-    debug_symbol_packages = ["pkgX/debug", "pkgY/debug"]
+    debug_symbol_packages = ["pkgX/debug/${platform}", "pkgY/debug"]
     platform_packages = ["pkgM/${platform}", "pkgN/${platform}"]
     default_lockfiles = ["integration/flower=integration/jiri.lock"]
 
@@ -880,13 +880,14 @@ def GenTests(api):
     yield (
         api.status_check.test("with_debug_symbols")
         + debug_symbols_properties
+        + get_platforms("pkgX/debug/${platform}", ["linux-amd64"])
         + cipd_describe("pkgA", instance_id="A2", tags=["version:2"])
         + cipd_describe("pkgB", instance_id="B2", tags=["version:2"])
         + cipd_describe("pkgC", instance_id="C2", tags=["version:2"])
-        + cipd_describe("pkgX/debug", instance_id="X2", tags=["version:2"])
+        + cipd_describe("pkgX/debug/linux-amd64", instance_id="X2", tags=["version:2"])
         + cipd_describe("pkgY/debug", instance_id="Y2", tags=["version:2"])
         + fetch_debug_symbols(
-            "pkgX/debug", attributes="debug-symbols,debug-symbols-amd64"
+            "pkgX/debug/${platform}", attributes="debug-symbols,debug-symbols-amd64"
         )
         + fetch_debug_symbols(
             "pkgY/debug", attributes="debug-symbols,debug-symbols-amd64"
