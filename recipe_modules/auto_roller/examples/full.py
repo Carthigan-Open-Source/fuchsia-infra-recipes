@@ -329,7 +329,9 @@ def GenTests(api):
         )
         + api.step_data(
             "check for identical roll",
-            api.json.output([{"change_id": "Iabc", "status": "ABANDONED"},]),
+            api.json.output(
+                [{"_number": 123, "change_id": "Iabc", "status": "ABANDONED"},]
+            ),
         )
         + api.auto_roller.success()
         + mock_manifest_data

@@ -275,14 +275,21 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
             # Check to see if there's an existing identical roll CL that the roller
             # abandoned (probably because it failed in CQ).
-            identical_changes = self.m.gerrit.change_query(
+            change_query_step = self.m.gerrit.change_query(
                 "check for identical roll",
                 {"change": change_id},
                 host=gerrit_host,
                 # The Gerrit API returns null if no changes are found.
                 test_data=self.m.json.test_api.output(None),
-            ).json.output
+            )
+            identical_changes = change_query_step.json.output
             if identical_changes:
+                for identical_change in identical_changes:
+                    change_number = identical_change["_number"]
+                    change_query_step.presentation.links[
+                        "CL %d" % change_number
+                    ] = "https://%s/%s" % (gerrit_host, change_number)
+
                 # There's something weird going on if there's more than one identical
                 # change or the change has not been abandoned, so we should just exit.
                 assert len(identical_changes) == 1, "%d != 1" % len(identical_changes)

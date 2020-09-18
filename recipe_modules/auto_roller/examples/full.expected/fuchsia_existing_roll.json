@@ -324,11 +324,13 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"_number\": 123, @@@",
       "@@@STEP_LOG_LINE@json.output@    \"change_id\": \"Iabc\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"status\": \"ABANDONED\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@CL 123@https://fuchsia-review.googlesource.com/123@@@"
     ]
   },
   {
