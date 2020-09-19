@@ -659,11 +659,17 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             return []
 
         launch_deadline_time = None
+        present = True
         if rerun_budget_secs:
             # If we have a rerun deadline, we want to run the tests as many times as
             # possible within that time regardless of whether the tasks pass or fail,
             # so we don't care about setting a max number of attempts.
             max_attempts = float("inf")
+            # Presenting results is currently slow due to inefficiencies in
+            # the recipe engine. For builds that have rerun_budget_secs enabled,
+            # we only care about consuming the data after it's been uploaded, not
+            # from the Milo build page, so skip presentation.
+            present = False
             launch_deadline_time = self.m.time.time() + rerun_budget_secs
 
         tasks = []
@@ -689,9 +695,13 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             collect_output_dir=self.m.path.mkdtemp("swarming"),
             max_attempts=max_attempts,
             launch_deadline_time=launch_deadline_time,
+            present=present,
             run_count=runs_per_shard,
         )
-        self.m.swarming_retry.present_tasks(tasks=tasks)
+
+        if present:
+            self.m.swarming_retry.present_tasks(tasks=tasks)
+
         return tasks
 
     def raise_failures(self, tasks):
