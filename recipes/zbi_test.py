@@ -417,10 +417,8 @@ def RunSteps(
             build_type=build_type,
             product=product,
             variants=variants,
-            # This forces GN to enter //garnet/tests/zircon/BUILD.gn, which
-            # is necessary in order to generate the zbi test build API.
             # //bundles:infratools is necessary to build botanist.
-            packages=["//garnet/tests/zircon:zbi_tests", "//bundles:infratools"],
+            packages=["//bundles:infratools"],
             args=gn_args,
         )
 
