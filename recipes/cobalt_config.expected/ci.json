@@ -218,7 +218,9 @@
       "[START_DIR]/new_config",
       "--config_dir",
       "[START_DIR]/path/to/cobalt-registry",
-      "--allow_empty_output"
+      "--allow_empty_output",
+      "--privacy_encoding_params_file",
+      "[START_DIR]/third_party/cobalt/src/algorithms/privacy/data/privacy_encoding_params"
     ],
     "name": "check config"
   },
@@ -238,7 +240,9 @@
       "[START_DIR]/old_config",
       "--config_dir",
       "[START_DIR]/path/to/cobalt-registry",
-      "--allow_empty_output"
+      "--allow_empty_output",
+      "--privacy_encoding_params_file",
+      "[START_DIR]/third_party/cobalt/src/algorithms/privacy/data/privacy_encoding_params"
     ],
     "name": "check parent config"
   },

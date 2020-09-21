@@ -78,6 +78,8 @@ def RunSteps(api, remote, manifest, project):
             "--config_dir",
             config_src_dir,
             "--allow_empty_output",
+            "--privacy_encoding_params_file",
+            cobalt_src_dir.join("src/algorithms/privacy/data/privacy_encoding_params"),
         ],
     )
 
@@ -93,6 +95,8 @@ def RunSteps(api, remote, manifest, project):
             "--config_dir",
             config_src_dir,
             "--allow_empty_output",
+            "--privacy_encoding_params_file",
+            cobalt_src_dir.join("src/algorithms/privacy/data/privacy_encoding_params"),
         ],
     )
 
