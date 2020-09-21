@@ -43,6 +43,7 @@ class GitApi(recipe_api.RecipeApi):
         remote="origin",
         checkout_file=None,
         cache=True,
+        depth=None,
         **kwargs
     ):
         """Checkout a given ref and return the checked out revision.
@@ -57,6 +58,7 @@ class GitApi(recipe_api.RecipeApi):
           remote (str): name of the remote to use
           checkout_file (str): optional path to a single file to checkout
           cache (bool): whether to use the reference cache
+          depth (int|None): depth in history of checkout (None: full checkout)
         """
         if not path:
             path = url.rsplit("/", 1)[-1]
@@ -66,6 +68,8 @@ class GitApi(recipe_api.RecipeApi):
             path = self.m.path["start_dir"].join(path)
 
         self.m.file.ensure_directory("makedirs", path)
+
+        depth_args = ("--depth", str(depth)) if depth else ()
 
         with self.m.context(cwd=path):
             if self.m.path.exists(path.join(".git")):  # pragma: no cover
@@ -110,7 +114,14 @@ class GitApi(recipe_api.RecipeApi):
                             **kwargs
                         )
 
-                        self("fetch", "--prune", "--tags", remote or "origin", **kwargs)
+                        self(
+                            "fetch",
+                            "--prune",
+                            "--tags",
+                            remote or "origin",
+                            *depth_args,
+                            **kwargs
+                        )
 
                     info = path.join(".git", "objects", "info")
                     self.m.file.ensure_directory("makedirs object/info", info)
@@ -133,6 +144,7 @@ class GitApi(recipe_api.RecipeApi):
             fetch_args = [x for x in (remote or "origin", fetch_ref) if x]
             if recursive:
                 fetch_args.append("--recurse-submodules")
+            fetch_args.extend(depth_args)
             self("fetch", "--tags", *fetch_args, **kwargs)
             if checkout_file:
                 self("checkout", "-f", checkout_ref, "--", checkout_file, **kwargs)

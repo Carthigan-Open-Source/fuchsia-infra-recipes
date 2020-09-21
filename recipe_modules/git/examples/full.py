@@ -35,13 +35,23 @@ PROPERTIES = {
         help="Directory to checkout snap in, relative to start_dir",
         default=None,
     ),
+    "depth": Property(kind=int, help="Depth of checkout", default=None),
 }
 
 URL = "https://fuchsia.googlesource.com/fuchsia.git"
 
 
 def RunSteps(
-    api, path, branch, revision, remote, checkout_file, cache, snap_ref, snap_path
+    api,
+    path,
+    branch,
+    revision,
+    remote,
+    checkout_file,
+    cache,
+    snap_ref,
+    snap_path,
+    depth,
 ):
     absolute_path = api.path["start_dir"].join(path) if path else None
 
@@ -53,6 +63,7 @@ def RunSteps(
         remote=remote,
         checkout_file=checkout_file,
         cache=cache,
+        depth=depth,
     )
     build_input = api.buildbucket.build.input
     if build_input.gerrit_changes or build_input.gitiles_commit.project:
@@ -175,6 +186,9 @@ def GenTests(api):
     )
     yield api.status_check.test("basic_hash_cache") + api.properties(
         revision="abcdef0123456789abcdef0123456789abcdef01", cache=True
+    )
+    yield api.status_check.test("basic_depth_cache") + api.properties(
+        depth=10, cache=True
     )
     yield api.status_check.test("snap") + api.properties(
         snap_ref="5n4p", branch="snap_branch",
