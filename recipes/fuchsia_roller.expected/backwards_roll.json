@@ -210,26 +210,6 @@
   {
     "cmd": [
       "[CACHE]/cipd/infra/tools/luci/gitiles/latest/gitiles",
-      "refs",
-      "-json-output",
-      "/path/to/tmp/json",
-      "https://fuchsia.googlesource.com/fuchsia",
-      "refs"
-    ],
-    "cwd": "[START_DIR]/integration",
-    "infra_step": true,
-    "name": "edit manifest.refs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"refs/heads/master\": \"oldhash\"@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CACHE]/cipd/infra/tools/luci/gitiles/latest/gitiles",
       "log",
       "-json-output",
       "/path/to/tmp/json",

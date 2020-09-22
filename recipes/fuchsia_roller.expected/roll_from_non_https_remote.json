@@ -141,8 +141,8 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"gerrithost\": \"https://host-review.googlesource.com\", @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"remote\": \"sso://host/fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"gerrithost\": \"https://fuchsia-review.googlesource.com\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"remote\": \"sso://fuchsia/fuchsia\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"revision\": \"123abc\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -211,7 +211,7 @@
       "log",
       "-json-output",
       "/path/to/tmp/json",
-      "https://host.googlesource.com/fuchsia",
+      "https://fuchsia.googlesource.com/fuchsia",
       "123abc..fc4dc762688d2263b254208f444f5c0a4b91bc07"
     ],
     "cwd": "[START_DIR]/integration",
@@ -377,7 +377,7 @@
       "[CACHE]/cipd/infra/tools/luci/gerrit/latest/gerrit",
       "change-detail",
       "-host",
-      "https://host-review.googlesource.com",
+      "https://fuchsia-review.googlesource.com",
       "-input",
       "{\"change_id\": \"3e30158f2a7caccb7a9f6632a60011e7a44e1e5c\"}",
       "-output",
@@ -398,7 +398,7 @@
       "[CACHE]/cipd/infra/tools/luci/gerrit/latest/gerrit",
       "change-detail",
       "-host",
-      "https://host-review.googlesource.com",
+      "https://fuchsia-review.googlesource.com",
       "-input",
       "{\"change_id\": \"3380b83c11e029b7291c83c44e7b1ce09d465fd1\"}",
       "-output",
@@ -443,7 +443,7 @@
     "cmd": [
       "git",
       "hash-object",
-      "a diff############"
+      "a diff####builder########"
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
@@ -473,7 +473,7 @@
       "git",
       "commit",
       "-m",
-      "[roll] Roll fuchsia 123abc..fc4dc76 (2 commits)\n\n3e30158:https://host-review.googlesource.com/c/fuchsia/+/12345 fake A msg 0\n3380b83:https://host-review.googlesource.com/c/fuchsia/+/12345 fake A msg 1\n\nCq-Cl-Tag: roller-builder:\nCq-Cl-Tag: roller-bid:0\nCQ-Do-Not-Cancel-Tryjobs: true\nRolled-Repo: https://host.googlesource.com/fuchsia\nRolled-Commits: 123abc..fc4dc762688d22\nChange-Id: Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\n",
+      "[roll] Roll fuchsia 123abc..fc4dc76 (2 commits)\n\n3e30158:https://fuchsia-review.googlesource.com/c/fuchsia/+/12345 fake A msg 0\n3380b83:https://fuchsia-review.googlesource.com/c/fuchsia/+/12345 fake A msg 1\n\nCq-Cl-Tag: roller-builder:builder\nCq-Cl-Tag: roller-bid:8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nRolled-Repo: https://fuchsia.googlesource.com/fuchsia\nRolled-Commits: 123abc..fc4dc762688d22\nChange-Id: Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\n",
       "-a"
     ],
     "cwd": "[START_DIR]/integration",

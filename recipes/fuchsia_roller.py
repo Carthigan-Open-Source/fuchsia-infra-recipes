@@ -43,7 +43,6 @@ PROPERTIES = {
     "import_from": Property(
         kind=str, help="Name of the <project> or <import> to edit in $import_in"
     ),
-    "revision": Property(kind=str, help="Revision", default=None),
     "lockfiles": Property(
         kind=List(str),
         default=(),
@@ -210,6 +209,18 @@ def write_commit_message(
     return message
 
 
+def _resolve_new_revision(api, repo):
+    input_commit = api.buildbucket.build.input.gitiles_commit
+    if input_commit.id:
+        commit_repo = "https://%s/%s" % (input_commit.host, input_commit.project)
+        assert commit_repo == repo, (
+            "roll triggered by %s, but can only roll commits from %s"
+            % (commit_repo, repo)
+        )
+        return input_commit.id
+    return api.gitiles.refs(repo).get("refs/heads/master", None)
+
+
 def _sanitize_lines(lines):
     """Sanitize lines of a commit message.
 
@@ -243,7 +254,6 @@ def RunSteps(
     roll_type,
     import_in,
     import_from,
-    revision,
     lockfiles,
     enforce_locks,
     force_submit,
@@ -276,12 +286,8 @@ def RunSteps(
             roll_from_repo = api.sso.sso_to_https(roll_from_repo)
 
             old_rev = origin_manifest_element["revision"]
-            new_rev = revision
-            if not new_rev:
-                new_rev = api.gitiles.refs(roll_from_repo).get(
-                    "refs/heads/master", None
-                )
-                assert new_rev, "failed to resolve commit to roll"
+            new_rev = _resolve_new_revision(api, roll_from_repo)
+            assert new_rev, "failed to resolve commit to roll"
 
             if old_rev == new_rev:
                 api.python.succeeding_step("nothing to roll", "manifest up-to-date")
@@ -359,7 +365,7 @@ def RunSteps(
 
 
 def GenTests(api):
-    DEFAULT_REVISION = "fc4dc762688d2263b254208f444f5c0a4b91bc07"
+    DEFAULT_NEW_REV = "fc4dc762688d2263b254208f444f5c0a4b91bc07"
 
     def properties(**kwargs):
         props = dict(
@@ -369,10 +375,14 @@ def GenTests(api):
             import_in="stem",
             import_from="fuchsia",
             owners=["nobody@google.com", "noreply@google.com"],
-            revision=DEFAULT_REVISION,
         )
         props.update(**kwargs)
         return api.properties(**props)
+
+    def bb_input(revision=DEFAULT_NEW_REV):
+        return api.buildbucket.ci_build(
+            git_repo="https://fuchsia.googlesource.com/fuchsia", revision=revision
+        )
 
     def read_manifest_element(output):
         return api.jiri.read_manifest_element(
@@ -384,10 +394,26 @@ def GenTests(api):
             element_type="",
         )
 
-    # Test when the incoming revision is missing.
+    # If available, we should always roll to the commit that triggered this build.
     yield (
-        api.status_check.test("missing_revision")
-        + properties(revision="")
+        api.status_check.test("resolve_revision_from_bb_input")
+        + properties()
+        + bb_input()
+        + read_manifest_element(
+            {
+                "remote": "https://fuchsia.googlesource.com/fuchsia",
+                "revision": "123abc",
+            }
+        )
+        + api.gitiles.log("edit manifest.log", "A", add_change_id=True)
+        + api.auto_roller.success()
+    )
+
+    # If there is no buildbucket input, fall back to using gitiles to resolve
+    # the master revision.
+    yield (
+        api.status_check.test("resolve_revision_from_gitiles")
+        + properties()
         + read_manifest_element(
             {
                 "remote": "https://fuchsia.googlesource.com/fuchsia",
@@ -396,7 +422,7 @@ def GenTests(api):
         )
         # We should fall back to using gitiles to resolve the revision.
         + api.gitiles.refs(
-            "edit manifest.refs", ("refs/heads/master", DEFAULT_REVISION),
+            "edit manifest.refs", ("refs/heads/master", DEFAULT_NEW_REV),
         )
         + api.gitiles.log("edit manifest.log", "A", add_change_id=True)
         + api.auto_roller.success()
@@ -406,12 +432,14 @@ def GenTests(api):
     yield (
         api.status_check.test("missing_manifest_project_remote", status="failure")
         + properties()
+        + bb_input()
         + read_manifest_element({"revision": "123abc"})
     )
 
     yield (
         api.status_check.test("successful_project_roll")
         + properties(roll_type="project")
+        + bb_input()
         + read_manifest_element(
             {
                 "remote": "https://fuchsia.googlesource.com/fuchsia",
@@ -426,6 +454,7 @@ def GenTests(api):
     yield (
         api.status_check.test("single_commit")
         + properties(commit_divider="BEGIN_FOOTER")
+        + bb_input()
         + read_manifest_element(
             {
                 "remote": "https://fuchsia.googlesource.com/fuchsia",
@@ -458,10 +487,11 @@ def GenTests(api):
     yield (
         api.status_check.test("roll_from_non_https_remote")
         + properties()
+        + bb_input()
         + read_manifest_element(
             {
-                "remote": "sso://host/fuchsia",
-                "gerrithost": "https://host-review.googlesource.com",
+                "remote": "sso://fuchsia/fuchsia",
+                "gerrithost": "https://fuchsia-review.googlesource.com",
                 "revision": "123abc",
             }
         )
@@ -475,10 +505,11 @@ def GenTests(api):
     yield (
         api.status_check.test("fuchsia_noop")
         + properties()
+        + bb_input(revision=DEFAULT_NEW_REV)
         + read_manifest_element(
             {
                 "remote": "https://fuchsia.googlesource.com/fuchsia",
-                "revision": DEFAULT_REVISION,
+                "revision": DEFAULT_NEW_REV,
             },
         )
     )
@@ -489,6 +520,7 @@ def GenTests(api):
     yield (
         api.status_check.test("fuchsia_dry_run")
         + properties(dry_run=True)
+        + bb_input()
         + read_manifest_element(
             {
                 "remote": "https://fuchsia.googlesource.com/fuchsia",
@@ -503,6 +535,7 @@ def GenTests(api):
     yield (
         api.status_check.test("fuchsia_with_lockfile")
         + properties(lockfiles=["minimal=jiri.lock"])
+        + bb_input()
         + read_manifest_element(
             {
                 "remote": "https://fuchsia.googlesource.com/fuchsia",
@@ -520,8 +553,8 @@ def GenTests(api):
     # synchronization issues, and we should fail instead of rolling backwards.
     yield (
         api.status_check.test("backwards_roll", status="infra_failure")
-        + properties(revision="")
-        + api.gitiles.refs("edit manifest.refs", ("refs/heads/master", "oldhash"))
+        + properties()
+        + bb_input(revision="oldhash")
         + read_manifest_element(
             {
                 "remote": "https://fuchsia.googlesource.com/fuchsia",
