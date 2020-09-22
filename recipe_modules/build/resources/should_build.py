@@ -14,7 +14,7 @@ Example:
 }
 
 Example Usage:
-  ./analyze_build.py \
+  ./should_build.py \
       --build-directory path/to/out/default \
       --source-directory path/to/src \
       --gn-path path/to/gn \
