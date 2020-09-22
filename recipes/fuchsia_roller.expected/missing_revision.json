@@ -141,7 +141,8 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"remote\": \"https://fuchsia.googlesource.com/fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"remote\": \"https://fuchsia.googlesource.com/fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"revision\": \"123abc\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
@@ -225,49 +226,18 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
-      "edit",
-      "-vv",
-      "-time",
-      "-j=16",
-      "-json-output",
-      "/path/to/tmp/json",
-      "-import",
-      "fuchsia=fc4dc762688d2263b254208f444f5c0a4b91bc07",
-      "manifest/third_party"
-    ],
-    "cwd": "[START_DIR]/integration",
-    "infra_step": true,
-    "name": "edit manifest.jiri edit",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"imports\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@    {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"name\": \"fuchsia\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"new_revision\": \"fc4dc762688d2263b254208f444f5c0a4b91bc07\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"old_revision\": \"[OLD_REVISION]\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"remote\": \"http://example.com\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  ], @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"packages\": [], @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"projects\": []@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[CACHE]/cipd/infra/tools/luci/gitiles/latest/gitiles",
       "log",
       "-json-output",
       "/path/to/tmp/json",
       "https://fuchsia.googlesource.com/fuchsia",
-      "[OLD_REVISION]..fc4dc762688d2263b254208f444f5c0a4b91bc07"
+      "123abc..fc4dc762688d2263b254208f444f5c0a4b91bc07"
     ],
+    "cwd": "[START_DIR]/integration",
     "infra_step": true,
-    "name": "log",
+    "name": "edit manifest.log",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"author\": {@@@",
@@ -354,6 +324,39 @@
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
+      "edit",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-json-output",
+      "/path/to/tmp/json",
+      "-import",
+      "fuchsia=fc4dc762688d2263b254208f444f5c0a4b91bc07",
+      "manifest/third_party"
+    ],
+    "cwd": "[START_DIR]/integration",
+    "infra_step": true,
+    "name": "edit manifest.jiri edit",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"imports\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"new_revision\": \"fc4dc762688d2263b254208f444f5c0a4b91bc07\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"old_revision\": \"[OLD_REVISION]\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"remote\": \"http://example.com\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  ], @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"packages\": [], @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"projects\": []@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
   },
@@ -474,7 +477,7 @@
       "git",
       "commit",
       "-m",
-      "[roll] Roll fuchsia [OLD_RE..fc4dc76 (3 commits)\n\n3e30158 fake A msg 0\n3380b83 fake A msg 1\n363caa9 fake A msg 2\n\nCq-Cl-Tag: roller-builder:\nCq-Cl-Tag: roller-bid:0\nCQ-Do-Not-Cancel-Tryjobs: true\nRolled-Repo: https://fuchsia.googlesource.com/fuchsia\nRolled-Commits: [OLD_REVISION]..fc4dc762688d22\nChange-Id: Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\n",
+      "[roll] Roll fuchsia 123abc..fc4dc76 (3 commits)\n\n3e30158 fake A msg 0\n3380b83 fake A msg 1\n363caa9 fake A msg 2\n\nCq-Cl-Tag: roller-builder:\nCq-Cl-Tag: roller-bid:0\nCQ-Do-Not-Cancel-Tryjobs: true\nRolled-Repo: https://fuchsia.googlesource.com/fuchsia\nRolled-Commits: 123abc..fc4dc762688d22\nChange-Id: Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\n",
       "-a"
     ],
     "cwd": "[START_DIR]/integration",

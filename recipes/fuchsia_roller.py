@@ -20,11 +20,13 @@ DEPS = [
     "fuchsia/gitiles",
     "fuchsia/jiri",
     "fuchsia/sso",
+    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/properties",
+    "recipe_engine/python",
     "recipe_engine/step",
 ]
 
@@ -268,44 +270,46 @@ def RunSteps(
             )
 
             roll_from_repo = origin_manifest_element.get("remote")
-            if roll_from_repo:
-                roll_from_repo = api.sso.sso_to_https(roll_from_repo)
+            if not roll_from_repo:
+                raise api.step.StepFailure("manifest element missing 'remote' field")
 
-            if not revision:
-                revision = api.gitiles.refs(roll_from_repo).get(
+            roll_from_repo = api.sso.sso_to_https(roll_from_repo)
+
+            old_rev = origin_manifest_element["revision"]
+            new_rev = revision
+            if not new_rev:
+                new_rev = api.gitiles.refs(roll_from_repo).get(
                     "refs/heads/master", None
+                )
+
+            if old_rev == new_rev:
+                api.python.succeeding_step("nothing to roll", "manifest up-to-date")
+                return
+
+            log = api.gitiles.log(
+                roll_from_repo, "%s..%s" % (old_rev, new_rev), step_name="log"
+            )
+            if not log:
+                api.python.infra_failing_step(
+                    "detected backwards roll",
+                    "expected %s to precede %s in git history"
+                    % (old_rev[:7], new_rev[:7]),
                 )
 
             # Determine whether to update manifest imports or projects.
             if roll_type == "import":
-                updated_section = "imports"
-                imports = [(import_from, revision)]
+                imports = [(import_from, new_rev)]
                 projects = None
             elif roll_type == "project":
-                updated_section = "projects"
                 imports = None
-                projects = [(import_from, revision)]
+                projects = [(import_from, new_rev)]
 
-            changes = api.jiri.edit_manifest(
-                import_in, projects=projects, imports=imports
-            )
+            api.jiri.edit_manifest(import_in, projects=projects, imports=imports)
             for lock_entry in lockfiles:
                 fields = lock_entry.split("=")
                 manifest = fields[0]
                 lock = fields[1]
                 api.jiri.resolve(local_manifest=True, output=lock, manifests=[manifest])
-
-            if not changes[updated_section]:
-                api.step.active_result.presentation.step_text = (
-                    "manifest up-to-date, nothing to roll"
-                )
-                return
-            old_rev = changes[updated_section][0]["old_revision"]
-            new_rev = changes[updated_section][0]["new_revision"]
-
-            # Fail if the remote URL is missing
-            if not roll_from_repo:
-                raise api.step.StepFailure("%s missing remote= attribute" % import_from)
 
         origin_url = origin_manifest_element.get("gerrithost")
         origin_host = None
@@ -314,11 +318,6 @@ def RunSteps(
             assert origin_host, "gerrithost returned by jiri is not a valid URL: %r" % (
                 origin_url
             )
-
-        # Get the commit history and generate a commit message.
-        log = api.gitiles.log(
-            roll_from_repo, "%s..%s" % (old_rev, new_rev), step_name="log"
-        )
 
         commit_message = write_commit_message(
             api,
@@ -365,10 +364,8 @@ def GenTests(api):
 
     # Test when the incoming revision is missing.
     yield (
-        api.test("missing_revision")
-        +
-        # Set test input properties.
-        api.properties(
+        api.status_check.test("missing_revision")
+        + api.properties(
             project="integration",
             manifest="minimal",
             remote="https://fuchsia.googlesource.com/integration",
@@ -381,29 +378,23 @@ def GenTests(api):
             element_name="fuchsia",
             element_type="import",
             nesting="edit manifest",
-            test_output={"remote": "https://fuchsia.googlesource.com/fuchsia"},
+            test_output={
+                "remote": "https://fuchsia.googlesource.com/fuchsia",
+                "revision": "123abc",
+            },
         )
         + api.gitiles.refs(
             "edit manifest.refs",
             ("refs/heads/master", "fc4dc762688d2263b254208f444f5c0a4b91bc07"),
         )
-        + api.gitiles.log("log", "A", add_change_id=True)
+        + api.gitiles.log("edit manifest.log", "A", add_change_id=True)
         + success_step_data
-        + api.jiri.read_manifest_element(
-            manifest="minimal",
-            element_name="fuchsia",
-            element_type="import",
-            nesting="edit manifest",
-            test_output={"remote": "https://fuchsia.googlesource.com/fuchsia"},
-        )
     )
 
     # Test when the project to roll from is missing a 'remote' manifest attribute.
     yield (
-        api.test("missing_manifest_project_remote")
-        +
-        # Set test input properties.
-        api.properties(
+        api.status_check.test("missing_manifest_project_remote", status="failure")
+        + api.properties(
             project="integration",
             manifest="minimal",
             remote="https://fuchsia.googlesource.com/integration",
@@ -412,41 +403,43 @@ def GenTests(api):
             import_from="cobalt",
             revision="fc4dc762688d2263b254208f444f5c0a4b91bc07",
         )
-        +
-        # Generate step data. Mock a call to JiriApi.read_manifest_element.
-        api.jiri.read_manifest_element(
+        + api.jiri.read_manifest_element(
             manifest="minimal",
             element_name="cobalt",
             element_type="project",
             nesting="edit manifest",
-            test_output={},
+            test_output={"revision": "123abc",},
         )
     )
 
-    # Test when the import to roll from is missing a 'remote' manifest attribute.
     yield (
-        api.test("missing_manifest_import_remote")
+        api.status_check.test("successful_project_roll")
         + api.properties(
             project="integration",
             manifest="minimal",
             remote="https://fuchsia.googlesource.com/integration",
             import_in="stem",
-            roll_type="import",
+            roll_type="project",
             import_from="fuchsia",
             revision="fc4dc762688d2263b254208f444f5c0a4b91bc07",
         )
+        + api.gitiles.log("edit manifest.log", "A", n=2, add_change_id=True)
+        + success_step_data
         + api.jiri.read_manifest_element(
             manifest="minimal",
             element_name="fuchsia",
-            element_type="import",
+            element_type="project",
             nesting="edit manifest",
-            test_output={},
+            test_output={
+                "remote": "https://fuchsia.googlesource.com/fuchsia",
+                "revision": "123abc",
+            },
         )
     )
 
     # Test a successful single-commit roll.
     yield (
-        api.test("single_commit")
+        api.status_check.test("single_commit")
         + api.properties(
             project="integration",
             manifest="minimal",
@@ -457,7 +450,7 @@ def GenTests(api):
             commit_divider="BEGIN_FOOTER",
         )
         + api.gitiles.log(
-            "log",
+            "edit manifest.log",
             "A",
             n=1,
             add_change_id=True,
@@ -483,13 +476,14 @@ def GenTests(api):
             test_output={
                 "remote": "https://fuchsia.googlesource.com/fuchsia",
                 "gerrithost": "https://origin-host-review.googlesource.com",
+                "revision": "123abc",
             },
         )
     )
 
     # Test a successful roll of fuchsia into integration.
     yield (
-        api.test("roll_from_non_https_remote")
+        api.status_check.test("roll_from_non_https_remote")
         + api.properties(
             project="integration",
             manifest="minimal",
@@ -498,7 +492,7 @@ def GenTests(api):
             remote="https://fuchsia.googlesource.com/integration",
             revision="fc4dc762688d2263b254208f444f5c0a4b91bc07",
         )
-        + api.gitiles.log("log", "A", n=2, add_change_id=True)
+        + api.gitiles.log("edit manifest.log", "A", n=2, add_change_id=True)
         + success_step_data
         + api.jiri.read_manifest_element(
             manifest="minimal",
@@ -508,13 +502,14 @@ def GenTests(api):
             test_output={
                 "remote": "sso://host/foo",
                 "gerrithost": "https://host-review.googlesource.com",
+                "revision": "123abc",
             },
         )
     )
 
     # Test a no-op roll of fuchsia into integration.
     yield (
-        api.test("fuchsia_noop")
+        api.status_check.test("fuchsia_noop")
         + api.properties(
             project="integration",
             manifest="minimal",
@@ -528,16 +523,18 @@ def GenTests(api):
             element_name="fuchsia",
             element_type="import",
             nesting="edit manifest",
-            test_output={"remote": "https://fuchsia.googlesource.com/fuchsia"},
+            test_output={
+                "remote": "https://fuchsia.googlesource.com/fuchsia",
+                "revision": "fc4dc762688d2263b254208f444f5c0a4b91bc07",
+            },
         )
-        + api.step_data("edit manifest.jiri edit", api.json.output({"imports": []}))
     )
 
     # Test a dry-run of the auto-roller for rolling fuchsia into integration. We
     # substitute in mock data for the first check that the CQ dry-run completed
     # by unsetting the CQ label to indicate that the CQ dry-run finished.
     yield (
-        api.test("fuchsia_dry_run")
+        api.status_check.test("fuchsia_dry_run")
         + api.properties(
             project="integration",
             manifest="minimal",
@@ -547,20 +544,23 @@ def GenTests(api):
             revision="fc4dc762688d2263b254208f444f5c0a4b91bc07",
             dry_run=True,
         )
-        + api.gitiles.log("log", "A", add_change_id=True)
+        + api.gitiles.log("edit manifest.log", "A", add_change_id=True)
         + api.auto_roller.dry_run_success()
         + api.jiri.read_manifest_element(
             manifest="minimal",
             element_name="fuchsia",
             element_type="import",
             nesting="edit manifest",
-            test_output={"remote": "https://fuchsia.googlesource.com/fuchsia"},
+            test_output={
+                "remote": "https://fuchsia.googlesource.com/fuchsia",
+                "revision": "123abc",
+            },
         )
     )
 
     # Test a successful roll of fuchsia into integration with lockfile.
     yield (
-        api.test("fuchsia_with_lockfile")
+        api.status_check.test("fuchsia_with_lockfile")
         + api.properties(
             project="integration",
             manifest="minimal",
@@ -570,13 +570,45 @@ def GenTests(api):
             revision="fc4dc762688d2263b254208f444f5c0a4b91bc07",
             lockfiles=["minimal=jiri.lock"],
         )
-        + api.gitiles.log("log", "A", add_change_id=True)
+        + api.gitiles.log("edit manifest.log", "A", add_change_id=True)
         + success_step_data
         + api.jiri.read_manifest_element(
             manifest="minimal",
             element_name="fuchsia",
             element_type="import",
             nesting="edit manifest",
-            test_output={"remote": "https://fuchsia.googlesource.com/fuchsia"},
+            test_output={
+                "remote": "https://fuchsia.googlesource.com/fuchsia",
+                "revision": "123abc",
+            },
+        )
+    )
+
+    # If the currently pinned revision and the master revision are not equal,
+    # but the gitiles log between them is empty, that probably means that the
+    # currently pinned revision is actually *ahead* of master, according to
+    # `gitiles log`. This sometimes happens, possibly due to GoB
+    # synchronization issues, and we should fail instead of rolling backwards.
+    yield (
+        api.status_check.test("backwards_roll", status="infra_failure")
+        + api.properties(
+            project="integration",
+            manifest="minimal",
+            import_in="stem",
+            import_from="fuchsia",
+            remote="https://fuchsia.googlesource.com/integration",
+            revision="fc4dc762688d2263b254208f444f5c0a4b91bc07",
+            lockfiles=["minimal=jiri.lock"],
+        )
+        + api.gitiles.log("edit manifest.log", "A", n=0)
+        + api.jiri.read_manifest_element(
+            manifest="minimal",
+            element_name="fuchsia",
+            element_type="import",
+            nesting="edit manifest",
+            test_output={
+                "remote": "https://fuchsia.googlesource.com/fuchsia",
+                "revision": "123abc",
+            },
         )
     )
