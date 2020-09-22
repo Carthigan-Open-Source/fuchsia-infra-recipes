@@ -1,6 +1,13 @@
 [
   {
     "cmd": [],
+    "name": "owners",
+    "~followup_annotations": [
+      "@@@STEP_SUMMARY_TEXT@nobody@google.com, noreply@google.com@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "checkout"
   },
   {
@@ -126,14 +133,14 @@
       "-time",
       "-j=16",
       "-element",
-      "cobalt",
+      "fuchsia",
       "-template",
-      "\n      {\n        \"gerrithost\": \"{{.GerritHost}}\",\n        \"githooks\": \"{{.GitHooks}}\",\n        \"historydepth\": \"{{.HistoryDepth}}\",\n        \"name\": \"{{.Name}}\",\n        \"path\": \"{{.Path}}\",\n        \"remote\": \"{{.Remote}}\",\n        \"remotebranch\": \"{{.RemoteBranch}}\",\n        \"revision\": \"{{.Revision}}\"\n      }\n      ",
-      "manifest/third_party"
+      "\n      {\n        \"manifest\": \"{{.Manifest}}\",\n        \"name\": \"{{.Name}}\",\n        \"remote\": \"{{.Remote}}\",\n        \"revision\": \"{{.Revision}}\",\n        \"remotebranch\": \"{{.RemoteBranch}}\",\n        \"root\": \"{{.Root}}\"\n      }\n      ",
+      "stem"
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
-    "name": "edit manifest.read manifest for cobalt",
+    "name": "edit manifest.read manifest for fuchsia",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

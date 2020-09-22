@@ -133,7 +133,7 @@
       "fuchsia",
       "-template",
       "\n      {\n        \"manifest\": \"{{.Manifest}}\",\n        \"name\": \"{{.Name}}\",\n        \"remote\": \"{{.Remote}}\",\n        \"revision\": \"{{.Revision}}\",\n        \"remotebranch\": \"{{.RemoteBranch}}\",\n        \"root\": \"{{.Root}}\"\n      }\n      ",
-      "manifest/third_party"
+      "stem"
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
@@ -338,7 +338,7 @@
       "/path/to/tmp/json",
       "-import",
       "fuchsia=fc4dc762688d2263b254208f444f5c0a4b91bc07",
-      "manifest/third_party"
+      "stem"
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,

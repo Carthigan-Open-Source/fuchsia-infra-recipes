@@ -1,6 +1,13 @@
 [
   {
     "cmd": [],
+    "name": "owners",
+    "~followup_annotations": [
+      "@@@STEP_SUMMARY_TEXT@nobody@google.com, noreply@google.com@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "checkout"
   },
   {
@@ -123,19 +130,19 @@
       "-time",
       "-j=16",
       "-element",
-      "third_party/foo",
+      "fuchsia",
       "-template",
       "\n      {\n        \"manifest\": \"{{.Manifest}}\",\n        \"name\": \"{{.Name}}\",\n        \"remote\": \"{{.Remote}}\",\n        \"revision\": \"{{.Revision}}\",\n        \"remotebranch\": \"{{.RemoteBranch}}\",\n        \"root\": \"{{.Root}}\"\n      }\n      ",
       "stem"
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
-    "name": "edit manifest.read manifest for third_party/foo",
+    "name": "edit manifest.read manifest for fuchsia",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"gerrithost\": \"https://host-review.googlesource.com\", @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"remote\": \"sso://host/foo\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"remote\": \"sso://host/fuchsia\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"revision\": \"123abc\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -204,7 +211,7 @@
       "log",
       "-json-output",
       "/path/to/tmp/json",
-      "https://host.googlesource.com/foo",
+      "https://host.googlesource.com/fuchsia",
       "123abc..fc4dc762688d2263b254208f444f5c0a4b91bc07"
     ],
     "cwd": "[START_DIR]/integration",
@@ -283,7 +290,7 @@
       "-json-output",
       "/path/to/tmp/json",
       "-import",
-      "third_party/foo=fc4dc762688d2263b254208f444f5c0a4b91bc07",
+      "fuchsia=fc4dc762688d2263b254208f444f5c0a4b91bc07",
       "stem"
     ],
     "cwd": "[START_DIR]/integration",
@@ -294,7 +301,7 @@
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"imports\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"name\": \"third_party/foo\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"fuchsia\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"new_revision\": \"fc4dc762688d2263b254208f444f5c0a4b91bc07\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"old_revision\": \"[OLD_REVISION]\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"remote\": \"http://example.com\"@@@",
@@ -466,7 +473,7 @@
       "git",
       "commit",
       "-m",
-      "[roll] Roll third_party/foo 123abc..fc4dc76 (2 commits)\n\n3e30158:https://host-review.googlesource.com/c/foo/+/12345 fake A msg 0\n3380b83:https://host-review.googlesource.com/c/foo/+/12345 fake A msg 1\n\nCq-Cl-Tag: roller-builder:\nCq-Cl-Tag: roller-bid:0\nCQ-Do-Not-Cancel-Tryjobs: true\nRolled-Repo: https://host.googlesource.com/foo\nRolled-Commits: 123abc..fc4dc762688d22\nChange-Id: Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\n",
+      "[roll] Roll fuchsia 123abc..fc4dc76 (2 commits)\n\n3e30158:https://host-review.googlesource.com/c/fuchsia/+/12345 fake A msg 0\n3380b83:https://host-review.googlesource.com/c/fuchsia/+/12345 fake A msg 1\n\nCq-Cl-Tag: roller-builder:\nCq-Cl-Tag: roller-bid:0\nCQ-Do-Not-Cancel-Tryjobs: true\nRolled-Repo: https://host.googlesource.com/fuchsia\nRolled-Commits: 123abc..fc4dc762688d22\nChange-Id: Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\n",
       "-a"
     ],
     "cwd": "[START_DIR]/integration",
