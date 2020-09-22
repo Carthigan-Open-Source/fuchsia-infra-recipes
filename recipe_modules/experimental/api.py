@@ -30,7 +30,7 @@ class ExperimentalApi(recipe_api.RecipeApi):
         self._partial_checkout = partial_checkout
         self._packfile_offload = packfile_offload
 
-    # IN-888
+    # fxbug.dev/9714
     @property
     def resultstore(self):
         return self._resultstore

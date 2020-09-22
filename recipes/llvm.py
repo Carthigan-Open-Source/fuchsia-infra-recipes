@@ -115,7 +115,7 @@ def RunSteps(api, repository, revision, platform, version):
             elif platform.startswith("linux"):
                 sysroot = cipd_dir.join("sysroot")
             elif platform.startswith("mac"):
-                # TODO(IN-148): Eventually use our own hermetic sysroot.
+                # TODO(fxbug.dev/3043): Eventually use our own hermetic sysroot.
                 step_result = api.step(
                     "xcrun",
                     ["xcrun", "--sdk", "macosx", "--show-sdk-path"],

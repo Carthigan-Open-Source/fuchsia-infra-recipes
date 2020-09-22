@@ -48,7 +48,7 @@ def sysroot(api, cipd_dir):
     if api.platform.is_linux:
         return cipd_dir.join(LINUX_SYSROOT_PKG[-1])
     elif api.platform.is_mac:  # pragma: no cover
-        # TODO(IN-148): Eventually use our own hermetic sysroot as for Linux.
+        # TODO(fxbug.dev/3043): Eventually use our own hermetic sysroot as for Linux.
         step_result = api.step(
             "xcrun",
             ["xcrun", "--sdk", "macosx", "--show-sdk-path"],

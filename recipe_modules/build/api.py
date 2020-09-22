@@ -361,7 +361,7 @@ class _GNResults(object):
     def image_manifest(self):
         """Returns the manifest of images (dict) in the GN graph.
 
-        TODO(BLD-253): Point to the schema once there is one.
+        TODO(fxbug.dev/3062): Point to the schema once there is one.
         """
         if not self._image_manifest:
             self._image_manifest = self._api.json.read(
@@ -397,7 +397,7 @@ class _GNResults(object):
     def test_manifest(self):
         """Returns the manifest of tests (dict) in the GN graph.
 
-        TODO(BLD-253): Point to the schema once there is one.
+        TODO(fxbug.dev/3062): Point to the schema once there is one.
         """
         if not self._test_manifest:
             self._test_manifest = self._api.json.read(
@@ -1672,7 +1672,7 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
 
         The upload also includes metadata about this build so that the
         data can be used to create a self-contained BigQuery table. See
-        INTK-709 and INTK-1153 for context.
+        fxbug.dev/11072 and fxbug.dev/11456 for context.
         """
         if not build_results.filesystem_sizes:
             return

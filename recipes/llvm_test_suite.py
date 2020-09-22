@@ -118,7 +118,7 @@ def RunSteps(api, repository, platform, clang_toolchain):
             ],
         )
 
-    # TODO(BLD-332): upload results.json to catapult
+    # TODO(fxbug.dev/3137): upload results.json to catapult
 
 
 def GenTests(api):

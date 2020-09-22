@@ -47,7 +47,7 @@ PLATFORM_TO_TRIPLE = {
 }
 PLATFORMS = PLATFORM_TO_TRIPLE.keys()
 
-# TODO(TC-476): remove this and switch to normalized triples.
+# TODO(fxbug.dev/27210): remove this and switch to normalized triples.
 TRIPLE_TO_NORMALIZED_TRIPLE = {
     "x86_64-linux-gnu": "x86_64-unknown-linux-gnu",
     "aarch64-linux-gnu": "aarch64-unknown-linux-gnu",
@@ -140,7 +140,7 @@ def build_libxml2(api, options, arguments, destdir, ninja_jobs, cipd_dir, manife
 # This function makes the prototype spec; debug and breakpad info is added by
 # runtimes.py.
 def make_runtimes_spec(clang_version):
-    # TODO(TC-366): Ideally this would be done by the cmake build itself.
+    # TODO(fxbug.dev/27110): Ideally this would be done by the cmake build itself.
     runtimes = []
     for arch in TARGET_TO_ARCH.itervalues():
         target_triple = "{arch}-unknown-fuchsia".format(arch=arch)
@@ -296,7 +296,7 @@ def RunSteps(api, repository, revision, platform):
             host_sysroot = cipd_dir.join(host_platform)
             target_sysroot = cipd_dir.join(target_platform)
         elif api.platform.name == "mac":
-            # TODO(IN-148): Eventually use our own hermetic sysroot as for Linux.
+            # TODO(fxbug.dev/3043): Eventually use our own hermetic sysroot as for Linux.
             step_result = api.step(
                 "xcrun",
                 ["xcrun", "--sdk", "macosx", "--show-sdk-path"],

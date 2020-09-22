@@ -61,7 +61,7 @@ message Fuchsia {
 
     // Jiri remote manifest project,
     //
-    // TODO(IN-1102): This should always be "integration" and is redundant
+    // TODO(fxbug.dev/9896): This should always be "integration" and is redundant
     // because we can select the proper integration repo using the build input.
     // Delete this in favor of a hard-coded constant since this value will only
     // ever change if we completely restructure our CI/CD model or rename the
