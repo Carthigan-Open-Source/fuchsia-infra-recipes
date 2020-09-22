@@ -58,4 +58,7 @@ message InputProperties {
   // If the build summary matches one of these regexps, then skip it when
   // checking tree closure rules.
   repeated string summary_regexp_ignore = 12;
+
+  // Labels to set for the monorail tree closure bug.
+  repeated string bug_labels = 13;
 }

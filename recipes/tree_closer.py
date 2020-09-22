@@ -93,7 +93,9 @@ def RunSteps(api, props):
             str(props.monorail_cipd_package),
             str(props.monorail_cipd_version) or "latest",
         )
-        bug_link = _file_bug(api, monorail_path, closure_reason, props.bug_components)
+        bug_link = _file_bug(
+            api, monorail_path, closure_reason, props.bug_components, props.bug_labels
+        )
 
         message = "Tree is closed: %s" % bug_link
         _close_tree(api, props.tree_status_host, props.tree_status_password, message)
@@ -304,7 +306,7 @@ def _last_n_builds(api, console_builder, n):
     return builds
 
 
-def _file_bug(api, monorail_path, closure_reason, bug_components):
+def _file_bug(api, monorail_path, closure_reason, bug_components, bug_labels):
     """Every tree closure needs a tracking bug linked from the tree status."""
     args = [
         monorail_path,
@@ -316,6 +318,8 @@ def _file_bug(api, monorail_path, closure_reason, bug_components):
     ]
     for component in bug_components:
         args.extend(["-component", component])
+    for label in bug_labels:
+        args.extend(["-label", label])
     step = api.step(
         "create monorail bug",
         args,
@@ -420,6 +424,7 @@ def GenTests(api):
                 tree_status_password="pa$$word",
                 monorail_cipd_package="fuchsia/infra/monorail/${platform}",
                 bug_components=["tree-closure"],
+                bug_labels=["tree-closure"],
             )
         )
 

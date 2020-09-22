@@ -181,6 +181,8 @@
       "-description",
       "The tree was closed because core.x64-asan failed 2 times in a row.\n\nFailed builds:\n\n- https://ci.chromium.org/b/68850688\n\n  > 5 tests failed\n\n- https://ci.chromium.org/b/66545664\n\n  > 5 tests failed\n",
       "-component",
+      "tree-closure",
+      "-label",
       "tree-closure"
     ],
     "infra_step": true,
