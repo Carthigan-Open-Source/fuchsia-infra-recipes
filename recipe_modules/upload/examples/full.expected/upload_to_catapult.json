@@ -61,6 +61,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
+      "-n",
       "[CLEANUP]/file-to-upload.txt",
       "gs://bucket/builds/0/dest"
     ],

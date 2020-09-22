@@ -534,6 +534,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
+      "-n",
       "[CLEANUP]/jiri.snapshot",
       "gs://gcs_bucket/builds/8945511751514863184/jiri.snapshot"
     ],

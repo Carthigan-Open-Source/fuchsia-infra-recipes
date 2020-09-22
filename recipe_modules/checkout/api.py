@@ -60,8 +60,6 @@ class _CheckoutResults(object):
                 bucket=gcs_bucket,
                 subpath="source_manifest.json",
                 namespace=namespace,
-                # TODO(atyfto): Verify whether this helps with upload flakiness.
-                no_clobber=True,
             )
 
     def upload_results(self, gcs_bucket, namespace=None):

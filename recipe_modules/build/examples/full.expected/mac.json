@@ -4096,6 +4096,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
+      "-n",
       "[START_DIR]/out/not-default/build-archive.tgz",
       "gs://###fuchsia-build###/builds/8945511751514863184/build-archive.tgz"
     ],
@@ -4198,6 +4199,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
+      "-n",
       "[CLEANUP]/gn_trace.html",
       "gs://###fuchsia-build###/builds/8945511751514863184/gn_trace.html"
     ],
@@ -4218,6 +4220,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
+      "-n",
       "[CLEANUP]/zircon_gn_trace.html",
       "gs://###fuchsia-build###/builds/8945511751514863184/zircon_gn_trace.html"
     ],
@@ -4238,6 +4241,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
+      "-n",
       "[CLEANUP]/ninja_trace.html",
       "gs://###fuchsia-build###/builds/8945511751514863184/ninja_trace.html"
     ],
@@ -4258,6 +4262,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
+      "-n",
       "[CLEANUP]/zircon_ninja_trace.html",
       "gs://###fuchsia-build###/builds/8945511751514863184/zircon_ninja_trace.html"
     ],
@@ -4331,6 +4336,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
+      "-n",
       "[CLEANUP]/zircon-buildstats.json",
       "gs://###fuchsia-build###/builds/8945511751514863184/zircon-buildstats.json"
     ],
@@ -4369,6 +4375,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
+      "-n",
       "[CLEANUP]/fuchsia-buildstats.json",
       "gs://###fuchsia-build###/builds/8945511751514863184/fuchsia-buildstats.json"
     ],

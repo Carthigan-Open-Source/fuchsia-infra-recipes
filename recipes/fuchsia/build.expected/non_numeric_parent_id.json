@@ -479,6 +479,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
+      "-n",
       "[CLEANUP]/jiri.snapshot",
       "gs://fuchsia-infra/builds/not-a-number/jiri.snapshot"
     ],
@@ -2694,6 +2695,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
+      "-n",
       "[CLEANUP]/gn_trace.html",
       "gs://fuchsia-infra/builds/not-a-number/gn_trace.html"
     ],
@@ -2714,6 +2716,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
+      "-n",
       "[CLEANUP]/zircon_gn_trace.html",
       "gs://fuchsia-infra/builds/not-a-number/zircon_gn_trace.html"
     ],
@@ -2734,6 +2737,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
+      "-n",
       "[CLEANUP]/ninja_trace.html",
       "gs://fuchsia-infra/builds/not-a-number/ninja_trace.html"
     ],
@@ -2754,6 +2758,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
+      "-n",
       "[CLEANUP]/zircon_ninja_trace.html",
       "gs://fuchsia-infra/builds/not-a-number/zircon_ninja_trace.html"
     ],
@@ -2827,6 +2832,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
+      "-n",
       "[CLEANUP]/zircon-buildstats.json",
       "gs://fuchsia-infra/builds/not-a-number/zircon-buildstats.json"
     ],
@@ -2865,6 +2871,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
+      "-n",
       "[CLEANUP]/fuchsia-buildstats.json",
       "gs://fuchsia-infra/builds/not-a-number/fuchsia-buildstats.json"
     ],
