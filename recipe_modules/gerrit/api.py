@@ -41,6 +41,15 @@ class GerritApi(recipe_api.RecipeApi):
         if not host:
             assert self.host
             host = self.host
+
+        # "https://" is being added to the host so reject calls where it's
+        # already passed in.
+        assert not host.startswith("https://")
+        # Gerrit requires a reference to the "-review" form of the hostname.
+        assert "-review" in host
+        # Use the fully-qualified domain name, not just the first part.
+        assert "." in host
+
         cmd = [
             self._gerrit_path,
             subcmd,
@@ -93,7 +102,8 @@ class GerritApi(recipe_api.RecipeApi):
             if bb_input.gerrit_changes:
                 self._gerrit_host = bb_input.gerrit_changes[0].host
             elif bb_input.gitiles_commit.host:
-                self._gerrit_host = bb_input.gitiles_commit.host
+                gitiles_host = bb_input.gitiles_commit.host
+                self._gerrit_host = gitiles_host.replace(".", "-review.", 1)
         return self._gerrit_host
 
     def abandon(self, name, change_id, message=None, **kwargs):
