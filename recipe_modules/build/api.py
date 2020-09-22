@@ -1215,8 +1215,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             "//" + self.m.path.relpath(changed, checkout.root_dir.join("zircon"))
             for changed in changed_files
         ]
-        affected_targets_path = gn_results.tool("affected_targets")
-        target_name = self.m.path.relpath(affected_targets_path, fuchsia_build_dir)
 
         with self.m.step.nest("check should build"):
             result = self.should_build(
@@ -1248,94 +1246,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             build_fuchsia = structured_output["result"]
             result.presentation.properties["should_build"] = build_fuchsia
 
-        with self.m.step.nest("affected targets"):
-            # TODO(fxbug.dev/57120): Remove once we confirm the python script
-            # produces the same results.
-            self.ninja(gn_results, targets=(target_name,), build_zircon=False)
-
-            result = self.run_affected_targets(
-                "zircon",
-                affected_targets_path,
-                checkout,
-                gn_results.zircon_build_dir,
-                checkout.root_dir.join("zircon"),
-                changed_files_zircon,
-            )
-
-            result.presentation.logs["affected_targets_zircon"] = result.stdout
-            last_line = result.stdout.strip().split("\n")[-1]
-            # TODO(garymm): switch to only parsing the structured output once
-            # fxrev.dev/414855 has been in the tree for a while.
-            try:
-                structured_output = self.m.json.loads(last_line)
-                result.presentation.properties[
-                    "affected_targets_structured_zircon"
-                ] = structured_output
-                build_zircon = structured_output["result"]
-            except ValueError, KeyError:  # pragma: nocover
-                build_zircon = last_line
-            result.presentation.properties["affected_targets_zircon"] = build_zircon
-
-            result = self.run_affected_targets(
-                "fuchsia",
-                affected_targets_path,
-                checkout,
-                fuchsia_build_dir,
-                checkout.root_dir,
-                changed_files_fuchsia,
-            )
-            result.presentation.logs["affected_targets"] = result.stdout
-            last_line = result.stdout.strip().split("\n")[-1]
-            # TODO(garymm): switch to only parsing the structured output.
-            try:
-                structured_output = self.m.json.loads(last_line)
-                result.presentation.properties[
-                    "affected_targets_structured"
-                ] = structured_output
-                build_fuchsia = structured_output["result"]
-            except ValueError, KeyError:  # pragma: nocover
-                build_fuchsia = last_line
-            result.presentation.properties["affected_targets"] = build_fuchsia
-
             return build_zircon != "NoBuild" or build_fuchsia != "NoBuild"
-
-    def run_affected_targets(
-        self,
-        step_name,
-        affected_targets_path,
-        checkout,
-        build_dir,
-        source_dir,
-        changed_files,
-    ):
-        """Runs the affected_targets tool against the provided build.
-
-        Returns the result of running the affected_targets tool with the provided
-        changed_files against the specified build directory.
-        """
-        return self.m.step(
-            step_name,
-            [
-                affected_targets_path,
-                "--build-directory",
-                build_dir,
-                "--source-directory",
-                source_dir,
-                "--gn-path",
-                self._prebuilt_path(checkout.root_dir, "third_party", "gn").join("gn"),
-            ]
-            + changed_files,
-            stdout=self.m.raw_io.output(),
-            step_test_data=lambda: self.m.raw_io.test_api.stream_output(
-                """Analyzing...
-Build Directory: "out/default"
-GN Path: "prebuilt/third_party/gn/linux-x64/gn"
-Changed Files: ["//src/modular/bin/sessionmgr/sessionmgr_impl.rs"]
-{"result": "NoBuild", "explicitly_disabled_file_types": false, "some_dict": {"foo": "bar"}}
-"""
-            ),
-            ok_ret="all",
-        )
 
     def should_build(
         self, step_name, checkout, build_dir, source_dir, changed_files,

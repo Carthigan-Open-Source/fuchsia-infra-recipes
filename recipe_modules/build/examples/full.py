@@ -271,12 +271,12 @@ def GenTests(api):
             tryjob=True,
         )
         + api.step_data(
-            "build.affected targets.zircon",
+            "build.check should build.zircon",
             stdout=api.json.output({"result": "Build"}),
             override=True,
         )
         + api.step_data(
-            "build.affected targets.fuchsia",
+            "build.check should build.fuchsia",
             stdout=api.json.output({"result": "NoBuild"}),
             override=True,
         )
