@@ -176,13 +176,6 @@
   },
   {
     "cmd": [],
-    "name": "got_revision",
-    "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@got_revision@\"2d72510e447ab60a9728aeea2362d8be2cbd7789\"@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "checkout"
   },
   {
@@ -348,10 +341,16 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output[source manifest]@{@@@",
       "@@@STEP_LOG_LINE@json.output[source manifest]@  \"directories\": {@@@",
-      "@@@STEP_LOG_LINE@json.output[source manifest]@    \"manifest\": {@@@",
+      "@@@STEP_LOG_LINE@json.output[source manifest]@    \".\": {@@@",
       "@@@STEP_LOG_LINE@json.output[source manifest]@      \"git_checkout\": {@@@",
-      "@@@STEP_LOG_LINE@json.output[source manifest]@        \"repo_url\": \"https://fuchsia.googlesource.com/manifest\", @@@",
-      "@@@STEP_LOG_LINE@json.output[source manifest]@        \"revision\": \"4c2b0da3c06341db5cebe4d02c78c93c3b2bd78b\"@@@",
+      "@@@STEP_LOG_LINE@json.output[source manifest]@        \"repo_url\": \"https://fuchsia.googlesource.com/fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@json.output[source manifest]@        \"revision\": \"a491082dc1b632bbcd60ba3618d20b503c2de738\"@@@",
+      "@@@STEP_LOG_LINE@json.output[source manifest]@      }@@@",
+      "@@@STEP_LOG_LINE@json.output[source manifest]@    }, @@@",
+      "@@@STEP_LOG_LINE@json.output[source manifest]@    \"integration\": {@@@",
+      "@@@STEP_LOG_LINE@json.output[source manifest]@      \"git_checkout\": {@@@",
+      "@@@STEP_LOG_LINE@json.output[source manifest]@        \"repo_url\": \"https://fuchsia.googlesource.com/integration\", @@@",
+      "@@@STEP_LOG_LINE@json.output[source manifest]@        \"revision\": \"a491082dc1b632bbcd60ba3618d20b503c2de738\"@@@",
       "@@@STEP_LOG_LINE@json.output[source manifest]@      }@@@",
       "@@@STEP_LOG_LINE@json.output[source manifest]@    }@@@",
       "@@@STEP_LOG_LINE@json.output[source manifest]@  }@@@",
@@ -392,6 +391,13 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@jiri.snapshot@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "got_revision",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@got_revision@\"a491082dc1b632bbcd60ba3618d20b503c2de738\"@@@"
     ]
   },
   {
@@ -503,14 +509,14 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\"directories\": {\"manifest\": {\"git_checkout\": {\"repo_url\": \"https://fuchsia.googlesource.com/manifest\", \"revision\": \"4c2b0da3c06341db5cebe4d02c78c93c3b2bd78b\"}}}}",
+      "{\"directories\": {\".\": {\"git_checkout\": {\"repo_url\": \"https://fuchsia.googlesource.com/fuchsia\", \"revision\": \"a491082dc1b632bbcd60ba3618d20b503c2de738\"}}, \"integration\": {\"git_checkout\": {\"repo_url\": \"https://fuchsia.googlesource.com/integration\", \"revision\": \"a491082dc1b632bbcd60ba3618d20b503c2de738\"}}}}",
       "[CLEANUP]/tmp_tmp_2"
     ],
     "infra_step": true,
     "name": "upload source manifest.source_manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@tmp_tmp_2@{\"directories\": {\"manifest\": {\"git_checkout\": {\"repo_url\": \"https://fuchsia.googlesource.com/manifest\", \"revision\": \"4c2b0da3c06341db5cebe4d02c78c93c3b2bd78b\"}}}}@@@",
+      "@@@STEP_LOG_LINE@tmp_tmp_2@{\"directories\": {\".\": {\"git_checkout\": {\"repo_url\": \"https://fuchsia.googlesource.com/fuchsia\", \"revision\": \"a491082dc1b632bbcd60ba3618d20b503c2de738\"}}, \"integration\": {\"git_checkout\": {\"repo_url\": \"https://fuchsia.googlesource.com/integration\", \"revision\": \"a491082dc1b632bbcd60ba3618d20b503c2de738\"}}}}@@@",
       "@@@STEP_LOG_END@tmp_tmp_2@@@"
     ]
   },

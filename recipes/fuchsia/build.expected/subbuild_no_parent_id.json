@@ -272,13 +272,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "got_revision",
-    "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@got_revision@\"deadbeef\"@@@"
-    ]
-  },
-  {
     "cmd": [
       "python",
       "-u",

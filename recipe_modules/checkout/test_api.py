@@ -7,7 +7,13 @@ from recipe_engine import recipe_test_api
 
 class CheckoutTestApi(recipe_test_api.RecipeTestApi):
     def test(
-        self, name, tryjob=True, properties=None, patchfile=None, status="success"
+        self,
+        name,
+        tryjob=True,
+        properties=None,
+        patchfile=None,
+        status="success",
+        source_manifest=None,
     ):
         """Creates a CheckoutApi test case.
 
@@ -19,6 +25,7 @@ class CheckoutTestApi(recipe_test_api.RecipeTestApi):
             status (str): One of 'success' (default), 'failure', or
               'infra_failure'. The result of the test case will be required to
               match this.
+            source_manifest (dict): jiri source manifest.
         """
         if not properties:
             properties = dict()
@@ -56,6 +63,12 @@ class CheckoutTestApi(recipe_test_api.RecipeTestApi):
             # whatever nesting this step is
             ret += self.step_data(
                 "checkout.read patches-json", self.m.json.output(patchfile)
+            )
+
+        if source_manifest is not None:
+            ret += self.step_data(
+                "checkout.jiri source-manifest",
+                self.m.json.output(source_manifest, name="source manifest"),
             )
 
         return ret

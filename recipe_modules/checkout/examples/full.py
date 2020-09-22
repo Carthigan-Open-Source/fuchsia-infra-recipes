@@ -65,7 +65,9 @@ def GenTests(api):
     yield api.checkout.test("default")
 
     yield api.checkout.test(
-        "packfile_offload", properties={"experimental.packfile_offload": True}
+        "packfile_offload",
+        properties={"experimental.packfile_offload": True},
+        source_manifest={},  # Just to cover part of test API
     )
 
     yield api.checkout.test(
