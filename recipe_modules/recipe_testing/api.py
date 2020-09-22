@@ -199,17 +199,19 @@ class RecipeTestingApi(recipe_api.RecipeApi):
             properties.recipe_depth = self._recipe_depth + 1
         elif orig_build.input.gerrit_changes:
             orig_cl = orig_build.input.gerrit_changes[0]
-            cl_id = self._get_latest_cl(orig_cl.host, orig_cl.project)
-            patchset = None
+            cl_id, patchset = self._get_latest_cl(orig_cl.host, orig_cl.project)
             # Setting the CL to a more recent CL helps avoid rebase errors, but
             # if unable to find a recent CL, fall back to the original build's
             # triggering CL. It usually works.
             if not cl_id:
                 cl_id = orig_cl.change
                 patchset = orig_cl.patchset
-            url = "https://%s/c/%s/+/%d" % (orig_cl.host, orig_cl.project, cl_id)
-            if patchset is not None:
-                url = "%s/%d" % (url, patchset)
+            url = "https://%s/c/%s/+/%d/%d" % (
+                orig_cl.host,
+                orig_cl.project,
+                cl_id,
+                patchset,
+            )
             build.include_cl(url)
         build.set_recipe_testing_properties(properties)
 
@@ -217,15 +219,17 @@ class RecipeTestingApi(recipe_api.RecipeApi):
 
     @memoize
     def _get_latest_cl(self, gerrit_host, project):
-        """Returns the integer number for a project's most recently landed CL.
+        """Returns number and patchset for a project's most recently landed CL.
 
         Args:
           gerrit_host (str): E.g., fuchsia-review.googlesource.com
           project (str): The name of the project in gerrit, e.g. "fuchsia"
 
         Returns:
-          The integer change number for the CL corresponding to the commit at the
-          tip of the master branch.
+          A tuple of
+          * The integer change number for the CL corresponding to the commit at
+            the tip of the master branch.
+          * The last patchset of that CL.
         """
         gitiles_host = gerrit_host.replace("-review", "")
         remote = "https://%s/%s" % (gitiles_host, project)
@@ -238,16 +242,26 @@ class RecipeTestingApi(recipe_api.RecipeApi):
             step = self.m.gerrit.change_details(
                 "latest change details for %s" % project,
                 commit_hash,
+                query_params=("CURRENT_REVISION",),
                 host=gerrit_host,
-                test_data=self.m.json.test_api.output({"_number": 12345}),
+                test_data=self.m.json.test_api.output(
+                    {
+                        "_number": 12345,
+                        "current_revision": "5" * 40,
+                        "revisions": {"5" * 40: {"_number": 6}},
+                    }
+                ),
                 ok_ret=(0, 1),
             )
             # A commit that is committed directly without code review won't have a
             # corresponding Gerrit CL, so fetching it will fail (which is fine, we'll
             # just skip it and try the next one).
             if step.retcode == 0:
-                return step.json.output["_number"]
-        return None
+                cl_number = step.json.output["_number"]
+                rev = step.json.output["current_revision"]
+                ps_number = step.json.output["revisions"][rev]["_number"]
+                return (cl_number, ps_number)
+        return None, None
 
     def run_lint(self, recipes_path, whitelist=""):
         """Run lint on recipes.
