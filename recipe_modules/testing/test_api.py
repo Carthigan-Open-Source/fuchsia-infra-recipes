@@ -4,13 +4,19 @@
 
 from recipe_engine import recipe_test_api
 
+from RECIPE_MODULES.fuchsia.testing_requests.api import TestingRequestsApi
+
 
 class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
     def task_request_jsonish(self, legacy_qemu, name="QEMU"):
         ret = self.m.swarming.example_task_request_jsonish()
         assert "name" in ret
         ret["name"] = name
-        ret["tags"] = ["uses_legacy_qemu:%s" % str(legacy_qemu).lower()]
+        tags = {
+            "uses_legacy_qemu": str(legacy_qemu).lower(),
+            TestingRequestsApi.TEST_ENVIRONMENT_TAG_NAME: "env-name",
+        }
+        ret["tags"] = ["%s:%s" % item for item in tags.items()]
         return ret
 
     def test(

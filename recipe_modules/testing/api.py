@@ -40,7 +40,8 @@ class FuchsiaTestResults(object):
         task that ran these tests. Anything that's in this directory will be
         uploaded to GCS when upload_results() is called.
       swarming_task_id (str): The ID of the task that ran these tests.
-      env_name (str): The name of the task that ran these tests.
+      env_name (str): The name of the environment that these tags ran in.
+      shard_name (str): The name of the task that ran these tests.
       api (RecipeApi): The api to use for accessing recipe modules from this
         object.
       summary_bytes (bytes): The contents of TEST_SUMMARY_JSON.
@@ -52,7 +53,8 @@ class FuchsiaTestResults(object):
     results_dir = attr.ib(type=Path)
     output_dir = attr.ib(type=Path)
     swarming_task_id = attr.ib(type=str)
-    _env_name = attr.ib(type=str)
+    env_name = attr.ib(type=str)
+    _shard_name = attr.ib(type=str)
     _api = attr.ib(type=recipe_api.RecipeApi)
     _summary_bytes = attr.ib(type=bytes)
     _is_multiplied = attr.ib(type=bool)
@@ -205,7 +207,7 @@ class FuchsiaTestResults(object):
     ):
         """Upload select test results (e.g., coverage data) to a given GCS bucket."""
         assert gcs_bucket
-        with self._api.step.nest("upload %s test results" % self._env_name):
+        with self._api.step.nest("upload %s test results" % self._shard_name):
             if self.summary:
                 # Save the summary JSON to the test shard output dir so it gets
                 # uploaded to GCS for easy access by e.g. Dachsiaboard.
@@ -252,7 +254,7 @@ class FuchsiaTestResults(object):
             source=self.output_dir,
             bucket=gcs_bucket,
             # Namespace to avoid collision across shards and attempts.
-            subpath="%s/%s" % (self._env_name, self.swarming_task_id),
+            subpath="%s/%s" % (self._shard_name, self.swarming_task_id),
         )
 
 
@@ -405,11 +407,17 @@ class Task(swarming_retry_api.TriggeredTask):
         ).stdout
         attempt.logs[TEST_SUMMARY_JSON] = summary_bytes
 
+        tags = {}
+        for tag in self._request.tags:
+            k, v = tag.split(":", 1)
+            tags[k] = v
+
         test_results = FuchsiaTestResults(
             from_fuchsia=self._api.testing.task_targets_fuchsia(result),
             results_dir=test_results_dir,
             swarming_task_id=result.id,
-            env_name=result.name,
+            shard_name=result.name,
+            env_name=tags[self._api.testing_requests.TEST_ENVIRONMENT_TAG_NAME],
             api=self._api,
             output_dir=result.output_dir,
             summary_bytes=summary_bytes,

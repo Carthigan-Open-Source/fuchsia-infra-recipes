@@ -271,12 +271,13 @@ def run_test_steps(api, orchestration_inputs, spec, runs_per_shard):
             resultdb_base_variant = {
                 "board": spec.build.board,
                 "build_type": spec.build.build_type,
-                "device_type_for_test": spec.test.device_type,
                 "product": spec.build.product,
             }
             # All test results, including non-final attempts that were retried.
             # We care so we can analyze flakiness.
             for test_results in all_results:
+                final_resultdb_base_variant = resultdb_base_variant.copy()
+                final_resultdb_base_variant["test_environment"] = test_results.env_name
                 test_results.upload_results(
                     gcs_bucket=spec.gcs_bucket,
                     upload_to_catapult=(
@@ -285,7 +286,7 @@ def run_test_steps(api, orchestration_inputs, spec, runs_per_shard):
                         and spec.test.catapult_dashboard_bot
                     ),
                     orchestration_inputs=orchestration_inputs,
-                    resultdb_base_variant=resultdb_base_variant,
+                    resultdb_base_variant=final_resultdb_base_variant,
                 )
                 swarming_task_ids.append(test_results.swarming_task_id)
             # Consumed by the google3 results uploader and the coverage recipe.

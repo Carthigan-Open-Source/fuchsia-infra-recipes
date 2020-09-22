@@ -157,9 +157,9 @@ message Fuchsia {
 
   // Describes how to test Fuchsia.
   message Test {
-    // The type of device to execute tests on, if the value is
-    // ot QEMU it will be passed to Swarming as the device_type
-    // dimension.
+    // The type of device to execute tests on. Only used for deprecated
+    // (non-sharded) testing. If the value is not QEMU it will be passed to
+    // Swarming as the device_type dimension.
     string device_type = 1;
 
     // Whether to pave images the device for testing. (Ignored if

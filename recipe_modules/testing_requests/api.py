@@ -276,18 +276,12 @@ class _TaskRequester(object):
             isolate_tree, build_results, shard=shard, test_bot_cpu=test_bot_cpu,
         )
 
-        env_name = "%s-%s" % (shard.device_type or shard.os, build_results.target)
-        tags = {
-            "board": build_results.board,
-            "build_type": build_results.build_type,
-            "buildbucket_bucket": self._buildbucket_build.builder.bucket,
-            "buildbucket_builder": self._buildbucket_build.builder.builder,
-            "product": build_results.product,
-            "role": "tester",
-            "task_name": shard.name,
-            "test_environment_name": env_name,
-            "variants": list(build_results.variants),
-        }
+        tags = self._api.testing_requests.test_task_tags(
+            self._buildbucket_build,
+            build_results,
+            env_name="%s-%s" % (shard.device_type or shard.os, build_results.target),
+            task_name=shard.name,
+        )
 
         request = (
             self._api.swarming.task_request()
@@ -326,6 +320,10 @@ class TestingRequestsApi(recipe_api.RecipeApi):
     SERIAL_LOG_NAME = SERIAL_LOG_NAME
     TEST_RESULTS_MINFS_NAME = "output.fs"
     TEST_RESULTS_DIR_NAME = "out"
+
+    # The name of the tag to set on every task request that contains the name
+    # of the shard's environment (device type/OS and architecture).
+    TEST_ENVIRONMENT_TAG_NAME = "test_environment_name"
 
     def task_requests(
         self,
@@ -614,18 +612,9 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             )
 
         env_name = "%s-%s" % (qemu_type, build_results.target)
-        tags = {
-            "board": build_results.board,
-            "build_type": build_results.build_type,
-            "buildbucket_bucket": buildbucket_build.builder.bucket,
-            "buildbucket_builder": buildbucket_build.builder.builder,
-            "product": build_results.product,
-            "role": "tester",
-            "task_name": task_name,
-            # consumed by google3 results uploader
-            "test_environment_name": env_name,
-            "variants": list(build_results.variants),
-        }
+        tags = self.test_task_tags(
+            buildbucket_build, build_results, env_name=env_name, task_name=task_name
+        )
 
         request = (
             self.m.swarming.task_request()
@@ -745,18 +734,12 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             "device_type": device_type,
         }
 
-        env_name = "%s-%s" % (device_type, build_results.target)
-        tags = {
-            "board": build_results.board,
-            "build_type": build_results.build_type,
-            "buildbucket_bucket": buildbucket_build.builder.bucket,
-            "buildbucket_builder": buildbucket_build.builder.builder,
-            "product": build_results.product,
-            "role": "tester",
-            "task_name": task_name,
-            "test_environment_name": env_name,
-            "variants": list(build_results.variants),
-        }
+        tags = self.test_task_tags(
+            buildbucket_build,
+            build_results,
+            env_name="%s-%s" % (device_type, build_results.target),
+            task_name=task_name,
+        )
         request = (
             self.m.swarming.task_request()
             .with_name(task_name)
@@ -843,6 +826,21 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         # the upstream swarming module (or obviated by fixing the "" -> null
         # behavior).
         return {k: v for k, v in env_vars.iteritems() if v}
+
+    def test_task_tags(self, buildbucket_build, build_results, env_name, task_name):
+        return {
+            "board": build_results.board,
+            "build_type": build_results.build_type,
+            "buildbucket_bucket": buildbucket_build.builder.bucket,
+            "buildbucket_builder": buildbucket_build.builder.builder,
+            "product": build_results.product,
+            "role": "tester",
+            "task_name": task_name,
+            # Consumed by google3 results uploader, and by the orchestrator
+            # when uploading to resultdb.
+            self.TEST_ENVIRONMENT_TAG_NAME: env_name,
+            "variants": list(build_results.variants),
+        }
 
     def _create_runcmds_script(self, device_type, test_cmds, output_path):
         """Creates a script for running tests on boot."""

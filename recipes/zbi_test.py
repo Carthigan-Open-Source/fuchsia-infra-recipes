@@ -286,7 +286,7 @@ class Task(swarming_retry_api.TriggeredTask):
             "product": build_results.product,
             "role": "tester",
             "task_name": self.name,
-            "test_environment_name": env_name,
+            api.testing_requests.TEST_ENVIRONMENT_TAG_NAME: env_name,
             "variants": build_results.variants,
         }
         self._request = self._request.with_tags(
