@@ -71,56 +71,68 @@ PROPERTIES = {
 }
 
 
-def build_zlib(api, destdir, jobs, manifest, env=None):
+def slashes(api, path):
+    return path.replace("\\", "/") if api.platform.is_win else path
+
+
+def build_zlib(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest):
     zlib_dir = api.path["start_dir"].join("zlib")
     src_dir = zlib_dir.join("src")
-    revision = api.git.checkout(ZLIB_GIT, src_dir, ref="refs/tags/v1.2.11")
+    revision = api.git.checkout(ZLIB_GIT, src_dir, ref="upstream/master")
     git_checkout = manifest.directories[str(src_dir)].git_checkout
     git_checkout.repo_url = ZLIB_GIT
     git_checkout.revision = revision
-    git_checkout.fetch_ref = "refs/tags/v1.2.11"
-    obj_dir = zlib_dir.join("obj")
-    api.file.ensure_directory("make objdir", obj_dir)
-    with api.context(cwd=obj_dir, env=env):
-        api.step("configure", [src_dir.join("configure"), "--prefix=", "--static",])
-        api.step("build", ["make", "-j%d" % jobs])
-        api.step("install", ["make", "install", "DESTDIR=%s" % destdir])
+    build_dir = zlib_dir.join("build")
+    api.file.ensure_directory("make build dir", build_dir)
+    with api.context(cwd=build_dir):
+        api.step(
+            "configure",
+            [cipd_dir.join("bin", "cmake")]
+            + [slashes(api, option.format(**arguments)) for option in options]
+            + ["-DAMD64=ON", src_dir],
+        )
+        api.step(
+            "build", [cipd_dir.join("ninja"), "-j%d" % ninja_jobs,],
+        )
+        with api.context(env={"DESTDIR": destdir}):
+            api.step(
+                "install", [cipd_dir.join("ninja"), "install",],
+            )
 
 
-def build_libxml2(api, host, target, destdir, zlib_dir, jobs, manifest, env=None):
+def build_libxml2(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest):
     libxml2_dir = api.path["start_dir"].join("libxml2")
     src_dir = libxml2_dir.join("src")
-    revision = api.git.checkout(LIBXML2_GIT, src_dir, ref="refs/tags/v2.9.10")
+    revision = api.git.checkout(LIBXML2_GIT, src_dir, ref="upstream/master")
     git_checkout = manifest.directories[str(src_dir)].git_checkout
     git_checkout.repo_url = LIBXML2_GIT
     git_checkout.revision = revision
-    git_checkout.fetch_ref = "refs/tags/v2.9.10"
-    with api.context(cwd=src_dir):
-        api.step("autoconf", ["autoreconf", "-i", "-f"])
-    obj_dir = libxml2_dir.join("obj")
-    api.file.ensure_directory("make objdir", obj_dir)
-    with api.context(cwd=obj_dir):
+    build_dir = libxml2_dir.join("build")
+    api.file.ensure_directory("make build dir", build_dir)
+    with api.context(cwd=build_dir):
         api.step(
             "configure",
-            [
-                src_dir.join("configure"),
-                "--prefix=",
-                "--build=%s" % host,
-                "--host=%s" % target,
-                "--disable-shared",
-                "--enable-static",
-                # TODO(phosek): libxml2 is now being built with zlib support, but lld
-                # is only linking the former, not the latter, and in case of static
-                # linking, this fails
-                "--with-zlib=%s" % destdir,
-                "--without-icu",
-                "--without-lzma",
-                "--without-python",
+            [cipd_dir.join("bin", "cmake")]
+            + [slashes(api, option.format(**arguments)) for option in options]
+            + [
+                "-DBUILD_SHARED_LIBS=OFF",
+                "-DLIBXML2_WITH_ICU=OFF",
+                "-DLIBXML2_WITH_LZMA=OFF",
+                "-DLIBXML2_WITH_PYTHON=OFF",
+                # TODO(phosek): lld only links libxml2 and not zlib, so when
+                # zlib support in libxml2 is enabled, this fails in the case of
+                # static linking.
+                "-DLIBXML2_WITH_ZLIB=OFF",
             ]
-            + ["%s=%s" % (k, v) for k, v in env.iteritems()],
+            + [src_dir],
         )
-        api.step("build", ["make", "-j%d" % jobs])
-        api.step("install", ["make", "install", "DESTDIR=%s" % destdir])
+        api.step(
+            "build", [cipd_dir.join("ninja"), "-j%d" % ninja_jobs,],
+        )
+        with api.context(env={"DESTDIR": destdir}):
+            api.step(
+                "install", [cipd_dir.join("ninja"), "install",],
+            )
 
 
 # //zircon/public/gn/toolchain/clang.gni:clang_runtime sets the JSON schema.
@@ -237,8 +249,14 @@ def RunSteps(api, repository, revision, platform):
                 )
             else:
                 pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
-                pkgs.add_package("infra/3pp/tools/cmake/${platform}", "version:3.13.5")
-                pkgs.add_package("infra/3pp/tools/ninja/${platform}", "version:1.9.0")
+                pkgs.add_package(
+                    "fuchsia/third_party/cmake/${platform}",
+                    "git_revision:4f90fef85f6391e63dfae26bd6f290c59ea48e95",
+                )
+                pkgs.add_package(
+                    "fuchsia/third_party/ninja/${platform}",
+                    "git_revision:0ccc7886fd4694ae1372d29b4954e2dd3be118be",
+                )
             pkgs.add_package("fuchsia/sysroot/linux-386", "latest", "linux-i386")
             pkgs.add_package("fuchsia/sysroot/linux-amd64", "latest", "linux-amd64")
             pkgs.add_package("fuchsia/sysroot/linux-arm64", "latest", "linux-arm64")
@@ -293,53 +311,6 @@ def RunSteps(api, repository, revision, platform):
         else:  # pragma: no cover
             assert False, "unsupported platform"
 
-        if not api.platform.is_win:
-            # TODO(phosek): Build these even for Windows.
-            env = {
-                "CC": (
-                    "%s %s"
-                    % (api.goma.goma_dir.join("gomacc"), cipd_dir.join("bin", "clang"))
-                )
-                if use_goma
-                else cipd_dir.join("bin", "clang"),
-                "CFLAGS": "-O3 -fPIC --target=%s --sysroot=%s"
-                % (target_triple, target_sysroot),
-                "AR": cipd_dir.join("bin", "llvm-ar"),
-                "NM": cipd_dir.join("bin", "llvm-nm"),
-                "RANLIB": cipd_dir.join("bin", "llvm-ranlib"),
-            }
-
-            with api.step.nest("zlib"):
-                zlib_install_dir = staging_dir.join("zlib_install")
-                api.file.ensure_directory("create zlib_install_dir", zlib_install_dir)
-                build_zlib(api, zlib_install_dir, ninja_jobs, manifest, env)
-            with api.step.nest("libxml2"):
-                libxml2_install_dir = staging_dir.join("libxml2_install")
-                api.file.ensure_directory(
-                    "create libxml2_install_dir", libxml2_install_dir
-                )
-                build_libxml2(
-                    api,
-                    host_triple,
-                    target_triple,
-                    libxml2_install_dir,
-                    zlib_install_dir,
-                    ninja_jobs,
-                    manifest,
-                    env,
-                )
-
-        json_manifest = json_format.MessageToJson(
-            manifest, preserving_proto_field_name=True
-        )
-        api.file.write_text(
-            "source manifest", pkg_dir.join("source_manifest.json"), json_manifest
-        )
-
-        # build clang+llvm
-        build_dir = staging_dir.join("llvm_build")
-        api.file.ensure_directory("create llvm build dir", build_dir)
-
         arguments = {
             "target_triple": TRIPLE_TO_NORMALIZED_TRIPLE[target_triple],
             "host_triple": host_triple,
@@ -359,10 +330,12 @@ def RunSteps(api, repository, revision, platform):
                     "cxx": cipd_dir.join("bin", "clang-cl.exe"),
                     "ar": cipd_dir.join("bin", "llvm-ar.exe"),
                     "ld": cipd_dir.join("bin", "lld-link.exe"),
+                    "mt": cipd_dir.join("bin", "llvm-mt.exe"),
                     "nm": cipd_dir.join("bin", "llvm-nm.exe"),
                     "objcopy": cipd_dir.join("bin", "llvm-objcopy.exe"),
                     "objdump": cipd_dir.join("bin", "llvm-objdump.exe"),
                     "ranlib": cipd_dir.join("bin", "llvm-ranlib.exe"),
+                    "rc": cipd_dir.join("bin", "llvm-rc.exe"),
                     "readelf": cipd_dir.join("bin", "llvm-readelf.exe"),
                     "strip": cipd_dir.join("bin", "llvm-strip.exe"),
                     "ninja": cipd_dir.join("ninja.exe"),
@@ -390,20 +363,6 @@ def RunSteps(api, repository, revision, platform):
                 {"gomacc": api.goma.goma_dir.join("gomacc"),}
             )
 
-        arguments.update(
-            {
-                "BOOTSTRAP_": "BOOTSTRAP_",
-                "STAGE2_": "STAGE2_",
-                "stage2_": "stage2-",
-                "_stage2": "",
-            }
-            if prod
-            else {"BOOTSTRAP_": "", "STAGE2_": "", "stage2_": "", "_stage2": "-stage2",}
-        )
-
-        llvm_projects = ["clang", "clang-tools-extra", "lld", "llvm"]
-        llvm_runtimes = ["compiler-rt", "libcxx", "libcxxabi", "libunwind"]
-
         options = [
             "-GNinja",
             "-DCMAKE_MAKE_PROGRAM={ninja}",
@@ -411,9 +370,6 @@ def RunSteps(api, repository, revision, platform):
             "-DCMAKE_C_COMPILER={cc}",
             "-DCMAKE_CXX_COMPILER={cxx}",
             "-DCMAKE_ASM_COMPILER={cc}",
-            # TODO(phosek): Remove once we verify that this is no longer needed.
-            # "-DLLVM_ENABLE_PROJECTS=%s" % ";".join(llvm_projects),
-            # "-DLLVM_ENABLE_RUNTIMES=%s" % ";".join(llvm_runtimes),
         ]
         if use_goma:
             options.extend(
@@ -446,34 +402,94 @@ def RunSteps(api, repository, revision, platform):
                     "-DCMAKE_RANLIB={ranlib}",
                     "-DCMAKE_READELF={readelf}",
                     "-DCMAKE_STRIP={strip}",
-                    # TODO(phosek): Set Windows specific tools.
-                    # "-DCMAKE_RC_COMPILER={rc}",
-                    # "-DCMAKE_MT={mt}",
+                    "-DCMAKE_RC_COMPILER={rc}",
+                    "-DCMAKE_MT={mt}",
                 ],
             }[api.platform.name]
         )
 
-        if api.platform.name == "linux":
+        options.extend(["-DCMAKE_SYSROOT={target_sysroot}"])
+
+        if not api.platform.is_win:
+            # TODO(phosek): Build these even for Windows.
+            with api.step.nest("zlib"):
+                zlib_install_dir = staging_dir.join("zlib_install")
+                api.file.ensure_directory("create zlib_install_dir", zlib_install_dir)
+                build_zlib(
+                    api,
+                    options
+                    + [
+                        "-DCMAKE_%s_FLAGS=-O3 -fPIC --target=%s" % (lang, target_triple)
+                        for lang in ["C", "CXX"]
+                    ],
+                    arguments,
+                    zlib_install_dir,
+                    ninja_jobs,
+                    cipd_dir,
+                    manifest,
+                )
+            with api.step.nest("libxml2"):
+                libxml2_install_dir = staging_dir.join("libxml2_install")
+                api.file.ensure_directory(
+                    "create libxml2_install_dir", libxml2_install_dir
+                )
+                build_libxml2(
+                    api,
+                    options
+                    + [
+                        "-DCMAKE_%s_FLAGS=-O3 -fPIC --target=%s" % (lang, target_triple)
+                        for lang in ["C", "CXX"]
+                    ],
+                    arguments,
+                    libxml2_install_dir,
+                    ninja_jobs,
+                    cipd_dir,
+                    manifest,
+                )
+
+        json_manifest = json_format.MessageToJson(
+            manifest, preserving_proto_field_name=True
+        )
+        api.file.write_text(
+            "source manifest", pkg_dir.join("source_manifest.json"), json_manifest
+        )
+
+        # build clang+llvm
+        build_dir = staging_dir.join("llvm_build")
+        api.file.ensure_directory("create llvm build dir", build_dir)
+
+        arguments.update(
+            {
+                "BOOTSTRAP_": "BOOTSTRAP_",
+                "STAGE2_": "STAGE2_",
+                "stage2_": "stage2-",
+                "_stage2": "",
+            }
+            if prod
+            else {"BOOTSTRAP_": "", "STAGE2_": "", "stage2_": "", "_stage2": "-stage2",}
+        )
+
+        llvm_projects = ["clang", "clang-tools-extra", "lld", "llvm"]
+        llvm_runtimes = ["compiler-rt", "libcxx", "libcxxabi", "libunwind"]
+
+        if not api.platform.is_win:
             options.extend(
                 [
-                    "-D{BOOTSTRAP_}CMAKE_C_FLAGS=-I%s"
+                    "-D{BOOTSTRAP_}ZLIB_INCLUDE_DIR=%s"
                     % zlib_install_dir.join("include"),
-                    "-D{BOOTSTRAP_}CMAKE_CXX_FLAGS=-I%s"
-                    % zlib_install_dir.join("include"),
-                    "-D{BOOTSTRAP_}ZLIB_ROOT=%s" % zlib_install_dir,
+                    "-D{BOOTSTRAP_}ZLIB_LIBRARY=%s"
+                    % zlib_install_dir.join("lib", "libz.a"),
                     "-D{BOOTSTRAP_}LIBXML2_INCLUDE_DIR=%s"
                     % libxml2_install_dir.join("include", "libxml2"),
                     "-D{BOOTSTRAP_}LIBXML2_LIBRARY=%s"
                     % libxml2_install_dir.join("lib", "libxml2.a"),
                 ]
             )
-
             if prod:
                 options.extend(
                     [
-                        "-DCMAKE_C_FLAGS=-I%s" % zlib_install_dir.join("include"),
-                        "-DCMAKE_CXX_FLAGS=-I%s" % zlib_install_dir.join("include"),
-                        "-DZLIB_ROOT=%s" % zlib_install_dir,
+                        "-DZLIB_INCLUDE_DIR=%s" % zlib_install_dir.join("include"),
+                        "-DZLIB_LIBRARY=%s" % zlib_install_dir.join("lib", "libz.a"),
                         "-DLIBXML2_INCLUDE_DIR=%s"
                         % libxml2_install_dir.join("include", "libxml2"),
                         "-DLIBXML2_LIBRARY=%s"
@@ -481,29 +497,30 @@ def RunSteps(api, repository, revision, platform):
                     ]
                 )
 
-            options.extend(
-                [
-                    # BOOTSTRAP_ prefixed flags are passed to the second stage compiler.
-                    "-D{BOOTSTRAP_}CMAKE_%s_LINKER_FLAGS=-static-libstdc++" % mode
-                    for mode in ["SHARED", "MODULE", "EXE"]
-                ]
-                + ["-D{BOOTSTRAP_}CMAKE_SYSROOT={target_sysroot}"]
-            )
-
+        if api.platform.name == "linux":
             if prod:
                 options.extend(
-                    [
+                    ["-D{BOOTSTRAP_}CMAKE_SYSROOT={target_sysroot}"]
+                    + [
+                        # BOOTSTRAP_ prefixed flags are passed to the second stage compiler.
+                        "-D{BOOTSTRAP_}CMAKE_%s_LINKER_FLAGS=-static-libstdc++" % mode
+                        for mode in ["SHARED", "MODULE", "EXE"]
+                    ]
+                    + [
                         # Unprefixed flags are used by the first stage compiler.
                         "-DCMAKE_%s_LINKER_FLAGS=-static-libstdc++" % mode
                         for mode in ["SHARED", "MODULE", "EXE"]
                     ]
-                    + ["-DCMAKE_SYSROOT={target_sysroot}"]
                 )
             else:
                 options.extend(
-                    ["-DLLVM_ENABLE_LTO=OFF",]
+                    [
+                        # BOOTSTRAP_ prefixed flags are passed to the second stage compiler.
+                        "-D{BOOTSTRAP_}CMAKE_%s_LINKER_FLAGS=-static-libstdc++" % mode
+                        for mode in ["SHARED", "MODULE", "EXE"]
+                    ]
+                    + ["-DLLVM_ENABLE_LTO=OFF",]
                 )
-
             if host_triple != target_triple:  # pragma: no cover
                 options.extend(
                     [
@@ -514,11 +531,10 @@ def RunSteps(api, repository, revision, platform):
                     ]
                 )
         elif api.platform.name == "mac":
-            options.extend(["-D{BOOTSTRAP_}CMAKE_SYSROOT={target_sysroot}"])
-
             if prod:
                 options.extend(
-                    [
+                    ["-D{BOOTSTRAP_}CMAKE_SYSROOT={target_sysroot}"]
+                    + [
                         # BOOTSTRAP_ prefixed flags are passed to the second stage compiler.
                         "-D{BOOTSTRAP_}CMAKE_%s_LINKER_FLAGS=-nostdlib++ %s"
                         % (mode, build_dir.join("lib", "libc++.a"))
@@ -530,7 +546,6 @@ def RunSteps(api, repository, revision, platform):
                         % (mode, cipd_dir.join("lib", "libc++.a"))
                         for mode in ["SHARED", "MODULE", "EXE"]
                     ]
-                    + ["-DCMAKE_SYSROOT={target_sysroot}"]
                 )
             else:
                 options.extend(
@@ -562,9 +577,6 @@ def RunSteps(api, repository, revision, platform):
             ]
         )
 
-        def slashes(path):
-            return path.replace("\\", "/") if api.platform.is_win else path
-
         if api.platform.is_win:
             env_prefixes = {"PATH": [cipd_dir.join("msys")]}
         else:
@@ -576,7 +588,7 @@ def RunSteps(api, repository, revision, platform):
             api.step(
                 "configure",
                 [cipd_dir.join("bin", "cmake")]
-                + [slashes(option.format(**arguments)) for option in options]
+                + [slashes(api, option.format(**arguments)) for option in options]
                 + [
                     "-C",
                     llvm_dir.join(
