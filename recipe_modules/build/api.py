@@ -1229,6 +1229,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 result.stderr.splitlines() + result.stdout.splitlines()
             )
             structured_output = self.m.json.loads(result.stdout)
+            result.presentation.properties[
+                "should_build_zircon_structured"
+            ] = structured_output
             build_zircon = structured_output["result"]
             result.presentation.properties["should_build_zircon"] = build_zircon
 
@@ -1243,6 +1246,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 result.stderr.splitlines() + result.stdout.splitlines()
             )
             structured_output = self.m.json.loads(result.stdout)
+            result.presentation.properties[
+                "should_build_structured"
+            ] = structured_output
             build_fuchsia = structured_output["result"]
             result.presentation.properties["should_build"] = build_fuchsia
 

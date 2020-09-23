@@ -29,8 +29,10 @@ import subprocess
 import sys
 
 
-# File types.
+# File types. All known types should be listed in EXT_TO_FILETYPE and
+# is_supported().
 CPP = "CPP"
+DART = "DART"
 FIDL = "FIDL"
 GN = "GN"
 RUST = "RUST"
@@ -43,6 +45,7 @@ EXT_TO_FILETYPE = {
     ".c": CPP,
     ".cc": CPP,
     ".cpp": CPP,
+    ".dart": DART,
     ".fidl": FIDL,
     ".gn": GN,
     ".gni": GN,
@@ -94,7 +97,7 @@ class GnAnalyzeOutput(object):
 
 
 def is_supported(filetype):
-    return filetype in [CPP, FIDL, GN, RUST]
+    return filetype in [CPP, FIDL, DART, GN, RUST]
 
 
 def filetype(path):
@@ -201,7 +204,7 @@ def main():
 
     # Add new file types here to test the build analysis with them before adding
     # them to the list of supported file types.
-    disabled_file_types = []
+    disabled_file_types = [DART]
     explicitly_disabled = any(
         filetype(f) in disabled_file_types for f in args.changed_files
     )

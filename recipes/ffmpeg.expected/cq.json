@@ -481,7 +481,8 @@
       "@@@STEP_LOG_LINE@should_build_zircon@Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']@@@",
       "@@@STEP_LOG_LINE@should_build_zircon@{\"result\": \"NoBuild\", \"explicitly_disabled_file_types\": false}@@@",
       "@@@STEP_LOG_END@should_build_zircon@@@",
-      "@@@SET_BUILD_PROPERTY@should_build_zircon@\"NoBuild\"@@@"
+      "@@@SET_BUILD_PROPERTY@should_build_zircon@\"NoBuild\"@@@",
+      "@@@SET_BUILD_PROPERTY@should_build_zircon_structured@{\"explicitly_disabled_file_types\": false, \"result\": \"NoBuild\"}@@@"
     ]
   },
   {
@@ -506,7 +507,8 @@
       "@@@STEP_LOG_LINE@should_build@Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']@@@",
       "@@@STEP_LOG_LINE@should_build@{\"result\": \"NoBuild\", \"explicitly_disabled_file_types\": false}@@@",
       "@@@STEP_LOG_END@should_build@@@",
-      "@@@SET_BUILD_PROPERTY@should_build@\"NoBuild\"@@@"
+      "@@@SET_BUILD_PROPERTY@should_build@\"NoBuild\"@@@",
+      "@@@SET_BUILD_PROPERTY@should_build_structured@{\"explicitly_disabled_file_types\": false, \"result\": \"NoBuild\"}@@@"
     ]
   },
   {
@@ -2823,7 +2825,8 @@
       "@@@STEP_LOG_LINE@should_build_zircon@Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']@@@",
       "@@@STEP_LOG_LINE@should_build_zircon@{\"result\": \"NoBuild\", \"explicitly_disabled_file_types\": false}@@@",
       "@@@STEP_LOG_END@should_build_zircon@@@",
-      "@@@SET_BUILD_PROPERTY@should_build_zircon@\"NoBuild\"@@@"
+      "@@@SET_BUILD_PROPERTY@should_build_zircon@\"NoBuild\"@@@",
+      "@@@SET_BUILD_PROPERTY@should_build_zircon_structured@{\"explicitly_disabled_file_types\": false, \"result\": \"NoBuild\"}@@@"
     ]
   },
   {
@@ -2848,7 +2851,8 @@
       "@@@STEP_LOG_LINE@should_build@Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']@@@",
       "@@@STEP_LOG_LINE@should_build@{\"result\": \"NoBuild\", \"explicitly_disabled_file_types\": false}@@@",
       "@@@STEP_LOG_END@should_build@@@",
-      "@@@SET_BUILD_PROPERTY@should_build@\"NoBuild\"@@@"
+      "@@@SET_BUILD_PROPERTY@should_build@\"NoBuild\"@@@",
+      "@@@SET_BUILD_PROPERTY@should_build_structured@{\"explicitly_disabled_file_types\": false, \"result\": \"NoBuild\"}@@@"
     ]
   },
   {
