@@ -355,7 +355,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("basic_ci_partial_checkout")
+        api.status_check.test("basic_ci_experiments")
         + api.jiri.read_manifest_element(
             manifest="minimal",
             element_type="import",
@@ -374,5 +374,6 @@ def GenTests(api):
             element_name="test/package",
             test_output=api.jiri.read_manifest_project_output,
         )
+        + api.properties(**{"experimental.packfile_offload": True})
         + api.properties(**{"experimental.partial_checkout": True})
     )

@@ -226,15 +226,6 @@ class CheckoutApi(recipe_api.RecipeApi):
         Returns:
             A Python dictionary representing the source manifest.
         """
-        if self.m.experimental.packfile_offload:
-            self.m.git(
-                "config",
-                "--global",
-                "--add",
-                "fetch.uriprotocols",
-                "https",
-                name="Enable packfile offload",
-            )
 
         self.m.jiri.init(directory=path, attributes=attributes)
 

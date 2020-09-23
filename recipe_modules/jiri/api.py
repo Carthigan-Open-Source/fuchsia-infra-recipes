@@ -8,7 +8,7 @@ from recipe_engine import recipe_api
 COMMON_FLAGS = ["-vv", "-time", "-j=16"]
 
 # Pinned jiri version.
-JIRI_VERSION = "git_revision:295c5f6dcc2e036ca8136031df4dd8ce3ed5ad58"
+JIRI_VERSION = "git_revision:d72a4ade736784b8b2bdbfb0e10303fb7049f825"
 
 
 class JiriApi(recipe_api.RecipeApi):
@@ -54,12 +54,12 @@ class JiriApi(recipe_api.RecipeApi):
             "-analytics-opt=false",
             "-rewrite-sso-to-https=true",
             "-cache",
+            self.m.path["cache"].join("git"),
         ]
+        if self.m.experimental.packfile_offload:
+            cmd.append("-offload-packfiles")
         if self.m.experimental.partial_checkout:
-            cmd.append(self.m.path["cache"].join("git", "partial"))
             cmd.append("-partial"),
-        else:
-            cmd.append(self.m.path["cache"].join("git"))
         if use_lock_file:
             cmd.append("-enable-lockfile=true")
         if attributes:
