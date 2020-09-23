@@ -249,9 +249,9 @@ def RunSteps(api, repository, revision, platform):
                 )
             else:
                 pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
+                # TODO(phosek): Switch to fuchsia/third_party/cmake when 3.19 is out.
                 pkgs.add_package(
-                    "fuchsia/third_party/cmake/${platform}",
-                    "git_revision:4f90fef85f6391e63dfae26bd6f290c59ea48e95",
+                    "infra/cmake/${platform}", "version:3.14.6",
                 )
                 pkgs.add_package(
                     "fuchsia/third_party/ninja/${platform}",
