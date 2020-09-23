@@ -61,11 +61,11 @@ message Fuchsia {
 
     // Jiri remote manifest project,
     //
-    // TODO(fxbug.dev/9896): This should always be "integration" and is redundant
-    // because we can select the proper integration repo using the build input.
-    // Delete this in favor of a hard-coded constant since this value will only
-    // ever change if we completely restructure our CI/CD model or rename the
-    // integration repo, and thus this recipe.
+    // TODO(fxbug.dev/9896): This should always be "integration" and is
+    // redundant because we can select the proper integration repo using the
+    // build input. Delete this in favor of a hard-coded constant since this
+    // value will only ever change if we completely restructure our CI/CD model
+    // or rename the integration repo, and thus this recipe.
     string project = 6;
 
     // The remote integration manifest repository.
@@ -258,6 +258,14 @@ message Fuchsia {
 
     // Whether to enable task-level retries for test failures.
     bool retry_task_on_test_failure = 27;
+
+    // The path within the checkout of a file containing test duration data that
+    // should be passed to testsharder to use when sharding by time.
+    string test_durations_file = 28;
+
+    // If `test_durations_file` doesn't exist within the checkout, pass this
+    // file to testsharder instead (we'll assume it always exists).
+    string default_test_durations_file = 29;
   }
 
   // Describes how to test Fuchsia in external infrastructures.
