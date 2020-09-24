@@ -264,7 +264,7 @@
   {
     "cmd": [
       "build-pkg.sh",
-      "--cipd-yaml-path",
+      "--cipd-yaml-manifest",
       "[CLEANUP]/tmp_tmp_1"
     ],
     "cwd": "[START_DIR]/run-script-build-pkg-sh",
@@ -272,10 +272,30 @@
   },
   {
     "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/tmp_tmp_1",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/run-script-build-pkg-sh",
+    "infra_step": true,
+    "name": "read CIPD yaml manifest",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@tmp_tmp_1@path/to/foo.yaml@@@",
+      "@@@STEP_LOG_LINE@tmp_tmp_1@path/to/bar.yaml@@@",
+      "@@@STEP_LOG_END@tmp_tmp_1@@@"
+    ]
+  },
+  {
+    "cmd": [
       "cipd",
       "create",
       "-pkg-def",
-      "[CLEANUP]/tmp_tmp_1",
+      "[START_DIR]/run-script-build-pkg-sh/path/to/foo.yaml",
       "-hash-algo",
       "sha256",
       "-ref",
@@ -286,16 +306,44 @@
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/run-script-build-pkg-sh",
-    "name": "create tmp_tmp_1",
+    "name": "create foo.yaml",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"tmp_tmp_1\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"foo.yaml\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/tmp_tmp_1/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/foo.yaml/+/40-chars-fake-of-the-package-instance_id@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "create",
+      "-pkg-def",
+      "[START_DIR]/run-script-build-pkg-sh/path/to/bar.yaml",
+      "-hash-algo",
+      "sha256",
+      "-ref",
+      "latest",
+      "-tag",
+      "git_revision:2d72510e447ab60a9728aeea2362d8be2cbd7789",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "cwd": "[START_DIR]/run-script-build-pkg-sh",
+    "name": "create bar.yaml",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"bar.yaml\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/bar.yaml/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {

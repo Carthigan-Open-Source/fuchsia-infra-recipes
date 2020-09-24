@@ -11,6 +11,7 @@ DEPS = [
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
+    "recipe_engine/file",
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/step",
@@ -37,23 +38,28 @@ def RunSteps(api, script, upload_to_cipd):
     with api.context(cwd=checkout_dir):
         script_cmd = [script]
         if upload_to_cipd:
-            # Script must emit a CIPD yaml.
+            # Script must emit a newline-separated txt file of CIPD yaml paths,
+            # e.g. "/path/to/foo.yaml\n/path/to/bar.yaml" relative to the
+            # working dir i.e. the checkout dir.
             assert bb_input.gitiles_commit.project, "we should only be uploading in CI"
-            cipd_yaml_path = api.path.mkstemp()
-            script_cmd += ["--cipd-yaml-path", cipd_yaml_path]
+            cipd_yaml_manifest = api.path.mkstemp()
+            script_cmd += ["--cipd-yaml-manifest", cipd_yaml_manifest]
 
         api.step("run %s" % script, script_cmd)
 
         if upload_to_cipd:
-            # Create a package from the script's emitted CIPD yaml. Note that
-            # this command is run with the checkout dir as the working dir,
-            # so the paths within the yaml must either be relative to the
-            # checkout dir, or absolute.
-            api.cipd.create_from_yaml(
-                cipd_yaml_path,
-                refs=["latest"],
-                tags={"git_revision": bb_input.gitiles_commit.id},
-            )
+            # Create package(s) from the script's emitted CIPD yaml(s).
+            cipd_yaml_paths = api.file.read_text(
+                "read CIPD yaml manifest",
+                cipd_yaml_manifest,
+                test_data="path/to/foo.yaml\npath/to/bar.yaml",
+            ).split("\n")
+            for cipd_yaml_path in cipd_yaml_paths:
+                api.cipd.create_from_yaml(
+                    checkout_dir.join(cipd_yaml_path),
+                    refs=["latest"],
+                    tags={"git_revision": bb_input.gitiles_commit.id},
+                )
 
 
 def GenTests(api):
