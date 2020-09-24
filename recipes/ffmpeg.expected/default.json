@@ -222,7 +222,7 @@
       "gen",
       "[START_DIR]/out/not-default",
       "--check=system",
-      "--args=import(\"//products/core.gni\")  base_package_labels+=[\"//third_party/ffmpeg:ffmpeg_variants\"] build_info_product=\"core\" goma_dir=\"[START_DIR]/prebuilt/third_party/goma/linux-x64\" is_debug=false select_variant=[\"lto\",\"thinlto\",\"profile\",\"asan\",\"ubsan\",\"asan-ubsan\"] target_cpu=\"arm64\" test_durations_file=\"integration/infra/test_durations/builder.json\" thinlto_cache_dir=\"[CACHE]/thinlto\" use_goma=true use_prebuilt_ffmpeg=false",
+      "--args=import(\"//products/core.gni\")  base_package_labels+=[\"//third_party/ffmpeg:ffmpeg_variants\"] build_info_product=\"core\" goma_dir=\"[START_DIR]/prebuilt/third_party/goma/linux-x64\" is_debug=false select_variant=[\"lto\",\"thinlto\",\"profile\",\"asan\",\"ubsan\",\"asan-ubsan\"] target_cpu=\"arm64\" test_durations_file=\"integration/infra/test_durations/default.json\" thinlto_cache_dir=\"[CACHE]/thinlto\" use_goma=true use_prebuilt_ffmpeg=false",
       "--fail-on-unused-args"
     ],
     "name": "arm64.build.gn gen",
@@ -2507,7 +2507,7 @@
       "gen",
       "[START_DIR]/out/not-default",
       "--check=system",
-      "--args=import(\"//products/core.gni\")  base_package_labels+=[\"//third_party/ffmpeg:ffmpeg_variants\"] build_info_product=\"core\" goma_dir=\"[START_DIR]/prebuilt/third_party/goma/linux-x64\" is_debug=false select_variant=[\"lto\",\"thinlto\",\"profile\",\"asan\",\"ubsan\",\"asan-ubsan\"] target_cpu=\"x64\" test_durations_file=\"integration/infra/test_durations/builder.json\" thinlto_cache_dir=\"[CACHE]/thinlto\" use_goma=true use_prebuilt_ffmpeg=false",
+      "--args=import(\"//products/core.gni\")  base_package_labels+=[\"//third_party/ffmpeg:ffmpeg_variants\"] build_info_product=\"core\" goma_dir=\"[START_DIR]/prebuilt/third_party/goma/linux-x64\" is_debug=false select_variant=[\"lto\",\"thinlto\",\"profile\",\"asan\",\"ubsan\",\"asan-ubsan\"] target_cpu=\"x64\" test_durations_file=\"integration/infra/test_durations/default.json\" thinlto_cache_dir=\"[CACHE]/thinlto\" use_goma=true use_prebuilt_ffmpeg=false",
       "--fail-on-unused-args"
     ],
     "name": "x64.build.gn gen",

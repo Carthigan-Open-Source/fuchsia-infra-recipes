@@ -1088,11 +1088,11 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         build_config = self.m.buildbucket.builder_name
         if build_config.endswith("-subbuild"):
             build_config = build_config[: -len("-subbuild")]
-        durations_file = "%s/%s.json" % (DURATION_FILES_DIR, build_config)
 
-        self.m.path.mock_add_paths(checkout_root.join(durations_file))
-        if self.m.path.exists(checkout_root.join(durations_file)):
-            args.append('test_durations_file="%s"' % durations_file)
+        durations_file = "%s/%s.json" % (DURATION_FILES_DIR, build_config)
+        if not self.m.path.exists(checkout_root.join(durations_file)):
+            durations_file = "%s/default.json" % DURATION_FILES_DIR
+        args.append('test_durations_file="%s"' % durations_file)
 
         if board:
             args.append('import("//%s") ' % board)
