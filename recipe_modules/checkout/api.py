@@ -227,12 +227,21 @@ class CheckoutApi(recipe_api.RecipeApi):
             A Python dictionary representing the source manifest.
         """
 
-        self.m.jiri.init(directory=path, attributes=attributes)
-
         if build_input and build_input.gerrit_changes:
             gerrit_change = build_input.gerrit_changes[0]
             rest = build_input.gerrit_changes[1:]
             assert rest == [], "build information contains more than one patchset"
+            self.m.jiri.init(
+                directory=path,
+                attributes=attributes,
+                skip_partial=[
+                    "https://%s/%s"
+                    % (
+                        gerrit_change.host.replace("-review", ""),
+                        patch_project or gerrit_change.project,
+                    )
+                ],
+            )
             self.from_patchset(
                 path=path,
                 manifest=manifest,
@@ -245,6 +254,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                 gerrit_change=gerrit_change,
             )
         else:
+            self.m.jiri.init(directory=path, attributes=attributes)
             commit = None
             if build_input and build_input.gitiles_commit.id:
                 commit = build_input.gitiles_commit

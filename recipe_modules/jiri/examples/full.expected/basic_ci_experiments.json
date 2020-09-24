@@ -64,6 +64,8 @@
       "[CACHE]/git",
       "-offload-packfiles",
       "-partial",
+      "-skip-partial",
+      "c",
       "-enable-lockfile=true",
       "-fetch-optional=a,b",
       "dir"

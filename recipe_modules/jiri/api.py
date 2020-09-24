@@ -8,7 +8,7 @@ from recipe_engine import recipe_api
 COMMON_FLAGS = ["-vv", "-time", "-j=16"]
 
 # Pinned jiri version.
-JIRI_VERSION = "git_revision:d72a4ade736784b8b2bdbfb0e10303fb7049f825"
+JIRI_VERSION = "git_revision:f73abe79d1e8632ce8a430bf06775222470359a1"
 
 
 class JiriApi(recipe_api.RecipeApi):
@@ -48,7 +48,26 @@ class JiriApi(recipe_api.RecipeApi):
     def jiri(self):
         return self._jiri_executable
 
-    def init(self, directory=None, use_lock_file=False, attributes=(), **kwargs):
+    def init(
+        self,
+        directory=None,
+        use_lock_file=False,
+        attributes=(),
+        skip_partial=(),
+        **kwargs
+    ):
+        """
+        Args:
+          directory (str): The directory to init a .jiri_root/ in.
+          use_lock_file (bool): Whether to enforce lock files in the jiri root.
+          attributes (seq(str)): A list of attributes used to identify optional
+            projects to be added to the checkout.
+          skip_partial (seq(str)): A list of remotes to skip when using partial
+            checkouts.
+
+        Returns:
+          A step to provide structured info on existing projects and branches.
+        """
         cmd = [
             "init",
             "-analytics-opt=false",
@@ -59,7 +78,9 @@ class JiriApi(recipe_api.RecipeApi):
         if self.m.experimental.packfile_offload:
             cmd.append("-offload-packfiles")
         if self.m.experimental.partial_checkout:
-            cmd.append("-partial"),
+            cmd.append("-partial")
+            for s in skip_partial:
+                cmd.extend(["-skip-partial", s])
         if use_lock_file:
             cmd.append("-enable-lockfile=true")
         if attributes:
