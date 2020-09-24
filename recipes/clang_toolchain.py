@@ -249,9 +249,7 @@ def RunSteps(api, repository, revision, platform):
                 )
             else:
                 pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
-                if (
-                    api.platform.arch == "arm" and api.platform.bits == 64
-                ):
+                if api.platform.arch == "arm" and api.platform.bits == 64:
                     pkgs.add_package(
                         "fuchsia/third_party/cmake/${platform}",
                         "git_revision:4f90fef85f6391e63dfae26bd6f290c59ea48e95",

@@ -49,7 +49,9 @@ def RunSteps(api):
 def GenTests(api):
     yield (
         api.status_check.test("Test Infra Failure", status="infra_failure")
-        + api.step_data("Trigger Tests", api.swarming.trigger(["task1", "task2"], initial_id=0))
+        + api.step_data(
+            "Trigger Tests", api.swarming.trigger(["task1", "task2"], initial_id=0)
+        )
         + api.step_data(
             "collect",
             api.swarming.collect(
@@ -64,7 +66,9 @@ def GenTests(api):
     )
     yield (
         api.status_check.test("Test Failure", status="failure")
-        + api.step_data("Trigger Tests", api.swarming.trigger(["task1", "task2"], initial_id=0))
+        + api.step_data(
+            "Trigger Tests", api.swarming.trigger(["task1", "task2"], initial_id=0)
+        )
         + api.step_data(
             "collect",
             api.swarming.collect(
