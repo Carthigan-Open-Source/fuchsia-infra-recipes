@@ -282,7 +282,7 @@
       "/path/to/tmp/json",
       "glob",
       "[CLEANUP]/catapult_tmp_1",
-      "*.catapult_json"
+      "**/*.catapult_json"
     ],
     "infra_step": true,
     "name": "locate catapult files",

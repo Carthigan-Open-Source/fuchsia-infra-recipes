@@ -114,7 +114,7 @@ class UploadApi(recipe_api.RecipeApi):
         for filepath in self.m.file.glob_paths(
             "locate catapult files",
             output_dir,
-            pattern=self.m.catapult.FILE_PATTERN,
+            pattern=self.m.path.join("**", self.m.catapult.FILE_PATTERN),
             test_data=["benchmark.catapult_json"],
         ):
             self._upload_file_to_catapult(filepath)

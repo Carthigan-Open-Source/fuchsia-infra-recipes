@@ -1115,11 +1115,28 @@
       "--json-output",
       "/path/to/tmp/json",
       "copytree",
-      "[CLEANUP]/swarming_tmp_3/610",
+      "[CLEANUP]/test_results/610",
       "[CLEANUP]/perf_dataset/with_cl/by_boot/boot000000"
     ],
     "infra_step": true,
     "name": "aggregate task outputs into single directory.convert results for \"with_cl\" revision.copy perf test results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copytree",
+      "[CLEANUP]/swarming_tmp_3/610",
+      "[CLEANUP]/perf_dataset/with_cl/by_boot/boot000000/output_dir"
+    ],
+    "infra_step": true,
+    "name": "aggregate task outputs into single directory.convert results for \"with_cl\" revision.copy perf test results from output_dir",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

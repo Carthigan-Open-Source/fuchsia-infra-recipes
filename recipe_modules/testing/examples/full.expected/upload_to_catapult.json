@@ -2235,7 +2235,7 @@
       "/path/to/tmp/json",
       "glob",
       "[CLEANUP]/swarming_tmp_2/0",
-      "*.catapult_json"
+      "**/*.catapult_json"
     ],
     "infra_step": true,
     "name": "upload Linux test results.locate catapult files",
@@ -2319,6 +2319,48 @@
     ],
     "infra_step": true,
     "name": "upload Linux test results.upload benchmark.catapult_json.catapult upload",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "glob",
+      "[CLEANUP]/test_results/0",
+      "**/*.catapult_json"
+    ],
+    "infra_step": true,
+    "name": "upload Linux test results.locate catapult files (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@glob@[CLEANUP]/test_results/0/benchmark.catapult_json@@@",
+      "@@@STEP_LOG_END@glob@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "upload Linux test results.upload benchmark.catapult_json (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/infra/catapult/latest/catapult",
+      "upload",
+      "-url",
+      "https://chromeperf.appspot.com",
+      "-timeout",
+      "60s",
+      "[CLEANUP]/test_results/0/benchmark.catapult_json"
+    ],
+    "infra_step": true,
+    "name": "upload Linux test results.upload benchmark.catapult_json (2).catapult upload",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

@@ -247,7 +247,10 @@ class FuchsiaTestResults(object):
             self._upload_outputs(gcs_bucket)
 
             if upload_to_catapult:
+                # Temporarily look in both output_dir and results_dir while we transition.
+                # TODO(fxbug.dev/52800): Don't use output_dir.
                 self._api.upload.test_outputs_to_catapult(self.output_dir)
+                self._api.upload.test_outputs_to_catapult(self.results_dir)
 
     def _upload_outputs(self, gcs_bucket):
         self._api.upload.directory_to_gcs(
@@ -573,9 +576,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         """
         return self.m.path["cleanup"].join("test_results")
 
-    def extract_test_results(
-        self, step_name, task_result, directory=None, minfs_path=None
-    ):
+    def extract_test_results(self, step_name, task_result, directory, minfs_path=None):
         """Extracts test results from task_result.
 
         Args:

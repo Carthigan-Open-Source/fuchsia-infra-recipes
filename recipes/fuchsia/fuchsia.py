@@ -386,8 +386,15 @@ def make_perfcompare_dataset_dir(api, dest_dir, all_results):
     for boot_idx, test_results in enumerate(all_results):
         api.file.copytree(
             "copy perf test results",
-            test_results.output_dir,
+            test_results.results_dir,
             by_boot_dir.join("boot%06d" % boot_idx),
+        )
+        # Temporarily look in both output_dir and results_dir while we transition.
+        # TODO(fxbug.dev/52800): Don't copy output_dir.
+        api.file.copytree(
+            "copy perf test results from output_dir",
+            test_results.output_dir,
+            by_boot_dir.join("boot%06d" % boot_idx, "output_dir"),
         )
 
 
