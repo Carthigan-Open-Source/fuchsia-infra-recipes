@@ -29,8 +29,7 @@ import subprocess
 import sys
 
 
-# File types. All known types should be listed in EXT_TO_FILETYPE and
-# is_supported().
+# File types. All known types should be listed in EXT_TO_FILETYPE.
 CPP = "CPP"
 DART = "DART"
 FIDL = "FIDL"
@@ -51,6 +50,8 @@ EXT_TO_FILETYPE = {
     ".gni": GN,
     ".rs": RUST,
 }
+
+SUPPORTED_FILETYPES = set(EXT_TO_FILETYPE.values())
 
 # Analysis results.
 BUILD = "Build"
@@ -96,10 +97,6 @@ class GnAnalyzeOutput(object):
     error: str = ""
 
 
-def is_supported(filetype):
-    return filetype in [CPP, FIDL, DART, GN, RUST]
-
-
 def filetype(path):
     ext = os.path.splitext(path)[1]
     return EXT_TO_FILETYPE.get(ext, UNKNOWN_FILETYPE)
@@ -130,7 +127,7 @@ def analyze_build_required(changed_files, gn_path, build_directory, source_direc
     This function will return an analysis result of `Unknown` if any file types are
     considered unsupported.
     """
-    if all(is_supported(filetype(f)) for f in changed_files):
+    if all(filetype(f) in SUPPORTED_FILETYPES for f in changed_files):
         return analyze_files(changed_files, gn_path, build_directory, source_directory)
     else:
         return analysis_result("unsupported file types")
