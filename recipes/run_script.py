@@ -49,11 +49,15 @@ def RunSteps(api, script, upload_to_cipd):
 
         if upload_to_cipd:
             # Create package(s) from the script's emitted CIPD yaml(s).
-            cipd_yaml_paths = api.file.read_text(
-                "read CIPD yaml manifest",
-                cipd_yaml_manifest,
-                test_data="path/to/foo.yaml\npath/to/bar.yaml",
-            ).split("\n")
+            cipd_yaml_paths = (
+                api.file.read_text(
+                    "read CIPD yaml manifest",
+                    cipd_yaml_manifest,
+                    test_data="path/to/foo.yaml\npath/to/bar.yaml\n",
+                )
+                .rstrip()
+                .split("\n")
+            )
             for cipd_yaml_path in cipd_yaml_paths:
                 api.cipd.create_from_yaml(
                     checkout_dir.join(cipd_yaml_path),
