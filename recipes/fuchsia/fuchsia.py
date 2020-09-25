@@ -42,6 +42,7 @@ from PB.infra.fuchsia import Fuchsia
 from PB.recipe_modules.recipe_engine.led.properties import (
     InputProperties as LedInputProperties,
 )
+from PB.recipes.fuchsia.fuchsia.fuchsia import InputProps
 
 DEPS = [
     "fuchsia/artifacts",
@@ -69,52 +70,17 @@ DEPS = [
     "recipe_engine/swarming",
 ]
 
-PROPERTIES = {
-    "child_build_id": Property(
-        kind=str,
-        help=(
-            "The buildbucket ID of the child build. If set, "
-            "will use this build instead of launching a new one."
-        ),
-        default=None,
-    ),
-    "spec_remote": Property(
-        kind=str,
-        help="URL of the specs git repository",
-        default="http://fuchsia.googlesource.com/integration",
-    ),
-    "perfcompare": Property(
-        kind=bool,
-        help=(
-            "Enable perfcompare mode: Compare performance between the "
-            '"without CL" and "with CL" revisions.  This involves '
-            "building and testing both of those revisions."
-        ),
-        default=False,
-    ),
-    # This property is not intended to be set by a config.  It is just here
-    # so that a test case can pass a smaller number in order to make the
-    # test expectations simpler.
-    "boots_per_revision": Property(
-        kind=int,
-        help=(
-            "Number of boots of Fuchsia to run performance tests on, "
-            "in order to deal with cross-boot variation of performance. "
-            "Only applies when perfcompare mode is enabled."
-        ),
-        default=5,
-    ),
-}
+PROPERTIES = InputProps
 
 
-def RunSteps(
-    api, child_build_id, spec_remote, perfcompare, boots_per_revision,
-):
+def RunSteps(api, props):
+    spec_remote = props.spec_remote or "http://fuchsia.googlesource.com/integration"
+    boots_per_revision = props.boots_per_revision or 5
     # At some stage BuildBucket stores properties as google.protobuf.Value,
     # which converts all numbers (including ints) to floats, which is
     # lossy, so we have to use a string properties and convert to int
     # internally.
-    child_build_id = int(child_build_id) if child_build_id else None
+    child_build_id = int(props.child_build_id) if props.child_build_id else None
 
     spec, spec_revision = api.fuchsia.setup_with_spec(spec_remote)
 
@@ -144,7 +110,7 @@ def RunSteps(
                 orchestration_inputs,
                 orchestration_inputs_hash,
             ) = collect_test_orchestration_inputs(api, child_props, without_cl=False)
-            if perfcompare:
+            if props.perfcompare:
                 orchestration_inputs_without_cl, _ = collect_test_orchestration_inputs(
                     api, child_props, without_cl=True
                 )
@@ -167,11 +133,11 @@ def RunSteps(
     api.artifacts.uuid = orchestrator_id
 
     if spec.build.run_tests:
-        runs_per_shard = boots_per_revision if perfcompare else 1
+        runs_per_shard = boots_per_revision if props.perfcompare else 1
         results_with_cl = run_test_steps(
             api, orchestration_inputs, spec, runs_per_shard
         )
-        if perfcompare:
+        if props.perfcompare:
             with api.step.nest("test without CL"):
                 results_without_cl = run_test_steps(
                     api, orchestration_inputs_without_cl, spec, runs_per_shard,

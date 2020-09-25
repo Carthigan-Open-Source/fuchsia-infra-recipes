@@ -8,6 +8,7 @@ from recipe_engine.recipe_api import Property
 from PB.go.chromium.org.luci.buildbucket.proto import (
     builds_service as builds_service_pb2,
 )
+from PB.recipes.fuchsia.toolchain_trigger import InputProps
 
 DEPS = [
     "fuchsia/display_util",
@@ -19,24 +20,7 @@ DEPS = [
     "recipe_engine/swarming",
 ]
 
-PROPERTIES = {
-    "builders": Property(
-        kind=List(basestring), help="List of toolchain builders to trigger", default=[]
-    ),
-    "triggers": Property(
-        kind=List(basestring), help="List of triggers to trigger", default=[]
-    ),
-    "bucket": Property(kind=str, help="bucket for builders", default=None),
-    "interval": Property(
-        kind=int, help="Delay between requests when waiting", default=None
-    ),
-    "timeout": Property(
-        kind=int, help="Time to wait for the builds to end", default=None
-    ),
-    "enforce_output": Property(
-        kind=bool, help="enforce child build has revision output", default=False
-    ),
-}
+PROPERTIES = InputProps
 
 
 def retrieve_revision(api, results):
@@ -55,17 +39,19 @@ def retrieve_revision(api, results):
     return revision
 
 
-def RunSteps(api, builders, triggers, bucket, interval, timeout, enforce_output):
+def RunSteps(api, props):
     # Trigger the builders.
     build_results = api.buildbucket.run(
         [
             api.buildbucket.schedule_request(
-                builder, bucket=bucket, swarming_parent_run_id=api.swarming.task_id
+                builder,
+                bucket=props.bucket,
+                swarming_parent_run_id=api.swarming.task_id,
             )
-            for builder in builders
+            for builder in props.builders
         ],
-        collect_interval=interval,
-        timeout=timeout,
+        collect_interval=props.interval,
+        timeout=props.timeout,
         step_name="schedule builders",
     )
     api.display_util.display_builds(
@@ -73,7 +59,7 @@ def RunSteps(api, builders, triggers, bucket, interval, timeout, enforce_output)
     )
 
     properties = {}
-    if enforce_output:
+    if props.enforce_output:
         revision = retrieve_revision(api, build_results)
         properties = {"version": "git_revision:" + revision}
 
@@ -81,7 +67,7 @@ def RunSteps(api, builders, triggers, bucket, interval, timeout, enforce_output)
     api.scheduler.emit_trigger(
         api.scheduler.BuildbucketTrigger(properties=properties),
         project="fuchsia",
-        jobs=triggers,
+        jobs=props.triggers,
     )
 
 

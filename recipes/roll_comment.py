@@ -7,6 +7,8 @@ from urlparse import urlparse
 from recipe_engine import post_process
 from recipe_engine.recipe_api import Property
 
+from PB.recipes.fuchsia.roll_comment import InputProps
+
 DEPS = [
     "fuchsia/gerrit",
     "fuchsia/git",
@@ -18,11 +20,7 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-PROPERTIES = {
-    "max_attempts": Property(
-        kind=int, default=3, help="Max attempts to retry the comment"
-    ),
-}
+PROPERTIES = InputProps
 
 # The value of this footer should be an https git repo URL.
 ROLLED_REPO_FOOTER = "Rolled-Repo"
@@ -41,7 +39,8 @@ CHANGE_ID_FOOTER = "Change-Id"
 COPYBARA_PIPER_REV_FOOTER = "PiperOrigin-RevId"
 
 
-def RunSteps(api, max_attempts):
+def RunSteps(api, props):
+    max_attempts = props.max_attempts or 3
     commit = api.buildbucket.build.input.gitiles_commit
     assert (
         commit.host and commit.project and commit.id
@@ -132,8 +131,11 @@ def RunSteps(api, max_attempts):
 
 def GenTests(api):
 
+    default_props = api.properties(max_attempts=3)
+
     yield (
         api.status_check.test("basic")
+        + default_props
         + api.buildbucket.ci_build()
         + api.gitiles.log(
             "get commit message",
@@ -149,6 +151,7 @@ def GenTests(api):
 
     yield (
         api.status_check.test("no_change_ids")
+        + default_props
         + api.buildbucket.ci_build()
         + api.gitiles.log(
             "get commit message",
@@ -164,6 +167,7 @@ def GenTests(api):
 
     yield (
         api.status_check.test("different_gerrit_host")
+        + default_props
         + api.buildbucket.ci_build()
         + api.gitiles.log(
             "get commit message",
@@ -187,6 +191,7 @@ def GenTests(api):
 
     yield (
         api.status_check.test("copybara")
+        + default_props
         + api.buildbucket.ci_build()
         + api.gitiles.log(
             "get commit message",
@@ -209,6 +214,7 @@ def GenTests(api):
 
     yield (
         api.status_check.test("no_footers")
+        + default_props
         + api.buildbucket.ci_build()
         + api.gitiles.log("get commit message", "A", n=1)
     )

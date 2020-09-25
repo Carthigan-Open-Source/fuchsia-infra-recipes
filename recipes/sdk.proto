@@ -4,7 +4,7 @@
 
 syntax = "proto3";
 
-package infra.sdk;
+package recipes.fuchsia.sdk;
 
 // Sdk fully describes how to execute an SDK CI/CQ task.
 message Sdk {

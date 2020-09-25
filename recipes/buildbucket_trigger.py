@@ -6,35 +6,27 @@
 from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
+from PB.recipes.fuchsia.buildbucket_trigger import InputProps
+
 DEPS = [
     "recipe_engine/buildbucket",
     "recipe_engine/properties",
     "recipe_engine/swarming",
 ]
 
-PROPERTIES = {
-    "builders": Property(
-        kind=List(basestring), help="List of builders to trigger", default=[]
-    ),
-    "interval": Property(
-        kind=int, help="Delay between requests when waiting", default=None
-    ),
-    "timeout": Property(
-        kind=int, help="Time to wait for the builds to end", default=None
-    ),
-}
+PROPERTIES = InputProps
 
 
-def RunSteps(api, builders, interval, timeout):
+def RunSteps(api, props):
     api.buildbucket.run(
         [
             api.buildbucket.schedule_request(
                 builder, swarming_parent_run_id=api.swarming.task_id
             )
-            for builder in builders
+            for builder in props.builders
         ],
-        collect_interval=interval,
-        timeout=timeout,
+        collect_interval=props.interval,
+        timeout=props.timeout,
     )
 
 

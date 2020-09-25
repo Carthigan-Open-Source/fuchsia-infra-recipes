@@ -14,6 +14,7 @@ Outline:
 """
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+from PB.recipes.fuchsia.fuchsia.rerun import InputProps
 
 from recipe_engine.recipe_api import Property
 
@@ -25,50 +26,34 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-PROPERTIES = {
-    "source_bucket": Property(
-        kind=str, help="The bucket for source_builder.", default=None
-    ),
-    "source_builder": Property(
-        kind=str,
-        help="The last build of this builder will be used to fetch build artifacts.",
-        default=None,
-    ),
-    "target_builder": Property(
-        kind=str,
-        help="This builder will be launched with the source_builder's child_build_id.",
-        default=None,
-    ),
-    "num_builds": Property(
-        kind=int, help="The number of builds to trigger.", default=1
-    ),
-}
+PROPERTIES = InputProps
 
 
-def RunSteps(api, source_bucket, source_builder, target_builder, num_builds):
+def RunSteps(api, props):
+    num_builds = props.num_builds or 1
     my_build = api.buildbucket.build
     last_build_status = common_pb2.SUCCESS
     # Flaky builders are rarely successful, so we take any build.
-    if source_builder.endswith("-flaky"):
+    if props.source_builder.endswith("-flaky"):
         last_build_status = common_pb2.ENDED_MASK
 
     source_build = api.buildbucket_util.last_build(
         my_build.builder.project,
-        source_bucket,
-        source_builder,
+        props.source_bucket,
+        props.source_builder,
         status=last_build_status,
     )
     if not source_build:
         raise api.step.InfraFailure(
             "Failed to find source_build for builder %s/%s/%s"
-            % (my_build.builder.project, source_bucket, source_builder)
+            % (my_build.builder.project, props.source_bucket, props.source_builder)
         )
 
     rerun_properties = {
         "child_build_id": source_build.output.properties["child_build_id"]
     }
     schedule_rerun_request = api.buildbucket.schedule_request(
-        target_builder,
+        props.target_builder,
         project=my_build.builder.project,
         bucket=my_build.builder.bucket,
         properties=rerun_properties,

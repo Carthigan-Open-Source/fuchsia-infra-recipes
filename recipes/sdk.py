@@ -66,7 +66,7 @@ If TAP tests were triggered, wait on TAP to complete and report success or fail.
 
 from PB.go.chromium.org.luci.common.proto.gerrit import gerrit as gerrit_pb2
 
-from PB.infra.sdk import Sdk
+from PB.recipes.fuchsia.sdk import Sdk
 
 DEPS = [
     "fuchsia/build",
