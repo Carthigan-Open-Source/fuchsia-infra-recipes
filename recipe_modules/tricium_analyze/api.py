@@ -182,18 +182,12 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             return
         with self._diff_format("FidlFormat", filename):
             with self.m.step.nest("fidl-format"):
-                # Both fidl-lint and fidl-format build the same thing.
-                if (
-                    "FidlLint" not in self._analyses_run
-                    and "FidlFormat" not in self._analyses_run
-                ):
-                    # Build the tool.
-                    self.m.build.ninja(
-                        gn_results=self._gn_results,
-                        zircon_targets=["tools"],
-                        build_canonical_zircon_targets=False,
-                        build_fuchsia=False,
-                    )
+                # Build the tool.
+                self.m.build.ninja(
+                    gn_results=self._gn_results,
+                    targets=["host_x64/fidl-format"],
+                    build_canonical_zircon_targets=False,
+                )
 
                 self.m.step(
                     "run", [self._gn_results.tool("fidl-format"), "-i", filename,]
@@ -304,18 +298,12 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             return
 
         with self.m.step.nest("fidl-lint"):
-            # Both fidl-lint and fidl-format build the same thing.
-            if (
-                "FidlLint" not in self._analyses_run
-                and "FidlFormat" not in self._analyses_run
-            ):
-                # Build the tool.
-                self.m.build.ninja(
-                    gn_results=self._gn_results,
-                    zircon_targets=["tools"],
-                    build_canonical_zircon_targets=False,
-                    build_fuchsia=False,
-                )
+            # Build the tool.
+            self.m.build.ninja(
+                gn_results=self._gn_results,
+                targets=["host_x64/fidl-lint"],
+                build_canonical_zircon_targets=False,
+            )
 
             results = self.m.step(
                 "run",
