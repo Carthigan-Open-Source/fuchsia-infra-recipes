@@ -477,9 +477,9 @@ class _GNResults(object):
             ).json.output
         return self._zircon_generated_sources
 
-    def tool(self, name, cpu="x64", os=None):
+    def tool_and_target(self, name, cpu="x64", os=None):
         """Returns the path to the specified tool provided from the tool_paths
-        manifest."""
+        manifest, along with its ninja build target."""
         os = os or self._api.platform.name
         if not self._tools:
             self._tools = {}
@@ -494,11 +494,18 @@ class _GNResults(object):
                     "only one tool with (name, cpu, os) == (%s, %s, %s) is allowed"
                     % key
                 )
+                tool_target = tool["path"]
                 tool_path = self._api.path.abs_to_path(
-                    self._api.path.realpath(self._fuchsia_build_dir.join(tool["path"]))
+                    self._api.path.realpath(self._fuchsia_build_dir.join(tool_target))
                 )
-                self._tools[key] = tool_path
-        return self._tools.get((name, cpu, os), None)
+                self._tools[key] = (tool_path, tool_target)
+        return self._tools.get((name, cpu, os), (None, None))
+
+    def tool(self, name, cpu="x64", os=None):
+        """Returns the path to the specified tool provided from the tool_paths
+        manifest."""
+        tool_path, _ = self.tool_and_target(name, cpu, os)
+        return tool_path
 
     @property
     def triage_sources(self):

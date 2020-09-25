@@ -183,15 +183,16 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         with self._diff_format("FidlFormat", filename):
             with self.m.step.nest("fidl-format"):
                 # Build the tool.
+                fidl_format_path, fidl_format_target = self._gn_results.tool_and_target(
+                    "fidl-format"
+                )
                 self.m.build.ninja(
                     gn_results=self._gn_results,
-                    targets=["host_x64/fidl-format"],
+                    targets=[fidl_format_target],
                     build_canonical_zircon_targets=False,
                 )
 
-                self.m.step(
-                    "run", [self._gn_results.tool("fidl-format"), "-i", filename,]
-                )
+                self.m.step("run", [fidl_format_path, "-i", filename,])
             self._analyses_run.append("FidlFormat")
 
     def _CmlFormat(self, filename):
@@ -199,21 +200,15 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         with self._diff_format("CmlFormat", filename):
             with self.m.step.nest("cmc"):
                 # Build the tool.
+                cmc_path, cmc_target = self._gn_results.tool_and_target("cmc")
                 self.m.build.ninja(
                     gn_results=self._gn_results,
-                    targets=["tools/cmc:install"],
+                    targets=[cmc_target],
                     build_canonical_zircon_targets=False,
                 )
 
                 self.m.step(
-                    "run",
-                    [
-                        self._gn_results.tool("cmc"),
-                        "format",
-                        "--cml",
-                        "--in-place",
-                        filename,
-                    ],
+                    "run", [cmc_path, "format", "--cml", "--in-place", filename,],
                 )
             self._analyses_run.append("CmlFormat")
 
@@ -299,15 +294,18 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
 
         with self.m.step.nest("fidl-lint"):
             # Build the tool.
+            fidl_lint_path, fidl_lint_target = self._gn_results.tool_and_target(
+                "fidl-lint"
+            )
             self.m.build.ninja(
                 gn_results=self._gn_results,
-                targets=["host_x64/fidl-lint"],
+                targets=[fidl_lint_target],
                 build_canonical_zircon_targets=False,
             )
 
             results = self.m.step(
                 "run",
-                [self._gn_results.tool("fidl-lint"), "--format=json", filename,],
+                [fidl_lint_path, "--format=json", filename,],
                 ok_ret=(0, 1),
                 stdout=self.m.json.output(),
             ).stdout
@@ -399,13 +397,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         assert self.checkout
 
         with self.m.step.nest("clang-tidy"):
-            self.m.build.ninja(
-                gn_results=self._gn_results,
-                zircon_targets=["tools"],
-                build_canonical_zircon_targets=False,
-                build_generated_sources=True,
-            )
-
             compile_commands = self._gn_results.filtered_compdb(
                 self._compdb_filtered_paths
             )
@@ -498,16 +489,18 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         assert self.checkout
         with self._diff_format("Json5Format", filename):
             with self.m.step.nest("json5"):
+                formatjson5_path, formatjson5_target = self._gn_results.tool_and_target(
+                    "formatjson5"
+                )
                 # Build the tool.
                 self.m.build.ninja(
                     gn_results=self._gn_results,
-                    targets=["src/sys/lib/json5format:formatjson5"],
+                    targets=[formatjson5_target],
                     build_canonical_zircon_targets=False,
                 )
 
                 self.m.step(
-                    "run",
-                    [self._gn_results.tool("formatjson5"), "--replace", filename,],
+                    "run", [formatjson5_path, "--replace", filename,],
                 )
             self._analyses_run.append("Json5Format")
 

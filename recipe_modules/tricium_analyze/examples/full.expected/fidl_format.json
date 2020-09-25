@@ -1837,7 +1837,7 @@
       "[START_DIR]/out/default",
       "-j",
       "80",
-      "host_x64/fidl-format"
+      "../default.zircon/host-linux-x64/fidl-format"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -1863,7 +1863,7 @@
       "[START_DIR]/out/default",
       "-j",
       "80",
-      "host_x64/fidl-format",
+      "../default.zircon/host-linux-x64/fidl-format",
       "-d",
       "explain",
       "-n",

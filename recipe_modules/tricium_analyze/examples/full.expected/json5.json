@@ -1845,7 +1845,7 @@
       "[START_DIR]/out/default",
       "-j",
       "80",
-      "src/sys/lib/json5format:formatjson5"
+      "linux_x64/formatjson5"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -1871,7 +1871,7 @@
       "[START_DIR]/out/default",
       "-j",
       "80",
-      "src/sys/lib/json5format:formatjson5",
+      "linux_x64/formatjson5",
       "-d",
       "explain",
       "-n",

@@ -1805,7 +1805,7 @@
       "[START_DIR]/out/default",
       "-j",
       "80",
-      "tools/cmc:install"
+      "linux_x64/cmc"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -1831,7 +1831,7 @@
       "[START_DIR]/out/default",
       "-j",
       "80",
-      "tools/cmc:install",
+      "linux_x64/cmc",
       "-d",
       "explain",
       "-n",
