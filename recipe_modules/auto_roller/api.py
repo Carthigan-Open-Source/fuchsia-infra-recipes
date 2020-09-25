@@ -2,6 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+import textwrap
+
 import attr
 
 from PB.recipe_engine import result
@@ -233,12 +235,47 @@ class AutoRollerApi(recipe_api.RecipeApi):
             if commit_untracked:
                 self.m.git("add", "--all", "--intent-to-add")
 
+            mock_diff = textwrap.dedent(
+                """\
+                diff --git a/foo.txt b/foo.txt
+                index 63bcead3a0..b0dff288cd 100644
+                --- a/foo.txt
+                +++ b/foo.txt
+                @@ -16 +16 @@
+                -        foo = 5
+                +        foo = 6
+                diff --git a/bar.txt b/bar.txt
+                index 9410318a54..5a8c587f75 100644
+                --- a/bar.txt
+                +++ b/bar.txt
+                @@ -5 +5 @@
+                -        bar = 0
+                +        bar = 1
+                """
+            )
+
             # Compute the git diff for the uncommitted changes in the tree.
             diff_step = self.m.git(
                 "diff",
+                # Include no context around the changed lines to make it less
+                # likely that two identical patches will have different diff
+                # output depending on whether a recent change touching nearby
+                # lines is checked out locally.
+                "--unified=0",
                 stdout=self.m.raw_io.output(),
-                step_test_data=lambda: self.m.raw_io.test_api.stream_output("a diff"),
+                step_test_data=lambda: self.m.raw_io.test_api.stream_output(mock_diff),
             )
+
+            # git diff output includes a header line for each modified file of
+            # the form: "index <oldhash>..<newhash> <mode>". These hashes might
+            # vary depending on how much history we have checked out locally,
+            # making it less likely that otherwise identical patches will have
+            # the same diff output. So strip out these "index" lines in the diff
+            # that we use to calculate a Change-Id.
+            diff_lines = [
+                l for l in diff_step.stdout.split("\n") if not l.startswith("index ")
+            ]
+            diff_step.presentation.logs["diff (without hashes)"] = diff_lines
 
             # Use the hash of the diff and commit information as the change ID so
             # that this CL will collide with any older identical CLs.
@@ -250,7 +287,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
             #   don't want CLs created by the led job to collide with CLs created
             #   by a production roller build.
             hash_inputs = [
-                diff_step.stdout,
+                "\n".join(diff_lines),
                 str(self.m.buildbucket.builder_name),
                 ("dry-run" if dry_run else ""),
                 # TODO(crbug.com/1129577): Use the name of the user who
