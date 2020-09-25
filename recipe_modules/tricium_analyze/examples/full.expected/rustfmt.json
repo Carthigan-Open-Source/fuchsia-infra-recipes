@@ -410,7 +410,7 @@
       "gen",
       "[START_DIR]/out/default",
       "--check=system",
-      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  base_package_labels+=[\"//bundles:kitchen_sink\"] goma_dir=\"[START_DIR]/prebuilt/third_party/goma/linux-x64\" is_debug=false target_cpu=\"x64\" use_goma=true",
+      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  base_package_labels+=[\"//bundles:kitchen_sink\"] goma_dir=\"[START_DIR]/prebuilt/third_party/goma/linux-x64\" is_debug=false target_cpu=\"x64\" test_durations_file=\"integration/infra/test_durations/default.json\" use_goma=true",
       "--export-compile-commands",
       "--fail-on-unused-args"
     ],
