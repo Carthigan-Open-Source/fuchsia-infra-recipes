@@ -148,6 +148,8 @@ def RunSteps(
         include_archives=include_archives,
         exclude_images=exclude_images,
         skip_if_unaffected=skip_if_unaffected,
+        test_durations_file="prebuilt/infra/test_durations/fuchsia/build_config.json",
+        default_test_durations_file="prebuilt/infra/test_duration/fuchsia/default.json",
         upload_results=bool(gcs_bucket),
         use_goma=use_goma,
     )

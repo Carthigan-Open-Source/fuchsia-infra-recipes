@@ -228,7 +228,7 @@
       "gen",
       "[START_DIR]/fuchsia/out/default",
       "--check=system",
-      "--args=import(\"//products/bringup.gni\")  base_package_labels+=[\"//bundles:infratools\"] goma_dir=\"[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64\" is_debug=true select_variant=[\"clang\"] target_cpu=\"arm64\" test_durations_file=\"integration/infra/test_durations/default.json\" use_goma=true",
+      "--args=import(\"//products/bringup.gni\")  base_package_labels+=[\"//bundles:infratools\"] goma_dir=\"[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64\" is_debug=true select_variant=[\"clang\"] target_cpu=\"arm64\" use_goma=true",
       "--fail-on-unused-args"
     ],
     "cwd": "[START_DIR]/fuchsia",

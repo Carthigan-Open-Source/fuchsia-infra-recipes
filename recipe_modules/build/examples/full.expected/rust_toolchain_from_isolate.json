@@ -89,7 +89,7 @@
       "gen",
       "[START_DIR]/out/not-default",
       "--check=system",
-      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  build_info_board=\"x64\" build_info_product=\"core\" build_sdk_archives=true goma_dir=\"[START_DIR]/prebuilt/third_party/goma/linux-x64\" is_debug=true rustc_prefix=\"[CLEANUP]/rust_tmp_1/bin\" sdk_id=\"sdk-id\" target_cpu=\"x64\" test_durations_file=\"integration/infra/test_durations/default.json\" use_goma=true zircon_tracelog=\"[CLEANUP]/zircon_gn_trace.json\"",
+      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  build_info_board=\"x64\" build_info_product=\"core\" build_sdk_archives=true goma_dir=\"[START_DIR]/prebuilt/third_party/goma/linux-x64\" is_debug=true rustc_prefix=\"[CLEANUP]/rust_tmp_1/bin\" sdk_id=\"sdk-id\" target_cpu=\"x64\" test_durations_file=\"prebuilt/infra/test_duration/fuchsia/default.json\" use_goma=true zircon_tracelog=\"[CLEANUP]/zircon_gn_trace.json\"",
       "--tracelog=[CLEANUP]/gn_trace.json",
       "--fail-on-unused-args"
     ],
@@ -2057,7 +2057,7 @@
       "gen",
       "[START_DIR]/another/out",
       "--check=system",
-      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  goma_dir=\"[START_DIR]/prebuilt/third_party/goma/linux-x64\" is_debug=true rustc_prefix=\"[CLEANUP]/rust_tmp_1/bin\" target_cpu=\"x64\" test_durations_file=\"integration/infra/test_durations/default.json\" use_goma=true",
+      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  goma_dir=\"[START_DIR]/prebuilt/third_party/goma/linux-x64\" is_debug=true rustc_prefix=\"[CLEANUP]/rust_tmp_1/bin\" target_cpu=\"x64\" use_goma=true",
       "--export-compile-commands",
       "--ide=json",
       "--fail-on-unused-args"
