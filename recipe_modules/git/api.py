@@ -12,25 +12,125 @@ from recipe_engine import recipe_api
 class GitApi(recipe_api.RecipeApi):
     """GitApi provides support for Git."""
 
-    _GIT_HASH_RE = re.compile("[0-9a-f]{40}", re.IGNORECASE)
+    _GIT_HASH_RE = re.compile("[0-9a-fA-F]{40}")
 
     def __init__(self, git_properties, *args, **kwargs):
         super(GitApi, self).__init__(*args, **kwargs)
-
         self._cache_path = git_properties.get("cache_path", "git")
 
     def __call__(self, *args, **kwargs):
         """Return a git command step."""
         name = kwargs.pop("name", "git " + args[0])
-        git_cmd = ["git"]
+        cmd = ["git"]
         for k, v in sorted(kwargs.pop("config", {}).iteritems()):
-            git_cmd.extend(["-c", "%s=%s" % (k, v)])
-
-        return self.m.step(name, git_cmd + list(args), **kwargs)
+            cmd.extend(["-c", "%s=%s" % (k, v)])
+        cmd += list(args)
+        return self.m.step(name, cmd, **kwargs)
 
     def apply(self, patch, **kwargs):
-        """Applies the specified git patch file."""
+        """Apply the specified git patch file.
+
+        Args:
+          patch (str): Path to git patch file.
+        """
         return self("apply", patch, **kwargs)
+
+    def init(self, bare=False, **kwargs):
+        """Create an empty git repository or re-initialize an existing one.
+
+        Args:
+          bare (bool): Whether to create a bare repository.
+        """
+        args = ["init"]
+        if bare:
+            args.append("--bare")
+        return self(*args, **kwargs)
+
+    def set_config(self, key, value=None, **kwargs):
+        """Set a config.
+
+        Args:
+          key (str): Name of the config.
+          value (str or None): Optional value of the config to set.
+        """
+        args = [key]
+        if value:
+            args.append(value)
+        return self("config", *args, **kwargs)
+
+    def config_remove_section(self, section, **kwargs):
+        """Remove section from config.
+
+        Args:
+          section (str): Section to remove.
+        """
+        return self("config", "--remove-section", section, **kwargs)
+
+    def config_replace_all(self, name, value, value_regex=None, **kwargs):
+        """Replace all matching config lines.
+
+        Args:
+          name (str): Name of config to replace.
+          value (str): Value to replace config with.
+          value_regex (str): Regex for multiline replacement.
+        """
+        args = ["config", "--replace-all", name, value]
+        if value_regex:
+            args.append(value_regex)
+        return self(*args, **kwargs)
+
+    def fetch(
+        self,
+        repository,
+        refspec=None,
+        prune=False,
+        tags=False,
+        recurse_submodules=False,
+        depth=None,
+        **kwargs
+    ):
+        """Fetch a ref.
+
+        Args:
+          repository (str): Repository to fetch.
+          refspec (str): Refspec to fetch.
+          prune (bool): Whether to prune stale refs.
+          tags (bool): Whether to fetch tags.
+          recurse_submodules (bool): Whether to recurse submodules.
+          depth (int or None): History fetch depth. If None, do a full fetch.
+        """
+        args = ["fetch"]
+        if prune:
+            args.append("--prune")
+        if tags:
+            args.append("--tags")
+        args.append(repository)
+        if refspec:
+            args.append(refspec)
+        if recurse_submodules:
+            args.append("--recurse-submodules")
+        if depth:
+            args.extend(["--depth", depth])
+        return self(*args, **kwargs)
+
+    def remote_add(self, remote, url, **kwargs):
+        """Add a remote.
+
+        Args:
+          remote (str): Remote to add.
+          url (str): URL of the remote.
+        """
+        return self("remote", "add", remote, url, **kwargs)
+
+    def rev_parse(self, ref, **kwargs):
+        """Parse a rev into a revision.
+
+        Args:
+          ref (str): Git ref to parse into revision.
+        """
+        return self(
+            "rev-parse", ref, stdout=self.m.raw_io.output(), **kwargs
+        ).stdout.strip()
 
     def checkout(
         self,
@@ -49,16 +149,17 @@ class GitApi(recipe_api.RecipeApi):
         """Checkout a given ref and return the checked out revision.
 
         Args:
-          url (str): url of remote repo to use as upstream
-          path (Path): directory to clone into
-          ref (str): ref to fetch and check out
-          recursive (bool): whether to recursively fetch submodules or not
-          submodules (bool): whether to sync and update submodules or not
-          submodule_force (bool): whether to update submodules with --force
-          remote (str): name of the remote to use
-          checkout_file (str): optional path to a single file to checkout
-          cache (bool): whether to use the reference cache
-          depth (int|None): depth in history of checkout (None: full checkout)
+          url (str): URL of remote repo to use as upstream.
+          path (Path): Directory to clone into.
+          ref (str): Ref to fetch and checkout.
+          recursive (bool): Whether to recursively fetch submodules.
+          submodules (bool): Whether to sync and update submodules.
+          submodule_force (bool): Whether to update submodules with --force.
+          remote (str): Name of the remote to use.
+          checkout_file (str): Optional path to a single file to checkout.
+          cache (bool): Whether to use the reference cache.
+          depth (int or None): Depth in history of checkout. If None, do a full
+            checkout.
         """
         if not path:
             path = url.rsplit("/", 1)[-1]
@@ -69,14 +170,12 @@ class GitApi(recipe_api.RecipeApi):
 
         self.m.file.ensure_directory("makedirs", path)
 
-        depth_args = ("--depth", str(depth)) if depth else ()
-
         with self.m.context(cwd=path):
             if self.m.path.exists(path.join(".git")):  # pragma: no cover
-                self("config", "--remove-section", "remote.%s" % remote, **kwargs)
+                self.config_remove_section("remote.%s" % remote, **kwargs)
             else:
-                self("init", **kwargs)
-            self("remote", "add", remote or "origin", url)
+                self.init(**kwargs)
+            self.remote_add(remote or "origin", url)
 
             if cache:
                 with self.m.step.nest("cache"):
@@ -89,37 +188,26 @@ class GitApi(recipe_api.RecipeApi):
                     with self.m.context(cwd=cache_path):
                         objects_path = cache_path.join("objects")
                         if self.m.path.exists(objects_path):  # pragma: no cover
-                            self(
-                                "config",
-                                "--remove-section",
-                                "remote.%s" % remote,
-                                **kwargs
-                            )
+                            self.config_remove_section("remote.%s" % remote, **kwargs)
                         else:
-                            self("init", "--bare", **kwargs)
-                        self(
-                            "config",
-                            "remote.%s.url" % remote or "origin",
+                            self.init(bare=True, **kwargs)
+                        self.set_config(
+                            "remote.%s.url" % remote or origin,
                             url,
                             name="remote set-url",
                             **kwargs
                         )
-
-                        self(
-                            "config",
-                            "--replace-all",
+                        self.config_replace_all(
                             "remote.origin.fetch",
                             "+refs/heads/*:refs/heads/*",
-                            r"\+refs/heads/\*:.*",
+                            value_regex=r"\+refs/heads/\*:.*",
                             **kwargs
                         )
-
-                        self(
-                            "fetch",
-                            "--prune",
-                            "--tags",
+                        self.fetch(
                             remote or "origin",
-                            *depth_args,
+                            prune=True,
+                            tags=True,
+                            depth=depth,
                             **kwargs
                         )
 
@@ -141,11 +229,14 @@ class GitApi(recipe_api.RecipeApi):
             else:
                 fetch_ref = ref
                 checkout_ref = "FETCH_HEAD"
-            fetch_args = [x for x in (remote or "origin", fetch_ref) if x]
-            if recursive:
-                fetch_args.append("--recurse-submodules")
-            fetch_args.extend(depth_args)
-            self("fetch", "--tags", *fetch_args, **kwargs)
+            self.fetch(
+                remote or "origin",
+                fetch_ref,
+                tags=True,
+                recurse_submodules=recursive,
+                depth=depth,
+                **kwargs
+            )
             if checkout_file:
                 self("checkout", "-f", checkout_ref, "--", checkout_file, **kwargs)
             else:
@@ -154,45 +245,35 @@ class GitApi(recipe_api.RecipeApi):
                 "step_test_data",
                 lambda: self.m.raw_io.test_api.stream_output("deadbeef"),
             )
-            step = self(
-                "rev-parse",
-                "HEAD",
-                stdout=self.m.raw_io.output(),
-                step_test_data=step_test_data,
-            )
-            sha = step.stdout.strip()
+            sha = self.rev_parse("HEAD", step_test_data=step_test_data)
             self("clean", "-f", "-d", "-x", **kwargs)
             if submodules:
                 with self.m.step.nest("submodule"):
                     self("submodule", "sync", name="git submodule sync", **kwargs)
-                    submodule_update_args = ["--init"]
+                    submodule_update_cmd = ["submodule", "update", "--init"]
                     if recursive:
-                        submodule_update_args.append("--recursive")
+                        submodule_update_cmd.append("--recursive")
                     if submodule_force:
-                        submodule_update_args.append("--force")
-                    self(
-                        "submodule",
-                        "update",
-                        *submodule_update_args,
-                        name="git submodule update",
-                        **kwargs
-                    )
+                        submodule_update_cmd.append("--force")
+                    self(*submodule_update_cmd, name="git submodule update", **kwargs)
             return sha
 
     def checkout_commit(self, commit, path, **kwargs):
-        """Checks out a gitiles commit.
+        """Checkout a gitiles commit.
 
-        Args (see `checkout()` for others):   commit
-        (common_pb2.GitilesCommit): the commit to check out
+        Args:
+          (see `checkout()` for others)
+          commit (common_pb2.GitilesCommit): The commit to check out.
         """
         url = "https://%s/%s" % (commit.host, commit.project)
         return self.checkout(url, path=path, ref=commit.id, **kwargs)
 
     def checkout_cl(self, cl, path, rebase_merges=False, **kwargs):
-        """Checks out a CL and rebases it on top of master.
+        """Checkout a CL and rebase it on top of master.
 
-        Args (see `checkout()` for others):   cl
-        (common_pb2.GerritChange or None): The CL to check out.
+        Args:
+          (see `checkout()` for others)
+          cl (common_pb2.GerritChange or None): The CL to check out.
         """
         url = "https://%s/%s" % (cl.host.replace("-review", ""), cl.project)
         ref = "refs/changes/%02d/%d/%d" % (cl.change % 100, cl.change, cl.patchset)
@@ -284,18 +365,11 @@ class GitApi(recipe_api.RecipeApi):
         """
             ),
         )
-        if ref is not None:
-            return self(
-                "diff",
-                ref_base,
-                ref,
-                step_test_data=step_test_data,
-                stdout=self.m.raw_io.output(leak_to=patch_file),
-                **kwargs
-            ).stdout.strip()
+        args = ["diff", ref_base]
+        if ref:
+            args.append(ref)
         return self(
-            "diff",
-            ref_base,
+            *args,
             step_test_data=step_test_data,
             stdout=self.m.raw_io.output(leak_to=patch_file),
             **kwargs
@@ -315,19 +389,19 @@ class GitApi(recipe_api.RecipeApi):
             flag.
           dryrun (bool): Push in dryrun mode.
         """
-        cmd = ["push"]
+        args = ["push"]
         if atomic:
-            cmd.append("--atomic")
+            args.append("--atomic")
         if dryrun:
-            cmd.append("--dry-run")
+            args.append("--dry-run")
         for option in options:
-            cmd.extend(["--push-option", option])
-        cmd.append(remote)
+            args.extend(["--push-option", option])
+        args.append(remote)
         if isinstance(refs, basestring):
-            cmd.append(refs)
+            args.append(refs)
         else:
-            cmd.extend(refs)
-        return self(*cmd, **kwargs)
+            args.extend(refs)
+        return self(*args, **kwargs)
 
     def rebase(self, ref, rebase_merges=False, **kwargs):
         """Run rebase with the given arguments.
@@ -335,12 +409,12 @@ class GitApi(recipe_api.RecipeApi):
         If a StepFailure occurs, abort the rebase and re-raise the
         error.
         """
-        cmd = ["rebase"]
+        args = ["rebase"]
         if rebase_merges:
-            cmd.append("--rebase-merges")
-        cmd.append(ref)
+            args.append("--rebase-merges")
+        args.append(ref)
         try:
-            self(*cmd, **kwargs)
+            self(*args, **kwargs)
         except self.m.step.StepFailure:  # pragma: no cover
             self("rebase", "--abort", **kwargs)
             raise
@@ -350,13 +424,7 @@ class GitApi(recipe_api.RecipeApi):
         step_test_data = kwargs.pop(
             "step_test_data", lambda: self.m.raw_io.test_api.stream_output("deadbeef")
         )
-        return self(
-            "rev-parse",
-            commit,
-            stdout=self.m.raw_io.output(),
-            step_test_data=step_test_data,
-            **kwargs
-        ).stdout.strip()
+        return self.rev_parse(commit, step_test_data=step_test_data)
 
     def describe(
         self,
@@ -417,8 +485,7 @@ class GitApi(recipe_api.RecipeApi):
                 "https://fuchsia.googlesource.com/fuchsia"
             ),
         )
-        return self(
-            "config",
+        return self.set_config(
             "remote.%s.url" % name,
             stdout=self.m.raw_io.output(),
             step_test_data=step_test_data,
@@ -430,11 +497,9 @@ class GitApi(recipe_api.RecipeApi):
         step_test_data = kwargs.pop(
             "step_test_data", lambda: self.m.raw_io.test_api.stream_output("1473312770")
         )
+        args = ["show", commit, "--format=%at", "--no-patch"]
         return self(
-            "show",
-            commit,
-            "--format=%at",
-            "--no-patch",
+            *args,
             step_test_data=step_test_data,
             stdout=self.m.raw_io.output(),
             **kwargs
@@ -564,7 +629,7 @@ class GitApi(recipe_api.RecipeApi):
         Returns:
           str: HEAD commit SHA1 if it exists, otherwise empty string.
         """
-        head_output = self(
+        step = self(
             "ls-remote",
             "--heads",
             url,
@@ -573,7 +638,8 @@ class GitApi(recipe_api.RecipeApi):
             step_test_data=lambda: self.m.raw_io.test_api.stream_output(
                 "h3ll0  {branch}".format(branch=branch)
             ),
-        ).stdout.strip()
+        )
+        head_output = step.stdout.strip()
         # Parse out the commit SHA1.
         return head_output.split()[0] if head_output else head_output
 
