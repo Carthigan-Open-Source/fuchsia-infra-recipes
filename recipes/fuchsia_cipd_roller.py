@@ -445,11 +445,11 @@ def RunSteps(
     owners,
     test_multipliers,
 ):
-    with api.context(infra_steps=True):
-        if owners:
-            owners_step = api.step("owners", None)
-            owners_step.presentation.step_summary_text = ", ".join(owners)
+    if owners:
+        owners_step = api.step("owners", None)
+        owners_step.presentation.step_summary_text = ", ".join(owners)
 
+    with api.step.nest("checkout"), api.context(infra_steps=True):
         api.jiri.init(use_lock_file=True)
         api.jiri.import_manifest(checkout_manifest, remote, project)
         api.jiri.update(run_hooks=False)
