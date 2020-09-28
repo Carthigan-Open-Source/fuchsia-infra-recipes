@@ -247,9 +247,6 @@ class FuchsiaTestResults(object):
             self._upload_outputs(gcs_bucket)
 
             if upload_to_catapult:
-                # Temporarily look in both output_dir and results_dir while we transition.
-                # TODO(fxbug.dev/52800): Don't use output_dir.
-                self._api.upload.test_outputs_to_catapult(self.output_dir)
                 self._api.upload.test_outputs_to_catapult(self.results_dir)
 
     def _upload_outputs(self, gcs_bucket):
