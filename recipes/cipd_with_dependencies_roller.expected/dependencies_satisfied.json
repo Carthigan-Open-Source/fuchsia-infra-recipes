@@ -385,6 +385,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "calculate Change-Id"
+  },
+  {
     "cmd": [
       "git",
       "diff",
@@ -392,8 +396,9 @@
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
-    "name": "git diff",
+    "name": "calculate Change-Id.git diff",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@diff (without hashes)@diff --git a/foo.txt b/foo.txt@@@",
       "@@@STEP_LOG_LINE@diff (without hashes)@--- a/foo.txt@@@",
       "@@@STEP_LOG_LINE@diff (without hashes)@+++ b/foo.txt@@@",
@@ -418,7 +423,10 @@
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
-    "name": "git hash-object"
+    "name": "calculate Change-Id.git hash-object",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [],

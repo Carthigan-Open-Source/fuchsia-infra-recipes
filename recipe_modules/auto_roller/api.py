@@ -204,111 +204,18 @@ class AutoRollerApi(recipe_api.RecipeApi):
     ):
         """Creates a Gerrit change containing modified files under repo_dir.
 
-        Returns the full (unique) Gerrit change ID for the newly created
-        change.
+        Returns:
+            A GerritChange corresponding to the created CL.
         """
-
         with self.m.context(cwd=repo_dir, infra_steps=True):
-            # Generate a change ID from this change based on the diff by first running
-            # `git diff` and extracting the output. Then, include information about the
-            # committer. Finally, execute `git hash-object` on that output.
-            #
-            # We generate our own change ID because it allows us to create the Gerrit
-            # change via `git push` as opposed to using the API to create a change and
-            # then pushing the actual git commit. Creating a change via the API can
-            # create a race condition, as Gerrit's backend propagates information
-            # asynchronously, and so `git push` may fail. This is generally handled
-            # with retries, and so for the gerrit recipe module this is OK since the
-            # underlying client can retry, but we cannot easily retry a git push.
-            #
-            # Note that the Gerrit allows one to generate their own
-            # change ID of any form, we simply choose to loosely follow Gerrit's
-            # default which is a hash of the commit information (such as the committer's
-            # personal information) and the diff itself.
-            #
-            # Gerrit-generated change IDs are 40-character hex digests prefixed with
-            # "I", so we do that here too.
-
             # Call `git add --all --intend-to-add` to move any new files in the
             # working tree into a 'tracked' state.  `git diff` does not compare
             # 'untracked' files as there is no base in the index.
             if commit_untracked:
                 self.m.git("add", "--all", "--intent-to-add")
 
-            mock_diff = textwrap.dedent(
-                """\
-                diff --git a/foo.txt b/foo.txt
-                index 63bcead3a0..b0dff288cd 100644
-                --- a/foo.txt
-                +++ b/foo.txt
-                @@ -16 +16 @@
-                -        foo = 5
-                +        foo = 6
-                diff --git a/bar.txt b/bar.txt
-                index 9410318a54..5a8c587f75 100644
-                --- a/bar.txt
-                +++ b/bar.txt
-                @@ -5 +5 @@
-                -        bar = 0
-                +        bar = 1
-                """
-            )
-
-            # Compute the git diff for the uncommitted changes in the tree.
-            diff_step = self.m.git(
-                "diff",
-                # Include no context around the changed lines to make it less
-                # likely that two identical patches will have different diff
-                # output depending on whether a recent change touching nearby
-                # lines is checked out locally.
-                "--unified=0",
-                stdout=self.m.raw_io.output(),
-                step_test_data=lambda: self.m.raw_io.test_api.stream_output(mock_diff),
-            )
-
-            # git diff output includes a header line for each modified file of
-            # the form: "index <oldhash>..<newhash> <mode>". These hashes might
-            # vary depending on how much history we have checked out locally,
-            # making it less likely that otherwise identical patches will have
-            # the same diff output. So strip out these "index" lines in the diff
-            # that we use to calculate a Change-Id.
-            diff_lines = [
-                l for l in diff_step.stdout.split("\n") if not l.startswith("index ")
-            ]
-            diff_step.presentation.logs["diff (without hashes)"] = diff_lines
-
-            # Use the hash of the diff and commit information as the change ID so
-            # that this CL will collide with any older identical CLs.
-            # Also include:
-            # - Whether we're running in dry-run mode, because commit messages
-            #   intentionally differ between dry-run and non-dry-run rolls.
-            # - Whether this is a led build. If it is a led build it probably
-            #   means a developer is trying to test changes to a recipe, so we
-            #   don't want CLs created by the led job to collide with CLs created
-            #   by a production roller build.
-            hash_inputs = [
-                "\n".join(diff_lines),
-                str(self.m.buildbucket.builder_name),
-                ("dry-run" if dry_run else ""),
-                # TODO(crbug.com/1129577): Use the name of the user who
-                # launched the led job instead of a boolean led/no-led so that
-                # multiple people can test the same recipe with led without
-                # stepping on each other's toes.
-                ("led" if self.m.led.launched_by_led else ""),
-            ]
-            hash_step = self.m.git(
-                "hash-object",
-                # Separate hash inputs with a special string just to be extra
-                # unambiguous about which part of the string corresponds to a
-                # separate parameter.
-                self.m.raw_io.input("####".join(hash_inputs)),
-                stdout=self.m.raw_io.output(),
-                step_test_data=(
-                    lambda: self.m.raw_io.test_api.stream_output("abc1" * 10)
-                ),
-            )
-
-            change_id = "I%s" % hash_step.stdout.strip()
+            with self.m.step.nest("calculate Change-Id"):
+                change_id = self._calculate_change_id(dry_run)
 
             # Check to see if there's an existing identical roll CL that the roller
             # abandoned (probably because it failed in CQ).
@@ -360,6 +267,95 @@ class AutoRollerApi(recipe_api.RecipeApi):
             )
             link_step.presentation.links[GERRIT_LINK_NAME] = change.url
             return change
+
+    def _calculate_change_id(self, dry_run):
+        """Compute a Gerrit change ID for the roll commit.
+
+        This function assumes that it's run in the directory corresponding to
+        the git repo that will contain the roll commit.
+
+        We generate our own change ID because:
+        - We need to know the change ID post-push in order to perform operations
+          on the change via the Gerrit API. Since we generate the change ID
+          ourselves, there's no need to scan Gerrit's `git push` output for the
+          change URL, or to query the Gerrit API for the commit hash (such
+          queries often fail due to Gerrit backend replication delays).
+        - Deterministically generating a change ID using the git diff lets us
+          detect when an identical roll has already been attempted, because
+          we'll calculate the same change ID as an existing CL.
+        """
+        mock_diff = textwrap.dedent(
+            """\
+            diff --git a/foo.txt b/foo.txt
+            index 63bcead3a0..b0dff288cd 100644
+            --- a/foo.txt
+            +++ b/foo.txt
+            @@ -16 +16 @@
+            -        foo = 5
+            +        foo = 6
+            diff --git a/bar.txt b/bar.txt
+            index 9410318a54..5a8c587f75 100644
+            --- a/bar.txt
+            +++ b/bar.txt
+            @@ -5 +5 @@
+            -        bar = 0
+            +        bar = 1
+            """
+        )
+
+        diff_step = self.m.git(
+            "diff",
+            # Include no context around the changed lines to make it less likely
+            # that two identical patches will have different diff output
+            # depending on whether a recent change touching nearby lines is
+            # checked out locally.
+            "--unified=0",
+            stdout=self.m.raw_io.output(),
+            step_test_data=lambda: self.m.raw_io.test_api.stream_output(mock_diff),
+        )
+
+        # git diff output includes a header line for each modified file of the
+        # form: "index <oldhash>..<newhash> <mode>". These hashes might vary
+        # depending on how much history we have checked out locally, making it
+        # less likely that otherwise identical patches will have the same diff
+        # output. So strip out these "index" lines in the diff that we use to
+        # calculate a Change-Id.
+        diff_lines = [
+            l for l in diff_step.stdout.split("\n") if not l.startswith("index ")
+        ]
+        diff_step.presentation.logs["diff (without hashes)"] = diff_lines
+
+        # Use the hash of the diff so that this CL will collide with any older
+        # identical CLs. Also include:
+        # - The builder name, to ensure that two builders don't try to operate
+        #   on the same roll CLs.
+        # - Whether we're running in dry-run mode, because commit messages
+        #   intentionally differ between dry-run and non-dry-run rolls.
+        # - Whether this is a led build. If it is a led build it probably means
+        #   a developer is trying to test changes to a recipe, so we don't want
+        #   CLs created by the led job to collide with CLs created by a
+        #   production roller build.
+        hash_inputs = [
+            "\n".join(diff_lines),
+            str(self.m.buildbucket.builder_name),
+            ("dry-run" if dry_run else ""),
+            # TODO(crbug.com/1129577): Use the name of the user who launched the
+            # led job instead of a boolean led/no-led so that multiple people
+            # can test the same recipe with led without stepping on each other's
+            # toes.
+            ("led" if self.m.led.launched_by_led else ""),
+        ]
+        hash_step = self.m.git(
+            "hash-object",
+            # Separate hash inputs with a special string just to be extra
+            # unambiguous about which part of the string corresponds to a
+            # separate parameter.
+            self.m.raw_io.input("####".join(hash_inputs)),
+            stdout=self.m.raw_io.output(),
+            step_test_data=(lambda: self.m.raw_io.test_api.stream_output("abc1" * 10)),
+        )
+
+        return "I%s" % hash_step.stdout.strip()
 
     def _commit_and_push(
         self, commit_message, change_id, labels, author_override, upstream_ref
