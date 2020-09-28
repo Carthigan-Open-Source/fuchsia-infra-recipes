@@ -44,6 +44,10 @@ DEFAULT_GRACE_PERIOD = datetime.timedelta(hours=2)
 # tree status page.
 TREE_STATUS_DATE_FORMAT = "%Y-%m-%d %H:%M:%S.%f"
 
+# If a builder's latest build has this property set to true, the builder will
+# not be considered when deciding whether to close the tree.
+IGNORE_BUILDER_PROPERTY = "_tree_closer_ignore"
+
 
 def RunSteps(api, props):
     grace_period = (
@@ -220,6 +224,13 @@ def _get_tree_closure_reason(api, console, rules, summary_regexp_ignore):
         # The buildbucket API is supposed to return builds newest-first, but
         # we'll sort again here just to be safe.
         builds.sort(key=lambda b: b.start_time.seconds, reverse=True)
+
+        # `properties` is a protobuf Struct, which doesn't support `get()`. So
+        # convert to a normal Python dict first.
+        props = dict(builds[0].input.properties.items())
+        ignore_builder = props.get(IGNORE_BUILDER_PROPERTY, False)
+        if ignore_builder is True:
+            continue
 
         builds = [
             b
@@ -491,7 +502,7 @@ def GenTests(api):
 
         return res
 
-    def _build(build_status, steps=None, summary_markdown=""):
+    def _build(build_status, steps=None, summary_markdown="", should_ignore=False):
         """Returns a Build proto for mocking buildbucket.search requests.
 
         Args:
@@ -509,6 +520,8 @@ def GenTests(api):
             step = b.steps.add()
             step.name = step_name
             step.status = common_pb2.Status.Value(status)
+        if should_ignore:
+            b.input.properties.update({IGNORE_BUILDER_PROPERTY: True})
         return b
 
     def success(**kwargs):
@@ -655,5 +668,14 @@ def GenTests(api):
     yield test(
         name="not_enough_history",
         builder_history={"core.arm64-asan": [failure()]},
+        should_close_tree=False,
+    )
+
+    # If a builder's latest build has the `IGNORE_BUILDER_PROPERTY` set, then
+    # the entire builder should be ignored.
+    yield test(
+        name="ignored_builder",
+        builder_history={"core.x64-asan": [failure(should_ignore=True), failure()]},
+        rules=[dict(concurrent_failures=1)],
         should_close_tree=False,
     )
