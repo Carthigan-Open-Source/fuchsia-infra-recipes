@@ -810,6 +810,22 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
         self._use_goma = build_spec.use_goma
 
+        test_durations_file = build_spec.test_durations_file
+        # We might not yet have any historical test duration data for the tests
+        # built under the current build config, in which case a test duration
+        # file specific to the current build config would not yet exist in the
+        # checkout. So fall back to using a "default" test durations file whose
+        # data is not specific to the current build config, but which is
+        # guaranteed to exist.
+        #
+        # But if `test_durations_file` is empty to begin with, that means that
+        # this build doesn't require test durations at all, so don't fall back
+        # to `default_test_durations_file`.
+        if test_durations_file and not self.m.path.exists(
+            checkout.root_dir.join(test_durations_file)
+        ):
+            test_durations_file = build_spec.default_test_durations_file
+
         return self.with_options(
             checkout=checkout,
             target=build_spec.target,
@@ -830,6 +846,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             gcs_bucket=gcs_bucket,
             pave=pave,
             skip_if_unaffected=build_spec.skip_if_unaffected,
+            test_durations_file=test_durations_file,
         )
 
     def with_options(
@@ -853,6 +870,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         gcs_bucket=None,
         pave=True,
         skip_if_unaffected=False,
+        test_durations_file="",
     ):
         """Builds Fuchsia from a Jiri checkout.
 
@@ -882,6 +900,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           pave (bool): Whether the resulting images will be paved (vs. netbooted).
           skip_if_unaffected (bool): Whether to skip building if the current
             gerrit change doesn't affect the build graph.
+          test_durations_file (str): Path in the checkout containing historical
+            test duration data for the current build config.
 
         Returns:
           A FuchsiaBuildResults, representing the recently completed build.
@@ -937,6 +957,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 gcs_bucket=gcs_bucket,
                 pave=pave,
                 skip_if_unaffected=skip_if_unaffected,
+                test_durations_file=test_durations_file,
             )
 
     def _run_ninja(
@@ -1049,6 +1070,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         export_compdb=False,
         export_project=False,
         fail_on_unused_args=True,
+        test_durations_file="",
     ):
         """Sets up and calls `gn gen`.
 
@@ -1070,6 +1092,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           export_compdb (bool): Whether to generate a compilation database.
           export_project (bool): Whether to generate project.json.
           fail_on_unused_args (bool): Treat unused build args warnings as errors.
+          test_durations_file (str): Path in the checkout containing historical
+            test duration data for the current build config.
 
         Returns:
           A _GNResults object.
@@ -1096,10 +1120,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         if build_config.endswith("-subbuild"):
             build_config = build_config[: -len("-subbuild")]
 
-        durations_file = "%s/%s.json" % (DURATION_FILES_DIR, build_config)
-        if not self.m.path.exists(checkout_root.join(durations_file)):
-            durations_file = "%s/default.json" % DURATION_FILES_DIR
-        args.append('test_durations_file="%s"' % durations_file)
+        if test_durations_file:
+            args.append('test_durations_file="%s"' % test_durations_file)
 
         if board:
             args.append('import("//%s") ' % board)
@@ -1473,6 +1495,7 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
         gcs_bucket,
         pave,
         skip_if_unaffected,
+        test_durations_file,
     ):
         gn_results = self.gen(
             checkout_root=checkout.root_dir,
@@ -1487,6 +1510,7 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
             board=board,
             product=product,
             record_tracelogs=collect_build_metrics,
+            test_durations_file=test_durations_file,
         )
 
         if (
