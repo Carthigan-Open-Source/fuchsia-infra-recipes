@@ -236,8 +236,8 @@ def gen_dartdoc(api, out_dir, docs_dir, cipd_dir, output_name, dry_run):
             source=reference_docs_dart_dir.join("__404error.md"),
         )
 
-        # Add all modified files to git cache
-        api.git("git add", "add", "-A")
+        # Add all modified files to git cache.
+        api.git.add(add_all=True)
         # Only commit and push if there's a diff, otherwise commit fails.
         if api.git("git diff", "diff", "--cached", "--exit-code", ok_ret="any").retcode:
             api.git.commit(DARTDOC_COMMIT_MESSAGE)
@@ -362,8 +362,8 @@ def gen_fidldoc(api, build_dir, output_name, dry_run):
             source=out_dir,
             dest=reference_docs_dir.join(output_name, "fidl"),
         )
-        # Add all modified files to git cache
-        api.git("git add", "add", "-A")
+        # Add all modified files to git cache.
+        api.git.add(add_all=True)
         # Only commit and push if there's a diff, otherwise commit fails.
         if api.git("git diff", "diff", "--cached", "--exit-code", ok_ret="any").retcode:
             api.git.commit(FIDLDOC_COMMIT_MESSAGE)

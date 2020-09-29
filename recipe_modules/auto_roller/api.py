@@ -208,11 +208,11 @@ class AutoRollerApi(recipe_api.RecipeApi):
             A GerritChange corresponding to the created CL.
         """
         with self.m.context(cwd=repo_dir, infra_steps=True):
-            # Call `git add --all --intend-to-add` to move any new files in the
-            # working tree into a 'tracked' state.  `git diff` does not compare
-            # 'untracked' files as there is no base in the index.
+            # Add any new files in the working tree into a 'tracked' state.
+            # `git diff` does not compare 'untracked' files as there is no base
+            # in the index.
             if commit_untracked:
-                self.m.git("git add", "add", "--all", "--intent-to-add")
+                self.m.git.add(add_all=True, intent_to_add=True)
 
             with self.m.step.nest("calculate Change-Id"):
                 change_id = self._calculate_change_id(dry_run)

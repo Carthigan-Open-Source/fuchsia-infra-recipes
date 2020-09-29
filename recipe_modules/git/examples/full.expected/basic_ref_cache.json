@@ -428,6 +428,17 @@
   {
     "cmd": [
       "git",
+      "add",
+      "--all",
+      "--intent-to-add",
+      "--force"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "git add (2)"
+  },
+  {
+    "cmd": [
+      "git",
       "commit",
       "-m",
       "example change 1"
@@ -461,10 +472,10 @@
     "cmd": [
       "git",
       "add",
-      "-A"
+      "--all"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git add (2)"
+    "name": "git add (3)"
   },
   {
     "cmd": [

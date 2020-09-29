@@ -104,11 +104,14 @@ def RunSteps(
         # Get remote tag commit if it exists.
         api.git.get_remote_tag(url=URL, tag="dummytag")
 
-        # Add a new file
+        # Add a new file.
         api.file.write_text(
             "drop file", root_dir.join("time.txt"), str(api.time.time())
         )
-        api.git("git add", "add", root_dir.join("time.txt"))
+        api.git.add(pathspec=root_dir.join("time.txt"))
+
+        # Add with options.
+        api.git.add(add_all=True, intent_to_add=True, force=True)
 
         # Commit the change
         api.git.commit("example change 1")

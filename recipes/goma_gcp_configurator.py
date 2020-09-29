@@ -545,7 +545,7 @@ def RunSteps(
     # Push changes to infra/config.
     with api.context(cwd=infra_config_dir):
         # Calculate the Change ID for Gerrit.
-        api.git("git add", "add", "--all", "--intent-to-add")
+        api.git.add(add_all=True, intent_to_add=True)
         diff_step = api.git(
             "git diff",
             "diff",

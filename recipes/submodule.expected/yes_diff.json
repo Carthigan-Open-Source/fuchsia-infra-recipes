@@ -473,7 +473,7 @@
     "cmd": [
       "git",
       "add",
-      "-f",
+      "--force",
       ".gitmodules"
     ],
     "cwd": "[START_DIR]/super",

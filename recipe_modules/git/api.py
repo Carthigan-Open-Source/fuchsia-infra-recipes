@@ -357,7 +357,7 @@ class GitApi(recipe_api.RecipeApi):
             cmd.append("-a")
         elif all_files:
             assert not files
-            self("git add", "add", "-A")
+            self.add(add_all=True)
         else:
             cmd.extend(files)
         if author_override:
@@ -366,6 +366,35 @@ class GitApi(recipe_api.RecipeApi):
                 "%s <%s>" % (author_override["name"], author_override["email"]),
             ]
         return self("git commit", *cmd, **kwargs)
+
+    def add(
+        self,
+        step_name="git add",
+        pathspec=None,
+        add_all=False,
+        intent_to_add=False,
+        force=False,
+        **kwargs
+    ):
+        """Add file contents to index.
+
+        Args:
+          step_name (str): Name of the step.
+          pathspec (str): Add pathspec to index.
+          add_all (bool): Make index match the working tree.
+          intent_to_add (bool): Move any new files into tracked state.
+          force (bool): Allow adding otherwise ignored files.
+        """
+        args = ["add"]
+        if add_all:
+            args.append("--all")
+        if intent_to_add:
+            args.append("--intent-to-add")
+        if force:
+            args.append("--force")
+        if pathspec:
+            args.append(pathspec)
+        return self(step_name, *args, **kwargs)
 
     def diff(self, ref_base="HEAD", ref=None, patch_file=None, **kwargs):
         """Runs git diff in the current working directory."""

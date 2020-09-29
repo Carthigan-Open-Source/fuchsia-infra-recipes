@@ -2947,7 +2947,7 @@
     "cmd": [
       "git",
       "add",
-      "-A"
+      "--all"
     ],
     "cwd": "[START_DIR]/reference-docs",
     "name": "dartdoc.git add",
@@ -3326,7 +3326,7 @@
     "cmd": [
       "git",
       "add",
-      "-A"
+      "--all"
     ],
     "cwd": "[START_DIR]/reference-docs",
     "name": "fidldoc.git add",
