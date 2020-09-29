@@ -90,7 +90,7 @@ def RunSteps(
         for entry in contents:
             rel_dest = entry["destination"]
             dest = staging_dir.join(rel_dest)
-            with api.step.nest(rel_dest):
+            with api.step.nest(rel_dest if rel_dest else "."):
                 api.file.ensure_directory("ensure %s" % rel_dest, dest)
                 for rel_src in entry["files"]:
                     src = checkout_root.join(rel_src)
