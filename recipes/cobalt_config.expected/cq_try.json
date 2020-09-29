@@ -175,7 +175,7 @@
       "-time",
       "-j=16",
       "-name",
-      "cobalt-registry",
+      "manifest",
       "-remote-branch",
       "master",
       "config.manifest",
@@ -220,26 +220,6 @@
       "refs/changes/00/100/7"
     ],
     "name": "checkout.jiri patch",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
-      "update",
-      "-vv",
-      "-time",
-      "-j=16",
-      "-autoupdate=false",
-      "-attempts=3",
-      "-gc=true",
-      "-rebase-tracked",
-      "-local-manifest=true",
-      "-run-hooks=false",
-      "-fetch-packages=false"
-    ],
-    "name": "checkout.jiri update (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

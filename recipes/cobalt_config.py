@@ -7,6 +7,7 @@ Uses Cobalt's cobaltb.py script to build the config_parser tool, then
 runs it on Cobalt's `config` repo.
 """
 
+from urlparse import urlparse
 from recipe_engine.recipe_api import Property
 
 DEPS = [
@@ -42,8 +43,7 @@ def RunSteps(api, remote, manifest, project):
             path=api.path["start_dir"],
             manifest=manifest,
             remote=remote,
-            project=project,
-            patch_project=project,
+            project=urlparse(remote).path.lstrip("/"),
             build_input=build_input,
         )
 

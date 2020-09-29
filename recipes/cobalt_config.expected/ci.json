@@ -85,14 +85,32 @@
       "-time",
       "-j=16",
       "-name",
-      "cobalt-registry",
+      "manifest",
       "-revision",
-      "2d72510e447ab60a9728aeea2362d8be2cbd7789",
+      "HEAD",
       "config.manifest",
       "https://fuchsia.googlesource.com/manifest"
     ],
     "infra_step": true,
     "name": "checkout.jiri import",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
+      "override",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-revision",
+      "2d72510e447ab60a9728aeea2362d8be2cbd7789",
+      "cobalt-registry",
+      "https://fuchsia.googlesource.com/cobalt-registry"
+    ],
+    "infra_step": true,
+    "name": "checkout.jiri override",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
