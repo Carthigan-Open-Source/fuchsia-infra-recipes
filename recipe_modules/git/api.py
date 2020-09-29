@@ -18,22 +18,25 @@ class GitApi(recipe_api.RecipeApi):
         super(GitApi, self).__init__(*args, **kwargs)
         self._cache_path = git_properties.get("cache_path", "git")
 
-    def __call__(self, *args, **kwargs):
-        """Return a git command step."""
-        name = kwargs.pop("name", "git " + args[0])
+    def __call__(self, step_name, *args, **kwargs):
+        """Return a git command step.
+
+        Args:
+          step_name (str): Name of the step.
+        """
         cmd = ["git"]
         for k, v in sorted(kwargs.pop("config", {}).iteritems()):
             cmd.extend(["-c", "%s=%s" % (k, v)])
         cmd += list(args)
-        return self.m.step(name, cmd, **kwargs)
+        return self.m.step(step_name, cmd, **kwargs)
 
     def apply(self, patch, **kwargs):
         """Apply the specified git patch file.
 
         Args:
-          patch (str): Path to git patch file.
+          patch (str): Path to git patch file. TODO(atyfto): Improve step name.
         """
-        return self("apply", patch, **kwargs)
+        return self("git apply", "apply", patch, **kwargs)
 
     def init(self, bare=False, **kwargs):
         """Create an empty git repository or re-initialize an existing one.
@@ -44,29 +47,40 @@ class GitApi(recipe_api.RecipeApi):
         args = ["init"]
         if bare:
             args.append("--bare")
-        return self(*args, **kwargs)
+        return self("git init", *args, **kwargs)
 
-    def set_config(self, key, value=None, **kwargs):
+    def set_config(self, key, value=None, step_name="git config", **kwargs):
         """Set a config.
 
         Args:
-          key (str): Name of the config.
-          value (str or None): Optional value of the config to set.
+          step_name (str): Name of the step. TODO(atyfto): Improve default
+            step name.
+          key (str): Config name.
+          value (str or None): Optional config value.
         """
         args = [key]
         if value:
             args.append(value)
-        return self("config", *args, **kwargs)
+        return self(step_name, "config", *args, **kwargs)
 
-    def config_remove_section(self, section, **kwargs):
+    def config_remove_section(self, section, step_name="git config", **kwargs):
         """Remove section from config.
 
         Args:
+          step_name (str): Name of the step. TODO(atyfto): Improve default
+            step name.
           section (str): Section to remove.
         """
-        return self("config", "--remove-section", section, **kwargs)
+        return self(step_name, "config", "--remove-section", section, **kwargs)
 
-    def config_replace_all(self, name, value, value_regex=None, **kwargs):
+    def config_replace_all(
+        self,
+        name,
+        value,
+        value_regex=None,
+        step_name="git config replace all",
+        **kwargs
+    ):
         """Replace all matching config lines.
 
         Args:
@@ -77,7 +91,7 @@ class GitApi(recipe_api.RecipeApi):
         args = ["config", "--replace-all", name, value]
         if value_regex:
             args.append(value_regex)
-        return self(*args, **kwargs)
+        return self(step_name, *args, **kwargs)
 
     def fetch(
         self,
@@ -111,7 +125,7 @@ class GitApi(recipe_api.RecipeApi):
             args.append("--recurse-submodules")
         if depth:
             args.extend(["--depth", depth])
-        return self(*args, **kwargs)
+        return self("git fetch", *args, **kwargs)
 
     def remote_add(self, remote, url, **kwargs):
         """Add a remote.
@@ -120,7 +134,7 @@ class GitApi(recipe_api.RecipeApi):
           remote (str): Remote to add.
           url (str): URL of the remote.
         """
-        return self("remote", "add", remote, url, **kwargs)
+        return self("git remote", "remote", "add", remote, url, **kwargs)
 
     def rev_parse(self, ref, **kwargs):
         """Parse a rev into a revision.
@@ -129,7 +143,7 @@ class GitApi(recipe_api.RecipeApi):
           ref (str): Git ref to parse into revision.
         """
         return self(
-            "rev-parse", ref, stdout=self.m.raw_io.output(), **kwargs
+            "git rev-parse", "rev-parse", ref, stdout=self.m.raw_io.output(), **kwargs
         ).stdout.strip()
 
     def checkout(
@@ -194,13 +208,15 @@ class GitApi(recipe_api.RecipeApi):
                         self.set_config(
                             "remote.%s.url" % remote or origin,
                             url,
-                            name="remote set-url",
+                            step_name="remote set-url",
                             **kwargs
                         )
                         self.config_replace_all(
                             "remote.origin.fetch",
                             "+refs/heads/*:refs/heads/*",
                             value_regex=r"\+refs/heads/\*:.*",
+                            # TODO(atyfto): Make step name more descriptive.
+                            step_name="git config",
                             **kwargs
                         )
                         self.fetch(
@@ -238,24 +254,32 @@ class GitApi(recipe_api.RecipeApi):
                 **kwargs
             )
             if checkout_file:
-                self("checkout", "-f", checkout_ref, "--", checkout_file, **kwargs)
+                self(
+                    "git checkout",
+                    "checkout",
+                    "-f",
+                    checkout_ref,
+                    "--",
+                    checkout_file,
+                    **kwargs
+                )
             else:
-                self("checkout", "-f", checkout_ref, **kwargs)
+                self("git checkout", "checkout", "-f", checkout_ref, **kwargs)
             step_test_data = kwargs.pop(
                 "step_test_data",
                 lambda: self.m.raw_io.test_api.stream_output("deadbeef"),
             )
             sha = self.rev_parse("HEAD", step_test_data=step_test_data)
-            self("clean", "-f", "-d", "-x", **kwargs)
+            self("git clean", "clean", "-f", "-d", "-x", **kwargs)
             if submodules:
                 with self.m.step.nest("submodule"):
-                    self("submodule", "sync", name="git submodule sync", **kwargs)
+                    self("git submodule sync", "submodule", "sync", **kwargs)
                     submodule_update_cmd = ["submodule", "update", "--init"]
                     if recursive:
                         submodule_update_cmd.append("--recursive")
                     if submodule_force:
                         submodule_update_cmd.append("--force")
-                    self(*submodule_update_cmd, name="git submodule update", **kwargs)
+                    self("git submodule update", *submodule_update_cmd, **kwargs)
             return sha
 
     def checkout_commit(self, commit, path, **kwargs):
@@ -333,7 +357,7 @@ class GitApi(recipe_api.RecipeApi):
             cmd.append("-a")
         elif all_files:
             assert not files
-            self("add", "-A")
+            self("git add", "add", "-A")
         else:
             cmd.extend(files)
         if author_override:
@@ -341,7 +365,7 @@ class GitApi(recipe_api.RecipeApi):
                 "--author",
                 "%s <%s>" % (author_override["name"], author_override["email"]),
             ]
-        return self(*cmd, **kwargs)
+        return self("git commit", *cmd, **kwargs)
 
     def diff(self, ref_base="HEAD", ref=None, patch_file=None, **kwargs):
         """Runs git diff in the current working directory."""
@@ -369,6 +393,7 @@ class GitApi(recipe_api.RecipeApi):
         if ref:
             args.append(ref)
         return self(
+            "git diff",
             *args,
             step_test_data=step_test_data,
             stdout=self.m.raw_io.output(leak_to=patch_file),
@@ -401,7 +426,7 @@ class GitApi(recipe_api.RecipeApi):
             args.append(refs)
         else:
             args.extend(refs)
-        return self(*args, **kwargs)
+        return self("git push", *args, **kwargs)
 
     def rebase(self, ref, rebase_merges=False, **kwargs):
         """Run rebase with the given arguments.
@@ -414,9 +439,9 @@ class GitApi(recipe_api.RecipeApi):
             args.append("--rebase-merges")
         args.append(ref)
         try:
-            self(*args, **kwargs)
+            self("git rebase", *args, **kwargs)
         except self.m.step.StepFailure:  # pragma: no cover
-            self("rebase", "--abort", **kwargs)
+            self("git rebase abort", "rebase", "--abort", **kwargs)
             raise
 
     def get_hash(self, commit="HEAD", **kwargs):
@@ -465,7 +490,11 @@ class GitApi(recipe_api.RecipeApi):
             cmd.append("--exact-match")
         cmd.append(commit)
         output = self(
-            *cmd, stdout=self.m.raw_io.output(), step_test_data=test_data, **kwargs
+            "git describe",
+            *cmd,
+            stdout=self.m.raw_io.output(),
+            step_test_data=test_data,
+            **kwargs
         ).stdout.strip()
         tags = output.split("\n")
         if expected_num is not None and len(tags) != expected_num:
@@ -492,25 +521,36 @@ class GitApi(recipe_api.RecipeApi):
             **kwargs
         ).stdout.strip()
 
-    def get_timestamp(self, commit="HEAD", **kwargs):
-        """Find and return the timestamp of the given commit."""
+    def get_timestamp(self, commit="HEAD", step_name="git show", **kwargs):
+        """Find and return the timestamp of the given commit.
+
+        Args:
+          step_name (str): Name of the step. TODO(atyfto): Improve default step
+            name.
+          commit (str): Ref to get timestamp for.
+        """
         step_test_data = kwargs.pop(
             "step_test_data", lambda: self.m.raw_io.test_api.stream_output("1473312770")
         )
         args = ["show", commit, "--format=%at", "--no-patch"]
         return self(
+            step_name,
             *args,
             step_test_data=step_test_data,
             stdout=self.m.raw_io.output(),
             **kwargs
         ).stdout.strip()
 
-    def get_commit_message(self, commit="HEAD", oneline=False, **kwargs):
+    def get_commit_message(
+        self, step_name="git show", commit="HEAD", oneline=False, **kwargs
+    ):
         """Returns the message of the given commit.
 
         Args:
-          commit (str): git ref to get message for.
-          oneline (bool): shorten message to oneline.
+          step_name (str): Name of the step. TODO(atyfto): Improve default step
+            name.
+          commit (str): Git ref to get message for.
+          oneline (bool): Whether to shorten message to one line.
         """
         step_test_data = kwargs.pop(
             "step_test_data",
@@ -525,6 +565,7 @@ class GitApi(recipe_api.RecipeApi):
         if oneline is True:
             args.append("--oneline")
         step = self(
+            step_name,
             *args,
             step_test_data=step_test_data,
             stdout=self.m.raw_io.output(),
@@ -556,6 +597,7 @@ class GitApi(recipe_api.RecipeApi):
         ]
 
         step = self(
+            "git diff-tree",
             *args,
             step_test_data=step_test_data,
             stdout=self.m.raw_io.output(),
@@ -605,10 +647,18 @@ class GitApi(recipe_api.RecipeApi):
 
                 remote_branch = "origin/{branch}".format(branch=branch)
                 # Create temporary branch off target branch.
-                self("checkout", "-b", tmp_branch, remote_branch)
+                self("git checkout", "checkout", "-b", tmp_branch, remote_branch)
                 # Reset temporary branch to snap ref, preserving history.
-                self("reset", "--hard", snap_ref)
-                self("merge", "--strategy", "ours", remote_branch, "--message", message)
+                self("git reset", "reset", "--hard", snap_ref)
+                self(
+                    "git merge",
+                    "merge",
+                    "--strategy",
+                    "ours",
+                    remote_branch,
+                    "--message",
+                    message,
+                )
                 if push:
                     # Push snapped temporary branch to target branch.
                     self.push(
@@ -630,6 +680,7 @@ class GitApi(recipe_api.RecipeApi):
           str: HEAD commit SHA1 if it exists, otherwise empty string.
         """
         step = self(
+            "git ls-remote",
             "ls-remote",
             "--heads",
             url,
@@ -656,6 +707,8 @@ class GitApi(recipe_api.RecipeApi):
           str: tag's commit SHA1 if it exists, otherwise empty string.
         """
         tag_output = self(
+            # TODO(atyfto): Improve step name.
+            "git ls-remote",
             "ls-remote",
             "--tags",
             url,

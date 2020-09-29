@@ -94,13 +94,13 @@ def RunSteps(api, manifest, remote, cipd_packages):
         # --diff-filter=d excludes deleted files, because we don't want to
         # check those.
         paths = api.git(
+            "get changed files",
             "diff-tree",
             "--no-commit-id",
             "--name-only",
             "--diff-filter=d",
             "-r",
             "HEAD",
-            name="get changed files",
             stdout=api.raw_io.output(),
         ).stdout.splitlines()
 
@@ -111,11 +111,11 @@ def RunSteps(api, manifest, remote, cipd_packages):
         for path in paths:
             # TODO(haowei): fxb/44823 Call git-check-attr on all files at once to speed it up
             attr_result = api.git(
+                "check attr of %s" % path,
                 "check-attr",
                 "tricium",
                 "--",
                 path,
-                name="check attr of %s" % path,
                 stdout=api.raw_io.output(),
             ).stdout.strip()
             if attr_result.endswith(": unset"):

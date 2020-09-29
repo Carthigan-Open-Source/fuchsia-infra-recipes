@@ -181,9 +181,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
             args.append("--others")
         with self.m.context(cwd=repo_dir):
             step_result = self.m.git(
+                "check for no-op commit",
                 "ls-files",
                 *args,
-                name="check for no-op commit",
                 stdout=self.m.raw_io.output(),
                 step_test_data=lambda: self.m.raw_io.test_api.stream_output("hello")
             )
@@ -212,7 +212,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
             # working tree into a 'tracked' state.  `git diff` does not compare
             # 'untracked' files as there is no base in the index.
             if commit_untracked:
-                self.m.git("add", "--all", "--intent-to-add")
+                self.m.git("git add", "add", "--all", "--intent-to-add")
 
             with self.m.step.nest("calculate Change-Id"):
                 change_id = self._calculate_change_id(dry_run)
@@ -304,6 +304,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         )
 
         diff_step = self.m.git(
+            "git diff",
             "diff",
             # Include no context around the changed lines to make it less likely
             # that two identical patches will have different diff output
@@ -346,6 +347,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
             ("led" if self.m.led.launched_by_led else ""),
         ]
         hash_step = self.m.git(
+            "git hash-object",
             "hash-object",
             # Separate hash inputs with a special string just to be extra
             # unambiguous about which part of the string corresponds to a

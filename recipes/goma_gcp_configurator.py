@@ -545,13 +545,15 @@ def RunSteps(
     # Push changes to infra/config.
     with api.context(cwd=infra_config_dir):
         # Calculate the Change ID for Gerrit.
-        api.git("add", "--all", "--intent-to-add")
+        api.git("git add", "add", "--all", "--intent-to-add")
         diff_step = api.git(
+            "git diff",
             "diff",
             stdout=api.raw_io.output(),
             step_test_data=lambda: api.raw_io.test_api.stream_output("a diff"),
         )
         hash_step = api.git(
+            "git hash-object",
             "hash-object",
             api.raw_io.input(diff_step.stdout),
             stdout=api.raw_io.output(),

@@ -67,6 +67,7 @@ def RunSteps(api, remote, manifest):
             # --diff-filter=d to exclude deleted files, because we don't want to
             # check those.
             step_result = api.git(
+                "get changed files",
                 "diff-tree",
                 "--no-commit-id",
                 "--name-only",
@@ -74,7 +75,6 @@ def RunSteps(api, remote, manifest):
                 "-r",
                 "-z",
                 "HEAD",
-                name="get changed files",
                 step_test_data=lambda: api.raw_io.test_api.stream_output(
                     "BUILD.gn\0foo.cc\0"
                 ),
@@ -82,11 +82,11 @@ def RunSteps(api, remote, manifest):
             )
         else:
             step_result = api.git(
+                "get gn files",
                 "ls-files",
                 "-z",
                 "--",
                 "*.gn*",
-                name="get gn files",
                 stdout=api.raw_io.output(),
                 step_test_data=lambda: api.raw_io.test_api.stream_output(
                     "BUILD.gn\0foo.cc\0"

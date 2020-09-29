@@ -43,7 +43,7 @@ def RunSteps(api, manifest, remote, super_manifest_project):
     )
 
     with api.context(cwd=api.path["start_dir"]):
-        api.git("checkout", "-b", LOCAL_BRANCH_NAME)
+        api.git("git checkout", "checkout", "-b", LOCAL_BRANCH_NAME)
 
     super_manifest_project_path = api.path["start_dir"].join("super")
     api.file.ensure_directory("make dirs", super_manifest_project_path)
@@ -56,10 +56,14 @@ def RunSteps(api, manifest, remote, super_manifest_project):
     with api.context(cwd=super_manifest_project_path):
         # See https://fuchsia.googlesource.com/jiri/+/master/cmd/jiri/generate-gitmodules.go
         # for details.
-        api.git("remote", "add", "fuchsia", api.path["start_dir"])
-        api.git("fetch", "fuchsia")
+        api.git("git remote", "remote", "add", "fuchsia", api.path["start_dir"])
+        api.git("git fetch", "fetch", "fuchsia")
         api.git(
-            "merge", "-m", "merge upstream changes", "fuchsia/%s" % LOCAL_BRANCH_NAME
+            "git merge",
+            "merge",
+            "-m",
+            "merge upstream changes",
+            "fuchsia/%s" % LOCAL_BRANCH_NAME,
         )
         api.jiri(
             "generate-gitmodules",
@@ -70,11 +74,11 @@ def RunSteps(api, manifest, remote, super_manifest_project):
         api.step("run %s" % GENERATE_SCRIPT, [generate_script_path])
         api.file.remove("remove %s" % GENERATE_SCRIPT, generate_script_path)
         # Add & Push updated submodules.
-        api.git("add", "-f", ".gitmodules")
+        api.git("git add", "add", "-f", ".gitmodules")
         # Only commit and push if we have a diff, otherwise commit fails.
-        if api.git("diff", "--cached", "--exit-code", ok_ret="any").retcode:
+        if api.git("git diff", "diff", "--cached", "--exit-code", ok_ret="any").retcode:
             api.git.commit(message="Update submodules based on jiri manifest")
-            api.git("push", "origin", "HEAD:master")
+            api.git("git push", "push", "origin", "HEAD:master")
 
 
 def GenTests(api):

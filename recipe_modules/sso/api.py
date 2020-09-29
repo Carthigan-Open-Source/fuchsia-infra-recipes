@@ -62,12 +62,12 @@ class SSOApi(recipe_api.RecipeApi):
             path = "/a" + path
         https = host + path
         self.m.git(
+            "git insteadof {}".format(sso),
             "config",
             "--global",
             "--add",
             "url.{}.insteadof".format(https),
             sso,
-            name="git insteadof {}".format(sso),
         )
         self._configured.add(sso)
 

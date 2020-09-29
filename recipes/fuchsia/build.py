@@ -184,11 +184,11 @@ def RunSteps(
             # TODO(mseaborn): This does not handle cases where the CL changed
             # Jiri manifest files or contained a patches.json file.
             api.git(
+                'git checkout of "without CL" revision',
                 "-C",
                 repo_path,
                 "checkout",
                 "HEAD^",
-                name='git checkout of "without CL" revision',
             )
             run_build_steps(
                 api,
@@ -442,7 +442,7 @@ def read_multipliers(api, bb_input, checkout):
             break
 
     with api.context(cwd=project_dir):
-        commit_msg = api.git.get_commit_message(name="get commit msg")
+        commit_msg = api.git.get_commit_message(step_name="get commit msg")
     return api.testsharder.extract_multipliers(commit_msg)
 
 

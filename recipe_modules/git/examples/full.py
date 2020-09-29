@@ -83,7 +83,7 @@ def RunSteps(
         api.git.get_changed_files(test_data=["foo.bar", "bar.foo"])
 
         # You can invoke arbitrary command on api.git.
-        api.git("status", config={"foo": "bar"})
+        api.git("git status", "status", config={"foo": "bar"})
 
         # You can use api.git.rebase to rebase the current branch onto another one
         api.git.rebase("origin/master")
@@ -108,7 +108,7 @@ def RunSteps(
         api.file.write_text(
             "drop file", root_dir.join("time.txt"), str(api.time.time())
         )
-        api.git("add", root_dir.join("time.txt"))
+        api.git("git add", "add", root_dir.join("time.txt"))
 
         # Commit the change
         api.git.commit("example change 1")

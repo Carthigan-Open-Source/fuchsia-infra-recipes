@@ -237,9 +237,9 @@ def gen_dartdoc(api, out_dir, docs_dir, cipd_dir, output_name, dry_run):
         )
 
         # Add all modified files to git cache
-        api.git("add", "-A")
+        api.git("git add", "add", "-A")
         # Only commit and push if there's a diff, otherwise commit fails.
-        if api.git("diff", "--cached", "--exit-code", ok_ret="any").retcode:
+        if api.git("git diff", "diff", "--cached", "--exit-code", ok_ret="any").retcode:
             api.git.commit(DARTDOC_COMMIT_MESSAGE)
             if not dry_run:
                 api.git.push(refs=["HEAD:master"])
@@ -363,9 +363,9 @@ def gen_fidldoc(api, build_dir, output_name, dry_run):
             dest=reference_docs_dir.join(output_name, "fidl"),
         )
         # Add all modified files to git cache
-        api.git("add", "-A")
+        api.git("git add", "add", "-A")
         # Only commit and push if there's a diff, otherwise commit fails.
-        if api.git("diff", "--cached", "--exit-code", ok_ret="any").retcode:
+        if api.git("git diff", "diff", "--cached", "--exit-code", ok_ret="any").retcode:
             api.git.commit(FIDLDOC_COMMIT_MESSAGE)
             if not dry_run:
                 api.git.push(refs=["HEAD:master"])

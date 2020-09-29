@@ -57,7 +57,8 @@ def GenTests(api):
         api.status_check.test("basic")
         + api.buildbucket.try_build()
         + api.step_data(
-            "git show", api.raw_io.stream_output("Foo\n\n%s=fxbug.dev/123" % LSC_FOOTER)
+            "git show",
+            api.raw_io.stream_output("Foo\n\n%s=fxbug.dev/123" % LSC_FOOTER),
         )
     )
 

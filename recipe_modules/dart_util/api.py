@@ -48,8 +48,8 @@ class DartApi(recipe_api.RecipeApi):
             # Make sure third_party/dart-pkg is at origin/master before running the
             # update script to catch any manual commits that extend past the revision at
             # integration's HEAD.
-            self.m.git("fetch", "origin")
-            self.m.git("checkout", "origin/master")
+            self.m.git("git fetch", "fetch", "origin")
+            self.m.git("git checkout", "checkout", "origin/master")
             current_hash = self.m.git.get_hash()
             self.run_update_3p_packages(checkout_root)
             self.m.auto_roller.attempt_roll(

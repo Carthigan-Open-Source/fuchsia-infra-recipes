@@ -74,12 +74,12 @@ class _CheckoutResults(object):
             )
             presentation.properties[REVISION_COUNT_PROPERTY] = int(
                 self._api.git(
+                    "set %s property" % REVISION_COUNT_PROPERTY,
                     "-C",
                     self._root_dir.join("integration"),
                     "rev-list",
                     "--count",
                     "HEAD",
-                    name="set %s property" % REVISION_COUNT_PROPERTY,
                     step_test_data=lambda: self._api.raw_io.test_api.stream_output("1"),
                     stdout=self._api.raw_io.output(),
                 ).stdout.strip()
@@ -387,7 +387,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                 project_dir = self.m.jiri.project(
                     [patch_project or gerrit_change.project]
                 ).json.output[0]["path"]
-                self.m.git("-C", project_dir, "log", "-n", "10", name="git log")
+                self.m.git("git log", "-C", project_dir, "log", "-n", "10")
 
             if run_hooks:
                 self.m.jiri.run_hooks(local_manifest=True)

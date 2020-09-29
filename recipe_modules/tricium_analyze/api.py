@@ -111,12 +111,12 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         # CHANGE_DETAILS
         #
         diff_tree = self.m.git(
+            "get changed files",
             "diff-tree",
             "--no-commit-id",
             "--diff-filter=d",
             "-U0",
             "HEAD",
-            name="get changed files",
             stdout=self.m.raw_io.output(),
         ).stdout
         ranges_tree = self._get_ranges_from_diff(diff_tree, False, True)
@@ -135,12 +135,12 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         # CHANGE_DETAILS
         #
         diff_index = self.m.git(
+            "get formatted files",
             "diff-index",
             "--no-commit-id",
             "--diff-filter=d",
             "-U0",
             "HEAD",
-            name="get formatted files",
             stdout=self.m.raw_io.output(),
         ).stdout
         # range_tree contains ranges of changed lines in current cl compared to its parent commit
@@ -167,7 +167,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                     "%s%s" % (FORMATTING_MESSAGE, cmd_format % filename),
                     filename,
                 )
-        self.m.git("reset", "--hard", "HEAD", name="reset")
+        self.m.git("reset", "reset", "--hard", "HEAD")
 
     def _Black(self, filename):
         with self._diff_format("Black", filename, cmd_format="black %s"):
@@ -256,11 +256,11 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         with self._diff_format("ClangFormat", filename):
             with self.m.step.nest("clang-format"):
                 paths = self.m.git(
+                    "get changed files",
                     "diff",
                     "-U0",
                     "--no-color",
                     "HEAD^",
-                    name="get changed files",
                     stdout=self.m.raw_io.output(),
                 )
 
@@ -407,11 +407,11 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
 
             with self.m.context(cwd=self.checkout.root_dir):
                 diff = self.m.git(
+                    "get changed files",
                     "diff",
                     "-U0",
                     "--no-color",
                     "HEAD^",
-                    name="get changed files",
                     stdout=self.m.raw_io.output(),
                 )
                 clang_tidy_args = [

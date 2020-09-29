@@ -125,11 +125,11 @@ def RunSteps(api, repository, revision, dry_run):
             )
 
             with api.context(cwd=goma_src_path):
-                api.git("checkout", revision, name="pin revision")
+                api.git("pin revision", "checkout", revision)
                 revision = api.git.get_hash()
                 api.step(
                     "gclient sync",
-                    ["gclient", "sync", "-v", "--output-json", api.json.output(),],
+                    ["gclient", "sync", "-v", "--output-json", api.json.output()],
                 )
 
     with api.macos_sdk():
