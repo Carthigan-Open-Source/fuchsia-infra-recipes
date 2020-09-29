@@ -7,7 +7,7 @@ from PB.recipe_modules.recipe_engine.led.properties import InputProperties
 from RECIPE_MODULES.recipe_engine.led import api
 
 # Pinned version of led.
-LED_VERSION = "git_revision:3faa8f7f5fccac626b79ce2fe5a43993f80d8af2"
+LED_VERSION = "git_revision:d8b7d81ba05a6575328580f4ae39e361c57e96dc"
 
 
 class LedApi(api.LedApi):
