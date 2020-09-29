@@ -161,6 +161,9 @@ message Fuchsia {
     // If `test_durations_file` doesn't exist within the checkout, pass this
     // file to testsharder instead (we'll assume it always exists).
     string default_test_durations_file = 27;
+
+    // The GCS bucket to upload build stats to.
+    string stats_gcs_bucket = 28;
   }
 
   // Describes how to test Fuchsia.

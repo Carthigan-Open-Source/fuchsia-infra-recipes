@@ -297,6 +297,10 @@ class _FuchsiaBuildResults(object):
             )
         self._api.build._upload_package_snapshot(self, gcs_bucket, namespace)
 
+    def upload_stats(self, gcs_bucket, namespace):
+        """Runs the buildstats tool and uploads results to GCS."""
+        self._api.build._upload_buildstats_output(self, gcs_bucket, namespace)
+
 
 class _GNResults(object):
     """_GNResults is represents the result of a `gn gen` invocation in the fuchsia build.
@@ -1441,15 +1445,14 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
                     )
                     built_zircon_targets = zircon_targets
 
-                    if gcs_bucket:
-                        self._gen_build_perf_data(
-                            "zircon",
-                            gn_results.zircon_build_dir,
-                            zircon_targets,
-                            jobs,
-                            self.m.buildbucket.build.id,
-                            gcs_bucket,
-                        )
+                    self._gen_build_perf_data(
+                        "zircon",
+                        gn_results.zircon_build_dir,
+                        zircon_targets,
+                        jobs,
+                        self.m.buildbucket.build.id,
+                        gcs_bucket,
+                    )
 
                 if build_fuchsia:
                     self._run_ninja(
@@ -1462,15 +1465,14 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
                     )
                     built_fuchsia_targets = targets
 
-                    if gcs_bucket:
-                        self._gen_build_perf_data(
-                            "fuchsia",
-                            gn_results.fuchsia_build_dir,
-                            targets,
-                            jobs,
-                            self.m.buildbucket.build.id,
-                            gcs_bucket,
-                        )
+                    self._gen_build_perf_data(
+                        "fuchsia",
+                        gn_results.fuchsia_build_dir,
+                        targets,
+                        jobs,
+                        self.m.buildbucket.build.id,
+                        gcs_bucket,
+                    )
 
         return built_zircon_targets, built_fuchsia_targets
 
@@ -1591,7 +1593,7 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
         )
 
     def _upload_build_results(
-        self, build_results, gcs_bucket, is_release_version, build_id
+        self, build_results, gcs_bucket, is_release_version, namespace
     ):
         assert gcs_bucket
         # Upload archives.
@@ -1617,7 +1619,7 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
                         source=RELEASE_PUBKEY_PATH,
                         bucket=gcs_bucket,
                         subpath=RELEASE_PUBKEY_FILENAME,
-                        namespace=build_id,
+                        namespace=namespace,
                     )
 
             # Upload the archive
@@ -1625,15 +1627,14 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
                 source=path,
                 bucket=gcs_bucket,
                 subpath=self.m.path.basename(path),
-                namespace=build_id,
+                namespace=namespace,
                 metadata=metadata,
             )
 
         # Upload build metrics.
-        self._upload_tracing_data(build_results, gcs_bucket, build_id)
+        self._upload_tracing_data(build_results, gcs_bucket, namespace)
         self._upload_fileystem_sizes(build_results)
-        self._upload_blobstats_output(build_results, gcs_bucket, build_id)
-        self._upload_buildstats_output(build_results, gcs_bucket, build_id)
+        self._upload_blobstats_output(build_results, gcs_bucket, namespace)
 
     def _try_sign_archive(self, archive_path):
         args = [

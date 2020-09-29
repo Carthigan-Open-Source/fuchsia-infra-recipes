@@ -17,6 +17,7 @@
       "@@@STEP_LOG_LINE@textproto@  target: \"x64\"@@@",
       "@@@STEP_LOG_LINE@textproto@  upload_results: true@@@",
       "@@@STEP_LOG_LINE@textproto@  use_goma: true@@@",
+      "@@@STEP_LOG_LINE@textproto@  stats_gcs_bucket: \"fuchsia-infra\"@@@",
       "@@@STEP_LOG_LINE@textproto@}@@@",
       "@@@STEP_LOG_LINE@textproto@test {@@@",
       "@@@STEP_LOG_LINE@textproto@  device_type: \"QEMU\"@@@",
@@ -2784,84 +2785,6 @@
   },
   {
     "cmd": [
-      "[START_DIR]/fuchsia/out/not-default/linux_x64/buildstats",
-      "--ninjalog",
-      "[START_DIR]/fuchsia/out/default.zircon/.ninja_log",
-      "--compdb",
-      "[START_DIR]/fuchsia/out/default.zircon/compile_commands.json",
-      "--graph",
-      "[START_DIR]/fuchsia/out/default.zircon/graph.dot",
-      "--output",
-      "[CLEANUP]/zircon-buildstats.json"
-    ],
-    "cwd": "[START_DIR]/fuchsia/out/default.zircon",
-    "name": "upload build results.zircon buildstats",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "-n",
-      "[CLEANUP]/zircon-buildstats.json",
-      "gs://fuchsia-infra/builds/not-a-number/zircon-buildstats.json"
-    ],
-    "infra_step": true,
-    "name": "upload build results.upload zircon-buildstats.json to fuchsia-infra",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@zircon-buildstats.json@https://storage.cloud.google.com/fuchsia-infra/builds/not-a-number/zircon-buildstats.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/fuchsia/out/not-default/linux_x64/buildstats",
-      "--ninjalog",
-      "[START_DIR]/fuchsia/out/not-default/.ninja_log",
-      "--compdb",
-      "[START_DIR]/fuchsia/out/not-default/compile_commands.json",
-      "--graph",
-      "[START_DIR]/fuchsia/out/not-default/graph.dot",
-      "--output",
-      "[CLEANUP]/fuchsia-buildstats.json"
-    ],
-    "cwd": "[START_DIR]/fuchsia/out/not-default",
-    "name": "upload build results.fuchsia buildstats",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "-n",
-      "[CLEANUP]/fuchsia-buildstats.json",
-      "gs://fuchsia-infra/builds/not-a-number/fuchsia-buildstats.json"
-    ],
-    "infra_step": true,
-    "name": "upload build results.upload fuchsia-buildstats.json to fuchsia-infra",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@fuchsia-buildstats.json@https://storage.cloud.google.com/fuchsia-infra/builds/not-a-number/fuchsia-buildstats.json@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[START_DIR]/fuchsia/out/not-default/linux_x64/testsharder",
       "-build-dir",
       "[START_DIR]/fuchsia/out/not-default",
@@ -3320,6 +3243,76 @@
     "timeout": 1800,
     "~followup_annotations": [
       "@@@STEP_LINK@cloud_storage_browser@http://console.cloud.google.com/storage/browser/fuchsia-infra-artifacts/builds/not-a-number@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/buildstats",
+      "--ninjalog",
+      "[START_DIR]/fuchsia/out/default.zircon/.ninja_log",
+      "--compdb",
+      "[START_DIR]/fuchsia/out/default.zircon/compile_commands.json",
+      "--graph",
+      "[START_DIR]/fuchsia/out/default.zircon/graph.dot",
+      "--output",
+      "[CLEANUP]/zircon-buildstats.json"
+    ],
+    "cwd": "[START_DIR]/fuchsia/out/default.zircon",
+    "name": "zircon buildstats"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "-n",
+      "[CLEANUP]/zircon-buildstats.json",
+      "gs://fuchsia-infra/builds/not-a-number/zircon-buildstats.json"
+    ],
+    "infra_step": true,
+    "name": "upload zircon-buildstats.json to fuchsia-infra",
+    "~followup_annotations": [
+      "@@@STEP_LINK@zircon-buildstats.json@https://storage.cloud.google.com/fuchsia-infra/builds/not-a-number/zircon-buildstats.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/buildstats",
+      "--ninjalog",
+      "[START_DIR]/fuchsia/out/not-default/.ninja_log",
+      "--compdb",
+      "[START_DIR]/fuchsia/out/not-default/compile_commands.json",
+      "--graph",
+      "[START_DIR]/fuchsia/out/not-default/graph.dot",
+      "--output",
+      "[CLEANUP]/fuchsia-buildstats.json"
+    ],
+    "cwd": "[START_DIR]/fuchsia/out/not-default",
+    "name": "fuchsia buildstats"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "-n",
+      "[CLEANUP]/fuchsia-buildstats.json",
+      "gs://fuchsia-infra/builds/not-a-number/fuchsia-buildstats.json"
+    ],
+    "infra_step": true,
+    "name": "upload fuchsia-buildstats.json to fuchsia-infra",
+    "~followup_annotations": [
+      "@@@STEP_LINK@fuchsia-buildstats.json@https://storage.cloud.google.com/fuchsia-infra/builds/not-a-number/fuchsia-buildstats.json@@@"
     ]
   },
   {

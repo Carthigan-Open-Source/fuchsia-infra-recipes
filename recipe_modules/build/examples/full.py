@@ -206,6 +206,7 @@ def RunSteps(
         build.upload_results(
             gcs_bucket=gcs_bucket, is_release_version=bool(release_version),
         )
+        build.upload_stats(gcs_bucket, "namespace")
 
     # Run the testsharder to collect test specifications and shard them.
     # Always create shards regardless test_in_shards in true or not.

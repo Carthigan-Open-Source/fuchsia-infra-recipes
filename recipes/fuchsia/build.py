@@ -425,6 +425,9 @@ def run_build_steps(
             "upload artifacts", build, sign_artifacts=spec.build.sign_artifacts
         )
 
+    if spec.build.stats_gcs_bucket:
+        build.upload_stats(spec.build.stats_gcs_bucket, upload_namespace)
+
 
 def read_multipliers(api, bb_input, checkout):
     # Get project dir for gerrit change from source manifest
@@ -529,6 +532,7 @@ def GenTests(api):
                 upload_results=bool(gcs_bucket),
                 skip_if_unaffected=skip_if_unaffected,
                 use_goma=True,
+                stats_gcs_bucket=gcs_bucket,
             ),
             test=test_spec,
             gcs_bucket=gcs_bucket,
