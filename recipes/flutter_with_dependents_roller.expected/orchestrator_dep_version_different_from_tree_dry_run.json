@@ -749,22 +749,6 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
-      "update",
-      "-vv",
-      "-time",
-      "-j=16",
-      "-autoupdate=false",
-      "-attempts=3",
-      "-local-manifest=true"
-    ],
-    "name": "third-party dart packages.jiri update",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
       "git",
       "fetch",
       "origin"

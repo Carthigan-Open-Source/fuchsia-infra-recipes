@@ -322,10 +322,6 @@ def RunSteps(
     # Update fuchsia's third-party dart packages, not to be confused with
     # the previous updating of dart's own third-party packages.
     with api.step.nest("third-party dart packages"):
-        # We need to pull in the new versions of flutter to ensure that we are
-        # pulling in the correct versions of the dependent packages.
-        with api.context(cwd=api.path["start_dir"]):
-            api.jiri.update(local_manifest=True)
         checkout_root = api.path["start_dir"]
         rolled_hash = api.dart_util.update_3p_packages(checkout_root=checkout_root)
         changes = api.jiri.edit_manifest(
