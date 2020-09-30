@@ -163,7 +163,7 @@ def RunSteps(
     # One may more precisely parametrize a build by using the gen() and ninja()
     # methods.
     gn_results = api.build.gen(
-        checkout_root=api.path["start_dir"],
+        checkout=checkout,
         fuchsia_build_dir=api.path["start_dir"].join("another", "out"),
         target=target,
         build_type=build_type,

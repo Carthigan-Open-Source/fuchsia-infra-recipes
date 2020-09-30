@@ -925,27 +925,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         # want to prevent the build from relying on those directory names.
         fuchsia_build_dir = checkout.root_dir.join("out", "not-default")
 
-        # We need to modify the arguments when setting up toolchain so make a copy.
-        gn_args = list(gn_args)
-        if checkout.release_version:
-            gn_args.append(
-                'build_info_version="{version}"'.format(
-                    version=checkout.release_version
-                )
-            )
-
-        if product:
-            product_base = os.path.splitext(os.path.basename(product))[0]
-            gn_args.append('build_info_product="%s"' % product_base)
-        if board:
-            board_base = os.path.splitext(os.path.basename(board))[0]
-            gn_args.append('build_info_board="%s"' % board_base)
-
-        if sdk_id:
-            gn_args.extend(["build_sdk_archives=true", 'sdk_id="%s"' % sdk_id])
-
         gn_results = self.gen(
-            checkout_root=checkout.root_dir,
+            checkout=checkout,
             fuchsia_build_dir=fuchsia_build_dir,
             target=target,
             build_type=build_type,
@@ -957,6 +938,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             board=board,
             product=product,
             record_tracelogs=collect_build_metrics,
+            sdk_id=sdk_id,
             test_durations_file=test_durations_file,
         )
 
@@ -1132,7 +1114,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
     def gen(
         self,
-        checkout_root,
+        checkout,
         fuchsia_build_dir,
         target,
         build_type,
@@ -1147,12 +1129,14 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         export_compdb=False,
         export_project=False,
         fail_on_unused_args=True,
+        sdk_id=None,
         test_durations_file="",
     ):
         """Sets up and calls `gn gen`.
 
         Args:
-          checkout_root (str): The fuchsia checkout root.
+          checkout (CheckoutApi.CheckoutResults): The checkout results.
+          fuchsia_build_dir (Path): The output directory for the fuchsia build.
           target (str): The build target, see TARGETS for allowed targets.
           build_type (str): One of the build types in BUILD_TYPES.
           product (str): A product to pass to GN to build.
@@ -1164,11 +1148,12 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             to build and add to the set of 'universe' packages.
           variants (sequence[str]): A sequence of build variant selectors to pass
             to GN in `select_variant`.
-          gn_args (sequence[str]): Additional arguments to pass to GN.
+          args (sequence[str]): Additional arguments to pass to GN.
           record_tracelogs (bool): Whether to record tracelogs.
           export_compdb (bool): Whether to generate a compilation database.
           export_project (bool): Whether to generate project.json.
           fail_on_unused_args (bool): Treat unused build args warnings as errors.
+          sdk_id (str): If specified, set sdk_id in GN.
           test_durations_file (str): Path in the checkout containing historical
             test duration data for the current build config.
 
@@ -1177,12 +1162,33 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         """
         # Set the path to GN executable since it is not installed from CIPD.
         self.m.gn.set_path(
-            self._prebuilt_path(checkout_root, "third_party", "gn").join("gn")
+            self._prebuilt_path(checkout.root_dir, "third_party", "gn").join("gn")
         )
         # Set the path to the goma directory from the checkout.
-        self.m.goma.set_path(self._prebuilt_path(checkout_root, "third_party", "goma"))
+        self.m.goma.set_path(
+            self._prebuilt_path(checkout.root_dir, "third_party", "goma")
+        )
 
+        # We need to modify the arguments when setting up toolchain so make a copy.
         args = list(args)
+
+        if checkout.release_version:
+            args.append(
+                'build_info_version="{version}"'.format(
+                    version=checkout.release_version
+                )
+            )
+
+        if product:
+            product_base = os.path.splitext(os.path.basename(product))[0]
+            args.append('build_info_product="%s"' % product_base)
+        if board:
+            board_base = os.path.splitext(os.path.basename(board))[0]
+            args.append('build_info_board="%s"' % board_base)
+
+        if sdk_id:
+            args.extend(["build_sdk_archives=true", 'sdk_id="%s"' % sdk_id])
+
         args.extend(self._toolchain_context.gn_args)
         args.extend(
             [
@@ -1293,7 +1299,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         if fail_on_unused_args:
             gen_options.append("--fail-on-unused-args")
 
-        with self.m.macos_sdk(), self.m.context(cwd=checkout_root):
+        with self.m.macos_sdk(), self.m.context(cwd=checkout.root_dir):
             self.m.gn("gen", *gen_options)
             return self.gn_results(fuchsia_build_dir, export_compdb)
 

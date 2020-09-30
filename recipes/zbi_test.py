@@ -411,7 +411,7 @@ def RunSteps(
     product = "products/bringup.gni"
     with api.step.nest("build"):
         gn_results = api.build.gen(
-            checkout_root=checkout.root_dir,
+            checkout=checkout,
             fuchsia_build_dir=checkout.root_dir.join("out", "default"),
             target=target_cpu,
             build_type=build_type,

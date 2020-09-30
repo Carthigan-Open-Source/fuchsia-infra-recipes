@@ -442,7 +442,7 @@ def RunSteps(
         )
 
     gn_results = api.build.gen(
-        checkout_root=checkout.root_dir,
+        checkout=checkout,
         fuchsia_build_dir=api.path["start_dir"].join("out", "default"),
         target=target,
         build_type=build_type,

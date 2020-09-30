@@ -403,7 +403,7 @@ def RunSteps(api, props):
     with api.step.nest("test sdk"):
         # Generate tool_path.json to access bazel tool.
         gn_results = api.build.gen(
-            checkout_root=checkout.root_dir,
+            checkout=checkout,
             fuchsia_build_dir=checkout.root_dir.join("out", "default"),
             target="x64",
             build_type="debug",

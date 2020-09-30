@@ -36,7 +36,7 @@ def RunSteps(api, remote, manifest):
     doc_checker_output_path = "dart-tools/doc-checker"
     with api.step.nest("build"):
         gn_results = api.build.gen(
-            checkout_root=checkout.root_dir,
+            checkout=checkout,
             fuchsia_build_dir=fuchsia_build_dir,
             # Target doesn't matter since it's a host-side target
             target="x64",

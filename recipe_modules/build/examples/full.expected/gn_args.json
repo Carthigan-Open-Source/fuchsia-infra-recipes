@@ -1977,7 +1977,7 @@
       "gen",
       "[START_DIR]/another/out",
       "--check=system",
-      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  goma_dir=\"[START_DIR]/prebuilt/third_party/goma/linux-x64\" is_debug=true less_super_arg=true super_arg=false target_cpu=\"x64\" use_goma=true",
+      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  build_info_board=\"x64\" build_info_product=\"core\" goma_dir=\"[START_DIR]/prebuilt/third_party/goma/linux-x64\" is_debug=true less_super_arg=true super_arg=false target_cpu=\"x64\" use_goma=true",
       "--export-compile-commands",
       "--ide=json",
       "--fail-on-unused-args"

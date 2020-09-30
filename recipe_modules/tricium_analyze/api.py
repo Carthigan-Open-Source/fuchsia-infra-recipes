@@ -72,7 +72,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             # If any build-based analyzers are desired on topaz, experiences, etc.,
             # we should add these build config parameters to properties.
             self.__gn_results = self.m.build.gen(
-                checkout_root=self.checkout.root_dir,
+                checkout=self.checkout,
                 fuchsia_build_dir=self.checkout.root_dir.join("out", "default"),
                 target="x64",
                 build_type="release",

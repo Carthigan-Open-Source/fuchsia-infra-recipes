@@ -1530,7 +1530,7 @@
       "gen",
       "[START_DIR]/another/out",
       "--check=system",
-      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  is_debug=true target_cpu=\"x64\"",
+      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  build_info_board=\"x64\" build_info_product=\"core\" is_debug=true target_cpu=\"x64\"",
       "--export-compile-commands",
       "--ide=json",
       "--fail-on-unused-args"

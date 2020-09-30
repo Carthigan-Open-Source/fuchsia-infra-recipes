@@ -74,7 +74,7 @@ def RunSteps(api, target, build_type, product, board, gcs_bucket, dry_run):
     # Run `gn gen --export-compile-commands` and merge the compdbs
     with api.step.nest("generate compdb"):
         gn_results = api.build.gen(
-            checkout_root=fuchsia_dir,
+            checkout=checkout,
             fuchsia_build_dir=fuchsia_build_dir,
             target=target,
             build_type=build_type,
