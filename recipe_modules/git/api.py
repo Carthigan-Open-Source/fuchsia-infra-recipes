@@ -250,18 +250,9 @@ class GitApi(recipe_api.RecipeApi):
                 depth=depth,
                 **kwargs
             )
-            if checkout_file:
-                self(
-                    "git checkout",
-                    "checkout",
-                    "-f",
-                    checkout_ref,
-                    "--",
-                    checkout_file,
-                    **kwargs
-                )
-            else:
-                self("git checkout", "checkout", "-f", checkout_ref, **kwargs)
+            self.raw_checkout(
+                checkout_ref, force=True, checkout_file=checkout_file, **kwargs
+            )
             step_test_data = kwargs.pop(
                 "step_test_data",
                 lambda: self.m.raw_io.test_api.stream_output("deadbeef"),
@@ -270,14 +261,55 @@ class GitApi(recipe_api.RecipeApi):
             self("git clean", "clean", "-f", "-d", "-x", **kwargs)
             if submodules:
                 with self.m.step.nest("submodule"):
-                    self("git submodule sync", "submodule", "sync", **kwargs)
-                    submodule_update_cmd = ["submodule", "update", "--init"]
-                    if recursive:
-                        submodule_update_cmd.append("--recursive")
-                    if submodule_force:
-                        submodule_update_cmd.append("--force")
-                    self("git submodule update", *submodule_update_cmd, **kwargs)
+                    self.sync_submodule(**kwargs)
+                    self.update_submodule(
+                        recursive=recursive, force=submodule_force, **kwargs
+                    )
             return sha
+
+    def raw_checkout(
+        self, ref, step_name="git checkout", checkout_file=None, force=False, **kwargs
+    ):
+        """Run a git checkout.
+
+        Args:
+          step_name (str): Name of the step.
+          checkout_file (str or None): Optional path to a single file to
+            checkout.
+          force (bool): Checkout with force.
+        """
+        args = ["checkout"]
+        if force:
+            args.append("-f")
+        args.append(ref)
+        if checkout_file:
+            args += ["--", checkout_file]
+        return self(step_name, *args, **kwargs)
+
+    def sync_submodule(self, step_name="git submodule sync", **kwargs):
+        """Sync submodule.
+
+        Args:
+          step_name (str): Name of the step.
+        """
+        return self(step_name, "submodule", "sync", **kwargs)
+
+    def update_submodule(
+        self, step_name="git submodule update", recursive=False, force=False, **kwargs
+    ):
+        """Update submodule.
+
+        Args:
+          step_name (str): Name of the step.
+          recursive (bool): Recursively update submodule.
+          force (bool): Force-update submodule.
+        """
+        args = ["submodule", "update", "--init"]
+        if recursive:
+            args.append("--recursive")
+        if force:
+            args.append("--force")
+        return self(step_name, *args, **kwargs)
 
     def checkout_commit(self, commit, path, **kwargs):
         """Checkout a gitiles commit.
