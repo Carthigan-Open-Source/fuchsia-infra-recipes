@@ -576,16 +576,17 @@ def RunSteps(
             push_step.presentation.step_summary_text = "rejected by gerrit"
             push_step.presentation.step_text = "\nChange is identical to a previous CL"
             return
+        gerrit_host = api.gerrit.host_from_remote_url(repository)
         if dry_run:
-            api.gerrit.abandon("abandon the change", change_id, message="dry run")
+            api.gerrit.abandon(
+                "abandon the change", change_id, message="dry run", host=gerrit_host
+            )
         else:
             labels = {"Code-Review": 2}
             api.gerrit.set_review(
-                "submit to commit queue", change_id, labels=labels,
+                "submit to commit queue", change_id, labels=labels, host=gerrit_host
             )
-            api.gerrit.submit(
-                name="submit", change_id=change_id,
-            )
+            api.gerrit.submit(name="submit", change_id=change_id, host=gerrit_host)
 
 
 def GenTests(api):
@@ -611,16 +612,10 @@ def GenTests(api):
         stdout=api.json.output({"region": "us-central"}),
     )
 
-    yield api.test("dry_run") + dry_run_properties + api.buildbucket.try_build(
-        git_repo="https://fuchsia.googlesource.com/integration"
-    ) + region_step_data
+    yield api.test("dry_run") + dry_run_properties + region_step_data
 
-    yield api.test("default") + default_properties + api.buildbucket.try_build(
-        git_repo="https://fuchsia.googlesource.com/integration"
-    ) + region_step_data
+    yield api.test("default") + default_properties + region_step_data
 
     yield api.test("change id collision") + default_properties + api.step_data(
         "git push", retcode=1
-    ) + api.buildbucket.try_build(
-        git_repo="https://fuchsia.googlesource.com/integration"
     ) + region_step_data
