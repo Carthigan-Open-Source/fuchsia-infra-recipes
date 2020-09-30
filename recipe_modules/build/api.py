@@ -853,7 +853,11 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             test_durations_file=test_durations_file,
         )
 
-    def with_options(
+    def with_options(self, *args, **kwargs):
+        with self.m.step.nest("build"):
+            return self._with_options(*args, **kwargs)
+
+    def _with_options(
         self,
         checkout,
         target,
@@ -919,10 +923,10 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         # We choose the path to be intentionally different from
         # "out/default" because that is what most developers use locally and we
         # want to prevent the build from relying on those directory names.
-        build_dir = checkout.root_dir.join("out", "not-default")
+        fuchsia_build_dir = checkout.root_dir.join("out", "not-default")
 
         # We need to modify the arguments when setting up toolchain so make a copy.
-        gn_args = copy.copy(gn_args) if gn_args else []
+        gn_args = list(gn_args)
         if checkout.release_version:
             gn_args.append(
                 'build_info_version="{version}"'.format(
@@ -940,29 +944,98 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         if sdk_id:
             gn_args.extend(["build_sdk_archives=true", 'sdk_id="%s"' % sdk_id])
 
-        with self.m.step.nest("build"):
-            return self._with_options(
-                checkout=checkout,
-                fuchsia_build_dir=build_dir,
-                build_type=build_type,
-                target=target,
-                packages=packages,
-                cache_packages=cache_packages,
-                universe_packages=universe_packages,
-                variants=variants,
-                gn_args=gn_args,
-                ninja_targets=list(ninja_targets),
-                board=board,
-                product=product,
-                collect_build_metrics=collect_build_metrics,
-                build_host_tests=build_host_tests,
-                build_images=build_images,
-                archives_to_build=archives_to_build,
-                gcs_bucket=gcs_bucket,
-                pave=pave,
-                skip_if_unaffected=skip_if_unaffected,
-                test_durations_file=test_durations_file,
+        gn_results = self.gen(
+            checkout_root=checkout.root_dir,
+            fuchsia_build_dir=fuchsia_build_dir,
+            target=target,
+            build_type=build_type,
+            packages=packages,
+            cache_packages=cache_packages,
+            universe_packages=universe_packages,
+            variants=variants,
+            args=gn_args,
+            board=board,
+            product=product,
+            record_tracelogs=collect_build_metrics,
+            test_durations_file=test_durations_file,
+        )
+
+        if (
+            not self.is_affected(
+                self.m.buildbucket.build.input, checkout, fuchsia_build_dir, gn_results,
             )
+            and skip_if_unaffected
+        ):
+            return None
+
+        def used_for_testing(image):
+            # If an image is used in paving or netbooting, its manifest entry will
+            # specify what flags to pass to the bootserver when doing so.
+            if "bootserver_pave_zedboot" in image:  # Used by catalyst.
+                return True
+            elif pave and "bootserver_pave" in image:  # Used for paving.
+                return True
+            elif not pave and "bootserver_netboot" in image:  # Used for netboot.
+                return True
+            elif image["name"] in QEMU_IMAGES:  # Used for QEMU.
+                return True
+            # In order for a user to provision without Zedboot the
+            # scripts are needed too, so we want to include them such
+            # that artifactory can upload them. This covers scripts
+            # like "pave.sh", "flash.sh" and so on.
+            elif image["type"] == "script":
+                return True
+            return False
+
+        images = {}
+        ninja_targets = list(ninja_targets)
+
+        if build_images:
+            images = {
+                image["type"] + "/" + image["name"]: image
+                for image in gn_results.image_manifest
+                if used_for_testing(image)
+            }
+            # Needed for size checks and tracking.
+            ninja_targets.append("build/images:record_filesystem_sizes")
+            ninja_targets.append("build/images:system_snapshot")
+
+        archives = {
+            archive["name"]: self.m.path.abspath(
+                fuchsia_build_dir.join(archive["path"])
+            )
+            for archive in gn_results.archives
+            if archive["name"] in archives_to_build
+        }
+
+        zircon_targets, fuchsia_targets = self.ninja(
+            gn_results=gn_results,
+            gcs_bucket=gcs_bucket,
+            targets=ninja_targets,
+            build_images=build_images,
+            image_filter=used_for_testing,
+            archives_to_build=archives_to_build,
+            build_host_tests=build_host_tests,
+            # At present, this is not an option we care to surface here,
+            # especially as in the common case this is a no-op.
+            build_prebuilt_binaries=True,
+        )
+
+        return self.build_results(
+            target=target,
+            variants=variants,
+            build_type=build_type,
+            fuchsia_build_dir=fuchsia_build_dir,
+            zircon_build_dir=gn_results.zircon_build_dir,
+            checkout=checkout,
+            board=board,
+            product=product,
+            gn_results=gn_results,
+            images=images,
+            archives=archives,
+            fuchsia_targets=fuchsia_targets,
+            zircon_targets=zircon_targets,
+        )
 
     def _run_ninja(
         self,
@@ -1475,122 +1548,6 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
                     )
 
         return built_zircon_targets, built_fuchsia_targets
-
-    def _with_options(
-        self,
-        checkout,
-        fuchsia_build_dir,
-        build_type,
-        target,
-        packages,
-        cache_packages,
-        universe_packages,
-        variants,
-        gn_args,
-        ninja_targets,
-        board,
-        product,
-        collect_build_metrics,
-        build_host_tests,
-        build_images,
-        archives_to_build,
-        gcs_bucket,
-        pave,
-        skip_if_unaffected,
-        test_durations_file,
-    ):
-        gn_results = self.gen(
-            checkout_root=checkout.root_dir,
-            fuchsia_build_dir=fuchsia_build_dir,
-            target=target,
-            build_type=build_type,
-            packages=packages,
-            cache_packages=cache_packages,
-            universe_packages=universe_packages,
-            variants=variants,
-            args=gn_args,
-            board=board,
-            product=product,
-            record_tracelogs=collect_build_metrics,
-            test_durations_file=test_durations_file,
-        )
-
-        if (
-            not self.is_affected(
-                self.m.buildbucket.build.input, checkout, fuchsia_build_dir, gn_results,
-            )
-            and skip_if_unaffected
-        ):
-            return None
-
-        def used_for_testing(image):
-            # If an image is used in paving or netbooting, its manifest entry will
-            # specify what flags to pass to the bootserver when doing so.
-            if "bootserver_pave_zedboot" in image:  # Used by catalyst.
-                return True
-            elif pave and "bootserver_pave" in image:  # Used for paving.
-                return True
-            elif not pave and "bootserver_netboot" in image:  # Used for netboot.
-                return True
-            elif image["name"] in QEMU_IMAGES:  # Used for QEMU.
-                return True
-            # In order for a user to provision without Zedboot the
-            # scripts are needed too, so we want to include them such
-            # that artifactory can upload them. This covers scripts
-            # like "pave.sh", "flash.sh" and so on.
-            elif image["type"] == "script":
-                return True
-            return False
-
-        images = {}
-        ninja_targets = copy.copy(ninja_targets)
-
-        if build_images:
-            images = {
-                image["type"] + "/" + image["name"]: image
-                for image in gn_results.image_manifest
-                if used_for_testing(image)
-            }
-            # Needed for size checks and tracking.
-            ninja_targets.append("build/images:record_filesystem_sizes")
-            ninja_targets.append("build/images:system_snapshot")
-
-        archives = {
-            archive["name"]: self.m.path.abspath(
-                fuchsia_build_dir.join(archive["path"])
-            )
-            for archive in gn_results.archives
-            if archive["name"] in archives_to_build
-        }
-
-        zircon_targets, fuchsia_targets = self.ninja(
-            gn_results=gn_results,
-            gcs_bucket=gcs_bucket,
-            targets=ninja_targets,
-            build_images=build_images,
-            image_filter=used_for_testing,
-            archives_to_build=archives_to_build,
-            build_host_tests=build_host_tests,
-            # At present, this is not an option we care to surface here,
-            # especially as in the common case this is a no-op.
-            build_prebuilt_binaries=True,
-        )
-
-        return self.build_results(
-            target=target,
-            variants=variants,
-            build_type=build_type,
-            fuchsia_build_dir=fuchsia_build_dir,
-            zircon_build_dir=gn_results.zircon_build_dir,
-            checkout=checkout,
-            board=board,
-            product=product,
-            gn_results=gn_results,
-            images=images,
-            archives=archives,
-            fuchsia_targets=fuchsia_targets,
-            zircon_targets=zircon_targets,
-        )
 
     def _upload_build_results(
         self, build_results, gcs_bucket, is_release_version, namespace
