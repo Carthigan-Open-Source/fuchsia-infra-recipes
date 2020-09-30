@@ -4411,9 +4411,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/prebuilt/third_party/dart/mac_x64/dart",
-      "--packages=[START_DIR]/scripts/blobstats/package_config.json",
-      "[START_DIR]/scripts/blobstats/bin/main.dart",
+      "[START_DIR]/out/not-default/mac_x64/blobstats",
       "--output=[CLEANUP]/blobstats"
     ],
     "cwd": "[START_DIR]/out/not-default",

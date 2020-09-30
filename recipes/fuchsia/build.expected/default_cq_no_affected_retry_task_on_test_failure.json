@@ -3234,9 +3234,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/fuchsia/prebuilt/third_party/dart/linux_x64/dart",
-      "--packages=[START_DIR]/fuchsia/scripts/blobstats/package_config.json",
-      "[START_DIR]/fuchsia/scripts/blobstats/bin/main.dart",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/blobstats",
       "--output=[CLEANUP]/blobstats"
     ],
     "cwd": "[START_DIR]/fuchsia/out/not-default",
