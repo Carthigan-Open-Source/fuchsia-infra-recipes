@@ -81,16 +81,11 @@ def RunSteps(api, remote, manifest):
                 stdout=api.raw_io.output(),
             )
         else:
-            step_result = api.git(
-                "get gn files",
-                "ls-files",
-                "-z",
-                "--",
-                "*.gn*",
-                stdout=api.raw_io.output(),
-                step_test_data=lambda: api.raw_io.test_api.stream_output(
-                    "BUILD.gn\0foo.cc\0"
-                ),
+            step_result = api.git.ls_files(
+                step_name="get gn files",
+                line_termination=True,
+                file="*.gn*",
+                test_data="BUILD.gn\0foo.cc\0",
             )
         files = [
             f

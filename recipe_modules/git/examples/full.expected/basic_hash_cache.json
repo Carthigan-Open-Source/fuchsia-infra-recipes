@@ -438,6 +438,21 @@
   {
     "cmd": [
       "git",
+      "ls-files",
+      "--modified",
+      "--deleted",
+      "--exclude-standard",
+      "--others",
+      "-z",
+      "--",
+      "*.txt"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "git ls-files"
+  },
+  {
+    "cmd": [
+      "git",
       "commit",
       "-m",
       "example change 1"

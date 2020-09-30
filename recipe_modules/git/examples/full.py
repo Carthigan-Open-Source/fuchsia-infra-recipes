@@ -113,6 +113,16 @@ def RunSteps(
         # Add with options.
         api.git.add(add_all=True, intent_to_add=True, force=True)
 
+        # Show files.
+        api.git.ls_files(
+            modified=True,
+            deleted=True,
+            others=True,
+            exclude_standard=True,
+            line_termination=True,
+            file="*.txt",
+        )
+
         # Commit the change
         api.git.commit("example change 1")
 

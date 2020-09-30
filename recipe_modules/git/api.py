@@ -425,6 +425,52 @@ class GitApi(recipe_api.RecipeApi):
             args.append(pathspec)
         return self(step_name, *args, **kwargs)
 
+    def ls_files(
+        self,
+        step_name="git ls-files",
+        modified=False,
+        deleted=False,
+        others=False,
+        exclude_standard=False,
+        line_termination=False,
+        file=None,
+        test_data="hello",
+        **kwargs
+    ):
+        """
+        List files in index.
+
+        Args:
+          step_name (str): Name of the step.
+          modified (bool): Include modified files.
+          deleted (bool): Include deleted files.
+          others (bool): Include untracked files.
+          exclude_standard (bool): Add standard Git exclusions.
+          line_termination (bool): -z option: null byte termination on output.
+          file (str): Filepath or regex to filter for.
+          test_data (str): Test data stdout.
+        """
+        args = ["ls-files"]
+        if modified:
+            args.append("--modified")
+        if deleted:
+            args.append("--deleted")
+        if exclude_standard:
+            args.append("--exclude-standard")
+        if others:
+            args.append("--others")
+        if line_termination:
+            args.append("-z")
+        if file:
+            args += ["--", file]
+        return self(
+            step_name,
+            *args,
+            stdout=self.m.raw_io.output(),
+            step_test_data=lambda: self.m.raw_io.test_api.stream_output(test_data),
+            **kwargs
+        )
+
     def diff(self, ref_base="HEAD", ref=None, patch_file=None, **kwargs):
         """Runs git diff in the current working directory."""
         step_test_data = kwargs.pop(
