@@ -57,7 +57,7 @@ def GenTests(api):
         api.status_check.test("basic")
         + api.buildbucket.try_build()
         + api.step_data(
-            "git show",
+            "get commit msg",
             api.raw_io.stream_output("Foo\n\n%s=fxbug.dev/123" % LSC_FOOTER),
         )
     )
@@ -65,7 +65,9 @@ def GenTests(api):
     yield (
         api.status_check.test("missing_footer", status="failure")
         + api.buildbucket.try_build()
-        + api.step_data("git show", api.raw_io.stream_output("Foo\n\nChange-Id: Iabc"))
+        + api.step_data(
+            "get commit msg", api.raw_io.stream_output("Foo\n\nChange-Id: Iabc")
+        )
     )
 
     yield api.status_check.test("ci", status="failure") + api.buildbucket.ci_build()

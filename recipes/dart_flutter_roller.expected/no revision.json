@@ -416,7 +416,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-flutter",
     "infra_step": true,
-    "name": "flutter/flutter.cache.git config",
+    "name": "flutter/flutter.cache.replace fetch configs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -698,7 +698,7 @@
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-external-github.com-flutter-engine",
     "infra_step": true,
-    "name": "flutter/engine.cache.git config",
+    "name": "flutter/engine.cache.replace fetch configs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

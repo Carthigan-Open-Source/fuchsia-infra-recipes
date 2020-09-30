@@ -116,7 +116,7 @@
       "remote.aosp.url"
     ],
     "cwd": "[START_DIR]/android/src/system/core/fastboot",
-    "name": "git config"
+    "name": "set config"
   },
   {
     "cmd": [

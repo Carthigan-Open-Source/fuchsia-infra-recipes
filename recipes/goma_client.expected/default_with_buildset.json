@@ -144,7 +144,7 @@
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-chromium-tools-depot_tools.git",
     "infra_step": true,
-    "name": "fetch gclient.cache.git config",
+    "name": "fetch gclient.cache.replace fetch configs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

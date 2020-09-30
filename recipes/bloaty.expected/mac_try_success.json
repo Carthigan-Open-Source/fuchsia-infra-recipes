@@ -295,7 +295,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-bloaty",
     "infra_step": true,
-    "name": "checkout.fetch master.cache.git config",
+    "name": "checkout.fetch master.cache.replace fetch configs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -554,7 +554,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-bloaty",
     "infra_step": true,
-    "name": "checkout.cache.git config",
+    "name": "checkout.cache.replace fetch configs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

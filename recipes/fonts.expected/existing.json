@@ -122,7 +122,7 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/github.com-google-fonts",
-    "name": "fonts.cache.git config",
+    "name": "fonts.cache.replace fetch configs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1084,7 +1084,7 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/github.com-google-material--design--icons",
-    "name": "material-design-icons.cache.git config",
+    "name": "material-design-icons.cache.replace fetch configs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1393,7 +1393,7 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/github.com-googlei18n-noto--cjk",
-    "name": "noto-cjk.cache.git config",
+    "name": "noto-cjk.cache.replace fetch configs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

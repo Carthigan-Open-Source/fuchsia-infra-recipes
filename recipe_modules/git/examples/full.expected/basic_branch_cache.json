@@ -91,7 +91,7 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia.git",
-    "name": "cache.git config",
+    "name": "cache.replace fetch configs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -238,7 +238,7 @@
       "remote.origin.url"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git config"
+    "name": "set config"
   },
   {
     "cmd": [
@@ -249,7 +249,7 @@
       "--no-patch"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git show"
+    "name": "get commit ts"
   },
   {
     "cmd": [
@@ -260,7 +260,7 @@
       "--no-patch"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git show (2)",
+    "name": "get commit msg",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@commit message@[foo] bar@@@",
       "@@@STEP_LOG_LINE@commit message@baz@@@",
@@ -277,7 +277,7 @@
       "--oneline"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git show (3)",
+    "name": "get commit msg (2)",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@commit message@[foo] bar@@@",
       "@@@STEP_LOG_LINE@commit message@baz@@@",
@@ -395,7 +395,7 @@
       "dummytag"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git ls-remote (2)"
+    "name": "get remote tag"
   },
   {
     "cmd": [
@@ -525,7 +525,7 @@
       "[TMP_BASE]/git.patch"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git apply"
+    "name": "apply patch"
   },
   {
     "cmd": [

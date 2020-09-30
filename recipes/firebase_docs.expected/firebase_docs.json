@@ -175,7 +175,7 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-api--docs--resources",
-    "name": "checkout api docs.cache.git config",
+    "name": "checkout api docs.cache.replace fetch configs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2714,7 +2714,7 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-reference--docs",
-    "name": "dartdoc.checkout reference-docs.cache.git config",
+    "name": "dartdoc.checkout reference-docs.cache.replace fetch configs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -3064,7 +3064,7 @@
       "remote.origin"
     ],
     "cwd": "[START_DIR]/reference-docs",
-    "name": "fidldoc.checkout reference-docs.git config",
+    "name": "fidldoc.checkout reference-docs.remove section",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -3144,7 +3144,7 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-reference--docs",
-    "name": "fidldoc.checkout reference-docs.cache.git config",
+    "name": "fidldoc.checkout reference-docs.cache.replace fetch configs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]

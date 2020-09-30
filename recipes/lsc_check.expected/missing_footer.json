@@ -107,7 +107,7 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-project",
-    "name": "fetch master.cache.git config",
+    "name": "fetch master.cache.replace fetch configs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -342,7 +342,7 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-project",
-    "name": "cache.git config",
+    "name": "cache.replace fetch configs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -488,7 +488,7 @@
       "--no-patch"
     ],
     "cwd": "[CLEANUP]/tmp_tmp_1",
-    "name": "git show",
+    "name": "get commit msg",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@commit message@Foo@@@",
       "@@@STEP_LOG_LINE@commit message@@@@",

@@ -11,10 +11,6 @@
     "name": "git describe"
   },
   {
-    "cmd": [],
-    "name": "get release versions on foo"
-  },
-  {
     "cmd": [
       "git",
       "--no-pager",
@@ -23,10 +19,7 @@
       "foo"
     ],
     "cwd": "[CLEANUP]/tmp_tmp_1",
-    "name": "get release versions on foo.git --no-pager",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
+    "name": "get release versions on foo"
   },
   {
     "cmd": [
@@ -51,10 +44,6 @@
     "name": "git describe (3)"
   },
   {
-    "cmd": [],
-    "name": "get release versions on foo (2)"
-  },
-  {
     "cmd": [
       "git",
       "--no-pager",
@@ -63,10 +52,7 @@
       "foo"
     ],
     "cwd": "[CLEANUP]/tmp_tmp_1",
-    "name": "get release versions on foo (2).git --no-pager",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
+    "name": "get release versions on foo (2)"
   },
   {
     "name": "$result"

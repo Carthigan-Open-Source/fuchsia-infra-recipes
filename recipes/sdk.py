@@ -808,11 +808,10 @@ def GenTests(api):
         {"branch": "refs/heads/master", "update_ref": "latest",},
     ]
     release_versions = api.step_data(
-        "get release versions on h3ll0.git --no-pager",
-        api.raw_io.stream_output("\n".join(tags)),
+        "get release versions on h3ll0", api.raw_io.stream_output("\n".join(tags)),
     )
     no_release_versions = api.step_data(
-        "get release versions on h3ll0.git --no-pager", api.raw_io.stream_output("")
+        "get release versions on h3ll0", api.raw_io.stream_output("")
     )
 
     companion_images = [

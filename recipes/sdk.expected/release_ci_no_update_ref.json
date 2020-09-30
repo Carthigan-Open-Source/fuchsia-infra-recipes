@@ -234,10 +234,6 @@
     "name": "git ls-remote"
   },
   {
-    "cmd": [],
-    "name": "get release versions on h3ll0"
-  },
-  {
     "cmd": [
       "git",
       "--no-pager",
@@ -246,10 +242,7 @@
       "h3ll0"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
-    "name": "get release versions on h3ll0.git --no-pager",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
+    "name": "get release versions on h3ll0"
   },
   {
     "cmd": [],

@@ -165,7 +165,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-stedolan-jq",
     "infra_step": true,
-    "name": "checkout.cache.git config",
+    "name": "checkout.cache.replace fetch configs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

@@ -52,11 +52,11 @@ def GenTests(api):
             "git describe (3)", api.raw_io.stream_output("releases/0.20191019.1.1")
         )
         + api.step_data(
-            "get release versions on foo.git --no-pager",
+            "get release versions on foo",
             api.raw_io.stream_output("\n".join(test_tags)),
         )
         + api.step_data(
-            "get release versions on foo (2).git --no-pager",
+            "get release versions on foo (2)",
             api.raw_io.stream_output("\n".join(test_tags)),
         )
         + api.status_check.status("success")

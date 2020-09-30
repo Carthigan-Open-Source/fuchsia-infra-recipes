@@ -34,9 +34,9 @@ class GitApi(recipe_api.RecipeApi):
         """Apply the specified git patch file.
 
         Args:
-          patch (str): Path to git patch file. TODO(atyfto): Improve step name.
+          patch (str): Path to git patch file.
         """
-        return self("git apply", "apply", patch, **kwargs)
+        return self("apply patch", "apply", patch, **kwargs)
 
     def init(self, bare=False, **kwargs):
         """Create an empty git repository or re-initialize an existing one.
@@ -49,12 +49,11 @@ class GitApi(recipe_api.RecipeApi):
             args.append("--bare")
         return self("git init", *args, **kwargs)
 
-    def set_config(self, key, value=None, step_name="git config", **kwargs):
+    def set_config(self, key, value=None, step_name="set config", **kwargs):
         """Set a config.
 
         Args:
-          step_name (str): Name of the step. TODO(atyfto): Improve default
-            step name.
+          step_name (str): Name of the step.
           key (str): Config name.
           value (str or None): Optional config value.
         """
@@ -63,12 +62,11 @@ class GitApi(recipe_api.RecipeApi):
             args.append(value)
         return self(step_name, "config", *args, **kwargs)
 
-    def config_remove_section(self, section, step_name="git config", **kwargs):
+    def config_remove_section(self, section, step_name="remove section", **kwargs):
         """Remove section from config.
 
         Args:
-          step_name (str): Name of the step. TODO(atyfto): Improve default
-            step name.
+          step_name (str): Name of the step.
           section (str): Section to remove.
         """
         return self(step_name, "config", "--remove-section", section, **kwargs)
@@ -215,8 +213,7 @@ class GitApi(recipe_api.RecipeApi):
                             "remote.origin.fetch",
                             "+refs/heads/*:refs/heads/*",
                             value_regex=r"\+refs/heads/\*:.*",
-                            # TODO(atyfto): Make step name more descriptive.
-                            step_name="git config",
+                            step_name="replace fetch configs",
                             **kwargs
                         )
                         self.fetch(
@@ -550,12 +547,11 @@ class GitApi(recipe_api.RecipeApi):
             **kwargs
         ).stdout.strip()
 
-    def get_timestamp(self, commit="HEAD", step_name="git show", **kwargs):
+    def get_timestamp(self, commit="HEAD", step_name="get commit ts", **kwargs):
         """Find and return the timestamp of the given commit.
 
         Args:
-          step_name (str): Name of the step. TODO(atyfto): Improve default step
-            name.
+          step_name (str): Name of the step.
           commit (str): Ref to get timestamp for.
         """
         step_test_data = kwargs.pop(
@@ -571,13 +567,12 @@ class GitApi(recipe_api.RecipeApi):
         ).stdout.strip()
 
     def get_commit_message(
-        self, step_name="git show", commit="HEAD", oneline=False, **kwargs
+        self, step_name="get commit msg", commit="HEAD", oneline=False, **kwargs
     ):
         """Returns the message of the given commit.
 
         Args:
-          step_name (str): Name of the step. TODO(atyfto): Improve default step
-            name.
+          step_name (str): Name of the step.
           commit (str): Git ref to get message for.
           oneline (bool): Whether to shorten message to one line.
         """
@@ -736,8 +731,7 @@ class GitApi(recipe_api.RecipeApi):
           str: tag's commit SHA1 if it exists, otherwise empty string.
         """
         tag_output = self(
-            # TODO(atyfto): Improve step name.
-            "git ls-remote",
+            "get remote tag",
             "ls-remote",
             "--tags",
             url,

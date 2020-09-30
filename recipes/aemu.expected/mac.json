@@ -193,7 +193,7 @@
       "remote.aosp.url"
     ],
     "cwd": "[START_DIR]/aemu/src/external/qemu",
-    "name": "git config"
+    "name": "set config"
   },
   {
     "cmd": [

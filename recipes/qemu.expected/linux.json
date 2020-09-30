@@ -1876,7 +1876,7 @@
         "[START_DIR]/pkgconfig/bin"
       ]
     },
-    "name": "qemu.cache.git config",
+    "name": "qemu.cache.replace fetch configs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

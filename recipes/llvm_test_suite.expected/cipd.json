@@ -194,7 +194,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--test--suite",
     "infra_step": true,
-    "name": "git.cache.git config",
+    "name": "git.cache.replace fetch configs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

@@ -578,7 +578,7 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-dart-sdk",
-    "name": "dart sdk checkout.cache.git config",
+    "name": "dart sdk checkout.cache.replace fetch configs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

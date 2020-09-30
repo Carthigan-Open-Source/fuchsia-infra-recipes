@@ -186,26 +186,20 @@ class ReleaseApi(recipe_api.RecipeApi):
         Returns:
           list<ReleaseVersion>: Matching release versions.
         """
-        with self.m.step.nest("get release versions on {ref}".format(ref=ref)):
-            with self.m.context(cwd=repo_path):
-                tags = self.m.git(
-                    # TODO(atyfto): Improve step name.
-                    "git --no-pager",
-                    "--no-pager",
-                    "tag",
-                    "--merged",
-                    ref,
-                    stdout=self.m.raw_io.output(),
-                ).stdout
-            matches = re.findall(
-                ReleaseVersion.get_regexp(date=date), tags, re.MULTILINE
-            )
-            return [
-                ReleaseVersion(
-                    major=major, date=date, release=release, candidate=candidate
-                )
-                for major, date, release, candidate in matches
-            ]
+        with self.m.context(cwd=repo_path):
+            tags = self.m.git(
+                "get release versions on %s" % ref,
+                "--no-pager",
+                "tag",
+                "--merged",
+                ref,
+                stdout=self.m.raw_io.output(),
+            ).stdout
+        matches = re.findall(ReleaseVersion.get_regexp(date=date), tags, re.MULTILINE)
+        return [
+            ReleaseVersion(major=major, date=date, release=release, candidate=candidate)
+            for major, date, release, candidate in matches
+        ]
 
     def ref_to_release_version(self, ref, repo_path):
         """Convert a ref to a release version.

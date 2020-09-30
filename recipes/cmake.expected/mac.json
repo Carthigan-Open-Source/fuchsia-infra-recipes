@@ -112,7 +112,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-Kitware-CMake",
     "infra_step": true,
-    "name": "checkout sources.cache.git config",
+    "name": "checkout sources.cache.replace fetch configs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

@@ -180,7 +180,7 @@
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-chromium-tools-depot_tools",
     "infra_step": true,
-    "name": "depot_tools.cache.git config",
+    "name": "depot_tools.cache.replace fetch configs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -409,7 +409,7 @@
     ],
     "cwd": "[CACHE]/git/dart.googlesource.com-sdk",
     "infra_step": true,
-    "name": "dart-sdk.cache.git config",
+    "name": "dart-sdk.cache.replace fetch configs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

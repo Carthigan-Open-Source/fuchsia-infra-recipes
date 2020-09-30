@@ -112,7 +112,7 @@
     ],
     "cwd": "[CACHE]/git/gnu.googlesource.com-binutils--gdb",
     "infra_step": true,
-    "name": "binutils-gdb.cache.git config",
+    "name": "binutils-gdb.cache.replace fetch configs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -374,7 +374,7 @@
     ],
     "cwd": "[CACHE]/git/gnu.googlesource.com-gcc",
     "infra_step": true,
-    "name": "gcc.cache.git config",
+    "name": "gcc.cache.replace fetch configs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
