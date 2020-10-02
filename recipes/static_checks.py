@@ -35,7 +35,6 @@ def RunSteps(api, remote, manifest):
     fuchsia_build_dir = checkout.root_dir.join("out", "default")
 
     # Check docs.
-    doc_checker_output_path = "dart-tools/doc-checker"
     with api.step.nest("build"):
         gn_results = api.build.gen(
             checkout=checkout,
@@ -47,14 +46,15 @@ def RunSteps(api, remote, manifest):
             # Product doesn't matter; bringup.gni is faster that core.gni
             product="products/bringup.gni",
         )
+        doc_checker_path = gn_results.tool("doc-checker")
 
         api.build.ninja(
             gn_results=gn_results,
-            targets=[doc_checker_output_path],
+            targets=[api.path.relpath(doc_checker_path, fuchsia_build_dir)],
             # Skip building zircon since it is unnecessary
             build_zircon=False,
         )
-    doc_checker_path = fuchsia_build_dir.join(doc_checker_output_path)
+
     with api.context(cwd=checkout.root_dir):
         api.step("doc_check", [doc_checker_path, "--local-links-only"])
 

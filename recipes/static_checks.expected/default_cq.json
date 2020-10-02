@@ -1795,7 +1795,7 @@
       "[START_DIR]/fuchsia/out/default",
       "-j",
       "80",
-      "dart-tools/doc-checker"
+      "linux_x64/doc-checker"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -1821,7 +1821,7 @@
       "[START_DIR]/fuchsia/out/default",
       "-j",
       "80",
-      "dart-tools/doc-checker",
+      "linux_x64/doc-checker",
       "-d",
       "explain",
       "-n",
@@ -1845,7 +1845,7 @@
       "80",
       "-t",
       "graph",
-      "dart-tools/doc-checker"
+      "linux_x64/doc-checker"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -2099,7 +2099,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/fuchsia/out/default/dart-tools/doc-checker",
+      "[START_DIR]/fuchsia/out/default/linux_x64/doc-checker",
       "--local-links-only"
     ],
     "cwd": "[START_DIR]/fuchsia",
