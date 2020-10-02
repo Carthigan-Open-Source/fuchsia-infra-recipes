@@ -408,8 +408,9 @@ def RunSteps(api, repository, revision, platform):
                     "-DCMAKE_RANLIB={ranlib}",
                     "-DCMAKE_READELF={readelf}",
                     "-DCMAKE_STRIP={strip}",
-                    "-DCMAKE_RC_COMPILER={rc}",
-                    "-DCMAKE_MT={mt}",
+                    # TODO(phosek): reenable once we update the host toolchain
+                    #"-DCMAKE_RC_COMPILER={rc}",
+                    #"-DCMAKE_MT={mt}",
                 ],
             }[api.platform.name]
         )
