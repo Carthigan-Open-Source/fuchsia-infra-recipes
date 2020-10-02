@@ -1713,43 +1713,25 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
         """Runs the blobstats command and uploads the output files to GCS."""
         dir_name = "blobstats"
         blobstats_output_dir = self.m.path["cleanup"].join(dir_name)
-        if self._run_blobstats(build_results, blobstats_output_dir):
-            # If blobstats failed, it's probably because the build intentionally
-            # didn't produce the input files that blobstats requires. Blobstats is
-            # generally just a nice-to-have anyway, so either way it's probably okay
-            # to silently continue without uploading results if blobstats fails.
-            self.m.upload.directory_to_gcs(
-                source=blobstats_output_dir,
-                bucket=gcs_bucket,
-                subpath=dir_name,
-                namespace=build_id,
-            )
-
-    def _run_blobstats(self, build_results, output_dir):
-        """Runs the blobstats script for this build.
-
-        Args:
-          build_results (FuchsiaBuildResults): The results of the build on which
-            blobstats will be run.
-          output_dir (Path): The directory that the blobstats output files will be
-            written to.
-
-        Returns:
-          A boolean indicating whether blobstats completed successfully.
-        """
-        root_dir = build_results.checkout.root_dir
-
-        dart_binary_path = build_results.tool("dart")
-        blobstats_src_dir = root_dir.join("scripts", "blobstats")
-        command = [
-            dart_binary_path,
-            "--packages=%s" % blobstats_src_dir.join("package_config.json"),
-            blobstats_src_dir.join("bin", "main.dart"),
-            "--output=%s" % output_dir,
-        ]
         with self.m.context(cwd=build_results.fuchsia_build_dir):
-            result = self.m.step("blobstats", command, ok_ret="any")
-        return result.retcode == 0
+            result = self.m.step(
+                "blobstats",
+                [build_results.tool("blobstats"), "--output=%s" % blobstats_output_dir],
+                ok_ret="any",
+            )
+        # If blobstats failed, it's probably because the build intentionally
+        # didn't produce the input files that blobstats requires. Blobstats is
+        # generally just a nice-to-have anyway, so either way it's probably okay
+        # to silently continue without uploading results if blobstats fails.
+        if result.retcode != 0:
+            return
+
+        self.m.upload.directory_to_gcs(
+            source=blobstats_output_dir,
+            bucket=gcs_bucket,
+            subpath=dir_name,
+            namespace=build_id,
+        )
 
     def _upload_buildstats_output(self, build_results, gcs_bucket, build_id):
         """Runs the buildstats command for Zircon and Fuchsia and uploads the output files to GCS."""
