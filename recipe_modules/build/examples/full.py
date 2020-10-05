@@ -193,6 +193,10 @@ def RunSteps(
     build.build_type
     build.secret_specs
     build.generated_sources
+    try:
+        build.tool("does-not-exist")
+    except api.build.NoSuchTool:
+        pass
     # pylint: enable=pointless-statement
 
     # This might raise a step failure if the size > limit.

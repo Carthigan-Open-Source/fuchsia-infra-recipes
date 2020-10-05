@@ -83,6 +83,14 @@ NINJA_LOG_FILENAME = ".ninja_log"
 BUILDSTATS_FILENAME = "buildstats.json"
 
 
+class NoSuchTool(Exception):
+    def __init__(self, name, cpu, os):
+        super(NoSuchTool, self).__init__(
+            "no such tool in %s: (name=%r, cpu=%r, os=%r)"
+            % (TOOL_PATHS_JSON, name, cpu, os)
+        )
+
+
 @attr.s
 class _FuchsiaBuildResults(object):
     """Represents a completed build of Fuchsia.
@@ -503,7 +511,10 @@ class _GNResults(object):
                     self._api.path.realpath(self._fuchsia_build_dir.join(tool_target))
                 )
                 self._tools[key] = (tool_path, tool_target)
-        return self._tools.get((name, cpu, os), (None, None))
+        try:
+            return self._tools[name, cpu, os]
+        except KeyError:
+            raise NoSuchTool(name, cpu, os)
 
     def tool(self, name, cpu="x64", os=None):
         """Returns the path to the specified tool provided from the tool_paths
@@ -735,6 +746,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     """APIs for building Fuchsia."""
 
     TEST_ORCHESTRATION_INPUTS_HASH_PROPERTY = _TestOrchestrationInputs.HASH_PROPERTY
+    NoSuchTool = NoSuchTool
 
     def __init__(self, clang_toolchain, gcc_toolchain, rust_toolchain, *args, **kwargs):
         super(FuchsiaBuildApi, self).__init__(*args, **kwargs)
