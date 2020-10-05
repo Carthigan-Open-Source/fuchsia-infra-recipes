@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 """Example recipe for auto-rolling."""
 
+from recipe_engine.config import Dict, List
 from recipe_engine.recipe_api import Property
 
 DEPS = [
@@ -34,10 +35,25 @@ PROPERTIES = {
         default=False,
         help="Whether to force-submit the change, bypassing CQ",
     ),
+    "labels_to_set": Property(
+        kind=Dict(), default=None, help="Extra labels to set on push.",  # str->int
+    ),
+    "labels_to_wait_on": Property(
+        kind=List(str), default=None, help="Extra labels to wait on before submitting.",
+    ),
 }
 
 
-def RunSteps(api, project, remote, commit_untracked_files, dry_run, force_submit):
+def RunSteps(
+    api,
+    project,
+    remote,
+    commit_untracked_files,
+    dry_run,
+    force_submit,
+    labels_to_set,
+    labels_to_wait_on,
+):
     # Check out the repo.
     api.git.checkout(remote)
 
@@ -55,6 +71,8 @@ def RunSteps(api, project, remote, commit_untracked_files, dry_run, force_submit
         commit_untracked=commit_untracked_files,
         force_submit=force_submit,
         dry_run=dry_run,
+        labels_to_set=labels_to_set,
+        labels_to_wait_on=labels_to_wait_on,
     )
     if change:  # For code coverage.
         assert change.public_url
@@ -344,4 +362,42 @@ def GenTests(api):
             project="integration", remote="https://fuchsia.googlesource.com/integration"
         )
         + api.step_data("git push", retcode=1)
+    )
+
+    # Set extra labels on push, and wait for extra labels at end.
+    yield (
+        api.status_check.test("test-extra-labels")
+        + api.properties(
+            project="integration",
+            remote="https://fuchsia.googlesource.com/integration",
+            poll_interval_secs=0.001,
+            poll_timeout_secs=0.1,
+            labels_to_set={"Trigger": 1},
+            labels_to_wait_on=("Verified",),
+        )
+        + api.auto_roller.success(
+            labels={"Verified": {"approved": {}}, "Commit-Queue": {},}
+        )
+        + mock_manifest_data
+        + mock_log_data
+    )
+
+    # No Commit-Queue label on target repository.
+    yield (
+        api.status_check.test("no-commit-queue")
+        + api.properties(
+            project="integration",
+            remote="https://fuchsia.googlesource.com/integration",
+            poll_interval_secs=0.001,
+            poll_timeout_secs=0.1,
+            labels_to_set={"Commit-Queue": 0},
+            labels_to_wait_on=("Verified",),
+        )
+        # Not looking for failure but without CQ failure and success look the
+        # same.
+        + api.auto_roller.timeout(labels={"Verified": {}}, iteration=0)
+        + api.auto_roller.failure(labels={"Verified": {"approved": {}}}, iteration=1)
+        + api.override_step_data("roll cl status", api.json.output({"status": "NEW"}))
+        + mock_manifest_data
+        + mock_log_data
     )

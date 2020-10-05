@@ -21,7 +21,7 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
         """Returns mock data indicating a successful roll."""
         output = {
             "status": "MERGED",
-            "labels": {"Commit-Queue": {"approved": {}}},
+            "labels": kwargs.pop("labels", {"Commit-Queue": {"approved": {}}}),
         }
         return self._check_done_step_data(output, *args, **kwargs)
 
@@ -29,19 +29,23 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
         """Returns mock data indicating a CQ failure."""
         output = {
             "status": "NEW",
-            "labels": {"Commit-Queue": {}},
+            "labels": kwargs.pop("labels", {"Commit-Queue": {}}),
         }
         return self._check_done_step_data(output, *args, **kwargs)
 
     def dry_run_incomplete(self, *args, **kwargs):
         """Returns mock data indicating a dry run is in progress."""
-        output = {
-            "status": "NEW",
-            "labels": {
+        labels = kwargs.pop(
+            "labels",
+            {
                 "Commit-Queue": {
                     "recommended": {"email": "roller@fuchsia-service-account.com",}
                 },
             },
+        )
+        output = {
+            "status": "NEW",
+            "labels": labels,
             "messages": [
                 {
                     "message": "Dry run: CQ is trying the patch",
@@ -55,7 +59,7 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
         """Returns mock data indicating a dry run is complete."""
         output = {
             "status": "NEW",
-            "labels": {"Commit-Queue": {}},
+            "labels": kwargs.pop("labels", {"Commit-Queue": {}}),
             "messages": [
                 {
                     "message": "Dry run: CQ is trying the patch",
@@ -75,7 +79,7 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
         """Returns mock data indicating a dry run is complete."""
         output = {
             "status": "NEW",
-            "labels": {"Commit-Queue": {}},
+            "labels": kwargs.pop("labels", {"Commit-Queue": {}}),
             "messages": [
                 {
                     "message": "Dry run: CQ is trying the patch",
@@ -93,7 +97,7 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
         """Returns mock data indicating a roller timeout."""
         output = {
             "status": "NEW",
-            "labels": {"Commit-Queue": {"approved": {}}},
+            "labels": kwargs.pop("labels", {"Commit-Queue": {"approved": {}}}),
         }
         return self._check_done_step_data(output, *args, **kwargs)
 
@@ -101,6 +105,6 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
         """Returns mock data indicating a successful roll."""
         output = {
             "status": "ABANDONED",
-            "labels": {"Commit-Queue": {"approved": {}}},
+            "labels": kwargs.pop("labels", {"Commit-Queue": {"approved": {}}}),
         }
         return self._check_done_step_data(output, *args, **kwargs)
