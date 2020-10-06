@@ -204,7 +204,7 @@ class GitApi(recipe_api.RecipeApi):
                         else:
                             self.init(bare=True, **kwargs)
                         self.set_config(
-                            "remote.%s.url" % remote or origin,
+                            "remote.%s.url" % remote or "origin",
                             url,
                             step_name="remote set-url",
                             **kwargs
@@ -258,7 +258,7 @@ class GitApi(recipe_api.RecipeApi):
                 lambda: self.m.raw_io.test_api.stream_output("deadbeef"),
             )
             sha = self.rev_parse("HEAD", step_test_data=step_test_data)
-            self("git clean", "clean", "-f", "-d", "-x", **kwargs)
+            self.clean(force=True, recursive=True, ignore_rules=True, **kwargs)
             if submodules:
                 with self.m.step.nest("submodule"):
                     self.sync_submodule(**kwargs)
@@ -267,8 +267,38 @@ class GitApi(recipe_api.RecipeApi):
                     )
             return sha
 
+    def clean(
+        self,
+        step_name="git clean",
+        force=False,
+        recursive=False,
+        ignore_rules=False,
+        **kwargs
+    ):
+        """Remove untracked files from working tree.
+
+        Args:
+          force (bool): Clean with force.
+          recursive (bool): Recurse into directories.
+          ignore_rules (bool): -x option: use ignore rules from -e.
+        """
+        args = ["clean"]
+        if force:
+            args.append("-f")
+        if recursive:
+            args.append("-d")
+        if ignore_rules:
+            args.append("-x")
+        return self(step_name, *args, **kwargs)
+
     def raw_checkout(
-        self, ref, step_name="git checkout", checkout_file=None, force=False, **kwargs
+        self,
+        ref,
+        step_name="git checkout",
+        checkout_file=None,
+        force=False,
+        branch=None,
+        **kwargs
     ):
         """Run a git checkout.
 
@@ -277,10 +307,13 @@ class GitApi(recipe_api.RecipeApi):
           checkout_file (str or None): Optional path to a single file to
             checkout.
           force (bool): Checkout with force.
+          branch (str): Checkout new branch with this name.
         """
         args = ["checkout"]
         if force:
             args.append("-f")
+        if branch:
+            args += ["-b", branch]
         args.append(ref)
         if checkout_file:
             args += ["--", checkout_file]
@@ -740,27 +773,17 @@ class GitApi(recipe_api.RecipeApi):
             path = path or self.m.path.mkdtemp()
             with self.m.context(cwd=path):
                 if checkout:
-                    self.checkout(
-                        url=url, ref=branch, path=path,
-                    )
+                    self.checkout(url=url, ref=branch, path=path)
                 # If branch HEAD is already at snap ref, no further action needed.
                 if self.get_hash() == snap_ref:
                     return
 
                 remote_branch = "origin/{branch}".format(branch=branch)
                 # Create temporary branch off target branch.
-                self("git checkout", "checkout", "-b", tmp_branch, remote_branch)
+                self.raw_checkout(remote_branch, branch=tmp_branch)
                 # Reset temporary branch to snap ref, preserving history.
-                self("git reset", "reset", "--hard", snap_ref)
-                self(
-                    "git merge",
-                    "merge",
-                    "--strategy",
-                    "ours",
-                    remote_branch,
-                    "--message",
-                    message,
-                )
+                self.reset(snap_ref, hard=True)
+                self.merge(remote_branch, strategy="ours", message=message)
                 if push:
                     # Push snapped temporary branch to target branch.
                     self.push(
@@ -768,6 +791,36 @@ class GitApi(recipe_api.RecipeApi):
                             tmp_branch=tmp_branch, branch=branch,
                         )
                     )
+
+    def merge(self, ref, step_name="git merge", strategy=None, message=None):
+        """Merge ref into current branch.
+
+        Args:
+          step_name (str): Name of the step.
+          strategy (str or None): Merge strategy. See git-merge docs.
+          message (str or None): Commit message for merge commit in case one
+            is created.
+        """
+        args = ["merge"]
+        if strategy:
+            args += ["--strategy", strategy]
+        args.append(ref)
+        if message:
+            args += ["--message", message]
+        self(step_name, *args)
+
+    def reset(self, ref, step_name="git reset", hard=False):
+        """Reset current HEAD to specified ref.
+
+        Args:
+          step_name (str): Name of the step.
+          hard (bool): Reset index and working tree.
+        """
+        args = ["reset"]
+        if hard:
+            args.append("--hard")
+        args.append(ref)
+        self(step_name, *args)
 
     def get_remote_branch_head(self, url, branch):
         """Get remote branch head.
