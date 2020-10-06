@@ -167,7 +167,6 @@
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@should_build_zircon@{\"result\": \"Build\"}@@@",
       "@@@STEP_LOG_END@should_build_zircon@@@",
-      "@@@SET_BUILD_PROPERTY@should_build_zircon@\"Build\"@@@",
       "@@@SET_BUILD_PROPERTY@should_build_zircon_structured@{\"result\": \"Build\"}@@@"
     ]
   },
@@ -189,7 +188,6 @@
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@should_build@{\"result\": \"NoBuild\"}@@@",
       "@@@STEP_LOG_END@should_build@@@",
-      "@@@SET_BUILD_PROPERTY@should_build@\"NoBuild\"@@@",
       "@@@SET_BUILD_PROPERTY@should_build_structured@{\"result\": \"NoBuild\"}@@@"
     ]
   },

@@ -1357,7 +1357,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 "should_build_zircon_structured"
             ] = structured_output
             build_zircon = structured_output["result"]
-            result.presentation.properties["should_build_zircon"] = build_zircon
 
             result = self.should_build(
                 "fuchsia",
@@ -1374,7 +1373,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 "should_build_structured"
             ] = structured_output
             build_fuchsia = structured_output["result"]
-            result.presentation.properties["should_build"] = build_fuchsia
 
             return build_zircon != "NoBuild" or build_fuchsia != "NoBuild"
 
