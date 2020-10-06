@@ -42,11 +42,11 @@ def RunSteps(api, project, manifest, remote, lockfile_script):
     project_dir = api.path["start_dir"].join(*project.split("/"))
     lockfile_script_path = project_dir.join(lockfile_script)
     with api.context(cwd=project_dir):
-        diff_before_script = api.git.diff()
+        diff_before_script = api.git.diff().stdout.strip()
         api.step(
             "run %s" % lockfile_script, [lockfile_script_path, "--jiri", api.jiri.jiri]
         )
-        diff_after_script = api.git.diff()
+        diff_after_script = api.git.diff().stdout.strip()
         if diff_before_script != diff_after_script:  # pragma: no cover
             raise api.step.StepFailure(
                 "lockfiles are not properly updated, please run {} and resubmit your change\nBefore:{}\nAfter:{}".format(

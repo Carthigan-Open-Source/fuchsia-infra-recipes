@@ -64,7 +64,9 @@ def RunSteps(api, manifest, remote, super_manifest_project):
         # Add & Push updated submodules.
         api.git.add(pathspec=".gitmodules")
         # Only commit and push if we have a diff, otherwise commit fails.
-        if api.git("git diff", "diff", "--cached", "--exit-code", ok_ret="any").retcode:
+        if api.git.diff(
+            ref_base=None, cached=True, exit_code=True, ok_ret="any"
+        ).retcode:
             api.git.commit(message="Update submodules based on jiri manifest")
             api.git("git push", "push", "origin", "HEAD:master")
 

@@ -532,10 +532,25 @@
       "git",
       "diff",
       "HEAD^",
-      "HEAD"
+      "HEAD",
+      "--unified=5",
+      "--cached",
+      "--exit-code"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "git diff (2)"
+  },
+  {
+    "cmd": [
+      "git",
+      "-C",
+      "foo/bar",
+      "log",
+      "-n",
+      "10"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "git log"
   },
   {
     "cmd": [

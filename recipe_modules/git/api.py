@@ -504,38 +504,79 @@ class GitApi(recipe_api.RecipeApi):
             **kwargs
         )
 
-    def diff(self, ref_base="HEAD", ref=None, patch_file=None, **kwargs):
-        """Runs git diff in the current working directory."""
-        step_test_data = kwargs.pop(
-            "step_test_data",
-            lambda: self.m.raw_io.test_api.stream_output(
-                """
-        diff --git a/recipe_modules/fuchsia/api.py b/recipe_modules/fuchsia/api.py
-        index 429e4612..83925ff3 100644
-        --- a/recipe_modules/fuchsia/api.py
-        +++ b/recipe_modules/fuchsia/api.py
-        @@ -562,15 +562,6 @@ class FuchsiaApi(recipe_api.RecipeApi):
-        -    # arm64 hardware targets have a stable version of Zedboot on their
-        -    # recovery partition, we do not want to send the build Zedboot to
-        -    # overwrite it.
-        -    if build.target == 'arm64' and device_type != 'QEMU':
-        -      for image in build.images.keys():
-        -        # Matches both 'zircon-r' and 'zircon-r.signed'
-        -        if 'zircon-r' in image:
-        -          del build.images[image]
+    def diff(
+        self,
+        step_name="git diff",
+        ref_base="HEAD",
+        ref=None,
+        patch_file=None,
+        unified=None,
+        cached=False,
+        exit_code=False,
+        step_test_data=None,
+        **kwargs
+    ):
+        """Runs git diff in the current working directory.
+
+        Args:
+          step_name (str): Name of the step.
+          ref_base (str or None): Base ref for diff.
+          ref (str or None): Secondary ref for diff.
+          patch_file (str): Path to patch file.
+          unified (int): Generate diff with `unified` lines of context.
+          cached (bool): Get staged files.
+          exit_code (bool): Exit with codes similar to diff(1).
         """
-            ),
-        )
-        args = ["diff", ref_base]
+        if step_test_data is None:
+            step_test_data = lambda: self.m.raw_io.test_api.stream_output(
+                """
+            diff --git a/recipe_modules/fuchsia/api.py b/recipe_modules/fuchsia/api.py
+            index 429e4612..83925ff3 100644
+            --- a/recipe_modules/fuchsia/api.py
+            +++ b/recipe_modules/fuchsia/api.py
+            @@ -562,15 +562,6 @@ class FuchsiaApi(recipe_api.RecipeApi):
+            -    # arm64 hardware targets have a stable version of Zedboot on their
+            -    # recovery partition, we do not want to send the build Zedboot to
+            -    # overwrite it.
+            -    if build.target == 'arm64' and device_type != 'QEMU':
+            -      for image in build.images.keys():
+            -        # Matches both 'zircon-r' and 'zircon-r.signed'
+            -        if 'zircon-r' in image:
+            -          del build.images[image]
+            """
+            )
+        args = ["diff"]
+        if ref_base:
+            args.append(ref_base)
         if ref:
             args.append(ref)
+        if unified is not None:
+            args.append("--unified=%d" % unified)
+        if cached:
+            args.append("--cached")
+        if exit_code:
+            args.append("--exit-code")
         return self(
-            "git diff",
+            step_name,
             *args,
             step_test_data=step_test_data,
             stdout=self.m.raw_io.output(leak_to=patch_file),
             **kwargs
-        ).stdout.strip()
+        )
+
+    def log(self, step_name="git log", directory=None, depth=10):
+        """Get git log.
+
+        Args:
+          step_name (str): Name of the step.
+          directory (str or None): Directory to run git log in. Defaults to cwd.
+          depth (int): Commit depth of log.
+        """
+        args = []
+        if directory:
+            args += ["-C", directory]
+        args += ["log", "-n", depth]
+        return self(step_name, *args)
 
     def push(
         self, refs, remote="origin", atomic=False, options=(), dryrun=False, **kwargs

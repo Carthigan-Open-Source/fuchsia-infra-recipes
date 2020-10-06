@@ -303,15 +303,13 @@ class AutoRollerApi(recipe_api.RecipeApi):
             """
         )
 
-        diff_step = self.m.git(
-            "git diff",
-            "diff",
+        diff_step = self.m.git.diff(
+            ref_base=None,
             # Include no context around the changed lines to make it less likely
             # that two identical patches will have different diff output
             # depending on whether a recent change touching nearby lines is
             # checked out locally.
-            "--unified=0",
-            stdout=self.m.raw_io.output(),
+            unified=0,
             step_test_data=lambda: self.m.raw_io.test_api.stream_output(mock_diff),
         )
 

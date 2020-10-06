@@ -145,8 +145,18 @@ def RunSteps(
         # Take the diff.
         api.git.diff()
 
-        # Take the diff between the last 2 commits.
-        api.git.diff(ref_base="HEAD^", ref="HEAD", patch_file=patch_file)
+        # Take the diff between the last 2 commits with extra options.
+        api.git.diff(
+            ref_base="HEAD^",
+            ref="HEAD",
+            patch_file=patch_file,
+            unified=5,
+            cached=True,
+            exit_code=True,
+        )
+
+        # Get log.
+        api.git.log(directory="foo/bar")
 
         # Apply a patch.
         api.git.apply(patch=patch_file)

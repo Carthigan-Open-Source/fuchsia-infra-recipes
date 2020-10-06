@@ -387,7 +387,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                 project_dir = self.m.jiri.project(
                     [patch_project or gerrit_change.project]
                 ).json.output[0]["path"]
-                self.m.git("git log", "-C", project_dir, "log", "-n", "10")
+                self.m.git.log(directory=project_dir, depth=10)
 
             if run_hooks:
                 self.m.jiri.run_hooks(local_manifest=True)
