@@ -6,7 +6,6 @@ from google.protobuf import text_format as textpb
 from recipe_engine import recipe_api
 
 import base64
-import os
 
 BUILD_INIT_VERSION = "git_revision:d20cd84e02c8105ba719f26b0fa4579f5d8026e8"
 
@@ -63,10 +62,7 @@ class SpecApi(recipe_api.RecipeApi):
             # Have subbuilders use the same specs as the parent builders.
             if builder_name.endswith("-subbuild"):
                 builder_name = builder_name[: builder_name.index("-subbuild")]
-            # This path is relative to the git remote, and doesn't contain any local
-            # directory placeholder, so it's safe to use os.path.join() rather than
-            # the standard recipe idiom of <Path object>.join().
-            spec_path = os.path.join(
+            spec_path = self.m.path.join(
                 spec_dir,
                 build.builder.project,
                 "specs",

@@ -7,9 +7,7 @@ from contextlib import contextmanager
 from recipe_engine import recipe_api
 
 import collections
-import os
 import re
-import sys
 
 Range = collections.namedtuple("Range", "start end")
 
@@ -325,7 +323,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                     capitalized_msg,
                     # All file paths reported to tricium should be relative to the root of the git repo.
                     # The caller ensures that cwd is the root of the git repo.
-                    os.path.relpath(
+                    self.m.path.relpath(
                         result["path"], self.m.path.abspath(self.m.context.cwd)
                     ),
                     start_line=result["start_line"],
@@ -380,7 +378,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                             warning["message"],
                             # All file paths reported to tricium should be relative to the root of the git repo.
                             # The caller ensures that cwd is the root of the git repo.
-                            os.path.relpath(pos[0], self.m.path.abspath(cwd)),
+                            self.m.path.relpath(pos[0], self.m.path.abspath(cwd)),
                             start_line=int(pos[1]),
                             start_char=int(pos[2]),
                             end_line=int(pos[1]),
@@ -473,7 +471,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                             ),
                             # All file paths reported to tricium should be relative to the root of the git repo.
                             # The caller ensures that cwd is the root of the git repo.
-                            os.path.relpath(
+                            self.m.path.relpath(
                                 str(err["DiagnosticMessage"]["FilePath"]),
                                 self.m.path.abspath(self.m.context.cwd),
                             ),

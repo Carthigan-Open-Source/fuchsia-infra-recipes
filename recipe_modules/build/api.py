@@ -10,7 +10,6 @@ from recipe_engine import recipe_api
 import collections
 import copy
 import functools
-import os
 import re
 
 from .orchestration_inputs import _TestOrchestrationInputs
@@ -454,7 +453,7 @@ class _GNResults(object):
         filter_prefixes = [
             # remove zircon targets from fuchsia generated_sources as they will
             # cause build errors.
-            os.path.relpath(str(self.zircon_build_dir), str(self.fuchsia_build_dir)),
+            self._api.path.relpath(self.zircon_build_dir, self.fuchsia_build_dir),
         ]
         if not self._generated_sources:
             all_targets = self._api.json.read(
@@ -611,7 +610,7 @@ class _GNResults(object):
             if build_dir.is_parent_of(full_path):
                 return False
 
-            segments = entry["file"].split(os.sep)
+            segments = entry["file"].split(self._api.path.sep)
             if any(bad_segments in segments for bad_segments in filters):
                 return False
             return True
@@ -1192,10 +1191,10 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             )
 
         if product:
-            product_base = os.path.splitext(os.path.basename(product))[0]
+            product_base = self.m.path.splitext(self.m.path.basename(product))[0]
             args.append('build_info_product="%s"' % product_base)
         if board:
-            board_base = os.path.splitext(os.path.basename(board))[0]
+            board_base = self.m.path.splitext(self.m.path.basename(board))[0]
             args.append('build_info_board="%s"' % board_base)
 
         if sdk_id:

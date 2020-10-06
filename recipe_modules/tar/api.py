@@ -4,8 +4,6 @@
 
 from recipe_engine import recipe_api
 
-import os
-
 
 class TarApi(recipe_api.RecipeApi):
     """Provides steps to tar and untar files."""
@@ -99,7 +97,10 @@ class TarArchive(object):
         for directory in sorted(self._entries):
             cmd.extend(
                 ["-C", directory]
-                + [os.path.relpath(p, directory) for p in self._entries[directory]]
+                + [
+                    self._api.path.relpath(p, directory)
+                    for p in self._entries[directory]
+                ]
             )
 
         step_result = self._api.tar(step_name, cmd)
