@@ -30,25 +30,50 @@ import sys
 
 
 # File types. All known types should be listed in EXT_TO_FILETYPE.
+CMAKE = "CMAKE"
+COMPONENT_MANIFEST = "COMPONENT_MANIFEST"
 CPP = "CPP"
 DART = "DART"
 FIDL = "FIDL"
 GN = "GN"
+GOLDEN = "GOLDEN"
+JSON = "JSON"
+MARKDOWN = "MARKDOWN"
+NO_EXTENSION = "NO_EXTENSION"
+PORTABLE_NETWORK_GRAPHICS = "PORTABLE_NETWORK_GRAPHICS"
+PYTHON = "PYTHON"
+RESTRUCTURED_TEXT = "RESTRUCTURED_TEXT"
 RUST = "RUST"
+SHELL = "SHELL"
 UNKNOWN_FILETYPE = "UNKNOWN"
+YAML = "YAML"
 
 # A dict mapping file extensions to file types.
 # ".h" is intentionally omitted because we can't guarantee they're properly
 # listed in .gn files.
 EXT_TO_FILETYPE = {
+    "": NO_EXTENSION,
     ".c": CPP,
     ".cc": CPP,
+    ".cm": COMPONENT_MANIFEST,
+    ".cmake": CMAKE,
+    ".cmx": COMPONENT_MANIFEST,
     ".cpp": CPP,
     ".dart": DART,
     ".fidl": FIDL,
     ".gn": GN,
     ".gni": GN,
+    ".golden": GOLDEN,
+    ".json": JSON,
+    ".md": MARKDOWN,
+    ".png": PORTABLE_NETWORK_GRAPHICS,
+    ".py": PYTHON,
     ".rs": RUST,
+    ".rst": RESTRUCTURED_TEXT,
+    ".sh": SHELL,
+    ".template": MARKDOWN,
+    ".tmpl": MARKDOWN,
+    ".yaml": YAML,
 }
 
 SUPPORTED_FILETYPES = set(EXT_TO_FILETYPE.values())
@@ -145,7 +170,7 @@ def analyze_files(changed_files, gn_path, build_directory, source_directory):
     try:
         output = gn_analyze(analysis_input, gn_path, build_directory, source_directory)
         if output.error:
-            return analysis_result("gn error: %s" % error)
+            return analysis_result("gn error: %s" % output.error)
         if output.status == FOUND_DEPENDENCY:
             return analysis_result(BUILD)
         if output.status == NO_DEPENDENCY:
@@ -201,7 +226,19 @@ def main():
 
     # Add new file types here to test the build analysis with them before adding
     # them to the list of supported file types.
-    disabled_file_types = []
+    disabled_file_types = [
+        CMAKE,
+        COMPONENT_MANIFEST,
+        GOLDEN,
+        JSON,
+        MARKDOWN,
+        NO_EXTENSION,
+        PORTABLE_NETWORK_GRAPHICS,
+        PYTHON,
+        RESTRUCTURED_TEXT,
+        SHELL,
+        YAML,
+    ]
     explicitly_disabled = any(
         filetype(f) in disabled_file_types for f in args.changed_files
     )
