@@ -612,19 +612,17 @@ newlineoutput""",
                     line_count = 1
                     if match.group(3):
                         line_count = int(match.group(3))
-                    if line_count > 0:
-                        matches.setdefault(filename, []).append(
-                            Range(start_line, start_line + line_count)
-                        )
+                    matches.setdefault(filename, []).append(
+                        Range(start_line, start_line + line_count)
+                    )
                 if include_after:
                     start_line = int(match.group(4))
                     line_count = 1
                     if match.group(6):
                         line_count = int(match.group(6))
-                    if line_count > 0:
-                        matches.setdefault(filename, []).append(
-                            Range(start_line, start_line + line_count)
-                        )
+                    matches.setdefault(filename, []).append(
+                        Range(start_line, start_line + line_count)
+                    )
         return matches
 
     def _intersect_ranges(self, a, b):
