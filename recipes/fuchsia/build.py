@@ -114,9 +114,9 @@ def RunSteps(
             got_revision = bb_input.gitiles_commit.id
         # Otherwise just use the revision that we actually checked out.
         else:
-            got_revision = checkout.source_manifest["directories"]["integration"][
-                "git_checkout"
-            ]["revision"]
+            got_revision = [
+                repo for repo in checkout.source_info if repo["name"] == "integration"
+            ][0]["revision"]
 
         presentation.properties["got_revision"] = got_revision
 
@@ -430,19 +430,17 @@ def run_build_steps(
 
 
 def read_multipliers(api, bb_input, checkout):
-    # Get project dir for gerrit change from source manifest
+    # Get project dir for gerrit change from source info
     gerrit_change = bb_input.gerrit_changes[0]
     project_dir = checkout.root_dir
     repo_url = "https://%s/%s" % (
         gerrit_change.host.replace("-review", ""),
         gerrit_change.project,
     )
-    dirs = checkout.source_manifest["directories"]
-    for d in dirs:
-        if dirs[d]["git_checkout"]["repo_url"] == repo_url:
-            if d != ".":
-                project_dir = checkout.root_dir.join(d)
-            break
+
+    repos = [repo for repo in checkout.source_info if repo["remote"] == repo_url]
+    if repos and repos[0]["relativePath"] != ".":
+        project_dir = checkout.root_dir.join(repos[0]["relativePath"])
 
     with api.context(cwd=project_dir):
         commit_msg = api.git.get_commit_message(step_name="get commit msg")
@@ -553,25 +551,23 @@ def GenTests(api):
         "spec_remote": spec_remote,
     }
 
-    source_manifest = {
-        "directories": {
-            "integration": {
-                "git_checkout": {
-                    "repo_url": spec_remote,
-                    "revision": "a491082dc1b632bbcd60ba3618d20b503c2de738",
-                }
-            },
-            ".": {
-                "git_checkout": {
-                    "repo_url": "https://fuchsia.googlesource.com/fuchsia",
-                    "revision": "a491082dc1b632bbcd60ba3618d20b503c2de738",
-                }
-            },
-        }
-    }
+    source_info = [
+        {
+            "name": "integration",
+            "remote": spec_remote,
+            "revision": "a491082dc1b632bbcd60ba3618d20b503c2de738",
+            "relativePath": "integration",
+        },
+        {
+            "name": "fuchsia",
+            "remote": "https://fuchsia.googlesource.com/fuchsia",
+            "revision": "a491082dc1b632bbcd60ba3618d20b503c2de738",
+            "relativePath": ".",
+        },
+    ]
 
     yield (
-        api.checkout.test("default", tryjob=False, source_manifest=source_manifest)
+        api.checkout.test("default", tryjob=False, source_info=source_info)
         + api.build.test("default")
         + spec_data(gcs_bucket="fuchsia-infra", run_tests=True, variants=["profile"])
         + api.properties(**properties)
@@ -579,7 +575,7 @@ def GenTests(api):
 
     yield (
         api.checkout.test(
-            "non_numeric_parent_id", tryjob=False, source_manifest=source_manifest
+            "non_numeric_parent_id", tryjob=False, source_info=source_info
         )
         + api.build.test("default")
         + spec_data(gcs_bucket="fuchsia-infra", run_tests=True)
@@ -599,9 +595,7 @@ def GenTests(api):
     # to the Catapult performance dashboard.
     yield (
         api.checkout.test(
-            "catapult_dashboard_upload_enabled",
-            tryjob=False,
-            source_manifest=source_manifest,
+            "catapult_dashboard_upload_enabled", tryjob=False, source_info=source_info,
         )
         + api.build.test("default")
         + spec_data(
@@ -614,11 +608,11 @@ def GenTests(api):
     )
 
     yield (
-        api.checkout.test("default_cq", tryjob=True, source_manifest=source_manifest)
+        api.checkout.test("default_cq", tryjob=True, source_info=source_info)
         + api.build.test("default_cq", tryjob=True)
         + spec_data(gcs_bucket="fuchsia-infra", run_tests=True, max_attempts_per_test=5)
         + api.buildbucket.try_build(
-            # Values chosen to match source_manifest so that we trigger the test
+            # Values chosen to match source_info so that we trigger the test
             # multipliers code path.
             project="integration",
             git_repo=spec_remote,
@@ -635,7 +629,7 @@ def GenTests(api):
         api.checkout.test(
             "default_cq_no_affected_retry_task_on_test_failure",
             tryjob=True,
-            source_manifest=source_manifest,
+            source_info=source_info,
         )
         + api.build.test(
             "default_cq_no_affected_retry_task_on_test_failure", tryjob=True
@@ -649,7 +643,7 @@ def GenTests(api):
             retry_task_on_test_failure=True,
         )
         + api.buildbucket.try_build(
-            # Values chosen to match source_manifest so that we trigger the test
+            # Values chosen to match source_info so that we trigger the test
             # multipliers code path.
             project="fuchsia",
             git_repo="https://fuchsia.googlesource.com/fuchsia",
@@ -663,9 +657,7 @@ def GenTests(api):
     )
 
     yield (
-        api.checkout.test(
-            "skip_if_unaffected", tryjob=True, source_manifest=source_manifest
-        )
+        api.checkout.test("skip_if_unaffected", tryjob=True, source_info=source_info)
         + api.build.test("skip_if_unaffected", tryjob=True, create_shards=False)
         + spec_data(gcs_bucket="fuchsia-infra", skip_if_unaffected=True)
         + api.build_input_resolver.set_gerrit_branch("master")
@@ -675,7 +667,7 @@ def GenTests(api):
 
     yield (
         api.checkout.test(
-            "affected_tests_no_work", tryjob=True, source_manifest=source_manifest
+            "affected_tests_no_work", tryjob=True, source_info=source_info
         )
         + api.build.test(
             "affected_tests_no_work",
@@ -691,9 +683,7 @@ def GenTests(api):
     )
 
     yield (
-        api.checkout.test(
-            "default_multipliers", tryjob=True, source_manifest=source_manifest
-        )
+        api.checkout.test("default_multipliers", tryjob=True, source_info=source_info)
         + api.build.test("default_multipliers", tryjob=True, with_multipliers=True)
         + spec_data(run_tests=True)
         + api.buildbucket.try_build()
@@ -706,9 +696,7 @@ def GenTests(api):
 
     yield (
         api.checkout.test(
-            "build_type_release_not_run_tests",
-            tryjob=False,
-            source_manifest=source_manifest,
+            "build_type_release_not_run_tests", tryjob=False, source_info=source_info,
         )
         + api.build.test("default", create_shards=False)
         + spec_data(
@@ -721,7 +709,7 @@ def GenTests(api):
     )
 
     yield (
-        api.checkout.test("sdk", tryjob=False, source_manifest=source_manifest)
+        api.checkout.test("sdk", tryjob=False, source_info=source_info)
         + api.build.test("sdk", tryjob=False, create_shards=False)
         + spec_data(
             run_tests=False,
@@ -735,7 +723,7 @@ def GenTests(api):
     )
 
     yield (
-        api.checkout.test("not_test_in_shards", source_manifest=source_manifest)
+        api.checkout.test("not_test_in_shards", source_info=source_info)
         + api.build.test("", create_shards=False)
         + spec_data(run_tests=True, test_in_shards=False, pave=True)
         + api.properties(**properties)
@@ -746,7 +734,7 @@ def GenTests(api):
             "check_sizes_fails",
             tryjob=False,
             status="failure",
-            source_manifest=source_manifest,
+            source_info=source_info,
         )
         + api.build.test("check_sizes_fails", create_shards=False, status="failure")
         + spec_data(gcs_bucket="fuchsia-infra")
@@ -755,9 +743,7 @@ def GenTests(api):
     )
 
     test = (
-        api.checkout.test(
-            "cq_perfcompare", tryjob=True, source_manifest=source_manifest
-        )
+        api.checkout.test("cq_perfcompare", tryjob=True, source_info=source_info)
         + api.build.test("default", tryjob=True)
         + spec_data(gcs_bucket="fuchsia-infra", run_tests=True, max_attempts_per_test=5)
         + api.buildbucket.try_build(

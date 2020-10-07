@@ -90,7 +90,9 @@ class JiriApi(recipe_api.RecipeApi):
 
         return self(*cmd, **kwargs)
 
-    def project(self, projects=(), list_remote=False, out=None, test_data=None):
+    def project(
+        self, projects=(), list_remote=False, out=None, test_data=None, **kwargs
+    ):
         """
         Args:
           projects (List): A heterogeneous list of strings representing the name of
@@ -145,7 +147,9 @@ class JiriApi(recipe_api.RecipeApi):
                 for p_info in test_data:
                     p_info["manifest"] = self.m.path.join(p_info["name"], "manifest")
 
-        return self(*cmd, step_test_data=lambda: self.test_api.project(test_data))
+        return self(
+            *cmd, step_test_data=lambda: self.test_api.project(test_data), **kwargs
+        )
 
     def package(self, packages, out=None, test_data=None):
         """

@@ -84,7 +84,7 @@ def RunSteps(
         checkout_root,
         snapshot_file=api.path["start_dir"].join("snapshot"),
         release_version=None,
-        source_manifest={},
+        source_info={},
     )
     fuchsia_build_dir = checkout_root.join("out", "default")
     gn_results = api.build.gn_results(fuchsia_build_dir)

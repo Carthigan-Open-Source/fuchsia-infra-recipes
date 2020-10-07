@@ -28,7 +28,7 @@ def RunSteps(api):
         checkout_root,
         snapshot_file=api.path["start_dir"].join("snapshot"),
         release_version=None,
-        source_manifest={},
+        source_info={},
     )
     build_results = api.build.build_results(
         checkout,

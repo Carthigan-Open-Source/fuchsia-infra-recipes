@@ -127,7 +127,7 @@ def RunSteps(
         root_dir=checkout_root,
         snapshot_file=checkout_root.join("snapshot"),
         release_version=release_version,
-        source_manifest=api.jiri.test_api.example_source_manifest,
+        source_info={},
     )
 
     build_spec = Fuchsia.Build(

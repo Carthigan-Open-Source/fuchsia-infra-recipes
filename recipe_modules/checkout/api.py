@@ -24,12 +24,12 @@ ROOT_DIR_PROPERTY = "checkout_root"
 class _CheckoutResults(object):
     """Represents a Fuchsia source checkout."""
 
-    def __init__(self, api, root_dir, snapshot_file, release_version, source_manifest):
+    def __init__(self, api, root_dir, snapshot_file, release_version, source_info):
         self._api = api
         self._root_dir = root_dir
         self._snapshot_file = snapshot_file
         self._release_version = release_version
-        self.source_manifest = source_manifest
+        self.source_info = source_info
         self._changed_files_cache = None
 
     @property
@@ -50,10 +50,12 @@ class _CheckoutResults(object):
     def upload_source_manifest(self, gcs_bucket, namespace=None):
         """Upload the jiri source manifest to GCS."""
         assert gcs_bucket
+        with self._api.context(cwd=self._root_dir):
+            source_manifest = self._api.jiri.source_manifest()
         with self._api.step.nest("upload source manifest"):
             local_manifest_path = self._api.path.mkstemp()
             self._api.file.write_json(
-                "source_manifest", local_manifest_path, self.source_manifest
+                "source_manifest", local_manifest_path, source_manifest
             )
             self._api.upload.file_to_gcs(
                 source=local_manifest_path,
@@ -176,15 +178,13 @@ class CheckoutApi(recipe_api.RecipeApi):
                 host=host, project=project, id=revision,
             )
 
-    def CheckoutResults(
-        self, root_dir, snapshot_file, release_version, source_manifest
-    ):
+    def CheckoutResults(self, root_dir, snapshot_file, release_version, source_info):
         """Return a CheckoutResults object.
 
         Outside this module, should only be used in testing example recipes.
         """
         return _CheckoutResults(
-            self.m, root_dir, snapshot_file, release_version, source_manifest
+            self.m, root_dir, snapshot_file, release_version, source_info
         )
 
     @_nest
@@ -203,7 +203,7 @@ class CheckoutApi(recipe_api.RecipeApi):
     ):
         """Initializes and populates a jiri checkout from a remote manifest.
 
-        Emits a source manifest for the build.
+        Emits a source info for the build.
 
         Args:
             path (Path): The Fuchsia checkout root.
@@ -224,7 +224,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             run_hooks (bool): Whether or not to run the hooks.
 
         Returns:
-            A Python dictionary representing the source manifest.
+            A Python dictionary representing the source info.
         """
 
         if build_input and build_input.gerrit_changes:
@@ -274,7 +274,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             )
 
         with self.m.context(cwd=path):
-            return self.m.jiri.source_manifest()
+            return self.m.jiri.project(name="source-info").json.output
 
     @_nest
     def from_spec(self, checkout_spec):
@@ -498,7 +498,7 @@ class CheckoutApi(recipe_api.RecipeApi):
           A _CheckoutResults containing details of the checkout.
         """
         try:
-            source_manifest = self.with_options(
+            source_info = self.with_options(
                 path,
                 manifest,
                 remote,
@@ -525,7 +525,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                 path=path,
                 snapshot_file=snapshot_file,
                 is_release_version=is_release_version,
-                source_manifest=source_manifest,
+                source_info=source_info,
             )
 
     def _apply_patchfile(self, path, gerrit_change):
@@ -614,16 +614,14 @@ class CheckoutApi(recipe_api.RecipeApi):
         ]
         return release_version_str
 
-    def finalize_checkout(
-        self, path, snapshot_file, is_release_version, source_manifest
-    ):
+    def finalize_checkout(self, path, snapshot_file, is_release_version, source_info):
         """Finalizes a checkout; constructs a _CheckoutResults object.
 
         Args:
           path (Path): The Fuchsia checkout root.
           snapshot_file (Path): Path to the snapshot file.
           is_release_version (bool): Whether this checkout is a release version.
-          source_manifest (dict): A Python dictionary representing the source manifest.
+          source_info (dict): A Python dictionary representing the source info.
 
         Returns:
           A _CheckoutResults containing details of the checkout.
@@ -641,5 +639,5 @@ class CheckoutApi(recipe_api.RecipeApi):
             root_dir=path,
             snapshot_file=snapshot_file,
             release_version=release_version,
-            source_manifest=source_manifest,
+            source_info=source_info,
         )

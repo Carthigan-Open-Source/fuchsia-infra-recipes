@@ -13,7 +13,7 @@ class CheckoutTestApi(recipe_test_api.RecipeTestApi):
         properties=None,
         patchfile=None,
         status="success",
-        source_manifest=None,
+        source_info=None,
     ):
         """Creates a CheckoutApi test case.
 
@@ -25,7 +25,7 @@ class CheckoutTestApi(recipe_test_api.RecipeTestApi):
             status (str): One of 'success' (default), 'failure', or
               'infra_failure'. The result of the test case will be required to
               match this.
-            source_manifest (dict): jiri source manifest.
+            source_info (dict): jiri source info.
         """
         if not properties:
             properties = dict()
@@ -65,10 +65,9 @@ class CheckoutTestApi(recipe_test_api.RecipeTestApi):
                 "checkout.read patches-json", self.m.json.output(patchfile)
             )
 
-        if source_manifest is not None:
+        if source_info is not None:
             ret += self.step_data(
-                "checkout.jiri source-manifest",
-                self.m.json.output(source_manifest, name="source manifest"),
+                "checkout.source-info", self.m.json.output(source_info),
             )
 
         return ret
