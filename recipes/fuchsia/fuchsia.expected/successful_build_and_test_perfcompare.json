@@ -1463,6 +1463,171 @@
   },
   {
     "cmd": [],
+    "name": "run triage"
+  },
+  {
+    "cmd": [],
+    "name": "run triage.run triage for QEMU",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@triage_output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "run triage.run triage for QEMU.install fuchsia/tools/bsdtar",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/fuchsia/tools/bsdtar/latest"
+    ],
+    "infra_step": true,
+    "name": "run triage.run triage for QEMU.install fuchsia/tools/bsdtar.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CACHE]/cipd/fuchsia/tools/bsdtar/latest",
+      "-ensure-file",
+      "fuchsia/tools/bsdtar/${platform} latest",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "run triage.run triage for QEMU.install fuchsia/tools/bsdtar.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/bsdtar/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/bsdtar/latest/bsdtar",
+      "--extract",
+      "--verbose",
+      "-f",
+      "[CLEANUP]/test_results/9900100/snapshot.zip",
+      "-C",
+      "[CLEANUP]/snapshot_tmp_7"
+    ],
+    "name": "run triage.run triage for QEMU.extract snapshot",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CLEANUP]/test-orchestration-inputs_tmp_2/triage",
+      "--config=[CLEANUP]/test-orchestration-inputs_tmp_2/triage/config.triage",
+      "--config=[CLEANUP]/test-orchestration-inputs_tmp_2/other/triage/config.triage",
+      "--data",
+      "[CLEANUP]/snapshot_tmp_7"
+    ],
+    "name": "run triage.run triage for QEMU.triage",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/tmp_tmp_8",
+      "[CLEANUP]/swarming_tmp_4/9900100/triage_output"
+    ],
+    "infra_step": true,
+    "name": "run triage.run triage for QEMU.move triage output file to output dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "run triage.run triage for QEMU (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@triage_output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/bsdtar/latest/bsdtar",
+      "--extract",
+      "--verbose",
+      "-f",
+      "[CLEANUP]/test_results/9900101/snapshot.zip",
+      "-C",
+      "[CLEANUP]/snapshot_tmp_9"
+    ],
+    "name": "run triage.run triage for QEMU (2).extract snapshot",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CLEANUP]/test-orchestration-inputs_tmp_2/triage",
+      "--config=[CLEANUP]/test-orchestration-inputs_tmp_2/triage/config.triage",
+      "--config=[CLEANUP]/test-orchestration-inputs_tmp_2/other/triage/config.triage",
+      "--data",
+      "[CLEANUP]/snapshot_tmp_9"
+    ],
+    "name": "run triage.run triage for QEMU (2).triage",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/tmp_tmp_10",
+      "[CLEANUP]/swarming_tmp_4/9900101/triage_output"
+    ],
+    "infra_step": true,
+    "name": "run triage.run triage for QEMU (2).move triage output file to output dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "upload test results",
     "~followup_annotations": [
       "@@@STEP_LINK@go/fuchsia-result-store/bid:8945511751514863184@https://goto.google.com/fuchsia-result-store/bid:8945511751514863184@@@",
@@ -2016,7 +2181,7 @@
       "-task-output-stdout",
       "json",
       "-output-dir",
-      "[CLEANUP]/swarming_tmp_7",
+      "[CLEANUP]/swarming_tmp_11",
       "-verbose",
       "-eager",
       "9900200",
@@ -2076,14 +2241,14 @@
       "/path/to/tmp/json",
       "copy",
       "{\"output\": \"hello world!\", \"outputs\": [\"out/path/to/output/file\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"exit_code\": 0, \"name\": \"QEMU\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"COMPLETED\", \"task_id\": \"9900200\"}}",
-      "[CLEANUP]/tmp_tmp_8"
+      "[CLEANUP]/tmp_tmp_12"
     ],
     "infra_step": true,
     "name": "test without CL.launch/collect.0.process results.QEMU.write swarming summary JSON",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@",
-      "@@@STEP_LOG_LINE@tmp_tmp_8@{\"output\": \"hello world!\", \"outputs\": [\"out/path/to/output/file\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"exit_code\": 0, \"name\": \"QEMU\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"COMPLETED\", \"task_id\": \"9900200\"}}@@@",
-      "@@@STEP_LOG_END@tmp_tmp_8@@@"
+      "@@@STEP_LOG_LINE@tmp_tmp_12@{\"output\": \"hello world!\", \"outputs\": [\"out/path/to/output/file\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"exit_code\": 0, \"name\": \"QEMU\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"COMPLETED\", \"task_id\": \"9900200\"}}@@@",
+      "@@@STEP_LOG_END@tmp_tmp_12@@@"
     ]
   },
   {
@@ -2115,7 +2280,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/swarming_tmp_7/9900200/out",
+      "[CLEANUP]/swarming_tmp_11/9900200/out",
       "[CLEANUP]/test_results/9900200"
     ],
     "infra_step": true,
@@ -2150,11 +2315,11 @@
     "cmd": [
       "[CLEANUP]/test-orchestration-inputs_tmp_3/tefmocheck",
       "-swarming-summary-json",
-      "[CLEANUP]/tmp_tmp_8",
+      "[CLEANUP]/tmp_tmp_12",
       "-swarming-host",
       "example.swarmingserver.appspot.com",
       "-swarming-output",
-      "[CLEANUP]/swarming_tmp_7/9900200/infra_and_test_std_and_klog.txt",
+      "[CLEANUP]/swarming_tmp_11/9900200/infra_and_test_std_and_klog.txt",
       "-outputs-dir",
       "[CLEANUP]/test_results/9900200",
       "-test-summary-json",
@@ -2243,7 +2408,7 @@
       "-task-output-stdout",
       "json",
       "-output-dir",
-      "[CLEANUP]/swarming_tmp_7",
+      "[CLEANUP]/swarming_tmp_11",
       "-verbose",
       "-eager",
       "9900201"
@@ -2302,14 +2467,14 @@
       "/path/to/tmp/json",
       "copy",
       "{\"output\": \"hello world!\", \"outputs\": [\"out/path/to/output/file\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"exit_code\": 0, \"name\": \"QEMU\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"COMPLETED\", \"task_id\": \"9900201\"}}",
-      "[CLEANUP]/tmp_tmp_9"
+      "[CLEANUP]/tmp_tmp_13"
     ],
     "infra_step": true,
     "name": "test without CL.launch/collect.1.process results.QEMU.write swarming summary JSON",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@",
-      "@@@STEP_LOG_LINE@tmp_tmp_9@{\"output\": \"hello world!\", \"outputs\": [\"out/path/to/output/file\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"exit_code\": 0, \"name\": \"QEMU\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"COMPLETED\", \"task_id\": \"9900201\"}}@@@",
-      "@@@STEP_LOG_END@tmp_tmp_9@@@"
+      "@@@STEP_LOG_LINE@tmp_tmp_13@{\"output\": \"hello world!\", \"outputs\": [\"out/path/to/output/file\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"exit_code\": 0, \"name\": \"QEMU\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"COMPLETED\", \"task_id\": \"9900201\"}}@@@",
+      "@@@STEP_LOG_END@tmp_tmp_13@@@"
     ]
   },
   {
@@ -2341,7 +2506,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/swarming_tmp_7/9900201/out",
+      "[CLEANUP]/swarming_tmp_11/9900201/out",
       "[CLEANUP]/test_results/9900201"
     ],
     "infra_step": true,
@@ -2376,11 +2541,11 @@
     "cmd": [
       "[CLEANUP]/test-orchestration-inputs_tmp_3/tefmocheck",
       "-swarming-summary-json",
-      "[CLEANUP]/tmp_tmp_9",
+      "[CLEANUP]/tmp_tmp_13",
       "-swarming-host",
       "example.swarmingserver.appspot.com",
       "-swarming-output",
-      "[CLEANUP]/swarming_tmp_7/9900201/infra_and_test_std_and_klog.txt",
+      "[CLEANUP]/swarming_tmp_11/9900201/infra_and_test_std_and_klog.txt",
       "-outputs-dir",
       "[CLEANUP]/test_results/9900201",
       "-test-summary-json",
@@ -2532,6 +2697,119 @@
   },
   {
     "cmd": [],
+    "name": "test without CL.run triage",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "test without CL.run triage.run triage for QEMU",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@triage_output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/bsdtar/latest/bsdtar",
+      "--extract",
+      "--verbose",
+      "-f",
+      "[CLEANUP]/test_results/9900200/snapshot.zip",
+      "-C",
+      "[CLEANUP]/snapshot_tmp_14"
+    ],
+    "name": "test without CL.run triage.run triage for QEMU.extract snapshot",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CLEANUP]/test-orchestration-inputs_tmp_3/triage",
+      "--config=[CLEANUP]/test-orchestration-inputs_tmp_3/triage/config.triage",
+      "--config=[CLEANUP]/test-orchestration-inputs_tmp_3/other/triage/config.triage",
+      "--data",
+      "[CLEANUP]/snapshot_tmp_14"
+    ],
+    "name": "test without CL.run triage.run triage for QEMU.triage",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/tmp_tmp_15",
+      "[CLEANUP]/swarming_tmp_11/9900200/triage_output"
+    ],
+    "infra_step": true,
+    "name": "test without CL.run triage.run triage for QEMU.move triage output file to output dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "test without CL.run triage.run triage for QEMU (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@triage_output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/bsdtar/latest/bsdtar",
+      "--extract",
+      "--verbose",
+      "-f",
+      "[CLEANUP]/test_results/9900201/snapshot.zip",
+      "-C",
+      "[CLEANUP]/snapshot_tmp_16"
+    ],
+    "name": "test without CL.run triage.run triage for QEMU (2).extract snapshot",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CLEANUP]/test-orchestration-inputs_tmp_3/triage",
+      "--config=[CLEANUP]/test-orchestration-inputs_tmp_3/triage/config.triage",
+      "--config=[CLEANUP]/test-orchestration-inputs_tmp_3/other/triage/config.triage",
+      "--data",
+      "[CLEANUP]/snapshot_tmp_16"
+    ],
+    "name": "test without CL.run triage.run triage for QEMU (2).triage",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/tmp_tmp_17",
+      "[CLEANUP]/swarming_tmp_11/9900201/triage_output"
+    ],
+    "infra_step": true,
+    "name": "test without CL.run triage.run triage for QEMU (2).move triage output file to output dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "test without CL.upload test results",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -2555,7 +2833,7 @@
       "/path/to/tmp/json",
       "copy",
       "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_file\": \"hello.out\", \"result\": \"PASS\"}, {\"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_file\": \"goodbye.out\", \"result\": \"PASS\"}]}",
-      "[CLEANUP]/swarming_tmp_7/9900200/summary.json"
+      "[CLEANUP]/swarming_tmp_11/9900200/summary.json"
     ],
     "infra_step": true,
     "name": "test without CL.upload test results.upload QEMU test results.write summary.json",
@@ -2584,7 +2862,7 @@
       "--",
       "[CLEANUP]/test-orchestration-inputs_tmp_3/resultdb",
       "--output=[CLEANUP]/test_results/9900200",
-      "--summary=[CLEANUP]/swarming_tmp_7/9900200/summary.json"
+      "--summary=[CLEANUP]/swarming_tmp_11/9900200/summary.json"
     ],
     "name": "test without CL.upload test results.upload QEMU test results.resultdb",
     "~followup_annotations": [
@@ -2600,7 +2878,7 @@
       "/path/to/tmp/json",
       "move",
       "[CLEANUP]/test_results/9900200/snapshot.zip",
-      "[CLEANUP]/swarming_tmp_7/9900200/snapshot.zip"
+      "[CLEANUP]/swarming_tmp_11/9900200/snapshot.zip"
     ],
     "infra_step": true,
     "name": "test without CL.upload test results.upload QEMU test results.move snapshot to output dir",
@@ -2625,7 +2903,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/swarming_tmp_7/9900200"
+      "[CLEANUP]/swarming_tmp_11/9900200"
     ],
     "infra_step": true,
     "name": "test without CL.upload test results.upload QEMU test results.move test outputs.mkdir",
@@ -2642,7 +2920,7 @@
       "/path/to/tmp/json",
       "move",
       "[CLEANUP]/test_results/9900200/goodbye.txt",
-      "[CLEANUP]/swarming_tmp_7/9900200/goodbye.txt"
+      "[CLEANUP]/swarming_tmp_11/9900200/goodbye.txt"
     ],
     "infra_step": true,
     "name": "test without CL.upload test results.upload QEMU test results.move test outputs.mv",
@@ -2662,7 +2940,7 @@
       "-m",
       "rsync",
       "-r",
-      "[CLEANUP]/swarming_tmp_7/9900200",
+      "[CLEANUP]/swarming_tmp_11/9900200",
       "gs://gcs-bucket/builds/8945511751514863184/QEMU/9900200"
     ],
     "infra_step": true,
@@ -2688,7 +2966,7 @@
       "/path/to/tmp/json",
       "copy",
       "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_file\": \"hello.out\", \"result\": \"PASS\"}, {\"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_file\": \"goodbye.out\", \"result\": \"PASS\"}]}",
-      "[CLEANUP]/swarming_tmp_7/9900201/summary.json"
+      "[CLEANUP]/swarming_tmp_11/9900201/summary.json"
     ],
     "infra_step": true,
     "name": "test without CL.upload test results.upload QEMU test results (2).write summary.json",
@@ -2717,7 +2995,7 @@
       "--",
       "[CLEANUP]/test-orchestration-inputs_tmp_3/resultdb",
       "--output=[CLEANUP]/test_results/9900201",
-      "--summary=[CLEANUP]/swarming_tmp_7/9900201/summary.json"
+      "--summary=[CLEANUP]/swarming_tmp_11/9900201/summary.json"
     ],
     "name": "test without CL.upload test results.upload QEMU test results (2).resultdb",
     "~followup_annotations": [
@@ -2733,7 +3011,7 @@
       "/path/to/tmp/json",
       "move",
       "[CLEANUP]/test_results/9900201/snapshot.zip",
-      "[CLEANUP]/swarming_tmp_7/9900201/snapshot.zip"
+      "[CLEANUP]/swarming_tmp_11/9900201/snapshot.zip"
     ],
     "infra_step": true,
     "name": "test without CL.upload test results.upload QEMU test results (2).move snapshot to output dir",
@@ -2758,7 +3036,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/swarming_tmp_7/9900201"
+      "[CLEANUP]/swarming_tmp_11/9900201"
     ],
     "infra_step": true,
     "name": "test without CL.upload test results.upload QEMU test results (2).move test outputs.mkdir",
@@ -2775,7 +3053,7 @@
       "/path/to/tmp/json",
       "move",
       "[CLEANUP]/test_results/9900201/goodbye.txt",
-      "[CLEANUP]/swarming_tmp_7/9900201/goodbye.txt"
+      "[CLEANUP]/swarming_tmp_11/9900201/goodbye.txt"
     ],
     "infra_step": true,
     "name": "test without CL.upload test results.upload QEMU test results (2).move test outputs.mv",
@@ -2795,7 +3073,7 @@
       "-m",
       "rsync",
       "-r",
-      "[CLEANUP]/swarming_tmp_7/9900201",
+      "[CLEANUP]/swarming_tmp_11/9900201",
       "gs://gcs-bucket/builds/8945511751514863184/QEMU/9900201"
     ],
     "infra_step": true,

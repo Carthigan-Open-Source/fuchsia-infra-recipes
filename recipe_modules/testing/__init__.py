@@ -7,6 +7,7 @@ DEPS = [
     "fuchsia/status_check",
     "fuchsia/swarming_retry",
     "fuchsia/symbolize",
+    "fuchsia/tar",
     "fuchsia/testing_requests",
     "fuchsia/upload",
     "recipe_engine/buildbucket",

@@ -6056,6 +6056,113 @@
   },
   {
     "cmd": [],
+    "name": "run triage for fuchsia-0000",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@triage_output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "run triage for fuchsia-0000.install fuchsia/tools/bsdtar",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/fuchsia/tools/bsdtar/latest"
+    ],
+    "infra_step": true,
+    "name": "run triage for fuchsia-0000.install fuchsia/tools/bsdtar.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CACHE]/cipd/fuchsia/tools/bsdtar/latest",
+      "-ensure-file",
+      "fuchsia/tools/bsdtar/${platform} latest",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "run triage for fuchsia-0000.install fuchsia/tools/bsdtar.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/bsdtar/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/bsdtar/latest/bsdtar",
+      "--extract",
+      "--verbose",
+      "-f",
+      "[CLEANUP]/test_results/610/snapshot.zip",
+      "-C",
+      "[CLEANUP]/snapshot_tmp_13"
+    ],
+    "name": "run triage for fuchsia-0000.extract snapshot",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/default/linux_x64/triage",
+      "--config=config.triage",
+      "--config=other/config.triage",
+      "--data",
+      "[CLEANUP]/snapshot_tmp_13"
+    ],
+    "name": "run triage for fuchsia-0000.triage",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/tmp_tmp_14",
+      "[CLEANUP]/swarming_tmp_5/610/triage_output"
+    ],
+    "infra_step": true,
+    "name": "run triage for fuchsia-0000.move triage output file to output dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "upload fuchsia-0000 test results"
   },
   {
@@ -6231,6 +6338,58 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@fuchsia-0000/610@https://console.cloud.google.com/storage/browser/fuchsia_infra/builds/8945511751514863184/fuchsia-0000/610@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "run triage for fuchsia-0001",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@triage_output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/bsdtar/latest/bsdtar",
+      "--extract",
+      "--verbose",
+      "-f",
+      "[CLEANUP]/test_results/711/snapshot.zip",
+      "-C",
+      "[CLEANUP]/snapshot_tmp_15"
+    ],
+    "name": "run triage for fuchsia-0001.extract snapshot",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/default/linux_x64/triage",
+      "--config=config.triage",
+      "--config=other/config.triage",
+      "--data",
+      "[CLEANUP]/snapshot_tmp_15"
+    ],
+    "name": "run triage for fuchsia-0001.triage",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/tmp_tmp_16",
+      "[CLEANUP]/swarming_tmp_5/711/triage_output"
+    ],
+    "infra_step": true,
+    "name": "run triage for fuchsia-0001.move triage output file to output dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -6429,6 +6588,58 @@
   },
   {
     "cmd": [],
+    "name": "run triage for fuchsia-0002",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@triage_output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/bsdtar/latest/bsdtar",
+      "--extract",
+      "--verbose",
+      "-f",
+      "[CLEANUP]/test_results/811/snapshot.zip",
+      "-C",
+      "[CLEANUP]/snapshot_tmp_17"
+    ],
+    "name": "run triage for fuchsia-0002.extract snapshot",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/default/linux_x64/triage",
+      "--config=config.triage",
+      "--config=other/config.triage",
+      "--data",
+      "[CLEANUP]/snapshot_tmp_17"
+    ],
+    "name": "run triage for fuchsia-0002.triage",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/tmp_tmp_18",
+      "[CLEANUP]/swarming_tmp_5/811/triage_output"
+    ],
+    "infra_step": true,
+    "name": "run triage for fuchsia-0002.move triage output file to output dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "upload fuchsia-0002 test results"
   },
   {
@@ -6475,6 +6686,58 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@fuchsia-0002/811@https://console.cloud.google.com/storage/browser/fuchsia_infra/builds/8945511751514863184/fuchsia-0002/811@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "run triage for fuchsia-0003",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@triage_output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/bsdtar/latest/bsdtar",
+      "--extract",
+      "--verbose",
+      "-f",
+      "[CLEANUP]/test_results/911/snapshot.zip",
+      "-C",
+      "[CLEANUP]/snapshot_tmp_19"
+    ],
+    "name": "run triage for fuchsia-0003.extract snapshot",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/default/linux_x64/triage",
+      "--config=config.triage",
+      "--config=other/config.triage",
+      "--data",
+      "[CLEANUP]/snapshot_tmp_19"
+    ],
+    "name": "run triage for fuchsia-0003.triage",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/tmp_tmp_20",
+      "[CLEANUP]/swarming_tmp_5/911/triage_output"
+    ],
+    "infra_step": true,
+    "name": "run triage for fuchsia-0003.move triage output file to output dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {

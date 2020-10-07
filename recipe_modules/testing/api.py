@@ -257,6 +257,42 @@ class FuchsiaTestResults(object):
             subpath="%s/%s" % (self._shard_name, self.swarming_task_id),
         )
 
+    def run_triage(self, triage_tool, triage_sources):
+        snapshot_zip = self.results_dir.join(testing_requests_api.SNAPSHOT_NAME)
+        self._api.path.mock_add_paths(snapshot_zip)
+        if not self._api.path.exists(snapshot_zip):  # pragma: no cover
+            return
+        with self._api.step.nest(
+            "run triage for %s" % self._shard_name
+        ) as presentation:
+            snapshot_dir = self._api.path.mkdtemp("snapshot")
+            self._api.tar.extract(
+                "extract snapshot", path=snapshot_zip, directory=snapshot_dir
+            )
+            cmd = (
+                [triage_tool,]
+                + ["--config=%s" % f for f in triage_sources]
+                + ["--data", snapshot_dir]
+            )
+            triage_output = self._api.path.mkstemp()
+            triage_step = self._api.step(
+                "triage",
+                cmd,
+                # The triage tool returns a non-zero exit code when it detects
+                # any violations or errors. We don't want to fail in this case,
+                # but just write the output to a file for analysis.
+                ok_ret="any",
+                stdout=self._api.raw_io.output(leak_to=triage_output),
+            )
+            presentation.logs["triage_output"] = (
+                triage_step.stdout.splitlines() if triage_step.stdout else []
+            )
+            self._api.file.move(
+                "move triage output file to output dir",
+                triage_output,
+                self.output_dir.join("triage_output"),
+            )
+
 
 class Task(swarming_retry_api.TriggeredTask):
     """Task processes and presents results of testing Swarming tasks."""

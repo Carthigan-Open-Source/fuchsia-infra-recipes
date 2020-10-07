@@ -227,6 +227,12 @@ def run_test_steps(api, orchestration_inputs, spec, runs_per_shard):
             assert attempt.test_results
             successful_results.append(attempt.test_results)
 
+    with api.step.nest("run triage"):
+        for test_results in all_results:
+            test_results.run_triage(
+                orchestration_inputs.triage, orchestration_inputs.triage_sources
+            )
+
     # Upload test results
     if spec.test.upload_results:
         assert spec.gcs_bucket, "gcs_bucket must be set if test.upload_results is"

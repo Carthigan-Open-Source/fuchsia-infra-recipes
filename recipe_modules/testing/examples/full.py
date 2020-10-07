@@ -177,6 +177,9 @@ def RunSteps(
             "device_type_for_test": spec.test.device_type,
         }
         for test_results in final_results:
+            test_results.run_triage(
+                orchestration_inputs.triage, orchestration_inputs.triage_sources
+            )
             test_results.upload_results(
                 gcs_bucket=gcs_bucket,
                 upload_to_catapult=upload_to_catapult,
