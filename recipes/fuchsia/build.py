@@ -38,6 +38,7 @@ DEPS = [
     "recipe_engine/isolated",
     "recipe_engine/json",
     "recipe_engine/path",
+    "recipe_engine/platform",
     "recipe_engine/properties",
     "recipe_engine/python",
     "recipe_engine/raw_io",
@@ -141,7 +142,7 @@ def RunSteps(
         assert spec.gcs_bucket, "gcs_bucket must be set if checkout.upload_results is"
         checkout.upload_results(spec.gcs_bucket, namespace=upload_namespace)
 
-    if spec.artifact_gcs_bucket:
+    if spec.artifact_gcs_bucket and not api.platform.is_mac:
         checkout.upload_source_manifest(
             spec.artifact_gcs_bucket, namespace=upload_namespace
         )
