@@ -255,6 +255,95 @@
   },
   {
     "cmd": [],
+    "name": "ensure XCode 11c29"
+  },
+  {
+    "cmd": [],
+    "name": "ensure XCode 11c29.install infra/tools/mac_toolchain",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/infra/tools/mac_toolchain/git_revision%3Aaf9d7e0e0a44285a6830784b4b848223e7b3179f"
+    ],
+    "infra_step": true,
+    "name": "ensure XCode 11c29.install infra/tools/mac_toolchain.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CACHE]/cipd/infra/tools/mac_toolchain/git_revision%3Aaf9d7e0e0a44285a6830784b4b848223e7b3179f",
+      "-ensure-file",
+      "infra/tools/mac_toolchain/${platform} git_revision:af9d7e0e0a44285a6830784b4b848223e7b3179f",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure XCode 11c29.install infra/tools/mac_toolchain.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:af9\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/mac_toolchain/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/infra/tools/mac_toolchain/git_revision%3Aaf9d7e0e0a44285a6830784b4b848223e7b3179f/mac_toolchain",
+      "install",
+      "-kind",
+      "mac",
+      "-xcode-version",
+      "11c29",
+      "-output-dir",
+      "[CACHE]/macos_sdk/XCode.app"
+    ],
+    "infra_step": true,
+    "name": "ensure XCode 11c29.install XCode 11c29",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "sudo",
+      "xcode-select",
+      "--switch",
+      "[CACHE]/macos_sdk/XCode.app"
+    ],
+    "infra_step": true,
+    "name": "ensure XCode 11c29.select XCode 11c29",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "pre-build file removal"
   },
   {
@@ -434,119 +523,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "ensure XCode 11c29"
-  },
-  {
-    "cmd": [],
-    "name": "ensure XCode 11c29.install infra/tools/mac_toolchain",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[CACHE]/cipd/infra/tools/mac_toolchain/git_revision%3Aaf9d7e0e0a44285a6830784b4b848223e7b3179f"
-    ],
-    "cwd": "[START_DIR]/go/src",
-    "env": {
-      "GOARCH": "amd64",
-      "GOOS": "darwin",
-      "GOROOT_BOOTSTRAP": "[START_DIR]/cipd/go"
-    },
-    "infra_step": true,
-    "name": "ensure XCode 11c29.install infra/tools/mac_toolchain.ensure package directory",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[CACHE]/cipd/infra/tools/mac_toolchain/git_revision%3Aaf9d7e0e0a44285a6830784b4b848223e7b3179f",
-      "-ensure-file",
-      "infra/tools/mac_toolchain/${platform} git_revision:af9d7e0e0a44285a6830784b4b848223e7b3179f",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "cwd": "[START_DIR]/go/src",
-    "env": {
-      "GOARCH": "amd64",
-      "GOOS": "darwin",
-      "GOROOT_BOOTSTRAP": "[START_DIR]/cipd/go"
-    },
-    "infra_step": true,
-    "name": "ensure XCode 11c29.install infra/tools/mac_toolchain.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:af9\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/mac_toolchain/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CACHE]/cipd/infra/tools/mac_toolchain/git_revision%3Aaf9d7e0e0a44285a6830784b4b848223e7b3179f/mac_toolchain",
-      "install",
-      "-kind",
-      "mac",
-      "-xcode-version",
-      "11c29",
-      "-output-dir",
-      "[CACHE]/macos_sdk/XCode.app"
-    ],
-    "cwd": "[START_DIR]/go/src",
-    "env": {
-      "GOARCH": "amd64",
-      "GOOS": "darwin",
-      "GOROOT_BOOTSTRAP": "[START_DIR]/cipd/go"
-    },
-    "infra_step": true,
-    "name": "ensure XCode 11c29.install XCode 11c29",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "sudo",
-      "xcode-select",
-      "--switch",
-      "[CACHE]/macos_sdk/XCode.app"
-    ],
-    "cwd": "[START_DIR]/go/src",
-    "env": {
-      "GOARCH": "amd64",
-      "GOOS": "darwin",
-      "GOROOT_BOOTSTRAP": "[START_DIR]/cipd/go"
-    },
-    "infra_step": true,
-    "name": "ensure XCode 11c29.select XCode 11c29",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
     "cmd": [
       "[START_DIR]/go/src/make.bash"
     ],
@@ -557,21 +533,6 @@
       "GOROOT_BOOTSTRAP": "[START_DIR]/cipd/go"
     },
     "name": "build"
-  },
-  {
-    "cmd": [
-      "sudo",
-      "xcode-select",
-      "--reset"
-    ],
-    "cwd": "[START_DIR]/go/src",
-    "env": {
-      "GOARCH": "amd64",
-      "GOOS": "darwin",
-      "GOROOT_BOOTSTRAP": "[START_DIR]/cipd/go"
-    },
-    "infra_step": true,
-    "name": "reset XCode"
   },
   {
     "cmd": [
@@ -590,6 +551,15 @@
       ]
     },
     "name": "test"
+  },
+  {
+    "cmd": [
+      "sudo",
+      "xcode-select",
+      "--reset"
+    ],
+    "infra_step": true,
+    "name": "reset XCode"
   },
   {
     "cmd": [],

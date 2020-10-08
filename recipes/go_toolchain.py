@@ -76,15 +76,14 @@ def RunSteps(api, platform):
     goarch = cipd_cpu.replace("armv6", "arm")
     env = {"GOOS": goos, "GOARCH": goarch, "GOROOT_BOOTSTRAP": api.go.go_root}
 
-    with api.context(cwd=go_dir.join("src"), env=env):
+    with api.macos_sdk(), api.context(cwd=go_dir.join("src"), env=env):
         with api.step.nest("pre-build file removal"):
             for filename in PREBUILD_CLEAN_FILES:
                 api.file.remove(filename, go_dir.join(filename))
             for dirname in PREBUILD_CLEAN_DIRS:
                 api.file.rmtree(dirname, go_dir.join(dirname))
 
-        with api.macos_sdk():
-            api.step("build", [go_dir.join("src", "make.bash")])
+        api.step("build", [go_dir.join("src", "make.bash")])
 
         if host_platform == target_platform:
             with api.context(env_prefixes={"PATH": [go_dir.join("bin")]}):
