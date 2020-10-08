@@ -164,6 +164,18 @@ message Fuchsia {
 
     // The GCS bucket to upload build stats to.
     string stats_gcs_bucket = 28;
+
+    // The path within the checkout to a platform spec textproto file to pass to
+    // fint.
+    string static_spec_path = 29;
+
+    // Whether to Whether to use fint for running `gn gen` rather than invoking
+    // GN directly.
+    bool fint_set = 30;
+
+    // Whether to Whether to use fint for running `gn gen` rather than invoking
+    // GN directly.
+    bool fint_build = 31;
   }
 
   // Describes how to test Fuchsia.

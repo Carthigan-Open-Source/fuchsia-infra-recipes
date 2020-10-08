@@ -14,6 +14,10 @@ import re
 
 from .orchestration_inputs import _TestOrchestrationInputs
 
+from PB.go.fuchsia.dev.fuchsia.tools.integration.fint.proto import (
+    context as context_pb2,
+)
+
 # Host architecture -> number of bits -> host platform name.
 # Add to this dictionary as we support building on more devices.
 HOST_PLATFORMS = {
@@ -800,8 +804,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         Args:
           build_spec (fuchsia_pb2.Fuchsia.Build): The input build spec.
           checkout (CheckoutApi.CheckoutResults): The Fuchsia checkout.
-          collect_build_metrics (bool): Whether to upload build metrics to cloud
-            storage.
           pave (bool): Whether the images produced by the build will be paved to
             the target device.
           sdk_id (str): If specified, set sdk_id in GN.
@@ -863,6 +865,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             pave=pave,
             skip_if_unaffected=build_spec.skip_if_unaffected,
             test_durations_file=test_durations_file,
+            static_spec_path=checkout.root_dir.join(build_spec.static_spec_path),
+            fint_set=build_spec.fint_set,
+            fint_build=build_spec.fint_build,
         )
 
     def with_options(self, *args, **kwargs):
@@ -891,6 +896,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         pave=True,
         skip_if_unaffected=False,
         test_durations_file="",
+        static_spec_path=None,
+        fint_set=False,
+        fint_build=False,
     ):
         """Builds Fuchsia from a Jiri checkout.
 
@@ -922,13 +930,26 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             gerrit change doesn't affect the build graph.
           test_durations_file (str): Path in the checkout containing historical
             test duration data for the current build config.
+          static_spec_path (Path): The absolute path to a platform spec
+            textproto to pass to fint. Required if `fint_set` or `fint_build`
+            is set.
+          fint_set (bool): Whether to use fint for running `gn gen` rather
+            than invoking GN directly.
+          fint_build (bool): Whether to use fint for running ninja rather
+            than invoking ninja directly.
 
         Returns:
           A FuchsiaBuildResults, representing the recently completed build.
         """
+        # TODO(olivernewman): Once the `fint build` command is implemented, add
+        # support for calling it instead of ninja based on this parameter.
+        del fint_build
+
         assert target in TARGETS
         assert build_type in BUILD_TYPES
         assert all(archive in ARCHIVES for archive in archives_to_build)
+
+        bb_input = self.m.buildbucket.build.input
 
         # Some parts of the build require the build dir to be two
         # directories nested underneath the checkout dir.
@@ -936,6 +957,32 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         # "out/default" because that is what most developers use locally and we
         # want to prevent the build from relying on those directory names.
         fuchsia_build_dir = checkout.root_dir.join("out", "not-default")
+
+        fint_path = None
+        context_spec_path = None
+        if fint_set:
+            fint_path = self.m.path.mkdtemp("fint").join("fint")
+            bootstrap_path = checkout.root_dir.join(
+                "tools", "integration", "bootstrap.sh"
+            )
+            self.m.step("bootstrap fint", [bootstrap_path, "-o", fint_path])
+            context_spec = context_pb2.Context(
+                checkout_dir=str(checkout.root_dir),
+                build_dir=str(fuchsia_build_dir),
+                sdk_id=sdk_id,
+                changed_files=[
+                    context_pb2.Context.ChangedFile(
+                        path=self.m.path.relpath(path, checkout.root_dir)
+                    )
+                    for path in checkout.changed_files(bb_input) or []
+                ],
+            )
+            context_spec_path = self.m.path.mkdtemp().join("context.textproto")
+            self.m.file.write_text(
+                "write context spec",
+                context_spec_path,
+                self.m.proto.encode(context_spec, codec="TEXTPB"),
+            )
 
         gn_results = self.gen(
             checkout=checkout,
@@ -952,12 +999,13 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             record_tracelogs=collect_build_metrics,
             sdk_id=sdk_id,
             test_durations_file=test_durations_file,
+            fint_path=fint_path if fint_set else None,
+            static_spec_path=static_spec_path,
+            context_spec_path=context_spec_path,
         )
 
         if (
-            not self.is_affected(
-                self.m.buildbucket.build.input, checkout, fuchsia_build_dir, gn_results,
-            )
+            not self.is_affected(bb_input, checkout, fuchsia_build_dir, gn_results)
             and skip_if_unaffected
             and not self.m.recipe_testing.enabled
         ):
@@ -1129,6 +1177,69 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         self,
         checkout,
         fuchsia_build_dir,
+        export_compdb=False,
+        fint_path=None,
+        static_spec_path=None,
+        context_spec_path=None,
+        **kwargs
+    ):
+        """Sets up and calls `gn gen`.
+
+        Args:
+          checkout (CheckoutApi.CheckoutResults): The checkout results.
+          fuchsia_build_dir (Path): The output directory for the fuchsia build.
+          export_compdb (bool): Whether to generate a compilation database.
+          fint_path (Path): Path to a fint executable. If set, use fint for
+            running `gn gen` rather than invoking GN directly.
+          static_spec_path (Path): The absolute path to a Static spec
+            textproto to pass to fint.
+          context_spec_path (Path): The absolute path to a Context spec
+            textproto to pass to fint.
+          **kwargs (dict): Passed to _gn_gen_args() if using `gn gen`
+            *directly.
+
+        Returns:
+          A _GNResults object.
+        """
+        # Set the path to the goma directory from the checkout.
+        # TODO(olivernewman): Move this into _gn_gen_options once `fint_set`
+        # implies `fint_build`. It's only necessary in the `fint_set` case as
+        # long as we still sometimes run ninja directly after `fint set`,
+        # because the `ninja()` function assumes that the `goma_dir` is set.
+        self.m.goma.set_path(
+            self._prebuilt_path(checkout.root_dir, "third_party", "goma")
+        )
+
+        with self.m.macos_sdk(), self.m.context(cwd=checkout.root_dir):
+            if fint_path:
+                self.m.step(
+                    "fint set",
+                    [
+                        "fint",
+                        "set",
+                        "-static",
+                        static_spec_path,
+                        "-context",
+                        context_spec_path,
+                    ],
+                )
+            else:
+                self.m.gn(
+                    "gen",
+                    *self._gn_gen_options(
+                        checkout=checkout,
+                        fuchsia_build_dir=fuchsia_build_dir,
+                        export_compdb=export_compdb,
+                        **kwargs
+                    )
+                )
+
+            return self.gn_results(fuchsia_build_dir, export_compdb)
+
+    def _gn_gen_options(
+        self,
+        checkout,
+        fuchsia_build_dir,
         target,
         build_type,
         product,
@@ -1145,7 +1256,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         sdk_id=None,
         test_durations_file="",
     ):
-        """Sets up and calls `gn gen`.
+        """Formats options to pass to `gn gen`.
 
         Args:
           checkout (CheckoutApi.CheckoutResults): The checkout results.
@@ -1171,15 +1282,11 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             test duration data for the current build config.
 
         Returns:
-          A _GNResults object.
+          A list of strings suitable to pass as command-line args to `gn gen`.
         """
         # Set the path to GN executable since it is not installed from CIPD.
         self.m.gn.set_path(
             self._prebuilt_path(checkout.root_dir, "third_party", "gn").join("gn")
-        )
-        # Set the path to the goma directory from the checkout.
-        self.m.goma.set_path(
-            self._prebuilt_path(checkout.root_dir, "third_party", "goma")
         )
 
         # We need to modify the arguments when setting up toolchain so make a copy.
@@ -1312,9 +1419,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         if fail_on_unused_args:
             gen_options.append("--fail-on-unused-args")
 
-        with self.m.macos_sdk(), self.m.context(cwd=checkout.root_dir):
-            self.m.gn("gen", *gen_options)
-            return self.gn_results(fuchsia_build_dir, export_compdb)
+        return gen_options
 
     def is_affected(self, bb_input, checkout, fuchsia_build_dir, gn_results):
         """Returns whether or not the build should continue.

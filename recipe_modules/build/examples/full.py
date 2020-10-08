@@ -97,7 +97,8 @@ PROPERTIES = {
         help="Whether to skip the build if modified files don't affect it",
         default=False,
     ),
-    "use_goma": Property(kind=bool, help="Whether to use goma to build", default=True,),
+    "use_goma": Property(kind=bool, help="Whether to use goma to build", default=True),
+    "use_fint": Property(kind=bool, help="Whether to use fint to build", default=False),
 }
 
 
@@ -122,6 +123,7 @@ def RunSteps(
     pave,
     skip_if_unaffected,
     use_goma,
+    use_fint,
 ):
     checkout_root = api.path["start_dir"]
     checkout = api.checkout.CheckoutResults(
@@ -153,6 +155,8 @@ def RunSteps(
         default_test_durations_file="prebuilt/infra/test_duration/fuchsia/default.json",
         upload_results=bool(gcs_bucket),
         use_goma=use_goma,
+        fint_set=use_fint,
+        static_spec_path="infra/specs/static-spec.textproto",
     )
     build = api.build.from_spec(
         build_spec, checkout, pave=pave, sdk_id=sdk_id, gcs_bucket=gcs_bucket,
@@ -342,13 +346,11 @@ def GenTests(api):
     )
 
     yield api.build.test(
-        "lto", properties=dict(variants=["lto"]),
+        "fint", properties=dict(use_fint=True),
     )
+
     yield api.build.test(
         "thinlto", properties=dict(variants=["thinlto"]),
-    )
-    yield api.build.test(
-        "host_asan", properties=dict(variants=["host_asan"]),
     )
     yield api.build.test(
         "asan",
