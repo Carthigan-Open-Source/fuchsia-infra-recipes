@@ -318,59 +318,73 @@ def GenTests(api):
     # Various property edge cases.
     yield api.build.test("mac", properties={}) + api.platform.name("mac")
     yield api.build.test(
-        "goma_local_cache", properties=dict(goma_local_cache=True),
+        "goma_local_cache", properties={"goma_local_cache": True},
     )
 
     yield api.build.test(
         "release_with_version",
-        properties=dict(
-            build_type="release",
-            release_version="0.19700101.0.77",
-            product="topaz/products/default.gni",
-            board="topaz/boards/x64.gni",
-        ),
+        properties={
+            "build_type": "release",
+            "release_version": "0.19700101.0.77",
+            "product": "topaz/products/default.gni",
+            "board": "topaz/boards/x64.gni",
+            "export_compdb": True,
+            "build_generated_sources": True,
+        },
     )
 
     # Test signing a release build.
     yield api.build.test(
         "release_with_signature",
-        properties=dict(
-            build_type="release",
-            release_version="0.19700101.0.77",
-            product="topaz/products/default.gni",
-            board="topaz/boards/x64.gni",
-        ),
+        properties={
+            "build_type": "release",
+            "release_version": "0.19700101.0.77",
+            "product": "topaz/products/default.gni",
+            "board": "topaz/boards/x64.gni",
+        },
     ) + api.step_data(
         "upload build results.run signing script",
         stdout=api.raw_io.output("signature"),
     )
 
     yield api.build.test(
-        "fint", properties=dict(use_fint=True),
+        "fint", properties={"use_fint": True},
     )
 
-    yield api.build.test(
-        "thinlto", properties=dict(variants=["thinlto"]),
+    download_orchestration_inputs = api.testing_requests.task_requests_step_data(
+        [api.testing_requests.task_request_jsonish(legacy_qemu=True)],
+        "download test orchestration inputs.load task requests",
+    ) + api.step_data(
+        "download test orchestration inputs.load triage sources",
+        api.json.output(["config.triage", "other/config.triage"]),
     )
     yield api.build.test(
-        "asan",
+        "thinlto__gn_args__extract_artifacts",
+        properties={
+            "variants": ["thinlto"],
+            "gn_args": ["super_arg=false", "less_super_arg=true"],
+            "extract_artifacts": True,
+        },
+    ) + download_orchestration_inputs
+
+    yield api.build.test(
+        "asan__ninja_targets",
         target="arm64",
         variants=["host_asan", "asan"],
-        properties=dict(build_images=True, gcs_bucket="###fuchsia-build###",),
-    )
-    yield api.build.test(
-        "gn_args", properties=dict(gn_args=["super_arg=false", "less_super_arg=true"]),
-    )
-    yield api.build.test(
-        "ninja_targets",
-        properties=dict(ninja_targets=["//target:one", "//target:two"]),
-    )
-    yield api.build.test(
-        "board_with_packages", properties={"packages": ["//src/examples:package"]},
+        properties={
+            "build_images": True,
+            "gcs_bucket": "###fuchsia-build###",
+            "ninja_targets": ["//target:one", "//target:two"],
+        },
     )
 
     yield api.build.test(
-        "exclude_images", properties={"exclude_images": True, "use_goma": False},
+        "exclude_images__with_packages",
+        properties={
+            "exclude_images": True,
+            "use_goma": False,
+            "packages": ["//src/examples:package"],
+        },
     )
 
     filesystem_sizes_too_large = [
@@ -384,7 +398,7 @@ def GenTests(api):
     yield (
         api.build.test(
             "storage_sparse_too_large",
-            properties={"target": "x64",},  # specified to match out dir
+            properties={"target": "x64"},  # specified to match out dir
         )
         + api.path.exists(
             api.path["start_dir"].join("out", "not-default", "filesystem_sizes.json")
@@ -397,15 +411,15 @@ def GenTests(api):
 
     yield api.build.test(
         "product_with_cache_and_universe_packages",
-        properties=dict(
-            cache_packages=["//packages:cache"],
-            universe_packages=["//packages:default"],
-        ),
+        properties={
+            "cache_packages": ["//packages:cache"],
+            "universe_packages": ["//packages:default"],
+        },
     )
 
     # Test case for generating build traces and bloaty analysis
     yield api.build.test(
-        "upload_build_metrics", build_type="release", properties=dict(run_tests=True,),
+        "upload_build_metrics", build_type="release", properties={"run_tests": True},
     ) + api.path.exists(
         api.path["start_dir"].join(
             "out", "not-default", "obj", "build", "images", "system.snapshot"
@@ -414,8 +428,8 @@ def GenTests(api):
 
     # Test case for uploading filesystem sizes to BigQuery
     filesystem_sizes = [
-        {"name": "img-name", "value": 1, "limit": 1,},
-        {"name": "other-img-name", "value": 1, "limit": 0,},
+        {"name": "img-name", "value": 1, "limit": 1},
+        {"name": "other-img-name", "value": 1, "limit": 0},
     ]
     yield api.build.test(
         "upload_filesystem_sizes",
@@ -432,7 +446,7 @@ def GenTests(api):
 
     # Test case for skipping blobstats uploading if the blobstats script fails.
     yield api.build.test(
-        "blobstats_fails", properties=dict(gcs_bucket="###fuchsia-build###",),
+        "blobstats_fails", properties={"gcs_bucket": "###fuchsia-build###"},
     ) + api.step_data("upload build results.blobstats", retcode=255)
 
     # Test case for custom Clang toolchain.
@@ -448,7 +462,7 @@ def GenTests(api):
     yield api.build.test(
         "clang_toolchain_from_isolate",
         properties={
-            "build.clang_toolchain": {"type": "isolated", "instance": "abc123",},
+            "build.clang_toolchain": {"type": "isolated", "instance": "abc123"},
         },
     )
 
@@ -464,9 +478,7 @@ def GenTests(api):
     )
     yield api.build.test(
         "gcc_toolchain_from_isolate",
-        properties={
-            "build.gcc_toolchain": {"type": "isolated", "instance": "abc123",},
-        },
+        properties={"build.gcc_toolchain": {"type": "isolated", "instance": "abc123"}},
     )
 
     # Test case for custom Rust toolchain.
@@ -482,7 +494,7 @@ def GenTests(api):
     yield api.build.test(
         "rust_toolchain_from_isolate",
         properties={
-            "build.rust_toolchain": {"type": "isolated", "instance": "abc123",},
+            "build.rust_toolchain": {"type": "isolated", "instance": "abc123"},
         },
     )
 
@@ -490,50 +502,25 @@ def GenTests(api):
     yield api.build.test(
         "clang_crash_in_zircon",
         status="failure",
-        properties=dict(gcs_bucket="###fuchsia-build###",),
+        properties={"gcs_bucket": "###fuchsia-build###"},
         create_shards=False,
     ) + api.step_data("build.ninja.zircon", retcode=1)
 
     yield api.build.test(
         "clang_crash_in_fuchsia",
         status="failure",
-        properties=dict(gcs_bucket="###fuchsia-build###",),
+        properties={"gcs_bucket": "###fuchsia-build###"},
         create_shards=False,
     ) + api.step_data("build.ninja.fuchsia", retcode=1)
 
-    # Test case for compilation database.
     yield api.build.test(
-        "compdb", properties=dict(export_compdb=True),
-    )
-
-    # Test case for building generated sources.
-    yield api.build.test(
-        "generated_sources", properties=dict(build_generated_sources=True),
-    )
-
-    download_orchestration_inputs = api.testing_requests.task_requests_step_data(
-        [api.testing_requests.task_request_jsonish(legacy_qemu=True)],
-        "download test orchestration inputs.load task requests",
-    ) + api.step_data(
-        "download test orchestration inputs.load triage sources",
-        api.json.output(["config.triage", "other/config.triage"]),
-    )
-
-    yield api.build.test(
-        "extract_build_artifacts", properties=dict(extract_artifacts=True),
-    ) + download_orchestration_inputs
-    yield api.build.test(
-        "extract_build_artifacts_with_images", properties={"extract_artifacts": True},
-    ) + download_orchestration_inputs
-
-    yield api.build.test(
-        "zbi_tests", properties=dict(build_generated_sources=True),
+        "zbi_tests", properties={"build_generated_sources": True},
     ) + api.step_data(
         "read zbi test manifest", api.json.output([api.build.mock_zbi_test("arm64")]),
     )
 
     yield api.build.test(
-        "zbi_tests_zircon", properties=dict(build_generated_sources=True),
+        "zbi_tests_zircon", properties={"build_generated_sources": True},
     ) + api.step_data(
         "read zbi test manifest",
         api.json.output([api.build.mock_zbi_test("x64", override=True, zircon=True)]),
