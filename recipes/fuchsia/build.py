@@ -74,20 +74,11 @@ PROPERTIES = {
         help=("Whether to add comments for multipliers on led tasks."),
         default=False,
     ),
-    "use_affected_tests": Property(
-        kind=bool, help="Whether to shard affected tests separately", default=True,
-    ),
 }
 
 
 def RunSteps(
-    api,
-    parent_id,
-    spec_remote,
-    spec_revision,
-    perfcompare,
-    comment_led,
-    use_affected_tests,
+    api, parent_id, spec_remote, spec_revision, perfcompare, comment_led,
 ):
     spec, spec_revision = api.fuchsia.setup_with_spec(spec_remote, spec_revision)
 
@@ -164,6 +155,10 @@ def RunSteps(
     # Build infratools.
     spec.build.universe_packages.append("//bundles:infratools")
     spec.build.ninja_targets.append("bundles:infratools")
+
+    # In perfcompare mode, we want each test to run a predictable number
+    # of times, regardless of the files being changed.
+    use_affected_tests = not perfcompare
 
     run_build_steps(
         api,
@@ -618,7 +613,7 @@ def GenTests(api):
         )
         + api.build_input_resolver.set_gerrit_branch("master")
         + default_gitiles_refs_steps
-        + api.properties(use_affected_tests=True, **properties)
+        + api.properties(**properties)
     )
 
     # Test that max_attempts_per_test is ignored if no affected tests are
@@ -652,7 +647,7 @@ def GenTests(api):
         + api.step_data(
             "affected tests.find affected tests", api.raw_io.stream_output("")
         )
-        + api.properties(use_affected_tests=True, **properties)
+        + api.properties(**properties)
     )
 
     yield (
@@ -752,7 +747,7 @@ def GenTests(api):
         )
         + api.build_input_resolver.set_gerrit_branch("master")
         + default_gitiles_refs_steps
-        + api.properties(perfcompare=True, use_affected_tests=True, **properties)
+        + api.properties(perfcompare=True, **properties)
     )
     test.step_data["build without CL.create test shards"] = test.step_data[
         "create test shards"
