@@ -17,6 +17,7 @@ DEPS = [
     "fuchsia/build",
     "fuchsia/checkout",
     "fuchsia/jiri",
+    "fuchsia/recipe_testing",
     "fuchsia/testing_requests",
     "fuchsia/testsharder",
     "recipe_engine/buildbucket",
@@ -157,7 +158,7 @@ def RunSteps(
         build_spec, checkout, pave=pave, sdk_id=sdk_id, gcs_bucket=gcs_bucket,
     )
     if not build:
-        assert skip_if_unaffected
+        assert skip_if_unaffected and not api.recipe_testing.enabled
         return
 
     # One may more precisely parametrize a build by using the gen() and ninja()
@@ -269,6 +270,15 @@ def GenTests(api):
         properties={"skip_if_unaffected": True},
         tryjob=True,
         create_shards=False,
+    )
+
+    yield api.build.test(
+        "no_skip_if_recipe_testing_enabled",
+        properties={
+            "skip_if_unaffected": True,
+            "$fuchsia/recipe_testing": {"enabled": True},
+        },
+        tryjob=True,
     )
 
     yield (

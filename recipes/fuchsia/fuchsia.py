@@ -96,9 +96,8 @@ def RunSteps(api, props):
         )
         if spec.build.run_tests or spec.external_tests.tap_projects:
             child_props = json_format.MessageToDict(child_build.output.properties)
-            if (
-                child_props.get("skipped_because_unaffected")
-                or child_props.get("affected_tests_no_work")
+            if child_props.get("skipped_because_unaffected") or (
+                child_props.get("affected_tests_no_work")
                 and not api.recipe_testing.enabled
             ):
                 presentation.step_text = (

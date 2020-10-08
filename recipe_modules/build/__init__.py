@@ -8,6 +8,7 @@ DEPS = [
     "fuchsia/goma",
     "fuchsia/macos_sdk",
     "fuchsia/ninja",
+    "fuchsia/recipe_testing",
     "fuchsia/status_check",
     "fuchsia/tar",
     "fuchsia/testsharder",

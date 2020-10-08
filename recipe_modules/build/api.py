@@ -958,6 +958,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 self.m.buildbucket.build.input, checkout, fuchsia_build_dir, gn_results,
             )
             and skip_if_unaffected
+            and not self.m.recipe_testing.enabled
         ):
             return None
 
