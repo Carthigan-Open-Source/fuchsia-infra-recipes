@@ -3973,10 +3973,6 @@
   },
   {
     "cmd": [],
-    "name": "upload affected tests"
-  },
-  {
-    "cmd": [],
     "name": "upload build results"
   },
   {

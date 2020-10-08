@@ -265,8 +265,6 @@ def run_build_steps(
                     name="*", total_runs=-1, max_attempts=max_attempts_per_test,
                 )
             )
-        if spec.gcs_bucket:
-            api.build.upload_affected_tests(build, spec.gcs_bucket, upload_namespace)
 
     with api.step.nest("check sizes") as presentation:
         check_sizes_result = api.step(

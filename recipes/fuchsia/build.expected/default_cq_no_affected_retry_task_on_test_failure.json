@@ -2994,6 +2994,24 @@
   },
   {
     "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/tmp_tmp_4",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "affected tests.read ninja dry run output",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@tmp_tmp_4@@@"
+    ]
+  },
+  {
+    "cmd": [
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
@@ -3012,52 +3030,6 @@
     "name": "record affected_tests_no_work",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@affected_tests_no_work@false@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "upload affected tests"
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "-n",
-      "[CLEANUP]/tmp_tmp_3",
-      "gs://fuchsia-infra/builds/8945511751514863184/affected_tests.txt"
-    ],
-    "infra_step": true,
-    "name": "upload affected tests.upload affected_tests.txt to fuchsia-infra",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@affected_tests.txt@https://storage.cloud.google.com/fuchsia-infra/builds/8945511751514863184/affected_tests.txt@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "-n",
-      "[CLEANUP]/tmp_tmp_4",
-      "gs://fuchsia-infra/builds/8945511751514863184/ninja_dry_run.txt"
-    ],
-    "infra_step": true,
-    "name": "upload affected tests.upload ninja_dry_run.txt to fuchsia-infra",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@ninja_dry_run.txt@https://storage.cloud.google.com/fuchsia-infra/builds/8945511751514863184/ninja_dry_run.txt@@@"
     ]
   },
   {
