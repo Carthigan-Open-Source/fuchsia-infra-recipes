@@ -281,6 +281,10 @@ message Fuchsia {
 
     // Whether to enable task-level retries for test failures.
     bool retry_task_on_test_failure = 27;
+
+    // If >0, and the number of affected tests is <= this threshold, then
+    // the recipe will tell testsharder to multiply the affected tests.
+    uint32 multiply_affected_tests_threshold = 28;
   }
 
   // Describes how to test Fuchsia in external infrastructures.
