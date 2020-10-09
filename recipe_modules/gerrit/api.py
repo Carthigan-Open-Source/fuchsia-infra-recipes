@@ -267,3 +267,46 @@ class GerritApi(recipe_api.RecipeApi):
         query_string = "+".join(":".join(item) for item in query_params.items())
         input_json = {"params": {"q": query_string}}
         return self(name=name, subcmd="change-query", input_json=input_json, **kwargs)
+
+    def get_mergeable(self, name, change_id, revision_id="current", **kwargs):
+        """Query whether a change is submittable.
+
+        Returns a JSON dict of details regarding the change.
+
+        Args:
+          name (str): The name of the step.
+          change_id (str): A change ID that uniquely defines a change on the
+            host.
+          revision_id (str): An ID that uniquely identifies the patchset in
+            the change.
+          **kwargs: Passed through to __call__().
+        """
+        return self(
+            name=name,
+            subcmd="get-mergeable",
+            input_json={"change_id": change_id, "revision_id": revision_id},
+            **kwargs
+        )
+
+    def changes_submitted_together(self, name, change_id, query_params, **kwargs):
+        """Returns a JSON dict of changes that would be submitted with the
+        current change.
+
+        Args:
+          name (str): The name of the step.
+          change_id (str): A change ID that uniquely defines a change on the
+            host.
+          query_params (list): A list of Gerrit REST query parameters (strings).
+            Documented at
+            https://gerrit-review.googlesource.com/Documentation/rest-api-changes.html#query-options
+          **kwargs: Passed through to __call__().
+        """
+        input_json = {"change_id": change_id}
+        if query_params:
+            input_json["params"] = {"o": query_params}
+        return self(
+            name=name,
+            subcmd="changes-submitted-together",
+            input_json=input_json,
+            **kwargs
+        )

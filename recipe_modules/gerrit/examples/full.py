@@ -62,6 +62,14 @@ def RunSteps(api):
     # Restore.
     api.gerrit.restore_change("restore", change_id, message="retry")
 
+    # Get Mergeable.
+    api.gerrit.get_mergeable("get mergeable", change_id)
+
+    # Changes Submitted Together.
+    api.gerrit.changes_submitted_together(
+        "submitted together", change_id, query_params=["SUBMITTABLE"]
+    )
+
 
 def GenTests(api):
     yield api.test("basic") + api.step_data(
