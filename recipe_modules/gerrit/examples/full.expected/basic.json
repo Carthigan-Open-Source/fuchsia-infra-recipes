@@ -131,7 +131,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"params\": {\"q\": \"status:open+change:some id\"}}",
+      "{\"params\": {\"q\": \"change:some id+status:open\"}}",
       "-output",
       "/path/to/tmp/json"
     ],

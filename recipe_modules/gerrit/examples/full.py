@@ -38,7 +38,7 @@ def RunSteps(api):
     )
 
     api.gerrit.change_query(
-        "search for change", {"change": change_id, "status": "open"}
+        "search for change", "change:%s+status:open" % change_id,
     )
 
     # Set review.

@@ -221,7 +221,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
             # abandoned (probably because it failed in CQ).
             change_query_step = self.m.gerrit.change_query(
                 "check for identical roll",
-                {"change": change_id},
+                "change:%s" % change_id,
                 host=gerrit_host,
                 # The Gerrit API returns null if no changes are found.
                 test_data=self.m.json.test_api.output(None),

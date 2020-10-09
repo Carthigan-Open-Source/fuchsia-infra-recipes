@@ -248,7 +248,7 @@ class GerritApi(recipe_api.RecipeApi):
             input_json["input"] = {"message": message}
         return self(name=name, subcmd="restore", input_json=input_json, **kwargs)
 
-    def change_query(self, name, query_params, **kwargs):
+    def change_query(self, name, query_string, **kwargs):
         """Searches for changes.
 
         Returns a list of matched changes (or None if no changes were matched).
@@ -256,15 +256,14 @@ class GerritApi(recipe_api.RecipeApi):
 
         Args:
           name (str): The name of the step.
-          query_params (dict): The parameters to use for the search, e.g.
-            {'status': 'open'}. See the Gerrit docs for supported parameters:
+          query_string (str): The parameters to use for the search, e.g.
+            'status:open+-staus:wip. See the Gerrit docs for supported parameters:
             https://gerrit-review.googlesource.com/Documentation/user-search.html#_search_operators
           **kwargs: Passed through to __call__().
 
         Returns:
           A `StepData` with the search results in its `json.output`.
         """
-        query_string = "+".join(":".join(item) for item in query_params.items())
         input_json = {"params": {"q": query_string}}
         return self(name=name, subcmd="change-query", input_json=input_json, **kwargs)
 
