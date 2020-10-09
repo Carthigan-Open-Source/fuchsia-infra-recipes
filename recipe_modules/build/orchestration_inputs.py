@@ -61,24 +61,25 @@ class _TestOrchestrationInputs(object):
     llvm_symbolizer = tool_attrib(tool="llvm-symbolizer")
     minfs = tool_attrib(tool="minfs")
     perfcompare = tool_attrib(tool="perfcompare")
+    symbolize_tool = tool_attrib(tool="symbolize", isolate_path="symbolize_tool")
+    # These tools are run by the fuchsia/fuchsia recipe, which always run on
+    # Linux, even if this code is running on another OS.
     resultdb = tool_attrib(
-        # resultdb tool is run by the fuchsia/fuchsia recipe, which always
-        # runs on Linux, even if this code is running on another OS.
         tool=lambda build_results: build_results.tool(
             "resultdb", cpu="x64", os="linux"
         ),
         isolate_path="resultdb",
     )
-    symbolize_tool = tool_attrib(tool="symbolize", isolate_path="symbolize_tool")
     tefmocheck = tool_attrib(
-        # tefmocheck tool is run by the fuchsia/fuchsia recipe, which always
-        # runs on Linux, even if this code is running on another OS.
         tool=lambda build_results: build_results.tool(
             "tefmocheck", cpu="x64", os="linux"
         ),
         isolate_path="tefmocheck",
     )
-    triage = tool_attrib(tool="triage", isolate_path="triage")
+    triage = tool_attrib(
+        tool=lambda build_results: build_results.tool("triage", cpu="x64", os="linux"),
+        isolate_path="triage",
+    )
 
     # Constant shared between recipes that produce and consume.
     # Property that holds the isolate hash of the test orchestration inputs.
