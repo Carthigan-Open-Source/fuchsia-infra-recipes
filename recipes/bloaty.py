@@ -11,6 +11,7 @@ DEPS = [
     "fuchsia/git",
     "fuchsia/gitiles",
     "fuchsia/goma",
+    "fuchsia/macos_sdk",
     "fuchsia/upload",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -133,7 +134,7 @@ def RunSteps(api, repository, revision, platform):
 
     with api.goma.build_with_goma():
         env = {"RUSTC": cipd_dir.join("bin", "rustc")}
-        with api.context(cwd=build_dir, env=env):
+        with api.macos_sdk(), api.context(cwd=build_dir, env=env):
             cmake(api, cipd_dir, src_dir, target_platform)
             api.step("build", [cipd_dir.join("ninja"), "-j%d" % api.goma.jobs])
             api.step("test", [cipd_dir.join("ninja"), "test"])
