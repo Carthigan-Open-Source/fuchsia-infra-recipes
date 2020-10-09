@@ -155,6 +155,7 @@ class GerritApi(recipe_api.RecipeApi):
         reviewers=None,
         ccs=None,
         revision="current",
+        notify=None,
         **kwargs
     ):
         """Sets a change at a revision for review. Can optionally set labels, reviewers,
@@ -176,6 +177,8 @@ class GerritApi(recipe_api.RecipeApi):
             addresses).
           revision (str): A revision ID that identifies a revision for the
             change (default is 'current').
+          notify (str): One of "NONE", "OWNER", "OWNER_REVIEWERS", "ALL"
+            specifying whom to send notifications to.
           **kwargs: Passed through to __call__().
         """
         input_json = {
@@ -195,6 +198,9 @@ class GerritApi(recipe_api.RecipeApi):
             input_json["input"]["reviewers"] += [
                 {"reviewer": i, "state": "CC"} for i in ccs
             ]
+        if notify:
+            assert notify in ("NONE", "OWNER", "OWNER_REVIEWERS", "ALL")
+            input_json["input"]["notify"] = notify
         return self(name=name, subcmd="set-review", input_json=input_json, **kwargs)
 
     def submit(self, name, change_id, **kwargs):

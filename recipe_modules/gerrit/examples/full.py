@@ -49,6 +49,7 @@ def RunSteps(api):
         message="set review",
         reviewers=["test@example.com"],
         ccs=["test2@example.com"],
+        notify="ALL",
     )
 
     # Submit.

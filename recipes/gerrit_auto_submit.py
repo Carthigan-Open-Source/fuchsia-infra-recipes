@@ -92,6 +92,7 @@ def set_commit_queue(api, host, change):
         change_id=change["id"],
         labels=labels,
         host=host,
+        notify="NONE",
     )
 
 

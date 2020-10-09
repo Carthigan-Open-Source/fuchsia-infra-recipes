@@ -151,7 +151,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"myProject~master~I8473b95934b5732ac55d26311a706c9c2bde9940\", \"input\": {\"labels\": {\"Commit-Queue\": \"+2\"}}, \"revision_id\": \"current\"}",
+      "{\"change_id\": \"myProject~master~I8473b95934b5732ac55d26311a706c9c2bde9940\", \"input\": {\"labels\": {\"Commit-Queue\": \"+2\"}, \"notify\": \"NONE\"}, \"revision_id\": \"current\"}",
       "-output",
       "/path/to/tmp/json"
     ],
