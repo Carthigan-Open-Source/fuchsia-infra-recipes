@@ -1215,7 +1215,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 self.m.step(
                     "fint set",
                     [
-                        "fint",
+                        fint_path,
                         "set",
                         "-static",
                         static_spec_path,

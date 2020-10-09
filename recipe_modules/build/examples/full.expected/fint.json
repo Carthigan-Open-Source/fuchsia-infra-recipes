@@ -37,7 +37,7 @@
   },
   {
     "cmd": [
-      "fint",
+      "[CLEANUP]/fint_tmp_1/fint",
       "set",
       "-static",
       "[START_DIR]/infra/specs/static-spec.textproto",
