@@ -1,7 +1,10 @@
 [
   {
     "cmd": [],
-    "name": "get eligible"
+    "name": "get eligible",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@<br/>no eligible changes.@@@"
+    ]
   },
   {
     "cmd": [],
@@ -123,10 +126,6 @@
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
-  },
-  {
-    "cmd": [],
-    "name": "set cq+2"
   },
   {
     "name": "$result"

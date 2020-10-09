@@ -58,6 +58,9 @@ def get_eligible_changes(api, host):
         host=host,
         test_data=api.json.test_api.output(change_query_test_data),
     ).json.output
+    # API returns None if there is no search results instead of [].
+    if not changes:
+        return []
     eligible_changes = []
     for change in changes:
         with api.step.nest("get details for %s" % change["_number"]) as presentation:
@@ -93,8 +96,11 @@ def set_commit_queue(api, host, change):
 
 
 def RunSteps(api, gerrit_host, dry_run):
-    with api.step.nest("get eligible"):
+    with api.step.nest("get eligible") as presentation:
         changes = get_eligible_changes(api, gerrit_host)
+        if not changes:
+            presentation.step_text = "\nno eligible changes."
+            return
     with api.step.nest("set cq+2") as presentation:
         if dry_run:
             for change in [_get_change_url(gerrit_host, change) for change in changes]:
@@ -128,6 +134,13 @@ def GenTests(api):
         + api.step_data(
             "get eligible.get details for 3965.get mergeable",
             api.json.output(mergeable_test_data),
+        )
+    )
+    yield (
+        api.status_check.test("no_changes")
+        + api.step_data(
+            "get eligible.get changes for fuchsia-review.googlesource.com",
+            api.json.output(None),
         )
     )
     yield (
