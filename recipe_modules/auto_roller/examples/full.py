@@ -397,7 +397,6 @@ def GenTests(api):
         # same.
         + api.auto_roller.timeout(labels={"Verified": {}}, iteration=0)
         + api.auto_roller.failure(labels={"Verified": {"approved": {}}}, iteration=1)
-        + api.override_step_data("roll cl status", api.json.output({"status": "NEW"}))
         + mock_manifest_data
         + mock_log_data
     )

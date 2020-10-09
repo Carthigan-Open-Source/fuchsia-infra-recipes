@@ -64,12 +64,14 @@ FAILURE_REASONS = {
 
 @attr.s
 class GerritChange(object):
+    _api = attr.ib()
     id = attr.ib(type=str)
     project = attr.ib(type=str)
     upstream_ref = attr.ib(type=str)
     host = attr.ib(type=str)
     dry_run = attr.ib(type=bool)
     cq_result = attr.ib(type=CQResult, default=None)
+    _last_seen_status = attr.ib(type=str, default="", init=False)
 
     def __attrs_post_init__(self):
         # pylint: disable=attribute-defined-outside-init
@@ -102,6 +104,14 @@ class GerritChange(object):
         # safely truncate the ID as long as it's long enough to still uniquely
         # identify a CL.
         return "http://go/roll-cl/%s" % self.id[:12]
+
+    @property
+    def last_seen_status(self):
+        """The status most recently returned by self.get_details().
+
+        May be out of date with the Gerrit backend.
+        """
+        return self._last_seen_status
 
     @property
     def success(self):
@@ -139,6 +149,17 @@ class GerritChange(object):
             ),
             status=common.SUCCESS,
         )
+
+    def get_details(self, step_name):
+        """Queries the change-details endpoint for this change.
+
+        Returns:
+            A dict corresponding to the Gerrit API response.
+        """
+        step = self._api.gerrit.change_details(step_name, self.full_id, host=self.host)
+        details = step.json.output
+        self._last_seen_status = details["status"]
+        return details
 
 
 class AutoRollerApi(recipe_api.RecipeApi):
@@ -259,6 +280,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 )
 
             change = GerritChange(
+                api=self.m,
                 project=gerrit_project,
                 upstream_ref=upstream_ref,
                 id=change_id,
@@ -384,13 +406,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
         # errors, so we disable key checking.
         return self.m.git.push(push_ref, options=["nokeycheck"], timeout=3 * 60)
 
-    def _is_cq_complete(
-        self, iteration, gerrit_host, change, dry_run, labels_to_wait_on
-    ):
+    def _is_cq_complete(self, iteration, change, dry_run, labels_to_wait_on):
         with self.m.context(infra_steps=True):
-            details = self.m.gerrit.change_details(
-                "check if done (%d)" % iteration, change.full_id, host=gerrit_host
-            ).json.output
+            details = change.get_details("check if done (%d)" % iteration)
 
         # If the CQ label is un-set, then that means either:
         # * CQ failed (production mode), or
@@ -478,9 +496,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
             num_iterations = int(self.poll_timeout_secs / self.poll_interval_secs)
             for i in range(num_iterations + 1):
                 # Check the status of the CL.
-                status = self._is_cq_complete(
-                    i, gerrit_host, change_id, dry_run, labels_to_wait_on
-                )
+                status = self._is_cq_complete(i, change_id, dry_run, labels_to_wait_on)
                 if status:
                     return status
 
@@ -610,8 +626,8 @@ class AutoRollerApi(recipe_api.RecipeApi):
             )
         elif not change.success:
             self._ensure_abandoned(gerrit_host, change)
-        else:
-            self._ensure_submitted(gerrit_host, change)
+        elif change.last_seen_status and change.last_seen_status != "MERGED":
+            self._force_submit(gerrit_host, change)
 
         if raise_on_failure:
             change.raise_if_failed()
@@ -633,17 +649,6 @@ class AutoRollerApi(recipe_api.RecipeApi):
         step.presentation.links[GERRIT_LINK_NAME] = change.url
         if not change.success:
             step.presentation.status = self.m.step.FAILURE
-
-    def _ensure_submitted(self, gerrit_host, change):
-        details = self.m.gerrit.change_details(
-            "roll cl status",
-            change.full_id,
-            host=gerrit_host,
-            test_data=self.m.json.test_api.output({"status": "MERGED"}),
-        ).json.output
-
-        if "status" in details and details["status"] != "MERGED":
-            self._force_submit(gerrit_host, change)
 
     def _force_submit(self, gerrit_host, change):
         def submit_func():
