@@ -353,6 +353,20 @@
     ]
   },
   {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter",
+    "infra_step": true,
+    "name": "flutter/flutter.set fetch.uriprotocols",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "flutter/flutter.cache",
     "~followup_annotations": [
@@ -401,6 +415,20 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-flutter",
     "infra_step": true,
     "name": "flutter/flutter.cache.remote set-url",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-flutter",
+    "infra_step": true,
+    "name": "flutter/flutter.cache.set fetch.uriprotocols",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -635,6 +663,20 @@
     ]
   },
   {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
+    "infra_step": true,
+    "name": "flutter/engine.set fetch.uriprotocols",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "flutter/engine.cache",
     "~followup_annotations": [
@@ -683,6 +725,20 @@
     "cwd": "[CACHE]/git/chromium.googlesource.com-external-github.com-flutter-engine",
     "infra_step": true,
     "name": "flutter/engine.cache.remote set-url",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[CACHE]/git/chromium.googlesource.com-external-github.com-flutter-engine",
+    "infra_step": true,
+    "name": "flutter/engine.cache.set fetch.uriprotocols",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

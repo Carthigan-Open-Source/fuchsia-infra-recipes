@@ -105,6 +105,17 @@
     "name": "git remote"
   },
   {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[START_DIR]/depot_tools",
+    "infra_step": true,
+    "name": "set fetch.uriprotocols"
+  },
+  {
     "cmd": [],
     "name": "cache"
   },
@@ -150,6 +161,20 @@
     "cwd": "[CACHE]/git/chromium.googlesource.com-chromium-tools-depot_tools.git",
     "infra_step": true,
     "name": "cache.remote set-url",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[CACHE]/git/chromium.googlesource.com-chromium-tools-depot_tools.git",
+    "infra_step": true,
+    "name": "cache.set fetch.uriprotocols",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

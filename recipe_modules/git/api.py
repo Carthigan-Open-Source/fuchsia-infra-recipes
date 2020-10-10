@@ -188,7 +188,12 @@ class GitApi(recipe_api.RecipeApi):
             else:
                 self.init(**kwargs)
             self.remote_add(remote or "origin", url)
-
+            self.set_config(
+                "fetch.uriprotocols",
+                "https",
+                step_name="set fetch.uriprotocols",
+                **kwargs
+            )
             if cache:
                 with self.m.step.nest("cache"):
                     o = urlparse(url)
@@ -207,6 +212,12 @@ class GitApi(recipe_api.RecipeApi):
                             "remote.%s.url" % remote or "origin",
                             url,
                             step_name="remote set-url",
+                            **kwargs
+                        )
+                        self.set_config(
+                            "fetch.uriprotocols",
+                            "https",
+                            step_name="set fetch.uriprotocols",
                             **kwargs
                         )
                         self.config_replace_all(

@@ -34,6 +34,16 @@
     "name": "git remote"
   },
   {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[START_DIR]/edk2",
+    "name": "set fetch.uriprotocols"
+  },
+  {
     "cmd": [],
     "name": "cache"
   },
@@ -77,6 +87,19 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-edk2",
     "name": "cache.remote set-url",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-edk2",
+    "name": "cache.set fetch.uriprotocols",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

@@ -113,6 +113,16 @@
   {
     "cmd": [
       "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[START_DIR]/config",
+    "name": "set fetch.uriprotocols"
+  },
+  {
+    "cmd": [
+      "git",
       "fetch",
       "--tags",
       "origin",

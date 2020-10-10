@@ -232,6 +232,20 @@
     ]
   },
   {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[START_DIR]/bloaty",
+    "infra_step": true,
+    "name": "checkout.fetch master.set fetch.uriprotocols",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "checkout.fetch master.cache",
     "~followup_annotations": [
@@ -280,6 +294,20 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-bloaty",
     "infra_step": true,
     "name": "checkout.fetch master.cache.remote set-url",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-bloaty",
+    "infra_step": true,
+    "name": "checkout.fetch master.cache.set fetch.uriprotocols",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -491,6 +519,20 @@
     ]
   },
   {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[START_DIR]/bloaty_src",
+    "infra_step": true,
+    "name": "checkout.set fetch.uriprotocols",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "checkout.cache",
     "~followup_annotations": [
@@ -539,6 +581,20 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-bloaty",
     "infra_step": true,
     "name": "checkout.cache.remote set-url",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-bloaty",
+    "infra_step": true,
+    "name": "checkout.cache.set fetch.uriprotocols",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

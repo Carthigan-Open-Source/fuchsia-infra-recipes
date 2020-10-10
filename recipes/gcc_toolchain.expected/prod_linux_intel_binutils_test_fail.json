@@ -49,6 +49,20 @@
     ]
   },
   {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[START_DIR]/binutils-gdb",
+    "infra_step": true,
+    "name": "binutils-gdb.set fetch.uriprotocols",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "binutils-gdb.cache",
     "~followup_annotations": [
@@ -97,6 +111,20 @@
     "cwd": "[CACHE]/git/gnu.googlesource.com-binutils--gdb",
     "infra_step": true,
     "name": "binutils-gdb.cache.remote set-url",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[CACHE]/git/gnu.googlesource.com-binutils--gdb",
+    "infra_step": true,
+    "name": "binutils-gdb.cache.set fetch.uriprotocols",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -311,6 +339,20 @@
     ]
   },
   {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[START_DIR]/gcc",
+    "infra_step": true,
+    "name": "gcc.set fetch.uriprotocols",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "gcc.cache",
     "~followup_annotations": [
@@ -359,6 +401,20 @@
     "cwd": "[CACHE]/git/gnu.googlesource.com-gcc",
     "infra_step": true,
     "name": "gcc.cache.remote set-url",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[CACHE]/git/gnu.googlesource.com-gcc",
+    "infra_step": true,
+    "name": "gcc.cache.set fetch.uriprotocols",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

@@ -209,6 +209,17 @@
     "name": "git remote"
   },
   {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[START_DIR]/rust",
+    "infra_step": true,
+    "name": "set fetch.uriprotocols"
+  },
+  {
     "cmd": [],
     "name": "cache"
   },
@@ -254,6 +265,20 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-rust",
     "infra_step": true,
     "name": "cache.remote set-url",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-rust",
+    "infra_step": true,
+    "name": "cache.set fetch.uriprotocols",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

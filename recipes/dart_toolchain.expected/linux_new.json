@@ -121,6 +121,20 @@
     ]
   },
   {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[START_DIR]/depot_tools",
+    "infra_step": true,
+    "name": "depot_tools.set fetch.uriprotocols",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "depot_tools.cache",
     "~followup_annotations": [
@@ -169,6 +183,20 @@
     "cwd": "[CACHE]/git/chromium.googlesource.com-chromium-tools-depot_tools",
     "infra_step": true,
     "name": "depot_tools.cache.remote set-url",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[CACHE]/git/chromium.googlesource.com-chromium-tools-depot_tools",
+    "infra_step": true,
+    "name": "depot_tools.cache.set fetch.uriprotocols",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -350,6 +378,20 @@
     ]
   },
   {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[START_DIR]/dart/sdk",
+    "infra_step": true,
+    "name": "dart-sdk.set fetch.uriprotocols",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "dart-sdk.cache",
     "~followup_annotations": [
@@ -398,6 +440,20 @@
     "cwd": "[CACHE]/git/dart.googlesource.com-sdk",
     "infra_step": true,
     "name": "dart-sdk.cache.remote set-url",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[CACHE]/git/dart.googlesource.com-sdk",
+    "infra_step": true,
+    "name": "dart-sdk.cache.set fetch.uriprotocols",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

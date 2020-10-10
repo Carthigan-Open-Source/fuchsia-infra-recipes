@@ -131,6 +131,20 @@
     ]
   },
   {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[START_DIR]/llvm-test-suite",
+    "infra_step": true,
+    "name": "git.set fetch.uriprotocols",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "git.cache",
     "~followup_annotations": [
@@ -179,6 +193,20 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--test--suite",
     "infra_step": true,
     "name": "git.cache.remote set-url",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--test--suite",
+    "infra_step": true,
+    "name": "git.cache.set fetch.uriprotocols",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

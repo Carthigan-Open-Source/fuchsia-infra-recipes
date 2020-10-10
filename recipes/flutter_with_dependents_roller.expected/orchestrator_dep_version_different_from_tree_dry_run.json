@@ -518,6 +518,19 @@
     ]
   },
   {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_2/dart",
+    "name": "dart sdk checkout.set fetch.uriprotocols",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "dart sdk checkout.cache",
     "~followup_annotations": [
@@ -564,6 +577,19 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-dart-sdk",
     "name": "dart sdk checkout.cache.remote set-url",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-dart-sdk",
+    "name": "dart sdk checkout.cache.set fetch.uriprotocols",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

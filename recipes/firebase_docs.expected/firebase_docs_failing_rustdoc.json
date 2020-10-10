@@ -115,6 +115,19 @@
     ]
   },
   {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[START_DIR]/api-docs-resources",
+    "name": "checkout api docs.set fetch.uriprotocols",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "checkout api docs.cache",
     "~followup_annotations": [
@@ -161,6 +174,19 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-api--docs--resources",
     "name": "checkout api docs.cache.remote set-url",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-api--docs--resources",
+    "name": "checkout api docs.cache.set fetch.uriprotocols",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2702,6 +2728,19 @@
     ]
   },
   {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[START_DIR]/reference-docs",
+    "name": "dartdoc.checkout reference-docs.set fetch.uriprotocols",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "dartdoc.checkout reference-docs.cache",
     "~followup_annotations": [
@@ -2748,6 +2787,19 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-reference--docs",
     "name": "dartdoc.checkout reference-docs.cache.remote set-url",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-reference--docs",
+    "name": "dartdoc.checkout reference-docs.cache.set fetch.uriprotocols",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -3132,6 +3184,19 @@
     ]
   },
   {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[START_DIR]/reference-docs",
+    "name": "fidldoc.checkout reference-docs.set fetch.uriprotocols",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "fidldoc.checkout reference-docs.cache",
     "~followup_annotations": [
@@ -3178,6 +3243,19 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-reference--docs",
     "name": "fidldoc.checkout reference-docs.cache.remote set-url",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-reference--docs",
+    "name": "fidldoc.checkout reference-docs.cache.set fetch.uriprotocols",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
