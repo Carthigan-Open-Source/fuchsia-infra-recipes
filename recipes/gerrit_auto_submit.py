@@ -18,6 +18,7 @@ DEPS = [
     "recipe_engine/properties",
     "recipe_engine/raw_io",
     "recipe_engine/step",
+    "recipe_engine/url",
 ]
 
 PROPERTIES = {
@@ -46,15 +47,14 @@ change_query_test_data = [
 
 
 def _get_change_url(host, change):
-    return "%s/%s/+/%s" % (host, change["project"], change["_number"])
+    return "https://%s/c/%s/+/%s" % (host, change["project"], change["_number"])
 
 
 def get_eligible_changes(api, host):
     raw_query = "is:submittable -is:wip -(label:Commit-Queue+1 OR label:Commit-Queue+2) label:Auto-Submit+1"
-    query_string = "+".join(raw_query.split(" "))
     changes = api.gerrit.change_query(
         name="get changes for %s" % host,
-        query_string=query_string,
+        query_string=raw_query,
         host=host,
         test_data=api.json.test_api.output(change_query_test_data),
     ).json.output
@@ -67,7 +67,7 @@ def get_eligible_changes(api, host):
             presentation.links["change"] = _get_change_url(host, change)
             other_changes_info = api.gerrit.changes_submitted_together(
                 "find dependent changes",
-                change["id"],
+                api.url.unquote(change["id"]),
                 query_params=["NON_VISIBLE_CHANGES"],
                 host=host,
             ).json.output
@@ -77,7 +77,7 @@ def get_eligible_changes(api, host):
             ):
                 continue
             change_mergeability = api.gerrit.get_mergeable(
-                "get mergeable", change_id=change["id"], host=host,
+                "get mergeable", change_id=api.url.unquote(change["id"]), host=host,
             ).json.output
             if not change_mergeability["mergeable"]:
                 continue
@@ -89,7 +89,7 @@ def set_commit_queue(api, host, change):
     labels = {"Commit-Queue": "+2"}
     api.gerrit.set_review(
         name="CQ fxrev.dev/%s" % change["_number"],
-        change_id=change["id"],
+        change_id=api.url.unquote(change["id"]),
         labels=labels,
         host=host,
         notify="NONE",

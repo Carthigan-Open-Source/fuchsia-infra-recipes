@@ -68,7 +68,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"params\": {\"q\": \"is:submittable+-is:wip+-(label:Commit-Queue+1+OR+label:Commit-Queue+2)+label:Auto-Submit+1\"}}",
+      "{\"params\": {\"q\": \"is:submittable -is:wip -(label:Commit-Queue+1 OR label:Commit-Queue+2) label:Auto-Submit+1\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -99,7 +99,7 @@
     "name": "get eligible.get details for 3965",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@change@fuchsia-review.googlesource.com/myProject/+/3965@@@"
+      "@@@STEP_LINK@change@https://fuchsia-review.googlesource.com/c/myProject/+/3965@@@"
     ]
   },
   {

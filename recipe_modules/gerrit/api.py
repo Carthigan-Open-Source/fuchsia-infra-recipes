@@ -293,7 +293,7 @@ class GerritApi(recipe_api.RecipeApi):
             **kwargs
         )
 
-    def changes_submitted_together(self, name, change_id, query_params, **kwargs):
+    def changes_submitted_together(self, name, change_id, query_params=None, **kwargs):
         """Returns a JSON dict of changes that would be submitted with the
         current change.
 
