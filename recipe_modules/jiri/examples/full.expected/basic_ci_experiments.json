@@ -62,7 +62,6 @@
       "-rewrite-sso-to-https=true",
       "-cache",
       "[CACHE]/git",
-      "-offload-packfiles",
       "-partial",
       "-skip-partial",
       "c",

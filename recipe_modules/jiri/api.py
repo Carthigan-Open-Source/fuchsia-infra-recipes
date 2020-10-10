@@ -8,7 +8,7 @@ from recipe_engine import recipe_api
 COMMON_FLAGS = ["-vv", "-time", "-j=16"]
 
 # Pinned jiri version.
-JIRI_VERSION = "git_revision:f73abe79d1e8632ce8a430bf06775222470359a1"
+JIRI_VERSION = "git_revision:841921d1075eed1365a9bbdde12cd54521d6a263"
 
 
 class JiriApi(recipe_api.RecipeApi):
@@ -75,8 +75,6 @@ class JiriApi(recipe_api.RecipeApi):
             "-cache",
             self.m.path["cache"].join("git"),
         ]
-        if self.m.experimental.packfile_offload:
-            cmd.append("-offload-packfiles")
         if self.m.experimental.partial_checkout:
             cmd.append("-partial")
             for s in skip_partial:

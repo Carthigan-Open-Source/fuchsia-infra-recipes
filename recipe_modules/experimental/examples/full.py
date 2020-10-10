@@ -13,16 +13,11 @@ def RunSteps(api):
     # for every experimental property, to prove the setter works.
     assert api.experimental.resultstore
     assert api.experimental.partial_checkout
-    assert api.experimental.packfile_offload
 
 
 def GenTests(api):
     yield api.test("basic") + api.properties(
         **dict(
-            {
-                "experimental.resultstore": True,
-                "experimental.partial_checkout": True,
-                "experimental.packfile_offload": True,
-            }
+            {"experimental.resultstore": True, "experimental.partial_checkout": True,}
         )
     )

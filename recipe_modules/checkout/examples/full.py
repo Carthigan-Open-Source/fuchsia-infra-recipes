@@ -62,14 +62,9 @@ def RunSteps(api, project, remote, manifest, is_release_version, attributes):
 
 
 def GenTests(api):
-    yield api.checkout.test("default")
-
     yield api.checkout.test(
-        "packfile_offload",
-        properties={"experimental.packfile_offload": True},
-        source_info={},  # Just to cover part of test API
+        "default", source_info={},  # Just to cover part of test API
     )
-
     yield api.checkout.test(
         "global_integration_tryjob", properties=dict(project="integration",),
     )

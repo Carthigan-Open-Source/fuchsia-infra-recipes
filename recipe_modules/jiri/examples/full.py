@@ -374,6 +374,5 @@ def GenTests(api):
             element_name="test/package",
             test_output=api.jiri.read_manifest_project_output,
         )
-        + api.properties(**{"experimental.packfile_offload": True})
         + api.properties(**{"experimental.partial_checkout": True})
     )
