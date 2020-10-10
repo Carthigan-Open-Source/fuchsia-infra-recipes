@@ -68,7 +68,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"params\": {\"q\": \"is:submittable -is:wip -(label:Commit-Queue+1 OR label:Commit-Queue+2) label:Auto-Submit+1\"}}",
+      "{\"params\": {\"q\": \"is:submittable -is:wip -(label:Commit-Queue+1 OR label:Commit-Queue+2) label:Fuchsia-Auto-Submit+1\"}}",
       "-output",
       "/path/to/tmp/json"
     ],

@@ -51,7 +51,7 @@ def _get_change_url(host, change):
 
 
 def get_eligible_changes(api, host):
-    raw_query = "is:submittable -is:wip -(label:Commit-Queue+1 OR label:Commit-Queue+2) label:Auto-Submit+1"
+    raw_query = "is:submittable -is:wip -(label:Commit-Queue+1 OR label:Commit-Queue+2) label:Fuchsia-Auto-Submit+1"
     changes = api.gerrit.change_query(
         name="get changes for %s" % host,
         query_string=raw_query,
