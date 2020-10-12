@@ -561,6 +561,17 @@
   {
     "cmd": [
       "git",
+      "-C",
+      "[START_DIR]/fuchsia",
+      "checkout",
+      "HEAD"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "git checkout (2)"
+  },
+  {
+    "cmd": [
+      "git",
       "hash-object",
       "foo"
     ],

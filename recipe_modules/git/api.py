@@ -324,6 +324,7 @@ class GitApi(recipe_api.RecipeApi):
         checkout_file=None,
         force=False,
         branch=None,
+        directory=None,
         **kwargs
     ):
         """Run a git checkout.
@@ -334,8 +335,13 @@ class GitApi(recipe_api.RecipeApi):
             checkout.
           force (bool): Checkout with force.
           branch (str): Checkout new branch with this name.
+          directory (Path): Checkout in this directory. TODO(atyfto): Move
+            this to __call__.
         """
-        args = ["checkout"]
+        args = []
+        if directory:
+            args += ["-C", directory]
+        args.append("checkout")
         if force:
             args.append("-f")
         if branch:
@@ -595,7 +601,8 @@ class GitApi(recipe_api.RecipeApi):
 
         Args:
           step_name (str): Name of the step.
-          directory (str or None): Directory to run git log in. Defaults to cwd.
+          directory (Path or None): Directory to run git log in. Defaults to
+            cwd. TODO(atyfto): Move this to __call__.
           depth (int): Commit depth of log.
         """
         args = []

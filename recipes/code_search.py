@@ -68,7 +68,7 @@ def RunSteps(api, manifest, remote, super_manifest_project):
             ref_base=None, cached=True, exit_code=True, ok_ret="any"
         ).retcode:
             api.git.commit(message="Update submodules based on jiri manifest")
-            api.git("git push", "push", "origin", "HEAD:master")
+            api.git.push("HEAD:master")
 
 
 def GenTests(api):
