@@ -814,7 +814,9 @@
       "python",
       "-u",
       "[START_DIR]/scripts/dart/update_3p_packages.py",
-      "--debug"
+      "--debug",
+      "--flutter-revision",
+      "flutter_version_xyz"
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
     "name": "third-party dart packages.update dart 3p packages",

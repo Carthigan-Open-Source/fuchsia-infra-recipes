@@ -20,23 +20,28 @@ CQ-Do-Not-Cancel-Tryjobs: true"""
 class DartApi(recipe_api.RecipeApi):
     """APIs to work with Dart repo and Dart packages."""
 
-    def run_update_3p_packages(self, checkout_root):
+    def run_update_3p_packages(self, checkout_root, flutter_revision):
         """Runs update_3p_packages.py in dart 3p repo checkout.
 
         Args:
           checkout_root (Path): The root path to the project checkouts.
+          flutter_revision (Optional): A git hash within the flutter repo.
         """
+        flutter_flags = (
+            ["--flutter-revision", flutter_revision] if flutter_revision else []
+        )
         self.m.python(
             "update dart 3p packages",
             checkout_root.join("scripts", "dart", "update_3p_packages.py"),
-            args=["--debug"],
+            args=["--debug"] + flutter_flags,
         )
 
-    def update_3p_packages(self, checkout_root, dry_run=False):
+    def update_3p_packages(self, checkout_root, flutter_revision=None, dry_run=False):
         """Updates fuchsia's third-party dart packages.
 
         Args:
           checkout_root (Path): Root path to checkouts.
+          flutter_revision (Optional): A git hash within the flutter repo.
           dry_run (bool): Whether the roll will be allowed to complete or not.
 
         Returns:
@@ -51,7 +56,7 @@ class DartApi(recipe_api.RecipeApi):
             self.m.git("git fetch", "fetch", "origin")
             self.m.git("git checkout", "checkout", "origin/master")
             current_hash = self.m.git.get_hash()
-            self.run_update_3p_packages(checkout_root)
+            self.run_update_3p_packages(checkout_root, flutter_revision)
             self.m.auto_roller.attempt_roll(
                 "fuchsia-review.googlesource.com",
                 gerrit_project="third_party/dart-pkg",

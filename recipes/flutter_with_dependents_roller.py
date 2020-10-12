@@ -319,11 +319,14 @@ def RunSteps(
         checkout_root = api.path["start_dir"].join("integration")
         api.dart_util.update_pkg_manifest(path=dart_path, checkout_root=checkout_root)
 
-    # Update fuchsia's third-party dart packages, not to be confused with
-    # the previous updating of dart's own third-party packages.
+    # Update fuchsia's third-party dart packages (including flutter dependencies),
+    # not to be confused with the previous updating of dart's own third-party packages.
     with api.step.nest("third-party dart packages"):
         checkout_root = api.path["start_dir"]
-        rolled_hash = api.dart_util.update_3p_packages(checkout_root=checkout_root)
+        rolled_hash = api.dart_util.update_3p_packages(
+            checkout_root=checkout_root,
+            flutter_revision=orchestrator_version_dict["flutter_version"],
+        )
         changes = api.jiri.edit_manifest(
             "integration/fuchsia/topaz/dart",
             name="third_party/dart-pkg",
