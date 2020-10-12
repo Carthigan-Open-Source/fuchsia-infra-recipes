@@ -73,7 +73,7 @@ def get_eligible_changes(api, host):
             ).json.output
             if (
                 len(other_changes_info["changes"]) > 1
-                or other_changes_info["non_visible_changes"] != 0
+                or other_changes_info.get("non_visible_changes", 0) != 0
             ):
                 continue
             change_mergeability = api.gerrit.get_mergeable(
