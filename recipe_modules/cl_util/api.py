@@ -15,7 +15,7 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
 )
 
 CL_UTIL_PATH = "fuchsia/infra/cl-util/${platform}"
-CL_UTIL_VERSION = "git_revision:7b37b9d95ea2b211c972f4546e9253ecc6e72c32"
+CL_UTIL_VERSION = "git_revision:2de9a39be46955b3782cf4d4f856fe52a58dd4d7"
 
 
 class CLUtilApi(recipe_api.RecipeApi):

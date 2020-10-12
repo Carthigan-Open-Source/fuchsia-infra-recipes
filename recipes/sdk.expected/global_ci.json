@@ -2417,7 +2417,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/fuchsia/infra/cl-util/git_revision%3A7b37b9d95ea2b211c972f4546e9253ecc6e72c32"
+      "[CACHE]/cipd/fuchsia/infra/cl-util/git_revision%3A2de9a39be46955b3782cf4d4f856fe52a58dd4d7"
     ],
     "infra_step": true,
     "name": "run external tests.install fuchsia/infra/cl-util.ensure package directory",
@@ -2430,9 +2430,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/fuchsia/infra/cl-util/git_revision%3A7b37b9d95ea2b211c972f4546e9253ecc6e72c32",
+      "[CACHE]/cipd/fuchsia/infra/cl-util/git_revision%3A2de9a39be46955b3782cf4d4f856fe52a58dd4d7",
       "-ensure-file",
-      "fuchsia/infra/cl-util/${platform} git_revision:7b37b9d95ea2b211c972f4546e9253ecc6e72c32",
+      "fuchsia/infra/cl-util/${platform} git_revision:2de9a39be46955b3782cf4d4f856fe52a58dd4d7",
       "-max-threads",
       "0",
       "-json-output",
@@ -2446,7 +2446,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:7b3\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:2de\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/cl-util/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
@@ -2457,7 +2457,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/infra/cl-util/git_revision%3A7b37b9d95ea2b211c972f4546e9253ecc6e72c32/cl-util",
+      "[CACHE]/cipd/fuchsia/infra/cl-util/git_revision%3A2de9a39be46955b3782cf4d4f856fe52a58dd4d7/cl-util",
       "create-cl",
       "-gerrit-host",
       "chromium-review.googlesource.com",
@@ -2493,7 +2493,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/infra/cl-util/git_revision%3A7b37b9d95ea2b211c972f4546e9253ecc6e72c32/cl-util",
+      "[CACHE]/cipd/fuchsia/infra/cl-util/git_revision%3A2de9a39be46955b3782cf4d4f856fe52a58dd4d7/cl-util",
       "trigger-cq",
       "-gerrit-host",
       "chromium-review.googlesource.com",
@@ -2665,7 +2665,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/infra/cl-util/git_revision%3A7b37b9d95ea2b211c972f4546e9253ecc6e72c32/cl-util",
+      "[CACHE]/cipd/fuchsia/infra/cl-util/git_revision%3A2de9a39be46955b3782cf4d4f856fe52a58dd4d7/cl-util",
       "abandon-cl",
       "-gerrit-host",
       "chromium-review.googlesource.com",
