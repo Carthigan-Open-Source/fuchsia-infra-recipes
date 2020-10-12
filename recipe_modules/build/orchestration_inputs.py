@@ -14,28 +14,28 @@ TASK_REQUESTS_JSON = "task_requests.json"
 TRIAGE_SOURCES_JSON = "triage_sources.json"
 
 
-def tool_attrib(tool, isolate_path=None, **kwargs):
+def tool_attrib(tool, linux_x64=False, isolate_path=None, **kwargs):
     """Declare a tool to include in the test orchestration inputs.
 
     Args:
-        tool (func or str): If str, will be passed to build_results.tool() to
-            get the path to the tool when uploading to isolate. If callable,
-            it should take a single build_results argument and return a Path
-            to the given tool.
+        tool (str): Will be passed to build_results.tool() to get the path to
+            the tool when uploading to isolate.
+        linux_x64 (bool): Whether the tool is only run by the orchestrator
+            builder, which always runs on a Linux x64 bot.
         isolate_path (str): The relative path to the tool in an Isolate
-            archive. Defaults to the value of `tool`, if `tool` is a string;
-            otherwise it's required.
+            archive. Defaults to the value of `tool`.
         **kwargs (dict): Passed through to attr.ib().
     """
-    if callable(tool):
-        assert isolate_path, "isolate_path must be specified if tool is a function"
-        tool_func = tool
-    else:
-        if not isolate_path:
-            isolate_path = tool
-        tool_func = lambda build_results: build_results.tool(tool)
+    if not isolate_path:
+        isolate_path = tool
 
-    metadata = {"get_tool": tool_func, "isolate_path": isolate_path}
+    tool_kwargs = {"name": tool}
+    if linux_x64:
+        # Orchestrator builders always run on x64 Linux, regardless of the
+        # OS/arch that the subbuild runs on.
+        tool_kwargs.update(cpu="x64", os="linux")
+
+    metadata = {"tool_kwargs": tool_kwargs, "isolate_path": isolate_path}
     return attr.ib(metadata=metadata, **kwargs)
 
 
@@ -62,24 +62,9 @@ class _TestOrchestrationInputs(object):
     minfs = tool_attrib(tool="minfs")
     perfcompare = tool_attrib(tool="perfcompare")
     symbolize_tool = tool_attrib(tool="symbolize", isolate_path="symbolize_tool")
-    # These tools are run by the fuchsia/fuchsia recipe, which always run on
-    # Linux, even if this code is running on another OS.
-    resultdb = tool_attrib(
-        tool=lambda build_results: build_results.tool(
-            "resultdb", cpu="x64", os="linux"
-        ),
-        isolate_path="resultdb",
-    )
-    tefmocheck = tool_attrib(
-        tool=lambda build_results: build_results.tool(
-            "tefmocheck", cpu="x64", os="linux"
-        ),
-        isolate_path="tefmocheck",
-    )
-    triage = tool_attrib(
-        tool=lambda build_results: build_results.tool("triage", cpu="x64", os="linux"),
-        isolate_path="triage",
-    )
+    resultdb = tool_attrib(tool="resultdb", linux_x64=True)
+    tefmocheck = tool_attrib(tool="tefmocheck", linux_x64=True)
+    triage = tool_attrib(tool="triage", linux_x64=True)
 
     # Constant shared between recipes that produce and consume.
     # Property that holds the isolate hash of the test orchestration inputs.
@@ -105,10 +90,10 @@ class _TestOrchestrationInputs(object):
             triage_sources_root=build_results.checkout.root_dir,
         )
         for attrib in attr.fields(cls):
-            get_tool = attrib.metadata.get("get_tool")
-            if not get_tool:
+            tool_kwargs = attrib.metadata.get("tool_kwargs")
+            if tool_kwargs is None:
                 continue
-            kwargs[attrib.name] = get_tool(build_results)
+            kwargs[attrib.name] = build_results.tool(**tool_kwargs)
         return cls(**kwargs)
 
     @classmethod
