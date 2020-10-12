@@ -192,7 +192,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"id\": 605@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@monorail link@http://fxb/605@@@"
+      "@@@STEP_LINK@monorail link@https://fxbug.dev/605@@@"
     ]
   },
   {
@@ -202,7 +202,7 @@
       "RECIPE[fuchsia::tree_closer].resources/tree_status.py",
       "example.com",
       "set",
-      "Tree is closed: http://fxb/605",
+      "Tree is closed: https://fxbug.dev/605",
       "--username",
       "builder",
       "--password",

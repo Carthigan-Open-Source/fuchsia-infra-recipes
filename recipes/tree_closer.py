@@ -338,7 +338,7 @@ def _file_bug(api, monorail_path, closure_reason, bug_components, bug_labels):
         step_test_data=lambda: api.json.test_api.output_stream({"id": 605}),
     )
     bug_id = step.stdout["id"]
-    bug_link = "http://fxb/%d" % bug_id
+    bug_link = "https://fxbug.dev/%d" % bug_id
     step.presentation.links["monorail link"] = bug_link
     return bug_link
 
