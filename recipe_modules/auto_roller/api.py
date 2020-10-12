@@ -366,14 +366,11 @@ class AutoRollerApi(recipe_api.RecipeApi):
             # toes.
             ("led" if self.m.led.launched_by_led else ""),
         ]
-        hash_step = self.m.git(
-            "git hash-object",
-            "hash-object",
+        hash_step = self.m.git.hash_object(
             # Separate hash inputs with a special string just to be extra
             # unambiguous about which part of the string corresponds to a
             # separate parameter.
-            self.m.raw_io.input("####".join(hash_inputs)),
-            stdout=self.m.raw_io.output(),
+            "####".join(hash_inputs),
             step_test_data=(lambda: self.m.raw_io.test_api.stream_output("abc1" * 10)),
         )
 

@@ -433,6 +433,15 @@
   {
     "cmd": [
       "git",
+      "hash-object",
+      "foo"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "git hash-object"
+  },
+  {
+    "cmd": [
+      "git",
       "-C",
       "foo/bar",
       "log",

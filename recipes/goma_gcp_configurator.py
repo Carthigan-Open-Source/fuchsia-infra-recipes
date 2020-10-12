@@ -552,11 +552,8 @@ def RunSteps(
             stdout=api.raw_io.output(),
             step_test_data=lambda: api.raw_io.test_api.stream_output("a diff"),
         )
-        hash_step = api.git(
-            "git hash-object",
-            "hash-object",
-            api.raw_io.input(diff_step.stdout),
-            stdout=api.raw_io.output(),
+        hash_step = api.git.hash_object(
+            diff_step.stdout,
             step_test_data=lambda: api.raw_io.test_api.stream_output("abc123"),
         )
         change_id = "I%s" % hash_step.stdout.strip()

@@ -155,6 +155,9 @@ def RunSteps(
             exit_code=True,
         )
 
+        # Compute object ID.
+        api.git.hash_object("foo")
+
         # Get log.
         api.git.log(directory="foo/bar")
 

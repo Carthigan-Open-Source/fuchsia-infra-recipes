@@ -144,6 +144,21 @@ class GitApi(recipe_api.RecipeApi):
             "git rev-parse", "rev-parse", ref, stdout=self.m.raw_io.output(), **kwargs
         ).stdout.strip()
 
+    def hash_object(self, hash_input, step_name="git hash-object", step_test_data=None):
+        """Compute object ID.
+
+        Args:
+          step_name (str): Name of the step.
+          hash_input (str): Hash input.
+        """
+        return self(
+            step_name,
+            "hash-object",
+            self.m.raw_io.input(hash_input),
+            stdout=self.m.raw_io.output(),
+            step_test_data=step_test_data,
+        )
+
     def checkout(
         self,
         url,
