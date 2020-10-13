@@ -1313,12 +1313,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             ]
         )
 
-        # TODO(fxb/44227): Split test duration files by build configuration name
-        # instead of builder name.
-        build_config = self.m.buildbucket.builder_name
-        if build_config.endswith("-subbuild"):
-            build_config = build_config[: -len("-subbuild")]
-
         if test_durations_file:
             args.append('test_durations_file="%s"' % test_durations_file)
 
