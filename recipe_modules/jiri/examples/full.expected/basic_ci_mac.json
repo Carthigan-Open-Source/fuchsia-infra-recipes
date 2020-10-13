@@ -110,7 +110,7 @@
       "-time",
       "-j=16",
       "-autoupdate=false",
-      "-attempts=3",
+      "-attempts=1",
       "-gc=true",
       "-local-manifest=true",
       "-override-optional=true",
@@ -293,7 +293,7 @@
       "-time",
       "-j=16",
       "-autoupdate=false",
-      "-attempts=3",
+      "-attempts=1",
       "-rebase-tracked",
       "-run-hooks=false"
     ],
@@ -323,7 +323,7 @@
       "-time",
       "-j=16",
       "-autoupdate=false",
-      "-attempts=3",
+      "-attempts=1",
       "-rebase-tracked",
       "-fetch-packages=false"
     ],

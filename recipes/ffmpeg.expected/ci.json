@@ -120,7 +120,7 @@
       "-time",
       "-j=16",
       "-autoupdate=false",
-      "-attempts=3",
+      "-attempts=1",
       "-run-hooks=false"
     ],
     "name": "checkout.jiri update",

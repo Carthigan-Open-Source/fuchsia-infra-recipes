@@ -194,13 +194,12 @@ class JiriApi(recipe_api.RecipeApi):
         fetch_packages=True,
         snapshot=None,
         override_optional=False,
-        attempts=3,
         **kwargs
     ):
         cmd = [
             "update",
             "-autoupdate=false",
-            "-attempts=%d" % attempts,
+            "-attempts=1",
         ]
         env = {}
         if gc:
