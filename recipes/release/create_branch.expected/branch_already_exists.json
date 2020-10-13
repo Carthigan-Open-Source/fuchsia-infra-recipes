@@ -1,0 +1,42 @@
+[
+  {
+    "cmd": [],
+    "name": "check inputs",
+    "~followup_annotations": [
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "ls-remote",
+      "--heads",
+      "",
+      "releases/newbranch"
+    ],
+    "name": "check inputs.git ls-remote",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "import sys; sys.exit(1)"
+    ],
+    "name": "check inputs.target branch already exists",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@target branch releases/newbranch already exists@@@",
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "failure": {
+      "failure": {},
+      "humanReason": "Step('check inputs.target branch already exists') (retcode: 1)"
+    },
+    "name": "$result"
+  }
+]
