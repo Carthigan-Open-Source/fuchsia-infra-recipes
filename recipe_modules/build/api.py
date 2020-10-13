@@ -706,11 +706,7 @@ zircon_extra_args.gcc_tool_dir = "%s"
             self._context = null_context
             self._ninja_jobs = api.platform.cpu_count
         else:
-            # goma sometimes takes a while to start, so bump the timeout from the
-            # default of 20 seconds (it uses GOMA_PING_TIMEOUT_SEC + 20 as the actual
-            # timeout).
-            goma_env = {"GOMA_PING_TIMEOUT_SEC": "100"}
-            self._context = lambda: api.goma.build_with_goma(env=goma_env)
+            self._context = lambda: api.goma.build_with_goma()
             self._ninja_jobs = api.goma.jobs
             self._gn_args += ["use_goma=true", 'goma_dir="%s"' % api.goma.goma_dir]
 

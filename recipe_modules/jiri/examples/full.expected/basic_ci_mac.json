@@ -117,7 +117,7 @@
       "snapshot"
     ],
     "name": "jiri update",
-    "timeout": 1200
+    "timeout": 600
   },
   {
     "cmd": [
