@@ -189,6 +189,12 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         # won't use an outdated version of the builder (e.g. with deprecated
         # dimensions).
         led_data = self.m.led("get-builder", builder_lookup_name)
+
+        # led reduces the priority of tasks by 10 from their values in
+        # buildbucket which we do not want.
+        # TODO(crbug.com/1137512) Add an option to led to handle this.
+        led_data.result.buildbucket.bbagent_args.build.infra.swarming.priority -= 10
+
         led_data = led_data.then("edit", "-name", led_task_name(builder.builder))
         build = Build(api=self.m, name=builder.builder, led_data=led_data)
 
