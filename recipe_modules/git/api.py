@@ -784,11 +784,12 @@ class GitApi(recipe_api.RecipeApi):
         step.presentation.logs["commit message"] = commit_msg.splitlines()
         return commit_msg
 
-    def get_changed_files(self, commit="HEAD", **kwargs):
+    def get_changed_files(self, step_name="git diff-tree", commit="HEAD", **kwargs):
         """Return a list of files changed/added/removed in a CL.
 
         Args:
-          commit (str): git ref to get the files for.
+          step_name (str): Name of the step.
+          commit (str): Git ref to get the files for.
         """
         test_data = kwargs.pop("test_data", "foo/bar/baz\0foo/baz\0")
         if isinstance(test_data, (list, tuple)):
@@ -801,12 +802,12 @@ class GitApi(recipe_api.RecipeApi):
             "--no-commit-id",
             "--name-only",
             "-r",  # Recurse into subrepos.
-            "HEAD",
+            commit,
             "-z",  # Separate results with nuls.
         ]
 
         step = self(
-            "git diff-tree",
+            step_name,
             *args,
             step_test_data=step_test_data,
             stdout=self.m.raw_io.output(),
