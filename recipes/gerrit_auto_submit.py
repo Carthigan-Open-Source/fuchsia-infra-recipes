@@ -86,14 +86,16 @@ def get_eligible_changes(api, host):
 
 
 def set_commit_queue(api, host, change):
-    labels = {"Commit-Queue": "+2"}
-    api.gerrit.set_review(
-        name="CQ fxrev.dev/%s" % change["_number"],
-        change_id=api.url.unquote(change["id"]),
-        labels=labels,
-        host=host,
-        notify="NONE",
-    )
+    labels = {"Commit-Queue": 2}
+    with api.step.nest("%s" % change["_number"]) as presentation:
+        api.gerrit.set_review(
+            name="CQ",
+            change_id=api.url.unquote(change["id"]),
+            labels=labels,
+            host=host,
+            notify="NONE",
+        )
+        presentation.links["change"] = _get_change_url(host, change)
 
 
 def RunSteps(api, gerrit_host, dry_run):

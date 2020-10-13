@@ -145,19 +145,27 @@
     "name": "set cq+2"
   },
   {
+    "cmd": [],
+    "name": "set cq+2.3965",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@change@https://fuchsia-review.googlesource.com/c/myProject/+/3965@@@"
+    ]
+  },
+  {
     "cmd": [
       "[CACHE]/cipd/infra/tools/luci/gerrit/latest/gerrit",
       "set-review",
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"myProject~master~I8473b95934b5732ac55d26311a706c9c2bde9940\", \"input\": {\"labels\": {\"Commit-Queue\": \"+2\"}, \"notify\": \"NONE\"}, \"revision_id\": \"current\"}",
+      "{\"change_id\": \"myProject~master~I8473b95934b5732ac55d26311a706c9c2bde9940\", \"input\": {\"labels\": {\"Commit-Queue\": 2}, \"notify\": \"NONE\"}, \"revision_id\": \"current\"}",
       "-output",
       "/path/to/tmp/json"
     ],
-    "name": "set cq+2.CQ fxrev.dev/3965",
+    "name": "set cq+2.3965.CQ",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@json.output (invalid)@@@",
       "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
       "@@@STEP_LOG_END@json.output (exception)@@@"
