@@ -89,12 +89,12 @@ def RunSteps(
         api.git.rebase("origin/master")
 
         # You can use api.git.describe to describe a commit by its tag(s).
-        api.git.describe("foo", tags=True, contains=True)
+        api.git.describe(commit="foo", tags=True, contains=True)
 
         # You can also specify your expected number of tags.
-        api.git.describe("foo", tags=True, contains=True, expected_num=2)
+        api.git.describe(commit="foo", tags=True, contains=True, expected_num=2)
         try:
-            api.git.describe("foo", tags=True, contains=True, expected_num=1)
+            api.git.describe(commit="foo", tags=True, contains=True, expected_num=1)
         except api.step.StepFailure:
             pass
 

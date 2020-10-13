@@ -431,7 +431,7 @@ class GitApi(recipe_api.RecipeApi):
         author_override=None,
         **kwargs
     ):
-        """Runs git commit in the current working directory.
+        """Run git commit in the current working directory.
 
         Args:
           message (str): The message to attach to the commit.
@@ -548,7 +548,7 @@ class GitApi(recipe_api.RecipeApi):
         step_test_data=None,
         **kwargs
     ):
-        """Runs git diff in the current working directory.
+        """Run git diff in the current working directory.
 
         Args:
           step_name (str): Name of the step.
@@ -664,6 +664,7 @@ class GitApi(recipe_api.RecipeApi):
 
     def describe(
         self,
+        step_name="git describe",
         commit="HEAD",
         tags=True,
         contains=False,
@@ -675,6 +676,8 @@ class GitApi(recipe_api.RecipeApi):
         """Describe a commit by its tag(s).
 
         Args:
+          step_name (str): Name of the step.
+          commit (str): Ref to describe.
           tags (bool): If True, use any tag in refs/tags namespace. Otherwise,
             only use annotated tags.
           contains (bool): If True, find the tag that comes after the given commit.
@@ -701,7 +704,7 @@ class GitApi(recipe_api.RecipeApi):
             cmd.append("--exact-match")
         cmd.append(commit)
         output = self(
-            "git describe",
+            step_name,
             *cmd,
             stdout=self.m.raw_io.output(),
             step_test_data=test_data,
@@ -717,14 +720,12 @@ class GitApi(recipe_api.RecipeApi):
             )
         return tags
 
-    def get_remote_url(self, name, **kwargs):
+    def get_remote_url(self, name, step_test_data=None, **kwargs):
         """Find and return the URL of given remote."""
-        step_test_data = kwargs.pop(
-            "step_test_data",
-            lambda: self.m.raw_io.test_api.stream_output(
+        if not step_test_data:
+            step_test_data = lambda: self.m.raw_io.test_api.stream_output(
                 "https://fuchsia.googlesource.com/fuchsia"
-            ),
-        )
+            )
         return self.set_config(
             "remote.%s.url" % name,
             stdout=self.m.raw_io.output(),
@@ -754,7 +755,7 @@ class GitApi(recipe_api.RecipeApi):
     def get_commit_message(
         self, step_name="get commit msg", commit="HEAD", oneline=False, **kwargs
     ):
-        """Returns the message of the given commit.
+        """Get message of the given commit.
 
         Args:
           step_name (str): Name of the step.
@@ -784,17 +785,19 @@ class GitApi(recipe_api.RecipeApi):
         step.presentation.logs["commit message"] = commit_msg.splitlines()
         return commit_msg
 
-    def get_changed_files(self, step_name="git diff-tree", commit="HEAD", **kwargs):
+    def get_changed_files(
+        self, step_name="git diff-tree", commit="HEAD", test_data=None, **kwargs
+    ):
         """Return a list of files changed/added/removed in a CL.
 
         Args:
           step_name (str): Name of the step.
           commit (str): Git ref to get the files for.
         """
-        test_data = kwargs.pop("test_data", "foo/bar/baz\0foo/baz\0")
-        if isinstance(test_data, (list, tuple)):
+        if not test_data:
+            test_data = "foo/bar/baz\0foo/baz\0"
+        elif isinstance(test_data, (list, tuple)):
             test_data = "".join("{}\0".format(x) for x in test_data)
-
         step_test_data = lambda: self.m.raw_io.test_api.stream_output(test_data)
 
         args = [
@@ -828,8 +831,8 @@ class GitApi(recipe_api.RecipeApi):
         checkout=True,
         push=False,
     ):
-        """Snap a target branch to specified ref, i.e. overwrite target branch to be
-        equal to specified ref without losing previous history.
+        """Snap a target branch to specified ref, i.e. overwrite target branch
+        to be equal to specified ref without losing previous history.
 
         Args:
           url (str): url of remote repo to use as upstream.
