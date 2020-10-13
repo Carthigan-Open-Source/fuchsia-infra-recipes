@@ -43,7 +43,7 @@ def RunSteps(api, manifest, remote, super_manifest_project):
     )
 
     with api.context(cwd=api.path["start_dir"]):
-        api.git("git checkout", "checkout", "-b", LOCAL_BRANCH_NAME)
+        api.git.raw_checkout(branch=LOCAL_BRANCH_NAME)
 
     super_manifest_project_path = api.path["start_dir"].join("super")
     api.file.ensure_directory("make dirs", super_manifest_project_path)
@@ -56,8 +56,8 @@ def RunSteps(api, manifest, remote, super_manifest_project):
     with api.context(cwd=super_manifest_project_path):
         # See https://fuchsia.googlesource.com/jiri/+/master/cmd/jiri/generate-gitmodules.go
         # for details.
-        api.git("git remote", "remote", "add", "fuchsia", api.path["start_dir"])
-        api.git("git fetch", "fetch", "fuchsia")
+        api.git.remote_add("fuchsia", api.path["start_dir"])
+        api.git.fetch("fuchsia")
         api.git(
             "git merge",
             "merge",
@@ -80,7 +80,7 @@ def RunSteps(api, manifest, remote, super_manifest_project):
             ref_base=None, cached=True, exit_code=True, ok_ret="any"
         ).retcode:
             api.git.commit(message="Update submodules based on jiri manifest")
-            api.git("git push", "push", "origin", "HEAD:master")
+            api.git.push("HEAD:master")
 
 
 def GenTests(api):

@@ -277,7 +277,7 @@ class GitApi(recipe_api.RecipeApi):
                 **kwargs
             )
             self.raw_checkout(
-                checkout_ref, force=True, checkout_file=checkout_file, **kwargs
+                ref=checkout_ref, force=True, checkout_file=checkout_file, **kwargs
             )
             step_test_data = kwargs.pop(
                 "step_test_data",
@@ -319,8 +319,8 @@ class GitApi(recipe_api.RecipeApi):
 
     def raw_checkout(
         self,
-        ref,
         step_name="git checkout",
+        ref=None,
         checkout_file=None,
         force=False,
         branch=None,
@@ -331,6 +331,7 @@ class GitApi(recipe_api.RecipeApi):
 
         Args:
           step_name (str): Name of the step.
+          ref (str or None): Ref to checkout.
           checkout_file (str or None): Optional path to a single file to
             checkout.
           force (bool): Checkout with force.
@@ -346,7 +347,8 @@ class GitApi(recipe_api.RecipeApi):
             args.append("-f")
         if branch:
             args += ["-b", branch]
-        args.append(ref)
+        if ref:
+            args.append(ref)
         if checkout_file:
             args += ["--", checkout_file]
         return self(step_name, *args, **kwargs)
@@ -858,7 +860,7 @@ class GitApi(recipe_api.RecipeApi):
 
                 remote_branch = "origin/{branch}".format(branch=branch)
                 # Create temporary branch off target branch.
-                self.raw_checkout(remote_branch, branch=tmp_branch)
+                self.raw_checkout(ref=remote_branch, branch=tmp_branch)
                 # Reset temporary branch to snap ref, preserving history.
                 self.reset(snap_ref, hard=True)
                 self.merge(remote_branch, strategy="ours", message=message)

@@ -156,7 +156,7 @@ def RunSteps(
         )
 
         # Do a raw checkout.
-        api.git.raw_checkout("HEAD", directory=root_dir)
+        api.git.raw_checkout(ref="HEAD", directory=root_dir)
 
         # Compute object ID.
         api.git.hash_object("foo")

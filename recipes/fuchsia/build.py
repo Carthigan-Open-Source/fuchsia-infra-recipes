@@ -180,8 +180,8 @@ def RunSteps(
             # TODO(mseaborn): This does not handle cases where the CL changed
             # Jiri manifest files or contained a patches.json file.
             api.git.raw_checkout(
-                "HEAD^",
                 step_name='git checkout of "without CL" revision',
+                ref="HEAD^",
                 directory=repo_path,
             )
             run_build_steps(
