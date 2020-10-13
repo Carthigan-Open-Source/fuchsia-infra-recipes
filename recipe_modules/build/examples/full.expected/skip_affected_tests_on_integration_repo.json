@@ -130,8 +130,7 @@
       "--no-commit-id",
       "--name-only",
       "-r",
-      "HEAD",
-      "-z"
+      "HEAD"
     ],
     "cwd": "[START_DIR]/integration",
     "name": "build.get changed files.git diff-tree",

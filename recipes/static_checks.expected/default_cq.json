@@ -2107,14 +2107,16 @@
       "diff-tree",
       "--no-commit-id",
       "--name-only",
-      "--diff-filter=d",
       "-r",
-      "-z",
+      "--diff-filter=d",
       "HEAD"
     ],
     "name": "gn format.get changed files",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@files@BUILD.gn@@@",
+      "@@@STEP_LOG_LINE@files@foo.cc@@@",
+      "@@@STEP_LOG_END@files@@@"
     ]
   },
   {
@@ -2122,7 +2124,8 @@
       "[START_DIR]/fuchsia/prebuilt/third_party/gn/linux_x64/gn",
       "format",
       "--dry-run",
-      "BUILD.gn"
+      "BUILD.gn",
+      "foo.cc"
     ],
     "name": "gn format.gn format --dry-run",
     "~followup_annotations": [

@@ -113,8 +113,7 @@
       "--no-commit-id",
       "--name-only",
       "-r",
-      "HEAD",
-      "-z"
+      "HEAD"
     ],
     "cwd": "[START_DIR]/recipe_path",
     "name": "get_affected_recipes.git diff-tree",

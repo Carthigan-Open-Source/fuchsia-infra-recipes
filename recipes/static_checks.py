@@ -63,35 +63,18 @@ def RunSteps(api, remote, manifest):
     with api.step.nest("gn format"):
         # On try jobs, only check the modified files. On CI, check them all.
         if api.buildbucket.build.input and api.buildbucket.build.input.gerrit_changes:
-            # Call manually instead of using api.git.get_changed_files() to use
-            # --diff-filter=d to exclude deleted files, because we don't want to
-            # check those.
-            step_result = api.git(
-                "get changed files",
-                "diff-tree",
-                "--no-commit-id",
-                "--name-only",
-                "--diff-filter=d",
-                "-r",
-                "-z",
-                "HEAD",
-                step_test_data=lambda: api.raw_io.test_api.stream_output(
-                    "BUILD.gn\0foo.cc\0"
-                ),
-                stdout=api.raw_io.output(),
+            files = api.git.get_changed_files(
+                "get changed files", deleted=False, test_data=["BUILD.gn", "foo.cc"],
             )
         else:
             step_result = api.git.ls_files(
-                step_name="get gn files",
-                line_termination=True,
-                file="*.gn*",
-                test_data="BUILD.gn\0foo.cc\0",
+                step_name="get gn files", file="*.gn*", test_data="BUILD.gn\nfoo.cc\n",
             )
-        files = [
-            f
-            for f in step_result.stdout.strip("\0").split("\0")
-            if f.endswith((".gn", ".gni"))
-        ]
+            files = [
+                f
+                for f in step_result.stdout.strip("\n").split("\n")
+                if f.endswith((".gn", ".gni"))
+            ]
         api.step(
             "gn format --dry-run",
             [gn_results.tool("gn"), "format", "--dry-run"] + files,

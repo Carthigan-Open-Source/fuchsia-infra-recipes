@@ -527,8 +527,7 @@
       "--no-commit-id",
       "--name-only",
       "-r",
-      "HEAD",
-      "-z"
+      "HEAD"
     ],
     "cwd": "[START_DIR]/infra/recipes",
     "name": "get_affected_recipes.git diff-tree",

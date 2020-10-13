@@ -902,8 +902,7 @@
       "--no-commit-id",
       "--name-only",
       "-r",
-      "HEAD",
-      "-z"
+      "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia/third_party/example_repo",
     "name": "build.get changed files.git diff-tree",

@@ -788,37 +788,42 @@ class GitApi(recipe_api.RecipeApi):
         return commit_msg
 
     def get_changed_files(
-        self, step_name="git diff-tree", commit="HEAD", test_data=None, **kwargs
+        self,
+        step_name="git diff-tree",
+        commit="HEAD",
+        deleted=True,
+        test_data=("foo/bar/baz", "foo/baz"),
+        **kwargs
     ):
         """Return a list of files changed/added/removed in a CL.
 
         Args:
-          step_name (str): Name of the step.
-          commit (str): Git ref to get the files for.
+            step_name (str): Name of the step.
+            commit (str): Git ref to get the files for.
+            deleted (bool): Whether to include deleted files.
+            test_data (seq of str): Mock list of changed files.
+            **kwargs (dict): Passed through to __call__().
         """
-        if not test_data:
-            test_data = "foo/bar/baz\0foo/baz\0"
-        elif isinstance(test_data, (list, tuple)):
-            test_data = "".join("{}\0".format(x) for x in test_data)
-        step_test_data = lambda: self.m.raw_io.test_api.stream_output(test_data)
-
         args = [
             "diff-tree",
             "--no-commit-id",
             "--name-only",
             "-r",  # Recurse into subrepos.
-            commit,
-            "-z",  # Separate results with nuls.
         ]
+        if not deleted:
+            args.append("--diff-filter=d")
+        args.append(commit)
 
         step = self(
             step_name,
             *args,
-            step_test_data=step_test_data,
+            step_test_data=lambda: self.m.raw_io.test_api.stream_output(
+                "".join("{}\n".format(f) for f in test_data)
+            ),
             stdout=self.m.raw_io.output(),
             **kwargs
         )
-        files = step.stdout.strip("\0").split("\0")
+        files = step.stdout.strip("\n").split("\n")
         step.presentation.logs["files"] = files
         return files
 

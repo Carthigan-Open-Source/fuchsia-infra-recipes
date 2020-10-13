@@ -416,8 +416,7 @@
       "--no-commit-id",
       "--name-only",
       "-r",
-      "HEAD",
-      "-z"
+      "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "name": "get changed files.git diff-tree",

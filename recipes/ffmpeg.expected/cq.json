@@ -432,8 +432,7 @@
       "--no-commit-id",
       "--name-only",
       "-r",
-      "HEAD",
-      "-z"
+      "HEAD"
     ],
     "cwd": "[START_DIR]/third_party/ffmpeg",
     "name": "arm64.build.get changed files.git diff-tree",

@@ -425,8 +425,7 @@
       "--no-commit-id",
       "--name-only",
       "-r",
-      "HEAD",
-      "-z"
+      "HEAD"
     ],
     "name": "build.get changed files.git diff-tree",
     "~followup_annotations": [
