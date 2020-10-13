@@ -34,9 +34,9 @@ class FuchsiaTestResults(object):
 
     Attributes:
       from_fuchsia (bool): Whether the tests ran on Fuchsia.
-      results_dir (Path): The directory that the test results have been copied
-        into.
-      output_dir (Path): A directory containing the outputs of the swarming
+      results_dir (Path): The directory that the test results have been moved
+        into (out of task_output_dir).
+      task_output_dir (Path): A directory containing the outputs of the swarming
         task that ran these tests. Anything that's in this directory will be
         uploaded to GCS when upload_results() is called.
       swarming_task_id (str): The ID of the task that ran these tests.
@@ -51,7 +51,7 @@ class FuchsiaTestResults(object):
 
     from_fuchsia = attr.ib(type=bool)
     results_dir = attr.ib(type=Path)
-    output_dir = attr.ib(type=Path)
+    task_output_dir = attr.ib(type=Path)
     swarming_task_id = attr.ib(type=str)
     env_name = attr.ib(type=str)
     _shard_name = attr.ib(type=str)
@@ -211,7 +211,7 @@ class FuchsiaTestResults(object):
             if self.summary:
                 # Save the summary JSON to the test shard output dir so it gets
                 # uploaded to GCS for easy access by e.g. Dachsiaboard.
-                summary_path = self.output_dir.join(TEST_SUMMARY_JSON)
+                summary_path = self.task_output_dir.join(TEST_SUMMARY_JSON)
                 assert not self._api.path.exists(summary_path), (
                     "test output files should not be named %s" % TEST_SUMMARY_JSON
                 )
@@ -230,14 +230,14 @@ class FuchsiaTestResults(object):
                 self._api.file.move(
                     "move snapshot to output dir",
                     snapshot_zip,
-                    self.output_dir.join(testing_requests_api.SNAPSHOT_NAME),
+                    self.task_output_dir.join(testing_requests_api.SNAPSHOT_NAME),
                 )
 
             # If an output was important enough to present (meaning it's in _outputs),
             # we should upload it so it can be shown in Sponge, etc.
             with self._api.step.nest("move test outputs"):
                 for output in self._outputs:
-                    dest = self.output_dir.join(output)
+                    dest = self.task_output_dir.join(output)
                     self._api.file.ensure_directory(
                         "mkdir", self._api.path.dirname(dest)
                     )
@@ -251,7 +251,7 @@ class FuchsiaTestResults(object):
 
     def _upload_outputs(self, gcs_bucket):
         self._api.upload.directory_to_gcs(
-            source=self.output_dir,
+            source=self.task_output_dir,
             bucket=gcs_bucket,
             # Namespace to avoid collision across shards and attempts.
             subpath="%s/%s" % (self._shard_name, self.swarming_task_id),
@@ -290,7 +290,7 @@ class FuchsiaTestResults(object):
             self._api.file.move(
                 "move triage output file to output dir",
                 triage_output,
-                self.output_dir.join("triage_output"),
+                self.task_output_dir.join("triage_output"),
             )
 
 
@@ -455,7 +455,7 @@ class Task(swarming_retry_api.TriggeredTask):
             shard_name=result.name,
             env_name=tags[self._api.testing_requests.TEST_ENVIRONMENT_TAG_NAME],
             api=self._api,
-            output_dir=result.output_dir,
+            task_output_dir=result.output_dir,
             summary_bytes=summary_bytes,
             is_multiplied=self._is_multiplied,
         )
@@ -611,6 +611,11 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     def extract_test_results(self, step_name, task_result, directory, minfs_path=None):
         """Extracts test results from task_result.
+
+        Moves test results from the task_result's outputs into directory.
+        We do this because we later want to be able to archive everything in the
+        swarming task result's outputs, but we don't want to archive most of the
+        test result files.
 
         Args:
           step_name (str): The name of the step.
