@@ -897,55 +897,63 @@ class GitApi(recipe_api.RecipeApi):
         args.append(ref)
         self(step_name, *args)
 
-    def get_remote_branch_head(self, url, branch):
+    def get_remote_branch_head(
+        self, url, branch, step_name="git ls-remote", step_test_data=None
+    ):
         """Get remote branch head.
 
         If the branch does not exist remotely, return empty string.
 
         Args:
+          step_name (str): Name of the step.
           url (str): remote repository URL.
           branch (str): branch name.
 
         Returns:
           str: HEAD commit SHA1 if it exists, otherwise empty string.
         """
+        if not step_test_data:
+            step_test_data = lambda: self.m.raw_io.test_api.stream_output(
+                "h3ll0  {branch}".format(branch=branch)
+            )
         step = self(
-            "git ls-remote",
+            step_name,
             "ls-remote",
             "--heads",
             url,
             branch,
             stdout=self.m.raw_io.output(),
-            step_test_data=lambda: self.m.raw_io.test_api.stream_output(
-                "h3ll0  {branch}".format(branch=branch)
-            ),
+            step_test_data=step_test_data,
         )
         head_output = step.stdout.strip()
         # Parse out the commit SHA1.
         return head_output.split()[0] if head_output else head_output
 
-    def get_remote_tag(self, url, tag):
+    def get_remote_tag(self, url, tag, step_name="get remote tag", step_test_data=None):
         """Get remote tag commit.
 
         If the tag does not exist remotely, return empty string.
 
         Args:
-          url (str): remote repository URL.
-          tag (str): git tag.
+          step_name (str): Name of the step.
+          url (str): Remote repository URL.
+          tag (str): Git tag.
 
         Returns:
           str: tag's commit SHA1 if it exists, otherwise empty string.
         """
+        if not step_test_data:
+            step_test_data = lambda: self.m.raw_io.test_api.stream_output(
+                "tagcommit  {tag}".format(tag=tag)
+            )
         tag_output = self(
-            "get remote tag",
+            step_name,
             "ls-remote",
             "--tags",
             url,
             tag,
             stdout=self.m.raw_io.output(),
-            step_test_data=lambda: self.m.raw_io.test_api.stream_output(
-                "tagcommit  {tag}".format(tag=tag)
-            ),
+            step_test_data=step_test_data,
         ).stdout.strip()
         # Parse out the commit SHA1.
         return tag_output.split()[0] if tag_output else tag_output
