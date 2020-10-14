@@ -2110,6 +2110,7 @@
       "--diff-filter=d",
       "HEAD"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "gn format.get changed files",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -2126,6 +2127,7 @@
       "BUILD.gn",
       "foo.cc"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "gn format.gn format --dry-run",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

@@ -1952,6 +1952,7 @@
       "--",
       "*.gn*"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "gn format.get gn files",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -1964,6 +1965,7 @@
       "--dry-run",
       "BUILD.gn"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "gn format.gn format --dry-run",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

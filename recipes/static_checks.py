@@ -58,27 +58,34 @@ def RunSteps(api, remote, manifest):
     with api.context(cwd=checkout.root_dir):
         api.step("doc_check", [doc_checker_path, "--local-links-only"])
 
-    # Check gn formatting. Doesn't attempt to suggest fixes, the tricium recipe
-    # does that.
-    with api.step.nest("gn format"):
-        # On try jobs, only check the modified files. On CI, check them all.
-        if api.buildbucket.build.input and api.buildbucket.build.input.gerrit_changes:
-            files = api.git.get_changed_files(
-                "get changed files", deleted=False, test_data=["BUILD.gn", "foo.cc"],
+        # Check gn formatting. Doesn't attempt to suggest fixes, the tricium recipe
+        # does that.
+        with api.step.nest("gn format"):
+            # On try jobs, only check the modified files. On CI, check them all.
+            if (
+                api.buildbucket.build.input
+                and api.buildbucket.build.input.gerrit_changes
+            ):
+                files = api.git.get_changed_files(
+                    "get changed files",
+                    deleted=False,
+                    test_data=["BUILD.gn", "foo.cc"],
+                )
+            else:
+                step_result = api.git.ls_files(
+                    step_name="get gn files",
+                    file="*.gn*",
+                    test_data="BUILD.gn\nfoo.cc\n",
+                )
+                files = [
+                    f
+                    for f in step_result.stdout.strip("\n").split("\n")
+                    if f.endswith((".gn", ".gni"))
+                ]
+            api.step(
+                "gn format --dry-run",
+                [gn_results.tool("gn"), "format", "--dry-run"] + files,
             )
-        else:
-            step_result = api.git.ls_files(
-                step_name="get gn files", file="*.gn*", test_data="BUILD.gn\nfoo.cc\n",
-            )
-            files = [
-                f
-                for f in step_result.stdout.strip("\n").split("\n")
-                if f.endswith((".gn", ".gni"))
-            ]
-        api.step(
-            "gn format --dry-run",
-            [gn_results.tool("gn"), "format", "--dry-run"] + files,
-        )
 
 
 def GenTests(api):
