@@ -642,59 +642,30 @@ class ToolchainContext(object):
     toolchain."""
 
     def __init__(self, api):
-        def cipd(package, instance, root_dir):
-            pkgs = api.cipd.EnsureFile()
-            pkgs.add_package("fuchsia/%s/${platform}" % package, instance)
-            api.cipd.ensure(root_dir, pkgs)
-
-        def isolated(instance, root_dir):
-            api.isolated.download(
-                "download", isolated_hash=instance, output_dir=root_dir
-            )
-
+        self._api = api
         self._gn_args = []
 
         use_goma = api.build._use_goma
 
         if api.build._clang_toolchain:
             use_goma = False
-            with api.step.nest("clang_toolchain"), api.context(infra_steps=True):
-                clang_instance = api.build._clang_toolchain["instance"]
-                clang_type = api.build._clang_toolchain["type"]
-                clang_dir = api.path.mkdtemp("clang")
-
-                if clang_type == "cipd":
-                    cipd("third_party/clang", clang_instance, clang_dir)
-                elif clang_type == "isolated":
-                    isolated(clang_instance, clang_dir)
-                else:  # pragma: no cover
-                    raise KeyError(
-                        'clang_toolchain type "%s" not recognized' % clang_type
-                    )
-
-                self._gn_args += ['clang_prefix="%s"' % clang_dir.join("bin")]
+            clang_dir = self._download_toolchain(
+                "clang", api.build._clang_toolchain, "third_party/clang"
+            )
+            self._gn_args += ['clang_prefix="%s"' % clang_dir.join("bin")]
 
         if api.build._gcc_toolchain:
             use_goma = False
-            with api.step.nest("gcc_toolchain"), api.context(infra_steps=True):
-                gcc_instance = api.build._gcc_toolchain["instance"]
-                gcc_type = api.build._gcc_toolchain["type"]
-                gcc_dir = api.path.mkdtemp("gcc")
-
-                if gcc_type == "cipd":
-                    cipd("third_party/gcc", gcc_instance, gcc_dir)
-                elif gcc_type == "isolated":
-                    isolated(gcc_instance, gcc_dir)
-                else:  # pragma: no cover
-                    raise KeyError('gcc_toolchain type "%s" not recognized' % gcc_type)
-
-                self._gn_args += [
-                    """
+            gcc_dir = self._download_toolchain(
+                "gcc", api.build._gcc_toolchain, "third_party/gcc"
+            )
+            self._gn_args += [
+                """
 if (!defined(zircon_extra_args)) { zircon_extra_args = {} }
 zircon_extra_args.gcc_tool_dir = "%s"
 """
-                    % gcc_dir.join("bin")
-                ]
+                % gcc_dir.join("bin")
+            ]
 
         if not use_goma:
 
@@ -705,30 +676,54 @@ zircon_extra_args.gcc_tool_dir = "%s"
             self._context = null_context
             self._ninja_jobs = api.platform.cpu_count
         else:
-            self._context = lambda: api.goma.build_with_goma()
+            self._context = api.goma.build_with_goma
             self._ninja_jobs = api.goma.jobs
             self._gn_args += ["use_goma=true", 'goma_dir="%s"' % api.goma.goma_dir]
 
         if api.build._rust_toolchain:
-            with api.step.nest("rust_toolchain"), api.context(infra_steps=True):
-                rust_instance = api.build._rust_toolchain["instance"]
-                rust_type = api.build._rust_toolchain["type"]
-                rust_dir = api.path.mkdtemp("rust")
-
-                if rust_type == "cipd":
-                    cipd("rust", rust_instance, rust_dir)
-                elif rust_type == "isolated":
-                    isolated(rust_instance, rust_dir)
-                else:  # pragma: no cover
-                    raise KeyError(
-                        'rust_toolchain type "%s" not recognized' % rust_type
-                    )
-
-                self._gn_args += ['rustc_prefix="%s"' % rust_dir.join("bin")]
+            rust_dir = self._download_toolchain(
+                "rust", api.build._rust_toolchain, "rust"
+            )
+            self._gn_args += ['rustc_prefix="%s"' % rust_dir.join("bin")]
 
     def __call__(self):
         """Returns a context for building with the associated toolchain."""
         return self._context()
+
+    def _download_toolchain(self, name, toolchain_info, cipd_package):
+        """Downloads a prebuilt toolchain from isolate or CIPD.
+
+        Args:
+            name (str): Name of the toolchain (e.g. "clang").
+            toolchain_info (dict): Information about where to download the
+                toolchain from. Should contain a "type" field equal to "cipd"
+                or "isolated", and an "instance" field specifying the
+                isolated hash or CIPD package version.
+            cipd_package (str): The name of the CIPD package to download if
+                toolchain_info["type"] is "cipd".
+
+        Returns: A Path to the root of a temporary directory where the
+        toolchain was downloaded.
+        """
+        with self._api.step.nest("%s_toolchain" % name), self._api.context(
+            infra_steps=True
+        ):
+            instance = toolchain_info["instance"]
+            typ = toolchain_info["type"]
+            root_dir = self._api.path.mkdtemp(name)
+
+            if typ == "cipd":
+                pkgs = self._api.cipd.EnsureFile()
+                pkgs.add_package("fuchsia/%s/${platform}" % cipd_package, instance)
+                self._api.cipd.ensure(root_dir, pkgs)
+            elif typ == "isolated":
+                self._api.isolated.download(
+                    "download", isolated_hash=instance, output_dir=root_dir
+                )
+            else:  # pragma: no cover
+                raise KeyError('%s_toolchain type "%s" not recognized' % (name, typ))
+
+            return root_dir
 
     @property
     def ninja_jobs(self):
