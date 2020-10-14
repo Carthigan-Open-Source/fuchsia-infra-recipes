@@ -23,7 +23,7 @@ PROPERTIES = {
         # https://en.wikipedia.org/wiki/Xcode#Version_comparison_table
         param_name="version",
         kind=Single(str),
-        default="12A7209",
+        default="12B5025f",
     ),
     "macos_sdk.cipd_package": Property(
         param_name="cipd_package",

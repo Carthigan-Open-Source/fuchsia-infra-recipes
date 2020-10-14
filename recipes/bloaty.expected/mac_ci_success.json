@@ -416,11 +416,11 @@
   },
   {
     "cmd": [],
-    "name": "ensure XCode 12a7209"
+    "name": "ensure XCode 12b5025f"
   },
   {
     "cmd": [],
-    "name": "ensure XCode 12a7209.install infra/tools/mac_toolchain",
+    "name": "ensure XCode 12b5025f.install infra/tools/mac_toolchain",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -442,7 +442,7 @@
       "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
-    "name": "ensure XCode 12a7209.install infra/tools/mac_toolchain.ensure package directory",
+    "name": "ensure XCode 12b5025f.install infra/tools/mac_toolchain.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -465,7 +465,7 @@
       "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
-    "name": "ensure XCode 12a7209.install infra/tools/mac_toolchain.ensure_installed",
+    "name": "ensure XCode 12b5025f.install infra/tools/mac_toolchain.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -488,7 +488,7 @@
       "-kind",
       "mac",
       "-xcode-version",
-      "12a7209",
+      "12b5025f",
       "-output-dir",
       "[CACHE]/macos_sdk/XCode.app"
     ],
@@ -497,7 +497,7 @@
       "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
-    "name": "ensure XCode 12a7209.install XCode 12a7209",
+    "name": "ensure XCode 12b5025f.install XCode 12b5025f",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -514,7 +514,7 @@
       "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
-    "name": "ensure XCode 12a7209.select XCode 12a7209",
+    "name": "ensure XCode 12b5025f.select XCode 12b5025f",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

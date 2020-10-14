@@ -5,14 +5,14 @@
   },
   {
     "cmd": [],
-    "name": "build.ensure XCode 12a7209",
+    "name": "build.ensure XCode 12b5025f",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "build.ensure XCode 12a7209.install infra/tools/mac_toolchain",
+    "name": "build.ensure XCode 12b5025f.install infra/tools/mac_toolchain",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -30,7 +30,7 @@
       "[CACHE]/cipd/infra/tools/mac_toolchain/git_revision%3Ae9b1fe29fe21a1cd36428c43ea2aba244bd31280"
     ],
     "infra_step": true,
-    "name": "build.ensure XCode 12a7209.install infra/tools/mac_toolchain.ensure package directory",
+    "name": "build.ensure XCode 12b5025f.install infra/tools/mac_toolchain.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -49,7 +49,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "build.ensure XCode 12a7209.install infra/tools/mac_toolchain.ensure_installed",
+    "name": "build.ensure XCode 12b5025f.install infra/tools/mac_toolchain.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -72,12 +72,12 @@
       "-kind",
       "mac",
       "-xcode-version",
-      "12a7209",
+      "12b5025f",
       "-output-dir",
       "[CACHE]/macos_sdk/XCode.app"
     ],
     "infra_step": true,
-    "name": "build.ensure XCode 12a7209.install XCode 12a7209",
+    "name": "build.ensure XCode 12b5025f.install XCode 12b5025f",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -90,7 +90,7 @@
       "[CACHE]/macos_sdk/XCode.app"
     ],
     "infra_step": true,
-    "name": "build.ensure XCode 12a7209.select XCode 12a7209",
+    "name": "build.ensure XCode 12b5025f.select XCode 12b5025f",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1642,7 +1642,7 @@
   },
   {
     "cmd": [],
-    "name": "build.ensure XCode 12a7209 (2)",
+    "name": "build.ensure XCode 12b5025f (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1655,7 +1655,7 @@
       "[CACHE]/macos_sdk/XCode.app"
     ],
     "infra_step": true,
-    "name": "build.ensure XCode 12a7209 (2).select XCode 12a7209",
+    "name": "build.ensure XCode 12b5025f (2).select XCode 12b5025f",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2164,7 +2164,7 @@
   },
   {
     "cmd": [],
-    "name": "ensure XCode 12a7209"
+    "name": "ensure XCode 12b5025f"
   },
   {
     "cmd": [
@@ -2174,7 +2174,7 @@
       "[CACHE]/macos_sdk/XCode.app"
     ],
     "infra_step": true,
-    "name": "ensure XCode 12a7209.select XCode 12a7209",
+    "name": "ensure XCode 12b5025f.select XCode 12b5025f",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -3699,7 +3699,7 @@
   },
   {
     "cmd": [],
-    "name": "ensure XCode 12a7209 (2)"
+    "name": "ensure XCode 12b5025f (2)"
   },
   {
     "cmd": [
@@ -3709,7 +3709,7 @@
       "[CACHE]/macos_sdk/XCode.app"
     ],
     "infra_step": true,
-    "name": "ensure XCode 12a7209 (2).select XCode 12a7209",
+    "name": "ensure XCode 12b5025f (2).select XCode 12b5025f",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
