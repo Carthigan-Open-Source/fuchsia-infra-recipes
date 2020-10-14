@@ -227,17 +227,9 @@ def main():
     # Add new file types here to test the build analysis with them before adding
     # them to the list of supported file types.
     disabled_file_types = [
-        CMAKE,
         COMPONENT_MANIFEST,
-        GOLDEN,
         JSON,
-        MARKDOWN,
         NO_EXTENSION,
-        PORTABLE_NETWORK_GRAPHICS,
-        PYTHON,
-        RESTRUCTURED_TEXT,
-        SHELL,
-        YAML,
     ]
     explicitly_disabled = any(
         filetype(f) in disabled_file_types for f in args.changed_files
