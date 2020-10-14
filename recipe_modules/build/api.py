@@ -131,7 +131,6 @@ class _FuchsiaBuildResults(object):
     private_key = attr.ib(init=False)
     zbi = attr.ib(init=False)
     _generated_sources = attr.ib(init=False, default=None)
-    affected_tests_file = attr.ib(init=False, default=None)
     fuchsia_targets = attr.ib(default=[])
     zircon_targets = attr.ib(default=[])
     _triage_sources = attr.ib(init=False, default=None)
@@ -236,20 +235,20 @@ class _FuchsiaBuildResults(object):
                 raise self._api.step.StepFailure(". ".join(error_messages))
 
     def calculate_affected_tests(self, bb_input):
-        """Returns (list of affected tests, whether all testing can be skipped)."""
+        """Returns (path of affected tests, whether all testing can be skipped)."""
         no_work = False
+        affected_tests_file = self._api.path.mkstemp()
         with self._api.step.nest("affected tests") as presentation:
             changed_files = self.checkout.changed_files(bb_input)
             # In CI runs we won't have changed files to analyze and this is expected.
             if changed_files is None:
-                return [], no_work
+                return affected_tests_file, no_work
 
             # The affected tests analysis is not valid for changes to integration.
             # In particular for both infra configs and jiri manifests.
             if bb_input.gerrit_changes[0].project == "integration":
-                return [], no_work
+                return affected_tests_file, no_work
 
-            self.affected_tests_file = self._api.path.mkstemp()
             ninja_dry_run_file = self._api.path.mkstemp()
             no_work_status_file = self._api.path.mkstemp()
             result = self._api.python(
@@ -277,7 +276,7 @@ class _FuchsiaBuildResults(object):
                     "--no-work-status",
                     no_work_status_file,
                 ],
-                stdout=self._api.raw_io.output(leak_to=self.affected_tests_file),
+                stdout=self._api.raw_io.output(leak_to=affected_tests_file),
                 step_test_data=lambda: self._api.raw_io.test_api.stream_output(
                     "test1\ntest2\n"
                 ),
@@ -291,7 +290,7 @@ class _FuchsiaBuildResults(object):
                 step_test_data=functools.partial(self._api.json.test_api.output, False),
             ).json.output
 
-        return result.stdout.splitlines(), no_work
+        return affected_tests_file, no_work
 
     def upload_results(self, gcs_bucket, is_release_version=False, namespace=None):
         """Uploads artifacts from the build to Google Cloud Storage.

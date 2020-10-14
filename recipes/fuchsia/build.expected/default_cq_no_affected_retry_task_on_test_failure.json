@@ -3031,6 +3031,25 @@
     ]
   },
   {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/tmp_tmp_3",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "read affected tests",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@tmp_tmp_3@test1@@@",
+      "@@@STEP_LOG_LINE@tmp_tmp_3@test2@@@",
+      "@@@STEP_LOG_END@tmp_tmp_3@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "check sizes",
     "~followup_annotations": [
@@ -3305,7 +3324,7 @@
       "-max-shards-per-env",
       "8",
       "-modifiers",
-      "[{\"affected\": false, \"max_attempts\": 1, \"name\": \"*\", \"os\": \"\", \"total_runs\": -1}]"
+      "[{\"affected\": true, \"max_attempts\": 1, \"name\": \"test1\", \"os\": \"\", \"total_runs\": -1}, {\"affected\": false, \"max_attempts\": 5, \"name\": \"*\", \"os\": \"\", \"total_runs\": -1}, {\"affected\": true, \"max_attempts\": 1, \"name\": \"test2\", \"os\": \"\", \"total_runs\": -1}]"
     ],
     "name": "create test shards",
     "~followup_annotations": [

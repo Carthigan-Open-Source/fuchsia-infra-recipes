@@ -35,6 +35,7 @@ DEPS = [
     "fuchsia/testsharder",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
+    "recipe_engine/file",
     "recipe_engine/isolated",
     "recipe_engine/json",
     "recipe_engine/path",
@@ -229,8 +230,13 @@ def run_build_steps(
     if without_cl:
         upload_namespace += "_without_cl"
 
+    # For simplicity we pass them into testsharder.execute() even if use_affected_tests
+    # is False; initialize them here so we can do that.
+    affected_tests_file = None
+    affected_tests_max_attempts = 0
+
     if spec.build.run_tests and not without_cl:
-        affected_tests, no_work = build.calculate_affected_tests(bb_input)
+        affected_tests_file, no_work = build.calculate_affected_tests(bb_input)
         with api.step.nest("record affected_tests_no_work") as presentation:
             presentation.properties["affected_tests_no_work"] = no_work
         if no_work and not api.recipe_testing.enabled:
@@ -240,11 +246,21 @@ def run_build_steps(
             max_attempts_per_test = (
                 spec.test.max_attempts or api.swarming_retry.DEFAULT_MAX_ATTEMPTS
             )
+        affected_tests_max_attempts = max_attempts_per_test
         # Add modifiers to specify that these tests are affected.
-        if use_affected_tests and affected_tests:
+        # TODO(fxbug.dev/50301): Remove this file I/O and affected_test_modifiers().
+        # It should be handled by testsharder.
+        affected_tests = api.file.read_text(
+            "read affected tests", affected_tests_file, test_data="test1\ntest2\n",
+        ).splitlines()
+        if (
+            not spec.test.affected_tests_multiply_threshold
+            and use_affected_tests
+            and affected_tests
+        ):
             modifiers.extend(
                 api.testsharder.affected_test_modifiers(
-                    affected_tests, max_attempts_per_test
+                    affected_tests, affected_tests_max_attempts
                 )
             )
             # Set max_attempts for unaffected tests from the spec.
@@ -354,6 +370,12 @@ def run_build_steps(
                 max_shards_per_env=spec.test.max_shards_per_env,
                 modifiers=modifiers,
                 tags=spec.build.environment_tags,
+                # TODO(fxbug.dev/50301): Remove "and" once rolled out.
+                use_affected_tests=use_affected_tests
+                and spec.test.affected_tests_multiply_threshold,
+                affected_tests_file=affected_tests_file,
+                affected_tests_multiply_threshold=spec.test.affected_tests_multiply_threshold,
+                affected_tests_max_attempts=affected_tests_max_attempts,
             )
 
             if bb_input.gerrit_changes and send_comment:
