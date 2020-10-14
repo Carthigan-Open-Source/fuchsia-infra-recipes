@@ -53,20 +53,30 @@ def main():
 
     # Index tests.json
     tests = json.load(args.tests_json)
-    stamp_to_test_names = collections.defaultdict(set)
+    phony_rule_to_test_names = collections.defaultdict(set)
     for entry in tests:
-        name = entry["test"]["name"]
         label = entry["test"]["label"]
-        # Transform GN label to stamp action name, for example:
-        # "//my/gn:path($my_toolchain)" -> "obj/my/gn/path.stamp"
-        stamp = os.path.join(
-            "obj", label[2:].partition("(")[0].replace(":", "/") + ".stamp"
-        )
-        stamp_to_test_names[stamp].add(name)
+        # Remove leading "//" and toolchain part
+        # "//my/gn:path(//build/toolchain:host_x64)" -> "my/gn:path"
+        no_toolchain = label[2:].partition("(")[0]
+        # Convert label to rule path
+        # "my/gn:path" -> "my/gn/path"
+        # "foo/bar:bar" -> "foo/bar"
+        directory, _, name = no_toolchain.partition(":")
+        if not name:
+            # "foo/bar" -> "foo/bar"
+            rule = directory
+        elif directory.rpartition("/")[2] == name:
+            # "foo/bar:bar" -> "foo/bar"
+            rule = directory
+        else:
+            # "foo/bar:qux" -> "foo/bar/qux"
+            rule = directory + "/" + name
+        phony_rule_to_test_names[rule + " is dirty"].add(entry["test"]["name"])
 
     def touch_and_dry_run(srcs, ignore_extensions):
         ignored = []
-        # Touch all changed files so they're newer than any stamps
+        # Touch all changed files so they're newer than any rules
         for src in srcs:
             if os.path.exists(src):
                 if os.path.splitext(src)[1] in ignore_extensions:
@@ -76,15 +86,15 @@ def main():
 
         # Build Zircon
         ninja_output = subprocess.check_output(
-            [args.ninja, "-C", args.zircon_out_dir, "-d", "explain", "-n", "-v",]
-            + args.zircon_targets,
+            [args.ninja, "-C", args.zircon_out_dir, "-d", "explain", "-n", "-v"]
+            + (args.zircon_targets or []),
             stderr=subprocess.STDOUT,
         ).decode("UTF-8")
 
         # Build Fuchsia
         ninja_output += subprocess.check_output(
             [args.ninja, "-C", args.fuchsia_out_dir, "-d", "explain", "-n", "-v",]
-            + args.fuchsia_targets,
+            + (args.fuchsia_targets or []),
             stderr=subprocess.STDOUT,
         ).decode("UTF-8")
 
@@ -101,16 +111,6 @@ def main():
         with open(args.ninja_out, "wt") as outfile:
             outfile.write(ninja_output)
 
-    # Find all stale stamps
-    stale_stamps = [line.partition("] ")[2] for line in ninja_output.splitlines()]
-
-    # Check stale stamps against test names
-    affected_tests = set()
-    for stamp in stale_stamps:
-        if "touch " in stamp and "obj/" in stamp:
-            test_names = stamp_to_test_names[stamp[stamp.index("obj/") :]]
-            affected_tests = affected_tests.union(test_names)
-
     # The following tests should never be considered affected
     never_affected = (
         # These tests use a system image as data, so they appear affected by a
@@ -120,8 +120,18 @@ def main():
         "recovery_simulator_boot_test",
         "recovery_simulator_serial_test",
     )
-    for name in never_affected:
-        affected_tests.discard(name)
+
+    # Check stale rules against test names
+    affected_tests = set()
+    for line in ninja_output.splitlines():
+        if not line.startswith("ninja explain: "):
+            continue
+        rule = line.partition("phony/")[2]
+        if not rule:
+            continue
+        if any(never in rule for never in never_affected):
+            continue
+        affected_tests.update(phony_rule_to_test_names[rule])
 
     for test in sorted(affected_tests):
         print(test)
