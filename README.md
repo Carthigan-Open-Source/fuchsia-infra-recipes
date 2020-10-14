@@ -270,7 +270,7 @@ there are only two rules:
 1.  Do not use the "." character in step names. Currently that is used for
     indicating step nesting in the UI, but should hopefully change in the
     future.
-1.  Step names must be unique within a single execution of a recipe. The reason
+2.  Step names must be unique within a single execution of a recipe. The reason
     for this is because recipe engine relies on unique step names for mocking
     out step data when testing. For this reason, step names will then be
     extended with a number such as "(3)" which generally isn't very useful to a
