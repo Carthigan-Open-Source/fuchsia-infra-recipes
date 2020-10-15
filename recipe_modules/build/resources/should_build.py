@@ -55,7 +55,7 @@ EXT_TO_FILETYPE = {
     "": NO_EXTENSION,
     ".c": CPP,
     ".cc": CPP,
-    ".cm": COMPONENT_MANIFEST,
+    ".cml": COMPONENT_MANIFEST,
     ".cmake": CMAKE,
     ".cmx": COMPONENT_MANIFEST,
     ".cpp": CPP,
@@ -227,7 +227,6 @@ def main():
     # Add new file types here to test the build analysis with them before adding
     # them to the list of supported file types.
     disabled_file_types = [
-        COMPONENT_MANIFEST,
         JSON,
         NO_EXTENSION,
     ]
