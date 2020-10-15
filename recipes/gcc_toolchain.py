@@ -482,6 +482,8 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
             api.scheduler.BuildbucketTrigger(
                 properties={
                     "gcc_toolchain": {
+                        # Purely for informational purposes; not consumed by
+                        # any recipe or recipe module.
                         "git_repository": cipd_git_repository,
                         "git_revision": cipd_git_revision,
                     },

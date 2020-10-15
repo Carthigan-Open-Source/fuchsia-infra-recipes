@@ -717,6 +717,8 @@ def RunSteps(api, repository, revision, platform):
                 api.scheduler.BuildbucketTrigger(
                     properties={
                         "clang_toolchain": {
+                            # Purely for informational purposes; not consumed by
+                            # any recipe or recipe module.
                             "git_repository": repository,
                             "git_revision": revision,
                         },
