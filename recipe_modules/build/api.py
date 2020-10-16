@@ -18,6 +18,8 @@ from PB.go.fuchsia.dev.fuchsia.tools.integration.fint.proto import (
     context as context_pb2,
 )
 
+from RECIPE_MODULES.fuchsia.utils import cached_property
+
 # Host architecture -> number of bits -> host platform name.
 # Add to this dictionary as we support building on more devices.
 HOST_PLATFORMS = {
@@ -642,29 +644,29 @@ class ToolchainContext(object):
     toolchain."""
 
     def __init__(self, api):
-        self._api = api
         self._gn_args = []
 
         use_goma = api.build._use_goma
 
-        if api.build._clang_toolchain:
+        if api.build._clang_toolchain_dir:
             use_goma = False
-            clang_dir = self._download_toolchain(
-                "clang", api.build._clang_toolchain, "third_party/clang"
-            )
-            self._gn_args += ['clang_prefix="%s"' % clang_dir.join("bin")]
+            self._gn_args += [
+                'clang_prefix="%s"' % api.build._clang_toolchain_dir.join("bin")
+            ]
 
-        if api.build._gcc_toolchain:
+        if api.build._gcc_toolchain_dir:
             use_goma = False
-            gcc_dir = self._download_toolchain(
-                "gcc", api.build._gcc_toolchain, "third_party/gcc"
-            )
             self._gn_args += [
                 """
 if (!defined(zircon_extra_args)) { zircon_extra_args = {} }
 zircon_extra_args.gcc_tool_dir = "%s"
 """
-                % gcc_dir.join("bin")
+                % api.build._gcc_toolchain_dir.join("bin")
+            ]
+
+        if api.build._rust_toolchain_dir:
+            self._gn_args += [
+                'rustc_prefix="%s"' % api.build._rust_toolchain_dir.join("bin")
             ]
 
         if not use_goma:
@@ -680,50 +682,9 @@ zircon_extra_args.gcc_tool_dir = "%s"
             self._ninja_jobs = api.goma.jobs
             self._gn_args += ["use_goma=true", 'goma_dir="%s"' % api.goma.goma_dir]
 
-        if api.build._rust_toolchain:
-            rust_dir = self._download_toolchain(
-                "rust", api.build._rust_toolchain, "rust"
-            )
-            self._gn_args += ['rustc_prefix="%s"' % rust_dir.join("bin")]
-
     def __call__(self):
         """Returns a context for building with the associated toolchain."""
         return self._context()
-
-    def _download_toolchain(self, name, toolchain_info, cipd_package):
-        """Downloads a prebuilt toolchain from isolate or CIPD.
-
-        Args:
-            name (str): Name of the toolchain (e.g. "clang").
-            toolchain_info (dict): Information about where to download the
-                toolchain from. Should contain a "type" field equal to "cipd"
-                or "isolated", and an "instance" field specifying the
-                isolated hash or CIPD package version.
-            cipd_package (str): The name of the CIPD package to download if
-                toolchain_info["type"] is "cipd".
-
-        Returns: A Path to the root of a temporary directory where the
-        toolchain was downloaded.
-        """
-        with self._api.step.nest("%s_toolchain" % name), self._api.context(
-            infra_steps=True
-        ):
-            instance = toolchain_info["instance"]
-            typ = toolchain_info["type"]
-            root_dir = self._api.path.mkdtemp(name)
-
-            if typ == "cipd":
-                pkgs = self._api.cipd.EnsureFile()
-                pkgs.add_package("fuchsia/%s/${platform}" % cipd_package, instance)
-                self._api.cipd.ensure(root_dir, pkgs)
-            elif typ == "isolated":
-                self._api.isolated.download(
-                    "download", isolated_hash=instance, output_dir=root_dir
-                )
-            else:  # pragma: no cover
-                raise KeyError('%s_toolchain type "%s" not recognized' % (name, typ))
-
-            return root_dir
 
     @property
     def ninja_jobs(self):
@@ -749,7 +710,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         self._gcc_toolchain = gcc_toolchain
         self._rust_toolchain = rust_toolchain
         self._use_goma = True
-        self.__toolchain_context = None
 
     def gn_results(self, *args, **kwargs):
         return _GNResults(self.m, *args, **kwargs)
@@ -770,11 +730,31 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         else:
             return _TestOrchestrationInputs.HASH_PROPERTY
 
-    @property
+    @cached_property
     def _toolchain_context(self):
-        if not self.__toolchain_context:
-            self.__toolchain_context = ToolchainContext(self.m)
-        return self.__toolchain_context
+        return ToolchainContext(self.m)
+
+    @cached_property
+    def _clang_toolchain_dir(self):
+        if self._clang_toolchain:
+            return self._download_toolchain(
+                "clang", self._clang_toolchain, "third_party/clang"
+            )
+        return ""
+
+    @cached_property
+    def _gcc_toolchain_dir(self):
+        if self._gcc_toolchain:
+            return self._download_toolchain(
+                "gcc", self._gcc_toolchain, "third_party/gcc"
+            )
+        return ""
+
+    @cached_property
+    def _rust_toolchain_dir(self):
+        if self._rust_toolchain:
+            return self._download_toolchain("rust", self._rust_toolchain, "rust")
+        return ""
 
     def _prebuilt_path(self, checkout_root, *path):
         """Returns the Path to the host-platform subdir under the given subdirs."""
@@ -966,6 +946,11 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                     )
                     for path in checkout.changed_files(bb_input) or []
                 ],
+                cache_dir=str(self.m.path["cache"]),
+                release_version=checkout.release_version,
+                clang_toolchain_dir=str(self._clang_toolchain_dir),
+                gcc_toolchain_dir=str(self._gcc_toolchain_dir),
+                rust_toolchain_dir=str(self._rust_toolchain_dir),
             )
             context_spec_path = self.m.path.mkdtemp().join("context.textproto")
             self.m.file.write_text(
@@ -1971,3 +1956,36 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
             args=["--output", html, trace],
         )
         return html
+
+    def _download_toolchain(self, name, toolchain_info, cipd_package):
+        """Downloads a prebuilt toolchain from isolate or CIPD.
+
+        Args:
+            name (str): Name of the toolchain (e.g. "clang").
+            toolchain_info (dict): Information about where to download the
+                toolchain from. Should contain a "type" field equal to "cipd"
+                or "isolated", and an "instance" field specifying the
+                isolated hash or CIPD package version.
+            cipd_package (str): The name of the CIPD package to download if
+                toolchain_info["type"] is "cipd".
+
+        Returns: A Path to the root of a temporary directory where the
+        toolchain was downloaded.
+        """
+        with self.m.step.nest("%s_toolchain" % name), self.m.context(infra_steps=True):
+            instance = toolchain_info["instance"]
+            typ = toolchain_info["type"]
+            root_dir = self.m.path.mkdtemp(name)
+
+            if typ == "cipd":
+                pkgs = self.m.cipd.EnsureFile()
+                pkgs.add_package("fuchsia/%s/${platform}" % cipd_package, instance)
+                self.m.cipd.ensure(root_dir, pkgs)
+            elif typ == "isolated":
+                self.m.isolated.download(
+                    "download", isolated_hash=instance, output_dir=root_dir
+                )
+            else:  # pragma: no cover
+                raise KeyError('%s_toolchain type "%s" not recognized' % (name, typ))
+
+            return root_dir

@@ -15,6 +15,43 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "build.rust_toolchain",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CLEANUP]/rust_tmp_2",
+      "-ensure-file",
+      "fuchsia/rust/${platform} 40-chars-fake-of-the-package-instance_id",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "build.rust_toolchain.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/rust/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
     "cmd": [
       "vpython",
       "-u",
@@ -22,8 +59,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "checkout_dir: \"[START_DIR]\"\nbuild_dir: \"[START_DIR]/out/not-default\"\nsdk_id: \"sdk-id\"\n",
-      "[CLEANUP]/tmp_tmp_2/context.textproto"
+      "checkout_dir: \"[START_DIR]\"\nbuild_dir: \"[START_DIR]/out/not-default\"\nsdk_id: \"sdk-id\"\ncache_dir: \"[CACHE]\"\nrelease_version: \"0.19700101.0.77\"\nrust_toolchain_dir: \"[CLEANUP]/rust_tmp_2\"\n",
+      "[CLEANUP]/tmp_tmp_3/context.textproto"
     ],
     "infra_step": true,
     "name": "build.write context spec",
@@ -32,6 +69,9 @@
       "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/out/not-default\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@sdk_id: \"sdk-id\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@release_version: \"0.19700101.0.77\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@rust_toolchain_dir: \"[CLEANUP]/rust_tmp_2\"@@@",
       "@@@STEP_LOG_END@context.textproto@@@"
     ]
   },
@@ -42,7 +82,7 @@
       "-static",
       "[START_DIR]/infra/specs/static-spec.textproto",
       "-context",
-      "[CLEANUP]/tmp_tmp_2/context.textproto"
+      "[CLEANUP]/tmp_tmp_3/context.textproto"
     ],
     "name": "build.fint set",
     "~followup_annotations": [
@@ -2063,7 +2103,7 @@
       "gen",
       "[START_DIR]/another/out",
       "--check=system",
-      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  build_info_board=\"x64\" build_info_product=\"core\" goma_dir=\"[START_DIR]/prebuilt/third_party/goma/linux-x64\" is_debug=true target_cpu=\"x64\" use_goma=true",
+      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  build_info_board=\"x64\" build_info_product=\"core\" build_info_version=\"0.19700101.0.77\" goma_dir=\"[START_DIR]/prebuilt/third_party/goma/linux-x64\" is_debug=true rustc_prefix=\"[CLEANUP]/rust_tmp_2/bin\" target_cpu=\"x64\" use_goma=true",
       "--export-compile-commands",
       "--ide=json",
       "--fail-on-unused-args"
@@ -4003,6 +4043,21 @@
   {
     "cmd": [],
     "name": "upload build results"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[fuchsia::build]/resources/sign.py.vpython",
+      "-u",
+      "RECIPE_MODULE[fuchsia::build]/resources/sign.py",
+      "--archive-file",
+      "[START_DIR]/out/not-default/build-archive.tgz"
+    ],
+    "name": "upload build results.run signing script",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [],

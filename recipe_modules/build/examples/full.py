@@ -348,7 +348,15 @@ def GenTests(api):
     )
 
     yield api.build.test(
-        "fint", properties={"use_fint": True},
+        "fint",
+        properties={
+            "use_fint": True,
+            "build.rust_toolchain": {
+                "type": "cipd",
+                "instance": api.cipd.make_resolved_version(None),
+            },
+            "release_version": "0.19700101.0.77",
+        },
     )
 
     download_orchestration_inputs = api.testing_requests.task_requests_step_data(
