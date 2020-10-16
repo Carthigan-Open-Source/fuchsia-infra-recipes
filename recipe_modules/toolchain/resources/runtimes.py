@@ -60,6 +60,7 @@ outputting the final runtimes.json spec. Refinement means adding possible
 
 import argparse
 import collections
+import errno
 import glob
 import json
 import jsonschema
@@ -121,7 +122,14 @@ def strip_and_populate_build_id(build_id_path, runtime, debug_file, objcopy):
     assert not os.path.exists(
         build_id_path
     ), "Stripping was requested, but the build-id repo is already populated"
-    os.makedirs(os.path.dirname(build_id_path))
+    try:
+        # TODO(tmandry): try/except can be replaced with exist_ok=True once we
+        # switch to Python 3.
+        os.makedirs(os.path.dirname(build_id_path))
+    except OSError as e:
+        # Don't error if two build ids share the same 2-digit prefix.
+        if e.errno != errno.EEXIST:
+            raise
     subprocess.check_call([objcopy, "--strip-all", runtime, build_id_path])
     os.rename(runtime, debug_file)
     os.link(build_id_path, runtime)
