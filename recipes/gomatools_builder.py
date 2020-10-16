@@ -106,6 +106,23 @@ def RunSteps(
                     api.path.join(source_root, "cmd", binary_name),
                     name="build " + binary_name,
                 )
+        with api.context(
+            cwd=goma_server_dir,
+            env={
+                "GO111MODULE": "on",
+                "GOOS": "windows",
+                "GOARCH": "amd64",
+                "GOPATH": str(go_path_dir),
+                "GOCACHE": str(go_path_dir.join(".cache", "go-build")),
+            },
+        ):
+            api.go(
+                "build",
+                "-o",
+                go_path_dir.join("bin", "run.exe"),
+                "remoteexec/winsupport/run.go",
+                name="build windows wrapper",
+            )
         # Generate service_descriptor.pb
         with api.context(
             cwd=goma_server_dir.join("proto"), env={"GOPATH": str(go_path_dir),}

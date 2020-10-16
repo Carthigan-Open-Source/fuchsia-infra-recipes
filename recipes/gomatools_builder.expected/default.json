@@ -380,6 +380,28 @@
   },
   {
     "cmd": [
+      "[START_DIR]/cipd/go/bin/go",
+      "build",
+      "-o",
+      "[START_DIR]/go/bin/run.exe",
+      "remoteexec/winsupport/run.go"
+    ],
+    "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
+    "env": {
+      "GO111MODULE": "on",
+      "GOARCH": "amd64",
+      "GOCACHE": "[START_DIR]/go/.cache/go-build",
+      "GOOS": "windows",
+      "GOPATH": "[START_DIR]/go",
+      "GOROOT": "[START_DIR]/cipd/go"
+    },
+    "name": "build gomatools.build windows wrapper",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/cipd/protoc",
       "-I.",
       "--include_imports",
