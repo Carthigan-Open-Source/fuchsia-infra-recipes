@@ -42,9 +42,11 @@ def RunSteps(api):
             str(gerrit_change.change),
             message=(
                 "This change requires the %r footer with a link to a bug. "
-                "See go/fuchsia-lsc for details."
+                "If you don't believe this change is an LSC, please add the "
+                "%r footer with a description explaining why it is not. "
+                "See go/fuchsia-lsc for additional details."
             )
-            % LSC_FOOTER,
+            % (LSC_FOOTER, LSC_FOOTER),
         )
         api.python.failing_step(
             "no %r footer" % LSC_FOOTER,

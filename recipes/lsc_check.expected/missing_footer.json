@@ -604,7 +604,7 @@
       "-host",
       "https://chromium-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"123456\", \"input\": {\"message\": \"This change requires the 'LSC' footer with a link to a bug. See go/fuchsia-lsc for details.\"}, \"revision_id\": \"current\"}",
+      "{\"change_id\": \"123456\", \"input\": {\"message\": \"This change requires the 'LSC' footer with a link to a bug. If you don't believe this change is an LSC, please add the 'LSC' footer with a description explaining why it is not. See go/fuchsia-lsc for additional details.\"}, \"revision_id\": \"current\"}",
       "-output",
       "/path/to/tmp/json"
     ],
