@@ -10,7 +10,7 @@ from recipe_engine.config_types import Path
 
 from RECIPE_MODULES.fuchsia.swarming_retry import api as swarming_retry_api
 from RECIPE_MODULES.fuchsia.testing_requests import api as testing_requests_api
-from RECIPE_MODULES.fuchsia.utils import nice_duration, pluralize
+from RECIPE_MODULES.fuchsia.utils import cached_property, nice_duration, pluralize
 
 # Name of the file produced by a testing task that contains results and outputs
 # of the tests that were run.
@@ -63,8 +63,7 @@ class FuchsiaTestResults(object):
     # stdout+stderr data to strings containing those contents.
     _outputs = attr.ib(factory=dict, init=False)
 
-    # Set lazily by the `summary` property, not a parameter to __init__.
-    _summary = attr.ib(None, init=False)
+    # Set lazily by `_separate_tests_by_result()`, not a parameter to __init__.
     _pass_name_to_tests = attr.ib(factory=dict, init=False)
     _fail_name_to_tests = attr.ib(factory=dict, init=False)
 
@@ -74,12 +73,19 @@ class FuchsiaTestResults(object):
     _TEST_RESULT_PASS = "PASS"
     _TEST_RESULT_FAIL = "FAIL"
 
-    @property
+    @cached_property
     def summary(self):
         """The parsed summary file as a Dict or {} if missing."""
-        if self._summary is None:
-            self._summary = self._parse_summary()
-        return self._summary
+        if not self._summary_bytes:
+            return {}
+
+        try:
+            return self._api.json.loads(self._summary_bytes)
+        except ValueError as e:  # pragma: no cover
+            # TODO(olivernewman): JSONDecodeError in python >=3.5
+            raise self._api.step.StepFailure(
+                "Invalid %s: %s" % (TEST_SUMMARY_JSON, e.args[0])
+            )
 
     @property
     def passed_tests(self):
@@ -132,18 +138,6 @@ class FuchsiaTestResults(object):
                     tests = self._fail_name_to_tests.get(test["name"], [])
                     tests.append(test)
                     self._fail_name_to_tests[test["name"]] = tests
-
-    def _parse_summary(self):
-        if not self._summary_bytes:
-            return {}
-
-        try:
-            return self._api.json.loads(self._summary_bytes)
-        except ValueError as e:  # pragma: no cover
-            # TODO(olivernewman): JSONDecodeError in python >=3.5
-            raise self._api.step.StepFailure(
-                "Invalid %s: %s" % (TEST_SUMMARY_JSON, e.args[0])
-            )
 
     def present_tests(self, show_failures_in_red, show_passed):
         def show_tests(tests, status):

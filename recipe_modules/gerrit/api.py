@@ -2,18 +2,15 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-import re
 import urlparse
 
 from recipe_engine import recipe_api
 
+from RECIPE_MODULES.fuchsia.utils import cached_property
+
 
 class GerritApi(recipe_api.RecipeApi):
     """Module for querying a Gerrit host through the Gerrit API."""
-
-    def __init__(self, *args, **kwargs):
-        super(GerritApi, self).__init__(*args, **kwargs)
-        self._gerrit_host = None
 
     def __call__(
         self,
@@ -95,16 +92,15 @@ class GerritApi(recipe_api.RecipeApi):
     def _gerrit_path(self):
         return self.m.cipd.ensure_tool("infra/tools/luci/gerrit/${platform}", "latest")
 
-    @property
+    @cached_property
     def host(self):
-        if not self._gerrit_host:
-            bb_input = self.m.buildbucket.build.input
-            if bb_input.gerrit_changes:
-                self._gerrit_host = bb_input.gerrit_changes[0].host
-            elif bb_input.gitiles_commit.host:
-                gitiles_host = bb_input.gitiles_commit.host
-                self._gerrit_host = gitiles_host.replace(".", "-review.", 1)
-        return self._gerrit_host
+        bb_input = self.m.buildbucket.build.input
+        if bb_input.gerrit_changes:
+            return bb_input.gerrit_changes[0].host
+        elif bb_input.gitiles_commit.host:
+            gitiles_host = bb_input.gitiles_commit.host
+            return gitiles_host.replace(".", "-review.", 1)
+        return None  # pragma: no cover
 
     def abandon(self, name, change_id, message=None, **kwargs):
         """Abandons a change.

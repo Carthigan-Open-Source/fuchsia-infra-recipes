@@ -9,6 +9,8 @@ from recipe_engine import recipe_api
 import collections
 import re
 
+from RECIPE_MODULES.fuchsia.utils import cached_property
+
 Range = collections.namedtuple("Range", "start end")
 
 FORMATTING_MESSAGE = """File not formatted properly.
@@ -50,7 +52,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
 
         # Track which analyses have been run, so that it can skip building/preprocessing.
         self._analyses_run = []
-        self.__gn_results = None
 
         # The paths to these tools may be set directly by the recipe.
         self.black = None
@@ -63,23 +64,21 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         # The tool only works properly when run in fuchsia.git or one of its sub-directories.
         self.suggest_fx = True
 
-    @property
+    @cached_property
     def _gn_results(self):
-        if not self.__gn_results:
-            assert self.checkout
-            # If any build-based analyzers are desired on topaz, experiences, etc.,
-            # we should add these build config parameters to properties.
-            self.__gn_results = self.m.build.gen(
-                checkout=self.checkout,
-                fuchsia_build_dir=self.checkout.root_dir.join("out", "default"),
-                target="x64",
-                build_type="release",
-                board="boards/x64.gni",
-                product="products/core.gni",
-                packages=["//bundles:kitchen_sink"],
-                export_compdb=True,
-            )
-        return self.__gn_results
+        assert self.checkout
+        # If any build-based analyzers are desired on topaz, experiences, etc.,
+        # we should add these build config parameters to properties.
+        return self.m.build.gen(
+            checkout=self.checkout,
+            fuchsia_build_dir=self.checkout.root_dir.join("out", "default"),
+            target="x64",
+            build_type="release",
+            board="boards/x64.gni",
+            product="products/core.gni",
+            packages=["//bundles:kitchen_sink"],
+            export_compdb=True,
+        )
 
     def __call__(self, filename):
         """Run the relevant language's analyses over a file and post Tricium comments if
