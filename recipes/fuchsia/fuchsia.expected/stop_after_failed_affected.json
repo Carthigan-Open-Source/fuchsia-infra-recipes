@@ -1783,6 +1783,7 @@
       "-m",
       "rsync",
       "-r",
+      "-u",
       "[CLEANUP]/swarming_tmp_3/500",
       "gs://gcs-bucket/builds/8945511751514863184/affected:Shard1/500"
     ],
@@ -1986,6 +1987,7 @@
       "-m",
       "rsync",
       "-r",
+      "-u",
       "[CLEANUP]/swarming_tmp_3/501",
       "gs://gcs-bucket/builds/8945511751514863184/affected:Shard1/501"
     ],

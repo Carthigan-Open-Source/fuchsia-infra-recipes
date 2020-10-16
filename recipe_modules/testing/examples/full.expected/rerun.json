@@ -2613,6 +2613,7 @@
       "-m",
       "rsync",
       "-r",
+      "-u",
       "[CLEANUP]/swarming_tmp_2/611",
       "gs://fuchsia_infra/builds/8945511751514863184/fuchsia-0000/611"
     ],

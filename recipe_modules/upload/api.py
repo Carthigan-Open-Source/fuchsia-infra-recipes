@@ -93,6 +93,7 @@ class UploadApi(recipe_api.RecipeApi):
             dst=self._absolute_gcs_path(namespace, subpath),
             link_name=subpath,
             recursive=True,
+            skip_existing=True,
             multithreaded=True,
             name="upload %s to %s" % (subpath, bucket),
         )

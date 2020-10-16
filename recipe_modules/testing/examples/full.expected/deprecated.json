@@ -2528,6 +2528,7 @@
       "-m",
       "rsync",
       "-r",
+      "-u",
       "[CLEANUP]/swarming_tmp_2/0",
       "gs://fuchsia_infra/builds/8945511751514863184/all tests/0"
     ],

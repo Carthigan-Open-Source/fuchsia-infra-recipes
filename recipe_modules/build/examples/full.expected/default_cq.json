@@ -4444,6 +4444,7 @@
       "-m",
       "rsync",
       "-r",
+      "-u",
       "[CLEANUP]/blobstats",
       "gs://fuchsia-build/builds/8945511751514863184/blobstats"
     ],

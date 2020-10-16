@@ -1206,6 +1206,7 @@
       "-m",
       "rsync",
       "-r",
+      "-u",
       "[CLEANUP]/swarming_tmp_3/610",
       "gs://gcs-bucket/builds/8945511751514863184/QEMU/610"
     ],

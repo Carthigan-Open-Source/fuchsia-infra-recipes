@@ -83,6 +83,7 @@
       "-m",
       "rsync",
       "-r",
+      "-u",
       "[CLEANUP]/dir-to-upload",
       "gs://bucket/builds/8945511751514863184/dest"
     ],

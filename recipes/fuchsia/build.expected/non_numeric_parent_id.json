@@ -2865,6 +2865,7 @@
       "-m",
       "rsync",
       "-r",
+      "-u",
       "[CLEANUP]/blobstats",
       "gs://fuchsia-infra/builds/not-a-number/blobstats"
     ],

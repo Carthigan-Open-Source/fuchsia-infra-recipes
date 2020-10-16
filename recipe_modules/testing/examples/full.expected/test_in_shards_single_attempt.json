@@ -2917,6 +2917,7 @@
       "-m",
       "rsync",
       "-r",
+      "-u",
       "[CLEANUP]/swarming_tmp_2/610",
       "gs://fuchsia_infra/builds/8945511751514863184/multiplied:fuchsia-0000/610"
     ],

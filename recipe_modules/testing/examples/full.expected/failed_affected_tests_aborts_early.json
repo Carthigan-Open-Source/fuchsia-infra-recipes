@@ -5192,6 +5192,7 @@
       "-m",
       "rsync",
       "-r",
+      "-u",
       "[CLEANUP]/swarming_tmp_5/610",
       "gs://fuchsia_infra/builds/8945511751514863184/affected:fuchsia-0000/610"
     ],
@@ -5368,6 +5369,7 @@
       "-m",
       "rsync",
       "-r",
+      "-u",
       "[CLEANUP]/swarming_tmp_5/810",
       "gs://fuchsia_infra/builds/8945511751514863184/affected:fuchsia-0002/810"
     ],
@@ -5614,6 +5616,7 @@
       "-m",
       "rsync",
       "-r",
+      "-u",
       "[CLEANUP]/swarming_tmp_5/910",
       "gs://fuchsia_infra/builds/8945511751514863184/fuchsia-0003/910"
     ],

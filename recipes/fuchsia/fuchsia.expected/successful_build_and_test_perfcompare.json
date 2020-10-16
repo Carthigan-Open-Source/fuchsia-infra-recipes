@@ -1812,6 +1812,7 @@
       "-m",
       "rsync",
       "-r",
+      "-u",
       "[CLEANUP]/swarming_tmp_4/9900100",
       "gs://gcs-bucket/builds/8945511751514863184/QEMU/9900100"
     ],
@@ -1945,6 +1946,7 @@
       "-m",
       "rsync",
       "-r",
+      "-u",
       "[CLEANUP]/swarming_tmp_4/9900101",
       "gs://gcs-bucket/builds/8945511751514863184/QEMU/9900101"
     ],
@@ -2940,6 +2942,7 @@
       "-m",
       "rsync",
       "-r",
+      "-u",
       "[CLEANUP]/swarming_tmp_11/9900200",
       "gs://gcs-bucket/builds/8945511751514863184/QEMU/9900200"
     ],
@@ -3073,6 +3076,7 @@
       "-m",
       "rsync",
       "-r",
+      "-u",
       "[CLEANUP]/swarming_tmp_11/9900201",
       "gs://gcs-bucket/builds/8945511751514863184/QEMU/9900201"
     ],
