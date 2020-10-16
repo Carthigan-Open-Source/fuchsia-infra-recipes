@@ -52,7 +52,6 @@ YAML = "YAML"
 # ".h" is intentionally omitted because we can't guarantee they're properly
 # listed in .gn files.
 EXT_TO_FILETYPE = {
-    "": NO_EXTENSION,
     ".c": CPP,
     ".cc": CPP,
     ".cml": COMPONENT_MANIFEST,
@@ -64,7 +63,6 @@ EXT_TO_FILETYPE = {
     ".gn": GN,
     ".gni": GN,
     ".golden": GOLDEN,
-    ".json": JSON,
     ".md": MARKDOWN,
     ".png": PORTABLE_NETWORK_GRAPHICS,
     ".py": PYTHON,
@@ -226,10 +224,7 @@ def main():
 
     # Add new file types here to test the build analysis with them before adding
     # them to the list of supported file types.
-    disabled_file_types = [
-        JSON,
-        NO_EXTENSION,
-    ]
+    disabled_file_types = []
     explicitly_disabled = any(
         filetype(f) in disabled_file_types for f in args.changed_files
     )
