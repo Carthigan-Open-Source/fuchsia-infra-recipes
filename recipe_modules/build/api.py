@@ -2,6 +2,14 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+# Pylint is not smart enough to infer the return type of methods with a custom
+# property decorator like @cached_property, so we have to disable some spurious
+# warnings from cached property accesses. See
+# https://github.com/PyCQA/pylint/issues/3484
+#
+# pylint: disable=no-member, not-an-iterable, not-context-manager
+# pylint: disable=unsubscriptable-object
+
 import attr
 
 from contextlib import contextmanager
@@ -126,16 +134,13 @@ class _FuchsiaBuildResults(object):
     gn_results = attr.ib()
     images = attr.ib(factory=dict)
     archives = attr.ib(factory=dict)
-    _filesystem_sizes = attr.ib(init=False, default=None)
     authorized_key = attr.ib(init=False)
     llvm_symbolizer = attr.ib(init=False)
     minfs = attr.ib(init=False)
     private_key = attr.ib(init=False)
     zbi = attr.ib(init=False)
-    _generated_sources = attr.ib(init=False, default=None)
     fuchsia_targets = attr.ib(default=[])
     zircon_targets = attr.ib(default=[])
-    _triage_sources = attr.ib(init=False, default=None)
 
     def __attrs_post_init__(self):
         self.authorized_key = self.checkout.root_dir.join(CHECKOUT_AUTHORIZED_KEY)
@@ -155,49 +160,39 @@ class _FuchsiaBuildResults(object):
     def secret_specs(self):
         return self.fuchsia_build_dir.join("secret_specs")
 
-    @property
+    @cached_property
     def filesystem_sizes(self):
         """The filesystem_sizes data produced by the build."""
-        if self._filesystem_sizes is None:
-            filesystem_sizes_file = self.fuchsia_build_dir.join(
-                FILESYSTEM_SIZES_FILENAME
+        filesystem_sizes_file = self.fuchsia_build_dir.join(FILESYSTEM_SIZES_FILENAME)
+        # Not all supported build configurations actually produce the file.
+        if self._api.path.exists(filesystem_sizes_file):
+            return self._api.file.read_json(
+                "read filesystem sizes", filesystem_sizes_file
             )
-            # Not all supported build configurations actually produce the file.
-            if self._api.path.exists(filesystem_sizes_file):
-                self._filesystem_sizes = self._api.file.read_json(
-                    "read filesystem sizes", filesystem_sizes_file
-                )
-            else:
-                self._filesystem_sizes = []
-        return self._filesystem_sizes
+        return []
 
-    @property
+    @cached_property
     def generated_sources(self):
         """The paths to the generated source files relative to the checkout root."""
-        if not self._generated_sources:
-            self._generated_sources = []
-            for path in self.gn_results.all_generated_sources:
-                abspath = self._api.path.abs_to_path(
-                    self._api.path.realpath(
-                        self.fuchsia_build_dir.join(path.lstrip("/"))
-                    )
+        generated_sources = []
+        for path in self.gn_results.all_generated_sources:
+            abspath = self._api.path.abs_to_path(
+                self._api.path.realpath(self.fuchsia_build_dir.join(path.lstrip("/")))
+            )
+            self._api.path.mock_add_paths(abspath)
+            if self._api.path.exists(abspath):
+                generated_sources.append(
+                    self._api.path.relpath(abspath, self.checkout.root_dir)
                 )
-                self._api.path.mock_add_paths(abspath)
-                if self._api.path.exists(abspath):
-                    self._generated_sources.append(
-                        self._api.path.relpath(abspath, self.checkout.root_dir)
-                    )
-        return self._generated_sources
+        return generated_sources
 
-    @property
+    @cached_property
     def triage_sources(self):
         """The paths to the triage sources relative to the checkout root."""
-        if not self._triage_sources:
-            self._triage_sources = [
-                self._api.path.relpath(f, self.checkout.root_dir)
-                for f in self.gn_results.triage_sources
-            ]
-        return self._triage_sources
+        return [
+            self._api.path.relpath(f, self.checkout.root_dir)
+            for f in self.gn_results.triage_sources
+        ]
 
     def tool(self, name, cpu="x64", os=None):
         """The path to a tool of the given name and cpu."""
@@ -339,18 +334,8 @@ class _GNResults(object):
         )
         self._canonical_zircon_ninja_targets = zircon_ninja_instructions["targets"]
 
-        self._image_manifest = None
-        self._archive_manifest = None
-        self._test_manifest = None
-        self._tools = None
-        self._triage_sources = None
-        self._all_generated_sources = None
-        self._generated_sources = None
-        self._zircon_generated_sources = None
         self._fuchsia_compdb = None
         self._zircon_compdb = None
-        self._zbi_tests = None
-        self._prebuilt_binaries = None
 
         if compdb_exported:
             self._fuchsia_compdb = self._fuchsia_build_dir.join(COMPDB_FILENAME)
@@ -374,62 +359,52 @@ class _GNResults(object):
         build is informed of."""
         return self._canonical_zircon_ninja_targets
 
-    @property
+    @cached_property
     def image_manifest(self):
         """Returns the manifest of images (dict) in the GN graph.
 
         TODO(fxbug.dev/3062): Point to the schema once there is one.
         """
-        if not self._image_manifest:
-            self._image_manifest = self._api.json.read(
-                "read image manifest",
-                self.fuchsia_build_dir.join(IMAGES_JSON),
-                step_test_data=self._api.build.test_api.mock_image_manifest,
-            ).json.output
+        return self._api.json.read(
+            "read image manifest",
+            self.fuchsia_build_dir.join(IMAGES_JSON),
+            step_test_data=self._api.build.test_api.mock_image_manifest,
+        ).json.output
 
-        return self._image_manifest
-
-    @property
+    @cached_property
     def archives(self):
         """Returns the archives (dict[str]str) in the GN graph.
 
         Maps archive name to path relative to the fuchsia build
         directory.
         """
-        if not self._archive_manifest:
-            all_entries = self._api.json.read(
-                "read archive manifest",
-                self.fuchsia_build_dir.join(ARCHIVES_JSON),
-                step_test_data=lambda: self._api.json.test_api.output(
-                    [{"name": "archive", "path": "build-archive.tgz", "type": "tgz",},]
-                ),
-            ).json.output
-            self._archive_manifest = [
-                entry for entry in all_entries if entry["type"] == "tgz"
-            ]
+        all_entries = self._api.json.read(
+            "read archive manifest",
+            self.fuchsia_build_dir.join(ARCHIVES_JSON),
+            step_test_data=lambda: self._api.json.test_api.output(
+                [{"name": "archive", "path": "build-archive.tgz", "type": "tgz",},]
+            ),
+        ).json.output
+        return [entry for entry in all_entries if entry["type"] == "tgz"]
 
-        return self._archive_manifest
-
-    @property
+    @cached_property
     def test_manifest(self):
         """Returns the manifest of tests (dict) in the GN graph.
 
         TODO(fxbug.dev/3062): Point to the schema once there is one.
         """
-        if not self._test_manifest:
-            self._test_manifest = self._api.json.read(
-                "read test spec manifest",
-                self.test_manifest_filename,
-                step_test_data=self._api.build.test_api.mock_test_spec_manifest,
-            ).json.output
-        return self._test_manifest
+        return self._api.json.read(
+            "read test spec manifest",
+            self.test_manifest_filename,
+            step_test_data=self._api.build.test_api.mock_test_spec_manifest,
+        ).json.output
 
     @property
     def test_manifest_filename(self):
         """Returns the filename of the test manifest generated by GN."""
         return self.fuchsia_build_dir.join(TESTS_JSON)
 
-    @property
+    @cached_property
     def all_generated_sources(self):
         """Returns all the generated source files (list(str)) from the zircon and
         fuchsia builds.
@@ -439,83 +414,59 @@ class _GNResults(object):
         TODO(fxb/53415): Remove generated_sources() and zircon_generated_sources()
         and use this method instead once bug is fixed.
         """
-        if not self._all_generated_sources:
-            self._all_generated_sources = self._api.json.read(
-                "read generated sources",
-                self.fuchsia_build_dir.join("generated_sources.json"),
-                step_test_data=lambda: self._api.json.test_api.output(
-                    ["generated_header.h", "../default.zircon/generated_header.h"]
-                ),
-            ).json.output
-        return self._all_generated_sources
+        return self._api.json.read(
+            "read generated sources",
+            self.fuchsia_build_dir.join("generated_sources.json"),
+            step_test_data=lambda: self._api.json.test_api.output(
+                ["generated_header.h", "../default.zircon/generated_header.h"]
+            ),
+        ).json.output
 
-    @property
+    @cached_property
     def generated_sources(self):
         """Returns the generated source files (list(str)) from the fuchsia build.
 
         The returned paths are relative to the fuchsia build directory.
         """
-
         filter_prefixes = [
             # remove zircon targets from fuchsia generated_sources as they will
             # cause build errors.
             self._api.path.relpath(self.zircon_build_dir, self.fuchsia_build_dir),
         ]
-        if not self._generated_sources:
-            all_targets = self._api.json.read(
-                "read generated sources",
-                self.fuchsia_build_dir.join("generated_sources.json"),
-                step_test_data=lambda: self._api.json.test_api.output(
-                    ["generated_header.h", "../default.zircon/generated_header.h"]
-                ),
-            ).json.output
-            self._generated_sources = []
-            for target in all_targets:
-                for filter_prefix in filter_prefixes:
-                    if target.startswith(filter_prefix):
-                        break
-                else:
-                    self._generated_sources.append(target)
-        return self._generated_sources
+        all_targets = self._api.json.read(
+            "read generated sources",
+            self.fuchsia_build_dir.join("generated_sources.json"),
+            step_test_data=lambda: self._api.json.test_api.output(
+                ["generated_header.h", "../default.zircon/generated_header.h"]
+            ),
+        ).json.output
+        generated_sources = []
+        for target in all_targets:
+            for filter_prefix in filter_prefixes:
+                if target.startswith(filter_prefix):
+                    break
+            else:
+                generated_sources.append(target)
+        return generated_sources
 
-    @property
+    @cached_property
     def zircon_generated_sources(self):
         """Returns the generated source files (list(str)) from the zircon build.
 
         The returned paths are relative to the zircon build directory.
         """
-        if not self._zircon_generated_sources:
-            self._zircon_generated_sources = self._api.json.read(
-                "read zircon generated sources",
-                self.zircon_build_dir.join("generated_sources.json"),
-                step_test_data=lambda: self._api.json.test_api.output(
-                    ["//generated_header.h"]
-                ),
-            ).json.output
-        return self._zircon_generated_sources
+        return self._api.json.read(
+            "read zircon generated sources",
+            self.zircon_build_dir.join("generated_sources.json"),
+            step_test_data=lambda: self._api.json.test_api.output(
+                ["//generated_header.h"]
+            ),
+        ).json.output
 
     def tool_and_target(self, name, cpu="x64", os=None):
         """Returns the path to the specified tool provided from the tool_paths
         manifest, along with its ninja build target."""
         os = os or self._api.platform.name
-        if not self._tools:
-            self._tools = {}
-            tool_paths_manifest = self._api.json.read(
-                "read tool_paths manifest",
-                self._fuchsia_build_dir.join(TOOL_PATHS_JSON),
-                step_test_data=self._api.build.test_api.mock_tool_paths_manifest,
-            ).json.output
-            for tool in tool_paths_manifest:
-                key = (tool["name"], tool["cpu"], tool["os"])
-                assert key not in self._tools, (
-                    "only one tool with (name, cpu, os) == (%s, %s, %s) is allowed"
-                    % key
-                )
-                tool_target = tool["path"]
-                tool_path = self._api.path.abs_to_path(
-                    self._api.path.realpath(self._fuchsia_build_dir.join(tool_target))
-                )
-                self._tools[key] = (tool_path, tool_target)
         try:
             return self._tools[name, cpu, os]
         except KeyError:
@@ -527,40 +478,56 @@ class _GNResults(object):
         tool_path, _ = self.tool_and_target(name, cpu, os)
         return tool_path
 
-    @property
+    @cached_property
+    def _tools(self):
+        tools = {}
+        tool_paths_manifest = self._api.json.read(
+            "read tool_paths manifest",
+            self._fuchsia_build_dir.join(TOOL_PATHS_JSON),
+            step_test_data=self._api.build.test_api.mock_tool_paths_manifest,
+        ).json.output
+        for tool in tool_paths_manifest:
+            key = (tool["name"], tool["cpu"], tool["os"])
+            assert key not in tools, (
+                "only one tool with (name, cpu, os) == (%s, %s, %s) is allowed" % key
+            )
+            tool_target = tool["path"]
+            tool_path = self._api.path.abs_to_path(
+                self._api.path.realpath(self._fuchsia_build_dir.join(tool_target))
+            )
+            tools[key] = (tool_path, tool_target)
+        return tools
+
+    @cached_property
     def triage_sources(self):
         """Returns the absolute paths of the files defined in the triage_sources
         manifest."""
-        if not self._triage_sources:
-            triage_sources_manifest = self._api.json.read(
-                "read triage_sources manifest",
-                self._fuchsia_build_dir.join(TRIAGE_SOURCES_JSON),
-                step_test_data=self._api.build.test_api.mock_triage_sources_manifest,
-            ).json.output
-            self._triage_sources = [
-                self._api.path.abs_to_path(
-                    self._api.path.realpath(self._fuchsia_build_dir.join(source))
-                )
-                for source in triage_sources_manifest
-            ]
-        return self._triage_sources
+        triage_sources_manifest = self._api.json.read(
+            "read triage_sources manifest",
+            self._fuchsia_build_dir.join(TRIAGE_SOURCES_JSON),
+            step_test_data=self._api.build.test_api.mock_triage_sources_manifest,
+        ).json.output
+        return [
+            self._api.path.abs_to_path(
+                self._api.path.realpath(self._fuchsia_build_dir.join(source))
+            )
+            for source in triage_sources_manifest
+        ]
 
-    @property
+    @cached_property
     def prebuilt_binaries(self):
-        if not self._prebuilt_binaries:
-            self._prebuilt_binaries = self._api.json.read(
-                "read prebuilt binary manifest",
-                self.fuchsia_build_dir.join(PREBUILT_BINARIES_JSON),
-                step_test_data=lambda: self._api.json.test_api.output(
-                    [
-                        {
-                            "name": "prebuilt_binaries",
-                            "manifest": "gen/prebuilt_binary_manifest.json",
-                        }
-                    ]
-                ),
-            ).json.output
-        return self._prebuilt_binaries
+        return self._api.json.read(
+            "read prebuilt binary manifest",
+            self.fuchsia_build_dir.join(PREBUILT_BINARIES_JSON),
+            step_test_data=lambda: self._api.json.test_api.output(
+                [
+                    {
+                        "name": "prebuilt_binaries",
+                        "manifest": "gen/prebuilt_binary_manifest.json",
+                    }
+                ]
+            ),
+        ).json.output
 
     def filtered_compdb(self, filters):
         """The path to a merged compilation database, filtered via the passed
@@ -626,17 +593,15 @@ class _GNResults(object):
         self._api.file.write_json("write merged compdb", compdb_path, compdb_filtered)
         return compdb_path
 
-    @property
+    @cached_property
     def zbi_tests(self):
         """Returns the ZBI tests from the Fuchsia build directory."""
-        if not self._zbi_tests:
-            zbi_tests = self._api.json.read(
-                "read zbi test manifest",
-                self.fuchsia_build_dir.join("zbi_tests.json"),
-                step_test_data=lambda: self._api.json.test_api.output([]),
-            ).json.output
-            self._zbi_tests = {zbi_test["name"]: zbi_test for zbi_test in zbi_tests}
-        return self._zbi_tests
+        zbi_tests = self._api.json.read(
+            "read zbi test manifest",
+            self.fuchsia_build_dir.join("zbi_tests.json"),
+            step_test_data=lambda: self._api.json.test_api.output([]),
+        ).json.output
+        return {zbi_test["name"]: zbi_test for zbi_test in zbi_tests}
 
 
 class ToolchainContext(object):
@@ -1518,7 +1483,7 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
           build_canonical_zircon_targets (bool): Whether to build the zircon ninja
             targets given in the fuchsia build 'instructions' of zircon.json.
           build_images (bool): Whether to build images within the GN graph.
-          image_filter (lamda): A bool-valued map on the contents of
+          image_filter (lambda): A bool-valued map on the contents of
             gn_results.image_manifest. If build_images is true, then only the images
             for which this function is true will be built.
           archives_to_build (seq(str)): A list of archives in the GN graph to build.
@@ -1681,7 +1646,7 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
 
         # Upload build metrics.
         self._upload_tracing_data(build_results, gcs_bucket, namespace)
-        self._upload_fileystem_sizes(build_results)
+        self._upload_filesystem_sizes(build_results)
         self._upload_blobstats_output(build_results, gcs_bucket, namespace)
 
     def _try_sign_archive(self, archive_path):
@@ -1753,7 +1718,7 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
             data_file=self.m.json.input(builds_entry),
         )
 
-    def _upload_fileystem_sizes(self, build_results):
+    def _upload_filesystem_sizes(self, build_results):
         """Uploads filesystem sizes to BigQuery.
 
         The upload also includes metadata about this build so that the
