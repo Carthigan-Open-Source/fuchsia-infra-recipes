@@ -4,6 +4,8 @@
 
 from recipe_engine import recipe_api
 
+from RECIPE_MODULES.fuchsia.utils import cached_property
+
 VDL_CIPD_PREFIX = "fuchsia/vdl/${platform}"
 DEFAULT_VDL_VERSION_TAG = "latest"
 # Fuchsia provides back-tagging for certain packages when they are rolled
@@ -32,11 +34,10 @@ class VDLApi(recipe_api.RecipeApi):
         super(VDLApi, self).__init__(*args, **kwargs)
         self._aemu_version_tag = DEFAULT_AEMU_VERSION_TAG
         self._vdl_version_tag = DEFAULT_VDL_VERSION_TAG
-        self._vdl_path = None
-        self._aemu_dir = None
         self._device_proto_path = None
 
-    def _ensure_vdl(self):
+    @cached_property
+    def vdl_path(self):
         """Fetches and installs VDL from CIPD."""
         with self.m.step.nest("ensure vdl"):
             with self.m.context(infra_steps=True):
@@ -44,9 +45,10 @@ class VDLApi(recipe_api.RecipeApi):
                 ensure_file.add_package(VDL_CIPD_PREFIX, self._vdl_version_tag)
                 cache_path = self.m.buildbucket.builder_cache_path.join("vdl")
                 self.m.cipd.ensure(root=cache_path, ensure_file=ensure_file)
-                self._vdl_path = cache_path.join("device_launcher")
+                return cache_path.join("device_launcher")
 
-    def _ensure_aemu(self):
+    @cached_property
+    def aemu_dir(self):
         """Fetches and installs AEMU from CIPD."""
         with self.m.step.nest("ensure aemu"):
             with self.m.context(infra_steps=True):
@@ -56,7 +58,7 @@ class VDLApi(recipe_api.RecipeApi):
                 )
                 cache_path = self.m.buildbucket.builder_cache_path.join("aemu")
                 self.m.cipd.ensure(root=cache_path, ensure_file=ensure_file)
-                self._aemu_dir = cache_path
+                return cache_path
 
     def create_device_proto(
         self,
@@ -85,18 +87,6 @@ class VDLApi(recipe_api.RecipeApi):
         )
         self._device_proto_path = device_spec_location
         return device_spec_location
-
-    @property
-    def vdl_path(self):
-        if not self._vdl_path:
-            self._ensure_vdl()
-        return self._vdl_path
-
-    @property
-    def aemu_dir(self):
-        if not self._aemu_dir:
-            self._ensure_aemu()
-        return self._aemu_dir
 
     def set_aemu_cipd_tag(self, tag):
         """Changes the default aemu cipd package tag.
