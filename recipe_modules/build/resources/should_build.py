@@ -37,9 +37,8 @@ DART = "DART"
 FIDL = "FIDL"
 GN = "GN"
 GOLDEN = "GOLDEN"
-JSON = "JSON"
 MARKDOWN = "MARKDOWN"
-NO_EXTENSION = "NO_EXTENSION"
+OWNERS = "OWNERS"
 PORTABLE_NETWORK_GRAPHICS = "PORTABLE_NETWORK_GRAPHICS"
 PYTHON = "PYTHON"
 RESTRUCTURED_TEXT = "RESTRUCTURED_TEXT"
@@ -74,7 +73,7 @@ EXT_TO_FILETYPE = {
     ".yaml": YAML,
 }
 
-SUPPORTED_FILETYPES = set(EXT_TO_FILETYPE.values())
+SUPPORTED_FILETYPES = set(EXT_TO_FILETYPE.values()) | {OWNERS}
 
 # Analysis results.
 BUILD = "Build"
@@ -121,6 +120,8 @@ class GnAnalyzeOutput(object):
 
 
 def filetype(path):
+    if os.path.basename(path) == "OWNERS":
+        return OWNERS
     ext = os.path.splitext(path)[1]
     return EXT_TO_FILETYPE.get(ext, UNKNOWN_FILETYPE)
 
