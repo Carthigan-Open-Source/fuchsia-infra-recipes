@@ -4,7 +4,12 @@
 
 from datetime import timedelta
 
-from RECIPE_MODULES.fuchsia.utils import memoize, nice_duration, pluralize
+from RECIPE_MODULES.fuchsia.utils import (
+    cached_property,
+    memoize,
+    nice_duration,
+    pluralize,
+)
 
 DEPS = [
     "fuchsia/status_check",
@@ -89,11 +94,28 @@ def test_pluralize():
     assert pluralize("mouse", 2, plural="mice") == "2 mice"
 
 
+def test_cached_property():
+    calls = {"calls": 0}
+
+    class CachedPropertyTest(object):
+        @cached_property
+        def x(self):
+            calls["calls"] += 1
+            return calls["calls"]
+
+    t = CachedPropertyTest()
+    # t.x should always return the same value.
+    for _ in range(3):
+        assert t.x == 1
+    assert calls["calls"] == 1
+
+
 def RunSteps(api):
     test_retry(api)
     test_memoize(api)
     test_nice_duration()
     test_pluralize()
+    test_cached_property()
 
 
 def GenTests(api):
