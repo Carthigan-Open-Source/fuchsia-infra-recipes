@@ -510,7 +510,7 @@ def RunSteps(
 
         if not changed_packages:
             presentation.step_summary_text = "manifest up-to-date; nothing to roll"
-            return
+            return api.auto_roller.nothing_to_roll()
 
         old_version = changed_packages[0]["old_version"]
 
@@ -572,8 +572,7 @@ def RunSteps(
                 gcs_paths=debug_symbol_gcs_paths,
             )
 
-    if change:
-        return change.raw_result()
+    return api.auto_roller.raw_result(change)
 
 
 def GenTests(api):

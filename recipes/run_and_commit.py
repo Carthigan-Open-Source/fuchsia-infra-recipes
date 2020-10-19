@@ -52,8 +52,7 @@ def RunSteps(api, remote, commit_untracked_files, script, dry_run):
         dry_run=dry_run,
     )
 
-    if change:
-        return change.raw_result()
+    return api.auto_roller.raw_result(change)
 
 
 def GenTests(api):

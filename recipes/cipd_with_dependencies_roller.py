@@ -261,8 +261,7 @@ def RunSteps(
                 commit_message=message,
                 dry_run=dry_run,
             )
-            if change:
-                return change.raw_result()
+            return api.auto_roller.raw_result(change)
 
 
 def GenTests(api):

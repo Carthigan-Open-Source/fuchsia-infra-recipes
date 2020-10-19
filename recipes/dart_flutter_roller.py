@@ -279,32 +279,33 @@ def RunSteps(
                     local_manifest=True, output=lock, manifests=[fields[0]]
                 )
 
-        if updated_deps:
-            change = roll_changes(
-                api, api.gerrit.host_from_remote_url(remote), updated_deps, dry_run
-            )
-            rolled = change and change.success
-            flutter_fuchsia_pkg_name = "flutter/fuchsia"
-            if (
-                rolled
-                and debug_symbol_gcs_paths
-                and flutter_fuchsia_pkg_name in updated_deps
-            ):
-                with api.step.nest("fetch and upload debug symbols") as presentation:
-                    flutter_fuchsia_version = api.jiri.package(
-                        [flutter_fuchsia_pkg_name]
-                    ).json.output[0]["version"]
-                    presentation.logs[
-                        "%s version" % flutter_fuchsia_pkg_name
-                    ] = flutter_fuchsia_version
-                    api.debug_symbols.fetch_and_upload(
-                        packages=DEBUG_SYMBOL_PACKAGES,
-                        version=flutter_fuchsia_version,
-                        gcs_paths=debug_symbol_gcs_paths,
-                    )
+        if not updated_deps:
+            return api.auto_roller.nothing_to_roll()
 
-            if change:
-                return change.raw_result()
+        change = roll_changes(
+            api, api.gerrit.host_from_remote_url(remote), updated_deps, dry_run
+        )
+        rolled = change and change.success
+        flutter_fuchsia_pkg_name = "flutter/fuchsia"
+        if (
+            rolled
+            and debug_symbol_gcs_paths
+            and flutter_fuchsia_pkg_name in updated_deps
+        ):
+            with api.step.nest("fetch and upload debug symbols") as presentation:
+                flutter_fuchsia_version = api.jiri.package(
+                    [flutter_fuchsia_pkg_name]
+                ).json.output[0]["version"]
+                presentation.logs[
+                    "%s version" % flutter_fuchsia_pkg_name
+                ] = flutter_fuchsia_version
+                api.debug_symbols.fetch_and_upload(
+                    packages=DEBUG_SYMBOL_PACKAGES,
+                    version=flutter_fuchsia_version,
+                    gcs_paths=debug_symbol_gcs_paths,
+                )
+
+        return api.auto_roller.raw_result(change)
 
 
 def GenTests(api):

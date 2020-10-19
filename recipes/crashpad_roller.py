@@ -158,7 +158,7 @@ def RunSteps(api, manifest, remote, project, revision, import_in, lockfiles):
 
     if not updated_deps:
         api.step("manifest up-to-date; nothing to roll", None)
-        return
+        return api.auto_roller.nothing_to_roll()
 
     # Update lockfiles
     with api.context(cwd=manifest_repo):
@@ -181,8 +181,7 @@ def RunSteps(api, manifest, remote, project, revision, import_in, lockfiles):
         repo_dir=manifest_repo,
         commit_message=commit_message,
     )
-    if change:
-        return change.raw_result()
+    return api.auto_roller.raw_result(change)
 
 
 def GenTests(api):

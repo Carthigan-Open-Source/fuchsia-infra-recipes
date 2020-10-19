@@ -76,7 +76,6 @@ def RunSteps(
     )
     if change:  # For code coverage.
         assert change.public_url
-        change.raw_result()
 
     # Update project manifest
     api.auto_roller.update_manifest_project(
@@ -90,6 +89,7 @@ def RunSteps(
         version="git_revision:revision",
         updated_deps={},
     )
+    return api.auto_roller.raw_result(change)
 
 
 def GenTests(api):

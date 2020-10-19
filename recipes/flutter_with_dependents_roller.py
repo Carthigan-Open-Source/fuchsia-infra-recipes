@@ -213,7 +213,7 @@ def RunSteps(
         api.step(
             "manifest up-to-date; nothing to roll", None
         ).presentation.step_text = msg
-        return
+        return api.auto_roller.nothing_to_roll()
 
     # Read main package versions file.
     orchestrator_version_dict = api.cipd_dependencies.get_dependencies(
@@ -374,8 +374,7 @@ def RunSteps(
             gcs_paths=debug_symbol_gcs_paths,
         )
 
-    if change:
-        return change.raw_result()
+    return api.auto_roller.raw_result(change)
 
 
 def GenTests(api):

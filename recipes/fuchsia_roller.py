@@ -291,7 +291,7 @@ def RunSteps(
 
             if old_rev == new_rev:
                 api.python.succeeding_step("nothing to roll", "manifest up-to-date")
-                return
+                return api.auto_roller.nothing_to_roll()
 
             log = api.gitiles.log(
                 roll_from_repo, "%s..%s" % (old_rev, new_rev), step_name="log"
@@ -359,9 +359,7 @@ def RunSteps(
             raise_on_failure=False,
         )
 
-        if change:
-            change.raise_if_failed()
-            return change.raw_result()
+        return api.auto_roller.raw_result(change)
 
 
 def GenTests(api):

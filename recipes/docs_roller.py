@@ -168,8 +168,7 @@ def RunSteps(api, manifest, remote, packages, run_gndoc, do_zircon):
         commit_message=COMMIT_MESSAGE,
     )
 
-    if change:
-        return change.raw_result()
+    return api.auto_roller.raw_result(change)
 
 
 def GenTests(api):

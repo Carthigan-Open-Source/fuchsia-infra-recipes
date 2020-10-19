@@ -132,24 +132,6 @@ class GerritChange(object):
             )
             raise recipe_api.StepFailure(msg)
 
-    def raw_result(self):
-        """Return a RawResult object containing a Gerrit link.
-
-        This is meant to be returned from RunSteps. If done so, it results in
-        the Gerrit link being included in the run summary at the top of the
-        build page in MILO and in the "Summary" column of the builder page.
-        """
-
-        # Possibly redundant, but doesn't hurt anything.
-        self.raise_if_failed()
-
-        return result.RawResult(
-            summary_markdown="{} succeeded. [{}]({})".format(
-                "Dry-run" if self.dry_run else "Roll", GERRIT_LINK_NAME, self.url
-            ),
-            status=common.SUCCESS,
-        )
-
     def get_details(self, step_name):
         """Queries the change-details endpoint for this change.
 
@@ -757,3 +739,43 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
         # Add dependency update entry
         updated_deps[package_name] = formatted_log
+
+    def raw_result(self, change):
+        """Return a RawResult object containing a Gerrit link.
+
+        If the change failed, will raise a user-friendly exception with a link
+        to the roll CL.
+
+        This is meant to be returned from RunSteps(). If done so, it results in
+        the Gerrit link being included in the run summary at the top of the
+        build page in MILO and in the "Summary" column of the builder page.
+
+        If `change` is None, we assume that no roll was attempted because
+        everything was already up to date.
+
+        Args:
+            change (GerritChange or None): The change created for the roll
+                attempt, or None if no change was necessary.
+        """
+        if not change:
+            return self.nothing_to_roll()
+
+        # Possibly redundant, but doesn't hurt anything.
+        change.raise_if_failed()
+
+        return result.RawResult(
+            summary_markdown="{} succeeded. [{}]({})".format(
+                "Dry-run" if change.dry_run else "Roll", GERRIT_LINK_NAME, change.url
+            ),
+            status=common.SUCCESS,
+        )
+
+    def nothing_to_roll(self):
+        """Returns a RawResult suitable for returning from RunSteps.
+
+        Roller recipes should return this value when exiting early due to all
+        dependencies already being up to date.
+        """
+        return result.RawResult(
+            summary_markdown="nothing to roll", status=common.SUCCESS,
+        )
