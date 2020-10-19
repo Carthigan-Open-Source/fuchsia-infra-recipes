@@ -148,13 +148,17 @@ def get_tags_from_cipd(api, cipd_pkg, tag_prefix, version):
     try:
         all_tags = api.cipd.describe(cipd_pkg, version).tags
     except api.cipd.Error as e:
-        # If the ref wasn't found, return an empty set. If another error
+        # If the tag/ref wasn't found, return an empty set. If another error
         # occurred, propagate it.
         match = MISSING_VERSION_REGEX.search(e.reason)
-        if match:
-            api.step.active_result.presentation.step_text = match.group()
-            return set()
-        raise
+        if not match:
+            raise
+        describe_step = api.step.active_result
+        describe_step.presentation.step_text = match.group()
+        # These errors are generally recoverable, so mark the step as passed so
+        # it doesn't clutter up the Milo UI unnecessarily.
+        describe_step.presentation.status = "SUCCESS"
+        return set()
 
     filtered_tags = [t for t in all_tags if t.tag.startswith(tag_prefix)]
     # Sort tags so that we'll present the newest ones first.
