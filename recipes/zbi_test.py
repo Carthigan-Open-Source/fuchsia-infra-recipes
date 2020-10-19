@@ -93,6 +93,9 @@ PROPERTIES = {
     "gn_args": Property(
         kind=List(basestring), help="GN args to pass to build", default=[]
     ),
+    "use_goma": Property(
+        kind=bool, help="Whether to use goma for the build", default=True
+    ),
 }
 
 
@@ -394,6 +397,7 @@ def RunSteps(
     allowed_device_types,
     test_pool,
     gn_args,
+    use_goma,
 ):
     """Builds and executes Zircon tests in QEMU on a different machine."""
 
@@ -420,6 +424,7 @@ def RunSteps(
             # //bundles:infratools is necessary to build botanist.
             packages=["//bundles:infratools"],
             args=gn_args,
+            use_goma=use_goma,
         )
 
         # ZBI tests may specify another image to be run as the QEMU kernel.
@@ -448,6 +453,7 @@ def RunSteps(
             targets=ninja_targets,
             path_targets=path_targets,
             build_zbi_tests=True,
+            use_goma=use_goma,
         )
 
         build_results = api.build.build_results(

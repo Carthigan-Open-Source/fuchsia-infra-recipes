@@ -181,6 +181,7 @@ def RunSteps(
         args=gn_args,
         export_compdb=True,
         export_project=True,
+        use_goma=use_goma,
     )
 
     gn_results.filtered_compdb(["third_party"])
@@ -189,7 +190,10 @@ def RunSteps(
     build.calculate_affected_tests(api.buildbucket.build.input)
 
     api.build.ninja(
-        gn_results=gn_results, build_generated_sources=True, build_zbi_tests=True,
+        gn_results=gn_results,
+        build_generated_sources=True,
+        build_zbi_tests=True,
+        use_goma=use_goma,
     )
 
     # These statements are just for test coverage, so don't lint them.
@@ -355,6 +359,7 @@ def GenTests(api):
                 "type": "cipd",
                 "instance": api.cipd.make_resolved_version(None),
             },
+            "use_goma": False,
             "release_version": "0.19700101.0.77",
         },
     )
@@ -465,12 +470,14 @@ def GenTests(api):
                 "type": "cipd",
                 "instance": api.cipd.make_resolved_version(None),
             },
+            "use_goma": False,
         },
     )
     yield api.build.test(
         "clang_toolchain_from_isolate",
         properties={
             "build.clang_toolchain": {"type": "isolated", "instance": "abc123"},
+            "use_goma": False,
         },
     )
 
@@ -482,11 +489,15 @@ def GenTests(api):
                 "type": "cipd",
                 "instance": api.cipd.make_resolved_version(None),
             },
+            "use_goma": False,
         },
     )
     yield api.build.test(
         "gcc_toolchain_from_isolate",
-        properties={"build.gcc_toolchain": {"type": "isolated", "instance": "abc123"}},
+        properties={
+            "build.gcc_toolchain": {"type": "isolated", "instance": "abc123"},
+            "use_goma": False,
+        },
     )
 
     # Test case for custom Rust toolchain.

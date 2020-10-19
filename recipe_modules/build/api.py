@@ -12,10 +12,10 @@
 
 import attr
 
-from contextlib import contextmanager
 from recipe_engine import recipe_api
 
 import collections
+import contextlib
 import copy
 import functools
 import re
@@ -604,64 +604,6 @@ class _GNResults(object):
         return {zbi_test["name"]: zbi_test for zbi_test in zbi_tests}
 
 
-class ToolchainContext(object):
-    """A ToolchainContext provides specifications for building with a specific
-    toolchain."""
-
-    def __init__(self, api):
-        self._gn_args = []
-
-        use_goma = api.build._use_goma
-
-        if api.build._clang_toolchain_dir:
-            use_goma = False
-            self._gn_args += [
-                'clang_prefix="%s"' % api.build._clang_toolchain_dir.join("bin")
-            ]
-
-        if api.build._gcc_toolchain_dir:
-            use_goma = False
-            self._gn_args += [
-                """
-if (!defined(zircon_extra_args)) { zircon_extra_args = {} }
-zircon_extra_args.gcc_tool_dir = "%s"
-"""
-                % api.build._gcc_toolchain_dir.join("bin")
-            ]
-
-        if api.build._rust_toolchain_dir:
-            self._gn_args += [
-                'rustc_prefix="%s"' % api.build._rust_toolchain_dir.join("bin")
-            ]
-
-        if not use_goma:
-
-            @contextmanager
-            def null_context():
-                yield
-
-            self._context = null_context
-            self._ninja_jobs = api.platform.cpu_count
-        else:
-            self._context = api.goma.build_with_goma
-            self._ninja_jobs = api.goma.jobs
-            self._gn_args += ["use_goma=true", 'goma_dir="%s"' % api.goma.goma_dir]
-
-    def __call__(self):
-        """Returns a context for building with the associated toolchain."""
-        return self._context()
-
-    @property
-    def ninja_jobs(self):
-        """Returns the number (int) of recommended ninja jobs."""
-        return self._ninja_jobs
-
-    @property
-    def gn_args(self):
-        """Returns GN args list(str) contributed by the toolchain."""
-        return copy.copy(self._gn_args)
-
-
 class FuchsiaBuildApi(recipe_api.RecipeApi):
     """APIs for building Fuchsia."""
 
@@ -674,7 +616,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         self._clang_toolchain = clang_toolchain
         self._gcc_toolchain = gcc_toolchain
         self._rust_toolchain = rust_toolchain
-        self._use_goma = True
 
     def gn_results(self, *args, **kwargs):
         return _GNResults(self.m, *args, **kwargs)
@@ -694,10 +635,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             return _TestOrchestrationInputs.HASH_PROPERTY_WITHOUT_CL
         else:
             return _TestOrchestrationInputs.HASH_PROPERTY
-
-    @cached_property
-    def _toolchain_context(self):
-        return ToolchainContext(self.m)
 
     @cached_property
     def _clang_toolchain_dir(self):
@@ -761,8 +698,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             # packages archive.
             ninja_targets.append("build/images:updates")
 
-        self._use_goma = build_spec.use_goma
-
         test_durations_file = build_spec.test_durations_file
         # We might not yet have any historical test duration data for the tests
         # built under the current build config, in which case a test duration
@@ -788,6 +723,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             universe_packages=build_spec.universe_packages,
             variants=build_spec.variants,
             gn_args=build_spec.gn_args,
+            use_goma=build_spec.use_goma,
             sdk_id=sdk_id,
             ninja_targets=ninja_targets,
             board=build_spec.board,
@@ -819,6 +755,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         universe_packages=(),
         variants=(),
         gn_args=(),
+        use_goma=True,
         sdk_id=None,
         ninja_targets=(),
         board=None,
@@ -849,6 +786,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           variants (sequence[str]): A sequence of build variant selectors to pass
             to GN in `select_variant`.
           gn_args (sequence[str]): Additional arguments to pass to GN
+          use_goma (bool): Whether to use goma when building fuchsia.
           ninja_targets (sequence[str]): Additional target args to pass to ninja
           sdk_id (str): If specified, set sdk_id in GN.
           board (str): A board to pass to GN to build
@@ -933,6 +871,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             cache_packages=cache_packages,
             universe_packages=universe_packages,
             variants=variants,
+            use_goma=use_goma,
             args=gn_args,
             board=board,
             product=product,
@@ -1002,6 +941,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             # At present, this is not an option we care to surface here,
             # especially as in the common case this is a no-op.
             build_prebuilt_binaries=True,
+            use_goma=use_goma,
         )
 
         return self.build_results(
@@ -1189,6 +1129,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         universe_packages=(),
         variants=(),
         args=(),
+        use_goma=True,
         record_tracelogs=False,
         export_compdb=False,
         export_project=False,
@@ -1249,7 +1190,27 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         if sdk_id:
             args.extend(["build_sdk_archives=true", 'sdk_id="%s"' % sdk_id])
 
-        args.extend(self._toolchain_context.gn_args)
+        if self._clang_toolchain_dir:
+            assert (
+                not use_goma
+            ), "goma is not supported for builds using a custom clang toolchain"
+            args.append('clang_prefix="%s"' % self._clang_toolchain_dir.join("bin"))
+
+        if self._gcc_toolchain_dir:
+            assert (
+                not use_goma
+            ), "goma is not supported for builds using a custom gcc toolchain"
+            args.append(
+                """
+if (!defined(zircon_extra_args)) { zircon_extra_args = {} }
+zircon_extra_args.gcc_tool_dir = "%s"
+"""
+                % self._gcc_toolchain_dir.join("bin")
+            )
+
+        if self._rust_toolchain_dir:
+            args.append('rustc_prefix="%s"' % self._rust_toolchain_dir.join("bin"))
+
         args.extend(
             [
                 'target_cpu="%s"' % target,
@@ -1315,6 +1276,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 'zircon_tracelog="%s"'
                 % str(self.m.path["cleanup"].join("zircon_gn_trace.json"))
             )
+
+        if use_goma:
+            args.extend(["use_goma=true", 'goma_dir="%s"' % self.m.goma.goma_dir])
 
         def sorted_with_imports_first(arglist):
             """Sorts arguments while ensuring that imports come first.
@@ -1471,6 +1435,7 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
         gcs_bucket=None,
         build_fuchsia=True,
         build_zircon=True,
+        use_goma=True,
     ):
         """A high-level ninja abstraction that consumes GN build APIs - exposed
         through _GNResults - in determining what to run.
@@ -1502,6 +1467,7 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
           build_zircon (bool): Don't run Ninja on Zircon, only Fuchsia. Useful when
             targets = () indicates no targets should be built for Zircon, rather
             than indicating all targets should be built.
+          use_goma (bool): Whether to use goma when building.
         """
         # Set the path to Ninja executable since it is not installed from CIPD.
         self.m.ninja.set_path(gn_results.tool("ninja"))
@@ -1560,48 +1526,56 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
 
         built_zircon_targets = []
         built_fuchsia_targets = []
-        with self.m.macos_sdk(), self.m.step.nest("ninja"):
-            with self._toolchain_context():
-                jobs = self._toolchain_context.ninja_jobs
-                if build_zircon:
-                    self._run_ninja(
-                        "zircon",
-                        gn_results.zircon_build_dir,
-                        zircon_targets,
-                        jobs,
-                        self.m.buildbucket.build.id,
-                        gcs_bucket,
-                    )
-                    built_zircon_targets = zircon_targets
 
-                    self._gen_build_perf_data(
-                        "zircon",
-                        gn_results.zircon_build_dir,
-                        zircon_targets,
-                        jobs,
-                        self.m.buildbucket.build.id,
-                        gcs_bucket,
-                    )
+        if use_goma:
+            goma_context = self.m.goma.build_with_goma
+        else:
 
-                if build_fuchsia:
-                    self._run_ninja(
-                        "fuchsia",
-                        gn_results.fuchsia_build_dir,
-                        targets,
-                        jobs,
-                        self.m.buildbucket.build.id,
-                        gcs_bucket,
-                    )
-                    built_fuchsia_targets = targets
+            @contextlib.contextmanager
+            def goma_context():
+                yield
 
-                    self._gen_build_perf_data(
-                        "fuchsia",
-                        gn_results.fuchsia_build_dir,
-                        targets,
-                        jobs,
-                        self.m.buildbucket.build.id,
-                        gcs_bucket,
-                    )
+        with self.m.macos_sdk(), self.m.step.nest("ninja"), goma_context():
+            jobs = self.m.goma.jobs if use_goma else self.m.platform.cpu_count
+            if build_zircon:
+                self._run_ninja(
+                    "zircon",
+                    gn_results.zircon_build_dir,
+                    zircon_targets,
+                    jobs,
+                    self.m.buildbucket.build.id,
+                    gcs_bucket,
+                )
+                built_zircon_targets = zircon_targets
+
+                self._gen_build_perf_data(
+                    "zircon",
+                    gn_results.zircon_build_dir,
+                    zircon_targets,
+                    jobs,
+                    self.m.buildbucket.build.id,
+                    gcs_bucket,
+                )
+
+            if build_fuchsia:
+                self._run_ninja(
+                    "fuchsia",
+                    gn_results.fuchsia_build_dir,
+                    targets,
+                    jobs,
+                    self.m.buildbucket.build.id,
+                    gcs_bucket,
+                )
+                built_fuchsia_targets = targets
+
+                self._gen_build_perf_data(
+                    "fuchsia",
+                    gn_results.fuchsia_build_dir,
+                    targets,
+                    jobs,
+                    self.m.buildbucket.build.id,
+                    gcs_bucket,
+                )
 
         return built_zircon_targets, built_fuchsia_targets
 
