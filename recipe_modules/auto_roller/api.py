@@ -243,23 +243,18 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 status = identical_changes[0]["status"]
                 assert status == "ABANDONED", "%s != ABANDONED" % status
 
-                # The push command itself sets the Code-Review and Commit-Queue labels,
-                # so if we don't push then we'll need to go through the Gerrit API to
-                # make sure the labels are still set after the change has been
-                # restored.
-                link_step = self.m.gerrit.restore_change(
+                restore_step = self.m.gerrit.restore_change(
                     "restore previous roll attempt", change_id, host=gerrit_host,
                 )
-                link_step.presentation.step_text = (
+                restore_step.presentation.step_text = (
                     "\nfound a previous identical roll that was abandoned."
                 )
-                self.m.gerrit.set_review(
-                    "set labels", change_id, host=gerrit_host, labels=labels
-                )
-            else:
-                link_step = self._commit_and_push(
-                    commit_message, change_id, labels, author_override, upstream_ref
-                )
+
+            # Push the changes even if we found an identical CL to make sure
+            # the commit message is up to date.
+            push_step = self._commit_and_push(
+                commit_message, change_id, labels, author_override, upstream_ref
+            )
 
             change = GerritChange(
                 api=self.m,
@@ -269,7 +264,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 host=gerrit_host,
                 dry_run=dry_run,
             )
-            link_step.presentation.links[GERRIT_LINK_NAME] = change.url
+            push_step.presentation.links[GERRIT_LINK_NAME] = change.url
             return change
 
     def _calculate_change_id(self, dry_run):
