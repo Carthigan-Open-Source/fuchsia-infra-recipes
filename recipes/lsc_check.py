@@ -44,7 +44,7 @@ def RunSteps(api):
                 "This change requires the %r footer with a link to a bug. "
                 "If you don't believe this change is an LSC, please add the "
                 "%r footer with a description explaining why it is not. "
-                "See go/fuchsia-lsc for additional details."
+                "See http://go/fuchsia-lsc for additional details."
             )
             % (LSC_FOOTER, LSC_FOOTER),
         )
