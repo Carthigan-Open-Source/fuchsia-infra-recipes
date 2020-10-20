@@ -162,6 +162,9 @@ class CheckoutApi(recipe_api.RecipeApi):
     REVISION_COUNT_PROPERTY = REVISION_COUNT_PROPERTY
     ROOT_DIR_PROPERTY = ROOT_DIR_PROPERTY
 
+    class PatchFileValidationError(recipe_api.StepFailure):
+        pass
+
     def __init__(self, buildset, *args, **kwargs):
         super(CheckoutApi, self).__init__(*args, **kwargs)
         self._nested = False
@@ -528,6 +531,10 @@ class CheckoutApi(recipe_api.RecipeApi):
             # It can be fixed by the user by rebasing their change and then
             # retrying the patch. The infrastructure is working properly.
             raise
+        except self.PatchFileValidationError:
+            # An invalid patch file represents a user error not an infra
+            # failure. A user should correct their change.
+            raise
         except recipe_api.StepFailure as e:
             # All other failures are the infra's fault.
             raise recipe_api.InfraFailure(e.name or e.reason, result=e.result)
@@ -554,7 +561,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         # Ensure patchfile is valid.
         validation_err = patch_file.validate(gerrit_change)
         if validation_err is not None:
-            raise self.m.step.StepFailure(str(validation_err))
+            raise self.PatchFileValidationError(str(validation_err))
 
         for patch_input in patch_file.inputs:
             # If the patch pulls in a project that's not in the workspace already, the patch

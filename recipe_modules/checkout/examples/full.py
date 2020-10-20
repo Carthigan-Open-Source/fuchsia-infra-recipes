@@ -138,7 +138,7 @@ def GenTests(api):
 
     yield api.checkout.test(
         "fail_to_patch_over_gerrit_change",
-        status="infra_failure",
+        status="failure",
         properties=dict(project="garnet",),
         patchfile=[
             {
@@ -151,7 +151,7 @@ def GenTests(api):
 
     yield api.checkout.test(
         "fail_to_patch_same_project_many_times",
-        status="infra_failure",
+        status="failure",
         properties=dict(project="garnet",),
         patchfile=[
             {
