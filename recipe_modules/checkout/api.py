@@ -20,6 +20,10 @@ REVISION_COUNT_PROPERTY = "integration-revision-count"
 # file paths to a new checkout.
 ROOT_DIR_PROPERTY = "checkout_root"
 
+# By default, skip patching GerritChanges which map to these projects. They are
+# not valid projects to patch into standard Fuchsia checkouts.
+SKIP_PATCH_PROJECTS = ("infra/recipes",)
+
 
 class _CheckoutResults(object):
     """Represents a Fuchsia source checkout."""
@@ -197,9 +201,10 @@ class CheckoutApi(recipe_api.RecipeApi):
         patch_project=None,
         attributes=(),
         build_input=None,
-        timeout_secs=None,
         rebase_revision=None,
         run_hooks=True,
+        skip_patch_projects=SKIP_PATCH_PROJECTS,
+        timeout_secs=None,
     ):
         """Initializes and populates a jiri checkout from a remote manifest.
 
@@ -220,8 +225,10 @@ class CheckoutApi(recipe_api.RecipeApi):
               will be downloaded.
             build_input (buildbucket.build_pb2.Build.Input): The input to a buildbucket
                 build.
-            timeout_secs (int): A timeout for jiri update in seconds.
             run_hooks (bool): Whether or not to run the hooks.
+            skip_patch_projects (seq(str)): Do not attempt to patch these
+                projects.
+            timeout_secs (int): A timeout for jiri update in seconds.
 
         Returns:
             A Python dictionary representing the source info.
@@ -252,6 +259,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                 run_hooks=run_hooks,
                 timeout_secs=timeout_secs,
                 gerrit_change=gerrit_change,
+                skip_patch_projects=skip_patch_projects,
             )
         else:
             self.m.jiri.init(directory=path, attributes=attributes)
@@ -318,6 +326,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         timeout_secs,
         gerrit_change,
         rebase_revision=None,
+        skip_patch_projects=SKIP_PATCH_PROJECTS,
     ):
         """Initializes and populates a Jiri checkout from a remote manifest and Gerrit
         change.
@@ -331,7 +340,9 @@ class CheckoutApi(recipe_api.RecipeApi):
               from the gerrit_change project.
             timeout_secs (int): A timeout for jiri update in seconds.
             gerrit_change: The GerritChange message from the BuildBucket build input.
-            rebase_revision: The revision to rebase gerrit_change on top of.
+            rebase_revision (str): The revision to rebase gerrit_change on top of.
+            skip_patch_projects (seq(str)): Do not attempt to patch these
+                projects.
         """
         is_integration_patch = project == gerrit_change.project
 
@@ -354,17 +365,20 @@ class CheckoutApi(recipe_api.RecipeApi):
             current_revision = self._get_current_revision(gerrit_change, details)
             patch_ref = current_revision["ref"]
 
+            patch_project = patch_project or gerrit_change.project
+
             # Failures in pulling down patches and rebasing are likely not
             # infra-related. If we got here, we're already able to talk to Gerrit
             # successfully, so any errors are likely merge conflicts.
             with self.m.context(infra_steps=False):
-                self.m.jiri.patch(
-                    patch_ref,
-                    host="https://%s" % gerrit_change.host,
-                    project=patch_project or gerrit_change.project,
-                    rebase=True,
-                    rebase_revision=rebase_revision,
-                )
+                if patch_project not in skip_patch_projects:
+                    self.m.jiri.patch(
+                        patch_ref,
+                        host="https://%s" % gerrit_change.host,
+                        project=patch_project,
+                        rebase=True,
+                        rebase_revision=rebase_revision,
+                    )
 
                 # Handle patches.json, if present.
                 self._apply_patchfile(path, gerrit_change)
@@ -384,9 +398,9 @@ class CheckoutApi(recipe_api.RecipeApi):
                 # sufficient to log just the parent commit, because checking out a CL
                 # at the top of a stack of open CLs will also check out and rebase all
                 # the parent CLs on top of master).
-                project_dir = self.m.jiri.project(
-                    [patch_project or gerrit_change.project]
-                ).json.output[0]["path"]
+                project_dir = self.m.jiri.project([patch_project]).json.output[0][
+                    "path"
+                ]
                 self.m.git.log(directory=project_dir, depth=10)
 
             if run_hooks:
