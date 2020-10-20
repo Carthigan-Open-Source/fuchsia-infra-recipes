@@ -398,7 +398,7 @@
       "git",
       "commit",
       "-m",
-      "Updating with \"example/script.sh\"\n\nCq-Cl-Tag: roller-builder:\nCq-Cl-Tag: roller-bid:0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1",
+      "Updating with \"example/script.sh\"\n\nRoller-URL: https://ci.chromium.org/b/0\nCq-Cl-Tag: roller-builder:\nCq-Cl-Tag: roller-bid:0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1",
       "-a"
     ],
     "cwd": "[START_DIR]/samples",

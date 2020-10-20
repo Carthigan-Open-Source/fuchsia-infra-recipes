@@ -543,7 +543,7 @@
       "git",
       "commit",
       "-m",
-      "[roll] Roll tools CIPD packages:\n\npkgM/linux-amd64 old:https://chrome-infra-packages.appspot.com/p/pkgM/linux-amd64/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgM/linux-amd64/+/git_revision:a\npkgM/mac-amd64 old:https://chrome-infra-packages.appspot.com/p/pkgM/mac-amd64/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgM/mac-amd64/+/git_revision:a\npkgN/linux-amd64 old:https://chrome-infra-packages.appspot.com/p/pkgN/linux-amd64/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgN/linux-amd64/+/git_revision:a\n\nFrom: [OLD_VERSION]\nTo: git_revision:a\n\n\n\nCq-Cl-Tag: roller-builder:tools-roller\nCq-Cl-Tag: roller-bid:8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1",
+      "[roll] Roll tools CIPD packages:\n\npkgM/linux-amd64 old:https://chrome-infra-packages.appspot.com/p/pkgM/linux-amd64/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgM/linux-amd64/+/git_revision:a\npkgM/mac-amd64 old:https://chrome-infra-packages.appspot.com/p/pkgM/mac-amd64/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgM/mac-amd64/+/git_revision:a\npkgN/linux-amd64 old:https://chrome-infra-packages.appspot.com/p/pkgN/linux-amd64/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgN/linux-amd64/+/git_revision:a\n\nFrom: [OLD_VERSION]\nTo: git_revision:a\n\n\n\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nCq-Cl-Tag: roller-builder:tools-roller\nCq-Cl-Tag: roller-bid:8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1",
       "-a"
     ],
     "cwd": "[START_DIR]/integration",

@@ -391,7 +391,7 @@
       "git",
       "commit",
       "-m",
-      "hello world!\n\nCq-Cl-Tag: roller-builder:\nCq-Cl-Tag: roller-bid:led/user_example.com/abc123\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1",
+      "hello world!\n\nRoller-URL: https://ci.chromium.org/swarming/task/fake-task-id?server=\nCq-Cl-Tag: roller-builder:\nCq-Cl-Tag: roller-bid:led/user_example.com/abc123\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1",
       "-a"
     ],
     "cwd": "[START_DIR]/integration",

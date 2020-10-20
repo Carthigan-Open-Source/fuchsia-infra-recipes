@@ -357,6 +357,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         self, commit_message, change_id, labels, author_override, upstream_ref
     ):
         extra_footers = [
+            "Roller-URL: %s" % self.m.buildbucket_util.build_url,
             "Cq-Cl-Tag: roller-builder:%s" % self.m.buildbucket.builder_name,
             "Cq-Cl-Tag: roller-bid:%s" % self.m.buildbucket_util.id,
             "CQ-Do-Not-Cancel-Tryjobs: true",

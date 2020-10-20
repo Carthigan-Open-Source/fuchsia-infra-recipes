@@ -32,6 +32,7 @@ def RunSteps(api):
     # pylint: disable=pointless-statement
     api.buildbucket_util.is_tryjob
     api.buildbucket_util.id
+    api.buildbucket_util.build_url
     # pylint: enable=pointless-statement
 
 

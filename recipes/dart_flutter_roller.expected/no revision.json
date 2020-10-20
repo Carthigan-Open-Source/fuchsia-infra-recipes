@@ -1234,7 +1234,7 @@
       "git",
       "commit",
       "-m",
-      "[roll] Update third-party dart packages\n\n\nCq-Cl-Tag: roller-builder:builder\nCq-Cl-Tag: roller-bid:8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1",
+      "[roll] Update third-party dart packages\n\n\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nCq-Cl-Tag: roller-builder:builder\nCq-Cl-Tag: roller-bid:8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1",
       "-a"
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
@@ -1548,7 +1548,7 @@
       "git",
       "commit",
       "-m",
-      "[roll] Update external/github.com/flutter/flutter, flutter/fuchsia, flutter/sky_engine, flutter/fuchsia-debug-symbols-x64, flutter/fuchsia-debug-symbols-arm64, third_party/dart-pkg\n\nexternal/github.com/flutter/flutter abc123..def456 (3 commits)\n3e30158 fake A msg 0\n3380b83 fake A msg 1\n363caa9 fake A msg 2\n\nflutter/fuchsia git_revision:abc123..git_revision:def456\n\nflutter/sky_engine git_revision:abc123..git_revision:def456\n\nflutter/fuchsia-debug-symbols-x64 git_revision:abc123..git_revision:def456\n\nflutter/fuchsia-debug-symbols-arm64 git_revision:abc123..git_revision:def456\n\nthird_party/dart-pkg abc123..def456 (3 commits)\n3e30158 fake A msg 0\n3380b83 fake A msg 1\n363caa9 fake A msg 2\n\n\nCq-Cl-Tag: roller-builder:builder\nCq-Cl-Tag: roller-bid:8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1",
+      "[roll] Update external/github.com/flutter/flutter, flutter/fuchsia, flutter/sky_engine, flutter/fuchsia-debug-symbols-x64, flutter/fuchsia-debug-symbols-arm64, third_party/dart-pkg\n\nexternal/github.com/flutter/flutter abc123..def456 (3 commits)\n3e30158 fake A msg 0\n3380b83 fake A msg 1\n363caa9 fake A msg 2\n\nflutter/fuchsia git_revision:abc123..git_revision:def456\n\nflutter/sky_engine git_revision:abc123..git_revision:def456\n\nflutter/fuchsia-debug-symbols-x64 git_revision:abc123..git_revision:def456\n\nflutter/fuchsia-debug-symbols-arm64 git_revision:abc123..git_revision:def456\n\nthird_party/dart-pkg abc123..def456 (3 commits)\n3e30158 fake A msg 0\n3380b83 fake A msg 1\n363caa9 fake A msg 2\n\n\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nCq-Cl-Tag: roller-builder:builder\nCq-Cl-Tag: roller-bid:8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1",
       "-a"
     ],
     "cwd": "[START_DIR]/integration",

@@ -26,6 +26,17 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
         bucket_name = self.m.buildbucket.build.builder.bucket
         return bucket_name.endswith("try")
 
+    @property
+    def build_url(self):
+        if self.m.led.launched_by_led:
+            return "https://ci.chromium.org/swarming/task/%s?server=%s" % (
+                self.m.swarming.task_id,
+                self.m.buildbucket.build.infra.swarming.hostname,
+            )
+        else:
+            return "https://ci.chromium.org/b/%d" % self.m.buildbucket.build.id
+
+
     def last_build(self, project, bucket, builder, fields=None, status=None):
         """Returns the build proto for a builder's most recent successful build.
 
