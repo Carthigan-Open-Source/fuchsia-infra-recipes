@@ -388,7 +388,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\"}",
+      "{\"change_id\": \"Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\", \"input\": {\"message\": \"Retrying CQ.\"}}",
       "-output",
       "/path/to/tmp/json"
     ],

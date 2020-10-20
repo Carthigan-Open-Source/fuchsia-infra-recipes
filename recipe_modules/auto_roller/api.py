@@ -244,7 +244,10 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 assert status == "ABANDONED", "%s != ABANDONED" % status
 
                 restore_step = self.m.gerrit.restore_change(
-                    "restore previous roll attempt", change_id, host=gerrit_host,
+                    "restore previous roll attempt",
+                    change_id,
+                    host=gerrit_host,
+                    message="Retrying CQ.",
                 )
                 restore_step.presentation.step_text = (
                     "\nfound a previous identical roll that was abandoned."
@@ -465,7 +468,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         # CQ is still running.
         return None
 
-    def _wait_for_cq(self, gerrit_host, change_id, dry_run, labels_to_wait_on):
+    def _wait_for_cq(self, change_id, dry_run, labels_to_wait_on):
         """Polls gerrit to see if CQ was successful.
 
         Returns a CQResult representing the status of CQ.
@@ -595,9 +598,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 self._force_submit(gerrit_host, change)
             return change
 
-        change.cq_result = self._wait_for_cq(
-            gerrit_host, change, dry_run, labels_to_wait_on
-        )
+        change.cq_result = self._wait_for_cq(change, dry_run, labels_to_wait_on)
 
         # Interpret the result and finish.
         if dry_run:
@@ -781,5 +782,5 @@ class AutoRollerApi(recipe_api.RecipeApi):
         dependencies already being up to date.
         """
         return result.RawResult(
-            summary_markdown="nothing to roll", status=common.SUCCESS,
+            summary_markdown="Nothing to roll.", status=common.SUCCESS,
         )
