@@ -462,69 +462,23 @@ def GenTests(api):
         "blobstats_fails", properties={"gcs_bucket": "###fuchsia-build###"},
     ) + api.step_data("upload build results.blobstats", retcode=255)
 
-    # Test case for custom Clang toolchain.
     yield api.build.test(
-        "clang_toolchain_from_cipd",
+        "custom_toolchains",
         properties={
             "build.clang_toolchain": {
                 "type": "cipd",
                 "instance": api.cipd.make_resolved_version(None),
             },
-            "use_goma": False,
-        },
-    )
-    yield api.build.test(
-        "clang_toolchain_from_isolate",
-        properties={
-            "build.clang_toolchain": {"type": "isolated", "instance": "abc123"},
-            "use_goma": False,
-        },
-    )
-
-    # Test case for custom GCC toolchain.
-    yield api.build.test(
-        "gcc_toolchain_from_cipd",
-        properties={
             "build.gcc_toolchain": {
                 "type": "cipd",
                 "instance": api.cipd.make_resolved_version(None),
             },
-            "use_goma": False,
-        },
-    )
-    yield api.build.test(
-        "gcc_toolchain_from_isolate",
-        properties={
-            "build.gcc_toolchain": {"type": "isolated", "instance": "abc123"},
-            "use_goma": False,
-        },
-    )
-
-    # Test case for custom Rust toolchain.
-    yield api.build.test(
-        "rust_toolchain_from_cipd",
-        properties={
-            "build.rust_toolchain": {
-                "type": "cipd",
-                "instance": api.cipd.make_resolved_version(None),
-            },
-        },
-    )
-    yield api.build.test(
-        "rust_toolchain_from_isolate",
-        properties={
             "build.rust_toolchain": {"type": "isolated", "instance": "abc123"},
+            "use_goma": False,
         },
     )
 
     # Test case for crash in Clang.
-    yield api.build.test(
-        "clang_crash_in_zircon",
-        status="failure",
-        properties={"gcs_bucket": "###fuchsia-build###"},
-        create_shards=False,
-    ) + api.step_data("build.ninja.zircon", retcode=1)
-
     yield api.build.test(
         "clang_crash_in_fuchsia",
         status="failure",
