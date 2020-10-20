@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 
 DEPS = [
+    "fuchsia/buildbucket_util",
     "fuchsia/gerrit",
     "fuchsia/git",
     "fuchsia/gitiles",

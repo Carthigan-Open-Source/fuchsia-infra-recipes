@@ -86,17 +86,12 @@ PROPERTIES = {
 COMMIT_MESSAGE = """[roll] Roll {header}
 {body}
 {divider}
-{cq_tags}
 {comment_footers}"""
 
 COMMIT_HEADER = """{project} {old}..{new} ({count} commits)"""
 SINGLE_COMMIT_HEADER = """{project} {original_header}"""
 SINGLE_COMMIT_BODY = """{original_body}
 Original-Revision: {original_revision}"""
-
-CQ_TAGS = """Cq-Cl-Tag: roller-builder:{builder}
-Cq-Cl-Tag: roller-bid:{build_id}
-CQ-Do-Not-Cancel-Tryjobs: true"""
 
 # These footers must be set for the roll_comment recipe to be able to comment
 # on the rolled CLs.
@@ -184,10 +179,6 @@ def write_commit_message(
         )
         body = "\n" + "\n".join(commit_lines)
 
-    cq_tags = CQ_TAGS.format(
-        builder=api.buildbucket.builder_name, build_id=api.buildbucket_util.id,
-    )
-
     comment_footers = ""
     if send_comment:
         comment_footers = COMMENT_FOOTERS.format(
@@ -203,7 +194,6 @@ def write_commit_message(
         header=header,
         body=body,
         divider=commit_divider,
-        cq_tags=cq_tags,
         comment_footers=comment_footers,
     )
     return message

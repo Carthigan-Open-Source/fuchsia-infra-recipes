@@ -97,10 +97,7 @@ COMMIT_MESSAGE = """\
 [roll] Update {deps}
 
 {logs}
-
-Cq-Cl-Tag: roller-builder:{builder}
-Cq-Cl-Tag: roller-bid:{build_id}
-CQ-Do-Not-Cancel-Tryjobs: true"""
+"""
 
 LOCAL_IMPORT_FORMAT = """\
 <manifest>

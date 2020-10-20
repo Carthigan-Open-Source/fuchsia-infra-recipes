@@ -11,10 +11,7 @@ COMMIT_MESSAGE = """\
 [roll] Update {deps}
 
 {logs}
-
-Cq-Cl-Tag: roller-builder:{builder}
-Cq-Cl-Tag: roller-bid:{build_id}
-CQ-Do-Not-Cancel-Tryjobs: true"""
+"""
 
 
 class DartApi(recipe_api.RecipeApi):

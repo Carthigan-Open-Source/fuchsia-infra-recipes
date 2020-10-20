@@ -356,10 +356,18 @@ class AutoRollerApi(recipe_api.RecipeApi):
     def _commit_and_push(
         self, commit_message, change_id, labels, author_override, upstream_ref
     ):
+        extra_footers = [
+            "Cq-Cl-Tag: roller-builder:%s" % self.m.buildbucket.builder_name,
+            "Cq-Cl-Tag: roller-bid:%s" % self.m.buildbucket_util.id,
+            "CQ-Do-Not-Cancel-Tryjobs: true",
+            "Change-Id: %s" % change_id,
+        ]
+        if len(commit_message.splitlines()) == 1:
+            # Make sure we have a blank line after the commit message title.
+            commit_message += "\n"
+        commit_message += "".join("\n" + footer for footer in extra_footers)
         self.m.git.commit(
-            message=commit_message + ("\nChange-Id: %s\n" % change_id),
-            author_override=author_override,
-            all_tracked=True,
+            message=commit_message, author_override=author_override, all_tracked=True,
         )
 
         # Apply labels at push time rather than using `api.gerrit.set_review()`

@@ -521,7 +521,7 @@
       "git",
       "commit",
       "-m",
-      "[roll] Update third-party dart packages\n\nChange-Id: Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\n",
+      "[roll] Update third-party dart packages\n\n\nCq-Cl-Tag: roller-builder:\nCq-Cl-Tag: roller-bid:0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1",
       "-a"
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
@@ -750,7 +750,7 @@
       "git",
       "commit",
       "-m",
-      "[roll] Update third-party dart packages\n\nChange-Id: Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\n",
+      "[roll] Update third-party dart packages\n\n\nCq-Cl-Tag: roller-builder:\nCq-Cl-Tag: roller-bid:0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1",
       "-a"
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",

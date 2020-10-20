@@ -459,7 +459,7 @@
       "git",
       "commit",
       "-m",
-      "[gndoc] Update GN build arguments documentation\n\n\nChange-Id: Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\n",
+      "[gndoc] Update GN build arguments documentation\n\n\nCq-Cl-Tag: roller-builder:builder\nCq-Cl-Tag: roller-bid:8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1",
       "-a"
     ],
     "infra_step": true,

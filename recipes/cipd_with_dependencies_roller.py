@@ -101,9 +101,7 @@ From: {old_version}
 To: {version}
 
 Test: CQ
-Cq-Cl-Tag: roller-builder:{builder}
-Cq-Cl-Tag: roller-bid:{build_id}
-CQ-Do-Not-Cancel-Tryjobs: true"""
+"""
 
 CIPD_URL = "https://chrome-infra-packages.appspot.com/p/{package}/+/{version}"
 

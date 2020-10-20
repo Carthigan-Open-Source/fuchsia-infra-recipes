@@ -53,9 +53,7 @@ COMMIT_MESSAGE = """\
 [roll] Update {deps}
 
 {logs}
-
-Cq-Cl-Tag: roller-builder:{builder}
-Cq-Cl-Tag: roller-bid:{build_id}"""
+"""
 
 TEST_DEPS_DATA_TEMPLATE = """\
   '%s':
