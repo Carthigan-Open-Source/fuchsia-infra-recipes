@@ -516,12 +516,23 @@
       "git",
       "commit",
       "-m",
+      "example change 4 (amended)",
+      "--amend"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "git commit (5)"
+  },
+  {
+    "cmd": [
+      "git",
+      "commit",
+      "-m",
       "example change 5",
       "--author",
       "foo <bar@example.com>"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git commit (5)"
+    "name": "git commit (6)"
   },
   {
     "cmd": [

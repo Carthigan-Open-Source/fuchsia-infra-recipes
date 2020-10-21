@@ -428,6 +428,7 @@ class GitApi(recipe_api.RecipeApi):
         self,
         message,
         files=(),
+        amend=False,
         all_tracked=False,
         all_files=False,
         author_override=None,
@@ -438,6 +439,7 @@ class GitApi(recipe_api.RecipeApi):
         Args:
           message (str): The message to attach to the commit.
           files (seq[Path]): The set of files containing changes to commit.
+          amend (bool): Whether to amend the previous commit
           all_tracked (bool): Stage all tracked files before committing. If True,
             files must be empty and all_files must be False.
           all_files (bool): Stage all files (even untracked) before committing. If
@@ -447,6 +449,8 @@ class GitApi(recipe_api.RecipeApi):
             the commit.
         """
         cmd = ["commit", "-m", message]
+        if amend:
+            cmd.append("--amend")
         if all_tracked:
             assert not all_files
             assert not files

@@ -253,11 +253,68 @@ class AutoRollerApi(recipe_api.RecipeApi):
                     "\nfound a previous identical roll that was abandoned."
                 )
 
-            # Push the changes even if we found an identical CL to make sure
-            # the commit message is up to date.
-            push_step = self._commit_and_push(
-                commit_message, change_id, labels, author_override, upstream_ref
+                # TODO(olivernewman): There's a bug in Gerrit where a new
+                # patchset isn't considered trivial if it includes a rebase and
+                # a commit message modification, so CQ won't reuse tryjobs from
+                # older patchsets. We can get around this by splitting up the
+                # operations into separate patchsets, which will both be
+                # considered trivial: first, commit and push the changes with
+                # the same commit message as the previous patchset. Then, amend
+                # the commit to use the new commit message, and re-push.
+                #
+                # TODO(olivernewman): Remove this logic and just do a single
+                # commit+push once http://b/171317704 is resolved.
+                details = self.m.gerrit.change_details(
+                    "get previous attempt commit message",
+                    change_id=change_id,
+                    query_params=["CURRENT_COMMIT", "CURRENT_REVISION"],
+                    host=gerrit_host,
+                    test_data=self.m.json.test_api.output({
+                        "current_revision": "abc",
+                        "revisions": {
+                            "abc": {
+                                "commit": {
+                                    "message": "[roll] Previous commit message",
+                                }
+                            }
+                        }
+                    })
+                ).json.output
+                current_revision = details["current_revision"]
+                old_commit_message = details["revisions"][current_revision]["commit"][
+                    "message"
+                ]
+                self.m.git.commit(
+                    message=old_commit_message,
+                    author_override=author_override,
+                    all_tracked=True,
+                )
+                self._push(upstream_ref)
+
+            extra_footers = [
+                "Roller-URL: %s" % self.m.buildbucket_util.build_url,
+                "Cq-Cl-Tag: roller-builder:%s" % self.m.buildbucket.builder_name,
+                "Cq-Cl-Tag: roller-bid:%s" % self.m.buildbucket_util.id,
+                "CQ-Do-Not-Cancel-Tryjobs: true",
+                "Change-Id: %s" % change_id,
+            ]
+            if len(commit_message.splitlines()) == 1:
+                # Make sure we have a blank line after the commit message title.
+                commit_message += "\n"
+            commit_message += "".join("\n" + footer for footer in extra_footers)
+
+            self.m.git.commit(
+                message=commit_message,
+                # If we're updating an existing CL, use this commit step to
+                # amend the old commit message.
+                # TODO(olivernewman): Stop amending once http://b/171317704 is
+                # resolved.
+                amend=bool(identical_changes),
+                author_override=author_override,
+                all_tracked=True,
             )
+
+            push_step = self._push(upstream_ref, labels)
 
             change = GerritChange(
                 api=self.m,
@@ -356,24 +413,8 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
         return "I%s" % hash_step.stdout.strip()
 
-    def _commit_and_push(
-        self, commit_message, change_id, labels, author_override, upstream_ref
-    ):
-        extra_footers = [
-            "Roller-URL: %s" % self.m.buildbucket_util.build_url,
-            "Cq-Cl-Tag: roller-builder:%s" % self.m.buildbucket.builder_name,
-            "Cq-Cl-Tag: roller-bid:%s" % self.m.buildbucket_util.id,
-            "CQ-Do-Not-Cancel-Tryjobs: true",
-            "Change-Id: %s" % change_id,
-        ]
-        if len(commit_message.splitlines()) == 1:
-            # Make sure we have a blank line after the commit message title.
-            commit_message += "\n"
-        commit_message += "".join("\n" + footer for footer in extra_footers)
-        self.m.git.commit(
-            message=commit_message, author_override=author_override, all_tracked=True,
-        )
-
+    def _push(self, upstream_ref, labels=None):
+        labels = labels or {}
         # Apply labels at push time rather than using `api.gerrit.set_review()`
         # to apply them post-push in order to avoid extra Gerrit API requests as
         # well as a possible race condition when applying labels to a very

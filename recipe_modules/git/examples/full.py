@@ -134,6 +134,9 @@ def RunSteps(
         # Commit the change with all tracked and untracked files
         api.git.commit("example change 4", all_files=True)
 
+        # Amend the change
+        api.git.commit("example change 4 (amended)", amend=True)
+
         # Commit the change, overriding the committer
         api.git.commit(
             "example change 5",
