@@ -22,8 +22,8 @@ import re
 
 from .orchestration_inputs import _TestOrchestrationInputs
 
-from PB.go.fuchsia.dev.fuchsia.tools.integration.fint.proto import (
-    context as context_pb2,
+from PB.go.fuchsia.dev.fuchsia.tools.integration.cmd.fint.proto import (
+    context as context_pb2
 )
 
 from RECIPE_MODULES.fuchsia.utils import cached_property
