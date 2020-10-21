@@ -3,7 +3,7 @@
     "cmd": [],
     "name": "build",
     "~followup_annotations": [
-      "@@@STEP_FAILURE@@@"
+      "@@@STEP_EXCEPTION@@@"
     ]
   },
   {
@@ -1544,7 +1544,7 @@
     "name": "build.ninja",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_FAILURE@@@"
+      "@@@STEP_EXCEPTION@@@"
     ]
   },
   {
@@ -1947,6 +1947,57 @@
     ]
   },
   {
+    "cmd": [
+      "[START_DIR]/prebuilt/third_party/ninja/linux_x64/ninja",
+      "-C",
+      "[START_DIR]/out/not-default",
+      "-j",
+      "80",
+      "-t",
+      "graph",
+      "build-archive.tgz",
+      "build/images:record_filesystem_sizes",
+      "build/images:system_snapshot",
+      "fuchsia.esp.blk",
+      "fuchsia.zbi",
+      "fvm.blk",
+      "fvm.sparse.blk",
+      "gen/prebuilt_binary_manifest.json",
+      "multiboot.bin",
+      "path/on/disk/to/test",
+      "pave.sh",
+      "zedboot.zbi",
+      "zircon-r.zbi"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "name": "build.ninja.fuchsia graph",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/prebuilt/third_party/ninja/linux_x64/ninja",
+      "-C",
+      "[START_DIR]/out/not-default",
+      "-j",
+      "80",
+      "-t",
+      "compdb"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "name": "build.ninja.fuchsia compdb",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "build.ninja.post_goma",
     "~followup_annotations": [
@@ -2169,9 +2220,87 @@
     ]
   },
   {
+    "cmd": [
+      "[START_DIR]/out/not-default/linux_x64/buildstats",
+      "--ninjalog",
+      "[START_DIR]/out/default.zircon/.ninja_log",
+      "--compdb",
+      "[START_DIR]/out/default.zircon/compile_commands.json",
+      "--graph",
+      "[START_DIR]/out/default.zircon/graph.dot",
+      "--output",
+      "[CLEANUP]/zircon-buildstats.json"
+    ],
+    "cwd": "[START_DIR]/out/default.zircon",
+    "name": "build.zircon buildstats",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "-n",
+      "[CLEANUP]/zircon-buildstats.json",
+      "gs://###fuchsia-build###/builds/namespace/zircon-buildstats.json"
+    ],
+    "infra_step": true,
+    "name": "build.upload zircon-buildstats.json to ###fuchsia-build###",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@zircon-buildstats.json@https://storage.cloud.google.com/###fuchsia-build###/builds/namespace/zircon-buildstats.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/not-default/linux_x64/buildstats",
+      "--ninjalog",
+      "[START_DIR]/out/not-default/.ninja_log",
+      "--compdb",
+      "[START_DIR]/out/not-default/compile_commands.json",
+      "--graph",
+      "[START_DIR]/out/not-default/graph.dot",
+      "--output",
+      "[CLEANUP]/fuchsia-buildstats.json"
+    ],
+    "cwd": "[START_DIR]/out/not-default",
+    "name": "build.fuchsia buildstats",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "-n",
+      "[CLEANUP]/fuchsia-buildstats.json",
+      "gs://###fuchsia-build###/builds/namespace/fuchsia-buildstats.json"
+    ],
+    "infra_step": true,
+    "name": "build.upload fuchsia-buildstats.json to ###fuchsia-build###",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@fuchsia-buildstats.json@https://storage.cloud.google.com/###fuchsia-build###/builds/namespace/fuchsia-buildstats.json@@@"
+    ]
+  },
+  {
     "failure": {
       "failure": {},
-      "humanReason": "```\n[1/1] CXX a.o\nerror info\n```"
+      "humanReason": "1 out of 2 aggregated steps failed: ```\n[1/1] CXX a.o\nerror info\n```"
     },
     "name": "$result"
   }

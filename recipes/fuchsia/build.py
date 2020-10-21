@@ -212,6 +212,10 @@ def run_build_steps(
 ):
     if spec.build.upload_results:
         assert spec.gcs_bucket, "gcs_bucket must be set if checkout.upload_results is"
+
+    if without_cl:
+        upload_namespace += "_without_cl"
+
     # If SDK subbuild, set SDK ID to parent ID.
     sdk_id = parent_id if spec.build.sdk_subbuild else None
     build = api.build.from_spec(
@@ -220,14 +224,13 @@ def run_build_steps(
         pave=spec.test.pave,
         sdk_id=sdk_id,
         gcs_bucket=spec.gcs_bucket,
+        buildstats_upload_namespace=upload_namespace,
     )
+
     with api.step.nest("check if build skipped") as presentation:
         presentation.properties["skipped_because_unaffected"] = not build
         if not build:
             return
-
-    if without_cl:
-        upload_namespace += "_without_cl"
 
     # For simplicity we pass them into testsharder.execute() even if use_affected_tests
     # is False; initialize them here so we can do that.
@@ -437,9 +440,6 @@ def run_build_steps(
         api.artifacts.upload(
             "upload artifacts", build, sign_artifacts=spec.build.sign_artifacts
         )
-
-    if spec.build.stats_gcs_bucket:
-        build.upload_stats(spec.build.stats_gcs_bucket, upload_namespace)
 
 
 def read_multipliers(api, bb_input, checkout):

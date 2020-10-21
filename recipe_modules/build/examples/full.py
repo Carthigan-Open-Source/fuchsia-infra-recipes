@@ -157,9 +157,15 @@ def RunSteps(
         use_goma=use_goma,
         fint_set=use_fint,
         static_spec_path="infra/specs/static-spec.textproto",
+        stats_gcs_bucket=gcs_bucket,
     )
     build = api.build.from_spec(
-        build_spec, checkout, pave=pave, sdk_id=sdk_id, gcs_bucket=gcs_bucket,
+        build_spec,
+        checkout,
+        pave=pave,
+        sdk_id=sdk_id,
+        gcs_bucket=gcs_bucket,
+        buildstats_upload_namespace="namespace",
     )
     if not build:
         assert skip_if_unaffected and not api.recipe_testing.enabled
@@ -218,7 +224,6 @@ def RunSteps(
         build.upload_results(
             gcs_bucket=gcs_bucket, is_release_version=bool(release_version),
         )
-        build.upload_stats(gcs_bucket, "namespace")
 
     # Run the testsharder to collect test specifications and shard them.
     # Always create shards regardless test_in_shards in true or not.
@@ -485,6 +490,23 @@ def GenTests(api):
         properties={"gcs_bucket": "###fuchsia-build###"},
         create_shards=False,
     ) + api.step_data("build.ninja.fuchsia", retcode=1)
+
+    yield api.build.test(
+        "clang_crash_in_fuchsia_and_buildstats_failure",
+        status="failure",
+        properties={"gcs_bucket": "###fuchsia-build###"},
+        create_shards=False,
+    ) + api.step_data("build.ninja.fuchsia", retcode=1) + api.step_data(
+        "build.upload zircon-buildstats.json to ###fuchsia-build###", retcode=1
+    )
+
+    yield api.build.test(
+        "upload_buildstats_failure",
+        properties={"gcs_bucket": "fuchsia-build"},
+        create_shards=True,
+    ) + api.step_data(
+        "build.upload zircon-buildstats.json to ###fuchsia-build###", retcode=1
+    )
 
     yield api.build.test(
         "zbi_tests", properties={"build_generated_sources": True},

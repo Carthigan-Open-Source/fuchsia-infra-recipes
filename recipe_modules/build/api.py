@@ -23,7 +23,7 @@ import re
 from .orchestration_inputs import _TestOrchestrationInputs
 
 from PB.go.fuchsia.dev.fuchsia.tools.integration.cmd.fint.proto import (
-    context as context_pb2
+    context as context_pb2,
 )
 
 from RECIPE_MODULES.fuchsia.utils import cached_property
@@ -304,10 +304,6 @@ class _FuchsiaBuildResults(object):
                 self, gcs_bucket, is_release_version, namespace
             )
         self._api.build._upload_package_snapshot(self, gcs_bucket, namespace)
-
-    def upload_stats(self, gcs_bucket, namespace):
-        """Runs the buildstats tool and uploads results to GCS."""
-        self._api.build._upload_buildstats_output(self, gcs_bucket, namespace)
 
 
 class _GNResults(object):
@@ -669,7 +665,13 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         return checkout_root.join("prebuilt", *path)
 
     def from_spec(
-        self, build_spec, checkout, pave, sdk_id=None, gcs_bucket=None,
+        self,
+        build_spec,
+        checkout,
+        pave,
+        sdk_id=None,
+        gcs_bucket=None,
+        buildstats_upload_namespace=None,
     ):
         """Builds Fuchsia from a Jiri checkout.
 
@@ -680,6 +682,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             the target device.
           sdk_id (str): If specified, set sdk_id in GN.
           gcs_bucket (str or None): The GCS bucket to upload results to, if set.
+          buildstats_upload_namespace (str|None): The namespace to upload build
+            stats to.
 
         Returns:
           A FuchsiaBuildResults, representing the build.
@@ -733,6 +737,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             build_images=not build_spec.exclude_images,
             archives_to_build=tuple(archives_to_build),
             gcs_bucket=gcs_bucket,
+            build_stats_gcs_bucket=build_spec.stats_gcs_bucket,
+            upload_namespace=buildstats_upload_namespace,
             pave=pave,
             skip_if_unaffected=build_spec.skip_if_unaffected,
             test_durations_file=test_durations_file,
@@ -765,6 +771,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         build_images=True,
         archives_to_build=(),
         gcs_bucket=None,
+        build_stats_gcs_bucket=None,
+        upload_namespace=None,
         pave=True,
         skip_if_unaffected=False,
         test_durations_file="",
@@ -798,6 +806,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           archives_to_build (seq(str)): A tuple of canonical names of archives to
             build.
           gcs_bucket (str): GCS bucket name to upload build results to.
+          build_stats_gcs_bucket (str): GCS bucket name to upload build stats to.
+          upload_namespace (str): The namespace within the build stats GCS bucket
+            to upload to.
           pave (bool): Whether the resulting images will be paved (vs. netbooted).
           skip_if_unaffected (bool): Whether to skip building if the current
             gerrit change doesn't affect the build graph.
@@ -930,19 +941,29 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             if archive["name"] in archives_to_build
         }
 
-        zircon_targets, fuchsia_targets = self.ninja(
-            gn_results=gn_results,
-            gcs_bucket=gcs_bucket,
-            targets=ninja_targets,
-            build_images=build_images,
-            image_filter=used_for_testing,
-            archives_to_build=archives_to_build,
-            build_host_tests=build_host_tests,
-            # At present, this is not an option we care to surface here,
-            # especially as in the common case this is a no-op.
-            build_prebuilt_binaries=True,
-            use_goma=use_goma,
-        )
+        try:
+            zircon_targets, fuchsia_targets = self.ninja(
+                gn_results=gn_results,
+                gcs_bucket=gcs_bucket,
+                targets=ninja_targets,
+                build_images=build_images,
+                image_filter=used_for_testing,
+                archives_to_build=archives_to_build,
+                build_host_tests=build_host_tests,
+                # At present, this is not an option we care to surface here,
+                # especially as in the common case this is a no-op.
+                build_prebuilt_binaries=True,
+                use_goma=use_goma,
+            )
+        finally:
+            if build_stats_gcs_bucket and upload_namespace:
+                try:
+                    self._upload_buildstats_output(
+                        gn_results, build_stats_gcs_bucket, upload_namespace
+                    )
+                except Exception as e:
+                    step = self.m.step("upload buildstats failure", None)
+                    step.presentation.logs["exception"] = str(e).splitlines()
 
         return self.build_results(
             target=target,
@@ -1538,44 +1559,46 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
         with self.m.macos_sdk(), self.m.step.nest("ninja"), goma_context():
             jobs = self.m.goma.jobs if use_goma else self.m.platform.cpu_count
             if build_zircon:
-                self._run_ninja(
-                    "zircon",
-                    gn_results.zircon_build_dir,
-                    zircon_targets,
-                    jobs,
-                    self.m.buildbucket.build.id,
-                    gcs_bucket,
-                )
-                built_zircon_targets = zircon_targets
+                with self.m.step.defer_results():
+                    self._run_ninja(
+                        "zircon",
+                        gn_results.zircon_build_dir,
+                        zircon_targets,
+                        jobs,
+                        self.m.buildbucket.build.id,
+                        gcs_bucket,
+                    )
+                    built_zircon_targets = zircon_targets
 
-                self._gen_build_perf_data(
-                    "zircon",
-                    gn_results.zircon_build_dir,
-                    zircon_targets,
-                    jobs,
-                    self.m.buildbucket.build.id,
-                    gcs_bucket,
-                )
+                    self._gen_build_perf_data(
+                        "zircon",
+                        gn_results.zircon_build_dir,
+                        zircon_targets,
+                        jobs,
+                        self.m.buildbucket.build.id,
+                        gcs_bucket,
+                    )
 
             if build_fuchsia:
-                self._run_ninja(
-                    "fuchsia",
-                    gn_results.fuchsia_build_dir,
-                    targets,
-                    jobs,
-                    self.m.buildbucket.build.id,
-                    gcs_bucket,
-                )
-                built_fuchsia_targets = targets
+                with self.m.step.defer_results():
+                    self._run_ninja(
+                        "fuchsia",
+                        gn_results.fuchsia_build_dir,
+                        targets,
+                        jobs,
+                        self.m.buildbucket.build.id,
+                        gcs_bucket,
+                    )
+                    built_fuchsia_targets = targets
 
-                self._gen_build_perf_data(
-                    "fuchsia",
-                    gn_results.fuchsia_build_dir,
-                    targets,
-                    jobs,
-                    self.m.buildbucket.build.id,
-                    gcs_bucket,
-                )
+                    self._gen_build_perf_data(
+                        "fuchsia",
+                        gn_results.fuchsia_build_dir,
+                        targets,
+                        jobs,
+                        self.m.buildbucket.build.id,
+                        gcs_bucket,
+                    )
 
         return built_zircon_targets, built_fuchsia_targets
 
@@ -1757,13 +1780,13 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
             namespace=build_id,
         )
 
-    def _upload_buildstats_output(self, build_results, gcs_bucket, build_id):
+    def _upload_buildstats_output(self, gn_results, gcs_bucket, build_id):
         """Runs the buildstats command for Zircon and Fuchsia and uploads the output files to GCS."""
-        buildstats_binary_path = build_results.tool("buildstats")
+        buildstats_binary_path = gn_results.tool("buildstats")
         builds = collections.OrderedDict(
             [
-                ("zircon", build_results.zircon_build_dir),
-                ("fuchsia", build_results.fuchsia_build_dir),
+                ("zircon", gn_results.zircon_build_dir),
+                ("fuchsia", gn_results.fuchsia_build_dir),
             ]
         )
 
