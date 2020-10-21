@@ -77,6 +77,10 @@ class GerritApi(recipe_api.RecipeApi):
                     or not step.json.output.get("transient")
                 ):
                     raise
+            finally:
+                self.m.step.active_result.presentation.logs[
+                    "json.input"
+                ] = self.m.json.dumps(input_json, indent=2).splitlines()
 
     def host_from_remote_url(self, remote):
         """Given a git remote URL, returns the Gerrit host."""
