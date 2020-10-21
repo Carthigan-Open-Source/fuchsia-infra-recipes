@@ -35,7 +35,7 @@ def RunSteps(api):
 
     with api.context(cwd=checkout_dir):
         commit_msg = api.git.get_commit_message()
-    footer_value = api.git.read_commit_footer(commit_msg, LSC_FOOTER, sep="=")
+    footer_value = api.git.read_commit_footer(commit_msg, LSC_FOOTER, sep=[": ", "="])
     if not footer_value:
         api.gerrit.set_review(
             "comment on CL",
@@ -61,6 +61,15 @@ def GenTests(api):
         + api.step_data(
             "get commit msg",
             api.raw_io.stream_output("Foo\n\n%s=fxbug.dev/123" % LSC_FOOTER),
+        )
+    )
+
+    yield (
+        api.status_check.test("colon_separator")
+        + api.buildbucket.try_build()
+        + api.step_data(
+            "get commit msg",
+            api.raw_io.stream_output("Foo\n\n%s: fxbug.dev/123" % LSC_FOOTER),
         )
     )
 
