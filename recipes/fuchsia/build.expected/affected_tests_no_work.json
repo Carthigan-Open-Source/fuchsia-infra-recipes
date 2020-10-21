@@ -606,23 +606,6 @@
   },
   {
     "cmd": [
-      "git",
-      "show",
-      "HEAD",
-      "--format=%B",
-      "--no-patch"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "name": "test multipliers.get commit msg",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@commit message@[foo] bar@@@",
-      "@@@STEP_LOG_LINE@commit message@baz@@@",
-      "@@@STEP_LOG_END@commit message@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
       "source-manifest",
       "-vv",

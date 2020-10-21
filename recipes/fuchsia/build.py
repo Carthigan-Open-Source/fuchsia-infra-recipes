@@ -3,8 +3,6 @@
 # found in the LICENSE file.
 """Recipe for building Fuchsia and isolating build artifacts."""
 
-import re
-
 from PB.infra.fuchsia import Fuchsia
 from recipe_engine import post_process
 from recipe_engine.recipe_api import Property
@@ -29,6 +27,7 @@ DEPS = [
     "fuchsia/jiri",
     "fuchsia/recipe_testing",
     "fuchsia/spec",
+    "fuchsia/sso",
     "fuchsia/status_check",
     "fuchsia/swarming_retry",
     "fuchsia/testing_requests",
@@ -446,15 +445,23 @@ def run_build_steps(
 def read_multipliers(api, bb_input, checkout):
     # Get project dir for gerrit change from source info
     gerrit_change = bb_input.gerrit_changes[0]
-    project_dir = checkout.root_dir
-    repo_url = "https://%s/%s" % (
+    change_remote = "https://%s/%s" % (
         gerrit_change.host.replace("-review", ""),
         gerrit_change.project,
     )
 
-    repos = [repo for repo in checkout.source_info if repo["remote"] == repo_url]
-    if repos and repos[0]["relativePath"] != ".":
-        project_dir = checkout.root_dir.join(repos[0]["relativePath"])
+    project_dir = None
+    for repo in checkout.source_info:
+        relpath = repo["relativePath"]
+        if api.sso.sso_to_https(repo["remote"]) == change_remote:
+            if relpath == ".":
+                project_dir = checkout.root_dir
+            else:
+                project_dir = checkout.root_dir.join(relpath)
+            break
+
+    if not project_dir:
+        return []
 
     with api.context(cwd=project_dir):
         commit_msg = api.git.get_commit_message(step_name="get commit msg")
