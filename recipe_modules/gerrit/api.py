@@ -254,7 +254,7 @@ class GerritApi(recipe_api.RecipeApi):
             input_json["input"] = {"message": message}
         return self(name=name, subcmd="restore", input_json=input_json, **kwargs)
 
-    def change_query(self, name, query_string, **kwargs):
+    def change_query(self, name, query_string, query_params=None, **kwargs):
         """Searches for changes.
 
         Returns a list of matched changes (or None if no changes were matched).
@@ -263,14 +263,19 @@ class GerritApi(recipe_api.RecipeApi):
         Args:
           name (str): The name of the step.
           query_string (str): The parameters to use for the search, e.g.
-            'status:open+-staus:wip. See the Gerrit docs for supported parameters:
+            'status:open+-status:wip. See the Gerrit docs for supported parameters:
             https://gerrit-review.googlesource.com/Documentation/user-search.html#_search_operators
+          query_params (list): A list of Gerrit REST query parameters (strings).
+            Documented at
+            https://gerrit-review.googlesource.com/Documentation/rest-api-changes.html#query-options
           **kwargs: Passed through to __call__().
 
         Returns:
           A `StepData` with the search results in its `json.output`.
         """
         input_json = {"params": {"q": query_string}}
+        if query_params:
+            input_json["params"]["o"] = query_params
         return self(name=name, subcmd="change-query", input_json=input_json, **kwargs)
 
     def get_mergeable(self, name, change_id, revision_id="current", **kwargs):

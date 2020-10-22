@@ -225,6 +225,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
             change_query_step = self.m.gerrit.change_query(
                 "check for identical roll",
                 "change:%s" % change_id,
+                query_params=["CURRENT_COMMIT", "CURRENT_REVISION"],
                 host=gerrit_host,
                 # The Gerrit API returns null if no changes are found.
                 test_data=self.m.json.test_api.output(None),
@@ -240,7 +241,8 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 # There's something weird going on if there's more than one identical
                 # change or the change has not been abandoned, so we should just exit.
                 assert len(identical_changes) == 1, "%d != 1" % len(identical_changes)
-                status = identical_changes[0]["status"]
+                change_details = identical_changes[0]
+                status = change_details["status"]
                 assert status == "ABANDONED", "%s != ABANDONED" % status
 
                 restore_step = self.m.gerrit.restore_change(
@@ -264,26 +266,10 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 #
                 # TODO(olivernewman): Remove this logic and just do a single
                 # commit+push once http://b/171317704 is resolved.
-                details = self.m.gerrit.change_details(
-                    "get previous attempt commit message",
-                    change_id=change_id,
-                    query_params=["CURRENT_COMMIT", "CURRENT_REVISION"],
-                    host=gerrit_host,
-                    test_data=self.m.json.test_api.output({
-                        "current_revision": "abc",
-                        "revisions": {
-                            "abc": {
-                                "commit": {
-                                    "message": "[roll] Previous commit message",
-                                }
-                            }
-                        }
-                    })
-                ).json.output
-                current_revision = details["current_revision"]
-                old_commit_message = details["revisions"][current_revision]["commit"][
-                    "message"
-                ]
+                current_revision = change_details["current_revision"]
+                old_commit_message = change_details["revisions"][current_revision][
+                    "commit"
+                ]["message"]
                 self.m.git.commit(
                     message=old_commit_message, author_override=author_override,
                 )

@@ -348,7 +348,19 @@ def GenTests(api):
         + api.step_data(
             "check for identical roll",
             api.json.output(
-                [{"_number": 123, "change_id": "Iabc", "status": "ABANDONED"},]
+                [
+                    {
+                        "_number": 123,
+                        "change_id": "Iabc",
+                        "status": "ABANDONED",
+                        "current_revision": "abc",
+                        "revisions": {
+                            "abc": {
+                                "commit": {"message": "[roll] Previous commit message"}
+                            }
+                        },
+                    }
+                ]
             ),
         )
         + api.auto_roller.success()
