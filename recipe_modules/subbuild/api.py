@@ -116,6 +116,10 @@ class SubbuildApi(recipe_api.RecipeApi):
                 "get-builder",
                 "luci.%s.%s:%s" % (parent.project, parent.bucket, builder_name),
             )
+            # led reduces the priority of tasks by 10 from their values in
+            # buildbucket which we do not want.
+            # TODO(crbug.com/1138533) Add an option to led to handle this.
+            led_data.result.buildbucket.bbagent_args.build.infra.swarming.priority -= 10
             led_data = led_data.then("edit", *edit_args)
             if edit_cr_cl_arg:
                 led_data = led_data.then("edit-cr-cl", edit_cr_cl_arg)
