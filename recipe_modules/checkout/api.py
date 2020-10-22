@@ -375,36 +375,15 @@ class CheckoutApi(recipe_api.RecipeApi):
             # successfully, so any errors are likely merge conflicts.
             with self.m.context(infra_steps=False):
                 if patch_project not in skip_patch_projects:
-                    self.m.jiri.patch(
+                    self._apply_patch(
+                        path,
                         patch_ref,
-                        host="https://%s" % gerrit_change.host,
-                        project=patch_project,
-                        rebase=True,
-                        rebase_revision=rebase_revision,
+                        patch_project,
+                        gerrit_change,
+                        rebase_revision,
+                        is_integration_patch,
+                        timeout_secs,
                     )
-
-                # Handle patches.json, if present.
-                self._apply_patchfile(path, gerrit_change)
-
-                if is_integration_patch:
-                    self.m.jiri.update(
-                        gc=True,
-                        rebase_tracked=True,
-                        local_manifest=True,
-                        run_hooks=False,
-                        fetch_packages=False,
-                        timeout=timeout_secs,
-                    )
-
-                # It's difficult to figure out what commit the tryjob rebased a CL on
-                # top of. So we simply log the last few commits here. (It's not
-                # sufficient to log just the parent commit, because checking out a CL
-                # at the top of a stack of open CLs will also check out and rebase all
-                # the parent CLs on top of master).
-                project_dir = self.m.jiri.project([patch_project]).json.output[0][
-                    "path"
-                ]
-                self.m.git.log(directory=project_dir, depth=10)
 
             if run_hooks:
                 self.m.jiri.run_hooks(local_manifest=True)
@@ -549,9 +528,51 @@ class CheckoutApi(recipe_api.RecipeApi):
                 source_info=source_info,
             )
 
+    def _apply_patch(
+        self,
+        path,
+        patch_ref,
+        patch_project,
+        gerrit_change,
+        rebase_revision,
+        is_integration_patch,
+        timeout_secs,
+    ):
+        self.m.jiri.patch(
+            patch_ref,
+            host="https://%s" % gerrit_change.host,
+            project=patch_project,
+            rebase=True,
+            rebase_revision=rebase_revision,
+        )
+
+        # Handle patches.json, if present.
+        self._apply_patchfile(path, gerrit_change)
+
+        if is_integration_patch:
+            self.m.jiri.update(
+                gc=True,
+                rebase_tracked=True,
+                local_manifest=True,
+                run_hooks=False,
+                fetch_packages=False,
+                timeout=timeout_secs,
+            )
+
+        # It's difficult to figure out what commit the tryjob rebased a CL on
+        # top of. So we simply log the last few commits here. (It's not
+        # sufficient to log just the parent commit, because checking out a CL
+        # at the top of a stack of open CLs will also check out and rebase all
+        # the parent CLs on top of master).
+        project_dir = self.m.jiri.project([patch_project]).json.output[0]["path"]
+        self.m.git.log(directory=project_dir, depth=10)
+
     def _apply_patchfile(self, path, gerrit_change):
         """Parses and applies the PatchFile for the given gerrit change."""
         # Verify patches.json exists.
+        # TODO: This is a fragile assumption that relies on integration.git
+        # being checked out at //integration. Find a better way to derive path
+        # to patches.json.
         patchfile_path = path.join(gerrit_change.project, "patches.json")
         if not self.m.path.exists(patchfile_path):
             return
