@@ -473,6 +473,7 @@ class GitApi(recipe_api.RecipeApi):
         pathspec=None,
         add_all=False,
         intent_to_add=False,
+        only_tracked=False,
         force=False,
         **kwargs
     ):
@@ -483,9 +484,14 @@ class GitApi(recipe_api.RecipeApi):
           pathspec (str): Add pathspec to index.
           add_all (bool): Make index match the working tree.
           intent_to_add (bool): Move any new files into tracked state.
+          only_tracked (bool): Add all tracked files to the index, and
+            no untracked files implies add_all=False.
           force (bool): Allow adding otherwise ignored files.
         """
         args = ["add"]
+        if only_tracked:
+            assert not add_all, "only_tracked and add_all cannot be set together"
+            args.append("--update")
         if add_all:
             args.append("--all")
         if intent_to_add:

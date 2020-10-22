@@ -833,8 +833,7 @@
     "cmd": [
       "git",
       "add",
-      "--all",
-      "--intent-to-add"
+      "--all"
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
     "infra_step": true,
@@ -854,7 +853,8 @@
     "cmd": [
       "git",
       "diff",
-      "--unified=0"
+      "--unified=0",
+      "--cached"
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
     "infra_step": true,

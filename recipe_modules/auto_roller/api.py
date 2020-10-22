@@ -211,11 +211,11 @@ class AutoRollerApi(recipe_api.RecipeApi):
             A GerritChange corresponding to the created CL.
         """
         with self.m.context(cwd=repo_dir, infra_steps=True):
-            # Add any new files in the working tree into a 'tracked' state.
-            # `git diff` does not compare 'untracked' files as there is no base
-            # in the index.
             if commit_untracked:
-                self.m.git.add(add_all=True, intent_to_add=True)
+                add_kwargs = dict(add_all=True)
+            else:
+                add_kwargs = dict(only_tracked=True)
+            self.m.git.add(**add_kwargs)
 
             with self.m.step.nest("calculate Change-Id"):
                 change_id = self._calculate_change_id(dry_run)
@@ -285,9 +285,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
                     "message"
                 ]
                 self.m.git.commit(
-                    message=old_commit_message,
-                    author_override=author_override,
-                    all_tracked=True,
+                    message=old_commit_message, author_override=author_override,
                 )
                 self._push(upstream_ref)
 
@@ -369,6 +367,8 @@ class AutoRollerApi(recipe_api.RecipeApi):
             # depending on whether a recent change touching nearby lines is
             # checked out locally.
             unified=0,
+            # Assumes we've already staged the changes we're going to commit.
+            cached=True,
             step_test_data=lambda: self.m.raw_io.test_api.stream_output(mock_diff),
         )
 

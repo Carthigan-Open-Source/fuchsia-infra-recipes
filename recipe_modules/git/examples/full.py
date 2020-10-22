@@ -107,7 +107,7 @@ def RunSteps(
         api.file.write_text(
             "drop file", root_dir.join("time.txt"), str(api.time.time())
         )
-        api.git.add(pathspec=root_dir.join("time.txt"))
+        api.git.add(pathspec=root_dir.join("time.txt"), only_tracked=True)
 
         # Add with options.
         api.git.add(add_all=True, intent_to_add=True, force=True)

@@ -343,6 +343,15 @@
     ]
   },
   {
+    "cmd": [
+      "git",
+      "add",
+      "--update"
+    ],
+    "infra_step": true,
+    "name": "git add"
+  },
+  {
     "cmd": [],
     "name": "calculate Change-Id"
   },
@@ -350,7 +359,8 @@
     "cmd": [
       "git",
       "diff",
-      "--unified=0"
+      "--unified=0",
+      "--cached"
     ],
     "infra_step": true,
     "name": "calculate Change-Id.git diff",

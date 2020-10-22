@@ -429,6 +429,7 @@
     "cmd": [
       "git",
       "add",
+      "--update",
       "[START_DIR]/fuchsia/time.txt"
     ],
     "cwd": "[START_DIR]/fuchsia",

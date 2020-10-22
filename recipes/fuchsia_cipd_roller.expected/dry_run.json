@@ -388,6 +388,16 @@
     ]
   },
   {
+    "cmd": [
+      "git",
+      "add",
+      "--update"
+    ],
+    "cwd": "[START_DIR]/integration",
+    "infra_step": true,
+    "name": "git add"
+  },
+  {
     "cmd": [],
     "name": "calculate Change-Id"
   },
@@ -395,7 +405,8 @@
     "cmd": [
       "git",
       "diff",
-      "--unified=0"
+      "--unified=0",
+      "--cached"
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
