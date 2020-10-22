@@ -796,18 +796,6 @@
   },
   {
     "cmd": [
-      "git",
-      "rev-parse",
-      "HEAD"
-    ],
-    "cwd": "[START_DIR]/third_party/dart-pkg/pub",
-    "name": "third-party dart packages.git rev-parse",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
       "python",
       "-u",
       "[START_DIR]/scripts/dart/update_3p_packages.py",
@@ -1060,7 +1048,7 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
-    "name": "third-party dart packages.git rev-parse (2)",
+    "name": "third-party dart packages.git rev-parse",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@revision@deadbeef@@@",
@@ -1213,7 +1201,7 @@
       "git",
       "commit",
       "-m",
-      "[roll] Roll flutter packages and projects:\n\nproject dart/sdk rolled from [OLD_REVISION] to dart_version_xyz\n\nproject skia rolled from [OLD_REVISION] to skia_version_xyz\n\npackage flutter/fuchsia rolled from [OLD_VERSION] to git_revision:engine_version_xyz\n\npackage fuchsia/orchestrator rolled from [OLD_VERSION] to git_revision:revision_jkl\n\nTest: CQ\nCQ-Do-Not-Cancel-Tryjobs: true\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nCq-Cl-Tag: roller-builder:flutter-dependents-roller\nCq-Cl-Tag: roller-bid:8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1",
+      "[roll] Roll flutter packages and projects:\n\nproject dart/sdk rolled from [OLD_REVISION] to dart_version_xyz\n\nproject skia rolled from [OLD_REVISION] to skia_version_xyz\n\npackage flutter/fuchsia rolled from [OLD_VERSION] to git_revision:engine_version_xyz\n\npackage fuchsia/orchestrator rolled from [OLD_VERSION] to git_revision:revision_jkl\n\nTest: CQ\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nCq-Cl-Tag: roller-builder:flutter-dependents-roller\nCq-Cl-Tag: roller-bid:8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1",
       "-a"
     ],
     "cwd": "[START_DIR]/integration",

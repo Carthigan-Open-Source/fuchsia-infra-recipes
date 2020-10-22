@@ -159,8 +159,7 @@ COMMIT_MESSAGE = """[roll] Roll {roller} packages and projects:
 
 {packages}
 
-Test: CQ
-CQ-Do-Not-Cancel-Tryjobs: true"""
+Test: CQ"""
 
 
 def RunSteps(
@@ -237,7 +236,7 @@ def RunSteps(
             local_version,
         )
         api.step("validation_summary", cmd=None).presentation.step_text = msg
-        return
+        return api.auto_roller.nothing_to_roll()
     # Start rolling orchestrator
     rolling_packages_projects.append(
         {

@@ -52,7 +52,6 @@ class DartApi(recipe_api.RecipeApi):
             # integration's HEAD.
             self.m.git("git fetch", "fetch", "origin")
             self.m.git("git checkout", "checkout", "origin/master")
-            current_hash = self.m.git.get_hash()
             self.run_update_3p_packages(checkout_root, flutter_revision)
             self.m.auto_roller.attempt_roll(
                 "fuchsia-review.googlesource.com",

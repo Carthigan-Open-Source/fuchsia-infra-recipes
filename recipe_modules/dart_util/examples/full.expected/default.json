@@ -355,15 +355,6 @@
   },
   {
     "cmd": [
-      "git",
-      "rev-parse",
-      "HEAD"
-    ],
-    "cwd": "[START_DIR]/third_party/dart-pkg/pub",
-    "name": "git rev-parse (2)"
-  },
-  {
-    "cmd": [
       "python",
       "-u",
       "[START_DIR]/scripts/dart/update_3p_packages.py",
@@ -626,7 +617,7 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
-    "name": "git rev-parse (3)",
+    "name": "git rev-parse (2)",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@revision@deadbeef@@@",
       "@@@STEP_LOG_END@revision@@@"
@@ -649,15 +640,6 @@
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
     "name": "git checkout (3)"
-  },
-  {
-    "cmd": [
-      "git",
-      "rev-parse",
-      "HEAD"
-    ],
-    "cwd": "[START_DIR]/third_party/dart-pkg/pub",
-    "name": "git rev-parse (4)"
   },
   {
     "cmd": [
@@ -836,7 +818,7 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
-    "name": "git rev-parse (5)",
+    "name": "git rev-parse (3)",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@revision@deadbeef@@@",
       "@@@STEP_LOG_END@revision@@@"
