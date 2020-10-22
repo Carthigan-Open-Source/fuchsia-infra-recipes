@@ -43,6 +43,7 @@ def RunSteps(api, remote, manifest, project):
             path=api.path["start_dir"],
             manifest=manifest,
             remote=remote,
+            patch_project=project,
             project=urlparse(remote).path.lstrip("/"),
             build_input=build_input,
         )
