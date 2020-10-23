@@ -208,7 +208,7 @@ def process_coverage(
     # TODO(ihuh): move this into gsutil module/deduplicate this with other GCS logic
     dst = "builds/%s/coverage" % api.buildbucket_util.id
     try:
-        api.gsutil.rsync(
+        api.gsutil.upload(
             name="upload coverage",
             src=output_dir,
             bucket=gcs_bucket,
@@ -220,7 +220,7 @@ def process_coverage(
                 "parallel_thread_count": 1,
             },
             multithreaded=True,
-            skip_existing=True,
+            no_clobber=True,
         )
     finally:
         coverage_report_step = api.step("coverage report", None)

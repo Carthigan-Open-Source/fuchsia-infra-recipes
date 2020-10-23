@@ -112,6 +112,7 @@ class GSUtilApi(recipe_api.RecipeApi):
         unauthenticated_url=False,
         recursive=False,
         no_clobber=False,
+        gzip_exts=(),
         **kwargs
     ):
         args = ["cp"]
@@ -119,6 +120,8 @@ class GSUtilApi(recipe_api.RecipeApi):
             args.append("-r")
         if no_clobber:
             args.append("-n")
+        if gzip_exts:
+            args.extend(["-j"] + gzip_exts)
         args.extend([src, "gs://%s/%s" % (bucket, dst)])
         step = self(*args, **kwargs)
         if link_name:

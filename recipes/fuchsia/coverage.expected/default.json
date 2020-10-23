@@ -1490,9 +1490,9 @@
       "-o",
       "GSUtil:parallel_thread_count=1",
       "-m",
-      "rsync",
+      "cp",
       "-r",
-      "-u",
+      "-n",
       "-j",
       "html",
       "[CLEANUP]/coverage",
@@ -1501,7 +1501,7 @@
     "infra_step": true,
     "name": "upload coverage",
     "~followup_annotations": [
-      "@@@STEP_LINK@gsutil.rsync@https://console.cloud.google.com/storage/browser/fuchsia-infra/builds/8945511751514863184/coverage@@@"
+      "@@@STEP_LINK@gsutil.upload@https://storage.cloud.google.com/fuchsia-infra/builds/8945511751514863184/coverage@@@"
     ]
   },
   {

@@ -101,6 +101,8 @@
       "GSUtil:software_update_check_period=0",
       "-m",
       "cp",
+      "-j",
+      "html",
       "[CLEANUP]/file",
       "gs://example/path/to/file"
     ],

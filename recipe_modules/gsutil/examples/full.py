@@ -46,6 +46,7 @@ def RunSteps(api):
         unauthenticated_url=True,
         options={"parallel_composite_upload_threshold": "50M",},
         multithreaded=True,
+        gzip_exts=["html"],
     )
 
     api.gsutil("cp", "gs://%s/some/random/path/**" % bucket, "gs://%s/staging" % bucket)
