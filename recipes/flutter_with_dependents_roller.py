@@ -286,10 +286,6 @@ def RunSteps(
                 expected_version = orchestrator_version_dict[
                     package_project["version_tag"]
                 ]
-                # We need to save dart/sdk version to update the dart
-                # plugins version later in this recipe.
-                if package_project["name"] == "dart/sdk":
-                    dart_sdk_revision = expected_version
                 changes = api.jiri.edit_manifest(
                     package_project["import_in"],
                     name=package_project["name"],
@@ -308,18 +304,7 @@ def RunSteps(
             if package_msg:
                 package_msgs.append(package_msg)
 
-    # Roll dart internal plugins
-    sandbox_dir = api.path.mkdtemp("sandbox-flutter-dart")
-    dart_path = sandbox_dir.join("dart")
-    with api.step.nest("dart sdk checkout"):
-        api.dart_util.checkout(path=dart_path, revision=dart_sdk_revision)
-
-    with api.step.nest("dart third-party packages"):
-        checkout_root = api.path["start_dir"].join("integration")
-        api.dart_util.update_pkg_manifest(path=dart_path, checkout_root=checkout_root)
-
     # Update fuchsia's third-party dart packages (including flutter dependencies),
-    # not to be confused with the previous updating of dart's own third-party packages.
     with api.step.nest("third-party dart packages"):
         checkout_root = api.path["start_dir"]
         rolled_hash = api.dart_util.update_3p_packages(
