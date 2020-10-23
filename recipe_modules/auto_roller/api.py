@@ -224,7 +224,10 @@ class AutoRollerApi(recipe_api.RecipeApi):
             # abandoned (probably because it failed in CQ).
             change_query_step = self.m.gerrit.change_query(
                 "check for identical roll",
-                "change:%s" % change_id,
+                # It's possible that there was a previous roll with the same
+                # diff (e.g. in case of a revert + reland), which is fine - we
+                # should ignore it and commit these changes.
+                "-status:merged change:%s" % change_id,
                 query_params=["CURRENT_COMMIT", "CURRENT_REVISION"],
                 host=gerrit_host,
                 # The Gerrit API returns null if no changes are found.
@@ -232,18 +235,32 @@ class AutoRollerApi(recipe_api.RecipeApi):
             )
             identical_changes = change_query_step.json.output
             if identical_changes:
-                for identical_change in identical_changes:
-                    change_number = identical_change["_number"]
-                    change_query_step.presentation.links[
-                        "CL %d" % change_number
-                    ] = "https://%s/%s" % (gerrit_host, change_number)
 
-                # There's something weird going on if there's more than one identical
-                # change or the change has not been abandoned, so we should just exit.
+                def _change_url(details):
+                    return "https://%s/%s" % (gerrit_host, details["_number"])
+
+                for identical_change in identical_changes:
+                    change_query_step.presentation.links[
+                        "CL %d" % identical_change["_number"]
+                    ] = _change_url(identical_change)
+
+                # There's something weird going on if there's more than one
+                # identical change, so we should just exit. Likewise, if
+                # there's an *open* CL with the same diff (maybe because
+                # someone manually restored a previous roll attempt), we should
+                # exit to avoid racing with that CL.
                 assert len(identical_changes) == 1, "%d != 1" % len(identical_changes)
                 change_details = identical_changes[0]
-                status = change_details["status"]
-                assert status == "ABANDONED", "%s != ABANDONED" % status
+                if change_details["status"] != "ABANDONED":
+                    try:
+                        self.m.python.failing_step(
+                            "found an open identical CL",
+                            "aborting to avoid a race condition",
+                        )
+                    finally:
+                        self.m.step.active_result.presentation.links[
+                            GERRIT_LINK_NAME
+                        ] = _change_url(change_details)
 
                 restore_step = self.m.gerrit.restore_change(
                     "restore previous roll attempt",

@@ -368,6 +368,21 @@ def GenTests(api):
         + mock_log_data
     )
 
+    # If we detect a previous identical roll CL that is still open, we should
+    # abort to avoid a race condition.
+    yield (
+        api.status_check.test(
+            "fuchsia_existing_roll_not_abandoned", status="infra_failure"
+        )
+        + api.properties(
+            project="integration", remote="https://fuchsia.googlesource.com/integration"
+        )
+        + api.step_data(
+            "check for identical roll",
+            api.json.output([{"_number": 123, "change_id": "Iabc", "status": "OPEN"}]),
+        )
+    )
+
     yield (
         api.status_check.test("fuchsia_failed_push", status="infra_failure")
         + api.properties(
