@@ -163,6 +163,11 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
                     "label": QEMU_KERNEL_OVERRIDE_LABEL_ZIRCON,
                 },
                 {"name": "paver-script", "path": "pave.sh", "type": "script",},
+                {
+                    "name": "uefi-disk",
+                    "path": "obj/build/images/uefi_disk.img",
+                    "type": "blk",
+                },
             ]
         )
 

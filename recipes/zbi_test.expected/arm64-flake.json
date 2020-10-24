@@ -367,6 +367,11 @@
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"paver-script\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"path\": \"pave.sh\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"type\": \"script\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"uefi-disk\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"obj/build/images/uefi_disk.img\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"type\": \"blk\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
       "@@@STEP_LOG_END@json.output@@@"
