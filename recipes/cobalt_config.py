@@ -27,6 +27,11 @@ PROPERTIES = {
     "manifest": Property(
         kind=str, help="Jiri manifest file to use, relative to `remote`"
     ),
+    "patch_project": Property(
+        kind=str,
+        help="Jiri manifest project name for the repo to patch. If not set defaults to project.",
+        default=None,
+    ),
     "project": Property(
         kind=str,
         help="Jiri manifest project name for the cobalt-registry repo.",
@@ -35,7 +40,7 @@ PROPERTIES = {
 }
 
 
-def RunSteps(api, remote, manifest, project):
+def RunSteps(api, remote, manifest, patch_project, project):
     # Check out the project from the specified manifest.
     with api.context(infra_steps=True):
         build_input = api.buildbucket.build.input
@@ -43,7 +48,7 @@ def RunSteps(api, remote, manifest, project):
             path=api.path["start_dir"],
             manifest=manifest,
             remote=remote,
-            patch_project=project,
+            patch_project=patch_project or project,
             project=urlparse(remote).path.lstrip("/"),
             build_input=build_input,
         )
