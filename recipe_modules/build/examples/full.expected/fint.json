@@ -1986,7 +1986,7 @@
       "gen",
       "[START_DIR]/another/out",
       "--check=system",
-      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  build_info_board=\"x64\" build_info_product=\"core\" build_info_version=\"0.19700101.0.77\" is_debug=true rustc_prefix=\"[CLEANUP]/rust_tmp_2/bin\" target_cpu=\"x64\"",
+      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  if (!defined(zircon_extra_args)) { zircon_extra_args = { } } build_info_board=\"x64\" build_info_product=\"core\" build_info_version=\"0.19700101.0.77\" is_debug=true rustc_prefix=\"[CLEANUP]/rust_tmp_2/bin\" target_cpu=\"x64\"",
       "--export-compile-commands",
       "--ide=json",
       "--fail-on-unused-args"

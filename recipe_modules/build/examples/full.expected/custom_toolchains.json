@@ -163,7 +163,7 @@
       "gen",
       "[START_DIR]/out/not-default",
       "--check=system",
-      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  \nif (!defined(zircon_extra_args)) { zircon_extra_args = {} }\nzircon_extra_args.gcc_tool_dir = \"[CLEANUP]/gcc_tmp_2/bin\"\n build_info_board=\"x64\" build_info_product=\"core\" build_sdk_archives=true clang_prefix=\"[CLEANUP]/clang_tmp_1/bin\" is_debug=true rustc_prefix=\"[CLEANUP]/rust_tmp_3/bin\" sdk_id=\"sdk-id\" target_cpu=\"x64\" test_durations_file=\"prebuilt/infra/test_duration/fuchsia/default.json\" zircon_tracelog=\"[CLEANUP]/zircon_gn_trace.json\"",
+      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  if (!defined(zircon_extra_args)) { zircon_extra_args = { } } build_info_board=\"x64\" build_info_product=\"core\" build_sdk_archives=true clang_prefix=\"[CLEANUP]/clang_tmp_1/bin\" is_debug=true rustc_prefix=\"[CLEANUP]/rust_tmp_3/bin\" sdk_id=\"sdk-id\" target_cpu=\"x64\" test_durations_file=\"prebuilt/infra/test_duration/fuchsia/default.json\" zircon_extra_args.gcc_tool_dir = \"[CLEANUP]/gcc_tmp_2/bin\" zircon_tracelog=\"[CLEANUP]/zircon_gn_trace.json\"",
       "--tracelog=[CLEANUP]/gn_trace.json",
       "--fail-on-unused-args"
     ],
@@ -2069,7 +2069,7 @@
       "gen",
       "[START_DIR]/another/out",
       "--check=system",
-      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  \nif (!defined(zircon_extra_args)) { zircon_extra_args = {} }\nzircon_extra_args.gcc_tool_dir = \"[CLEANUP]/gcc_tmp_2/bin\"\n build_info_board=\"x64\" build_info_product=\"core\" clang_prefix=\"[CLEANUP]/clang_tmp_1/bin\" is_debug=true rustc_prefix=\"[CLEANUP]/rust_tmp_3/bin\" target_cpu=\"x64\"",
+      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  if (!defined(zircon_extra_args)) { zircon_extra_args = { } } build_info_board=\"x64\" build_info_product=\"core\" clang_prefix=\"[CLEANUP]/clang_tmp_1/bin\" is_debug=true rustc_prefix=\"[CLEANUP]/rust_tmp_3/bin\" target_cpu=\"x64\" zircon_extra_args.gcc_tool_dir = \"[CLEANUP]/gcc_tmp_2/bin\"",
       "--export-compile-commands",
       "--ide=json",
       "--fail-on-unused-args"

@@ -1224,10 +1224,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 not use_goma
             ), "goma is not supported for builds using a custom gcc toolchain"
             args.append(
-                """
-if (!defined(zircon_extra_args)) { zircon_extra_args = {} }
-zircon_extra_args.gcc_tool_dir = "%s"
-"""
+                'zircon_extra_args.gcc_tool_dir = "%s"'
                 % self._gcc_toolchain_dir.join("bin")
             )
 
@@ -1318,7 +1315,17 @@ zircon_extra_args.gcc_tool_dir = "%s"
                     import_args.append(arg)
                 else:
                     normal_args.append(arg)
-            return sorted(import_args) + sorted(normal_args)
+            return (
+                sorted(import_args)
+                # Initialize zircon_extra_args before any variable-setting
+                # args, so that it's safe for subsequent args to do things like
+                # `zircon_extra_args.foo = "bar"` without worrying about
+                # initializing zircon_extra_args if it hasn't yet been defined.
+                # But do it after all imports in case one of the imported files
+                # sets `zircon_extra_args`.
+                + ["if (!defined(zircon_extra_args)) { zircon_extra_args = { } }"]
+                + sorted(normal_args)
+            )
 
         gen_options = [
             fuchsia_build_dir,
