@@ -42,19 +42,15 @@ def RunSteps(api, remote, manifest):
             # Target doesn't matter since it's a host-side target
             target="x64",
             build_type="debug",
-            packages=["//tools/doc_checker", "//tools/check-licenses"],
+            packages=["//tools/doc_checker"],
             # Product doesn't matter; bringup.gni is faster that core.gni
             product="products/bringup.gni",
         )
-        check_licenses_path = gn_results.tool("check-licenses")
         doc_checker_path = gn_results.tool("doc-checker")
 
         api.build.ninja(
             gn_results=gn_results,
-            targets=[
-                api.path.relpath(check_licenses_path, fuchsia_build_dir),
-                api.path.relpath(doc_checker_path, fuchsia_build_dir),
-            ],
+            targets=[api.path.relpath(doc_checker_path, fuchsia_build_dir)],
             # Skip building zircon since it is unnecessary
             build_zircon=False,
         )
@@ -89,13 +85,6 @@ def RunSteps(api, remote, manifest):
             api.step(
                 "gn format --dry-run",
                 [gn_results.tool("gn"), "format", "--dry-run"] + files,
-            )
-            api.step(
-                "check-licenses",
-                [
-                    check_licenses_path,
-                    "-output_license_file=false",
-                ],
             )
 
 
