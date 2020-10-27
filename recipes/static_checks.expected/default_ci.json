@@ -2008,10 +2008,7 @@
       "-output_license_file=false"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "gn format.check-licenses",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
+    "name": "check-licenses"
   },
   {
     "name": "$result"

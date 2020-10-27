@@ -81,22 +81,16 @@ def RunSteps(api, remote, manifest):
                     file="*.gn*",
                     test_data="BUILD.gn\nfoo.cc\n",
                 )
-                files = [
-                    f
-                    for f in step_result.stdout.strip("\n").split("\n")
-                    if f.endswith((".gn", ".gni"))
-                ]
-            api.step(
-                "gn format --dry-run",
-                [gn_results.tool("gn"), "format", "--dry-run"] + files,
-            )
-            api.step(
-                "check-licenses",
-                [
-                    check_licenses_path,
-                    "-output_license_file=false",
-                ],
-            )
+                files = step_result.stdout.strip("\n").split("\n")
+            files = [f for f in files if f.endswith((".gn", ".gni"))]
+            if files:
+                api.step(
+                    "gn format --dry-run",
+                    [gn_results.tool("gn"), "format", "--dry-run"] + files,
+                )
+        api.step(
+            "check-licenses", [check_licenses_path, "-output_license_file=false"],
+        )
 
 
 def GenTests(api):

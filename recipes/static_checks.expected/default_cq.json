@@ -2164,8 +2164,7 @@
       "[START_DIR]/fuchsia/prebuilt/third_party/gn/linux_x64/gn",
       "format",
       "--dry-run",
-      "BUILD.gn",
-      "foo.cc"
+      "BUILD.gn"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "gn format.gn format --dry-run",
@@ -2179,10 +2178,7 @@
       "-output_license_file=false"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "gn format.check-licenses",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
+    "name": "check-licenses"
   },
   {
     "name": "$result"
