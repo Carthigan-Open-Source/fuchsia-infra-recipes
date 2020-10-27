@@ -326,9 +326,6 @@ def run_build_steps(
             namespace=upload_namespace,
         )
 
-    if spec.build.enforce_size_limits:
-        build.check_filesystem_sizes()
-
     # Must be set before testing_requests.task_requests() is called.
     api.artifacts.gcs_bucket = spec.artifact_gcs_bucket
     api.artifacts.uuid = upload_namespace

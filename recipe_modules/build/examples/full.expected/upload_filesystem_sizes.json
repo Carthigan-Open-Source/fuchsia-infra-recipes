@@ -4150,45 +4150,6 @@
   },
   {
     "cmd": [],
-    "name": "check filesystem sizes"
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/out/not-default/filesystem_sizes.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "check filesystem sizes.read filesystem sizes",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@filesystem_sizes.json@[{\"limit\": 1, \"name\": \"img-name\", \"value\": 1}, {\"limit\": 0, \"name\": \"other-img-name\", \"value\": 1}]@@@",
-      "@@@STEP_LOG_END@filesystem_sizes.json@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "check filesystem sizes.img-name",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@size, limit = 1, 1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "check filesystem sizes.other-img-name",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@size, limit = 1, 0@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "upload build results"
   },
   {
@@ -4376,6 +4337,25 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@zircon_ninja_trace.html@https://storage.cloud.google.com/###fuchsia-build###/builds/8945511751514863184/zircon_ninja_trace.html@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/out/not-default/filesystem_sizes.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "upload build results.read filesystem sizes",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@filesystem_sizes.json@[{\"limit\": 1, \"name\": \"img-name\", \"value\": 1}, {\"limit\": 0, \"name\": \"other-img-name\", \"value\": 1}]@@@",
+      "@@@STEP_LOG_END@filesystem_sizes.json@@@"
     ]
   },
   {

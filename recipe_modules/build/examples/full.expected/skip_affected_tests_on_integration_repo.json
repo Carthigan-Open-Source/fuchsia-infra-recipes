@@ -4118,10 +4118,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "check filesystem sizes"
-  },
-  {
     "cmd": [
       "[START_DIR]/out/not-default/linux_x64/testsharder",
       "-build-dir",

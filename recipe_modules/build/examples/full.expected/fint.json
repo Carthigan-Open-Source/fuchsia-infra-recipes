@@ -3690,10 +3690,6 @@
   },
   {
     "cmd": [],
-    "name": "check filesystem sizes"
-  },
-  {
-    "cmd": [],
     "name": "upload build results"
   },
   {

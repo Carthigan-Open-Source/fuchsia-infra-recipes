@@ -198,39 +198,6 @@ class _FuchsiaBuildResults(object):
         """The path to a tool of the given name and cpu."""
         return self.gn_results.tool(name, cpu, os)
 
-    def check_filesystem_sizes(self):
-        """Checks that filesystem sizes are less than the maximum allowed.
-
-        Raises:
-          StepFailure if the size exceeds the maximum.
-        """
-        with self._api.step.nest("check filesystem sizes"):
-            error_messages = []
-            for fs_dict in self.filesystem_sizes:
-                fs_name = fs_dict["name"]
-                with self._api.step.nest(fs_name) as size_step:
-                    size = fs_dict["value"]
-                    limit = fs_dict["limit"]
-                    size_step.presentation.step_text = "size, limit = %d, %d" % (
-                        size,
-                        limit,
-                    )
-                    if size > limit > 0:
-                        size_step.presentation.status = self._api.step.FAILURE
-                        error_message = "%s too large; was %d, but must be < %d" % (
-                            fs_name,
-                            size,
-                            limit,
-                        )
-                        if "debug_instructions" in fs_dict:
-                            error_message = "%s. %s" % (
-                                error_message,
-                                fs_dict["debug_instructions"],
-                            )
-                        error_messages.append(error_message)
-            if error_messages:
-                raise self._api.step.StepFailure(". ".join(error_messages))
-
     def calculate_affected_tests(self, bb_input):
         """Returns (path of affected tests, whether all testing can be skipped)."""
         no_work = False

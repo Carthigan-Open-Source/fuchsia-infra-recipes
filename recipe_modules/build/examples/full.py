@@ -214,12 +214,6 @@ def RunSteps(
         pass
     # pylint: enable=pointless-statement
 
-    # This might raise a step failure if the size > limit.
-    try:
-        build.check_filesystem_sizes()
-    except api.step.StepFailure:
-        pass
-
     if gcs_bucket:
         build.upload_results(
             gcs_bucket=gcs_bucket, is_release_version=bool(release_version),
@@ -405,28 +399,6 @@ def GenTests(api):
         },
     )
 
-    filesystem_sizes_too_large = [
-        {
-            "name": "img-name",
-            "value": 101,
-            "limit": 100,
-            "debug_instructions": "debug instructions",
-        }
-    ]
-    yield (
-        api.build.test(
-            "storage_sparse_too_large",
-            properties={"target": "x64"},  # specified to match out dir
-        )
-        + api.path.exists(
-            api.path["start_dir"].join("out", "not-default", "filesystem_sizes.json")
-        )
-        + api.step_data(
-            "check filesystem sizes.read filesystem sizes",
-            api.file.read_json(json_content=filesystem_sizes_too_large),
-        )
-    )
-
     yield api.build.test(
         "product_with_cache_and_universe_packages",
         properties={
@@ -458,7 +430,7 @@ def GenTests(api):
     ) + api.path.exists(
         api.path["start_dir"].join("out", "not-default", "filesystem_sizes.json")
     ) + api.step_data(
-        "check filesystem sizes.read filesystem sizes",
+        "upload build results.read filesystem sizes",
         api.file.read_json(json_content=filesystem_sizes),
     )
 
