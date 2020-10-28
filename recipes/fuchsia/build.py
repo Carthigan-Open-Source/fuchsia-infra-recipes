@@ -496,7 +496,6 @@ def GenTests(api):
         sdk_subbuild=False,
         variants=(),
         device_type="QEMU",
-        enforce_size_limits=False,
         run_tests=True,
         test_in_shards=True,
         gcs_bucket=None,
@@ -544,7 +543,6 @@ def GenTests(api):
                 board="boards/x64.gni",
                 product="products/core.gni",
                 target="x64",
-                enforce_size_limits=enforce_size_limits,
                 upload_results=bool(gcs_bucket),
                 skip_if_unaffected=skip_if_unaffected,
                 use_goma=True,
@@ -710,20 +708,6 @@ def GenTests(api):
         + api.properties(**properties)
         + api.step_data("report multiplier shards", retcode=1)
         + api.post_process(post_process.MustRun, "isolate test orchestration inputs")
-    )
-
-    yield (
-        api.checkout.test(
-            "build_type_release_not_run_tests", tryjob=False, source_info=source_info,
-        )
-        + api.build.test("default", create_shards=False)
-        + spec_data(
-            build_type="release",
-            gcs_bucket="fuchsia-infra",
-            run_tests=False,
-            enforce_size_limits=True,
-        )
-        + api.properties(**properties)
     )
 
     yield (

@@ -121,12 +121,7 @@ message Fuchsia {
     // --variant arguments to GN in `select_variant`
     repeated string variants = 15;
 
-    reserved 16;
-
-    // Whether to enforce build size limits. By convention,
-    // we only care about enforcing size limits for production
-    // images without tests included.
-    bool enforce_size_limits = 17;
+    reserved 16, 17;
 
     // Whether build is an SDK subbuild.
     bool sdk_subbuild = 18;
