@@ -3,7 +3,7 @@
     "cmd": [],
     "name": "build",
     "~followup_annotations": [
-      "@@@STEP_EXCEPTION@@@"
+      "@@@STEP_FAILURE@@@"
     ]
   },
   {
@@ -1577,7 +1577,7 @@
     "name": "build.ninja",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_EXCEPTION@@@"
+      "@@@STEP_FAILURE@@@"
     ]
   },
   {
@@ -2303,7 +2303,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "1 out of 2 aggregated steps failed: ```\n[1/1] CXX a.o\nerror info\n```"
+      "humanReason": "```\n[1/1] CXX a.o\nerror info\n```"
     },
     "name": "$result"
   }

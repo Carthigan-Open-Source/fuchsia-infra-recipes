@@ -1522,7 +1522,8 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
         with self.m.macos_sdk(), self.m.step.nest("ninja"), goma_context():
             jobs = self.m.goma.jobs if use_goma else self.m.platform.cpu_count
             if build_zircon:
-                with self.m.step.defer_results():
+                built_zircon_targets = zircon_targets
+                try:
                     self._run_ninja(
                         "zircon",
                         gn_results.zircon_build_dir,
@@ -1531,8 +1532,7 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
                         self.m.buildbucket.build.id,
                         gcs_bucket,
                     )
-                    built_zircon_targets = zircon_targets
-
+                finally:
                     self._gen_build_perf_data(
                         "zircon",
                         gn_results.zircon_build_dir,
@@ -1543,7 +1543,8 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
                     )
 
             if build_fuchsia:
-                with self.m.step.defer_results():
+                built_fuchsia_targets = targets
+                try:
                     self._run_ninja(
                         "fuchsia",
                         gn_results.fuchsia_build_dir,
@@ -1552,8 +1553,7 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
                         self.m.buildbucket.build.id,
                         gcs_bucket,
                     )
-                    built_fuchsia_targets = targets
-
+                finally:
                     self._gen_build_perf_data(
                         "fuchsia",
                         gn_results.fuchsia_build_dir,
