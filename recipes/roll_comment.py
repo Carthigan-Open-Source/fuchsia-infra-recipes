@@ -5,7 +5,6 @@
 from urlparse import urlparse
 
 from recipe_engine import post_process
-from recipe_engine.recipe_api import Property
 
 from PB.recipes.fuchsia.roll_comment import InputProps
 
@@ -34,9 +33,12 @@ ROLLED_COMMITS_FOOTER = "Rolled-Commits"
 REVIEWED_ON_FOOTER = "Reviewed-on"
 CHANGE_ID_FOOTER = "Change-Id"
 
-# Copybara will add this footer to commits copied from Piper that don't go
-# through Gerrit.
-COPYBARA_PIPER_REV_FOOTER = "PiperOrigin-RevId"
+# Copybara will add one of these footers to commits copied from Piper or
+# another Gerrit host where the copy of the commit didn't go through Gerrit.
+COPYBARA_FOOTERS = (
+    "GitOrigin-RevId",
+    "PiperOrigin-RevId",
+)
 
 
 def RunSteps(api, props):
@@ -90,7 +92,10 @@ def RunSteps(api, props):
                 # cherry-picking and are less reliable than a change number at uniquely
                 # identifying a CL.
                 skip_reason = "no %s" % CHANGE_ID_FOOTER
-            elif api.git.read_commit_footer(commit_msg, COPYBARA_PIPER_REV_FOOTER):
+            elif any(
+                api.git.read_commit_footer(commit_msg, footer)
+                for footer in COPYBARA_FOOTERS
+            ):
                 # Skip any commits made by Copybara that bypassed Gerrit.
                 skip_reason = "copybara bypassed gerrit"
             elif reviewed_on:
@@ -207,7 +212,7 @@ def GenTests(api):
             "B",
             n=1,
             add_change_id=True,
-            extra_footers={COPYBARA_PIPER_REV_FOOTER: 1234},
+            extra_footers={COPYBARA_FOOTERS[0]: 1234},
         )
         + api.post_process(post_process.DoesNotRunRE, r"comment on")
     )
