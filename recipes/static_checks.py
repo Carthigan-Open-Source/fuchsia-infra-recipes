@@ -70,10 +70,10 @@ def RunSteps(api, remote, manifest):
                 api.buildbucket.build.input
                 and api.buildbucket.build.input.gerrit_changes
             ):
-                files = api.git.get_changed_files(
-                    "get changed files",
-                    deleted=False,
+                files = checkout.changed_files(
+                    api.buildbucket.build.input,
                     test_data=["BUILD.gn", "foo.cc"],
+                    deleted=False,
                 )
             else:
                 step_result = api.git.ls_files(

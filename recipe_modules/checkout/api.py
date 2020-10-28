@@ -91,10 +91,18 @@ class _CheckoutResults(object):
                 ).stdout.strip()
             )
 
-    def changed_files(self, buildbucket_input):
+    def changed_files(
+        self, buildbucket_input, test_data=("foo.cc", "bar.cc"), **kwargs
+    ):
         """Returns a list of absolute paths that were changed.
 
         Checks the git repo specified in buildbucket_input.gerrit_changes[0].
+
+        Args:
+            buildbucket_input (build_pb2.Input): The buildbucket input from
+                which to retrieve CL info.
+            test_data (seq of str): Mock list of changed files.
+            **kwargs (dict): Passed through to `api.git.get_changed_files()`.
 
         Returns:
             None if buildbucket_input.gerrit_changes is empty.
@@ -109,7 +117,7 @@ class _CheckoutResults(object):
             with self._api.step.nest("get changed files"):
                 project = change.project
                 with self._api.context(cwd=self._root_dir):
-                    test_data = [
+                    project_test_data = [
                         {
                             "name": project,
                             "path": self._api.path.abspath(self._root_dir)
@@ -118,11 +126,11 @@ class _CheckoutResults(object):
                         }
                     ]
                     repo_path = self._api.jiri.project(
-                        projects=[project], test_data=test_data
+                        projects=[project], test_data=project_test_data
                     ).json.output[0]["path"]
                 with self._api.context(cwd=self._api.path.abs_to_path(repo_path)):
                     changed_files = self._api.git.get_changed_files(
-                        test_data=["foo.cc", "bar.cc"],
+                        test_data=test_data, **kwargs
                     )
                 changed_files = [
                     self._api.path.join(repo_path, changed) for changed in changed_files
