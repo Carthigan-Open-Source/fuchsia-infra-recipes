@@ -121,7 +121,6 @@ class _FuchsiaBuildResults(object):
     gn_results = attr.ib()
     images = attr.ib(factory=dict)
     archives = attr.ib(factory=dict)
-    _size_check_failed = attr.ib(init=False, default=False)
     authorized_key = attr.ib(init=False)
     llvm_symbolizer = attr.ib(init=False)
     minfs = attr.ib(init=False)
@@ -160,26 +159,6 @@ class _FuchsiaBuildResults(object):
         return []
 
     @cached_property
-    def _binary_sizes(self):
-        """The binary sizes data produced by the build."""
-        check_sizes_result = self._api.step(
-            "size_checker",
-            [
-                self.tool("size_checker"),
-                "--build-dir",
-                self.fuchsia_build_dir,
-                "--sizes-json-out",
-                self._api.json.output(),
-            ],
-            step_test_data=lambda: self._api.json.test_api.output({
-                "image_name": {"budget": 1, "size": 1}
-            }),
-            ok_ret="any",
-        )
-        self._size_check_failed = bool(check_sizes_result.exc_result.retcode)
-        return check_sizes_result.json.output
-
-    @cached_property
     def generated_sources(self):
         """The paths to the generated source files relative to the checkout root."""
         generated_sources = []
@@ -205,19 +184,6 @@ class _FuchsiaBuildResults(object):
     def tool(self, name, cpu="x64", os=None):
         """The path to a tool of the given name and cpu."""
         return self.gn_results.tool(name, cpu, os)
-
-    def check_binary_sizes(self):
-        """Checks that binary sizes are less than the maximum allowed.
-
-        Raises:
-          StepFailure if the size exceeds the maximum.
-        """
-        # This property is read by the binary-size Gerrit plugin.
-        with self._api.step.nest("check binary sizes") as presentation:
-            if self._binary_sizes:
-                presentation.properties["binary_sizes"] = self._binary_sizes
-            if self._size_check_failed:
-                raise self._api.step.StepFailure("binary size checks failed")
 
     def calculate_affected_tests(self, bb_input):
         """Returns (path of affected tests, whether all testing can be skipped)."""
@@ -1641,7 +1607,6 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
         # Upload build metrics.
         self._upload_tracing_data(build_results, gcs_bucket, namespace)
         self._upload_filesystem_sizes(build_results)
-        self._upload_binary_sizes(build_results)
         self._upload_blobstats_output(build_results, gcs_bucket, namespace)
 
     def _try_sign_archive(self, archive_path):
@@ -1753,43 +1718,6 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
                 "filesystem_sizes",
                 size_path,
             )
-
-    def _upload_binary_sizes(self, build_results):
-        """Uploads size checks to BigQuery.
-
-        The upload also includes metadata about this build so that the
-        data can be used to create a self-contained BigQuery table.
-        """
-        if not build_results._binary_sizes: # pragma: no cover
-            return
-        metadata = {
-            "builder_name": self.m.buildbucket.builder_name,
-            # This field is set to a string in the BQ table schema because it's just
-            # an opaque ID. The conversion from int to string that happens on the
-            # BigQuery side is not what we want, so convert here.
-            "build_id": str(self.m.buildbucket.build.id),
-            "build_create_time_seconds": self.m.buildbucket.build.create_time.seconds,
-            "gitiles_commit_host": self.m.buildbucket.gitiles_commit.host,
-            "gitiles_commit_id": self.m.buildbucket.gitiles_commit.id,
-            "gitiles_commit_project": self.m.buildbucket.gitiles_commit.project,
-        }
-        size_data = []
-        for name, data in build_results._binary_sizes.items():
-            row = metadata.copy()
-            row["component_name"] = name
-            row["budget"] = data["budget"]
-            row["size"] = data["size"]
-            size_data.append(row)
-
-        bq_formatted_str = "\n".join(self.m.json.dumps(d) for d in size_data)
-
-        self.m.bqupload.insert(
-            step_name="Upload size_checker output",
-            project=BIGQUERY_PROJECT,
-            dataset=BIGQUERY_ARTIFACTS_DATASET,
-            table="binary_sizes",
-            data_file=self.m.raw_io.input(bq_formatted_str),
-        )
 
     def _upload_blobstats_output(self, build_results, gcs_bucket, build_id):
         """Runs the blobstats command and uploads the output files to GCS."""
