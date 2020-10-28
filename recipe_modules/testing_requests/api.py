@@ -258,6 +258,8 @@ class _TaskRequester(object):
         cmd.extend(
             [
                 "./testrunner",
+                "-level",
+                "debug",
                 "-out-dir",
                 self._api.testing_requests.TEST_RESULTS_DIR_NAME,
                 "-snapshot-output",
