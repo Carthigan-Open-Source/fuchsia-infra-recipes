@@ -4115,30 +4115,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "check binary sizes",
-    "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@binary_sizes@{\"component\": 1}@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/size_checker",
-      "--build-dir",
-      "[START_DIR]/out/not-default",
-      "--sizes-json-out",
-      "/path/to/tmp/json"
-    ],
-    "name": "check binary sizes.size_checker",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"component\": 1@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
     "cmd": [
       "[START_DIR]/out/not-default/linux_x64/testsharder",
       "-build-dir",

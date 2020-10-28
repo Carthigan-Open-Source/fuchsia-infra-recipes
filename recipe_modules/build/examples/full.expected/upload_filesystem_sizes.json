@@ -4147,31 +4147,6 @@
   },
   {
     "cmd": [],
-    "name": "check binary sizes",
-    "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@binary_sizes@{\"component\": 1}@@@",
-      "@@@STEP_FAILURE@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/size_checker",
-      "--build-dir",
-      "[START_DIR]/out/not-default",
-      "--sizes-json-out",
-      "/path/to/tmp/json"
-    ],
-    "name": "check binary sizes.size_checker",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"component\": 1@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "upload build results"
   },
   {
@@ -4373,13 +4348,59 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/bqupload/bqupload",
-      "fuchsia-infra.artifacts.binary_sizes",
-      "{\"build_create_time_seconds\": 1527292217, \"build_id\": \"8945511751514863184\", \"builder_name\": \"builder\", \"component\": \"component\", \"gitiles_commit_host\": \"fuchsia.googlesource.com\", \"gitiles_commit_id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \"gitiles_commit_project\": \"fuchsia\", \"size\": 1}"
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/out/not-default/filesystem_sizes.json",
+      "/path/to/tmp/"
     ],
-    "name": "upload build results.upload size_checker output",
+    "infra_step": true,
+    "name": "upload build results.read filesystem sizes",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@filesystem_sizes.json@[{\"limit\": 1, \"name\": \"img-name\", \"value\": 1}, {\"limit\": 0, \"name\": \"other-img-name\", \"value\": 1}]@@@",
+      "@@@STEP_LOG_END@filesystem_sizes.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "upload build results.upload filesystem sizes",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "{\"build_create_time_seconds\": 1527292217, \"build_id\": \"8945511751514863184\", \"builder_name\": \"builder\", \"gitiles_commit_host\": \"fuchsia.googlesource.com\", \"gitiles_commit_id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \"gitiles_commit_project\": \"fuchsia\", \"image_name\": \"img-name\", \"image_size\": 1}\n{\"build_create_time_seconds\": 1527292217, \"build_id\": \"8945511751514863184\", \"builder_name\": \"builder\", \"gitiles_commit_host\": \"fuchsia.googlesource.com\", \"gitiles_commit_id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \"gitiles_commit_project\": \"fuchsia\", \"image_name\": \"other-img-name\", \"image_size\": 1}",
+      "[CLEANUP]/filesystem_sizes_bq.json"
+    ],
+    "infra_step": true,
+    "name": "upload build results.upload filesystem sizes.write BQ formatted file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@filesystem_sizes_bq.json@{\"build_create_time_seconds\": 1527292217, \"build_id\": \"8945511751514863184\", \"builder_name\": \"builder\", \"gitiles_commit_host\": \"fuchsia.googlesource.com\", \"gitiles_commit_id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \"gitiles_commit_project\": \"fuchsia\", \"image_name\": \"img-name\", \"image_size\": 1}@@@",
+      "@@@STEP_LOG_LINE@filesystem_sizes_bq.json@{\"build_create_time_seconds\": 1527292217, \"build_id\": \"8945511751514863184\", \"builder_name\": \"builder\", \"gitiles_commit_host\": \"fuchsia.googlesource.com\", \"gitiles_commit_id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \"gitiles_commit_project\": \"fuchsia\", \"image_name\": \"other-img-name\", \"image_size\": 1}@@@",
+      "@@@STEP_LOG_END@filesystem_sizes_bq.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/bqupload/bqupload",
+      "fuchsia-infra.fuchsia_build.filesystem_sizes",
+      "[CLEANUP]/filesystem_sizes_bq.json"
+    ],
+    "name": "upload build results.upload filesystem sizes.bqupload",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
