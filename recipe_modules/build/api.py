@@ -46,12 +46,6 @@ ARCHIVES = [
     "packages",  # Package metadata, blobs, and tools.
 ]
 
-# Canonical name for fvm.blk.
-STORAGE_FULL = "storage-full"
-STORAGE_FULL_KEY = "blk/" + STORAGE_FULL
-# Canonical name for fvm.sparse.blk.
-STORAGE_SPARSE = "storage-sparse"
-
 # File in build out dir in which the sizes of filesystems are recorded.
 FILESYSTEM_SIZES_FILENAME = "filesystem_sizes.json"
 
@@ -68,9 +62,6 @@ ZIRCON_JSON = "zircon.json"
 BIGQUERY_PROJECT = "fuchsia-infra"
 BIGQUERY_ARTIFACTS_DATASET = "artifacts"
 
-# Name of the build results manifest to isolate.
-BUILD_RESULTS_JSON = "build_results.json"
-
 # The private and authorized SSH keys pulled down in the checkout, relative to
 # the fuchsia root.
 CHECKOUT_AUTHORIZED_KEY = ".ssh/authorized_keys"
@@ -83,11 +74,7 @@ RELEASE_PUBKEY_PATH = "/etc/release_keys/release_key_pub.pem"
 # The name of the public key file uploaded in release builds.
 RELEASE_PUBKEY_FILENAME = "publickey.pem"
 
-# The directory in the root of the fuchsia checkout holding test duration files
-# to be consumed by testsharder.
-DURATION_FILES_DIR = "integration/infra/test_durations"
-
-QEMU_IMAGES = ("qemu-kernel", "zircon-a", STORAGE_FULL)
+QEMU_IMAGES = ("qemu-kernel", "zircon-a")
 
 # Name of Ninja Build metadata files.
 COMPDB_FILENAME = "compile_commands.json"
