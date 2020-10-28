@@ -968,7 +968,7 @@
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@git_revision@\"75b05681239cb309a23fcb4f8864f177e5aa62da\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
-      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/llvm-libs/fuchsia\"@@@"
+      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/llvm/fuchsia\"@@@"
     ]
   },
   {
@@ -976,21 +976,21 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/llvm-libs.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/llvm-libs/fuchsia\", \"root\": \"[START_DIR]/staging/root\"}",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/llvm.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/llvm/fuchsia\", \"root\": \"[START_DIR]/staging/root\"}",
       "-out",
-      "[CLEANUP]/llvm-libs.cipd",
+      "[CLEANUP]/llvm.cipd",
       "-hash-algo",
       "sha256",
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd.build fuchsia/third_party/llvm-libs/fuchsia",
+    "name": "cipd.build fuchsia/third_party/llvm/fuchsia",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/llvm-libs/fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/llvm/fuchsia\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -1000,13 +1000,13 @@
     "cmd": [
       "cipd",
       "search",
-      "fuchsia/third_party/llvm-libs/fuchsia",
+      "fuchsia/third_party/llvm/fuchsia",
       "-tag",
       "git_revision:75b05681239cb309a23fcb4f8864f177e5aa62da",
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd.cipd search fuchsia/third_party/llvm-libs/fuchsia git_revision:75b05681239cb309a23fcb4f8864f177e5aa62da",
+    "name": "cipd.cipd search fuchsia/third_party/llvm/fuchsia git_revision:75b05681239cb309a23fcb4f8864f177e5aa62da",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1019,7 +1019,7 @@
     "cmd": [
       "cipd",
       "pkg-register",
-      "[CLEANUP]/llvm-libs.cipd",
+      "[CLEANUP]/llvm.cipd",
       "-ref",
       "latest",
       "-tag",
@@ -1031,17 +1031,17 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd.register fuchsia/third_party/llvm-libs/fuchsia",
+    "name": "cipd.register fuchsia/third_party/llvm/fuchsia",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/llvm-libs/fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/llvm/fuchsia\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@fuchsia/third_party/llvm-libs/fuchsia@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/llvm-libs/fuchsia/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@fuchsia/third_party/llvm/fuchsia@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/llvm/fuchsia/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
