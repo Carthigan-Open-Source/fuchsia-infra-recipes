@@ -4164,6 +4164,33 @@
   },
   {
     "cmd": [],
+    "name": "check binary sizes",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@binary_sizes@{\"image_name\": {\"budget\": 1, \"size\": 1}}@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/not-default/linux_x64/size_checker",
+      "--build-dir",
+      "[START_DIR]/out/not-default",
+      "--sizes-json-out",
+      "/path/to/tmp/json"
+    ],
+    "name": "check binary sizes.size_checker",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"image_name\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"budget\": 1, @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"size\": 1@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "upload build results"
   },
   {
@@ -4361,6 +4388,17 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@zircon_ninja_trace.html@https://storage.cloud.google.com/###fuchsia-build###/builds/8945511751514863184/zircon_ninja_trace.html@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/bqupload/bqupload",
+      "fuchsia-infra.artifacts.binary_sizes",
+      "{\"budget\": 1, \"build_create_time_seconds\": 1527292217, \"build_id\": \"8945511751514863184\", \"builder_name\": \"builder\", \"component_name\": \"image_name\", \"gitiles_commit_host\": \"fuchsia.googlesource.com\", \"gitiles_commit_id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \"gitiles_commit_project\": \"fuchsia\", \"size\": 1}"
+    ],
+    "name": "upload build results.Upload size_checker output",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {

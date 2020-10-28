@@ -214,6 +214,11 @@ def RunSteps(
         pass
     # pylint: enable=pointless-statement
 
+    try:
+        build.check_binary_sizes()
+    except api.step.StepFailure:
+        pass
+
     if gcs_bucket:
         build.upload_results(
             gcs_bucket=gcs_bucket, is_release_version=bool(release_version),
@@ -397,6 +402,20 @@ def GenTests(api):
             "use_goma": False,
             "packages": ["//src/examples:package"],
         },
+    )
+
+    yield (
+        api.build.test(
+            "storage_sparse_too_large",
+            properties={"target": "x64"},  # specified to match out dir
+        )
+        + api.path.exists(
+            api.path["start_dir"].join("out", "not-default", "filesystem_sizes.json")
+        )
+        + api.step_data(
+            "check binary sizes.size_checker",
+            retcode=1,
+        )
     )
 
     yield api.build.test(
