@@ -2739,6 +2739,11 @@
       "[START_DIR]/fuchsia/out/not-default/linux_x64/ninjatrace",
       "-ninjalog",
       "[START_DIR]/fuchsia/out/not-default/.ninja_log",
+      "-compdb",
+      "[START_DIR]/fuchsia/out/not-default/compile_commands.json",
+      "-graph",
+      "[START_DIR]/fuchsia/out/not-default/graph.dot",
+      "-critical-path",
       "-trace-json",
       "[CLEANUP]/ninja_trace.json"
     ],
@@ -2766,6 +2771,11 @@
       "[START_DIR]/fuchsia/out/not-default/linux_x64/ninjatrace",
       "-ninjalog",
       "[START_DIR]/fuchsia/out/default.zircon/.ninja_log",
+      "-compdb",
+      "[START_DIR]/fuchsia/out/default.zircon/compile_commands.json",
+      "-graph",
+      "[START_DIR]/fuchsia/out/default.zircon/graph.dot",
+      "-critical-path",
       "-trace-json",
       "[CLEANUP]/zircon_ninja_trace.json"
     ],
