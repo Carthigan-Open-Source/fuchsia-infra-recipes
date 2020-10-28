@@ -260,7 +260,7 @@ def RunSteps(api, repository, revision, platform, version):
     isolated.archive("isolate")
 
     api.upload.cipd_package(
-        "fuchsia/lib/llvm/%s" % platform,
+        "fuchsia/third_party/llvm-libs/%s" % platform,
         pkg_dir,
         [api.upload.DirectoryPath(pkg_dir)],
         {"git_revision": revision},
@@ -284,7 +284,7 @@ def GenTests(api):
             + api.properties(platform=platform)
             + api.step_data("git rev-parse", api.raw_io.stream_output(revision))
             + api.step_data(
-                "cipd.cipd search fuchsia/lib/llvm/%s " % platform
+                "cipd.cipd search fuchsia/third_party/llvm-libs/%s " % platform
                 + "git_revision:"
                 + revision,
                 api.json.output({"result": []}),
