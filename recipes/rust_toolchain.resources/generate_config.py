@@ -48,7 +48,7 @@ optimize = true
 codegen-units-std = 1
 channel = "nightly"
 lld = true
-llvm-libunwind = true
+llvm-libunwind = "in-tree"
 
 # Enable full debuginfo for libstd.
 #
