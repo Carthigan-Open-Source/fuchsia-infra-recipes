@@ -50,6 +50,9 @@ def RunSteps(api, manifest, remote, cipd_packages):
             build=api.buildbucket.build,
             manifest=manifest,
             remote=remote,
+            # Tricium should always be triggered on CLs that affect projects in
+            # the checkout, so we shouldn't skip patching any CLs.
+            skip_patch_projects=(),
         )
 
     project_name = api.buildbucket.build.input.gerrit_changes[0].project

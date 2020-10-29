@@ -477,29 +477,31 @@ class CheckoutApi(recipe_api.RecipeApi):
         attributes=(),
         is_release_version=False,
         timeout_secs=30 * 60,
+        skip_patch_projects=SKIP_PATCH_PROJECTS,
     ):
         """Uses Jiri to check out a Fuchsia project.
 
         The root of the checkout is returned via _CheckoutResults.root_dir.
 
         Args:
-          path (Path): The Fuchsia checkout root.
-          build (buildbucket.build_pb2.Build): A buildbucket build.
-          manifest (str): A path to the manifest in the remote (e.g. manifest/minimal)
-          remote (str): A URL to the remote repository which Jiri will be pointed at
-          project (str): The name of the project
-          rebase_revision (str): The base revision to patch on top of, if the
-              build input is a Gerrit Change. TODO(kjharland): This is hacky, find a
-              better way to carry this information through to `from_patchset`.
-          attributes (seq(str)): A list of jiri manifest attributes; projects or
-            packages with matching attributes - otherwise regarded as optional -
-            will be downloaded.
-          is_release_version (bool): Whether the checkout is a release version.
-          timeout_secs (int): How long to wait for the checkout to complete
-              before failing
+            path (Path): The Fuchsia checkout root.
+            build (buildbucket.build_pb2.Build): A buildbucket build.
+            manifest (str): A path to the manifest in the remote (e.g. manifest/minimal)
+            remote (str): A URL to the remote repository which Jiri will be pointed at
+            rebase_revision (str): The base revision to patch on top of, if the
+                build input is a Gerrit Change. TODO(kjharland): This is hacky, find a
+                better way to carry this information through to `from_patchset`.
+            attributes (seq(str)): A list of jiri manifest attributes; projects or
+                packages with matching attributes - otherwise regarded as optional -
+                will be downloaded.
+            is_release_version (bool): Whether the checkout is a release version.
+            timeout_secs (int): How long to wait for the checkout to complete
+                before failing
+            skip_patch_projects (seq(str)): Do not attempt to patch these
+                projects.
 
         Returns:
-          A _CheckoutResults containing details of the checkout.
+            A _CheckoutResults containing details of the checkout.
         """
         try:
             source_info = self.with_options(
@@ -512,6 +514,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                 attributes=attributes,
                 build_input=build.input,
                 timeout_secs=timeout_secs,
+                skip_patch_projects=skip_patch_projects,
             )
         except self.m.jiri.RebaseError:
             # A failure to rebase is closer to user error than an infra failure.
