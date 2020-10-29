@@ -101,8 +101,8 @@
       "gen",
       "[START_DIR]/out/not-default",
       "--check=system",
-      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  if (!defined(zircon_extra_args)) { zircon_extra_args = { } } build_info_board=\"x64\" build_info_product=\"core\" build_sdk_archives=true goma_dir=\"[START_DIR]/prebuilt/third_party/goma/mac-x64\" is_debug=true sdk_id=\"sdk-id\" target_cpu=\"x64\" test_durations_file=\"prebuilt/infra/test_duration/fuchsia/default.json\" use_goma=true zircon_tracelog=\"[CLEANUP]/zircon_gn_trace.json\"",
-      "--tracelog=[CLEANUP]/gn_trace.json",
+      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  if (!defined(zircon_extra_args)) { zircon_extra_args = { } } build_info_board=\"x64\" build_info_product=\"core\" build_sdk_archives=true goma_dir=\"[START_DIR]/prebuilt/third_party/goma/mac-x64\" is_debug=true sdk_id=\"sdk-id\" target_cpu=\"x64\" test_durations_file=\"prebuilt/infra/test_duration/fuchsia/default.json\" use_goma=true zircon_tracelog=\"[START_DIR]/out/not-default/zircon_gn_trace.json\"",
+      "--tracelog=[START_DIR]/out/not-default/gn_trace.json",
       "--fail-on-unused-args"
     ],
     "name": "build.gn gen",
@@ -4389,7 +4389,7 @@
       "[START_DIR]/third_party/catapult/tracing/bin/trace2html",
       "--output",
       "[CLEANUP]/gn_trace.html",
-      "[CLEANUP]/gn_trace.json"
+      "[START_DIR]/out/not-default/gn_trace.json"
     ],
     "name": "upload build results.gn trace2html",
     "~followup_annotations": [
@@ -4403,7 +4403,7 @@
       "[START_DIR]/third_party/catapult/tracing/bin/trace2html",
       "--output",
       "[CLEANUP]/zircon_gn_trace.html",
-      "[CLEANUP]/zircon_gn_trace.json"
+      "[START_DIR]/out/not-default/zircon_gn_trace.json"
     ],
     "name": "upload build results.gn trace2html (2)",
     "~followup_annotations": [

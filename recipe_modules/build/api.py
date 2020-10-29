@@ -79,6 +79,10 @@ GRAPH_FILENAME = "graph.dot"
 NINJA_LOG_FILENAME = ".ninja_log"
 BUILDSTATS_FILENAME = "buildstats.json"
 
+# GN tracelogs, located in the root of the fuchsia build output directory.
+ZIRCON_GN_TRACE = "zircon_gn_trace.json"
+FUCHSIA_GN_TRACE = "gn_trace.json"
+
 
 class NoSuchTool(Exception):
     def __init__(self, name, cpu, os):
@@ -597,8 +601,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     def test_orchestration_inputs_from_build_results(self, *args, **kwargs):
         return _TestOrchestrationInputs.from_build_results(self.m, *args, **kwargs)
 
-    @classmethod
-    def test_orchestration_inputs_property_name(_, without_cl):
+    @staticmethod
+    def test_orchestration_inputs_property_name(without_cl):
         if without_cl:
             return _TestOrchestrationInputs.HASH_PROPERTY_WITHOUT_CL
         else:
@@ -1265,8 +1269,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
         if record_tracelogs:
             args.append(
-                'zircon_tracelog="%s"'
-                % str(self.m.path["cleanup"].join("zircon_gn_trace.json"))
+                'zircon_tracelog="%s"' % str(fuchsia_build_dir.join(ZIRCON_GN_TRACE))
             )
 
         if use_goma:
@@ -1313,7 +1316,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
         if record_tracelogs:
             gen_options.append(
-                "--tracelog=%s" % str(self.m.path["cleanup"].join("gn_trace.json"))
+                "--tracelog=%s" % str(fuchsia_build_dir.join(FUCHSIA_GN_TRACE))
             )
 
         if fail_on_unused_args:
@@ -1802,56 +1805,39 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
 
     def _upload_tracing_data(self, build_results, gcs_bucket, build_id):
         """Uploads GN and ninja tracing results for this build to GCS."""
-        # Only upload if the bucket is specified.
-        gn_data = self._extract_gn_tracing_data(
-            build_results.checkout.root_dir, "gn_trace"
-        )
-        zircon_gn_data = self._extract_gn_tracing_data(
-            build_results.checkout.root_dir, "zircon_gn_trace"
-        )
-        ninjatrace_tool = build_results.tool("ninjatrace")
-        ninja_data = self._extract_ninja_tracing_data(
-            ninjatrace_tool,
-            build_results.fuchsia_build_dir,
-            build_results.checkout.root_dir,
-            "ninja_trace",
-        )
-        zircon_ninja_data = self._extract_ninja_tracing_data(
-            ninjatrace_tool,
-            build_results.zircon_build_dir,
-            build_results.checkout.root_dir,
-            "zircon_ninja_trace",
-        )
+        paths_to_upload = [
+            self._extract_gn_tracing_data(build_results, FUCHSIA_GN_TRACE),
+            self._extract_gn_tracing_data(build_results, ZIRCON_GN_TRACE),
+            self._extract_ninja_tracing_data(
+                build_results, build_results.fuchsia_build_dir, "ninja_trace"
+            ),
+            self._extract_ninja_tracing_data(
+                build_results, build_results.zircon_build_dir, "zircon_ninja_trace"
+            ),
+        ]
 
-        for data in [gn_data, zircon_gn_data, ninja_data, zircon_ninja_data]:
+        for path in paths_to_upload:
             self.m.upload.file_to_gcs(
-                source=data,
+                source=path,
                 bucket=gcs_bucket,
-                subpath=self.m.path.basename(data),
+                subpath=self.m.path.basename(path),
                 namespace=build_id,
             )
 
-    def _extract_ninja_tracing_data(
-        self, ninjatrace_tool, build_dir, checkout_root, filename
-    ):
+    def _extract_ninja_tracing_data(self, build_results, build_dir, trace_name):
         """Extracts the tracing data from the .ninja_log.
 
         Args:
-          cipd_dir (Path): The CIPD directory.
-          build_dir (Path): The build directory.
-          checkout_root (Path): The checkout directory.
-          filename (str): The name of the output file (no extension).
-
-        Returns:
-          A Path to the file containing the gn tracing data in Chromium's
-          about:tracing html format.
+            build_results (_FuchsiaBuildResults): The results of the build.
+            build_dir (Path): The build output directory.
+            trace_name (str): The name of both the input and output files (no
+                extension).
         """
-        trace = self.m.path["cleanup"].join("%s.json" % filename)
-        html = self.m.path["cleanup"].join("%s.html" % filename)
+        trace = self.m.path["cleanup"].join("%s.json" % trace_name)
         self.m.step(
             "ninja tracing",
             [
-                ninjatrace_tool,
+                build_results.tool("ninjatrace"),
                 "-ninjalog",
                 build_dir.join(NINJA_LOG_FILENAME),
                 "-compdb",
@@ -1864,41 +1850,43 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
             ],
             stdout=self.m.raw_io.output(leak_to=trace),
         )
-        return self._trace2html("ninja trace2html", trace, html, checkout_root)
+        return self._trace2html(
+            "ninja trace2html", trace, build_results.checkout.root_dir
+        )
 
-    def _extract_gn_tracing_data(self, checkout_root, filename):
+    def _extract_gn_tracing_data(self, build_results, trace_path):
         """Extracts the tracing data from this GN run.
 
         Args:
-          checkout_root (Path): The checkout directory.
-          filename (str): The name of the output file (no extension).
-
-        Returns:
-          A Path to the file containing the gn tracing data in Chromium's
-          about:tracing html format.
+            build_results (_FuchsiaBuildResults): The results of the build.
+            trace_path (str): The path to the JSON output trace file.
         """
         return self._trace2html(
             "gn trace2html",
-            self.m.path["cleanup"].join("%s.json" % filename),
-            self.m.path["cleanup"].join("%s.html" % filename),
-            checkout_root,
+            build_results.fuchsia_build_dir.join(trace_path),
+            build_results.checkout.root_dir,
         )
 
-    def _trace2html(self, name, trace, html, checkout_root):
-        """Converts an about:tracing file to HTML using the trace2html tool."""
+    def _trace2html(self, name, trace_path, checkout_root):
+        """Converts an about:tracing file to HTML using the trace2html tool.
 
-        # Catapult is imported in manifest/garnet, so we abort if it wasn't included
-        # in this checkout.
-        # if self.m.path['third_party'].join('catapult') not in self.m.path:
-        #     return
+        Returns:
+            A Path to the file containing the gn tracing data in Chromium's
+            about:tracing html format.
+        """
+        # Write the file to a file in a temporary directory, instead of a
+        # top-level temporary file so that it can always have the same name and
+        # can be uploaded to a GCS file with that same name.
+        trace_name, _ = self.m.path.splitext(self.m.path.basename(trace_path))
+        output_path = self.m.path["cleanup"].join("%s.html" % trace_name)
         self.m.python(
             name=name,
             script=checkout_root.join(
                 "third_party", "catapult", "tracing", "bin", "trace2html"
             ),
-            args=["--output", html, trace],
+            args=["--output", output_path, trace_path],
         )
-        return html
+        return output_path
 
     def _download_toolchain(self, name, toolchain_info, cipd_package):
         """Downloads a prebuilt toolchain from isolate or CIPD.

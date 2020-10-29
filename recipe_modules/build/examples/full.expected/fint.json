@@ -3756,7 +3756,7 @@
       "[START_DIR]/third_party/catapult/tracing/bin/trace2html",
       "--output",
       "[CLEANUP]/gn_trace.html",
-      "[CLEANUP]/gn_trace.json"
+      "[START_DIR]/out/not-default/gn_trace.json"
     ],
     "name": "upload build results.gn trace2html",
     "~followup_annotations": [
@@ -3770,7 +3770,7 @@
       "[START_DIR]/third_party/catapult/tracing/bin/trace2html",
       "--output",
       "[CLEANUP]/zircon_gn_trace.html",
-      "[CLEANUP]/zircon_gn_trace.json"
+      "[START_DIR]/out/not-default/zircon_gn_trace.json"
     ],
     "name": "upload build results.gn trace2html (2)",
     "~followup_annotations": [
