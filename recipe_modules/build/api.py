@@ -46,9 +46,6 @@ ARCHIVES = [
     "packages",  # Package metadata, blobs, and tools.
 ]
 
-# File in build out dir in which the sizes of filesystems are recorded.
-FILESYSTEM_SIZES_FILENAME = "filesystem_sizes.json"
-
 # Manifests produced by the build.
 ARCHIVES_JSON = "archives.json"
 IMAGES_JSON = "images.json"
@@ -121,6 +118,7 @@ class _FuchsiaBuildResults(object):
     gn_results = attr.ib()
     images = attr.ib(factory=dict)
     archives = attr.ib(factory=dict)
+    _size_check_failed = attr.ib(init=False, default=False)
     authorized_key = attr.ib(init=False)
     llvm_symbolizer = attr.ib(init=False)
     minfs = attr.ib(init=False)
@@ -148,15 +146,22 @@ class _FuchsiaBuildResults(object):
         return self.fuchsia_build_dir.join("secret_specs")
 
     @cached_property
-    def filesystem_sizes(self):
-        """The filesystem_sizes data produced by the build."""
-        filesystem_sizes_file = self.fuchsia_build_dir.join(FILESYSTEM_SIZES_FILENAME)
-        # Not all supported build configurations actually produce the file.
-        if self._api.path.exists(filesystem_sizes_file):
-            return self._api.file.read_json(
-                "read filesystem sizes", filesystem_sizes_file
-            )
-        return []
+    def _binary_sizes(self):
+        """The binary sizes data produced by the build."""
+        check_sizes_result = self._api.step(
+            "size_checker",
+            [
+                self.tool("size_checker"),
+                "--build-dir",
+                self.fuchsia_build_dir,
+                "--sizes-json-out",
+                self._api.json.output(),
+            ],
+            step_test_data=lambda: self._api.json.test_api.output({"component": 1}),
+            ok_ret="any",
+        )
+        self._size_check_failed = bool(check_sizes_result.exc_result.retcode)
+        return check_sizes_result.json.output
 
     @cached_property
     def generated_sources(self):
@@ -184,6 +189,19 @@ class _FuchsiaBuildResults(object):
     def tool(self, name, cpu="x64", os=None):
         """The path to a tool of the given name and cpu."""
         return self.gn_results.tool(name, cpu, os)
+
+    def check_binary_sizes(self):
+        """Checks that binary sizes are less than the maximum allowed.
+
+        Raises:
+          StepFailure if the size exceeds the maximum.
+        """
+        # This property is read by the binary-size Gerrit plugin.
+        with self._api.step.nest("check binary sizes") as presentation:
+            if self._binary_sizes:
+                presentation.properties["binary_sizes"] = self._binary_sizes
+            if self._size_check_failed:
+                raise self._api.step.StepFailure("binary size checks failed")
 
     def calculate_affected_tests(self, bb_input):
         """Returns (path of affected tests, whether all testing can be skipped)."""
@@ -1606,7 +1624,7 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
 
         # Upload build metrics.
         self._upload_tracing_data(build_results, gcs_bucket, namespace)
-        self._upload_filesystem_sizes(build_results)
+        self._upload_binary_sizes(build_results)
         self._upload_blobstats_output(build_results, gcs_bucket, namespace)
 
     def _try_sign_archive(self, archive_path):
@@ -1678,16 +1696,14 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
             data_file=self.m.json.input(builds_entry),
         )
 
-    def _upload_filesystem_sizes(self, build_results):
-        """Uploads filesystem sizes to BigQuery.
+    def _upload_binary_sizes(self, build_results):
+        """Uploads size checks to BigQuery.
 
         The upload also includes metadata about this build so that the
-        data can be used to create a self-contained BigQuery table. See
-        fxbug.dev/11072 and fxbug.dev/11456 for context.
+        data can be used to create a self-contained BigQuery table.
         """
-        if not build_results.filesystem_sizes:
+        if not build_results._binary_sizes: # pragma: no cover
             return
-
         metadata = {
             "builder_name": self.m.buildbucket.builder_name,
             # This field is set to a string in the BQ table schema because it's just
@@ -1700,24 +1716,21 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
             "gitiles_commit_project": self.m.buildbucket.gitiles_commit.project,
         }
         size_data = []
-        for fs_dict in build_results.filesystem_sizes:
-            datum = metadata.copy()
-            datum["image_name"] = fs_dict["name"]
-            datum["image_size"] = fs_dict["value"]
-            size_data.append(datum)
-        size_path = self.m.path["cleanup"].join("filesystem_sizes_bq.json")
+        for component, size in build_results._binary_sizes.items():
+            row = metadata.copy()
+            row["component"] = component
+            row["size"] = size
+            size_data.append(row)
+
         bq_formatted_str = "\n".join(self.m.json.dumps(d) for d in size_data)
-        with self.m.step.nest("upload filesystem sizes"):
-            self.m.file.write_raw(
-                "write BQ formatted file", size_path, bq_formatted_str
-            )
-            self.m.bqupload.insert(
-                "bqupload",
-                "fuchsia-infra",
-                "fuchsia_build",
-                "filesystem_sizes",
-                size_path,
-            )
+
+        self.m.bqupload.insert(
+            step_name="upload size_checker output",
+            project=BIGQUERY_PROJECT,
+            dataset=BIGQUERY_ARTIFACTS_DATASET,
+            table="binary_sizes",
+            data_file=self.m.raw_io.input(bq_formatted_str),
+        )
 
     def _upload_blobstats_output(self, build_results, gcs_bucket, build_id):
         """Runs the blobstats command and uploads the output files to GCS."""
