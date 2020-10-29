@@ -16,7 +16,6 @@ DEPS = [
 ]
 
 PROPERTIES = {
-    "project": Property(kind=str, help="Jiri remote manifest project", default=None),
     "manifest": Property(kind=str, help="Jiri manifest to use"),
     "remote": Property(kind=str, help="Remote manifest repository"),
 }
@@ -24,11 +23,11 @@ PROPERTIES = {
 
 def RunSteps(api, manifest, remote):
     with api.context(infra_steps=True):
-        api.checkout.with_options(
+        api.checkout.fuchsia_with_options(
             path=api.path["start_dir"],
             manifest=manifest,
             remote=remote,
-            build_input=api.buildbucket.build.input,
+            build=api.buildbucket.build,
         )
 
     # Start the cobalt build process.
