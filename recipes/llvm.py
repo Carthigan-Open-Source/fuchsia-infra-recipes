@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 """Recipe for building LLVM."""
 
+from contextlib import contextmanager
 from recipe_engine.recipe_api import Property
 
 import re
@@ -54,7 +55,21 @@ PROPERTIES = {
 
 
 def RunSteps(api, repository, revision, platform, version):
-    api.goma.ensure()
+    use_goma = (
+        not api.platform.arch == "arm" and api.platform.bits == 64
+    ) and not api.platform.is_win
+    if use_goma:
+        api.goma.ensure()
+        ninja_jobs = api.goma.jobs
+        goma_context = lambda: api.goma.build_with_goma()
+    else:
+        ninja_jobs = api.platform.cpu_count
+
+        @contextmanager
+        def null_context():
+            yield
+
+        goma_context = null_context
 
     gitiles_commit = api.buildbucket.build_input.gitiles_commit
     if gitiles_commit.host and gitiles_commit.project and gitiles_commit.id:
@@ -93,7 +108,7 @@ def RunSteps(api, repository, revision, platform, version):
         revision = api.git.checkout(repository, llvm_dir, ref=revision)
 
     # build llvm
-    with api.goma.build_with_goma(), api.macos_sdk():
+    with api.macos_sdk(), goma_context():
         targets = PLATFORM_TO_TRIPLE[platform]
         for triple in targets:
             build_dir = staging_dir.join("llvm_%s_build_dir" % triple.replace("-", "_"))
@@ -174,6 +189,16 @@ def RunSteps(api, repository, revision, platform, version):
                 system = platform.split("-")[0].replace("mac", "darwin").capitalize()
                 extra_options.append("-DCMAKE_SYSTEM_NAME=%s" % system)
 
+            if use_goma:
+                gomacc = api.goma.goma_dir.join("gomacc")
+                extra_options.extend(
+                    [
+                        "-DCMAKE_C_COMPILER_LAUNCHER=%s" % gomacc,
+                        "-DCMAKE_CXX_COMPILER_LAUNCHER=%s" % gomacc,
+                        "-DCMAKE_ASM_COMPILER_LAUNCHER=%s" % gomacc,
+                    ]
+                )
+
             with api.context(cwd=build_dir):
                 api.step(
                     "configure %s llvm" % triple,
@@ -183,12 +208,6 @@ def RunSteps(api, repository, revision, platform, version):
                         "-DCMAKE_MAKE_PROGRAM=%s" % cipd_dir.join("ninja"),
                         "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
                         "-DCMAKE_INSTALL_PREFIX=",
-                        "-DCMAKE_C_COMPILER_LAUNCHER=%s"
-                        % api.goma.goma_dir.join("gomacc"),
-                        "-DCMAKE_CXX_COMPILER_LAUNCHER=%s"
-                        % api.goma.goma_dir.join("gomacc"),
-                        "-DCMAKE_ASM_COMPILER_LAUNCHER=%s"
-                        % api.goma.goma_dir.join("gomacc"),
                         "-DCMAKE_C_COMPILER=%s" % cipd_dir.join("bin", "clang"),
                         "-DCMAKE_C_COMPILER_TARGET=%s" % triple,
                         "-DCMAKE_CXX_COMPILER=%s" % cipd_dir.join("bin", "clang++"),
@@ -210,7 +229,7 @@ def RunSteps(api, repository, revision, platform, version):
                 )
                 api.step(
                     "build %s llvm" % triple,
-                    [cipd_dir.join("ninja"), "distribution", "-j%s" % api.goma.jobs],
+                    [cipd_dir.join("ninja"), "distribution", "-j%s" % ninja_jobs],
                 )
 
                 with api.context(env={"DESTDIR": install_dir}):
@@ -285,6 +304,21 @@ def GenTests(api):
             + api.step_data("git rev-parse", api.raw_io.stream_output(revision))
             + api.step_data(
                 "cipd.cipd search fuchsia/third_party/llvm/%s " % platform
+                + "git_revision:"
+                + revision,
+                api.json.output({"result": []}),
+            )
+        )
+    yield (
+            api.test("linux_arm64")
+            + api.buildbucket.ci_build(git_repo=LLVM_PROJECT_GIT, revision=revision)
+            + api.platform.name("linux")
+            + api.platform.arch("arm")
+            + api.platform.bits(64)
+            + api.properties(platform="linux-arm64")
+            + api.step_data("git rev-parse", api.raw_io.stream_output(revision))
+            + api.step_data(
+                "cipd.cipd search fuchsia/third_party/llvm/%s " % "linux-arm64"
                 + "git_revision:"
                 + revision,
                 api.json.output({"result": []}),
