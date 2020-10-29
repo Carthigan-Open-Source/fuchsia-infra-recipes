@@ -412,10 +412,7 @@ def GenTests(api):
         + api.path.exists(
             api.path["start_dir"].join("out", "not-default", "filesystem_sizes.json")
         )
-        + api.step_data(
-            "check binary sizes.size_checker",
-            retcode=1,
-        )
+        + api.step_data("check binary sizes.size_checker", retcode=1)
     )
 
     yield api.build.test(

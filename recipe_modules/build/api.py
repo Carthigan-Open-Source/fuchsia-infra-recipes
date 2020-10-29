@@ -1702,7 +1702,7 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
         The upload also includes metadata about this build so that the
         data can be used to create a self-contained BigQuery table.
         """
-        if not build_results._binary_sizes: # pragma: no cover
+        if not build_results._binary_sizes:  # pragma: no cover
             return
         metadata = {
             "builder_name": self.m.buildbucket.builder_name,
