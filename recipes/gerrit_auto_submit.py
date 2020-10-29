@@ -22,6 +22,11 @@ DEPS = [
 ]
 
 PROPERTIES = {
+    "auto_submit_label": Property(
+        kind=str,
+        help="Label to trigger auto-submission",
+        default="Fuchsia-Auto-Submit",
+    ),
     "gerrit_host": Property(
         kind=str,
         help="Gerrit host to run against.",
@@ -50,8 +55,11 @@ def _get_change_url(host, change):
     return "https://%s/c/%s/+/%s" % (host, change["project"], change["_number"])
 
 
-def get_eligible_changes(api, host):
-    raw_query = "is:submittable -is:wip -(label:Commit-Queue+1 OR label:Commit-Queue+2) label:Fuchsia-Auto-Submit+1"
+def get_eligible_changes(api, host, auto_submit_label):
+    raw_query = (
+        "is:submittable -is:wip -(label:Commit-Queue+1 OR label:Commit-Queue+2) "
+        "label:{}+1"
+    ).format(auto_submit_label)
     changes = api.gerrit.change_query(
         name="get changes for %s" % host,
         query_string=raw_query,
@@ -98,9 +106,9 @@ def set_commit_queue(api, host, change):
         presentation.links["change"] = _get_change_url(host, change)
 
 
-def RunSteps(api, gerrit_host, dry_run):
+def RunSteps(api, gerrit_host, dry_run, auto_submit_label):
     with api.step.nest("get eligible") as presentation:
-        changes = get_eligible_changes(api, gerrit_host)
+        changes = get_eligible_changes(api, gerrit_host, auto_submit_label)
         if not changes:
             presentation.step_text = "\nno eligible changes."
             return
