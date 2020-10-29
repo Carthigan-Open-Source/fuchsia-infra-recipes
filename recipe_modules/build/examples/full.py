@@ -31,7 +31,7 @@ DEPS = [
 ]
 
 PROPERTIES = {
-    # Properties controlling a Fuchsia build.
+    # Properties controlling a Fuchsia build_results.
     "target": Property(kind=Enum(*TARGETS), help="Target to build"),
     "build_type": Property(
         kind=Enum(*BUILD_TYPES), help="The build type", default="debug"
@@ -159,7 +159,7 @@ def RunSteps(
         static_spec_path="infra/specs/static-spec.textproto",
         stats_gcs_bucket=gcs_bucket,
     )
-    build = api.build.from_spec(
+    build_results = api.build.from_spec(
         build_spec,
         checkout,
         pave=pave,
@@ -167,7 +167,7 @@ def RunSteps(
         gcs_bucket=gcs_bucket,
         buildstats_upload_namespace="namespace",
     )
-    if not build:
+    if not build_results:
         assert skip_if_unaffected and not api.recipe_testing.enabled
         return
 
@@ -193,7 +193,7 @@ def RunSteps(
     gn_results.filtered_compdb(["third_party"])
     gn_results.zbi_tests  # pylint: disable=pointless-statement
 
-    build.calculate_affected_tests(api.buildbucket.build.input)
+    build_results.calculate_affected_tests(api.buildbucket.build.input)
 
     api.build.ninja(
         gn_results=gn_results,
@@ -204,23 +204,23 @@ def RunSteps(
 
     # These statements are just for test coverage, so don't lint them.
     # pylint: disable=pointless-statement
-    build.variants
-    build.build_type
-    build.secret_specs
-    build.generated_sources
+    build_results.variants
+    build_results.build_type
+    build_results.secret_specs
+    build_results.generated_sources
     try:
-        build.tool("does-not-exist")
+        build_results.tool("does-not-exist")
     except api.build.NoSuchTool:
         pass
     # pylint: enable=pointless-statement
 
     try:
-        build.check_binary_sizes()
+        build_results.check_binary_sizes()
     except api.step.StepFailure:
         pass
 
     if gcs_bucket:
-        build.upload_results(
+        build_results.upload(
             gcs_bucket=gcs_bucket, is_release_version=bool(release_version),
         )
 
@@ -228,8 +228,8 @@ def RunSteps(
     # Always create shards regardless test_in_shards in true or not.
     shards = api.testsharder.execute(
         "create test shards",
-        testsharder_path=build.tool("testsharder"),
-        build_dir=build.fuchsia_build_dir,
+        testsharder_path=build_results.tool("testsharder"),
+        build_dir=build_results.fuchsia_build_dir,
         tags=[],
     )
 
@@ -239,7 +239,7 @@ def RunSteps(
         api.artifacts.gcs_bucket = gcs_bucket
         api.artifacts.uuid = "uuid"
         task_requests = api.testing_requests.task_requests(
-            build,
+            build_results,
             api.buildbucket.build,
             0,
             "DUMMY.POOL",
@@ -250,7 +250,7 @@ def RunSteps(
             timeout_secs=0,
         )
         test_orchestration_inputs = api.build.test_orchestration_inputs_from_build_results(
-            build, task_requests, include_generated_sources=True
+            build_results, task_requests, include_generated_sources=True
         )
         test_orchestration_inputs.isolate()
         api.build.download_test_orchestration_inputs("")
@@ -341,7 +341,7 @@ def GenTests(api):
         },
     )
 
-    # Test signing a release build.
+    # Test signing a release build_results.
     yield api.build.test(
         "release_with_signature",
         properties={

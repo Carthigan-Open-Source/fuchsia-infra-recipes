@@ -218,7 +218,7 @@ def run_build_steps(
 
     # If SDK subbuild, set SDK ID to parent ID.
     sdk_id = parent_id if spec.build.sdk_subbuild else None
-    build = api.build.from_spec(
+    build_results = api.build.from_spec(
         spec.build,
         checkout,
         pave=spec.test.pave,
@@ -228,8 +228,8 @@ def run_build_steps(
     )
 
     with api.step.nest("check if build skipped") as presentation:
-        presentation.properties["skipped_because_unaffected"] = not build
-        if not build:
+        presentation.properties["skipped_because_unaffected"] = not build_results
+        if not build_results:
             return
 
     # For simplicity we pass them into testsharder.execute() even if use_affected_tests
@@ -238,7 +238,7 @@ def run_build_steps(
     affected_tests_max_attempts = 0
 
     if spec.build.run_tests and not without_cl:
-        affected_tests_file, no_work = build.calculate_affected_tests(bb_input)
+        affected_tests_file, no_work = build_results.calculate_affected_tests(bb_input)
         with api.step.nest("record affected_tests_no_work") as presentation:
             presentation.properties["affected_tests_no_work"] = no_work
         if no_work and not api.recipe_testing.enabled:
@@ -279,17 +279,17 @@ def run_build_steps(
 
     # TODO(garymm): assert spec.gcs_bucket set if upload_results set.
     if spec.gcs_bucket and spec.build.upload_results:
-        build.upload_results(
+        build_results.upload(
             gcs_bucket=spec.gcs_bucket,
             is_release_version=spec.checkout.is_release_version,
             namespace=upload_namespace,
         )
 
-    build.check_binary_sizes()
+    build_results.check_binary_sizes()
 
     # In SDK subbuild mode, isolate SDK archive and ninja targets.
     if spec.build.sdk_subbuild:
-        sdk_archive_path = build.fuchsia_build_dir.join("sdk", "archive")
+        sdk_archive_path = build_results.fuchsia_build_dir.join("sdk", "archive")
         isolated = api.isolated.isolated(sdk_archive_path)
         sdk_ninja_targets = [
             target
@@ -298,7 +298,7 @@ def run_build_steps(
         ]
         for ninja_target in sdk_ninja_targets:
             isolated.add_file(
-                path=build.fuchsia_build_dir.join(*ninja_target.split("/"))
+                path=build_results.fuchsia_build_dir.join(*ninja_target.split("/"))
             )
         sdk_archive_isolated_hash = isolated.archive(ISOLATE_STEP_NAME)
         api.step.active_result.presentation.properties[
@@ -341,8 +341,8 @@ def run_build_steps(
         if spec.test.test_in_shards:
             shards = api.testsharder.execute(
                 "create test shards",
-                testsharder_path=build.tool("testsharder"),
-                build_dir=build.fuchsia_build_dir,
+                testsharder_path=build_results.tool("testsharder"),
+                build_dir=build_results.fuchsia_build_dir,
                 max_shard_size=spec.test.max_shard_size,
                 target_duration_secs=spec.test.target_shard_duration_secs,
                 max_shards_per_env=spec.test.max_shards_per_env,
@@ -361,7 +361,7 @@ def run_build_steps(
                 report_multipliers(api, shards, gerrit_change, build_url)
 
             task_requests = api.testing_requests.task_requests(
-                build,
+                build_results,
                 buildbucket_build,
                 spec.test.per_test_timeout_secs,
                 spec.test.pool,
@@ -380,7 +380,7 @@ def run_build_steps(
             )
         else:
             task_requests = api.testing_requests.deprecated_task_requests(
-                build,
+                build_results,
                 buildbucket_build,
                 api.testing_requests.deprecated_test_cmds(spec.test),
                 spec.test.device_type,
@@ -394,7 +394,7 @@ def run_build_steps(
             )
 
         orchestration_inputs = api.build.test_orchestration_inputs_from_build_results(
-            build,
+            build_results,
             task_requests,
             include_generated_sources=("profile" in spec.build.variants),
         )
@@ -407,14 +407,14 @@ def run_build_steps(
         # the coverage recipe where we call covargs.
         step_result.presentation.properties[
             api.checkout.ROOT_DIR_PROPERTY
-        ] = api.path.abspath(build.checkout.root_dir)
+        ] = api.path.abspath(checkout.root_dir)
 
     # Must be done after testing_requests.task_requests() is called, because that
     # modifies the filesystem images. TODO(garymm,joshuaseaton): once legacy_qemu
     # code paths are removed, remove this comment as it will become false.
     if spec.artifact_gcs_bucket:
         api.artifacts.upload(
-            "upload artifacts", build, sign_artifacts=spec.build.sign_artifacts
+            "upload artifacts", build_results, sign_artifacts=spec.build.sign_artifacts
         )
 
 

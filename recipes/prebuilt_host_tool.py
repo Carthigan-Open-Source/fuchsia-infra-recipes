@@ -97,7 +97,7 @@ def RunSteps(
         revision = str(build.input.gitiles_commit.id)
         assert revision
 
-    build = api.build.with_options(
+    build_results = api.build.with_options(
         checkout=checkout,
         target=target,
         build_type="release",
@@ -112,7 +112,7 @@ def RunSteps(
         platform = "${platform}"
         for ninja_target in ninja_targets:
             bin_dir, bin_name = get_bin_path_components(
-                api, build.fuchsia_build_dir, ninja_target
+                api, build_results.fuchsia_build_dir, ninja_target
             )
             api.upload.cipd_package(
                 cipd_pkg_name or "%s/%s/%s" % (cipd_pkg_prefix, bin_name, platform),

@@ -19,7 +19,7 @@ def RunSteps(api):
         manifest="minimal",
         remote="https://fuchsia.googlesource.com/manifest",
     )
-    build = api.build.with_options(
+    build_results = api.build.with_options(
         checkout=checkout,
         target="x64",
         build_type="debug",
@@ -30,7 +30,7 @@ def RunSteps(api):
 
     api.artifacts.gcs_bucket = "fuchsia-artifacts"
     api.artifacts.uuid = api.buildbucket_util.id
-    api.artifacts.upload("upload artifacts", build=build, sign_artifacts=True)
+    api.artifacts.upload("upload artifacts", build=build_results, sign_artifacts=True)
     api.artifacts.debug_symbol_url()
     api.artifacts.package_repo_url()
     api.artifacts.package_repo_url(host="127.0.0.1")

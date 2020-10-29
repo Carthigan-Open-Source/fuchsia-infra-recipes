@@ -265,7 +265,7 @@ class _FuchsiaBuildResults(object):
 
         return affected_tests_file, no_work
 
-    def upload_results(self, gcs_bucket, is_release_version=False, namespace=None):
+    def upload(self, gcs_bucket, is_release_version=False, namespace=None):
         """Uploads artifacts from the build to Google Cloud Storage.
 
         Args:
