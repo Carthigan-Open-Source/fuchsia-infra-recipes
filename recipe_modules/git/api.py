@@ -217,7 +217,9 @@ class GitApi(recipe_api.RecipeApi):
 
                     self.m.file.ensure_directory("makedirs", cache_path)
 
-                    with self.m.context(cwd=cache_path):
+                    with self.m.context(cwd=cache_path), self.m.cache.guard(
+                        cache=self._cache_path
+                    ):
                         objects_path = cache_path.join("objects")
                         if self.m.path.exists(objects_path):  # pragma: no cover
                             self.config_remove_section("remote.%s" % remote, **kwargs)

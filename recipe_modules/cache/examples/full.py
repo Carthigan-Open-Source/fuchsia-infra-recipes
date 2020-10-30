@@ -1,0 +1,19 @@
+# Copyright 2020 The Fuchsia Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+DEPS = [
+    "fuchsia/cache",
+    "recipe_engine/path",
+]
+
+
+def RunSteps(api):
+    with api.cache.guard(cache="example"):
+        return
+
+
+def GenTests(api):
+    yield api.test("default") + api.path.exists(
+        api.path["cache"].join("example", ".GUARD_FILE")
+    )

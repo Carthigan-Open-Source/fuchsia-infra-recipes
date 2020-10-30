@@ -219,7 +219,8 @@ class JiriApi(recipe_api.RecipeApi):
         if snapshot is not None:
             cmd.append(snapshot)
 
-        return self(*cmd, **kwargs)
+        with self.m.cache.guard(cache="git"):
+            return self(*cmd, **kwargs)
 
     def run_hooks(self, local_manifest=False, attempts=3):
         cmd = [

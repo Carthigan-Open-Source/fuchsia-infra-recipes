@@ -221,6 +221,9 @@ def GenTests(api):
     yield api.status_check.test("basic_depth_cache") + api.properties(
         depth=10, cache=True
     )
+    yield api.status_check.test("cache_failure", status="failure") + api.properties(
+        cache=True
+    ) + api.step_data("cache.git fetch", retcode=1)
     yield api.status_check.test("snap") + api.properties(
         snap_ref="5n4p", branch="snap_branch",
     )
