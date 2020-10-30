@@ -2559,9 +2559,9 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "-m",
-      "rsync",
+      "cp",
       "-r",
-      "-u",
+      "-n",
       "[CLEANUP]/swarming_tmp_2/0",
       "gs://fuchsia_infra/builds/8945511751514863184/all tests/0"
     ],
@@ -2569,7 +2569,7 @@
     "name": "upload all tests test results.upload all tests/0 to fuchsia_infra",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@all tests/0@https://console.cloud.google.com/storage/browser/fuchsia_infra/builds/8945511751514863184/all%20tests/0@@@"
+      "@@@STEP_LINK@all tests/0@https://storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/all%20tests/0@@@"
     ]
   },
   {

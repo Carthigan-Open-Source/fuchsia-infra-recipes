@@ -1814,9 +1814,9 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "-m",
-      "rsync",
+      "cp",
       "-r",
-      "-u",
+      "-n",
       "[CLEANUP]/swarming_tmp_4/9900100",
       "gs://gcs-bucket/builds/8945511751514863184/QEMU/9900100"
     ],
@@ -1824,7 +1824,7 @@
     "name": "upload test results.upload QEMU test results.upload QEMU/9900100 to gcs-bucket",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@QEMU/9900100@https://console.cloud.google.com/storage/browser/gcs-bucket/builds/8945511751514863184/QEMU/9900100@@@"
+      "@@@STEP_LINK@QEMU/9900100@https://storage.cloud.google.com/gcs-bucket/builds/8945511751514863184/QEMU/9900100@@@"
     ]
   },
   {
@@ -1948,9 +1948,9 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "-m",
-      "rsync",
+      "cp",
       "-r",
-      "-u",
+      "-n",
       "[CLEANUP]/swarming_tmp_4/9900101",
       "gs://gcs-bucket/builds/8945511751514863184/QEMU/9900101"
     ],
@@ -1958,7 +1958,7 @@
     "name": "upload test results.upload QEMU test results (2).upload QEMU/9900101 to gcs-bucket",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@QEMU/9900101@https://console.cloud.google.com/storage/browser/gcs-bucket/builds/8945511751514863184/QEMU/9900101@@@"
+      "@@@STEP_LINK@QEMU/9900101@https://storage.cloud.google.com/gcs-bucket/builds/8945511751514863184/QEMU/9900101@@@"
     ]
   },
   {
@@ -2944,9 +2944,9 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "-m",
-      "rsync",
+      "cp",
       "-r",
-      "-u",
+      "-n",
       "[CLEANUP]/swarming_tmp_11/9900200",
       "gs://gcs-bucket/builds/8945511751514863184/QEMU/9900200"
     ],
@@ -2954,7 +2954,7 @@
     "name": "test without CL.upload test results.upload QEMU test results.upload QEMU/9900200 to gcs-bucket",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LINK@QEMU/9900200@https://console.cloud.google.com/storage/browser/gcs-bucket/builds/8945511751514863184/QEMU/9900200@@@"
+      "@@@STEP_LINK@QEMU/9900200@https://storage.cloud.google.com/gcs-bucket/builds/8945511751514863184/QEMU/9900200@@@"
     ]
   },
   {
@@ -3078,9 +3078,9 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "-m",
-      "rsync",
+      "cp",
       "-r",
-      "-u",
+      "-n",
       "[CLEANUP]/swarming_tmp_11/9900201",
       "gs://gcs-bucket/builds/8945511751514863184/QEMU/9900201"
     ],
@@ -3088,7 +3088,7 @@
     "name": "test without CL.upload test results.upload QEMU test results (2).upload QEMU/9900201 to gcs-bucket",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LINK@QEMU/9900201@https://console.cloud.google.com/storage/browser/gcs-bucket/builds/8945511751514863184/QEMU/9900201@@@"
+      "@@@STEP_LINK@QEMU/9900201@https://storage.cloud.google.com/gcs-bucket/builds/8945511751514863184/QEMU/9900201@@@"
     ]
   },
   {

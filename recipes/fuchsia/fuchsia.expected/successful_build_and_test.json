@@ -1284,9 +1284,9 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "-m",
-      "rsync",
+      "cp",
       "-r",
-      "-u",
+      "-n",
       "[CLEANUP]/swarming_tmp_3/610",
       "gs://gcs-bucket/builds/8945511751514863184/QEMU/610"
     ],
@@ -1294,7 +1294,7 @@
     "name": "upload test results.upload QEMU test results.upload QEMU/610 to gcs-bucket",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@QEMU/610@https://console.cloud.google.com/storage/browser/gcs-bucket/builds/8945511751514863184/QEMU/610@@@"
+      "@@@STEP_LINK@QEMU/610@https://storage.cloud.google.com/gcs-bucket/builds/8945511751514863184/QEMU/610@@@"
     ]
   },
   {

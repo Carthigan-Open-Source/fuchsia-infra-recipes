@@ -2950,9 +2950,9 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "-m",
-      "rsync",
+      "cp",
       "-r",
-      "-u",
+      "-n",
       "[CLEANUP]/swarming_tmp_2/610",
       "gs://fuchsia_infra/builds/8945511751514863184/multiplied:fuchsia-0000/610"
     ],
@@ -2960,7 +2960,7 @@
     "name": "upload multiplied:fuchsia-0000 test results.upload multiplied:fuchsia-0000/610 to fuchsia_infra",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@multiplied:fuchsia-0000/610@https://console.cloud.google.com/storage/browser/fuchsia_infra/builds/8945511751514863184/multiplied%3Afuchsia-0000/610@@@"
+      "@@@STEP_LINK@multiplied:fuchsia-0000/610@https://storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/multiplied%3Afuchsia-0000/610@@@"
     ]
   },
   {

@@ -93,7 +93,7 @@ def RunSteps(api):
         new_cloud_dir,
         recursive=True,
         gzip_exts=["html"],
-        skip_existing=True,
+        no_clobber=True,
     )
 
 

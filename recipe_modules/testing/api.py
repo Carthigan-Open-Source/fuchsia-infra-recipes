@@ -249,6 +249,10 @@ class FuchsiaTestResults(object):
             bucket=gcs_bucket,
             # Namespace to avoid collision across shards and attempts.
             subpath="%s/%s" % (self._shard_name, self.swarming_task_id),
+            # Internal gsutil retries of transient failures can cause rsync to
+            # fail when run by a service account that doesn't have permission
+            # to delete objects.
+            rsync=False,
         )
 
     def run_triage(self, triage_tool, triage_sources):

@@ -68,7 +68,7 @@ class UploadApi(recipe_api.RecipeApi):
             name="upload %s to %s" % (subpath, bucket),
         )
 
-    def directory_to_gcs(self, source, bucket, subpath, namespace=None):
+    def directory_to_gcs(self, source, bucket, subpath, namespace=None, rsync=True):
         """Uploads a directory to GCS under a subpath specific to the given build.
 
         Will upload the directory to:
@@ -87,16 +87,19 @@ class UploadApi(recipe_api.RecipeApi):
         Returns:
           The upload step.
         """
-        return self.m.gsutil.rsync(
+        kwargs = dict(
             bucket=bucket,
             src=source,
             dst=self._absolute_gcs_path(namespace, subpath),
             link_name=subpath,
             recursive=True,
-            skip_existing=True,
             multithreaded=True,
+            no_clobber=True,
             name="upload %s to %s" % (subpath, bucket),
         )
+        if rsync:
+            return self.m.gsutil.rsync(**kwargs)
+        return self.m.gsutil.upload(**kwargs)
 
     def _absolute_gcs_path(self, namespace, relative_path):
         namespace = namespace or self.m.buildbucket_util.id

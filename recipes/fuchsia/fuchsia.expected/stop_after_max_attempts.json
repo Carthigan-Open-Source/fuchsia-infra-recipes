@@ -2006,9 +2006,9 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "-m",
-      "rsync",
+      "cp",
       "-r",
-      "-u",
+      "-n",
       "[CLEANUP]/swarming_tmp_3/500",
       "gs://gcs-bucket/builds/8945511751514863184/Shard1/500"
     ],
@@ -2016,7 +2016,7 @@
     "name": "upload test results.upload Shard1 test results.upload Shard1/500 to gcs-bucket",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@Shard1/500@https://console.cloud.google.com/storage/browser/gcs-bucket/builds/8945511751514863184/Shard1/500@@@"
+      "@@@STEP_LINK@Shard1/500@https://storage.cloud.google.com/gcs-bucket/builds/8945511751514863184/Shard1/500@@@"
     ]
   },
   {
@@ -2060,9 +2060,9 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "-m",
-      "rsync",
+      "cp",
       "-r",
-      "-u",
+      "-n",
       "[CLEANUP]/swarming_tmp_3/501",
       "gs://gcs-bucket/builds/8945511751514863184/Shard1/501"
     ],
@@ -2070,7 +2070,7 @@
     "name": "upload test results.upload Shard1 test results (2).upload Shard1/501 to gcs-bucket",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@Shard1/501@https://console.cloud.google.com/storage/browser/gcs-bucket/builds/8945511751514863184/Shard1/501@@@"
+      "@@@STEP_LINK@Shard1/501@https://storage.cloud.google.com/gcs-bucket/builds/8945511751514863184/Shard1/501@@@"
     ]
   },
   {
@@ -2264,9 +2264,9 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "-m",
-      "rsync",
+      "cp",
       "-r",
-      "-u",
+      "-n",
       "[CLEANUP]/swarming_tmp_3/600",
       "gs://gcs-bucket/builds/8945511751514863184/Shard2/600"
     ],
@@ -2274,7 +2274,7 @@
     "name": "upload test results.upload Shard2 test results.upload Shard2/600 to gcs-bucket",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@Shard2/600@https://console.cloud.google.com/storage/browser/gcs-bucket/builds/8945511751514863184/Shard2/600@@@"
+      "@@@STEP_LINK@Shard2/600@https://storage.cloud.google.com/gcs-bucket/builds/8945511751514863184/Shard2/600@@@"
     ]
   },
   {

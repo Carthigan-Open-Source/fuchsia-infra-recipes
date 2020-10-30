@@ -4,6 +4,7 @@
 """Recipe for uploading build and test outputs."""
 
 DEPS = [
+    "fuchsia/status_check",
     "fuchsia/upload",
     "recipe_engine/buildbucket",
     "recipe_engine/file",
@@ -16,21 +17,20 @@ from recipe_engine.recipe_api import Property
 
 PROPERTIES = {
     "upload_to_catapult": Property(
-        param_name="upload_to_catapult",
-        kind=bool,
-        help="Whether to upload perf data to catapult",
-        default=False,
+        kind=bool, help="Whether to upload perf data to catapult", default=False,
     ),
     "parent_build_id": Property(
-        param_name="parent_build_id",
-        kind=int,
-        help="Buildbucket ID of this build's parent build",
-        default=None,
+        kind=int, help="Buildbucket ID of this build's parent build", default=None,
+    ),
+    "rsync": Property(
+        kind=bool,
+        help="Whether to use rsync rather than cp for uploading directories to GCS",
+        default=True,
     ),
 }
 
 
-def RunSteps(api, upload_to_catapult, parent_build_id):
+def RunSteps(api, upload_to_catapult, parent_build_id, rsync):
     gcs_bucket = "bucket"
     file_path = api.path["cleanup"].join("file-to-upload.txt")
     api.upload.file_to_gcs(
@@ -39,7 +39,11 @@ def RunSteps(api, upload_to_catapult, parent_build_id):
 
     dir_path = api.path["cleanup"].join("dir-to-upload")
     api.upload.directory_to_gcs(
-        source=dir_path, bucket=gcs_bucket, subpath="dest", namespace=parent_build_id,
+        source=dir_path,
+        bucket=gcs_bucket,
+        subpath="dest",
+        namespace=parent_build_id,
+        rsync=rsync,
     )
 
     upload_paths = [
@@ -79,18 +83,21 @@ def RunSteps(api, upload_to_catapult, parent_build_id):
 
 def GenTests(api):
     yield (
-        api.test("basic")
+        api.status_check.test("basic")
         + api.step_data(
             "cipd.cipd search fuchsia/foo/${platform} git_revision:" + "abc1234",
             api.json.output({"result": []}),
         )
         + api.buildbucket.ci_build()
     )
-    yield (api.test("upload_to_catapult") + api.properties(upload_to_catapult=True))
     yield (
-        api.test("led_job")
+        api.status_check.test("upload_to_catapult")
+        + api.properties(upload_to_catapult=True, rsync=False)
+    )
+    yield (
+        api.status_check.test("led_job")
         + api.properties(
-            **{"$recipe_engine/led": {"led_run_id": "led/user_example.com/abc123"},}
+            **{"$recipe_engine/led": {"led_run_id": "led/user_example.com/abc123"}}
         )
     )
-    yield (api.test("child_build") + api.properties(parent_build_id=1234))
+    yield (api.status_check.test("child_build") + api.properties(parent_build_id=1234))
