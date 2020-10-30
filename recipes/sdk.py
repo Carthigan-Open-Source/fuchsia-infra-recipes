@@ -83,6 +83,7 @@ DEPS = [
     "fuchsia/macos_sdk",
     "fuchsia/release",
     "fuchsia/sso",
+    "fuchsia/status_check",
     "fuchsia/subbuild",
     "fuchsia/tar",
     "fuchsia/upload",
@@ -115,9 +116,9 @@ def fetch_sdk_artifacts(api, checkout_root, builds):
         for build_id, build in builds.iteritems():
             build_id = str(build_id)
             with api.step.nest(build_id):
-                isolated_output = build.build_proto.output.properties[
-                    ISOLATED_OUTPUT_KEY
-                ].strip('"')
+                isolated_output = api.subbuild.get_property(
+                    build.build_proto, ISOLATED_OUTPUT_KEY
+                )
                 output_dir = isolated_output_path.join(build_id)
                 api.file.ensure_directory("makedirs", dest=output_dir)
                 api.isolated.download(
@@ -828,7 +829,7 @@ def GenTests(api):
     ]
 
     yield (
-        api.test("local_ci")
+        api.status_check.test("local_ci")
         + topaz_local_ci
         + ci_subbuilds
         + api.fxt.launch(
@@ -844,15 +845,15 @@ def GenTests(api):
             tap_testing=Sdk.TapTesting(tap_projects=["foo"], use_staging_host=False),
         )
     )
-    yield (api.test("local_cq") + topaz_local_cq + cq_subbuilds)
+    yield (api.status_check.test("local_cq") + topaz_local_cq + cq_subbuilds)
     yield (
-        api.test("local_ci_mac")
+        api.status_check.test("local_ci_mac")
         + topaz_local_ci
         + api.platform.name("mac")
         + ci_subbuilds
     )
     yield (
-        api.test("global_ci")
+        api.status_check.test("global_ci")
         + topaz_global_ci
         + ci_subbuilds
         + api.cl_util.create_cl(
@@ -887,7 +888,7 @@ def GenTests(api):
         ),
     ]
     yield (
-        api.test("explicit_tryjobs")
+        api.status_check.test("explicit_tryjobs")
         + topaz_global_ci
         + ci_subbuilds
         + api.cl_util.create_cl(
@@ -921,7 +922,7 @@ def GenTests(api):
         )
     )
     yield (
-        api.test("release_ci")
+        api.status_check.test("release_ci")
         + topaz_release_ci
         + ci_subbuilds
         + ci_image_builds
@@ -934,7 +935,7 @@ def GenTests(api):
         + release_versions
     )
     yield (
-        api.test("release_ci_no_update_ref")
+        api.status_check.test("release_ci_no_update_ref")
         + topaz_release_ci
         + ci_subbuilds
         + ci_image_builds
@@ -946,14 +947,18 @@ def GenTests(api):
         + describe
         + no_release_versions
     )
-    yield (api.test("local_ci_build_failure") + topaz_global_ci + ci_subbuilds_failure)
     yield (
-        api.test("local_ci_infra_failure")
+        api.status_check.test("local_ci_build_failure", status="failure")
+        + topaz_global_ci
+        + ci_subbuilds_failure
+    )
+    yield (
+        api.status_check.test("local_ci_infra_failure", status="infra_failure")
         + topaz_global_ci
         + ci_subbuilds_infra_failure
     )
     yield (
-        api.test("release_ci_image_failure")
+        api.status_check.test("release_ci_image_failure", status="failure")
         + topaz_global_ci
         + ci_subbuilds
         + ci_image_builds_failure
@@ -966,7 +971,7 @@ def GenTests(api):
         + release_versions
     )
     yield (
-        api.test("release_ci_new_upload")
+        api.status_check.test("release_ci_new_upload")
         + topaz_release_ci
         + api.step_data(
             "upload core.cipd.cipd search fuchsia/sdk/core/${platform} "

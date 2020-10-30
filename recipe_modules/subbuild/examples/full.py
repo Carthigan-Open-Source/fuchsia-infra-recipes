@@ -2,13 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-from google.protobuf import json_format
-from google.protobuf import text_format
-
 from recipe_engine.recipe_api import Property
 from recipe_engine.config import List
-from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
-from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipe_modules.recipe_engine.led.properties import (
     InputProperties as LedInputProperties,
 )
@@ -41,6 +36,8 @@ def RunSteps(api, builder_names, extra_properties):
         builds = api.subbuild.collect(
             [build.build_id for build in builds.values()], presentation
         )
+        for build in builds.itervalues():
+            assert api.subbuild.get_property(build.build_proto, "test_orchestration_inputs_hash")
 
 
 def GenTests(api):
@@ -68,6 +65,12 @@ def GenTests(api):
         output_props={"test_orchestration_inputs_hash": "abc",},
         status="SUCCESS",
     )
+    subbuild_missing_property = api.subbuild.try_build_message(
+        build_id=8945511751514863187,
+        builder="builder-subbuild2",
+        output_props={},
+        status="SUCCESS",
+    )
 
     properties = api.properties(
         builder_names=["builder-subbuild1", "builder-subbuild2"],
@@ -78,6 +81,17 @@ def GenTests(api):
         steps=[
             api.subbuild.child_build_steps(
                 builds=[ci_subbuild1, ci_subbuild2],
+                launch_step="launch builds",
+                collect_step="collect builds",
+            ),
+        ],
+    ) + properties
+    yield api.fuchsia.test(
+        "missing_property",
+        status="infra_failure",
+        steps=[
+            api.subbuild.child_build_steps(
+                builds=[subbuild_missing_property],
                 launch_step="launch builds",
                 collect_step="collect builds",
             ),

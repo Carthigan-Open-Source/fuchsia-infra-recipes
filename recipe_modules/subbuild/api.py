@@ -50,7 +50,6 @@ class SubbuildApi(recipe_api.RecipeApi):
           launched_builds (dict): The launched_builds is a map from builder name
           to the corresponding SubbuildResult.
         """
-        launched_builds = {}
         parent_properties = self.m.properties.thaw()
         # These are reserved by kitchen and swarming. See
         # https://chromium.googlesource.com/infra/infra/+/2c2389a00fcdb93d90a628f941814f2abd34428e/go/src/infra/tools/kitchen/cook.go#266
@@ -177,6 +176,19 @@ class SubbuildApi(recipe_api.RecipeApi):
         else:
             builds = self._collect_from_buildbucket(build_ids)
         return builds
+
+    def get_property(self, build_proto, property_name):
+        """Retrieve an output property from a subbuild's Build proto.
+
+        Ensures a clear and unified missing property error message across all
+        builders that use this recipe module.
+        """
+        try:
+            return build_proto.output.properties[property_name]
+        except ValueError:
+            raise self.m.step.InfraFailure(
+                "Subbuild did not set the %r output property" % property_name
+            )
 
     def _collect_from_led(self, task_ids, presentation):
         swarming_results = self.m.swarming.collect(

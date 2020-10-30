@@ -108,10 +108,10 @@ def RunSteps(api, props):
             (
                 orchestration_inputs,
                 orchestration_inputs_hash,
-            ) = collect_test_orchestration_inputs(api, child_props, without_cl=False)
+            ) = collect_test_orchestration_inputs(api, child_build, without_cl=False)
             if props.perfcompare:
                 orchestration_inputs_without_cl, _ = collect_test_orchestration_inputs(
-                    api, child_props, without_cl=True
+                    api, child_build, without_cl=True
                 )
 
             # Copy to output properties so the coverage recipe can access it.
@@ -284,25 +284,23 @@ def run_external_test_steps(api, presentation, spec):
         api.fxt.cleanup(step_name="cleanup", workspace=resp["workspace"])
 
 
-def collect_test_orchestration_inputs(api, build_props, without_cl):
+def collect_test_orchestration_inputs(api, build_proto, without_cl):
     """Downloads isolated orchestration inputs from a build.
 
     Args:
-      build_props (dict): The properties of the build that produced the test
-          orchestration inputs.
-      without_cl (bool): Whether to download the "without CL" build.  If false,
-          this downloads the "with CL" build.
+        build_proto (Build): The Build proto for the build that produced the
+            test orchestration inputs.
+        without_cl (bool): Whether to download the "without CL" build.  If false,
+            this downloads the "with CL" build.
 
     Returns:
-      FuchsiaBuildApi.TestOrchestrationInputs, hash (str)
+        FuchsiaBuildApi.TestOrchestrationInputs, hash (str)
 
     Raises:
-      A StepFailure if the required property is not found.
+        An InfraFailure if the required property is not found.
     """
     prop_name = api.build.test_orchestration_inputs_property_name(without_cl)
-    orchestration_inputs_hash = build_props.get(prop_name)
-    if not orchestration_inputs_hash:
-        raise api.step.StepFailure("no `%s` property found" % prop_name)
+    orchestration_inputs_hash = api.subbuild.get_property(build_proto, prop_name)
     return (
         api.build.download_test_orchestration_inputs(orchestration_inputs_hash),
         orchestration_inputs_hash,
@@ -816,20 +814,6 @@ def GenTests(api):
         steps=[api.subbuild.child_led_steps(builds=[failed_try_child_build]),],
     ) + api.build_input_resolver.set_gerrit_branch() + api.gitiles.refs(
         "refs", ["refs/heads/master", "deadbeef",]
-    ) + spec_data()
-
-    yield api.fuchsia.test(
-        "build_passed_but_hash_is_missing",
-        status="failure",
-        steps=[
-            api.subbuild.child_build_steps(
-                builds=[
-                    api.subbuild.ci_build_message(
-                        builder="builder-subbuild", status="SUCCESS",
-                    )
-                ]
-            )
-        ],
     ) + spec_data()
 
     yield api.fuchsia.test(
