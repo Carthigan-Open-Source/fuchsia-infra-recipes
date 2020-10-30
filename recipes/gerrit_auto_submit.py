@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for triggering CQ+2 on changes which meet submitability criteria and have opted in via Auto-Submit+1."""
 
+from PB.recipe_engine import result
+from PB.go.chromium.org.luci.buildbucket.proto import common
 from recipe_engine.recipe_api import Property
 
 DEPS = [
@@ -106,19 +108,38 @@ def set_commit_queue(api, host, change):
         presentation.links["change"] = _get_change_url(host, change)
 
 
+def raw_result(host, changes, dry_run):
+    if changes:
+        contents = [
+            "Submitted the following CLs{}:".format(" (dry run)" if dry_run else "")
+        ]
+        contents.extend(_get_change_url(host, change) for change in changes)
+    else:
+        contents = ["No CLs to submit."]
+
+    return result.RawResult(
+        summary_markdown="\n".join(contents), status=common.SUCCESS,
+    )
+
+
 def RunSteps(api, gerrit_host, dry_run, auto_submit_label):
     with api.step.nest("get eligible") as presentation:
         changes = get_eligible_changes(api, gerrit_host, auto_submit_label)
         if not changes:
             presentation.step_text = "\nno eligible changes."
-            return
-    with api.step.nest("set cq+2") as presentation:
-        if dry_run:
-            for change in [_get_change_url(gerrit_host, change) for change in changes]:
-                presentation.links[change] = change
-            return
-        for change in changes:
-            set_commit_queue(api, gerrit_host, change)
+
+    if changes:
+        with api.step.nest("set cq+2") as presentation:
+            if dry_run:
+                for change in [
+                    _get_change_url(gerrit_host, change) for change in changes
+                ]:
+                    presentation.links[change] = change
+            else:
+                for change in changes:
+                    set_commit_queue(api, gerrit_host, change)
+
+    return raw_result(gerrit_host, changes, dry_run)
 
 
 def GenTests(api):
