@@ -40,9 +40,9 @@ DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/buildbucket_util",
     "fuchsia/cipd_dependencies",
-    "fuchsia/dart_util",
     "fuchsia/debug_symbols",
     "fuchsia/gerrit",
+    "fuchsia/git",
     "fuchsia/jiri",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -50,6 +50,7 @@ DEPS = [
     "recipe_engine/file",
     "recipe_engine/path",
     "recipe_engine/properties",
+    "recipe_engine/python",
     "recipe_engine/step",
 ]
 
@@ -307,7 +308,8 @@ def RunSteps(
     # Update fuchsia's third-party dart packages (including flutter dependencies),
     with api.step.nest("third-party dart packages"):
         checkout_root = api.path["start_dir"]
-        rolled_hash = api.dart_util.update_3p_packages(
+        rolled_hash = update_3p_packages(
+            api=api,
             checkout_root=checkout_root,
             flutter_revision=orchestrator_version_dict["flutter_version"],
         )
@@ -359,6 +361,46 @@ def RunSteps(
         )
 
     return api.auto_roller.raw_result(change)
+
+
+def update_3p_packages(api, checkout_root, flutter_revision=None, dry_run=False):
+    """Updates fuchsia's third-party dart packages.
+
+    Args:
+        checkout_root (Path): Root path to checkouts.
+        flutter_revision (Optional): A git hash within the flutter repo.
+        dry_run (bool): Whether the roll will be allowed to complete or not.
+
+    Returns:
+        A string with third_party/dart-pkg/pub latest commit hash.
+    """
+    commit_msg = "[roll] Update third-party dart packages\n"
+    packages_root = checkout_root.join("third_party", "dart-pkg", "pub")
+    with api.context(cwd=packages_root):
+        # Make sure third_party/dart-pkg is at origin/master before running the
+        # update script to catch any manual commits that extend past the revision at
+        # integration's HEAD.
+        api.git("git fetch", "fetch", "origin")
+        api.git("git checkout", "checkout", "origin/master")
+        flutter_flags = (
+            ["--flutter-revision", flutter_revision] if flutter_revision else []
+        )
+        api.python(
+            "update dart 3p packages",
+            checkout_root.join("scripts", "dart", "update_3p_packages.py"),
+            args=["--debug"] + flutter_flags,
+        )
+        api.auto_roller.attempt_roll(
+            "fuchsia-review.googlesource.com",
+            gerrit_project="third_party/dart-pkg",
+            repo_dir=packages_root,
+            commit_message=commit_msg,
+            commit_untracked=True,
+            dry_run=dry_run,
+        )
+        current_hash = api.git.get_hash()
+        api.step.active_result.presentation.logs["revision"] = [current_hash]
+    return current_hash
 
 
 def GenTests(api):
