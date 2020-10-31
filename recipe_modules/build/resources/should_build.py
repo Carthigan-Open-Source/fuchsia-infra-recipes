@@ -36,13 +36,16 @@ CPP = "CPP"
 DART = "DART"
 FIDL = "FIDL"
 GN = "GN"
+GO = "GO"
 GOLDEN = "GOLDEN"
 MARKDOWN = "MARKDOWN"
 OWNERS = "OWNERS"
 PORTABLE_NETWORK_GRAPHICS = "PORTABLE_NETWORK_GRAPHICS"
+PROTOCOL_BUFFER = "PROTOCOL_BUFFER"
 PYTHON = "PYTHON"
 RESTRUCTURED_TEXT = "RESTRUCTURED_TEXT"
 RUST = "RUST"
+SERIALIZED_PROTOCOL_BUFFER = "SERIALIZED_PROTOCOL_BUFFER"
 SHELL = "SHELL"
 UNKNOWN_FILETYPE = "UNKNOWN"
 YAML = "YAML"
@@ -61,9 +64,12 @@ EXT_TO_FILETYPE = {
     ".fidl": FIDL,
     ".gn": GN,
     ".gni": GN,
+    ".go": GO,
     ".golden": GOLDEN,
     ".md": MARKDOWN,
+    ".pb": SERIALIZED_PROTOCOL_BUFFER,
     ".png": PORTABLE_NETWORK_GRAPHICS,
+    ".proto": PROTOCOL_BUFFER,
     ".py": PYTHON,
     ".rs": RUST,
     ".rst": RESTRUCTURED_TEXT,
@@ -225,7 +231,7 @@ def main():
 
     # Add new file types here to test the build analysis with them before adding
     # them to the list of supported file types.
-    disabled_file_types = []
+    disabled_file_types = [GO, PROTOCOL_BUFFER, SERIALIZED_PROTOCOL_BUFFER]
     explicitly_disabled = any(
         filetype(f) in disabled_file_types for f in args.changed_files
     )
