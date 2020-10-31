@@ -306,10 +306,11 @@ def RunSteps(
                 package_msgs.append(package_msg)
 
     # Update fuchsia's third-party dart packages (including flutter dependencies),
-    with api.step.nest("third-party dart packages"):
+    with api.step.nest("third-party dart packages") as presentation:
         checkout_root = api.path["start_dir"]
         rolled_hash = update_3p_packages(
             api=api,
+            presentation=presentation,
             checkout_root=checkout_root,
             flutter_revision=orchestrator_version_dict["flutter_version"],
         )
@@ -363,10 +364,13 @@ def RunSteps(
     return api.auto_roller.raw_result(change)
 
 
-def update_3p_packages(api, checkout_root, flutter_revision=None, dry_run=False):
+def update_3p_packages(
+    api, checkout_root, presentation, flutter_revision=None, dry_run=False
+):
     """Updates fuchsia's third-party dart packages.
 
     Args:
+        presentation (StepPresentation): A presentation to attach logs, etc. to.
         checkout_root (Path): Root path to checkouts.
         flutter_revision (Optional): A git hash within the flutter repo.
         dry_run (bool): Whether the roll will be allowed to complete or not.
@@ -390,7 +394,7 @@ def update_3p_packages(api, checkout_root, flutter_revision=None, dry_run=False)
             checkout_root.join("scripts", "dart", "update_3p_packages.py"),
             args=["--debug"] + flutter_flags,
         )
-        api.auto_roller.attempt_roll(
+        change = api.auto_roller.attempt_roll(
             "fuchsia-review.googlesource.com",
             gerrit_project="third_party/dart-pkg",
             repo_dir=packages_root,
@@ -398,8 +402,11 @@ def update_3p_packages(api, checkout_root, flutter_revision=None, dry_run=False)
             commit_untracked=True,
             dry_run=dry_run,
         )
-        current_hash = api.git.get_hash()
-        api.step.active_result.presentation.logs["revision"] = [current_hash]
+        # If we rolled changes, the final hash of the merged CL should
+        # correspond to the remote HEAD. Otherwise, we can assume that local
+        # HEAD is up to date with remote HEAD.
+        current_hash = change.revision if change else api.git.get_hash()
+        presentation.step_text = current_hash
     return current_hash
 
 
@@ -509,7 +516,6 @@ def GenTests(api):
     yield (
         api.test("orchestrator_dep_version_same_as_tree")
         + default_properties
-        + package_match_test_data
         + api.step_data("jiri package", api.jiri.package(jiri_package_test_data))
         + api.step_data(
             "read versions", api.file.read_json(json_content=package_versions)

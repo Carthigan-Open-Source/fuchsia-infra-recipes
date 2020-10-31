@@ -72,6 +72,7 @@ class GerritChange(object):
     dry_run = attr.ib(type=bool)
     cq_result = attr.ib(type=CQResult, default=None)
     _last_seen_status = attr.ib(type=str, default="", init=False)
+    _revision = attr.ib(type=str, default="", init=False)
 
     def __attrs_post_init__(self):
         # pylint: disable=attribute-defined-outside-init
@@ -114,6 +115,14 @@ class GerritChange(object):
         return self._last_seen_status
 
     @property
+    def revision(self):
+        """The commit hash most recently returned by self.get_details().
+
+        May be out of date with the Gerrit backend.
+        """
+        return self._revision
+
+    @property
     def success(self):
         """Whether the roll was successful.
 
@@ -138,9 +147,12 @@ class GerritChange(object):
         Returns:
             A dict corresponding to the Gerrit API response.
         """
-        step = self._api.gerrit.change_details(step_name, self.full_id, host=self.host)
+        step = self._api.gerrit.change_details(
+            step_name, self.full_id, host=self.host, query_params=["CURRENT_REVISION"]
+        )
         details = step.json.output
         self._last_seen_status = details["status"]
+        self._revision = details["current_revision"]
         return details
 
 

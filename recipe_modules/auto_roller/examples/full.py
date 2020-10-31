@@ -76,6 +76,7 @@ def RunSteps(
     )
     if change:  # For code coverage.
         assert change.public_url
+        change.revision  # pylint: disable=pointless-statement
 
     # Update project manifest
     api.auto_roller.update_manifest_project(
