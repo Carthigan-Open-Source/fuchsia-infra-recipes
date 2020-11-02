@@ -141,7 +141,9 @@ class SubbuildApi(recipe_api.RecipeApi):
         swarming_parent_run_id = (
             self.m.swarming.task_id if set_swarming_parent_run_id else None
         )
-        tags = self.m.buildbucket.tags(**{"skip-retry-in-gerrit": "subbuild"})
+        tags = self.m.buildbucket.tags(
+            **{"hide-in-gerrit": "subbuild", "skip-retry-in-gerrit": "subbuild"}
+        )
         for builder_name in builder_names:
             reqs.append(
                 self.m.buildbucket.schedule_request(
