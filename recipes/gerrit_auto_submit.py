@@ -37,21 +37,6 @@ PROPERTIES = {
     "dry_run": Property(kind=bool, help="", default=False),
 }
 
-change_query_test_data = [
-    {
-        "id": "myProject~master~I8473b95934b5732ac55d26311a706c9c2bde9940",
-        "project": "myProject",
-        "branch": "master",
-        "change_id": "I8473b95934b5732ac55d26311a706c9c2bde9940",
-        "subject": 'Revert "Implementing Feature X"',
-        "status": "NEW",
-        "created": "2013-02-01 09:59:32.126000000",
-        "updated": "2013-02-21 11:16:36.775000000",
-        "_number": 3965,
-        "owner": {"name": "John Doe"},
-    }
-]
-
 
 def _get_change_url(host, change):
     return "https://%s/c/%s/+/%s" % (host, change["project"], change["_number"])
@@ -63,16 +48,15 @@ def get_eligible_changes(api, host, auto_submit_label):
         "label:{}+1"
     ).format(auto_submit_label)
     changes = api.gerrit.change_query(
-        name="get changes for %s" % host,
-        query_string=raw_query,
-        host=host,
-        test_data=api.json.test_api.output(change_query_test_data),
+        name="get changes for %s" % host, query_string=raw_query, host=host,
     ).json.output
     # API returns None if there is no search results instead of [].
     if not changes:
         return []
     eligible_changes = []
     for change in changes:
+        if change["unresolved_comment_count"]:
+            continue
         with api.step.nest("get details for %s" % change["_number"]) as presentation:
             presentation.links["change"] = _get_change_url(host, change)
             other_changes_info = api.gerrit.changes_submitted_together(
@@ -143,30 +127,56 @@ def RunSteps(api, gerrit_host, dry_run, auto_submit_label):
 
 
 def GenTests(api):
-    changes_submitted_together = {
-        "changes": [
-            {"id": "myProject~master~I8473b95934b5732ac55d26311a706c9c2bde9941",},
-        ],
-        "non_visible_changes": 1,
-    }
-    no_changes_submitted_together = {"changes": [], "non_visible_changes": 0}
+    def changes_query_test_data(unresolved_comment_count=0):
+        return api.step_data(
+            "get eligible.get changes for fuchsia-review.googlesource.com",
+            api.json.output(
+                [
+                    {
+                        "id": "myProject~master~I8473b95934b5732ac55d26311a706c9c2bde9939",
+                        "project": "myProject",
+                        "branch": "master",
+                        "change_id": "I8473b95934b5732ac55d26311a706c9c2bde9939",
+                        "subject": 'Revert "Implementing Feature X"',
+                        "status": "NEW",
+                        "created": "2013-02-01 09:59:32.126000000",
+                        "updated": "2013-02-21 11:16:36.775000000",
+                        "_number": 3965,
+                        "owner": {"name": "John Doe"},
+                        "unresolved_comment_count": unresolved_comment_count,
+                    }
+                ]
+            ),
+        )
 
-    mergeable_test_data = {
-        "mergeable": True,
-    }
-    unmergeable_test_data = {
-        "mergeable": False,
-    }
+    def changes_submitted_together_test_data(other_change_count=0):
+        return api.step_data(
+            "get eligible.get details for 3965.find dependent changes",
+            api.json.output(
+                {
+                    "changes": [
+                        {
+                            "id": "myProject~master~I8473b95934b5732ac55d26311a706c9c2bde994%d"
+                            % n,
+                        }
+                        for n in range(other_change_count)
+                    ],
+                    "non_visible_changes": other_change_count,
+                }
+            ),
+        )
+
+    def mergeable_test_data(mergeable=True):
+        return api.step_data(
+            "get eligible.get details for 3965.get mergeable",
+            api.json.output({"mergeable": mergeable,}),
+        )
+
     yield (
         api.status_check.test("default")
-        + api.step_data(
-            "get eligible.get details for 3965.find dependent changes",
-            api.json.output(no_changes_submitted_together),
-        )
-        + api.step_data(
-            "get eligible.get details for 3965.get mergeable",
-            api.json.output(mergeable_test_data),
-        )
+        + changes_query_test_data()
+        + changes_submitted_together_test_data()
+        + mergeable_test_data()
     )
     yield (
         api.status_check.test("no_changes")
@@ -177,32 +187,25 @@ def GenTests(api):
     )
     yield (
         api.status_check.test("changes_submitted_together")
-        + api.step_data(
-            "get eligible.get details for 3965.find dependent changes",
-            api.json.output(changes_submitted_together),
-        )
+        + changes_query_test_data()
+        + changes_submitted_together_test_data(other_change_count=1)
     )
     yield (
         api.status_check.test("unmergeable")
-        + api.step_data(
-            "get eligible.get details for 3965.find dependent changes",
-            api.json.output(no_changes_submitted_together),
-        )
-        + api.step_data(
-            "get eligible.get details for 3965.get mergeable",
-            api.json.output(unmergeable_test_data),
-        )
+        + changes_query_test_data()
+        + changes_submitted_together_test_data()
+        + mergeable_test_data(mergeable=False)
     )
 
     yield (
         api.status_check.test("dry_run")
-        + api.step_data(
-            "get eligible.get details for 3965.find dependent changes",
-            api.json.output(no_changes_submitted_together),
-        )
-        + api.step_data(
-            "get eligible.get details for 3965.get mergeable",
-            api.json.output(mergeable_test_data),
-        )
+        + changes_query_test_data()
+        + changes_submitted_together_test_data()
+        + mergeable_test_data()
         + api.properties(dry_run=True)
+    )
+
+    yield (
+        api.status_check.test("unresolved_comments")
+        + changes_query_test_data(unresolved_comment_count=1)
     )
