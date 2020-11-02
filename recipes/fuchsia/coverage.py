@@ -312,11 +312,9 @@ def RunSteps(api, spec_remote, profile_builder_names):
                     )
                     symbolizer_output_files.append(symbolizer_json_output)
 
-                results_dir = api.testing.results_dir_on_host.join(result.id)
-                api.testing.extract_test_results(
+                results_dir = api.testing.extract_test_results(
                     step_name="extract",
                     task_result=result,
-                    directory=results_dir,
                     minfs_path=orchestration_inputs.minfs,
                 )
                 summary_files.append(results_dir.join(api.testing.TEST_SUMMARY_JSON))

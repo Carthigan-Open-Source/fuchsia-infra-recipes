@@ -2098,7 +2098,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/test_results/0"
+      "[CLEANUP]/0_tmp_4/test_results"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.all tests.create test results dir",
@@ -2112,7 +2112,7 @@
       "[CLEANUP]/swarming_tmp_2/0/output.fs",
       "cp",
       "::",
-      "[CLEANUP]/test_results/0"
+      "[CLEANUP]/0_tmp_4/test_results"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.all tests.extract results",
@@ -2144,17 +2144,17 @@
       "--json-output",
       "/path/to/tmp/json",
       "listdir",
-      "[CLEANUP]/test_results/0"
+      "[CLEANUP]/0_tmp_4/test_results"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.all tests.get extracted files",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/0/benchmark.catapult_json@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/0/goodbye.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/0/goodbye.txt@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/0/hello.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/0/summary.json@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/0_tmp_4/test_results/benchmark.catapult_json@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/0_tmp_4/test_results/goodbye.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/0_tmp_4/test_results/goodbye.txt@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/0_tmp_4/test_results/hello.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/0_tmp_4/test_results/summary.json@@@",
       "@@@STEP_LOG_END@listdir@@@"
     ]
   },
@@ -2168,9 +2168,9 @@
       "-swarming-output",
       "[CLEANUP]/swarming_tmp_2/0/infra_and_test_std_and_klog.txt",
       "-outputs-dir",
-      "[CLEANUP]/test_results/0",
+      "[CLEANUP]/0_tmp_4/test_results",
       "-test-summary-json",
-      "[CLEANUP]/test_results/0/summary.json"
+      "[CLEANUP]/0_tmp_4/test_results/summary.json"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.all tests.tefmocheck",
@@ -2186,7 +2186,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/test_results/0/goodbye.txt",
+      "[CLEANUP]/0_tmp_4/test_results/goodbye.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2353,9 +2353,9 @@
       "--extract",
       "--verbose",
       "-f",
-      "[CLEANUP]/test_results/0/snapshot.zip",
+      "[CLEANUP]/0_tmp_4/test_results/snapshot.zip",
       "-C",
-      "[CLEANUP]/snapshot_tmp_4"
+      "[CLEANUP]/snapshot_tmp_5"
     ],
     "name": "run triage for all tests.extract snapshot",
     "~followup_annotations": [
@@ -2368,7 +2368,7 @@
       "--config=config.triage",
       "--config=other/config.triage",
       "--data",
-      "[CLEANUP]/snapshot_tmp_4"
+      "[CLEANUP]/snapshot_tmp_5"
     ],
     "name": "run triage for all tests.triage",
     "~followup_annotations": [
@@ -2383,7 +2383,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/tmp_tmp_5",
+      "[CLEANUP]/tmp_tmp_6",
       "[CLEANUP]/swarming_tmp_2/0/triage_output"
     ],
     "infra_step": true,
@@ -2427,7 +2427,7 @@
       "device_type_for_test:QEMU",
       "--",
       "[START_DIR]/out/default/linux_x64/resultdb",
-      "--output=[CLEANUP]/test_results/0",
+      "--output=[CLEANUP]/0_tmp_4/test_results",
       "--summary=[CLEANUP]/swarming_tmp_2/0/summary.json"
     ],
     "name": "upload all tests test results.resultdb",
@@ -2443,7 +2443,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/test_results/0/snapshot.zip",
+      "[CLEANUP]/0_tmp_4/test_results/snapshot.zip",
       "[CLEANUP]/swarming_tmp_2/0/snapshot.zip"
     ],
     "infra_step": true,
@@ -2485,7 +2485,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/test_results/0/goodbye.txt",
+      "[CLEANUP]/0_tmp_4/test_results/goodbye.txt",
       "[CLEANUP]/swarming_tmp_2/0/goodbye.txt"
     ],
     "infra_step": true,

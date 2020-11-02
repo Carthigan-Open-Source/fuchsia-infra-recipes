@@ -2299,7 +2299,7 @@
       "/path/to/tmp/json",
       "move",
       "[CLEANUP]/swarming_tmp_2/611/out",
-      "[CLEANUP]/test_results/611"
+      "[CLEANUP]/611_tmp_4/test_results"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.fuchsia-0000.extract results",
@@ -2315,17 +2315,17 @@
       "--json-output",
       "/path/to/tmp/json",
       "listdir",
-      "[CLEANUP]/test_results/611"
+      "[CLEANUP]/611_tmp_4/test_results"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.fuchsia-0000.get extracted files",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/benchmark.catapult_json@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/goodbye.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/goodbye.txt@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/hello.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/summary.json@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_4/test_results/benchmark.catapult_json@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_4/test_results/goodbye.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_4/test_results/goodbye.txt@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_4/test_results/hello.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_4/test_results/summary.json@@@",
       "@@@STEP_LOG_END@listdir@@@"
     ]
   },
@@ -2343,9 +2343,9 @@
       "-serial-log",
       "[CLEANUP]/swarming_tmp_2/611/serial_log.txt",
       "-outputs-dir",
-      "[CLEANUP]/test_results/611",
+      "[CLEANUP]/611_tmp_4/test_results",
       "-test-summary-json",
-      "[CLEANUP]/test_results/611/summary.json"
+      "[CLEANUP]/611_tmp_4/test_results/summary.json"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.fuchsia-0000.tefmocheck",
@@ -2361,7 +2361,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/test_results/611/goodbye.txt",
+      "[CLEANUP]/611_tmp_4/test_results/goodbye.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2440,9 +2440,9 @@
       "--extract",
       "--verbose",
       "-f",
-      "[CLEANUP]/test_results/611/snapshot.zip",
+      "[CLEANUP]/611_tmp_4/test_results/snapshot.zip",
       "-C",
-      "[CLEANUP]/snapshot_tmp_4"
+      "[CLEANUP]/snapshot_tmp_5"
     ],
     "name": "run triage for fuchsia-0000.extract snapshot",
     "~followup_annotations": [
@@ -2455,7 +2455,7 @@
       "--config=config.triage",
       "--config=other/config.triage",
       "--data",
-      "[CLEANUP]/snapshot_tmp_4"
+      "[CLEANUP]/snapshot_tmp_5"
     ],
     "name": "run triage for fuchsia-0000.triage",
     "~followup_annotations": [
@@ -2470,7 +2470,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/tmp_tmp_5",
+      "[CLEANUP]/tmp_tmp_6",
       "[CLEANUP]/swarming_tmp_2/611/triage_output"
     ],
     "infra_step": true,
@@ -2514,7 +2514,7 @@
       "device_type_for_test:QEMU",
       "--",
       "[START_DIR]/out/default/linux_x64/resultdb",
-      "--output=[CLEANUP]/test_results/611",
+      "--output=[CLEANUP]/611_tmp_4/test_results",
       "--summary=[CLEANUP]/swarming_tmp_2/611/summary.json"
     ],
     "name": "upload fuchsia-0000 test results.resultdb",
@@ -2530,7 +2530,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/test_results/611/snapshot.zip",
+      "[CLEANUP]/611_tmp_4/test_results/snapshot.zip",
       "[CLEANUP]/swarming_tmp_2/611/snapshot.zip"
     ],
     "infra_step": true,
@@ -2572,7 +2572,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/test_results/611/goodbye.txt",
+      "[CLEANUP]/611_tmp_4/test_results/goodbye.txt",
       "[CLEANUP]/swarming_tmp_2/611/goodbye.txt"
     ],
     "infra_step": true,

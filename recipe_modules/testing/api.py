@@ -421,17 +421,12 @@ class Task(swarming_retry_api.TriggeredTask):
                     )
             self._api.path.mock_add_paths(log.path)
 
-        test_results_dir = self._api.testing.results_dir_on_host.join(result.id)
+        test_results_dir = self._api.testing.extract_test_results(
+            step_name="extract results", task_result=result, minfs_path=self._minfs,
+        )
+
         tefmocheck_cmd.extend(("-outputs-dir", test_results_dir))
         summary_json_path = test_results_dir.join(TEST_SUMMARY_JSON)
-        # If the swarming task failed, extracting test results will likely fail.
-        if result.success:
-            self._api.testing.extract_test_results(
-                step_name="extract results",
-                task_result=result,
-                directory=test_results_dir,
-                minfs_path=self._minfs,
-            )
 
         if self._api.path.exists(summary_json_path):
             tefmocheck_cmd.extend(("-test-summary-json", summary_json_path))
@@ -597,40 +592,44 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         name = task_result.name.lower()
         return "linux" not in name and "mac" not in name
 
-    @property
-    def results_dir_on_host(self):
-        """The directory on host to which host and target test results will be written.
-
-        Target test results will be copied over to this location and
-        host test results will be written here. Host and target tests on
-        should write to separate subdirectories so as not to collide.
-        """
-        return self.m.path["cleanup"].join("test_results")
-
-    def extract_test_results(self, step_name, task_result, directory, minfs_path=None):
+    def extract_test_results(self, step_name, task_result, minfs_path=None):
         """Extracts test results from task_result.
 
-        Moves test results from the task_result's outputs into directory.
-        We do this because we later want to be able to archive everything in the
-        swarming task result's outputs, but we don't want to archive most of the
-        test result files.
+        Moves test results from the task_result's outputs into a new
+        directory. We do this because we later want to be able to archive
+        everything in the swarming task result's outputs, but we don't want
+        to archive most of the test result files.
 
         Args:
-          step_name (str): The name of the step.
-          task_result (api.swarming.TaskResult): The task result from which to extract
-            the test results.
-          directory (Path): The directory to extract the test results into.
-          minfs_path (Path): The path to the minfs tool.
+            step_name (str): The name of the step.
+            task_result (api.swarming.TaskResult): The task result from which to extract
+                the test results.
+            minfs_path (Path): The path to the minfs tool.
+
+        Returns:
+            The Path to the directory into which test results were extracted.
         """
+        # Use a directory that doesn't yet exist so that `api.file.move()`
+        # moves the source directory to the location of this directory, instead
+        # of *into* this directory.
+        test_results_dir = self.m.path.mkdtemp(task_result.id).join("test_results")
+
+        # If the swarming task failed, extracting test results will likely fail.
+        if not task_result.success:
+            self.m.file.ensure_directory("create test results dir", test_results_dir)
+            return test_results_dir
+
         if self.m.testing_requests.TEST_RESULTS_MINFS_NAME in task_result.outputs:
             assert minfs_path, "minfs path not set"
             self.m.minfs.minfs_path = minfs_path
             test_results_path = task_result.outputs[
                 self.m.testing_requests.TEST_RESULTS_MINFS_NAME
             ]
-            self.m.file.ensure_directory("create test results dir", directory)
+            self.m.file.ensure_directory("create test results dir", test_results_dir)
             self.m.minfs.copy_image(
-                step_name=step_name, image_path=test_results_path, out_dir=directory,
+                step_name=step_name,
+                image_path=test_results_path,
+                out_dir=test_results_dir,
             )
             # Delete the archive so it doesn't get uploaded with the other files in
             # the swarming task's output directory.
@@ -655,16 +654,17 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                 "test results not found amongst outputs of task %s: %s"
                 % (task_result.name, task_result.outputs)
             )
-            self.m.file.move(step_name, source=test_results_path, dest=directory)
+            self.m.file.move(step_name, source=test_results_path, dest=test_results_dir)
 
         # This is only needed for the recipe tests. file.listdir() doesn't mock the
         # existence of the paths it returns, so we must add it separately.
         # We add summary_path because we check for its existence in
         # FuchsiaTestResults._parse_summary().
-        summary_path = directory.join(TEST_SUMMARY_JSON)
-        outputs = self.m.file.listdir("get extracted files", directory)
+        summary_path = test_results_dir.join(TEST_SUMMARY_JSON)
+        outputs = self.m.file.listdir("get extracted files", test_results_dir)
         if summary_path in outputs:
             self.m.path.mock_add_paths(summary_path)
+        return test_results_dir
 
     def run_test_tasks(
         self,

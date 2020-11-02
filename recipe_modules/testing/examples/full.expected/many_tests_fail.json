@@ -2577,7 +2577,7 @@
       "/path/to/tmp/json",
       "move",
       "[CLEANUP]/swarming_tmp_2/611/out",
-      "[CLEANUP]/test_results/611"
+      "[CLEANUP]/611_tmp_4/test_results"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.fuchsia-0000.extract results",
@@ -2593,35 +2593,35 @@
       "--json-output",
       "/path/to/tmp/json",
       "listdir",
-      "[CLEANUP]/test_results/611"
+      "[CLEANUP]/611_tmp_4/test_results"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.fuchsia-0000.get extracted files",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/benchmark.catapult_json@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/goodbye.txt@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/summary.json@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/test00.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/test01.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/test02.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/test03.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/test04.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/test05.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/test06.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/test07.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/test08.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/test09.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/test10.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/test11.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/test12.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/test13.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/test14.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/test15.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/test16.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/test17.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/test18.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/611/test19.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_4/test_results/benchmark.catapult_json@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_4/test_results/goodbye.txt@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_4/test_results/summary.json@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_4/test_results/test00.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_4/test_results/test01.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_4/test_results/test02.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_4/test_results/test03.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_4/test_results/test04.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_4/test_results/test05.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_4/test_results/test06.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_4/test_results/test07.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_4/test_results/test08.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_4/test_results/test09.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_4/test_results/test10.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_4/test_results/test11.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_4/test_results/test12.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_4/test_results/test13.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_4/test_results/test14.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_4/test_results/test15.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_4/test_results/test16.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_4/test_results/test17.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_4/test_results/test18.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_4/test_results/test19.out@@@",
       "@@@STEP_LOG_END@listdir@@@"
     ]
   },
@@ -2639,9 +2639,9 @@
       "-serial-log",
       "[CLEANUP]/swarming_tmp_2/611/serial_log.txt",
       "-outputs-dir",
-      "[CLEANUP]/test_results/611",
+      "[CLEANUP]/611_tmp_4/test_results",
       "-test-summary-json",
-      "[CLEANUP]/test_results/611/summary.json"
+      "[CLEANUP]/611_tmp_4/test_results/summary.json"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.fuchsia-0000.tefmocheck",
@@ -2657,7 +2657,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/test_results/611/goodbye.txt",
+      "[CLEANUP]/611_tmp_4/test_results/goodbye.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2704,7 +2704,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/test_results/611/test00.out",
+      "[CLEANUP]/611_tmp_4/test_results/test00.out",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2732,7 +2732,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/test_results/611/test01.out",
+      "[CLEANUP]/611_tmp_4/test_results/test01.out",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2751,7 +2751,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/test_results/611/test02.out",
+      "[CLEANUP]/611_tmp_4/test_results/test02.out",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2770,7 +2770,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/test_results/611/test03.out",
+      "[CLEANUP]/611_tmp_4/test_results/test03.out",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2789,7 +2789,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/test_results/611/test04.out",
+      "[CLEANUP]/611_tmp_4/test_results/test04.out",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2808,7 +2808,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/test_results/611/test05.out",
+      "[CLEANUP]/611_tmp_4/test_results/test05.out",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2827,7 +2827,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/test_results/611/test06.out",
+      "[CLEANUP]/611_tmp_4/test_results/test06.out",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2846,7 +2846,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/test_results/611/test07.out",
+      "[CLEANUP]/611_tmp_4/test_results/test07.out",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2865,7 +2865,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/test_results/611/test08.out",
+      "[CLEANUP]/611_tmp_4/test_results/test08.out",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2884,7 +2884,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/test_results/611/test09.out",
+      "[CLEANUP]/611_tmp_4/test_results/test09.out",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2903,7 +2903,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/test_results/611/test10.out",
+      "[CLEANUP]/611_tmp_4/test_results/test10.out",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2922,7 +2922,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/test_results/611/test11.out",
+      "[CLEANUP]/611_tmp_4/test_results/test11.out",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2941,7 +2941,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/test_results/611/test12.out",
+      "[CLEANUP]/611_tmp_4/test_results/test12.out",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2960,7 +2960,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/test_results/611/test13.out",
+      "[CLEANUP]/611_tmp_4/test_results/test13.out",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2979,7 +2979,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/test_results/611/test14.out",
+      "[CLEANUP]/611_tmp_4/test_results/test14.out",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2998,7 +2998,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/test_results/611/test15.out",
+      "[CLEANUP]/611_tmp_4/test_results/test15.out",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -3017,7 +3017,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/test_results/611/test16.out",
+      "[CLEANUP]/611_tmp_4/test_results/test16.out",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -3036,7 +3036,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/test_results/611/test17.out",
+      "[CLEANUP]/611_tmp_4/test_results/test17.out",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -3055,7 +3055,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/test_results/611/test18.out",
+      "[CLEANUP]/611_tmp_4/test_results/test18.out",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -3074,7 +3074,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/test_results/611/test19.out",
+      "[CLEANUP]/611_tmp_4/test_results/test19.out",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -3431,9 +3431,9 @@
       "--extract",
       "--verbose",
       "-f",
-      "[CLEANUP]/test_results/611/snapshot.zip",
+      "[CLEANUP]/611_tmp_4/test_results/snapshot.zip",
       "-C",
-      "[CLEANUP]/snapshot_tmp_4"
+      "[CLEANUP]/snapshot_tmp_5"
     ],
     "name": "run triage for fuchsia-0000.extract snapshot",
     "~followup_annotations": [
@@ -3446,7 +3446,7 @@
       "--config=config.triage",
       "--config=other/config.triage",
       "--data",
-      "[CLEANUP]/snapshot_tmp_4"
+      "[CLEANUP]/snapshot_tmp_5"
     ],
     "name": "run triage for fuchsia-0000.triage",
     "~followup_annotations": [
@@ -3461,7 +3461,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/tmp_tmp_5",
+      "[CLEANUP]/tmp_tmp_6",
       "[CLEANUP]/swarming_tmp_2/611/triage_output"
     ],
     "infra_step": true,
@@ -3505,7 +3505,7 @@
       "device_type_for_test:QEMU",
       "--",
       "[START_DIR]/out/default/linux_x64/resultdb",
-      "--output=[CLEANUP]/test_results/611",
+      "--output=[CLEANUP]/611_tmp_4/test_results",
       "--summary=[CLEANUP]/swarming_tmp_2/611/summary.json"
     ],
     "name": "upload fuchsia-0000 test results.resultdb",
@@ -3521,7 +3521,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/test_results/611/snapshot.zip",
+      "[CLEANUP]/611_tmp_4/test_results/snapshot.zip",
       "[CLEANUP]/swarming_tmp_2/611/snapshot.zip"
     ],
     "infra_step": true,
@@ -3563,7 +3563,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/test_results/611/test05.out",
+      "[CLEANUP]/611_tmp_4/test_results/test05.out",
       "[CLEANUP]/swarming_tmp_2/611/test05.out"
     ],
     "infra_step": true,
@@ -3598,7 +3598,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/test_results/611/test19.out",
+      "[CLEANUP]/611_tmp_4/test_results/test19.out",
       "[CLEANUP]/swarming_tmp_2/611/test19.out"
     ],
     "infra_step": true,
@@ -3633,7 +3633,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/test_results/611/test10.out",
+      "[CLEANUP]/611_tmp_4/test_results/test10.out",
       "[CLEANUP]/swarming_tmp_2/611/test10.out"
     ],
     "infra_step": true,
@@ -3668,7 +3668,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/test_results/611/test08.out",
+      "[CLEANUP]/611_tmp_4/test_results/test08.out",
       "[CLEANUP]/swarming_tmp_2/611/test08.out"
     ],
     "infra_step": true,
@@ -3703,7 +3703,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/test_results/611/test15.out",
+      "[CLEANUP]/611_tmp_4/test_results/test15.out",
       "[CLEANUP]/swarming_tmp_2/611/test15.out"
     ],
     "infra_step": true,
@@ -3738,7 +3738,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/test_results/611/test16.out",
+      "[CLEANUP]/611_tmp_4/test_results/test16.out",
       "[CLEANUP]/swarming_tmp_2/611/test16.out"
     ],
     "infra_step": true,
@@ -3773,7 +3773,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/test_results/611/test11.out",
+      "[CLEANUP]/611_tmp_4/test_results/test11.out",
       "[CLEANUP]/swarming_tmp_2/611/test11.out"
     ],
     "infra_step": true,
@@ -3808,7 +3808,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/test_results/611/test13.out",
+      "[CLEANUP]/611_tmp_4/test_results/test13.out",
       "[CLEANUP]/swarming_tmp_2/611/test13.out"
     ],
     "infra_step": true,
@@ -3843,7 +3843,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/test_results/611/test14.out",
+      "[CLEANUP]/611_tmp_4/test_results/test14.out",
       "[CLEANUP]/swarming_tmp_2/611/test14.out"
     ],
     "infra_step": true,
@@ -3878,7 +3878,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/test_results/611/goodbye.txt",
+      "[CLEANUP]/611_tmp_4/test_results/goodbye.txt",
       "[CLEANUP]/swarming_tmp_2/611/goodbye.txt"
     ],
     "infra_step": true,
@@ -3913,7 +3913,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/test_results/611/test17.out",
+      "[CLEANUP]/611_tmp_4/test_results/test17.out",
       "[CLEANUP]/swarming_tmp_2/611/test17.out"
     ],
     "infra_step": true,
@@ -3948,7 +3948,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/test_results/611/test18.out",
+      "[CLEANUP]/611_tmp_4/test_results/test18.out",
       "[CLEANUP]/swarming_tmp_2/611/test18.out"
     ],
     "infra_step": true,
@@ -3983,7 +3983,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/test_results/611/test01.out",
+      "[CLEANUP]/611_tmp_4/test_results/test01.out",
       "[CLEANUP]/swarming_tmp_2/611/test01.out"
     ],
     "infra_step": true,
@@ -4018,7 +4018,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/test_results/611/test06.out",
+      "[CLEANUP]/611_tmp_4/test_results/test06.out",
       "[CLEANUP]/swarming_tmp_2/611/test06.out"
     ],
     "infra_step": true,
@@ -4053,7 +4053,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/test_results/611/test07.out",
+      "[CLEANUP]/611_tmp_4/test_results/test07.out",
       "[CLEANUP]/swarming_tmp_2/611/test07.out"
     ],
     "infra_step": true,
@@ -4088,7 +4088,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/test_results/611/test04.out",
+      "[CLEANUP]/611_tmp_4/test_results/test04.out",
       "[CLEANUP]/swarming_tmp_2/611/test04.out"
     ],
     "infra_step": true,
@@ -4123,7 +4123,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/test_results/611/test02.out",
+      "[CLEANUP]/611_tmp_4/test_results/test02.out",
       "[CLEANUP]/swarming_tmp_2/611/test02.out"
     ],
     "infra_step": true,
@@ -4158,7 +4158,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/test_results/611/test03.out",
+      "[CLEANUP]/611_tmp_4/test_results/test03.out",
       "[CLEANUP]/swarming_tmp_2/611/test03.out"
     ],
     "infra_step": true,
@@ -4193,7 +4193,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/test_results/611/test00.out",
+      "[CLEANUP]/611_tmp_4/test_results/test00.out",
       "[CLEANUP]/swarming_tmp_2/611/test00.out"
     ],
     "infra_step": true,
@@ -4228,7 +4228,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/test_results/611/test09.out",
+      "[CLEANUP]/611_tmp_4/test_results/test09.out",
       "[CLEANUP]/swarming_tmp_2/611/test09.out"
     ],
     "infra_step": true,
@@ -4263,7 +4263,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/test_results/611/test12.out",
+      "[CLEANUP]/611_tmp_4/test_results/test12.out",
       "[CLEANUP]/swarming_tmp_2/611/test12.out"
     ],
     "infra_step": true,

@@ -1236,7 +1236,7 @@
       "/path/to/tmp/json",
       "move",
       "[CLEANUP]/swarming_tmp_4/610/out",
-      "[CLEANUP]/test_results/610"
+      "[CLEANUP]/610_tmp_5/test_results"
     ],
     "infra_step": true,
     "name": "process result for Linux.extract",
@@ -1252,7 +1252,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "listdir",
-      "[CLEANUP]/test_results/610"
+      "[CLEANUP]/610_tmp_5/test_results"
     ],
     "infra_step": true,
     "name": "process result for Linux.get extracted files",
@@ -1321,7 +1321,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/test_results/810"
+      "[CLEANUP]/810_tmp_6/test_results"
     ],
     "infra_step": true,
     "name": "process result for QEMU-(2).create test results dir",
@@ -1335,7 +1335,7 @@
       "[CLEANUP]/swarming_tmp_4/810/output.fs",
       "cp",
       "::",
-      "[CLEANUP]/test_results/810"
+      "[CLEANUP]/810_tmp_6/test_results"
     ],
     "name": "process result for QEMU-(2).extract",
     "~followup_annotations": [
@@ -1366,7 +1366,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "listdir",
-      "[CLEANUP]/test_results/810"
+      "[CLEANUP]/810_tmp_6/test_results"
     ],
     "infra_step": true,
     "name": "process result for QEMU-(2).get extracted files",
@@ -1388,7 +1388,7 @@
       "-level",
       "debug",
       "-json-output",
-      "[CLEANUP]/covargs_tmp_5/covargs-output.json",
+      "[CLEANUP]/covargs_tmp_7/covargs-output.json",
       "-output-dir",
       "[CLEANUP]/coverage",
       "-llvm-profdata",
@@ -1400,22 +1400,22 @@
       "-symbol-cache",
       "[CACHE]/symbol",
       "-save-temps",
-      "[CLEANUP]/covargs_tmp_5",
+      "[CLEANUP]/covargs_tmp_7",
       "-report-dir",
       "[CLEANUP]/metadata",
       "-base",
       "/some/other/checkout/root",
       "-summary",
-      "[CLEANUP]/test_results/610/summary.json",
+      "[CLEANUP]/610_tmp_5/test_results/summary.json",
       "-summary",
-      "[CLEANUP]/test_results/810/summary.json",
+      "[CLEANUP]/810_tmp_6/test_results/summary.json",
       "-symbolize-dump",
       "[CLEANUP]/profile-builder-QEMU-(2)-symbolizer-output.json"
     ],
     "name": "covargs",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output[covargs-output.json] (read error)@JSON file was missing or unreadable:@@@",
-      "@@@STEP_LOG_LINE@json.output[covargs-output.json] (read error)@  [CLEANUP]/covargs_tmp_5/covargs-output.json@@@",
+      "@@@STEP_LOG_LINE@json.output[covargs-output.json] (read error)@  [CLEANUP]/covargs_tmp_7/covargs-output.json@@@",
       "@@@STEP_LOG_END@json.output[covargs-output.json] (read error)@@@"
     ]
   },
@@ -1431,7 +1431,7 @@
       "-dump-hash",
       "/path/to/tmp/",
       "-dirs",
-      "[CLEANUP]/covargs_tmp_5:."
+      "[CLEANUP]/covargs_tmp_7:."
     ],
     "infra_step": true,
     "name": "isolate",

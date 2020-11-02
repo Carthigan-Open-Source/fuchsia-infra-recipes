@@ -721,7 +721,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/test_results/610"
+      "[CLEANUP]/610_tmp_5/test_results"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.QEMU.create test results dir",
@@ -735,7 +735,7 @@
       "[CLEANUP]/swarming_tmp_3/610/output.fs",
       "cp",
       "::",
-      "[CLEANUP]/test_results/610"
+      "[CLEANUP]/610_tmp_5/test_results"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.QEMU.extract results",
@@ -767,17 +767,17 @@
       "--json-output",
       "/path/to/tmp/json",
       "listdir",
-      "[CLEANUP]/test_results/610"
+      "[CLEANUP]/610_tmp_5/test_results"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.QEMU.get extracted files",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/610/benchmark.catapult_json@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/610/goodbye.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/610/goodbye.txt@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/610/hello.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/610/summary.json@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/610_tmp_5/test_results/benchmark.catapult_json@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/610_tmp_5/test_results/goodbye.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/610_tmp_5/test_results/goodbye.txt@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/610_tmp_5/test_results/hello.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/610_tmp_5/test_results/summary.json@@@",
       "@@@STEP_LOG_END@listdir@@@"
     ]
   },
@@ -791,9 +791,9 @@
       "-swarming-output",
       "[CLEANUP]/swarming_tmp_3/610/infra_and_test_std_and_klog.txt",
       "-outputs-dir",
-      "[CLEANUP]/test_results/610",
+      "[CLEANUP]/610_tmp_5/test_results",
       "-test-summary-json",
-      "[CLEANUP]/test_results/610/summary.json"
+      "[CLEANUP]/610_tmp_5/test_results/summary.json"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.QEMU.tefmocheck",
@@ -809,7 +809,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/test_results/610/goodbye.txt",
+      "[CLEANUP]/610_tmp_5/test_results/goodbye.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -981,9 +981,9 @@
       "--extract",
       "--verbose",
       "-f",
-      "[CLEANUP]/test_results/610/snapshot.zip",
+      "[CLEANUP]/610_tmp_5/test_results/snapshot.zip",
       "-C",
-      "[CLEANUP]/snapshot_tmp_5"
+      "[CLEANUP]/snapshot_tmp_6"
     ],
     "name": "run triage.run triage for QEMU.extract snapshot",
     "~followup_annotations": [
@@ -996,7 +996,7 @@
       "--config=[CLEANUP]/test-orchestration-inputs_tmp_2/triage/config.triage",
       "--config=[CLEANUP]/test-orchestration-inputs_tmp_2/other/triage/config.triage",
       "--data",
-      "[CLEANUP]/snapshot_tmp_5"
+      "[CLEANUP]/snapshot_tmp_6"
     ],
     "name": "run triage.run triage for QEMU.triage",
     "~followup_annotations": [
@@ -1011,7 +1011,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/tmp_tmp_6",
+      "[CLEANUP]/tmp_tmp_7",
       "[CLEANUP]/swarming_tmp_3/610/triage_output"
     ],
     "infra_step": true,
@@ -1072,7 +1072,7 @@
       "test_environment:env-name",
       "--",
       "[CLEANUP]/test-orchestration-inputs_tmp_2/resultdb",
-      "--output=[CLEANUP]/test_results/610",
+      "--output=[CLEANUP]/610_tmp_5/test_results",
       "--summary=[CLEANUP]/swarming_tmp_3/610/summary.json"
     ],
     "name": "upload test results.upload QEMU test results.resultdb",
@@ -1088,7 +1088,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/test_results/610/snapshot.zip",
+      "[CLEANUP]/610_tmp_5/test_results/snapshot.zip",
       "[CLEANUP]/swarming_tmp_3/610/snapshot.zip"
     ],
     "infra_step": true,
@@ -1130,7 +1130,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/test_results/610/goodbye.txt",
+      "[CLEANUP]/610_tmp_5/test_results/goodbye.txt",
       "[CLEANUP]/swarming_tmp_3/610/goodbye.txt"
     ],
     "infra_step": true,
@@ -1282,7 +1282,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copytree",
-      "[CLEANUP]/test_results/610",
+      "[CLEANUP]/610_tmp_5/test_results",
       "[CLEANUP]/perf_dataset/with_cl/by_boot/boot000000"
     ],
     "infra_step": true,
