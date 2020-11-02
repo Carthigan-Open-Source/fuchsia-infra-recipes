@@ -72,17 +72,21 @@ def RunSteps(api, remote, manifest):
             ):
                 files = checkout.changed_files(
                     api.buildbucket.build.input,
-                    test_data=["BUILD.gn", "foo.cc"],
+                    test_data=["bar/BUILD.gn", "foo.cc", "third_party/foo/BUILD.gn",],
                     deleted=False,
                 )
             else:
                 step_result = api.git.ls_files(
                     step_name="get gn files",
                     file="*.gn*",
-                    test_data="BUILD.gn\nfoo.cc\n",
+                    test_data="bar/BUILD.gn\nfoo.cc\nthird_party/foo/BUILD.gn",
                 )
                 files = step_result.stdout.strip("\n").split("\n")
-            files = [f for f in files if f.endswith((".gn", ".gni"))]
+            files = [
+                f
+                for f in files
+                if f.endswith((".gn", ".gni")) and "third_party" not in f
+            ]
             if files:
                 api.step(
                     "gn format --dry-run",
