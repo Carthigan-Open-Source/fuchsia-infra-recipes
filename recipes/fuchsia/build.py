@@ -242,6 +242,13 @@ def run_build_steps(
         with api.step.nest("record affected_tests_no_work") as presentation:
             presentation.properties["affected_tests_no_work"] = no_work
         if no_work and not api.recipe_testing.enabled:
+            if spec.build.upload_results:
+                assert spec.gcs_bucket
+                build_results.upload(
+                    gcs_bucket=spec.gcs_bucket,
+                    is_release_version=spec.checkout.is_release_version,
+                    namespace=upload_namespace,
+                )
             return
         max_attempts_per_test = 1
         if not spec.test.retry_task_on_test_failure:
@@ -673,7 +680,7 @@ def GenTests(api):
         + api.buildbucket.try_build()
         + api.build_input_resolver.set_gerrit_branch("master")
         + default_gitiles_refs_steps
-        + spec_data()
+        + spec_data(gcs_bucket="fuchsia-infra")
         + api.properties(**properties)
     )
 
