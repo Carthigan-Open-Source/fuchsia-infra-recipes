@@ -4,6 +4,8 @@
 
 import copy
 
+import attr
+
 from recipe_engine import recipe_api
 
 # System path at which authorized SSH keys are stored.
@@ -35,42 +37,25 @@ SERIAL_NAME = "serial.log"
 SNAPSHOT_NAME = "snapshot.zip"
 
 
+@attr.s
 class _TaskRequester(object):
     """Creates requests for swarming tasks that run tests."""
 
-    def __init__(
-        self,
-        api,
-        buildbucket_build,
-        per_test_timeout_secs,
-        pave,
-        pool,
-        swarming_expiration_timeout_secs,
-        swarming_io_timeout_secs,
-        timeout_secs,
-        use_runtests,
-        default_service_account,
-        targets_serial,
-        catapult_dashboard_master,
-        catapult_dashboard_bot,
-        release_version,
-        zircon_args,
-    ):
-        self._api = api
-        self._buildbucket_build = buildbucket_build
-        self._per_test_timeout_secs = per_test_timeout_secs
-        self._pave = pave
-        self._pool = pool
-        self._swarming_expiration_timeout_secs = swarming_expiration_timeout_secs
-        self._swarming_io_timeout_secs = swarming_io_timeout_secs
-        self._timeout_secs = timeout_secs
-        self._use_runtests = use_runtests
-        self._default_service_account = default_service_account
-        self._targets_serial = targets_serial
-        self._catapult_dashboard_master = catapult_dashboard_master
-        self._catapult_dashboard_bot = catapult_dashboard_bot
-        self._release_version = release_version
-        self._zircon_args = zircon_args
+    _api = attr.ib()
+    _buildbucket_build = attr.ib()
+    _per_test_timeout_secs = attr.ib(type=int)
+    _pave = attr.ib(type=bool)
+    _pool = attr.ib(type=str)
+    _swarming_expiration_timeout_secs = attr.ib(type=int)
+    _swarming_io_timeout_secs = attr.ib(type=int)
+    _timeout_secs = attr.ib(type=int)
+    _use_runtests = attr.ib(type=bool)
+    _default_service_account = attr.ib(type=str)
+    _targets_serial = attr.ib(type=bool)
+    _catapult_dashboard_master = attr.ib(type=str)
+    _catapult_dashboard_bot = attr.ib(type=str)
+    _release_version = attr.ib(type=str)
+    _zircon_args = attr.ib(type=list)
 
     def request(self, shard, build_results):
         # Copy since we modify it for each shard.
@@ -963,12 +948,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         return zbi_key
 
     def _install_runcmds_files(
-        self,
-        build_results,
-        per_test_timeout_secs=None,
-        device_type=None,
-        pave=False,
-        test_cmds=None,
+        self, build_results, device_type=None, pave=False, test_cmds=None,
     ):
         """Creates the files used to invoke runtests on boot.
 
