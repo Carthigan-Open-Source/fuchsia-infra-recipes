@@ -19,6 +19,9 @@ class DebugSymbolsApi(recipe_api.RecipeApi):
           version (str): CIPD version common to packages.
           gcs_paths (seq(tuple)): GCS paths as (bucket, namespace) pairs to upload
             debug symbols to.
+
+        Returns:
+          list(Path): Paths to .build_id directories.
         """
         ensure_file = self.m.cipd.EnsureFile()
         base_dir = self.m.path.mkdtemp()
@@ -46,28 +49,29 @@ class DebugSymbolsApi(recipe_api.RecipeApi):
             )
             build_id_dirs.append(output_dir)
 
-        for bucket, namespace in gcs_paths:
-            self.upload(
-                step_name="upload debug symbols to %s" % bucket,
-                bucket=bucket,
-                namespace=namespace,
-                build_id_dirs=build_id_dirs,
-            )
+        self.upload(
+            step_name="upload debug symbols",
+            build_id_dirs=build_id_dirs,
+            gcs_paths=gcs_paths,
+        )
+        return build_id_dirs
 
-    def upload(self, step_name, bucket, build_id_dirs, namespace=None):
+    def upload(self, step_name, build_id_dirs, gcs_paths):
         """Walk a list of .build-id dirs and upload found debug symbols to GCS.
 
         Args:
           step_name (str): The name of the step produced.
-          bucket (str): GCS bucket to upload symbols to.
           build_id_dirs (seq(Path)): Paths to .build-id dirs.
-          namespace (str): GCS namespace to upload symbols to.
+          gcs_paths (seq(tuple)): GCS paths as (bucket, namespace) pairs to upload
+            debug symbols to.
         """
-        args = [self._debugsyms_tool, "upload", "-bucket", bucket]
-        if namespace:
-            args.extend(["-namespace", namespace])
-        args.extend(build_id_dirs)
-        return self.m.step(step_name, args)
+        with self.m.step.nest(step_name):
+            for bucket, namespace in gcs_paths:
+                args = [self._debugsyms_tool, "upload", "-bucket", bucket]
+                if namespace:
+                    args.extend(["-namespace", namespace])
+                args.extend(build_id_dirs)
+                self.m.step(bucket, args)
 
     @property
     def _debugsyms_tool(self):

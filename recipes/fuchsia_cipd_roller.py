@@ -52,10 +52,22 @@ PROPERTIES = {
         default="debug-symbols",
         help="Jiri attribute to match debug symbol packages",
     ),
-    "debug_symbol_gcs_paths": Property(
+    "preroll_debug_symbol_gcs_paths": Property(
         kind=List(list),
         default=(),
-        help="GCS bucket and namespace pairs to upload debug symbols to",
+        help=(
+            "GCS bucket and namespace pairs to upload debug symbols to prior "
+            "to starting roll."
+        ),
+    ),
+    "postroll_debug_symbol_gcs_paths": Property(
+        kind=List(list),
+        default=(),
+        help=(
+            "GCS bucket and namespace pairs to upload debug symbols to after "
+            "a successful roll. If specified, preroll_debug_symbol_gcs_paths "
+            "is required."
+        ),
     ),
     "lockfiles": Property(
         kind=List(str),
@@ -437,7 +449,8 @@ def RunSteps(
     packages_by_manifest,
     packages_requiring_ref,
     debug_symbol_attribute,
-    debug_symbol_gcs_paths,
+    preroll_debug_symbol_gcs_paths,
+    postroll_debug_symbol_gcs_paths,
     lockfiles,
     dry_run,
     force_submit,
@@ -538,6 +551,30 @@ def RunSteps(
         dry_run=dry_run,
     )
 
+    if preroll_debug_symbol_gcs_paths:
+        with api.step.nest("preroll fetch and upload debug symbols"), api.context(
+            cwd=project_dir
+        ):
+            debug_symbol_packages = []
+            # Determine which packages are debug symbol packages.
+            for manifest, packages in unresolved_packages_by_manifest.iteritems():
+                for package in packages:
+                    package_def = api.jiri.read_manifest_element(
+                        manifest=manifest, element_type="package", element_name=package,
+                    )
+                    attributes = package_def.get("attributes", "").split(",")
+                    if debug_symbol_attribute in attributes:
+                        debug_symbol_packages.append(package)
+            # Attempt to populate preroll GCS buckets with debug symbols. This
+            # step serves to check debug symbols for validity e.g. .debug_info
+            # sections are present, and to assist symbolization of stack traces
+            # from the packages under roll.
+            build_id_dirs = api.debug_symbols.fetch_and_upload(
+                packages=debug_symbol_packages,
+                version=version,
+                gcs_paths=preroll_debug_symbol_gcs_paths,
+            )
+
     # Land the changes.
     change = api.auto_roller.attempt_roll(
         api.gerrit.host_from_remote_url(remote),
@@ -550,24 +587,12 @@ def RunSteps(
     rolled = change and change.success
 
     # If roll succeeded, upload any debug symbols that were rolled.
-    if rolled and debug_symbol_gcs_paths:
-        debug_symbol_packages = []
-        with api.step.nest("fetch and upload debug symbols"), api.context(
-            cwd=project_dir
-        ):
-            for manifest, packages in unresolved_packages_by_manifest.iteritems():
-                for package in packages:
-                    package_def = api.jiri.read_manifest_element(
-                        manifest=manifest, element_type="package", element_name=package,
-                    )
-                    attributes = package_def.get("attributes", "").split(",")
-                    if debug_symbol_attribute in attributes:
-                        debug_symbol_packages.append(package)
-
-            api.debug_symbols.fetch_and_upload(
-                packages=debug_symbol_packages,
-                version=version,
-                gcs_paths=debug_symbol_gcs_paths,
+    if rolled and postroll_debug_symbol_gcs_paths:
+        with api.context(cwd=project_dir):
+            api.debug_symbols.upload(
+                step_name="postroll upload debug symbols",
+                build_id_dirs=build_id_dirs,
+                gcs_paths=postroll_debug_symbol_gcs_paths,
             )
 
     return api.auto_roller.raw_result(change)
@@ -609,7 +634,11 @@ def GenTests(api):
         packages_by_manifest={
             "chromium/chromium": default_packages + debug_symbol_packages
         },
-        debug_symbol_gcs_paths=[["foo-bucket", ""], ["bar-bucket", "namespace"]],
+        preroll_debug_symbol_gcs_paths=[
+            ["foo-bucket", ""],
+            ["bar-bucket", "namespace"],
+        ],
+        postroll_debug_symbol_gcs_paths=[["baz-bucket", "namespace"]],
         lockfiles=default_lockfiles,
     )
 
@@ -875,7 +904,7 @@ def GenTests(api):
             "package",
             pkg,
             test_output=test_output,
-            nesting="fetch and upload debug symbols",
+            nesting="preroll fetch and upload debug symbols",
         )
 
     yield (

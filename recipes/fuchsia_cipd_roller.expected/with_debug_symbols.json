@@ -517,6 +517,305 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "preroll fetch and upload debug symbols"
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
+      "manifest",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-element",
+      "pkgA",
+      "-template",
+      "\n      {\n        \"name\": \"{{.Name}}\",\n        \"version\": \"{{.Version}}\",\n        \"path\": \"{{.Path}}\",\n        \"internal\": \"{{.Internal}}\",\n        \"attributes\": \"{{.Attributes}}\",\n        \"platforms\": \"{{.Platforms}}\"\n      }\n      ",
+      "chromium/chromium"
+    ],
+    "cwd": "[START_DIR]/integration",
+    "name": "preroll fetch and upload debug symbols.read manifest for pkgA",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"path\": \"pkgA\"@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
+      "manifest",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-element",
+      "pkgB",
+      "-template",
+      "\n      {\n        \"name\": \"{{.Name}}\",\n        \"version\": \"{{.Version}}\",\n        \"path\": \"{{.Path}}\",\n        \"internal\": \"{{.Internal}}\",\n        \"attributes\": \"{{.Attributes}}\",\n        \"platforms\": \"{{.Platforms}}\"\n      }\n      ",
+      "chromium/chromium"
+    ],
+    "cwd": "[START_DIR]/integration",
+    "name": "preroll fetch and upload debug symbols.read manifest for pkgB",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"path\": \"pkgB\"@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
+      "manifest",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-element",
+      "pkgC",
+      "-template",
+      "\n      {\n        \"name\": \"{{.Name}}\",\n        \"version\": \"{{.Version}}\",\n        \"path\": \"{{.Path}}\",\n        \"internal\": \"{{.Internal}}\",\n        \"attributes\": \"{{.Attributes}}\",\n        \"platforms\": \"{{.Platforms}}\"\n      }\n      ",
+      "chromium/chromium"
+    ],
+    "cwd": "[START_DIR]/integration",
+    "name": "preroll fetch and upload debug symbols.read manifest for pkgC",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"path\": \"pkgC\"@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
+      "manifest",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-element",
+      "pkgX/debug/${platform}",
+      "-template",
+      "\n      {\n        \"name\": \"{{.Name}}\",\n        \"version\": \"{{.Version}}\",\n        \"path\": \"{{.Path}}\",\n        \"internal\": \"{{.Internal}}\",\n        \"attributes\": \"{{.Attributes}}\",\n        \"platforms\": \"{{.Platforms}}\"\n      }\n      ",
+      "chromium/chromium"
+    ],
+    "cwd": "[START_DIR]/integration",
+    "name": "preroll fetch and upload debug symbols.read manifest for pkgX/debug/${platform}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"attributes\": \"debug-symbols,debug-symbols-amd64\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"path\": \"pkgX/debug/${platform}\"@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
+      "manifest",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-element",
+      "pkgY/debug",
+      "-template",
+      "\n      {\n        \"name\": \"{{.Name}}\",\n        \"version\": \"{{.Version}}\",\n        \"path\": \"{{.Path}}\",\n        \"internal\": \"{{.Internal}}\",\n        \"attributes\": \"{{.Attributes}}\",\n        \"platforms\": \"{{.Platforms}}\"\n      }\n      ",
+      "chromium/chromium"
+    ],
+    "cwd": "[START_DIR]/integration",
+    "name": "preroll fetch and upload debug symbols.read manifest for pkgY/debug",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"attributes\": \"debug-symbols,debug-symbols-amd64\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"path\": \"pkgY/debug\"@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CLEANUP]/tmp_tmp_1",
+      "-ensure-file",
+      "@Subdir pkgX/debug/${platform}\npkgX/debug/${platform} version:2\n@Subdir pkgY/debug\npkgY/debug version:2",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "cwd": "[START_DIR]/integration",
+    "name": "preroll fetch and upload debug symbols.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"pkgX/debug/${platform}\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:2-------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"pkgX/debug/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ], @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"pkgY/debug\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:2-------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"pkgY/debug\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "glob",
+      "[CLEANUP]/tmp_tmp_1",
+      "**/*.tar.bz2"
+    ],
+    "cwd": "[START_DIR]/integration",
+    "infra_step": true,
+    "name": "preroll fetch and upload debug symbols.find debug symbol archives",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@glob@[CLEANUP]/tmp_tmp_1/[CLEANUP]/tmp_tmp_1/foo/symbols.tar.bz2@@@",
+      "@@@STEP_LOG_END@glob@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::archive]/resources/extract.py",
+      "--json-input",
+      "{\"archive_file\": \"[CLEANUP]/tmp_tmp_1/[CLEANUP]/tmp_tmp_1/foo/symbols.tar.bz2\", \"include_files\": [], \"output\": \"[CLEANUP]/tmp_tmp_2/out\", \"safe_mode\": true}",
+      "--json-output",
+      "/path/to/tmp/json"
+    ],
+    "cwd": "[START_DIR]/integration",
+    "name": "preroll fetch and upload debug symbols.extract [CLEANUP]/tmp_tmp_1/[CLEANUP]/tmp_tmp_1/foo/symbols.tar.bz2",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@<br/>extracted 1337 files - 50159.75 MB@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"extracted\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"bytes\": 50159747054, @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"filecount\": 1337@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "preroll fetch and upload debug symbols.upload debug symbols",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "preroll fetch and upload debug symbols.upload debug symbols.install fuchsia/tools/debugsyms",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/fuchsia/tools/debugsyms/git_revision%3A8ac69fadcd5ab1c38a4b875d79b153825f0b1048"
+    ],
+    "cwd": "[START_DIR]/integration",
+    "infra_step": true,
+    "name": "preroll fetch and upload debug symbols.upload debug symbols.install fuchsia/tools/debugsyms.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CACHE]/cipd/fuchsia/tools/debugsyms/git_revision%3A8ac69fadcd5ab1c38a4b875d79b153825f0b1048",
+      "-ensure-file",
+      "fuchsia/tools/debugsyms/${platform} git_revision:8ac69fadcd5ab1c38a4b875d79b153825f0b1048",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "cwd": "[START_DIR]/integration",
+    "infra_step": true,
+    "name": "preroll fetch and upload debug symbols.upload debug symbols.install fuchsia/tools/debugsyms.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:8ac\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/debugsyms/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/debugsyms/git_revision%3A8ac69fadcd5ab1c38a4b875d79b153825f0b1048/debugsyms",
+      "upload",
+      "-bucket",
+      "foo-bucket",
+      "[CLEANUP]/tmp_tmp_1/pkgX/debug/${platform}",
+      "[CLEANUP]/tmp_tmp_1/pkgY/debug",
+      "[CLEANUP]/tmp_tmp_2/out"
+    ],
+    "cwd": "[START_DIR]/integration",
+    "name": "preroll fetch and upload debug symbols.upload debug symbols.foo-bucket",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/debugsyms/git_revision%3A8ac69fadcd5ab1c38a4b875d79b153825f0b1048/debugsyms",
+      "upload",
+      "-bucket",
+      "bar-bucket",
+      "-namespace",
+      "namespace",
+      "[CLEANUP]/tmp_tmp_1/pkgX/debug/${platform}",
+      "[CLEANUP]/tmp_tmp_1/pkgY/debug",
+      "[CLEANUP]/tmp_tmp_2/out"
+    ],
+    "cwd": "[START_DIR]/integration",
+    "name": "preroll fetch and upload debug symbols.upload debug symbols.bar-bucket",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
     "cmd": [
       "git",
       "ls-files",
@@ -740,284 +1039,14 @@
   },
   {
     "cmd": [],
-    "name": "fetch and upload debug symbols"
-  },
-  {
-    "cmd": [
-      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
-      "manifest",
-      "-vv",
-      "-time",
-      "-j=16",
-      "-element",
-      "pkgA",
-      "-template",
-      "\n      {\n        \"name\": \"{{.Name}}\",\n        \"version\": \"{{.Version}}\",\n        \"path\": \"{{.Path}}\",\n        \"internal\": \"{{.Internal}}\",\n        \"attributes\": \"{{.Attributes}}\",\n        \"platforms\": \"{{.Platforms}}\"\n      }\n      ",
-      "chromium/chromium"
-    ],
-    "cwd": "[START_DIR]/integration",
-    "name": "fetch and upload debug symbols.read manifest for pkgA",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"path\": \"pkgA\"@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
-      "manifest",
-      "-vv",
-      "-time",
-      "-j=16",
-      "-element",
-      "pkgB",
-      "-template",
-      "\n      {\n        \"name\": \"{{.Name}}\",\n        \"version\": \"{{.Version}}\",\n        \"path\": \"{{.Path}}\",\n        \"internal\": \"{{.Internal}}\",\n        \"attributes\": \"{{.Attributes}}\",\n        \"platforms\": \"{{.Platforms}}\"\n      }\n      ",
-      "chromium/chromium"
-    ],
-    "cwd": "[START_DIR]/integration",
-    "name": "fetch and upload debug symbols.read manifest for pkgB",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"path\": \"pkgB\"@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
-      "manifest",
-      "-vv",
-      "-time",
-      "-j=16",
-      "-element",
-      "pkgC",
-      "-template",
-      "\n      {\n        \"name\": \"{{.Name}}\",\n        \"version\": \"{{.Version}}\",\n        \"path\": \"{{.Path}}\",\n        \"internal\": \"{{.Internal}}\",\n        \"attributes\": \"{{.Attributes}}\",\n        \"platforms\": \"{{.Platforms}}\"\n      }\n      ",
-      "chromium/chromium"
-    ],
-    "cwd": "[START_DIR]/integration",
-    "name": "fetch and upload debug symbols.read manifest for pkgC",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"path\": \"pkgC\"@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
-      "manifest",
-      "-vv",
-      "-time",
-      "-j=16",
-      "-element",
-      "pkgX/debug/${platform}",
-      "-template",
-      "\n      {\n        \"name\": \"{{.Name}}\",\n        \"version\": \"{{.Version}}\",\n        \"path\": \"{{.Path}}\",\n        \"internal\": \"{{.Internal}}\",\n        \"attributes\": \"{{.Attributes}}\",\n        \"platforms\": \"{{.Platforms}}\"\n      }\n      ",
-      "chromium/chromium"
-    ],
-    "cwd": "[START_DIR]/integration",
-    "name": "fetch and upload debug symbols.read manifest for pkgX/debug/${platform}",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"attributes\": \"debug-symbols,debug-symbols-amd64\", @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"path\": \"pkgX/debug/${platform}\"@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
-      "manifest",
-      "-vv",
-      "-time",
-      "-j=16",
-      "-element",
-      "pkgY/debug",
-      "-template",
-      "\n      {\n        \"name\": \"{{.Name}}\",\n        \"version\": \"{{.Version}}\",\n        \"path\": \"{{.Path}}\",\n        \"internal\": \"{{.Internal}}\",\n        \"attributes\": \"{{.Attributes}}\",\n        \"platforms\": \"{{.Platforms}}\"\n      }\n      ",
-      "chromium/chromium"
-    ],
-    "cwd": "[START_DIR]/integration",
-    "name": "fetch and upload debug symbols.read manifest for pkgY/debug",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"attributes\": \"debug-symbols,debug-symbols-amd64\", @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"path\": \"pkgY/debug\"@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[CLEANUP]/tmp_tmp_1",
-      "-ensure-file",
-      "@Subdir pkgX/debug/${platform}\npkgX/debug/${platform} version:2\n@Subdir pkgY/debug\npkgY/debug version:2",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "cwd": "[START_DIR]/integration",
-    "name": "fetch and upload debug symbols.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"pkgX/debug/${platform}\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:2-------\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"pkgX/debug/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ], @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"pkgY/debug\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:2-------\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"pkgY/debug\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "glob",
-      "[CLEANUP]/tmp_tmp_1",
-      "**/*.tar.bz2"
-    ],
-    "cwd": "[START_DIR]/integration",
-    "infra_step": true,
-    "name": "fetch and upload debug symbols.find debug symbol archives",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@glob@[CLEANUP]/tmp_tmp_1/[CLEANUP]/tmp_tmp_1/foo/symbols.tar.bz2@@@",
-      "@@@STEP_LOG_END@glob@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::archive]/resources/extract.py",
-      "--json-input",
-      "{\"archive_file\": \"[CLEANUP]/tmp_tmp_1/[CLEANUP]/tmp_tmp_1/foo/symbols.tar.bz2\", \"include_files\": [], \"output\": \"[CLEANUP]/tmp_tmp_2/out\", \"safe_mode\": true}",
-      "--json-output",
-      "/path/to/tmp/json"
-    ],
-    "cwd": "[START_DIR]/integration",
-    "name": "fetch and upload debug symbols.extract [CLEANUP]/tmp_tmp_1/[CLEANUP]/tmp_tmp_1/foo/symbols.tar.bz2",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@<br/>extracted 1337 files - 50159.75 MB@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"extracted\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"bytes\": 50159747054, @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"filecount\": 1337@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "fetch and upload debug symbols.install fuchsia/tools/debugsyms",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[CACHE]/cipd/fuchsia/tools/debugsyms/git_revision%3A8ac69fadcd5ab1c38a4b875d79b153825f0b1048"
-    ],
-    "cwd": "[START_DIR]/integration",
-    "infra_step": true,
-    "name": "fetch and upload debug symbols.install fuchsia/tools/debugsyms.ensure package directory",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[CACHE]/cipd/fuchsia/tools/debugsyms/git_revision%3A8ac69fadcd5ab1c38a4b875d79b153825f0b1048",
-      "-ensure-file",
-      "fuchsia/tools/debugsyms/${platform} git_revision:8ac69fadcd5ab1c38a4b875d79b153825f0b1048",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "cwd": "[START_DIR]/integration",
-    "infra_step": true,
-    "name": "fetch and upload debug symbols.install fuchsia/tools/debugsyms.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:8ac\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/debugsyms/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
+    "name": "postroll upload debug symbols"
   },
   {
     "cmd": [
       "[CACHE]/cipd/fuchsia/tools/debugsyms/git_revision%3A8ac69fadcd5ab1c38a4b875d79b153825f0b1048/debugsyms",
       "upload",
       "-bucket",
-      "foo-bucket",
-      "[CLEANUP]/tmp_tmp_1/pkgX/debug/${platform}",
-      "[CLEANUP]/tmp_tmp_1/pkgY/debug",
-      "[CLEANUP]/tmp_tmp_2/out"
-    ],
-    "cwd": "[START_DIR]/integration",
-    "name": "fetch and upload debug symbols.upload debug symbols to foo-bucket",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CACHE]/cipd/fuchsia/tools/debugsyms/git_revision%3A8ac69fadcd5ab1c38a4b875d79b153825f0b1048/debugsyms",
-      "upload",
-      "-bucket",
-      "bar-bucket",
+      "baz-bucket",
       "-namespace",
       "namespace",
       "[CLEANUP]/tmp_tmp_1/pkgX/debug/${platform}",
@@ -1025,7 +1054,7 @@
       "[CLEANUP]/tmp_tmp_2/out"
     ],
     "cwd": "[START_DIR]/integration",
-    "name": "fetch and upload debug symbols.upload debug symbols to bar-bucket",
+    "name": "postroll upload debug symbols.baz-bucket",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
