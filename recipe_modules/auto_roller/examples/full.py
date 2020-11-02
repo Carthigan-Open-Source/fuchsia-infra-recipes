@@ -410,6 +410,22 @@ def GenTests(api):
         + mock_log_data
     )
 
+    # Rejected extra label.
+    yield (
+        api.status_check.test("test-extra-labels-rejected", status="failure")
+        + api.properties(
+            project="integration",
+            remote="https://fuchsia.googlesource.com/integration",
+            poll_interval_secs=0.001,
+            poll_timeout_secs=0.1,
+            labels_to_set={"Trigger": 1},
+            labels_to_wait_on=("Verified",),
+        )
+        + api.auto_roller.failure(
+            labels={"Verified": {"rejected": {}}, "Commit-Queue": {},}
+        )
+    )
+
     # No Commit-Queue label on target repository.
     yield (
         api.status_check.test("no-commit-queue")

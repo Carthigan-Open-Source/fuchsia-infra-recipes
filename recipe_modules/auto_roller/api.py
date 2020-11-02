@@ -485,6 +485,8 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 for status in LABEL_STATUSES:
                     if status in details["labels"][label]:
                         pres.step_summary_text = status
+                if "rejected" in details["labels"][label]:
+                    return CQResult.FAILURE
                 if "approved" not in details["labels"][label]:
                     return None
 
