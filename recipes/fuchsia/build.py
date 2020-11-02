@@ -277,8 +277,8 @@ def run_build_steps(
                 )
             )
 
-    # TODO(garymm): assert spec.gcs_bucket set if upload_results set.
-    if spec.gcs_bucket and spec.build.upload_results:
+    if spec.build.upload_results:
+        assert spec.gcs_bucket
         build_results.upload(
             gcs_bucket=spec.gcs_bucket,
             is_release_version=spec.checkout.is_release_version,
