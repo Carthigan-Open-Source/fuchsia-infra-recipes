@@ -25,5 +25,5 @@ class CacheApi(recipe_api.RecipeApi):
                 name="%s cache corrupted; purging" % cache, source=cache_path
             )
             raise
-        finally:
+        else:
             self.m.file.remove(name="remove guard file", source=cache_guard_file)
