@@ -413,10 +413,14 @@ def RunSteps(
 
     build_type = "debug"
     product = "products/bringup.gni"
-    with api.step.nest("build"):
+    bb_input = api.buildbucket.build.input
+
+    with api.step.nest("build") as presentation:
+        fuchsia_build_dir = checkout.root_dir.join("out", "default")
+
         gn_results = api.build.gen(
             checkout=checkout,
-            fuchsia_build_dir=checkout.root_dir.join("out", "default"),
+            fuchsia_build_dir=fuchsia_build_dir,
             target=target_cpu,
             build_type=build_type,
             product=product,
@@ -426,6 +430,13 @@ def RunSteps(
             args=gn_args,
             use_goma=use_goma,
         )
+
+        if (
+            not api.build.is_affected(bb_input, checkout, fuchsia_build_dir, gn_results)
+            and not api.recipe_testing.enabled
+        ):
+            presentation.properties["skipped_because_unaffected"] = True
+            return
 
         # ZBI tests may specify another image to be run as the QEMU kernel.
         # Ensure that it is built.
@@ -470,7 +481,7 @@ def RunSteps(
             zircon_targets=zircon_targets,
         )
 
-    _, no_work = build_results.calculate_affected_tests(api.buildbucket.build.input)
+    _, no_work = build_results.calculate_affected_tests(bb_input)
     with api.step.nest("record affected_tests_no_work") as presentation:
         presentation.properties["affected_tests_no_work"] = no_work
     if no_work and not api.recipe_testing.enabled:
@@ -613,5 +624,23 @@ def GenTests(api):
             test_pool="fuchsia.tests",
         )
         + api.buildbucket.try_build()
+        + api.step_data(
+            "build.check should build.zircon",
+            stdout=api.json.output({"result": "Build"}),
+            override=True,
+        )
         + api.step_data("affected tests.read no work status", api.json.output(True))
+    )
+
+    yield (
+        api.status_check.test("should_build_false", "success")
+        + api.properties(
+            manifest="manifest",
+            remote="https://fuchsia.googlesource.com/fuchsia",
+            target_cpu="x64",
+            variants=["clang"],
+            allowed_device_types=["QEMU"],
+            test_pool="fuchsia.tests",
+        )
+        + api.buildbucket.try_build()
     )
