@@ -546,6 +546,11 @@ class _GNResults(object):
                             "file": "../../out/not-default/foo.cpp",
                             "command": "clang++ foo.cpp",
                         },
+                        {
+                            "directory": "[START_DIR]/out/not-default",
+                            "file": "/bin/ln",
+                            "command": "/bin/ln -s foo bar",
+                        },
                     ]
                 ),
             ).json.output
@@ -553,10 +558,19 @@ class _GNResults(object):
         def keep_in_compdb(entry):
             # Filenames are relative to the build directory, and the build directory is absolute.
             build_dir = self._api.path.abs_to_path(entry["directory"])
-            full_path = self._api.path.abs_to_path(
-                self._api.path.realpath(self._api.path.join(build_dir, entry["file"]))
+            abspath = self._api.path.realpath(
+                self._api.path.join(build_dir, entry["file"])
             )
-            if build_dir.is_parent_of(full_path):
+            try:
+                path = self._api.path.abs_to_path(abspath)
+            except ValueError:
+                # This happens if `abspath` is not rooted in one of the path
+                # module's known paths, which is the case for paths in `/bin`,
+                # for example. That also implies that the path isn't in the
+                # build directory, so skip it.
+                return False
+
+            if build_dir.is_parent_of(path):
                 return False
 
             segments = entry["file"].split(self._api.path.sep)
