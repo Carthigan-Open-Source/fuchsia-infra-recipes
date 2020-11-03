@@ -149,10 +149,14 @@ PROPERTIES = {
             "symbols and their associated packages."
         ),
     ),
+    # TODO(olivernewman): Delete in favor of `debug_symbol_gcs_buckets`.
     "debug_symbol_gcs_paths": Property(
         kind=List(list),
         default=(),
         help="GCS bucket and namespace pairs to upload debug symbols to",
+    ),
+    "debug_symbol_gcs_buckets": Property(
+        kind=List(str), default=(), help="GCS buckets to upload debug symbols to",
     ),
 }
 
@@ -178,8 +182,12 @@ def RunSteps(
     dry_run,
     debug_symbol_packages,
     debug_symbol_gcs_paths,
+    debug_symbol_gcs_buckets,
 ):
-    """Run the recipe steps."""
+    if not debug_symbol_gcs_buckets:
+        debug_symbol_gcs_buckets = [bucket for bucket, _ in debug_symbol_gcs_paths]
+    del debug_symbol_gcs_paths
+
     with api.context(infra_steps=True):
         if owners:
             with api.step.nest("owners") as presentation:
@@ -354,11 +362,11 @@ def RunSteps(
 
     # If running on dry_run mode, skip building and pushing debug symbols
     # because the correct dependencies won't be available in the tree.
-    if rolled and debug_symbol_gcs_paths and not dry_run:
+    if rolled and debug_symbol_gcs_buckets and not dry_run:
         api.debug_symbols.fetch_and_upload(
             packages=debug_symbol_packages,
             version=flutter_fuchsia_version,
-            gcs_paths=debug_symbol_gcs_paths,
+            buckets=debug_symbol_gcs_buckets,
         )
 
     return api.auto_roller.raw_result(change)

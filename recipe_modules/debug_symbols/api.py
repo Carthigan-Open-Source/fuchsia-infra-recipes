@@ -4,20 +4,20 @@
 
 from recipe_engine import recipe_api
 
-DEBUGSYMS_VERSION = "git_revision:8ac69fadcd5ab1c38a4b875d79b153825f0b1048"
+DEBUGSYMS_VERSION = "git_revision:fcaa7b443fd49fb829c12ee8d993e8fc4f4c28c1"
 
 
 class DebugSymbolsApi(recipe_api.RecipeApi):
     """APIs for fetching and uploading debug symbols."""
 
-    def fetch_and_upload(self, packages, version, gcs_paths):
+    def fetch_and_upload(self, packages, version, buckets):
         """Fetch CIPD debug symbol packages at a common version, and upload debug
         symbols to GCS.
 
         Args:
           packages (seq(str)): CIPD packages containing debug symbols to upload.
           version (str): CIPD version common to packages.
-          gcs_paths (seq(tuple)): GCS paths as (bucket, namespace) pairs to upload
+          buckets (seq(str)): GCS buckets to upload
             debug symbols to.
 
         Returns:
@@ -52,24 +52,21 @@ class DebugSymbolsApi(recipe_api.RecipeApi):
         self.upload(
             step_name="upload debug symbols",
             build_id_dirs=build_id_dirs,
-            gcs_paths=gcs_paths,
+            buckets=buckets,
         )
         return build_id_dirs
 
-    def upload(self, step_name, build_id_dirs, gcs_paths):
+    def upload(self, step_name, build_id_dirs, buckets):
         """Walk a list of .build-id dirs and upload found debug symbols to GCS.
 
         Args:
           step_name (str): The name of the step produced.
           build_id_dirs (seq(Path)): Paths to .build-id dirs.
-          gcs_paths (seq(tuple)): GCS paths as (bucket, namespace) pairs to upload
-            debug symbols to.
+          buckets (seq(str)): GCS buckets to upload debug symbols to.
         """
         with self.m.step.nest(step_name):
-            for bucket, namespace in gcs_paths:
+            for bucket in buckets:
                 args = [self._debugsyms_tool, "upload", "-bucket", bucket]
-                if namespace:
-                    args.extend(["-namespace", namespace])
                 args.extend(build_id_dirs)
                 self.m.step(bucket, args)
 
