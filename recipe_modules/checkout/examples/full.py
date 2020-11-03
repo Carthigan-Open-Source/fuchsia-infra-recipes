@@ -194,6 +194,10 @@ def GenTests(api):
     ) + api.step_data("checkout.jiri project", api.json.output([]))
 
     yield api.checkout.test(
+        "should ignore recipe changes", properties=dict(project="infra/recipes"),
+    ) + api.step_data("get changed files.jiri project", api.json.output([]))
+
+    yield api.checkout.test(
         "sso_manifest_remote", properties=dict(remote="sso://manifest-host/manifest")
     ) + api.buildbucket.ci_build(git_repo="https://fuchsia.googlesource.com/not-garnet")
 

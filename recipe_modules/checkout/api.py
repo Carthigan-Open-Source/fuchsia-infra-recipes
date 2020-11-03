@@ -125,9 +125,12 @@ class _CheckoutResults(object):
                             else self._api.path.abspath(self._root_dir.join(project)),
                         }
                     ]
-                    repo_path = self._api.jiri.project(
+                    project_data = self._api.jiri.project(
                         projects=[project], test_data=project_test_data
-                    ).json.output[0]["path"]
+                    ).json.output
+                    if not project_data:
+                        return None
+                    repo_path = project_data[0]["path"]
                 with self._api.context(cwd=self._api.path.abs_to_path(repo_path)):
                     changed_files = self._api.git.get_changed_files(
                         test_data=test_data, **kwargs
