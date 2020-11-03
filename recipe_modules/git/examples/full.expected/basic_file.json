@@ -503,6 +503,16 @@
     "name": "git push (3)"
   },
   {
+    "cmd": [
+      "git",
+      "config",
+      "--remove-section",
+      "feature.experimental"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "remove section"
+  },
+  {
     "name": "$result"
   }
 ]

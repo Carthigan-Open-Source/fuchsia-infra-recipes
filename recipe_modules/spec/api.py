@@ -5,10 +5,6 @@
 from google.protobuf import text_format as textpb
 from recipe_engine import recipe_api
 
-import base64
-
-BUILD_INIT_VERSION = "git_revision:d20cd84e02c8105ba719f26b0fa4579f5d8026e8"
-
 DEFAULT_SPEC_DIR = "infra/config/generated"
 
 
@@ -17,15 +13,6 @@ class SpecApi(recipe_api.RecipeApi):
 
     class ParseError(Exception):
         pass
-
-    class NotFoundError(Exception):
-        pass
-
-    @property
-    def _build_init_path(self):
-        return self.m.cipd.ensure_tool(
-            "fuchsia/infra/build_init/${platform}", BUILD_INIT_VERSION
-        )
 
     def get_spec_revision(
         self, spec_remote, Type, spec_dir=DEFAULT_SPEC_DIR, spec_revision=None
@@ -55,14 +42,12 @@ class SpecApi(recipe_api.RecipeApi):
         """
         build = self.m.buildbucket.build
         with self.m.context(infra_steps=True):
-            # build_init takes a text build.proto on stdin. base64 encode just in case
-            # the input contains non utf-8 text which breaks logdog.
-            build_msg = base64.b64encode(build.SerializeToString())
             builder_name = build.builder.builder
             # Have subbuilders use the same specs as the parent builders.
             if builder_name.endswith("-subbuild"):
                 builder_name = builder_name[: builder_name.index("-subbuild")]
-            spec_path = self.m.path.join(
+            spec_checkout_path = self.m.path["cleanup"].join("spec_workspace")
+            spec_path = spec_checkout_path.join(
                 spec_dir,
                 build.builder.project,
                 "specs",
@@ -76,47 +61,35 @@ class SpecApi(recipe_api.RecipeApi):
                     build.input.gitiles_commit.project,
                 )
                 if commit_remote == spec_remote:
-                    # build_init will ignore the spec_revision in this case and use the
-                    # revision of the gitiles_commit associated with the build. This is just
-                    # for consistency to return the correct spec revision being used.
+                    # the spec_revision will be ignored in this case and the
+                    # revision of the gitiles_commit associated with the build
+                    # will be used instead. This is just for consistency to
+                    # return the correct spec revision being used.
                     spec_revision = build.input.gitiles_commit.id
-                else:
-                    # Get revision at HEAD and send to build_init.
-                    ref = "refs/heads/master"
-                    spec_revision = self.m.gitiles.refs(
-                        spec_remote,
-                        refspath="refs/heads",
-                        test_data=lambda: self.m.json.test_api.output(
-                            {"refs/heads/master": "deadbeef"}
-                        ),
-                    ).get(ref, None)
-                    assert spec_revision, "Failed to retrieve spec revision"
-            cmd = [
-                self._build_init_path,
-                "-spec_remote",
-                spec_remote,
-                "-spec_path",
-                spec_path,
-                "-spec_ref",
-                spec_revision,
-            ]
 
-            # build_init creates a git checkout. Do this in separate directory to avoid
-            # clashing with jiri checkout.
-            with self.m.context(cwd=self.m.path.mkdtemp("build_init_workspace")):
-                step_result = self.m.step(
-                    name="build_init",
-                    cmd=cmd,
-                    stdin=self.m.raw_io.input_text(data=build_msg),
-                    stdout=self.m.raw_io.output(),
-                    ok_ret=(0, 2),  # 0 = ok, 2 = file not found.
-                    timeout=10 * 60,
+            spec_revision = self.m.git.checkout(
+                url=spec_remote,
+                path=spec_checkout_path,
+                ref=spec_revision or "refs/heads/master",
+                submodules=False,
+            )
+            if build.input.gerrit_changes:
+                change = build.input.gerrit_changes[0]
+                gerrit_remote = "https://%s/%s" % (
+                    change.host.replace("-review", ""),
+                    change.project,
                 )
+                if gerrit_remote == spec_remote:
+                    self.m.git.checkout_cl(
+                        cl=change,
+                        path=spec_checkout_path,
+                        onto=spec_revision,
+                        submodules=False,
+                        cache=False,
+                    )
 
-            if step_result.retcode == 2:
-                raise SpecApi.NotFoundError('could not find spec at "%s"' % spec_path)
+            spec = self.m.file.read_raw(name="read spec", source=spec_path).strip()
 
-            spec = step_result.stdout.strip()
             if not spec:
                 # Return parse error if the file is empty. google.protobuf considers
                 # that a valid proto so this results in an empty spec otherwise.

@@ -390,20 +390,23 @@ class GitApi(recipe_api.RecipeApi):
         url = "https://%s/%s" % (commit.host, commit.project)
         return self.checkout(url, path=path, ref=commit.id, **kwargs)
 
-    def checkout_cl(self, cl, path, rebase_merges=False, **kwargs):
-        """Checkout a CL and rebase it on top of master.
+    def checkout_cl(
+        self, cl, path, rebase_merges=False, onto="refs/heads/master", **kwargs
+    ):
+        """Checkout a CL and rebase it onto ref.
 
         Args:
           (see `checkout()` for others)
           cl (common_pb2.GerritChange or None): The CL to check out.
+          onto (str): The ref to rebase the CL onto.
         """
         url = "https://%s/%s" % (cl.host.replace("-review", ""), cl.project)
         ref = "refs/changes/%02d/%d/%d" % (cl.change % 100, cl.change, cl.patchset)
-        with self.m.step.nest("fetch master"):
-            master_ref = self.checkout(url)
+        with self.m.step.nest("fetch %s" % onto):
+            onto = self.checkout(url, path=path, ref=onto, **kwargs)
         checkout_result = self.checkout(url, path=path, ref=ref, **kwargs)
         with self.m.context(cwd=path):
-            self.rebase(master_ref, rebase_merges=rebase_merges)
+            self.rebase(onto, rebase_merges=rebase_merges)
         return checkout_result
 
     def checkout_from_build_input(self, path, rebase_merges=False, **kwargs):

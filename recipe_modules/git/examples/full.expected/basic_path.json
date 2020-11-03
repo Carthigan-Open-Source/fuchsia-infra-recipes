@@ -501,6 +501,16 @@
     "name": "git push (3)"
   },
   {
+    "cmd": [
+      "git",
+      "config",
+      "--remove-section",
+      "feature.experimental"
+    ],
+    "cwd": "[START_DIR]/foo",
+    "name": "remove section"
+  },
+  {
     "name": "$result"
   }
 ]

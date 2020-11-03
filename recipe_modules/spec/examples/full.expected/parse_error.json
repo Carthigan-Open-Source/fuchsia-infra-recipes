@@ -1,7 +1,54 @@
 [
   {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CLEANUP]/spec_workspace"
+    ],
+    "infra_step": true,
+    "name": "makedirs"
+  },
+  {
+    "cmd": [
+      "git",
+      "init"
+    ],
+    "cwd": "[CLEANUP]/spec_workspace",
+    "infra_step": true,
+    "name": "git init"
+  },
+  {
+    "cmd": [
+      "git",
+      "remote",
+      "add",
+      "origin",
+      "https://fuchsia.googlesource.com/fuchsia"
+    ],
+    "cwd": "[CLEANUP]/spec_workspace",
+    "infra_step": true,
+    "name": "git remote"
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[CLEANUP]/spec_workspace",
+    "infra_step": true,
+    "name": "set fetch.uriprotocols"
+  },
+  {
     "cmd": [],
-    "name": "install infra/tools/luci/gitiles"
+    "name": "cache"
   },
   {
     "cmd": [
@@ -13,65 +60,122 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/infra/tools/luci/gitiles/latest"
+      "[CACHE]/git/fuchsia.googlesource.com-fuchsia"
     ],
+    "cwd": "[CLEANUP]/spec_workspace",
     "infra_step": true,
-    "name": "install infra/tools/luci/gitiles.ensure package directory",
+    "name": "cache.makedirs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[CACHE]/cipd/infra/tools/luci/gitiles/latest",
-      "-ensure-file",
-      "infra/tools/luci/gitiles/${platform} latest",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "",
+      "[CACHE]/git/.GUARD_FILE"
     ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia",
     "infra_step": true,
-    "name": "install infra/tools/luci/gitiles.ensure_installed",
+    "name": "cache.write guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/gitiles/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_END@.GUARD_FILE@@@"
     ]
   },
   {
     "cmd": [
-      "[CACHE]/cipd/infra/tools/luci/gitiles/latest/gitiles",
-      "refs",
-      "-json-output",
-      "/path/to/tmp/json",
-      "https://fuchsia.googlesource.com/fuchsia",
-      "refs/heads"
+      "git",
+      "init",
+      "--bare"
     ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia",
     "infra_step": true,
-    "name": "refs",
+    "name": "cache.git init",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"refs/heads/master\": \"deadbeef\"@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
-    "cmd": [],
-    "name": "install fuchsia/infra/build_init"
+    "cmd": [
+      "git",
+      "config",
+      "remote.origin.url",
+      "https://fuchsia.googlesource.com/fuchsia"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia",
+    "infra_step": true,
+    "name": "cache.remote set-url",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia",
+    "infra_step": true,
+    "name": "cache.set fetch.uriprotocols",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "--replace-all",
+      "remote.origin.fetch",
+      "+refs/heads/*:refs/heads/*",
+      "\\+refs/heads/\\*:.*"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia",
+    "infra_step": true,
+    "name": "cache.replace fetch configs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "fetch",
+      "--prune",
+      "--tags",
+      "origin"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia",
+    "infra_step": true,
+    "name": "cache.git fetch",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[CACHE]/git/.GUARD_FILE"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia",
+    "infra_step": true,
+    "name": "cache.remove guard file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -83,59 +187,93 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/fuchsia/infra/build_init/git_revision%3Ad20cd84e02c8105ba719f26b0fa4579f5d8026e8"
+      "[CLEANUP]/spec_workspace/.git/objects/info"
     ],
+    "cwd": "[CLEANUP]/spec_workspace",
     "infra_step": true,
-    "name": "install fuchsia/infra/build_init.ensure package directory",
+    "name": "cache.makedirs object/info",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[CACHE]/cipd/fuchsia/infra/build_init/git_revision%3Ad20cd84e02c8105ba719f26b0fa4579f5d8026e8",
-      "-ensure-file",
-      "fuchsia/infra/build_init/${platform} git_revision:d20cd84e02c8105ba719f26b0fa4579f5d8026e8",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CACHE]/git/fuchsia.googlesource.com-fuchsia/objects\n",
+      "[CLEANUP]/spec_workspace/.git/objects/info/alternates"
     ],
+    "cwd": "[CLEANUP]/spec_workspace",
     "infra_step": true,
-    "name": "install fuchsia/infra/build_init.ensure_installed",
+    "name": "cache.alternates",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:d20\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/build_init/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-fuchsia/objects@@@",
+      "@@@STEP_LOG_END@alternates@@@"
     ]
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/infra/build_init/git_revision%3Ad20cd84e02c8105ba719f26b0fa4579f5d8026e8/build_init",
-      "-spec_remote",
-      "https://fuchsia.googlesource.com/fuchsia",
-      "-spec_path",
-      "specs/project/specs/ci/builder.textproto",
-      "-spec_ref",
-      "deadbeef"
+      "git",
+      "fetch",
+      "--tags",
+      "origin",
+      "master"
     ],
-    "cwd": "[CLEANUP]/build_init_workspace_tmp_1",
+    "cwd": "[CLEANUP]/spec_workspace",
     "infra_step": true,
-    "name": "build_init",
-    "stdin": "CNDsgNmu8bWSfBIWCgdwcm9qZWN0EgJjaRoHYnVpbGRlciIvdXNlcjpsdWNpLXNjaGVkdWxlckBhcHBzcG90LmdzZXJ2aWNlYWNjb3VudC5jb20yBgi5wqLYBXpDEkEKGGZ1Y2hzaWEuZ29vZ2xlc291cmNlLmNvbRIHcHJvamVjdBoJZGVhZGJlZWYxIhFyZWZzL2hlYWRzL21hc3RlcpIBLRICIB4qJxIlaW52b2NhdGlvbnMvYnVpbGQ6ODk0NTUxMTc1MTUxNDg2MzE4NA==",
-    "timeout": 600
+    "name": "git fetch"
+  },
+  {
+    "cmd": [
+      "git",
+      "checkout",
+      "-f",
+      "FETCH_HEAD"
+    ],
+    "cwd": "[CLEANUP]/spec_workspace",
+    "infra_step": true,
+    "name": "git checkout"
+  },
+  {
+    "cmd": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "[CLEANUP]/spec_workspace",
+    "infra_step": true,
+    "name": "git rev-parse"
+  },
+  {
+    "cmd": [
+      "git",
+      "clean",
+      "-f",
+      "-d",
+      "-x"
+    ],
+    "cwd": "[CLEANUP]/spec_workspace",
+    "infra_step": true,
+    "name": "git clean"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/spec_workspace/specs/project/specs/ci/builder.textproto",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "read spec"
   },
   {
     "name": "$result"

@@ -41,8 +41,67 @@
     ]
   },
   {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CLEANUP]/spec_workspace"
+    ],
+    "infra_step": true,
+    "name": "load spec.makedirs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "init"
+    ],
+    "cwd": "[CLEANUP]/spec_workspace",
+    "infra_step": true,
+    "name": "load spec.git init",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "remote",
+      "add",
+      "origin",
+      "https://fuchsia.googlesource.com/integration"
+    ],
+    "cwd": "[CLEANUP]/spec_workspace",
+    "infra_step": true,
+    "name": "load spec.git remote",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[CLEANUP]/spec_workspace",
+    "infra_step": true,
+    "name": "load spec.set fetch.uriprotocols",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [],
-    "name": "load spec.install infra/tools/luci/gitiles",
+    "name": "load spec.cache",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -57,68 +116,121 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/infra/tools/luci/gitiles/latest"
+      "[CACHE]/git/fuchsia.googlesource.com-integration"
     ],
+    "cwd": "[CLEANUP]/spec_workspace",
     "infra_step": true,
-    "name": "load spec.install infra/tools/luci/gitiles.ensure package directory",
+    "name": "load spec.cache.makedirs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[CACHE]/cipd/infra/tools/luci/gitiles/latest",
-      "-ensure-file",
-      "infra/tools/luci/gitiles/${platform} latest",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "",
+      "[CACHE]/git/.GUARD_FILE"
     ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
     "infra_step": true,
-    "name": "load spec.install infra/tools/luci/gitiles.ensure_installed",
+    "name": "load spec.cache.write guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/gitiles/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_END@.GUARD_FILE@@@"
     ]
   },
   {
     "cmd": [
-      "[CACHE]/cipd/infra/tools/luci/gitiles/latest/gitiles",
-      "refs",
-      "-json-output",
-      "/path/to/tmp/json",
-      "https://fuchsia.googlesource.com/integration",
-      "refs/heads"
+      "git",
+      "init",
+      "--bare"
     ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
     "infra_step": true,
-    "name": "load spec.refs",
+    "name": "load spec.cache.git init",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"refs/heads/master\": \"deadbeef\"@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
-    "cmd": [],
-    "name": "load spec.install fuchsia/infra/build_init",
+    "cmd": [
+      "git",
+      "config",
+      "remote.origin.url",
+      "https://fuchsia.googlesource.com/integration"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
+    "infra_step": true,
+    "name": "load spec.cache.remote set-url",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
+    "infra_step": true,
+    "name": "load spec.cache.set fetch.uriprotocols",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "--replace-all",
+      "remote.origin.fetch",
+      "+refs/heads/*:refs/heads/*",
+      "\\+refs/heads/\\*:.*"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
+    "infra_step": true,
+    "name": "load spec.cache.replace fetch configs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "fetch",
+      "--prune",
+      "--tags",
+      "origin"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
+    "infra_step": true,
+    "name": "load spec.cache.git fetch",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[CACHE]/git/.GUARD_FILE"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
+    "infra_step": true,
+    "name": "load spec.cache.remove guard file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -131,59 +243,105 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/fuchsia/infra/build_init/git_revision%3Ad20cd84e02c8105ba719f26b0fa4579f5d8026e8"
+      "[CLEANUP]/spec_workspace/.git/objects/info"
     ],
+    "cwd": "[CLEANUP]/spec_workspace",
     "infra_step": true,
-    "name": "load spec.install fuchsia/infra/build_init.ensure package directory",
+    "name": "load spec.cache.makedirs object/info",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[CACHE]/cipd/fuchsia/infra/build_init/git_revision%3Ad20cd84e02c8105ba719f26b0fa4579f5d8026e8",
-      "-ensure-file",
-      "fuchsia/infra/build_init/${platform} git_revision:d20cd84e02c8105ba719f26b0fa4579f5d8026e8",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CACHE]/git/fuchsia.googlesource.com-integration/objects\n",
+      "[CLEANUP]/spec_workspace/.git/objects/info/alternates"
     ],
+    "cwd": "[CLEANUP]/spec_workspace",
     "infra_step": true,
-    "name": "load spec.install fuchsia/infra/build_init.ensure_installed",
+    "name": "load spec.cache.alternates",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:d20\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/build_init/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-integration/objects@@@",
+      "@@@STEP_LOG_END@alternates@@@"
     ]
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/infra/build_init/git_revision%3Ad20cd84e02c8105ba719f26b0fa4579f5d8026e8/build_init",
-      "-spec_remote",
-      "https://fuchsia.googlesource.com/integration",
-      "-spec_path",
-      "infra/config/generated/fuchsia/specs/ci/builder.textproto",
-      "-spec_ref",
-      "deadbeef"
+      "git",
+      "fetch",
+      "--tags",
+      "origin",
+      "master"
     ],
-    "cwd": "[CLEANUP]/build_init_workspace_tmp_1",
+    "cwd": "[CLEANUP]/spec_workspace",
     "infra_step": true,
-    "name": "load spec.build_init",
-    "stdin": "CNDsgNmu8bWSfBIWCgdmdWNoc2lhEgJjaRoHYnVpbGRlciIvdXNlcjpsdWNpLXNjaGVkdWxlckBhcHBzcG90LmdzZXJ2aWNlYWNjb3VudC5jb20yBgi5wqLYBXpiEmAKGGZ1Y2hzaWEuZ29vZ2xlc291cmNlLmNvbRIHZnVjaHNpYRooMmQ3MjUxMGU0NDdhYjYwYTk3MjhhZWVhMjM2MmQ4YmUyY2JkNzc4OSIRcmVmcy9oZWFkcy9tYXN0ZXKSAS0SAiAeKicSJWludm9jYXRpb25zL2J1aWxkOjg5NDU1MTE3NTE1MTQ4NjMxODQ=",
-    "timeout": 600,
+    "name": "load spec.git fetch",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "checkout",
+      "-f",
+      "FETCH_HEAD"
+    ],
+    "cwd": "[CLEANUP]/spec_workspace",
+    "infra_step": true,
+    "name": "load spec.git checkout",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "[CLEANUP]/spec_workspace",
+    "infra_step": true,
+    "name": "load spec.git rev-parse",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "clean",
+      "-f",
+      "-d",
+      "-x"
+    ],
+    "cwd": "[CLEANUP]/spec_workspace",
+    "infra_step": true,
+    "name": "load spec.git clean",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/spec_workspace/infra/config/generated/fuchsia/specs/ci/builder.textproto",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "load spec.read spec",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -584,14 +742,14 @@
       "/path/to/tmp/json",
       "copy",
       "{\"directories\": {\"manifest\": {\"git_checkout\": {\"repo_url\": \"https://fuchsia.googlesource.com/manifest\", \"revision\": \"4c2b0da3c06341db5cebe4d02c78c93c3b2bd78b\"}}}}",
-      "[CLEANUP]/tmp_tmp_2"
+      "[CLEANUP]/tmp_tmp_1"
     ],
     "infra_step": true,
     "name": "upload source manifest.source_manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@tmp_tmp_2@{\"directories\": {\"manifest\": {\"git_checkout\": {\"repo_url\": \"https://fuchsia.googlesource.com/manifest\", \"revision\": \"4c2b0da3c06341db5cebe4d02c78c93c3b2bd78b\"}}}}@@@",
-      "@@@STEP_LOG_END@tmp_tmp_2@@@"
+      "@@@STEP_LOG_LINE@tmp_tmp_1@{\"directories\": {\"manifest\": {\"git_checkout\": {\"repo_url\": \"https://fuchsia.googlesource.com/manifest\", \"revision\": \"4c2b0da3c06341db5cebe4d02c78c93c3b2bd78b\"}}}}@@@",
+      "@@@STEP_LOG_END@tmp_tmp_1@@@"
     ]
   },
   {
@@ -605,7 +763,7 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "-n",
-      "[CLEANUP]/tmp_tmp_2",
+      "[CLEANUP]/tmp_tmp_1",
       "gs://fuchsia-infra-artifacts/builds/not-a-number/source_manifest.json"
     ],
     "infra_step": true,
@@ -2784,15 +2942,15 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/tmp_tmp_3",
+      "[CLEANUP]/tmp_tmp_2",
       "/path/to/tmp/"
     ],
     "infra_step": true,
     "name": "read affected tests",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@tmp_tmp_3@test1@@@",
-      "@@@STEP_LOG_LINE@tmp_tmp_3@test2@@@",
-      "@@@STEP_LOG_END@tmp_tmp_3@@@"
+      "@@@STEP_LOG_LINE@tmp_tmp_2@test1@@@",
+      "@@@STEP_LOG_LINE@tmp_tmp_2@test2@@@",
+      "@@@STEP_LOG_END@tmp_tmp_2@@@"
     ]
   },
   {
@@ -3095,7 +3253,7 @@
       "/path/to/tmp/json",
       "copy",
       "[\n  {\n    \"label\": \"//path/to/test:test(//toolchain)\", \n    \"name\": \"test\", \n    \"os\": \"linux\", \n    \"path\": \"host_x64/path/to/test\"\n  }\n]",
-      "[CLEANUP]/isolate_tmp_4/tests.json"
+      "[CLEANUP]/isolate_tmp_3/tests.json"
     ],
     "infra_step": true,
     "name": "shard Vim2.write test manifest",
@@ -3118,7 +3276,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[START_DIR]/fuchsia/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_4/bootserver_new\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_4/botanist\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/testrunner\": [\"[CLEANUP]/isolate_tmp_4/testrunner\"], \"[START_DIR]/fuchsia/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_4/llvm-symbolizer\"]}"
+      "{\"[START_DIR]/fuchsia/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_3/bootserver_new\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_3/botanist\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/testrunner\": [\"[CLEANUP]/isolate_tmp_3/testrunner\"], \"[START_DIR]/fuchsia/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_3/llvm-symbolizer\"]}"
     ],
     "infra_step": true,
     "name": "shard Vim2.create tree of build artifacts",
@@ -3193,7 +3351,7 @@
       "-dump-hash",
       "/path/to/tmp/",
       "-dirs",
-      "[CLEANUP]/isolate_tmp_4:."
+      "[CLEANUP]/isolate_tmp_3:."
     ],
     "infra_step": true,
     "name": "shard Vim2.isolate build artifacts",
@@ -3232,7 +3390,7 @@
       "/path/to/tmp/json",
       "copy",
       "[\n  {\n    \"name\": \"Vim2\", \n    \"priority\": \"200\", \n    \"service_account\": \"service_account\", \n    \"tags\": [\n      \"board:boards/x64.gni\", \n      \"build_type:debug\", \n      \"buildbucket_bucket:ci\", \n      \"buildbucket_builder:builder\", \n      \"product:products/core.gni\", \n      \"role:tester\", \n      \"task_name:Vim2\", \n      \"test_environment_name:Khadas Vim2 Max-x64\"\n    ], \n    \"task_slices\": [\n      {\n        \"expiration_secs\": \"600\", \n        \"properties\": {\n          \"cipd_input\": {\n            \"packages\": [\n              {\n                \"package_name\": \"infra/tools/luci-auth/${platform}\", \n                \"path\": \".\", \n                \"version\": \"latest\"\n              }, \n              {\n                \"package_name\": \"fuchsia/infra/catalyst/${platform}\", \n                \"path\": \".\", \n                \"version\": \"git_revision:d0f1c217a82b83a5566b8a66427a8c80a75c0293\"\n              }\n            ]\n          }, \n          \"command\": [\n            \"./luci-auth\", \n            \"context\", \n            \"--\", \n            \"./catalyst\", \n            \"./botanist\", \n            \"-level\", \n            \"trace\", \n            \"run\", \n            \"-images\", \n            \"gs://fuchsia-infra-artifacts/builds/not-a-number/images/images.json\", \n            \"-timeout\", \n            \"1800s\", \n            \"-serial-log\", \n            \"serial_log.txt\", \n            \"-syslog\", \n            \"syslog.txt\", \n            \"-repo\", \n            \"http://$GCS_PROXY_HOST/fuchsia-infra-artifacts/builds/not-a-number/packages/repository\", \n            \"-blobs\", \n            \"http://$GCS_PROXY_HOST/fuchsia-infra-artifacts/blobs\", \n            \"-config\", \n            \"/etc/botanist/config.json\", \n            \"./testrunner\", \n            \"-level\", \n            \"debug\", \n            \"-out-dir\", \n            \"out\", \n            \"-snapshot-output\", \n            \"snapshot.zip\", \n            \"tests.json\"\n          ], \n          \"containment\": {\n            \"containment_type\": \"NONE\", \n            \"limit_processes\": \"0\", \n            \"limit_total_committed_memory\": \"0\", \n            \"lower_priority\": false\n          }, \n          \"dimensions\": [\n            {\n              \"key\": \"device_type\", \n              \"value\": \"Khadas Vim2 Max\"\n            }, \n            {\n              \"key\": \"pool\", \n              \"value\": \"fuchsia.tests\"\n            }, \n            {\n              \"key\": \"serial\", \n              \"value\": \"1\"\n            }\n          ], \n          \"env\": [\n            {\n              \"key\": \"ASAN_SYMBOLIZER_PATH\", \n              \"value\": \"llvm-symbolizer\"\n            }, \n            {\n              \"key\": \"BOOTSERVER_PATH\", \n              \"value\": \"./bootserver_new\"\n            }, \n            {\n              \"key\": \"BUILDBUCKET_BUCKET\", \n              \"value\": \"ci\"\n            }, \n            {\n              \"key\": \"BUILDBUCKET_ID\", \n              \"value\": \"8945511751514863184\"\n            }, \n            {\n              \"key\": \"BUILDER_NAME\", \n              \"value\": \"builder\"\n            }, \n            {\n              \"key\": \"BUILD_BOARD\", \n              \"value\": \"boards/x64.gni\"\n            }, \n            {\n              \"key\": \"BUILD_CREATE_TIME\", \n              \"value\": \"1527292217\"\n            }, \n            {\n              \"key\": \"BUILD_PRODUCT\", \n              \"value\": \"products/core.gni\"\n            }, \n            {\n              \"key\": \"BUILD_TARGET\", \n              \"value\": \"x64\"\n            }, \n            {\n              \"key\": \"BUILD_TYPE\", \n              \"value\": \"debug\"\n            }, \n            {\n              \"key\": \"FUCHSIA_DEVICE_TYPE\", \n              \"value\": \"Khadas Vim2 Max\"\n            }, \n            {\n              \"key\": \"FUCHSIA_TEST_OUTDIR\", \n              \"value\": \"${ISOLATED_OUTDIR}\"\n            }, \n            {\n              \"key\": \"IMAGE_MANIFEST_PATH\", \n              \"value\": \"gs://fuchsia-infra-artifacts/builds/not-a-number/images/images.json\"\n            }, \n            {\n              \"key\": \"INPUT_COMMIT_HOST\", \n              \"value\": \"fuchsia.googlesource.com\"\n            }, \n            {\n              \"key\": \"INPUT_COMMIT_PROJECT\", \n              \"value\": \"fuchsia\"\n            }, \n            {\n              \"key\": \"INPUT_COMMIT_REF\", \n              \"value\": \"refs/heads/master\"\n            }, \n            {\n              \"key\": \"LSAN_SYMBOLIZER_PATH\", \n              \"value\": \"llvm-symbolizer\"\n            }, \n            {\n              \"key\": \"SWARMING_BOT_FILE\", \n              \"value\": \"${SWARMING_BOT_FILE}\"\n            }, \n            {\n              \"key\": \"UBSAN_SYMBOLIZER_PATH\", \n              \"value\": \"llvm-symbolizer\"\n            }\n          ], \n          \"env_prefixes\": [], \n          \"execution_timeout_secs\": \"1800\", \n          \"grace_period_secs\": \"30\", \n          \"idempotent\": false, \n          \"inputs_ref\": {\n            \"isolated\": \"[dummy hash]\", \n            \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \n            \"namespace\": \"default-gzip\"\n          }, \n          \"io_timeout_secs\": \"300\", \n          \"outputs\": [\n            \"serial_log.txt\", \n            \"syslog.txt\", \n            \"out\"\n          ], \n          \"relative_cwd\": \"\"\n        }, \n        \"wait_for_capacity\": false\n      }\n    ]\n  }\n]",
-      "[CLEANUP]/test-orchestration-inputs_tmp_6/task_requests.json"
+      "[CLEANUP]/test-orchestration-inputs_tmp_5/task_requests.json"
     ],
     "infra_step": true,
     "name": "isolate test orchestration inputs.write task_requests.json",
@@ -3435,7 +3593,7 @@
       "/path/to/tmp/json",
       "copy",
       "[\n  \"config.triage\", \n  \"other/config.triage\"\n]",
-      "[CLEANUP]/test-orchestration-inputs_tmp_6/triage_sources.json"
+      "[CLEANUP]/test-orchestration-inputs_tmp_5/triage_sources.json"
     ],
     "infra_step": true,
     "name": "isolate test orchestration inputs.write triage_sources.json",
@@ -3454,7 +3612,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[CLEANUP]/test-orchestration-inputs_tmp_6/task_requests.json\": [\"[CLEANUP]/test_orchestration_inputs_tmp_5/task_requests.json\"], \"[CLEANUP]/test-orchestration-inputs_tmp_6/triage_sources.json\": [\"[CLEANUP]/test_orchestration_inputs_tmp_5/triage_sources.json\"], \"[START_DIR]/fuchsia/config.triage\": [\"[CLEANUP]/test_orchestration_inputs_tmp_5/config.triage\"], \"[START_DIR]/fuchsia/examplepath/perfcompare\": [\"[CLEANUP]/test_orchestration_inputs_tmp_5/perfcompare\"], \"[START_DIR]/fuchsia/other/config.triage\": [\"[CLEANUP]/test_orchestration_inputs_tmp_5/other/config.triage\"], \"[START_DIR]/fuchsia/out/default.zircon/host-linux-x64/minfs\": [\"[CLEANUP]/test_orchestration_inputs_tmp_5/minfs\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/covargs\": [\"[CLEANUP]/test_orchestration_inputs_tmp_5/covargs\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/resultdb\": [\"[CLEANUP]/test_orchestration_inputs_tmp_5/resultdb\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/symbolize\": [\"[CLEANUP]/test_orchestration_inputs_tmp_5/symbolize_tool\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/tefmocheck\": [\"[CLEANUP]/test_orchestration_inputs_tmp_5/tefmocheck\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/triage\": [\"[CLEANUP]/test_orchestration_inputs_tmp_5/triage\"], \"[START_DIR]/fuchsia/prebuilt/third_party/llvm-cov/linux_x64/llvm-cov\": [\"[CLEANUP]/test_orchestration_inputs_tmp_5/llvm_cov\"], \"[START_DIR]/fuchsia/prebuilt/third_party/llvm-profdata/linux_x64/llvm-profdata\": [\"[CLEANUP]/test_orchestration_inputs_tmp_5/llvm_profdata\"], \"[START_DIR]/fuchsia/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/test_orchestration_inputs_tmp_5/llvm-symbolizer\"]}"
+      "{\"[CLEANUP]/test-orchestration-inputs_tmp_5/task_requests.json\": [\"[CLEANUP]/test_orchestration_inputs_tmp_4/task_requests.json\"], \"[CLEANUP]/test-orchestration-inputs_tmp_5/triage_sources.json\": [\"[CLEANUP]/test_orchestration_inputs_tmp_4/triage_sources.json\"], \"[START_DIR]/fuchsia/config.triage\": [\"[CLEANUP]/test_orchestration_inputs_tmp_4/config.triage\"], \"[START_DIR]/fuchsia/examplepath/perfcompare\": [\"[CLEANUP]/test_orchestration_inputs_tmp_4/perfcompare\"], \"[START_DIR]/fuchsia/other/config.triage\": [\"[CLEANUP]/test_orchestration_inputs_tmp_4/other/config.triage\"], \"[START_DIR]/fuchsia/out/default.zircon/host-linux-x64/minfs\": [\"[CLEANUP]/test_orchestration_inputs_tmp_4/minfs\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/covargs\": [\"[CLEANUP]/test_orchestration_inputs_tmp_4/covargs\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/resultdb\": [\"[CLEANUP]/test_orchestration_inputs_tmp_4/resultdb\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/symbolize\": [\"[CLEANUP]/test_orchestration_inputs_tmp_4/symbolize_tool\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/tefmocheck\": [\"[CLEANUP]/test_orchestration_inputs_tmp_4/tefmocheck\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/triage\": [\"[CLEANUP]/test_orchestration_inputs_tmp_4/triage\"], \"[START_DIR]/fuchsia/prebuilt/third_party/llvm-cov/linux_x64/llvm-cov\": [\"[CLEANUP]/test_orchestration_inputs_tmp_4/llvm_cov\"], \"[START_DIR]/fuchsia/prebuilt/third_party/llvm-profdata/linux_x64/llvm-profdata\": [\"[CLEANUP]/test_orchestration_inputs_tmp_4/llvm_profdata\"], \"[START_DIR]/fuchsia/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/test_orchestration_inputs_tmp_4/llvm-symbolizer\"]}"
     ],
     "infra_step": true,
     "name": "isolate test orchestration inputs.create_links",
@@ -3474,7 +3632,7 @@
       "-dump-hash",
       "/path/to/tmp/",
       "-dirs",
-      "[CLEANUP]/test_orchestration_inputs_tmp_5:."
+      "[CLEANUP]/test_orchestration_inputs_tmp_4:."
     ],
     "infra_step": true,
     "name": "isolate test orchestration inputs.isolate",

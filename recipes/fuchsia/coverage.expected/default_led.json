@@ -186,26 +186,66 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/infra/tools/luci/gitiles/latest/gitiles",
-      "refs",
-      "-json-output",
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
       "/path/to/tmp/json",
-      "https://fuchsia.googlesource.com/integration",
-      "refs/heads"
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CLEANUP]/spec_workspace"
     ],
     "infra_step": true,
-    "name": "load spec.refs",
+    "name": "load spec.makedirs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"refs/heads/master\": \"deadbeef\"@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "init"
+    ],
+    "cwd": "[CLEANUP]/spec_workspace",
+    "infra_step": true,
+    "name": "load spec.git init",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "remote",
+      "add",
+      "origin",
+      "https://fuchsia.googlesource.com/integration"
+    ],
+    "cwd": "[CLEANUP]/spec_workspace",
+    "infra_step": true,
+    "name": "load spec.git remote",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[CLEANUP]/spec_workspace",
+    "infra_step": true,
+    "name": "load spec.set fetch.uriprotocols",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "load spec.install fuchsia/infra/build_init",
+    "name": "load spec.cache",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -220,59 +260,232 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/fuchsia/infra/build_init/git_revision%3Ad20cd84e02c8105ba719f26b0fa4579f5d8026e8"
+      "[CACHE]/git/fuchsia.googlesource.com-integration"
     ],
+    "cwd": "[CLEANUP]/spec_workspace",
     "infra_step": true,
-    "name": "load spec.install fuchsia/infra/build_init.ensure package directory",
+    "name": "load spec.cache.makedirs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[CACHE]/cipd/fuchsia/infra/build_init/git_revision%3Ad20cd84e02c8105ba719f26b0fa4579f5d8026e8",
-      "-ensure-file",
-      "fuchsia/infra/build_init/${platform} git_revision:d20cd84e02c8105ba719f26b0fa4579f5d8026e8",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "",
+      "[CACHE]/git/.GUARD_FILE"
     ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
     "infra_step": true,
-    "name": "load spec.install fuchsia/infra/build_init.ensure_installed",
+    "name": "load spec.cache.write guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:d20\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/build_init/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_END@.GUARD_FILE@@@"
     ]
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/infra/build_init/git_revision%3Ad20cd84e02c8105ba719f26b0fa4579f5d8026e8/build_init",
-      "-spec_remote",
-      "https://fuchsia.googlesource.com/integration",
-      "-spec_path",
-      "infra/config/generated/fuchsia/specs/try/builder.textproto",
-      "-spec_ref",
-      "deadbeef"
+      "git",
+      "init",
+      "--bare"
     ],
-    "cwd": "[CLEANUP]/build_init_workspace_tmp_1",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
     "infra_step": true,
-    "name": "load spec.build_init",
-    "stdin": "CNDsgNmu8bWSfBIXCgdmdWNoc2lhEgN0cnkaB2J1aWxkZXIiHHVzZXI6Y29tbWl0LWJvdEBjaHJvbWl1bS5vcmcyBgi5wqLYBXp0EkAKGGZ1Y2hzaWEuZ29vZ2xlc291cmNlLmNvbRIHZnVjaHNpYRoIZGVhZGJlZWYiEXJlZnMvaGVhZHMvbWFzdGVyGjAKH2Z1Y2hzaWEtcmV2aWV3Lmdvb2dsZXNvdXJjZS5jb20SB2Z1Y2hzaWEYwMQHIAeSAS0SAiAeKicSJWludm9jYXRpb25zL2J1aWxkOjg5NDU1MTE3NTE1MTQ4NjMxODSaARgKD2NxX2V4cGVyaW1lbnRhbBIFZmFsc2U=",
-    "timeout": 600,
+    "name": "load spec.cache.git init",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "remote.origin.url",
+      "https://fuchsia.googlesource.com/integration"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
+    "infra_step": true,
+    "name": "load spec.cache.remote set-url",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
+    "infra_step": true,
+    "name": "load spec.cache.set fetch.uriprotocols",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "--replace-all",
+      "remote.origin.fetch",
+      "+refs/heads/*:refs/heads/*",
+      "\\+refs/heads/\\*:.*"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
+    "infra_step": true,
+    "name": "load spec.cache.replace fetch configs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "fetch",
+      "--prune",
+      "--tags",
+      "origin"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
+    "infra_step": true,
+    "name": "load spec.cache.git fetch",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[CACHE]/git/.GUARD_FILE"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
+    "infra_step": true,
+    "name": "load spec.cache.remove guard file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CLEANUP]/spec_workspace/.git/objects/info"
+    ],
+    "cwd": "[CLEANUP]/spec_workspace",
+    "infra_step": true,
+    "name": "load spec.cache.makedirs object/info",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CACHE]/git/fuchsia.googlesource.com-integration/objects\n",
+      "[CLEANUP]/spec_workspace/.git/objects/info/alternates"
+    ],
+    "cwd": "[CLEANUP]/spec_workspace",
+    "infra_step": true,
+    "name": "load spec.cache.alternates",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-integration/objects@@@",
+      "@@@STEP_LOG_END@alternates@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "fetch",
+      "--tags",
+      "origin",
+      "master"
+    ],
+    "cwd": "[CLEANUP]/spec_workspace",
+    "infra_step": true,
+    "name": "load spec.git fetch",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "checkout",
+      "-f",
+      "FETCH_HEAD"
+    ],
+    "cwd": "[CLEANUP]/spec_workspace",
+    "infra_step": true,
+    "name": "load spec.git checkout",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "[CLEANUP]/spec_workspace",
+    "infra_step": true,
+    "name": "load spec.git rev-parse",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "clean",
+      "-f",
+      "-d",
+      "-x"
+    ],
+    "cwd": "[CLEANUP]/spec_workspace",
+    "infra_step": true,
+    "name": "load spec.git clean",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/spec_workspace/infra/config/generated/fuchsia/specs/try/builder.textproto",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "load spec.read spec",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1528,7 +1741,7 @@
       "-isolated",
       "abc",
       "-output-dir",
-      "[CLEANUP]/test-orchestration-inputs_tmp_2"
+      "[CLEANUP]/test-orchestration-inputs_tmp_1"
     ],
     "infra_step": true,
     "name": "download test orchestration inputs.download test orchestration inputs",
@@ -1541,7 +1754,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[CLEANUP]/test-orchestration-inputs_tmp_2/task_requests.json",
+      "[CLEANUP]/test-orchestration-inputs_tmp_1/task_requests.json",
       "/path/to/tmp/json"
     ],
     "name": "download test orchestration inputs.load task requests",
@@ -1612,15 +1825,15 @@
       "--json-output",
       "/path/to/tmp/json",
       "listdir",
-      "[CLEANUP]/test-orchestration-inputs_tmp_2/generated_sources",
+      "[CLEANUP]/test-orchestration-inputs_tmp_1/generated_sources",
       "--recursive"
     ],
     "infra_step": true,
     "name": "download test orchestration inputs.load generated sources",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test-orchestration-inputs_tmp_2/generated_sources/out/default/bye.txt@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test-orchestration-inputs_tmp_2/generated_sources/out/default/hi.txt@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test-orchestration-inputs_tmp_1/generated_sources/out/default/bye.txt@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test-orchestration-inputs_tmp_1/generated_sources/out/default/hi.txt@@@",
       "@@@STEP_LOG_END@listdir@@@"
     ]
   },
@@ -1629,7 +1842,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[CLEANUP]/test-orchestration-inputs_tmp_2/triage_sources.json",
+      "[CLEANUP]/test-orchestration-inputs_tmp_1/triage_sources.json",
       "/path/to/tmp/json"
     ],
     "name": "download test orchestration inputs.load triage sources",
@@ -1648,7 +1861,7 @@
       "-u",
       "RECIPE[fuchsia::fuchsia/coverage].resources/copy_sources.py",
       "--source_dir",
-      "[CLEANUP]/test-orchestration-inputs_tmp_2/generated_sources",
+      "[CLEANUP]/test-orchestration-inputs_tmp_1/generated_sources",
       "--dest_dir",
       "[START_DIR]/fuchsia"
     ],
@@ -1668,7 +1881,7 @@
       "-isolated",
       "abc",
       "-output-dir",
-      "[CLEANUP]/test-orchestration-inputs_tmp_3"
+      "[CLEANUP]/test-orchestration-inputs_tmp_2"
     ],
     "infra_step": true,
     "name": "download test orchestration inputs (2).download test orchestration inputs",
@@ -1681,7 +1894,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[CLEANUP]/test-orchestration-inputs_tmp_3/task_requests.json",
+      "[CLEANUP]/test-orchestration-inputs_tmp_2/task_requests.json",
       "/path/to/tmp/json"
     ],
     "name": "download test orchestration inputs (2).load task requests",
@@ -1752,15 +1965,15 @@
       "--json-output",
       "/path/to/tmp/json",
       "listdir",
-      "[CLEANUP]/test-orchestration-inputs_tmp_3/generated_sources",
+      "[CLEANUP]/test-orchestration-inputs_tmp_2/generated_sources",
       "--recursive"
     ],
     "infra_step": true,
     "name": "download test orchestration inputs (2).load generated sources",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test-orchestration-inputs_tmp_3/generated_sources/out/default/bye.txt@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test-orchestration-inputs_tmp_3/generated_sources/out/default/hi.txt@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test-orchestration-inputs_tmp_2/generated_sources/out/default/bye.txt@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test-orchestration-inputs_tmp_2/generated_sources/out/default/hi.txt@@@",
       "@@@STEP_LOG_END@listdir@@@"
     ]
   },
@@ -1769,7 +1982,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[CLEANUP]/test-orchestration-inputs_tmp_3/triage_sources.json",
+      "[CLEANUP]/test-orchestration-inputs_tmp_2/triage_sources.json",
       "/path/to/tmp/json"
     ],
     "name": "download test orchestration inputs (2).load triage sources",
@@ -1788,7 +2001,7 @@
       "-u",
       "RECIPE[fuchsia::fuchsia/coverage].resources/copy_sources.py",
       "--source_dir",
-      "[CLEANUP]/test-orchestration-inputs_tmp_3/generated_sources",
+      "[CLEANUP]/test-orchestration-inputs_tmp_2/generated_sources",
       "--dest_dir",
       "[START_DIR]/fuchsia"
     ],
@@ -1805,7 +2018,7 @@
       "-task-output-stdout",
       "json",
       "-output-dir",
-      "[CLEANUP]/swarming_tmp_4",
+      "[CLEANUP]/swarming_tmp_3",
       "610",
       "710",
       "810",
@@ -1920,8 +2133,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/swarming_tmp_4/610/out",
-      "[CLEANUP]/610_tmp_5/test_results"
+      "[CLEANUP]/swarming_tmp_3/610/out",
+      "[CLEANUP]/610_tmp_4/test_results"
     ],
     "infra_step": true,
     "name": "process result for Linux.extract",
@@ -1937,7 +2150,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "listdir",
-      "[CLEANUP]/610_tmp_5/test_results"
+      "[CLEANUP]/610_tmp_4/test_results"
     ],
     "infra_step": true,
     "name": "process result for Linux.get extracted files",
@@ -1962,7 +2175,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_4/810/serial.log",
+      "[CLEANUP]/swarming_tmp_3/810/serial.log",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -1975,7 +2188,7 @@
   },
   {
     "cmd": [
-      "[CLEANUP]/test-orchestration-inputs_tmp_3/symbolize_tool",
+      "[CLEANUP]/test-orchestration-inputs_tmp_2/symbolize_tool",
       "-llvm-symbolizer-restart-interval",
       "2",
       "-level",
@@ -1985,7 +2198,7 @@
       "-symbol-cache",
       "[CACHE]/symbol",
       "-llvm-symbolizer",
-      "[CLEANUP]/test-orchestration-inputs_tmp_3/llvm-symbolizer",
+      "[CLEANUP]/test-orchestration-inputs_tmp_2/llvm-symbolizer",
       "-json-output",
       "[CLEANUP]/profile-builder-QEMU-(2)-symbolizer-output.json"
     ],
@@ -2006,7 +2219,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/810_tmp_6/test_results"
+      "[CLEANUP]/810_tmp_5/test_results"
     ],
     "infra_step": true,
     "name": "process result for QEMU-(2).create test results dir",
@@ -2016,11 +2229,11 @@
   },
   {
     "cmd": [
-      "[CLEANUP]/test-orchestration-inputs_tmp_3/minfs",
-      "[CLEANUP]/swarming_tmp_4/810/output.fs",
+      "[CLEANUP]/test-orchestration-inputs_tmp_2/minfs",
+      "[CLEANUP]/swarming_tmp_3/810/output.fs",
       "cp",
       "::",
-      "[CLEANUP]/810_tmp_6/test_results"
+      "[CLEANUP]/810_tmp_5/test_results"
     ],
     "name": "process result for QEMU-(2).extract",
     "~followup_annotations": [
@@ -2035,7 +2248,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "remove",
-      "[CLEANUP]/swarming_tmp_4/810/output.fs"
+      "[CLEANUP]/swarming_tmp_3/810/output.fs"
     ],
     "infra_step": true,
     "name": "process result for QEMU-(2).remove output.fs",
@@ -2051,7 +2264,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "listdir",
-      "[CLEANUP]/810_tmp_6/test_results"
+      "[CLEANUP]/810_tmp_5/test_results"
     ],
     "infra_step": true,
     "name": "process result for QEMU-(2).get extracted files",
@@ -2069,38 +2282,38 @@
   },
   {
     "cmd": [
-      "[CLEANUP]/test-orchestration-inputs_tmp_3/covargs",
+      "[CLEANUP]/test-orchestration-inputs_tmp_2/covargs",
       "-level",
       "debug",
       "-json-output",
-      "[CLEANUP]/covargs_tmp_7/covargs-output.json",
+      "[CLEANUP]/covargs_tmp_6/covargs-output.json",
       "-output-dir",
       "[CLEANUP]/coverage",
       "-llvm-profdata",
-      "[CLEANUP]/test-orchestration-inputs_tmp_3/llvm_profdata",
+      "[CLEANUP]/test-orchestration-inputs_tmp_2/llvm_profdata",
       "-llvm-cov",
-      "[CLEANUP]/test-orchestration-inputs_tmp_3/llvm_cov",
+      "[CLEANUP]/test-orchestration-inputs_tmp_2/llvm_cov",
       "-symbol-server",
       "gs://fuchsia-infra-artifacts/debug",
       "-symbol-cache",
       "[CACHE]/symbol",
       "-save-temps",
-      "[CLEANUP]/covargs_tmp_7",
+      "[CLEANUP]/covargs_tmp_6",
       "-report-dir",
       "[CLEANUP]/metadata",
       "-base",
       "/checkout/root",
       "-summary",
-      "[CLEANUP]/610_tmp_5/test_results/summary.json",
+      "[CLEANUP]/610_tmp_4/test_results/summary.json",
       "-summary",
-      "[CLEANUP]/810_tmp_6/test_results/summary.json",
+      "[CLEANUP]/810_tmp_5/test_results/summary.json",
       "-symbolize-dump",
       "[CLEANUP]/profile-builder-QEMU-(2)-symbolizer-output.json"
     ],
     "name": "covargs",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output[covargs-output.json] (read error)@JSON file was missing or unreadable:@@@",
-      "@@@STEP_LOG_LINE@json.output[covargs-output.json] (read error)@  [CLEANUP]/covargs_tmp_7/covargs-output.json@@@",
+      "@@@STEP_LOG_LINE@json.output[covargs-output.json] (read error)@  [CLEANUP]/covargs_tmp_6/covargs-output.json@@@",
       "@@@STEP_LOG_END@json.output[covargs-output.json] (read error)@@@"
     ]
   },
@@ -2116,7 +2329,7 @@
       "-dump-hash",
       "/path/to/tmp/",
       "-dirs",
-      "[CLEANUP]/covargs_tmp_7:."
+      "[CLEANUP]/covargs_tmp_6:."
     ],
     "infra_step": true,
     "name": "isolate",

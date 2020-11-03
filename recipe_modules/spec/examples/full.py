@@ -11,7 +11,10 @@ DEPS = [
     "fuchsia/spec",
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
+    "recipe_engine/file",
+    "recipe_engine/path",
     "recipe_engine/properties",
+    "recipe_engine/raw_io",
 ]
 
 PROPERTIES = {
@@ -61,7 +64,7 @@ def expect_success(api, expected_revision=None):
 
 
 def expect_not_found_error(api):
-    _expect_exception(api, api.spec.NotFoundError)
+    _expect_exception(api, api.file.Error)
 
 
 def expect_parse_error(api):
@@ -96,7 +99,7 @@ def GenTests(api):
     yield (
         api.status_check.test("fatal_error", status="infra_failure")
         + example_build()
-        + api.step_data("build_init", retcode=1)
+        + api.step_data("read spec", retcode=1)
     )
     yield (
         api.status_check.test("spec_file_is_empty")
@@ -114,7 +117,7 @@ def GenTests(api):
         api.status_check.test("spec_file_is_ok")
         + example_build()
         + api.spec.spec_loaded_ok(TestProtoMessage)
-        + api.spec.spec_loaded_ok(TestProtoMessage, step_name="build_init (2)")
+        + api.spec.spec_loaded_ok(TestProtoMessage, step_name="read spec (2)")
     )
     yield (
         api.status_check.test("subbuild")
@@ -124,7 +127,7 @@ def GenTests(api):
             revision="deadbeef1",
         )
         + api.spec.spec_loaded_ok(TestProtoMessage)
-        + api.spec.spec_loaded_ok(TestProtoMessage, step_name="build_init (2)")
+        + api.spec.spec_loaded_ok(TestProtoMessage, step_name="read spec (2)")
     )
     # use gitiles_commit.id if project is same as spec_remote
     yield (
@@ -135,6 +138,13 @@ def GenTests(api):
             revision="deadbeef2",
         )
         + api.properties(expected_revision="deadbeef2")
+        + api.step_data("git rev-parse", stdout=api.raw_io.output("deadbeef2"))
         + api.spec.spec_loaded_ok(TestProtoMessage)
-        + api.spec.spec_loaded_ok(TestProtoMessage, step_name="build_init (2)")
+        + api.spec.spec_loaded_ok(TestProtoMessage, step_name="read spec (2)")
+    )
+    yield (
+        api.status_check.test("cq")
+        + api.buildbucket.try_build(git_repo="https://fuchsia.googlesource.com/fuchsia")
+        + api.spec.spec_loaded_ok(TestProtoMessage)
+        + api.spec.spec_loaded_ok(TestProtoMessage, step_name="read spec (2)")
     )

@@ -178,6 +178,8 @@ def RunSteps(
         # Atomically push multiple refs.
         api.git.push(["HEAD:refs/heads/master", "refs/tags/foo"], atomic=True)
 
+        api.git.config_remove_section(section="feature.experimental")
+
     assert api.git.read_commit_footer("Foo\n\nBar: Iabc", "Bar") == "Iabc"
     assert api.git.read_commit_footer("Foo\n\nBar: 123", "No-Such-Footer") is None
 

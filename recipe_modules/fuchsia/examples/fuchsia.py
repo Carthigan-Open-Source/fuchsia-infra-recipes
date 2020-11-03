@@ -82,7 +82,7 @@ def GenTests(api):
             gcs_bucket=gcs_bucket,
             artifact_gcs_bucket="fuchsia-infra-artifacts",
         )
-        return api.spec.spec_loaded_ok(step_name="load spec.build_init", message=spec)
+        return api.spec.spec_loaded_ok(step_name="load spec.read spec", message=spec)
 
     default_gitiles_refs_steps = api.gitiles.refs(
         "refs", ["refs/heads/master", "deadbeef",]
@@ -125,5 +125,5 @@ def GenTests(api):
     yield (
         api.status_check.test("spec_parse_error", status="failure")
         + api.buildbucket.ci_build()
-        + api.spec.spec_parse_error(step_name="load spec.build_init")
+        + api.spec.spec_parse_error(step_name="load spec.read spec")
     )

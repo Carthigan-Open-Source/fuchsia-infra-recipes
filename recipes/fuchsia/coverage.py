@@ -382,7 +382,7 @@ def GenTests(api):
             gcs_bucket=gcs_bucket,
             artifact_gcs_bucket="fuchsia-infra-artifacts",
         )
-        return api.spec.spec_loaded_ok(step_name="load spec.build_init", message=spec)
+        return api.spec.spec_loaded_ok(step_name="load spec.read spec", message=spec)
 
     default_gitiles_refs_steps = api.build_input_resolver.set_gerrit_branch() + api.gitiles.refs(
         "refs", ["refs/heads/master", "deadbeef",]

@@ -430,7 +430,7 @@ def GenTests(api):
             )
 
         return api.spec.spec_loaded_ok(
-            step_name="load spec.build_init",
+            step_name="load spec.read spec",
             message=Fuchsia(
                 checkout=Fuchsia.Checkout(
                     manifest="manifest",
