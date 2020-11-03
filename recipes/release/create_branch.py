@@ -135,6 +135,7 @@ def RunSteps(api, props):
         )
         # TODO(atyfto): Add `tag` function to git/api.py.
         api.git("tag release", "tag", str(release_version))
+        release_revision = api.git.get_hash()
         api.git.push(
             # TODO(atyfto): Pass step_name.
             refs=[
@@ -147,7 +148,7 @@ def RunSteps(api, props):
 
     with api.step.nest("set output properties") as output:
         output.presentation.properties["release_version"] = str(release_version)
-        output.presentation.properties["release_revision"] = api.git.get_hash()
+        output.presentation.properties["release_revision"] = release_revision
 
 
 def GenTests(api):

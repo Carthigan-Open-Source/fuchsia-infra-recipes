@@ -248,6 +248,18 @@
   {
     "cmd": [
       "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "name": "create release branch.git rev-parse",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
       "push",
       "--atomic",
       "origin",
@@ -266,17 +278,6 @@
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@release_revision@\"deadbeef\"@@@",
       "@@@SET_BUILD_PROPERTY@release_version@\"releases/0.20120514.0.1\"@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "rev-parse",
-      "HEAD"
-    ],
-    "name": "set output properties.git rev-parse",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
