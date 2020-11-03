@@ -11,7 +11,7 @@ def RunSteps(api):
     api.debug_symbols.fetch_and_upload(
         packages=["foo-debug-symbols-amd64", "foo-debug-symbols-arm64"],
         version="version:123",
-        buckets=["foo", "bar"],
+        gcs_paths=[("foo", ""), ("bar", "baz")],
     )
 
 
