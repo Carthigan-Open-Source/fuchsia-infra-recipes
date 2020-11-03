@@ -1764,6 +1764,7 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
             bucket=gcs_bucket,
             subpath=dir_name,
             namespace=build_id,
+            rsync=False,
         )
 
     def _upload_buildstats_output(self, gn_results, gcs_bucket, build_id):

@@ -3664,9 +3664,9 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "-m",
-      "rsync",
+      "cp",
       "-r",
-      "-u",
+      "-n",
       "[CLEANUP]/blobstats",
       "gs://fuchsia-infra/builds/8945511751514863184/blobstats"
     ],
@@ -3674,7 +3674,7 @@
     "name": "upload build results.upload blobstats to fuchsia-infra",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@blobstats@https://console.cloud.google.com/storage/browser/fuchsia-infra/builds/8945511751514863184/blobstats@@@"
+      "@@@STEP_LINK@blobstats@https://storage.cloud.google.com/fuchsia-infra/builds/8945511751514863184/blobstats@@@"
     ]
   },
   {
@@ -6596,9 +6596,9 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "-m",
-      "rsync",
+      "cp",
       "-r",
-      "-u",
+      "-n",
       "[CLEANUP]/blobstats",
       "gs://fuchsia-infra/builds/8945511751514863184_without_cl/blobstats"
     ],
@@ -6606,7 +6606,7 @@
     "name": "build without CL.upload build results.upload blobstats to fuchsia-infra",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@blobstats@https://console.cloud.google.com/storage/browser/fuchsia-infra/builds/8945511751514863184_without_cl/blobstats@@@"
+      "@@@STEP_LINK@blobstats@https://storage.cloud.google.com/fuchsia-infra/builds/8945511751514863184_without_cl/blobstats@@@"
     ]
   },
   {
