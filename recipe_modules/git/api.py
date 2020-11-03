@@ -210,16 +210,16 @@ class GitApi(recipe_api.RecipeApi):
                 **kwargs
             )
             if cache:
-                with self.m.step.nest("cache"):
+                with self.m.step.nest("cache"), self.m.cache.guard(
+                    cache=self._cache_path
+                ):
                     o = urlparse(url)
                     dirname = o.hostname + o.path.replace("-", "--").replace("/", "-")
                     cache_path = self.m.path["cache"].join(self._cache_path, dirname)
 
                     self.m.file.ensure_directory("makedirs", cache_path)
 
-                    with self.m.context(cwd=cache_path), self.m.cache.guard(
-                        cache=self._cache_path
-                    ):
+                    with self.m.context(cwd=cache_path):
                         objects_path = cache_path.join("objects")
                         if self.m.path.exists(objects_path):  # pragma: no cover
                             self.config_remove_section("remote.%s" % remote, **kwargs)
