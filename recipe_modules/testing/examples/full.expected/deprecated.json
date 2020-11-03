@@ -1997,7 +1997,7 @@
       "-task-output-stdout",
       "json",
       "-output-dir",
-      "[CLEANUP]/swarming_tmp_2",
+      "[CLEANUP]/swarming_tmp_1",
       "-verbose",
       "-eager",
       "0"
@@ -2057,14 +2057,14 @@
       "/path/to/tmp/json",
       "copy",
       "{\"output\": \"hello world!\", \"output_dir\": \"output_dir\", \"outputs\": [\"output.fs\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"exit_code\": 0, \"name\": \"all tests\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"COMPLETED\", \"task_id\": \"0\"}}",
-      "[CLEANUP]/tmp_tmp_3"
+      "[CLEANUP]/tmp_tmp_1"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.all tests.write swarming summary JSON",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@tmp_tmp_3@{\"output\": \"hello world!\", \"output_dir\": \"output_dir\", \"outputs\": [\"output.fs\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"exit_code\": 0, \"name\": \"all tests\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"COMPLETED\", \"task_id\": \"0\"}}@@@",
-      "@@@STEP_LOG_END@tmp_tmp_3@@@"
+      "@@@STEP_LOG_LINE@tmp_tmp_1@{\"output\": \"hello world!\", \"output_dir\": \"output_dir\", \"outputs\": [\"output.fs\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"exit_code\": 0, \"name\": \"all tests\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"COMPLETED\", \"task_id\": \"0\"}}@@@",
+      "@@@STEP_LOG_END@tmp_tmp_1@@@"
     ]
   },
   {
@@ -2098,7 +2098,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/0_tmp_4/test_results"
+      "[CLEANUP]/0_tmp_1/test_results"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.all tests.create test results dir",
@@ -2109,10 +2109,10 @@
   {
     "cmd": [
       "[START_DIR]/out/default.zircon/host-linux-x64/minfs",
-      "[CLEANUP]/swarming_tmp_2/0/output.fs",
+      "[CLEANUP]/swarming_tmp_1/0/output.fs",
       "cp",
       "::",
-      "[CLEANUP]/0_tmp_4/test_results"
+      "[CLEANUP]/0_tmp_1/test_results"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.all tests.extract results",
@@ -2128,7 +2128,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "remove",
-      "[CLEANUP]/swarming_tmp_2/0/output.fs"
+      "[CLEANUP]/swarming_tmp_1/0/output.fs"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.all tests.remove output.fs",
@@ -2144,17 +2144,17 @@
       "--json-output",
       "/path/to/tmp/json",
       "listdir",
-      "[CLEANUP]/0_tmp_4/test_results"
+      "[CLEANUP]/0_tmp_1/test_results"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.all tests.get extracted files",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/0_tmp_4/test_results/benchmark.catapult_json@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/0_tmp_4/test_results/goodbye.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/0_tmp_4/test_results/goodbye.txt@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/0_tmp_4/test_results/hello.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/0_tmp_4/test_results/summary.json@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/0_tmp_1/test_results/benchmark.catapult_json@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/0_tmp_1/test_results/goodbye.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/0_tmp_1/test_results/goodbye.txt@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/0_tmp_1/test_results/hello.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/0_tmp_1/test_results/summary.json@@@",
       "@@@STEP_LOG_END@listdir@@@"
     ]
   },
@@ -2162,15 +2162,15 @@
     "cmd": [
       "[START_DIR]/out/default/linux_x64/tefmocheck",
       "-swarming-summary-json",
-      "[CLEANUP]/tmp_tmp_3",
+      "[CLEANUP]/tmp_tmp_1",
       "-swarming-host",
       "example.swarmingserver.appspot.com",
       "-swarming-output",
-      "[CLEANUP]/swarming_tmp_2/0/infra_and_test_std_and_klog.txt",
+      "[CLEANUP]/swarming_tmp_1/0/infra_and_test_std_and_klog.txt",
       "-outputs-dir",
-      "[CLEANUP]/0_tmp_4/test_results",
+      "[CLEANUP]/0_tmp_1/test_results",
       "-test-summary-json",
-      "[CLEANUP]/0_tmp_4/test_results/summary.json"
+      "[CLEANUP]/0_tmp_1/test_results/summary.json"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.all tests.tefmocheck",
@@ -2186,7 +2186,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/0_tmp_4/test_results/goodbye.txt",
+      "[CLEANUP]/0_tmp_1/test_results/goodbye.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2353,9 +2353,9 @@
       "--extract",
       "--verbose",
       "-f",
-      "[CLEANUP]/0_tmp_4/test_results/snapshot.zip",
+      "[CLEANUP]/0_tmp_1/test_results/snapshot.zip",
       "-C",
-      "[CLEANUP]/snapshot_tmp_5"
+      "[CLEANUP]/snapshot_tmp_1"
     ],
     "name": "run triage for all tests.extract snapshot",
     "~followup_annotations": [
@@ -2368,7 +2368,7 @@
       "--config=config.triage",
       "--config=other/config.triage",
       "--data",
-      "[CLEANUP]/snapshot_tmp_5"
+      "[CLEANUP]/snapshot_tmp_1"
     ],
     "name": "run triage for all tests.triage",
     "~followup_annotations": [
@@ -2383,8 +2383,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/tmp_tmp_6",
-      "[CLEANUP]/swarming_tmp_2/0/triage_output"
+      "[CLEANUP]/tmp_tmp_2",
+      "[CLEANUP]/swarming_tmp_1/0/triage_output"
     ],
     "infra_step": true,
     "name": "run triage for all tests.move triage output file to output dir",
@@ -2405,7 +2405,7 @@
       "/path/to/tmp/json",
       "copy",
       "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"is_testing_failure_mode\": false, \"name\": \"/pkgfs/packages/path/to/hello\", \"output_file\": \"hello.out\", \"result\": \"PASS\"}, {\"is_testing_failure_mode\": false, \"name\": \"/pkgfs/packages/path/to/goodbye\", \"output_file\": \"goodbye.out\", \"result\": \"PASS\"}]}",
-      "[CLEANUP]/swarming_tmp_2/0/summary.json"
+      "[CLEANUP]/swarming_tmp_1/0/summary.json"
     ],
     "infra_step": true,
     "name": "upload all tests test results.write summary.json",
@@ -2427,8 +2427,8 @@
       "device_type_for_test:QEMU",
       "--",
       "[START_DIR]/out/default/linux_x64/resultdb",
-      "--output=[CLEANUP]/0_tmp_4/test_results",
-      "--summary=[CLEANUP]/swarming_tmp_2/0/summary.json"
+      "--output=[CLEANUP]/0_tmp_1/test_results",
+      "--summary=[CLEANUP]/swarming_tmp_1/0/summary.json"
     ],
     "name": "upload all tests test results.resultdb",
     "~followup_annotations": [
@@ -2443,8 +2443,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/0_tmp_4/test_results/snapshot.zip",
-      "[CLEANUP]/swarming_tmp_2/0/snapshot.zip"
+      "[CLEANUP]/0_tmp_1/test_results/snapshot.zip",
+      "[CLEANUP]/swarming_tmp_1/0/snapshot.zip"
     ],
     "infra_step": true,
     "name": "upload all tests test results.move snapshot to output dir",
@@ -2469,7 +2469,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/swarming_tmp_2/0"
+      "[CLEANUP]/swarming_tmp_1/0"
     ],
     "infra_step": true,
     "name": "upload all tests test results.move test outputs.mkdir",
@@ -2485,8 +2485,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/0_tmp_4/test_results/goodbye.txt",
-      "[CLEANUP]/swarming_tmp_2/0/goodbye.txt"
+      "[CLEANUP]/0_tmp_1/test_results/goodbye.txt",
+      "[CLEANUP]/swarming_tmp_1/0/goodbye.txt"
     ],
     "infra_step": true,
     "name": "upload all tests test results.move test outputs.mv",
@@ -2562,7 +2562,7 @@
       "cp",
       "-r",
       "-n",
-      "[CLEANUP]/swarming_tmp_2/0",
+      "[CLEANUP]/swarming_tmp_1/0",
       "gs://fuchsia_infra/builds/8945511751514863184/all tests/0"
     ],
     "infra_step": true,

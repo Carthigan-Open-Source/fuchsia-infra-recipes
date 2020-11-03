@@ -439,7 +439,7 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "gs://fuchsia/development/0.20200101.0.1/sdk/mac-amd64/gn.tar.gz",
-      "[CLEANUP]/fuchsia_sdk_tmp_tmp_3"
+      "[CLEANUP]/fuchsia_sdk_tmp_tmp_1"
     ],
     "infra_step": true,
     "name": "ensure sdk.gsutil cp",
@@ -453,7 +453,7 @@
       "--extract",
       "--verbose",
       "-f",
-      "[CLEANUP]/fuchsia_sdk_tmp_tmp_3/gn.tar.gz",
+      "[CLEANUP]/fuchsia_sdk_tmp_tmp_1/gn.tar.gz",
       "-C",
       "[CACHE]/builder/0.20200101.0.1/fuchsia_sdk/mac_arm_64"
     ],
@@ -524,7 +524,7 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "gs://fuchsia/development/0.20200101.0.1/images/qemu-arm64.tgz",
-      "[CLEANUP]/fuchsia_image_tmp_tmp_4"
+      "[CLEANUP]/fuchsia_image_tmp_tmp_3"
     ],
     "infra_step": true,
     "name": "ensure image (3).gsutil cp",
@@ -538,7 +538,7 @@
       "--extract",
       "--verbose",
       "-f",
-      "[CLEANUP]/fuchsia_image_tmp_tmp_4/qemu-arm64.tgz",
+      "[CLEANUP]/fuchsia_image_tmp_tmp_3/qemu-arm64.tgz",
       "-C",
       "[CACHE]/builder/0.20200101.0.1/fuchsia_image/mac_arm_64"
     ],

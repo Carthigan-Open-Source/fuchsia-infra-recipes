@@ -993,7 +993,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CLEANUP]/tmp_tmp_2",
+      "[CLEANUP]/tmp_tmp_1",
       "-ensure-file",
       "@Subdir flutter/fuchsia-debug-symbols-x64\nflutter/fuchsia-debug-symbols-x64 git_revision:engine_version_xyz",
       "-max-threads",
@@ -1024,13 +1024,13 @@
       "--json-output",
       "/path/to/tmp/json",
       "glob",
-      "[CLEANUP]/tmp_tmp_2",
+      "[CLEANUP]/tmp_tmp_1",
       "**/*.tar.bz2"
     ],
     "infra_step": true,
     "name": "find debug symbol archives",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@glob@[CLEANUP]/tmp_tmp_2/[CLEANUP]/tmp_tmp_2/foo/symbols.tar.bz2@@@",
+      "@@@STEP_LOG_LINE@glob@[CLEANUP]/tmp_tmp_1/[CLEANUP]/tmp_tmp_1/foo/symbols.tar.bz2@@@",
       "@@@STEP_LOG_END@glob@@@"
     ]
   },
@@ -1040,11 +1040,11 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::archive]/resources/extract.py",
       "--json-input",
-      "{\"archive_file\": \"[CLEANUP]/tmp_tmp_2/[CLEANUP]/tmp_tmp_2/foo/symbols.tar.bz2\", \"include_files\": [], \"output\": \"[CLEANUP]/tmp_tmp_3/out\", \"safe_mode\": true}",
+      "{\"archive_file\": \"[CLEANUP]/tmp_tmp_1/[CLEANUP]/tmp_tmp_1/foo/symbols.tar.bz2\", \"include_files\": [], \"output\": \"[CLEANUP]/tmp_tmp_2/out\", \"safe_mode\": true}",
       "--json-output",
       "/path/to/tmp/json"
     ],
-    "name": "extract [CLEANUP]/tmp_tmp_2/[CLEANUP]/tmp_tmp_2/foo/symbols.tar.bz2",
+    "name": "extract [CLEANUP]/tmp_tmp_1/[CLEANUP]/tmp_tmp_1/foo/symbols.tar.bz2",
     "~followup_annotations": [
       "@@@STEP_TEXT@<br/>extracted 1337 files - 50159.75 MB@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1121,8 +1121,8 @@
       "upload",
       "-bucket",
       "fuchsia-debug-symbols-shortlived",
-      "[CLEANUP]/tmp_tmp_2/flutter/fuchsia-debug-symbols-x64",
-      "[CLEANUP]/tmp_tmp_3/out"
+      "[CLEANUP]/tmp_tmp_1/flutter/fuchsia-debug-symbols-x64",
+      "[CLEANUP]/tmp_tmp_2/out"
     ],
     "name": "upload debug symbols.fuchsia-debug-symbols-shortlived",
     "~followup_annotations": [

@@ -2186,7 +2186,7 @@
       "-task-output-stdout",
       "json",
       "-output-dir",
-      "[CLEANUP]/swarming_tmp_2",
+      "[CLEANUP]/swarming_tmp_1",
       "-verbose",
       "-eager",
       "610"
@@ -2248,14 +2248,14 @@
       "/path/to/tmp/json",
       "copy",
       "{\"output\": \"hello world!\", \"outputs\": [\"syslog.txt\", \"serial_log.txt\", \"out/path/to/output_file.txt\", \"benchmark.catapult_json\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"exit_code\": 0, \"name\": \"multiplied:fuchsia-0000\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"COMPLETED\", \"task_id\": \"610\"}}",
-      "[CLEANUP]/tmp_tmp_3"
+      "[CLEANUP]/tmp_tmp_1"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.multiplied:fuchsia-0000.write swarming summary JSON",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@tmp_tmp_3@{\"output\": \"hello world!\", \"outputs\": [\"syslog.txt\", \"serial_log.txt\", \"out/path/to/output_file.txt\", \"benchmark.catapult_json\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"exit_code\": 0, \"name\": \"multiplied:fuchsia-0000\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"COMPLETED\", \"task_id\": \"610\"}}@@@",
-      "@@@STEP_LOG_END@tmp_tmp_3@@@"
+      "@@@STEP_LOG_LINE@tmp_tmp_1@{\"output\": \"hello world!\", \"outputs\": [\"syslog.txt\", \"serial_log.txt\", \"out/path/to/output_file.txt\", \"benchmark.catapult_json\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"exit_code\": 0, \"name\": \"multiplied:fuchsia-0000\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"COMPLETED\", \"task_id\": \"610\"}}@@@",
+      "@@@STEP_LOG_END@tmp_tmp_1@@@"
     ]
   },
   {
@@ -2266,7 +2266,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_2/610/syslog.txt",
+      "[CLEANUP]/swarming_tmp_1/610/syslog.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2285,7 +2285,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_2/610/serial_log.txt",
+      "[CLEANUP]/swarming_tmp_1/610/serial_log.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2367,8 +2367,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/swarming_tmp_2/610/out",
-      "[CLEANUP]/610_tmp_4/test_results"
+      "[CLEANUP]/swarming_tmp_1/610/out",
+      "[CLEANUP]/610_tmp_1/test_results"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.multiplied:fuchsia-0000.extract results",
@@ -2384,16 +2384,16 @@
       "--json-output",
       "/path/to/tmp/json",
       "listdir",
-      "[CLEANUP]/610_tmp_4/test_results"
+      "[CLEANUP]/610_tmp_1/test_results"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.multiplied:fuchsia-0000.get extracted files",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/610_tmp_4/test_results/benchmark.catapult_json@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/610_tmp_4/test_results/goodbye.txt@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/610_tmp_4/test_results/hello.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/610_tmp_4/test_results/summary.json@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/610_tmp_1/test_results/benchmark.catapult_json@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/610_tmp_1/test_results/goodbye.txt@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/610_tmp_1/test_results/hello.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/610_tmp_1/test_results/summary.json@@@",
       "@@@STEP_LOG_END@listdir@@@"
     ]
   },
@@ -2401,19 +2401,19 @@
     "cmd": [
       "[START_DIR]/out/default/linux_x64/tefmocheck",
       "-swarming-summary-json",
-      "[CLEANUP]/tmp_tmp_3",
+      "[CLEANUP]/tmp_tmp_1",
       "-swarming-host",
       "example.swarmingserver.appspot.com",
       "-swarming-output",
-      "[CLEANUP]/swarming_tmp_2/610/infra_and_test_std_and_klog.txt",
+      "[CLEANUP]/swarming_tmp_1/610/infra_and_test_std_and_klog.txt",
       "-syslog",
-      "[CLEANUP]/swarming_tmp_2/610/syslog.txt",
+      "[CLEANUP]/swarming_tmp_1/610/syslog.txt",
       "-serial-log",
-      "[CLEANUP]/swarming_tmp_2/610/serial_log.txt",
+      "[CLEANUP]/swarming_tmp_1/610/serial_log.txt",
       "-outputs-dir",
-      "[CLEANUP]/610_tmp_4/test_results",
+      "[CLEANUP]/610_tmp_1/test_results",
       "-test-summary-json",
-      "[CLEANUP]/610_tmp_4/test_results/summary.json"
+      "[CLEANUP]/610_tmp_1/test_results/summary.json"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.multiplied:fuchsia-0000.tefmocheck",
@@ -2429,7 +2429,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/610_tmp_4/test_results/goodbye.txt",
+      "[CLEANUP]/610_tmp_1/test_results/goodbye.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2476,7 +2476,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/610_tmp_4/test_results/hello.out",
+      "[CLEANUP]/610_tmp_1/test_results/hello.out",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2709,9 +2709,9 @@
       "--extract",
       "--verbose",
       "-f",
-      "[CLEANUP]/610_tmp_4/test_results/snapshot.zip",
+      "[CLEANUP]/610_tmp_1/test_results/snapshot.zip",
       "-C",
-      "[CLEANUP]/snapshot_tmp_5"
+      "[CLEANUP]/snapshot_tmp_1"
     ],
     "name": "run triage for multiplied:fuchsia-0000.extract snapshot",
     "~followup_annotations": [
@@ -2724,7 +2724,7 @@
       "--config=config.triage",
       "--config=other/config.triage",
       "--data",
-      "[CLEANUP]/snapshot_tmp_5"
+      "[CLEANUP]/snapshot_tmp_1"
     ],
     "name": "run triage for multiplied:fuchsia-0000.triage",
     "~followup_annotations": [
@@ -2739,8 +2739,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/tmp_tmp_6",
-      "[CLEANUP]/swarming_tmp_2/610/triage_output"
+      "[CLEANUP]/tmp_tmp_2",
+      "[CLEANUP]/swarming_tmp_1/610/triage_output"
     ],
     "infra_step": true,
     "name": "run triage for multiplied:fuchsia-0000.move triage output file to output dir",
@@ -2761,7 +2761,7 @@
       "/path/to/tmp/json",
       "copy",
       "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"is_testing_failure_mode\": false, \"name\": \"/pkgfs/packages/path/to/hello\", \"output_file\": \"hello.out\", \"result\": \"FAIL\"}, {\"is_testing_failure_mode\": false, \"name\": \"/pkgfs/packages/path/to/hello\", \"output_file\": \"hello.out\", \"result\": \"FAIL\"}, {\"is_testing_failure_mode\": false, \"name\": \"/pkgfs/packages/path/to/hello\", \"output_file\": \"hello.out\", \"result\": \"FAIL\"}, {\"is_testing_failure_mode\": false, \"name\": \"/pkgfs/packages/path/to/hello\", \"output_file\": \"hello.out\", \"result\": \"FAIL\"}, {\"is_testing_failure_mode\": false, \"name\": \"/pkgfs/packages/path/to/hello\", \"output_file\": \"hello.out\", \"result\": \"FAIL\"}]}",
-      "[CLEANUP]/swarming_tmp_2/610/summary.json"
+      "[CLEANUP]/swarming_tmp_1/610/summary.json"
     ],
     "infra_step": true,
     "name": "upload multiplied:fuchsia-0000 test results.write summary.json",
@@ -2783,8 +2783,8 @@
       "device_type_for_test:QEMU",
       "--",
       "[START_DIR]/out/default/linux_x64/resultdb",
-      "--output=[CLEANUP]/610_tmp_4/test_results",
-      "--summary=[CLEANUP]/swarming_tmp_2/610/summary.json"
+      "--output=[CLEANUP]/610_tmp_1/test_results",
+      "--summary=[CLEANUP]/swarming_tmp_1/610/summary.json"
     ],
     "name": "upload multiplied:fuchsia-0000 test results.resultdb",
     "~followup_annotations": [
@@ -2799,8 +2799,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/610_tmp_4/test_results/snapshot.zip",
-      "[CLEANUP]/swarming_tmp_2/610/snapshot.zip"
+      "[CLEANUP]/610_tmp_1/test_results/snapshot.zip",
+      "[CLEANUP]/swarming_tmp_1/610/snapshot.zip"
     ],
     "infra_step": true,
     "name": "upload multiplied:fuchsia-0000 test results.move snapshot to output dir",
@@ -2825,7 +2825,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/swarming_tmp_2/610"
+      "[CLEANUP]/swarming_tmp_1/610"
     ],
     "infra_step": true,
     "name": "upload multiplied:fuchsia-0000 test results.move test outputs.mkdir",
@@ -2841,8 +2841,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/610_tmp_4/test_results/hello.out",
-      "[CLEANUP]/swarming_tmp_2/610/hello.out"
+      "[CLEANUP]/610_tmp_1/test_results/hello.out",
+      "[CLEANUP]/swarming_tmp_1/610/hello.out"
     ],
     "infra_step": true,
     "name": "upload multiplied:fuchsia-0000 test results.move test outputs.mv",
@@ -2860,7 +2860,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/swarming_tmp_2/610"
+      "[CLEANUP]/swarming_tmp_1/610"
     ],
     "infra_step": true,
     "name": "upload multiplied:fuchsia-0000 test results.move test outputs.mkdir (2)",
@@ -2876,8 +2876,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/610_tmp_4/test_results/goodbye.txt",
-      "[CLEANUP]/swarming_tmp_2/610/goodbye.txt"
+      "[CLEANUP]/610_tmp_1/test_results/goodbye.txt",
+      "[CLEANUP]/swarming_tmp_1/610/goodbye.txt"
     ],
     "infra_step": true,
     "name": "upload multiplied:fuchsia-0000 test results.move test outputs.mv (2)",
@@ -2953,7 +2953,7 @@
       "cp",
       "-r",
       "-n",
-      "[CLEANUP]/swarming_tmp_2/610",
+      "[CLEANUP]/swarming_tmp_1/610",
       "gs://fuchsia_infra/builds/8945511751514863184/multiplied:fuchsia-0000/610"
     ],
     "infra_step": true,

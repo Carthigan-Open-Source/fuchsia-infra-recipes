@@ -499,7 +499,7 @@
   {
     "cmd": [
       "[START_DIR]/3p_prebuilts/generate.sh",
-      "[CLEANUP]/3p_prebuilts.output_tmp_2"
+      "[CLEANUP]/3p_prebuilts.output_tmp_1"
     ],
     "cwd": "[CLEANUP]/3p_prebuilts.staging_tmp_1",
     "name": "pack contents"
@@ -575,7 +575,7 @@
       "-dump-hash",
       "/path/to/tmp/",
       "-dirs",
-      "[CLEANUP]/3p_prebuilts.output_tmp_2:."
+      "[CLEANUP]/3p_prebuilts.output_tmp_1:."
     ],
     "infra_step": true,
     "name": "fuchsia/third_party/foo.isolate prebuilts",

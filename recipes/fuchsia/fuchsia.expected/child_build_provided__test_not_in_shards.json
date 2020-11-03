@@ -779,7 +779,7 @@
       "-task-output-stdout",
       "json",
       "-output-dir",
-      "[CLEANUP]/swarming_tmp_2",
+      "[CLEANUP]/swarming_tmp_1",
       "-verbose",
       "-eager",
       "610"
@@ -838,14 +838,14 @@
       "/path/to/tmp/json",
       "copy",
       "{\"output\": \"hello world!\", \"outputs\": [\"output.fs\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"exit_code\": 0, \"name\": \"QEMU\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"COMPLETED\", \"task_id\": \"610\"}}",
-      "[CLEANUP]/tmp_tmp_3"
+      "[CLEANUP]/tmp_tmp_1"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.QEMU.write swarming summary JSON",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@tmp_tmp_3@{\"output\": \"hello world!\", \"outputs\": [\"output.fs\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"exit_code\": 0, \"name\": \"QEMU\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"COMPLETED\", \"task_id\": \"610\"}}@@@",
-      "@@@STEP_LOG_END@tmp_tmp_3@@@"
+      "@@@STEP_LOG_LINE@tmp_tmp_1@{\"output\": \"hello world!\", \"outputs\": [\"output.fs\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"exit_code\": 0, \"name\": \"QEMU\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"COMPLETED\", \"task_id\": \"610\"}}@@@",
+      "@@@STEP_LOG_END@tmp_tmp_1@@@"
     ]
   },
   {
@@ -879,7 +879,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/610_tmp_4/test_results"
+      "[CLEANUP]/610_tmp_1/test_results"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.QEMU.create test results dir",
@@ -890,10 +890,10 @@
   {
     "cmd": [
       "[CLEANUP]/test-orchestration-inputs_tmp_1/minfs",
-      "[CLEANUP]/swarming_tmp_2/610/output.fs",
+      "[CLEANUP]/swarming_tmp_1/610/output.fs",
       "cp",
       "::",
-      "[CLEANUP]/610_tmp_4/test_results"
+      "[CLEANUP]/610_tmp_1/test_results"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.QEMU.extract results",
@@ -909,7 +909,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "remove",
-      "[CLEANUP]/swarming_tmp_2/610/output.fs"
+      "[CLEANUP]/swarming_tmp_1/610/output.fs"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.QEMU.remove output.fs",
@@ -925,17 +925,17 @@
       "--json-output",
       "/path/to/tmp/json",
       "listdir",
-      "[CLEANUP]/610_tmp_4/test_results"
+      "[CLEANUP]/610_tmp_1/test_results"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.QEMU.get extracted files",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/610_tmp_4/test_results/benchmark.catapult_json@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/610_tmp_4/test_results/goodbye.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/610_tmp_4/test_results/goodbye.txt@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/610_tmp_4/test_results/hello.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/610_tmp_4/test_results/summary.json@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/610_tmp_1/test_results/benchmark.catapult_json@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/610_tmp_1/test_results/goodbye.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/610_tmp_1/test_results/goodbye.txt@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/610_tmp_1/test_results/hello.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/610_tmp_1/test_results/summary.json@@@",
       "@@@STEP_LOG_END@listdir@@@"
     ]
   },
@@ -943,15 +943,15 @@
     "cmd": [
       "[CLEANUP]/test-orchestration-inputs_tmp_1/tefmocheck",
       "-swarming-summary-json",
-      "[CLEANUP]/tmp_tmp_3",
+      "[CLEANUP]/tmp_tmp_1",
       "-swarming-host",
       "example.swarmingserver.appspot.com",
       "-swarming-output",
-      "[CLEANUP]/swarming_tmp_2/610/infra_and_test_std_and_klog.txt",
+      "[CLEANUP]/swarming_tmp_1/610/infra_and_test_std_and_klog.txt",
       "-outputs-dir",
-      "[CLEANUP]/610_tmp_4/test_results",
+      "[CLEANUP]/610_tmp_1/test_results",
       "-test-summary-json",
-      "[CLEANUP]/610_tmp_4/test_results/summary.json"
+      "[CLEANUP]/610_tmp_1/test_results/summary.json"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.QEMU.tefmocheck",
@@ -967,7 +967,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/610_tmp_4/test_results/goodbye.txt",
+      "[CLEANUP]/610_tmp_1/test_results/goodbye.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -1139,9 +1139,9 @@
       "--extract",
       "--verbose",
       "-f",
-      "[CLEANUP]/610_tmp_4/test_results/snapshot.zip",
+      "[CLEANUP]/610_tmp_1/test_results/snapshot.zip",
       "-C",
-      "[CLEANUP]/snapshot_tmp_5"
+      "[CLEANUP]/snapshot_tmp_1"
     ],
     "name": "run triage.run triage for QEMU.extract snapshot",
     "~followup_annotations": [
@@ -1154,7 +1154,7 @@
       "--config=[CLEANUP]/test-orchestration-inputs_tmp_1/triage/config.triage",
       "--config=[CLEANUP]/test-orchestration-inputs_tmp_1/other/triage/config.triage",
       "--data",
-      "[CLEANUP]/snapshot_tmp_5"
+      "[CLEANUP]/snapshot_tmp_1"
     ],
     "name": "run triage.run triage for QEMU.triage",
     "~followup_annotations": [
@@ -1169,8 +1169,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/tmp_tmp_6",
-      "[CLEANUP]/swarming_tmp_2/610/triage_output"
+      "[CLEANUP]/tmp_tmp_2",
+      "[CLEANUP]/swarming_tmp_1/610/triage_output"
     ],
     "infra_step": true,
     "name": "run triage.run triage for QEMU.move triage output file to output dir",
@@ -1202,7 +1202,7 @@
       "/path/to/tmp/json",
       "copy",
       "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"is_testing_failure_mode\": false, \"name\": \"/pkgfs/packages/path/to/hello\", \"output_file\": \"hello.out\", \"result\": \"PASS\"}, {\"is_testing_failure_mode\": false, \"name\": \"/pkgfs/packages/path/to/goodbye\", \"output_file\": \"goodbye.out\", \"result\": \"PASS\"}]}",
-      "[CLEANUP]/swarming_tmp_2/610/summary.json"
+      "[CLEANUP]/swarming_tmp_1/610/summary.json"
     ],
     "infra_step": true,
     "name": "upload test results.upload QEMU test results.write summary.json",
@@ -1230,8 +1230,8 @@
       "test_environment:env-name",
       "--",
       "[CLEANUP]/test-orchestration-inputs_tmp_1/resultdb",
-      "--output=[CLEANUP]/610_tmp_4/test_results",
-      "--summary=[CLEANUP]/swarming_tmp_2/610/summary.json"
+      "--output=[CLEANUP]/610_tmp_1/test_results",
+      "--summary=[CLEANUP]/swarming_tmp_1/610/summary.json"
     ],
     "name": "upload test results.upload QEMU test results.resultdb",
     "~followup_annotations": [
@@ -1246,8 +1246,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/610_tmp_4/test_results/snapshot.zip",
-      "[CLEANUP]/swarming_tmp_2/610/snapshot.zip"
+      "[CLEANUP]/610_tmp_1/test_results/snapshot.zip",
+      "[CLEANUP]/swarming_tmp_1/610/snapshot.zip"
     ],
     "infra_step": true,
     "name": "upload test results.upload QEMU test results.move snapshot to output dir",
@@ -1272,7 +1272,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/swarming_tmp_2/610"
+      "[CLEANUP]/swarming_tmp_1/610"
     ],
     "infra_step": true,
     "name": "upload test results.upload QEMU test results.move test outputs.mkdir",
@@ -1288,8 +1288,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/610_tmp_4/test_results/goodbye.txt",
-      "[CLEANUP]/swarming_tmp_2/610/goodbye.txt"
+      "[CLEANUP]/610_tmp_1/test_results/goodbye.txt",
+      "[CLEANUP]/swarming_tmp_1/610/goodbye.txt"
     ],
     "infra_step": true,
     "name": "upload test results.upload QEMU test results.move test outputs.mv",
@@ -1365,7 +1365,7 @@
       "cp",
       "-r",
       "-n",
-      "[CLEANUP]/swarming_tmp_2/610",
+      "[CLEANUP]/swarming_tmp_1/610",
       "gs://gcs-bucket/builds/8945511751514863184/QEMU/610"
     ],
     "infra_step": true,
@@ -1440,7 +1440,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copytree",
-      "[CLEANUP]/610_tmp_4/test_results",
+      "[CLEANUP]/610_tmp_1/test_results",
       "[CLEANUP]/perf_dataset/with_cl/by_boot/boot000000"
     ],
     "infra_step": true,

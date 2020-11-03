@@ -52,7 +52,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CLEANUP]/gcc_tmp_2",
+      "[CLEANUP]/gcc_tmp_1",
       "-ensure-file",
       "fuchsia/third_party/gcc/${platform} 40-chars-fake-of-the-package-instance_id",
       "-max-threads",
@@ -149,7 +149,7 @@
       "-isolated",
       "abc123",
       "-output-dir",
-      "[CLEANUP]/rust_tmp_3"
+      "[CLEANUP]/rust_tmp_1"
     ],
     "infra_step": true,
     "name": "build.rust_toolchain.download",
@@ -163,7 +163,7 @@
       "gen",
       "[START_DIR]/out/not-default",
       "--check=system",
-      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  if (!defined(zircon_extra_args)) { zircon_extra_args = { } } build_info_board=\"x64\" build_info_product=\"core\" build_sdk_archives=true clang_prefix=\"[CLEANUP]/clang_tmp_1/bin\" is_debug=true rustc_prefix=\"[CLEANUP]/rust_tmp_3/bin\" sdk_id=\"sdk-id\" target_cpu=\"x64\" test_durations_file=\"prebuilt/infra/test_duration/fuchsia/default.json\" zircon_extra_args.gcc_tool_dir = \"[CLEANUP]/gcc_tmp_2/bin\" zircon_tracelog=\"[START_DIR]/out/not-default/zircon_gn_trace.json\"",
+      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  if (!defined(zircon_extra_args)) { zircon_extra_args = { } } build_info_board=\"x64\" build_info_product=\"core\" build_sdk_archives=true clang_prefix=\"[CLEANUP]/clang_tmp_1/bin\" is_debug=true rustc_prefix=\"[CLEANUP]/rust_tmp_1/bin\" sdk_id=\"sdk-id\" target_cpu=\"x64\" test_durations_file=\"prebuilt/infra/test_duration/fuchsia/default.json\" zircon_extra_args.gcc_tool_dir = \"[CLEANUP]/gcc_tmp_1/bin\" zircon_tracelog=\"[START_DIR]/out/not-default/zircon_gn_trace.json\"",
       "--tracelog=[START_DIR]/out/not-default/gn_trace.json",
       "--fail-on-unused-args"
     ],
@@ -2066,7 +2066,7 @@
       "gen",
       "[START_DIR]/another/out",
       "--check=system",
-      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  if (!defined(zircon_extra_args)) { zircon_extra_args = { } } build_info_board=\"x64\" build_info_product=\"core\" clang_prefix=\"[CLEANUP]/clang_tmp_1/bin\" is_debug=true rustc_prefix=\"[CLEANUP]/rust_tmp_3/bin\" target_cpu=\"x64\" zircon_extra_args.gcc_tool_dir = \"[CLEANUP]/gcc_tmp_2/bin\"",
+      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  if (!defined(zircon_extra_args)) { zircon_extra_args = { } } build_info_board=\"x64\" build_info_product=\"core\" clang_prefix=\"[CLEANUP]/clang_tmp_1/bin\" is_debug=true rustc_prefix=\"[CLEANUP]/rust_tmp_1/bin\" target_cpu=\"x64\" zircon_extra_args.gcc_tool_dir = \"[CLEANUP]/gcc_tmp_1/bin\"",
       "--export-compile-commands",
       "--ide=json",
       "--fail-on-unused-args"
