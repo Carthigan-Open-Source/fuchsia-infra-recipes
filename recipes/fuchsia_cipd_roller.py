@@ -52,6 +52,7 @@ PROPERTIES = {
         default="debug-symbols",
         help="Jiri attribute to match debug symbol packages",
     ),
+    # TODO(fxbug.dev/61845): Delete.
     "preroll_debug_symbol_gcs_paths": Property(
         kind=List(list),
         default=(),
@@ -60,6 +61,7 @@ PROPERTIES = {
             "to starting roll."
         ),
     ),
+    # TODO(fxbug.dev/61845): Delete.
     "postroll_debug_symbol_gcs_paths": Property(
         kind=List(list),
         default=(),
@@ -67,6 +69,19 @@ PROPERTIES = {
             "GCS bucket and namespace pairs to upload debug symbols to after "
             "a successful roll. If specified, preroll_debug_symbol_gcs_paths "
             "is required."
+        ),
+    ),
+    "preroll_debug_symbol_gcs_buckets": Property(
+        kind=List(str),
+        default=(),
+        help="GCS buckets to upload debug symbols to prior to starting roll.",
+    ),
+    "postroll_debug_symbol_gcs_buckets": Property(
+        kind=List(str),
+        default=(),
+        help=(
+            "GCS buckets to upload debug symbols to after a successful roll. If "
+            "specified, preroll_debug_symbol_gcs_buckets is required."
         ),
     ),
     "lockfiles": Property(
@@ -451,6 +466,8 @@ def RunSteps(
     debug_symbol_attribute,
     preroll_debug_symbol_gcs_paths,
     postroll_debug_symbol_gcs_paths,
+    preroll_debug_symbol_gcs_buckets,
+    postroll_debug_symbol_gcs_buckets,
     lockfiles,
     dry_run,
     force_submit,
@@ -460,6 +477,17 @@ def RunSteps(
     owners,
     test_multipliers,
 ):
+    if not preroll_debug_symbol_gcs_buckets:
+        preroll_debug_symbol_gcs_buckets = [
+            bucket for bucket, _ in preroll_debug_symbol_gcs_paths
+        ]
+    del preroll_debug_symbol_gcs_paths
+    if not postroll_debug_symbol_gcs_buckets:
+        postroll_debug_symbol_gcs_buckets = [
+            bucket for bucket, _ in postroll_debug_symbol_gcs_paths
+        ]
+    del postroll_debug_symbol_gcs_paths
+
     if owners:
         owners_step = api.step("owners", None)
         owners_step.presentation.step_summary_text = ", ".join(owners)
@@ -551,7 +579,7 @@ def RunSteps(
         dry_run=dry_run,
     )
 
-    if preroll_debug_symbol_gcs_paths:
+    if preroll_debug_symbol_gcs_buckets:
         with api.step.nest("preroll fetch and upload debug symbols"), api.context(
             cwd=project_dir
         ):
@@ -572,7 +600,7 @@ def RunSteps(
             build_id_dirs = api.debug_symbols.fetch_and_upload(
                 packages=debug_symbol_packages,
                 version=version,
-                gcs_paths=preroll_debug_symbol_gcs_paths,
+                buckets=preroll_debug_symbol_gcs_buckets,
             )
 
     # Land the changes.
@@ -587,12 +615,12 @@ def RunSteps(
     rolled = change and change.success
 
     # If roll succeeded, upload any debug symbols that were rolled.
-    if rolled and postroll_debug_symbol_gcs_paths:
+    if rolled and postroll_debug_symbol_gcs_buckets:
         with api.context(cwd=project_dir):
             api.debug_symbols.upload(
                 step_name="postroll upload debug symbols",
                 build_id_dirs=build_id_dirs,
-                gcs_paths=postroll_debug_symbol_gcs_paths,
+                buckets=postroll_debug_symbol_gcs_buckets,
             )
 
     return api.auto_roller.raw_result(change)
