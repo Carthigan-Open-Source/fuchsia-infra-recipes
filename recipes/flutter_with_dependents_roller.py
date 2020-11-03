@@ -149,12 +149,6 @@ PROPERTIES = {
             "symbols and their associated packages."
         ),
     ),
-    # TODO(olivernewman): Delete in favor of `debug_symbol_gcs_buckets`.
-    "debug_symbol_gcs_paths": Property(
-        kind=List(list),
-        default=(),
-        help="GCS bucket and namespace pairs to upload debug symbols to",
-    ),
     "debug_symbol_gcs_buckets": Property(
         kind=List(str), default=(), help="GCS buckets to upload debug symbols to",
     ),
@@ -181,13 +175,8 @@ def RunSteps(
     validate_against_package,
     dry_run,
     debug_symbol_packages,
-    debug_symbol_gcs_paths,
     debug_symbol_gcs_buckets,
 ):
-    if not debug_symbol_gcs_buckets:
-        debug_symbol_gcs_buckets = [bucket for bucket, _ in debug_symbol_gcs_paths]
-    del debug_symbol_gcs_paths
-
     with api.context(infra_steps=True):
         if owners:
             with api.step.nest("owners") as presentation:
@@ -467,7 +456,7 @@ def GenTests(api):
         "owners": ["abc@gmail.com"],
         "dry_run": True,
         "debug_symbol_packages": ["flutter/fuchsia-debug-symbols-x64"],
-        "debug_symbol_gcs_paths": [["fuchsia-debug-symbols-shortlived", ""]],
+        "debug_symbol_gcs_buckets": ["fuchsia-debug-symbols-shortlived"],
     }
 
     package_no_match_test_data = api.step_data(

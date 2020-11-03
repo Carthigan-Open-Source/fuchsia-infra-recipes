@@ -52,25 +52,6 @@ PROPERTIES = {
         default="debug-symbols",
         help="Jiri attribute to match debug symbol packages",
     ),
-    # TODO(fxbug.dev/61845): Delete.
-    "preroll_debug_symbol_gcs_paths": Property(
-        kind=List(list),
-        default=(),
-        help=(
-            "GCS bucket and namespace pairs to upload debug symbols to prior "
-            "to starting roll."
-        ),
-    ),
-    # TODO(fxbug.dev/61845): Delete.
-    "postroll_debug_symbol_gcs_paths": Property(
-        kind=List(list),
-        default=(),
-        help=(
-            "GCS bucket and namespace pairs to upload debug symbols to after "
-            "a successful roll. If specified, preroll_debug_symbol_gcs_paths "
-            "is required."
-        ),
-    ),
     "preroll_debug_symbol_gcs_buckets": Property(
         kind=List(str),
         default=(),
@@ -464,8 +445,6 @@ def RunSteps(
     packages_by_manifest,
     packages_requiring_ref,
     debug_symbol_attribute,
-    preroll_debug_symbol_gcs_paths,
-    postroll_debug_symbol_gcs_paths,
     preroll_debug_symbol_gcs_buckets,
     postroll_debug_symbol_gcs_buckets,
     lockfiles,
@@ -477,17 +456,6 @@ def RunSteps(
     owners,
     test_multipliers,
 ):
-    if not preroll_debug_symbol_gcs_buckets:
-        preroll_debug_symbol_gcs_buckets = [
-            bucket for bucket, _ in preroll_debug_symbol_gcs_paths
-        ]
-    del preroll_debug_symbol_gcs_paths
-    if not postroll_debug_symbol_gcs_buckets:
-        postroll_debug_symbol_gcs_buckets = [
-            bucket for bucket, _ in postroll_debug_symbol_gcs_paths
-        ]
-    del postroll_debug_symbol_gcs_paths
-
     if owners:
         owners_step = api.step("owners", None)
         owners_step.presentation.step_summary_text = ", ".join(owners)
@@ -662,11 +630,8 @@ def GenTests(api):
         packages_by_manifest={
             "chromium/chromium": default_packages + debug_symbol_packages
         },
-        preroll_debug_symbol_gcs_paths=[
-            ["foo-bucket", ""],
-            ["bar-bucket", "namespace"],
-        ],
-        postroll_debug_symbol_gcs_paths=[["baz-bucket", "namespace"]],
+        preroll_debug_symbol_gcs_buckets=["foo-bucket", "bar-bucket"],
+        postroll_debug_symbol_gcs_buckets=["baz-bucket"],
         lockfiles=default_lockfiles,
     )
 
