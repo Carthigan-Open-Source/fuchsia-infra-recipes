@@ -141,6 +141,7 @@ def RunSteps(
         api.git.commit(
             "example change 5",
             author_override={"name": "foo", "email": "bar@example.com"},
+            allow_empty=True,
         )
 
         patch_file = api.path["tmp_base"].join("git.patch")

@@ -11,7 +11,7 @@
       "https://fuchsia.googlesource.com/integration",
       "releases/newbranch"
     ],
-    "name": "check inputs.git ls-remote",
+    "name": "check inputs.get remote branch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -287,7 +287,7 @@
     "cmd": [
       "git",
       "commit",
-      "--message",
+      "-m",
       "[release] Initialize branch releases/newbranch to revision lkgrevision",
       "--allow-empty"
     ],

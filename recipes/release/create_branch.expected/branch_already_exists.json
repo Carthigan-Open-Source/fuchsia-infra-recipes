@@ -14,7 +14,7 @@
       "",
       "releases/newbranch"
     ],
-    "name": "check inputs.git ls-remote",
+    "name": "check inputs.get remote branch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

@@ -561,6 +561,7 @@
       "commit",
       "-m",
       "example change 5",
+      "--allow-empty",
       "--author",
       "foo <bar@example.com>"
     ],

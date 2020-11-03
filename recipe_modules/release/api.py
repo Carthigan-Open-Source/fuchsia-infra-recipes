@@ -230,3 +230,14 @@ class ReleaseApi(recipe_api.RecipeApi):
           str: Shortened revision.
         """
         return revision[: ReleaseApi._REVISION_LENGTH]
+
+    def validate_branch(self, branch):
+        """Validate branch name.
+
+        Args:
+          branch (str): Branch name to validate.
+
+        Raises:
+          bool: True if branch name is valid, otherwise False.
+        """
+        return branch.startswith("releases/")

@@ -27,6 +27,7 @@ def RunSteps(api, ref, date):
     api.release.get_next_candidate_version(ref=ref, add_track=True, repo_path=repo_path)
     api.release.get_release_versions(ref=ref, date=date, repo_path=repo_path)
     api.release.shorten_revision(revision=ref)
+    api.release.validate_branch("releases/abc")
 
 
 def GenTests(api):

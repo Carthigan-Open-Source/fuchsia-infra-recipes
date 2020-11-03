@@ -432,8 +432,10 @@ class GitApi(recipe_api.RecipeApi):
     def commit(
         self,
         message,
+        step_name="git commit",
         files=(),
         amend=False,
+        allow_empty=False,
         all_tracked=False,
         all_files=False,
         author_override=None,
@@ -444,7 +446,8 @@ class GitApi(recipe_api.RecipeApi):
         Args:
           message (str): The message to attach to the commit.
           files (seq[Path]): The set of files containing changes to commit.
-          amend (bool): Whether to amend the previous commit
+          amend (bool): Whether to amend the previous commit.
+          allow_empty (bool): Whether to allow an empty commit.
           all_tracked (bool): Stage all tracked files before committing. If True,
             files must be empty and all_files must be False.
           all_files (bool): Stage all files (even untracked) before committing. If
@@ -456,6 +459,8 @@ class GitApi(recipe_api.RecipeApi):
         cmd = ["commit", "-m", message]
         if amend:
             cmd.append("--amend")
+        if allow_empty:
+            cmd.append("--allow-empty")
         if all_tracked:
             assert not all_files
             assert not files
@@ -470,7 +475,7 @@ class GitApi(recipe_api.RecipeApi):
                 "--author",
                 "%s <%s>" % (author_override["name"], author_override["email"]),
             ]
-        return self("git commit", *cmd, **kwargs)
+        return self(step_name, *cmd, **kwargs)
 
     def add(
         self,

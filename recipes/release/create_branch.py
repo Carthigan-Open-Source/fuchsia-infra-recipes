@@ -45,8 +45,7 @@ def RunSteps(api, props):
                 "must specify exactly one of `revision` or `lkg_builders`",
             )
 
-        # TODO(atyfto): Move branch name validation to release/api.py.
-        if not props.target_branch.startswith("releases/"):
+        if not api.release.validate_branch(props.target_branch):
             api.python.failing_step(
                 "invalid target branch input",
                 '`target_branch` must start with "releases"',
@@ -55,9 +54,7 @@ def RunSteps(api, props):
         # Assert branch does not yet exist remotely.
         https_remote = api.sso.sso_to_https(props.remote)
         if api.git.get_remote_branch_head(
-            # TODO(atyfto): Pass step_name.
-            url=https_remote,
-            branch=props.target_branch,
+            step_name="get remote branch", url=https_remote, branch=props.target_branch,
         ):
             api.python.failing_step(
                 "target branch already exists",
@@ -93,11 +90,7 @@ def RunSteps(api, props):
             )
 
         # Assert release version does not yet exist remotely.
-        if api.git.get_remote_tag(
-            # TODO(atyfto): Pass step_name.
-            url=https_remote,
-            tag=str(release_version),
-        ):
+        if api.git.get_remote_tag(url=https_remote, tag=str(release_version)):
             api.python.failing_step(
                 "release version conflict",
                 "attempting creation would conflict with existing version %s, "
@@ -125,13 +118,8 @@ def RunSteps(api, props):
             pass
 
         # Create empty commit to mark the creation of the branch.
-        # TODO(atyfto): Add `allow_empty` option to `commit` in git/api.py.
-        api.git(
-            "create release commit",
-            "commit",
-            "--message",
-            create_message,
-            "--allow-empty",
+        api.git.commit(
+            step_name="create release commit", message=create_message, allow_empty=True,
         )
         # TODO(atyfto): Add `tag` function to git/api.py.
         api.git("tag release", "tag", str(release_version))
@@ -156,7 +144,9 @@ def GenTests(api):
     default_remote = "sso://fuchsia/integration"
     default_branch = "releases/newbranch"
     empty_output = api.raw_io.stream_output("")
-    branch_does_not_exist = api.step_data("check inputs.git ls-remote", empty_output)
+    branch_does_not_exist = api.step_data(
+        "check inputs.get remote branch", empty_output
+    )
     revision_has_no_release_history = api.step_data(
         "resolve release version.git describe", empty_output
     )
