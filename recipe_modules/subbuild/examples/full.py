@@ -37,7 +37,9 @@ def RunSteps(api, builder_names, extra_properties):
             [build.build_id for build in builds.values()], presentation
         )
         for build in builds.itervalues():
-            assert api.subbuild.get_property(build.build_proto, "test_orchestration_inputs_hash")
+            assert api.subbuild.get_property(
+                build.build_proto, "test_orchestration_inputs_hash"
+            )
 
 
 def GenTests(api):

@@ -491,6 +491,7 @@ def GenTests(api):
         max_attempts_per_test=0,
         skip_if_unaffected=False,
         retry_task_on_test_failure=False,
+        size_checker_ignore_per_component_budget=False,
     ):
         test_spec = None
         if run_tests:
@@ -533,6 +534,7 @@ def GenTests(api):
                 skip_if_unaffected=skip_if_unaffected,
                 use_goma=True,
                 stats_gcs_bucket=gcs_bucket,
+                size_checker_ignore_per_component_budget=size_checker_ignore_per_component_budget,
             ),
             test=test_spec,
             gcs_bucket=gcs_bucket,

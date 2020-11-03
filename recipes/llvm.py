@@ -310,17 +310,17 @@ def GenTests(api):
             )
         )
     yield (
-            api.test("linux_arm64")
-            + api.buildbucket.ci_build(git_repo=LLVM_PROJECT_GIT, revision=revision)
-            + api.platform.name("linux")
-            + api.platform.arch("arm")
-            + api.platform.bits(64)
-            + api.properties(platform="linux-arm64")
-            + api.step_data("git rev-parse", api.raw_io.stream_output(revision))
-            + api.step_data(
-                "cipd.cipd search fuchsia/third_party/llvm/%s " % "linux-arm64"
-                + "git_revision:"
-                + revision,
-                api.json.output({"result": []}),
-            )
+        api.test("linux_arm64")
+        + api.buildbucket.ci_build(git_repo=LLVM_PROJECT_GIT, revision=revision)
+        + api.platform.name("linux")
+        + api.platform.arch("arm")
+        + api.platform.bits(64)
+        + api.properties(platform="linux-arm64")
+        + api.step_data("git rev-parse", api.raw_io.stream_output(revision))
+        + api.step_data(
+            "cipd.cipd search fuchsia/third_party/llvm/%s " % "linux-arm64"
+            + "git_revision:"
+            + revision,
+            api.json.output({"result": []}),
         )
+    )

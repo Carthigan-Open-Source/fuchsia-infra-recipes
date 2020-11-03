@@ -99,6 +99,11 @@ PROPERTIES = {
     ),
     "use_goma": Property(kind=bool, help="Whether to use goma to build", default=True),
     "use_fint": Property(kind=bool, help="Whether to use fint to build", default=False),
+    "size_checker_ignore_per_component_budget": Property(
+        kind=bool,
+        help="Whether to ignore per-component budget when checking binary sizes",
+        default=True,
+    ),
 }
 
 
@@ -124,6 +129,7 @@ def RunSteps(
     skip_if_unaffected,
     use_goma,
     use_fint,
+    size_checker_ignore_per_component_budget,
 ):
     checkout_root = api.path["start_dir"]
     checkout = api.checkout.CheckoutResults(
@@ -158,6 +164,7 @@ def RunSteps(
         fint_set=use_fint,
         static_spec_path="infra/specs/static-spec.textproto",
         stats_gcs_bucket=gcs_bucket,
+        size_checker_ignore_per_component_budget=size_checker_ignore_per_component_budget,
     )
     build_results = api.build.from_spec(
         build_spec,

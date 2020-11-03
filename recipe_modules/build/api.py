@@ -130,6 +130,7 @@ class _FuchsiaBuildResults(object):
     zbi = attr.ib(init=False)
     fuchsia_targets = attr.ib(default=[])
     zircon_targets = attr.ib(default=[])
+    size_checker_ignore_per_component_budget = attr.ib(factory=bool)
 
     def __attrs_post_init__(self):
         self.authorized_key = self.checkout.root_dir.join(CHECKOUT_AUTHORIZED_KEY)
@@ -152,15 +153,18 @@ class _FuchsiaBuildResults(object):
     @cached_property
     def _binary_sizes(self):
         """The binary sizes data produced by the build."""
+        cmd = [
+            self.tool("size_checker"),
+            "--build-dir",
+            self.fuchsia_build_dir,
+            "--sizes-json-out",
+            self._api.json.output(),
+        ]
+        if self.size_checker_ignore_per_component_budget:
+            cmd.append("--ignore-per-component-budget")
         check_sizes_result = self._api.step(
             "size_checker",
-            [
-                self.tool("size_checker"),
-                "--build-dir",
-                self.fuchsia_build_dir,
-                "--sizes-json-out",
-                self._api.json.output(),
-            ],
+            cmd,
             step_test_data=lambda: self._api.json.test_api.output({"component": 1}),
             ok_ret="any",
         )
@@ -721,6 +725,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             static_spec_path=checkout.root_dir.join(build_spec.static_spec_path),
             fint_set=build_spec.fint_set,
             fint_build=build_spec.fint_build,
+            size_checker_ignore_per_component_budget=build_spec.size_checker_ignore_per_component_budget,
         )
 
     def with_options(self, *args, **kwargs):
@@ -755,6 +760,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         static_spec_path=None,
         fint_set=False,
         fint_build=False,
+        size_checker_ignore_per_component_budget=False,
     ):
         """Builds Fuchsia from a Jiri checkout.
 
@@ -957,6 +963,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             archives=archives,
             fuchsia_targets=fuchsia_targets,
             zircon_targets=zircon_targets,
+            size_checker_ignore_per_component_budget=size_checker_ignore_per_component_budget,
         )
 
     def _run_ninja(

@@ -164,13 +164,14 @@ message Fuchsia {
     // fint.
     string static_spec_path = 29;
 
-    // Whether to Whether to use fint for running `gn gen` rather than invoking
-    // GN directly.
+    // Whether to use fint for running `gn gen` rather than invoking GN directly.
     bool fint_set = 30;
 
-    // Whether to Whether to use fint for running `gn gen` rather than invoking
-    // GN directly.
+    // Whether to use fint for running `gn gen` rather than invoking GN directly.
     bool fint_build = 31;
+
+    // Whether to ignore per-component budget when checking binary sizes.
+    bool size_checker_ignore_per_component_budget = 32;
   }
 
   // Describes how to test Fuchsia.
