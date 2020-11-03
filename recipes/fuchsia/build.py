@@ -84,9 +84,6 @@ def RunSteps(
 
     bb_input = api.buildbucket.build.input
 
-    # TODO(fxb/39958): Retrying all failed builds in Gerrit launches subbuilds as
-    # well, which fail because they're not triggered by a parent build. Once
-    # that's resolved we can get rid of this check.
     if spec.build.run_tests and not parent_id:
         raise api.python.infra_failing_step(
             "no parent_id", "subbuilds can only be triggered by parent builds"
