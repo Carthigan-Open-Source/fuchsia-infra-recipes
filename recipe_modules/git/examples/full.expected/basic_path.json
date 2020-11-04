@@ -406,6 +406,15 @@
   {
     "cmd": [
       "git",
+      "tag",
+      "v1.0.0"
+    ],
+    "cwd": "[START_DIR]/foo",
+    "name": "git tag"
+  },
+  {
+    "cmd": [
+      "git",
       "diff",
       "HEAD"
     ],

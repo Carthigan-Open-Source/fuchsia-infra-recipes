@@ -477,6 +477,14 @@ class GitApi(recipe_api.RecipeApi):
             ]
         return self(step_name, *cmd, **kwargs)
 
+    def tag(self, name, step_name="git tag"):
+        """Create a tag.
+
+        Args:
+          name (str): Name of tag.
+        """
+        return self(step_name, "tag", name)
+
     def add(
         self,
         step_name="git add",

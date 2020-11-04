@@ -121,8 +121,7 @@ def RunSteps(api, props):
         api.git.commit(
             step_name="create release commit", message=create_message, allow_empty=True,
         )
-        # TODO(atyfto): Add `tag` function to git/api.py.
-        api.git("tag release", "tag", str(release_version))
+        api.git.tag(step_name="tag release", name=str(release_version))
         release_revision = api.git.get_hash()
         api.git.push(
             # TODO(atyfto): Pass step_name.

@@ -144,6 +144,9 @@ def RunSteps(
             allow_empty=True,
         )
 
+        # Tag the commit.
+        api.git.tag("v1.0.0")
+
         patch_file = api.path["tmp_base"].join("git.patch")
         # Take the diff.
         api.git.diff()
