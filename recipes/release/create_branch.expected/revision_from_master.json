@@ -267,7 +267,7 @@
       "refs/tags/releases/0.20120514.0.1"
     ],
     "cwd": "[CLEANUP]/tmp_tmp_1",
-    "name": "create release branch.git push",
+    "name": "create release branch.push release",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

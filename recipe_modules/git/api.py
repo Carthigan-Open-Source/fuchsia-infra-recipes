@@ -642,7 +642,14 @@ class GitApi(recipe_api.RecipeApi):
         return self(step_name, *args)
 
     def push(
-        self, refs, remote="origin", atomic=False, options=(), dryrun=False, **kwargs
+        self,
+        refs,
+        step_name="git push",
+        remote="origin",
+        atomic=False,
+        options=(),
+        dryrun=False,
+        **kwargs
     ):
         """Run a git push for a ref or sequence of refs.
 
@@ -667,7 +674,7 @@ class GitApi(recipe_api.RecipeApi):
             args.append(refs)
         else:
             args.extend(refs)
-        return self("git push", *args, **kwargs)
+        return self(step_name, *args, **kwargs)
 
     def rebase(self, ref, rebase_merges=False, **kwargs):
         """Run rebase with the given arguments.

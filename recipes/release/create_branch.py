@@ -124,7 +124,7 @@ def RunSteps(api, props):
         api.git.tag(step_name="tag release", name=str(release_version))
         release_revision = api.git.get_hash()
         api.git.push(
-            # TODO(atyfto): Pass step_name.
+            step_name="push release",
             refs=[
                 "HEAD:refs/heads/%s" % props.target_branch,
                 "refs/tags/%s" % release_version,
