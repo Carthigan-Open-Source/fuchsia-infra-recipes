@@ -1,5 +1,26 @@
 [
   {
+    "cmd": [
+      "bb",
+      "ls",
+      "-host",
+      "cr-buildbucket.appspot.com",
+      "-json",
+      "-nopage",
+      "-n",
+      "5",
+      "-fields",
+      "output.properties",
+      "-predicate",
+      "{\"builder\": {}}"
+    ],
+    "infra_step": true,
+    "name": "buildbucket.search",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@raw_io.output_text@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "get eligible",
     "~followup_annotations": [
@@ -68,7 +89,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"params\": {\"q\": \"is:submittable -is:wip -(label:Commit-Queue+1 OR label:Commit-Queue+2) label:Fuchsia-Auto-Submit+1\"}}",
+      "{\"params\": {\"o\": [\"CURRENT_REVISION\"], \"q\": \"is:submittable -is:wip -(label:Commit-Queue+1 OR label:Commit-Queue+2) label:Fuchsia-Auto-Submit+1\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -79,10 +100,20 @@
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
       "@@@STEP_LOG_LINE@json.input@  \"params\": {@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"o\": [@@@",
+      "@@@STEP_LOG_LINE@json.input@      \"CURRENT_REVISION\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    ], @@@",
       "@@@STEP_LOG_LINE@json.input@    \"q\": \"is:submittable -is:wip -(label:Commit-Queue+1 OR label:Commit-Queue+2) label:Fuchsia-Auto-Submit+1\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "record state",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@state@\"{}\"@@@"
     ]
   },
   {

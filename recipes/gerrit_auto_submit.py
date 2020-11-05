@@ -4,7 +4,10 @@
 """Recipe for triggering CQ+2 on changes which meet submitability criteria and have opted in via Auto-Submit+1."""
 
 from PB.recipe_engine import result
-from PB.go.chromium.org.luci.buildbucket.proto import common
+from PB.go.chromium.org.luci.buildbucket.proto import (
+    builds_service as builds_service_pb2,
+)
+from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from recipe_engine.recipe_api import Property
 
 DEPS = [
@@ -20,6 +23,7 @@ DEPS = [
     "recipe_engine/properties",
     "recipe_engine/raw_io",
     "recipe_engine/step",
+    "recipe_engine/time",
     "recipe_engine/url",
 ]
 
@@ -37,6 +41,8 @@ PROPERTIES = {
     "dry_run": Property(kind=bool, help="", default=False),
 }
 
+MAX_ATTEMPTS = 4
+
 
 def _get_change_url(host, change):
     return "https://%s/c/%s/+/%s" % (host, change["project"], change["_number"])
@@ -48,7 +54,10 @@ def get_eligible_changes(api, host, auto_submit_label):
         "label:{}+1"
     ).format(auto_submit_label)
     changes = api.gerrit.change_query(
-        name="get changes for %s" % host, query_string=raw_query, host=host,
+        name="get changes for %s" % host,
+        query_string=raw_query,
+        query_params=["CURRENT_REVISION"],
+        host=host,
     ).json.output
     # API returns None if there is no search results instead of [].
     if not changes:
@@ -80,16 +89,16 @@ def get_eligible_changes(api, host, auto_submit_label):
 
 
 def set_commit_queue(api, host, change):
-    labels = {"Commit-Queue": 2}
-    with api.step.nest("%s" % change["_number"]) as presentation:
-        api.gerrit.set_review(
-            name="CQ",
-            change_id=api.url.unquote(change["id"]),
-            labels=labels,
-            host=host,
-            notify="NONE",
-        )
-        presentation.links["change"] = _get_change_url(host, change)
+    step = api.gerrit.set_review(
+        name="%s" % change["_number"],
+        change_id=api.url.unquote(change["id"]),
+        labels={"Commit-Queue": 2},
+        host=host,
+        notify="NONE",
+        ok_ret="any",
+    )
+    step.presentation.links["change"] = _get_change_url(host, change)
+    return step.retcode == 0
 
 
 def raw_result(host, changes, dry_run):
@@ -102,28 +111,90 @@ def raw_result(host, changes, dry_run):
         contents = ["No CLs to submit."]
 
     return result.RawResult(
-        summary_markdown="\n".join(contents), status=common.SUCCESS,
+        summary_markdown="\n".join(contents), status=common_pb2.SUCCESS,
     )
 
 
+def fetch_previous_state(api):
+    state = {}
+    previous_runs = api.buildbucket.search(
+        builds_service_pb2.BuildPredicate(builder=api.buildbucket.build.builder,),
+        fields=["output.properties"],
+        limit=5,
+    )
+    for run in previous_runs:
+        try:
+            previous_state = run.output.properties["state"]
+        except ValueError:
+            continue
+        if previous_state:
+            state = api.json.loads(previous_state)
+            break
+    return state
+
+
+def filter_state(changes, state):
+    new_state = {}
+    for change in changes:
+        current_revision = change["current_revision"]
+        new_state[current_revision] = state.get(current_revision, {})
+    return new_state
+
+
+def can_try_submit(now, change_state):
+    # Never seen this change before.
+    if not change_state:
+        return True
+    # Check if we attempted to submit too recently.
+    if (
+        now - change_state["last_action_time_secs"]
+        > 2 ** change_state["attempts"] * 30 * 60
+    ):
+        if change_state["attempts"] < MAX_ATTEMPTS:
+            return True
+    return False
+
+
+def submit(api, gerrit_host, state, changes):
+    now = int(api.time.time())
+    for change in changes:
+        current_revision = change["current_revision"]
+        change_state = state[current_revision]
+        if can_try_submit(now, change_state):
+            if set_commit_queue(api, gerrit_host, change):
+                change_state["attempts"] = change_state.get("attempts", 0) + 1
+                change_state["last_action_time_secs"] = now
+                state[current_revision] = change_state
+
+
+# TODO(nmulcahey): Add a Change class to the GerritApi to simplify this, and
+# other logic in recipes.
 def RunSteps(api, gerrit_host, dry_run, auto_submit_label):
-    with api.step.nest("get eligible") as presentation:
-        changes = get_eligible_changes(api, gerrit_host, auto_submit_label)
-        if not changes:
-            presentation.step_text = "\nno eligible changes."
+    state = fetch_previous_state(api)
+    try:
+        with api.step.nest("get eligible") as presentation:
+            changes = get_eligible_changes(api, gerrit_host, auto_submit_label)
+            if not changes:
+                presentation.step_text = "\nno eligible changes."
 
-    if changes:
-        with api.step.nest("set cq+2") as presentation:
-            if dry_run:
-                for change in [
-                    _get_change_url(gerrit_host, change) for change in changes
-                ]:
-                    presentation.links[change] = change
-            else:
-                for change in changes:
-                    set_commit_queue(api, gerrit_host, change)
+        if changes:
+            with api.step.nest("cq") as presentation:
+                if dry_run:
+                    for change in [
+                        _get_change_url(gerrit_host, change) for change in changes
+                    ]:
+                        presentation.links[change] = change
+                else:
+                    # Drop all state for changes that are no longer eligible
+                    # (e.g. because they've been submitted)
+                    state = filter_state(changes, state)
+                    # Attempt to submit all the changes we found.
+                    submit(api, gerrit_host, state, changes)
 
-    return raw_result(gerrit_host, changes, dry_run)
+    finally:
+        step = api.step("record state", [])
+        step.presentation.properties["state"] = api.json.dumps(state)
+        return raw_result(gerrit_host, changes, dry_run)
 
 
 def GenTests(api):
@@ -144,6 +215,7 @@ def GenTests(api):
                         "_number": 3965,
                         "owner": {"name": "John Doe"},
                         "unresolved_comment_count": unresolved_comment_count,
+                        "current_revision": "27cc4558b5a3d3387dd11ee2df7a117e7e581822",
                     }
                 ]
             ),
@@ -172,8 +244,48 @@ def GenTests(api):
             api.json.output({"mergeable": mergeable,}),
         )
 
+    cq_success = api.step_data("cq.3965", api.json.output({}), retcode=0)
+
     yield (
         api.status_check.test("default")
+        + changes_query_test_data()
+        + changes_submitted_together_test_data()
+        + mergeable_test_data()
+        + cq_success
+    )
+    previous_run_retryable = api.buildbucket.ci_build_message()
+    previous_run_retryable.output.properties["state"] = api.json.dumps(
+        {
+            "27cc4558b5a3d3387dd11ee2df7a117e7e581822": {
+                "last_action_time_secs": 1336000000,
+                "attempts": 1,
+            }
+        }
+    )
+    yield (
+        api.status_check.test("state_retryable")
+        + api.buildbucket.simulated_search_results(
+            [api.buildbucket.ci_build_message(), previous_run_retryable,]
+        )
+        + changes_query_test_data()
+        + changes_submitted_together_test_data()
+        + mergeable_test_data()
+        + cq_success
+    )
+    previous_run_attempts = api.buildbucket.ci_build_message()
+    previous_run_attempts.output.properties["state"] = api.json.dumps(
+        {
+            "27cc4558b5a3d3387dd11ee2df7a117e7e581822": {
+                "last_action_time_secs": 1336000000,
+                "attempts": 5,
+            }
+        }
+    )
+    yield (
+        api.status_check.test("state_too_many_attempts")
+        + api.buildbucket.simulated_search_results(
+            [api.buildbucket.ci_build_message(), previous_run_attempts,]
+        )
         + changes_query_test_data()
         + changes_submitted_together_test_data()
         + mergeable_test_data()

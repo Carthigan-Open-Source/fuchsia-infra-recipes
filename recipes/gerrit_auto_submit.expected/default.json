@@ -1,5 +1,26 @@
 [
   {
+    "cmd": [
+      "bb",
+      "ls",
+      "-host",
+      "cr-buildbucket.appspot.com",
+      "-json",
+      "-nopage",
+      "-n",
+      "5",
+      "-fields",
+      "output.properties",
+      "-predicate",
+      "{\"builder\": {}}"
+    ],
+    "infra_step": true,
+    "name": "buildbucket.search",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@raw_io.output_text@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "get eligible"
   },
@@ -65,7 +86,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"params\": {\"q\": \"is:submittable -is:wip -(label:Commit-Queue+1 OR label:Commit-Queue+2) label:Fuchsia-Auto-Submit+1\"}}",
+      "{\"params\": {\"o\": [\"CURRENT_REVISION\"], \"q\": \"is:submittable -is:wip -(label:Commit-Queue+1 OR label:Commit-Queue+2) label:Fuchsia-Auto-Submit+1\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -78,6 +99,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"branch\": \"master\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"change_id\": \"I8473b95934b5732ac55d26311a706c9c2bde9939\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"created\": \"2013-02-01 09:59:32.126000000\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"current_revision\": \"27cc4558b5a3d3387dd11ee2df7a117e7e581822\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"id\": \"myProject~master~I8473b95934b5732ac55d26311a706c9c2bde9939\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"owner\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"name\": \"John Doe\"@@@",
@@ -92,6 +114,9 @@
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
       "@@@STEP_LOG_LINE@json.input@  \"params\": {@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"o\": [@@@",
+      "@@@STEP_LOG_LINE@json.input@      \"CURRENT_REVISION\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    ], @@@",
       "@@@STEP_LOG_LINE@json.input@    \"q\": \"is:submittable -is:wip -(label:Commit-Queue+1 OR label:Commit-Queue+2) label:Fuchsia-Auto-Submit+1\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
@@ -163,15 +188,7 @@
   },
   {
     "cmd": [],
-    "name": "set cq+2"
-  },
-  {
-    "cmd": [],
-    "name": "set cq+2.3965",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@change@https://fuchsia-review.googlesource.com/c/myProject/+/3965@@@"
-    ]
+    "name": "cq"
   },
   {
     "cmd": [
@@ -184,12 +201,11 @@
       "-output",
       "/path/to/tmp/json"
     ],
-    "name": "set cq+2.3965.CQ",
+    "name": "cq.3965",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_END@json.output (invalid)@@@",
-      "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
-      "@@@STEP_LOG_END@json.output (exception)@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
       "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"myProject~master~I8473b95934b5732ac55d26311a706c9c2bde9939\", @@@",
       "@@@STEP_LOG_LINE@json.input@  \"input\": {@@@",
@@ -200,7 +216,15 @@
       "@@@STEP_LOG_LINE@json.input@  }, @@@",
       "@@@STEP_LOG_LINE@json.input@  \"revision_id\": \"current\"@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
-      "@@@STEP_LOG_END@json.input@@@"
+      "@@@STEP_LOG_END@json.input@@@",
+      "@@@STEP_LINK@change@https://fuchsia-review.googlesource.com/c/myProject/+/3965@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "record state",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@state@\"{\\\"27cc4558b5a3d3387dd11ee2df7a117e7e581822\\\": {\\\"attempts\\\": 1, \\\"last_action_time_secs\\\": 1337000001}}\"@@@"
     ]
   },
   {
