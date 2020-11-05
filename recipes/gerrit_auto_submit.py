@@ -133,12 +133,14 @@ def fetch_previous_state(api):
     return state
 
 
-def filter_state(changes, state):
-    new_state = {}
-    for change in changes:
-        current_revision = change["current_revision"]
-        new_state[current_revision] = state.get(current_revision, {})
-    return new_state
+def filter_state(now, state):
+    delete = []
+    for k, v in state.items():
+        if now - v["last_action_time_secs"] > 24 * 60 * 60:
+            delete.append(k)
+    for k in delete:
+        del state[k]
+    return state
 
 
 def can_try_submit(now, change_state):
@@ -155,11 +157,10 @@ def can_try_submit(now, change_state):
     return False
 
 
-def submit(api, gerrit_host, state, changes):
-    now = int(api.time.time())
+def submit(api, now, gerrit_host, state, changes):
     for change in changes:
         current_revision = change["current_revision"]
-        change_state = state[current_revision]
+        change_state = state.get(current_revision, {})
         if can_try_submit(now, change_state):
             if set_commit_queue(api, gerrit_host, change):
                 change_state["attempts"] = change_state.get("attempts", 0) + 1
@@ -185,12 +186,12 @@ def RunSteps(api, gerrit_host, dry_run, auto_submit_label):
                     ]:
                         presentation.links[change] = change
                 else:
+                    now = int(api.time.time())
                     # Drop all state for changes that are no longer eligible
                     # (e.g. because they've been submitted)
-                    state = filter_state(changes, state)
+                    state = filter_state(now, state)
                     # Attempt to submit all the changes we found.
-                    submit(api, gerrit_host, state, changes)
-
+                    submit(api, now, gerrit_host, state, changes)
     finally:
         step = api.step("record state", [])
         step.presentation.properties["state"] = api.json.dumps(state)
@@ -256,10 +257,14 @@ def GenTests(api):
     previous_run_retryable = api.buildbucket.ci_build_message()
     previous_run_retryable.output.properties["state"] = api.json.dumps(
         {
-            "27cc4558b5a3d3387dd11ee2df7a117e7e581822": {
-                "last_action_time_secs": 1336000000,
+            "27cc4558b5a3d3387dd11ee2df7a117e7e581825": {
+                "last_action_time_secs": 1336913500,
                 "attempts": 1,
-            }
+            },
+            "27cc4558b5a3d3387dd11ee2df7a117e7e581822": {
+                "last_action_time_secs": 1336913700,
+                "attempts": 1,
+            },
         }
     )
     yield (
@@ -276,7 +281,7 @@ def GenTests(api):
     previous_run_attempts.output.properties["state"] = api.json.dumps(
         {
             "27cc4558b5a3d3387dd11ee2df7a117e7e581822": {
-                "last_action_time_secs": 1336000000,
+                "last_action_time_secs": 1336913700,
                 "attempts": 5,
             }
         }
