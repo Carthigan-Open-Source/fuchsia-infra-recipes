@@ -149,10 +149,6 @@ def RunSteps(
             " the CL applies to for perfcompare mode"
         )
 
-    # Build infratools.
-    spec.build.universe_packages.append("//bundles:infratools")
-    spec.build.ninja_targets.append("bundles:infratools")
-
     # In perfcompare mode, we want each test to run a predictable number
     # of times, regardless of the files being changed.
     use_affected_tests = not perfcompare
