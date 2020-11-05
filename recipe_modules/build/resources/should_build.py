@@ -231,7 +231,7 @@ def main():
 
     # Add new file types here to test the build analysis with them before adding
     # them to the list of supported file types.
-    disabled_file_types = [GO, PROTOCOL_BUFFER, SERIALIZED_PROTOCOL_BUFFER]
+    disabled_file_types = []
     explicitly_disabled = any(
         filetype(f) in disabled_file_types for f in args.changed_files
     )
