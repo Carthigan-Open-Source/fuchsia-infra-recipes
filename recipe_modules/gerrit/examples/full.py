@@ -23,18 +23,11 @@ def RunSteps(api):
     change_id = change["id"]
 
     # Get change details.
-    api.gerrit.change_details("get details", change_id)
-
-    # Change details can override the Gerrit host.
     api.gerrit.change_details(
-        name="get details", change_id=change_id,
-    )
-
-    # Get change details with specific query parameters.
-    api.gerrit.change_details(
-        name="get details",
-        change_id=change_id,
+        "get details",
+        change_id,
         query_params=["CURRENT_REVISION", "DOWNLOAD_COMMANDS"],
+        max_attempts=3,
     )
 
     api.gerrit.change_query(
@@ -79,6 +72,8 @@ def GenTests(api):
         "restore", retcode=1
     ) + api.buildbucket.try_build(
         project="manifest", git_repo="https://fuchsia.googlesource.com/manifest",
+    ) + api.step_data(
+        "get details", retcode=1
     )
 
     yield api.test("ci") + api.buildbucket.ci_build(

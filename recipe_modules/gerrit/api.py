@@ -63,6 +63,7 @@ class GerritApi(recipe_api.RecipeApi):
         if test_data is not None:
             step_test_data = lambda: test_data
 
+        sleep = 5
         for i in range(max_attempts):
             try:
                 # Run the gerrit client command.
@@ -70,13 +71,10 @@ class GerritApi(recipe_api.RecipeApi):
             except self.m.step.StepFailure:
                 # Raise exception if not a transient failure or on the last attempt
                 step = self.m.step.active_result
-                if (
-                    step.retcode != 1
-                    or i == max_attempts - 1
-                    or not step.json.output
-                    or not step.json.output.get("transient")
-                ):
+                if step.retcode != 1 or i == max_attempts - 1:
                     raise
+                self.m.time.sleep(sleep)
+                sleep *= 2
             finally:
                 self.m.step.active_result.presentation.logs[
                     "json.input"
