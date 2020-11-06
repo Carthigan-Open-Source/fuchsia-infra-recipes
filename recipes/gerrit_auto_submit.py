@@ -111,7 +111,7 @@ def raw_result(host, changes, dry_run):
         contents = ["No CLs to submit."]
 
     return result.RawResult(
-        summary_markdown="\n".join(contents), status=common_pb2.SUCCESS,
+        summary_markdown="  \n".join(contents), status=common_pb2.SUCCESS,
     )
 
 
@@ -158,6 +158,7 @@ def can_try_submit(now, change_state):
 
 
 def submit(api, now, gerrit_host, state, changes):
+    submitted_changes = []
     for change in changes:
         current_revision = change["current_revision"]
         change_state = state.get(current_revision, {})
@@ -166,6 +167,8 @@ def submit(api, now, gerrit_host, state, changes):
                 change_state["attempts"] = change_state.get("attempts", 0) + 1
                 change_state["last_action_time_secs"] = now
                 state[current_revision] = change_state
+                submitted_changes.append(change)
+    return submitted_changes
 
 
 # TODO(nmulcahey): Add a Change class to the GerritApi to simplify this, and
@@ -191,7 +194,7 @@ def RunSteps(api, gerrit_host, dry_run, auto_submit_label):
                     # (e.g. because they've been submitted)
                     state = filter_state(now, state)
                     # Attempt to submit all the changes we found.
-                    submit(api, now, gerrit_host, state, changes)
+                    changes = submit(api, now, gerrit_host, state, changes)
     finally:
         step = api.step("record state", [])
         step.presentation.properties["state"] = api.json.dumps(state)
