@@ -240,7 +240,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 # diff (e.g. in case of a revert + reland), which is fine - we
                 # should ignore it and commit these changes.
                 "-status:merged change:%s" % change_id,
-                query_params=["CURRENT_COMMIT", "CURRENT_REVISION"],
+                query_params=["CURRENT_COMMIT", "CURRENT_REVISION", "MESSAGES"],
                 host=gerrit_host,
                 # The Gerrit API returns null if no changes are found.
                 test_data=self.m.json.test_api.output(None),
@@ -273,6 +273,21 @@ class AutoRollerApi(recipe_api.RecipeApi):
                         self.m.step.active_result.presentation.links[
                             GERRIT_LINK_NAME
                         ] = _change_url(change_details)
+
+                if dry_run:
+                    # If we've already done a CQ dry run with these changes,
+                    # it's likely a waste of resources to do additional dry
+                    # runs.
+                    self.m.step("no new changes to dry-run", None)
+                    return GerritChange(
+                        api=self.m,
+                        project=gerrit_project,
+                        upstream_ref=upstream_ref,
+                        id=change_id,
+                        host=gerrit_host,
+                        dry_run=dry_run,
+                        cq_result=self._cq_dry_run_result(change_details),
+                    )
 
                 restore_step = self.m.gerrit.restore_change(
                     "restore previous roll attempt",
@@ -495,21 +510,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
         # In dry-run mode...
         if dry_run:
-            # If CQ drops the CQ+1 label (i.e. 'recommended' state), then that means
-            # CQ finished trying. CQ will always remove the CQ+1 label when it's
-            # finished, regardless of success or failure.
-            if "recommended" in details["labels"]["Commit-Queue"]:
-                return None
-
-            # Unfortunately the only way to determine whether the dry run has passed
-            # or failed is to check whether CQ's most recent dry run comment has a
-            # specific string.
-            for message in reversed(details.get("messages", [])):
-                if message.get("tag") != CQ_DRY_RUN_MESSAGE_TAG:
-                    continue
-                if PASSED_DRY_RUN_MESSAGE in message["message"]:
-                    return CQResult.SUCCESS
-                return CQResult.FAILURE
+            dry_run_result = self._cq_dry_run_result(details)
+            if dry_run_result:
+                return dry_run_result
 
         # In production mode...
         else:
@@ -525,6 +528,29 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
         # CQ is still running.
         return None
+
+    def _cq_dry_run_result(self, change_details):
+        # If CQ drops the CQ+1 label (i.e. 'recommended' state), then that means
+        # CQ finished trying. CQ will always remove the CQ+1 label when it's
+        # finished, regardless of success or failure.
+        labels = change_details["labels"] or {}
+        if "recommended" in labels.get("Commit-Queue", {}):
+            return None
+
+        # Unfortunately the only way to determine whether the dry run has passed
+        # or failed is to check whether CQ's most recent dry run comment has a
+        # specific string.
+        messages = change_details["messages"] or []
+        for message in reversed(messages):
+            if message.get("tag") != CQ_DRY_RUN_MESSAGE_TAG:
+                continue
+            if PASSED_DRY_RUN_MESSAGE in message["message"]:
+                return CQResult.SUCCESS
+            return CQResult.FAILURE
+
+        assert (  # pragma: no cover
+            False
+        ), "CQ removed the CQ+1 vote but didn't post a message with the dry run result"
 
     def _wait_for_cq(self, change_id, dry_run, labels_to_wait_on):
         """Polls gerrit to see if CQ was successful.
@@ -647,6 +673,10 @@ class AutoRollerApi(recipe_api.RecipeApi):
             labels=labels,
             author_override=author_override,
         )
+        # If we already have a CQ result for this change (e.g. because we found
+        # a previous dry run attempt) then don't bother rerunning CQ.
+        if change.cq_result:
+            return change
 
         if force_submit:
             change.cq_result = CQResult.SKIPPED
@@ -684,7 +714,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
             step = self.m.step(reason, None)
         else:
             step = self.m.gerrit.abandon(
-                "abandon roll", change.full_id, host=gerrit_host
+                "abandon roll", change.full_id, message=reason, host=gerrit_host
             )
             step.presentation.step_text = reason
 
@@ -828,7 +858,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
         return result.RawResult(
             summary_markdown="{} succeeded. [{}]({})".format(
-                "Dry-run" if change.dry_run else "Roll", GERRIT_LINK_NAME, change.url
+                "Dry run" if change.dry_run else "Roll", GERRIT_LINK_NAME, change.url
             ),
             status=common.SUCCESS,
         )
