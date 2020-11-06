@@ -8,6 +8,7 @@ from recipe_engine.recipe_api import Property
 
 from RECIPE_MODULES.fuchsia.auto_roller.api import (
     CQ_DRY_RUN_MESSAGE_TAG,
+    FAILED_DRY_RUN_MESSAGE,
     PASSED_DRY_RUN_MESSAGE,
 )
 
@@ -251,6 +252,36 @@ def GenTests(api):
         + api.auto_roller.dry_run_failure()
     )
 
+    # If CQ removes the CQ+1 vote but doesn't post a comment with the dry run
+    # status, it should cause an infra failure.
+    yield (
+        api.status_check.test("fuchsia_dry_run_no_comment", status="infra_failure")
+        + api.properties(
+            project="integration",
+            remote="https://fuchsia.googlesource.com/integration",
+            dry_run=True,
+            poll_interval_secs=0.001,
+            poll_timeout_secs=0.1,
+        )
+        + api.step_data(
+            "check for completion.check if done (0)",
+            api.json.output(
+                {
+                    "_number": 456,
+                    "current_revision": "abc",
+                    "status": "NEW",
+                    "labels": {"Commit-Queue": {}},
+                    "messages": [
+                        {
+                            "message": "CQ is trying the patch",
+                            "tag": CQ_DRY_RUN_MESSAGE_TAG,
+                        },
+                    ],
+                }
+            ),
+        )
+    )
+
     yield (
         api.status_check.test("fuchsia_dry_run_two_checks")
         + api.properties(
@@ -295,10 +326,7 @@ def GenTests(api):
     )
 
     def previous_dry_run_attempt_data(success):
-        if success:
-            message = "Dry run: %s" % PASSED_DRY_RUN_MESSAGE
-        else:
-            message = "Dry run failed"
+        message = PASSED_DRY_RUN_MESSAGE if success else FAILED_DRY_RUN_MESSAGE
         return api.step_data(
             "check for identical roll",
             api.json.output(
