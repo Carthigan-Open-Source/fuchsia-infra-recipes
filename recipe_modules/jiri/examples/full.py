@@ -282,6 +282,63 @@ def GenTests(api):
         )
     )
 
+    # This should result in a non-infra failure.
+    yield (
+        api.status_check.test(
+            "cipd_ensure_file_verify_error_runhooks", status="failure"
+        )
+        + api.step_data(
+            "jiri run-hooks", retcode=api.jiri.EnsureFileVerificationError.EXIT_CODE
+        )
+        + api.jiri.read_manifest_element(
+            manifest="minimal",
+            element_type="import",
+            element_name="test/import",
+            test_output=api.jiri.read_manifest_project_output,
+        )
+        + api.jiri.read_manifest_element(
+            manifest="minimal",
+            element_type="project",
+            element_name="test/project",
+            test_output=api.jiri.read_manifest_project_output,
+        )
+        + api.jiri.read_manifest_element(
+            manifest="minimal",
+            element_type="package",
+            element_name="test/package",
+            test_output=api.jiri.read_manifest_project_output,
+        )
+    )
+
+    # This should result in a non-infra failure.
+    yield (
+        api.status_check.test(
+            "cipd_ensure_file_verify_error_fetch_packages", status="failure"
+        )
+        + api.step_data(
+            "jiri fetch-packages",
+            retcode=api.jiri.EnsureFileVerificationError.EXIT_CODE,
+        )
+        + api.jiri.read_manifest_element(
+            manifest="minimal",
+            element_type="import",
+            element_name="test/import",
+            test_output=api.jiri.read_manifest_project_output,
+        )
+        + api.jiri.read_manifest_element(
+            manifest="minimal",
+            element_type="project",
+            element_name="test/project",
+            test_output=api.jiri.read_manifest_project_output,
+        )
+        + api.jiri.read_manifest_element(
+            manifest="minimal",
+            element_type="package",
+            element_name="test/package",
+            test_output=api.jiri.read_manifest_project_output,
+        )
+    )
+
     yield (
         api.status_check.test("missing_manifest_project_data")
         + api.jiri.read_manifest_element(

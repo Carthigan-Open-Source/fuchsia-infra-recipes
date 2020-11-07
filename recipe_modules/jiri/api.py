@@ -8,7 +8,7 @@ from recipe_engine import recipe_api
 COMMON_FLAGS = ["-vv", "-time", "-j=16"]
 
 # Pinned jiri version.
-JIRI_VERSION = "git_revision:cf8367b73fb5706e7c72c083afd6fc13091051a2"
+JIRI_VERSION = "git_revision:384e97290818b2d8a43339d2fcc6baf516251f95"
 
 
 class JiriApi(recipe_api.RecipeApi):
@@ -18,6 +18,9 @@ class JiriApi(recipe_api.RecipeApi):
         # Keep in sync with
         # https://fuchsia.googlesource.com/jiri/+/master/cmd/jiri/patch.go
         EXIT_CODE = 24
+
+    class EnsureFileVerificationError(recipe_api.StepFailure):
+        EXIT_CODE = 25
 
     def __init__(self, *args, **kwargs):
         super(JiriApi, self).__init__(*args, **kwargs)
@@ -230,7 +233,12 @@ class JiriApi(recipe_api.RecipeApi):
         if local_manifest:
             cmd.append("-local-manifest=true")
         with self.m.context(env=self.runhooks_env):
-            return self(*cmd)
+            step_result = self(
+                *cmd, ok_ret=(0, self.EnsureFileVerificationError.EXIT_CODE)
+            )
+            if step_result.retcode == self.EnsureFileVerificationError.EXIT_CODE:
+                raise self.EnsureFileVerificationError("bad cipd package entry")
+            return step_result
 
     def fetch_packages(self, local_manifest=False, attempts=3):
         cmd = [
@@ -239,7 +247,10 @@ class JiriApi(recipe_api.RecipeApi):
         ]
         if local_manifest:
             cmd.append("-local-manifest=true")
-        return self(*cmd)
+        step_result = self(*cmd, ok_ret=(0, self.EnsureFileVerificationError.EXIT_CODE))
+        if step_result.retcode == self.EnsureFileVerificationError.EXIT_CODE:
+            raise self.EnsureFileVerificationError("bad cipd package entry")
+        return step_result
 
     def import_manifest(
         self,
@@ -405,9 +416,9 @@ class JiriApi(recipe_api.RecipeApi):
             cmd.extend(["-cherry-pick=true"])
         cmd.extend([ref])
 
-        step_result = self(*cmd, ok_ret=(0, JiriApi.RebaseError.EXIT_CODE))
-        if step_result.retcode == JiriApi.RebaseError.EXIT_CODE:
-            raise JiriApi.RebaseError("Failed to rebase")
+        step_result = self(*cmd, ok_ret=(0, self.RebaseError.EXIT_CODE))
+        if step_result.retcode == self.RebaseError.EXIT_CODE:
+            raise self.RebaseError("Failed to rebase")
         return step_result
 
     def override(self, project, remote, new_revision="HEAD"):
