@@ -524,11 +524,6 @@ class CheckoutApi(recipe_api.RecipeApi):
             # It can be fixed by the user by rebasing their change and then
             # retrying the patch. The infrastructure is working properly.
             raise
-        except self.m.jiri.EnsureFileVerificationError:
-            # A failure in `cipd verify-ensure-file` indicates a missing or
-            # malformed package entry. This most often represents a user error
-            # when modifying jiri manifests in integration.
-            raise
         except self.PatchFileValidationError:
             # An invalid patch file represents a user error not an infra
             # failure. A user should correct their change.
