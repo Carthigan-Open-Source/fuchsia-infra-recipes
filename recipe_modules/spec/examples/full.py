@@ -148,3 +148,9 @@ def GenTests(api):
         + api.spec.spec_loaded_ok(TestProtoMessage)
         + api.spec.spec_loaded_ok(TestProtoMessage, step_name="read spec (2)")
     )
+
+    yield (
+        api.status_check.test("cq_rebase_failure", status="failure")
+        + api.buildbucket.try_build(git_repo="https://fuchsia.googlesource.com/fuchsia")
+        + api.step_data("git rebase", retcode=1)
+    )

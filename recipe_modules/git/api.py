@@ -12,6 +12,9 @@ from recipe_engine import recipe_api
 class GitApi(recipe_api.RecipeApi):
     """GitApi provides support for Git."""
 
+    class RebaseError(recipe_api.StepFailure):
+        pass
+
     _GIT_HASH_RE = re.compile("[0-9a-fA-F]{40}")
 
     def __init__(self, git_properties, *args, **kwargs):
@@ -690,7 +693,7 @@ class GitApi(recipe_api.RecipeApi):
             self("git rebase", *args, **kwargs)
         except self.m.step.StepFailure:  # pragma: no cover
             self("git rebase abort", "rebase", "--abort", **kwargs)
-            raise
+            raise self.RebaseError("Failed to rebase")
 
     def get_hash(self, commit="HEAD", **kwargs):
         """Find and return the hash of the given commit."""

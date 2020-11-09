@@ -65,7 +65,6 @@
       "init"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "load spec.git init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -80,7 +79,6 @@
       "https://fuchsia.googlesource.com/integration"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "load spec.git remote",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -94,7 +92,6 @@
       "https"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "load spec.set fetch.uriprotocols",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -152,7 +149,6 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
-    "infra_step": true,
     "name": "load spec.cache.git init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -166,7 +162,6 @@
       "https://fuchsia.googlesource.com/integration"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
-    "infra_step": true,
     "name": "load spec.cache.remote set-url",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -180,7 +175,6 @@
       "https"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
-    "infra_step": true,
     "name": "load spec.cache.set fetch.uriprotocols",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -196,7 +190,6 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
-    "infra_step": true,
     "name": "load spec.cache.replace fetch configs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -211,7 +204,6 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
-    "infra_step": true,
     "name": "load spec.cache.git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -282,7 +274,6 @@
       "master"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "load spec.git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -296,7 +287,6 @@
       "FETCH_HEAD"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "load spec.git checkout",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -309,7 +299,6 @@
       "HEAD"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "load spec.git rev-parse",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -324,7 +313,6 @@
       "-x"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "load spec.git clean",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

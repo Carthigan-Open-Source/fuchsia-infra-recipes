@@ -20,7 +20,6 @@
       "init"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "git init"
   },
   {
@@ -32,7 +31,6 @@
       "https://fuchsia.googlesource.com/fuchsia"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "git remote"
   },
   {
@@ -43,7 +41,6 @@
       "https"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "set fetch.uriprotocols"
   },
   {
@@ -95,7 +92,6 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia",
-    "infra_step": true,
     "name": "cache.git init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -109,7 +105,6 @@
       "https://fuchsia.googlesource.com/fuchsia"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia",
-    "infra_step": true,
     "name": "cache.remote set-url",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -123,7 +118,6 @@
       "https"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia",
-    "infra_step": true,
     "name": "cache.set fetch.uriprotocols",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -139,7 +133,6 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia",
-    "infra_step": true,
     "name": "cache.replace fetch configs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -154,7 +147,6 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia",
-    "infra_step": true,
     "name": "cache.git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -225,7 +217,6 @@
       "master"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "git fetch"
   },
   {
@@ -236,7 +227,6 @@
       "FETCH_HEAD"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "git checkout"
   },
   {
@@ -246,7 +236,6 @@
       "HEAD"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "git rev-parse"
   },
   {
@@ -258,7 +247,6 @@
       "-x"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "git clean"
   },
   {
@@ -291,7 +279,6 @@
       "remote.origin"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "fetch deadbeef.remove section",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -306,7 +293,6 @@
       "https://fuchsia.googlesource.com/fuchsia"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "fetch deadbeef.git remote",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -320,7 +306,6 @@
       "https"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "fetch deadbeef.set fetch.uriprotocols",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -335,7 +320,6 @@
       "deadbeef"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "fetch deadbeef.git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -349,7 +333,6 @@
       "FETCH_HEAD"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "fetch deadbeef.git checkout",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -362,7 +345,6 @@
       "HEAD"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "fetch deadbeef.git rev-parse",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -377,7 +359,6 @@
       "-x"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "fetch deadbeef.git clean",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -406,7 +387,6 @@
       "remote.origin"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "remove section"
   },
   {
@@ -418,7 +398,6 @@
       "https://fuchsia.googlesource.com/fuchsia"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "git remote (2)"
   },
   {
@@ -429,7 +408,6 @@
       "https"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "set fetch.uriprotocols (2)"
   },
   {
@@ -441,7 +419,6 @@
       "refs/changes/56/123456/7"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "git fetch (2)"
   },
   {
@@ -452,7 +429,6 @@
       "FETCH_HEAD"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "git checkout (2)"
   },
   {
@@ -462,7 +438,6 @@
       "HEAD"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "git rev-parse (2)"
   },
   {
@@ -474,7 +449,6 @@
       "-x"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "git clean (2)"
   },
   {
@@ -484,7 +458,6 @@
       "deadbeef"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "git rebase"
   },
   {
@@ -524,7 +497,6 @@
       "remote.origin"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "remove section (2)"
   },
   {
@@ -536,7 +508,6 @@
       "https://fuchsia.googlesource.com/fuchsia"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "git remote (3)"
   },
   {
@@ -547,7 +518,6 @@
       "https"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "set fetch.uriprotocols (3)"
   },
   {
@@ -599,7 +569,6 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia",
-    "infra_step": true,
     "name": "cache (2).git init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -613,7 +582,6 @@
       "https://fuchsia.googlesource.com/fuchsia"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia",
-    "infra_step": true,
     "name": "cache (2).remote set-url",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -627,7 +595,6 @@
       "https"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia",
-    "infra_step": true,
     "name": "cache (2).set fetch.uriprotocols",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -643,7 +610,6 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia",
-    "infra_step": true,
     "name": "cache (2).replace fetch configs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -658,7 +624,6 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia",
-    "infra_step": true,
     "name": "cache (2).git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -729,7 +694,6 @@
       "deadbeef"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "git fetch (3)"
   },
   {
@@ -740,7 +704,6 @@
       "FETCH_HEAD"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "git checkout (3)"
   },
   {
@@ -750,7 +713,6 @@
       "HEAD"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "git rev-parse (3)"
   },
   {
@@ -762,7 +724,6 @@
       "-x"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "git clean (3)"
   },
   {
@@ -795,7 +756,6 @@
       "remote.origin"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "fetch deadbeef (2).remove section",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -810,7 +770,6 @@
       "https://fuchsia.googlesource.com/fuchsia"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "fetch deadbeef (2).git remote",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -824,7 +783,6 @@
       "https"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "fetch deadbeef (2).set fetch.uriprotocols",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -839,7 +797,6 @@
       "deadbeef"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "fetch deadbeef (2).git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -853,7 +810,6 @@
       "FETCH_HEAD"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "fetch deadbeef (2).git checkout",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -866,7 +822,6 @@
       "HEAD"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "fetch deadbeef (2).git rev-parse",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -881,7 +836,6 @@
       "-x"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "fetch deadbeef (2).git clean",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -910,7 +864,6 @@
       "remote.origin"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "remove section (3)"
   },
   {
@@ -922,7 +875,6 @@
       "https://fuchsia.googlesource.com/fuchsia"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "git remote (4)"
   },
   {
@@ -933,7 +885,6 @@
       "https"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "set fetch.uriprotocols (4)"
   },
   {
@@ -945,7 +896,6 @@
       "refs/changes/56/123456/7"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "git fetch (4)"
   },
   {
@@ -956,7 +906,6 @@
       "FETCH_HEAD"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "git checkout (4)"
   },
   {
@@ -966,7 +915,6 @@
       "HEAD"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "git rev-parse (4)"
   },
   {
@@ -978,7 +926,6 @@
       "-x"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "git clean (4)"
   },
   {
@@ -988,7 +935,6 @@
       "deadbeef"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
     "name": "git rebase (2)"
   },
   {
