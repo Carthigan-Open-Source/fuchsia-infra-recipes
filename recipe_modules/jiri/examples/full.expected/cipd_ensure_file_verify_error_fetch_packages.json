@@ -1,0 +1,441 @@
+[
+  {
+    "cmd": [],
+    "name": "install fuchsia/tools/jiri"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version"
+    ],
+    "infra_step": true,
+    "name": "install fuchsia/tools/jiri.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version",
+      "-ensure-file",
+      "fuchsia/tools/jiri/${platform} pinned-jiri-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "install fuchsia/tools/jiri.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-pinned-jiri-vers\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/jiri/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
+      "init",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-analytics-opt=false",
+      "-rewrite-sso-to-https=true",
+      "-cache",
+      "[CACHE]/git",
+      "-enable-lockfile=true",
+      "-fetch-optional=a,b",
+      "dir"
+    ],
+    "name": "jiri init"
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
+      "import",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-name",
+      "manifest",
+      "-overwrite=true",
+      "-revision",
+      "c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+      "minimal",
+      "https://fuchsia.googlesource.com"
+    ],
+    "name": "jiri import"
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
+      "import",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-name",
+      "manifest",
+      "-overwrite=true",
+      "-remote-branch",
+      "master",
+      "minimal",
+      "https://fuchsia.googlesource.com"
+    ],
+    "name": "jiri import (2)"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "",
+      "[CACHE]/git/.GUARD_FILE"
+    ],
+    "infra_step": true,
+    "name": "write guard file",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@.GUARD_FILE@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
+      "update",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-autoupdate=false",
+      "-attempts=1",
+      "-gc=true",
+      "-local-manifest=true",
+      "-override-optional=true",
+      "snapshot"
+    ],
+    "name": "jiri update",
+    "timeout": 600
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[CACHE]/git/.GUARD_FILE"
+    ],
+    "infra_step": true,
+    "name": "remove guard file"
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
+      "edit",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-json-output",
+      "/path/to/tmp/json",
+      "-import",
+      "c",
+      "-import",
+      "d=fc4dc762688d2263b254208f444f5c0a4b91bc07",
+      "-project",
+      "a",
+      "-project",
+      "b=c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+      "-package",
+      "e=z1R_-lysycEAb35RDsLgM0YfqCwIT4zvu5_lCVPV37gC",
+      "minimal"
+    ],
+    "name": "jiri edit",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"imports\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"c\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"new_revision\": \"HEAD\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"old_revision\": \"[OLD_REVISION]\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"remote\": \"http://example.com\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }, @@@",
+      "@@@STEP_LOG_LINE@json.output@    {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"d\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"new_revision\": \"fc4dc762688d2263b254208f444f5c0a4b91bc07\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"old_revision\": \"[OLD_REVISION]\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"remote\": \"http://example.com\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  ], @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"packages\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"e\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"new_version\": \"z1R_-lysycEAb35RDsLgM0YfqCwIT4zvu5_lCVPV37gC\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"old_version\": \"[OLD_VERSION]\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  ], @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"projects\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"a\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"new_revision\": \"HEAD\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"old_revision\": \"[OLD_REVISION]\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"path\": \"/path/to/a\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"remote\": \"http://example.com\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }, @@@",
+      "@@@STEP_LOG_LINE@json.output@    {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"b\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"new_revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"old_revision\": \"[OLD_REVISION]\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"path\": \"/path/to/b\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"remote\": \"http://example.com\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  ]@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
+      "resolve",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-local-manifest=True",
+      "-enable-project-lock=True",
+      "-enable-package-lock=True",
+      "-output",
+      "[CLEANUP]",
+      "topaz/topaz"
+    ],
+    "name": "jiri resolve",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@output@@@@",
+      "@@@STEP_LOG_END@output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
+      "manifest",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-element",
+      "test/project",
+      "-template",
+      "\n      {\n        \"gerrithost\": \"{{.GerritHost}}\",\n        \"githooks\": \"{{.GitHooks}}\",\n        \"historydepth\": \"{{.HistoryDepth}}\",\n        \"name\": \"{{.Name}}\",\n        \"path\": \"{{.Path}}\",\n        \"remote\": \"{{.Remote}}\",\n        \"remotebranch\": \"{{.RemoteBranch}}\",\n        \"revision\": \"{{.Revision}}\"\n      }\n      ",
+      "minimal"
+    ],
+    "name": "read manifest for test/project",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"gerrithost\": \"project_gerrit_host\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"githooks\": \"project_githooks\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"historydepth\": \"project_historydepth\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"name\": \"project_name\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"path\": \"project_path\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"remote\": \"project_remote\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"revision\": \"project_revision\"@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
+      "manifest",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-element",
+      "test/import",
+      "-template",
+      "\n      {\n        \"manifest\": \"{{.Manifest}}\",\n        \"name\": \"{{.Name}}\",\n        \"remote\": \"{{.Remote}}\",\n        \"revision\": \"{{.Revision}}\",\n        \"remotebranch\": \"{{.RemoteBranch}}\",\n        \"root\": \"{{.Root}}\"\n      }\n      ",
+      "minimal"
+    ],
+    "name": "read manifest for test/import",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"gerrithost\": \"project_gerrit_host\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"githooks\": \"project_githooks\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"historydepth\": \"project_historydepth\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"name\": \"project_name\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"path\": \"project_path\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"remote\": \"project_remote\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"revision\": \"project_revision\"@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
+      "manifest",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-element",
+      "test/package",
+      "-template",
+      "\n      {\n        \"name\": \"{{.Name}}\",\n        \"version\": \"{{.Version}}\",\n        \"path\": \"{{.Path}}\",\n        \"internal\": \"{{.Internal}}\",\n        \"attributes\": \"{{.Attributes}}\",\n        \"platforms\": \"{{.Platforms}}\"\n      }\n      ",
+      "minimal"
+    ],
+    "name": "read manifest for test/package",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"gerrithost\": \"project_gerrit_host\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"githooks\": \"project_githooks\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"historydepth\": \"project_historydepth\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"name\": \"project_name\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"path\": \"project_path\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"remote\": \"project_remote\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"revision\": \"project_revision\"@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "",
+      "[CACHE]/git/.GUARD_FILE"
+    ],
+    "infra_step": true,
+    "name": "write guard file (2)",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@.GUARD_FILE@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
+      "update",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-autoupdate=false",
+      "-attempts=1",
+      "-rebase-tracked",
+      "-run-hooks=false"
+    ],
+    "name": "jiri update (2)"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[CACHE]/git/.GUARD_FILE"
+    ],
+    "infra_step": true,
+    "name": "remove guard file (2)"
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
+      "run-hooks",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-attempts=3",
+      "-local-manifest=true"
+    ],
+    "env": {
+      "HOME": "[START_DIR]",
+      "INFRA_RECIPES": "1"
+    },
+    "name": "jiri run-hooks"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "",
+      "[CACHE]/git/.GUARD_FILE"
+    ],
+    "infra_step": true,
+    "name": "write guard file (3)",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@.GUARD_FILE@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
+      "update",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-autoupdate=false",
+      "-attempts=1",
+      "-rebase-tracked",
+      "-fetch-packages=false"
+    ],
+    "name": "jiri update (3)"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[CACHE]/git/.GUARD_FILE"
+    ],
+    "infra_step": true,
+    "name": "remove guard file (3)"
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
+      "fetch-packages",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-attempts=3",
+      "-local-manifest=true"
+    ],
+    "name": "jiri fetch-packages"
+  },
+  {
+    "failure": {
+      "failure": {},
+      "humanReason": "bad cipd package entry"
+    },
+    "name": "$result"
+  }
+]

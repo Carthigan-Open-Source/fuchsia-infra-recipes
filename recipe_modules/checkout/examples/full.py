@@ -68,6 +68,14 @@ def GenTests(api):
     yield api.checkout.test(
         "global_integration_tryjob", properties=dict(project="integration",),
     )
+    yield api.checkout.test(
+        "global_integration_tryjob_bad_cipd_change",
+        status="failure",
+        properties=dict(project="integration",),
+    ) + api.step_data(
+        "checkout.jiri run-hooks",
+        retcode=api.jiri.EnsureFileVerificationError.EXIT_CODE,
+    )
 
     yield api.checkout.test(
         "global_integration_ci",
