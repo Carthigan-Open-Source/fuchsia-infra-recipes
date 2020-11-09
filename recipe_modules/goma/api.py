@@ -163,7 +163,7 @@ class GomaApi(recipe_api.RecipeApi):
             ignore_failure=True,
         )
 
-    def start(self, env=None, **kwargs):
+    def start(self, **kwargs):
         """Start goma compiler_proxy.
 
         A user MUST execute ensure_goma beforehand. It is user's
@@ -171,39 +171,24 @@ class GomaApi(recipe_api.RecipeApi):
         """
         assert self._goma_dir
         assert not self._goma_started
-        # TODO(olivernewman): Determine if the default value can be removed for this
-        # parameter. If not, add a test to cover the case where it's not passed.
-        env = env or {}
 
         with self.m.step.nest("pre_goma") as nested_result:
-            if "GOMA_TMP_DIR" not in env:
-                # Allow user to override from the command line.
-                self._goma_ctl_env["GOMA_TMP_DIR"] = self.m.context.env.get(
-                    "GOMA_TMP_DIR", self.m.path["cleanup"].join("goma")
-                )
-            if "GOMA_USE_LOCAL" not in env:
-                self._goma_ctl_env["GOMA_USE_LOCAL"] = False
-            if "GLOG_log_dir" not in env:
-                self._goma_log_dir = self.m.path["cleanup"]
-                self._goma_ctl_env["GLOG_log_dir"] = self._goma_log_dir
+            # Allow user to override from the command line.
+            self._goma_ctl_env["GOMA_TMP_DIR"] = self.m.context.env.get(
+                "GOMA_TMP_DIR", self.m.path["cleanup"].join("goma")
+            )
+            self._goma_ctl_env["GOMA_USE_LOCAL"] = False
+            self._goma_log_dir = self.m.path["cleanup"]
+            self._goma_ctl_env["GLOG_log_dir"] = self._goma_log_dir
 
-            # TODO(57683): Remove this once the bug is fixed in upstream.
-            if "GOMA_SEND_EXPECTED_OUTPUTS" not in env:
-                env["GOMA_SEND_EXPECTED_OUTPUTS"] = True
-            if "GOMA_CACHE_DIR" not in env:
-                self._goma_ctl_env["GOMA_CACHE_DIR"] = self.m.path["cache"].join("goma")
+            self._goma_ctl_env["GOMA_CACHE_DIR"] = self.m.path["cache"].join("goma")
             if self._deps_cache:
-                if "GOMA_DEPS_CACHE_FILE" not in env:
-                    self._goma_ctl_env["GOMA_DEPS_CACHE_FILE"] = "goma_deps_cache"
+                self._goma_ctl_env["GOMA_DEPS_CACHE_FILE"] = "goma_deps_cache"
             if self._local_output_cache:
-                if "GOMA_LOCAL_OUTPUT_CACHE_DIR" not in env:
-                    self._goma_ctl_env["GOMA_LOCAL_OUTPUT_CACHE_DIR"] = self.m.path[
-                        "cache"
-                    ].join("goma", "localoutputcache")
-                if "GOMA_STORE_LOCAL_RUN_OUTPUT" not in env:
-                    self._goma_ctl_env["GOMA_STORE_LOCAL_RUN_OUTPUT"] = True
-            if "GOMA_SERVER_HOST" in env:  # pragma: no cover
-                self._server = env["GOMA_SERVER_HOST"]
+                self._goma_ctl_env["GOMA_LOCAL_OUTPUT_CACHE_DIR"] = self.m.path[
+                    "cache"
+                ].join("goma", "localoutputcache")
+                self._goma_ctl_env["GOMA_STORE_LOCAL_RUN_OUTPUT"] = True
 
             if self._use_http2:
                 self._http2_proxy_pid_file = self.m.path["tmp_base"].join(
@@ -228,15 +213,13 @@ class GomaApi(recipe_api.RecipeApi):
             if self.m.platform.is_win:
                 self._enable_arbritrary_toolchains = True
             if self._enable_arbritrary_toolchains:
-                if "GOMA_ARBITRARY_TOOLCHAIN_SUPPORT" not in env:
-                    self._goma_ctl_env[
-                        "GOMA_ARBITRARY_TOOLCHAIN_SUPPORT"
-                    ] = self._enable_arbritrary_toolchains
+                self._goma_ctl_env[
+                    "GOMA_ARBITRARY_TOOLCHAIN_SUPPORT"
+                ] = self._enable_arbritrary_toolchains
 
             self._goma_ctl_env["GOMA_DUMP_STATS_FILE"] = self.stats_path
 
             goma_ctl_env = self._goma_ctl_env.copy()
-            goma_ctl_env.update(env)
 
             try:
                 with self.m.context(env=goma_ctl_env):
@@ -323,14 +306,13 @@ class GomaApi(recipe_api.RecipeApi):
                 raise
 
     @contextmanager
-    def build_with_goma(self, env=None):
+    def build_with_goma(self):
         """Make context wrapping goma start/stop.
 
         Raises:
             StepFailure or InfraFailure if it fails to build.
         """
-        env = env or {}
-        self.start(env)
+        self.start()
         # Some environment needs to be set for both compiler_proxy and gomacc.
         # Push those variables used by both into context so the build can use
         # them.

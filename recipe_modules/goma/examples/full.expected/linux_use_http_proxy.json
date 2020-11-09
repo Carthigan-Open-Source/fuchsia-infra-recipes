@@ -113,7 +113,6 @@
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
       "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
-      "GOMA_SEND_EXPECTED_OUTPUTS": "True",
       "GOMA_SERVER_HOST": "127.0.0.1",
       "GOMA_SERVER_PORT": "8199",
       "GOMA_STORE_LOCAL_RUN_OUTPUT": "True",
