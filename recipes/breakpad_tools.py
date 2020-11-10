@@ -7,7 +7,6 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
     "fuchsia/git",
-    "fuchsia/gitiles",
     "fuchsia/upload",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -27,7 +26,7 @@ PROPERTIES = {
 
 
 def RunSteps(api, url, ref):
-    revision = api.gitiles.refs(url).get(ref, None)
+    revision = api.git.get_remote_branch_head(url, ref)
 
     depot_tools_path = api.path["start_dir"].join("depot_tools")
     with api.context(infra_steps=True):
@@ -90,7 +89,7 @@ def RunSteps(api, url, ref):
 
 def GenTests(api):
     revision = "9eac2058b70615519b2c4d8c6bdbfca1bd079e39"
-    refs_data = api.gitiles.refs("refs", ("refs/heads/master", revision))
+    refs_data = api.git.get_remote_branch_head("git ls-remote", revision)
     yield (api.test("default") + refs_data)
     yield (
         api.test("new_version")

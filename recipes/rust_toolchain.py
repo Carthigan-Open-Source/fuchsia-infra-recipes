@@ -11,7 +11,6 @@ import re
 
 DEPS = [
     "fuchsia/git",
-    "fuchsia/gitiles",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
     "fuchsia/toolchain",
@@ -67,7 +66,7 @@ def RunSteps(api, repository, branch, revision, package):
         goma_context = null_context
 
     if not revision:
-        revision = api.gitiles.refs(repository).get(branch, None)
+        revision = api.git.get_remote_branch_head(repository, branch)
 
     # TODO: factor this out into a host_build recipe module.
     host_platform = "%s-%s" % (
@@ -253,7 +252,7 @@ def GenTests(api):
                     + api.platform.name(platform)
                     + api.platform.arch(arch)
                     + api.properties(package=package)
-                    + api.gitiles.refs("refs", ("refs/heads/master", revision))
+                    + api.git.get_remote_branch_head("git ls-remote", revision)
                     + api.step_data("generate runtime spec", stdout=api.json.output([]))
                 )
                 yield (
@@ -261,7 +260,7 @@ def GenTests(api):
                     + api.platform.name(platform)
                     + api.platform.arch(arch)
                     + api.properties(package=package)
-                    + api.gitiles.refs("refs", ("refs/heads/master", revision))
+                    + api.git.get_remote_branch_head("git ls-remote", revision)
                     + api.step_data("generate runtime spec", stdout=api.json.output([]))
                     + api.step_data(
                         "cipd.cipd search fuchsia/third_party/%s/${platform} " % package

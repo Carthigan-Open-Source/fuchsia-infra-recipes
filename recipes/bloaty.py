@@ -9,7 +9,6 @@ DEPS = [
     "fuchsia/build_input_resolver",
     "fuchsia/buildbucket_util",
     "fuchsia/git",
-    "fuchsia/gitiles",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
     "fuchsia/upload",
@@ -175,7 +174,7 @@ def GenTests(api):
                 project="bloaty",
                 git_repo="https://fuchsia.googlesource.com/third_party/bloaty",
             )
-            + api.gitiles.refs("refs", ["refs/heads/fuchsia", "deadbeef",])
+            + api.git.get_remote_branch_head("git ls-remote", "deadbeef")
             + api.build_input_resolver.set_gerrit_branch("fuchsia")
             + api.platform.name(platform)
             + api.properties(platform=platform + "-amd64")

@@ -17,6 +17,7 @@ DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/buildbucket_util",
     "fuchsia/gerrit",
+    "fuchsia/git",
     "fuchsia/gitiles",
     "fuchsia/jiri",
     "fuchsia/sso",
@@ -208,7 +209,7 @@ def _resolve_new_revision(api, repo):
             % (commit_repo, repo)
         )
         return input_commit.id
-    return api.gitiles.refs(repo).get("refs/heads/master", None)
+    return api.git.get_remote_branch_head(repo, "refs/heads/master")
 
 
 def _sanitize_lines(lines):
@@ -409,9 +410,7 @@ def GenTests(api):
             }
         )
         # We should fall back to using gitiles to resolve the revision.
-        + api.gitiles.refs(
-            "edit manifest.refs", ("refs/heads/master", DEFAULT_NEW_REV),
-        )
+        + api.git.get_remote_branch_head("edit manifest.git ls-remote", DEFAULT_NEW_REV)
         + api.gitiles.log("edit manifest.log", "A", add_change_id=True)
         + api.auto_roller.success()
     )

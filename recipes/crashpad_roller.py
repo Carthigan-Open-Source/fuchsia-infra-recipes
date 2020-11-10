@@ -150,7 +150,7 @@ def RunSteps(api, manifest, remote, project, revision, import_in, lockfiles):
     manifest_path = manifest_repo.join(*import_in.split("/"))
 
     if not revision:
-        revision = api.gitiles.refs(CRASHPAD_REMOTE).get("refs/heads/master", None)
+        revision = api.git.get_remote_branch_head(CRASHPAD_REMOTE, "refs/heads/master")
 
     updated_deps = update_crashpad_deps(api, revision, manifest_path)
 
@@ -259,8 +259,8 @@ def GenTests(api):
             manifest="fuchsia/minimal",
             remote="sso://integration",
         )
-        + api.gitiles.refs(
-            "refs", ("refs/heads/master", "fc4dc762688d2263b254208f444f5c0a4b91bc07")
+        + api.git.get_remote_branch_head(
+            "git ls-remote", "fc4dc762688d2263b254208f444f5c0a4b91bc07"
         )
         + crashpad_check_data
         + crashpad_log_data

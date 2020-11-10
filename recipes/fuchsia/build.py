@@ -535,8 +535,8 @@ def GenTests(api):
         )
         return api.spec.spec_loaded_ok(step_name="load spec.read spec", message=spec)
 
-    default_gitiles_refs_steps = api.gitiles.refs(
-        "refs", ["refs/heads/master", "deadbeef",]
+    default_git_remote_branch_head = api.git.get_remote_branch_head(
+        "git ls-remote", "deadbeef"
     )
 
     spec_remote = "https://fuchsia.googlesource.com/integration"
@@ -584,7 +584,7 @@ def GenTests(api):
         + spec_data(run_tests=True)
         + api.buildbucket.try_build()
         + api.build_input_resolver.set_gerrit_branch("master")
-        + default_gitiles_refs_steps
+        + default_git_remote_branch_head
         + api.properties(parent_id="")
     )
 
@@ -615,7 +615,7 @@ def GenTests(api):
             git_repo=spec_remote,
         )
         + api.build_input_resolver.set_gerrit_branch("master")
-        + default_gitiles_refs_steps
+        + default_git_remote_branch_head
         + api.properties(**properties)
     )
 
@@ -646,7 +646,7 @@ def GenTests(api):
             git_repo="https://fuchsia.googlesource.com/fuchsia",
         )
         + api.build_input_resolver.set_gerrit_branch("master")
-        + default_gitiles_refs_steps
+        + default_git_remote_branch_head
         + api.step_data(
             "affected tests.find affected tests", api.raw_io.stream_output("")
         )
@@ -658,7 +658,7 @@ def GenTests(api):
         + api.build.test("skip_if_unaffected", tryjob=True, create_shards=False)
         + spec_data(gcs_bucket="fuchsia-infra", skip_if_unaffected=True)
         + api.build_input_resolver.set_gerrit_branch("master")
-        + default_gitiles_refs_steps
+        + default_git_remote_branch_head
         + api.properties(**properties)
     )
 
@@ -674,7 +674,7 @@ def GenTests(api):
         )
         + api.buildbucket.try_build()
         + api.build_input_resolver.set_gerrit_branch("master")
-        + default_gitiles_refs_steps
+        + default_git_remote_branch_head
         + spec_data(gcs_bucket="fuchsia-infra")
         + api.properties(**properties)
     )
@@ -685,7 +685,7 @@ def GenTests(api):
         + spec_data(run_tests=True)
         + api.buildbucket.try_build()
         + api.build_input_resolver.set_gerrit_branch("master")
-        + default_gitiles_refs_steps
+        + default_git_remote_branch_head
         + api.properties(**properties)
         + api.step_data("report multiplier shards", retcode=1)
         + api.post_process(post_process.MustRun, "isolate test orchestration inputs")
@@ -722,7 +722,7 @@ def GenTests(api):
             git_repo="https://fuchsia.googlesource.com/third_party/example_repo"
         )
         + api.build_input_resolver.set_gerrit_branch("master")
-        + default_gitiles_refs_steps
+        + default_git_remote_branch_head
         + api.properties(perfcompare=True, **properties)
     )
     test.step_data["build without CL.create test shards"] = test.step_data[

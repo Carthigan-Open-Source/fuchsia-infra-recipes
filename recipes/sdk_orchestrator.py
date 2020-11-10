@@ -37,7 +37,7 @@ DEPS = [
     "fuchsia/build_input_resolver",
     "fuchsia/buildbucket_util",
     "fuchsia/display_util",
-    "fuchsia/gitiles",
+    "fuchsia/git",
     "recipe_engine/buildbucket",
     "recipe_engine/properties",
     "recipe_engine/swarming",
@@ -110,5 +110,4 @@ def GenTests(api):
         + api.buildbucket.try_build()
         + api.properties(subbuilders=subbuilders)
         + api.build_input_resolver.set_gerrit_branch()
-        + api.gitiles.refs("refs", ["refs/heads/master", "deadbeef"])
     )

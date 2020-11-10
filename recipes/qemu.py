@@ -8,7 +8,6 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
     "fuchsia/git",
-    "fuchsia/gitiles",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
     "fuchsia/upload",
@@ -565,7 +564,7 @@ def RunSteps(api, repository, branch, revision, platform, prod):
     api.goma.ensure()
 
     if not revision:
-        revision = api.gitiles.refs(repository).get(branch, None)
+        revision = api.git.get_remote_branch_head(repository, branch)
 
     # TODO: factor this out into a host_build recipe module.
     host_platform = "%s-%s" % (
@@ -712,7 +711,7 @@ def GenTests(api):
         yield (
             api.test(platform)
             + api.platform.name(platform)
-            + api.gitiles.refs("refs", ("refs/heads/master", revision))
+            + api.git.get_remote_branch_head("git ls-remote", revision)
             + api.properties(
                 manifest="qemu",
                 remote="https://fuchsia.googlesource.com/manifest",
@@ -724,7 +723,7 @@ def GenTests(api):
         yield (
             api.test(platform + "_new")
             + api.platform.name(platform)
-            + api.gitiles.refs("refs", ("refs/heads/master", revision))
+            + api.git.get_remote_branch_head("git ls-remote", revision)
             + api.properties(
                 manifest="qemu",
                 remote="https://fuchsia.googlesource.com/manifest",
@@ -743,7 +742,7 @@ def GenTests(api):
     yield (
         api.test("linux_arm64")
         + api.platform.name("linux")
-        + api.gitiles.refs("refs", ("refs/heads/master", revision))
+        + api.git.get_remote_branch_head("git ls-remote", revision)
         + api.properties(
             manifest="qemu",
             remote="https://fuchsia.googlesource.com/manifest",

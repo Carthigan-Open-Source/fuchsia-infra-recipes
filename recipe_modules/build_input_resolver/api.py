@@ -130,9 +130,6 @@ class BuildInputResolverApi(recipe_api.RecipeApi):
         Raises:
           AssertionError if the ref is not found.
         """
-        # TODO(crbug.com/961538): When refspath is e.g. "refs/heads/master" the
-        # output JSON has a malformed key "refs/heads/master/refs/heads/master". We
-        # Fix the tool and use the input ref directly.
-        revision = self.m.gitiles.refs(url, refspath="refs/heads").get(ref, None)
+        revision = self.m.git.get_remote_branch_head(url, ref)
         assert revision, "no revision found for {} in {}".format(url, ref)
         return revision

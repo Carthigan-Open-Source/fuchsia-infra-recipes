@@ -707,9 +707,10 @@ def RunSteps(api, repository, revision, platform):
         if not target_platform in ["linux-arm64", "windows-amd64"]:
             host = "fuchsia.googlesource.com"
             project = "fuchsia"
-            refs = api.gitiles.refs("https://%s/%s" % (host, project))
             ref = "refs/heads/master"
-            fuchsia_rev = refs.get(ref, "HEAD")
+            fuchsia_rev = api.git.get_remote_branch_head(
+                "https://%s/%s" % (host, project), ref
+            )
 
             # Do a full integration build. This will use the just-built toolchain
             # to build all of Fuchsia to check whether there are any regressions.
@@ -772,7 +773,7 @@ def GenTests(api):
             )
             + api.platform.name(os)
             + api.properties(platform=os + "-amd64")
-            + api.gitiles.refs("refs", ("refs/heads/master", "b" * 40))
+            + api.git.get_remote_branch_head("git ls-remote", "b" * 40)
         )
 
     yield (

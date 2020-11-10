@@ -10,7 +10,7 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
     "fuchsia/build_input_resolver",
-    "fuchsia/gitiles",
+    "fuchsia/git",
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/properties",
@@ -33,7 +33,7 @@ class TestBed(object):
         name,
         buildbucket_build,
         expected_output,
-        gitiles_refs=None,
+        git_rev=None,
         status="success",
         branch=None,
     ):
@@ -43,9 +43,7 @@ class TestBed(object):
           name (string): The name of the test.
           buildbucket_build: The input build.
           expected_output: The expected resolved Buildbucket build input.
-          gitiles_refs (List(string)): A list with two elements: The first is a ref
-            in gitiles, the second is that ref's resolved HEAD revision. Used as a
-            mock when fetching from gitiles.
+          git_rev (string): Ref's resolved HEAD revision
           branch: The gerrit branch the CL should pretend to be part of.
         """
         self._expected_output[name] = expected_output
@@ -53,8 +51,8 @@ class TestBed(object):
         if branch:
             ret += api.build_input_resolver.set_gerrit_branch(branch)
         ret += api.buildbucket.build(buildbucket_build)
-        if gitiles_refs:
-            ret += api.gitiles.refs("refs", gitiles_refs)
+        if git_rev:
+            ret += api.git.get_remote_branch_head("git ls-remote", git_rev)
         return ret
 
     def run(self, api, name):
@@ -100,7 +98,7 @@ def GenTests(api):
     yield testbed.register(
         api,
         name="single gerrit change",
-        gitiles_refs=["refs/heads/master", "deadbeef"],
+        git_rev="deadbeef",
         buildbucket_build=build_pb2.Build(
             input=build_pb2.Build.Input(
                 gerrit_changes=[
@@ -134,7 +132,7 @@ def GenTests(api):
     yield testbed.register(
         api,
         name="non-master gerrit change",
-        gitiles_refs=["refs/heads/branch", "deadbeef"],
+        git_rev="deadbeef",
         buildbucket_build=build_pb2.Build(
             input=build_pb2.Build.Input(
                 gerrit_changes=[
@@ -190,7 +188,7 @@ def GenTests(api):
     yield testbed.register(
         api,
         name="single unresolved gitiles commit",
-        gitiles_refs=["refs/heads/bugfix", "abcdefg"],
+        git_rev="abcdefg",
         buildbucket_build=build_pb2.Build(
             input=build_pb2.Build.Input(
                 gitiles_commit=common_pb2.GitilesCommit(
@@ -213,7 +211,7 @@ def GenTests(api):
     yield testbed.register(
         api,
         name="no changes in build input",
-        gitiles_refs=["refs/heads/master", "deadbeef"],
+        git_rev="deadbeef",
         buildbucket_build=build_pb2.Build(input=build_pb2.Build.Input(),),
         expected_output=build_pb2.Build.Input(
             gitiles_commit=common_pb2.GitilesCommit(

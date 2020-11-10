@@ -689,7 +689,7 @@ def GenTests(api):
         topaz_properties
         + api.buildbucket.try_build()
         + api.build_input_resolver.set_gerrit_branch()
-        + api.gitiles.refs("refs", ["refs/heads/master", "deadbeef"])
+        + api.git.get_remote_branch_head("git ls-remote", "deadbeef")
     )
 
     ci_subbuilds = api.subbuild.child_build_steps(

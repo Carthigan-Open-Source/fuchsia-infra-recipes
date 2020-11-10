@@ -4,7 +4,7 @@
 
 DEPS = [
     "fuchsia/gerrit",
-    "fuchsia/gitiles",
+    "fuchsia/git",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/json",

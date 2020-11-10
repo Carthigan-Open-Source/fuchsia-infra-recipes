@@ -207,7 +207,7 @@ def GenTests(api):
     yield api.status_check.test("basic_ref") + api.properties(revision="refs/foo/bar")
     yield api.status_check.test("basic_branch") + api.properties(
         revision="refs/heads/testing"
-    )
+    ) + api.git.get_remote_branch_head("git ls-remote", "foobar")
     yield api.status_check.test("basic_hash") + api.properties(
         revision="abcdef0123456789abcdef0123456789abcdef01"
     )

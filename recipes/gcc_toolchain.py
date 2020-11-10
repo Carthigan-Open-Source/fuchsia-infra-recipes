@@ -11,7 +11,6 @@ import re
 
 DEPS = [
     "fuchsia/git",
-    "fuchsia/gitiles",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
     "fuchsia/upload",
@@ -467,9 +466,10 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
 
         host = "fuchsia.googlesource.com"
         project = "fuchsia"
-        refs = api.gitiles.refs("https://%s/%s" % (host, project))
         ref = "refs/heads/master"
-        revision = refs.get(ref, "HEAD")
+        revision = api.git.get_remote_branch_head(
+            "https://%s/%s" % (host, project), ref
+        )
 
         # Do a full integration build. This will use the just-built toolchain
         # to build all of Fuchsia to check whether there are any regressions.
@@ -543,7 +543,7 @@ def GenTests(api):
                     and platform == "linux"
                     and arch == "intel"
                 ):
-                    result += api.gitiles.refs("refs", ("refs/heads/master", "b" * 40))
+                    result += api.git.get_remote_branch_head("git ls-remote", "b" * 40)
                 return result
 
             yield (
