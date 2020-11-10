@@ -371,17 +371,21 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             for package in result:
                 for error in result[package]:
                     for warning in result[package][error]:
-                        pos = warning["posn"].split(":")
+                        filename, line, column = warning["posn"].split(":")
+                        line = int(line)
+                        # go vet emits 1-based column indices, but tricium
+                        # expects 0-based.
+                        char = int(column) - 1
                         self.m.tricium.add_comment(
                             "Lint/GoVet",
                             warning["message"],
                             # All file paths reported to tricium should be relative to the root of the git repo.
                             # The caller ensures that cwd is the root of the git repo.
-                            self.m.path.relpath(pos[0], self.m.path.abspath(cwd)),
-                            start_line=int(pos[1]),
-                            start_char=int(pos[2]),
-                            end_line=int(pos[1]),
-                            end_char=int(pos[2]),
+                            self.m.path.relpath(filename, self.m.path.abspath(cwd)),
+                            start_line=line,
+                            end_line=line,
+                            start_char=char,
+                            end_char=char,
                         )
         self._analyses_run.append("GoVet")
 
