@@ -209,7 +209,11 @@ class _FuchsiaBuildResults(object):
             if self._binary_sizes:
                 presentation.properties["binary_sizes"] = self._binary_sizes
             if self._size_check_failed:
-                raise self._api.step.StepFailure("binary size checks failed")
+                # TODO(fxbug.dev/63301): Improve the messaging.
+                raise self._api.step.StepFailure(
+                    "binary size checks failed, see step named 'size_checker'"
+                    " for a detailed log (may be among passed steps)"
+                )
 
     def calculate_affected_tests(self, bb_input):
         """Returns (path of affected tests, whether all testing can be skipped)."""
