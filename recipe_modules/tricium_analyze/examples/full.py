@@ -4,6 +4,8 @@
 """Recipe for uploading build and test outputs."""
 
 from recipe_engine.recipe_api import Property
+from recipe_engine import post_process
+
 
 DEPS = [
     "fuchsia/checkout",
@@ -34,6 +36,8 @@ def RunSteps(api, suggest_fx):
     api.tricium_analyze.checkout = checkout
     # arbitrary value, any path will work.
     api.tricium_analyze.black = api.path["start_dir"].join("black")
+
+    api.tricium_analyze.check_commit_message()
 
     exts = [
         "cml",
@@ -164,16 +168,46 @@ go: extracting golang.org/x/text v0.3.2
         },
     ]
 
+    # These are sample response returned from a Gerrit API query request. They are
+    # equivalent to a response like:
+    #     $ curl -b ~/.gitcookies https://fuchsia-review.googlesource.com/a/changes/407720/detail
+    # However, many fields are omitted.
+    no_commit_tag = {
+        "labels": {"Code-Review": {}, "Commit-Message-has-tags": {},},
+    }
+
+    valid_commit_tag = {
+        "labels": {
+            "Code-Review": {},
+            "Commit-Message-has-tags": {"all": [{"_account_id": 37097,},],},
+        },
+    }
+
+    no_commit_message_label = {
+        "labels": {"Code-Review": {},},
+    }
+
+    mystdout = "fofofofo"
+
     try_build = api.buildbucket.try_build(
         git_repo="https://fuchsia.googlesource.com/topaz"
     )
 
-    yield (api.test("no_analysis") + try_build)
+    yield (
+        api.test("no_analysis")
+        + try_build
+        + api.step_data(
+            "check commit tags.get change details", api.json.output(valid_commit_tag)
+        )
+    )
 
     yield (
         api.test("black")
         + try_build
         + api.properties(**{"analyses": ["Black"]})
+        + api.step_data(
+            "check commit tags.get change details", api.json.output(valid_commit_tag)
+        )
         + changed_files_data(["path/to/file.py"])
         + formatted_files_data(["path/to/file.py"])
     )
@@ -182,6 +216,9 @@ go: extracting golang.org/x/text v0.3.2
         api.test("clang_tidy")
         + try_build
         + api.properties(**{"analyses": ["CLANGTIdY"]})  # check case-insensitivity
+        + api.step_data(
+            "check commit tags.get change details", api.json.output(valid_commit_tag)
+        )
         + api.step_data(
             "analyze [START_DIR]/path/to/file.cpp.clang-tidy.load yaml",
             stdout=api.json.output(clang_tidy_errors_json),
@@ -193,6 +230,9 @@ go: extracting golang.org/x/text v0.3.2
         + try_build
         + api.properties(**{"analyses": ["ClangTidy"]})
         + api.step_data(
+            "check commit tags.get change details", api.json.output(valid_commit_tag)
+        )
+        + api.step_data(
             "analyze [START_DIR]/path/to/file.cpp.clang-tidy.clang-tidy-diff.py",
             retcode=1,
         )
@@ -202,6 +242,9 @@ go: extracting golang.org/x/text v0.3.2
         api.test("clang_tidy_bad_offset")
         + try_build
         + api.properties(**{"analyses": ["ClangTidy"]})
+        + api.step_data(
+            "check commit tags.get change details", api.json.output(valid_commit_tag)
+        )
         + api.step_data(
             "analyze [START_DIR]/path/to/file.cpp.clang-tidy.load yaml",
             stdout=api.json.output(clang_tidy_errors_json_bad_offset),
@@ -213,6 +256,9 @@ go: extracting golang.org/x/text v0.3.2
         + try_build
         + api.properties(**{"analyses": ["GoVet"]})
         + api.step_data(
+            "check commit tags.get change details", api.json.output(valid_commit_tag)
+        )
+        + api.step_data(
             "analyze [START_DIR]/path/to/file.go.go vet.run",
             stderr=api.raw_io.output(go_vet_output),
         )
@@ -222,6 +268,9 @@ go: extracting golang.org/x/text v0.3.2
         api.test("go_vet_no_warnings")
         + try_build
         + api.properties(**{"analyses": ["GoVet"]})
+        + api.step_data(
+            "check commit tags.get change details", api.json.output(valid_commit_tag)
+        )
         + api.step_data(
             "analyze [START_DIR]/path/to/file.go.go vet.run",
             stderr=api.raw_io.output(go_vet_output_no_warnings),
@@ -233,6 +282,9 @@ go: extracting golang.org/x/text v0.3.2
         + try_build
         + api.properties(**{"analyses": ["FidlLint"]})
         + api.step_data(
+            "check commit tags.get change details", api.json.output(valid_commit_tag)
+        )
+        + api.step_data(
             "analyze [START_DIR]/path/to/file.fidl.fidl-lint.run",
             stdout=api.json.output(fidl_lint_errors_json),
         )
@@ -242,6 +294,9 @@ go: extracting golang.org/x/text v0.3.2
         api.test("clang_format")
         + try_build
         + api.properties(**{"analyses": ["ClangFormat"]})
+        + api.step_data(
+            "check commit tags.get change details", api.json.output(valid_commit_tag)
+        )
         + changed_files_data(["path/to/file.cpp"])
         + formatted_files_data(["path/to/file.cpp"])
     )
@@ -250,6 +305,9 @@ go: extracting golang.org/x/text v0.3.2
         api.test("gofmt")
         + try_build
         + api.properties(**{"analyses": ["GoFmt"]})
+        + api.step_data(
+            "check commit tags.get change details", api.json.output(valid_commit_tag)
+        )
         + changed_files_data(["path/to/file.go"])
         + formatted_files_data(["path/to/file.go"])
     )
@@ -258,6 +316,9 @@ go: extracting golang.org/x/text v0.3.2
         api.test("gn_format")
         + try_build
         + api.properties(**{"analyses": ["GNFormat"]})
+        + api.step_data(
+            "check commit tags.get change details", api.json.output(valid_commit_tag)
+        )
         + changed_files_data(["path/to/file.gn"])
         + formatted_files_data(["path/to/file.gn"])
     )
@@ -266,6 +327,9 @@ go: extracting golang.org/x/text v0.3.2
         api.test("rustfmt")
         + try_build
         + api.properties(**{"analyses": ["RustFmt"]})
+        + api.step_data(
+            "check commit tags.get change details", api.json.output(valid_commit_tag)
+        )
         + changed_files_data(["path/to/file.rs"])
         + formatted_files_data(["path/to/file.rs"])
     )
@@ -274,6 +338,9 @@ go: extracting golang.org/x/text v0.3.2
         api.test("yapf")
         + try_build
         + api.properties(**{"analyses": ["Yapf"]})
+        + api.step_data(
+            "check commit tags.get change details", api.json.output(valid_commit_tag)
+        )
         + changed_files_data(["path/to/file.py"])
         + formatted_files_data(["path/to/file.py"])
     )
@@ -282,6 +349,9 @@ go: extracting golang.org/x/text v0.3.2
         api.test("yapf-no-fx")
         + try_build
         + api.properties(**{"analyses": ["Yapf"], "suggest_fx": False})
+        + api.step_data(
+            "check commit tags.get change details", api.json.output(valid_commit_tag)
+        )
         + changed_files_data(["path/to/file.py"])
         + formatted_files_data(["path/to/file.py"])
     )
@@ -290,6 +360,9 @@ go: extracting golang.org/x/text v0.3.2
         api.test("dartfmt")
         + try_build
         + api.properties(**{"analyses": ["DartFmt"]})
+        + api.step_data(
+            "check commit tags.get change details", api.json.output(valid_commit_tag)
+        )
         + changed_files_data(["path/to/file.dart"])
         + formatted_files_data(["path/to/file.dart"])
     )
@@ -298,6 +371,9 @@ go: extracting golang.org/x/text v0.3.2
         api.test("fidl_format")
         + try_build
         + api.properties(**{"analyses": ["FidlFormat"]})
+        + api.step_data(
+            "check commit tags.get change details", api.json.output(valid_commit_tag)
+        )
         + changed_files_data(["path/to/file.fidl"])
         + formatted_files_data(["path/to/file.fidl"])
     )
@@ -306,6 +382,9 @@ go: extracting golang.org/x/text v0.3.2
         api.test("cmc")
         + try_build
         + api.properties(**{"analyses": ["CmlFormat"]})
+        + api.step_data(
+            "check commit tags.get change details", api.json.output(valid_commit_tag)
+        )
         + changed_files_data(["path/to/file.cml"])
         + formatted_files_data(["path/to/file.cml"])
     )
@@ -314,6 +393,40 @@ go: extracting golang.org/x/text v0.3.2
         api.test("json5")
         + try_build
         + api.properties(**{"analyses": ["Json5Format"]})
+        + api.step_data(
+            "check commit tags.get change details", api.json.output(valid_commit_tag)
+        )
         + changed_files_data(["path/to/file.triage"])
         + formatted_files_data(["path/to/file.triage"])
+    )
+
+    yield (
+        api.test("no_commit_tag")
+        + try_build
+        + api.properties(**{"analyses": ["CommitTag"]})
+        + api.step_data(
+            "check commit tags.get change details", api.json.output(no_commit_tag)
+        )
+    )
+
+    yield (
+        api.test("valid_commit_tag")
+        + try_build
+        + api.properties(**{"analyses": ["CommitTag"]})
+        + api.step_data(
+            "check commit tags.get change details", api.json.output(valid_commit_tag)
+        )
+        + api.step_data(
+            "check commit tags.get change details", api.json.output(valid_commit_tag)
+        )
+    )
+
+    yield (
+        api.test("no_commit_message")
+        + try_build
+        + api.properties(**{"analyses": ["CommitTag"]})
+        + api.step_data(
+            "check commit tags.get change details",
+            api.json.output(no_commit_message_label),
+        )
     )

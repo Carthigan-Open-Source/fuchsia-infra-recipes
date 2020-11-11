@@ -18,6 +18,8 @@ Run the following to format:
 
 """
 
+MISSING_COMMIT_TAG_MESSAGE = 'The change description should start with a commit tag like "[tag] Change Description".'
+
 
 class TriciumAnalyzeApi(recipe_api.RecipeApi):
     """API for running analyses on Tricium."""
@@ -645,3 +647,25 @@ newlineoutput""",
             if ranges[i].end == ranges[i + 1].start:
                 ranges[i : i + 2] = Range(ranges[i].start, ranges[i + 1].end)
         return ranges
+
+    def _has_tag_label_but_no_tag(self, host, change_id):
+        """Returns true only if there is a label "Commit-Message-has-tags" that
+        has no tag.
+        """
+        deets = self.m.gerrit.change_details(
+            name="get change details", change_id=str(change_id), host=host,
+        ).json.output
+        return (deets or {}).get("labels", {}).get(
+            "Commit-Message-has-tags", None
+        ) == {}
+
+    def check_commit_message(self):
+        with self.m.step.nest("check commit tags"):
+            build = self.m.buildbucket.build.input.gerrit_changes[0]
+
+            if self._has_tag_label_but_no_tag(build.host, build.change):
+                self.m.tricium.add_comment(
+                    "Format/CommitTag", MISSING_COMMIT_TAG_MESSAGE, "",
+                )
+
+            self._analyses_run.append("CommitTag")

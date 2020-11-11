@@ -93,6 +93,8 @@ def RunSteps(api, manifest, remote, cipd_packages):
     assert len(jiri_projects) == 1, str(jiri_projects)
     project_dir = checkout_root.join(jiri_projects[0]["path"])
 
+    api.tricium_analyze.check_commit_message()
+
     with api.context(cwd=project_dir):
         # --diff-filter=d excludes deleted files, because we don't want to
         # check those.
