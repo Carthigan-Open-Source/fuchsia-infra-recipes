@@ -252,6 +252,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
                     "result": result,
                     "output_file": output_file,
                     "is_testing_failure_mode": tefmocheck_failure,
+                    "duration_milliseconds": 1e5,
                 }
                 if not legacy_qemu:
                     summary_test["gn_label"] = "//path/to/%s:%s(//toolchain)" % (

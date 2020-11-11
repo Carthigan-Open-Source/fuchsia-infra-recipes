@@ -164,6 +164,7 @@ def RunSteps(
         max_attempts=spec.test.max_attempts,
         rerun_budget_secs=spec.test.rerun_budget_secs,
         retry_task_on_test_failure=False,
+        per_test_timeout_secs=spec.test.per_test_timeout_secs,
     )
 
     # Upload test results
