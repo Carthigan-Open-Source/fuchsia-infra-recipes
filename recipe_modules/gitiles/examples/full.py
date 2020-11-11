@@ -9,17 +9,16 @@ DEPS = [
 
 def RunSteps(api):
     url = "https://fuchsia.googlesource.com/fuchsia?format=TEXT"
-    for ref in api.gitiles.refs(url):
+    for ref in ("refs/heads/A", "refs/heads/B"):
         api.gitiles.log(url, ref, limit=10)
 
-    data = api.gitiles.fetch(host="host.com", project="project", path="OWNERS",)
+    data = api.gitiles.fetch(host="host.com", project="project", path="OWNERS")
     assert data == "foobar"
 
 
 def GenTests(api):
     yield (
         api.test("basic")
-        + api.gitiles.refs("refs", ("refs/heads/A", None), ("refs/heads/B", None),)
         + api.gitiles.log("gitiles log: refs/heads/A", "A",)
         + api.gitiles.log(
             "gitiles log: refs/heads/B",

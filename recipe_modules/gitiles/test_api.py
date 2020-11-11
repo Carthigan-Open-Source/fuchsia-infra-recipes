@@ -13,11 +13,6 @@ class GitilesTestApi(recipe_test_api.RecipeTestApi):
     def hash(self, *bases):
         return hashlib.sha1(":".join(bases)).hexdigest()
 
-    def refs(self, step_name, *refs):
-        return self.step_data(
-            step_name, self.m.json.output({ref[0]: ref[1] for ref in refs})
-        )
-
     def log(self, step_name, s, n=3, add_change_id=False, extra_footers=None):
         commits = []
         for i in xrange(n):

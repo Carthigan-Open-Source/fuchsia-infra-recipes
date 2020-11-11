@@ -19,23 +19,6 @@ class GitilesApi(recipe_api.RecipeApi):
     def _gitiles_path(self):
         return self.m.cipd.ensure_tool("infra/tools/luci/gitiles/${platform}", "latest")
 
-    def refs(self, url, refspath="refs", step_name="refs", test_data=None):
-        """Resolves each ref in a repository to git revision.
-
-        Args:
-          url (str): URL of the remote repository.
-          refspath (str): limits which refs to resolve.
-        """
-        assert refspath.startswith("refs")
-        cmd = [
-            "refs",
-            "-json-output",
-            self.m.json.output(),
-            url,
-            refspath,
-        ]
-        return self(step_name, cmd, test_data=test_data).json.output
-
     def log(self, url, treeish, limit=0, step_name=None, test_data=None):
         """Returns the most recent commits for treeish object.
 
