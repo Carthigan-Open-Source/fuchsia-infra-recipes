@@ -47,7 +47,6 @@ class FuchsiaTestResults(object):
       summary_bytes (bytes): The contents of TEST_SUMMARY_JSON.
       is_multiplied (bool): Whether the test results are for a multiplier
         shard.
-      per_test_timeout_secs (int): The timeout applied to all tests.
     """
 
     from_fuchsia = attr.ib(type=bool)
@@ -59,7 +58,6 @@ class FuchsiaTestResults(object):
     _api = attr.ib(type=recipe_api.RecipeApi)
     _summary_bytes = attr.ib(type=bytes)
     _is_multiplied = attr.ib(type=bool)
-    _per_test_timeout_secs = attr.ib(type=int)
 
     # A mapping of relative paths to files in the results_dir containing
     # stdout+stderr data to strings containing those contents.
@@ -142,15 +140,8 @@ class FuchsiaTestResults(object):
                     self._fail_name_to_tests[test["name"]] = tests
 
     def present_tests(self, show_failures_in_red, show_passed):
-        def show_failed_tests(tests):
+        def show_tests(tests, status):
             for test in tests:
-                # TODO(fxbug.dev/49266): Have testrunner mark tests as timed
-                # out instead of using this heuristic, and stop plumbing
-                # per_test_timeout_secs into this recipe module.
-                if test["duration_milliseconds"] >= self._per_test_timeout_secs > 0:
-                    status = "timed out"
-                else:
-                    status = "failed"
                 name = "%s: %s" % (status, test["name"])
                 stdio_file = test["output_file"]
                 if stdio_file and stdio_file not in self._outputs:
@@ -171,8 +162,8 @@ class FuchsiaTestResults(object):
                 if show_failures_in_red:
                     step.presentation.status = self._api.step.FAILURE
 
-        show_failed_tests(self.failed_tests)
-        show_failed_tests(self.flaked_tests)
+        show_tests(self.failed_tests, "failed")
+        show_tests(self.flaked_tests, "failed")
 
         # There's recipe overhead that makes step creation slow, which we mitigate
         # by cramming all the passed tests into a single step. We also skip
@@ -314,7 +305,6 @@ class Task(swarming_retry_api.TriggeredTask):
         tefmocheck,
         minfs=None,
         retry_task_on_test_failure=False,
-        per_test_timeout_secs=0,
         **kwargs
     ):
         super(Task, self).__init__(request, api, **kwargs)
@@ -324,7 +314,6 @@ class Task(swarming_retry_api.TriggeredTask):
         self._tefmocheck = tefmocheck
         self._minfs = minfs
         self._retry_task_on_test_failure = retry_task_on_test_failure
-        self._per_test_timeout_secs = per_test_timeout_secs
         # Test shards with the 'multiplied:' prefix come from
         # tools/integration/testsharder/shard.go in fuchsia.git. They were
         # specifically created to run a test or set of tests many times to look
@@ -462,7 +451,6 @@ class Task(swarming_retry_api.TriggeredTask):
             task_output_dir=result.output_dir,
             summary_bytes=summary_bytes,
             is_multiplied=self._is_multiplied,
-            per_test_timeout_secs=self._per_test_timeout_secs,
         )
         attempt.test_results = test_results
         flaked_tests = test_results.flaked_tests
@@ -686,7 +674,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         rerun_budget_secs=None,
         runs_per_shard=1,
         retry_task_on_test_failure=False,
-        per_test_timeout_secs=0,
     ):
         """Tests a Fuchsia build by sharding.
 
@@ -694,22 +681,21 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         the end of the build.
 
         Args:
-            debug_symbol_url (str): A GCS URL hosting debug symbols.
-            max_attempts (int): Maximum number of attempts before marking a
-                shard as failed.
-            orchestration_inputs (TestOrchestrationInputs): Build artifacts
-                needed for testing.
-            rerun_budget_secs (int): Will run tests repeatedly until this
-                budget is. consumed. If set, max_attempts is ignored.
-            runs_per_shard (int): Number of times to run each shard.
-            retry_task_on_test_failure (bool): Retry tasks on all test
-                failures. If false, retry whole tasks on tefmocheck failures
-                but not on regular test failures.
-            per_test_timeout_secs (int): The timeout set for each test.
+        debug_symbol_url (str): A GCS URL hosting debug symbols.
+        max_attempts (int): Maximum number of attempts before marking a shard
+            as failed.
+        orchestration_inputs (TestOrchestrationInputs): Build artifacts needed
+            for testing.
+        rerun_budget_secs (int): Will run tests repeatedly until this budget is.
+            consumed. If set, max_attempts is ignored.
+        runs_per_shard (int): Number of times to run each shard.
+        retry_task_on_test_failure (bool): Retry tasks on all test failures.
+            If false, retry whole tasks on tefmocheck failures but not on
+            regular test failures.
 
         Returns:
-            A list of swarming_retry.Tasks representing the completed test
-            tasks that were not subject to an infra failure.
+        A list of swarming_retry.Tasks representing the completed test
+        tasks that were not subject to an infra failure.
         """
 
         # If no shards have been provided, then we have successfully run the empty
@@ -746,7 +732,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                     tefmocheck=orchestration_inputs.tefmocheck,
                     minfs=orchestration_inputs.minfs,
                     retry_task_on_test_failure=retry_task_on_test_failure,
-                    per_test_timeout_secs=per_test_timeout_secs,
                 )
             )
 
