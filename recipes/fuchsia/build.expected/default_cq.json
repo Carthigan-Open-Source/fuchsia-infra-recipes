@@ -731,6 +731,7 @@
       "-j=16",
       "-analytics-opt=false",
       "-rewrite-sso-to-https=true",
+      "-offload-packfiles=false",
       "-cache",
       "[CACHE]/git",
       "[START_DIR]/fuchsia"
