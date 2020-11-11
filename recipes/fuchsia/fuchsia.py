@@ -214,6 +214,7 @@ def run_test_steps(api, orchestration_inputs, spec, runs_per_shard):
         rerun_budget_secs=spec.test.rerun_budget_secs,
         runs_per_shard=runs_per_shard,
         retry_task_on_test_failure=spec.test.retry_task_on_test_failure,
+        per_test_timeout_secs=spec.test.per_test_timeout_secs,
     )
 
     all_results = []
