@@ -75,8 +75,6 @@ class JiriApi(recipe_api.RecipeApi):
             "init",
             "-analytics-opt=false",
             "-rewrite-sso-to-https=true",
-            # TODO(b/173015734): Re-enable
-            "-offload-packfiles=false",
             "-cache",
             self.m.path["cache"].join("git"),
         ]
