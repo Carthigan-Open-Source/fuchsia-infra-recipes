@@ -289,6 +289,18 @@ class _FuchsiaBuildResults(object):
             )
         self._api.build._upload_package_snapshot(self, gcs_bucket, namespace)
 
+    def upload_tracing_data(self, gcs_bucket, namespace):
+        """Uploads GN and ninja tracing results for this build to GCS.
+
+        Args:
+          gcs_bucket (str): GCS bucket name to upload build results to.
+          namespace (str|None): A unique namespace for the GCS upload location;
+            if None, the current build's ID is used.
+        """
+        assert gcs_bucket
+        with self._api.step.nest("upload tracing data"):
+            self._api.build._upload_tracing_data(self, gcs_bucket, namespace)
+
 
 class _GNResults(object):
     """_GNResults is represents the result of a `gn gen` invocation in the fuchsia build.
@@ -886,7 +898,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             args=gn_args,
             board=board,
             product=product,
-            record_tracelogs=collect_build_metrics,
             sdk_id=sdk_id,
             test_durations_file=test_durations_file,
             fint_path=fint_path if fint_set else None,
@@ -1154,7 +1165,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         variants=(),
         args=(),
         use_goma=True,
-        record_tracelogs=False,
         export_compdb=False,
         export_project=False,
         fail_on_unused_args=True,
@@ -1178,7 +1188,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           variants (sequence[str]): A sequence of build variant selectors to pass
             to GN in `select_variant`.
           args (sequence[str]): Additional arguments to pass to GN.
-          record_tracelogs (bool): Whether to record tracelogs.
           export_compdb (bool): Whether to generate a compilation database.
           export_project (bool): Whether to generate project.json.
           fail_on_unused_args (bool): Treat unused build args warnings as errors.
@@ -1292,10 +1301,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                     'thinlto_cache_dir="%s"' % self.m.path["cache"].join("thinlto")
                 )
 
-        if record_tracelogs:
-            args.append(
-                'zircon_tracelog="%s"' % str(fuchsia_build_dir.join(ZIRCON_GN_TRACE))
-            )
+        args.append(
+            'zircon_tracelog="%s"' % str(fuchsia_build_dir.join(ZIRCON_GN_TRACE))
+        )
 
         if use_goma:
             args.extend(["use_goma=true", 'goma_dir="%s"' % self.m.goma.goma_dir])
@@ -1331,6 +1339,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             fuchsia_build_dir,
             "--check=system",
             "--args=%s" % " ".join(sorted_with_imports_first(args)),
+            "--tracelog=%s" % str(fuchsia_build_dir.join(FUCHSIA_GN_TRACE)),
         ]
 
         if export_compdb:
@@ -1338,11 +1347,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
         if export_project:
             gen_options.append("--ide=json")
-
-        if record_tracelogs:
-            gen_options.append(
-                "--tracelog=%s" % str(fuchsia_build_dir.join(FUCHSIA_GN_TRACE))
-            )
 
         if fail_on_unused_args:
             gen_options.append("--fail-on-unused-args")
@@ -1650,8 +1654,6 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
                 metadata=metadata,
             )
 
-        # Upload build metrics.
-        self._upload_tracing_data(build_results, gcs_bucket, namespace)
         self._upload_binary_sizes(build_results)
         self._upload_blobstats_output(build_results, gcs_bucket, namespace)
 
