@@ -1,5 +1,9 @@
 [
   {
+    "cmd": [],
+    "name": "checkout foo/bar"
+  },
+  {
     "cmd": [
       "vpython",
       "-u",
@@ -9,18 +13,24 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/samples"
+      "[START_DIR]/foo/bar"
     ],
     "infra_step": true,
-    "name": "makedirs"
+    "name": "checkout foo/bar.makedirs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
       "git",
       "init"
     ],
-    "cwd": "[START_DIR]/samples",
-    "name": "git init"
+    "cwd": "[START_DIR]/foo/bar",
+    "name": "checkout foo/bar.git init",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -28,10 +38,13 @@
       "remote",
       "add",
       "origin",
-      "https://fuchsia.googlesource.com/samples"
+      "https://fuchsia.googlesource.com/foo/bar"
     ],
-    "cwd": "[START_DIR]/samples",
-    "name": "git remote"
+    "cwd": "[START_DIR]/foo/bar",
+    "name": "checkout foo/bar.git remote",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -40,12 +53,18 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[START_DIR]/samples",
-    "name": "set fetch.uriprotocols"
+    "cwd": "[START_DIR]/foo/bar",
+    "name": "checkout foo/bar.set fetch.uriprotocols",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [],
-    "name": "cache"
+    "name": "checkout foo/bar.cache",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -58,11 +77,11 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/samples",
+    "cwd": "[START_DIR]/foo/bar",
     "infra_step": true,
-    "name": "cache.write guard file",
+    "name": "checkout foo/bar.cache.write guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@.GUARD_FILE@@@"
     ]
   },
@@ -76,13 +95,13 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/git/fuchsia.googlesource.com-samples"
+      "[CACHE]/git/fuchsia.googlesource.com-foo-bar"
     ],
-    "cwd": "[START_DIR]/samples",
+    "cwd": "[START_DIR]/foo/bar",
     "infra_step": true,
-    "name": "cache.makedirs",
+    "name": "checkout foo/bar.cache.makedirs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -91,10 +110,10 @@
       "init",
       "--bare"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-samples",
-    "name": "cache.git init",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-foo-bar",
+    "name": "checkout foo/bar.cache.git init",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -102,12 +121,12 @@
       "git",
       "config",
       "remote.origin.url",
-      "https://fuchsia.googlesource.com/samples"
+      "https://fuchsia.googlesource.com/foo/bar"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-samples",
-    "name": "cache.remote set-url",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-foo-bar",
+    "name": "checkout foo/bar.cache.remote set-url",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -117,10 +136,10 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-samples",
-    "name": "cache.set fetch.uriprotocols",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-foo-bar",
+    "name": "checkout foo/bar.cache.set fetch.uriprotocols",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -132,10 +151,10 @@
       "+refs/heads/*:refs/heads/*",
       "\\+refs/heads/\\*:.*"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-samples",
-    "name": "cache.replace fetch configs",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-foo-bar",
+    "name": "checkout foo/bar.cache.replace fetch configs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -146,10 +165,10 @@
       "--tags",
       "origin"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-samples",
-    "name": "cache.git fetch",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-foo-bar",
+    "name": "checkout foo/bar.cache.git fetch",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -162,13 +181,13 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/samples/.git/objects/info"
+      "[START_DIR]/foo/bar/.git/objects/info"
     ],
-    "cwd": "[START_DIR]/samples",
+    "cwd": "[START_DIR]/foo/bar",
     "infra_step": true,
-    "name": "cache.makedirs object/info",
+    "name": "checkout foo/bar.cache.makedirs object/info",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -179,15 +198,15 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CACHE]/git/fuchsia.googlesource.com-samples/objects\n",
-      "[START_DIR]/samples/.git/objects/info/alternates"
+      "[CACHE]/git/fuchsia.googlesource.com-foo-bar/objects\n",
+      "[START_DIR]/foo/bar/.git/objects/info/alternates"
     ],
-    "cwd": "[START_DIR]/samples",
+    "cwd": "[START_DIR]/foo/bar",
     "infra_step": true,
-    "name": "cache.alternates",
+    "name": "checkout foo/bar.cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-samples/objects@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-foo-bar/objects@@@",
       "@@@STEP_LOG_END@alternates@@@"
     ]
   },
@@ -201,11 +220,11 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/samples",
+    "cwd": "[START_DIR]/foo/bar",
     "infra_step": true,
-    "name": "cache.remove guard file",
+    "name": "checkout foo/bar.cache.remove guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -216,8 +235,11 @@
       "origin",
       "master"
     ],
-    "cwd": "[START_DIR]/samples",
-    "name": "git fetch"
+    "cwd": "[START_DIR]/foo/bar",
+    "name": "checkout foo/bar.git fetch",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -226,8 +248,11 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[START_DIR]/samples",
-    "name": "git checkout"
+    "cwd": "[START_DIR]/foo/bar",
+    "name": "checkout foo/bar.git checkout",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -235,8 +260,11 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/samples",
-    "name": "git rev-parse"
+    "cwd": "[START_DIR]/foo/bar",
+    "name": "checkout foo/bar.git rev-parse",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -246,12 +274,18 @@
       "-d",
       "-x"
     ],
-    "cwd": "[START_DIR]/samples",
-    "name": "git clean"
+    "cwd": "[START_DIR]/foo/bar",
+    "name": "checkout foo/bar.git clean",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [],
-    "name": "submodule"
+    "name": "checkout foo/bar.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -259,10 +293,10 @@
       "submodule",
       "sync"
     ],
-    "cwd": "[START_DIR]/samples",
-    "name": "submodule.git submodule sync",
+    "cwd": "[START_DIR]/foo/bar",
+    "name": "checkout foo/bar.submodule.git submodule sync",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -272,17 +306,17 @@
       "update",
       "--init"
     ],
-    "cwd": "[START_DIR]/samples",
-    "name": "submodule.git submodule update",
+    "cwd": "[START_DIR]/foo/bar",
+    "name": "checkout foo/bar.submodule.git submodule update",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [
       "example/script.sh"
     ],
-    "cwd": "[START_DIR]/samples",
+    "cwd": "[START_DIR]/foo/bar",
     "name": "run example/script.sh"
   },
   {
@@ -294,7 +328,7 @@
       "--exclude-standard",
       "--others"
     ],
-    "cwd": "[START_DIR]/samples",
+    "cwd": "[START_DIR]/foo/bar",
     "name": "check for no-op commit",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@hello@@@",
@@ -307,7 +341,7 @@
       "add",
       "--all"
     ],
-    "cwd": "[START_DIR]/samples",
+    "cwd": "[START_DIR]/foo/bar",
     "infra_step": true,
     "name": "git add"
   },
@@ -322,7 +356,7 @@
       "--unified=0",
       "--cached"
     ],
-    "cwd": "[START_DIR]/samples",
+    "cwd": "[START_DIR]/foo/bar",
     "infra_step": true,
     "name": "calculate Change-Id.git diff",
     "~followup_annotations": [
@@ -349,7 +383,7 @@
       "hash-object",
       "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n############"
     ],
-    "cwd": "[START_DIR]/samples",
+    "cwd": "[START_DIR]/foo/bar",
     "infra_step": true,
     "name": "calculate Change-Id.git hash-object",
     "~followup_annotations": [
@@ -372,7 +406,7 @@
       "0777",
       "[CACHE]/cipd/infra/tools/luci/gerrit/latest"
     ],
-    "cwd": "[START_DIR]/samples",
+    "cwd": "[START_DIR]/foo/bar",
     "infra_step": true,
     "name": "install infra/tools/luci/gerrit.ensure package directory",
     "~followup_annotations": [
@@ -392,7 +426,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/samples",
+    "cwd": "[START_DIR]/foo/bar",
     "infra_step": true,
     "name": "install infra/tools/luci/gerrit.ensure_installed",
     "~followup_annotations": [
@@ -421,7 +455,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/samples",
+    "cwd": "[START_DIR]/foo/bar",
     "infra_step": true,
     "name": "check for identical roll",
     "~followup_annotations": [
@@ -448,7 +482,7 @@
       "Updating with \"example/script.sh\"\n\nRoller-URL: https://ci.chromium.org/b/0\nCq-Cl-Tag: roller-builder:\nCq-Cl-Tag: roller-bid:0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1",
       "-a"
     ],
-    "cwd": "[START_DIR]/samples",
+    "cwd": "[START_DIR]/foo/bar",
     "infra_step": true,
     "name": "git commit"
   },
@@ -461,7 +495,7 @@
       "origin",
       "HEAD:refs/for/master%l=Commit-Queue+2,l=Code-Review+2"
     ],
-    "cwd": "[START_DIR]/samples",
+    "cwd": "[START_DIR]/foo/bar",
     "infra_step": true,
     "name": "git push",
     "timeout": 180,
@@ -480,7 +514,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"samples~master~Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\", \"params\": {\"o\": [\"CURRENT_REVISION\"]}}",
+      "{\"change_id\": \"foo/bar~master~Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\", \"params\": {\"o\": [\"CURRENT_REVISION\"]}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -499,7 +533,7 @@
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"samples~master~Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\", @@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"foo/bar~master~Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\", @@@",
       "@@@STEP_LOG_LINE@json.input@  \"params\": {@@@",
       "@@@STEP_LOG_LINE@json.input@    \"o\": [@@@",
       "@@@STEP_LOG_LINE@json.input@      \"CURRENT_REVISION\"@@@",

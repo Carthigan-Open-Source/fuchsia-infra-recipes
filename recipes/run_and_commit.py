@@ -35,8 +35,9 @@ def RunSteps(api, remote, commit_untracked_files, script, dry_run):
     # the remote repository URL (e.g. "https://fuchsia.googlesource.com/infra/prebuilt")
     project = urlparse(remote).path.lstrip("/")
     # Check out the repo.
-    api.git.checkout(remote)
     repo_dir = api.path["start_dir"].join(project)
+    with api.step.nest("checkout %s" % project):
+        api.git.checkout(remote, path=repo_dir)
 
     # Run update script
     with api.context(cwd=repo_dir):
@@ -59,7 +60,7 @@ def GenTests(api):
     yield (
         api.test("basic")
         + api.properties(
-            remote="https://fuchsia.googlesource.com/samples",
+            remote="https://fuchsia.googlesource.com/foo/bar",
             script="example/script.sh",
         )
         + api.auto_roller.success()
