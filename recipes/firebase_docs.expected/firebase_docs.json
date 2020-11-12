@@ -2630,15 +2630,15 @@
       "--json-output",
       "/path/to/tmp/json",
       "listdir",
-      "[START_DIR]/topaz/public/dart"
+      "[START_DIR]/sdk/dart"
     ],
     "infra_step": true,
     "name": "dartdoc.list dart packages",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@listdir@[START_DIR]/topaz/public/dart/fuchsia@@@",
-      "@@@STEP_LOG_LINE@listdir@[START_DIR]/topaz/public/dart/other@@@",
-      "@@@STEP_LOG_LINE@listdir@[START_DIR]/topaz/public/dart/topaz@@@",
+      "@@@STEP_LOG_LINE@listdir@[START_DIR]/sdk/dart/fuchsia@@@",
+      "@@@STEP_LOG_LINE@listdir@[START_DIR]/sdk/dart/other@@@",
+      "@@@STEP_LOG_LINE@listdir@[START_DIR]/sdk/dart/sdk@@@",
       "@@@STEP_LOG_END@listdir@@@"
     ]
   },
@@ -2647,7 +2647,7 @@
       "python",
       "-u",
       "RECIPE[fuchsia::firebase_docs].resources/parse_yaml.py",
-      "[START_DIR]/topaz/public/dart/fuchsia/pubspec.yaml"
+      "[START_DIR]/sdk/dart/fuchsia/pubspec.yaml"
     ],
     "name": "dartdoc.load fuchsia pubspec.yaml",
     "~followup_annotations": [
@@ -2666,13 +2666,13 @@
       "--json-output",
       "/path/to/tmp/json",
       "listdir",
-      "[START_DIR]/topaz/public/dart/fuchsia/lib"
+      "[START_DIR]/sdk/dart/fuchsia/lib"
     ],
     "infra_step": true,
     "name": "dartdoc.list fuchsia packages",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@listdir@[START_DIR]/topaz/public/dart/fuchsia/lib/fuchsia.dart@@@",
+      "@@@STEP_LOG_LINE@listdir@[START_DIR]/sdk/dart/fuchsia/lib/fuchsia.dart@@@",
       "@@@STEP_LOG_END@listdir@@@"
     ]
   },
@@ -2684,7 +2684,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "name: Fuchsia\nhomepage: https://fuchsia-docs.firebaseapp.com/dart\ndescription: API documentation for fuchsia\ndependencies:\n fuchsia:\n    path: [START_DIR]/topaz/public/dart/fuchsia/\n",
+      "name: Fuchsia\nhomepage: https://fuchsia-docs.firebaseapp.com/dart\ndescription: API documentation for fuchsia\ndependencies:\n fuchsia:\n    path: [START_DIR]/sdk/dart/fuchsia/\n",
       "[START_DIR]/docs_out/pubspec.yaml"
     ],
     "infra_step": true,
@@ -2696,7 +2696,7 @@
       "@@@STEP_LOG_LINE@pubspec.yaml@description: API documentation for fuchsia@@@",
       "@@@STEP_LOG_LINE@pubspec.yaml@dependencies:@@@",
       "@@@STEP_LOG_LINE@pubspec.yaml@ fuchsia:@@@",
-      "@@@STEP_LOG_LINE@pubspec.yaml@    path: [START_DIR]/topaz/public/dart/fuchsia/@@@",
+      "@@@STEP_LOG_LINE@pubspec.yaml@    path: [START_DIR]/sdk/dart/fuchsia/@@@",
       "@@@STEP_LOG_END@pubspec.yaml@@@"
     ]
   },

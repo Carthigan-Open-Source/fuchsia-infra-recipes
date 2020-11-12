@@ -90,10 +90,10 @@ def gen_dartdoc(api, out_dir, docs_dir, cipd_dir, output_name, dry_run):
       output_name (str) - Output name of the directory.
       dry_run (str) - Run but don't push.
     """
-    dart_packages_path = api.path["start_dir"].join("topaz", "public", "dart")
+    dart_packages_path = api.path["start_dir"].join("sdk", "dart")
     api.path.mock_add_paths(dart_packages_path)
-    # If either dartdoc or dart packages path doesn't exist, we didn't checkout topaz
-    # and so we won't generate dart docs on this run.
+    # If either dartdoc or dart packages path doesn't exist, we didn't checkout the
+    # repository of interest and so we won't generate dart docs on this run.
     if not api.path.exists(dart_packages_path):
         return  # pragma: no cover
 
@@ -110,13 +110,13 @@ def gen_dartdoc(api, out_dir, docs_dir, cipd_dir, output_name, dry_run):
         for p in api.file.listdir(
             "list dart packages",
             dart_packages_path,
-            test_data=("fuchsia", "topaz", "other"),
+            test_data=("fuchsia", "sdk", "other"),
         )
     ]
 
     api.path.mock_add_paths(dart_packages_path.join("fuchsia", "lib"))
     api.path.mock_add_paths(dart_packages_path.join("fuchsia", "pubspec.yaml"))
-    api.path.mock_add_paths(dart_packages_path.join("topaz", "lib"))
+    api.path.mock_add_paths(dart_packages_path.join("sdk", "lib"))
 
     for package in dart_packages:
         if not api.path.exists(dart_packages_path.join(package, "lib")):
