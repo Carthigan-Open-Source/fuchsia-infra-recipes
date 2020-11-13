@@ -80,8 +80,22 @@ LOG_FILES_WITH_TEST_OUTPUT = (
 PROPERTIES = {
     "manifest": Property(kind=str, help="Jiri manifest to use"),
     "remote": Property(kind=str, help="Remote manifest repository"),
-    "target_cpu": Property(kind=Enum(*TARGETS), help="Target to build"),
+    "target": Property(kind=Enum(*TARGETS), help="Target to build"),
+    "build_type": Property(kind=str, help="Optimization level for the build"),
+    "product": Property(kind=str, help="Product to build"),
     "variants": Property(kind=List(basestring), help="Variants to use"),
+    "gn_args": Property(
+        kind=List(basestring), help="GN args to pass to build", default=(),
+    ),
+    "use_goma": Property(
+        kind=bool, help="Whether to use goma for the build", default=True
+    ),
+    "packages": Property(
+        kind=List(basestring), help="Base packages to build", default=(),
+    ),
+    "ninja_targets": Property(
+        kind=List(basestring), help="Additional ninja targets to build", default=(),
+    ),
     "allowed_device_types": Property(
         kind=List(basestring), help="Allowed device types to run on"
     ),
@@ -89,12 +103,6 @@ PROPERTIES = {
         kind=str,
         help="The swarming pool to run test tasks in",
         default="fuchsia.tests",
-    ),
-    "gn_args": Property(
-        kind=List(basestring), help="GN args to pass to build", default=[]
-    ),
-    "use_goma": Property(
-        kind=bool, help="Whether to use goma for the build", default=True
     ),
 }
 
@@ -123,10 +131,11 @@ def match_special_failure(output, test_output=False):
     """
     failure_strings = SPECIAL_FAILURE_LOG_STRINGS
     if test_output:
-        failure_strings = filter(
-            lambda s: s not in SPECIAL_FAILURE_LOG_STRINGS_POSSIBLY_FOUND_IN_TESTS,
-            failure_strings,
-        )
+        failure_strings = [
+            s
+            for s in failure_strings
+            if s not in SPECIAL_FAILURE_LOG_STRINGS_POSSIBLY_FOUND_IN_TESTS
+        ]
 
     for s in failure_strings:
         if s in output:
@@ -377,7 +386,7 @@ def get_qemu_kernel(api, zbi_test, gn_results):
     return qemu_kernel
 
 
-def zedboot_images(api, gn_results):
+def filter_zedboot_images(api, gn_results):
     imgs = [
         img
         for img in gn_results.image_manifest
@@ -392,12 +401,16 @@ def RunSteps(
     api,
     manifest,
     remote,
-    target_cpu,
+    target,
+    build_type,
+    product,
     variants,
-    allowed_device_types,
-    test_pool,
     gn_args,
     use_goma,
+    packages,
+    ninja_targets,
+    allowed_device_types,
+    test_pool,
 ):
     """Builds and executes Zircon tests in QEMU on a different machine."""
 
@@ -411,8 +424,6 @@ def RunSteps(
             remote=remote,
         )
 
-    build_type = "debug"
-    product = "products/bringup.gni"
     bb_input = api.buildbucket.build.input
 
     with api.step.nest("build") as presentation:
@@ -421,12 +432,11 @@ def RunSteps(
         gn_results = api.build.gen(
             checkout=checkout,
             fuchsia_build_dir=fuchsia_build_dir,
-            target=target_cpu,
+            target=target,
             build_type=build_type,
             product=product,
             variants=variants,
-            # //bundles:infratools is necessary to build botanist.
-            packages=["//bundles:infratools"],
+            packages=packages,
             args=gn_args,
             use_goma=use_goma,
         )
@@ -440,7 +450,6 @@ def RunSteps(
 
         # ZBI tests may specify another image to be run as the QEMU kernel.
         # Ensure that it is built.
-        ninja_targets = set(["bundles:infratools"])
         path_targets = set()
         qemu_kernels = {}
         for name, zbi_test in gn_results.zbi_tests.iteritems():
@@ -455,7 +464,7 @@ def RunSteps(
 
         # Ensure that zedboot image is built for flashing with fastboot prior to
         # running task.
-        zedboot_imgs = zedboot_images(api, gn_results)
+        zedboot_imgs = filter_zedboot_images(api, gn_results)
         for img in zedboot_imgs:
             path_targets.add(img["path"])
 
@@ -469,7 +478,7 @@ def RunSteps(
 
         build_results = api.build.build_results(
             board=None,
-            target=target_cpu,
+            target=target,
             variants=variants,
             build_type=build_type,
             fuchsia_build_dir=gn_results.fuchsia_build_dir,
@@ -519,6 +528,22 @@ def RunSteps(
 
 
 def GenTests(api):
+    def properties(**kwargs):
+        props = dict(
+            manifest="manifest",
+            remote="https://fuchsia.googlesource.com/fuchsia",
+            target="x64",
+            build_type="debug",
+            product="products/bringup.gni",
+            variants=["clang"],
+            ninja_targets=["bundles:infratools"],
+            packages=["//bundles:infratools"],
+            allowed_device_types=["QEMU"],
+            test_pool="fuchsia.tests",
+        )
+        props.update(kwargs)
+        return api.properties(**props)
+
     def test(name, zbi_test, status, output):
         device_types = zbi_test.get("device_types", ["QEMU"])
 
@@ -527,20 +552,13 @@ def GenTests(api):
             git_repo="https://fuchsia.googlesource.com/fuchsia"
         )
 
-        test += api.properties(
-            manifest="manifest",
-            remote="https://fuchsia.googlesource.com/fuchsia",
-            target_cpu=zbi_test["cpu"],
-            variants=["clang"],
-            allowed_device_types=device_types,
-            test_pool="fuchsia.tests",
-        )
+        test += properties(target=zbi_test["cpu"], allowed_device_types=device_types)
 
         test += api.step_data(
             "build.read zbi test manifest", api.json.output([zbi_test])
         )
 
-        def get_task_data(task_name, device_type, task_id, output):
+        def get_task_data(task_name, task_id, output):
             if zbi_test["success_string"] not in output:
                 return api.swarming_retry.failed_task(
                     task_name, task_id=task_id, output=output
@@ -559,7 +577,7 @@ def GenTests(api):
                 name=task_name, task_id=task_id, iteration=0
             )
             task_data.append(
-                get_task_data(task_name, device, task_id=task_id, output=output[0])
+                get_task_data(task_name, task_id=task_id, output=output[0])
             )
             if failed_first_attempt:
                 task_id += 1
@@ -567,7 +585,7 @@ def GenTests(api):
                     name=task_name, task_id=task_id, iteration=1
                 )
                 task_retry_data.append(
-                    get_task_data(task_name, device, task_id=task_id, output=output[1])
+                    get_task_data(task_name, task_id=task_id, output=output[1])
                 )
             task_id += 1
 
@@ -615,14 +633,7 @@ def GenTests(api):
 
     yield (
         api.status_check.test("affected_tests_no_work", "success")
-        + api.properties(
-            manifest="manifest",
-            remote="https://fuchsia.googlesource.com/fuchsia",
-            target_cpu="x64",
-            variants=["clang"],
-            allowed_device_types=["QEMU"],
-            test_pool="fuchsia.tests",
-        )
+        + properties()
         + api.buildbucket.try_build()
         + api.step_data(
             "build.check should build.zircon",
@@ -634,13 +645,6 @@ def GenTests(api):
 
     yield (
         api.status_check.test("should_build_false", "success")
-        + api.properties(
-            manifest="manifest",
-            remote="https://fuchsia.googlesource.com/fuchsia",
-            target_cpu="x64",
-            variants=["clang"],
-            allowed_device_types=["QEMU"],
-            test_pool="fuchsia.tests",
-        )
+        + properties()
         + api.buildbucket.try_build()
     )
