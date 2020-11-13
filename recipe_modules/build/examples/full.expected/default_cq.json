@@ -2357,8 +2357,7 @@
       "gen",
       "[START_DIR]/another/out",
       "--check=system",
-      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  if (!defined(zircon_extra_args)) { zircon_extra_args = { } } build_info_board=\"x64\" build_info_product=\"core\" goma_dir=\"[START_DIR]/prebuilt/third_party/goma/linux-x64\" is_debug=true target_cpu=\"x64\" use_goma=true zircon_tracelog=\"[START_DIR]/another/out/zircon_gn_trace.json\"",
-      "--tracelog=[START_DIR]/another/out/gn_trace.json",
+      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  if (!defined(zircon_extra_args)) { zircon_extra_args = { } } build_info_board=\"x64\" build_info_product=\"core\" goma_dir=\"[START_DIR]/prebuilt/third_party/goma/linux-x64\" is_debug=true target_cpu=\"x64\" use_goma=true",
       "--export-compile-commands",
       "--ide=json",
       "--fail-on-unused-args"
@@ -4417,7 +4416,7 @@
   },
   {
     "cmd": [],
-    "name": "upload tracing data"
+    "name": "upload build results"
   },
   {
     "cmd": [
@@ -4428,7 +4427,7 @@
       "[CLEANUP]/gn_trace.html",
       "[START_DIR]/out/not-default/gn_trace.json"
     ],
-    "name": "upload tracing data.gn trace2html",
+    "name": "upload build results.gn trace2html",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -4442,7 +4441,7 @@
       "[CLEANUP]/zircon_gn_trace.html",
       "[START_DIR]/out/not-default/zircon_gn_trace.json"
     ],
-    "name": "upload tracing data.gn trace2html (2)",
+    "name": "upload build results.gn trace2html (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -4460,7 +4459,7 @@
       "-trace-json",
       "[CLEANUP]/ninja_trace.json"
     ],
-    "name": "upload tracing data.ninja tracing",
+    "name": "upload build results.ninja tracing",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -4474,7 +4473,7 @@
       "[CLEANUP]/ninja_trace.html",
       "[CLEANUP]/ninja_trace.json"
     ],
-    "name": "upload tracing data.ninja trace2html",
+    "name": "upload build results.ninja trace2html",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -4492,7 +4491,7 @@
       "-trace-json",
       "[CLEANUP]/zircon_ninja_trace.json"
     ],
-    "name": "upload tracing data.ninja tracing (2)",
+    "name": "upload build results.ninja tracing (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -4506,7 +4505,7 @@
       "[CLEANUP]/zircon_ninja_trace.html",
       "[CLEANUP]/zircon_ninja_trace.json"
     ],
-    "name": "upload tracing data.ninja trace2html (2)",
+    "name": "upload build results.ninja trace2html (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -4523,13 +4522,13 @@
       "cp",
       "-n",
       "[CLEANUP]/gn_trace.html",
-      "gs://artifact_gcs_bucket/builds/namespace/gn_trace.html"
+      "gs://fuchsia-build/builds/8945511751514863184/gn_trace.html"
     ],
     "infra_step": true,
-    "name": "upload tracing data.upload gn_trace.html to artifact_gcs_bucket",
+    "name": "upload build results.upload gn_trace.html to fuchsia-build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@gn_trace.html@https://storage.cloud.google.com/artifact_gcs_bucket/builds/namespace/gn_trace.html@@@"
+      "@@@STEP_LINK@gn_trace.html@https://storage.cloud.google.com/fuchsia-build/builds/8945511751514863184/gn_trace.html@@@"
     ]
   },
   {
@@ -4544,13 +4543,13 @@
       "cp",
       "-n",
       "[CLEANUP]/zircon_gn_trace.html",
-      "gs://artifact_gcs_bucket/builds/namespace/zircon_gn_trace.html"
+      "gs://fuchsia-build/builds/8945511751514863184/zircon_gn_trace.html"
     ],
     "infra_step": true,
-    "name": "upload tracing data.upload zircon_gn_trace.html to artifact_gcs_bucket",
+    "name": "upload build results.upload zircon_gn_trace.html to fuchsia-build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@zircon_gn_trace.html@https://storage.cloud.google.com/artifact_gcs_bucket/builds/namespace/zircon_gn_trace.html@@@"
+      "@@@STEP_LINK@zircon_gn_trace.html@https://storage.cloud.google.com/fuchsia-build/builds/8945511751514863184/zircon_gn_trace.html@@@"
     ]
   },
   {
@@ -4565,13 +4564,13 @@
       "cp",
       "-n",
       "[CLEANUP]/ninja_trace.html",
-      "gs://artifact_gcs_bucket/builds/namespace/ninja_trace.html"
+      "gs://fuchsia-build/builds/8945511751514863184/ninja_trace.html"
     ],
     "infra_step": true,
-    "name": "upload tracing data.upload ninja_trace.html to artifact_gcs_bucket",
+    "name": "upload build results.upload ninja_trace.html to fuchsia-build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@ninja_trace.html@https://storage.cloud.google.com/artifact_gcs_bucket/builds/namespace/ninja_trace.html@@@"
+      "@@@STEP_LINK@ninja_trace.html@https://storage.cloud.google.com/fuchsia-build/builds/8945511751514863184/ninja_trace.html@@@"
     ]
   },
   {
@@ -4586,18 +4585,14 @@
       "cp",
       "-n",
       "[CLEANUP]/zircon_ninja_trace.html",
-      "gs://artifact_gcs_bucket/builds/namespace/zircon_ninja_trace.html"
+      "gs://fuchsia-build/builds/8945511751514863184/zircon_ninja_trace.html"
     ],
     "infra_step": true,
-    "name": "upload tracing data.upload zircon_ninja_trace.html to artifact_gcs_bucket",
+    "name": "upload build results.upload zircon_ninja_trace.html to fuchsia-build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@zircon_ninja_trace.html@https://storage.cloud.google.com/artifact_gcs_bucket/builds/namespace/zircon_ninja_trace.html@@@"
+      "@@@STEP_LINK@zircon_ninja_trace.html@https://storage.cloud.google.com/fuchsia-build/builds/8945511751514863184/zircon_ninja_trace.html@@@"
     ]
-  },
-  {
-    "cmd": [],
-    "name": "upload build results"
   },
   {
     "cmd": [
