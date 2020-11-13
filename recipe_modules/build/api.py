@@ -26,7 +26,7 @@ from PB.go.fuchsia.dev.fuchsia.tools.integration.cmd.fint.proto import (
     context as context_pb2,
 )
 
-from RECIPE_MODULES.fuchsia.utils import cached_property
+from RECIPE_MODULES.fuchsia.utils import cached_property, memoize
 
 # Host architecture -> number of bits -> host platform name.
 # Add to this dictionary as we support building on more devices.
@@ -740,11 +740,51 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             pave=pave,
             skip_if_unaffected=build_spec.skip_if_unaffected,
             test_durations_file=test_durations_file,
-            static_spec_path=checkout.root_dir.join(build_spec.static_spec_path),
+            static_spec_path=build_spec.static_spec_path,
             fint_set=build_spec.fint_set,
             fint_build=build_spec.fint_build,
             size_checker_ignore_per_component_budget=build_spec.size_checker_ignore_per_component_budget,
         )
+
+    @memoize
+    def _context_spec(self, checkout, fuchsia_build_dir, sdk_id):
+        """Assembles a fint Context spec.
+
+        Returns the Path to a temporary textproto file containing the spec.
+        """
+        context_spec = context_pb2.Context(
+            checkout_dir=str(checkout.root_dir),
+            build_dir=str(fuchsia_build_dir),
+            sdk_id=sdk_id or "",
+            changed_files=[
+                context_pb2.Context.ChangedFile(
+                    path=self.m.path.relpath(path, checkout.root_dir)
+                )
+                for path in checkout.changed_files(self.m.buildbucket.build.input) or []
+            ],
+            cache_dir=str(self.m.path["cache"]),
+            release_version=checkout.release_version,
+            clang_toolchain_dir=str(self._clang_toolchain_dir),
+            gcc_toolchain_dir=str(self._gcc_toolchain_dir),
+            rust_toolchain_dir=str(self._rust_toolchain_dir),
+        )
+        path = self.m.path.mkdtemp().join("context.textproto")
+        self.m.file.write_text(
+            "write context spec",
+            path,
+            self.m.proto.encode(context_spec, codec="TEXTPB"),
+        )
+        return path
+
+    @memoize
+    def _fint_path(self, checkout):
+        """Builds and returns the path to a fint executable."""
+        # TODO(olivernewman): Rebuild fint if the checkout hash changes (e.g.
+        # for perfcompare).
+        fint_path = self.m.path.mkdtemp("fint").join("fint")
+        bootstrap_path = checkout.root_dir.join("tools", "integration", "bootstrap.sh")
+        self.m.step("bootstrap fint", [bootstrap_path, "-o", fint_path])
+        return fint_path
 
     def with_options(self, *args, **kwargs):
         with self.m.step.nest("build"):
@@ -814,9 +854,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             gerrit change doesn't affect the build graph.
           test_durations_file (str): Path in the checkout containing historical
             test duration data for the current build config.
-          static_spec_path (Path): The absolute path to a platform spec
-            textproto to pass to fint. Required if `fint_set` or `fint_build`
-            is set.
+          static_spec_path (str): The path, relative to the checkout root, of
+            a platform spec textproto to pass to fint. Required if `fint_set`
+            or `fint_build` is set.
           fint_set (bool): Whether to use fint for running `gn gen` rather
             than invoking GN directly.
           fint_build (bool): Whether to use fint for running ninja rather
@@ -842,37 +882,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         # want to prevent the build from relying on those directory names.
         fuchsia_build_dir = checkout.root_dir.join("out", "not-default")
 
-        fint_path = None
-        context_spec_path = None
-        if fint_set:
-            fint_path = self.m.path.mkdtemp("fint").join("fint")
-            bootstrap_path = checkout.root_dir.join(
-                "tools", "integration", "bootstrap.sh"
-            )
-            self.m.step("bootstrap fint", [bootstrap_path, "-o", fint_path])
-            context_spec = context_pb2.Context(
-                checkout_dir=str(checkout.root_dir),
-                build_dir=str(fuchsia_build_dir),
-                sdk_id=sdk_id,
-                changed_files=[
-                    context_pb2.Context.ChangedFile(
-                        path=self.m.path.relpath(path, checkout.root_dir)
-                    )
-                    for path in checkout.changed_files(bb_input) or []
-                ],
-                cache_dir=str(self.m.path["cache"]),
-                release_version=checkout.release_version,
-                clang_toolchain_dir=str(self._clang_toolchain_dir),
-                gcc_toolchain_dir=str(self._gcc_toolchain_dir),
-                rust_toolchain_dir=str(self._rust_toolchain_dir),
-            )
-            context_spec_path = self.m.path.mkdtemp().join("context.textproto")
-            self.m.file.write_text(
-                "write context spec",
-                context_spec_path,
-                self.m.proto.encode(context_spec, codec="TEXTPB"),
-            )
-
         gn_results = self.gen(
             checkout=checkout,
             fuchsia_build_dir=fuchsia_build_dir,
@@ -889,9 +898,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             record_tracelogs=collect_build_metrics,
             sdk_id=sdk_id,
             test_durations_file=test_durations_file,
-            fint_path=fint_path if fint_set else None,
-            static_spec_path=static_spec_path,
-            context_spec_path=context_spec_path,
+            static_spec_path=static_spec_path if fint_set else None,
         )
 
         if (
@@ -1082,9 +1089,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         checkout,
         fuchsia_build_dir,
         export_compdb=False,
-        fint_path=None,
         static_spec_path=None,
-        context_spec_path=None,
+        sdk_id=None,
         **kwargs
     ):
         """Sets up and calls `gn gen`.
@@ -1093,12 +1099,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           checkout (CheckoutApi.CheckoutResults): The checkout results.
           fuchsia_build_dir (Path): The output directory for the fuchsia build.
           export_compdb (bool): Whether to generate a compilation database.
-          fint_path (Path): Path to a fint executable. If set, use fint for
-            running `gn gen` rather than invoking GN directly.
-          static_spec_path (Path): The absolute path to a Static spec
-            textproto to pass to fint.
-          context_spec_path (Path): The absolute path to a Context spec
-            textproto to pass to fint.
+          static_spec_path (str): The path to a Static spec
+            textproto to pass to fint, relative to the checkout directory.
+          sdk_id (str): The current SDK ID
           **kwargs (dict): Passed to _gn_gen_args() if using `gn gen`
             *directly.
 
@@ -1115,16 +1118,16 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         )
 
         with self.m.macos_sdk(), self.m.context(cwd=checkout.root_dir):
-            if fint_path:
+            if static_spec_path:
                 self.m.step(
                     "fint set",
                     [
-                        fint_path,
+                        self._fint_path(checkout),
                         "set",
                         "-static",
-                        static_spec_path,
+                        checkout.root_dir.join(static_spec_path),
                         "-context",
-                        context_spec_path,
+                        self._context_spec(checkout, fuchsia_build_dir, sdk_id),
                     ],
                 )
             else:
@@ -1134,6 +1137,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                         checkout=checkout,
                         fuchsia_build_dir=fuchsia_build_dir,
                         export_compdb=export_compdb,
+                        sdk_id=sdk_id,
                         **kwargs
                     )
                 )
