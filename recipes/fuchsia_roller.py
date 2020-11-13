@@ -15,7 +15,6 @@ ROLL_TYPES = ["import", "project"]
 
 DEPS = [
     "fuchsia/auto_roller",
-    "fuchsia/buildbucket_util",
     "fuchsia/gerrit",
     "fuchsia/git",
     "fuchsia/gitiles",

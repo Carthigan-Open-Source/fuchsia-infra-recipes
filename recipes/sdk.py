@@ -77,7 +77,6 @@ DEPS = [
     "fuchsia/display_util",
     "fuchsia/fxt",
     "fuchsia/git",
-    "fuchsia/gitiles",
     "fuchsia/gsutil",
     "fuchsia/jiri",
     "fuchsia/macos_sdk",

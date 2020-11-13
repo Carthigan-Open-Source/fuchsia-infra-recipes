@@ -23,7 +23,6 @@ DEPS = [
     "fuchsia/fuchsia",
     "fuchsia/gerrit",
     "fuchsia/git",
-    "fuchsia/gitiles",
     "fuchsia/jiri",
     "fuchsia/recipe_testing",
     "fuchsia/spec",

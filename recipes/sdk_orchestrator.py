@@ -37,7 +37,6 @@ DEPS = [
     "fuchsia/build_input_resolver",
     "fuchsia/buildbucket_util",
     "fuchsia/display_util",
-    "fuchsia/git",
     "recipe_engine/buildbucket",
     "recipe_engine/properties",
     "recipe_engine/swarming",

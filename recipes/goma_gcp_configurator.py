@@ -12,7 +12,6 @@ DEPS = [
     "fuchsia/git",
     "fuchsia/kubectl",
     "fuchsia/yaml",
-    "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/json",

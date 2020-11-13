@@ -13,7 +13,6 @@ import re
 
 DEPS = [
     "fuchsia/git",
-    "fuchsia/gitiles",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
     "fuchsia/toolchain",

@@ -13,9 +13,9 @@ from recipe_engine.recipe_api import Property
 DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/buildbucket_util",
+    "fuchsia/gerrit",
     "fuchsia/git",
     "fuchsia/gitiles",
-    "fuchsia/gerrit",
     "fuchsia/jiri",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
