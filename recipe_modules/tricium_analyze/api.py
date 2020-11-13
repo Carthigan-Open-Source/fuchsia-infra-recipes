@@ -9,7 +9,7 @@ from recipe_engine import recipe_api
 import collections
 import re
 
-from RECIPE_MODULES.fuchsia.utils import cached_property
+from RECIPE_MODULES.fuchsia.utils import cached_property, memoize
 
 Range = collections.namedtuple("Range", "start end")
 
@@ -569,7 +569,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             all_warnings[warning["DiagnosticName"]].append(warning)
         return all_warnings
 
-    def _get_line_from_offset(self, f, offset):
+    def _get_line_from_offset(self, path, offset):
         """Get the file line and char number from a file offset.
 
         Clang-Tidy emits warnings that mark the location of the error by the char
@@ -577,16 +577,10 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         and char position.
 
         Args:
-          filename (str): Path to file.
-          offset (int): Offset to convert.
+            path (str): Path to file.
+            offset (int): Offset to convert.
         """
-        file_data = self.m.file.read_text(
-            "read %s" % f,
-            f,
-            test_data="""test
-d
-newlineoutput""",
-        )
+        file_data = self._read_file(path)
         line = 1
         char = 0
         for i, c in enumerate(file_data):
@@ -598,6 +592,16 @@ newlineoutput""",
             if i + 1 == offset:
                 return line, char
         return 0, 0
+
+    @memoize  # Only read a file once even if it has multiple analysis errors.
+    def _read_file(self, path):
+        return self.m.file.read_text(
+            "read %s" % path,
+            path,
+            test_data="""test
+d
+newlineoutput""",
+        )
 
     def _get_ranges_from_diff(self, diff, include_before=False, include_after=False):
         """Compute sequence of ranges of changed lines from diff.

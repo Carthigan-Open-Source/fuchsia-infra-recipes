@@ -93,7 +93,15 @@ index e684c1e..a76a10e 100644
                     "FilePath": "../../path/to/file.cpp",
                 },
                 "DiagnosticName": "fuchsia-default",
-            }
+            },
+            {
+                "DiagnosticMessage": {
+                    "FileOffset": 16,
+                    "Message": "error",
+                    "FilePath": "../../path/to/file.cpp",
+                },
+                "DiagnosticName": "fuchsia-default",
+            },
         ]
     }
 
