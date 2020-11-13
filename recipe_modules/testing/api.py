@@ -339,10 +339,11 @@ class Task(swarming_retry_api.TriggeredTask):
             self._is_multiplied = True
         else:
             self._is_multiplied = False
-        # Test shards with the 'affected:' prefix run affected tests.
-        # If one of these tasks fail, we should abort early without waiting for
-        # the rest of the tasks to finish.
-        self.abort_early_if_failed = self.name.startswith("affected:")
+        # Abort on test failures that are likely due to the change being tested
+        # to decrease true rejection time.
+        self.abort_early_if_failed = (
+            self.name.startswith("affected:") or self._is_multiplied
+        )
 
     def launch(self, priority_boost_amount):
         """Launches a swarming task attempt.
