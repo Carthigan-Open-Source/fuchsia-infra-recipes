@@ -57,12 +57,8 @@ class _CheckoutResults(object):
         with self._api.context(cwd=self._root_dir):
             source_manifest = self._api.jiri.source_manifest()
         with self._api.step.nest("upload source manifest"):
-            local_manifest_path = self._api.path.mkstemp()
-            self._api.file.write_json(
-                "source_manifest", local_manifest_path, source_manifest
-            )
             self._api.upload.file_to_gcs(
-                source=local_manifest_path,
+                source=self._api.json.input(source_manifest),
                 bucket=gcs_bucket,
                 subpath="source_manifest.json",
                 namespace=namespace,

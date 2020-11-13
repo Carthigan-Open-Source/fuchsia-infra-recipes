@@ -642,7 +642,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CLEANUP]/tmp_tmp_1",
+      "[CLEANUP]/debug_symbols_tmp_1",
       "-ensure-file",
       "@Subdir pkgX/debug/${platform}\npkgX/debug/${platform} version:2\n@Subdir pkgY/debug\npkgY/debug version:2",
       "-max-threads",
@@ -681,7 +681,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "glob",
-      "[CLEANUP]/tmp_tmp_1",
+      "[CLEANUP]/debug_symbols_tmp_1",
       "**/*.tar.bz2"
     ],
     "cwd": "[START_DIR]/integration",
@@ -689,7 +689,7 @@
     "name": "preroll fetch and upload debug symbols.find debug symbol archives",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@glob@[CLEANUP]/tmp_tmp_1/[CLEANUP]/tmp_tmp_1/foo/symbols.tar.bz2@@@",
+      "@@@STEP_LOG_LINE@glob@[CLEANUP]/debug_symbols_tmp_1/[CLEANUP]/debug_symbols_tmp_1/foo/symbols.tar.bz2@@@",
       "@@@STEP_LOG_END@glob@@@"
     ]
   },
@@ -699,12 +699,12 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::archive]/resources/extract.py",
       "--json-input",
-      "{\"archive_file\": \"[CLEANUP]/tmp_tmp_1/[CLEANUP]/tmp_tmp_1/foo/symbols.tar.bz2\", \"include_files\": [], \"output\": \"[CLEANUP]/tmp_tmp_2/out\", \"safe_mode\": true}",
+      "{\"archive_file\": \"[CLEANUP]/debug_symbols_tmp_1/[CLEANUP]/debug_symbols_tmp_1/foo/symbols.tar.bz2\", \"include_files\": [], \"output\": \"[CLEANUP]/extract_tmp_1/out\", \"safe_mode\": true}",
       "--json-output",
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/integration",
-    "name": "preroll fetch and upload debug symbols.extract [CLEANUP]/tmp_tmp_1/[CLEANUP]/tmp_tmp_1/foo/symbols.tar.bz2",
+    "name": "preroll fetch and upload debug symbols.extract [CLEANUP]/debug_symbols_tmp_1/[CLEANUP]/debug_symbols_tmp_1/foo/symbols.tar.bz2",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@<br/>extracted 1337 files - 50159.75 MB@@@",
@@ -787,9 +787,9 @@
       "upload",
       "-bucket",
       "foo-bucket",
-      "[CLEANUP]/tmp_tmp_1/pkgX/debug/${platform}",
-      "[CLEANUP]/tmp_tmp_1/pkgY/debug",
-      "[CLEANUP]/tmp_tmp_2/out"
+      "[CLEANUP]/debug_symbols_tmp_1/pkgX/debug/${platform}",
+      "[CLEANUP]/debug_symbols_tmp_1/pkgY/debug",
+      "[CLEANUP]/extract_tmp_1/out"
     ],
     "cwd": "[START_DIR]/integration",
     "name": "preroll fetch and upload debug symbols.upload debug symbols.foo-bucket",
@@ -803,9 +803,9 @@
       "upload",
       "-bucket",
       "bar-bucket",
-      "[CLEANUP]/tmp_tmp_1/pkgX/debug/${platform}",
-      "[CLEANUP]/tmp_tmp_1/pkgY/debug",
-      "[CLEANUP]/tmp_tmp_2/out"
+      "[CLEANUP]/debug_symbols_tmp_1/pkgX/debug/${platform}",
+      "[CLEANUP]/debug_symbols_tmp_1/pkgY/debug",
+      "[CLEANUP]/extract_tmp_1/out"
     ],
     "cwd": "[START_DIR]/integration",
     "name": "preroll fetch and upload debug symbols.upload debug symbols.bar-bucket",
@@ -1046,9 +1046,9 @@
       "upload",
       "-bucket",
       "baz-bucket",
-      "[CLEANUP]/tmp_tmp_1/pkgX/debug/${platform}",
-      "[CLEANUP]/tmp_tmp_1/pkgY/debug",
-      "[CLEANUP]/tmp_tmp_2/out"
+      "[CLEANUP]/debug_symbols_tmp_1/pkgX/debug/${platform}",
+      "[CLEANUP]/debug_symbols_tmp_1/pkgY/debug",
+      "[CLEANUP]/extract_tmp_1/out"
     ],
     "cwd": "[START_DIR]/integration",
     "name": "postroll upload debug symbols.baz-bucket",

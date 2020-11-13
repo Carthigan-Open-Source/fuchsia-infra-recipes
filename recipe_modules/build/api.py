@@ -218,7 +218,7 @@ class _FuchsiaBuildResults(object):
     def calculate_affected_tests(self, bb_input):
         """Returns (path of affected tests, whether all testing can be skipped)."""
         no_work = False
-        affected_tests_file = self._api.path.mkstemp()
+        affected_tests_file = self._api.path.mkstemp("affected_tests")
         with self._api.step.nest("affected tests") as presentation:
             changed_files = self.checkout.changed_files(bb_input)
             # In CI runs we won't have changed files to analyze and this is expected.
@@ -230,8 +230,8 @@ class _FuchsiaBuildResults(object):
             if bb_input.gerrit_changes[0].project == "integration":
                 return affected_tests_file, no_work
 
-            ninja_dry_run_file = self._api.path.mkstemp()
-            no_work_status_file = self._api.path.mkstemp()
+            ninja_dry_run_file = self._api.path.mkstemp("ninja_out")
+            no_work_status_file = self._api.path.mkstemp("no_work_status")
             result = self._api.python(
                 "find affected tests",
                 self._api.build.resource("affected_tests.py"),
@@ -768,7 +768,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             gcc_toolchain_dir=str(self._gcc_toolchain_dir),
             rust_toolchain_dir=str(self._rust_toolchain_dir),
         )
-        path = self.m.path.mkdtemp().join("context.textproto")
+        path = self.m.path.mkdtemp("context").join("context.textproto")
         self.m.file.write_text(
             "write context spec",
             path,

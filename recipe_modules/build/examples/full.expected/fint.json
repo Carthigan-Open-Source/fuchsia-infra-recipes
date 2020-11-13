@@ -60,7 +60,7 @@
       "/path/to/tmp/json",
       "copy",
       "checkout_dir: \"[START_DIR]\"\nbuild_dir: \"[START_DIR]/out/not-default\"\nsdk_id: \"sdk-id\"\ncache_dir: \"[CACHE]\"\nrelease_version: \"0.19700101.0.77\"\nrust_toolchain_dir: \"[CLEANUP]/rust_tmp_1\"\n",
-      "[CLEANUP]/tmp_tmp_1/context.textproto"
+      "[CLEANUP]/context_tmp_1/context.textproto"
     ],
     "infra_step": true,
     "name": "build.write context spec",
@@ -82,7 +82,7 @@
       "-static",
       "[START_DIR]/infra/specs/static-spec.textproto",
       "-context",
-      "[CLEANUP]/tmp_tmp_1/context.textproto"
+      "[CLEANUP]/context_tmp_1/context.textproto"
     ],
     "name": "build.fint set",
     "~followup_annotations": [

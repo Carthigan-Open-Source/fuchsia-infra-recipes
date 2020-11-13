@@ -2392,9 +2392,9 @@
       "--fuchsia-out-dir",
       "[START_DIR]/out/not-default",
       "--ninja-out",
-      "[CLEANUP]/tmp_tmp_2",
+      "[CLEANUP]/ninja_out_tmp_1",
       "--no-work-status",
-      "[CLEANUP]/tmp_tmp_3"
+      "[CLEANUP]/no_work_status_tmp_1"
     ],
     "name": "affected tests.find affected tests",
     "~followup_annotations": [
@@ -2409,14 +2409,14 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/tmp_tmp_2",
+      "[CLEANUP]/ninja_out_tmp_1",
       "/path/to/tmp/"
     ],
     "infra_step": true,
     "name": "affected tests.read ninja dry run output",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_END@tmp_tmp_2@@@"
+      "@@@STEP_LOG_END@ninja_out_tmp_1@@@"
     ]
   },
   {
@@ -2424,7 +2424,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[CLEANUP]/tmp_tmp_3",
+      "[CLEANUP]/no_work_status_tmp_1",
       "/path/to/tmp/json"
     ],
     "name": "affected tests.read no work status",

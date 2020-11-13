@@ -42,7 +42,7 @@ def RunSteps(api, script, upload_to_cipd):
             # e.g. "/path/to/foo.yaml\n/path/to/bar.yaml" relative to the
             # working dir i.e. the checkout dir.
             assert bb_input.gitiles_commit.project, "we should only be uploading in CI"
-            cipd_yaml_manifest = api.path.mkstemp()
+            cipd_yaml_manifest = api.path.mkstemp("cipd_manifest")
             script_cmd += ["--cipd-yaml-manifest", cipd_yaml_manifest]
 
         api.step("run %s" % script, script_cmd)

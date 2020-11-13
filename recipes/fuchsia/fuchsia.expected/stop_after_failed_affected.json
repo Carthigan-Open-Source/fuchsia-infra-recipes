@@ -1085,14 +1085,14 @@
       "/path/to/tmp/json",
       "copy",
       "{\"output\": \"hello world!\", \"outputs\": [\"out/path/to/output/file\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"exit_code\": 1, \"name\": \"affected:Shard1\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"COMPLETED\", \"task_id\": \"500\"}}",
-      "[CLEANUP]/tmp_tmp_1"
+      "[CLEANUP]/500_tmp_1"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.affected:Shard1.write swarming summary JSON",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@tmp_tmp_1@{\"output\": \"hello world!\", \"outputs\": [\"out/path/to/output/file\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"exit_code\": 1, \"name\": \"affected:Shard1\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"COMPLETED\", \"task_id\": \"500\"}}@@@",
-      "@@@STEP_LOG_END@tmp_tmp_1@@@"
+      "@@@STEP_LOG_LINE@500_tmp_1@{\"output\": \"hello world!\", \"outputs\": [\"out/path/to/output/file\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"exit_code\": 1, \"name\": \"affected:Shard1\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"COMPLETED\", \"task_id\": \"500\"}}@@@",
+      "@@@STEP_LOG_END@500_tmp_1@@@"
     ]
   },
   {
@@ -1126,7 +1126,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/500_tmp_1/test_results"
+      "[CLEANUP]/500_tmp_2/test_results"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.affected:Shard1.create test results dir",
@@ -1138,13 +1138,13 @@
     "cmd": [
       "[CLEANUP]/test-orchestration-inputs_tmp_1/tefmocheck",
       "-swarming-summary-json",
-      "[CLEANUP]/tmp_tmp_1",
+      "[CLEANUP]/500_tmp_1",
       "-swarming-host",
       "example.swarmingserver.appspot.com",
       "-swarming-output",
       "[CLEANUP]/swarming_tmp_1/500/infra_and_test_std_and_klog.txt",
       "-outputs-dir",
-      "[CLEANUP]/500_tmp_1/test_results"
+      "[CLEANUP]/500_tmp_2/test_results"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.affected:Shard1.tefmocheck",
@@ -1375,14 +1375,14 @@
       "/path/to/tmp/json",
       "copy",
       "{\"output\": \"hello world!\", \"outputs\": [\"out/path/to/output/file\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"exit_code\": 0, \"name\": \"affected:Shard1\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"COMPLETED\", \"task_id\": \"501\"}}",
-      "[CLEANUP]/tmp_tmp_2"
+      "[CLEANUP]/501_tmp_1"
     ],
     "infra_step": true,
     "name": "launch/collect.1.process results.affected:Shard1.write swarming summary JSON",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@tmp_tmp_2@{\"output\": \"hello world!\", \"outputs\": [\"out/path/to/output/file\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"exit_code\": 0, \"name\": \"affected:Shard1\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"COMPLETED\", \"task_id\": \"501\"}}@@@",
-      "@@@STEP_LOG_END@tmp_tmp_2@@@"
+      "@@@STEP_LOG_LINE@501_tmp_1@{\"output\": \"hello world!\", \"outputs\": [\"out/path/to/output/file\"], \"results\": {\"bot_id\": \"vm-123\", \"duration\": 62.35, \"exit_code\": 0, \"name\": \"affected:Shard1\", \"outputs_ref\": {\"isolated\": \"abc123\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"state\": \"COMPLETED\", \"task_id\": \"501\"}}@@@",
+      "@@@STEP_LOG_END@501_tmp_1@@@"
     ]
   },
   {
@@ -1415,7 +1415,7 @@
       "/path/to/tmp/json",
       "move",
       "[CLEANUP]/swarming_tmp_1/501/out",
-      "[CLEANUP]/501_tmp_1/test_results"
+      "[CLEANUP]/501_tmp_2/test_results"
     ],
     "infra_step": true,
     "name": "launch/collect.1.process results.affected:Shard1.extract results",
@@ -1431,17 +1431,17 @@
       "--json-output",
       "/path/to/tmp/json",
       "listdir",
-      "[CLEANUP]/501_tmp_1/test_results"
+      "[CLEANUP]/501_tmp_2/test_results"
     ],
     "infra_step": true,
     "name": "launch/collect.1.process results.affected:Shard1.get extracted files",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/501_tmp_1/test_results/benchmark.catapult_json@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/501_tmp_1/test_results/goodbye.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/501_tmp_1/test_results/goodbye.txt@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/501_tmp_1/test_results/hello.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/501_tmp_1/test_results/summary.json@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/501_tmp_2/test_results/benchmark.catapult_json@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/501_tmp_2/test_results/goodbye.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/501_tmp_2/test_results/goodbye.txt@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/501_tmp_2/test_results/hello.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/501_tmp_2/test_results/summary.json@@@",
       "@@@STEP_LOG_END@listdir@@@"
     ]
   },
@@ -1449,15 +1449,15 @@
     "cmd": [
       "[CLEANUP]/test-orchestration-inputs_tmp_1/tefmocheck",
       "-swarming-summary-json",
-      "[CLEANUP]/tmp_tmp_2",
+      "[CLEANUP]/501_tmp_1",
       "-swarming-host",
       "example.swarmingserver.appspot.com",
       "-swarming-output",
       "[CLEANUP]/swarming_tmp_1/501/infra_and_test_std_and_klog.txt",
       "-outputs-dir",
-      "[CLEANUP]/501_tmp_1/test_results",
+      "[CLEANUP]/501_tmp_2/test_results",
       "-test-summary-json",
-      "[CLEANUP]/501_tmp_1/test_results/summary.json"
+      "[CLEANUP]/501_tmp_2/test_results/summary.json"
     ],
     "infra_step": true,
     "name": "launch/collect.1.process results.affected:Shard1.tefmocheck",
@@ -1473,7 +1473,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/501_tmp_1/test_results/goodbye.txt",
+      "[CLEANUP]/501_tmp_2/test_results/goodbye.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -1516,7 +1516,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/501_tmp_1/test_results/hello.out",
+      "[CLEANUP]/501_tmp_2/test_results/hello.out",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -1535,7 +1535,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/501_tmp_1/test_results/goodbye.out",
+      "[CLEANUP]/501_tmp_2/test_results/goodbye.out",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -1757,7 +1757,7 @@
       "--extract",
       "--verbose",
       "-f",
-      "[CLEANUP]/500_tmp_1/test_results/snapshot.zip",
+      "[CLEANUP]/500_tmp_2/test_results/snapshot.zip",
       "-C",
       "[CLEANUP]/snapshot_tmp_1"
     ],
@@ -1787,7 +1787,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/tmp_tmp_3",
+      "[CLEANUP]/affected:Shard1_triage_tmp_1",
       "[CLEANUP]/swarming_tmp_1/500/triage_output"
     ],
     "infra_step": true,
@@ -1810,7 +1810,7 @@
       "--extract",
       "--verbose",
       "-f",
-      "[CLEANUP]/501_tmp_1/test_results/snapshot.zip",
+      "[CLEANUP]/501_tmp_2/test_results/snapshot.zip",
       "-C",
       "[CLEANUP]/snapshot_tmp_2"
     ],
@@ -1840,7 +1840,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/tmp_tmp_4",
+      "[CLEANUP]/affected:Shard1_triage_tmp_2",
       "[CLEANUP]/swarming_tmp_1/501/triage_output"
     ],
     "infra_step": true,
@@ -1872,7 +1872,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/500_tmp_1/test_results/snapshot.zip",
+      "[CLEANUP]/500_tmp_2/test_results/snapshot.zip",
       "[CLEANUP]/swarming_tmp_1/500/snapshot.zip"
     ],
     "infra_step": true,
@@ -2010,7 +2010,7 @@
       "test_environment:env-name",
       "--",
       "[CLEANUP]/test-orchestration-inputs_tmp_1/resultdb",
-      "--output=[CLEANUP]/501_tmp_1/test_results",
+      "--output=[CLEANUP]/501_tmp_2/test_results",
       "--summary=[CLEANUP]/swarming_tmp_1/501/summary.json"
     ],
     "name": "upload test results.upload affected:Shard1 test results (2).resultdb",
@@ -2026,7 +2026,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/501_tmp_1/test_results/snapshot.zip",
+      "[CLEANUP]/501_tmp_2/test_results/snapshot.zip",
       "[CLEANUP]/swarming_tmp_1/501/snapshot.zip"
     ],
     "infra_step": true,
@@ -2068,7 +2068,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/501_tmp_1/test_results/goodbye.out",
+      "[CLEANUP]/501_tmp_2/test_results/goodbye.out",
       "[CLEANUP]/swarming_tmp_1/501/goodbye.out"
     ],
     "infra_step": true,
@@ -2103,7 +2103,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/501_tmp_1/test_results/hello.out",
+      "[CLEANUP]/501_tmp_2/test_results/hello.out",
       "[CLEANUP]/swarming_tmp_1/501/hello.out"
     ],
     "infra_step": true,
@@ -2138,7 +2138,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/501_tmp_1/test_results/goodbye.txt",
+      "[CLEANUP]/501_tmp_2/test_results/goodbye.txt",
       "[CLEANUP]/swarming_tmp_1/501/goodbye.txt"
     ],
     "infra_step": true,

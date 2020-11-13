@@ -285,7 +285,7 @@ class FuchsiaTestResults(object):
                 + ["--config=%s" % f for f in triage_sources]
                 + ["--data", snapshot_dir]
             )
-            triage_output = self._api.path.mkstemp()
+            triage_output = self._api.path.mkstemp(self._shard_name + "_triage")
             triage_step = self._api.step(
                 "triage",
                 cmd,
@@ -369,7 +369,7 @@ class Task(swarming_retry_api.TriggeredTask):
             data = attr.ib(type=str)
             path = attr.ib(type=Path)
 
-        swarming_summary_path = self._api.path.mkstemp()
+        swarming_summary_path = self._api.path.mkstemp(result.id)
         self._api.file.write_raw(
             "write swarming summary JSON",
             swarming_summary_path,

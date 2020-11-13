@@ -24,7 +24,7 @@ class DebugSymbolsApi(recipe_api.RecipeApi):
           list(Path): Paths to .build_id directories.
         """
         ensure_file = self.m.cipd.EnsureFile()
-        base_dir = self.m.path.mkdtemp()
+        base_dir = self.m.path.mkdtemp("debug_symbols")
         build_id_dirs = []
         for package in packages:
             # Give each package a namespace to avoid tarball filename collisions.
@@ -41,7 +41,7 @@ class DebugSymbolsApi(recipe_api.RecipeApi):
         )
         for archive in archives:
             # Extract API requires a unique, non-existent directory.
-            output_dir = self.m.path.mkdtemp().join("out")
+            output_dir = self.m.path.mkdtemp("extract").join("out")
             self.m.archive.extract(
                 step_name="extract %s" % archive,
                 archive_file=archive,

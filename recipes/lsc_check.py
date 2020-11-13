@@ -30,7 +30,7 @@ def RunSteps(api):
         api.python.failing_step("not a CQ build", "LSC checks are only available in CQ")
     gerrit_change = build_input.gerrit_changes[0]
 
-    checkout_dir = api.path.mkdtemp()
+    checkout_dir = api.path.mkdtemp("checkout")
     api.git.checkout_cl(gerrit_change, checkout_dir)
 
     with api.context(cwd=checkout_dir):

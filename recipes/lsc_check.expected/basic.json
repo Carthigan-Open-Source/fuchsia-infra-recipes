@@ -13,7 +13,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/tmp_tmp_1"
+      "[CLEANUP]/checkout_tmp_1"
     ],
     "infra_step": true,
     "name": "fetch refs/heads/master.makedirs",
@@ -26,7 +26,7 @@
       "git",
       "init"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/checkout_tmp_1",
     "name": "fetch refs/heads/master.git init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -40,7 +40,7 @@
       "origin",
       "https://chromium.googlesource.com/project"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/checkout_tmp_1",
     "name": "fetch refs/heads/master.git remote",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -53,7 +53,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/checkout_tmp_1",
     "name": "fetch refs/heads/master.set fetch.uriprotocols",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -77,7 +77,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/checkout_tmp_1",
     "infra_step": true,
     "name": "fetch refs/heads/master.cache.write guard file",
     "~followup_annotations": [
@@ -97,7 +97,7 @@
       "0777",
       "[CACHE]/git/chromium.googlesource.com-project"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/checkout_tmp_1",
     "infra_step": true,
     "name": "fetch refs/heads/master.cache.makedirs",
     "~followup_annotations": [
@@ -181,9 +181,9 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/tmp_tmp_1/.git/objects/info"
+      "[CLEANUP]/checkout_tmp_1/.git/objects/info"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/checkout_tmp_1",
     "infra_step": true,
     "name": "fetch refs/heads/master.cache.makedirs object/info",
     "~followup_annotations": [
@@ -199,9 +199,9 @@
       "/path/to/tmp/json",
       "copy",
       "[CACHE]/git/chromium.googlesource.com-project/objects\n",
-      "[CLEANUP]/tmp_tmp_1/.git/objects/info/alternates"
+      "[CLEANUP]/checkout_tmp_1/.git/objects/info/alternates"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/checkout_tmp_1",
     "infra_step": true,
     "name": "fetch refs/heads/master.cache.alternates",
     "~followup_annotations": [
@@ -220,7 +220,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/checkout_tmp_1",
     "infra_step": true,
     "name": "fetch refs/heads/master.cache.remove guard file",
     "~followup_annotations": [
@@ -235,7 +235,7 @@
       "origin",
       "master"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/checkout_tmp_1",
     "name": "fetch refs/heads/master.git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -248,7 +248,7 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/checkout_tmp_1",
     "name": "fetch refs/heads/master.git checkout",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -260,7 +260,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/checkout_tmp_1",
     "name": "fetch refs/heads/master.git rev-parse",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -274,7 +274,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/checkout_tmp_1",
     "name": "fetch refs/heads/master.git clean",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -293,7 +293,7 @@
       "submodule",
       "sync"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/checkout_tmp_1",
     "name": "fetch refs/heads/master.submodule.git submodule sync",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -306,7 +306,7 @@
       "update",
       "--init"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/checkout_tmp_1",
     "name": "fetch refs/heads/master.submodule.git submodule update",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -322,7 +322,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/tmp_tmp_1"
+      "[CLEANUP]/checkout_tmp_1"
     ],
     "infra_step": true,
     "name": "makedirs"
@@ -334,7 +334,7 @@
       "--remove-section",
       "remote.origin"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/checkout_tmp_1",
     "name": "remove section"
   },
   {
@@ -345,7 +345,7 @@
       "origin",
       "https://chromium.googlesource.com/project"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/checkout_tmp_1",
     "name": "git remote"
   },
   {
@@ -355,7 +355,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/checkout_tmp_1",
     "name": "set fetch.uriprotocols"
   },
   {
@@ -373,7 +373,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/checkout_tmp_1",
     "infra_step": true,
     "name": "cache.write guard file",
     "~followup_annotations": [
@@ -393,7 +393,7 @@
       "0777",
       "[CACHE]/git/chromium.googlesource.com-project"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/checkout_tmp_1",
     "infra_step": true,
     "name": "cache.makedirs",
     "~followup_annotations": [
@@ -477,9 +477,9 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/tmp_tmp_1/.git/objects/info"
+      "[CLEANUP]/checkout_tmp_1/.git/objects/info"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/checkout_tmp_1",
     "infra_step": true,
     "name": "cache.makedirs object/info",
     "~followup_annotations": [
@@ -495,9 +495,9 @@
       "/path/to/tmp/json",
       "copy",
       "[CACHE]/git/chromium.googlesource.com-project/objects\n",
-      "[CLEANUP]/tmp_tmp_1/.git/objects/info/alternates"
+      "[CLEANUP]/checkout_tmp_1/.git/objects/info/alternates"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/checkout_tmp_1",
     "infra_step": true,
     "name": "cache.alternates",
     "~followup_annotations": [
@@ -516,7 +516,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/checkout_tmp_1",
     "infra_step": true,
     "name": "cache.remove guard file",
     "~followup_annotations": [
@@ -531,7 +531,7 @@
       "origin",
       "refs/changes/56/123456/7"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/checkout_tmp_1",
     "name": "git fetch"
   },
   {
@@ -541,7 +541,7 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/checkout_tmp_1",
     "name": "git checkout"
   },
   {
@@ -550,7 +550,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/checkout_tmp_1",
     "name": "git rev-parse"
   },
   {
@@ -561,7 +561,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/checkout_tmp_1",
     "name": "git clean"
   },
   {
@@ -574,7 +574,7 @@
       "submodule",
       "sync"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/checkout_tmp_1",
     "name": "submodule.git submodule sync",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -587,7 +587,7 @@
       "update",
       "--init"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/checkout_tmp_1",
     "name": "submodule.git submodule update",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -599,7 +599,7 @@
       "rebase",
       "deadbeef"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/checkout_tmp_1",
     "name": "git rebase"
   },
   {
@@ -610,7 +610,7 @@
       "--format=%B",
       "--no-patch"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/checkout_tmp_1",
     "name": "get commit msg",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@commit message@Foo@@@",

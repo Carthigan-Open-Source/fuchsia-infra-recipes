@@ -893,7 +893,7 @@ class GitApi(recipe_api.RecipeApi):
             not checkout and not path
         ), "Cannot attempt snap with neither a checkout nor a path."
         with self.m.step.nest("snap branch"):
-            path = path or self.m.path.mkdtemp()
+            path = path or self.m.path.mkdtemp("snap_branch")
             with self.m.context(cwd=path):
                 if checkout:
                     self.checkout(url=url, ref=branch, path=path)

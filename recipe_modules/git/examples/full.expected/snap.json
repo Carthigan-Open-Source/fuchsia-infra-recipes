@@ -534,9 +534,9 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/tmp_tmp_1"
+      "[CLEANUP]/snap_branch_tmp_1"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/snap_branch_tmp_1",
     "infra_step": true,
     "name": "snap branch.makedirs",
     "~followup_annotations": [
@@ -548,7 +548,7 @@
       "git",
       "init"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/snap_branch_tmp_1",
     "name": "snap branch.git init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -562,7 +562,7 @@
       "origin",
       "https://fuchsia.googlesource.com/fuchsia.git"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/snap_branch_tmp_1",
     "name": "snap branch.git remote",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -575,7 +575,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/snap_branch_tmp_1",
     "name": "snap branch.set fetch.uriprotocols",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -599,7 +599,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/snap_branch_tmp_1",
     "infra_step": true,
     "name": "snap branch.cache.write guard file",
     "~followup_annotations": [
@@ -619,7 +619,7 @@
       "0777",
       "[CACHE]/git/fuchsia.googlesource.com-fuchsia.git"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/snap_branch_tmp_1",
     "infra_step": true,
     "name": "snap branch.cache.makedirs",
     "~followup_annotations": [
@@ -703,9 +703,9 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/tmp_tmp_1/.git/objects/info"
+      "[CLEANUP]/snap_branch_tmp_1/.git/objects/info"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/snap_branch_tmp_1",
     "infra_step": true,
     "name": "snap branch.cache.makedirs object/info",
     "~followup_annotations": [
@@ -721,9 +721,9 @@
       "/path/to/tmp/json",
       "copy",
       "[CACHE]/git/fuchsia.googlesource.com-fuchsia.git/objects\n",
-      "[CLEANUP]/tmp_tmp_1/.git/objects/info/alternates"
+      "[CLEANUP]/snap_branch_tmp_1/.git/objects/info/alternates"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/snap_branch_tmp_1",
     "infra_step": true,
     "name": "snap branch.cache.alternates",
     "~followup_annotations": [
@@ -742,7 +742,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/snap_branch_tmp_1",
     "infra_step": true,
     "name": "snap branch.cache.remove guard file",
     "~followup_annotations": [
@@ -757,7 +757,7 @@
       "origin",
       "snap_branch"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/snap_branch_tmp_1",
     "name": "snap branch.git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -770,7 +770,7 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/snap_branch_tmp_1",
     "name": "snap branch.git checkout",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -782,7 +782,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/snap_branch_tmp_1",
     "name": "snap branch.git rev-parse",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -796,7 +796,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/snap_branch_tmp_1",
     "name": "snap branch.git clean",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -815,7 +815,7 @@
       "submodule",
       "sync"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/snap_branch_tmp_1",
     "name": "snap branch.submodule.git submodule sync",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -828,7 +828,7 @@
       "update",
       "--init"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/snap_branch_tmp_1",
     "name": "snap branch.submodule.git submodule update",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -840,7 +840,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/snap_branch_tmp_1",
     "name": "snap branch.git rev-parse (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -854,7 +854,7 @@
       "tmp_branch",
       "origin/snap_branch"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/snap_branch_tmp_1",
     "name": "snap branch.git checkout (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -867,7 +867,7 @@
       "--hard",
       "5n4p"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/snap_branch_tmp_1",
     "name": "snap branch.git reset",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -883,7 +883,7 @@
       "--message",
       "example snap"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/snap_branch_tmp_1",
     "name": "snap branch.git merge",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -896,7 +896,7 @@
       "origin",
       "tmp_branch:refs/heads/snap_branch"
     ],
-    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "cwd": "[CLEANUP]/snap_branch_tmp_1",
     "name": "snap branch.git push",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

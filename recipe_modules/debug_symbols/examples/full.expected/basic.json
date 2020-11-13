@@ -4,7 +4,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CLEANUP]/tmp_tmp_1",
+      "[CLEANUP]/debug_symbols_tmp_1",
       "-ensure-file",
       "@Subdir foo-debug-symbols-amd64\nfoo-debug-symbols-amd64 version:123\n@Subdir foo-debug-symbols-arm64\nfoo-debug-symbols-arm64 version:123",
       "-max-threads",
@@ -41,13 +41,13 @@
       "--json-output",
       "/path/to/tmp/json",
       "glob",
-      "[CLEANUP]/tmp_tmp_1",
+      "[CLEANUP]/debug_symbols_tmp_1",
       "**/*.tar.bz2"
     ],
     "infra_step": true,
     "name": "find debug symbol archives",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@glob@[CLEANUP]/tmp_tmp_1/[CLEANUP]/tmp_tmp_1/foo/symbols.tar.bz2@@@",
+      "@@@STEP_LOG_LINE@glob@[CLEANUP]/debug_symbols_tmp_1/[CLEANUP]/debug_symbols_tmp_1/foo/symbols.tar.bz2@@@",
       "@@@STEP_LOG_END@glob@@@"
     ]
   },
@@ -57,11 +57,11 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::archive]/resources/extract.py",
       "--json-input",
-      "{\"archive_file\": \"[CLEANUP]/tmp_tmp_1/[CLEANUP]/tmp_tmp_1/foo/symbols.tar.bz2\", \"include_files\": [], \"output\": \"[CLEANUP]/tmp_tmp_2/out\", \"safe_mode\": true}",
+      "{\"archive_file\": \"[CLEANUP]/debug_symbols_tmp_1/[CLEANUP]/debug_symbols_tmp_1/foo/symbols.tar.bz2\", \"include_files\": [], \"output\": \"[CLEANUP]/extract_tmp_1/out\", \"safe_mode\": true}",
       "--json-output",
       "/path/to/tmp/json"
     ],
-    "name": "extract [CLEANUP]/tmp_tmp_1/[CLEANUP]/tmp_tmp_1/foo/symbols.tar.bz2",
+    "name": "extract [CLEANUP]/debug_symbols_tmp_1/[CLEANUP]/debug_symbols_tmp_1/foo/symbols.tar.bz2",
     "~followup_annotations": [
       "@@@STEP_TEXT@<br/>extracted 1337 files - 50159.75 MB@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -138,9 +138,9 @@
       "upload",
       "-bucket",
       "foo",
-      "[CLEANUP]/tmp_tmp_1/foo-debug-symbols-amd64",
-      "[CLEANUP]/tmp_tmp_1/foo-debug-symbols-arm64",
-      "[CLEANUP]/tmp_tmp_2/out"
+      "[CLEANUP]/debug_symbols_tmp_1/foo-debug-symbols-amd64",
+      "[CLEANUP]/debug_symbols_tmp_1/foo-debug-symbols-arm64",
+      "[CLEANUP]/extract_tmp_1/out"
     ],
     "name": "upload debug symbols.foo",
     "~followup_annotations": [
@@ -153,9 +153,9 @@
       "upload",
       "-bucket",
       "bar",
-      "[CLEANUP]/tmp_tmp_1/foo-debug-symbols-amd64",
-      "[CLEANUP]/tmp_tmp_1/foo-debug-symbols-arm64",
-      "[CLEANUP]/tmp_tmp_2/out"
+      "[CLEANUP]/debug_symbols_tmp_1/foo-debug-symbols-amd64",
+      "[CLEANUP]/debug_symbols_tmp_1/foo-debug-symbols-arm64",
+      "[CLEANUP]/extract_tmp_1/out"
     ],
     "name": "upload debug symbols.bar",
     "~followup_annotations": [
