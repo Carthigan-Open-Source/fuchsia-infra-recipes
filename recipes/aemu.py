@@ -21,7 +21,7 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-REPO_CIPD_PKG = ("fuchsia/third_party/repo", "version:1.13.2", "repo")
+REPO_CIPD_PKG = ("fuchsia/third_party/repo", "version:2.8", "repo")
 
 PROPERTIES = {
     "platform": Property(kind=str, help="CIPD target platform", default=None),
@@ -55,6 +55,7 @@ def RunSteps(api, platform):
                 "https://android.googlesource.com/platform/manifest",
                 "-b",
                 "emu-master-dev",
+                "--partial-clone",
             ],
         )
         api.step(

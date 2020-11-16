@@ -6,7 +6,7 @@
       "-root",
       "[START_DIR]/cipd",
       "-ensure-file",
-      "@Subdir repo\nfuchsia/third_party/repo version:1.13.2",
+      "@Subdir repo\nfuchsia/third_party/repo version:2.8",
       "-max-threads",
       "0",
       "-json-output",
@@ -18,7 +18,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"repo\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:1.13.2--\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:2.8-----\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/repo\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
@@ -49,7 +49,8 @@
       "-u",
       "https://android.googlesource.com/platform/manifest",
       "-b",
-      "emu-master-dev"
+      "emu-master-dev",
+      "--partial-clone"
     ],
     "cwd": "[START_DIR]/aemu/src",
     "name": "repo init"
