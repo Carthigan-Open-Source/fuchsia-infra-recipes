@@ -273,6 +273,16 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
+        api.test("go_vet_build_fails")
+        + try_build
+        + api.properties(**{"analyses": ["GoVet"]})
+        + api.step_data(
+            "check commit tags.get change details", api.json.output(valid_commit_tag)
+        )
+        + api.step_data("analyze [START_DIR]/path/to/file.go.go vet.run", retcode=1)
+    )
+
+    yield (
         api.test("go_vet_no_warnings")
         + try_build
         + api.properties(**{"analyses": ["GoVet"]})

@@ -2,6 +2,13 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+# Pylint is not smart enough to infer the return type of methods with a custom
+# property decorator like @cached_property, so we have to disable some spurious
+# warnings from cached property accesses. See
+# https://github.com/PyCQA/pylint/issues/3484
+#
+# pylint: disable=no-member
+
 from contextlib import contextmanager
 
 from recipe_engine import recipe_api
@@ -336,17 +343,31 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         self._analyses_run.append("FidlLint")
 
     def _GoVet(self, filename):
-        with self.m.step.nest("go vet") as step:
+        with self.m.step.nest("go vet") as presentation:
             cwd = self.m.context.cwd
             with self.m.context(cwd=cwd.join(self.m.path.dirname(filename))):
                 if not self.go:
                     self.go = self._gn_results.tool("go")
-                stderr = self.m.step(
-                    "run", [self.go, "vet", "-json"], stderr=self.m.raw_io.output()
-                ).stderr
+                step = self.m.step(
+                    "run",
+                    [self.go, "vet", "-json"],
+                    stderr=self.m.raw_io.output(),
+                    ok_ret=(0, 1),
+                )
+                if step.retcode:
+                    # With the -json flag set, `go vet` will only return a
+                    # non-zero retcode if the Go code is not compilable. If the
+                    # code is actually not compilable by the Fuchsia build
+                    # system then that will be caught in CQ; otherwise it's
+                    # likely just not compilable by the native Go toolchain
+                    # because it relies on generated Go files produced by ninja.
+                    # So we can skip vetting this code, since Tricium warnings
+                    # are best-effort anyway.
+                    presentation.step_text = "failed to compile, skipping"
+                    return
 
-            stderr_lines = stderr.splitlines()
-            step.presentation.logs["stderr"] = stderr_lines
+            stderr_lines = step.stderr.splitlines()
+            presentation.logs["stderr"] = stderr_lines
             # Unfortunately `go vet -json` does not output only valid JSON, so
             # we have to parse the output manually.
             # Look at the test cases in examples/ for the expected output format.
