@@ -4,12 +4,14 @@
 
 """Recipe for checks that require a checkout but not a full build."""
 
+from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
 DEPS = [
     "fuchsia/build",
     "fuchsia/checkout",
     "fuchsia/git",
+    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/path",
@@ -20,10 +22,19 @@ DEPS = [
 PROPERTIES = {
     "manifest": Property(kind=str, help="Jiri manifest to use. Should include //topaz"),
     "remote": Property(kind=str, help="Remote manifest repository"),
+    "build_type": Property(kind=str, help="Build optimization level"),
+    "packages": Property(kind=List(basestring), help="Packages to build"),
+    "product": Property(kind=str, help="Product file to build"),
+    "target": Property(kind=str, help="Target device architecture"),
+    "static_spec_path": Property(
+        kind=str, help="Spec path to pass to fint", default=None
+    ),
 }
 
 
-def RunSteps(api, remote, manifest):
+def RunSteps(
+    api, remote, manifest, build_type, packages, product, static_spec_path, target
+):
     checkout_root = api.path["start_dir"].join("fuchsia")
     checkout = api.checkout.fuchsia_with_options(
         path=checkout_root,
@@ -38,12 +49,12 @@ def RunSteps(api, remote, manifest):
         gn_results = api.build.gen(
             checkout=checkout,
             fuchsia_build_dir=fuchsia_build_dir,
-            # Target doesn't matter since it's a host-side target
-            target="x64",
-            build_type="debug",
-            packages=["//tools/doc_checker", "//tools/check-licenses:host"],
+            build_type=build_type,
+            packages=packages,
             # Product doesn't matter; bringup.gni is faster that core.gni
-            product="products/bringup.gni",
+            product=product,
+            static_spec_path=static_spec_path,
+            target=target,
         )
         check_licenses_path = gn_results.tool("check-licenses")
         doc_checker_path = gn_results.tool("doc-checker")
@@ -97,17 +108,24 @@ def RunSteps(api, remote, manifest):
 
 
 def GenTests(api):
-    yield (
-        api.test("default_ci")
-        + api.buildbucket.ci_build(git_repo="https://fuchsia.googlesource.com/fuchsia")
-        + api.properties(
-            manifest="fuchsia", remote="https://fuchsia.googlesource.com/manifest",
+    def props(**kwargs):
+        return api.properties(
+            manifest="fuchsia",
+            remote="https://fuchsia.googlesource.com/manifest",
+            build_type="debug",
+            target="x64",
+            product="products/bringup.gni",
+            packages=["//tools/doc_checker", "//tools/check-licenses:host"],
+            **kwargs
         )
+
+    yield (
+        api.status_check.test("default_ci")
+        + api.buildbucket.ci_build(git_repo="https://fuchsia.googlesource.com/fuchsia")
+        + props()
     )
     yield (
-        api.test("default_cq")
+        api.status_check.test("default_cq_fint")
         + api.buildbucket.try_build(git_repo="https://fuchsia.googlesource.com/fuchsia")
-        + api.properties(
-            manifest="fuchsia", remote="https://fuchsia.googlesource.com/manifest",
-        )
+        + props(static_spec_path="specs/static-checks.textproto")
     )
