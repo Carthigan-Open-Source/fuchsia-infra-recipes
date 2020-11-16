@@ -32,6 +32,7 @@ DEPS = [
     "recipe_engine/json",
     "recipe_engine/properties",
     "recipe_engine/python",
+    "recipe_engine/raw_io",
     "recipe_engine/step",
     "recipe_engine/time",
 ]
@@ -50,6 +51,11 @@ IGNORE_BUILDER_PROPERTY = "_tree_closer_ignore"
 
 
 def RunSteps(api, props):
+    if not _during_working_hours(api):
+        return RawResult(
+            summary_markdown="outside working hours", status=common_pb2.SUCCESS
+        )
+
     grace_period = (
         datetime.timedelta(seconds=props.grace_period_seconds) or DEFAULT_GRACE_PERIOD
     )
@@ -378,6 +384,25 @@ def _can_close_tree(api, tree_hostname, grace_period):
     return open_duration > grace_period
 
 
+def _during_working_hours(api):
+    """Checks if the current time is within West Coast working hours.
+
+    Working hours are 9 AM to 5 PM, Monday-Friday.
+    """
+    with api.context(env={"TZ": "America/Los_Angeles"}):
+        # We only care about the day of the week and hour of the day, so no
+        # need to fetch other date fields.
+        cmd = ["date", "+%u %H"]
+        time = api.step(
+            "get current time",
+            cmd,
+            stdout=api.raw_io.output(),
+            step_test_data=lambda: api.raw_io.test_api.stream_output("2 11"),
+        ).stdout.strip()
+    day, hour = map(int, time.split(" "))
+    return 1 <= day <= 5 and 9 <= hour < 17
+
+
 def GenTests(api):
     def pseudo_random_build_id(builder_string):
         return int(int(hashlib.sha256(builder_string).hexdigest(), 16) % 1e8)
@@ -385,6 +410,7 @@ def GenTests(api):
     def test(
         name,
         builder_history=None,
+        should_check_tree=True,
         should_check_console=True,
         should_close_tree=False,
         rules=None,
@@ -400,6 +426,8 @@ def GenTests(api):
                 of build status strings like "SUCCESS", corresponding to the
                 builder's most recent builds in reverse chronological order
                 (latest builds first).
+            should_check_console (bool): Whether the recipe is expected to
+                check the current tree status.
             should_check_console (bool): Whether the recipe is expected to
                 query luci-config and Buildbucket for builders and build results.
             should_close_tree (bool): Whether the recipe is expected to close
@@ -438,6 +466,9 @@ def GenTests(api):
                 bug_labels=["tree-closure"],
             )
         )
+
+        if not should_check_tree:
+            return res
 
         now = 1592654400
         res += api.time.seed(now)
@@ -678,4 +709,13 @@ def GenTests(api):
         builder_history={"core.x64-asan": [failure(should_ignore=True), failure()]},
         rules=[dict(concurrent_failures=1)],
         should_close_tree=False,
+    )
+
+    # Tree closer should exit early if the time is outside West Coast working
+    # hours.
+    yield test("weekend", should_check_tree=False) + api.step_data(
+        "get current time", api.raw_io.stream_output("0 12")
+    )
+    yield test("nighttime", should_check_tree=False) + api.step_data(
+        "get current time", api.raw_io.stream_output("2 23")
     )

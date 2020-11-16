@@ -1,6 +1,16 @@
 [
   {
     "cmd": [
+      "date",
+      "+%u %H"
+    ],
+    "env": {
+      "TZ": "America/Los_Angeles"
+    },
+    "name": "get current time"
+  },
+  {
+    "cmd": [
       "python",
       "-u",
       "RECIPE[fuchsia::tree_closer].resources/tree_status.py",

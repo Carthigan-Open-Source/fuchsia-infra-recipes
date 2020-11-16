@@ -1,0 +1,15 @@
+[
+  {
+    "cmd": [
+      "date",
+      "+%u %H"
+    ],
+    "env": {
+      "TZ": "America/Los_Angeles"
+    },
+    "name": "get current time"
+  },
+  {
+    "name": "$result"
+  }
+]
