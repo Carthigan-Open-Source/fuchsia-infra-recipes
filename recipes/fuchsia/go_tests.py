@@ -35,7 +35,7 @@ PROPERTIES = InputProperties
 # excluded from testing, since some Fuchsia Go code is incompatible with the
 # native Go toolchain. See https://golang.org/cmd/go/#hdr-Build_constraints for
 # more info on build tags.
-FILTER_TAG = "test_with_native_toolchain"
+FILTER_TAG = "build_with_native_toolchain"
 
 
 def RunSteps(api, props):

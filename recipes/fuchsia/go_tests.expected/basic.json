@@ -276,7 +276,7 @@
       "test",
       "-v",
       "-tags",
-      "test_with_native_toolchain",
+      "build_with_native_toolchain",
       "./..."
     ],
     "cwd": "[START_DIR]/fuchsia/src",
@@ -288,7 +288,7 @@
       "test",
       "-v",
       "-tags",
-      "test_with_native_toolchain",
+      "build_with_native_toolchain",
       "./..."
     ],
     "cwd": "[START_DIR]/fuchsia/tools",
