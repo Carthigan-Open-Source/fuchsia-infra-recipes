@@ -117,6 +117,8 @@ FILTER_TAGS = [
     "Commit-Queue:",
     "Testability-Review:",
     "API-Review:",
+    "Auto-Submit:",
+    "Fuchsia-Auto-Submit:",
 ]
 
 
