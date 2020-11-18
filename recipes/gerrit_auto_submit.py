@@ -52,6 +52,7 @@ def get_eligible_changes(api, host, auto_submit_label):
         query_string=raw_query,
         query_params=["CURRENT_REVISION"],
         host=host,
+        max_attempts=5,
     ).json.output
     # API returns None if there is no search results instead of [].
     if not changes:
@@ -67,6 +68,7 @@ def get_eligible_changes(api, host, auto_submit_label):
                 api.url.unquote(change["id"]),
                 query_params=["NON_VISIBLE_CHANGES"],
                 host=host,
+                max_attempts=5,
             ).json.output
             if (
                 len(other_changes_info["changes"]) > 1
@@ -74,7 +76,10 @@ def get_eligible_changes(api, host, auto_submit_label):
             ):
                 continue
             change_mergeability = api.gerrit.get_mergeable(
-                "get mergeable", change_id=api.url.unquote(change["id"]), host=host,
+                "get mergeable",
+                change_id=api.url.unquote(change["id"]),
+                host=host,
+                max_attempts=5,
             ).json.output
             if not change_mergeability["mergeable"]:
                 continue
@@ -169,6 +174,7 @@ def submit(api, now, gerrit_host, state, changes):
 # other logic in recipes.
 def RunSteps(api, gerrit_host, dry_run, auto_submit_label):
     state = fetch_previous_state(api)
+    changes = None
     try:
         with api.step.nest("get eligible") as presentation:
             changes = get_eligible_changes(api, gerrit_host, auto_submit_label)
