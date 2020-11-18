@@ -431,43 +431,43 @@
   },
   {
     "cmd": [],
-    "name": "analyze [START_DIR]/path/to/file.cml"
+    "name": "analyze path/to/file.cml"
   },
   {
     "cmd": [],
-    "name": "analyze [START_DIR]/path/to/file.cpp"
+    "name": "analyze path/to/file.cpp"
   },
   {
     "cmd": [],
-    "name": "analyze [START_DIR]/path/to/file.go"
+    "name": "analyze path/to/file.go"
   },
   {
     "cmd": [],
-    "name": "analyze [START_DIR]/path/to/file.gn"
+    "name": "analyze path/to/file.gn"
   },
   {
     "cmd": [],
-    "name": "analyze [START_DIR]/path/to/file.dart"
+    "name": "analyze path/to/file.dart"
   },
   {
     "cmd": [],
-    "name": "analyze [START_DIR]/path/to/file.rs"
+    "name": "analyze path/to/file.rs"
   },
   {
     "cmd": [],
-    "name": "analyze [START_DIR]/path/to/file.py"
+    "name": "analyze path/to/file.py"
   },
   {
     "cmd": [],
-    "name": "analyze [START_DIR]/path/to/file.o"
+    "name": "analyze path/to/file.o"
   },
   {
     "cmd": [],
-    "name": "analyze [START_DIR]/path/to/file.fidl"
+    "name": "analyze path/to/file.fidl"
   },
   {
     "cmd": [],
-    "name": "analyze [START_DIR]/path/to/file.fidl.fidl-lint",
+    "name": "analyze path/to/file.fidl.fidl-lint",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -482,7 +482,7 @@
       "--export-compile-commands",
       "--fail-on-unused-args"
     ],
-    "name": "analyze [START_DIR]/path/to/file.fidl.fidl-lint.gn gen",
+    "name": "analyze path/to/file.fidl.fidl-lint.gn gen",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -495,7 +495,7 @@
       "[START_DIR]/out/default/zircon.json",
       "/path/to/tmp/json"
     ],
-    "name": "analyze [START_DIR]/path/to/file.fidl.fidl-lint.read zircon ninja instructions",
+    "name": "analyze path/to/file.fidl.fidl-lint.read zircon ninja instructions",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -516,7 +516,7 @@
       "[START_DIR]/out/default/tool_paths.json",
       "/path/to/tmp/json"
     ],
-    "name": "analyze [START_DIR]/path/to/file.fidl.fidl-lint.read tool_paths manifest",
+    "name": "analyze path/to/file.fidl.fidl-lint.read tool_paths manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
@@ -1870,14 +1870,14 @@
   },
   {
     "cmd": [],
-    "name": "analyze [START_DIR]/path/to/file.fidl.fidl-lint.ninja",
+    "name": "analyze path/to/file.fidl.fidl-lint.ninja",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "analyze [START_DIR]/path/to/file.fidl.fidl-lint.ninja.pre_goma",
+    "name": "analyze path/to/file.fidl.fidl-lint.ninja.pre_goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1901,7 +1901,7 @@
       "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
-    "name": "analyze [START_DIR]/path/to/file.fidl.fidl-lint.ninja.pre_goma.start_goma",
+    "name": "analyze path/to/file.fidl.fidl-lint.ninja.pre_goma.start_goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1926,7 +1926,7 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "analyze [START_DIR]/path/to/file.fidl.fidl-lint.ninja.zircon",
+    "name": "analyze path/to/file.fidl.fidl-lint.ninja.zircon",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1955,7 +1955,7 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "analyze [START_DIR]/path/to/file.fidl.fidl-lint.ninja.zircon confirm no-op",
+    "name": "analyze path/to/file.fidl.fidl-lint.ninja.zircon confirm no-op",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1974,7 +1974,7 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "analyze [START_DIR]/path/to/file.fidl.fidl-lint.ninja.zircon graph",
+    "name": "analyze path/to/file.fidl.fidl-lint.ninja.zircon graph",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1993,7 +1993,7 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "analyze [START_DIR]/path/to/file.fidl.fidl-lint.ninja.zircon compdb",
+    "name": "analyze path/to/file.fidl.fidl-lint.ninja.zircon compdb",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -2019,7 +2019,7 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "analyze [START_DIR]/path/to/file.fidl.fidl-lint.ninja.fuchsia",
+    "name": "analyze path/to/file.fidl.fidl-lint.ninja.fuchsia",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -2049,7 +2049,7 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "analyze [START_DIR]/path/to/file.fidl.fidl-lint.ninja.fuchsia confirm no-op",
+    "name": "analyze path/to/file.fidl.fidl-lint.ninja.fuchsia confirm no-op",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -2069,7 +2069,7 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "analyze [START_DIR]/path/to/file.fidl.fidl-lint.ninja.fuchsia graph",
+    "name": "analyze path/to/file.fidl.fidl-lint.ninja.fuchsia graph",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -2088,14 +2088,14 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "analyze [START_DIR]/path/to/file.fidl.fidl-lint.ninja.fuchsia compdb",
+    "name": "analyze path/to/file.fidl.fidl-lint.ninja.fuchsia compdb",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "analyze [START_DIR]/path/to/file.fidl.fidl-lint.ninja.post_goma",
+    "name": "analyze path/to/file.fidl.fidl-lint.ninja.post_goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -2119,7 +2119,7 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "analyze [START_DIR]/path/to/file.fidl.fidl-lint.ninja.post_goma.goma_jsonstatus",
+    "name": "analyze path/to/file.fidl.fidl-lint.ninja.post_goma.goma_jsonstatus",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -2153,7 +2153,7 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "analyze [START_DIR]/path/to/file.fidl.fidl-lint.ninja.post_goma.goma_stats",
+    "name": "analyze path/to/file.fidl.fidl-lint.ninja.post_goma.goma_stats",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -2176,7 +2176,7 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "analyze [START_DIR]/path/to/file.fidl.fidl-lint.ninja.post_goma.stop_goma",
+    "name": "analyze path/to/file.fidl.fidl-lint.ninja.post_goma.stop_goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -2197,7 +2197,7 @@
       "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
-    "name": "analyze [START_DIR]/path/to/file.fidl.fidl-lint.ninja.post_goma.read goma_client warning log",
+    "name": "analyze path/to/file.fidl.fidl-lint.ninja.post_goma.read goma_client warning log",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@compiler_proxy.WARNING@test log@@@",
@@ -2220,7 +2220,7 @@
       "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
-    "name": "analyze [START_DIR]/path/to/file.fidl.fidl-lint.ninja.post_goma.read goma_stats.json",
+    "name": "analyze path/to/file.fidl.fidl-lint.ninja.post_goma.read goma_stats.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@goma_stats.json@{}@@@",
@@ -2243,7 +2243,7 @@
       "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
-    "name": "analyze [START_DIR]/path/to/file.fidl.fidl-lint.ninja.post_goma.write goma_stats.json",
+    "name": "analyze path/to/file.fidl.fidl-lint.ninja.post_goma.write goma_stats.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@goma_stats.json@{\"build_info\": {\"build_id\": 8945511751514863184, \"builder\": \"builder\", \"time_stamp\": \"2012-05-14 12:53:21.500000\", \"time_stamp_int\": 1337000003000}}@@@",
@@ -2261,7 +2261,7 @@
   },
   {
     "cmd": [],
-    "name": "analyze [START_DIR]/path/to/file.fidl.fidl-lint.ninja.post_goma.ensure bqupload",
+    "name": "analyze path/to/file.fidl.fidl-lint.ninja.post_goma.ensure bqupload",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -2284,7 +2284,7 @@
       "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
-    "name": "analyze [START_DIR]/path/to/file.fidl.fidl-lint.ninja.post_goma.ensure bqupload.ensure_installed",
+    "name": "analyze path/to/file.fidl.fidl-lint.ninja.post_goma.ensure bqupload.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -2310,7 +2310,7 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "analyze [START_DIR]/path/to/file.fidl.fidl-lint.ninja.post_goma.upload goma_stats_to BQ: fuchsia-infra/artifacts/builds_beta_goma",
+    "name": "analyze path/to/file.fidl.fidl-lint.ninja.post_goma.upload goma_stats_to BQ: fuchsia-infra/artifacts/builds_beta_goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -2319,9 +2319,9 @@
     "cmd": [
       "[START_DIR]/out/default.zircon/host-linux-x64/fidl-lint",
       "--format=json",
-      "[START_DIR]/path/to/file.fidl"
+      "path/to/file.fidl"
     ],
-    "name": "analyze [START_DIR]/path/to/file.fidl.fidl-lint.run",
+    "name": "analyze path/to/file.fidl.fidl-lint.run",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
@@ -2365,15 +2365,15 @@
   },
   {
     "cmd": [],
-    "name": "analyze [START_DIR]/path/to/file.test.fidl"
+    "name": "analyze path/to/file.test.fidl"
   },
   {
     "cmd": [],
-    "name": "analyze [START_DIR]/path/to/file.triage"
+    "name": "analyze path/to/file.triage"
   },
   {
     "cmd": [],
-    "name": "analyze [START_DIR]/path/to/another/file.cpp"
+    "name": "analyze path/to/another/file.cpp"
   },
   {
     "name": "$result"

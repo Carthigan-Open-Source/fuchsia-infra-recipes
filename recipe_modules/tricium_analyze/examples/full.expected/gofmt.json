@@ -431,15 +431,15 @@
   },
   {
     "cmd": [],
-    "name": "analyze [START_DIR]/path/to/file.cml"
+    "name": "analyze path/to/file.cml"
   },
   {
     "cmd": [],
-    "name": "analyze [START_DIR]/path/to/file.cpp"
+    "name": "analyze path/to/file.cpp"
   },
   {
     "cmd": [],
-    "name": "analyze [START_DIR]/path/to/file.go"
+    "name": "analyze path/to/file.go"
   },
   {
     "cmd": [
@@ -450,18 +450,18 @@
       "-U0",
       "HEAD",
       "--",
-      "[START_DIR]/path/to/file.go"
+      "path/to/file.go"
     ],
-    "name": "analyze [START_DIR]/path/to/file.go.get changed files",
+    "name": "analyze path/to/file.go.get changed files",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@ranges_of_changed_files@{'path/to/file.go': [Range(start=26, end=49), Range(start=360, end=394), Range(start=414, end=414)]}@@@",
-      "@@@STEP_LOG_END@ranges_of_changed_files@@@"
+      "@@@STEP_LOG_LINE@change_line_ranges@[Range(start=26, end=49), Range(start=360, end=394), Range(start=414, end=414)]@@@",
+      "@@@STEP_LOG_END@change_line_ranges@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "analyze [START_DIR]/path/to/file.go.gofmt",
+    "name": "analyze path/to/file.go.gofmt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -476,7 +476,7 @@
       "--export-compile-commands",
       "--fail-on-unused-args"
     ],
-    "name": "analyze [START_DIR]/path/to/file.go.gofmt.gn gen",
+    "name": "analyze path/to/file.go.gofmt.gn gen",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -489,7 +489,7 @@
       "[START_DIR]/out/default/zircon.json",
       "/path/to/tmp/json"
     ],
-    "name": "analyze [START_DIR]/path/to/file.go.gofmt.read zircon ninja instructions",
+    "name": "analyze path/to/file.go.gofmt.read zircon ninja instructions",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -510,7 +510,7 @@
       "[START_DIR]/out/default/tool_paths.json",
       "/path/to/tmp/json"
     ],
-    "name": "analyze [START_DIR]/path/to/file.go.gofmt.read tool_paths manifest",
+    "name": "analyze path/to/file.go.gofmt.read tool_paths manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
@@ -1867,9 +1867,9 @@
       "[START_DIR]/prebuilt/third_party/gofmt/linux_x64/gofmt",
       "-w",
       "-s",
-      "[START_DIR]/path/to/file.go"
+      "path/to/file.go"
     ],
-    "name": "analyze [START_DIR]/path/to/file.go.gofmt.run",
+    "name": "analyze path/to/file.go.gofmt.run",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1883,13 +1883,13 @@
       "-U0",
       "HEAD",
       "--",
-      "[START_DIR]/path/to/file.go"
+      "path/to/file.go"
     ],
-    "name": "analyze [START_DIR]/path/to/file.go.get formatted files",
+    "name": "analyze path/to/file.go.get formatted files",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@ranges_of_formatted_files@{'path/to/file.go': [Range(start=32, end=33), Range(start=33, end=33), Range(start=46, end=47), Range(start=369, end=371), Range(start=374, end=374)]}@@@",
-      "@@@STEP_LOG_END@ranges_of_formatted_files@@@"
+      "@@@STEP_LOG_LINE@formatted_line_ranges@[Range(start=32, end=33), Range(start=33, end=33), Range(start=46, end=47), Range(start=369, end=371), Range(start=374, end=374)]@@@",
+      "@@@STEP_LOG_END@formatted_line_ranges@@@"
     ]
   },
   {
@@ -1899,46 +1899,46 @@
       "--hard",
       "HEAD"
     ],
-    "name": "analyze [START_DIR]/path/to/file.go.reset",
+    "name": "analyze path/to/file.go.reset",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "analyze [START_DIR]/path/to/file.gn"
+    "name": "analyze path/to/file.gn"
   },
   {
     "cmd": [],
-    "name": "analyze [START_DIR]/path/to/file.dart"
+    "name": "analyze path/to/file.dart"
   },
   {
     "cmd": [],
-    "name": "analyze [START_DIR]/path/to/file.rs"
+    "name": "analyze path/to/file.rs"
   },
   {
     "cmd": [],
-    "name": "analyze [START_DIR]/path/to/file.py"
+    "name": "analyze path/to/file.py"
   },
   {
     "cmd": [],
-    "name": "analyze [START_DIR]/path/to/file.o"
+    "name": "analyze path/to/file.o"
   },
   {
     "cmd": [],
-    "name": "analyze [START_DIR]/path/to/file.fidl"
+    "name": "analyze path/to/file.fidl"
   },
   {
     "cmd": [],
-    "name": "analyze [START_DIR]/path/to/file.test.fidl"
+    "name": "analyze path/to/file.test.fidl"
   },
   {
     "cmd": [],
-    "name": "analyze [START_DIR]/path/to/file.triage"
+    "name": "analyze path/to/file.triage"
   },
   {
     "cmd": [],
-    "name": "analyze [START_DIR]/path/to/another/file.cpp"
+    "name": "analyze path/to/another/file.cpp"
   },
   {
     "name": "$result"

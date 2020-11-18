@@ -56,15 +56,14 @@ def RunSteps(api, suggest_fx):
     ]
     with api.context(cwd=checkout.root_dir):
         for ext in exts:
-            p = api.path["start_dir"].join("path", "to", "file.%s" % ext)
+            p = checkout.root_dir.join("path", "to", "file.%s" % ext)
+            relpath = api.path.relpath(p, checkout.root_dir)
             api.path.mock_add_paths(p)
             api.tricium_analyze.suggest_fx = suggest_fx
-            api.tricium_analyze(p)
+            api.tricium_analyze(relpath)
 
         # Re-analyzing another C++ file won't re-run the analysis.
-        api.tricium_analyze(
-            api.path["start_dir"].join("path", "to", "another", "file.cpp")
-        )
+        api.tricium_analyze(api.path.sep.join(["path", "to", "another", "file.cpp"]))
 
 
 def GenTests(api):
@@ -88,7 +87,7 @@ def GenTests(api):
         """
         diff = textwrap.dedent(diff)
         return api.step_data(
-            "analyze [START_DIR]/%s.get changed files" % files[0],
+            "analyze %s.get changed files" % files[0],
             api.raw_io.stream_output("\n".join(diff.format(f) for f in files)),
         )
 
@@ -116,7 +115,7 @@ def GenTests(api):
         """
         diff = textwrap.dedent(diff)
         return api.step_data(
-            "analyze [START_DIR]/%s.get formatted files" % files[0],
+            "analyze %s.get formatted files" % files[0],
             api.raw_io.stream_output("\n".join(diff.format(f) for f in files)),
         )
 
@@ -262,7 +261,7 @@ go: extracting golang.org/x/text v0.3.2
             "check commit tags.get change details", api.json.output(valid_commit_tag)
         )
         + api.step_data(
-            "analyze [START_DIR]/path/to/file.cpp.clang-tidy.load yaml",
+            "analyze path/to/file.cpp.clang-tidy.load yaml",
             stdout=api.json.output(clang_tidy_errors_json),
         )
     )
@@ -275,8 +274,7 @@ go: extracting golang.org/x/text v0.3.2
             "check commit tags.get change details", api.json.output(valid_commit_tag)
         )
         + api.step_data(
-            "analyze [START_DIR]/path/to/file.cpp.clang-tidy.clang-tidy-diff.py",
-            retcode=1,
+            "analyze path/to/file.cpp.clang-tidy.clang-tidy-diff.py", retcode=1,
         )
     )
 
@@ -288,7 +286,7 @@ go: extracting golang.org/x/text v0.3.2
             "check commit tags.get change details", api.json.output(valid_commit_tag)
         )
         + api.step_data(
-            "analyze [START_DIR]/path/to/file.cpp.clang-tidy.load yaml",
+            "analyze path/to/file.cpp.clang-tidy.load yaml",
             stdout=api.json.output(clang_tidy_errors_json_bad_offset),
         )
     )
@@ -301,7 +299,7 @@ go: extracting golang.org/x/text v0.3.2
             "check commit tags.get change details", api.json.output(valid_commit_tag)
         )
         + api.step_data(
-            "analyze [START_DIR]/path/to/file.go.go vet.run",
+            "analyze path/to/file.go.go vet.run",
             stderr=api.raw_io.output(go_vet_output),
         )
     )
@@ -313,7 +311,7 @@ go: extracting golang.org/x/text v0.3.2
         + api.step_data(
             "check commit tags.get change details", api.json.output(valid_commit_tag)
         )
-        + api.step_data("analyze [START_DIR]/path/to/file.go.go vet.run", retcode=1)
+        + api.step_data("analyze path/to/file.go.go vet.run", retcode=1)
     )
 
     yield (
@@ -324,7 +322,7 @@ go: extracting golang.org/x/text v0.3.2
             "check commit tags.get change details", api.json.output(valid_commit_tag)
         )
         + api.step_data(
-            "analyze [START_DIR]/path/to/file.go.go vet.run",
+            "analyze path/to/file.go.go vet.run",
             stderr=api.raw_io.output(go_vet_output_no_warnings),
         )
     )
@@ -337,7 +335,7 @@ go: extracting golang.org/x/text v0.3.2
             "check commit tags.get change details", api.json.output(valid_commit_tag)
         )
         + api.step_data(
-            "analyze [START_DIR]/path/to/file.fidl.fidl-lint.run",
+            "analyze path/to/file.fidl.fidl-lint.run",
             stdout=api.json.output(fidl_lint_errors_json),
         )
     )

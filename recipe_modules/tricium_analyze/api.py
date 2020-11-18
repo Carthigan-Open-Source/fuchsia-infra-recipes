@@ -32,7 +32,9 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
     """API for running analyses on Tricium."""
 
     _FILENAME_RE = re.compile(r"^\+\+\+\ [^/]+/(.*)")
-    _CHUNK_RE = re.compile(r"^@@ \-(\d+)(,(\d+))? \+(\d+)(,(\d+))?")
+    _CHUNK_RE = re.compile(
+        r"^@@ \-(?P<before_line>\d+)(,(?P<before_count>\d+))? \+(?P<after_line>\d+)(,(?P<after_count>\d+))?",
+    )
 
     def __init__(self, analyses, compdb_filtered_paths, *args, **kwargs):
         super(TriciumAnalyzeApi, self).__init__(*args, **kwargs)
@@ -94,9 +96,13 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         errors are found.
 
         Args:
-          filename (Path): Path to file.
+            filename (str): Relative path to the file in the checkout. Must
+                be a string rather than a Path object.
         """
-        with self.m.step.nest("analyze %s" % filename):
+        assert isinstance(
+            filename, str
+        ), "filenames must be string paths relative to the checkout"
+        with self.m.step.nest("analyze %s" % filename), self.m.step.defer_results():
             _, ext = self.m.path.splitext(filename)
             if ext not in self._ext_to_analysis:
                 return
@@ -127,8 +133,10 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             filename,
             stdout=self.m.raw_io.output(),
         ).stdout
-        change_line_ranges = self._get_ranges_from_diff(change_diff, False, True)
-        self.m.step.active_result.presentation.logs["ranges_of_changed_files"] = str(
+        change_line_ranges = self._get_ranges_from_diff(
+            change_diff, include_before=False, include_after=True
+        )
+        self.m.step.active_result.presentation.logs["change_line_ranges"] = str(
             change_line_ranges
         )
 
@@ -158,8 +166,10 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         # range_index contains ranges of changed lines in current cl that changed by formatter
         # the intersection of 'range_tree' and 'range_index' will reveal the ranges in the cl
         # affected by formatter.
-        formatted_line_ranges = self._get_ranges_from_diff(formatted_diff, True, False)
-        self.m.step.active_result.presentation.logs["ranges_of_formatted_files"] = str(
+        formatted_line_ranges = self._get_ranges_from_diff(
+            formatted_diff, include_before=True, include_after=False
+        )
+        self.m.step.active_result.presentation.logs["formatted_line_ranges"] = str(
             formatted_line_ranges
         )
 
@@ -168,16 +178,13 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         # and restructuring the code around this use case would add complexity on net.
         # If we start supporting this for many analyzers we should reconsider, perhaps
         # by having a class per analyzer rather than just a function.
-        for filename in formatted_line_ranges:
-            intersection = self._intersect_ranges(
-                change_line_ranges[filename], formatted_line_ranges[filename]
+        intersection = self._intersect_ranges(change_line_ranges, formatted_line_ranges)
+        if intersection:
+            self.m.tricium.add_comment(
+                "Format/%s" % category,
+                "%s%s" % (FORMATTING_MESSAGE, cmd_format % filename),
+                filename,
             )
-            if intersection:  # ignore whitespace-only lines
-                self.m.tricium.add_comment(
-                    "Format/%s" % category,
-                    "%s%s" % (FORMATTING_MESSAGE, cmd_format % filename),
-                    filename,
-                )
         self.m.git("reset", "reset", "--hard", "HEAD")
 
     def _Black(self, filename):
@@ -357,7 +364,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                     "run",
                     [self.go, "vet", "-json"],
                     stderr=self.m.raw_io.output(),
-                    ok_ret=(0, 1),
+                    ok_ret="any",
                 )
                 if step.retcode:
                     # With the -json flag set, `go vet` will only return a
@@ -632,33 +639,39 @@ newlineoutput""",
     def _get_ranges_from_diff(self, diff, include_before=False, include_after=False):
         """Compute sequence of ranges of changed lines from diff.
 
+        The diff *must* contain only one file.
+
         Args:
-        diff (str): Unified diff.
+            diff (str): Unified diff.
+            include_before (str): Whether to include line ranges from the
+                base of the diff (i.e., before the changes in the diff were
+                made).
+            include_after (str): Whether to include line ranges from the
+                target of the diff (i.e., after the changes in the diff were
+                made).
         """
-        matches = {}
+        ranges = []
+        found_filename = False
         for line in diff.splitlines():
-            match = self._FILENAME_RE.search(line)
-            if match:
-                filename = match.group(1).rstrip("\r\n")
+            if self._FILENAME_RE.search(line):
+                assert not found_filename, "diff contains multiple files"
+                found_filename = True
             match = self._CHUNK_RE.search(line)
-            if match:
-                if include_before:
-                    start_line = int(match.group(1))
-                    line_count = 1
-                    if match.group(3):
-                        line_count = int(match.group(3))
-                    matches.setdefault(filename, []).append(
-                        Range(start_line, start_line + line_count)
-                    )
-                if include_after:
-                    start_line = int(match.group(4))
-                    line_count = 1
-                    if match.group(6):
-                        line_count = int(match.group(6))
-                    matches.setdefault(filename, []).append(
-                        Range(start_line, start_line + line_count)
-                    )
-        return matches
+            if not match:
+                continue
+            if include_before:
+                start_line = int(match.group("before_line"))
+                line_count = 1
+                if match.group("before_count"):
+                    line_count = int(match.group("before_count"))
+                ranges.append(Range(start_line, start_line + line_count))
+            if include_after:
+                start_line = int(match.group("after_line"))
+                line_count = 1
+                if match.group("after_count"):
+                    line_count = int(match.group("after_count"))
+                ranges.append(Range(start_line, start_line + line_count))
+        return ranges
 
     def _intersect_ranges(self, ranges1, ranges2):
         """Given two lists of line ranges, find their intersection.

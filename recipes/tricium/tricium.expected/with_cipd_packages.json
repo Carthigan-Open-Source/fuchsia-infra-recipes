@@ -547,8 +547,8 @@
     "name": "analyze hello.go.get changed files",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@ranges_of_changed_files@{'hello.go': [Range(start=1, end=5)]}@@@",
-      "@@@STEP_LOG_END@ranges_of_changed_files@@@"
+      "@@@STEP_LOG_LINE@change_line_ranges@[Range(start=1, end=5)]@@@",
+      "@@@STEP_LOG_END@change_line_ranges@@@"
     ]
   },
   {
@@ -586,8 +586,8 @@
     "name": "analyze hello.go.get formatted files",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@ranges_of_formatted_files@{'hello.go': [Range(start=1, end=3)]}@@@",
-      "@@@STEP_LOG_END@ranges_of_formatted_files@@@"
+      "@@@STEP_LOG_LINE@formatted_line_ranges@[Range(start=1, end=3)]@@@",
+      "@@@STEP_LOG_END@formatted_line_ranges@@@"
     ]
   },
   {

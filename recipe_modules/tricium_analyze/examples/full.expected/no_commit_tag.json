@@ -425,51 +425,51 @@
   },
   {
     "cmd": [],
-    "name": "analyze [START_DIR]/path/to/file.cml"
+    "name": "analyze path/to/file.cml"
   },
   {
     "cmd": [],
-    "name": "analyze [START_DIR]/path/to/file.cpp"
+    "name": "analyze path/to/file.cpp"
   },
   {
     "cmd": [],
-    "name": "analyze [START_DIR]/path/to/file.go"
+    "name": "analyze path/to/file.go"
   },
   {
     "cmd": [],
-    "name": "analyze [START_DIR]/path/to/file.gn"
+    "name": "analyze path/to/file.gn"
   },
   {
     "cmd": [],
-    "name": "analyze [START_DIR]/path/to/file.dart"
+    "name": "analyze path/to/file.dart"
   },
   {
     "cmd": [],
-    "name": "analyze [START_DIR]/path/to/file.rs"
+    "name": "analyze path/to/file.rs"
   },
   {
     "cmd": [],
-    "name": "analyze [START_DIR]/path/to/file.py"
+    "name": "analyze path/to/file.py"
   },
   {
     "cmd": [],
-    "name": "analyze [START_DIR]/path/to/file.o"
+    "name": "analyze path/to/file.o"
   },
   {
     "cmd": [],
-    "name": "analyze [START_DIR]/path/to/file.fidl"
+    "name": "analyze path/to/file.fidl"
   },
   {
     "cmd": [],
-    "name": "analyze [START_DIR]/path/to/file.test.fidl"
+    "name": "analyze path/to/file.test.fidl"
   },
   {
     "cmd": [],
-    "name": "analyze [START_DIR]/path/to/file.triage"
+    "name": "analyze path/to/file.triage"
   },
   {
     "cmd": [],
-    "name": "analyze [START_DIR]/path/to/another/file.cpp"
+    "name": "analyze path/to/another/file.cpp"
   },
   {
     "name": "$result"
