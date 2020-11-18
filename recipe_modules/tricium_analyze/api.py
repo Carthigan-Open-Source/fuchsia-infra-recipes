@@ -102,7 +102,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         assert isinstance(
             filename, str
         ), "filenames must be string paths relative to the checkout"
-        with self.m.step.nest("analyze %s" % filename), self.m.step.defer_results():
+        with self.m.step.nest("analyze %s" % filename):
             _, ext = self.m.path.splitext(filename)
             if ext not in self._ext_to_analysis:
                 return

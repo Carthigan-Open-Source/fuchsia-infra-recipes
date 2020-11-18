@@ -115,21 +115,27 @@ def RunSteps(api, manifest, remote, cipd_packages):
             checkout_root.join("scripts", "fx")
         )
         api.tricium_analyze.checkout = checkout
-        for path in paths:
-            # TODO(haowei): fxb/44823 Call git-check-attr on all files at once to speed it up
-            attr_result = api.git(
-                "check attr of %s" % path,
-                "check-attr",
-                "tricium",
-                "--",
-                path,
-                stdout=api.raw_io.output(),
-            ).stdout.strip()
-            if attr_result.endswith(": unset"):
-                continue
-            api.tricium_analyze(path)
+        with api.step.defer_results():
+            for path in paths:
+                # TODO(haowei): fxb/44823 Call git-check-attr on all files at
+                # once to speed it up.
+                attr_result = (
+                    api.git(
+                        "check attr of %s" % path,
+                        "check-attr",
+                        "tricium",
+                        "--",
+                        path,
+                        stdout=api.raw_io.output(),
+                    )
+                    .get_result()
+                    .stdout.strip()
+                )
+                if attr_result.endswith(": unset"):
+                    continue
+                api.tricium_analyze(path)
 
-    api.tricium.write_comments()
+            api.tricium.write_comments()
 
 
 def GenTests(api):
@@ -208,4 +214,19 @@ index e684c1e..a76a10e 100644
             "check attr of BUILD.gn",
             api.raw_io.stream_output("BUILD.gn: tricium: unset\n"),
         )
+    )
+
+    # Even if running one analysis fails, we should still run the other
+    # analyses and write their results before failing the build.
+    yield (
+        api.status_check.test("one_analysis_fails", status="failure")
+        + try_build
+        + basic_properties
+        + api.properties(analyses=["GNFormat", "GoFmt"])
+        + changed_files_data(["hello.go", "BUILD.gn"])
+        + change_diff_data("BUILD.gn")
+        + formatted_diff_data("BUILD.gn")
+        + change_diff_data("hello.go")
+        + api.step_data("analyze hello.go.gofmt.run", retcode=1)
+        + api.post_process(MustRun, "write results")
     )
