@@ -44,7 +44,8 @@ message Sdk {
   repeated RefSetting ref_settings = 8;
 
   message RefSetting {
-    // Update refs and stamps if input release version is reachable on this branch.
+    // Update refs and stamps if input release version is reachable on this
+    // branch.
     string branch = 1;
 
     // Update this CIPD ref and GCS stamp.
@@ -103,4 +104,17 @@ message Sdk {
     // Whether to use staging host for RPCs.
     bool use_staging_host = 2;
   }
+
+  // Target CPU arch for gn gen.
+  string target = 12;
+
+  // Build type for for gn gen.
+  string build_type = 13;
+
+  // Product configuration for gn gen.
+  string product = 14;
+
+  // Path to a fint static spec file within the fuchsia checkout. If
+  // set will use `fint set` instead of `gn gen`.
+  string static_spec_path = 15;
 }

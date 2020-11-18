@@ -405,9 +405,10 @@ def RunSteps(api, props):
         gn_results = api.build.gen(
             checkout=checkout,
             fuchsia_build_dir=checkout.root_dir.join("out", "default"),
-            target="x64",
-            build_type="debug",
-            product="products/bringup.gni",
+            target=props.target,
+            build_type=props.build_type,
+            static_spec_path=props.static_spec_path,
+            product=props.product,
         )
         bazel_path = gn_results.tool("bazel")
         bazel_user_root_path = api.path["cleanup"].join("bazel")
@@ -642,11 +643,14 @@ def GenTests(api):
     revision = api.jiri.example_revision
 
     default_properties = api.properties(
+        build_type="debug",
         gcs_bucket="fuchsia",
         sdk_name="core",
         cipd_root="fuchsia",
         is_release_version=False,
+        product="products/bringup.gni",
         subbuild_collect_timeout_secs=3600,
+        target="x64",
     )
 
     topaz_properties = default_properties + api.properties(
