@@ -1748,11 +1748,19 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
             "gitiles_commit_project": self.m.buildbucket.gitiles_commit.project,
         }
         size_data = []
-        for component, size in build_results._binary_sizes.items():
-            row = metadata.copy()
-            row["component"] = component
-            row["size"] = size
-            size_data.append(row)
+        for component, item in build_results._binary_sizes.items():
+            # The size_checker output includes additional meta-data for
+            # binary sizes beyond just the size/budget values themselves. Some
+            # of this (e.g component owner URL) is encoded as strings, which
+            # do not fit with the BQ table schema for binary_sizes (and which
+            # we don't really want to perist anyway). Given that we are bound
+            # to the existing JSON structure (for compatibility with
+            # binary-sizes gerrit plugin) filter the non-conforming items out.
+            if isinstance(item, (int, float)):
+                row = metadata.copy()
+                row["component"] = component
+                row["size"] = item
+                size_data.append(row)
 
         bq_formatted_str = "\n".join(self.m.json.dumps(d) for d in size_data)
 
