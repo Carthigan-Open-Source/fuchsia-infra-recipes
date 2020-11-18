@@ -490,7 +490,9 @@
       "--no-commit-id",
       "--diff-filter=d",
       "-U0",
-      "HEAD"
+      "HEAD",
+      "--",
+      "BUILD.gn"
     ],
     "cwd": "[START_DIR]/path/to/topaz",
     "name": "analyze BUILD.gn.get changed files",
@@ -1923,7 +1925,9 @@
       "--no-commit-id",
       "--diff-filter=d",
       "-U0",
-      "HEAD"
+      "HEAD",
+      "--",
+      "BUILD.gn"
     ],
     "cwd": "[START_DIR]/path/to/topaz",
     "name": "analyze BUILD.gn.get formatted files",

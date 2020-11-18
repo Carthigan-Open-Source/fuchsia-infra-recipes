@@ -539,7 +539,9 @@
       "--no-commit-id",
       "--diff-filter=d",
       "-U0",
-      "HEAD"
+      "HEAD",
+      "--",
+      "hello.go"
     ],
     "cwd": "[START_DIR]/path/to/topaz",
     "name": "analyze hello.go.get changed files",
@@ -576,7 +578,9 @@
       "--no-commit-id",
       "--diff-filter=d",
       "-U0",
-      "HEAD"
+      "HEAD",
+      "--",
+      "hello.go"
     ],
     "cwd": "[START_DIR]/path/to/topaz",
     "name": "analyze hello.go.get formatted files",

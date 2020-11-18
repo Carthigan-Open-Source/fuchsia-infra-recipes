@@ -3,12 +3,14 @@
 # found in the LICENSE file.
 """Recipe for uploading build and test outputs."""
 
+import textwrap
+
 from recipe_engine.recipe_api import Property
-from recipe_engine import post_process
 
 
 DEPS = [
     "fuchsia/checkout",
+    "fuchsia/status_check",
     "fuchsia/tricium_analyze",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
@@ -66,23 +68,57 @@ def RunSteps(api, suggest_fx):
 
 
 def GenTests(api):
-    DIFF = """diff --git a/{0} b/{0}
-index e684c1e..a76a10e 100644
---- a/{0}
-+++ b/{0}
-@@ -1,2 +1,4 @@
-+  foo
-+  bar
-"""
-    changed_files_data = lambda files: api.step_data(
-        "analyze [START_DIR]/%s.get changed files" % files[0],
-        api.raw_io.stream_output("\n".join(DIFF.format(f) for f in files)),
-    )
+    def changed_files_data(files):
+        # This data isn't very realistic, but we only care about the line
+        # numbers - the file contents don't matter.
+        diff = """\
+        diff --git a/{0} b/{0}
+        index e684c1e..a76a10e 100644
+        --- a/{0}
+        +++ b/{0}
+        @@ -25,0 +26,23 @@
+        +foo
+        +bar
+        @@ -336,0 +360,34 @@
+        +foo
+        +bar
+        @@ -358,105 +414,0 @@
+        -foo
+        -bar
+        """
+        diff = textwrap.dedent(diff)
+        return api.step_data(
+            "analyze [START_DIR]/%s.get changed files" % files[0],
+            api.raw_io.stream_output("\n".join(diff.format(f) for f in files)),
+        )
 
-    formatted_files_data = lambda files: api.step_data(
-        "analyze [START_DIR]/%s.get formatted files" % files[0],
-        api.raw_io.stream_output("\n".join(DIFF.format(f) for f in files)),
-    )
+    def formatted_files_data(files):
+        # This data isn't very realistic, but we only care about the line
+        # numbers - the file contents don't matter.
+        diff = """\
+        diff --git a/{0} b/{0}
+        index e684c1e..a76a10e 100644
+        --- a/{0}
+        +++ b/{0}
+        @@ -32 +31,0 @@
+        -foo
+        @@ -33,0 +33 @@
+        +foo
+        @@ -46 +46 @@
+        -   ]
+        +  ]
+        @@ -369,2 +368,0 @@
+        -foo
+        -bar
+        @@ -374,0 +373,2 @@
+        +bar
+        +foo
+        """
+        diff = textwrap.dedent(diff)
+        return api.step_data(
+            "analyze [START_DIR]/%s.get formatted files" % files[0],
+            api.raw_io.stream_output("\n".join(diff.format(f) for f in files)),
+        )
 
     clang_tidy_errors_json = {
         "Diagnostics": [
@@ -195,14 +231,12 @@ go: extracting golang.org/x/text v0.3.2
         "labels": {"Code-Review": {},},
     }
 
-    mystdout = "fofofofo"
-
     try_build = api.buildbucket.try_build(
         git_repo="https://fuchsia.googlesource.com/topaz"
     )
 
     yield (
-        api.test("no_analysis")
+        api.status_check.test("no_analysis")
         + try_build
         + api.step_data(
             "check commit tags.get change details", api.json.output(valid_commit_tag)
@@ -210,7 +244,7 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.test("black")
+        api.status_check.test("black")
         + try_build
         + api.properties(**{"analyses": ["Black"]})
         + api.step_data(
@@ -221,7 +255,7 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.test("clang_tidy")
+        api.status_check.test("clang_tidy")
         + try_build
         + api.properties(**{"analyses": ["CLANGTIdY"]})  # check case-insensitivity
         + api.step_data(
@@ -234,7 +268,7 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.test("clang_tidy_error")
+        api.status_check.test("clang_tidy_error")
         + try_build
         + api.properties(**{"analyses": ["ClangTidy"]})
         + api.step_data(
@@ -247,7 +281,7 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.test("clang_tidy_bad_offset")
+        api.status_check.test("clang_tidy_bad_offset")
         + try_build
         + api.properties(**{"analyses": ["ClangTidy"]})
         + api.step_data(
@@ -260,7 +294,7 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.test("go_vet")
+        api.status_check.test("go_vet")
         + try_build
         + api.properties(**{"analyses": ["GoVet"]})
         + api.step_data(
@@ -273,7 +307,7 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.test("go_vet_build_fails")
+        api.status_check.test("go_vet_build_fails")
         + try_build
         + api.properties(**{"analyses": ["GoVet"]})
         + api.step_data(
@@ -283,7 +317,7 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.test("go_vet_no_warnings")
+        api.status_check.test("go_vet_no_warnings")
         + try_build
         + api.properties(**{"analyses": ["GoVet"]})
         + api.step_data(
@@ -296,7 +330,7 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.test("fidl_lint")
+        api.status_check.test("fidl_lint")
         + try_build
         + api.properties(**{"analyses": ["FidlLint"]})
         + api.step_data(
@@ -309,7 +343,7 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.test("clang_format")
+        api.status_check.test("clang_format")
         + try_build
         + api.properties(**{"analyses": ["ClangFormat"]})
         + api.step_data(
@@ -320,7 +354,7 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.test("gofmt")
+        api.status_check.test("gofmt")
         + try_build
         + api.properties(**{"analyses": ["GoFmt"]})
         + api.step_data(
@@ -331,7 +365,7 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.test("gn_format")
+        api.status_check.test("gn_format")
         + try_build
         + api.properties(**{"analyses": ["GNFormat"]})
         + api.step_data(
@@ -342,7 +376,7 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.test("rustfmt")
+        api.status_check.test("rustfmt")
         + try_build
         + api.properties(**{"analyses": ["RustFmt"]})
         + api.step_data(
@@ -353,7 +387,7 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.test("yapf")
+        api.status_check.test("yapf")
         + try_build
         + api.properties(**{"analyses": ["Yapf"]})
         + api.step_data(
@@ -364,7 +398,7 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.test("yapf-no-fx")
+        api.status_check.test("yapf-no-fx")
         + try_build
         + api.properties(**{"analyses": ["Yapf"], "suggest_fx": False})
         + api.step_data(
@@ -375,7 +409,7 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.test("dartfmt")
+        api.status_check.test("dartfmt")
         + try_build
         + api.properties(**{"analyses": ["DartFmt"]})
         + api.step_data(
@@ -386,7 +420,7 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.test("fidl_format")
+        api.status_check.test("fidl_format")
         + try_build
         + api.properties(**{"analyses": ["FidlFormat"]})
         + api.step_data(
@@ -397,7 +431,7 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.test("cmc")
+        api.status_check.test("cmc")
         + try_build
         + api.properties(**{"analyses": ["CmlFormat"]})
         + api.step_data(
@@ -408,7 +442,7 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.test("json5")
+        api.status_check.test("json5")
         + try_build
         + api.properties(**{"analyses": ["Json5Format"]})
         + api.step_data(
@@ -419,7 +453,7 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.test("no_commit_tag")
+        api.status_check.test("no_commit_tag")
         + try_build
         + api.properties(**{"analyses": ["CommitTag"]})
         + api.step_data(
@@ -428,7 +462,7 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.test("valid_commit_tag")
+        api.status_check.test("valid_commit_tag")
         + try_build
         + api.properties(**{"analyses": ["CommitTag"]})
         + api.step_data(
@@ -440,7 +474,7 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.test("no_commit_message")
+        api.status_check.test("no_commit_message")
         + try_build
         + api.properties(**{"analyses": ["CommitTag"]})
         + api.step_data(

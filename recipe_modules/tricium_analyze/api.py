@@ -107,8 +107,8 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
 
     @contextmanager
     def _diff_format(self, category, filename, cmd_format="fx format-code --files=%s"):
-        # This step get the changed ranges between parent commit and current CL.
-        # The diff_tree will have following format
+        # This step gets the changed ranges between parent commit and current CL.
+        # The diff will have following format:
         #
         # diff --git a/filename b/filename
         # --- a/filename
@@ -116,23 +116,26 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         # @@ PARENT_START_LINE, LINE_COUNT(optional) CL_START_LINE, LINE_COUNT(optional) @@ CONTEXT
         # CHANGE_DETAILS
         #
-        diff_tree = self.m.git(
+        change_diff = self.m.git(
             "get changed files",
             "diff-tree",
             "--no-commit-id",
             "--diff-filter=d",
             "-U0",
             "HEAD",
+            "--",
+            filename,
             stdout=self.m.raw_io.output(),
         ).stdout
-        ranges_tree = self._get_ranges_from_diff(diff_tree, False, True)
+        change_line_ranges = self._get_ranges_from_diff(change_diff, False, True)
         self.m.step.active_result.presentation.logs["ranges_of_changed_files"] = str(
-            ranges_tree
+            change_line_ranges
         )
 
-        yield ranges_tree.keys()
-        # This step get the changed ranges between current CL and formatted CL.
-        # The diff_tree will have following format
+        yield
+
+        # This step gets the changed ranges between current CL and formatted
+        # CL. The diff will have following format:
         #
         # diff --git a/filename b/filename
         # --- a/filename
@@ -140,22 +143,24 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         # @@ CL_START_LINE, LINE_COUNT(optional) FORMATTED_CL_START_LINE, LINE_COUNT(optional) @@ CONTEXT
         # CHANGE_DETAILS
         #
-        diff_index = self.m.git(
+        formatted_diff = self.m.git(
             "get formatted files",
             "diff-index",
             "--no-commit-id",
             "--diff-filter=d",
             "-U0",
             "HEAD",
+            "--",
+            filename,
             stdout=self.m.raw_io.output(),
         ).stdout
         # range_tree contains ranges of changed lines in current cl compared to its parent commit
         # range_index contains ranges of changed lines in current cl that changed by formatter
         # the intersection of 'range_tree' and 'range_index' will reveal the ranges in the cl
         # affected by formatter.
-        ranges_index = self._get_ranges_from_diff(diff_index, True, False)
+        formatted_line_ranges = self._get_ranges_from_diff(formatted_diff, True, False)
         self.m.step.active_result.presentation.logs["ranges_of_formatted_files"] = str(
-            ranges_index
+            formatted_line_ranges
         )
 
         # Ideally we'd have a generic way to support self.suggest_fx == False in this
@@ -163,9 +168,9 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         # and restructuring the code around this use case would add complexity on net.
         # If we start supporting this for many analyzers we should reconsider, perhaps
         # by having a class per analyzer rather than just a function.
-        for filename in ranges_index:
+        for filename in formatted_line_ranges:
             intersection = self._intersect_ranges(
-                ranges_tree[filename], ranges_index[filename]
+                change_line_ranges[filename], formatted_line_ranges[filename]
             )
             if intersection:  # ignore whitespace-only lines
                 self.m.tricium.add_comment(
@@ -655,23 +660,47 @@ newlineoutput""",
                     )
         return matches
 
-    def _intersect_ranges(self, a, b):
+    def _intersect_ranges(self, ranges1, ranges2):
+        """Given two lists of line ranges, find their intersection.
+
+        Each range *includes* its start and end lines.
+
+        Assumes that within each list, the ranges are non-overlapping and
+        sorted in increasing order.
+
+        Example:
+            ranges1: [(1, 5), (7, 12), (100, 101)]
+            ranges2: [(2, 8), (8, 9)]
+            output: [(2, 5), (7, 9)]
+        """
         ranges = []
-        i = j = 0
-        while i < len(a) and j < len(b):  # pragma: no cover
-            a_start, a_end = a[i]
-            b_start, b_end = b[j]
-            if a_end < b_end:
-                i += 1
-            else:
-                j += 1
-            if a_end >= b_start and b_end >= a_start:
-                points = sorted([a_start, a_end, b_start, b_end])
+        i1 = i2 = 0
+        while i1 < len(ranges1) and i2 < len(ranges2):
+            r1, r2 = ranges1[i1], ranges2[i2]
+            # We found a pair of overlapping ranges, so record a new range
+            # corresponding to the overlap between the two.
+            if r1.end >= r2.start and r2.end >= r1.start:
+                points = sorted([r1.start, r1.end, r2.start, r2.end])
                 ranges.append(Range(points[1], points[2]))
-        for i in range(len(ranges) - 1):  # pragma: no cover
-            if ranges[i].end == ranges[i + 1].start:
-                ranges[i : i + 2] = Range(ranges[i].start, ranges[i + 1].end)
-        return ranges
+            if r1.end < r2.end:
+                i1 += 1
+            else:
+                i2 += 1
+
+        # If one range ends at the same line that the next range starts, merge
+        # them into a single range.
+        merged_ranges = []
+        i = 0
+        while i < len(ranges):
+            if i + 1 < len(ranges) and ranges[i].end == ranges[i + 1].start:
+                merged = Range(ranges[i].start, ranges[i + 1].end)
+                merged_ranges.append(merged)
+                i += 2
+            else:
+                merged_ranges.append(ranges[i])
+                i += 1
+
+        return merged_ranges
 
     def _has_tag_label_but_no_tag(self, host, change_id):
         """Returns true only if there is a label "Commit-Message-has-tags" that
