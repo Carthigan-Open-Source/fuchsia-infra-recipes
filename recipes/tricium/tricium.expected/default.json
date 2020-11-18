@@ -495,7 +495,7 @@
       "BUILD.gn"
     ],
     "cwd": "[START_DIR]/path/to/topaz",
-    "name": "analyze BUILD.gn.get changed files",
+    "name": "analyze BUILD.gn.get change diff",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@change_line_ranges@[Range(start=1, end=5)]@@@",
@@ -1930,7 +1930,7 @@
       "BUILD.gn"
     ],
     "cwd": "[START_DIR]/path/to/topaz",
-    "name": "analyze BUILD.gn.get formatted files",
+    "name": "analyze BUILD.gn.get formatted diff",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@formatted_line_ranges@[Range(start=1, end=3)]@@@",

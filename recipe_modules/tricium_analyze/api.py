@@ -123,7 +123,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         # CHANGE_DETAILS
         #
         change_diff = self.m.git(
-            "get changed files",
+            "get change diff",
             "diff-tree",
             "--no-commit-id",
             "--diff-filter=d",
@@ -152,7 +152,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         # CHANGE_DETAILS
         #
         formatted_diff = self.m.git(
-            "get formatted files",
+            "get formatted diff",
             "diff-index",
             "--no-commit-id",
             "--diff-filter=d",

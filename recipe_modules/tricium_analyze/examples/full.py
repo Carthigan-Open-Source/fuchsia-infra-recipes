@@ -67,7 +67,7 @@ def RunSteps(api, suggest_fx):
 
 
 def GenTests(api):
-    def changed_files_data(files):
+    def change_diff_data(filename):
         # This data isn't very realistic, but we only care about the line
         # numbers - the file contents don't matter.
         diff = """\
@@ -87,11 +87,11 @@ def GenTests(api):
         """
         diff = textwrap.dedent(diff)
         return api.step_data(
-            "analyze %s.get changed files" % files[0],
-            api.raw_io.stream_output("\n".join(diff.format(f) for f in files)),
+            "analyze %s.get change diff" % filename,
+            api.raw_io.stream_output(diff.format(filename)),
         )
 
-    def formatted_files_data(files):
+    def formatted_diff_data(filename):
         # This data isn't very realistic, but we only care about the line
         # numbers - the file contents don't matter.
         diff = """\
@@ -115,8 +115,8 @@ def GenTests(api):
         """
         diff = textwrap.dedent(diff)
         return api.step_data(
-            "analyze %s.get formatted files" % files[0],
-            api.raw_io.stream_output("\n".join(diff.format(f) for f in files)),
+            "analyze %s.get formatted diff" % filename,
+            api.raw_io.stream_output(diff.format(filename)),
         )
 
     clang_tidy_errors_json = {
@@ -249,8 +249,8 @@ go: extracting golang.org/x/text v0.3.2
         + api.step_data(
             "check commit tags.get change details", api.json.output(valid_commit_tag)
         )
-        + changed_files_data(["path/to/file.py"])
-        + formatted_files_data(["path/to/file.py"])
+        + change_diff_data("path/to/file.py")
+        + formatted_diff_data("path/to/file.py")
     )
 
     yield (
@@ -347,8 +347,8 @@ go: extracting golang.org/x/text v0.3.2
         + api.step_data(
             "check commit tags.get change details", api.json.output(valid_commit_tag)
         )
-        + changed_files_data(["path/to/file.cpp"])
-        + formatted_files_data(["path/to/file.cpp"])
+        + change_diff_data("path/to/file.cpp")
+        + formatted_diff_data("path/to/file.cpp")
     )
 
     yield (
@@ -358,8 +358,8 @@ go: extracting golang.org/x/text v0.3.2
         + api.step_data(
             "check commit tags.get change details", api.json.output(valid_commit_tag)
         )
-        + changed_files_data(["path/to/file.go"])
-        + formatted_files_data(["path/to/file.go"])
+        + change_diff_data("path/to/file.go")
+        + formatted_diff_data("path/to/file.go")
     )
 
     yield (
@@ -369,8 +369,8 @@ go: extracting golang.org/x/text v0.3.2
         + api.step_data(
             "check commit tags.get change details", api.json.output(valid_commit_tag)
         )
-        + changed_files_data(["path/to/file.gn"])
-        + formatted_files_data(["path/to/file.gn"])
+        + change_diff_data("path/to/file.gn")
+        + formatted_diff_data("path/to/file.gn")
     )
 
     yield (
@@ -380,8 +380,8 @@ go: extracting golang.org/x/text v0.3.2
         + api.step_data(
             "check commit tags.get change details", api.json.output(valid_commit_tag)
         )
-        + changed_files_data(["path/to/file.rs"])
-        + formatted_files_data(["path/to/file.rs"])
+        + change_diff_data("path/to/file.rs")
+        + formatted_diff_data("path/to/file.rs")
     )
 
     yield (
@@ -391,8 +391,8 @@ go: extracting golang.org/x/text v0.3.2
         + api.step_data(
             "check commit tags.get change details", api.json.output(valid_commit_tag)
         )
-        + changed_files_data(["path/to/file.py"])
-        + formatted_files_data(["path/to/file.py"])
+        + change_diff_data("path/to/file.py")
+        + formatted_diff_data("path/to/file.py")
     )
 
     yield (
@@ -402,8 +402,8 @@ go: extracting golang.org/x/text v0.3.2
         + api.step_data(
             "check commit tags.get change details", api.json.output(valid_commit_tag)
         )
-        + changed_files_data(["path/to/file.py"])
-        + formatted_files_data(["path/to/file.py"])
+        + change_diff_data("path/to/file.py")
+        + formatted_diff_data("path/to/file.py")
     )
 
     yield (
@@ -413,8 +413,8 @@ go: extracting golang.org/x/text v0.3.2
         + api.step_data(
             "check commit tags.get change details", api.json.output(valid_commit_tag)
         )
-        + changed_files_data(["path/to/file.dart"])
-        + formatted_files_data(["path/to/file.dart"])
+        + change_diff_data("path/to/file.dart")
+        + formatted_diff_data("path/to/file.dart")
     )
 
     yield (
@@ -424,8 +424,8 @@ go: extracting golang.org/x/text v0.3.2
         + api.step_data(
             "check commit tags.get change details", api.json.output(valid_commit_tag)
         )
-        + changed_files_data(["path/to/file.fidl"])
-        + formatted_files_data(["path/to/file.fidl"])
+        + change_diff_data("path/to/file.fidl")
+        + formatted_diff_data("path/to/file.fidl")
     )
 
     yield (
@@ -435,8 +435,8 @@ go: extracting golang.org/x/text v0.3.2
         + api.step_data(
             "check commit tags.get change details", api.json.output(valid_commit_tag)
         )
-        + changed_files_data(["path/to/file.cml"])
-        + formatted_files_data(["path/to/file.cml"])
+        + change_diff_data("path/to/file.cml")
+        + formatted_diff_data("path/to/file.cml")
     )
 
     yield (
@@ -446,8 +446,8 @@ go: extracting golang.org/x/text v0.3.2
         + api.step_data(
             "check commit tags.get change details", api.json.output(valid_commit_tag)
         )
-        + changed_files_data(["path/to/file.triage"])
-        + formatted_files_data(["path/to/file.triage"])
+        + change_diff_data("path/to/file.triage")
+        + formatted_diff_data("path/to/file.triage")
     )
 
     yield (

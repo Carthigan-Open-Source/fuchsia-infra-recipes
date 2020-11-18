@@ -4,12 +4,14 @@
 """Recipe for running Tricium analyzers."""
 
 from recipe_engine.config import ConfigList, ConfigGroup, Single
+from recipe_engine.post_process import MustRun
 from recipe_engine.recipe_api import Property
 
 DEPS = [
     "fuchsia/checkout",
     "fuchsia/git",
     "fuchsia/jiri",
+    "fuchsia/status_check",
     "fuchsia/tricium_analyze",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -139,18 +141,23 @@ index e684c1e..a76a10e 100644
 +  foo
 +  bar
 """
-    changed_files_data = lambda files: api.step_data(
-        "get changed files", api.raw_io.stream_output("\n".join(files)),
-    )
-    get_changed_files_data = lambda files: api.step_data(
-        "analyze %s.get changed files" % files[0],
-        api.raw_io.stream_output("\n".join(DIFF.format(f) for f in files)),
-    )
 
-    formatted_files_data = lambda files: api.step_data(
-        "analyze %s.get formatted files" % files[0],
-        api.raw_io.stream_output("\n".join(DIFF.format(f) for f in files)),
-    )
+    def changed_files_data(files):
+        return api.step_data(
+            "get changed files", api.raw_io.stream_output("\n".join(files)),
+        )
+
+    def change_diff_data(filename):
+        return api.step_data(
+            "analyze %s.get change diff" % filename,
+            api.raw_io.stream_output(DIFF.format(filename)),
+        )
+
+    def formatted_diff_data(filename):
+        return api.step_data(
+            "analyze %s.get formatted diff" % filename,
+            api.raw_io.stream_output(DIFF.format(filename)),
+        )
 
     try_build = api.buildbucket.try_build(
         git_repo="https://fuchsia.googlesource.com/topaz"
@@ -163,17 +170,17 @@ index e684c1e..a76a10e 100644
     )
 
     yield (
-        api.test("default")
+        api.status_check.test("default")
         + try_build
         + basic_properties
         + api.properties(analyses=["ClangFormat", "GNFormat"],)
         + changed_files_data(["BUILD.gn", "hello.go"])
-        + get_changed_files_data(["BUILD.gn"])
-        + formatted_files_data(["BUILD.gn"])
+        + change_diff_data("BUILD.gn")
+        + formatted_diff_data("BUILD.gn")
     )
 
     yield (
-        api.test("with_cipd_packages")
+        api.status_check.test("with_cipd_packages")
         + try_build
         + basic_properties
         + api.properties(
@@ -187,12 +194,12 @@ index e684c1e..a76a10e 100644
             ],
         )
         + changed_files_data(["BUILD.gn", "hello.go"])
-        + get_changed_files_data(["hello.go"])
-        + formatted_files_data(["hello.go"])
+        + change_diff_data("hello.go")
+        + formatted_diff_data("hello.go")
     )
 
     yield (
-        api.test("attribute disable")
+        api.status_check.test("attribute_disable")
         + try_build
         + basic_properties
         + api.properties(analyses=["ClangFormat", "GNFormat"],)

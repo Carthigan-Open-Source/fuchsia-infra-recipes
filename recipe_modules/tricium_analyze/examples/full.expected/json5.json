@@ -484,7 +484,7 @@
       "--",
       "path/to/file.triage"
     ],
-    "name": "analyze path/to/file.triage.get changed files",
+    "name": "analyze path/to/file.triage.get change diff",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@change_line_ranges@[Range(start=26, end=49), Range(start=360, end=394), Range(start=414, end=414)]@@@",
@@ -2363,7 +2363,7 @@
       "--",
       "path/to/file.triage"
     ],
-    "name": "analyze path/to/file.triage.get formatted files",
+    "name": "analyze path/to/file.triage.get formatted diff",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@formatted_line_ranges@[Range(start=32, end=33), Range(start=33, end=33), Range(start=46, end=47), Range(start=369, end=371), Range(start=374, end=374)]@@@",

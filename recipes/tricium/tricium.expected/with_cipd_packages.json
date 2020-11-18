@@ -544,7 +544,7 @@
       "hello.go"
     ],
     "cwd": "[START_DIR]/path/to/topaz",
-    "name": "analyze hello.go.get changed files",
+    "name": "analyze hello.go.get change diff",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@change_line_ranges@[Range(start=1, end=5)]@@@",
@@ -583,7 +583,7 @@
       "hello.go"
     ],
     "cwd": "[START_DIR]/path/to/topaz",
-    "name": "analyze hello.go.get formatted files",
+    "name": "analyze hello.go.get formatted diff",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@formatted_line_ranges@[Range(start=1, end=3)]@@@",
