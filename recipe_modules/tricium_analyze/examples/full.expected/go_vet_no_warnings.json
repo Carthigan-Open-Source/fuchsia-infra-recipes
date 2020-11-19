@@ -445,12 +445,7 @@
     "cmd": [],
     "name": "analyze path/to/file.go.go vet",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@stderr@go: finding github.com/julienschmidt/httprouter v1.2.0@@@",
-      "@@@STEP_LOG_LINE@stderr@go: extracting golang.org/x/text v0.3.2@@@",
-      "@@@STEP_LOG_LINE@stderr@# fuchsia.googlesource.com/tools/artifacts@@@",
-      "@@@STEP_LOG_LINE@stderr@{}@@@",
-      "@@@STEP_LOG_END@stderr@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -1859,7 +1854,12 @@
     "cwd": "[START_DIR]/path/to",
     "name": "analyze path/to/file.go.go vet.run",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@stderr@go: finding github.com/julienschmidt/httprouter v1.2.0@@@",
+      "@@@STEP_LOG_LINE@stderr@go: extracting golang.org/x/text v0.3.2@@@",
+      "@@@STEP_LOG_LINE@stderr@# fuchsia.googlesource.com/tools/artifacts@@@",
+      "@@@STEP_LOG_LINE@stderr@{}@@@",
+      "@@@STEP_LOG_END@stderr@@@"
     ]
   },
   {

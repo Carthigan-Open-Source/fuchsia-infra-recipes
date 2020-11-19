@@ -445,8 +445,7 @@
     "cmd": [],
     "name": "analyze path/to/file.go.go vet",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@failed to compile, skipping@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -1855,7 +1854,8 @@
     "cwd": "[START_DIR]/path/to",
     "name": "analyze path/to/file.go.go vet.run",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_TEXT@failed to compile, skipping@@@"
     ]
   },
   {

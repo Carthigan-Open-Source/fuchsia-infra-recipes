@@ -14,6 +14,7 @@ from contextlib import contextmanager
 from recipe_engine import recipe_api
 
 import collections
+import itertools
 import re
 
 from RECIPE_MODULES.fuchsia.utils import cached_property, memoize
@@ -357,72 +358,101 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
     def _GoVet(self, filename):
         with self.m.step.nest("go vet") as presentation:
             cwd = self.m.context.cwd
-            with self.m.context(cwd=cwd.join(self.m.path.dirname(filename))):
-                if not self.go:
-                    self.go = self._gn_results.tool("go")
-                step = self.m.step(
-                    "run",
-                    [self.go, "vet", "-json"],
-                    stderr=self.m.raw_io.output(),
-                    ok_ret="any",
-                )
-                if step.retcode:
-                    # With the -json flag set, `go vet` will only return a
-                    # non-zero retcode if the Go code is not compilable. If the
-                    # code is actually not compilable by the Fuchsia build
-                    # system then that will be caught in CQ; otherwise it's
-                    # likely just not compilable by the native Go toolchain
-                    # because it relies on generated Go files produced by ninja.
-                    # So we can skip vetting this code, since Tricium warnings
-                    # are best-effort anyway.
-                    presentation.step_text = "failed to compile, skipping"
-                    return
+            package_dir = cwd.join(self.m.path.dirname(filename))
+            package_warnings = self._go_vet_package(package_dir)
+            if not package_warnings:
+                return
+            presentation.logs["warnings"] = self.m.json.dumps(
+                package_warnings, indent=2
+            ).splitlines()
 
-            stderr_lines = step.stderr.splitlines()
-            presentation.logs["stderr"] = stderr_lines
-            # Unfortunately `go vet -json` does not output only valid JSON, so
-            # we have to parse the output manually.
-            # Look at the test cases in examples/ for the expected output format.
-            result = None
-            result_lines = []
-            for line in stderr_lines:
-                if result_lines:
-                    result_lines.append(line)
-                    # Ends the JSON object
-                    if line == "}":
-                        result = self.m.json.loads("\n".join(result_lines))
-                        break
-                # Empty JSON object
-                elif line == "{}":
-                    result = {}
+        for warning in package_warnings:
+            warning_file = self.m.path.relpath(warning.path, cwd)
+            if warning_file != filename:
+                continue
+            self.m.tricium.add_comment(
+                "Lint/GoVet",
+                warning.message,
+                # All file paths reported to tricium should be relative
+                # to the root of the git repo. The caller ensures that
+                # cwd is the root of the git repo.
+                filename,
+                start_line=warning.line,
+                end_line=warning.line,
+                start_char=warning.char,
+                end_char=warning.char,
+            )
+        self._analyses_run.append("GoVet")
+
+    _GoVetWarning = collections.namedtuple("GoVetWarning", "path message line char")
+
+    @memoize
+    def _go_vet_package(self, package_dir):
+        with self.m.context(cwd=package_dir):
+            if not self.go:
+                self.go = self._gn_results.tool("go")
+            step = self.m.step(
+                "run",
+                [self.go, "vet", "-json"],
+                stderr=self.m.raw_io.output(),
+                ok_ret="any",
+            )
+            if step.retcode:
+                # With the -json flag set, `go vet` will only return a
+                # non-zero retcode if the Go code is not compilable. If the
+                # code is actually not compilable by the Fuchsia build
+                # system then that will be caught in CQ; otherwise it's
+                # likely just not compilable by the native Go toolchain
+                # because it relies on generated Go files produced by ninja.
+                # So we can skip vetting this code, since Tricium warnings
+                # are best-effort anyway.
+                step.presentation.step_text = "failed to compile, skipping"
+                return None
+
+        stderr_lines = step.stderr.splitlines()
+        step.presentation.logs["stderr"] = stderr_lines
+        # Unfortunately `go vet -json` does not output only valid JSON, so
+        # we have to parse the output manually.
+        # Look at the test cases in examples/ for the expected output format.
+        parsed_output = None
+        current_entry_lines = []
+        for line in stderr_lines:
+            if current_entry_lines:
+                current_entry_lines.append(line)
+                # Ends the JSON object
+                if line == "}":
+                    parsed_output = self.m.json.loads("\n".join(current_entry_lines))
                     break
-                # Start new non-empty JSON object
-                elif line == "{":
-                    assert not result_lines
-                    result_lines.append(line)
+            # Empty JSON object
+            elif line == "{}":
+                parsed_output = {}
+                break
+            # Start new non-empty JSON object
+            elif line == "{":
+                assert not current_entry_lines
+                current_entry_lines.append(line)
 
-            assert result is not None
+        assert parsed_output is not None, "invalid go vet output"
 
-            for package in result:
-                for error in result[package]:
-                    for warning in result[package][error]:
-                        filename, line, column = warning["posn"].split(":")
-                        line = int(line)
+        go_vet_warnings = []
+        for package_warnings in parsed_output.values():
+            # Each package's warnings are grouped by the warning type (e.g.
+            # "unreachable"), but we don't care about the warning type because
+            # the full warning message is available for each warning.
+            for warning in itertools.chain(*package_warnings.values()):
+                abspath, line, column = warning["posn"].split(":")
+                go_vet_warnings.append(
+                    self._GoVetWarning(
+                        path=abspath,
+                        line=int(line),
                         # go vet emits 1-based column indices, but tricium
                         # expects 0-based.
-                        char = int(column) - 1
-                        self.m.tricium.add_comment(
-                            "Lint/GoVet",
-                            warning["message"],
-                            # All file paths reported to tricium should be relative to the root of the git repo.
-                            # The caller ensures that cwd is the root of the git repo.
-                            self.m.path.relpath(filename, self.m.path.abspath(cwd)),
-                            start_line=line,
-                            end_line=line,
-                            start_char=char,
-                            end_char=char,
-                        )
-        self._analyses_run.append("GoVet")
+                        char=int(column) - 1,
+                        message=warning["message"],
+                    )
+                )
+
+        return go_vet_warnings
 
     def _ClangTidy(self, filename):
         del filename  # unused

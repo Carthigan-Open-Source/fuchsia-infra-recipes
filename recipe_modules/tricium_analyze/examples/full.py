@@ -160,7 +160,11 @@ go: extracting golang.org/x/text v0.3.2
 	"fuchsia.googlesource.com/tools/artifacts": {
 		"unreachable": [
 			{
-				"posn": "/b/s/w/ir/k/go/src/fuchsia.googlesource.com/tools/artifacts/artifacts.go:39:2",
+				"posn": "[START_DIR]/path/to/file.go:39:2",
+				"message": "unreachable code"
+			},
+			{
+				"posn": "[START_DIR]/path/to/other_file.go:10:2",
 				"message": "unreachable code"
 			}
 		]

@@ -446,20 +446,21 @@
     "name": "analyze path/to/file.go.go vet",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@stderr@go: finding github.com/julienschmidt/httprouter v1.2.0@@@",
-      "@@@STEP_LOG_LINE@stderr@go: extracting golang.org/x/text v0.3.2@@@",
-      "@@@STEP_LOG_LINE@stderr@# fuchsia.googlesource.com/tools/artifacts@@@",
-      "@@@STEP_LOG_LINE@stderr@{@@@",
-      "@@@STEP_LOG_LINE@stderr@\t\"fuchsia.googlesource.com/tools/artifacts\": {@@@",
-      "@@@STEP_LOG_LINE@stderr@\t\t\"unreachable\": [@@@",
-      "@@@STEP_LOG_LINE@stderr@\t\t\t{@@@",
-      "@@@STEP_LOG_LINE@stderr@\t\t\t\t\"posn\": \"/b/s/w/ir/k/go/src/fuchsia.googlesource.com/tools/artifacts/artifacts.go:39:2\",@@@",
-      "@@@STEP_LOG_LINE@stderr@\t\t\t\t\"message\": \"unreachable code\"@@@",
-      "@@@STEP_LOG_LINE@stderr@\t\t\t}@@@",
-      "@@@STEP_LOG_LINE@stderr@\t\t]@@@",
-      "@@@STEP_LOG_LINE@stderr@\t}@@@",
-      "@@@STEP_LOG_LINE@stderr@}@@@",
-      "@@@STEP_LOG_END@stderr@@@"
+      "@@@STEP_LOG_LINE@warnings@[@@@",
+      "@@@STEP_LOG_LINE@warnings@  [@@@",
+      "@@@STEP_LOG_LINE@warnings@    \"[START_DIR]/path/to/file.go\", @@@",
+      "@@@STEP_LOG_LINE@warnings@    \"unreachable code\", @@@",
+      "@@@STEP_LOG_LINE@warnings@    39, @@@",
+      "@@@STEP_LOG_LINE@warnings@    1@@@",
+      "@@@STEP_LOG_LINE@warnings@  ], @@@",
+      "@@@STEP_LOG_LINE@warnings@  [@@@",
+      "@@@STEP_LOG_LINE@warnings@    \"[START_DIR]/path/to/other_file.go\", @@@",
+      "@@@STEP_LOG_LINE@warnings@    \"unreachable code\", @@@",
+      "@@@STEP_LOG_LINE@warnings@    10, @@@",
+      "@@@STEP_LOG_LINE@warnings@    1@@@",
+      "@@@STEP_LOG_LINE@warnings@  ]@@@",
+      "@@@STEP_LOG_LINE@warnings@]@@@",
+      "@@@STEP_LOG_END@warnings@@@"
     ]
   },
   {
@@ -1868,7 +1869,25 @@
     "cwd": "[START_DIR]/path/to",
     "name": "analyze path/to/file.go.go vet.run",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@stderr@go: finding github.com/julienschmidt/httprouter v1.2.0@@@",
+      "@@@STEP_LOG_LINE@stderr@go: extracting golang.org/x/text v0.3.2@@@",
+      "@@@STEP_LOG_LINE@stderr@# fuchsia.googlesource.com/tools/artifacts@@@",
+      "@@@STEP_LOG_LINE@stderr@{@@@",
+      "@@@STEP_LOG_LINE@stderr@\t\"fuchsia.googlesource.com/tools/artifacts\": {@@@",
+      "@@@STEP_LOG_LINE@stderr@\t\t\"unreachable\": [@@@",
+      "@@@STEP_LOG_LINE@stderr@\t\t\t{@@@",
+      "@@@STEP_LOG_LINE@stderr@\t\t\t\t\"posn\": \"[START_DIR]/path/to/file.go:39:2\",@@@",
+      "@@@STEP_LOG_LINE@stderr@\t\t\t\t\"message\": \"unreachable code\"@@@",
+      "@@@STEP_LOG_LINE@stderr@\t\t\t},@@@",
+      "@@@STEP_LOG_LINE@stderr@\t\t\t{@@@",
+      "@@@STEP_LOG_LINE@stderr@\t\t\t\t\"posn\": \"[START_DIR]/path/to/other_file.go:10:2\",@@@",
+      "@@@STEP_LOG_LINE@stderr@\t\t\t\t\"message\": \"unreachable code\"@@@",
+      "@@@STEP_LOG_LINE@stderr@\t\t\t}@@@",
+      "@@@STEP_LOG_LINE@stderr@\t\t]@@@",
+      "@@@STEP_LOG_LINE@stderr@\t}@@@",
+      "@@@STEP_LOG_LINE@stderr@}@@@",
+      "@@@STEP_LOG_END@stderr@@@"
     ]
   },
   {
