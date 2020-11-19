@@ -6282,6 +6282,7 @@
       "--output=[CLEANUP]/610_tmp_2/test_results",
       "--summary=[CLEANUP]/swarming_tmp_1/610/summary.json"
     ],
+    "infra_step": true,
     "name": "upload fuchsia-0000 test results.resultdb",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -6514,6 +6515,7 @@
       "--output=[CLEANUP]/711_tmp_2/test_results",
       "--summary=[CLEANUP]/swarming_tmp_1/711/summary.json"
     ],
+    "infra_step": true,
     "name": "upload fuchsia-0001 test results.resultdb",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -6864,6 +6866,7 @@
       "--output=[CLEANUP]/911_tmp_2/test_results",
       "--summary=[CLEANUP]/swarming_tmp_1/911/summary.json"
     ],
+    "infra_step": true,
     "name": "upload fuchsia-0003 test results.resultdb",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

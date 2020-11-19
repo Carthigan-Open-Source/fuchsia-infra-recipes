@@ -11,6 +11,7 @@ DEPS = [
     "fuchsia/testing_requests",
     "fuchsia/upload",
     "recipe_engine/buildbucket",
+    "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/json",
     "recipe_engine/path",

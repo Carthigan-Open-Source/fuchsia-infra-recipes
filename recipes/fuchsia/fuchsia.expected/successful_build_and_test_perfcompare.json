@@ -1835,6 +1835,7 @@
       "--output=[CLEANUP]/9900100_tmp_2/test_results",
       "--summary=[CLEANUP]/swarming_tmp_1/9900100/summary.json"
     ],
+    "infra_step": true,
     "name": "upload test results.upload QEMU test results.resultdb",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -2024,6 +2025,7 @@
       "--output=[CLEANUP]/9900101_tmp_2/test_results",
       "--summary=[CLEANUP]/swarming_tmp_1/9900101/summary.json"
     ],
+    "infra_step": true,
     "name": "upload test results.upload QEMU test results (2).resultdb",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -3020,6 +3022,7 @@
       "--output=[CLEANUP]/9900200_tmp_2/test_results",
       "--summary=[CLEANUP]/swarming_tmp_2/9900200/summary.json"
     ],
+    "infra_step": true,
     "name": "test without CL.upload test results.upload QEMU test results.resultdb",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -3154,6 +3157,7 @@
       "--output=[CLEANUP]/9900201_tmp_2/test_results",
       "--summary=[CLEANUP]/swarming_tmp_2/9900201/summary.json"
     ],
+    "infra_step": true,
     "name": "test without CL.upload test results.upload QEMU test results (2).resultdb",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"

@@ -2013,6 +2013,7 @@
       "--output=[CLEANUP]/501_tmp_2/test_results",
       "--summary=[CLEANUP]/swarming_tmp_1/501/summary.json"
     ],
+    "infra_step": true,
     "name": "upload test results.upload affected:Shard1 test results (2).resultdb",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"

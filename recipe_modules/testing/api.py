@@ -214,7 +214,9 @@ class FuchsiaTestResults(object):
     ):
         """Upload select test results (e.g., coverage data) to a given GCS bucket."""
         assert gcs_bucket
-        with self._api.step.nest("upload %s test results" % self._shard_name):
+        with self._api.context(infra_steps=True), self._api.step.nest(
+            "upload %s test results" % self._shard_name
+        ):
             if self.summary:
                 # Save the summary JSON to the test shard output dir so it gets
                 # uploaded to GCS for easy access by e.g. Dachsiaboard.

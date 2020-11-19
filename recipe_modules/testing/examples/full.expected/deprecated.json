@@ -2430,6 +2430,7 @@
       "--output=[CLEANUP]/0_tmp_2/test_results",
       "--summary=[CLEANUP]/swarming_tmp_1/0/summary.json"
     ],
+    "infra_step": true,
     "name": "upload all tests test results.resultdb",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

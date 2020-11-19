@@ -1221,6 +1221,7 @@
       "--output=[CLEANUP]/610_tmp_2/test_results",
       "--summary=[CLEANUP]/swarming_tmp_1/610/summary.json"
     ],
+    "infra_step": true,
     "name": "upload test results.upload QEMU test results.resultdb",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"

@@ -2306,6 +2306,7 @@
       "--output=[CLEANUP]/600_tmp_2/test_results",
       "--summary=[CLEANUP]/swarming_tmp_1/600/summary.json"
     ],
+    "infra_step": true,
     "name": "upload test results.upload Shard2 test results.resultdb",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
