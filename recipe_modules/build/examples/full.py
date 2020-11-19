@@ -220,7 +220,7 @@ def RunSteps(
     build_results.secret_specs
     build_results.generated_sources
     try:
-        build_results.tool("does-not-exist")
+        build_results.tool("does-not-exist", mock_for_tests=False)
     except api.build.NoSuchTool:
         pass
     # pylint: enable=pointless-statement

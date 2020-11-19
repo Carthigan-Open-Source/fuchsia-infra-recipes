@@ -194,9 +194,9 @@ class _FuchsiaBuildResults(object):
             for f in self.gn_results.triage_sources
         ]
 
-    def tool(self, name, cpu="x64", os=None):
+    def tool(self, name, cpu="x64", os=None, **kwargs):
         """The path to a tool of the given name and cpu."""
-        return self.gn_results.tool(name, cpu, os)
+        return self.gn_results.tool(name, cpu, os, **kwargs)
 
     def check_binary_sizes(self):
         """Checks that binary sizes are less than the maximum allowed.
@@ -455,19 +455,40 @@ class _GNResults(object):
             ),
         ).json.output
 
-    def tool_and_target(self, name, cpu="x64", os=None):
+    def tool_and_target(self, name, cpu="x64", os=None, mock_for_tests=True):
         """Returns the path to the specified tool provided from the tool_paths
-        manifest, along with its ninja build target."""
+        manifest, along with its ninja build target.
+
+        Args:
+            name (str): The short name of the tool, as it appears in
+                tool_paths.json (usually the same as the basename of the
+                executable).
+            cpu (str): The arch of the machine the tool will run on.
+            os (str): The OS of the machine the tool will run on.
+            mock_for_tests (bool): Whether to mock the tool info if it's not
+                found in tool_paths.json. Ignored in production, only
+                useful in recipe unit test mode for getting code coverage of
+                the missing tool code path.
+        """
         os = os or self._api.platform.name
         try:
             return self._tools[name, cpu, os]
         except KeyError:
+            # If we're in recipe unit testing mode, just return some mock info
+            # for the tool if it's not in tool_paths.json. Requiring that every
+            # tool used by the recipe shows up in the mock tool_paths.json is a
+            # maintenance burden, since adding a dependency on a new tool also
+            # requires modifying the mock tool_paths.json. It would also
+            # create much more noise in expectation files.
+            if self._api.build._test_data.enabled and mock_for_tests:
+                relpath = "%s_%s/%s" % (os, cpu, name)
+                return self._fuchsia_build_dir.join(relpath), relpath
             raise NoSuchTool(name, cpu, os)
 
-    def tool(self, name, cpu="x64", os=None):
+    def tool(self, name, cpu="x64", os=None, **kwargs):
         """Returns the path to the specified tool provided from the tool_paths
         manifest."""
-        tool_path, _ = self.tool_and_target(name, cpu, os)
+        tool_path, _ = self.tool_and_target(name, cpu, os, **kwargs)
         return tool_path
 
     @cached_property
@@ -476,7 +497,9 @@ class _GNResults(object):
         tool_paths_manifest = self._api.json.read(
             "read tool_paths manifest",
             self._fuchsia_build_dir.join(TOOL_PATHS_JSON),
-            step_test_data=self._api.build.test_api.mock_tool_paths_manifest,
+            step_test_data=lambda: self._api.json.test_api.output(
+                [{"name": "foo", "cpu": "x64", "os": "linux", "path": "linux_x64/foo"}]
+            ),
         ).json.output
         for tool in tool_paths_manifest:
             key = (tool["name"], tool["cpu"], tool["os"])
