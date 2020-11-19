@@ -10,6 +10,7 @@ DEPS = [
     "fuchsia/ninja",
     "fuchsia/status_check",
     "recipe_engine/path",
+    "recipe_engine/platform",
     "recipe_engine/properties",
     "recipe_engine/raw_io",
 ]
@@ -79,6 +80,26 @@ def GenTests(api):
             "ninja confirm no-op",
             api.raw_io.stream_output("ninja explain: blah is dirty"),
         )
+    )
+
+    yield (
+        api.status_check.test("noop_failure_with_known_path_platform_mac",)
+        + api.step_data(
+            "ninja confirm no-op",
+            api.raw_io.stream_output("ninja explain: ../usr/bin/env is dirty"),
+        )
+        + api.platform.name("mac")
+    )
+
+    yield (
+        api.status_check.test(
+            "noop_failure_without_known_path_platform_mac", status="failure"
+        )
+        + api.step_data(
+            "ninja confirm no-op",
+            api.raw_io.stream_output("ninja explain: blorp is dirty"),
+        )
+        + api.platform.name("mac")
     )
 
     yield (api.status_check.test("tool") + api.properties(tool="graph"))

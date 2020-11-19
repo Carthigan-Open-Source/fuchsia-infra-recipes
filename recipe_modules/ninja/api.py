@@ -20,6 +20,13 @@ class NinjaApi(recipe_api.RecipeApi):
 
     NO_WORK_OUTPUT = "ninja: no work to do."
     NO_WORK_PAT = re.compile(r"ninja: Entering directory \S+\n" + NO_WORK_OUTPUT)
+    # Allow dirty no-op builds, but only if they appear to be failing on these
+    # paths on Mac where the filesystem has a bug. See https://fxbug.dev/61784.
+    KNOWN_BROKEN_MAC_PATHS = (
+        re.compile(r"/usr/bin/env"),
+        re.compile(r"/bin/ln"),
+        re.compile(r"/bin/bash"),
+    )
 
     def __init__(self, *args, **kwargs):
         super(NinjaApi, self).__init__(*args, **kwargs)
@@ -192,13 +199,33 @@ class NinjaApi(recipe_api.RecipeApi):
             ),
         )
 
+        def contains_broken_mac_paths(text):
+            for pat in self.KNOWN_BROKEN_MAC_PATHS:
+                if pat.search(text):
+                    return True
+            return False
+
         # There shouldn't still be work to do.
-        if not re.search(self.NO_WORK_PAT, ninja_explain_step_result.stdout):
+        if not self.NO_WORK_PAT.search(ninja_explain_step_result.stdout):
             ninja_explain_step_result.presentation.logs[
                 "ninja -d explain -n -v"
             ] = ninja_explain_step_result.stdout
-            ninja_explain_step_result.presentation.status = self.m.step.FAILURE
-            raise self.m.step.StepFailure("Ninja build did not converge to no-op")
+
+            # This should be an error everywhere; see https://fxbug.dev/61784.
+            is_mac = self.m.platform.is_mac
+            if is_mac and contains_broken_mac_paths(ninja_explain_step_result.stdout):
+                ninja_explain_step_result.presentation.status = self.m.step.WARNING
+            else:
+                ninja_explain_step_result.presentation.status = self.m.step.FAILURE
+                mac_message = ""
+                if is_mac:
+                    mac_message = (
+                        ". If this failure is specific to Mac, confirm that it's not "
+                        "related to fxbug.dev/61784."
+                    )
+                raise self.m.step.StepFailure(
+                    "Ninja build did not converge to no-op" + mac_message
+                )
 
         return ninja_step_result
 
