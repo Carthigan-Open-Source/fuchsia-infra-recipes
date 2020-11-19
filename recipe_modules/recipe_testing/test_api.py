@@ -105,9 +105,8 @@ class RecipeTestingTestApi(recipe_test_api.RecipeTestApi):
                 "recipe_modules/foo/examples/full.py",
                 "recipe_modules/foo/test_api.py",
             ]
-        res += self.step_data(
-            "get_affected_recipes.git diff-tree",
-            stdout=self.m.raw_io.output("\n".join(changed_files)),
+        res += self.m.git.get_changed_files(
+            "get_affected_recipes.git diff-tree", changed_files,
         )
 
         output = {

@@ -349,6 +349,7 @@
       "--no-commit-id",
       "--name-only",
       "-r",
+      "-z",
       "--diff-filter=d",
       "HEAD"
     ],

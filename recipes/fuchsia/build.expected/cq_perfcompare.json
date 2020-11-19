@@ -1057,6 +1057,7 @@
       "--no-commit-id",
       "--name-only",
       "-r",
+      "-z",
       "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia/third_party/example_repo",

@@ -468,6 +468,7 @@
       "--no-commit-id",
       "--name-only",
       "-r",
+      "-z",
       "HEAD"
     ],
     "name": "build.get changed files.git diff-tree",

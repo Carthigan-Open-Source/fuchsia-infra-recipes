@@ -9,3 +9,9 @@ from recipe_engine import recipe_test_api
 class GitTestApi(recipe_test_api.RecipeTestApi):
     def get_remote_branch_head(self, step_name, revision):
         return self.step_data(step_name, stdout=self.m.raw_io.output_text(revision))
+
+    def get_changed_files(self, step_name, files):
+        return self.step_data(
+            step_name,
+            stdout=self.m.raw_io.output_text("".join("{}\0".format(f) for f in files)),
+        )

@@ -515,6 +515,7 @@
       "--no-commit-id",
       "--name-only",
       "-r",
+      "-z",
       "HEAD"
     ],
     "cwd": "[START_DIR]/infra/recipes",

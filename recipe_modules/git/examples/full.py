@@ -200,7 +200,9 @@ def RunSteps(
 
 
 def GenTests(api):
-    yield api.status_check.test("basic")
+    yield api.status_check.test("basic") + api.git.get_changed_files(
+        "git diff-tree", ["foo.txt"]
+    )
     yield api.status_check.test("basic_ci") + api.buildbucket.ci_build(git_repo=URL)
     yield api.status_check.test("basic_cq") + api.buildbucket.try_build(git_repo=URL)
     yield api.status_check.test("basic_path") + api.properties(path="foo")

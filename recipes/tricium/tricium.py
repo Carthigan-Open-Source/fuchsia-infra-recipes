@@ -172,9 +172,7 @@ index e684c1e..a76a10e 100644
 """
 
     def changed_files_data(files):
-        return api.step_data(
-            "get changed files", api.raw_io.stream_output("\n".join(files)),
-        )
+        return api.git.get_changed_files("get changed files", files)
 
     def change_diff_data(filename):
         return api.step_data(

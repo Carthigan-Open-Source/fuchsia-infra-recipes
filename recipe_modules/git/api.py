@@ -847,6 +847,9 @@ class GitApi(recipe_api.RecipeApi):
             "--no-commit-id",
             "--name-only",
             "-r",  # Recurse into subrepos.
+            # Separate results with nuls - otherwise git will do really ugly
+            # escaping of non-ASCII characters in file names.
+            "-z",
         ]
         if not deleted:
             args.append("--diff-filter=d")
@@ -856,12 +859,12 @@ class GitApi(recipe_api.RecipeApi):
             step_name,
             *args,
             step_test_data=lambda: self.m.raw_io.test_api.stream_output(
-                "".join("{}\n".format(f) for f in test_data)
+                "".join("{}\0".format(f) for f in test_data)
             ),
             stdout=self.m.raw_io.output(),
             **kwargs
         )
-        files = step.stdout.strip("\n").split("\n")
+        files = step.stdout.strip("\0").split("\0")
         step.presentation.logs["files"] = files
         return files
 

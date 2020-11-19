@@ -1044,6 +1044,7 @@
       "--no-commit-id",
       "--name-only",
       "-r",
+      "-z",
       "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia/fuchsia",
