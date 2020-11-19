@@ -66,6 +66,11 @@ PROPERTIES = {
         help="GCS bucket for uploading checkout, build, and test results",
         default="",
     ),
+    "artifact_gcs_bucket": Property(
+        kind=str,
+        help="Artifacts GCS bucket for uploading build results",
+        default="artifact_gcs_bucket",
+    ),
     "export_compdb": Property(
         kind=bool, help="Whether to export a compdb from GN.", default=False
     ),
@@ -118,6 +123,7 @@ def RunSteps(
     board,
     product,
     gcs_bucket,
+    artifact_gcs_bucket,
     release_version,
     extract_artifacts,
     exclude_images,
@@ -224,6 +230,9 @@ def RunSteps(
     except api.step.StepFailure:
         pass
 
+    build_results.upload_tracing_data(
+        gcs_bucket=artifact_gcs_bucket, namespace="namespace",
+    )
     if gcs_bucket:
         build_results.upload(
             gcs_bucket=gcs_bucket, is_release_version=bool(release_version),
