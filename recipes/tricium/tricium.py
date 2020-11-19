@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for running Tricium analyzers."""
 
+import functools
+
 from recipe_engine.config import ConfigList, ConfigGroup, Single
 from recipe_engine.post_process import MustRun
 from recipe_engine.recipe_api import Property
@@ -16,6 +18,7 @@ DEPS = [
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
+    "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/properties",
@@ -42,6 +45,11 @@ PROPERTIES = {
         default={},
     ),
 }
+
+# We'll skip running checks on any files for which this git attribute is
+# explicitly unset. We *will* run checks on all files for which this attribute
+# is unspecified, or explicitly set.
+TRICIUM_GIT_ATTR = "tricium"
 
 
 def RunSteps(api, manifest, remote, cipd_packages):
@@ -98,18 +106,9 @@ def RunSteps(api, manifest, remote, cipd_packages):
     api.tricium_analyze.check_commit_message()
 
     with api.context(cwd=project_dir):
-        # --diff-filter=d excludes deleted files, because we don't want to
-        # check those.
-        paths = api.git(
-            "get changed files",
-            "diff-tree",
-            "--no-commit-id",
-            "--name-only",
-            "--diff-filter=d",
-            "-r",
-            "HEAD",
-            stdout=api.raw_io.output(),
-        ).stdout.splitlines()
+        paths = api.git.get_changed_files("get changed files", deleted=False)
+        with api.step.nest("filter tricium-disabled files"):
+            paths = filter_by_git_attrs(api, paths)
 
         api.tricium_analyze.suggest_fx = api.path.exists(
             checkout_root.join("scripts", "fx")
@@ -117,25 +116,49 @@ def RunSteps(api, manifest, remote, cipd_packages):
         api.tricium_analyze.checkout = checkout
         with api.step.defer_results():
             for path in paths:
-                # TODO(haowei): fxb/44823 Call git-check-attr on all files at
-                # once to speed it up.
-                attr_result = (
-                    api.git(
-                        "check attr of %s" % path,
-                        "check-attr",
-                        "tricium",
-                        "--",
-                        path,
-                        stdout=api.raw_io.output(),
-                    )
-                    .get_result()
-                    .stdout.strip()
-                )
-                if attr_result.endswith(": unset"):
-                    continue
                 api.tricium_analyze(path)
 
             api.tricium.write_comments()
+
+
+def filter_by_git_attrs(api, paths):
+    """Remove files that have Tricium disabled by a git attribute."""
+    filtered_files = []
+    # Process long lists of files in chunks to avoid exceeding command length
+    # limits. Arbitrarily chosen chunk size that's likely to not exceed the
+    # limit.
+    chunk_size = 100
+    for i in range(0, len(paths), chunk_size):
+        chunk = paths[i : i + chunk_size]
+        mock_output = "\0".join(
+            ["%s\0%s\0unspecified" % (f, TRICIUM_GIT_ATTR) for f in chunk]
+        )
+        step = api.git(
+            "check git attributes for files %d-%d" % (i, i + len(chunk)),
+            "check-attr",
+            # Separate records with nuls, to prevent ugly escaping of non-ASCII
+            # filenames.
+            "-z",
+            TRICIUM_GIT_ATTR,
+            "--",
+            *chunk,
+            stdout=api.raw_io.output(),
+            # Use functools.partial instead of a lambda to avoid Pylint's
+            # cell-var-from-loop warning.
+            step_test_data=functools.partial(
+                api.raw_io.test_api.stream_output, mock_output
+            )
+        )
+        raw_records = step.stdout.strip("\0").split("\0")
+        attr_statuses = [raw_records[i : i + 3] for i in range(0, len(raw_records), 3)]
+        step.presentation.logs["file attributes"] = api.json.dumps(
+            attr_statuses, indent=2
+        ).splitlines()
+        for filename, _, status in attr_statuses:
+            if status != "unset":
+                filtered_files.append(filename)
+
+    return filtered_files
 
 
 def GenTests(api):
@@ -208,11 +231,13 @@ index e684c1e..a76a10e 100644
         api.status_check.test("attribute_disable")
         + try_build
         + basic_properties
-        + api.properties(analyses=["ClangFormat", "GNFormat"],)
+        + api.properties(analyses=["ClangFormat", "GNFormat"])
         + changed_files_data(["BUILD.gn", "hello.go"])
         + api.step_data(
-            "check attr of BUILD.gn",
-            api.raw_io.stream_output("BUILD.gn: tricium: unset\n"),
+            "filter tricium-disabled files.check git attributes for files 0-2",
+            api.raw_io.stream_output(
+                "BUILD.gn\0tricium\0unset\0hello.go\0tricium\0unspecified\0"
+            ),
         )
     )
 

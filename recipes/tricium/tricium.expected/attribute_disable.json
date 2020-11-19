@@ -461,34 +461,50 @@
       "diff-tree",
       "--no-commit-id",
       "--name-only",
-      "--diff-filter=d",
       "-r",
+      "--diff-filter=d",
       "HEAD"
     ],
     "cwd": "[START_DIR]/path/to/topaz",
-    "name": "get changed files"
+    "name": "get changed files",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@files@BUILD.gn@@@",
+      "@@@STEP_LOG_LINE@files@hello.go@@@",
+      "@@@STEP_LOG_END@files@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "filter tricium-disabled files"
   },
   {
     "cmd": [
       "git",
       "check-attr",
+      "-z",
       "tricium",
       "--",
-      "BUILD.gn"
-    ],
-    "cwd": "[START_DIR]/path/to/topaz",
-    "name": "check attr of BUILD.gn"
-  },
-  {
-    "cmd": [
-      "git",
-      "check-attr",
-      "tricium",
-      "--",
+      "BUILD.gn",
       "hello.go"
     ],
     "cwd": "[START_DIR]/path/to/topaz",
-    "name": "check attr of hello.go"
+    "name": "filter tricium-disabled files.check git attributes for files 0-2",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@file attributes@[@@@",
+      "@@@STEP_LOG_LINE@file attributes@  [@@@",
+      "@@@STEP_LOG_LINE@file attributes@    \"BUILD.gn\", @@@",
+      "@@@STEP_LOG_LINE@file attributes@    \"tricium\", @@@",
+      "@@@STEP_LOG_LINE@file attributes@    \"unset\"@@@",
+      "@@@STEP_LOG_LINE@file attributes@  ], @@@",
+      "@@@STEP_LOG_LINE@file attributes@  [@@@",
+      "@@@STEP_LOG_LINE@file attributes@    \"hello.go\", @@@",
+      "@@@STEP_LOG_LINE@file attributes@    \"tricium\", @@@",
+      "@@@STEP_LOG_LINE@file attributes@    \"unspecified\"@@@",
+      "@@@STEP_LOG_LINE@file attributes@  ]@@@",
+      "@@@STEP_LOG_LINE@file attributes@]@@@",
+      "@@@STEP_LOG_END@file attributes@@@"
+    ]
   },
   {
     "cmd": [],
