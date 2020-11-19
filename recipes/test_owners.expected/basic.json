@@ -259,63 +259,19 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "gs://tests/test_manifest.json",
-      "/path/to/tmp/json"
+      "[CLEANUP]/workdir_tmp_1/test_manifest.json"
     ],
     "infra_step": true,
-    "name": "download test manifest",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@json.output@[@@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"gn_label\": \"//src/lib/zerocopy:zerocopy_tests(//build/toolchain/fuchsia:x64)\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"test_name\": \"fuchsia-pkg://fuchsia.com/zerocopy_tests\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }, @@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"gn_label\": \"//examples/hello_world/rust:hello-world-rust-tests_test_hello-world-rust-tests-component(//build/toolchain/fuchsia:x64)\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"test_name\": \"fuchsia-pkg://fuchsia.com/hello-world-rust-tests\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "fuchsia-pkg://fuchsia.com/zerocopy_tests",
-    "~followup_annotations": [
-      "@@@STEP_TEXT@<br/>first-owner@example.com<br/>second-owner@example.com@@@"
-    ]
+    "name": "download test manifest"
   },
   {
     "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/checkout/OWNERS",
-      "/path/to/tmp/"
+      "RECIPE[fuchsia::test_owners].resources/find_owners.py",
+      "[CLEANUP]/workdir_tmp_1/test_manifest.json",
+      "[CLEANUP]/workdir_tmp_1/test_owners.json"
     ],
-    "infra_step": true,
-    "name": "fuchsia-pkg://fuchsia.com/zerocopy_tests.read //OWNERS",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@OWNERS@# This is an owners file@@@",
-      "@@@STEP_LOG_LINE@OWNERS@@@@",
-      "@@@STEP_LOG_LINE@OWNERS@per-file foo.txt = per-file-owner@example.com@@@",
-      "@@@STEP_LOG_LINE@OWNERS@first-owner@example.com@@@",
-      "@@@STEP_LOG_LINE@OWNERS@second-owner@example.com@@@",
-      "@@@STEP_LOG_LINE@OWNERS@@@@",
-      "@@@STEP_LOG_LINE@OWNERS@# COMPONENT: Infra>Platform@@@",
-      "@@@STEP_LOG_LINE@OWNERS@# COMPONENT: Infra>Foundation@@@",
-      "@@@STEP_LOG_END@OWNERS@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "fuchsia-pkg://fuchsia.com/hello-world-rust-tests",
-    "~followup_annotations": [
-      "@@@STEP_TEXT@<br/>first-owner@example.com<br/>second-owner@example.com@@@"
-    ]
+    "cwd": "[START_DIR]/checkout",
+    "name": "find owners"
   },
   {
     "cmd": [
@@ -327,7 +283,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
-      "[{\"components\": [\"Infra>Platform\", \"Infra>Foundation\"], \"owners\": [\"first-owner@example.com\", \"second-owner@example.com\"], \"test_name\": \"fuchsia-pkg://fuchsia.com/zerocopy_tests\"}, {\"components\": [\"Infra>Platform\", \"Infra>Foundation\"], \"owners\": [\"first-owner@example.com\", \"second-owner@example.com\"], \"test_name\": \"fuchsia-pkg://fuchsia.com/hello-world-rust-tests\"}]",
+      "[CLEANUP]/workdir_tmp_1/test_owners.json",
       "gs://owners/test_owners.json"
     ],
     "infra_step": true,
