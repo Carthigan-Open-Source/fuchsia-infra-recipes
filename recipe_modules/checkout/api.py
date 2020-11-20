@@ -224,6 +224,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         build_input=None,
         rebase_revision=None,
         run_hooks=True,
+        fetch_packages=True,
         skip_patch_projects=SKIP_PATCH_PROJECTS,
         timeout_secs=None,
     ):
@@ -237,16 +238,18 @@ class CheckoutApi(recipe_api.RecipeApi):
             remote (str): URL to the remote repository.
             project (str): The name that jiri should assign to the project.
             patch_project (str): The name of the jiri project to patch if different
-              from the gerrit_change project.
-            rebase_revision (str): The base revision to patch on top of, if the
-              build input is a Gerrit Change. TODO(kjharland): This is hacky, find a
-              better way to carry this information through to `from_patchset`.
+                from the gerrit_change project.
             attributes (seq(str)): A list of jiri manifest attributes; projects or
-              packages with matching attributes - otherwise regarded as optional -
-              will be downloaded.
+                packages with matching attributes - otherwise regarded as optional -
+                will be downloaded.
             build_input (buildbucket.build_pb2.Build.Input): The input to a buildbucket
                 build.
+            rebase_revision (str): The base revision to patch on top of, if the
+                build input is a Gerrit Change.
+                TODO(kjharland): This is hacky, find a better way to carry
+                this information through to `from_patchset`.
             run_hooks (bool): Whether or not to run the hooks.
+            fetch_packages (bool): Whether or not to fetch CIPD packages.
             skip_patch_projects (seq(str)): Do not attempt to patch these
                 projects.
             timeout_secs (int): A timeout for jiri update in seconds.
@@ -278,6 +281,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                 patch_project=patch_project,
                 rebase_revision=rebase_revision,
                 run_hooks=run_hooks,
+                fetch_packages=fetch_packages,
                 timeout_secs=timeout_secs,
                 gerrit_change=gerrit_change,
                 skip_patch_projects=skip_patch_projects,
@@ -299,6 +303,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                 commit=commit,
                 project=project,
                 run_hooks=run_hooks,
+                fetch_packages=fetch_packages,
                 timeout_secs=timeout_secs,
             )
 
@@ -344,6 +349,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         project,
         patch_project,
         run_hooks,
+        fetch_packages,
         timeout_secs,
         gerrit_change,
         rebase_revision=None,
@@ -358,9 +364,12 @@ class CheckoutApi(recipe_api.RecipeApi):
             remote (str): URL to the remote repository.
             project (str): The name that jiri should assign to the project.
             patch_project (str): The name of the jiri project to patch if different
-              from the gerrit_change project.
+                from the gerrit_change project.
+            run_hooks (bool): Whether or not to run the hooks.
+            fetch_packages (bool): Whether or not to fetch CIPD packages.
             timeout_secs (int): A timeout for jiri update in seconds.
-            gerrit_change: The GerritChange message from the BuildBucket build input.
+            gerrit_change (GerritChange): Change information derived from
+                build.input.gerrit_change.
             rebase_revision (str): The revision to rebase gerrit_change on top of.
             skip_patch_projects (seq(str)): Do not attempt to patch these
                 projects.
@@ -405,11 +414,20 @@ class CheckoutApi(recipe_api.RecipeApi):
 
             if run_hooks:
                 self.m.jiri.run_hooks(local_manifest=True)
-                self.m.jiri.fetch_packages(local_manifest=True)
+                if fetch_packages:
+                    self.m.jiri.fetch_packages(local_manifest=True)
 
     @_nest
     def from_commit(
-        self, path, manifest, remote, commit, project, run_hooks, timeout_secs
+        self,
+        path,
+        manifest,
+        remote,
+        commit,
+        project,
+        run_hooks,
+        fetch_packages,
+        timeout_secs,
     ):
         """Populates a Jiri checkout from a remote manifest and Gitiles commit.
 
@@ -417,14 +435,12 @@ class CheckoutApi(recipe_api.RecipeApi):
             path (Path): The Fuchsia checkout root.
             manifest (str): Relative path to the manifest in the remote repository.
             remote (str): URL to the remote repository.
+            commit (GitilesCommit): Commit information derived from
+                build.input.gitiles_commit.
             project (str): The name that jiri should assign to the project.
-            remote (str): The remote git repository.
-            commit: Commit information derived from
-                buildbucket.build_pb2.Build.Input.gitiles_commit.
-            timeout_secs (int): A timeout for jiri update in seconds.
             run_hooks (bool): Whether or not to run the hooks.
-            override (bool): Whether to override the imported manifest with a commit's
-                given revision.
+            fetch_packages (bool): Whether or not to fetch CIPD packages.
+            timeout_secs (int): A timeout for jiri update in seconds.
         """
         revision = "HEAD"
         override = False
@@ -472,7 +488,9 @@ class CheckoutApi(recipe_api.RecipeApi):
                     manifest, remote, name=project, revision=revision
                 )
 
-            self.m.jiri.update(run_hooks=False, timeout=timeout_secs)
+            self.m.jiri.update(
+                run_hooks=False, fetch_packages=fetch_packages, timeout=timeout_secs
+            )
             if run_hooks:
                 self.m.jiri.run_hooks()
 

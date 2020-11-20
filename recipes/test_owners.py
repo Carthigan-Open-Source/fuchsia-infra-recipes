@@ -63,7 +63,14 @@ def RunSteps(
 ):
     checkout_dir = api.path["start_dir"].join("checkout")
     with api.step.nest("checkout"), api.context(infra_steps=True):
-        api.checkout.with_options(path=checkout_dir, manifest=manifest, remote=remote)
+        api.checkout.with_options(
+            path=checkout_dir,
+            manifest=manifest,
+            remote=remote,
+            # No need to fetch CIPD packages, we only need to look at OWNERS
+            # files and those are always checked into git.
+            fetch_packages=False,
+        )
 
     workdir = api.path.mkdtemp("workdir")
     test_manifest_path = workdir.join("test_manifest.json")
