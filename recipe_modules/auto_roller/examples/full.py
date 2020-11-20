@@ -4,6 +4,7 @@
 """Example recipe for auto-rolling."""
 
 from recipe_engine.config import Dict, List
+from recipe_engine.post_process import MustRun
 from recipe_engine.recipe_api import Property
 
 from RECIPE_MODULES.fuchsia.auto_roller.api import (
@@ -424,9 +425,8 @@ def GenTests(api):
         + mock_log_data
     )
 
-    # Test a successful roll of fuchsia with integral arguments to poll_*_secs.
-    # This tests for any regression in supporting integral values for
-    # polling-related properties.
+    # If we find a previous roll with the same diff that has been abandoned, we
+    # should restore it and retry CQ.
     yield (
         api.status_check.test("fuchsia_existing_roll")
         + api.properties(
@@ -450,6 +450,39 @@ def GenTests(api):
                 ]
             ),
         )
+        + api.auto_roller.success()
+        + mock_manifest_data
+        + mock_log_data
+    )
+
+    # If we find a previous roll CL with the same diff that's merged, we should
+    # calculate a new Change-Id to avoid a collision.
+    yield (
+        api.status_check.test("fuchsia_existing_roll_merged")
+        + api.properties(
+            project="integration", remote="https://fuchsia.googlesource.com/integration"
+        )
+        + api.step_data(
+            "check for identical roll",
+            api.json.output(
+                [
+                    {
+                        "_number": 123,
+                        "change_id": "Iabc",
+                        "status": "MERGED",
+                        "current_revision": "abc",
+                        "revisions": {
+                            "abc": {
+                                "commit": {"message": "[roll] Previous commit message"}
+                            }
+                        },
+                    }
+                ]
+            ),
+        )
+        # We should also check to make the recalculated Change-Id doesn't
+        # collide with another change.
+        + api.post_process(MustRun, "check for identical roll (2)")
         + api.auto_roller.success()
         + mock_manifest_data
         + mock_log_data

@@ -305,8 +305,21 @@
     "name": "git add"
   },
   {
+    "cmd": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "[START_DIR]/integration",
+    "infra_step": true,
+    "name": "git rev-parse (2)"
+  },
+  {
     "cmd": [],
-    "name": "calculate Change-Id"
+    "name": "calculate Change-Id",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@I7b64d222dd4ca2dcc2154ab29b2696806a6ad42f@@@"
+    ]
   },
   {
     "cmd": [
@@ -410,7 +423,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"params\": {\"o\": [\"CURRENT_COMMIT\", \"CURRENT_REVISION\", \"MESSAGES\"], \"q\": \"-status:merged change:Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\"}}",
+      "{\"params\": {\"o\": [\"CURRENT_COMMIT\", \"CURRENT_REVISION\", \"MESSAGES\"], \"q\": \"change:I7b64d222dd4ca2dcc2154ab29b2696806a6ad42f repo:integration branch:master\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -427,7 +440,7 @@
       "@@@STEP_LOG_LINE@json.input@      \"CURRENT_REVISION\", @@@",
       "@@@STEP_LOG_LINE@json.input@      \"MESSAGES\"@@@",
       "@@@STEP_LOG_LINE@json.input@    ], @@@",
-      "@@@STEP_LOG_LINE@json.input@    \"q\": \"-status:merged change:Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"q\": \"change:I7b64d222dd4ca2dcc2154ab29b2696806a6ad42f repo:integration branch:master\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@"
@@ -438,7 +451,7 @@
       "git",
       "commit",
       "-m",
-      "hello world!\n\nRoller-URL: https://ci.chromium.org/swarming/task/fake-task-id?server=\nCq-Cl-Tag: roller-builder:\nCq-Cl-Tag: roller-bid:led/user_example.com/abc123\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1",
+      "hello world!\n\nRoller-URL: https://ci.chromium.org/swarming/task/fake-task-id?server=\nCq-Cl-Tag: roller-builder:\nCq-Cl-Tag: roller-bid:led/user_example.com/abc123\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I7b64d222dd4ca2dcc2154ab29b2696806a6ad42f",
       "-a"
     ],
     "cwd": "[START_DIR]/integration",
@@ -459,7 +472,7 @@
     "name": "git push",
     "timeout": 180,
     "~followup_annotations": [
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/I7b64d222dd4ca2dcc2154ab29b2696806a6ad42f@@@"
     ]
   },
   {
@@ -473,7 +486,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"integration~master~Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\", \"params\": {\"o\": [\"CURRENT_REVISION\"]}}",
+      "{\"change_id\": \"integration~master~I7b64d222dd4ca2dcc2154ab29b2696806a6ad42f\", \"params\": {\"o\": [\"CURRENT_REVISION\"]}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -492,7 +505,7 @@
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"integration~master~Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\", @@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"integration~master~I7b64d222dd4ca2dcc2154ab29b2696806a6ad42f\", @@@",
       "@@@STEP_LOG_LINE@json.input@  \"params\": {@@@",
       "@@@STEP_LOG_LINE@json.input@    \"o\": [@@@",
       "@@@STEP_LOG_LINE@json.input@      \"CURRENT_REVISION\"@@@",

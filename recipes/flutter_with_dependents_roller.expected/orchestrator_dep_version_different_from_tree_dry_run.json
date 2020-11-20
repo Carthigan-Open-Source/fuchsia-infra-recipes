@@ -551,10 +551,24 @@
     ]
   },
   {
+    "cmd": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "[START_DIR]/third_party/dart-pkg/pub",
+    "infra_step": true,
+    "name": "third-party dart packages.git rev-parse",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "third-party dart packages.calculate Change-Id",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@I3551f14d756bcad4cb3622b69771006bd8ae2504@@@"
     ]
   },
   {
@@ -662,7 +676,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"params\": {\"o\": [\"CURRENT_COMMIT\", \"CURRENT_REVISION\", \"MESSAGES\"], \"q\": \"-status:merged change:Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\"}}",
+      "{\"params\": {\"o\": [\"CURRENT_COMMIT\", \"CURRENT_REVISION\", \"MESSAGES\"], \"q\": \"change:I3551f14d756bcad4cb3622b69771006bd8ae2504 repo:third_party/dart-pkg branch:master\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -680,7 +694,7 @@
       "@@@STEP_LOG_LINE@json.input@      \"CURRENT_REVISION\", @@@",
       "@@@STEP_LOG_LINE@json.input@      \"MESSAGES\"@@@",
       "@@@STEP_LOG_LINE@json.input@    ], @@@",
-      "@@@STEP_LOG_LINE@json.input@    \"q\": \"-status:merged change:Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"q\": \"change:I3551f14d756bcad4cb3622b69771006bd8ae2504 repo:third_party/dart-pkg branch:master\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@"
@@ -691,7 +705,7 @@
       "git",
       "commit",
       "-m",
-      "[roll] Update third-party dart packages\n\n\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nCq-Cl-Tag: roller-builder:flutter-dependents-roller\nCq-Cl-Tag: roller-bid:8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1",
+      "[roll] Update third-party dart packages\n\n\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nCq-Cl-Tag: roller-builder:flutter-dependents-roller\nCq-Cl-Tag: roller-bid:8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I3551f14d756bcad4cb3622b69771006bd8ae2504",
       "-a"
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
@@ -716,7 +730,7 @@
     "timeout": 180,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/I3551f14d756bcad4cb3622b69771006bd8ae2504@@@"
     ]
   },
   {
@@ -733,7 +747,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"third_party/dart-pkg~master~Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\", \"params\": {\"o\": [\"CURRENT_REVISION\"]}}",
+      "{\"change_id\": \"third_party/dart-pkg~master~I3551f14d756bcad4cb3622b69771006bd8ae2504\", \"params\": {\"o\": [\"CURRENT_REVISION\"]}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -761,7 +775,7 @@
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"third_party/dart-pkg~master~Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\", @@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"third_party/dart-pkg~master~I3551f14d756bcad4cb3622b69771006bd8ae2504\", @@@",
       "@@@STEP_LOG_LINE@json.input@  \"params\": {@@@",
       "@@@STEP_LOG_LINE@json.input@    \"o\": [@@@",
       "@@@STEP_LOG_LINE@json.input@      \"CURRENT_REVISION\"@@@",
@@ -778,7 +792,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"third_party/dart-pkg~master~Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\", \"input\": {\"message\": \"CQ failed\"}}",
+      "{\"change_id\": \"third_party/dart-pkg~master~I3551f14d756bcad4cb3622b69771006bd8ae2504\", \"input\": {\"message\": \"CQ failed\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -791,20 +805,20 @@
       "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
       "@@@STEP_LOG_END@json.output (exception)@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"third_party/dart-pkg~master~Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\", @@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"third_party/dart-pkg~master~I3551f14d756bcad4cb3622b69771006bd8ae2504\", @@@",
       "@@@STEP_LOG_LINE@json.input@  \"input\": {@@@",
       "@@@STEP_LOG_LINE@json.input@    \"message\": \"CQ failed\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1@@@",
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/I3551f14d756bcad4cb3622b69771006bd8ae2504@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
   {
     "failure": {
       "failure": {},
-      "humanReason": "Failed to roll changes: CQ failed.\n\n[gerrit link](https://fuchsia-review.googlesource.com/q/Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1)"
+      "humanReason": "Failed to roll changes: CQ failed.\n\n[gerrit link](https://fuchsia-review.googlesource.com/q/I3551f14d756bcad4cb3622b69771006bd8ae2504)"
     },
     "name": "$result"
   }

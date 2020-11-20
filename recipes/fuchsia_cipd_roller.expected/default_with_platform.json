@@ -466,8 +466,21 @@
     "name": "git add"
   },
   {
+    "cmd": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "[START_DIR]/integration",
+    "infra_step": true,
+    "name": "git rev-parse"
+  },
+  {
     "cmd": [],
-    "name": "calculate Change-Id"
+    "name": "calculate Change-Id",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@I464f38a6b900c626b90b200809bd909de7e2eb08@@@"
+    ]
   },
   {
     "cmd": [
@@ -571,7 +584,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"params\": {\"o\": [\"CURRENT_COMMIT\", \"CURRENT_REVISION\", \"MESSAGES\"], \"q\": \"-status:merged change:Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\"}}",
+      "{\"params\": {\"o\": [\"CURRENT_COMMIT\", \"CURRENT_REVISION\", \"MESSAGES\"], \"q\": \"change:I464f38a6b900c626b90b200809bd909de7e2eb08 repo:integration branch:master\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -588,7 +601,7 @@
       "@@@STEP_LOG_LINE@json.input@      \"CURRENT_REVISION\", @@@",
       "@@@STEP_LOG_LINE@json.input@      \"MESSAGES\"@@@",
       "@@@STEP_LOG_LINE@json.input@    ], @@@",
-      "@@@STEP_LOG_LINE@json.input@    \"q\": \"-status:merged change:Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"q\": \"change:I464f38a6b900c626b90b200809bd909de7e2eb08 repo:integration branch:master\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@"
@@ -599,7 +612,7 @@
       "git",
       "commit",
       "-m",
-      "[roll] Roll tools CIPD packages:\n\npkgM/linux-amd64 old:https://chrome-infra-packages.appspot.com/p/pkgM/linux-amd64/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgM/linux-amd64/+/git_revision:a\npkgM/mac-amd64 old:https://chrome-infra-packages.appspot.com/p/pkgM/mac-amd64/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgM/mac-amd64/+/git_revision:a\npkgN/linux-amd64 old:https://chrome-infra-packages.appspot.com/p/pkgN/linux-amd64/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgN/linux-amd64/+/git_revision:a\n\nFrom: [OLD_VERSION]\nTo: git_revision:a\n\n\n\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nCq-Cl-Tag: roller-builder:tools-roller\nCq-Cl-Tag: roller-bid:8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1",
+      "[roll] Roll tools CIPD packages:\n\npkgM/linux-amd64 old:https://chrome-infra-packages.appspot.com/p/pkgM/linux-amd64/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgM/linux-amd64/+/git_revision:a\npkgM/mac-amd64 old:https://chrome-infra-packages.appspot.com/p/pkgM/mac-amd64/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgM/mac-amd64/+/git_revision:a\npkgN/linux-amd64 old:https://chrome-infra-packages.appspot.com/p/pkgN/linux-amd64/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgN/linux-amd64/+/git_revision:a\n\nFrom: [OLD_VERSION]\nTo: git_revision:a\n\n\n\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nCq-Cl-Tag: roller-builder:tools-roller\nCq-Cl-Tag: roller-bid:8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I464f38a6b900c626b90b200809bd909de7e2eb08",
       "-a"
     ],
     "cwd": "[START_DIR]/integration",
@@ -620,7 +633,7 @@
     "name": "git push",
     "timeout": 180,
     "~followup_annotations": [
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/I464f38a6b900c626b90b200809bd909de7e2eb08@@@"
     ]
   },
   {
@@ -634,7 +647,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"integration~master~Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\", \"params\": {\"o\": [\"CURRENT_REVISION\"]}}",
+      "{\"change_id\": \"integration~master~I464f38a6b900c626b90b200809bd909de7e2eb08\", \"params\": {\"o\": [\"CURRENT_REVISION\"]}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -653,7 +666,7 @@
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"integration~master~Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\", @@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"integration~master~I464f38a6b900c626b90b200809bd909de7e2eb08\", @@@",
       "@@@STEP_LOG_LINE@json.input@  \"params\": {@@@",
       "@@@STEP_LOG_LINE@json.input@    \"o\": [@@@",
       "@@@STEP_LOG_LINE@json.input@      \"CURRENT_REVISION\"@@@",

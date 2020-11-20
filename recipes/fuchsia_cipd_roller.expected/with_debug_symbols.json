@@ -839,8 +839,21 @@
     "name": "git add"
   },
   {
+    "cmd": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "[START_DIR]/integration",
+    "infra_step": true,
+    "name": "git rev-parse"
+  },
+  {
     "cmd": [],
-    "name": "calculate Change-Id"
+    "name": "calculate Change-Id",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@I0a287a25cea4ce65cfe74dcd8b95122ffeead079@@@"
+    ]
   },
   {
     "cmd": [
@@ -944,7 +957,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"params\": {\"o\": [\"CURRENT_COMMIT\", \"CURRENT_REVISION\", \"MESSAGES\"], \"q\": \"-status:merged change:Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\"}}",
+      "{\"params\": {\"o\": [\"CURRENT_COMMIT\", \"CURRENT_REVISION\", \"MESSAGES\"], \"q\": \"change:I0a287a25cea4ce65cfe74dcd8b95122ffeead079 repo:integration branch:master\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -961,7 +974,7 @@
       "@@@STEP_LOG_LINE@json.input@      \"CURRENT_REVISION\", @@@",
       "@@@STEP_LOG_LINE@json.input@      \"MESSAGES\"@@@",
       "@@@STEP_LOG_LINE@json.input@    ], @@@",
-      "@@@STEP_LOG_LINE@json.input@    \"q\": \"-status:merged change:Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"q\": \"change:I0a287a25cea4ce65cfe74dcd8b95122ffeead079 repo:integration branch:master\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@"
@@ -972,7 +985,7 @@
       "git",
       "commit",
       "-m",
-      "[roll] Roll chromium CIPD packages:\n\npkgA old:https://chrome-infra-packages.appspot.com/p/pkgA/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgA/+/version:2\npkgB old:https://chrome-infra-packages.appspot.com/p/pkgB/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgB/+/version:2\npkgC old:https://chrome-infra-packages.appspot.com/p/pkgC/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgC/+/version:2\npkgX/debug/linux-amd64 old:https://chrome-infra-packages.appspot.com/p/pkgX/debug/linux-amd64/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgX/debug/linux-amd64/+/version:2\npkgY/debug old:https://chrome-infra-packages.appspot.com/p/pkgY/debug/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgY/debug/+/version:2\n\nFrom: [OLD_VERSION]\nTo: version:2\n\n\n\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nCq-Cl-Tag: roller-builder:chromium-roller\nCq-Cl-Tag: roller-bid:8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1",
+      "[roll] Roll chromium CIPD packages:\n\npkgA old:https://chrome-infra-packages.appspot.com/p/pkgA/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgA/+/version:2\npkgB old:https://chrome-infra-packages.appspot.com/p/pkgB/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgB/+/version:2\npkgC old:https://chrome-infra-packages.appspot.com/p/pkgC/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgC/+/version:2\npkgX/debug/linux-amd64 old:https://chrome-infra-packages.appspot.com/p/pkgX/debug/linux-amd64/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgX/debug/linux-amd64/+/version:2\npkgY/debug old:https://chrome-infra-packages.appspot.com/p/pkgY/debug/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgY/debug/+/version:2\n\nFrom: [OLD_VERSION]\nTo: version:2\n\n\n\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nCq-Cl-Tag: roller-builder:chromium-roller\nCq-Cl-Tag: roller-bid:8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I0a287a25cea4ce65cfe74dcd8b95122ffeead079",
       "-a"
     ],
     "cwd": "[START_DIR]/integration",
@@ -993,7 +1006,7 @@
     "name": "git push",
     "timeout": 180,
     "~followup_annotations": [
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/I0a287a25cea4ce65cfe74dcd8b95122ffeead079@@@"
     ]
   },
   {
@@ -1007,7 +1020,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"integration~master~Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\", \"params\": {\"o\": [\"CURRENT_REVISION\"]}}",
+      "{\"change_id\": \"integration~master~I0a287a25cea4ce65cfe74dcd8b95122ffeead079\", \"params\": {\"o\": [\"CURRENT_REVISION\"]}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -1026,7 +1039,7 @@
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"integration~master~Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\", @@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"integration~master~I0a287a25cea4ce65cfe74dcd8b95122ffeead079\", @@@",
       "@@@STEP_LOG_LINE@json.input@  \"params\": {@@@",
       "@@@STEP_LOG_LINE@json.input@    \"o\": [@@@",
       "@@@STEP_LOG_LINE@json.input@      \"CURRENT_REVISION\"@@@",

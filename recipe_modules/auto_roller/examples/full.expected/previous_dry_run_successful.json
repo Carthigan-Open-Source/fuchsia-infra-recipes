@@ -304,8 +304,21 @@
     "name": "git add"
   },
   {
+    "cmd": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "[START_DIR]/integration",
+    "infra_step": true,
+    "name": "git rev-parse (2)"
+  },
+  {
     "cmd": [],
-    "name": "calculate Change-Id"
+    "name": "calculate Change-Id",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@Idcafe3609bd1c8c808cc0005865453850afdf06e@@@"
+    ]
   },
   {
     "cmd": [
@@ -409,7 +422,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"params\": {\"o\": [\"CURRENT_COMMIT\", \"CURRENT_REVISION\", \"MESSAGES\"], \"q\": \"-status:merged change:Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\"}}",
+      "{\"params\": {\"o\": [\"CURRENT_COMMIT\", \"CURRENT_REVISION\", \"MESSAGES\"], \"q\": \"change:Idcafe3609bd1c8c808cc0005865453850afdf06e repo:integration branch:master\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -442,11 +455,39 @@
       "@@@STEP_LOG_LINE@json.input@      \"CURRENT_REVISION\", @@@",
       "@@@STEP_LOG_LINE@json.input@      \"MESSAGES\"@@@",
       "@@@STEP_LOG_LINE@json.input@    ], @@@",
-      "@@@STEP_LOG_LINE@json.input@    \"q\": \"-status:merged change:Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"q\": \"change:Idcafe3609bd1c8c808cc0005865453850afdf06e repo:integration branch:master\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@CL 456@https://fuchsia-review.googlesource.com/456@@@"
+      "@@@STEP_LINK@CL 456 (ABANDONED)@https://fuchsia-review.googlesource.com/456@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/infra/tools/luci/gerrit/latest/gerrit",
+      "restore",
+      "-host",
+      "https://fuchsia-review.googlesource.com",
+      "-input",
+      "{\"change_id\": \"Idcafe3609bd1c8c808cc0005865453850afdf06e\", \"input\": {\"message\": \"Retrying CQ.\"}}",
+      "-output",
+      "/path/to/tmp/json"
+    ],
+    "cwd": "[START_DIR]/integration",
+    "infra_step": true,
+    "name": "restore previous roll attempt",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@<br/>found a previous identical roll that was abandoned.@@@",
+      "@@@STEP_LOG_END@json.output (invalid)@@@",
+      "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
+      "@@@STEP_LOG_END@json.output (exception)@@@",
+      "@@@STEP_LOG_LINE@json.input@{@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"Idcafe3609bd1c8c808cc0005865453850afdf06e\", @@@",
+      "@@@STEP_LOG_LINE@json.input@  \"input\": {@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"message\": \"Retrying CQ.\"@@@",
+      "@@@STEP_LOG_LINE@json.input@  }@@@",
+      "@@@STEP_LOG_LINE@json.input@}@@@",
+      "@@@STEP_LOG_END@json.input@@@"
     ]
   },
   {

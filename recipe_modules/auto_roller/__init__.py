@@ -14,6 +14,7 @@ DEPS = [
     "recipe_engine/context",
     "recipe_engine/json",
     "recipe_engine/python",
+    "recipe_engine/random",
     "recipe_engine/raw_io",
     "recipe_engine/step",
     "recipe_engine/time",

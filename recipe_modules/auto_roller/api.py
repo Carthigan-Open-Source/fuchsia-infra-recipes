@@ -230,51 +230,11 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 add_kwargs = dict(only_tracked=True)
             self.m.git.add(**add_kwargs)
 
-            with self.m.step.nest("calculate Change-Id"):
-                change_id = self._calculate_change_id(dry_run)
-
-            # Check to see if there's an existing identical roll CL that the roller
-            # abandoned (probably because it failed in CQ).
-            change_query_step = self.m.gerrit.change_query(
-                "check for identical roll",
-                # It's possible that there was a previous roll with the same
-                # diff (e.g. in case of a revert + reland), which is fine - we
-                # should ignore it and commit these changes.
-                "-status:merged change:%s" % change_id,
-                query_params=["CURRENT_COMMIT", "CURRENT_REVISION", "MESSAGES"],
-                host=gerrit_host,
-                # The Gerrit API returns null if no changes are found.
-                test_data=self.m.json.test_api.output(None),
+            change_id, dupe_details = self._find_usable_change_id(
+                gerrit_host, gerrit_project, dry_run, upstream_ref,
             )
-            identical_changes = change_query_step.json.output
-            if identical_changes:
 
-                def _change_url(details):
-                    return "https://%s/%s" % (gerrit_host, details["_number"])
-
-                for identical_change in identical_changes:
-                    change_query_step.presentation.links[
-                        "CL %d" % identical_change["_number"]
-                    ] = _change_url(identical_change)
-
-                # There's something weird going on if there's more than one
-                # identical change, so we should just exit. Likewise, if
-                # there's an *open* CL with the same diff (maybe because
-                # someone manually restored a previous roll attempt), we should
-                # exit to avoid racing with that CL.
-                assert len(identical_changes) == 1, "%d != 1" % len(identical_changes)
-                change_details = identical_changes[0]
-                if change_details["status"] != "ABANDONED":
-                    try:
-                        self.m.python.failing_step(
-                            "found an open identical CL",
-                            "aborting to avoid a race condition",
-                        )
-                    finally:
-                        self.m.step.active_result.presentation.links[
-                            GERRIT_LINK_NAME
-                        ] = _change_url(change_details)
-
+            if dupe_details:
                 if dry_run:
                     # If we've already done a CQ dry run with these changes,
                     # it's likely a waste of resources to do additional dry
@@ -287,18 +247,8 @@ class AutoRollerApi(recipe_api.RecipeApi):
                         id=change_id,
                         host=gerrit_host,
                         dry_run=dry_run,
-                        cq_result=self._cq_dry_run_result(change_details),
+                        cq_result=self._cq_dry_run_result(dupe_details),
                     )
-
-                restore_step = self.m.gerrit.restore_change(
-                    "restore previous roll attempt",
-                    change_id,
-                    host=gerrit_host,
-                    message="Retrying CQ.",
-                )
-                restore_step.presentation.step_text = (
-                    "\nfound a previous identical roll that was abandoned."
-                )
 
                 # TODO(olivernewman): There's a bug in Gerrit where a new
                 # patchset isn't considered trivial if it includes a rebase and
@@ -311,8 +261,8 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 #
                 # TODO(olivernewman): Remove this logic and just do a single
                 # commit+push once http://b/171317704 is resolved.
-                current_revision = change_details["current_revision"]
-                old_commit_message = change_details["revisions"][current_revision][
+                current_revision = dupe_details["current_revision"]
+                old_commit_message = dupe_details["revisions"][current_revision][
                     "commit"
                 ]["message"]
                 self.m.git.commit(
@@ -338,7 +288,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 # amend the old commit message.
                 # TODO(olivernewman): Stop amending once http://b/171317704 is
                 # resolved.
-                amend=bool(identical_changes),
+                amend=bool(dupe_details),
                 author_override=author_override,
                 all_tracked=True,
             )
@@ -356,7 +306,111 @@ class AutoRollerApi(recipe_api.RecipeApi):
             push_step.presentation.links[GERRIT_LINK_NAME] = change.url
             return change
 
-    def _calculate_change_id(self, dry_run):
+    def _find_usable_change_id(
+        self, gerrit_host, gerrit_project, dry_run, upstream_ref,
+    ):
+        """Finds a Change-Id for the CL that Gerrit will allow.
+
+        The Change-Id must *NOT* be the same as the Change-Id of an existing
+        already-merged CL.
+
+        Given that restriction, we try to make it as likely as possible that
+        we'll find and re-CQ+2 an unmerged change with the same diff, if one
+        exists.
+
+        Returns:
+            The calculated Change-Id, along with the change details of an
+            identical change (or None if there is no identical change). This
+            method ensures that the identical change is open, restoring it if
+            it's abandoned.
+        """
+        possible_extra_hash_inputs = [
+            # If there's an already-merged CL with the same diff, we'll fall
+            # back to including the base revision in the Change-Id hash inputs.
+            # Barring a race condition with an identical roller, it should be
+            # impossible for this CL to have the same diff *and* the same base
+            # revision as an already-merged CL.
+            self.m.git.rev_parse("HEAD"),
+            # If all else fails, we'll give up on trying to find and restore an
+            # identical change and just try to get a unique Change Id.
+            str(self.m.random.random()),
+        ]
+        for i in range(len(possible_extra_hash_inputs) + 1):
+            with self.m.step.nest("calculate Change-Id") as presentation:
+                change_id = self._calculate_change_id(
+                    dry_run, extra_hash_inputs=possible_extra_hash_inputs[:i]
+                )
+                presentation.step_text = change_id
+
+            # Check to see if there's an existing identical roll CL that the roller
+            # abandoned (probably because it failed in CQ).
+            change_query_step = self.m.gerrit.change_query(
+                "check for identical roll",
+                (
+                    # Gerrit requires that change IDs be unique among all CLs
+                    # for this project and branch.
+                    "change:%s repo:%s branch:%s"
+                    % (change_id, gerrit_project, upstream_ref)
+                ),
+                query_params=["CURRENT_COMMIT", "CURRENT_REVISION", "MESSAGES"],
+                host=gerrit_host,
+                # The Gerrit API returns null if no changes are found.
+                test_data=self.m.json.test_api.output(None),
+            )
+            identical_changes = change_query_step.json.output
+            if not identical_changes:
+                return change_id, None
+
+            def _change_url(details):
+                return "https://%s/%s" % (gerrit_host, details["_number"])
+
+            for c in identical_changes:
+                link_name = "CL %d (%s)" % (c["_number"], c["status"])
+                change_query_step.presentation.links[link_name] = _change_url(c)
+
+            # There's something weird going on if there's more than one
+            # identical change (Gerrit is supposed to make this
+            # impossible) so we should just exit.
+            assert len(identical_changes) == 1, "%d != 1" % len(identical_changes)
+            change_details = identical_changes[0]
+
+            if change_details["status"] == "ABANDONED":
+                restore_step = self.m.gerrit.restore_change(
+                    "restore previous roll attempt",
+                    change_id,
+                    host=gerrit_host,
+                    message="Retrying CQ.",
+                )
+                restore_step.presentation.step_text = (
+                    "\nfound a previous identical roll that was abandoned."
+                )
+                return change_id, change_details
+            elif change_details["status"] == "MERGED":
+                # If there's a merged change with the same change ID, we'll
+                # recalculate the change ID using more specific hash inputs.
+                continue
+            else:
+                # If there's an *open* CL with the same diff (maybe because
+                # someone manually restored a previous roll attempt), we should
+                # exit to avoid racing with that CL.
+                # TODO(fxbug.dev/64807): Retry CQ even if the CL is open. It
+                # may have been manually restored with the expectation that the
+                # roller would pick it up and retry CQ.
+                try:
+                    self.m.python.failing_step(
+                        "found an open identical CL",
+                        "aborting to avoid a race condition",
+                    )
+                finally:
+                    self.m.step.active_result.presentation.links[
+                        GERRIT_LINK_NAME
+                    ] = _change_url(change_details)
+
+        raise self.m.step.InfraFailure(
+            "failed to calculate a unique Change-Id for this CL"
+        )  # pragma: no cover
+
+    def _calculate_change_id(self, dry_run, extra_hash_inputs=()):
         """Compute a Gerrit change ID for the roll commit.
 
         This function assumes that it's run in the directory corresponding to
@@ -434,12 +488,12 @@ class AutoRollerApi(recipe_api.RecipeApi):
             # toes.
             ("led" if self.m.led.launched_by_led else ""),
         ]
+        hash_inputs.extend(extra_hash_inputs)
         hash_step = self.m.git.hash_object(
             # Separate hash inputs with a special string just to be extra
             # unambiguous about which part of the string corresponds to a
             # separate parameter.
             "####".join(hash_inputs),
-            step_test_data=(lambda: self.m.raw_io.test_api.stream_output("abc1" * 10)),
         )
 
         return "I%s" % hash_step.stdout.strip()

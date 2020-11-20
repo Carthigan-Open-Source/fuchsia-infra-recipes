@@ -4,6 +4,7 @@
 
 from urlparse import urlparse
 
+import hashlib
 import re
 
 from recipe_engine import recipe_api
@@ -154,6 +155,9 @@ class GitApi(recipe_api.RecipeApi):
           step_name (str): Name of the step.
           hash_input (str): Hash input.
         """
+        if not step_test_data:
+            mock_hash = hashlib.sha1(hash_input).hexdigest()
+            step_test_data = lambda: self.m.raw_io.test_api.stream_output(mock_hash)
         return self(
             step_name,
             "hash-object",
