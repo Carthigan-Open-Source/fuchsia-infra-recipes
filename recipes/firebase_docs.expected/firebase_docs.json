@@ -620,6 +620,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "build"
+  },
+  {
     "cmd": [
       "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
       "gen",
@@ -631,7 +635,10 @@
       "--ide=json",
       "--fail-on-unused-args"
     ],
-    "name": "gn gen"
+    "name": "build.gn gen",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -641,8 +648,9 @@
       "[START_DIR]/out/not-default/zircon.json",
       "/path/to/tmp/json"
     ],
-    "name": "read zircon ninja instructions",
+    "name": "build.read zircon ninja instructions",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"dir\": \"../default.zircon\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"targets\": [@@@",
@@ -658,11 +666,33 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
+      "[START_DIR]/out/not-default/archives.json",
+      "/path/to/tmp/json"
+    ],
+    "name": "build.read archive manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"archive\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"build-archive.tgz\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"type\": \"tgz\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
       "[START_DIR]/out/not-default/tool_paths.json",
       "/path/to/tmp/json"
     ],
-    "name": "read tool_paths manifest",
+    "name": "build.read tool_paths manifest",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"x64\", @@@",
@@ -675,14 +705,37 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "ninja"
+    "cmd": [
+      "python",
+      "-u",
+      "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
+      "[START_DIR]/out/not-default/prebuilt_binaries.json",
+      "/path/to/tmp/json"
+    ],
+    "name": "build.read prebuilt binary manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"manifest\": \"gen/prebuilt_binary_manifest.json\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"prebuilt_binaries\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
   },
   {
     "cmd": [],
-    "name": "ninja.pre_goma",
+    "name": "build.ninja",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.ninja.pre_goma",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -704,9 +757,9 @@
       "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
-    "name": "ninja.pre_goma.start_goma",
+    "name": "build.ninja.pre_goma.start_goma",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -731,9 +784,9 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "ninja.zircon",
+    "name": "build.ninja.zircon",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -762,9 +815,9 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "ninja.zircon confirm no-op",
+    "name": "build.ninja.zircon confirm no-op",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -783,9 +836,9 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "ninja.zircon graph",
+    "name": "build.ninja.zircon graph",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -802,34 +855,9 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "ninja.zircon compdb",
+    "name": "build.ninja.zircon compdb",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[fuchsia::ninja]/resources/ninja_wrapper.py",
-      "--ninja_info_output",
-      "/path/to/tmp/json",
-      "--failure_output",
-      "/path/to/tmp/",
-      "--",
-      "[START_DIR]/out/not-default/linux_x64/ninja",
-      "-C",
-      "[START_DIR]/out/not-default",
-      "-j",
-      "80"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "name": "ninja.fuchsia",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -847,6 +875,33 @@
       "[START_DIR]/out/not-default",
       "-j",
       "80",
+      "gen/prebuilt_binary_manifest.json"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "name": "build.ninja.fuchsia",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[fuchsia::ninja]/resources/ninja_wrapper.py",
+      "--ninja_info_output",
+      "/path/to/tmp/json",
+      "--failure_output",
+      "/path/to/tmp/",
+      "--",
+      "[START_DIR]/out/not-default/linux_x64/ninja",
+      "-C",
+      "[START_DIR]/out/not-default",
+      "-j",
+      "80",
+      "gen/prebuilt_binary_manifest.json",
       "-d",
       "explain",
       "-n",
@@ -856,9 +911,9 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "ninja.fuchsia confirm no-op",
+    "name": "build.ninja.fuchsia confirm no-op",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -869,15 +924,16 @@
       "-j",
       "80",
       "-t",
-      "graph"
+      "graph",
+      "gen/prebuilt_binary_manifest.json"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "ninja.fuchsia graph",
+    "name": "build.ninja.fuchsia graph",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -894,16 +950,16 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "ninja.fuchsia compdb",
+    "name": "build.ninja.fuchsia compdb",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "ninja.post_goma",
+    "name": "build.ninja.post_goma",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -925,9 +981,9 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "ninja.post_goma.goma_jsonstatus",
+    "name": "build.ninja.post_goma.goma_jsonstatus",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"notice\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
@@ -959,9 +1015,9 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "ninja.post_goma.goma_stats",
+    "name": "build.ninja.post_goma.goma_stats",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -982,9 +1038,9 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "ninja.post_goma.stop_goma",
+    "name": "build.ninja.post_goma.stop_goma",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1003,9 +1059,9 @@
       "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
-    "name": "ninja.post_goma.read goma_client warning log",
+    "name": "build.ninja.post_goma.read goma_client warning log",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@compiler_proxy.WARNING@test log@@@",
       "@@@STEP_LOG_END@compiler_proxy.WARNING@@@"
     ]
@@ -1026,9 +1082,9 @@
       "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
-    "name": "ninja.post_goma.read goma_stats.json",
+    "name": "build.ninja.post_goma.read goma_stats.json",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@goma_stats.json@{}@@@",
       "@@@STEP_LOG_END@goma_stats.json@@@"
     ]
@@ -1049,9 +1105,9 @@
       "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
-    "name": "ninja.post_goma.write goma_stats.json",
+    "name": "build.ninja.post_goma.write goma_stats.json",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@goma_stats.json@{\"build_info\": {\"build_id\": 8945511751514863184, \"builder\": \"builder\", \"time_stamp\": \"2012-05-14 12:53:21.500000\", \"time_stamp_int\": 1337000003000}}@@@",
       "@@@STEP_LOG_END@goma_stats.json@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1067,9 +1123,9 @@
   },
   {
     "cmd": [],
-    "name": "ninja.post_goma.ensure bqupload",
+    "name": "build.ninja.post_goma.ensure bqupload",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1090,9 +1146,9 @@
       "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
-    "name": "ninja.post_goma.ensure bqupload.ensure_installed",
+    "name": "build.ninja.post_goma.ensure bqupload.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -1116,9 +1172,9 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "ninja.post_goma.upload goma_stats_to BQ: fuchsia-infra/artifacts/builds_beta_goma",
+    "name": "build.ninja.post_goma.upload goma_stats_to BQ: fuchsia-infra/artifacts/builds_beta_goma",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {

@@ -765,7 +765,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             ninja_targets=ninja_targets,
             board=build_spec.board,
             product=build_spec.product,
-            collect_build_metrics=build_spec.upload_results,
             build_host_tests=build_spec.run_tests,
             build_images=not build_spec.exclude_images,
             archives_to_build=tuple(archives_to_build),
@@ -840,7 +839,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         ninja_targets=(),
         board=None,
         product=None,
-        collect_build_metrics=False,
         build_host_tests=False,
         build_images=True,
         archives_to_build=(),
@@ -854,6 +852,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         fint_set=False,
         fint_build=False,
         size_checker_ignore_per_component_budget=False,
+        export_compdb=False,
+        export_project=False,
     ):
         """Builds Fuchsia from a Jiri checkout.
 
@@ -874,7 +874,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           sdk_id (str): If specified, set sdk_id in GN.
           board (str): A board to pass to GN to build
           product (str): A product to pass to GN to build
-          collect_build_metrics (bool): Whether to collect build metrics.
           build_host_tests (bool): Whether to build the host tests.
           build_images (bool): Whether to build the basic images needed to boot
             and test on fuchsia.
@@ -933,6 +932,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             sdk_id=sdk_id,
             test_durations_file=test_durations_file,
             static_spec_path=static_spec_path if fint_set else None,
+            export_compdb=export_compdb,
+            export_project=export_project,
         )
 
         if (

@@ -442,10 +442,10 @@ def RunSteps(
             build=api.buildbucket.build,
         )
 
-    gn_results = api.build.gen(
+    build_results = api.build.with_options(
         checkout=checkout,
-        fuchsia_build_dir=api.path["start_dir"].join("out", "not-default"),
         target=target,
+        build_images=False,
         build_type=build_type,
         board="boards/%s.gni" % target,
         product="products/core.gni",
@@ -453,8 +453,6 @@ def RunSteps(
         export_compdb=True,
         export_project=True,
     )
-
-    api.build.ninja(gn_results=gn_results)
 
     out_dir = api.path["start_dir"].join("docs_out")
     docs_dir = api.path["start_dir"].join("firebase")
@@ -464,16 +462,18 @@ def RunSteps(
 
     if "clangdoc" in generators:
         with api.step.nest("clangdoc"):
-            gen_clang_doc(api, docs_dir, api.path["start_dir"], gn_results)
+            gen_clang_doc(
+                api, docs_dir, api.path["start_dir"], build_results.gn_results
+            )
     if "dartdoc" in generators:
         with api.step.nest("dartdoc"):
             gen_dartdoc(api, out_dir, docs_dir, cipd_dir, output_name, dry_run)
     if "fidldoc" in generators:
         with api.step.nest("fidldoc"):
-            gen_fidldoc(api, gn_results.fuchsia_build_dir, output_name, dry_run)
+            gen_fidldoc(api, build_results.fuchsia_build_dir, output_name, dry_run)
     if "rustdoc" in generators:
         with api.step.nest("rustdoc"):
-            gen_rustdoc(api, docs_dir, gn_results.fuchsia_build_dir)
+            gen_rustdoc(api, docs_dir, build_results.fuchsia_build_dir)
 
     # Only deploy if running the default 'all' one, to avoid deploying partial docs to firebase.
     if not dry_run and output_name == "all":
