@@ -85,7 +85,7 @@ def RunSteps(api, target, build_type, product, board, gcs_bucket, dry_run):
         merged_compdb_path = gn_results.filtered_compdb([])
 
     with api.context(cwd=fuchsia_dir):
-        revision = api.jiri.project(["fuchsia"]).json.output[0]["revision"]
+        revision = checkout.project("fuchsia")["revision"]
         commit_timestamp = int(api.time.time())
         kzip_name_with_revision = "fuchsia_%s_%s+%d.kzip" % (
             target,

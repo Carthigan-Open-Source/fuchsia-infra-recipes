@@ -450,35 +450,6 @@
     ]
   },
   {
-    "cmd": [
-      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
-      "project",
-      "-vv",
-      "-time",
-      "-j=16",
-      "-json-output",
-      "/path/to/tmp/json",
-      "tools"
-    ],
-    "name": "jiri project (2)",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@json.output@[@@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"branches\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"(HEAD detached at c22471f)\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    ], @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"tools\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"path/to/tools\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"tools\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/tools\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "ensure go"
   },

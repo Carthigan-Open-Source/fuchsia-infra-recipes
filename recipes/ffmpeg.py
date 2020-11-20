@@ -112,8 +112,7 @@ def RunSteps(api):
         return
 
     with api.context(infra_steps=True):
-        # api.checkout.fuchsia_with_options() will have ensured that jiri exists.
-        project = api.jiri.project(["third_party/ffmpeg"]).json.output[0]
+        project = checkout.project("third_party/ffmpeg")
 
     api.upload.cipd_package(
         "fuchsia/lib/ffmpeg/fuchsia",

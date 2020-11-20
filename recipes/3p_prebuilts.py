@@ -77,7 +77,7 @@ def RunSteps(
                 build_input=api.buildbucket.build_input,
             )
         with api.context(infra_steps=True, cwd=checkout_root):
-            revision = api.jiri.project([project]).json.output[0]["revision"]
+            revision = api.checkout.project(project)["revision"]
 
     staging_dir = api.path.mkdtemp("3p_prebuilts.staging")
 

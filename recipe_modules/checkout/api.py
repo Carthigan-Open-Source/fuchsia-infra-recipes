@@ -51,6 +51,11 @@ class _CheckoutResults(object):
         """Release version of checkout if applicable, otherwise None."""
         return self._release_version
 
+    def project(self, project_name, **kwargs):
+        return self._api.checkout.project(
+            project_name, checkout_root=self.root_dir, **kwargs
+        )
+
     def upload_source_manifest(self, gcs_bucket, namespace=None):
         """Upload the jiri source manifest to GCS."""
         assert gcs_bucket
@@ -121,12 +126,12 @@ class _CheckoutResults(object):
                             else self._api.path.abspath(self._root_dir.join(project)),
                         }
                     ]
-                    project_data = self._api.jiri.project(
-                        projects=[project], test_data=project_test_data
-                    ).json.output
-                    if not project_data:
+                    try:
+                        repo_path = self.project(project, test_data=project_test_data)[
+                            "path"
+                        ]
+                    except self._api.checkout.NoSuchProject:
                         return None
-                    repo_path = project_data[0]["path"]
                 with self._api.context(cwd=self._api.path.abs_to_path(repo_path)):
                     changed_files = self._api.git.get_changed_files(
                         test_data=test_data, **kwargs
@@ -170,6 +175,12 @@ class CheckoutApi(recipe_api.RecipeApi):
     ROOT_DIR_PROPERTY = ROOT_DIR_PROPERTY
 
     class PatchFileValidationError(recipe_api.StepFailure):
+        pass
+
+    # This most often happens because someone triggers a tryjob on a CL in a
+    # repo that's not part of the builder's checkout, hence StepFailure rather
+    # than InfraFailure.
+    class NoSuchProject(recipe_api.StepFailure):
         pass
 
     def __init__(self, buildset, *args, **kwargs):
@@ -579,7 +590,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         # sufficient to log just the parent commit, because checking out a CL
         # at the top of a stack of open CLs will also check out and rebase all
         # the parent CLs on top of master).
-        project_dir = self.m.jiri.project([patch_project]).json.output[0]["path"]
+        project_dir = self.project(patch_project)["path"]
         self.m.git.log(directory=project_dir, depth=10)
 
     def _apply_patchfile(self, path, gerrit_change):
@@ -602,10 +613,9 @@ class CheckoutApi(recipe_api.RecipeApi):
         for patch_input in patch_file.inputs:
             # If the patch pulls in a project that's not in the workspace already, the patch
             # would not affect this build / test run.  Skip this patch.
-            project_exists = (
-                len(self.m.jiri.project([patch_input.project]).json.output) > 0
-            )
-            if not project_exists:
+            try:
+                self.project(patch_input.project)
+            except self.NoSuchProject:
                 warning = (
                     "Warning: skipping patch for %s which is not in the checkout"
                     % patch_input.project
@@ -698,3 +708,19 @@ class CheckoutApi(recipe_api.RecipeApi):
             release_version=release_version,
             source_info=source_info,
         )
+
+    def project(self, project_name, checkout_root=None, **kwargs):
+        """Returns metadata for a project in the checkout.
+
+        Raises NoSuchProject if the project is not among the repos in the
+        checkout.
+        """
+        if not checkout_root:
+            checkout_root = self.m.context.cwd
+        with self.m.context(cwd=checkout_root):
+            output = self.m.jiri.project(projects=[project_name], **kwargs).json.output
+        if not output:
+            raise self.NoSuchProject(
+                "project %r is not present in the checkout" % project_name
+            )
+        return output[0]

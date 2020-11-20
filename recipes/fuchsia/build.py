@@ -142,11 +142,7 @@ def RunSteps(
         ), "perfcompare mode is for CQ builds only, not CI: no Gerrit changes found"
         project = bb_input.gerrit_changes[0].project
         with api.context(cwd=checkout.root_dir):
-            repo_path = api.jiri.project(projects=[project]).json.output[0]["path"]
-        assert repo_path, (
-            "Unable to find the path of the Git repo that"
-            " the CL applies to for perfcompare mode"
-        )
+            repo_path = checkout.project(project)["path"]
 
     # In perfcompare mode, we want each test to run a predictable number
     # of times, regardless of the files being changed.

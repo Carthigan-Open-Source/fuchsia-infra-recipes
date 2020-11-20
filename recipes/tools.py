@@ -76,9 +76,10 @@ def RunSteps(api, project, manifest, remote, output_name_map, publish):
             project=project,
             build_input=build_input,
         )
-        revision = api.jiri.project([project]).json.output[0]["revision"]
+        project_info = api.checkout.project(project)
 
-    path = api.jiri.project([project]).json.output[0]["path"]
+    revision = project_info["revision"]
+    path = project_info["path"]
     staging_dir = api.path.mkdtemp("staging")
 
     with api.context(cwd=api.path["start_dir"].join(path)):

@@ -99,9 +99,7 @@ def RunSteps(api, manifest, remote, cipd_packages):
                 )
                 api.tricium_analyze.yapf = cipd_dir.join("yapf")
 
-    jiri_projects = api.jiri.project(projects=[project_name]).json.output
-    assert len(jiri_projects) == 1, str(jiri_projects)
-    project_dir = checkout_root.join(jiri_projects[0]["path"])
+    project_dir = checkout_root.join(checkout.project(project_name)["path"])
 
     api.tricium_analyze.check_commit_message()
 
