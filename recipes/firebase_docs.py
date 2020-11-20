@@ -18,6 +18,7 @@ DEPS = [
     "recipe_engine/file",
     "recipe_engine/json",
     "recipe_engine/path",
+    "recipe_engine/properties",
     "recipe_engine/python",
     "recipe_engine/raw_io",
     "recipe_engine/step",
@@ -31,37 +32,40 @@ REFERENCE_DOCS_REPOSITORY = "https://fuchsia.googlesource.com/reference-docs"
 API_DOCS_RESOURCES_REPOSITORY = "https://fuchsia.googlesource.com/api-docs-resources"
 
 PROPERTIES = {
+    "board": Property(kind=str, help="Board to build"),
+    "build_type": Property(kind=Enum(*BUILD_TYPES), help="The build type"),
     "dry_run": Property(
         kind=bool, help="Whether to upload docs to firebase.", default=False
     ),
-    # TODO(juliehockett): Replace `basestring` with Enum(*GENERATORS) once crbug/903469 is resolved.
+    "exclude_images": Property(
+        kind=bool, help="Whether to skip building Fuchsia images"
+    ),
+    "generate_compdb": Property(
+        kind=bool, help="Whether to generate a compilation database"
+    ),
+    "generate_ide": Property(kind=bool, help="Whether to generate IDE project files"),
+    # TODO(olivernewman): Convert to protobuf properties and make a Generator
+    # enum.
     "generators": Property(
         kind=List(basestring), help="Packages to build", default=GENERATORS
     ),
     "manifest": Property(kind=str, help="Jiri manifest to use", default="topaz/topaz"),
-    "remote": Property(
-        kind=str,
-        help="Remote manifest repository",
-        default="https://fuchsia.googlesource.com/integration",
-    ),
-    "target": Property(kind=Enum(*TARGETS), help="Target to build", default="x64"),
-    "build_type": Property(
-        kind=Enum(*BUILD_TYPES), help="The build type", default="release"
-    ),
-    "packages": Property(
-        kind=List(basestring),
-        help="Packages to build",
-        default=[
-            "//build/rust:cargo_toml_gen",
-            "//topaz/bundles:buildbot",
-            "//bundles:kitchen_sink",
-        ],
-    ),
     "output_name": Property(
         kind=str,
         help="Name of top-level output reference-docs directory",
         default="all",
     ),
+    "packages": Property(kind=List(basestring), help="Packages to build"),
+    "product": Property(kind=str, help="Product to build"),
+    "remote": Property(
+        kind=str,
+        help="Remote manifest repository",
+        default="https://fuchsia.googlesource.com/integration",
+    ),
+    "static_spec_path": Property(
+        kind=str, help="Path to a fint spec path", default=None
+    ),
+    "target": Property(kind=Enum(*TARGETS), help="Target to build"),
 }
 
 DARTDOC_PUBSPEC = """name: Fuchsia
@@ -405,14 +409,20 @@ def gen_clang_doc(api, docs_dir, build_dir, gn_results):
 
 def RunSteps(
     api,
+    board,
+    build_type,
     dry_run,
+    exclude_images,
+    generate_compdb,
+    generate_ide,
+    generators,
     manifest,
+    output_name,
+    packages,
+    product,
     remote,
     target,
-    build_type,
-    packages,
-    generators,
-    output_name,
+    static_spec_path,
 ):
     cipd_dir = api.path["start_dir"].join("cipd")
     node_modules_dir = cipd_dir.join("node_modules")
@@ -445,13 +455,15 @@ def RunSteps(
     build_results = api.build.with_options(
         checkout=checkout,
         target=target,
-        build_images=False,
+        build_images=not exclude_images,
         build_type=build_type,
-        board="boards/%s.gni" % target,
-        product="products/core.gni",
-        packages=packages + ["//tools/fidl/fidldoc"],
-        export_compdb=True,
-        export_project=True,
+        board=board,
+        product=product,
+        packages=packages,
+        export_compdb=generate_compdb,
+        export_project=generate_ide,
+        static_spec_path=static_spec_path,
+        fint_set=bool(static_spec_path),
     )
 
     out_dir = api.path["start_dir"].join("docs_out")
@@ -493,6 +505,17 @@ def RunSteps(
 def GenTests(api):
     base = (
         api.buildbucket.ci_build(git_repo="https://fuchsia.googlesource.com/topaz",)
+        + api.properties(
+            board="boards/x64.gni",
+            build_type="release",
+            exclude_images=True,
+            generate_compdb=True,
+            generate_ide=True,
+            packages=["//bundles:kitchen_sink"],
+            product="products/core.gni",
+            static_spec_path="specs/firebase-docs.textproto",
+            target="x64",
+        )
         + api.step_data(
             "dartdoc.load fuchsia pubspec.yaml",
             stdout=api.json.output({"name": "fuchsia"}),
