@@ -623,10 +623,10 @@
     "cmd": [
       "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
       "gen",
-      "[START_DIR]/out/default",
+      "[START_DIR]/out/not-default",
       "--check=system",
-      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  if (!defined(zircon_extra_args)) { zircon_extra_args = { } } base_package_labels+=[\"//build/rust:cargo_toml_gen\",\"//topaz/bundles:buildbot\",\"//bundles:kitchen_sink\",\"//tools/fidl/fidldoc\"] build_info_board=\"x64\" build_info_product=\"core\" goma_dir=\"[START_DIR]/prebuilt/third_party/goma/linux-x64\" is_debug=false target_cpu=\"x64\" use_goma=true zircon_tracelog=\"[START_DIR]/out/default/zircon_gn_trace.json\"",
-      "--tracelog=[START_DIR]/out/default/gn_trace.json",
+      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  if (!defined(zircon_extra_args)) { zircon_extra_args = { } } base_package_labels+=[\"//build/rust:cargo_toml_gen\",\"//topaz/bundles:buildbot\",\"//bundles:kitchen_sink\",\"//tools/fidl/fidldoc\"] build_info_board=\"x64\" build_info_product=\"core\" goma_dir=\"[START_DIR]/prebuilt/third_party/goma/linux-x64\" is_debug=false target_cpu=\"x64\" use_goma=true zircon_tracelog=\"[START_DIR]/out/not-default/zircon_gn_trace.json\"",
+      "--tracelog=[START_DIR]/out/not-default/gn_trace.json",
       "--export-compile-commands",
       "--ide=json",
       "--fail-on-unused-args"
@@ -638,7 +638,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/default/zircon.json",
+      "[START_DIR]/out/not-default/zircon.json",
       "/path/to/tmp/json"
     ],
     "name": "read zircon ninja instructions",
@@ -658,7 +658,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/default/tool_paths.json",
+      "[START_DIR]/out/not-default/tool_paths.json",
       "/path/to/tmp/json"
     ],
     "name": "read tool_paths manifest",
@@ -719,7 +719,7 @@
       "--failure_output",
       "/path/to/tmp/",
       "--",
-      "[START_DIR]/out/default/linux_x64/ninja",
+      "[START_DIR]/out/not-default/linux_x64/ninja",
       "-C",
       "[START_DIR]/out/default.zircon",
       "-j",
@@ -746,7 +746,7 @@
       "--failure_output",
       "/path/to/tmp/",
       "--",
-      "[START_DIR]/out/default/linux_x64/ninja",
+      "[START_DIR]/out/not-default/linux_x64/ninja",
       "-C",
       "[START_DIR]/out/default.zircon",
       "-j",
@@ -769,7 +769,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/ninja",
+      "[START_DIR]/out/not-default/linux_x64/ninja",
       "-C",
       "[START_DIR]/out/default.zircon",
       "-j",
@@ -790,7 +790,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/ninja",
+      "[START_DIR]/out/not-default/linux_x64/ninja",
       "-C",
       "[START_DIR]/out/default.zircon",
       "-j",
@@ -817,9 +817,9 @@
       "--failure_output",
       "/path/to/tmp/",
       "--",
-      "[START_DIR]/out/default/linux_x64/ninja",
+      "[START_DIR]/out/not-default/linux_x64/ninja",
       "-C",
-      "[START_DIR]/out/default",
+      "[START_DIR]/out/not-default",
       "-j",
       "80"
     ],
@@ -842,9 +842,9 @@
       "--failure_output",
       "/path/to/tmp/",
       "--",
-      "[START_DIR]/out/default/linux_x64/ninja",
+      "[START_DIR]/out/not-default/linux_x64/ninja",
       "-C",
-      "[START_DIR]/out/default",
+      "[START_DIR]/out/not-default",
       "-j",
       "80",
       "-d",
@@ -863,9 +863,9 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/ninja",
+      "[START_DIR]/out/not-default/linux_x64/ninja",
       "-C",
-      "[START_DIR]/out/default",
+      "[START_DIR]/out/not-default",
       "-j",
       "80",
       "-t",
@@ -882,9 +882,9 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/ninja",
+      "[START_DIR]/out/not-default/linux_x64/ninja",
       "-C",
-      "[START_DIR]/out/default",
+      "[START_DIR]/out/not-default",
       "-j",
       "80",
       "-t",
@@ -1195,7 +1195,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/default/compile_commands.json",
+      "[START_DIR]/out/not-default/compile_commands.json",
       "/path/to/tmp/json"
     ],
     "name": "clangdoc.filter compile commands.merge compdbs.read compdb",
@@ -1250,7 +1250,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/clang-doc",
+      "[START_DIR]/out/not-default/linux_x64/clang-doc",
       "--output",
       "[START_DIR]/firebase/public/cpp",
       "--public",
@@ -1906,7 +1906,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/default/all_fidl_json.txt",
+      "[START_DIR]/out/not-default/all_fidl_json.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -1918,14 +1918,14 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/host-tools/fidldoc",
+      "[START_DIR]/out/not-default/host-tools/fidldoc",
       "--verbose",
       "--path",
       "/reference/fidl/",
       "--out",
       "[START_DIR]/fidldoc_out"
     ],
-    "cwd": "[START_DIR]/out/default",
+    "cwd": "[START_DIR]/out/not-default",
     "name": "fidldoc.run fidldoc",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -2350,7 +2350,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/default/project.json",
+      "[START_DIR]/out/not-default/project.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2364,13 +2364,13 @@
   {
     "cmd": [
       "[START_DIR]/tools/devshell/contrib/lib/rust/rustdoc.py",
-      "[START_DIR]/out/default/cargo/7440f0edc7287dad653f07356a851990cd36df25/Cargo.toml",
+      "[START_DIR]/out/not-default/cargo/7440f0edc7287dad653f07356a851990cd36df25/Cargo.toml",
       "--no-deps",
       "--out-dir",
-      "[START_DIR]/out/default"
+      "[START_DIR]/out/not-default"
     ],
     "env": {
-      "FUCHSIA_BUILD_DIR": "[START_DIR]/out/default",
+      "FUCHSIA_BUILD_DIR": "[START_DIR]/out/not-default",
       "FUCHSIA_DIR": "[START_DIR]"
     },
     "name": "rustdoc.rustdoc //topaz/target:lib",
@@ -2382,13 +2382,13 @@
   {
     "cmd": [
       "[START_DIR]/tools/devshell/contrib/lib/rust/rustdoc.py",
-      "[START_DIR]/out/default/cargo/153bb5a63ce27b3ef1024f12ca871ab7529a7fe6/Cargo.toml",
+      "[START_DIR]/out/not-default/cargo/153bb5a63ce27b3ef1024f12ca871ab7529a7fe6/Cargo.toml",
       "--no-deps",
       "--out-dir",
-      "[START_DIR]/out/default"
+      "[START_DIR]/out/not-default"
     ],
     "env": {
-      "FUCHSIA_BUILD_DIR": "[START_DIR]/out/default",
+      "FUCHSIA_BUILD_DIR": "[START_DIR]/out/not-default",
       "FUCHSIA_DIR": "[START_DIR]"
     },
     "name": "rustdoc.rustdoc //topaz/target:bin",

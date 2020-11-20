@@ -247,25 +247,22 @@ def gen_dartdoc(api, out_dir, docs_dir, cipd_dir, output_name, dry_run):
                 api.git.push(refs=["HEAD:master"])
 
 
-def gen_rustdoc(api, docs_dir, build_dir, gn_results):
+def gen_rustdoc(api, docs_dir, build_dir):
     """Generate rust output.
 
     The rustdoc script runs on GN targets. We find the Rust GN targets by finding
     all targets that generate a Cargo.toml file, and use those.
 
     Args:
-      docs_dir (Path) - The output directory for documentation.
-      build_dir (Path) - The build directory.
-      gn_results (Object) - Result of a `gn gen` invocation in the fuchsia build.
+        docs_dir (Path): The output directory for documentation.
+        build_dir (Path): The build directory.
     """
 
     project = api.file.read_json("read project.json", build_dir.join("project.json"))
 
     for target in ["lib", "bin"]:
         hsh = hashlib.sha1("topaz/target:%s" % target).hexdigest()
-        cargo_path = api.path["start_dir"].join(
-            "out", "default", "cargo", hsh, "Cargo.toml"
-        )
+        cargo_path = build_dir.join("cargo", hsh, "Cargo.toml")
         api.path.mock_add_paths(cargo_path)
 
     skipped = []
@@ -447,7 +444,7 @@ def RunSteps(
 
     gn_results = api.build.gen(
         checkout=checkout,
-        fuchsia_build_dir=api.path["start_dir"].join("out", "default"),
+        fuchsia_build_dir=api.path["start_dir"].join("out", "not-default"),
         target=target,
         build_type=build_type,
         board="boards/%s.gni" % target,
@@ -476,7 +473,7 @@ def RunSteps(
             gen_fidldoc(api, gn_results.fuchsia_build_dir, output_name, dry_run)
     if "rustdoc" in generators:
         with api.step.nest("rustdoc"):
-            gen_rustdoc(api, docs_dir, gn_results.fuchsia_build_dir, gn_results)
+            gen_rustdoc(api, docs_dir, gn_results.fuchsia_build_dir)
 
     # Only deploy if running the default 'all' one, to avoid deploying partial docs to firebase.
     if not dry_run and output_name == "all":
