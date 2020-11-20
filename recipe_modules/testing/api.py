@@ -442,6 +442,18 @@ class Task(swarming_retry_api.TriggeredTask):
         test_results_dir = self._api.testing.extract_test_results(
             step_name="extract results", task_result=result, minfs_path=self._minfs,
         )
+        # Copy syslog and serial.log to test_results_dir. We look for artifacts from test_results_dir
+        # to upload to ResultDB.
+        for log_name in (
+            testing_requests_api.SYSLOG_NAME,
+            testing_requests_api.SERIAL_LOG_NAME,
+        ):
+            if log_name in result.outputs:
+                self._api.file.copy(
+                    "copy %s" % log_name,
+                    result.outputs[log_name],
+                    test_results_dir.join(log_name),
+                )
 
         tefmocheck_cmd.extend(("-outputs-dir", test_results_dir))
         summary_json_path = test_results_dir.join(TEST_SUMMARY_JSON)

@@ -2112,6 +2112,40 @@
   },
   {
     "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/swarming_tmp_1/610/syslog.txt",
+      "[CLEANUP]/610_tmp_2/test_results/syslog.txt"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.fuchsia-0000.copy syslog.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/swarming_tmp_1/610/serial_log.txt",
+      "[CLEANUP]/610_tmp_2/test_results/serial_log.txt"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.fuchsia-0000.copy serial_log.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/out/default/linux_x64/tefmocheck",
       "-swarming-summary-json",
       "[CLEANUP]/610_tmp_1",
@@ -2321,6 +2355,40 @@
   },
   {
     "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/swarming_tmp_1/710/syslog.txt",
+      "[CLEANUP]/710_tmp_2/test_results/syslog.txt"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.fuchsia-0001.copy syslog.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/swarming_tmp_1/710/serial_log.txt",
+      "[CLEANUP]/710_tmp_2/test_results/serial_log.txt"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.fuchsia-0001.copy serial_log.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/out/default/linux_x64/tefmocheck",
       "-swarming-summary-json",
       "[CLEANUP]/710_tmp_1",
@@ -2463,6 +2531,23 @@
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.fuchsia-0002.create test results dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/swarming_tmp_1/810/syslog.txt",
+      "[CLEANUP]/810_tmp_2/test_results/syslog.txt"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.fuchsia-0002.copy syslog.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -2651,6 +2736,40 @@
       "@@@STEP_LOG_LINE@listdir@[CLEANUP]/910_tmp_2/test_results/hello.out@@@",
       "@@@STEP_LOG_LINE@listdir@[CLEANUP]/910_tmp_2/test_results/summary.json@@@",
       "@@@STEP_LOG_END@listdir@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/swarming_tmp_1/910/syslog.txt",
+      "[CLEANUP]/910_tmp_2/test_results/syslog.txt"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.fuchsia-0003.copy syslog.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/swarming_tmp_1/910/serial_log.txt",
+      "[CLEANUP]/910_tmp_2/test_results/serial_log.txt"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.fuchsia-0003.copy serial_log.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -3895,6 +4014,40 @@
   },
   {
     "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/swarming_tmp_1/711/syslog.txt",
+      "[CLEANUP]/711_tmp_2/test_results/syslog.txt"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.1.process results.fuchsia-0001.copy syslog.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/swarming_tmp_1/711/serial_log.txt",
+      "[CLEANUP]/711_tmp_2/test_results/serial_log.txt"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.1.process results.fuchsia-0001.copy serial_log.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/out/default/linux_x64/tefmocheck",
       "-swarming-summary-json",
       "[CLEANUP]/711_tmp_1",
@@ -4037,6 +4190,23 @@
     ],
     "infra_step": true,
     "name": "launch/collect.1.process results.fuchsia-0002.create test results dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/swarming_tmp_1/811/syslog.txt",
+      "[CLEANUP]/811_tmp_2/test_results/syslog.txt"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.1.process results.fuchsia-0002.copy syslog.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -4225,6 +4395,40 @@
       "@@@STEP_LOG_LINE@listdir@[CLEANUP]/911_tmp_2/test_results/hello.out@@@",
       "@@@STEP_LOG_LINE@listdir@[CLEANUP]/911_tmp_2/test_results/summary.json@@@",
       "@@@STEP_LOG_END@listdir@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/swarming_tmp_1/911/syslog.txt",
+      "[CLEANUP]/911_tmp_2/test_results/syslog.txt"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.1.process results.fuchsia-0003.copy syslog.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/swarming_tmp_1/911/serial_log.txt",
+      "[CLEANUP]/911_tmp_2/test_results/serial_log.txt"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.1.process results.fuchsia-0003.copy serial_log.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
