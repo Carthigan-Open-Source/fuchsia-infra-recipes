@@ -190,16 +190,16 @@ def run_build_steps(api, presentation, child_build_id, spec_revision, orchestrat
         # Copy the child summary markdown into the parent summary markdown to
         # better propagate error messages. If the child summary is multiple lines,
         # start it on a new line.
-        subbuild_summary = output_build.summary_markdown
-        raise exception_type(
-            "[build](%s) %s:%s%s"
-            % (
-                build_url,
-                description,
-                "\n\n" if "\n" in subbuild_summary else " ",
-                subbuild_summary,
-            )
-        )
+        subbuild_summary = output_build.summary_markdown.strip()
+        summary = "[build](%s) %s" % (build_url, description)
+        if subbuild_summary:
+            summary += ":"
+            # If the subbuild summary is already multiple lines, start it on a
+            # new line. If it's one line, the final summary should also be one
+            # line.
+            summary += ("\n\n" if "\n" in subbuild_summary else " ")
+            summary += subbuild_summary
+        raise exception_type(summary)
 
     return output_build
 
@@ -489,7 +489,6 @@ def GenTests(api):
         },
         status="FAILURE",
     )
-    failed_try_child_build.summary_markdown = "failed to build fuchsia"
 
     infra_failure_child_build = api.subbuild.ci_build_message(
         builder="builder-subbuild",
