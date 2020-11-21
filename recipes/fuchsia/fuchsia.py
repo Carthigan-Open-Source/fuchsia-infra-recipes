@@ -90,6 +90,11 @@ def RunSteps(api, props):
             "if not running tests, use the fuchsia/build recipe directly"
         )
 
+    # Configure context of uploaded artifacts for test task construction and to
+    # get link to build artifacts.
+    api.artifacts.gcs_bucket = spec.artifact_gcs_bucket
+    api.artifacts.uuid = orchestrator_id
+
     with api.step.nest("build") as presentation:
         child_build = run_build_steps(
             api, presentation, child_build_id, spec_revision, orchestrator_id
@@ -104,6 +109,21 @@ def RunSteps(api, props):
                     "Testing skipped because the change did not affect the build graph"
                 )
                 return
+
+        # Present the link to the build artifacts uploaded by the child build.
+        if api.artifacts.gcs_bucket:
+            # If child_build_id is provided, the uuid used for the artifacts URL
+            # must be retrieved from the `parent_id` input property of the child
+            # build.
+            if child_build_id:
+                api.artifacts.uuid = json_format.MessageToDict(
+                    child_build.input.properties
+                ).get("parent_id")
+            presentation.links["build_artifacts"] = api.artifacts.cloud_storage_url()
+            # Reset the artifacts uuid to the current orchestrator id if changed
+            # above.
+            api.artifacts.uuid = orchestrator_id
+
         if spec.build.run_tests:
             (
                 orchestration_inputs,
@@ -126,10 +146,6 @@ def RunSteps(api, props):
             rev_count_prop = api.checkout.REVISION_COUNT_PROPERTY
             if rev_count_prop in child_props:
                 presentation.properties[rev_count_prop] = child_props[rev_count_prop]
-
-    # Configure context of uploaded artifacts for test task construction.
-    api.artifacts.gcs_bucket = spec.artifact_gcs_bucket
-    api.artifacts.uuid = orchestrator_id
 
     if spec.build.run_tests:
         runs_per_shard = boots_per_revision if props.perfcompare else 1
@@ -197,7 +213,7 @@ def run_build_steps(api, presentation, child_build_id, spec_revision, orchestrat
             # If the subbuild summary is already multiple lines, start it on a
             # new line. If it's one line, the final summary should also be one
             # line.
-            summary += ("\n\n" if "\n" in subbuild_summary else " ")
+            summary += "\n\n" if "\n" in subbuild_summary else " "
             summary += subbuild_summary
         raise exception_type(summary)
 
@@ -456,6 +472,7 @@ def GenTests(api):
 
     child_build = api.subbuild.ci_build_message(
         builder="builder-subbuild",
+        input_props={"parent_id": "123123",},
         output_props={
             "checkout_root": "/checkout/root",
             "integration-revision-count": 1,

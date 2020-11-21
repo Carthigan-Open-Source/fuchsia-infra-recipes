@@ -69,6 +69,9 @@ class ArtifactsApi(recipe_api.RecipeApi):
         """
         return "%s/images" % self.build_url(host)
 
+    def cloud_storage_url(self):
+        return self.build_url(host="console.cloud.google.com/storage/browser")
+
     def upload(self, step_name, build, sign_artifacts=False, timeout_secs=30 * 60):
         """Uploads built and assembled artifacts.
 
@@ -95,6 +98,4 @@ class ArtifactsApi(recipe_api.RecipeApi):
 
         cmd.append(build.fuchsia_build_dir)
         step = self.m.step(step_name, cmd, infra_step=True, timeout=timeout_secs)
-        step.presentation.links["cloud_storage_browser"] = self.build_url(
-            host="console.cloud.google.com/storage/browser"
-        )
+        step.presentation.links["cloud_storage_browser"] = self.cloud_storage_url()

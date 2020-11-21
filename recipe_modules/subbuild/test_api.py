@@ -11,11 +11,12 @@ from PB.go.chromium.org.luci.led.job import job as job_pb2
 
 
 class SubbuildTestApi(recipe_test_api.RecipeTestApi):
-    def ci_build_message(self, builder, output_props=None, **kwargs):
+    def ci_build_message(self, builder, input_props=None, output_props=None, **kwargs):
         """Generates a CI Buildbucket Build message.
 
         Args:
           builder (str): The builder name.
+          input_props (Dict): Input properties to set on the build.
           output_props (Dict): Output properties to set on the build.
           kwargs: Forwarded to BuildbucketApi.ci_build_message.
 
@@ -25,14 +26,16 @@ class SubbuildTestApi(recipe_test_api.RecipeTestApi):
         msg = self.m.buildbucket.ci_build_message(
             builder=builder, project=project, **kwargs
         )
+        msg.input.properties.update(input_props if input_props else {})
         msg.output.properties.update(output_props if output_props else {})
         return msg
 
-    def try_build_message(self, builder, output_props=None, **kwargs):
+    def try_build_message(self, builder, input_props=None, output_props=None, **kwargs):
         """Generates a try Buildbucket Build message.
 
         Args:
           builder (str): The builder name.
+          input_props (Dict): Input properties to set on the build.
           output_props (Dict): Output properties to set on the build.
           kwargs: Forwarded to BuildbucketApi.try_build_message.
 
@@ -42,6 +45,7 @@ class SubbuildTestApi(recipe_test_api.RecipeTestApi):
         msg = self.m.buildbucket.try_build_message(
             builder=builder, project=project, **kwargs
         )
+        msg.input.properties.update(input_props if input_props else {})
         msg.output.properties.update(output_props if output_props else {})
         return msg
 
