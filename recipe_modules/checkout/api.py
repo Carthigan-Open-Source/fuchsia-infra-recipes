@@ -504,6 +504,8 @@ class CheckoutApi(recipe_api.RecipeApi):
         rebase_revision=None,
         attributes=(),
         is_release_version=False,
+        run_hooks=True,
+        fetch_packages=True,
         timeout_secs=30 * 60,
         skip_patch_projects=SKIP_PATCH_PROJECTS,
     ):
@@ -523,6 +525,8 @@ class CheckoutApi(recipe_api.RecipeApi):
                 packages with matching attributes - otherwise regarded as optional -
                 will be downloaded.
             is_release_version (bool): Whether the checkout is a release version.
+            run_hooks (bool): Whether or not to run the hooks.
+            fetch_packages (bool): Whether or not to fetch CIPD packages.
             timeout_secs (int): How long to wait for the checkout to complete
                 before failing
             skip_patch_projects (seq(str)): Do not attempt to patch these
@@ -541,6 +545,8 @@ class CheckoutApi(recipe_api.RecipeApi):
                 rebase_revision=rebase_revision,
                 attributes=attributes,
                 build_input=build.input,
+                run_hooks=run_hooks,
+                fetch_packages=fetch_packages,
                 timeout_secs=timeout_secs,
                 skip_patch_projects=skip_patch_projects,
             )
