@@ -449,11 +449,7 @@ def GenTests(api):
         return api.spec.spec_loaded_ok(
             step_name="load spec.read spec",
             message=Fuchsia(
-                checkout=Fuchsia.Checkout(
-                    manifest="manifest",
-                    remote="remote",
-                    upload_results=bool(gcs_bucket),
-                ),
+                checkout=Fuchsia.Checkout(manifest="manifest", remote="remote",),
                 build=Fuchsia.Build(
                     variants=variants,
                     build_type="debug",

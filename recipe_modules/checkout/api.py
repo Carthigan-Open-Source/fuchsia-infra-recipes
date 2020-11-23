@@ -56,7 +56,7 @@ class _CheckoutResults(object):
             project_name, checkout_root=self.root_dir, **kwargs
         )
 
-    def upload_source_manifest(self, gcs_bucket, namespace=None):
+    def _upload_source_manifest(self, gcs_bucket, namespace=None):
         """Upload the jiri source manifest to GCS."""
         assert gcs_bucket
         with self._api.context(cwd=self._root_dir):
@@ -91,6 +91,8 @@ class _CheckoutResults(object):
                     stdout=self._api.raw_io.output(),
                 ).stdout.strip()
             )
+            if not self._api.platform.is_mac:
+                self._upload_source_manifest(gcs_bucket, namespace=namespace)
 
     def changed_files(
         self, buildbucket_input, test_data=("foo.cc", "bar.cc"), **kwargs

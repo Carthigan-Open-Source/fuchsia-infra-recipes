@@ -65,7 +65,6 @@ def GenTests(api):
                 manifest="minimal",
                 project="integration",
                 remote="https://fuchsia.googlesource.com/manifest",
-                upload_results=bool(gcs_bucket),
             ),
             build=Fuchsia.Build(
                 variants=variants,

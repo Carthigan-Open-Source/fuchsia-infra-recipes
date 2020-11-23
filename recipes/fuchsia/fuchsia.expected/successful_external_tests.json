@@ -6,7 +6,6 @@
       "@@@STEP_LOG_LINE@textproto@checkout {@@@",
       "@@@STEP_LOG_LINE@textproto@  manifest: \"manifest\"@@@",
       "@@@STEP_LOG_LINE@textproto@  remote: \"remote\"@@@",
-      "@@@STEP_LOG_LINE@textproto@  upload_results: true@@@",
       "@@@STEP_LOG_LINE@textproto@}@@@",
       "@@@STEP_LOG_LINE@textproto@build {@@@",
       "@@@STEP_LOG_LINE@textproto@  build_type: \"debug\"@@@",

@@ -125,16 +125,8 @@ def RunSteps(
     else:
         upload_namespace = parent_id
 
-    if spec.checkout.upload_results:
-        assert (
-            spec.artifact_gcs_bucket
-        ), "artifact_gcs_bucket must be set if checkout.upload_results is"
+    if spec.artifact_gcs_bucket:
         checkout.upload_results(spec.artifact_gcs_bucket, namespace=upload_namespace)
-
-    if spec.artifact_gcs_bucket and not api.platform.is_mac:
-        checkout.upload_source_manifest(
-            spec.artifact_gcs_bucket, namespace=upload_namespace
-        )
 
     repo_path = None
     if perfcompare:
@@ -201,7 +193,7 @@ def run_build_steps(
     use_affected_tests,
 ):
     if spec.build.upload_results:
-        assert spec.gcs_bucket, "gcs_bucket must be set if checkout.upload_results is"
+        assert spec.gcs_bucket, "gcs_bucket must be set if build.upload_results is"
 
     if without_cl:
         upload_namespace += "_without_cl"
@@ -515,7 +507,6 @@ def GenTests(api):
                 manifest="minimal",
                 project="integration",
                 remote="https://fuchsia.googlesource.com/manifest",
-                upload_results=bool(gcs_bucket),
             ),
             build=Fuchsia.Build(
                 variants=variants,

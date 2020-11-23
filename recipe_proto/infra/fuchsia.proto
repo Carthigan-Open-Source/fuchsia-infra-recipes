@@ -76,6 +76,7 @@ message Fuchsia {
 
     // Whether or not to upload checkout results to cloud storage.
     // If true, gcs_bucket must be set.
+    // TODO(fxbug.dev/65086): Delete once protos no longer reference it.
     bool upload_results = 9;
   }
 

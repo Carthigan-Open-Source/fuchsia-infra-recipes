@@ -583,13 +583,13 @@
       "cp",
       "-n",
       "[CLEANUP]/jiri_snapshot.xml",
-      "gs://gcs_bucket/builds/8945511751514863184/jiri_snapshot.xml"
+      "gs://artifact_gcs_bucket/builds/8945511751514863184/jiri_snapshot.xml"
     ],
     "infra_step": true,
-    "name": "upload checkout results.upload jiri_snapshot.xml to gcs_bucket",
+    "name": "upload checkout results.upload jiri_snapshot.xml to artifact_gcs_bucket",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@jiri_snapshot.xml@https://storage.cloud.google.com/gcs_bucket/builds/8945511751514863184/jiri_snapshot.xml@@@"
+      "@@@STEP_LINK@jiri_snapshot.xml@https://storage.cloud.google.com/artifact_gcs_bucket/builds/8945511751514863184/jiri_snapshot.xml@@@"
     ]
   },
   {
@@ -616,8 +616,9 @@
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "jiri source-manifest",
+    "name": "upload checkout results.jiri source-manifest",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output[source manifest]@{@@@",
       "@@@STEP_LOG_LINE@json.output[source manifest]@  \"directories\": {@@@",
       "@@@STEP_LOG_LINE@json.output[source manifest]@    \"manifest\": {@@@",
@@ -633,7 +634,10 @@
   },
   {
     "cmd": [],
-    "name": "upload source manifest"
+    "name": "upload checkout results.upload source manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -647,13 +651,13 @@
       "cp",
       "-n",
       "{\"directories\": {\"manifest\": {\"git_checkout\": {\"repo_url\": \"https://fuchsia.googlesource.com/manifest\", \"revision\": \"4c2b0da3c06341db5cebe4d02c78c93c3b2bd78b\"}}}}",
-      "gs://gcs_artifact_bucket/builds/8945511751514863184/source_manifest.json"
+      "gs://artifact_gcs_bucket/builds/8945511751514863184/source_manifest.json"
     ],
     "infra_step": true,
-    "name": "upload source manifest.upload source_manifest.json to gcs_artifact_bucket",
+    "name": "upload checkout results.upload source manifest.upload source_manifest.json to artifact_gcs_bucket",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@source_manifest.json@https://storage.cloud.google.com/gcs_artifact_bucket/builds/8945511751514863184/source_manifest.json@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@source_manifest.json@https://storage.cloud.google.com/artifact_gcs_bucket/builds/8945511751514863184/source_manifest.json@@@"
     ]
   },
   {
