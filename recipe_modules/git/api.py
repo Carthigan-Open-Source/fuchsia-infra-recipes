@@ -692,6 +692,32 @@ class GitApi(recipe_api.RecipeApi):
             args.extend(refs)
         return self(step_name, *args, **kwargs)
 
+    def cherry_pick(self, commit, strategy_option=None, step_name="git cherry-pick"):
+        """Cherry-pick a commit.
+
+        Args:
+          step_name (str): Name of the step.
+          commit (str): Commit to cherry-pick as sha1.
+          strategy (str|None): Use merge strategy option.
+        """
+        args = ["cherry-pick", commit]
+        if strategy_option:
+            args += ["--strategy-option", strategy_option]
+        return self(step_name, *args)
+
+    def revert(self, commit, strategy_option=None, step_name="git revert"):
+        """Revert a commit.
+
+        Args:
+          step_name (str): Name of the step.
+          commit (str): Commit to revert as sha1.
+          strategy (str|None): Use merge strategy option.
+        """
+        args = ["revert", commit]
+        if strategy_option:
+            args += ["--strategy-option", strategy_option]
+        return self(step_name, *args)
+
     def rebase(self, ref, rebase_merges=False, **kwargs):
         """Run rebase with the given arguments.
 

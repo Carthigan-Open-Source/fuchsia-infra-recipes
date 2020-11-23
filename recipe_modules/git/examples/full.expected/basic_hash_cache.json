@@ -590,6 +590,28 @@
   {
     "cmd": [
       "git",
+      "cherry-pick",
+      "abcdef",
+      "--strategy-option",
+      "theirs"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "git cherry-pick"
+  },
+  {
+    "cmd": [
+      "git",
+      "revert",
+      "abcdef",
+      "--strategy-option",
+      "ours"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "git revert"
+  },
+  {
+    "cmd": [
+      "git",
       "diff",
       "HEAD"
     ],

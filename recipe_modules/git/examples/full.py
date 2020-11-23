@@ -150,6 +150,12 @@ def RunSteps(
         # Tag the commit.
         api.git.tag("v1.0.0")
 
+        # Cherry-pick a commit.
+        api.git.cherry_pick("abcdef", strategy_option="theirs")
+
+        # Revert the commit.
+        api.git.revert("abcdef", strategy_option="ours")
+
         patch_file = api.path["tmp_base"].join("git.patch")
         # Take the diff.
         api.git.diff()
