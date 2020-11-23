@@ -327,58 +327,19 @@ def RunSteps(api, spec_remote, profile_builder_names):
         debug_symbol_url=api.artifacts.debug_symbol_url(),
         llvm_profdata=orchestration_inputs.llvm_profdata,
         llvm_cov=orchestration_inputs.llvm_cov,
-        gcs_bucket=spec.gcs_bucket,
+        gcs_bucket=spec.artifact_gcs_bucket,
         base_dir=base_dir,
     )
 
 
 def GenTests(api):
-    def spec_data(
-        build_type="debug",
-        ninja_targets=(),
-        sdk_subbuild=False,
-        variants=(),
-        device_type="QEMU",
-        run_tests=True,
-        test_in_shards=True,
-        gcs_bucket=None,
-        pave=True,
-    ):
-        test_spec = None
-        if run_tests:
-            test_spec = Fuchsia.Test(
-                device_type=device_type,
-                max_shard_size=0,
-                target_shard_duration_secs=10 * 60,
-                max_shards_per_env=8,
-                timeout_secs=30 * 60,
-                pool="fuchsia.tests",
-                test_in_shards=test_in_shards,
-                swarming_expiration_timeout_secs=10 * 60,
-                swarming_io_timeout_secs=5 * 60,
-                default_service_account="service_account",
-                targets_serial=True,
-                pave=pave,
-            )
+    def spec_data():
         spec = Fuchsia(
             checkout=Fuchsia.Checkout(
                 manifest="minimal",
                 project="integration",
                 remote="https://fuchsia.googlesource.com/manifest",
             ),
-            build=Fuchsia.Build(
-                variants=variants,
-                build_type=build_type,
-                run_tests=run_tests,
-                ninja_targets=ninja_targets,
-                sdk_subbuild=sdk_subbuild,
-                board="boards/x64.gni",
-                product="products/core.gni",
-                target="x64",
-                upload_results=bool(gcs_bucket),
-            ),
-            test=test_spec,
-            gcs_bucket=gcs_bucket,
             artifact_gcs_bucket="fuchsia-infra-artifacts",
         )
         return api.spec.spec_loaded_ok(step_name="load spec.read spec", message=spec)
@@ -472,7 +433,7 @@ def GenTests(api):
     yield (
         api.checkout.test("default", tryjob=False)
         + api.build.test("default", create_shards=False)
-        + spec_data(gcs_bucket="fuchsia-infra", run_tests=True)
+        + spec_data()
         + api.properties(**properties)
         + collect_steps
         + api.subbuild.child_build_steps(
@@ -485,7 +446,7 @@ def GenTests(api):
     yield (
         api.checkout.test("default_led", tryjob=True)
         + api.build.test("default_led", create_shards=False, tryjob=True)
-        + spec_data(gcs_bucket="fuchsia-infra", run_tests=True)
+        + spec_data()
         + api.properties(**led_properties)
         + default_remote_branch_head
         + collect_steps

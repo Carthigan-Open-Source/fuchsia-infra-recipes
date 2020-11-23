@@ -95,33 +95,11 @@
       "@@@STEP_LOG_LINE@textproto@  project: \"integration\"@@@",
       "@@@STEP_LOG_LINE@textproto@  remote: \"https://fuchsia.googlesource.com/manifest\"@@@",
       "@@@STEP_LOG_LINE@textproto@}@@@",
-      "@@@STEP_LOG_LINE@textproto@build {@@@",
-      "@@@STEP_LOG_LINE@textproto@  build_type: \"debug\"@@@",
-      "@@@STEP_LOG_LINE@textproto@  board: \"boards/x64.gni\"@@@",
-      "@@@STEP_LOG_LINE@textproto@  product: \"products/core.gni\"@@@",
-      "@@@STEP_LOG_LINE@textproto@  run_tests: true@@@",
-      "@@@STEP_LOG_LINE@textproto@  target: \"x64\"@@@",
-      "@@@STEP_LOG_LINE@textproto@  upload_results: true@@@",
-      "@@@STEP_LOG_LINE@textproto@}@@@",
-      "@@@STEP_LOG_LINE@textproto@test {@@@",
-      "@@@STEP_LOG_LINE@textproto@  device_type: \"QEMU\"@@@",
-      "@@@STEP_LOG_LINE@textproto@  pave: true@@@",
-      "@@@STEP_LOG_LINE@textproto@  pool: \"fuchsia.tests\"@@@",
-      "@@@STEP_LOG_LINE@textproto@  swarming_expiration_timeout_secs: 600@@@",
-      "@@@STEP_LOG_LINE@textproto@  swarming_io_timeout_secs: 300@@@",
-      "@@@STEP_LOG_LINE@textproto@  test_in_shards: true@@@",
-      "@@@STEP_LOG_LINE@textproto@  timeout_secs: 1800@@@",
-      "@@@STEP_LOG_LINE@textproto@  default_service_account: \"service_account\"@@@",
-      "@@@STEP_LOG_LINE@textproto@  targets_serial: true@@@",
-      "@@@STEP_LOG_LINE@textproto@  target_shard_duration_secs: 600@@@",
-      "@@@STEP_LOG_LINE@textproto@  max_shards_per_env: 8@@@",
-      "@@@STEP_LOG_LINE@textproto@}@@@",
-      "@@@STEP_LOG_LINE@textproto@gcs_bucket: \"fuchsia-infra\"@@@",
       "@@@STEP_LOG_LINE@textproto@artifact_gcs_bucket: \"fuchsia-infra-artifacts\"@@@",
       "@@@STEP_LOG_LINE@textproto@@@@",
       "@@@STEP_LOG_END@textproto@@@",
       "@@@SET_BUILD_PROPERTY@artifact_gcs_bucket@\"fuchsia-infra-artifacts\"@@@",
-      "@@@SET_BUILD_PROPERTY@gcs_bucket@\"fuchsia-infra\"@@@"
+      "@@@SET_BUILD_PROPERTY@gcs_bucket@\"\"@@@"
     ]
   },
   {
@@ -2337,19 +2315,19 @@
       "-j",
       "html",
       "[CLEANUP]/coverage",
-      "gs://fuchsia-infra/builds/led/user_example.com/abc123/coverage"
+      "gs://fuchsia-infra-artifacts/builds/led/user_example.com/abc123/coverage"
     ],
     "infra_step": true,
     "name": "upload coverage",
     "~followup_annotations": [
-      "@@@STEP_LINK@gsutil.upload@https://storage.cloud.google.com/fuchsia-infra/builds/led/user_example.com/abc123/coverage@@@"
+      "@@@STEP_LINK@gsutil.upload@https://storage.cloud.google.com/fuchsia-infra-artifacts/builds/led/user_example.com/abc123/coverage@@@"
     ]
   },
   {
     "cmd": [],
     "name": "coverage report",
     "~followup_annotations": [
-      "@@@STEP_LINK@index.html@https://storage.googleapis.com/fuchsia-infra/builds/led/user_example.com/abc123/coverage/index.html@@@"
+      "@@@STEP_LINK@index.html@https://storage.googleapis.com/fuchsia-infra-artifacts/builds/led/user_example.com/abc123/coverage/index.html@@@"
     ]
   },
   {
