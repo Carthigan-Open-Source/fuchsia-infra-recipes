@@ -129,11 +129,14 @@ def RunSteps(api, props):
             path=checkout_root,
             build=build_pb2.Build(
                 input=build_pb2.Build.Input(
-                    gitiles_commit=common_pb2.GitilesCommit(id=revision,),
+                    gitiles_commit=common_pb2.GitilesCommit(id=revision),
                 ),
             ),
             manifest=props.manifest,
             remote=props.remote,
+            # We don't need to fetch packages for snapping. Skip for faster
+            # checkout.
+            fetch_packages=False,
         )
         integration_root = checkout_root.join("integration")
         with api.context(cwd=integration_root):
