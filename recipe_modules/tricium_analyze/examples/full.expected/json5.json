@@ -1048,10 +1048,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "analyze path/to/another/file.cpp"
-  },
-  {
     "name": "$result"
   }
 ]

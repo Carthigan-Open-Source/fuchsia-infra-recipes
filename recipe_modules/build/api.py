@@ -547,6 +547,12 @@ class _GNResults(object):
     def filtered_compdb(self, filters):
         """The path to a merged compilation database, filtered via the passed
         filters."""
+        # Lists aren't hashable, so convert filters to a tuple so they can be
+        # used as a cache key for memoization.
+        return self._filtered_compdb(tuple(filters))
+
+    @memoize
+    def _filtered_compdb(self, filters):
         with self._api.step.nest("merge compdbs"):
             compdb = []
             compdb += self._api.json.read(

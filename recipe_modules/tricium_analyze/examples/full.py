@@ -62,9 +62,6 @@ def RunSteps(api, suggest_fx):
             api.tricium_analyze.suggest_fx = suggest_fx
             api.tricium_analyze(relpath)
 
-        # Re-analyzing another C++ file won't re-run the analysis.
-        api.tricium_analyze(api.path.sep.join(["path", "to", "another", "file.cpp"]))
-
 
 def GenTests(api):
     def change_diff_data(filename):

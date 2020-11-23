@@ -468,9 +468,11 @@
       "diff",
       "-U0",
       "--no-color",
-      "HEAD^"
+      "HEAD^",
+      "--",
+      "path/to/file.cpp"
     ],
-    "name": "analyze path/to/file.cpp.clang-format.get changed files",
+    "name": "analyze path/to/file.cpp.clang-format.get file diff",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -618,10 +620,6 @@
   {
     "cmd": [],
     "name": "analyze path/to/file.triage"
-  },
-  {
-    "cmd": [],
-    "name": "analyze path/to/another/file.cpp"
   },
   {
     "name": "$result"

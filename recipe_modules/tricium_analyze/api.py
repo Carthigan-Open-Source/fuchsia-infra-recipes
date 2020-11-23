@@ -62,9 +62,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             ".triage": [self._Json5Format],
         }
 
-        # Track which analyses have been run, so that it can skip building/preprocessing.
-        self._analyses_run = []
-
         # The paths to these tools may be set directly by the recipe.
         self.black = None
         self.go = None
@@ -114,6 +111,11 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
 
     @contextmanager
     def _diff_format(self, category, filename, cmd_format="fx format-code --files=%s"):
+        """Checks for diffs after running an auto-formatter.
+
+        If there's a diff in the lines that were touched by the CL under
+        test, adds a comment on the CL.
+        """
         # This step gets the changed ranges between parent commit and current CL.
         # The diff will have following format:
         #
@@ -141,6 +143,8 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             change_line_ranges
         )
 
+        # The caller should run the formatter within the `with` block that
+        # called this function.
         yield
 
         # This step gets the changed ranges between current CL and formatted
@@ -191,7 +195,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
     def _Black(self, filename):
         with self._diff_format("Black", filename, cmd_format="black %s"):
             self.m.step("black", [self.black, filename])
-            self._analyses_run.append("Black")
 
     def _FidlFormat(self, filename):
         assert self.checkout
@@ -212,7 +215,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                 )
 
                 self.m.step("run", [fidl_format_path, "-i", filename,])
-            self._analyses_run.append("FidlFormat")
 
     def _CmlFormat(self, filename):
         assert self.checkout
@@ -229,7 +231,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                 self.m.step(
                     "run", [cmc_path, "format", "--cml", "--in-place", filename,],
                 )
-            self._analyses_run.append("CmlFormat")
 
     def _GoFmt(self, filename):
         with self._diff_format("GoFmt", filename):
@@ -237,19 +238,16 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                 if not self.gofmt:
                     self.gofmt = self._gn_results.tool("gofmt")
                 self.m.step("run", [self.gofmt, "-w", "-s", filename])
-            self._analyses_run.append("GoFmt")
 
     def _GNFormat(self, filename):
         with self._diff_format("GNFormat", filename):
             with self.m.step.nest("gn format"):
                 self.m.step("run", [self._gn_results.tool("gn"), "format", filename])
-            self._analyses_run.append("GNFormat")
 
     def _RustFmt(self, filename):
         with self._diff_format("RustFmt", filename):
             with self.m.step.nest("rustfmt"):
                 self.m.step("run", [self._gn_results.tool("rustfmt"), filename,])
-            self._analyses_run.append("RustFmt")
 
     def _Yapf(self, filename):
         cmd_format = "fx format-code --files=%s"
@@ -260,44 +258,40 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                 if not self.yapf:
                     self.yapf = self._gn_results.tool("yapf")
                 self.m.step("run", [self.yapf, "--in-place", filename])
-            self._analyses_run.append("YAPF")
 
     def _DartFmt(self, filename):
         with self._diff_format("DartFmt", filename):
             with self.m.step.nest("dartfmt"):
                 self.m.step("run", [self._gn_results.tool("dartfmt"), "-w", filename])
-            self._analyses_run.append("DartFmt")
 
     def _ClangFormat(self, filename):
-        # If clang-format has been run already, it needn't be run again as it runs on the whole diff.
-        if "ClangFormat" in self._analyses_run:
-            return
-        with self._diff_format("ClangFormat", filename):
-            with self.m.step.nest("clang-format"):
-                paths = self.m.git(
-                    "get changed files",
-                    "diff",
-                    "-U0",
-                    "--no-color",
-                    "HEAD^",
-                    stdout=self.m.raw_io.output(),
-                )
+        with self._diff_format("ClangFormat", filename), self.m.step.nest(
+            "clang-format"
+        ):
+            paths = self.m.git(
+                "get file diff",
+                "diff",
+                "-U0",
+                "--no-color",
+                "HEAD^",
+                "--",
+                filename,
+                stdout=self.m.raw_io.output(),
+            )
 
-                self.m.python(
-                    name="clang-format-diff.py",
-                    script=self._gn_results.tool("clang-format-diff"),
-                    args=[
-                        "-p1",
-                        "-i",
-                        "-style=file",
-                        "-sort-includes",
-                        "-binary",
-                        self._gn_results.tool("clang-format"),
-                    ],
-                    stdin=self.m.raw_io.input_text(data=paths.stdout),
-                )
-
-            self._analyses_run.append("ClangFormat")
+            self.m.python(
+                name="clang-format-diff.py",
+                script=self._gn_results.tool("clang-format-diff"),
+                args=[
+                    "-p1",
+                    "-i",
+                    "-style=file",
+                    "-sort-includes",
+                    "-binary",
+                    self._gn_results.tool("clang-format"),
+                ],
+                stdin=self.m.raw_io.input_text(data=paths.stdout),
+            )
 
     def _capitalize_msg(self, message):
         if not message or message[0].isupper():
@@ -353,8 +347,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                     end_char=result["end_char"],
                 )
 
-        self._analyses_run.append("FidlLint")
-
     def _GoVet(self, filename):
         with self.m.step.nest("go vet") as presentation:
             cwd = self.m.context.cwd
@@ -382,7 +374,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                 start_char=warning.char,
                 end_char=warning.char,
             )
-        self._analyses_run.append("GoVet")
 
     _GoVetWarning = collections.namedtuple("GoVetWarning", "path message line char")
 
@@ -455,11 +446,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         return go_vet_warnings
 
     def _ClangTidy(self, filename):
-        del filename  # unused
-        # If clang-tidy has been run already, it needn't be run again as it runs on the whole diff.
-        if "ClangTidy" in self._analyses_run:
-            return
-
         assert self.checkout
 
         with self.m.step.nest("clang-tidy"):
@@ -473,11 +459,12 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
 
             with self.m.context(cwd=self.checkout.root_dir):
                 diff = self.m.git(
-                    "get changed files",
+                    "get file diff",
                     "diff",
                     "-U0",
                     "--no-color",
                     "HEAD^",
+                    filename,
                     stdout=self.m.raw_io.output(),
                 )
                 clang_tidy_args = [
@@ -498,12 +485,11 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                     # This script may return 1 if there are compile
                     # errors -- that's okay, since this is a linter
                     # check. We'll log them below.
-                    ok_ret="any",
+                    ok_ret=(0, 1),
                     venv=self.resource("clang-tidy-diff.vpython"),
                 )
 
-                assert step_result.retcode in (0, 1)
-                if step_result.retcode == 1:
+                if step_result.retcode:
                     self.m.step.active_result.presentation.status = "WARNING"
                 errors = self._parse_warnings(warnings_file)
 
@@ -549,8 +535,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                             end_char=schar,
                         )
 
-            self._analyses_run.append("ClangTidy")
-
     def _Json5Format(self, filename):
         assert self.checkout
         with self._diff_format("Json5Format", filename):
@@ -568,7 +552,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                 self.m.step(
                     "run", [formatjson5_path, "--replace", filename,],
                 )
-            self._analyses_run.append("Json5Format")
 
     def _parse_warnings(self, warnings_file):
         """Parse all warnings output by clang-tidy.
@@ -764,5 +747,3 @@ newlineoutput""",
                 self.m.tricium.add_comment(
                     "Format/CommitTag", MISSING_COMMIT_TAG_MESSAGE, "",
                 )
-
-            self._analyses_run.append("CommitTag")

@@ -1050,10 +1050,6 @@
     "name": "analyze path/to/file.triage"
   },
   {
-    "cmd": [],
-    "name": "analyze path/to/another/file.cpp"
-  },
-  {
     "name": "$result"
   }
 ]
