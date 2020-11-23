@@ -1,0 +1,43 @@
+// Copyright 2020 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.release.snap_branch;
+
+message InputProperties {
+  // Revision to cut branch from.
+  // Mutually exclusive with `lkg_builders` and `source_branch`.
+  string revision = 1;
+
+  // Builders to compute last-known-good-revision to cut branch from.
+  // Mutually exclusive with `revision` and `source_branch`.
+  repeated string lkg_builders = 2;
+
+  // Name of branch to snap from. Must start with "releases/".
+  // Mutually exclusive with `revision` and `lkg_builders`.
+  string source_branch = 3;
+
+  // Name of branch to snap. Must start with "releases/".
+  string target_branch = 4;
+
+  // Whether to snap the branch using the "add track" feature.
+  // See release/api.py for more details.
+  bool add_track = 5;
+
+  // Enable rollback mode.
+  bool rollback = 6;
+
+  // Enable dryrun mode: do not modify anything remotely.
+  bool dryrun = 7;
+
+  // Remote integration manifest name.
+  string manifest = 8;
+
+  // Remote integration manifest repository.
+  string remote = 9;
+
+  // Downstream builders to display links to.
+  repeated string downstream_builders = 10;
+}
