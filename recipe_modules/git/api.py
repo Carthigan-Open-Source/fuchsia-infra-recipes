@@ -891,6 +891,7 @@ class GitApi(recipe_api.RecipeApi):
         path=None,
         checkout=True,
         push=False,
+        step_name="snap branch",
     ):
         """Snap a target branch to specified ref, i.e. overwrite target branch
         to be equal to specified ref without losing previous history.
@@ -908,7 +909,7 @@ class GitApi(recipe_api.RecipeApi):
         assert not (
             not checkout and not path
         ), "Cannot attempt snap with neither a checkout nor a path."
-        with self.m.step.nest("snap branch"):
+        with self.m.step.nest(step_name):
             path = path or self.m.path.mkdtemp("snap_branch")
             with self.m.context(cwd=path):
                 if checkout:
