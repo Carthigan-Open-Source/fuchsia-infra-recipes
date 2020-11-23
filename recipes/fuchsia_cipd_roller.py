@@ -308,7 +308,7 @@ def find_common_tags(api, packages, packages_requiring_ref, tag, ref):
             common_tags = tags
             index = 0
             step = api.step("package out of date", None)
-            step.presentation.step_summary_text = (
+            step.presentation.step_text = (
                 "\nbacktracking to check older versions of previous packages"
             )
         else:
@@ -346,7 +346,7 @@ def _manifest_up_to_date(api, manifest, packages, candidate_versions):
             ),
         )
         current_version = element["version"]
-        api.step.active_result.presentation.step_summary_text = current_version
+        api.step.active_result.presentation.step_text = current_version
         if current_version not in candidate_versions:
             return False
     return True
@@ -457,7 +457,7 @@ def RunSteps(
 ):
     if owners:
         owners_step = api.step("owners", None)
-        owners_step.presentation.step_summary_text = ", ".join(owners)
+        owners_step.presentation.step_text = ", ".join(owners)
 
     with api.step.nest("checkout"), api.context(infra_steps=True):
         api.jiri.init(use_lock_file=True)
@@ -515,7 +515,7 @@ def RunSteps(
             changed_packages.extend(changes["packages"])
 
         if not changed_packages:
-            presentation.step_summary_text = "manifest up-to-date; nothing to roll"
+            presentation.step_text = "manifest up-to-date; nothing to roll"
             return api.auto_roller.nothing_to_roll()
 
         old_version = changed_packages[0]["old_version"]

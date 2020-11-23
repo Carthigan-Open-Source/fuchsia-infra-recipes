@@ -3,7 +3,7 @@
     "cmd": [],
     "name": "owners",
     "~followup_annotations": [
-      "@@@STEP_SUMMARY_TEXT@nobody@google.com, noreply@google.com@@@"
+      "@@@STEP_TEXT@nobody@google.com, noreply@google.com@@@"
     ]
   },
   {
@@ -331,7 +331,7 @@
     "name": "find common tags.package out of date",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_SUMMARY_TEXT@\nbacktracking to check older versions of previous packages@@@"
+      "@@@STEP_TEXT@<br/>backtracking to check older versions of previous packages@@@"
     ]
   },
   {
@@ -439,7 +439,7 @@
     "name": "edit manifests.current version of pkgA",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_SUMMARY_TEXT@version:0@@@",
+      "@@@STEP_TEXT@version:0@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"version\": \"version:0\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
