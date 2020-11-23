@@ -22,6 +22,27 @@ class GNApi(recipe_api.RecipeApi):
         cmd = [self._exe]
         return self.m.step(name, cmd + list(args or []), **kwargs)
 
+    def gen(self, args):
+        """Run `gn gen`.
+
+        Args:
+            args (seq(str)): Sequence of `gn gen` arguments.
+        """
+        step_test_data = lambda: self.m.raw_io.test_api.stream_output(
+            "Done. Made 123 targets from 45 files in 678ms\n"
+        )
+        step = self(
+            "gen",
+            *args,
+            ok_ret="any",
+            stdout=self.m.raw_io.output(),
+            step_test_data=step_test_data
+        )
+        step.presentation.logs["stdout"] = step.stdout
+        if step.retcode:
+            step.presentation.status = self.m.step.FAILURE
+            raise self.m.step.StepFailure("```\n%s\n```" % step.stdout)
+
     def set_path(self, path):
         """Sets the path to the GN executable."""
         self._exe = path

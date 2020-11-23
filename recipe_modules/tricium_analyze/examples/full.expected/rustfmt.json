@@ -491,7 +491,9 @@
     ],
     "name": "analyze path/to/file.rs.rustfmt.gn gen",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@stdout@Done. Made 123 targets from 45 files in 678ms@@@",
+      "@@@STEP_LOG_END@stdout@@@"
     ]
   },
   {

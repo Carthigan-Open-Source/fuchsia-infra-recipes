@@ -1166,9 +1166,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                     ],
                 )
             else:
-                self.m.gn(
-                    "gen",
-                    *self._gn_gen_options(
+                self.m.gn.gen(
+                    self._gn_gen_options(
                         checkout=checkout,
                         fuchsia_build_dir=fuchsia_build_dir,
                         export_compdb=export_compdb,
