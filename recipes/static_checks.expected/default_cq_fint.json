@@ -376,7 +376,7 @@
       "-vv",
       "-time",
       "-j=16",
-      "[CLEANUP]/jiri.snapshot"
+      "[CLEANUP]/jiri_snapshot.xml"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
@@ -393,7 +393,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/jiri.snapshot",
+      "[CLEANUP]/jiri_snapshot.xml",
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/fuchsia",
@@ -401,7 +401,7 @@
     "name": "checkout.read snapshot",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_END@jiri.snapshot@@@"
+      "@@@STEP_LOG_END@jiri_snapshot.xml@@@"
     ]
   },
   {

@@ -562,7 +562,7 @@
       "-vv",
       "-time",
       "-j=16",
-      "[CLEANUP]/jiri.snapshot"
+      "[CLEANUP]/jiri_snapshot.xml"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
@@ -579,7 +579,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/jiri.snapshot",
+      "[CLEANUP]/jiri_snapshot.xml",
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/fuchsia",
@@ -587,7 +587,7 @@
     "name": "checkout.read snapshot",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_END@jiri.snapshot@@@"
+      "@@@STEP_LOG_END@jiri_snapshot.xml@@@"
     ]
   },
   {
@@ -670,14 +670,14 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "-n",
-      "[CLEANUP]/jiri.snapshot",
-      "gs://fuchsia-infra/builds/8945511751514863184/jiri.snapshot"
+      "[CLEANUP]/jiri_snapshot.xml",
+      "gs://fuchsia-infra-artifacts/builds/8945511751514863184/jiri_snapshot.xml"
     ],
     "infra_step": true,
-    "name": "upload checkout results.upload jiri.snapshot to fuchsia-infra",
+    "name": "upload checkout results.upload jiri_snapshot.xml to fuchsia-infra-artifacts",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@jiri.snapshot@https://storage.cloud.google.com/fuchsia-infra/builds/8945511751514863184/jiri.snapshot@@@"
+      "@@@STEP_LINK@jiri_snapshot.xml@https://storage.cloud.google.com/fuchsia-infra-artifacts/builds/8945511751514863184/jiri_snapshot.xml@@@"
     ]
   },
   {

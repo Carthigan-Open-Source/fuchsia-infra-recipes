@@ -126,8 +126,10 @@ def RunSteps(
         upload_namespace = parent_id
 
     if spec.checkout.upload_results:
-        assert spec.gcs_bucket, "gcs_bucket must be set if checkout.upload_results is"
-        checkout.upload_results(spec.gcs_bucket, namespace=upload_namespace)
+        assert (
+            spec.artifact_gcs_bucket
+        ), "artifact_gcs_bucket must be set if checkout.upload_results is"
+        checkout.upload_results(spec.artifact_gcs_bucket, namespace=upload_namespace)
 
     if spec.artifact_gcs_bucket and not api.platform.is_mac:
         checkout.upload_source_manifest(

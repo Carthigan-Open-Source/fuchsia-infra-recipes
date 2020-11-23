@@ -569,7 +569,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             raise recipe_api.InfraFailure(e.name or e.reason, result=e.result)
 
         with self.m.context(infra_steps=True, cwd=path):
-            snapshot_file = self.m.path["cleanup"].join("jiri.snapshot")
+            snapshot_file = self.m.path["cleanup"].join("jiri_snapshot.xml")
             self.m.jiri.snapshot(snapshot_file)
             return self.finalize_checkout(
                 path=path,
