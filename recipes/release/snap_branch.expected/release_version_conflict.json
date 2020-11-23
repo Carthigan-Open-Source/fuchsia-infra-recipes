@@ -115,32 +115,13 @@
       "-name",
       "integration",
       "-revision",
-      "HEAD",
+      "foo",
       "",
       ""
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout fuchsia.checkout.jiri import",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
-      "override",
-      "-vv",
-      "-time",
-      "-j=16",
-      "-revision",
-      "foo",
-      "",
-      ":///"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "infra_step": true,
-    "name": "checkout fuchsia.checkout.jiri override",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

@@ -129,7 +129,9 @@ def RunSteps(api, props):
             path=checkout_root,
             build=build_pb2.Build(
                 input=build_pb2.Build.Input(
-                    gitiles_commit=common_pb2.GitilesCommit(id=revision),
+                    gitiles_commit=common_pb2.GitilesCommit(
+                        id=revision, project="integration",
+                    ),
                 ),
             ),
             manifest=props.manifest,
