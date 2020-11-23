@@ -5,6 +5,7 @@
 
 from urlparse import urlparse
 
+import re
 from recipe_engine.config import Enum, List
 from recipe_engine.recipe_api import Property
 
@@ -223,8 +224,15 @@ def _sanitize_lines(lines):
     sanitized_lines = []
     for line in lines:
         lowercase_line = line.lower()
-        if any((line.startswith(tag) for tag in ESCAPE_TAGS)):
-            line = "Original-" + line
+        # Rolls and relands contain the original commit message with each line
+        # prefixed with "> " (likewise, a reland of a reland will contain
+        # double-prefixed lines). Bugdroid disregards the prefix when finding
+        # bugs to comment on, so to prevent it from adding comments for rolls
+        # of revert/reland CLs, we should also escape >-prefixed tags.
+        prefix_match = re.match(r"(> )*", line)
+        tag_start = prefix_match.end()
+        if any((line.startswith(tag, tag_start) for tag in ESCAPE_TAGS)):
+            line = prefix_match.group() + "Original-" + line[prefix_match.end() :]
         elif any((tag in lowercase_line for tag in lowercase_filter_tags)):
             continue
         sanitized_lines.append(line)
@@ -466,6 +474,9 @@ def GenTests(api):
                 "API-Review": "reviewer@foo.com",
                 "Bug": "12345",
                 "Fixed": "12345",
+                # This line should be handled as if it's part of the quoted
+                # original commit message for a (double) revert/reland.
+                "> > Fixed": "456",
             },
         )
         + api.auto_roller.success()
