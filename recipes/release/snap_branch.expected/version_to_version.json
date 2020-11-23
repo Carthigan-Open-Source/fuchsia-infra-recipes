@@ -585,7 +585,7 @@
       "/path/to/tmp/json",
       "-list-remote-projects"
     ],
-    "cwd": "[START_DIR]/fuchsia/integration",
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "snap petals.jiri project",
     "~followup_annotations": [
@@ -1036,6 +1036,25 @@
   {
     "cmd": [
       "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
+      "init",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-analytics-opt=false",
+      "-rewrite-sso-to-https=true",
+      "-cache",
+      "[CACHE]/git"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "name": "snap petals.jiri init",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
       "edit",
       "-vv",
       "-time",
@@ -1046,7 +1065,7 @@
       "topaz=deadbeef",
       "local/path/to/topaz/manifest"
     ],
-    "cwd": "[START_DIR]/fuchsia/integration",
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "snap petals.jiri edit",
     "~followup_annotations": [

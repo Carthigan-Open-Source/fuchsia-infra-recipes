@@ -235,9 +235,7 @@ def RunSteps(api, props):
 
     with api.step.nest("snap petals"), api.context(infra_steps=True):
         petal_paths = snap_petals(
-            api=api,
-            target_branch=props.target_branch,
-            integration_root=integration_root,
+            api=api, target_branch=props.target_branch, checkout_root=checkout_root,
         )
         for petal_path in petal_paths:
             with api.context(cwd=petal_path):
@@ -273,20 +271,19 @@ def RunSteps(api, props):
         output.presentation.properties["release_revision"] = release_revision
 
 
-def snap_petals(api, target_branch, integration_root):
+def snap_petals(api, target_branch, checkout_root):
     """Snap any existing petal branches to their global integration revisions.
     Sync manifest revisions in global integration to their new snap revisions
     created by the snaps.
 
     Args:
         target_branch (str): Branch to snap to.
-        integration_root (Path): Working directory including all petal
-            checkouts.
+        checkout_root (Path): Path including all petal checkouts.
 
     Returns:
       list(str): Local petal git directories.
     """
-    with api.context(cwd=integration_root):
+    with api.context(cwd=checkout_root):
         # Format test data with start directory.
         start_dir = api.path["start_dir"]
         for petal in PETALS_TEST_DATA_TEMPLATE:
@@ -333,7 +330,10 @@ def snap_petals(api, target_branch, integration_root):
                     continue
             # For snapped petal, sync its manifest revision in global
             # integration to the new revision created by the snap.
-            with api.context(cwd=integration_root):
+            with api.context(cwd=checkout_root):
+                # Create .jiri_root so we can run `jiri` commands in the checkout
+                # root.
+                api.jiri.init()
                 api.jiri.edit_manifest(
                     manifest=petal["manifest"],
                     projects=[(petal["name"], new_petal_revision)],
