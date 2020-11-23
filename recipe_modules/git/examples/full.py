@@ -137,6 +137,9 @@ def RunSteps(
         # Amend the change
         api.git.commit("example change 4 (amended)", amend=True)
 
+        # Amend the change with no edit
+        api.git.commit(no_edit=True, amend=True)
+
         # Commit the change, overriding the committer
         api.git.commit(
             "example change 5",

@@ -438,7 +438,8 @@ class GitApi(recipe_api.RecipeApi):
 
     def commit(
         self,
-        message,
+        message=None,
+        no_edit=False,
         step_name="git commit",
         files=(),
         amend=False,
@@ -451,7 +452,10 @@ class GitApi(recipe_api.RecipeApi):
         """Run git commit in the current working directory.
 
         Args:
-          message (str): The message to attach to the commit.
+          message (str): The message to attach to the commit. Mutually exclusive
+            with `no_edit`.
+          no_edit (bool): Do not edit commit message. Mutually exclusive with
+            `message`.
           files (seq[Path]): The set of files containing changes to commit.
           amend (bool): Whether to amend the previous commit.
           allow_empty (bool): Whether to allow an empty commit.
@@ -463,7 +467,12 @@ class GitApi(recipe_api.RecipeApi):
             containing name and email keys. If specified, override the author of
             the commit.
         """
-        cmd = ["commit", "-m", message]
+        assert (message and not no_edit) or (not message and no_edit)
+        cmd = ["commit"]
+        if message:
+            cmd += ["-m", message]
+        if no_edit:
+            cmd.append("--no-edit")
         if amend:
             cmd.append("--amend")
         if allow_empty:

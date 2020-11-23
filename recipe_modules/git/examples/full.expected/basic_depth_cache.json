@@ -564,6 +564,16 @@
     "cmd": [
       "git",
       "commit",
+      "--no-edit",
+      "--amend"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "git commit (6)"
+  },
+  {
+    "cmd": [
+      "git",
+      "commit",
       "-m",
       "example change 5",
       "--allow-empty",
@@ -571,7 +581,7 @@
       "foo <bar@example.com>"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git commit (6)"
+    "name": "git commit (7)"
   },
   {
     "cmd": [
