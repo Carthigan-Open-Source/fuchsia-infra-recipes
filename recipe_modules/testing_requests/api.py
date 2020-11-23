@@ -122,7 +122,8 @@ class _TaskRequester(object):
             # To take advantage of KVM, we execute QEMU-arm tasks on arm hardware.
             test_bot_cpu = build_results.target
         else:
-            if self._targets_serial:
+            # No device -> no serial.
+            if self._targets_serial and shard.device_type:
                 dimensions["serial"] = "1"
             dimensions.update(shard.dimensions)
 
