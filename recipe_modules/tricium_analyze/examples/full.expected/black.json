@@ -532,6 +532,13 @@
     "name": "analyze path/to/file.triage"
   },
   {
+    "cmd": [],
+    "name": "write results",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@tricium@\"{\\n  \\\"comments\\\": [\\n    {\\n      \\\"category\\\": \\\"Format/Black\\\", \\n      \\\"path\\\": \\\"path/to/file.py\\\", \\n      \\\"message\\\": \\\"File not formatted properly.\\\\nRun the following to format:\\\\n\\\\nblack path/to/file.py\\\"\\n    }\\n  ]\\n}\"@@@"
+    ]
+  },
+  {
     "name": "$result"
   }
 ]

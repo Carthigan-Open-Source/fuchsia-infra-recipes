@@ -5,6 +5,7 @@
 
 import textwrap
 
+from recipe_engine.post_process import DoesNotRunRE
 from recipe_engine.recipe_api import Property
 
 
@@ -35,6 +36,7 @@ def RunSteps(api, suggest_fx):
         remote="https://fuchsia.googlesource.com/fuchsia",
     )
 
+    api.tricium_analyze.suggest_fx = suggest_fx
     api.tricium_analyze.checkout = checkout
     # arbitrary value, any path will work.
     api.tricium_analyze.black = api.path["start_dir"].join("black")
@@ -55,12 +57,9 @@ def RunSteps(api, suggest_fx):
         "triage",
     ]
     with api.context(cwd=checkout.root_dir):
-        for ext in exts:
-            p = checkout.root_dir.join("path", "to", "file.%s" % ext)
-            relpath = api.path.relpath(p, checkout.root_dir)
-            api.path.mock_add_paths(p)
-            api.tricium_analyze.suggest_fx = suggest_fx
-            api.tricium_analyze(relpath)
+        filenames = [api.path.sep.join(["path", "to", "file.%s" % ext]) for ext in exts]
+        # Re-analyzing another C++ file shouldn't re-run the analysis.
+        api.tricium_analyze(filenames)
 
 
 def GenTests(api):
@@ -303,6 +302,8 @@ go: extracting golang.org/x/text v0.3.2
             "analyze path/to/file.go.go vet.run",
             stderr=api.raw_io.output(go_vet_output),
         )
+        # go vet uses a prebuilt go binary, so a ninja build should not be required.
+        + api.post_process(DoesNotRunRE, r"^build.*ninja$")
     )
 
     yield (

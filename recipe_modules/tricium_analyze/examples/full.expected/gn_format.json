@@ -601,6 +601,13 @@
     "name": "analyze path/to/file.triage"
   },
   {
+    "cmd": [],
+    "name": "write results",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@tricium@\"{\\n  \\\"comments\\\": [\\n    {\\n      \\\"category\\\": \\\"Format/GNFormat\\\", \\n      \\\"path\\\": \\\"path/to/file.gn\\\", \\n      \\\"message\\\": \\\"File not formatted properly.\\\\nRun the following to format:\\\\n\\\\nfx format-code --files=path/to/file.gn\\\"\\n    }\\n  ]\\n}\"@@@"
+    ]
+  },
+  {
     "name": "$result"
   }
 ]

@@ -112,11 +112,7 @@ def RunSteps(api, manifest, remote, cipd_packages):
             checkout_root.join("scripts", "fx")
         )
         api.tricium_analyze.checkout = checkout
-        with api.step.defer_results():
-            for path in paths:
-                api.tricium_analyze(path)
-
-            api.tricium.write_comments()
+        api.tricium_analyze(paths)
 
 
 def filter_by_git_attrs(api, paths):

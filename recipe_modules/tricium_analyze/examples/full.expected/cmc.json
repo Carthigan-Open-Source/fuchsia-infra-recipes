@@ -431,32 +431,7 @@
   },
   {
     "cmd": [],
-    "name": "analyze path/to/file.cml"
-  },
-  {
-    "cmd": [
-      "git",
-      "diff-tree",
-      "--no-commit-id",
-      "--diff-filter=d",
-      "-U0",
-      "HEAD",
-      "--",
-      "path/to/file.cml"
-    ],
-    "name": "analyze path/to/file.cml.get change diff",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@change_line_ranges@[Range(start=26, end=49), Range(start=360, end=394), Range(start=414, end=414)]@@@",
-      "@@@STEP_LOG_END@change_line_ranges@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "analyze path/to/file.cml.cmc",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
+    "name": "build"
   },
   {
     "cmd": [
@@ -469,9 +444,9 @@
       "--export-compile-commands",
       "--fail-on-unused-args"
     ],
-    "name": "analyze path/to/file.cml.cmc.gn gen",
+    "name": "build.gn gen",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@stdout@Done. Made 123 targets from 45 files in 678ms@@@",
       "@@@STEP_LOG_END@stdout@@@"
     ]
@@ -484,9 +459,9 @@
       "[START_DIR]/out/default/zircon.json",
       "/path/to/tmp/json"
     ],
-    "name": "analyze path/to/file.cml.cmc.read zircon ninja instructions",
+    "name": "build.read zircon ninja instructions",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"dir\": \"../default.zircon\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"targets\": [@@@",
@@ -505,9 +480,9 @@
       "[START_DIR]/out/default/tool_paths.json",
       "/path/to/tmp/json"
     ],
-    "name": "analyze path/to/file.cml.cmc.read tool_paths manifest",
+    "name": "build.read tool_paths manifest",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"x64\", @@@",
@@ -521,16 +496,16 @@
   },
   {
     "cmd": [],
-    "name": "analyze path/to/file.cml.cmc.ninja",
+    "name": "build.ninja",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "analyze path/to/file.cml.cmc.ninja.pre_goma",
+    "name": "build.ninja.pre_goma",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -552,9 +527,9 @@
       "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
-    "name": "analyze path/to/file.cml.cmc.ninja.pre_goma.start_goma",
+    "name": "build.ninja.pre_goma.start_goma",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -577,9 +552,9 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "analyze path/to/file.cml.cmc.ninja.zircon",
+    "name": "build.ninja.zircon",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -606,9 +581,9 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "analyze path/to/file.cml.cmc.ninja.zircon confirm no-op",
+    "name": "build.ninja.zircon confirm no-op",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -625,9 +600,9 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "analyze path/to/file.cml.cmc.ninja.zircon graph",
+    "name": "build.ninja.zircon graph",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -644,35 +619,9 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "analyze path/to/file.cml.cmc.ninja.zircon compdb",
+    "name": "build.ninja.zircon compdb",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[fuchsia::ninja]/resources/ninja_wrapper.py",
-      "--ninja_info_output",
-      "/path/to/tmp/json",
-      "--failure_output",
-      "/path/to/tmp/",
-      "--",
-      "[START_DIR]/out/default/linux_x64/ninja",
-      "-C",
-      "[START_DIR]/out/default",
-      "-j",
-      "80",
-      "linux_x64/cmc"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "name": "analyze path/to/file.cml.cmc.ninja.fuchsia",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -691,6 +640,38 @@
       "-j",
       "80",
       "linux_x64/cmc",
+      "linux_x64/fidl-format",
+      "linux_x64/fidl-lint",
+      "linux_x64/formatjson5"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "name": "build.ninja.fuchsia",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[fuchsia::ninja]/resources/ninja_wrapper.py",
+      "--ninja_info_output",
+      "/path/to/tmp/json",
+      "--failure_output",
+      "/path/to/tmp/",
+      "--",
+      "[START_DIR]/out/default/linux_x64/ninja",
+      "-C",
+      "[START_DIR]/out/default",
+      "-j",
+      "80",
+      "linux_x64/cmc",
+      "linux_x64/fidl-format",
+      "linux_x64/fidl-lint",
+      "linux_x64/formatjson5",
       "-d",
       "explain",
       "-n",
@@ -700,9 +681,9 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "analyze path/to/file.cml.cmc.ninja.fuchsia confirm no-op",
+    "name": "build.ninja.fuchsia confirm no-op",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -714,15 +695,18 @@
       "80",
       "-t",
       "graph",
-      "linux_x64/cmc"
+      "linux_x64/cmc",
+      "linux_x64/fidl-format",
+      "linux_x64/fidl-lint",
+      "linux_x64/formatjson5"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "analyze path/to/file.cml.cmc.ninja.fuchsia graph",
+    "name": "build.ninja.fuchsia graph",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -739,16 +723,16 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "analyze path/to/file.cml.cmc.ninja.fuchsia compdb",
+    "name": "build.ninja.fuchsia compdb",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "analyze path/to/file.cml.cmc.ninja.post_goma",
+    "name": "build.ninja.post_goma",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -770,9 +754,9 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "analyze path/to/file.cml.cmc.ninja.post_goma.goma_jsonstatus",
+    "name": "build.ninja.post_goma.goma_jsonstatus",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"notice\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
@@ -804,9 +788,9 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "analyze path/to/file.cml.cmc.ninja.post_goma.goma_stats",
+    "name": "build.ninja.post_goma.goma_stats",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -827,9 +811,9 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "analyze path/to/file.cml.cmc.ninja.post_goma.stop_goma",
+    "name": "build.ninja.post_goma.stop_goma",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -848,9 +832,9 @@
       "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
-    "name": "analyze path/to/file.cml.cmc.ninja.post_goma.read goma_client warning log",
+    "name": "build.ninja.post_goma.read goma_client warning log",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@compiler_proxy.WARNING@test log@@@",
       "@@@STEP_LOG_END@compiler_proxy.WARNING@@@"
     ]
@@ -871,9 +855,9 @@
       "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
-    "name": "analyze path/to/file.cml.cmc.ninja.post_goma.read goma_stats.json",
+    "name": "build.ninja.post_goma.read goma_stats.json",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@goma_stats.json@{}@@@",
       "@@@STEP_LOG_END@goma_stats.json@@@"
     ]
@@ -894,9 +878,9 @@
       "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
-    "name": "analyze path/to/file.cml.cmc.ninja.post_goma.write goma_stats.json",
+    "name": "build.ninja.post_goma.write goma_stats.json",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@goma_stats.json@{\"build_info\": {\"build_id\": 8945511751514863184, \"builder\": \"builder\", \"time_stamp\": \"2012-05-14 12:53:21.500000\", \"time_stamp_int\": 1337000003000}}@@@",
       "@@@STEP_LOG_END@goma_stats.json@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -912,9 +896,9 @@
   },
   {
     "cmd": [],
-    "name": "analyze path/to/file.cml.cmc.ninja.post_goma.ensure bqupload",
+    "name": "build.ninja.post_goma.ensure bqupload",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -935,9 +919,9 @@
       "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
-    "name": "analyze path/to/file.cml.cmc.ninja.post_goma.ensure bqupload.ensure_installed",
+    "name": "build.ninja.post_goma.ensure bqupload.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@5@@@",
+      "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -961,9 +945,38 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "analyze path/to/file.cml.cmc.ninja.post_goma.upload goma_stats_to BQ: fuchsia-infra/artifacts/builds_beta_goma",
+    "name": "build.ninja.post_goma.upload goma_stats_to BQ: fuchsia-infra/artifacts/builds_beta_goma",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "analyze path/to/file.cml"
+  },
+  {
+    "cmd": [
+      "git",
+      "diff-tree",
+      "--no-commit-id",
+      "--diff-filter=d",
+      "-U0",
+      "HEAD",
+      "--",
+      "path/to/file.cml"
+    ],
+    "name": "analyze path/to/file.cml.get change diff",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@change_line_ranges@[Range(start=26, end=49), Range(start=360, end=394), Range(start=414, end=414)]@@@",
+      "@@@STEP_LOG_END@change_line_ranges@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "analyze path/to/file.cml.cmc",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -1048,6 +1061,13 @@
   {
     "cmd": [],
     "name": "analyze path/to/file.triage"
+  },
+  {
+    "cmd": [],
+    "name": "write results",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@tricium@\"{\\n  \\\"comments\\\": [\\n    {\\n      \\\"category\\\": \\\"Format/CmlFormat\\\", \\n      \\\"path\\\": \\\"path/to/file.cml\\\", \\n      \\\"message\\\": \\\"File not formatted properly.\\\\nRun the following to format:\\\\n\\\\nfx format-code --files=path/to/file.cml\\\"\\n    }\\n  ]\\n}\"@@@"
+    ]
   },
   {
     "name": "$result"

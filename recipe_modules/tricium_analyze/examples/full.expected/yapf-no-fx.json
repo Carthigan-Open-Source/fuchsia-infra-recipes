@@ -601,6 +601,13 @@
     "name": "analyze path/to/file.triage"
   },
   {
+    "cmd": [],
+    "name": "write results",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@tricium@\"{\\n  \\\"comments\\\": [\\n    {\\n      \\\"category\\\": \\\"Format/YAPF\\\", \\n      \\\"path\\\": \\\"path/to/file.py\\\", \\n      \\\"message\\\": \\\"File not formatted properly.\\\\nRun the following to format:\\\\n\\\\nyapf --in-place path/to/file.py\\\"\\n    }\\n  ]\\n}\"@@@"
+    ]
+  },
+  {
     "name": "$result"
   }
 ]

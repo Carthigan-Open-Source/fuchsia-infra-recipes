@@ -468,6 +468,13 @@
     "name": "analyze path/to/file.triage"
   },
   {
+    "cmd": [],
+    "name": "write results",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@tricium@\"{\\n  \\\"comments\\\": [\\n    {\\n      \\\"category\\\": \\\"Format/CommitTag\\\", \\n      \\\"message\\\": \\\"The change description should start with a commit tag like \\\\\\\"[tag] Change Description\\\\\\\".\\\"\\n    }\\n  ]\\n}\"@@@"
+    ]
+  },
+  {
     "name": "$result"
   }
 ]

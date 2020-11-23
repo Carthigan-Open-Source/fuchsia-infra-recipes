@@ -9,13 +9,12 @@
 #
 # pylint: disable=no-member
 
-from contextlib import contextmanager
-
-from recipe_engine import recipe_api
-
 import collections
+from contextlib import contextmanager
 import itertools
 import re
+
+from recipe_engine import recipe_api
 
 from RECIPE_MODULES.fuchsia.utils import cached_property, memoize
 
@@ -27,6 +26,11 @@ Run the following to format:
 """
 
 MISSING_COMMIT_TAG_MESSAGE = 'The change description should start with a commit tag like "[tag] Change Description".'
+
+
+def _analyzer_name(analyzer_func):
+    """Return a normalized name for the analyzer function."""
+    return analyzer_func.__name__.lstrip("_").lower()
 
 
 class TriciumAnalyzeApi(recipe_api.RecipeApi):
@@ -42,7 +46,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         self._enabled = [a.lower() for a in analyses]
         self._compdb_filtered_paths = compdb_filtered_paths
 
-        self._ext_to_analysis = {
+        self._ext_to_analyzers = {
             ".c": [self._ClangFormat, self._ClangTidy],
             ".cc": [self._ClangFormat, self._ClangTidy],
             ".cml": [self._CmlFormat],
@@ -62,6 +66,15 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             ".triage": [self._Json5Format],
         }
 
+        # Analyzers whose tools are built as part of a Fuchsia built, rather
+        # than distributed as prebuilts.
+        self._analyzers_with_built_tools = {
+            self._CmlFormat: "cmc",
+            self._FidlFormat: "fidl-format",
+            self._FidlLint: "fidl-lint",
+            self._Json5Format: "formatjson5",
+        }
+
         # The paths to these tools may be set directly by the recipe.
         self.black = None
         self.go = None
@@ -73,11 +86,50 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         # The tool only works properly when run in fuchsia.git or one of its sub-directories.
         self.suggest_fx = True
 
+    def __call__(self, filenames):
+        """Check for errors in the given files.
+
+        Runs the relevant language's analyzers over each file and posts
+        Tricium comments if errors are found.
+
+        Args:
+            filenames (seq(str)): Relative paths files in the checkout. Must
+                be strings rather than Path objects.
+        """
+        # If all of the analyzers for the changed files require only prebuilt
+        # tools, then we can skip doing a build.
+        build_needed = any(
+            analyzer_func in self._analyzers_with_built_tools
+            for filename in filenames
+            for analyzer_func in self._analyzers_for_file(filename)
+        )
+        if build_needed:
+            with self.m.step.nest("build"):
+                self._build()
+
+        with self.m.step.defer_results():
+            for filename in filenames:
+                with self.m.step.nest("analyze %s" % filename):
+                    for analyzer_func in self._analyzers_for_file(filename):
+                        analyzer_func(filename)
+            self.m.tricium.write_comments()
+
+    def _analyzers_for_file(self, filename):
+        assert isinstance(
+            filename, str
+        ), "filenames must be string paths relative to the checkout"
+        _, ext = self.m.path.splitext(filename)
+        return [
+            analyzer_func
+            for analyzer_func in self._ext_to_analyzers.get(ext, [])
+            if _analyzer_name(analyzer_func) in self._enabled
+        ]
+
     @cached_property
     def _gn_results(self):
-        assert self.checkout
         # If any build-based analyzers are desired on topaz, experiences, etc.,
         # we should add these build config parameters to properties.
+        assert self.checkout
         return self.m.build.gen(
             checkout=self.checkout,
             fuchsia_build_dir=self.checkout.root_dir.join("out", "default"),
@@ -89,25 +141,14 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             export_compdb=True,
         )
 
-    def __call__(self, filename):
-        """Run the relevant language's analyses over a file and post Tricium comments if
-        errors are found.
-
-        Args:
-            filename (str): Relative path to the file in the checkout. Must
-                be a string rather than a Path object.
-        """
-        assert isinstance(
-            filename, str
-        ), "filenames must be string paths relative to the checkout"
-        with self.m.step.nest("analyze %s" % filename):
-            _, ext = self.m.path.splitext(filename)
-            if ext not in self._ext_to_analysis:
-                return
-
-            for analysis in self._ext_to_analysis[ext]:
-                if analysis.__name__.lstrip("_").lower() in self._enabled:
-                    analysis(filename)
+    def _build(self):
+        built_tools = self._analyzers_with_built_tools.values()
+        targets = [self._gn_results.tool_and_target(tool)[1] for tool in built_tools]
+        self.m.build.ninja(
+            gn_results=self._gn_results,
+            targets=targets,
+            build_canonical_zircon_targets=False,
+        )
 
     @contextmanager
     def _diff_format(self, category, filename, cmd_format="fx format-code --files=%s"):
@@ -204,30 +245,14 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             return
         with self._diff_format("FidlFormat", filename):
             with self.m.step.nest("fidl-format"):
-                # Build the tool.
-                fidl_format_path, fidl_format_target = self._gn_results.tool_and_target(
-                    "fidl-format"
-                )
-                self.m.build.ninja(
-                    gn_results=self._gn_results,
-                    targets=[fidl_format_target],
-                    build_canonical_zircon_targets=False,
-                )
-
+                fidl_format_path = self._gn_results.tool("fidl-format")
                 self.m.step("run", [fidl_format_path, "-i", filename,])
 
     def _CmlFormat(self, filename):
         assert self.checkout
         with self._diff_format("CmlFormat", filename):
             with self.m.step.nest("cmc"):
-                # Build the tool.
-                cmc_path, cmc_target = self._gn_results.tool_and_target("cmc")
-                self.m.build.ninja(
-                    gn_results=self._gn_results,
-                    targets=[cmc_target],
-                    build_canonical_zircon_targets=False,
-                )
-
+                cmc_path = self._gn_results.tool("cmc")
                 self.m.step(
                     "run", [cmc_path, "format", "--cml", "--in-place", filename,],
                 )
@@ -306,16 +331,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             return
 
         with self.m.step.nest("fidl-lint"):
-            # Build the tool.
-            fidl_lint_path, fidl_lint_target = self._gn_results.tool_and_target(
-                "fidl-lint"
-            )
-            self.m.build.ninja(
-                gn_results=self._gn_results,
-                targets=[fidl_lint_target],
-                build_canonical_zircon_targets=False,
-            )
-
+            fidl_lint_path = self._gn_results.tool("fidl-lint")
             results = self.m.step(
                 "run",
                 [fidl_lint_path, "--format=json", filename,],
@@ -539,16 +555,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         assert self.checkout
         with self._diff_format("Json5Format", filename):
             with self.m.step.nest("json5"):
-                formatjson5_path, formatjson5_target = self._gn_results.tool_and_target(
-                    "formatjson5"
-                )
-                # Build the tool.
-                self.m.build.ninja(
-                    gn_results=self._gn_results,
-                    targets=[formatjson5_target],
-                    build_canonical_zircon_targets=False,
-                )
-
+                formatjson5_path = self._gn_results.tool("formatjson5")
                 self.m.step(
                     "run", [formatjson5_path, "--replace", filename,],
                 )
