@@ -78,13 +78,12 @@ def RunSteps(api, props):
     with api.step.nest("resolve release version"):
         # If there are existing candidates on `revision`, get the next candidate
         # version.
-        try:
-            release_version = api.release.get_next_candidate_version(
-                ref=revision, repo_path=tmpdir, add_track=props.add_track
-            )
+        release_version = api.release.get_next_candidate_version(
+            ref=revision, repo_path=tmpdir, add_track=props.add_track
+        )
         # Otherwise, `revision` has no release history yet, so initialize a
         # release version with the current date.
-        except api.step.StepFailure:
+        if not release_version:
             release_version = api.release.get_initial_release_version(
                 date=api.time.utcnow().date().strftime("%Y%m%d")
             )
@@ -106,16 +105,14 @@ def RunSteps(api, props):
         )
         # If the source revision is a release version, make a note in the commit
         # message.
-        try:
-            source_version = api.release.ref_to_release_version(
-                ref=revision, repo_path=tmpdir
-            )
+        source_version = api.release.ref_to_release_version(
+            ref=revision, repo_path=tmpdir
+        )
+        if source_version:
             create_message = "%s (equal to %s)" % (
                 create_message,
                 str(source_version).replace("releases/", ""),
             )
-        except api.step.StepFailure:
-            pass
 
         # Create empty commit to mark the creation of the branch.
         api.git.commit(
@@ -147,7 +144,11 @@ def GenTests(api):
         "check inputs.get remote branch", empty_output
     )
     revision_has_no_release_history = api.step_data(
-        "resolve release version.git describe", empty_output
+        "resolve release version.git describe", retcode=1,
+    )
+    source_version = api.step_data(
+        "resolve release version.git describe",
+        api.raw_io.stream_output("releases/0.20200102.0.1"),
     )
     version_does_not_exist = api.step_data(
         "resolve release version.get remote tag", empty_output
@@ -155,6 +156,9 @@ def GenTests(api):
     revision_is_release_version = api.step_data(
         "create release branch.git describe",
         api.raw_io.stream_output("releases/0.20200101.0.1"),
+    )
+    no_matching_version = api.step_data(
+        "create release branch.git describe", retcode=1,
     )
 
     yield (
@@ -180,6 +184,7 @@ def GenTests(api):
         api.status_check.test("release_version_conflict", status="failure")
         + api.properties(revision=default_revision, target_branch=default_branch)
         + branch_does_not_exist
+        + revision_has_no_release_history
     )
 
     yield (
@@ -192,6 +197,7 @@ def GenTests(api):
         + branch_does_not_exist
         + revision_has_no_release_history
         + version_does_not_exist
+        + no_matching_version
     )
 
     yield (
@@ -204,6 +210,7 @@ def GenTests(api):
         + branch_does_not_exist
         + revision_has_no_release_history
         + version_does_not_exist
+        + no_matching_version
     )
 
     yield (
@@ -214,6 +221,7 @@ def GenTests(api):
             remote=default_remote,
         )
         + branch_does_not_exist
+        + source_version
         + version_does_not_exist
         + revision_is_release_version
     )

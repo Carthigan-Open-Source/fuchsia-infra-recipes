@@ -180,14 +180,13 @@ def RunSteps(api, props):
         else:
             # If there are existing candidates on the target revision, then get
             # the next candidate version.
-            try:
-                release_version = api.release.get_next_candidate_version(
-                    ref=revision, add_track=props.add_track, repo_path=integration_root,
-                )
+            release_version = api.release.get_next_candidate_version(
+                ref=revision, add_track=props.add_track, repo_path=integration_root,
+            )
             # Otherwise, get the next release version. This means that the
             # target revision has no release history, and is almost certainly
             # from the main branch.
-            except api.step.StepFailure:
+            if not release_version:
                 # Look at origin, since target branch will not have a local copy
                 # at this point.
                 release_version = api.release.get_next_release_version(
@@ -210,16 +209,14 @@ def RunSteps(api, props):
         )
         # If the source revision has an associated release version, add it
         # to the commit message.
-        try:
-            source_version = api.release.ref_to_release_version(
-                ref=revision, repo_path=integration_root,
-            )
+        source_version = api.release.ref_to_release_version(
+            ref=revision, repo_path=integration_root,
+        )
+        if source_version:
             snap_message = "%s (equal to %s)" % (
                 snap_message,
                 str(source_version).replace("releases/", ""),
             )
-        except api.step.StepFailure:
-            pass
         # Checkout branch HEAD to prepare for snap.
         api.git.checkout(
             url=https_remote, ref=branch_revision, path=integration_root, cache=False,
@@ -354,7 +351,7 @@ def GenTests(api):
         "check inputs.get target branch HEAD", empty_output
     )
     revision_has_no_release_history = api.step_data(
-        "resolve release version.git describe", empty_output
+        "resolve release version.git describe", retcode=1
     )
     version_does_not_exist = api.step_data(
         "resolve release version.get remote tag", empty_output
@@ -382,6 +379,9 @@ def GenTests(api):
     matching_source_version = api.step_data(
         "snap integration.git describe",
         api.raw_io.stream_output("releases/0.20200101.0.1"),
+    )
+    no_matching_source_version = api.step_data(
+        "snap integration.git describe", retcode=1,
     )
 
     yield (
@@ -411,6 +411,7 @@ def GenTests(api):
     yield (
         api.status_check.test("release_version_conflict", status="failure")
         + api.properties(revision=default_revision, target_branch=default_branch)
+        + revision_has_no_release_history
     )
 
     yield (
@@ -423,6 +424,7 @@ def GenTests(api):
         )
         + revision_has_no_release_history
         + version_does_not_exist
+        + no_matching_source_version
     )
 
     yield (
@@ -438,6 +440,7 @@ def GenTests(api):
         + rollback_branch_version
         + rollback_target_version
         + version_does_not_exist
+        + no_matching_source_version
     )
 
     yield (
@@ -476,6 +479,7 @@ def GenTests(api):
         )
         + revision_has_no_release_history
         + version_does_not_exist
+        + no_matching_source_version
     )
 
     yield (

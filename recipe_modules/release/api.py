@@ -168,6 +168,8 @@ class ReleaseApi(recipe_api.RecipeApi):
             valid release version.
         """
         release_version = self.ref_to_release_version(ref=ref, repo_path=repo_path)
+        if not release_version:
+            return None
         if add_track:
             next_candidate = int(str(release_version.candidate) + "001")
         else:
@@ -208,12 +210,18 @@ class ReleaseApi(recipe_api.RecipeApi):
           ref (str): Target git ref.
           repo_path (Path): Local git repository to describe ref in.
 
+        Returns:
+          ReleaseVersion|None: the ref's associated release version. None if
+            the ref has no associated release version.
+
         Raises:
-          StepFailure: input ref is not a git tag, or it is a tag but not a
-            valid release version.
+          StepFailure: input ref is not a valid release version.
         """
         with self.m.context(cwd=repo_path):
-            tag = self.m.git.describe(commit=ref, expected_num=1)[0]
+            tags = self.m.git.describe(commit=ref)
+            if not tags:
+                return None
+            tag = tags[0]
         try:
             release_version = ReleaseVersion.from_string(tag)
         except AssertionError:

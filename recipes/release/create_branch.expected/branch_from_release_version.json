@@ -194,7 +194,7 @@
       "ls-remote",
       "--tags",
       "https://fuchsia.googlesource.com/integration",
-      "releases/0.20120514.0.1"
+      "releases/0.20200102.0.2"
     ],
     "name": "resolve release version.get remote tag",
     "~followup_annotations": [
@@ -237,7 +237,7 @@
     "cmd": [
       "git",
       "tag",
-      "releases/0.20120514.0.1"
+      "releases/0.20200102.0.2"
     ],
     "cwd": "[CLEANUP]/tmp_tmp_1",
     "name": "create release branch.tag release",
@@ -264,7 +264,7 @@
       "--atomic",
       "origin",
       "HEAD:refs/heads/releases/newbranch",
-      "refs/tags/releases/0.20120514.0.1"
+      "refs/tags/releases/0.20200102.0.2"
     ],
     "cwd": "[CLEANUP]/tmp_tmp_1",
     "name": "create release branch.push release",
@@ -277,7 +277,7 @@
     "name": "set output properties",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@release_revision@\"deadbeef\"@@@",
-      "@@@SET_BUILD_PROPERTY@release_version@\"releases/0.20120514.0.1\"@@@"
+      "@@@SET_BUILD_PROPERTY@release_version@\"releases/0.20200102.0.2\"@@@"
     ]
   },
   {

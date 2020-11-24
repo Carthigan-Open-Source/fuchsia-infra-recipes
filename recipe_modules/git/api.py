@@ -782,14 +782,16 @@ class GitApi(recipe_api.RecipeApi):
         if exact_match is True:
             cmd.append("--exact-match")
         cmd.append(commit)
-        output = self(
+        step = self(
             step_name,
             *cmd,
             stdout=self.m.raw_io.output(),
             step_test_data=test_data,
+            ok_ret="any",
             **kwargs
-        ).stdout.strip()
-        tags = output.split("\n")
+        )
+        # An error will be raised if the commit has no tags to describe it.
+        tags = [] if step.retcode else step.stdout.strip().split("\n")
         if expected_num is not None and len(tags) != expected_num:
             raise self.m.step.StepFailure(
                 "Expected number of matching tags ({expected_num}) does not match "

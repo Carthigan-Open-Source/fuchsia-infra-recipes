@@ -55,6 +55,17 @@
     "name": "get release versions on foo (2)"
   },
   {
+    "cmd": [
+      "git",
+      "describe",
+      "--tags",
+      "--exact-match",
+      "not_a_tag"
+    ],
+    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "name": "git describe (4)"
+  },
+  {
     "name": "$result"
   }
 ]

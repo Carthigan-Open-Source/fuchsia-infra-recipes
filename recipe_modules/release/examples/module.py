@@ -26,6 +26,7 @@ def RunSteps(api, ref, date):
     api.release.get_next_candidate_version(ref=ref, repo_path=repo_path)
     api.release.get_next_candidate_version(ref=ref, add_track=True, repo_path=repo_path)
     api.release.get_release_versions(ref=ref, date=date, repo_path=repo_path)
+    api.release.get_next_candidate_version(ref="not_a_tag", repo_path=repo_path)
     api.release.shorten_revision(revision=ref)
     api.release.validate_branch("releases/abc")
 
@@ -41,7 +42,7 @@ def GenTests(api):
         "releases/0.20191017.1.9",
     ]
     yield (
-        api.test("basic")
+        api.status_check.test("basic")
         + api.properties(date="20191019", ref="foo")
         + api.step_data(
             "git describe", api.raw_io.stream_output("releases/0.20191019.1.1")
@@ -52,6 +53,7 @@ def GenTests(api):
         + api.step_data(
             "git describe (3)", api.raw_io.stream_output("releases/0.20191019.1.1")
         )
+        + api.step_data("git describe (4)", retcode=1)
         + api.step_data(
             "get release versions on foo",
             api.raw_io.stream_output("\n".join(test_tags)),
@@ -63,10 +65,9 @@ def GenTests(api):
         + api.status_check.status("success")
     )
     yield (
-        api.test("not_a_release_version")
+        api.status_check.test("not_a_release_version", status="failure")
         + api.properties(date="20191019", ref="foo")
         + api.step_data(
             "git describe", api.raw_io.stream_output("not_a_release_version")
         )
-        + api.status_check.status("failure")
     )
