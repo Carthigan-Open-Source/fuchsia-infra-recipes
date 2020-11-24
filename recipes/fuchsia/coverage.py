@@ -25,6 +25,7 @@ from google.protobuf import json_format
 from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
+from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.infra.fuchsia import Fuchsia
 from PB.recipe_modules.recipe_engine.led.properties import (
     InputProperties as LedInputProperties,
@@ -239,32 +240,43 @@ def RunSteps(api, spec_remote, profile_builder_names):
     checkout = api.checkout.from_spec(spec.checkout)
 
     builds = _collect_builds(api, build_ids)
-    # Get orchestration_inputs_hash from any build. The artifacts used from here
+    # Get orchestration_inputs from any build. The artifacts used from here
     # are host tools that should be the same across all builders.
-    orchestration_inputs_hash = None
+    orchestration_inputs = None
     base_dir = ""
+    exception_type = None
+    failed_builds_summaries = []
     for build in builds:
         orchestration_inputs_hash = _get_output_property(
             build, api.build.TEST_ORCHESTRATION_INPUTS_HASH_PROPERTY
         )
+        if not orchestration_inputs_hash:
+            # Only return an InfraFailure if all failures are infra failures.
+            # Otherwise, return a StepFailure.
+            if build.status == common_pb2.FAILURE:
+                exception_type = api.step.StepFailure
+            elif build.status == common_pb2.INFRA_FAILURE and not exception_type:
+                exception_type = api.step.InfraFailure
+            failed_builds_summaries.append(build.summary_markdown)
+            continue
         base_dir = _get_output_property(build, api.checkout.ROOT_DIR_PROPERTY)
-        if orchestration_inputs_hash:
-            # Collect generated sources from all builds.
-            orchestration_inputs = api.build.download_test_orchestration_inputs(
-                orchestration_inputs_hash
-            )
-            api.python(
-                "copy generated sources to checkout",
-                api.resource("copy_sources.py"),
-                [
-                    "--source_dir",
-                    orchestration_inputs.generated_sources_root,
-                    "--dest_dir",
-                    checkout.root_dir,
-                ],
-            )
+        # Collect generated sources from all builds.
+        orchestration_inputs = api.build.download_test_orchestration_inputs(
+            orchestration_inputs_hash
+        )
+        api.python(
+            "copy generated sources to checkout",
+            api.resource("copy_sources.py"),
+            [
+                "--source_dir",
+                orchestration_inputs.generated_sources_root,
+                "--dest_dir",
+                checkout.root_dir,
+            ],
+        )
 
-    assert orchestration_inputs_hash
+    if not orchestration_inputs:
+        raise exception_type("\n".join(failed_builds_summaries))
 
     # Configure context of uploaded artifacts to get debug_symbol url.
     api.artifacts.gcs_bucket = spec.artifact_gcs_bucket
@@ -318,6 +330,9 @@ def RunSteps(api, spec_remote, profile_builder_names):
                     minfs_path=orchestration_inputs.minfs,
                 )
                 summary_files.append(results_dir.join(api.testing.TEST_SUMMARY_JSON))
+
+    if not summary_files:
+        raise api.step.StepFailure("no summary files could be retrieved")
 
     process_coverage(
         api=api,
@@ -429,6 +444,20 @@ def GenTests(api):
         },
         status="SUCCESS",
     )
+    profile_build_with_infra_failure = api.subbuild.ci_build_message(
+        build_id=8945511751514863186,
+        builder="profile-builder3",
+        output_props={"checkout_root": "/some/other/checkout/root",},
+        status="INFRA_FAILURE",
+    )
+    profile_build_with_infra_failure.summary_markdown = "raised infra failure"
+    profile_build_with_failure = api.subbuild.ci_build_message(
+        build_id=8945511751514863187,
+        builder="profile-builder4",
+        output_props={"checkout_root": "/some/other/checkout/root",},
+        status="FAILURE",
+    )
+    profile_build_with_failure.summary_markdown = "failed to build fuchsia"
 
     yield (
         api.checkout.test("default", tryjob=False)
@@ -452,6 +481,32 @@ def GenTests(api):
         + collect_steps
         + api.subbuild.child_led_steps(
             builds=[profile_build, profile_build_without_tasks],
+            collect_step="collect builds",
+        )
+    )
+
+    yield (
+        api.checkout.test("no_test_tasks", tryjob=False, status="failure")
+        + api.build.test("no_test_tasks", create_shards=False, status="failure")
+        + spec_data()
+        + api.properties(**properties)
+        + api.subbuild.child_build_steps(
+            builds=[profile_build_without_tasks],
+            launch_step="launch builders",
+            collect_step="collect builds",
+        )
+    )
+
+    yield (
+        api.checkout.test("no_orchestration_inputs", tryjob=False, status="failure")
+        + api.build.test(
+            "no_orchestration_inputs", create_shards=False, status="failure"
+        )
+        + spec_data()
+        + api.properties(**properties)
+        + api.subbuild.child_build_steps(
+            builds=[profile_build_with_infra_failure, profile_build_with_failure],
+            launch_step="launch builders",
             collect_step="collect builds",
         )
     )
