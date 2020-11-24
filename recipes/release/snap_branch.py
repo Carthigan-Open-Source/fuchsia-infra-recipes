@@ -356,10 +356,6 @@ def GenTests(api):
     version_does_not_exist = api.step_data(
         "resolve release version.get remote tag", empty_output
     )
-    revision_is_release_version = api.step_data(
-        "create release branch.git describe",
-        api.raw_io.stream_output("releases/0.20200101.0.1"),
-    )
     source_version = api.step_data(
         "resolve release version.check rollback inputs.git describe",
         api.raw_io.stream_output("releases/0.20200101.0.1"),
