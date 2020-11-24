@@ -8,6 +8,9 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
     builds_service as builds_service_pb2,
 )
 
+# The maximum number of bytes allowed in a Buildbucket build's summary markdown.
+BUILDBUCKET_MAX_SUMMARY_SIZE = 4000
+
 
 class BuildbucketUtilApi(recipe_api.RecipeApi):
     """Module for high-level buildbucket utilities specific to Fuchsia infra."""
@@ -64,3 +67,44 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
 
         assert len(builds) == 1
         return builds[0]
+
+    def summary_message(self, raw_text, truncation_message, max_line_length=200):
+        """Return a `summary_markdown`-friendly message from raw text.
+
+        Args:
+          raw_text (str): Raw text to convert to summary message.
+          truncation_message (str): Message to attach to end of summary message
+              if the message was truncated.
+          max_line_length (int): Truncate lines longer than this value.
+        """
+        truncate_length = (
+            BUILDBUCKET_MAX_SUMMARY_SIZE
+            - len(truncation_message)
+            # Make space for the truncation message plus two newline characters.
+            - 2
+            # Include an extra buffer so that a parent build can expose its
+            # child's summary as its own summary, with a prefix.
+            - 150
+        )
+        truncated_line = False
+        failure_lines = []
+        for line in raw_text.split("\n"):
+            if len(line) > max_line_length:
+                line = line[:max_line_length] + "..."
+                truncated_line = True
+            failure_lines.append(line)
+        final_summary = "\n".join(failure_lines)
+        if len(final_summary) > truncate_length:
+            final_summary = final_summary[:truncate_length] + "..."
+        elif not truncated_line:
+            # No need to include a truncation warning if we didn't truncate
+            # any lines or the entire failure summary.
+            truncation_message = ""
+
+        # Render the error details as code in the Milo build summary so
+        # that whitespace is respected; otherwise it would be ignored
+        # by Milo's markdown renderer.
+        return "```\n%s\n```%s" % (
+            final_summary,
+            "\n\n%s" % truncation_message if truncation_message else "",
+        )

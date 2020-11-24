@@ -146,41 +146,14 @@ class NinjaApi(recipe_api.RecipeApi):
             # be running under bbagent, so this will not work until bbagent is
             # rolled out to all builders.
             truncation_message = (
-                "\n\n(failure summary truncated, see the subbuild's %r link for full "
+                "(failure summary truncated, see the subbuild's %r link for full "
                 "failure details)"
             ) % failure_summary_link
 
-            truncate_length = (
-                BUILDBUCKET_MAX_SUMMARY_SIZE
-                - len(truncation_message)
-                # Include an extra buffer so that a parent build can expose its
-                # child's summary as its own summary, with a prefix.
-                - 150
-            )
-
-            truncated_line = False
-            max_line_length = 200
-            failure_lines = []
-            for line in failure_summary.split("\n"):
-                if len(line) > max_line_length:
-                    line = line[:max_line_length] + "..."
-                    truncated_line = True
-                failure_lines.append(line)
-
-            final_summary = "\n".join(failure_lines)
-            if len(final_summary) > truncate_length:
-                final_summary = final_summary[:truncate_length] + "..."
-            elif not truncated_line:
-                # No need to include a truncation warning if we didn't truncate
-                # any lines or the entire failure summary.
-                truncation_message = ""
-
             raise self.m.step.StepFailure(
-                # Render the error details as code in the Milo build summary so
-                # that whitespace is respected; otherwise it would be ignored
-                # by Milo's markdown renderer.
-                "```\n%s\n```%s"
-                % (final_summary, truncation_message)
+                self.m.buildbucket_util.summary_message(
+                    failure_summary, truncation_message
+                )
             )
 
         # Run ninja again in dry run mode with dependency explanation on.

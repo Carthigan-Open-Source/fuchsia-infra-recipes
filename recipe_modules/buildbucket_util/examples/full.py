@@ -29,6 +29,16 @@ def RunSteps(api):
         status=common_pb2.FAILURE,
     )
 
+    # Truncation should happen here due to overlarge raw text and small max line
+    # length.
+    api.buildbucket_util.summary_message(
+        "INFO: useful information\n" * 1000, "(message truncated)", max_line_length=5,
+    )
+    # No truncation should happen here.
+    api.buildbucket_util.summary_message(
+        "INFO: useful information\n" * 10, "(message truncated)",
+    )
+
     # pylint: disable=pointless-statement
     api.buildbucket_util.is_tryjob
     api.buildbucket_util.id

@@ -41,7 +41,13 @@ class GNApi(recipe_api.RecipeApi):
         step.presentation.logs["stdout"] = step.stdout
         if step.retcode:
             step.presentation.status = self.m.step.FAILURE
-            raise self.m.step.StepFailure("```\n%s\n```" % step.stdout)
+            raise self.m.step.StepFailure(
+                self.m.buildbucket_util.summary_message(
+                    step.stdout,
+                    "(failure summary truncated, see `gn gen` stdout for full "
+                    "failure details)",
+                )
+            )
 
     def set_path(self, path):
         """Sets the path to the GN executable."""
