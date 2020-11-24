@@ -216,6 +216,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         commit_untracked,
         labels,
         dry_run,
+        force_submit,
         author_override=None,
         upstream_ref=UPSTREAM_REF,
     ):
@@ -241,6 +242,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
                     # it's likely a waste of resources to do additional dry
                     # runs.
                     self.m.step("no new changes to dry-run", None)
+                    cq_result = None
+                    if not force_submit:
+                        cq_result = self._cq_dry_run_result(dupe_details)
                     return GerritChange(
                         api=self.m,
                         project=gerrit_project,
@@ -248,7 +252,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
                         id=change_id,
                         host=gerrit_host,
                         dry_run=dry_run,
-                        cq_result=self._cq_dry_run_result(dupe_details),
+                        cq_result=cq_result,
                     )
 
                 # TODO(olivernewman): There's a bug in Gerrit where a new
@@ -568,13 +572,10 @@ class AutoRollerApi(recipe_api.RecipeApi):
         if "Commit-Queue" not in details["labels"]:
             return CQResult.SUCCESS
 
-        # In dry-run mode...
         if dry_run:
             dry_run_result = self._cq_dry_run_result(details)
             if dry_run_result:
                 return dry_run_result
-
-        # In production mode...
         else:
             # If CQ drops the CQ+2 label at any point (i.e. 'approved' state), then
             # that always means CQ has failed. CQ will always remove the CQ+2 label
@@ -734,6 +735,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
             commit_message=commit_message,
             commit_untracked=commit_untracked,
             dry_run=dry_run,
+            force_submit=force_submit,
             upstream_ref=upstream_ref,
             labels=labels,
             author_override=author_override,
