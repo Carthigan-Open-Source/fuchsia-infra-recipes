@@ -62,9 +62,9 @@ def RunSteps(
     recipes_path = api.path["start_dir"].join("infra", "recipes")
 
     with api.step.defer_results():
-        # TODO(olivernewman): Stop whitelisting pipes after it's no longer used by
+        # TODO(olivernewman): Stop allowlisting pipes after it's no longer used by
         # gcc_toolchain.
-        api.recipe_testing.run_lint(recipes_path, whitelist=r"^pipes$")
+        api.recipe_testing.run_lint(recipes_path, allowlist=r"^pipes$")
         api.recipe_testing.run_unit_tests(recipes_path)
 
     if not unittest_only:

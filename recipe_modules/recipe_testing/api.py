@@ -269,16 +269,16 @@ class RecipeTestingApi(recipe_api.RecipeApi):
                 return (cl_number, ps_number)
         return None, None
 
-    def run_lint(self, recipes_path, whitelist=""):
+    def run_lint(self, recipes_path, allowlist=""):
         """Run lint on recipes.
 
         Args:
           recipes_path (Path): The path to the root of the recipes repo.
-          whitelist (str): A regex of import names to allow.
+          allowlist (str): A regex of import names to allow.
         """
         args = ["lint"]
-        if whitelist:
-            args.extend(["--whitelist", whitelist])
+        if allowlist:
+            args.extend(["--whitelist", allowlist])
         with self.m.context(cwd=recipes_path):
             self.m.python("lint", self.m.context.cwd.join("recipes.py"), args=args)
 
