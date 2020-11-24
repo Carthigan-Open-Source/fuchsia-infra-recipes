@@ -459,40 +459,39 @@
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@CL 456 (ABANDONED)@https://fuchsia-review.googlesource.com/456@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CACHE]/cipd/infra/tools/luci/gerrit/latest/gerrit",
-      "restore",
-      "-host",
-      "https://fuchsia-review.googlesource.com",
-      "-input",
-      "{\"change_id\": \"Idcafe3609bd1c8c808cc0005865453850afdf06e\", \"input\": {\"message\": \"Retrying CQ.\"}}",
-      "-output",
-      "/path/to/tmp/json"
-    ],
-    "cwd": "[START_DIR]/integration",
-    "infra_step": true,
-    "name": "restore previous roll attempt",
-    "~followup_annotations": [
-      "@@@STEP_TEXT@<br/>found a previous identical roll that was abandoned.@@@",
-      "@@@STEP_LOG_END@json.output (invalid)@@@",
-      "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
-      "@@@STEP_LOG_END@json.output (exception)@@@",
-      "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"Idcafe3609bd1c8c808cc0005865453850afdf06e\", @@@",
-      "@@@STEP_LOG_LINE@json.input@  \"input\": {@@@",
-      "@@@STEP_LOG_LINE@json.input@    \"message\": \"Retrying CQ.\"@@@",
-      "@@@STEP_LOG_LINE@json.input@  }@@@",
-      "@@@STEP_LOG_LINE@json.input@}@@@",
-      "@@@STEP_LOG_END@json.input@@@"
+      "@@@STEP_LINK@CL 456 (abandoned)@https://fuchsia-review.googlesource.com/456@@@"
     ]
   },
   {
     "cmd": [],
     "name": "no new changes to dry-run"
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/infra/tools/luci/gerrit/latest/gerrit",
+      "change-abandon",
+      "-host",
+      "https://fuchsia-review.googlesource.com",
+      "-input",
+      "{\"change_id\": \"integration~master~Idcafe3609bd1c8c808cc0005865453850afdf06e\", \"input\": {\"message\": \"Dry run passed.\"}}",
+      "-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "abandon roll",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@Dry run passed.@@@",
+      "@@@STEP_LOG_END@json.output (invalid)@@@",
+      "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
+      "@@@STEP_LOG_END@json.output (exception)@@@",
+      "@@@STEP_LOG_LINE@json.input@{@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"integration~master~Idcafe3609bd1c8c808cc0005865453850afdf06e\", @@@",
+      "@@@STEP_LOG_LINE@json.input@  \"input\": {@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"message\": \"Dry run passed.\"@@@",
+      "@@@STEP_LOG_LINE@json.input@  }@@@",
+      "@@@STEP_LOG_LINE@json.input@}@@@",
+      "@@@STEP_LOG_END@json.input@@@",
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/Idcafe3609bd1c8c808cc0005865453850afdf06e@@@"
+    ]
   },
   {
     "cmd": [],

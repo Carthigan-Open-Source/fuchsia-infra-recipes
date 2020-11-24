@@ -372,8 +372,6 @@ def GenTests(api):
             dry_run=True,
         )
         + previous_dry_run_attempt_data(success=False)
-        + mock_manifest_data
-        + mock_log_data
     )
 
     # Test a failure to roll fuchsia because the auto-roller timed out. Sets the

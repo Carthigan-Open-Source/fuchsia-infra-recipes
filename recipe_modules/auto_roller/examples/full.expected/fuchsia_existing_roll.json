@@ -457,7 +457,7 @@
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@CL 123 (ABANDONED)@https://fuchsia-review.googlesource.com/123@@@"
+      "@@@STEP_LINK@CL 123 (abandoned)@https://fuchsia-review.googlesource.com/123@@@"
     ]
   },
   {
