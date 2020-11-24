@@ -109,8 +109,11 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
 
         with self.m.step.defer_results():
             for filename in filenames:
+                analyzers = self._analyzers_for_file(filename)
+                if not analyzers:
+                    continue
                 with self.m.step.nest("analyze %s" % filename):
-                    for analyzer_func in self._analyzers_for_file(filename):
+                    for analyzer_func in analyzers:
                         analyzer_func(filename)
             self.m.tricium.write_comments()
 
@@ -132,7 +135,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         assert self.checkout
         return self.m.build.gen(
             checkout=self.checkout,
-            fuchsia_build_dir=self.checkout.root_dir.join("out", "default"),
+            fuchsia_build_dir=self.checkout.root_dir.join("out", "not-default"),
             target="x64",
             build_type="release",
             board="boards/x64.gni",

@@ -543,10 +543,6 @@
   },
   {
     "cmd": [],
-    "name": "analyze BUILD.gn"
-  },
-  {
-    "cmd": [],
     "name": "analyze hello.go"
   },
   {

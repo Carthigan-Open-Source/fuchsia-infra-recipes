@@ -509,10 +509,6 @@
   },
   {
     "cmd": [],
-    "name": "analyze hello.go"
-  },
-  {
-    "cmd": [],
     "name": "write results",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@tricium@\"{}\"@@@"

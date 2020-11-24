@@ -545,10 +545,10 @@
     "cmd": [
       "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
       "gen",
-      "[START_DIR]/out/default",
+      "[START_DIR]/out/not-default",
       "--check=system",
-      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  if (!defined(zircon_extra_args)) { zircon_extra_args = { } } base_package_labels+=[\"//bundles:kitchen_sink\"] build_info_board=\"x64\" build_info_product=\"core\" goma_dir=\"[START_DIR]/prebuilt/third_party/goma/linux-x64\" is_debug=false target_cpu=\"x64\" use_goma=true zircon_tracelog=\"[START_DIR]/out/default/zircon_gn_trace.json\"",
-      "--tracelog=[START_DIR]/out/default/gn_trace.json",
+      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  if (!defined(zircon_extra_args)) { zircon_extra_args = { } } base_package_labels+=[\"//bundles:kitchen_sink\"] build_info_board=\"x64\" build_info_product=\"core\" goma_dir=\"[START_DIR]/prebuilt/third_party/goma/linux-x64\" is_debug=false target_cpu=\"x64\" use_goma=true zircon_tracelog=\"[START_DIR]/out/not-default/zircon_gn_trace.json\"",
+      "--tracelog=[START_DIR]/out/not-default/gn_trace.json",
       "--export-compile-commands",
       "--fail-on-unused-args"
     ],
@@ -564,7 +564,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/default/zircon.json",
+      "[START_DIR]/out/not-default/zircon.json",
       "/path/to/tmp/json"
     ],
     "name": "analyze hello.go.gofmt.read zircon ninja instructions",
@@ -585,7 +585,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/default/tool_paths.json",
+      "[START_DIR]/out/not-default/tool_paths.json",
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/path/to/topaz",
@@ -605,7 +605,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/gofmt",
+      "[START_DIR]/out/not-default/linux_x64/gofmt",
       "-w",
       "-s",
       "hello.go"
@@ -649,7 +649,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/gn",
+      "[START_DIR]/out/not-default/linux_x64/gn",
       "format",
       "BUILD.gn"
     ],

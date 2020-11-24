@@ -431,50 +431,6 @@
   },
   {
     "cmd": [],
-    "name": "analyze path/to/file.cml"
-  },
-  {
-    "cmd": [],
-    "name": "analyze path/to/file.cpp"
-  },
-  {
-    "cmd": [],
-    "name": "analyze path/to/file.go"
-  },
-  {
-    "cmd": [],
-    "name": "analyze path/to/file.gn"
-  },
-  {
-    "cmd": [],
-    "name": "analyze path/to/file.dart"
-  },
-  {
-    "cmd": [],
-    "name": "analyze path/to/file.rs"
-  },
-  {
-    "cmd": [],
-    "name": "analyze path/to/file.py"
-  },
-  {
-    "cmd": [],
-    "name": "analyze path/to/file.o"
-  },
-  {
-    "cmd": [],
-    "name": "analyze path/to/file.fidl"
-  },
-  {
-    "cmd": [],
-    "name": "analyze path/to/file.test.fidl"
-  },
-  {
-    "cmd": [],
-    "name": "analyze path/to/file.triage"
-  },
-  {
-    "cmd": [],
     "name": "write results",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@tricium@\"{}\"@@@"
