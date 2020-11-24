@@ -185,26 +185,6 @@
   {
     "cmd": [
       "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
-      "run-hooks",
-      "-vv",
-      "-time",
-      "-j=16",
-      "-attempts=3"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "HOME": "[START_DIR]/fuchsia",
-      "INFRA_RECIPES": "1"
-    },
-    "infra_step": true,
-    "name": "checkout fuchsia.checkout.jiri run-hooks",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
       "project",
       "-vv",
       "-time",

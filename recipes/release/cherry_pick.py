@@ -86,6 +86,9 @@ def RunSteps(api, props):
             ),
             manifest=props.manifest,
             remote=props.remote,
+            # Skip for faster checkout.
+            fetch_packages=False,
+            run_hooks=False,
         )
         integration_root = checkout_root.join("integration")
 

@@ -136,9 +136,9 @@ def RunSteps(api, props):
             ),
             manifest=props.manifest,
             remote=props.remote,
-            # We don't need to fetch packages for snapping. Skip for faster
-            # checkout.
+            # Skip for faster checkout.
             fetch_packages=False,
+            run_hooks=False,
         )
         integration_root = checkout_root.join("integration")
         with api.context(cwd=integration_root):
