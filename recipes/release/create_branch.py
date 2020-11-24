@@ -183,7 +183,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("revision_from_master")
+        api.status_check.test("revision_from_main")
         + api.properties(
             revision=default_revision,
             target_branch=default_branch,
@@ -195,7 +195,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("lkgr_from_master")
+        api.status_check.test("lkgr_from_main")
         + api.properties(
             lkg_builders=["project/bucket/builder"],
             target_branch=default_branch,

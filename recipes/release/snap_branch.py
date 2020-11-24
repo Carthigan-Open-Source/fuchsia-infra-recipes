@@ -186,7 +186,7 @@ def RunSteps(api, props):
                 )
             # Otherwise, get the next release version. This means that the
             # target revision has no release history, and is almost certainly
-            # from master.
+            # from the main branch.
             except api.step.StepFailure:
                 # Look at origin, since target branch will not have a local copy
                 # at this point.
