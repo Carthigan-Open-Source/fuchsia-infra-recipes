@@ -4,7 +4,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/default/zircon.json",
+      "[START_DIR]/out/not-default/zircon.json",
       "/path/to/tmp/json"
     ],
     "name": "read zircon ninja instructions",
@@ -24,7 +24,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/default/images.json",
+      "[START_DIR]/out/not-default/images.json",
       "/path/to/tmp/json"
     ],
     "name": "read images",
@@ -120,7 +120,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/default/tool_paths.json",
+      "[START_DIR]/out/not-default/tool_paths.json",
       "/path/to/tmp/json"
     ],
     "name": "read tool_paths manifest",
@@ -140,7 +140,7 @@
     "cmd": [
       "testsharder",
       "-build-dir",
-      "[START_DIR]/out/default",
+      "[START_DIR]/out/not-default",
       "-output-file",
       "/path/to/tmp/json"
     ],
@@ -236,7 +236,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[START_DIR]/out/default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_1/bootserver_new\"], \"[START_DIR]/out/default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_1/botanist\"], \"[START_DIR]/out/default/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_1/llvm-symbolizer\"], \"[START_DIR]/out/default/linux_x64/testrunner\": [\"[CLEANUP]/isolate_tmp_1/testrunner\"]}"
+      "{\"[START_DIR]/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_1/bootserver_new\"], \"[START_DIR]/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_1/botanist\"], \"[START_DIR]/out/not-default/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_1/llvm-symbolizer\"], \"[START_DIR]/out/not-default/linux_x64/testrunner\": [\"[CLEANUP]/isolate_tmp_1/testrunner\"]}"
     ],
     "infra_step": true,
     "name": "shard Linux.create tree of build artifacts",
@@ -325,7 +325,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/default/triage_sources.json",
+      "[START_DIR]/out/not-default/triage_sources.json",
       "/path/to/tmp/json"
     ],
     "name": "read triage_sources manifest",
@@ -879,7 +879,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/tefmocheck",
+      "[START_DIR]/out/not-default/linux_x64/tefmocheck",
       "-swarming-summary-json",
       "[CLEANUP]/0_tmp_1",
       "-swarming-host",
@@ -1095,7 +1095,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/triage",
+      "[START_DIR]/out/not-default/linux_x64/triage",
       "--config=config.triage",
       "--config=other/config.triage",
       "--data",
@@ -1157,7 +1157,7 @@
       "-var",
       "device_type_for_test:QEMU",
       "--",
-      "[START_DIR]/out/default/linux_x64/resultdb",
+      "[START_DIR]/out/not-default/linux_x64/resultdb",
       "--output=[CLEANUP]/0_tmp_2/test_results",
       "--summary=[CLEANUP]/swarming_tmp_1/0/summary.json"
     ],

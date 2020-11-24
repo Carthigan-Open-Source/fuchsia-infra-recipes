@@ -915,16 +915,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
         bb_input = self.m.buildbucket.build.input
 
-        # Some parts of the build require the build dir to be two
-        # directories nested underneath the checkout dir.
-        # We choose the path to be intentionally different from
-        # "out/default" because that is what most developers use locally and we
-        # want to prevent the build from relying on those directory names.
-        fuchsia_build_dir = checkout.root_dir.join("out", "not-default")
-
         gn_results = self.gen(
             checkout=checkout,
-            fuchsia_build_dir=fuchsia_build_dir,
             target=target,
             build_type=build_type,
             packages=packages,
@@ -943,7 +935,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         )
 
         if (
-            not self.is_affected(bb_input, checkout, fuchsia_build_dir, gn_results)
+            not self.is_affected(bb_input, checkout, gn_results)
             and skip_if_unaffected
             and not self.m.recipe_testing.enabled
         ):
@@ -985,7 +977,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
         archives = {
             archive["name"]: self.m.path.abspath(
-                fuchsia_build_dir.join(archive["path"])
+                gn_results.fuchsia_build_dir.join(archive["path"])
             )
             for archive in gn_results.archives
             if archive["name"] in archives_to_build
@@ -1019,7 +1011,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             target=target,
             variants=variants,
             build_type=build_type,
-            fuchsia_build_dir=fuchsia_build_dir,
+            fuchsia_build_dir=gn_results.fuchsia_build_dir,
             zircon_build_dir=gn_results.zircon_build_dir,
             checkout=checkout,
             board=board,
@@ -1128,7 +1120,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     def gen(
         self,
         checkout,
-        fuchsia_build_dir,
         export_compdb=False,
         static_spec_path=None,
         sdk_id=None,
@@ -1138,7 +1129,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
         Args:
           checkout (CheckoutApi.CheckoutResults): The checkout results.
-          fuchsia_build_dir (Path): The output directory for the fuchsia build.
           export_compdb (bool): Whether to generate a compilation database.
           static_spec_path (str): The path to a Static spec
             textproto to pass to fint, relative to the checkout directory.
@@ -1149,6 +1139,13 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         Returns:
           A _GNResults object.
         """
+        # Some parts of the build require the build dir to be two
+        # directories nested underneath the checkout dir.
+        # We choose the path to be intentionally different from
+        # "out/default" because that is what most developers use locally and we
+        # want to prevent the build from relying on those directory names.
+        fuchsia_build_dir = checkout.root_dir.join("out", "not-default")
+
         # Set the path to the goma directory from the checkout.
         # TODO(olivernewman): Move this into _gn_gen_options once `fint_set`
         # implies `fint_build`. It's only necessary in the `fint_set` case as
@@ -1386,7 +1383,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
         return gen_options
 
-    def is_affected(self, bb_input, checkout, fuchsia_build_dir, gn_results):
+    def is_affected(self, bb_input, checkout, gn_results):
         """Returns whether or not the build should continue.
 
         Will return False iff bb_input indicates that we are testing a single
@@ -1432,7 +1429,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             result = self.should_build(
                 "fuchsia",
                 checkout,
-                fuchsia_build_dir,
+                gn_results.fuchsia_build_dir,
                 checkout.root_dir,
                 changed_files_fuchsia,
             )

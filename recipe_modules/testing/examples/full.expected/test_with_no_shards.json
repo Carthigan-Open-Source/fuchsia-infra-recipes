@@ -4,7 +4,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/default/zircon.json",
+      "[START_DIR]/out/not-default/zircon.json",
       "/path/to/tmp/json"
     ],
     "name": "read zircon ninja instructions",
@@ -24,7 +24,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/default/images.json",
+      "[START_DIR]/out/not-default/images.json",
       "/path/to/tmp/json"
     ],
     "name": "read images",
@@ -120,7 +120,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/default/tool_paths.json",
+      "[START_DIR]/out/not-default/tool_paths.json",
       "/path/to/tmp/json"
     ],
     "name": "read tool_paths manifest",
@@ -140,7 +140,7 @@
     "cmd": [
       "testsharder",
       "-build-dir",
-      "[START_DIR]/out/default",
+      "[START_DIR]/out/not-default",
       "-output-file",
       "/path/to/tmp/json"
     ],
@@ -155,7 +155,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/default/triage_sources.json",
+      "[START_DIR]/out/not-default/triage_sources.json",
       "/path/to/tmp/json"
     ],
     "name": "read triage_sources manifest",

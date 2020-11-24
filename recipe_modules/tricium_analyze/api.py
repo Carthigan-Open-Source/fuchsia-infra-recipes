@@ -135,7 +135,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         assert self.checkout
         return self.m.build.gen(
             checkout=self.checkout,
-            fuchsia_build_dir=self.checkout.root_dir.join("out", "not-default"),
             target="x64",
             build_type="release",
             board="boards/x64.gni",

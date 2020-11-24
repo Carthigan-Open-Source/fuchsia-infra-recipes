@@ -104,7 +104,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/default/zircon.json",
+      "[START_DIR]/out/not-default/zircon.json",
       "/path/to/tmp/json"
     ],
     "name": "read zircon ninja instructions",
@@ -124,7 +124,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/default/tool_paths.json",
+      "[START_DIR]/out/not-default/tool_paths.json",
       "/path/to/tmp/json"
     ],
     "name": "read tool_paths manifest",

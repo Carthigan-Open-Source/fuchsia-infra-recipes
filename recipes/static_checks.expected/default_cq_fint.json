@@ -478,7 +478,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/default\"\nchanged_files {\n  path: \"fuchsia/foo.cc\"\n}\nchanged_files {\n  path: \"fuchsia/bar.cc\"\n}\ncache_dir: \"[CACHE]\"\n",
+      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/not-default\"\nchanged_files {\n  path: \"fuchsia/foo.cc\"\n}\nchanged_files {\n  path: \"fuchsia/bar.cc\"\n}\ncache_dir: \"[CACHE]\"\n",
       "[CLEANUP]/context_tmp_1/context.textproto"
     ],
     "cwd": "[START_DIR]/fuchsia",
@@ -487,7 +487,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]/fuchsia\"@@@",
-      "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/fuchsia/out/default\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/fuchsia/out/not-default\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@changed_files {@@@",
       "@@@STEP_LOG_LINE@context.textproto@  path: \"fuchsia/foo.cc\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@}@@@",
@@ -518,7 +518,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/fuchsia/out/default/zircon.json",
+      "[START_DIR]/fuchsia/out/not-default/zircon.json",
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/fuchsia",
@@ -540,7 +540,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/fuchsia/out/default/tool_paths.json",
+      "[START_DIR]/fuchsia/out/not-default/tool_paths.json",
       "/path/to/tmp/json"
     ],
     "name": "build.read tool_paths manifest",
@@ -605,9 +605,9 @@
       "--failure_output",
       "/path/to/tmp/",
       "--",
-      "[START_DIR]/fuchsia/out/default/linux_x64/ninja",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/ninja",
       "-C",
-      "[START_DIR]/fuchsia/out/default",
+      "[START_DIR]/fuchsia/out/not-default",
       "-j",
       "80",
       "linux_x64/check-licenses",
@@ -632,9 +632,9 @@
       "--failure_output",
       "/path/to/tmp/",
       "--",
-      "[START_DIR]/fuchsia/out/default/linux_x64/ninja",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/ninja",
       "-C",
-      "[START_DIR]/fuchsia/out/default",
+      "[START_DIR]/fuchsia/out/not-default",
       "-j",
       "80",
       "linux_x64/check-licenses",
@@ -655,9 +655,9 @@
   },
   {
     "cmd": [
-      "[START_DIR]/fuchsia/out/default/linux_x64/ninja",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/ninja",
       "-C",
-      "[START_DIR]/fuchsia/out/default",
+      "[START_DIR]/fuchsia/out/not-default",
       "-j",
       "80",
       "-t",
@@ -676,9 +676,9 @@
   },
   {
     "cmd": [
-      "[START_DIR]/fuchsia/out/default/linux_x64/ninja",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/ninja",
       "-C",
-      "[START_DIR]/fuchsia/out/default",
+      "[START_DIR]/fuchsia/out/not-default",
       "-j",
       "80",
       "-t",
@@ -917,7 +917,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/fuchsia/out/default/linux_x64/doc-checker",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/doc-checker",
       "--local-links-only"
     ],
     "cwd": "[START_DIR]/fuchsia",
@@ -929,7 +929,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/fuchsia/out/default/linux_x64/check-licenses",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/check-licenses",
       "-output_license_file=false"
     ],
     "cwd": "[START_DIR]/fuchsia",

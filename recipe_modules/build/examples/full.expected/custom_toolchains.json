@@ -728,10 +728,10 @@
     "cmd": [
       "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
       "gen",
-      "[START_DIR]/another/out",
+      "[START_DIR]/out/not-default",
       "--check=system",
-      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  if (!defined(zircon_extra_args)) { zircon_extra_args = { } } build_info_board=\"x64\" build_info_product=\"core\" clang_prefix=\"[CLEANUP]/clang_tmp_1/bin\" is_debug=true rustc_prefix=\"[CLEANUP]/rust_tmp_1/bin\" target_cpu=\"x64\" zircon_extra_args.gcc_tool_dir = \"[CLEANUP]/gcc_tmp_1/bin\" zircon_tracelog=\"[START_DIR]/another/out/zircon_gn_trace.json\"",
-      "--tracelog=[START_DIR]/another/out/gn_trace.json",
+      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  if (!defined(zircon_extra_args)) { zircon_extra_args = { } } build_info_board=\"x64\" build_info_product=\"core\" clang_prefix=\"[CLEANUP]/clang_tmp_1/bin\" is_debug=true rustc_prefix=\"[CLEANUP]/rust_tmp_1/bin\" target_cpu=\"x64\" zircon_extra_args.gcc_tool_dir = \"[CLEANUP]/gcc_tmp_1/bin\" zircon_tracelog=\"[START_DIR]/out/not-default/zircon_gn_trace.json\"",
+      "--tracelog=[START_DIR]/out/not-default/gn_trace.json",
       "--export-compile-commands",
       "--ide=json",
       "--fail-on-unused-args"
@@ -747,7 +747,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/another/out/zircon.json",
+      "[START_DIR]/out/not-default/zircon.json",
       "/path/to/tmp/json"
     ],
     "name": "read zircon ninja instructions",
@@ -771,7 +771,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/another/default.zircon/compile_commands.json",
+      "[START_DIR]/out/default.zircon/compile_commands.json",
       "/path/to/tmp/json"
     ],
     "name": "merge compdbs.read zircon compdb",
@@ -795,7 +795,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/another/out/compile_commands.json",
+      "[START_DIR]/out/not-default/compile_commands.json",
       "/path/to/tmp/json"
     ],
     "name": "merge compdbs.read compdb",
@@ -852,7 +852,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/another/out/zbi_tests.json",
+      "[START_DIR]/out/not-default/zbi_tests.json",
       "/path/to/tmp/json"
     ],
     "name": "read zbi test manifest",
@@ -870,7 +870,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/another/out/tool_paths.json",
+      "[START_DIR]/out/not-default/tool_paths.json",
       "/path/to/tmp/json"
     ],
     "name": "read tool_paths manifest",
@@ -891,7 +891,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/another/default.zircon/generated_sources.json",
+      "[START_DIR]/out/default.zircon/generated_sources.json",
       "/path/to/tmp/json"
     ],
     "name": "read zircon generated sources",
@@ -907,7 +907,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/another/out/generated_sources.json",
+      "[START_DIR]/out/not-default/generated_sources.json",
       "/path/to/tmp/json"
     ],
     "name": "read generated sources",
@@ -933,9 +933,9 @@
       "--failure_output",
       "/path/to/tmp/",
       "--",
-      "[START_DIR]/another/out/linux_x64/ninja",
+      "[START_DIR]/out/not-default/linux_x64/ninja",
       "-C",
-      "[START_DIR]/another/default.zircon",
+      "[START_DIR]/out/default.zircon",
       "-j",
       "8",
       "//generated_header.h",
@@ -957,9 +957,9 @@
       "--failure_output",
       "/path/to/tmp/",
       "--",
-      "[START_DIR]/another/out/linux_x64/ninja",
+      "[START_DIR]/out/not-default/linux_x64/ninja",
       "-C",
-      "[START_DIR]/another/default.zircon",
+      "[START_DIR]/out/default.zircon",
       "-j",
       "8",
       "//generated_header.h",
@@ -977,9 +977,9 @@
   },
   {
     "cmd": [
-      "[START_DIR]/another/out/linux_x64/ninja",
+      "[START_DIR]/out/not-default/linux_x64/ninja",
       "-C",
-      "[START_DIR]/another/default.zircon",
+      "[START_DIR]/out/default.zircon",
       "-j",
       "8",
       "-t",
@@ -995,9 +995,9 @@
   },
   {
     "cmd": [
-      "[START_DIR]/another/out/linux_x64/ninja",
+      "[START_DIR]/out/not-default/linux_x64/ninja",
       "-C",
-      "[START_DIR]/another/default.zircon",
+      "[START_DIR]/out/default.zircon",
       "-j",
       "8",
       "-t",
@@ -1018,9 +1018,9 @@
       "--failure_output",
       "/path/to/tmp/",
       "--",
-      "[START_DIR]/another/out/linux_x64/ninja",
+      "[START_DIR]/out/not-default/linux_x64/ninja",
       "-C",
-      "[START_DIR]/another/out",
+      "[START_DIR]/out/not-default",
       "-j",
       "8",
       "generated_header.h"
@@ -1040,9 +1040,9 @@
       "--failure_output",
       "/path/to/tmp/",
       "--",
-      "[START_DIR]/another/out/linux_x64/ninja",
+      "[START_DIR]/out/not-default/linux_x64/ninja",
       "-C",
-      "[START_DIR]/another/out",
+      "[START_DIR]/out/not-default",
       "-j",
       "8",
       "generated_header.h",
@@ -1058,9 +1058,9 @@
   },
   {
     "cmd": [
-      "[START_DIR]/another/out/linux_x64/ninja",
+      "[START_DIR]/out/not-default/linux_x64/ninja",
       "-C",
-      "[START_DIR]/another/out",
+      "[START_DIR]/out/not-default",
       "-j",
       "8",
       "-t",
@@ -1074,9 +1074,9 @@
   },
   {
     "cmd": [
-      "[START_DIR]/another/out/linux_x64/ninja",
+      "[START_DIR]/out/not-default/linux_x64/ninja",
       "-C",
-      "[START_DIR]/another/out",
+      "[START_DIR]/out/not-default",
       "-j",
       "8",
       "-t",

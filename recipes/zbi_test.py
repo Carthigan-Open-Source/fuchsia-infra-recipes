@@ -433,11 +433,8 @@ def RunSteps(
     bb_input = api.buildbucket.build.input
 
     with api.step.nest("build") as presentation:
-        fuchsia_build_dir = checkout.root_dir.join("out", "default")
-
         gn_results = api.build.gen(
             checkout=checkout,
-            fuchsia_build_dir=fuchsia_build_dir,
             target=target,
             build_type=build_type,
             product=product,
@@ -449,7 +446,7 @@ def RunSteps(
         )
 
         if (
-            not api.build.is_affected(bb_input, checkout, fuchsia_build_dir, gn_results)
+            not api.build.is_affected(bb_input, checkout, gn_results)
             and not api.recipe_testing.enabled
         ):
             presentation.properties["skipped_because_unaffected"] = True

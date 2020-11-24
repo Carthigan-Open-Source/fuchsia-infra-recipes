@@ -60,7 +60,7 @@ def RunSteps(api, target, build_type, product, board, gcs_bucket, dry_run):
     )
 
     # Build so we have all the generated files.
-    build_results = api.build.with_options(
+    api.build.with_options(
         checkout=checkout,
         target=target,
         build_type=build_type,
@@ -69,13 +69,11 @@ def RunSteps(api, target, build_type, product, board, gcs_bucket, dry_run):
         board=board,
         gn_args=["is_analysis=true"],
     )
-    fuchsia_build_dir = build_results.fuchsia_build_dir
 
     # Run `gn gen --export-compile-commands` and merge the compdbs
     with api.step.nest("generate compdb"):
         gn_results = api.build.gen(
             checkout=checkout,
-            fuchsia_build_dir=fuchsia_build_dir,
             target=target,
             build_type=build_type,
             product=product,
@@ -100,7 +98,7 @@ def RunSteps(api, target, build_type, product, board, gcs_bucket, dry_run):
 
     api.kythe.extract_and_upload(
         checkout_dir=fuchsia_dir,
-        build_dir=fuchsia_build_dir,
+        build_dir=gn_results.fuchsia_build_dir,
         compdb_path=merged_compdb_path,
         corpus=KYTHE_CORPUS,
         gcs_bucket=gcs_bucket,

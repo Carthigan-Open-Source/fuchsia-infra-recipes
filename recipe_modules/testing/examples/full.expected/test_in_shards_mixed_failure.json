@@ -4,7 +4,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/default/zircon.json",
+      "[START_DIR]/out/not-default/zircon.json",
       "/path/to/tmp/json"
     ],
     "name": "read zircon ninja instructions",
@@ -24,7 +24,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/default/images.json",
+      "[START_DIR]/out/not-default/images.json",
       "/path/to/tmp/json"
     ],
     "name": "read images",
@@ -120,7 +120,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/default/tool_paths.json",
+      "[START_DIR]/out/not-default/tool_paths.json",
       "/path/to/tmp/json"
     ],
     "name": "read tool_paths manifest",
@@ -140,7 +140,7 @@
     "cmd": [
       "testsharder",
       "-build-dir",
-      "[START_DIR]/out/default",
+      "[START_DIR]/out/not-default",
       "-output-file",
       "/path/to/tmp/json"
     ],
@@ -263,10 +263,10 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/zbi",
+      "[START_DIR]/out/not-default/linux_x64/zbi",
       "--output",
-      "[START_DIR]/out/default/fuchsia.zbi",
-      "[START_DIR]/out/default/fuchsia.zbi",
+      "[START_DIR]/out/not-default/fuchsia.zbi",
+      "[START_DIR]/out/not-default/fuchsia.zbi",
       "--entry",
       "data/ssh/authorized_keys=[START_DIR]/.ssh/authorized_keys"
     ],
@@ -435,7 +435,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[START_DIR]/.ssh/pkey\": [\"[CLEANUP]/isolate_tmp_1/private_key\"], \"[START_DIR]/out/default/linux_arm64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_1/bootserver_new\"], \"[START_DIR]/out/default/linux_arm64/botanist\": [\"[CLEANUP]/isolate_tmp_1/botanist\"], \"[START_DIR]/out/default/linux_arm64/fvm\": [\"[CLEANUP]/isolate_tmp_1/fvm\"], \"[START_DIR]/out/default/linux_arm64/testrunner\": [\"[CLEANUP]/isolate_tmp_1/testrunner\"]}"
+      "{\"[START_DIR]/.ssh/pkey\": [\"[CLEANUP]/isolate_tmp_1/private_key\"], \"[START_DIR]/out/not-default/linux_arm64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_1/bootserver_new\"], \"[START_DIR]/out/not-default/linux_arm64/botanist\": [\"[CLEANUP]/isolate_tmp_1/botanist\"], \"[START_DIR]/out/not-default/linux_arm64/fvm\": [\"[CLEANUP]/isolate_tmp_1/fvm\"], \"[START_DIR]/out/not-default/linux_arm64/testrunner\": [\"[CLEANUP]/isolate_tmp_1/testrunner\"]}"
     ],
     "infra_step": true,
     "name": "shard fuchsia-0000.create tree of build artifacts",
@@ -560,7 +560,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[START_DIR]/out/default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_2/bootserver_new\"], \"[START_DIR]/out/default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_2/botanist\"], \"[START_DIR]/out/default/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_2/llvm-symbolizer\"], \"[START_DIR]/out/default/linux_x64/testrunner\": [\"[CLEANUP]/isolate_tmp_2/testrunner\"]}"
+      "{\"[START_DIR]/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_2/bootserver_new\"], \"[START_DIR]/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_2/botanist\"], \"[START_DIR]/out/not-default/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_2/llvm-symbolizer\"], \"[START_DIR]/out/not-default/linux_x64/testrunner\": [\"[CLEANUP]/isolate_tmp_2/testrunner\"]}"
     ],
     "infra_step": true,
     "name": "shard fuchsia-0001.create tree of build artifacts",
@@ -697,7 +697,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[START_DIR]/.ssh/pkey\": [\"[CLEANUP]/isolate_tmp_3/private_key\"], \"[START_DIR]/out/default/linux_arm64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_3/bootserver_new\"], \"[START_DIR]/out/default/linux_arm64/botanist\": [\"[CLEANUP]/isolate_tmp_3/botanist\"], \"[START_DIR]/out/default/linux_arm64/fvm\": [\"[CLEANUP]/isolate_tmp_3/fvm\"], \"[START_DIR]/out/default/linux_arm64/testrunner\": [\"[CLEANUP]/isolate_tmp_3/testrunner\"]}"
+      "{\"[START_DIR]/.ssh/pkey\": [\"[CLEANUP]/isolate_tmp_3/private_key\"], \"[START_DIR]/out/not-default/linux_arm64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_3/bootserver_new\"], \"[START_DIR]/out/not-default/linux_arm64/botanist\": [\"[CLEANUP]/isolate_tmp_3/botanist\"], \"[START_DIR]/out/not-default/linux_arm64/fvm\": [\"[CLEANUP]/isolate_tmp_3/fvm\"], \"[START_DIR]/out/not-default/linux_arm64/testrunner\": [\"[CLEANUP]/isolate_tmp_3/testrunner\"]}"
     ],
     "infra_step": true,
     "name": "shard fuchsia-0002.create tree of build artifacts",
@@ -767,7 +767,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[START_DIR]/out/default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_4/bootserver_new\"], \"[START_DIR]/out/default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_4/botanist\"], \"[START_DIR]/out/default/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_4/llvm-symbolizer\"], \"[START_DIR]/out/default/linux_x64/testrunner\": [\"[CLEANUP]/isolate_tmp_4/testrunner\"]}"
+      "{\"[START_DIR]/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_4/bootserver_new\"], \"[START_DIR]/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_4/botanist\"], \"[START_DIR]/out/not-default/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_4/llvm-symbolizer\"], \"[START_DIR]/out/not-default/linux_x64/testrunner\": [\"[CLEANUP]/isolate_tmp_4/testrunner\"]}"
     ],
     "infra_step": true,
     "name": "shard fuchsia-0003.create tree of build artifacts",
@@ -801,7 +801,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/default/triage_sources.json",
+      "[START_DIR]/out/not-default/triage_sources.json",
       "/path/to/tmp/json"
     ],
     "name": "read triage_sources manifest",
@@ -2007,7 +2007,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
+      "[START_DIR]/out/not-default/linux_x64/symbolize",
       "-llvm-symbolizer-restart-interval",
       "2",
       "-level",
@@ -2017,7 +2017,7 @@
       "-symbol-cache",
       "[CACHE]/symbol",
       "-llvm-symbolizer",
-      "[START_DIR]/out/default/linux_x64/llvm-symbolizer"
+      "[START_DIR]/out/not-default/linux_x64/llvm-symbolizer"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.fuchsia-0000.symbolize infra_and_test_std_and_klog.txt",
@@ -2028,7 +2028,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
+      "[START_DIR]/out/not-default/linux_x64/symbolize",
       "-llvm-symbolizer-restart-interval",
       "2",
       "-level",
@@ -2038,7 +2038,7 @@
       "-symbol-cache",
       "[CACHE]/symbol",
       "-llvm-symbolizer",
-      "[START_DIR]/out/default/linux_x64/llvm-symbolizer"
+      "[START_DIR]/out/not-default/linux_x64/llvm-symbolizer"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.fuchsia-0000.symbolize syslog.txt",
@@ -2049,7 +2049,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
+      "[START_DIR]/out/not-default/linux_x64/symbolize",
       "-llvm-symbolizer-restart-interval",
       "2",
       "-level",
@@ -2059,7 +2059,7 @@
       "-symbol-cache",
       "[CACHE]/symbol",
       "-llvm-symbolizer",
-      "[START_DIR]/out/default/linux_x64/llvm-symbolizer"
+      "[START_DIR]/out/not-default/linux_x64/llvm-symbolizer"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.fuchsia-0000.symbolize serial_log.txt",
@@ -2146,7 +2146,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/tefmocheck",
+      "[START_DIR]/out/not-default/linux_x64/tefmocheck",
       "-swarming-summary-json",
       "[CLEANUP]/610_tmp_1",
       "-swarming-host",
@@ -2253,7 +2253,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
+      "[START_DIR]/out/not-default/linux_x64/symbolize",
       "-llvm-symbolizer-restart-interval",
       "2",
       "-level",
@@ -2263,7 +2263,7 @@
       "-symbol-cache",
       "[CACHE]/symbol",
       "-llvm-symbolizer",
-      "[START_DIR]/out/default/linux_x64/llvm-symbolizer"
+      "[START_DIR]/out/not-default/linux_x64/llvm-symbolizer"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.fuchsia-0001.symbolize infra_and_test_std_and_klog.txt",
@@ -2274,7 +2274,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
+      "[START_DIR]/out/not-default/linux_x64/symbolize",
       "-llvm-symbolizer-restart-interval",
       "2",
       "-level",
@@ -2284,7 +2284,7 @@
       "-symbol-cache",
       "[CACHE]/symbol",
       "-llvm-symbolizer",
-      "[START_DIR]/out/default/linux_x64/llvm-symbolizer"
+      "[START_DIR]/out/not-default/linux_x64/llvm-symbolizer"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.fuchsia-0001.symbolize syslog.txt",
@@ -2295,7 +2295,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
+      "[START_DIR]/out/not-default/linux_x64/symbolize",
       "-llvm-symbolizer-restart-interval",
       "2",
       "-level",
@@ -2305,7 +2305,7 @@
       "-symbol-cache",
       "[CACHE]/symbol",
       "-llvm-symbolizer",
-      "[START_DIR]/out/default/linux_x64/llvm-symbolizer"
+      "[START_DIR]/out/not-default/linux_x64/llvm-symbolizer"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.fuchsia-0001.symbolize serial_log.txt",
@@ -2389,7 +2389,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/tefmocheck",
+      "[START_DIR]/out/not-default/linux_x64/tefmocheck",
       "-swarming-summary-json",
       "[CLEANUP]/710_tmp_1",
       "-swarming-host",
@@ -2477,7 +2477,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
+      "[START_DIR]/out/not-default/linux_x64/symbolize",
       "-llvm-symbolizer-restart-interval",
       "2",
       "-level",
@@ -2487,7 +2487,7 @@
       "-symbol-cache",
       "[CACHE]/symbol",
       "-llvm-symbolizer",
-      "[START_DIR]/out/default/linux_x64/llvm-symbolizer"
+      "[START_DIR]/out/not-default/linux_x64/llvm-symbolizer"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.fuchsia-0002.symbolize infra_and_test_std_and_klog.txt",
@@ -2498,7 +2498,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
+      "[START_DIR]/out/not-default/linux_x64/symbolize",
       "-llvm-symbolizer-restart-interval",
       "2",
       "-level",
@@ -2508,7 +2508,7 @@
       "-symbol-cache",
       "[CACHE]/symbol",
       "-llvm-symbolizer",
-      "[START_DIR]/out/default/linux_x64/llvm-symbolizer"
+      "[START_DIR]/out/not-default/linux_x64/llvm-symbolizer"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.fuchsia-0002.symbolize syslog.txt",
@@ -2554,7 +2554,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/tefmocheck",
+      "[START_DIR]/out/not-default/linux_x64/tefmocheck",
       "-swarming-summary-json",
       "[CLEANUP]/810_tmp_1",
       "-swarming-host",
@@ -2638,7 +2638,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
+      "[START_DIR]/out/not-default/linux_x64/symbolize",
       "-llvm-symbolizer-restart-interval",
       "2",
       "-level",
@@ -2648,7 +2648,7 @@
       "-symbol-cache",
       "[CACHE]/symbol",
       "-llvm-symbolizer",
-      "[START_DIR]/out/default/linux_x64/llvm-symbolizer"
+      "[START_DIR]/out/not-default/linux_x64/llvm-symbolizer"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.fuchsia-0003.symbolize infra_and_test_std_and_klog.txt",
@@ -2659,7 +2659,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
+      "[START_DIR]/out/not-default/linux_x64/symbolize",
       "-llvm-symbolizer-restart-interval",
       "2",
       "-level",
@@ -2669,7 +2669,7 @@
       "-symbol-cache",
       "[CACHE]/symbol",
       "-llvm-symbolizer",
-      "[START_DIR]/out/default/linux_x64/llvm-symbolizer"
+      "[START_DIR]/out/not-default/linux_x64/llvm-symbolizer"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.fuchsia-0003.symbolize syslog.txt",
@@ -2680,7 +2680,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
+      "[START_DIR]/out/not-default/linux_x64/symbolize",
       "-llvm-symbolizer-restart-interval",
       "2",
       "-level",
@@ -2690,7 +2690,7 @@
       "-symbol-cache",
       "[CACHE]/symbol",
       "-llvm-symbolizer",
-      "[START_DIR]/out/default/linux_x64/llvm-symbolizer"
+      "[START_DIR]/out/not-default/linux_x64/llvm-symbolizer"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.fuchsia-0003.symbolize serial_log.txt",
@@ -2774,7 +2774,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/tefmocheck",
+      "[START_DIR]/out/not-default/linux_x64/tefmocheck",
       "-swarming-summary-json",
       "[CLEANUP]/910_tmp_1",
       "-swarming-host",
@@ -3912,7 +3912,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
+      "[START_DIR]/out/not-default/linux_x64/symbolize",
       "-llvm-symbolizer-restart-interval",
       "2",
       "-level",
@@ -3922,7 +3922,7 @@
       "-symbol-cache",
       "[CACHE]/symbol",
       "-llvm-symbolizer",
-      "[START_DIR]/out/default/linux_x64/llvm-symbolizer"
+      "[START_DIR]/out/not-default/linux_x64/llvm-symbolizer"
     ],
     "infra_step": true,
     "name": "launch/collect.1.process results.fuchsia-0001.symbolize infra_and_test_std_and_klog.txt",
@@ -3933,7 +3933,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
+      "[START_DIR]/out/not-default/linux_x64/symbolize",
       "-llvm-symbolizer-restart-interval",
       "2",
       "-level",
@@ -3943,7 +3943,7 @@
       "-symbol-cache",
       "[CACHE]/symbol",
       "-llvm-symbolizer",
-      "[START_DIR]/out/default/linux_x64/llvm-symbolizer"
+      "[START_DIR]/out/not-default/linux_x64/llvm-symbolizer"
     ],
     "infra_step": true,
     "name": "launch/collect.1.process results.fuchsia-0001.symbolize syslog.txt",
@@ -3954,7 +3954,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
+      "[START_DIR]/out/not-default/linux_x64/symbolize",
       "-llvm-symbolizer-restart-interval",
       "2",
       "-level",
@@ -3964,7 +3964,7 @@
       "-symbol-cache",
       "[CACHE]/symbol",
       "-llvm-symbolizer",
-      "[START_DIR]/out/default/linux_x64/llvm-symbolizer"
+      "[START_DIR]/out/not-default/linux_x64/llvm-symbolizer"
     ],
     "infra_step": true,
     "name": "launch/collect.1.process results.fuchsia-0001.symbolize serial_log.txt",
@@ -4048,7 +4048,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/tefmocheck",
+      "[START_DIR]/out/not-default/linux_x64/tefmocheck",
       "-swarming-summary-json",
       "[CLEANUP]/711_tmp_1",
       "-swarming-host",
@@ -4136,7 +4136,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
+      "[START_DIR]/out/not-default/linux_x64/symbolize",
       "-llvm-symbolizer-restart-interval",
       "2",
       "-level",
@@ -4146,7 +4146,7 @@
       "-symbol-cache",
       "[CACHE]/symbol",
       "-llvm-symbolizer",
-      "[START_DIR]/out/default/linux_x64/llvm-symbolizer"
+      "[START_DIR]/out/not-default/linux_x64/llvm-symbolizer"
     ],
     "infra_step": true,
     "name": "launch/collect.1.process results.fuchsia-0002.symbolize infra_and_test_std_and_klog.txt",
@@ -4157,7 +4157,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
+      "[START_DIR]/out/not-default/linux_x64/symbolize",
       "-llvm-symbolizer-restart-interval",
       "2",
       "-level",
@@ -4167,7 +4167,7 @@
       "-symbol-cache",
       "[CACHE]/symbol",
       "-llvm-symbolizer",
-      "[START_DIR]/out/default/linux_x64/llvm-symbolizer"
+      "[START_DIR]/out/not-default/linux_x64/llvm-symbolizer"
     ],
     "infra_step": true,
     "name": "launch/collect.1.process results.fuchsia-0002.symbolize syslog.txt",
@@ -4213,7 +4213,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/tefmocheck",
+      "[START_DIR]/out/not-default/linux_x64/tefmocheck",
       "-swarming-summary-json",
       "[CLEANUP]/811_tmp_1",
       "-swarming-host",
@@ -4297,7 +4297,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
+      "[START_DIR]/out/not-default/linux_x64/symbolize",
       "-llvm-symbolizer-restart-interval",
       "2",
       "-level",
@@ -4307,7 +4307,7 @@
       "-symbol-cache",
       "[CACHE]/symbol",
       "-llvm-symbolizer",
-      "[START_DIR]/out/default/linux_x64/llvm-symbolizer"
+      "[START_DIR]/out/not-default/linux_x64/llvm-symbolizer"
     ],
     "infra_step": true,
     "name": "launch/collect.1.process results.fuchsia-0003.symbolize infra_and_test_std_and_klog.txt",
@@ -4318,7 +4318,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
+      "[START_DIR]/out/not-default/linux_x64/symbolize",
       "-llvm-symbolizer-restart-interval",
       "2",
       "-level",
@@ -4328,7 +4328,7 @@
       "-symbol-cache",
       "[CACHE]/symbol",
       "-llvm-symbolizer",
-      "[START_DIR]/out/default/linux_x64/llvm-symbolizer"
+      "[START_DIR]/out/not-default/linux_x64/llvm-symbolizer"
     ],
     "infra_step": true,
     "name": "launch/collect.1.process results.fuchsia-0003.symbolize syslog.txt",
@@ -4339,7 +4339,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
+      "[START_DIR]/out/not-default/linux_x64/symbolize",
       "-llvm-symbolizer-restart-interval",
       "2",
       "-level",
@@ -4349,7 +4349,7 @@
       "-symbol-cache",
       "[CACHE]/symbol",
       "-llvm-symbolizer",
-      "[START_DIR]/out/default/linux_x64/llvm-symbolizer"
+      "[START_DIR]/out/not-default/linux_x64/llvm-symbolizer"
     ],
     "infra_step": true,
     "name": "launch/collect.1.process results.fuchsia-0003.symbolize serial_log.txt",
@@ -4433,7 +4433,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/tefmocheck",
+      "[START_DIR]/out/not-default/linux_x64/tefmocheck",
       "-swarming-summary-json",
       "[CLEANUP]/911_tmp_1",
       "-swarming-host",
@@ -5082,7 +5082,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/triage",
+      "[START_DIR]/out/not-default/linux_x64/triage",
       "--config=config.triage",
       "--config=other/config.triage",
       "--data",
@@ -5144,7 +5144,7 @@
       "-var",
       "device_type_for_test:QEMU",
       "--",
-      "[START_DIR]/out/default/linux_x64/resultdb",
+      "[START_DIR]/out/not-default/linux_x64/resultdb",
       "--output=[CLEANUP]/610_tmp_2/test_results",
       "--summary=[CLEANUP]/swarming_tmp_1/610/summary.json"
     ],
@@ -5315,7 +5315,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/triage",
+      "[START_DIR]/out/not-default/linux_x64/triage",
       "--config=config.triage",
       "--config=other/config.triage",
       "--data",
@@ -5377,7 +5377,7 @@
       "-var",
       "device_type_for_test:QEMU",
       "--",
-      "[START_DIR]/out/default/linux_x64/resultdb",
+      "[START_DIR]/out/not-default/linux_x64/resultdb",
       "--output=[CLEANUP]/711_tmp_2/test_results",
       "--summary=[CLEANUP]/swarming_tmp_1/711/summary.json"
     ],
@@ -5563,7 +5563,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/triage",
+      "[START_DIR]/out/not-default/linux_x64/triage",
       "--config=config.triage",
       "--config=other/config.triage",
       "--data",
@@ -5666,7 +5666,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/triage",
+      "[START_DIR]/out/not-default/linux_x64/triage",
       "--config=config.triage",
       "--config=other/config.triage",
       "--data",
@@ -5728,7 +5728,7 @@
       "-var",
       "device_type_for_test:QEMU",
       "--",
-      "[START_DIR]/out/default/linux_x64/resultdb",
+      "[START_DIR]/out/not-default/linux_x64/resultdb",
       "--output=[CLEANUP]/911_tmp_2/test_results",
       "--summary=[CLEANUP]/swarming_tmp_1/911/summary.json"
     ],

@@ -21,7 +21,7 @@ def RunSteps(api):
     api.emu.add_aemu_to_ensure_file(ensure_file, checkout=checkout_root, subdir="aemu")
     api.emu.add_qemu_to_ensure_file(ensure_file, checkout=checkout_root, subdir="qemu")
 
-    fuchsia_build_dir = checkout_root.join("out", "default")
+    fuchsia_build_dir = checkout_root.join("out", "not-default")
     gn_results = api.build.gn_results(fuchsia_build_dir)
 
     checkout = api.checkout.CheckoutResults(

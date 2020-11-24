@@ -42,13 +42,11 @@ def RunSteps(
         manifest=manifest,
         remote=remote,
     )
-    fuchsia_build_dir = checkout.root_dir.join("out", "default")
 
     # Check docs.
     with api.step.nest("build"):
         gn_results = api.build.gen(
             checkout=checkout,
-            fuchsia_build_dir=fuchsia_build_dir,
             build_type=build_type,
             packages=packages,
             # Product doesn't matter; bringup.gni is faster that core.gni
@@ -62,8 +60,8 @@ def RunSteps(
         api.build.ninja(
             gn_results=gn_results,
             targets=[
-                api.path.relpath(check_licenses_path, fuchsia_build_dir),
-                api.path.relpath(doc_checker_path, fuchsia_build_dir),
+                api.path.relpath(check_licenses_path, gn_results.fuchsia_build_dir),
+                api.path.relpath(doc_checker_path, gn_results.fuchsia_build_dir),
             ],
             # Skip building zircon since it is unnecessary
             build_zircon=False,

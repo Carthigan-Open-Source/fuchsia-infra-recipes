@@ -75,7 +75,7 @@ def RunSteps(
         release_version=None,
         source_info={},
     )
-    fuchsia_build_dir = checkout_root.join("out", "default")
+    fuchsia_build_dir = checkout_root.join("out", "not-default")
     gn_results = api.build.gn_results(fuchsia_build_dir)
     images_list = api.json.read(
         "read images", fuchsia_build_dir.join("images.json")

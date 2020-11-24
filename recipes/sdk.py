@@ -404,7 +404,6 @@ def RunSteps(api, props):
         # Generate tool_path.json to access bazel tool.
         gn_results = api.build.gen(
             checkout=checkout,
-            fuchsia_build_dir=checkout.root_dir.join("out", "default"),
             target=props.target,
             build_type=props.build_type,
             static_spec_path=props.static_spec_path,
