@@ -62,7 +62,7 @@ class CheckoutTestApi(recipe_test_api.RecipeTestApi):
             # TODO(tonglisayhi): Figure out a way to inject this step_data with
             # whatever nesting this step is
             ret += self.step_data(
-                "checkout.read patches-json", self.m.json.output(patchfile)
+                "checkout.read patches-json", self.m.file.read_json(patchfile)
             )
 
         if source_info is not None:

@@ -60,4 +60,4 @@ class FuchsiaTestingRequestsTestApi(recipe_test_api.RecipeTestApi):
         Returns:
           RecipeTestApi.step_data for the extract_results step.
         """
-        return self.step_data(step_name, self.m.json.output(task_requests))
+        return self.step_data(step_name, self.m.file.read_json(task_requests))

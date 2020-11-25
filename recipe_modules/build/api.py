@@ -265,11 +265,9 @@ class _FuchsiaBuildResults(object):
             presentation.logs["affected_tests.txt"] = result.stdout
             # Ensure it gets logged for debugging
             self._api.file.read_text("read ninja dry run output", ninja_dry_run_file)
-            no_work = self._api.json.read(
-                "read no work status",
-                no_work_status_file,
-                step_test_data=functools.partial(self._api.json.test_api.output, False),
-            ).json.output
+            no_work = self._api.file.read_json(
+                "read no work status", no_work_status_file, test_data=False,
+            )
 
         return affected_tests_file, no_work
 
@@ -313,11 +311,11 @@ class _GNResults(object):
         self._api = api
         self._fuchsia_build_dir = fuchsia_build_dir
 
-        zircon_ninja_instructions = api.json.read(
+        zircon_ninja_instructions = api.file.read_json(
             "read zircon ninja instructions",
             fuchsia_build_dir.join(ZIRCON_JSON),
-            step_test_data=api.build.test_api.mock_zircon_instructions,
-        ).json.output
+            test_data=api.build.test_api.mock_zircon_instructions(),
+        )
 
         self._zircon_build_dir = api.path.abs_to_path(
             api.path.realpath(
@@ -357,11 +355,11 @@ class _GNResults(object):
 
         TODO(fxbug.dev/3062): Point to the schema once there is one.
         """
-        return self._api.json.read(
+        return self._api.file.read_json(
             "read image manifest",
             self.fuchsia_build_dir.join(IMAGES_JSON),
-            step_test_data=self._api.build.test_api.mock_image_manifest,
-        ).json.output
+            test_data=self._api.build.test_api.mock_image_manifest(),
+        )
 
     @cached_property
     def archives(self):
@@ -370,13 +368,11 @@ class _GNResults(object):
         Maps archive name to path relative to the fuchsia build
         directory.
         """
-        all_entries = self._api.json.read(
+        all_entries = self._api.file.read_json(
             "read archive manifest",
             self.fuchsia_build_dir.join(ARCHIVES_JSON),
-            step_test_data=lambda: self._api.json.test_api.output(
-                [{"name": "archive", "path": "build-archive.tgz", "type": "tgz",},]
-            ),
-        ).json.output
+            test_data=[{"name": "archive", "path": "build-archive.tgz", "type": "tgz"}],
+        )
         return [entry for entry in all_entries if entry["type"] == "tgz"]
 
     @cached_property
@@ -385,11 +381,11 @@ class _GNResults(object):
 
         TODO(fxbug.dev/3062): Point to the schema once there is one.
         """
-        return self._api.json.read(
+        return self._api.file.read_json(
             "read test spec manifest",
             self.test_manifest_filename,
-            step_test_data=self._api.build.test_api.mock_test_spec_manifest,
-        ).json.output
+            test_data=self._api.build.test_api.mock_test_spec_manifest(),
+        )
 
     @property
     def test_manifest_filename(self):
@@ -406,13 +402,11 @@ class _GNResults(object):
         TODO(fxb/53415): Remove generated_sources() and zircon_generated_sources()
         and use this method instead once bug is fixed.
         """
-        return self._api.json.read(
+        return self._api.file.read_json(
             "read generated sources",
             self.fuchsia_build_dir.join("generated_sources.json"),
-            step_test_data=lambda: self._api.json.test_api.output(
-                ["generated_header.h", "../default.zircon/generated_header.h"]
-            ),
-        ).json.output
+            test_data=["generated_header.h", "../default.zircon/generated_header.h"],
+        )
 
     @cached_property
     def generated_sources(self):
@@ -425,13 +419,11 @@ class _GNResults(object):
             # cause build errors.
             self._api.path.relpath(self.zircon_build_dir, self.fuchsia_build_dir),
         ]
-        all_targets = self._api.json.read(
+        all_targets = self._api.file.read_json(
             "read generated sources",
             self.fuchsia_build_dir.join("generated_sources.json"),
-            step_test_data=lambda: self._api.json.test_api.output(
-                ["generated_header.h", "../default.zircon/generated_header.h"]
-            ),
-        ).json.output
+            test_data=["generated_header.h", "../default.zircon/generated_header.h"],
+        )
         generated_sources = []
         for target in all_targets:
             for filter_prefix in filter_prefixes:
@@ -447,13 +439,11 @@ class _GNResults(object):
 
         The returned paths are relative to the zircon build directory.
         """
-        return self._api.json.read(
+        return self._api.file.read_json(
             "read zircon generated sources",
             self.zircon_build_dir.join("generated_sources.json"),
-            step_test_data=lambda: self._api.json.test_api.output(
-                ["//generated_header.h"]
-            ),
-        ).json.output
+            test_data=["//generated_header.h"],
+        )
 
     def tool_and_target(self, name, cpu="x64", os=None, mock_for_tests=True):
         """Returns the path to the specified tool provided from the tool_paths
@@ -494,13 +484,13 @@ class _GNResults(object):
     @cached_property
     def _tools(self):
         tools = {}
-        tool_paths_manifest = self._api.json.read(
+        tool_paths_manifest = self._api.file.read_json(
             "read tool_paths manifest",
             self._fuchsia_build_dir.join(TOOL_PATHS_JSON),
-            step_test_data=lambda: self._api.json.test_api.output(
-                [{"name": "foo", "cpu": "x64", "os": "linux", "path": "linux_x64/foo"}]
-            ),
-        ).json.output
+            test_data=[
+                {"name": "foo", "cpu": "x64", "os": "linux", "path": "linux_x64/foo"}
+            ],
+        )
         for tool in tool_paths_manifest:
             key = (tool["name"], tool["cpu"], tool["os"])
             assert key not in tools, (
@@ -517,11 +507,11 @@ class _GNResults(object):
     def triage_sources(self):
         """Returns the absolute paths of the files defined in the triage_sources
         manifest."""
-        triage_sources_manifest = self._api.json.read(
+        triage_sources_manifest = self._api.file.read_json(
             "read triage_sources manifest",
             self._fuchsia_build_dir.join(TRIAGE_SOURCES_JSON),
-            step_test_data=self._api.build.test_api.mock_triage_sources_manifest,
-        ).json.output
+            test_data=self._api.build.test_api.mock_triage_sources_manifest(),
+        )
         return [
             self._api.path.abs_to_path(
                 self._api.path.realpath(self._fuchsia_build_dir.join(source))
@@ -531,18 +521,16 @@ class _GNResults(object):
 
     @cached_property
     def prebuilt_binaries(self):
-        return self._api.json.read(
+        return self._api.file.read_json(
             "read prebuilt binary manifest",
             self.fuchsia_build_dir.join(PREBUILT_BINARIES_JSON),
-            step_test_data=lambda: self._api.json.test_api.output(
-                [
-                    {
-                        "name": "prebuilt_binaries",
-                        "manifest": "gen/prebuilt_binary_manifest.json",
-                    }
-                ]
-            ),
-        ).json.output
+            test_data=[
+                {
+                    "name": "prebuilt_binaries",
+                    "manifest": "gen/prebuilt_binary_manifest.json",
+                }
+            ],
+        )
 
     def filtered_compdb(self, filters):
         """The path to a merged compilation database, filtered via the passed
@@ -555,50 +543,43 @@ class _GNResults(object):
     def _filtered_compdb(self, filters):
         with self._api.step.nest("merge compdbs"):
             compdb = []
-            compdb += self._api.json.read(
+            compdb += self._api.file.read_json(
                 "read zircon compdb",
                 self._zircon_compdb,
-                stdout=self._api.json.output(),
-                step_test_data=lambda: self._api.json.test_api.output(
-                    [
-                        {
-                            "directory": "[START_DIR]/out/not-default.zircon",
-                            "file": "../../zircon.cpp",
-                            "command": "clang++ zircon.cpp",
-                        }
-                    ]
-                ),
-            ).json.output
-
-            compdb += self._api.json.read(
+                test_data=[
+                    {
+                        "directory": "[START_DIR]/out/not-default.zircon",
+                        "file": "../../zircon.cpp",
+                        "command": "clang++ zircon.cpp",
+                    }
+                ],
+            )
+            compdb += self._api.file.read_json(
                 "read compdb",
                 self._fuchsia_compdb,
-                stdout=self._api.json.output(),
-                step_test_data=lambda: self._api.json.test_api.output(
-                    [
-                        {
-                            "directory": "[START_DIR]/out/not-default",
-                            "file": "../../foo.cpp",
-                            "command": "clang++ foo.cpp",
-                        },
-                        {
-                            "directory": "[START_DIR]/out/not-default",
-                            "file": "../../third_party/foo.cpp",
-                            "command": "clang++ third_party/foo.cpp",
-                        },
-                        {
-                            "directory": "[START_DIR]/out/not-default",
-                            "file": "../../out/not-default/foo.cpp",
-                            "command": "clang++ foo.cpp",
-                        },
-                        {
-                            "directory": "[START_DIR]/out/not-default",
-                            "file": "/bin/ln",
-                            "command": "/bin/ln -s foo bar",
-                        },
-                    ]
-                ),
-            ).json.output
+                test_data=[
+                    {
+                        "directory": "[START_DIR]/out/not-default",
+                        "file": "../../foo.cpp",
+                        "command": "clang++ foo.cpp",
+                    },
+                    {
+                        "directory": "[START_DIR]/out/not-default",
+                        "file": "../../third_party/foo.cpp",
+                        "command": "clang++ third_party/foo.cpp",
+                    },
+                    {
+                        "directory": "[START_DIR]/out/not-default",
+                        "file": "../../out/not-default/foo.cpp",
+                        "command": "clang++ foo.cpp",
+                    },
+                    {
+                        "directory": "[START_DIR]/out/not-default",
+                        "file": "/bin/ln",
+                        "command": "/bin/ln -s foo bar",
+                    },
+                ],
+            )
 
         def keep_in_compdb(entry):
             # Filenames are relative to the build directory, and the build directory is absolute.
@@ -631,11 +612,11 @@ class _GNResults(object):
     @cached_property
     def zbi_tests(self):
         """Returns the ZBI tests from the Fuchsia build directory."""
-        zbi_tests = self._api.json.read(
+        zbi_tests = self._api.file.read_json(
             "read zbi test manifest",
             self.fuchsia_build_dir.join("zbi_tests.json"),
-            step_test_data=lambda: self._api.json.test_api.output([]),
-        ).json.output
+            test_data=[],
+        )
         return {zbi_test["name"]: zbi_test for zbi_test in zbi_tests}
 
 

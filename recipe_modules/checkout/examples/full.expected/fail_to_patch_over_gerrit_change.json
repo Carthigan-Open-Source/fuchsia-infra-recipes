@@ -274,24 +274,22 @@
   },
   {
     "cmd": [
-      "python",
+      "vpython",
       "-u",
-      "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
       "[START_DIR]/fuchsia/garnet/patches.json",
-      "/path/to/tmp/json"
+      "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
     "name": "checkout.read patches-json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@[@@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"host\": \"fuchsia-review.googlesource.com\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"project\": \"garnet\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"ref\": \"refs/changes/cc/aabbcc/1\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_LINE@patches.json@[{\"project\": \"garnet\", \"host\": \"fuchsia-review.googlesource.com\", \"ref\": \"refs/changes/cc/aabbcc/1\"}]@@@",
+      "@@@STEP_LOG_END@patches.json@@@"
     ]
   },
   {

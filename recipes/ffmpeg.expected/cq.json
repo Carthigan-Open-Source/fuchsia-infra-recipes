@@ -422,23 +422,21 @@
   },
   {
     "cmd": [
-      "python",
+      "vpython",
       "-u",
-      "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
       "[START_DIR]/out/not-default/zircon.json",
-      "/path/to/tmp/json"
+      "/path/to/tmp/"
     ],
+    "infra_step": true,
     "name": "arm64.build.read zircon ninja instructions",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"dir\": \"../default.zircon\", @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"targets\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"legacy-host_tests\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"manifest-$cpu\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  ]@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_LINE@zircon.json@{\"dir\": \"../default.zircon\", \"targets\": [\"legacy-host_tests\", \"manifest-$cpu\"]}@@@",
+      "@@@STEP_LOG_END@zircon.json@@@"
     ]
   },
   {
@@ -549,65 +547,59 @@
   },
   {
     "cmd": [
-      "python",
+      "vpython",
       "-u",
-      "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
       "[START_DIR]/out/not-default/archives.json",
-      "/path/to/tmp/json"
+      "/path/to/tmp/"
     ],
+    "infra_step": true,
     "name": "arm64.build.read archive manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@[@@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"archive\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"build-archive.tgz\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"type\": \"tgz\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_LINE@archives.json@[{\"name\": \"archive\", \"path\": \"build-archive.tgz\", \"type\": \"tgz\"}]@@@",
+      "@@@STEP_LOG_END@archives.json@@@"
     ]
   },
   {
     "cmd": [
-      "python",
+      "vpython",
       "-u",
-      "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
       "[START_DIR]/out/not-default/tool_paths.json",
-      "/path/to/tmp/json"
+      "/path/to/tmp/"
     ],
+    "infra_step": true,
     "name": "arm64.build.read tool_paths manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@[@@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"x64\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"foo\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"os\": \"linux\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"linux_x64/foo\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_LINE@tool_paths.json@[{\"cpu\": \"x64\", \"name\": \"foo\", \"os\": \"linux\", \"path\": \"linux_x64/foo\"}]@@@",
+      "@@@STEP_LOG_END@tool_paths.json@@@"
     ]
   },
   {
     "cmd": [
-      "python",
+      "vpython",
       "-u",
-      "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
       "[START_DIR]/out/not-default/prebuilt_binaries.json",
-      "/path/to/tmp/json"
+      "/path/to/tmp/"
     ],
+    "infra_step": true,
     "name": "arm64.build.read prebuilt binary manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@[@@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"manifest\": \"gen/prebuilt_binary_manifest.json\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"prebuilt_binaries\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_LINE@prebuilt_binaries.json@[{\"manifest\": \"gen/prebuilt_binary_manifest.json\", \"name\": \"prebuilt_binaries\"}]@@@",
+      "@@@STEP_LOG_END@prebuilt_binaries.json@@@"
     ]
   },
   {
@@ -1646,23 +1638,21 @@
   },
   {
     "cmd": [
-      "python",
+      "vpython",
       "-u",
-      "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
       "[START_DIR]/out/not-default/zircon.json",
-      "/path/to/tmp/json"
+      "/path/to/tmp/"
     ],
+    "infra_step": true,
     "name": "x64.build.read zircon ninja instructions",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"dir\": \"../default.zircon\", @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"targets\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"legacy-host_tests\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"manifest-$cpu\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  ]@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_LINE@zircon.json@{\"dir\": \"../default.zircon\", \"targets\": [\"legacy-host_tests\", \"manifest-$cpu\"]}@@@",
+      "@@@STEP_LOG_END@zircon.json@@@"
     ]
   },
   {
@@ -1724,65 +1714,59 @@
   },
   {
     "cmd": [
-      "python",
+      "vpython",
       "-u",
-      "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
       "[START_DIR]/out/not-default/archives.json",
-      "/path/to/tmp/json"
+      "/path/to/tmp/"
     ],
+    "infra_step": true,
     "name": "x64.build.read archive manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@[@@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"archive\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"build-archive.tgz\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"type\": \"tgz\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_LINE@archives.json@[{\"name\": \"archive\", \"path\": \"build-archive.tgz\", \"type\": \"tgz\"}]@@@",
+      "@@@STEP_LOG_END@archives.json@@@"
     ]
   },
   {
     "cmd": [
-      "python",
+      "vpython",
       "-u",
-      "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
       "[START_DIR]/out/not-default/tool_paths.json",
-      "/path/to/tmp/json"
+      "/path/to/tmp/"
     ],
+    "infra_step": true,
     "name": "x64.build.read tool_paths manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@[@@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"x64\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"foo\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"os\": \"linux\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"linux_x64/foo\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_LINE@tool_paths.json@[{\"cpu\": \"x64\", \"name\": \"foo\", \"os\": \"linux\", \"path\": \"linux_x64/foo\"}]@@@",
+      "@@@STEP_LOG_END@tool_paths.json@@@"
     ]
   },
   {
     "cmd": [
-      "python",
+      "vpython",
       "-u",
-      "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
       "[START_DIR]/out/not-default/prebuilt_binaries.json",
-      "/path/to/tmp/json"
+      "/path/to/tmp/"
     ],
+    "infra_step": true,
     "name": "x64.build.read prebuilt binary manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@[@@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"manifest\": \"gen/prebuilt_binary_manifest.json\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"prebuilt_binaries\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_LINE@prebuilt_binaries.json@[{\"manifest\": \"gen/prebuilt_binary_manifest.json\", \"name\": \"prebuilt_binaries\"}]@@@",
+      "@@@STEP_LOG_END@prebuilt_binaries.json@@@"
     ]
   },
   {

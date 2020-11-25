@@ -2,7 +2,6 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-from recipe_engine import post_process
 from recipe_engine.recipe_api import Property
 
 from PB.infra.fuchsia import Fuchsia
@@ -17,7 +16,7 @@ DEPS = [
     "fuchsia/testing_requests",
     "fuchsia/testsharder",
     "recipe_engine/buildbucket",
-    "recipe_engine/json",
+    "recipe_engine/file",
     "recipe_engine/path",
     "recipe_engine/swarming",
     "recipe_engine/time",
@@ -88,9 +87,9 @@ def RunSteps(
     )
     fuchsia_build_dir = checkout_root.join("out", "not-default")
     gn_results = api.build.gn_results(fuchsia_build_dir)
-    images_list = api.json.read(
+    images_list = api.file.read_json(
         "read images", fuchsia_build_dir.join("images.json")
-    ).json.output
+    )
     images_dict = {i["type"] + "/" + i["name"]: i for i in images_list}
 
     build_results = api.build.build_results(
@@ -197,7 +196,7 @@ def GenTests(api):
 
     def test(*args, **kwargs):
         return api.testing.test(*args, **kwargs) + api.step_data(
-            "read images", api.build.mock_image_manifest()
+            "read images", api.file.read_json(api.build.mock_image_manifest())
         )
 
     # Test cases for deprecated testing functions.

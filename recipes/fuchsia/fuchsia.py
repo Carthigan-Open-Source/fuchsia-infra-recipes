@@ -62,7 +62,6 @@ DEPS = [
     "recipe_engine/buildbucket",
     "recipe_engine/file",
     "recipe_engine/isolated",
-    "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/python",
@@ -385,7 +384,7 @@ def GenTests(api):
             "build.download test orchestration inputs.load task requests",
         ) + api.step_data(
             "build.download test orchestration inputs.load triage sources",
-            api.json.output(["triage/config.triage", "other/triage/config.triage"]),
+            api.file.read_json(["triage/config.triage", "other/triage/config.triage"]),
         )
 
     def test_step_data(test_in_shards=True, id="610", failure=False):
@@ -566,7 +565,9 @@ def GenTests(api):
             )
             + api.step_data(
                 "build.download test orchestration inputs.load triage sources",
-                api.json.output(["triage/config.triage", "other/triage/config.triage"]),
+                api.file.read_json(
+                    ["triage/config.triage", "other/triage/config.triage"]
+                ),
             )
             # Expectations for the task launch steps.
             + api.swarming_retry.trigger_data("Shard1", "500", attempt=0)
@@ -628,7 +629,9 @@ def GenTests(api):
             )
             + api.step_data(
                 "build.download test orchestration inputs.load triage sources",
-                api.json.output(["triage/config.triage", "other/triage/config.triage"]),
+                api.file.read_json(
+                    ["triage/config.triage", "other/triage/config.triage"]
+                ),
             )
             # Expectations for the task launch steps.
             + api.swarming_retry.trigger_data("affected:Shard1", "500", attempt=0)

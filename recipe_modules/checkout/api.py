@@ -693,7 +693,7 @@ class CheckoutApi(recipe_api.RecipeApi):
 
     def _parse_patchfile(self, patchfile_path):
         """Parses a PatchFile from the given path."""
-        js = self.m.json.read("read patches-json", patchfile_path,).json.output
+        js = self.m.file.read_json("read patches-json", patchfile_path)
         return patch.PatchFile.from_json(js)
 
     def _get_release_version(self, path):

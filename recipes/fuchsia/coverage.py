@@ -371,7 +371,7 @@ def GenTests(api):
         )
         + api.step_data(
             "download test orchestration inputs.load triage sources",
-            api.json.output(["triage/config.triage", "other/triage/config.triage"]),
+            api.file.read_json(["triage/config.triage", "other/triage/config.triage"]),
         )
         + api.testing.task_requests_step_data(
             [task_request_jsonish],
@@ -379,7 +379,7 @@ def GenTests(api):
         )
         + api.step_data(
             "download test orchestration inputs (2).load triage sources",
-            api.json.output(["triage/config.triage", "other/triage/config.triage"]),
+            api.file.read_json(["triage/config.triage", "other/triage/config.triage"]),
         )
     )
 

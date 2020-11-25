@@ -13,7 +13,7 @@ DEPS = [
     "fuchsia/testing_requests",
     "fuchsia/testsharder",
     "recipe_engine/buildbucket",
-    "recipe_engine/json",
+    "recipe_engine/file",
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/step",
@@ -77,9 +77,9 @@ def RunSteps(
     )
     fuchsia_build_dir = checkout_root.join("out", "not-default")
     gn_results = api.build.gn_results(fuchsia_build_dir)
-    images_list = api.json.read(
+    images_list = api.file.read_json(
         "read images", fuchsia_build_dir.join("images.json")
-    ).json.output
+    )
     images_dict = {i["type"] + "/" + i["name"]: i for i in images_list}
     build_results = api.build.build_results(
         checkout,
@@ -247,7 +247,7 @@ def GenTests(api):
 
     def test(name):
         return api.test(name) + api.step_data(
-            "read images", api.build.mock_image_manifest()
+            "read images", api.file.read_json(api.build.mock_image_manifest())
         )
 
     # Test cases for running Fuchsia tests as a swarming task.

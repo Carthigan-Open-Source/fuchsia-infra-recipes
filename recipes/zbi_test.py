@@ -559,7 +559,7 @@ def GenTests(api):
         test += properties(target=zbi_test["cpu"], allowed_device_types=device_types)
 
         test += api.step_data(
-            "build.read zbi test manifest", api.json.output([zbi_test])
+            "build.read zbi test manifest", api.file.read_json([zbi_test])
         )
 
         def get_task_data(task_name, task_id, output):
@@ -644,7 +644,7 @@ def GenTests(api):
             stdout=api.json.output({"result": "Build"}),
             override=True,
         )
-        + api.step_data("affected tests.read no work status", api.json.output(True))
+        + api.step_data("affected tests.read no work status", api.file.read_json(True))
     )
 
     yield (

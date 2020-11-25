@@ -103,18 +103,15 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
     def task_requests_step_data(self, task_requests, step_name):
         """Returns mock step data for swarming task requests.
 
-        This should be used by any test which calls api.fuchsia.test*() and expects
-        to shard tests.
-
         Args:
-          shards (seq[dict]): A set of example shards which should
-            be used as step data for the result of invoking the testsharder.
-          step_name (str): name to use for step data
+            task_requests (seq[dict]): Mock task requests produced by a
+                a subbuild.
+            step_name (str): Name to use for step data.
 
         Returns:
           RecipeTestApi.step_data for the extract_results step.
         """
-        return self.step_data(step_name, self.m.json.output(task_requests))
+        return self.step_data(step_name, self.m.file.read_json(task_requests))
 
     def task_retry_step_data(
         self, task_results, iteration=0, collect_iteration=0, attempt=None

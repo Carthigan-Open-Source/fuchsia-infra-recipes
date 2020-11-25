@@ -21,6 +21,7 @@ DEPS = [
     "fuchsia/testsharder",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
+    "recipe_engine/file",
     "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/platform",
@@ -386,7 +387,7 @@ def GenTests(api):
         "download test orchestration inputs.load task requests",
     ) + api.step_data(
         "download test orchestration inputs.load triage sources",
-        api.json.output(["config.triage", "other/config.triage"]),
+        api.file.read_json(["config.triage", "other/config.triage"]),
     )
     yield api.build.test(
         "thinlto__gn_args__extract_artifacts",
@@ -494,12 +495,15 @@ def GenTests(api):
     yield api.build.test(
         "zbi_tests", properties={"build_generated_sources": True},
     ) + api.step_data(
-        "read zbi test manifest", api.json.output([api.build.mock_zbi_test("arm64")]),
+        "read zbi test manifest",
+        api.file.read_json([api.build.mock_zbi_test("arm64")]),
     )
 
     yield api.build.test(
         "zbi_tests_zircon", properties={"build_generated_sources": True},
     ) + api.step_data(
         "read zbi test manifest",
-        api.json.output([api.build.mock_zbi_test("x64", override=True, zircon=True)]),
+        api.file.read_json(
+            [api.build.mock_zbi_test("x64", override=True, zircon=True)]
+        ),
     )

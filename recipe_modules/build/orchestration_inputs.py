@@ -117,10 +117,12 @@ class _TestOrchestrationInputs(object):
                 output_dir=download_dir,
             )
 
-            task_requests_json = api.json.read(
-                "load task requests", download_dir.join(TASK_REQUESTS_JSON),
-            ).json.output
-            task_requests_json = task_requests_json or []
+            task_requests_json = (
+                api.file.read_json(
+                    "load task requests", download_dir.join(TASK_REQUESTS_JSON),
+                )
+                or []
+            )
             kwargs["task_requests"] = [
                 api.swarming.task_request_from_jsonish(r) for r in task_requests_json
             ]
@@ -141,9 +143,9 @@ class _TestOrchestrationInputs(object):
                 generated_sources_root=generated_sources_root,
             )
             triage_sources_json = (
-                api.json.read(
+                api.file.read_json(
                     "load triage sources", download_dir.join(TRIAGE_SOURCES_JSON),
-                ).json.output
+                )
                 or []
             )
             kwargs.update(

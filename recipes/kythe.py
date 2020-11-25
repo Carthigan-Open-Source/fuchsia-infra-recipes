@@ -13,14 +13,12 @@ BUILD_TYPES = ("debug", "release", "thinlto", "lto")
 DEPS = [
     "fuchsia/build",
     "fuchsia/checkout",
-    "fuchsia/jiri",
     "fuchsia/kythe",
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/path",
     "recipe_engine/properties",
-    "recipe_engine/step",
     "recipe_engine/time",
 ]
 
