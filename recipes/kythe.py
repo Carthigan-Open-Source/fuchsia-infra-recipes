@@ -4,7 +4,6 @@
 """Recipe for extracting and uploading a kzip for Fuchsia."""
 
 from recipe_engine.config import Enum
-from recipe_engine.post_process import DoesNotRun
 from recipe_engine.recipe_api import Property
 
 TARGETS = ("arm64", "x64")
@@ -60,27 +59,17 @@ def RunSteps(api, target, build_type, product, board, gcs_bucket, dry_run):
     )
 
     # Build so we have all the generated files.
-    api.build.with_options(
+    build_results = api.build.with_options(
         checkout=checkout,
         target=target,
         build_type=build_type,
         packages=["//bundles:kitchen_sink"],
         product=product,
         board=board,
+        generate_compdb=True,
         gn_args=["is_analysis=true"],
     )
-
-    # Run `gn gen --export-compile-commands` and merge the compdbs
-    with api.step.nest("generate compdb"):
-        gn_results = api.build.gen(
-            checkout=checkout,
-            target=target,
-            build_type=build_type,
-            product=product,
-            board=board,
-            generate_compdb=True,
-        )
-        merged_compdb_path = gn_results.filtered_compdb([])
+    merged_compdb_path = build_results.gn_results.filtered_compdb([])
 
     with api.context(cwd=fuchsia_dir):
         revision = checkout.project("fuchsia")["revision"]
@@ -98,7 +87,7 @@ def RunSteps(api, target, build_type, product, board, gcs_bucket, dry_run):
 
     api.kythe.extract_and_upload(
         checkout_dir=fuchsia_dir,
-        build_dir=gn_results.fuchsia_build_dir,
+        build_dir=build_results.fuchsia_build_dir,
         compdb_path=merged_compdb_path,
         corpus=KYTHE_CORPUS,
         gcs_bucket=gcs_bucket,
