@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 # Copyright 2019 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
@@ -90,12 +91,12 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
         failure_lines = []
         for line in raw_text.split("\n"):
             if len(line) > max_line_length:
-                line = line[:max_line_length] + "..."
+                line = line[: max_line_length - 3] + "…"
                 truncated_line = True
             failure_lines.append(line)
         final_summary = "\n".join(failure_lines)
         if len(final_summary) > truncate_length:
-            final_summary = final_summary[:truncate_length] + "..."
+            final_summary = final_summary[: truncate_length - 3] + "…"
         elif not truncated_line:
             # No need to include a truncation warning if we didn't truncate
             # any lines or the entire failure summary.

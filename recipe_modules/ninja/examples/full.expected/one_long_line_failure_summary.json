@@ -33,7 +33,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "```\ncmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd ...\nfailed to build\n```\n\n(failure summary truncated, see the subbuild's 'failure summary' link for full failure details)"
+      "humanReason": "```\ncmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd cmd c\u2026\nfailed to build\n```\n\n(failure summary truncated, see the subbuild's 'failure summary' link for full failure details)"
     },
     "name": "$result"
   }
