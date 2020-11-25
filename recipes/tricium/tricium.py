@@ -5,7 +5,7 @@
 
 import functools
 
-from recipe_engine.config import ConfigList, ConfigGroup, Single
+from recipe_engine.config import ConfigGroup, ConfigList, List, Single
 from recipe_engine.post_process import MustRun
 from recipe_engine.recipe_api import Property
 
@@ -34,16 +34,25 @@ PROPERTIES = {
         help="CIPD packages containing necessary binaries.",
         kind=ConfigList(
             lambda: ConfigGroup(
-                # Package name.
                 name=Single(str),
-                # Version.
                 version=Single(str),
-                # Language subdirectory (e.g. clang) in which to put the package. The Tricium modules assume a Fuchsia prebuilts-like layout.
+                # Language subdirectory (e.g. clang) in which to put the
+                # package. The Tricium modules assume a Fuchsia prebuilts-like
+                # layout.
                 subdir=Single(str),
             )
         ),
-        default={},
+        default=(),
     ),
+    "board": Property(kind=str, help="Board to build", default=""),
+    "build_type": Property(kind=str, help="The build type", default=""),
+    "generate_compdb": Property(
+        kind=bool, help="Whether to generate a compilation database", default=False
+    ),
+    "packages": Property(kind=List(basestring), help="Packages to build", default=()),
+    "product": Property(kind=str, help="Product to build", default=""),
+    "static_spec_path": Property(kind=str, help="Path to a fint spec path", default=""),
+    "target": Property(kind=str, help="Target to build", default=""),
 }
 
 # We'll skip running checks on any files for which this git attribute is
@@ -52,7 +61,19 @@ PROPERTIES = {
 TRICIUM_GIT_ATTR = "tricium"
 
 
-def RunSteps(api, manifest, remote, cipd_packages):
+def RunSteps(
+    api,
+    manifest,
+    remote,
+    cipd_packages,
+    board,
+    build_type,
+    generate_compdb,
+    packages,
+    product,
+    static_spec_path,
+    target,
+):
     with api.context(infra_steps=True):
         checkout_root = api.path["start_dir"]
         checkout = api.checkout.fuchsia_with_options(
@@ -112,7 +133,16 @@ def RunSteps(api, manifest, remote, cipd_packages):
             checkout_root.join("scripts", "fx")
         )
         api.tricium_analyze.checkout = checkout
-        api.tricium_analyze(paths)
+        api.tricium_analyze(
+            paths,
+            board=board,
+            build_type=build_type,
+            generate_compdb=generate_compdb,
+            packages=packages,
+            product=product,
+            static_spec_path=static_spec_path,
+            target=target,
+        )
 
 
 def filter_by_git_attrs(api, paths):
@@ -183,18 +213,27 @@ index e684c1e..a76a10e 100644
     try_build = api.buildbucket.try_build(
         git_repo="https://fuchsia.googlesource.com/topaz"
     )
-    basic_properties = api.properties(
-        manifest="flower",
-        project="integration",
-        remote="https://fuchsia.googlesource.com/integration",
-        ref="refs/changes/12345/2",
-    )
+
+    def properties(**kwargs):
+        defaults = dict(
+            manifest="flower",
+            project="integration",
+            remote="https://fuchsia.googlesource.com/integration",
+            ref="refs/changes/12345/2",
+            target="x64",
+            build_type="release",
+            board="boards/x64.gni",
+            product="products/core.gni",
+            packages=["//bundles:kitchen_sink"],
+            generate_compdb=True,
+        )
+        defaults.update(kwargs)
+        return api.properties(**defaults)
 
     yield (
         api.status_check.test("default")
         + try_build
-        + basic_properties
-        + api.properties(analyses=["ClangFormat", "GNFormat"],)
+        + properties(analyses=["ClangFormat", "GNFormat"])
         + changed_files_data(["BUILD.gn", "hello.go"])
         + change_diff_data("BUILD.gn")
         + formatted_diff_data("BUILD.gn")
@@ -203,8 +242,7 @@ index e684c1e..a76a10e 100644
     yield (
         api.status_check.test("with_cipd_packages")
         + try_build
-        + basic_properties
-        + api.properties(
+        + properties(
             analyses=["GoFmt"],
             cipd_packages=[
                 {
@@ -222,8 +260,7 @@ index e684c1e..a76a10e 100644
     yield (
         api.status_check.test("attribute_disable")
         + try_build
-        + basic_properties
-        + api.properties(analyses=["ClangFormat", "GNFormat"])
+        + properties(analyses=["ClangFormat", "GNFormat"])
         + changed_files_data(["BUILD.gn", "hello.go"])
         + api.step_data(
             "filter tricium-disabled files.check git attributes for files 0-2",
@@ -238,8 +275,7 @@ index e684c1e..a76a10e 100644
     yield (
         api.status_check.test("one_analysis_fails", status="failure")
         + try_build
-        + basic_properties
-        + api.properties(analyses=["GNFormat", "GoFmt"])
+        + properties(analyses=["GNFormat", "GoFmt"])
         + changed_files_data(["hello.go", "BUILD.gn"])
         + change_diff_data("BUILD.gn")
         + formatted_diff_data("BUILD.gn")

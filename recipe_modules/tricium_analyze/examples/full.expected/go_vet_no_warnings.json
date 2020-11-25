@@ -431,14 +431,7 @@
   },
   {
     "cmd": [],
-    "name": "analyze path/to/file.go"
-  },
-  {
-    "cmd": [],
-    "name": "analyze path/to/file.go.go vet",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
+    "name": "build"
   },
   {
     "cmd": [
@@ -451,9 +444,9 @@
       "--export-compile-commands",
       "--fail-on-unused-args"
     ],
-    "name": "analyze path/to/file.go.go vet.gn gen",
+    "name": "build.gn gen",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@stdout@Done. Made 123 targets from 45 files in 678ms@@@",
       "@@@STEP_LOG_END@stdout@@@"
     ]
@@ -466,9 +459,9 @@
       "[START_DIR]/out/not-default/zircon.json",
       "/path/to/tmp/json"
     ],
-    "name": "analyze path/to/file.go.go vet.read zircon ninja instructions",
+    "name": "build.read zircon ninja instructions",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"dir\": \"../default.zircon\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"targets\": [@@@",
@@ -477,6 +470,17 @@
       "@@@STEP_LOG_LINE@json.output@  ]@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "analyze path/to/file.go"
+  },
+  {
+    "cmd": [],
+    "name": "analyze path/to/file.go.go vet",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {

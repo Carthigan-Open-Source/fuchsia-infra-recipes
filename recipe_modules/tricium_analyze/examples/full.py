@@ -59,7 +59,15 @@ def RunSteps(api, suggest_fx):
     with api.context(cwd=checkout.root_dir):
         filenames = [api.path.sep.join(["path", "to", "file.%s" % ext]) for ext in exts]
         # Re-analyzing another C++ file shouldn't re-run the analysis.
-        api.tricium_analyze(filenames)
+        api.tricium_analyze(
+            filenames,
+            target="x64",
+            build_type="release",
+            board="boards/x64.gni",
+            product="products/core.gni",
+            packages=["//bundles:kitchen_sink"],
+            generate_compdb=True,
+        )
 
 
 def GenTests(api):

@@ -16,7 +16,7 @@ import re
 
 from recipe_engine import recipe_api
 
-from RECIPE_MODULES.fuchsia.utils import cached_property, memoize
+from RECIPE_MODULES.fuchsia.utils import memoize
 
 Range = collections.namedtuple("Range", "start end")
 
@@ -82,30 +82,78 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         self.yapf = None
 
         self.checkout = None
+        self._gn_results = None
         # Whether to suggest the use of the fx tool.
         # The tool only works properly when run in fuchsia.git or one of its sub-directories.
         self.suggest_fx = True
 
-    def __call__(self, filenames):
+    @property
+    def _analyzers_requiring_gen(self):
+        analyzers = {
+            self._ClangFormat,
+            self._ClangTidy,
+            self._DartFmt,
+            self._GNFormat,
+            self._RustFmt,
+        }
+        if not self.gofmt:
+            analyzers.add(self._GoFmt)
+        if not self.go:
+            analyzers.add(self._GoVet)
+        if not self.yapf:
+            analyzers.add(self._Yapf)
+        analyzers.update(self._analyzers_with_built_tools.keys())
+        return analyzers
+
+    def __call__(
+        self,
+        filenames,
+        board,
+        build_type,
+        generate_compdb,
+        packages,
+        product,
+        target,
+        static_spec_path=None,
+    ):
         """Check for errors in the given files.
 
         Runs the relevant language's analyzers over each file and posts
         Tricium comments if errors are found.
 
-        Args:
+        Args (see `api.build.gen()` for others):
             filenames (seq(str)): Relative paths files in the checkout. Must
                 be strings rather than Path objects.
         """
-        # If all of the analyzers for the changed files require only prebuilt
-        # tools, then we can skip doing a build.
-        build_needed = any(
-            analyzer_func in self._analyzers_with_built_tools
+        # If all of the analyzers for the changed files use tools fetched
+        # directly from CIPD, then we don't need to read tool_paths.json and
+        # can skip running `gn gen` entirely.
+        analyzers_requiring_gen = self._analyzers_requiring_gen
+        gen_needed = any(
+            analyzer_func in analyzers_requiring_gen
             for filename in filenames
             for analyzer_func in self._analyzers_for_file(filename)
         )
-        if build_needed:
+        if gen_needed:
             with self.m.step.nest("build"):
-                self._build()
+                self._gn_results = self._gen(
+                    board=board,
+                    build_type=build_type,
+                    export_compdb=generate_compdb,
+                    packages=packages,
+                    product=product,
+                    static_spec_path=static_spec_path,
+                    target=target,
+                )
+                # If all of the analyzers for the changed files require only prebuilt
+                # tools, then we can skip doing a build.
+                build_needed = any(
+                    analyzer_func in self._analyzers_with_built_tools
+                    for filename in filenames
+                    for analyzer_func in self._analyzers_for_file(filename)
+                )
+                if build_needed:
+                    self._build()
 
         with self.m.step.defer_results():
             for filename in filenames:
@@ -128,20 +176,11 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             if _analyzer_name(analyzer_func) in self._enabled
         ]
 
-    @cached_property
-    def _gn_results(self):
+    def _gen(self, **kwargs):
         # If any build-based analyzers are desired on topaz, experiences, etc.,
         # we should add these build config parameters to properties.
         assert self.checkout
-        return self.m.build.gen(
-            checkout=self.checkout,
-            target="x64",
-            build_type="release",
-            board="boards/x64.gni",
-            product="products/core.gni",
-            packages=["//bundles:kitchen_sink"],
-            export_compdb=True,
-        )
+        return self.m.build.gen(checkout=self.checkout, **kwargs)
 
     def _build(self):
         built_tools = self._analyzers_with_built_tools.values()
