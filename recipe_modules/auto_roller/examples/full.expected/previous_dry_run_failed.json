@@ -468,7 +468,7 @@
   },
   {
     "cmd": [],
-    "name": "Dry run failed.",
+    "name": "dry run failed",
     "~followup_annotations": [
       "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/Idcafe3609bd1c8c808cc0005865453850afdf06e@@@",
       "@@@STEP_FAILURE@@@"

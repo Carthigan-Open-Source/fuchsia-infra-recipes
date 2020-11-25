@@ -637,7 +637,7 @@
     "infra_step": true,
     "name": "abandon roll",
     "~followup_annotations": [
-      "@@@STEP_TEXT@Dry run passed.@@@",
+      "@@@STEP_TEXT@dry run passed@@@",
       "@@@STEP_LOG_END@json.output (invalid)@@@",
       "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
       "@@@STEP_LOG_END@json.output (exception)@@@",

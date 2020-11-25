@@ -758,7 +758,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
             # Only abandon the roll on success if it was a dry-run.
             self._ensure_abandoned(
                 change,
-                reason="Dry run %s." % ("passed" if change.success else "failed"),
+                reason="dry run %s" % ("passed" if change.success else "failed"),
             )
         elif not change.success:
             self._ensure_abandoned(change)
@@ -779,8 +779,11 @@ class AutoRollerApi(recipe_api.RecipeApi):
         if change.last_seen_status == "ABANDONED":
             step = self.m.step(reason, None)
         else:
+            # Capitalize the first letter and add a period for stylistic
+            # consistency with comments added by CQ and by Gerrit itself.
+            message = reason[0].upper() + reason[1:].rstrip(".") + "."
             step = self.m.gerrit.abandon(
-                "abandon roll", change.full_id, message=reason, host=change.host
+                "abandon roll", change.full_id, message=message, host=change.host
             )
             step.presentation.step_text = reason
 
