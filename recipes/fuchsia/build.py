@@ -409,7 +409,10 @@ def run_build_steps(
     # code paths are removed, remove this comment as it will become false.
     if spec.artifact_gcs_bucket:
         api.artifacts.upload(
-            "upload artifacts", build_results, sign_artifacts=spec.build.sign_artifacts
+            "upload artifacts",
+            build_results,
+            spec.build.run_tests,
+            sign_artifacts=spec.build.sign_artifacts,
         )
 
 

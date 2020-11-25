@@ -1190,6 +1190,7 @@
       "fuchsia-artifacts",
       "-uuid",
       "8945511751514863184",
+      "-upload-host-tests",
       "-pkey",
       "/etc/release_keys/release_key.pem",
       "[START_DIR]/out/not-default"

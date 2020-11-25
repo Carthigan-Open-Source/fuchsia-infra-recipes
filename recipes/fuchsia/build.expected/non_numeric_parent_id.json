@@ -2293,6 +2293,7 @@
       "fuchsia-infra-artifacts",
       "-uuid",
       "not-a-number",
+      "-upload-host-tests",
       "[START_DIR]/fuchsia/out/not-default"
     ],
     "infra_step": true,

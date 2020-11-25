@@ -2742,6 +2742,7 @@
       "fuchsia-infra-artifacts",
       "-uuid",
       "8945511751514863184",
+      "-upload-host-tests",
       "[START_DIR]/fuchsia/out/not-default"
     ],
     "infra_step": true,
@@ -4297,6 +4298,7 @@
       "fuchsia-infra-artifacts",
       "-uuid",
       "8945511751514863184_without_cl",
+      "-upload-host-tests",
       "[START_DIR]/fuchsia/out/not-default"
     ],
     "infra_step": true,

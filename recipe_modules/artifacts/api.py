@@ -72,7 +72,14 @@ class ArtifactsApi(recipe_api.RecipeApi):
     def cloud_storage_url(self):
         return self.build_url(host="console.cloud.google.com/storage/browser")
 
-    def upload(self, step_name, build, sign_artifacts=False, timeout_secs=30 * 60):
+    def upload(
+        self,
+        step_name,
+        build,
+        upload_host_tests,
+        sign_artifacts=False,
+        timeout_secs=30 * 60,
+    ):
         """Uploads built and assembled artifacts.
 
         This includes package metadata, blobs, keys, and debug binaries.
@@ -80,6 +87,7 @@ class ArtifactsApi(recipe_api.RecipeApi):
         Args:
           step_name (str): The name of the step.
           build (api.build.FuchsiaBuildResults): the results of a build.
+          upload_host_tests (bool): Whether or not to upload host tests.
           sign_artifacts (bool): Whether to sign the artifacts and attach the
             signatures to the uploaded files.
           timeout_secs (int): A timeout for the step in seconds.
@@ -93,6 +101,8 @@ class ArtifactsApi(recipe_api.RecipeApi):
             "-uuid",
             self.uuid,
         ]
+        if upload_host_tests:
+            cmd.append("-upload-host-tests")
         if sign_artifacts:
             cmd.extend(["-pkey", RELEASE_PKEY_PATH])
 
