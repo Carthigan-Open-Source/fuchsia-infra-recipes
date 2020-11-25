@@ -73,7 +73,7 @@ class GerritChange(object):
     host = attr.ib(type=str)
     dry_run = attr.ib(type=bool)
     cq_result = attr.ib(type=CQResult, default=None)
-    _last_seen_status = attr.ib(type=str, default="", init=False)
+    _last_seen_status = attr.ib(type=str, default="")
     _revision = attr.ib(type=str, default="", init=False)
 
     def __attrs_post_init__(self):
@@ -253,6 +253,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
                         host=gerrit_host,
                         dry_run=dry_run,
                         cq_result=cq_result,
+                        last_seen_status=dupe_details["status"],
                     )
 
                 # TODO(olivernewman): There's a bug in Gerrit where a new
@@ -325,9 +326,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
         Returns:
             The calculated Change-Id, along with the change details of an
-            identical change (or None if there is no identical change). This
-            method ensures that the identical change is open, restoring it if
-            it's abandoned.
+            identical change (or None if there is no identical change).
         """
         possible_extra_hash_inputs = [
             # If there's an already-merged CL with the same diff, we'll fall
@@ -777,7 +776,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         if not reason:
             reason = FAILURE_REASONS[change.cq_result]
 
-        if change.cq_result == CQResult.ABANDONED:
+        if change.last_seen_status == "ABANDONED":
             step = self.m.step(reason, None)
         else:
             step = self.m.gerrit.abandon(
