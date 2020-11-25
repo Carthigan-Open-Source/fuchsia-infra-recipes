@@ -858,8 +858,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         fint_set=False,
         fint_build=False,
         size_checker_ignore_per_component_budget=False,
-        export_compdb=False,
-        export_project=False,
+        generate_compdb=False,
+        generate_ide=False,
     ):
         """Builds Fuchsia from a Jiri checkout.
 
@@ -930,8 +930,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             sdk_id=sdk_id,
             test_durations_file=test_durations_file,
             static_spec_path=static_spec_path if fint_set else None,
-            export_compdb=export_compdb,
-            export_project=export_project,
+            generate_compdb=generate_compdb,
+            generate_ide=generate_ide,
         )
 
         if (
@@ -1120,7 +1120,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     def gen(
         self,
         checkout,
-        export_compdb=False,
+        generate_compdb=False,
         static_spec_path=None,
         sdk_id=None,
         **kwargs
@@ -1128,13 +1128,14 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         """Sets up and calls `gn gen`.
 
         Args:
-          checkout (CheckoutApi.CheckoutResults): The checkout results.
-          export_compdb (bool): Whether to generate a compilation database.
-          static_spec_path (str): The path to a Static spec
-            textproto to pass to fint, relative to the checkout directory.
-          sdk_id (str): The current SDK ID
-          **kwargs (dict): Passed to _gn_gen_args() if using `gn gen`
-            *directly.
+            checkout (CheckoutApi.CheckoutResults): The checkout results.
+            generate_compdb (bool): Whether to generate a compilation
+                database.
+            static_spec_path (str): The path to a Static spec textproto to
+                pass to fint, relative to the checkout directory.
+            sdk_id (str): The current SDK ID
+            **kwargs (dict): Passed to _gn_gen_args() if using `gn gen`
+                *directly.
 
         Returns:
           A _GNResults object.
@@ -1173,13 +1174,13 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                     self._gn_gen_options(
                         checkout=checkout,
                         fuchsia_build_dir=fuchsia_build_dir,
-                        export_compdb=export_compdb,
+                        generate_compdb=generate_compdb,
                         sdk_id=sdk_id,
                         **kwargs
                     )
                 )
 
-            return self.gn_results(fuchsia_build_dir, export_compdb)
+            return self.gn_results(fuchsia_build_dir, generate_compdb)
 
     def _gn_gen_options(
         self,
@@ -1195,8 +1196,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         variants=(),
         args=(),
         use_goma=True,
-        export_compdb=False,
-        export_project=False,
+        generate_compdb=False,
+        generate_ide=False,
         fail_on_unused_args=True,
         sdk_id=None,
         test_durations_file="",
@@ -1218,8 +1219,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           variants (sequence[str]): A sequence of build variant selectors to pass
             to GN in `select_variant`.
           args (sequence[str]): Additional arguments to pass to GN.
-          export_compdb (bool): Whether to generate a compilation database.
-          export_project (bool): Whether to generate project.json.
+          generate_compdb (bool): Whether to generate a compilation database.
+          generate_ide (bool): Whether to generate an IDE project.json.
           fail_on_unused_args (bool): Treat unused build args warnings as errors.
           sdk_id (str): If specified, set sdk_id in GN.
           test_durations_file (str): Path in the checkout containing historical
@@ -1372,10 +1373,10 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             "--tracelog=%s" % str(fuchsia_build_dir.join(FUCHSIA_GN_TRACE)),
         ]
 
-        if export_compdb:
+        if generate_compdb:
             gen_options.append("--export-compile-commands")
 
-        if export_project:
+        if generate_ide:
             gen_options.append("--ide=json")
 
         if fail_on_unused_args:

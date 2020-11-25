@@ -460,8 +460,8 @@ def RunSteps(
         board=board,
         product=product,
         packages=packages,
-        export_compdb=generate_compdb,
-        export_project=generate_ide,
+        generate_compdb=generate_compdb,
+        generate_ide=generate_ide,
         static_spec_path=static_spec_path,
         fint_set=bool(static_spec_path),
     )

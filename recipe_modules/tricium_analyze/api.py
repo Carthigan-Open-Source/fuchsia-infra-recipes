@@ -139,7 +139,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                 self._gn_results = self._gen(
                     board=board,
                     build_type=build_type,
-                    export_compdb=generate_compdb,
+                    generate_compdb=generate_compdb,
                     packages=packages,
                     product=product,
                     static_spec_path=static_spec_path,

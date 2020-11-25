@@ -71,7 +71,7 @@ PROPERTIES = {
         help="Artifacts GCS bucket for uploading build results",
         default="artifact_gcs_bucket",
     ),
-    "export_compdb": Property(
+    "generate_compdb": Property(
         kind=bool, help="Whether to export a compdb from GN.", default=False
     ),
     "release_version": Property(
@@ -195,8 +195,8 @@ def RunSteps(
         universe_packages=universe_packages,
         variants=variants,
         args=gn_args,
-        export_compdb=True,
-        export_project=True,
+        generate_compdb=True,
+        generate_ide=True,
         use_goma=use_goma,
     )
 
@@ -349,7 +349,7 @@ def GenTests(api):
             "release_version": "0.19700101.0.77",
             "product": "topaz/products/default.gni",
             "board": "topaz/boards/x64.gni",
-            "export_compdb": True,
+            "generate_compdb": True,
             "build_generated_sources": True,
         },
     )

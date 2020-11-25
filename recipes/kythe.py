@@ -78,7 +78,7 @@ def RunSteps(api, target, build_type, product, board, gcs_bucket, dry_run):
             build_type=build_type,
             product=product,
             board=board,
-            export_compdb=True,
+            generate_compdb=True,
         )
         merged_compdb_path = gn_results.filtered_compdb([])
 
