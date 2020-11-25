@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 """Recipe to build the Linux host sysroot and upload it to CIPD."""
 
+from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
 DEPS = [
@@ -20,12 +21,28 @@ DEPS = [
 PROPERTIES = {
     "manifest": Property(kind=str, help="Jiri manifest to use"),
     "remote": Property(kind=str, help="Remote manifest repository"),
+    "board": Property(kind=str, help="Board to build"),
+    "build_type": Property(kind=str, help="The build type"),
+    "packages": Property(kind=List(basestring), help="Packages to build"),
+    "product": Property(kind=str, help="Product to build"),
+    "static_spec_path": Property(kind=str, help="Path to a fint spec path"),
+    "target": Property(kind=str, help="Target to build"),
 }
 
 PACKAGE = "fuchsia/third_party/sysroot/linux"
 
 
-def RunSteps(api, manifest, remote):
+def RunSteps(
+    api,
+    manifest,
+    remote,
+    board,
+    build_type,
+    packages,
+    product,
+    static_spec_path,
+    target,
+):
     api.build_input_resolver.resolve(
         default_project_url="https://fuchsia.googlesource.com/fuchsia"
     )
@@ -41,10 +58,12 @@ def RunSteps(api, manifest, remote):
 
     build_results = api.build.with_options(
         checkout=checkout,
-        target="x64",
-        product="products/core.gni",
-        build_type="release",
-        packages=["//tools/debroot:debroot"],
+        board=board,
+        build_type=build_type,
+        fint_set=bool(static_spec_path),
+        packages=packages,
+        product=product,
+        target=target,
     )
 
     packages_lockfile = checkout.root_dir.join(
@@ -52,7 +71,6 @@ def RunSteps(api, manifest, remote):
     )
     sysroot_dir = api.path.mkdtemp("sysroot")
     debroot = build_results.tool("debroot")
-    assert debroot, "failed to find debroot in tools_path manifest"
     api.step(
         "generate sysroot",
         [debroot, "install", "-out", sysroot_dir, packages_lockfile,],
@@ -74,6 +92,12 @@ def GenTests(api):
         "basic",
         properties={
             "manifest": "minimal",
-            "remote": "https://fuchsia.googlesource.com",
+            "remote": "https://fuchsia.googlesource.com/fuchsia",
+            "board": "boards/x64.gni",
+            "build_type": "release",
+            "static_spec_path": "specs/linux-sysroot.textproto",
+            "packages": ["//tools/debroot"],
+            "product": "products/core.gni",
+            "target": "x64",
         },
     )
