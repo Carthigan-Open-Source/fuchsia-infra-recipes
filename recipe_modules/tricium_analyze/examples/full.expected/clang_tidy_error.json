@@ -575,6 +575,7 @@
       "-U0",
       "--no-color",
       "HEAD^",
+      "--",
       "path/to/file.cpp"
     ],
     "name": "analyze path/to/file.cpp.clang-tidy.get file diff",

@@ -514,16 +514,18 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             clang_tidy_diff = self._gn_results.tool("clang-tidy-diff")
             warnings_file = self.m.path["cleanup"].join("clang_tidy_fixes.yaml")
 
+            diff = self.m.git(
+                "get file diff",
+                "diff",
+                "-U0",
+                "--no-color",
+                "HEAD^",
+                "--",
+                filename,
+                stdout=self.m.raw_io.output(),
+            )
+
             with self.m.context(cwd=self.checkout.root_dir):
-                diff = self.m.git(
-                    "get file diff",
-                    "diff",
-                    "-U0",
-                    "--no-color",
-                    "HEAD^",
-                    filename,
-                    stdout=self.m.raw_io.output(),
-                )
                 clang_tidy_args = [
                     "-p1",
                     "-path",
