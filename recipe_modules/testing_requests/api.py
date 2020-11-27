@@ -135,6 +135,7 @@ class _TaskRequester(object):
             and is_linux
         ):
             dimensions["gce"] = "1"
+            dimensions["cores"] = "8"
 
         image_manifest = "%s/%s" % (self._api.artifacts.image_url(), IMAGES_JSON)
 
