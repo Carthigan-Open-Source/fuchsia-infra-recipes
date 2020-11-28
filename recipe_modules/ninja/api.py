@@ -165,6 +165,7 @@ class NinjaApi(recipe_api.RecipeApi):
             script=self.resource("ninja_wrapper.py"),
             args=ninja_wrapper_explain_args,
             stdout=self.m.raw_io.output_text(),
+            stderr=self.m.raw_io.output_text(),
             step_test_data=(
                 lambda: self.m.raw_io.test_api.stream_output(
                     "ninja: Entering directory foo\n" + self.NO_WORK_OUTPUT
@@ -184,9 +185,13 @@ class NinjaApi(recipe_api.RecipeApi):
                 "ninja -d explain -n -v"
             ] = ninja_explain_step_result.stdout
 
+            ninja_explain_step_result.presentation.logs[
+                "dirty paths"
+            ] = ninja_explain_step_result.stderr
+
             # This should be an error everywhere; see https://fxbug.dev/61784.
             is_mac = self.m.platform.is_mac
-            if is_mac and contains_broken_mac_paths(ninja_explain_step_result.stdout):
+            if is_mac and contains_broken_mac_paths(ninja_explain_step_result.stderr):
                 ninja_explain_step_result.presentation.status = self.m.step.WARNING
             else:
                 ninja_explain_step_result.presentation.status = self.m.step.FAILURE

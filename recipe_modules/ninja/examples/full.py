@@ -78,7 +78,8 @@ def GenTests(api):
         # api.status_check.test("noop_failure", status="failure")
         + api.step_data(
             "ninja confirm no-op",
-            api.raw_io.stream_output("ninja explain: blah is dirty"),
+            api.raw_io.stream_output("ninja: Entering directory"),
+            api.raw_io.stream_output("ninja explain: blah is dirty", stream="stderr"),
         )
     )
 
@@ -86,7 +87,10 @@ def GenTests(api):
         api.status_check.test("noop_failure_with_known_path_platform_mac",)
         + api.step_data(
             "ninja confirm no-op",
-            api.raw_io.stream_output("ninja explain: ../usr/bin/env is dirty"),
+            api.raw_io.stream_output("ninja: Entering directory"),
+            api.raw_io.stream_output(
+                "ninja explain: ../usr/bin/env is dirty", stream="stderr"
+            ),
         )
         + api.platform.name("mac")
     )
@@ -97,7 +101,8 @@ def GenTests(api):
         )
         + api.step_data(
             "ninja confirm no-op",
-            api.raw_io.stream_output("ninja explain: blorp is dirty"),
+            api.raw_io.stream_output("ninja: Entering directory"),
+            api.raw_io.stream_output("ninja explain: blorp is dirty", stream="stderr"),
         )
         + api.platform.name("mac")
     )
