@@ -11,7 +11,8 @@ resetting the file permissions.
 import argparse
 import sys
 
-DEFAULT_GOMA_BACKEND = "clients5.google.com"
+DEFAULT_GOMA_BACKEND_INTERNAL = "clients5.google.com"
+DEFAULT_GOMA_BACKEND = "goma.chromium.org"
 DEFAULT_GOMA_PORT = "8088"
 DEFAULT_GOMA_IPC = "goma.ipc"
 
@@ -34,6 +35,7 @@ def main():
             if "COMPILER_PROXY_SOCKET_NAME" in line:
                 line = line.replace(DEFAULT_GOMA_IPC, args.ipc_socket)
             if "GOMA_SERVER_HOST" in line:
+                line = line.replace(DEFAULT_GOMA_BACKEND_INTERNAL, args.backend)
                 line = line.replace(DEFAULT_GOMA_BACKEND, args.backend)
             newcontent.append(line)
         f.seek(0, 0)
