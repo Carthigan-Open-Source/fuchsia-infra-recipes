@@ -813,13 +813,13 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "/* dummy */",
+      "/* tmp */",
       "[START_DIR]/staging/mock-include/limits.h"
     ],
     "infra_step": true,
-    "name": "write dummy <limits.h>",
+    "name": "write tmp <limits.h>",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@limits.h@/* dummy */@@@",
+      "@@@STEP_LOG_LINE@limits.h@/* tmp */@@@",
       "@@@STEP_LOG_END@limits.h@@@"
     ]
   },

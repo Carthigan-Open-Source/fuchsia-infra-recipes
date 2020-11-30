@@ -4,7 +4,7 @@
 
 from recipe_engine import recipe_test_api
 
-# A dummy option for a ZBI test to choose its own QEMU kernel to be used.
+# A placeholder option for a ZBI test to choose its own QEMU kernel to be used.
 QEMU_KERNEL_OVERRIDE_LABEL_FUCHSIA = "//build/images:qemu_kernel_override"
 QEMU_KERNEL_OVERRIDE_LABEL_ZIRCON = "//zircon/kernel:qemu_kernel_override"
 

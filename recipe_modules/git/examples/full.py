@@ -101,7 +101,7 @@ def RunSteps(
         api.git.get_remote_branch_head(url=URL, branch="master")
 
         # Get remote tag commit if it exists.
-        api.git.get_remote_tag(url=URL, tag="dummytag")
+        api.git.get_remote_tag(url=URL, tag="testtag")
 
         # Add a new file.
         api.file.write_text(

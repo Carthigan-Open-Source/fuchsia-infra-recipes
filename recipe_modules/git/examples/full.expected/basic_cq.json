@@ -426,7 +426,7 @@
       "ls-remote",
       "--tags",
       "https://fuchsia.googlesource.com/fuchsia.git",
-      "dummytag"
+      "testtag"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "get remote tag"

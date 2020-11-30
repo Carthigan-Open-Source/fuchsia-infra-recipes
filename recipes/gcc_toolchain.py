@@ -217,7 +217,7 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
         mock_include_dir = staging_dir.join("mock-include")
         api.file.ensure_directory("create mock include dir", mock_include_dir)
         api.file.write_text(
-            "write dummy <limits.h>", mock_include_dir.join("limits.h"), "/* dummy */"
+            "write tmp <limits.h>", mock_include_dir.join("limits.h"), "/* tmp */"
         )
 
         with goma_context(), api.context(env_prefixes={"PATH": [cipd_dir.join("bin")]}):

@@ -128,7 +128,7 @@ def RunSteps(
 
     repo_path = None
     if perfcompare:
-        # Do sanity checks to catch problems before doing the build.
+        # Do input checks to catch problems before doing the build.
         assert (
             bb_input.gerrit_changes
         ), "perfcompare mode is for CQ builds only, not CI: no Gerrit changes found"

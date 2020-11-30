@@ -233,7 +233,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
 
         output_dir_contents = {
             "goodbye.txt": "goodbye",
-            "benchmark.catapult_json": '["dummy_catapult_data"]',
+            "benchmark.catapult_json": '["mock_catapult_data"]',
         }
         summary_tests = []
         if tests_json is None:

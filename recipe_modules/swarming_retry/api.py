@@ -503,7 +503,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
         for task in tasks:
             task_ids = task.launch()
             # Check whether we got any duplicate task IDs.  This is just a
-            # sanity check for testing.  With the current testing
+            # rationality check for testing.  With the current testing
             # framework, it is easy for multiple launch attempts to return
             # the same ID, because the default testing output always
             # returns the same task ID value.
@@ -645,8 +645,8 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
         summary_presentation.step_summary_text = ", ".join(summary)
 
         # Check if all abort_early_if_failed tasks are finished. If one or more
-        # fail, don't wait on remaining tasks. They will be killed when the
-        # build is complete.
+        # fail, don't wait on remaining tasks. They will be automatically
+        # forcibly terminated when the build's Swarming task completes.
         abort_early_tasks = [task for task in tasks if task.abort_early_if_failed]
         abort_early_tasks_in_progress = [
             task for task in abort_early_tasks if task.in_progress

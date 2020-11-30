@@ -38,8 +38,8 @@ DEPS = [
 
 TARGETS = ["x64", "arm64"]
 
-# How long to wait (in seconds) before killing the test swarming task if there's
-# no output being produced.
+# How long to wait (in seconds) before forcibly terminating the test swarming
+# task if there's no output being produced.
 TEST_IO_TIMEOUT_SECS = 180
 
 # How long a pending test swarming task waits to be scheduled on a bot.
@@ -47,7 +47,7 @@ TEST_IO_TIMEOUT_SECS = 180
 # should be treated as infinite.
 TEST_EXPIRATION_TIMEOUT_SECS = 18000
 
-# How long the test is allowed to run before swarming kills it.
+# How long the test is allowed to run before swarming cancels it.
 TEST_EXECUTION_TIMEOUT_SECS = 600
 
 BOTANIST_DEVICE_CONFIG = "/etc/botanist/config.json"
