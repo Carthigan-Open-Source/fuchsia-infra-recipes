@@ -3,12 +3,8 @@
 # found in the LICENSE file.
 """Recipe for extracting and uploading a kzip for Fuchsia."""
 
-from recipe_engine.config import Enum
+from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
-
-TARGETS = ("arm64", "x64")
-
-BUILD_TYPES = ("debug", "release", "thinlto", "lto")
 
 DEPS = [
     "fuchsia/build",
@@ -23,49 +19,62 @@ DEPS = [
 ]
 
 PROPERTIES = {
-    "target": Property(
-        kind=Enum(*TARGETS),
-        help="Targets from which to generate a kzip",
-        default="x64",
-    ),
-    "build_type": Property(
-        kind=Enum(*BUILD_TYPES), help="The build type", default="debug"
-    ),
-    "product": Property(kind=str, help="Product to build", default="products/core.gni"),
-    "board": Property(kind=str, help="Board to build", default="boards/x64.gni"),
-    "gcs_bucket": Property(
-        kind=str,
-        help="GCS bucket for uploading extracted kzip for kythe indexing",
-        default="fuchsia-kythe",
-    ),
+    "board": Property(kind=str, help="Board to build"),
+    "build_type": Property(kind=str, help="The build type"),
     "dry_run": Property(
         kind=bool, default=False, help="Whether to skip the final upload step",
     ),
+    "gcs_bucket": Property(
+        kind=str, help="GCS bucket for uploading extracted kzip for kythe indexing",
+    ),
+    "generate_compdb": Property(kind=bool, help="Whether to export a compdb from GN"),
+    "gn_args": Property(kind=List(basestring), help="Extra args to pass to GN"),
+    "manifest": Property(kind=str, help="Jiri manifest to use"),
+    "packages": Property(kind=List(basestring), help="Packages to build"),
+    "product": Property(kind=str, help="Product to build"),
+    "remote": Property(kind=str, help="Remote manifest repository"),
+    "static_spec_path": Property(
+        kind=str, help="Path to a fint spec path", default=None
+    ),
+    "target": Property(kind=str, help="Targets from which to generate a kzip",),
 }
 
 KYTHE_CORPUS = "fuchsia.googlesource.com/fuchsia"
 
 
-def RunSteps(api, target, build_type, product, board, gcs_bucket, dry_run):
+def RunSteps(
+    api,
+    board,
+    build_type,
+    dry_run,
+    gcs_bucket,
+    generate_compdb,
+    gn_args,
+    manifest,
+    packages,
+    product,
+    remote,
+    static_spec_path,
+    target,
+):
     # Get a clean checkout of fuchsia.git
     fuchsia_dir = api.path["start_dir"].join("fuchsia")
     checkout = api.checkout.fuchsia_with_options(
-        path=fuchsia_dir,
-        build=api.buildbucket.build,
-        manifest="flower",
-        remote="https://fuchsia.googlesource.com/integration",
+        path=fuchsia_dir, build=api.buildbucket.build, manifest=manifest, remote=remote,
     )
 
     # Build so we have all the generated files.
     build_results = api.build.with_options(
         checkout=checkout,
-        target=target,
-        build_type=build_type,
-        packages=["//bundles:kitchen_sink"],
-        product=product,
         board=board,
-        generate_compdb=True,
-        gn_args=["is_analysis=true"],
+        build_type=build_type,
+        fint_set=bool(static_spec_path),
+        generate_compdb=generate_compdb,
+        gn_args=gn_args,
+        packages=packages,
+        product=product,
+        static_spec_path=static_spec_path,
+        target=target,
     )
     merged_compdb_path = build_results.gn_results.filtered_compdb([])
 
@@ -95,5 +104,22 @@ def RunSteps(api, target, build_type, product, board, gcs_bucket, dry_run):
 
 
 def GenTests(api):
-    yield api.status_check.test("basic")
-    yield api.status_check.test("dry_run") + api.properties(dry_run=True)
+    def properties(**kwargs):
+        props = {
+            "manifest": "flower",
+            "remote": "https://fuchsia.googlesource.com/integration",
+            "target": "x64",
+            "build_type": "debug",
+            "product": "products/core.gni",
+            "board": "boards/x64.gni",
+            "gcs_bucket": "fuchsia-kythe",
+            "static_spec_path": "specs/kythe.textproto",
+            "packages": [],
+            "generate_compdb": True,
+            "gn_args": [],
+        }
+        props.update(kwargs)
+        return api.properties(**props)
+
+    yield api.status_check.test("basic") + properties()
+    yield api.status_check.test("dry_run") + properties(dry_run=True)
