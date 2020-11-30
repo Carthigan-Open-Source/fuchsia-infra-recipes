@@ -1,0 +1,467 @@
+[
+  {
+    "cmd": [],
+    "name": "check inputs"
+  },
+  {
+    "cmd": [
+      "git",
+      "ls-remote",
+      "--heads",
+      "",
+      "releases/targetbranch"
+    ],
+    "name": "check inputs.get target branch HEAD",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "checkout fuchsia"
+  },
+  {
+    "cmd": [],
+    "name": "checkout fuchsia.checkout",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "checkout fuchsia.checkout.install fuchsia/tools/jiri",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version"
+    ],
+    "infra_step": true,
+    "name": "checkout fuchsia.checkout.install fuchsia/tools/jiri.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version",
+      "-ensure-file",
+      "fuchsia/tools/jiri/${platform} pinned-jiri-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "checkout fuchsia.checkout.install fuchsia/tools/jiri.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-pinned-jiri-vers\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/jiri/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
+      "init",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-analytics-opt=false",
+      "-rewrite-sso-to-https=true",
+      "-cache",
+      "[CACHE]/git",
+      "[START_DIR]/fuchsia"
+    ],
+    "infra_step": true,
+    "name": "checkout fuchsia.checkout.jiri init",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
+      "import",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-name",
+      "integration",
+      "-revision",
+      "h3ll0",
+      "",
+      ""
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "name": "checkout fuchsia.checkout.jiri import",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "",
+      "[CACHE]/git/.GUARD_FILE"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "name": "checkout fuchsia.checkout.write guard file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@.GUARD_FILE@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
+      "update",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-autoupdate=false",
+      "-attempts=1",
+      "-run-hooks=false",
+      "-fetch-packages=false"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "name": "checkout fuchsia.checkout.jiri update",
+    "timeout": 1800,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[CACHE]/git/.GUARD_FILE"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "name": "checkout fuchsia.checkout.remove guard file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
+      "project",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "name": "checkout fuchsia.checkout.source-info",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@[]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
+      "snapshot",
+      "-vv",
+      "-time",
+      "-j=16",
+      "[CLEANUP]/jiri_snapshot.xml"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "name": "checkout fuchsia.checkout.jiri snapshot",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/jiri_snapshot.xml",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "name": "checkout fuchsia.checkout.read snapshot",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@jiri_snapshot.xml@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "resolve release version"
+  },
+  {
+    "cmd": [
+      "git",
+      "describe",
+      "--tags",
+      "--exact-match",
+      "h3ll0"
+    ],
+    "cwd": "[START_DIR]/fuchsia/integration",
+    "name": "resolve release version.git describe",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "ls-remote",
+      "--tags",
+      "",
+      "releases/0.20200101.0.2"
+    ],
+    "name": "resolve release version.get remote tag",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "update packages"
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
+      "package",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-json-output",
+      "/path/to/tmp/json",
+      "fuchsia/foo/linux-amd64",
+      "fuchsia/foo/linux-arm64"
+    ],
+    "cwd": "[START_DIR]/fuchsia/integration",
+    "name": "update packages.jiri package",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"manifest\": \"test/manifest\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"fuchsia/foo/linux-amd64\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"path/linux-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"manifest\": \"test/manifest\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"fuchsia/foo/linux-arm64\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"path/linux-arm64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"manifest\": \"test/manifest_latest\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"fuchsia/foo/linux-amd64\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"path/linux-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"manifest\": \"test/manifest_latest\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"fuchsia/foo/linux-arm64\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"path/linux-arm64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
+      "edit",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-json-output",
+      "/path/to/tmp/json",
+      "-package",
+      "fuchsia/foo/linux-amd64=version:abc",
+      "test/manifest_latest"
+    ],
+    "cwd": "[START_DIR]/fuchsia/integration",
+    "name": "update packages.jiri edit",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"imports\": [], @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"packages\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"fuchsia/foo/linux-amd64\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"new_version\": \"version:abc\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"old_version\": \"[OLD_VERSION]\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  ], @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"projects\": []@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
+      "edit",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-json-output",
+      "/path/to/tmp/json",
+      "-package",
+      "fuchsia/foo/linux-arm64=version:abc",
+      "test/manifest_latest"
+    ],
+    "cwd": "[START_DIR]/fuchsia/integration",
+    "name": "update packages.jiri edit (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"imports\": [], @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"packages\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"fuchsia/foo/linux-arm64\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"new_version\": \"version:abc\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"old_version\": \"[OLD_VERSION]\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  ], @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"projects\": []@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
+      "resolve",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-local-manifest=True",
+      "-enable-project-lock=False",
+      "-enable-package-lock=True",
+      "-output",
+      "baz.lock",
+      "foo/bar"
+    ],
+    "cwd": "[START_DIR]/fuchsia/integration",
+    "name": "update packages.jiri resolve",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@output@@@@",
+      "@@@STEP_LOG_END@output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "update integration"
+  },
+  {
+    "cmd": [
+      "git",
+      "commit",
+      "-m",
+      "[release] Update fuchsia/foo/linux-amd64, fuchsia/foo/linux-arm64 to version:abc",
+      "-a"
+    ],
+    "cwd": "[START_DIR]/fuchsia/integration",
+    "infra_step": true,
+    "name": "update integration.git commit",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "[START_DIR]/fuchsia/integration",
+    "infra_step": true,
+    "name": "update integration.git rev-parse",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "tag",
+      "tag release"
+    ],
+    "cwd": "[START_DIR]/fuchsia/integration",
+    "infra_step": true,
+    "name": "update integration.releases/0.20200101.0.2",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "push",
+      "--atomic",
+      "origin",
+      "HEAD:refs/heads/releases/targetbranch",
+      "refs/tags/releases/0.20200101.0.2"
+    ],
+    "cwd": "[START_DIR]/fuchsia/integration",
+    "infra_step": true,
+    "name": "update integration.push release",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "set output properties",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@release_revision@\"deadbeef\"@@@",
+      "@@@SET_BUILD_PROPERTY@release_version@\"releases/0.20200101.0.2\"@@@"
+    ]
+  },
+  {
+    "name": "$result"
+  }
+]
