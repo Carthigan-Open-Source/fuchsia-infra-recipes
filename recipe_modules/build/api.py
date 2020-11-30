@@ -553,6 +553,7 @@ class _GNResults(object):
                         "command": "clang++ zircon.cpp",
                     }
                 ],
+                include_log=False,
             )
             compdb += self._api.file.read_json(
                 "read compdb",
@@ -579,6 +580,7 @@ class _GNResults(object):
                         "command": "/bin/ln -s foo bar",
                     },
                 ],
+                include_log=False,
             )
 
         def keep_in_compdb(entry):
@@ -606,7 +608,14 @@ class _GNResults(object):
 
         compdb_filtered = [entry for entry in compdb if keep_in_compdb(entry)]
         compdb_path = self._api.path["cleanup"].join(COMPDB_FILENAME)
-        self._api.file.write_json("write merged compdb", compdb_path, compdb_filtered)
+        self._api.file.write_json(
+            "write merged compdb",
+            compdb_path,
+            compdb_filtered,
+            # This file is generally massive, so we don't want to upload it to
+            # Logdog because that would take ages.
+            include_log=False,
+        )
         return compdb_path
 
     @cached_property

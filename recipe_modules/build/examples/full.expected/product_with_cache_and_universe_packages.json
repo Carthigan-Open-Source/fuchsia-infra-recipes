@@ -810,9 +810,7 @@
     "infra_step": true,
     "name": "merge compdbs.read zircon compdb",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@compile_commands.json@[{\"command\": \"clang++ zircon.cpp\", \"directory\": \"[START_DIR]/out/not-default.zircon\", \"file\": \"../../zircon.cpp\"}]@@@",
-      "@@@STEP_LOG_END@compile_commands.json@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -829,9 +827,7 @@
     "infra_step": true,
     "name": "merge compdbs.read compdb",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@compile_commands.json@[{\"command\": \"clang++ foo.cpp\", \"directory\": \"[START_DIR]/out/not-default\", \"file\": \"../../foo.cpp\"}, {\"command\": \"clang++ third_party/foo.cpp\", \"directory\": \"[START_DIR]/out/not-default\", \"file\": \"../../third_party/foo.cpp\"}, {\"command\": \"clang++ foo.cpp\", \"directory\": \"[START_DIR]/out/not-default\", \"file\": \"../../out/not-default/foo.cpp\"}, {\"command\": \"/bin/ln -s foo bar\", \"directory\": \"[START_DIR]/out/not-default\", \"file\": \"/bin/ln\"}]@@@",
-      "@@@STEP_LOG_END@compile_commands.json@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -846,11 +842,7 @@
       "[CLEANUP]/compile_commands.json"
     ],
     "infra_step": true,
-    "name": "write merged compdb",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@compile_commands.json@[{\"command\": \"clang++ zircon.cpp\", \"directory\": \"[START_DIR]/out/not-default.zircon\", \"file\": \"../../zircon.cpp\"}, {\"command\": \"clang++ foo.cpp\", \"directory\": \"[START_DIR]/out/not-default\", \"file\": \"../../foo.cpp\"}]@@@",
-      "@@@STEP_LOG_END@compile_commands.json@@@"
-    ]
+    "name": "write merged compdb"
   },
   {
     "cmd": [
