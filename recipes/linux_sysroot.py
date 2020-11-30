@@ -63,6 +63,7 @@ def RunSteps(
         fint_set=bool(static_spec_path),
         packages=packages,
         product=product,
+        static_spec_path=static_spec_path,
         target=target,
     )
 
