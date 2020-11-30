@@ -7,8 +7,6 @@ from PB.infra.fuchsia import Fuchsia
 from recipe_engine import post_process
 from recipe_engine.recipe_api import Property
 
-TEST_MULTIPLIER_KEY = "MULTIPLY"
-
 # These represent the location of the isolated hash in the output of this
 # recipe when building SDK archives. Must be kept in sync with sdk.py.
 ISOLATE_STEP_NAME = "isolate artifacts"
@@ -106,7 +104,7 @@ def RunSteps(
 
         presentation.properties["got_revision"] = got_revision
 
-    # Load test multipliers before building so we can fail fast if the JSON is
+    # Load test multipliers before building so we can fail fast if the message is
     # malformed, which avoids wasting a build.
     multipliers = []
     if bb_input.gerrit_changes and spec.test.test_in_shards:
@@ -190,6 +188,8 @@ def run_build_steps(
     comment_led,
     use_affected_tests,
 ):
+    had_input_multipliers = bool(modifiers)
+
     if spec.build.upload_results:
         assert spec.gcs_bucket, "gcs_bucket must be set if build.upload_results is"
 
@@ -302,7 +302,9 @@ def run_build_steps(
     api.artifacts.gcs_bucket = spec.artifact_gcs_bucket
     api.artifacts.uuid = upload_namespace
 
-    send_comment = True
+    # If the user didn't specifically request multipliers, testsharder
+    # may still have produced them. In that case don't report anything.
+    should_report_multipliers = had_input_multipliers
     if spec.build.run_tests:
         if parent_id.isdigit():
             # Use parent build so that testing task requests refer to
@@ -329,7 +331,7 @@ def run_build_steps(
                 api.buildbucket.build.infra.swarming.hostname,
             )
             if not comment_led:
-                send_comment = False
+                should_report_multipliers = False
 
         if spec.test.test_in_shards:
             shards = api.testsharder.execute(
@@ -349,7 +351,7 @@ def run_build_steps(
                 affected_tests_max_attempts=affected_tests_max_attempts,
             )
 
-            if bb_input.gerrit_changes and send_comment:
+            if bb_input.gerrit_changes and should_report_multipliers:
                 gerrit_change = bb_input.gerrit_changes[0]
                 report_multipliers(api, shards, gerrit_change, build_url)
 
@@ -603,12 +605,7 @@ def GenTests(api):
         api.checkout.test("default_cq", tryjob=True, source_info=source_info)
         + api.build.test("default_cq", tryjob=True)
         + spec_data(gcs_bucket="fuchsia-infra", run_tests=True, max_attempts_per_test=5)
-        + api.buildbucket.try_build(
-            # Values chosen to match source_info so that we trigger the test
-            # multipliers code path.
-            project="integration",
-            git_repo=spec_remote,
-        )
+        + api.buildbucket.try_build()
         + api.build_input_resolver.set_gerrit_branch("master")
         + default_git_remote_branch_head
         + api.properties(**properties)
@@ -678,10 +675,19 @@ def GenTests(api):
         api.checkout.test("default_multipliers", tryjob=True, source_info=source_info)
         + api.build.test("default_multipliers", tryjob=True, with_multipliers=True)
         + spec_data(run_tests=True)
-        + api.buildbucket.try_build()
+        + api.buildbucket.try_build(
+            # Values chosen to match source_info so that we trigger the test
+            # multipliers code path.
+            project="integration",
+            git_repo=spec_remote,
+        )
         + api.build_input_resolver.set_gerrit_branch("master")
         + default_git_remote_branch_head
         + api.properties(**properties)
+        + api.step_data(
+            "test multipliers.get commit msg",
+            api.raw_io.stream_output("Foo\n\nMultiply: foo_tests: 123"),
+        )
         + api.step_data("report multiplier shards", retcode=1)
         + api.post_process(post_process.MustRun, "isolate test orchestration inputs")
     )
