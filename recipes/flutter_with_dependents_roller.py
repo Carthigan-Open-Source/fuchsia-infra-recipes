@@ -194,7 +194,7 @@ def RunSteps(
                 )
             api.jiri.update(run_hooks=False, fetch_packages=False)
             with api.context(cwd=api.path["start_dir"]):
-                api.jiri.run_hooks(fetch_packages=False)
+                api.jiri.run_hooks()
 
     deps_info = api.jiri.package([orchestrator_package])
     cipd_description = api.cipd.describe(orchestrator_package, orchestrator_ref)

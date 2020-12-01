@@ -183,8 +183,7 @@
       "-vv",
       "-time",
       "-j=16",
-      "-attempts=3",
-      "-fetch-packages=false"
+      "-attempts=3"
     ],
     "env": {
       "HOME": "[START_DIR]",

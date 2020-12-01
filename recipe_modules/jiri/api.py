@@ -225,15 +225,13 @@ class JiriApi(recipe_api.RecipeApi):
         with self.m.cache.guard(cache="git"):
             return self(*cmd, **kwargs)
 
-    def run_hooks(self, local_manifest=False, fetch_packages=True, attempts=3):
+    def run_hooks(self, local_manifest=False, attempts=3):
         cmd = [
             "run-hooks",
             "-attempts=%d" % attempts,
         ]
         if local_manifest:
             cmd.append("-local-manifest=true")
-        if not fetch_packages:
-            cmd.append("-fetch-packages=false")
         with self.m.context(env=self.runhooks_env):
             step_result = self(
                 *cmd, ok_ret=(0, self.EnsureFileVerificationError.EXIT_CODE)
