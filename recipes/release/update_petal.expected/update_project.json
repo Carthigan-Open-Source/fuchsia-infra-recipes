@@ -363,11 +363,11 @@
     "cmd": [
       "git",
       "tag",
-      "tag release"
+      "releases/0.20200101.0.2"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
-    "name": "update integration.releases/0.20200101.0.2",
+    "name": "update integration.tag release",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

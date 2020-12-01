@@ -181,7 +181,7 @@ def RunSteps(api, props):
             message=commit_message, all_tracked=True,
         )
         release_revision = api.git.get_hash()
-        api.git.tag("tag release", str(release_version))
+        api.git.tag(str(release_version), step_name="tag release")
         # Push commit and release version.
         api.git.push(
             step_name="push release",
