@@ -8,11 +8,10 @@ package recipes.fuchsia.release.cherry_pick;
 
 message InputProperties {
   // Revision to cherry-pick.
-  // Mutually exclusive with `change_id`.
   string revision = 1;
 
   // Change-Id to cherry-pick.
-  // Mutually exclusive with `revision`.
+  // The corresponding change's latest patchset must match `revision`.
   string change_id = 2;
 
   // Target project to apply cherry-pick.
