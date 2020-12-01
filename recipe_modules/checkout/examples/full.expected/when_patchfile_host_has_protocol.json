@@ -286,7 +286,13 @@
     "name": "checkout.read patches-json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@patches.json@[{\"project\": \"zircon\", \"host\": \"https://fuchsia-review.googlesource.com\", \"ref\": \"refs/changes/cc/aabbcc/1\"}]@@@",
+      "@@@STEP_LOG_LINE@patches.json@[@@@",
+      "@@@STEP_LOG_LINE@patches.json@  {@@@",
+      "@@@STEP_LOG_LINE@patches.json@    \"project\": \"zircon\",@@@",
+      "@@@STEP_LOG_LINE@patches.json@    \"host\": \"https://fuchsia-review.googlesource.com\",@@@",
+      "@@@STEP_LOG_LINE@patches.json@    \"ref\": \"refs/changes/cc/aabbcc/1\"@@@",
+      "@@@STEP_LOG_LINE@patches.json@  }@@@",
+      "@@@STEP_LOG_LINE@patches.json@]@@@",
       "@@@STEP_LOG_END@patches.json@@@"
     ]
   },

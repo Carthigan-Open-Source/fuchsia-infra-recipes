@@ -1007,7 +1007,13 @@
     "name": "build.read zircon ninja instructions",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@zircon.json@{\"dir\": \"../default.zircon\", \"targets\": [\"legacy-host_tests\", \"manifest-$cpu\"]}@@@",
+      "@@@STEP_LOG_LINE@zircon.json@{@@@",
+      "@@@STEP_LOG_LINE@zircon.json@  \"dir\": \"../default.zircon\",@@@",
+      "@@@STEP_LOG_LINE@zircon.json@  \"targets\": [@@@",
+      "@@@STEP_LOG_LINE@zircon.json@    \"legacy-host_tests\",@@@",
+      "@@@STEP_LOG_LINE@zircon.json@    \"manifest-$cpu\"@@@",
+      "@@@STEP_LOG_LINE@zircon.json@  ]@@@",
+      "@@@STEP_LOG_LINE@zircon.json@}@@@",
       "@@@STEP_LOG_END@zircon.json@@@"
     ]
   },

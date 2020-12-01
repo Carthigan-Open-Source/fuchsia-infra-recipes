@@ -292,7 +292,9 @@
     "infra_step": true,
     "name": "read versions",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@versions.json@{\"engine_version\": \"engine_version_xyz\"}@@@",
+      "@@@STEP_LOG_LINE@versions.json@{@@@",
+      "@@@STEP_LOG_LINE@versions.json@  \"engine_version\": \"engine_version_xyz\"@@@",
+      "@@@STEP_LOG_LINE@versions.json@}@@@",
       "@@@STEP_LOG_END@versions.json@@@"
     ]
   },

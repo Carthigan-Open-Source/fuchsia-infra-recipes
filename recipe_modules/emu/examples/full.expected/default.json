@@ -113,7 +113,13 @@
     "infra_step": true,
     "name": "read zircon ninja instructions",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@zircon.json@{\"dir\": \"../default.zircon\", \"targets\": [\"legacy-host_tests\", \"manifest-$cpu\"]}@@@",
+      "@@@STEP_LOG_LINE@zircon.json@{@@@",
+      "@@@STEP_LOG_LINE@zircon.json@  \"dir\": \"../default.zircon\",@@@",
+      "@@@STEP_LOG_LINE@zircon.json@  \"targets\": [@@@",
+      "@@@STEP_LOG_LINE@zircon.json@    \"legacy-host_tests\",@@@",
+      "@@@STEP_LOG_LINE@zircon.json@    \"manifest-$cpu\"@@@",
+      "@@@STEP_LOG_LINE@zircon.json@  ]@@@",
+      "@@@STEP_LOG_LINE@zircon.json@}@@@",
       "@@@STEP_LOG_END@zircon.json@@@"
     ]
   },
@@ -131,7 +137,14 @@
     "infra_step": true,
     "name": "read tool_paths manifest",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@tool_paths.json@[{\"cpu\": \"x64\", \"name\": \"foo\", \"os\": \"linux\", \"path\": \"linux_x64/foo\"}]@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@[@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@  {@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@    \"cpu\": \"x64\",@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@    \"name\": \"foo\",@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@    \"os\": \"linux\",@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@    \"path\": \"linux_x64/foo\"@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@  }@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@]@@@",
       "@@@STEP_LOG_END@tool_paths.json@@@"
     ]
   },

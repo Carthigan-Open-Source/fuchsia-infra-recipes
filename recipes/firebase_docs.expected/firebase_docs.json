@@ -684,7 +684,13 @@
     "name": "build.read zircon ninja instructions",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@zircon.json@{\"dir\": \"../default.zircon\", \"targets\": [\"legacy-host_tests\", \"manifest-$cpu\"]}@@@",
+      "@@@STEP_LOG_LINE@zircon.json@{@@@",
+      "@@@STEP_LOG_LINE@zircon.json@  \"dir\": \"../default.zircon\",@@@",
+      "@@@STEP_LOG_LINE@zircon.json@  \"targets\": [@@@",
+      "@@@STEP_LOG_LINE@zircon.json@    \"legacy-host_tests\",@@@",
+      "@@@STEP_LOG_LINE@zircon.json@    \"manifest-$cpu\"@@@",
+      "@@@STEP_LOG_LINE@zircon.json@  ]@@@",
+      "@@@STEP_LOG_LINE@zircon.json@}@@@",
       "@@@STEP_LOG_END@zircon.json@@@"
     ]
   },
@@ -703,7 +709,13 @@
     "name": "build.read archive manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@archives.json@[{\"name\": \"archive\", \"path\": \"build-archive.tgz\", \"type\": \"tgz\"}]@@@",
+      "@@@STEP_LOG_LINE@archives.json@[@@@",
+      "@@@STEP_LOG_LINE@archives.json@  {@@@",
+      "@@@STEP_LOG_LINE@archives.json@    \"name\": \"archive\",@@@",
+      "@@@STEP_LOG_LINE@archives.json@    \"path\": \"build-archive.tgz\",@@@",
+      "@@@STEP_LOG_LINE@archives.json@    \"type\": \"tgz\"@@@",
+      "@@@STEP_LOG_LINE@archives.json@  }@@@",
+      "@@@STEP_LOG_LINE@archives.json@]@@@",
       "@@@STEP_LOG_END@archives.json@@@"
     ]
   },
@@ -722,7 +734,14 @@
     "name": "build.read tool_paths manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@tool_paths.json@[{\"cpu\": \"x64\", \"name\": \"foo\", \"os\": \"linux\", \"path\": \"linux_x64/foo\"}]@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@[@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@  {@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@    \"cpu\": \"x64\",@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@    \"name\": \"foo\",@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@    \"os\": \"linux\",@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@    \"path\": \"linux_x64/foo\"@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@  }@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@]@@@",
       "@@@STEP_LOG_END@tool_paths.json@@@"
     ]
   },
@@ -741,7 +760,12 @@
     "name": "build.read prebuilt binary manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@prebuilt_binaries.json@[{\"manifest\": \"gen/prebuilt_binary_manifest.json\", \"name\": \"prebuilt_binaries\"}]@@@",
+      "@@@STEP_LOG_LINE@prebuilt_binaries.json@[@@@",
+      "@@@STEP_LOG_LINE@prebuilt_binaries.json@  {@@@",
+      "@@@STEP_LOG_LINE@prebuilt_binaries.json@    \"manifest\": \"gen/prebuilt_binary_manifest.json\",@@@",
+      "@@@STEP_LOG_LINE@prebuilt_binaries.json@    \"name\": \"prebuilt_binaries\"@@@",
+      "@@@STEP_LOG_LINE@prebuilt_binaries.json@  }@@@",
+      "@@@STEP_LOG_LINE@prebuilt_binaries.json@]@@@",
       "@@@STEP_LOG_END@prebuilt_binaries.json@@@"
     ]
   },
@@ -2400,7 +2424,26 @@
     "name": "rustdoc.read project.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@project.json@{\"targets\": {\"//topaz/not_target:not_rust\": {\"type\": \"staticlib\"}, \"//topaz/target:lib\": {\"type\": \"rust_library\", \"crate_root\": \"src/lib.rs\"}, \"//topaz/not_target:no_type\": {}, \"//topaz/target:bin\": {\"type\": \"executable\", \"crate_root\": \"src/main.rs\"}, \"//topaz/target:missing_cargo\": {\"type\": \"rust_library\", \"crate_root\": \"src/lib.rs\"}}}@@@",
+      "@@@STEP_LOG_LINE@project.json@{@@@",
+      "@@@STEP_LOG_LINE@project.json@  \"targets\": {@@@",
+      "@@@STEP_LOG_LINE@project.json@    \"//topaz/not_target:not_rust\": {@@@",
+      "@@@STEP_LOG_LINE@project.json@      \"type\": \"staticlib\"@@@",
+      "@@@STEP_LOG_LINE@project.json@    },@@@",
+      "@@@STEP_LOG_LINE@project.json@    \"//topaz/target:lib\": {@@@",
+      "@@@STEP_LOG_LINE@project.json@      \"type\": \"rust_library\",@@@",
+      "@@@STEP_LOG_LINE@project.json@      \"crate_root\": \"src/lib.rs\"@@@",
+      "@@@STEP_LOG_LINE@project.json@    },@@@",
+      "@@@STEP_LOG_LINE@project.json@    \"//topaz/not_target:no_type\": {},@@@",
+      "@@@STEP_LOG_LINE@project.json@    \"//topaz/target:bin\": {@@@",
+      "@@@STEP_LOG_LINE@project.json@      \"type\": \"executable\",@@@",
+      "@@@STEP_LOG_LINE@project.json@      \"crate_root\": \"src/main.rs\"@@@",
+      "@@@STEP_LOG_LINE@project.json@    },@@@",
+      "@@@STEP_LOG_LINE@project.json@    \"//topaz/target:missing_cargo\": {@@@",
+      "@@@STEP_LOG_LINE@project.json@      \"type\": \"rust_library\",@@@",
+      "@@@STEP_LOG_LINE@project.json@      \"crate_root\": \"src/lib.rs\"@@@",
+      "@@@STEP_LOG_LINE@project.json@    }@@@",
+      "@@@STEP_LOG_LINE@project.json@  }@@@",
+      "@@@STEP_LOG_LINE@project.json@}@@@",
       "@@@STEP_LOG_END@project.json@@@"
     ]
   },
