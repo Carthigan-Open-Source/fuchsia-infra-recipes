@@ -2080,7 +2080,6 @@
       "-upload-host-tests",
       "[START_DIR]/fuchsia/out/not-default"
     ],
-    "infra_step": true,
     "name": "upload artifacts",
     "timeout": 1800,
     "~followup_annotations": [

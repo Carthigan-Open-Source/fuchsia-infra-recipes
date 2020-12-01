@@ -107,5 +107,5 @@ class ArtifactsApi(recipe_api.RecipeApi):
             cmd.extend(["-pkey", RELEASE_PKEY_PATH])
 
         cmd.append(build.fuchsia_build_dir)
-        step = self.m.step(step_name, cmd, infra_step=True, timeout=timeout_secs)
+        step = self.m.step(step_name, cmd, timeout=timeout_secs)
         step.presentation.links["cloud_storage_browser"] = self.cloud_storage_url()

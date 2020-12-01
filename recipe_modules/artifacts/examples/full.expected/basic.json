@@ -1109,7 +1109,6 @@
       "/etc/release_keys/release_key.pem",
       "[START_DIR]/out/not-default"
     ],
-    "infra_step": true,
     "name": "upload artifacts",
     "timeout": 1800,
     "~followup_annotations": [
