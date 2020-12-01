@@ -151,8 +151,7 @@
       "-j=16",
       "-autoupdate=false",
       "-attempts=1",
-      "-run-hooks=false",
-      "-fetch-packages=false"
+      "-run-hooks=false"
     ],
     "infra_step": true,
     "name": "jiri-manifests.jiri update",

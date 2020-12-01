@@ -192,7 +192,7 @@ def RunSteps(
                     remote=manifest_config["remote"],
                     name=manifest_config["project"],
                 )
-            api.jiri.update(run_hooks=False, fetch_packages=False)
+            api.jiri.update(run_hooks=False)
             with api.context(cwd=api.path["start_dir"]):
                 api.jiri.run_hooks()
 
