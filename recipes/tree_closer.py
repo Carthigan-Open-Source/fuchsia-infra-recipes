@@ -7,6 +7,7 @@ import collections
 import datetime
 import hashlib
 import re
+import textwrap
 
 import attr
 
@@ -135,13 +136,20 @@ class ReasonConsecutiveFailures(TreeClosureReason):
         )
 
     def bug_description(self):
-        lines = [
-            "The tree was closed because %s failed %d times in a row."
-            % (self._builder, len(self._failed_builds)),
-            "",
-            "Failed builds:",
-            "",
-        ]
+        description = """\
+        The tree was closed because {builder} failed {failures} times in a row.
+
+        Full builder history: {builder_link}
+
+        Failed builds:
+
+        """.format(
+            builder=self._builder,
+            failures=len(self._failed_builds),
+            builder_link=_builder_link(self._failed_builds[0].builder, limit=200),
+        )
+        lines = textwrap.dedent(description).splitlines()
+
         for build in self._failed_builds:
             lines.append("- %s" % _build_link(build))
             if build.summary_markdown:
@@ -175,7 +183,18 @@ class ReasonConcurrentFailures(TreeClosureReason):
 
 
 def _build_link(build):
-    return "https://ci.chromium.org/b/%d" % build.id
+    return "%s/%d" % (_builder_link(build.builder), build.id)
+
+
+def _builder_link(builder, limit=None):
+    url = "https://ci.chromium.org/p/%s/builders/%s/%s" % (
+        builder.project,
+        builder.bucket,
+        builder.builder,
+    )
+    if limit:
+        url += "?limit=%d" % limit
+    return url
 
 
 def _formatted_summary_lines(build):
