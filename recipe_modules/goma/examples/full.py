@@ -85,7 +85,7 @@ def GenTests(api):
         api.test("linux_arbitrary_toolchain")
         + api.platform.name("linux")
         + api.properties.generic(**properties)
-        + api.goma(enable_arbritrary_toolchains=True)
+        + api.goma(enable_arbitrary_toolchains=True)
     )
 
     yield (

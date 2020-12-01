@@ -13,7 +13,7 @@ class GomaTestApi(recipe_test_api.RecipeTestApi):
         deps_cache=None,
         local_output_cache=None,
         server=None,
-        enable_arbritrary_toolchains=None,
+        enable_arbitrary_toolchains=None,
         use_http2=None,
     ):
         """Simulate pre-configured Goma through properties."""
@@ -42,9 +42,9 @@ class GomaTestApi(recipe_test_api.RecipeTestApi):
             ret.properties["$fuchsia/goma"].update(
                 {"server": server,}
             )
-        if enable_arbritrary_toolchains:
+        if enable_arbitrary_toolchains:
             ret.properties["$fuchsia/goma"].update(
-                {"enable_arbritrary_toolchains": enable_arbritrary_toolchains,}
+                {"enable_arbitrary_toolchains": enable_arbitrary_toolchains,}
             )
         if use_http2:
             ret.properties["$fuchsia/goma"].update(

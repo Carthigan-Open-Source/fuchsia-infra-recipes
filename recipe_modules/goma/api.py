@@ -19,8 +19,8 @@ class GomaApi(recipe_api.RecipeApi):
 
         self._goma_ctl_env = {}
         self._is_local = "goma_dir" in goma_properties
-        self._enable_arbritrary_toolchains = goma_properties.get(
-            "enable_arbritrary_toolchains", False
+        self._enable_arbitrary_toolchains = goma_properties.get(
+            "enable_arbitrary_toolchains", False
         )
         self._goma_dir = goma_properties.get("goma_dir", None)
         self._goma_log_dir = None
@@ -211,11 +211,11 @@ class GomaApi(recipe_api.RecipeApi):
                 self._goma_ctl_env["GOMA_SERVER_HOST"] = self._server
 
             if self.m.platform.is_win:
-                self._enable_arbritrary_toolchains = True
-            if self._enable_arbritrary_toolchains:
+                self._enable_arbitrary_toolchains = True
+            if self._enable_arbitrary_toolchains:
                 self._goma_ctl_env[
                     "GOMA_ARBITRARY_TOOLCHAIN_SUPPORT"
-                ] = self._enable_arbritrary_toolchains
+                ] = self._enable_arbitrary_toolchains
 
             self._goma_ctl_env["GOMA_DUMP_STATS_FILE"] = self.stats_path
 
