@@ -64,6 +64,7 @@
     ],
     "infra_step": true,
     "name": "get gerrit details",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"branch\": \"branch\"@@@",

@@ -146,6 +146,7 @@
       "/path/to/tmp/json"
     ],
     "name": "checkout.get change details",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

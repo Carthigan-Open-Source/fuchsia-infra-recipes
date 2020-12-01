@@ -63,6 +63,8 @@ class GerritApi(recipe_api.RecipeApi):
         if test_data is not None:
             step_test_data = lambda: test_data
 
+        kwargs.setdefault("timeout", 10 * 60)
+
         sleep = 5
         for i in range(max_attempts):
             try:

@@ -152,6 +152,7 @@
     ],
     "infra_step": true,
     "name": "checkout.checkout.get change details",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

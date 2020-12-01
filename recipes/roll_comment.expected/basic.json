@@ -352,6 +352,7 @@
       "/path/to/tmp/json"
     ],
     "name": "comment successful roll.change details for IfakeBhash0",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -376,6 +377,7 @@
       "/path/to/tmp/json"
     ],
     "name": "comment successful roll.comment on 1cdae70e35c82b8964d4f6b4390c2228f4d8eef6",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{}@@@",
@@ -403,6 +405,7 @@
       "/path/to/tmp/json"
     ],
     "name": "comment successful roll.change details for IfakeBhash1",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -427,6 +430,7 @@
       "/path/to/tmp/json"
     ],
     "name": "comment successful roll.comment on 98bd73cda7f11163b29928fa01f4126fdb9dced2",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{}@@@",
@@ -454,6 +458,7 @@
       "/path/to/tmp/json"
     ],
     "name": "comment successful roll.change details for IfakeBhash2",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -478,6 +483,7 @@
       "/path/to/tmp/json"
     ],
     "name": "comment successful roll.comment on 181ceb4aa58459721811061ab7f245bbf1353d18",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{}@@@",
@@ -505,6 +511,7 @@
       "/path/to/tmp/json"
     ],
     "name": "comment successful roll.change details for IfakeBhash3",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -529,6 +536,7 @@
       "/path/to/tmp/json"
     ],
     "name": "comment successful roll.comment on 0d9934e975eb29fe8202219215677ee627486cf1",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{}@@@",
@@ -556,6 +564,7 @@
       "/path/to/tmp/json"
     ],
     "name": "comment successful roll.change details for IfakeBhash4",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -580,6 +589,7 @@
       "/path/to/tmp/json"
     ],
     "name": "comment successful roll.comment on cee94c86beac7ce99beed23ed92a17a8db4099a7",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{}@@@",
@@ -607,6 +617,7 @@
       "/path/to/tmp/json"
     ],
     "name": "comment successful roll.change details for IfakeBhash5",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -631,6 +642,7 @@
       "/path/to/tmp/json"
     ],
     "name": "comment successful roll.comment on bcec1416eac3cceb53ceb6cbd1a7cdcf526ebe3b",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{}@@@",

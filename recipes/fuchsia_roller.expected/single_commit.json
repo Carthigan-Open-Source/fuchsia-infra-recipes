@@ -391,6 +391,7 @@
     ],
     "infra_step": true,
     "name": "get gerrit change numbers.change details for 3e30158",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -501,6 +502,7 @@
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
     "name": "check for identical roll",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@null@@@",
       "@@@STEP_LOG_END@json.output@@@",
@@ -565,6 +567,7 @@
     ],
     "infra_step": true,
     "name": "check for completion.check if done (0)",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

@@ -683,6 +683,7 @@
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
     "infra_step": true,
     "name": "third-party dart packages.check for identical roll",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@null@@@",
@@ -754,6 +755,7 @@
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
     "infra_step": true,
     "name": "third-party dart packages.check for completion.check if done (0)",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -931,6 +933,7 @@
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
     "name": "check for identical roll",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@null@@@",
       "@@@STEP_LOG_END@json.output@@@",
@@ -994,6 +997,7 @@
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
     "name": "check for completion.check if done (0)",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

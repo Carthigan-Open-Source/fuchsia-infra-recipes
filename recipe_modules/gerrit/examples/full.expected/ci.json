@@ -63,6 +63,7 @@
       "/path/to/tmp/json"
     ],
     "name": "create change",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"id\": \"some id\"@@@",
@@ -91,6 +92,7 @@
       "/path/to/tmp/json"
     ],
     "name": "get details",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_LOG_END@json.output (invalid)@@@",
       "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
@@ -119,6 +121,7 @@
       "/path/to/tmp/json"
     ],
     "name": "search for change",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_LOG_END@json.output (invalid)@@@",
       "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
@@ -146,6 +149,7 @@
       "/path/to/tmp/json"
     ],
     "name": "-1",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_LOG_END@json.output (invalid)@@@",
       "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
@@ -185,6 +189,7 @@
       "/path/to/tmp/json"
     ],
     "name": "submit",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_LOG_END@json.output (invalid)@@@",
       "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
@@ -207,6 +212,7 @@
       "/path/to/tmp/json"
     ],
     "name": "abandon",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_LOG_END@json.output (invalid)@@@",
       "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
@@ -232,6 +238,7 @@
       "/path/to/tmp/json"
     ],
     "name": "restore",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_LOG_END@json.output (invalid)@@@",
       "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
@@ -257,6 +264,7 @@
       "/path/to/tmp/json"
     ],
     "name": "get mergeable",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_LOG_END@json.output (invalid)@@@",
       "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
@@ -280,6 +288,7 @@
       "/path/to/tmp/json"
     ],
     "name": "submitted together",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_LOG_END@json.output (invalid)@@@",
       "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",

@@ -195,6 +195,7 @@
       "/path/to/tmp/json"
     ],
     "name": "comment successful roll.change details for Iabc",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -219,6 +220,7 @@
       "/path/to/tmp/json"
     ],
     "name": "comment successful roll.comment on 100000a",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{}@@@",
@@ -247,6 +249,7 @@
       "/path/to/tmp/json"
     ],
     "name": "comment successful roll.change details for Ixyz",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -271,6 +274,7 @@
       "/path/to/tmp/json"
     ],
     "name": "comment successful roll.comment on 100000b",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{}@@@",

@@ -429,6 +429,7 @@
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
     "name": "check for identical roll",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@null@@@",
       "@@@STEP_LOG_END@json.output@@@",
@@ -486,6 +487,7 @@
       "/path/to/tmp/json"
     ],
     "name": "abandon roll",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_TEXT@would force-submit@@@",
       "@@@STEP_LOG_END@json.output (invalid)@@@",

@@ -395,6 +395,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "name": "get project info.get change details",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

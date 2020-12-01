@@ -429,6 +429,7 @@
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
     "name": "check for identical roll",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
@@ -474,6 +475,7 @@
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
     "name": "restore previous roll attempt",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_TEXT@<br/>found a previous identical roll that was abandoned.@@@",
       "@@@STEP_LOG_END@json.output (invalid)@@@",
@@ -560,6 +562,7 @@
     ],
     "infra_step": true,
     "name": "check for completion.check if done (0)",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

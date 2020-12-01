@@ -1371,6 +1371,7 @@
     ],
     "cwd": "[START_DIR]/config",
     "name": "submit to commit queue",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_LOG_END@json.output (invalid)@@@",
       "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
@@ -1400,6 +1401,7 @@
     ],
     "cwd": "[START_DIR]/config",
     "name": "submit",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_LOG_END@json.output (invalid)@@@",
       "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
