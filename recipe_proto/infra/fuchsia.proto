@@ -161,24 +161,18 @@ message Fuchsia {
     // The GCS bucket to upload build stats to.
     string stats_gcs_bucket = 28;
 
-    // The path within the checkout to a textproto file containing build
-    // parameters to pass to fint.
-    // TODO(olivernewman): Delete in favor of `fint_params_path` after no longer
-    // set for any builders.
-    string static_spec_path = 29;
+    // Whether to use fint for running `gn gen` rather than invoking GN directly.
+    bool fint_set = 29;
 
     // Whether to use fint for running `gn gen` rather than invoking GN directly.
-    bool fint_set = 30;
-
-    // Whether to use fint for running `gn gen` rather than invoking GN directly.
-    bool fint_build = 31;
+    bool fint_build = 30;
 
     // Whether to ignore per-component budget when checking binary sizes.
-    bool size_checker_ignore_per_component_budget = 32;
+    bool size_checker_ignore_per_component_budget = 31;
 
     // The path within the checkout to a textproto file containing build
     // parameters to pass to fint.
-    string fint_params_path = 33;
+    string fint_params_path = 32;
   }
 
   // Describes how to test Fuchsia.
