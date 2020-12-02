@@ -2835,201 +2835,18 @@
     "cmd": [],
     "name": "launch/collect.0.passed tasks",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.0.passed tasks.fuchsia-0000 (attempt 0)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_TEXT@1m 2s@@@",
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/foo_test (1):foo_test (1)(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"foo_test (1)\", \"output_file\": \"foo_test (1).out\", \"result\": \"PASS\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/foo_test (2):foo_test (2)(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"foo_test (2)\", \"output_file\": \"foo_test (2).out\", \"result\": \"PASS\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/foo_test (3):foo_test (3)(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"foo_test (3)\", \"output_file\": \"foo_test (3).out\", \"result\": \"PASS\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/foo_test (4):foo_test (4)(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"foo_test (4)\", \"output_file\": \"foo_test (4).out\", \"result\": \"PASS\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/foo_test (5):foo_test (5)(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"foo_test (5)\", \"output_file\": \"foo_test (5).out\", \"result\": \"PASS\"}]}@@@",
-      "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
-      "@@@STEP_LOG_END@goodbye-txt@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@syslog.txt@@@",
-      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@hello world!@@@",
-      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
-      "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@serial_log.txt@@@",
-      "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=610@@@",
-      "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.0.passed tasks.fuchsia-0000 (attempt 0).all passed tests",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_SUMMARY_TEXT@5 passed tests@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@fuchsia-0000 (attempt 0)@https://example.swarmingserver.appspot.com/task?id=610@@@"
     ]
   },
   {
     "cmd": [],
     "name": "launch/collect.0.failed tasks",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.0.failed tasks.fuchsia-0001 (attempt 0)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_TEXT@1m 2s@@@",
-      "@@@STEP_SUMMARY_TEXT@2 tests failed@@@",
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"hello\", \"output_file\": \"hello.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"goodbye\", \"output_file\": \"goodbye.out\", \"result\": \"FAIL\"}]}@@@",
-      "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
-      "@@@STEP_LOG_END@goodbye-txt@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@syslog.txt@@@",
-      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@hello world!@@@",
-      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
-      "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@serial_log.txt@@@",
-      "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=710@@@",
-      "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/710_tmp_2/test_results/hello.out",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.failed tasks.fuchsia-0001 (attempt 0).timed out: hello",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@stdio@output@@@",
-      "@@@STEP_LOG_END@stdio@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/710_tmp_2/test_results/goodbye.out",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.failed tasks.fuchsia-0001 (attempt 0).timed out: goodbye",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@stdio@output@@@",
-      "@@@STEP_LOG_END@stdio@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.0.failed tasks.fuchsia-0001 (attempt 0).all passed tests",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_SUMMARY_TEXT@0 passed tests@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.0.failed tasks.fuchsia-0002 (attempt 0)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_TEXT@1m 2s@@@",
-      "@@@STEP_SUMMARY_TEXT@timed out@@@",
-      "@@@STEP_LOG_LINE@summary.json@@@@",
-      "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@syslog.txt@@@",
-      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@hello world!@@@",
-      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
-      "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=810@@@",
-      "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.0.failed tasks.fuchsia-0002 (attempt 0).all passed tests",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_SUMMARY_TEXT@0 passed tests@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.0.failed tasks.fuchsia-0003 (attempt 0)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_TEXT@1m 2s@@@",
-      "@@@STEP_SUMMARY_TEXT@2 tests failed@@@",
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"hello\", \"output_file\": \"hello.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"goodbye\", \"output_file\": \"goodbye.out\", \"result\": \"FAIL\"}]}@@@",
-      "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
-      "@@@STEP_LOG_END@goodbye-txt@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@syslog.txt@@@",
-      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@hello world!@@@",
-      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
-      "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@serial_log.txt@@@",
-      "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=910@@@",
-      "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/910_tmp_2/test_results/hello.out",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.failed tasks.fuchsia-0003 (attempt 0).timed out: hello",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@stdio@output@@@",
-      "@@@STEP_LOG_END@stdio@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/910_tmp_2/test_results/goodbye.out",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.failed tasks.fuchsia-0003 (attempt 0).timed out: goodbye",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@stdio@output@@@",
-      "@@@STEP_LOG_END@stdio@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.0.failed tasks.fuchsia-0003 (attempt 0).all passed tests",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_SUMMARY_TEXT@0 passed tests@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@fuchsia-0001 (attempt 0)@https://example.swarmingserver.appspot.com/task?id=710@@@",
+      "@@@STEP_LINK@fuchsia-0002 (attempt 0)@https://example.swarmingserver.appspot.com/task?id=810@@@",
+      "@@@STEP_LINK@fuchsia-0003 (attempt 0)@https://example.swarmingserver.appspot.com/task?id=910@@@"
     ]
   },
   {
@@ -4494,134 +4311,17 @@
     "cmd": [],
     "name": "launch/collect.1.passed tasks",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.1.passed tasks.fuchsia-0003 (attempt 1)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_TEXT@1m 2s@@@",
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_file\": \"hello.out\", \"result\": \"PASS\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_file\": \"goodbye.out\", \"result\": \"PASS\"}]}@@@",
-      "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
-      "@@@STEP_LOG_END@goodbye-txt@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@syslog.txt@@@",
-      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@hello world!@@@",
-      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
-      "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@serial_log.txt@@@",
-      "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=911@@@",
-      "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.1.passed tasks.fuchsia-0003 (attempt 1).all passed tests",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_SUMMARY_TEXT@2 passed tests@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@fuchsia-0003 (attempt 1)@https://example.swarmingserver.appspot.com/task?id=911@@@"
     ]
   },
   {
     "cmd": [],
     "name": "launch/collect.1.failed tasks",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.1.failed tasks.fuchsia-0001 (attempt 1)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_TEXT@1m 2s@@@",
-      "@@@STEP_SUMMARY_TEXT@2 tests failed@@@",
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 100000.0, \"is_testing_failure_mode\": true, \"name\": \"/pkgfs/packages/path/to/hello\", \"output_file\": \"hello.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"is_testing_failure_mode\": true, \"name\": \"/pkgfs/packages/path/to/goodbye\", \"output_file\": \"goodbye.out\", \"result\": \"FAIL\"}]}@@@",
-      "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
-      "@@@STEP_LOG_END@goodbye-txt@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@syslog.txt@@@",
-      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@hello world!@@@",
-      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
-      "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@serial_log.txt@@@",
-      "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=711@@@",
-      "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/711_tmp_2/test_results/hello.out",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.1.failed tasks.fuchsia-0001 (attempt 1).timed out: /pkgfs/packages/path/to/hello",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@stdio@output@@@",
-      "@@@STEP_LOG_END@stdio@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/711_tmp_2/test_results/goodbye.out",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.1.failed tasks.fuchsia-0001 (attempt 1).timed out: /pkgfs/packages/path/to/goodbye",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@stdio@output@@@",
-      "@@@STEP_LOG_END@stdio@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.1.failed tasks.fuchsia-0001 (attempt 1).all passed tests",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_SUMMARY_TEXT@0 passed tests@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.1.failed tasks.fuchsia-0002 (attempt 1)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_TEXT@1m 2s@@@",
-      "@@@STEP_SUMMARY_TEXT@task failed@@@",
-      "@@@STEP_LOG_LINE@summary.json@@@@",
-      "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@syslog.txt@@@",
-      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@hello world!@@@",
-      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
-      "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=811@@@",
-      "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.1.failed tasks.fuchsia-0002 (attempt 1).all passed tests",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_SUMMARY_TEXT@0 passed tests@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@fuchsia-0001 (attempt 1)@https://example.swarmingserver.appspot.com/task?id=711@@@",
+      "@@@STEP_LINK@fuchsia-0002 (attempt 1)@https://example.swarmingserver.appspot.com/task?id=811@@@"
     ]
   },
   {
@@ -4696,7 +4396,17 @@
     ]
   },
   {
-    "cmd": [],
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/910_tmp_2/test_results/hello.out",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
     "name": "passes.fuchsia-0003.attempt 0 (fail).timed out: hello",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -4705,7 +4415,17 @@
     ]
   },
   {
-    "cmd": [],
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/910_tmp_2/test_results/goodbye.out",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
     "name": "passes.fuchsia-0003.attempt 0 (fail).timed out: goodbye",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -4882,7 +4602,17 @@
     ]
   },
   {
-    "cmd": [],
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/710_tmp_2/test_results/hello.out",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
     "name": "failures.fuchsia-0001.attempt 0 (fail).timed out: hello",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -4892,7 +4622,17 @@
     ]
   },
   {
-    "cmd": [],
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/710_tmp_2/test_results/goodbye.out",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
     "name": "failures.fuchsia-0001.attempt 0 (fail).timed out: goodbye",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -4932,7 +4672,17 @@
     ]
   },
   {
-    "cmd": [],
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/711_tmp_2/test_results/hello.out",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
     "name": "failures.fuchsia-0001.attempt 1 (fail).timed out: /pkgfs/packages/path/to/hello",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -4942,7 +4692,17 @@
     ]
   },
   {
-    "cmd": [],
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/711_tmp_2/test_results/goodbye.out",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
     "name": "failures.fuchsia-0001.attempt 1 (fail).timed out: /pkgfs/packages/path/to/goodbye",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",

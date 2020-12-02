@@ -1384,425 +1384,8 @@
     "cmd": [],
     "name": "launch/collect.0.failed tasks",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_TEXT@1m 2s@@@",
-      "@@@STEP_SUMMARY_TEXT@21 tests failed@@@",
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 100000.0, \"is_testing_failure_mode\": false, \"name\": \"/pkgfs/packages/path/to/test00\", \"output_file\": \"test00.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"is_testing_failure_mode\": false, \"name\": \"/pkgfs/packages/path/to/test01\", \"output_file\": \"test01.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"is_testing_failure_mode\": false, \"name\": \"/pkgfs/packages/path/to/test02\", \"output_file\": \"test02.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"is_testing_failure_mode\": false, \"name\": \"/pkgfs/packages/path/to/test03\", \"output_file\": \"test03.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"is_testing_failure_mode\": false, \"name\": \"/pkgfs/packages/path/to/test04\", \"output_file\": \"test04.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"is_testing_failure_mode\": false, \"name\": \"/pkgfs/packages/path/to/test05\", \"output_file\": \"test05.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"is_testing_failure_mode\": false, \"name\": \"/pkgfs/packages/path/to/test06\", \"output_file\": \"test06.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"is_testing_failure_mode\": false, \"name\": \"/pkgfs/packages/path/to/test07\", \"output_file\": \"test07.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"is_testing_failure_mode\": false, \"name\": \"/pkgfs/packages/path/to/test08\", \"output_file\": \"test08.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"is_testing_failure_mode\": false, \"name\": \"/pkgfs/packages/path/to/test09\", \"output_file\": \"test09.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"is_testing_failure_mode\": false, \"name\": \"/pkgfs/packages/path/to/test10\", \"output_file\": \"test10.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"is_testing_failure_mode\": false, \"name\": \"/pkgfs/packages/path/to/test11\", \"output_file\": \"test11.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"is_testing_failure_mode\": false, \"name\": \"/pkgfs/packages/path/to/test12\", \"output_file\": \"test12.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"is_testing_failure_mode\": false, \"name\": \"/pkgfs/packages/path/to/test13\", \"output_file\": \"test13.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"is_testing_failure_mode\": false, \"name\": \"/pkgfs/packages/path/to/test14\", \"output_file\": \"test14.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"is_testing_failure_mode\": false, \"name\": \"/pkgfs/packages/path/to/test15\", \"output_file\": \"test15.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"is_testing_failure_mode\": false, \"name\": \"/pkgfs/packages/path/to/test16\", \"output_file\": \"test16.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"is_testing_failure_mode\": false, \"name\": \"/pkgfs/packages/path/to/test17\", \"output_file\": \"test17.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"is_testing_failure_mode\": false, \"name\": \"/pkgfs/packages/path/to/test18\", \"output_file\": \"test18.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"is_testing_failure_mode\": false, \"name\": \"/pkgfs/packages/path/to/test19\", \"output_file\": \"test19.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"is_testing_failure_mode\": false, \"name\": \"/pkgfs/packages/path/to/test00\", \"output_file\": \"test00.out\", \"result\": \"FAIL\"}]}@@@",
-      "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
-      "@@@STEP_LOG_END@goodbye-txt@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@syslog.txt@@@",
-      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@hello world!@@@",
-      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
-      "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@serial_log.txt@@@",
-      "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=611@@@",
-      "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/611_tmp_2/test_results/test00.out",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).failed: /pkgfs/packages/path/to/test00",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@stdio@output@@@",
-      "@@@STEP_LOG_END@stdio@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).failed: /pkgfs/packages/path/to/test00 (2)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@stdio@output@@@",
-      "@@@STEP_LOG_END@stdio@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/611_tmp_2/test_results/test01.out",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).failed: /pkgfs/packages/path/to/test01",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@stdio@output@@@",
-      "@@@STEP_LOG_END@stdio@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/611_tmp_2/test_results/test02.out",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).failed: /pkgfs/packages/path/to/test02",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@stdio@output@@@",
-      "@@@STEP_LOG_END@stdio@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/611_tmp_2/test_results/test03.out",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).failed: /pkgfs/packages/path/to/test03",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@stdio@output@@@",
-      "@@@STEP_LOG_END@stdio@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/611_tmp_2/test_results/test04.out",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).failed: /pkgfs/packages/path/to/test04",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@stdio@output@@@",
-      "@@@STEP_LOG_END@stdio@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/611_tmp_2/test_results/test05.out",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).failed: /pkgfs/packages/path/to/test05",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@stdio@output@@@",
-      "@@@STEP_LOG_END@stdio@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/611_tmp_2/test_results/test06.out",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).failed: /pkgfs/packages/path/to/test06",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@stdio@output@@@",
-      "@@@STEP_LOG_END@stdio@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/611_tmp_2/test_results/test07.out",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).failed: /pkgfs/packages/path/to/test07",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@stdio@output@@@",
-      "@@@STEP_LOG_END@stdio@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/611_tmp_2/test_results/test08.out",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).failed: /pkgfs/packages/path/to/test08",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@stdio@output@@@",
-      "@@@STEP_LOG_END@stdio@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/611_tmp_2/test_results/test09.out",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).failed: /pkgfs/packages/path/to/test09",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@stdio@output@@@",
-      "@@@STEP_LOG_END@stdio@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/611_tmp_2/test_results/test10.out",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).failed: /pkgfs/packages/path/to/test10",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@stdio@output@@@",
-      "@@@STEP_LOG_END@stdio@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/611_tmp_2/test_results/test11.out",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).failed: /pkgfs/packages/path/to/test11",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@stdio@output@@@",
-      "@@@STEP_LOG_END@stdio@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/611_tmp_2/test_results/test12.out",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).failed: /pkgfs/packages/path/to/test12",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@stdio@output@@@",
-      "@@@STEP_LOG_END@stdio@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/611_tmp_2/test_results/test13.out",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).failed: /pkgfs/packages/path/to/test13",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@stdio@output@@@",
-      "@@@STEP_LOG_END@stdio@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/611_tmp_2/test_results/test14.out",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).failed: /pkgfs/packages/path/to/test14",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@stdio@output@@@",
-      "@@@STEP_LOG_END@stdio@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/611_tmp_2/test_results/test15.out",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).failed: /pkgfs/packages/path/to/test15",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@stdio@output@@@",
-      "@@@STEP_LOG_END@stdio@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/611_tmp_2/test_results/test16.out",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).failed: /pkgfs/packages/path/to/test16",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@stdio@output@@@",
-      "@@@STEP_LOG_END@stdio@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/611_tmp_2/test_results/test17.out",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).failed: /pkgfs/packages/path/to/test17",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@stdio@output@@@",
-      "@@@STEP_LOG_END@stdio@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/611_tmp_2/test_results/test18.out",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).failed: /pkgfs/packages/path/to/test18",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@stdio@output@@@",
-      "@@@STEP_LOG_END@stdio@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/611_tmp_2/test_results/test19.out",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).failed: /pkgfs/packages/path/to/test19",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@stdio@output@@@",
-      "@@@STEP_LOG_END@stdio@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).all passed tests",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_SUMMARY_TEXT@0 passed tests@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@fuchsia-0000 (attempt 0)@https://example.swarmingserver.appspot.com/task?id=611@@@"
     ]
   },
   {
@@ -1858,7 +1441,17 @@
     ]
   },
   {
-    "cmd": [],
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/611_tmp_2/test_results/test00.out",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: /pkgfs/packages/path/to/test00",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -1878,7 +1471,17 @@
     ]
   },
   {
-    "cmd": [],
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/611_tmp_2/test_results/test01.out",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: /pkgfs/packages/path/to/test01",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -1888,7 +1491,17 @@
     ]
   },
   {
-    "cmd": [],
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/611_tmp_2/test_results/test02.out",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: /pkgfs/packages/path/to/test02",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -1898,7 +1511,17 @@
     ]
   },
   {
-    "cmd": [],
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/611_tmp_2/test_results/test03.out",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: /pkgfs/packages/path/to/test03",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -1908,7 +1531,17 @@
     ]
   },
   {
-    "cmd": [],
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/611_tmp_2/test_results/test04.out",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: /pkgfs/packages/path/to/test04",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -1918,7 +1551,17 @@
     ]
   },
   {
-    "cmd": [],
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/611_tmp_2/test_results/test05.out",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: /pkgfs/packages/path/to/test05",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -1928,7 +1571,17 @@
     ]
   },
   {
-    "cmd": [],
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/611_tmp_2/test_results/test06.out",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: /pkgfs/packages/path/to/test06",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -1938,7 +1591,17 @@
     ]
   },
   {
-    "cmd": [],
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/611_tmp_2/test_results/test07.out",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: /pkgfs/packages/path/to/test07",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -1948,7 +1611,17 @@
     ]
   },
   {
-    "cmd": [],
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/611_tmp_2/test_results/test08.out",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: /pkgfs/packages/path/to/test08",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -1958,7 +1631,17 @@
     ]
   },
   {
-    "cmd": [],
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/611_tmp_2/test_results/test09.out",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: /pkgfs/packages/path/to/test09",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -1968,7 +1651,17 @@
     ]
   },
   {
-    "cmd": [],
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/611_tmp_2/test_results/test10.out",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: /pkgfs/packages/path/to/test10",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -1978,7 +1671,17 @@
     ]
   },
   {
-    "cmd": [],
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/611_tmp_2/test_results/test11.out",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: /pkgfs/packages/path/to/test11",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -1988,7 +1691,17 @@
     ]
   },
   {
-    "cmd": [],
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/611_tmp_2/test_results/test12.out",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: /pkgfs/packages/path/to/test12",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -1998,7 +1711,17 @@
     ]
   },
   {
-    "cmd": [],
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/611_tmp_2/test_results/test13.out",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: /pkgfs/packages/path/to/test13",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -2008,7 +1731,17 @@
     ]
   },
   {
-    "cmd": [],
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/611_tmp_2/test_results/test14.out",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: /pkgfs/packages/path/to/test14",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -2018,7 +1751,17 @@
     ]
   },
   {
-    "cmd": [],
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/611_tmp_2/test_results/test15.out",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: /pkgfs/packages/path/to/test15",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -2028,7 +1771,17 @@
     ]
   },
   {
-    "cmd": [],
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/611_tmp_2/test_results/test16.out",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: /pkgfs/packages/path/to/test16",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -2038,7 +1791,17 @@
     ]
   },
   {
-    "cmd": [],
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/611_tmp_2/test_results/test17.out",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: /pkgfs/packages/path/to/test17",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -2048,7 +1811,17 @@
     ]
   },
   {
-    "cmd": [],
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/611_tmp_2/test_results/test18.out",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: /pkgfs/packages/path/to/test18",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -2058,7 +1831,17 @@
     ]
   },
   {
-    "cmd": [],
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/611_tmp_2/test_results/test19.out",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: /pkgfs/packages/path/to/test19",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",

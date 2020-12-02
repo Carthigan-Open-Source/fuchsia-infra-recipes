@@ -250,9 +250,6 @@ class TaskTracker(object):
             else:
                 self._failures_got += 1
 
-    def present_status(self, list_step, attempt):
-        return self._task.present_status(list_step, attempt)
-
     def present(self, **kwargs):
         """Present this task when summarizing results at the end of the run.
 
@@ -317,29 +314,6 @@ class Task(object):
           None
         """
         pass
-
-    def present_status(self, parent_step_presentation, attempt):
-        """Present an Attempt while showing progress in launch/collect step.
-
-        Args:
-          parent_step_presentation (StepPresentation): will always be for
-            'passed tasks' or 'failed tasks'
-          attempt (Attempt): the Attempt to present
-
-        This method will be invoked to show details of an Attempt. This base
-        class method just creates a link to the swarming results from the task,
-        but subclasses are free to create a step with much more elaborate
-        details of results.
-
-        This is only invoked for completed tasks. Identical code is used for
-        incomplete tasks, except it's not in Task so it can't be overridden, so
-        subclasses don't need to handle incomplete tasks.
-
-        Returns:
-          None
-        """
-        name = "%s (%s)" % (self.name, attempt.name)
-        parent_step_presentation.links[name] = attempt.task_ui_link
 
     def present_attempt(self, task_step_presentation, attempt, **kwargs):
         """Present an Attempt when summarizing results at the end of the run.
@@ -613,13 +587,16 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
             ("passed", passed_tasks),
             ("failed", failed_tasks),
         ]:
-            if task_list:
-                with self.m.step.nest("%s tasks" % list_name) as list_step:
-                    for task, attempt in task_list:
-                        task.present_status(list_step, attempt)
-                summary.append(
-                    summary_entry(list_name, [task for task, _ in task_list])
-                )
+            if not task_list:
+                continue
+            links = []
+            for task, attempt in task_list:
+                name = "%s (%s)" % (task.name, attempt.name)
+                links.append((name, attempt.task_ui_link))
+            with self.m.step.nest("%s tasks" % list_name) as list_step_presentation:
+                list_step_presentation.links.update(links)
+
+            summary.append(summary_entry(list_name, [task for task, _ in task_list]))
 
         incomplete_tasks = [task for task in tasks if task.in_progress]
         # Do minimal presentation of all in-progress Attempts.

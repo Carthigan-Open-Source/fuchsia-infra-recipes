@@ -546,67 +546,31 @@ class Task(swarming_retry_api.TriggeredTask):
         with self._api.step.nest(name) as presentation:
             if show_failures_in_red and (not attempt.success or attempt.has_flakes):
                 presentation.status = self._api.step.FAILURE
-            self._present(
-                presentation,
-                attempt,
-                show_failures_in_red=show_failures_in_red,
-                show_passed=True,
-            )
 
-    def present_status(self, parent_step, attempt):
-        """Present an Attempt while showing progress in launch/collect step.
+            if attempt.result and attempt.result.duration_secs:
+                presentation.step_text = nice_duration(attempt.result.duration_secs)
 
-        Args:
-          parent_step (Step): will always be 'passed tasks' or 'failed tasks'
-          attempt (Attempt): the Attempt to present
-        """
-        del parent_step  # Unused.
-        with self._api.step.nest("%s (%s)" % (self.name, attempt.name)) as presentation:
-            self._present(
-                presentation, attempt, show_failures_in_red=False, show_passed=False
-            )
+            presentation.presentation.links["swarming task"] = attempt.task_ui_link
+            if attempt.task_outputs_link:
+                presentation.links["task outputs"] = attempt.task_outputs_link
 
-    def _present(self, presentation, attempt, show_failures_in_red, show_passed):
-        """Present an Attempt.
+            if attempt.failure_reason:
+                presentation.step_summary_text = attempt.failure_reason
 
-        Choosing to do largely the same thing for both kinds of presentations.
+            for log, data in attempt.logs.iteritems():
+                presentation.logs[log] = data
 
-        Args:
-          presentation (StepPresentation): where to present the attempt info
-          attempt (api.swarming_retry.Attempt): object to present
-          show_failures_in_red (bool): show failures in red (for final
-              'flakes' and 'failures' steps) or not (for 'launch/collect'
-              progress and 'passes' steps)
-          show_passed (bool): show the names of passed tests (only done for
-              the end)
+            if attempt.test_results:
+                test_results = attempt.test_results
 
-        Note: the 'passes' step can have failures underneath it because the
-        first attempt can fail but the retry passed.
-        """
-        if attempt.result and attempt.result.duration_secs:
-            presentation.step_text = nice_duration(attempt.result.duration_secs)
+                # Log the contents of each output file mentioned in the summary.
+                # Note this assumes the outputs are all valid UTF-8 (See fxb/9500).
+                for name, path in test_results.summary.get("outputs", {}).iteritems():
+                    presentation.logs[name] = test_results.get_output(path).split("\n")
 
-        presentation.presentation.links["swarming task"] = attempt.task_ui_link
-        if attempt.task_outputs_link:
-            presentation.links["task outputs"] = attempt.task_outputs_link
-
-        if attempt.failure_reason:
-            presentation.step_summary_text = attempt.failure_reason
-
-        for log, data in attempt.logs.iteritems():
-            presentation.logs[log] = data
-
-        if attempt.test_results:
-            test_results = attempt.test_results
-
-            # Log the contents of each output file mentioned in the summary.
-            # Note this assumes the outputs are all valid UTF-8 (See fxb/9500).
-            for name, path in test_results.summary.get("outputs", {}).iteritems():
-                presentation.logs[name] = test_results.get_output(path).split("\n")
-
-            test_results.present_tests(
-                show_failures_in_red=show_failures_in_red, show_passed=show_passed
-            )
+                test_results.present_tests(
+                    show_failures_in_red=show_failures_in_red, show_passed=True
+                )
 
 
 class FuchsiaTestApi(recipe_api.RecipeApi):
