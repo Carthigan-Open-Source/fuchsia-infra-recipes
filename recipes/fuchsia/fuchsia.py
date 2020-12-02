@@ -35,8 +35,6 @@ reports the results.
 
 from google.protobuf import json_format
 
-from recipe_engine.recipe_api import Property
-
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.infra.fuchsia import Fuchsia
 from PB.recipe_modules.recipe_engine.led.properties import (
@@ -56,6 +54,7 @@ DEPS = [
     "fuchsia/led",
     "fuchsia/recipe_testing",
     "fuchsia/spec",
+    "fuchsia/status_check",
     "fuchsia/subbuild",
     "fuchsia/swarming_retry",
     "fuchsia/testing",
@@ -513,27 +512,39 @@ def GenTests(api):
     )
     infra_failure_child_build.summary_markdown = "checkout timed out\nafter 30m"
 
-    yield api.fuchsia.test(
-        "successful_build_and_test",
-        steps=[api.subbuild.child_build_steps(builds=[child_build])],
-    ) + spec_data(gcs_bucket="gcs-bucket", variants=("profile",)) + test_step_data()
+    def test(name, tryjob=False, **kwargs):
+        ret = api.status_check.test(name, **kwargs)
+        bb_kwargs = dict(
+            project="fuchsia", git_repo="https://fuchsia.googlesource.com/fuchsia"
+        )
+        if tryjob:
+            bb_build = api.buildbucket.try_build(**bb_kwargs)
+        else:
+            bb_build = api.buildbucket.ci_build(**bb_kwargs)
+        ret += bb_build
+        return ret
 
-    yield api.fuchsia.test(
-        "skipped_because_unaffected",
-        steps=[api.subbuild.child_build_steps(builds=[skipped_child_build])],
-    ) + spec_data()
+    yield (
+        test("successful_build_and_test")
+        + api.subbuild.child_build_steps(builds=[child_build])
+        + spec_data(gcs_bucket="gcs-bucket", variants=["profile"])
+        + test_step_data()
+    )
+
+    yield (
+        test("skipped_because_unaffected")
+        + api.subbuild.child_build_steps(builds=[skipped_child_build])
+        + spec_data()
+    )
 
     # Cover the case where the build succeeds but one or more tests fail.
     yield (
-        api.fuchsia.test(
-            "failed_tests",
-            status="failure",
-            steps=[api.subbuild.child_build_steps(builds=[child_build])],
-        )
+        test("failed_tests", status="failure")
+        + api.subbuild.child_build_steps(builds=[child_build])
         # Pass max_attempts=1 because it keeps the test expectations
         # simpler.  Otherwise we would have to generate test expectations
         # for a retry of the failed task.
-        + spec_data(gcs_bucket="gcs-bucket", variants=("profile",), max_attempts=1)
+        + spec_data(gcs_bucket="gcs-bucket", variants=["profile"], max_attempts=1)
         + test_step_data(failure=True)
     )
 
@@ -542,14 +553,11 @@ def GenTests(api):
     def test_stopping_after_max_attempts():
         outputs = ["out/path/to/output/file"]
         return (
-            api.fuchsia.test(
-                "stop_after_max_attempts",
-                status="failure",
-                steps=[api.subbuild.child_build_steps(builds=[child_build])],
-            )
+            test("stop_after_max_attempts", status="failure")
+            + api.subbuild.child_build_steps(builds=[child_build])
             + spec_data(
                 gcs_bucket="gcs-bucket",
-                variants=("profile",),
+                variants=["profile"],
                 # This will cause Shard2 to want to retry after it fails, but it
                 # won't get to because Shard1 will have already failed the max
                 # attempts.
@@ -611,12 +619,9 @@ def GenTests(api):
     def test_stopping_after_failed_affected():
         outputs = ["out/path/to/output/file"]
         return (
-            api.fuchsia.test(
-                "stop_after_failed_affected",
-                status="failure",
-                steps=[api.subbuild.child_build_steps(builds=[child_build])],
-            )
-            + spec_data(gcs_bucket="gcs-bucket", variants=("profile",))
+            test("stop_after_failed_affected", status="failure")
+            + api.subbuild.child_build_steps(builds=[child_build])
+            + spec_data(gcs_bucket="gcs-bucket", variants=["profile"])
             # Expectations for shard task descriptions.
             + api.testing.task_requests_step_data(
                 [
@@ -740,26 +745,22 @@ def GenTests(api):
         return test
 
     yield (
-        api.fuchsia.test(
-            "successful_build_and_test_perfcompare",
-            steps=[
-                api.subbuild.child_build_steps(
-                    builds=[
-                        api.subbuild.ci_build_message(
-                            builder="builder-subbuild",
-                            output_props={
-                                "checkout_root": "/checkout/root",
-                                "integration-revision-count": 1,
-                                "test_orchestration_inputs_hash": "abc",
-                                "test_orchestration_inputs_hash_without_cl": "efg",
-                            },
-                            status="SUCCESS",
-                        )
-                    ]
-                ),
-            ],
+        test("successful_build_and_test_perfcompare")
+        + api.subbuild.child_build_steps(
+            builds=[
+                api.subbuild.ci_build_message(
+                    builder="builder-subbuild",
+                    output_props={
+                        "checkout_root": "/checkout/root",
+                        "integration-revision-count": 1,
+                        "test_orchestration_inputs_hash": "abc",
+                        "test_orchestration_inputs_hash_without_cl": "efg",
+                    },
+                    status="SUCCESS",
+                )
+            ]
         )
-        + spec_data(gcs_bucket="gcs-bucket", variants=("profile",))
+        + spec_data(gcs_bucket="gcs-bucket", variants=["profile"])
         + test_step_data_perfcompare(task_id_base=9900100)
         + test_step_data_perfcompare_without_cl(task_id_base=9900200)
         # Pass a smaller value for boots_per_revision than the default to
@@ -768,83 +769,78 @@ def GenTests(api):
         + api.properties(perfcompare=True, boots_per_revision=2)
     )
 
-    yield api.fuchsia.test(
-        "child_build_provided__test_not_in_shards",
-        steps=[
-            api.buildbucket.simulated_get(
-                child_build, step_name="build.buildbucket.get"
-            ),
-        ],
-    ) + spec_data(gcs_bucket="gcs-bucket", test_in_shards=False) + test_step_data(
-        test_in_shards=False
-    ) + api.properties(
-        child_build_id=str(child_build.id)
+    yield (
+        test("child_build_provided__test_not_in_shards")
+        + api.buildbucket.simulated_get(child_build, step_name="build.buildbucket.get")
+        + spec_data(gcs_bucket="gcs-bucket", test_in_shards=False)
+        + test_step_data(test_in_shards=False)
+        + api.properties(child_build_id=str(child_build.id))
     )
 
-    yield api.fuchsia.test("build_only_failed", status="infra_failure",) + spec_data(
-        run_tests=False
+    yield (
+        test("build_only_failed", status="infra_failure") + spec_data(run_tests=False)
     )
 
-    yield api.fuchsia.test(
-        "build_failed",
-        status="failure",
-        steps=[api.subbuild.child_build_steps(builds=[failed_child_build]),],
-    ) + spec_data(gcs_bucket="gcs-bucket", variants=("profile",))
+    yield (
+        test("build_failed", status="failure")
+        + spec_data(gcs_bucket="gcs-bucket", variants=["profile"])
+        + api.subbuild.child_build_steps(builds=[failed_child_build])
+    )
 
-    yield api.fuchsia.test(
-        "build_infra_failure",
-        status="infra_failure",
-        steps=[api.subbuild.child_build_steps(builds=[infra_failure_child_build]),],
-    ) + spec_data(gcs_bucket="gcs-bucket", variants=("profile",))
+    yield (
+        test("build_infra_failure", status="infra_failure",)
+        + api.subbuild.child_build_steps(builds=[infra_failure_child_build])
+        + spec_data(gcs_bucket="gcs-bucket", variants=["profile"])
+    )
 
-    yield api.fuchsia.test(
-        "build_with_led",
-        status="failure",
-        properties={
-            "$recipe_engine/led": LedInputProperties(
-                led_run_id="led/user_example.com/abc123",
-                isolated_input=LedInputProperties.IsolatedInput(
-                    hash="abc123",
-                    namespace="default-gzip",
-                    server="isolateserver.appspot.com",
+    yield (
+        test("build_with_led", status="failure")
+        + api.properties(
+            **{
+                "$recipe_engine/led": LedInputProperties(
+                    led_run_id="led/user_example.com/abc123",
+                    isolated_input=LedInputProperties.IsolatedInput(
+                        hash="abc123",
+                        namespace="default-gzip",
+                        server="isolateserver.appspot.com",
+                    ),
                 ),
-            ),
-        },
-        steps=[api.subbuild.child_led_steps(builds=[failed_child_build]),],
-    ) + spec_data()
+            }
+        )
+        + api.subbuild.child_led_steps(builds=[failed_child_build])
+        + spec_data()
+    )
 
-    yield api.fuchsia.test(
-        "build_with_led_tryjob",
-        status="failure",
-        properties={
-            "$recipe_engine/led": LedInputProperties(
-                led_run_id="led/user_example.com/abc123",
-                isolated_input=LedInputProperties.IsolatedInput(
-                    hash="abc123",
-                    namespace="default-gzip",
-                    server="isolateserver.appspot.com",
+    yield (
+        test("build_with_led_tryjob", tryjob=True, status="failure")
+        + api.properties(
+            **{
+                "$recipe_engine/led": LedInputProperties(
+                    led_run_id="led/user_example.com/abc123",
+                    isolated_input=LedInputProperties.IsolatedInput(
+                        hash="abc123",
+                        namespace="default-gzip",
+                        server="isolateserver.appspot.com",
+                    ),
                 ),
-            ),
-        },
-        tryjob=True,
-        steps=[api.subbuild.child_led_steps(builds=[failed_try_child_build]),],
-    ) + api.build_input_resolver.set_gerrit_branch() + api.git.get_remote_branch_head(
-        "git ls-remote", "deadbeef"
-    ) + spec_data()
+            }
+        )
+        + api.subbuild.child_led_steps(builds=[failed_try_child_build])
+        + api.build_input_resolver.set_gerrit_branch()
+        + api.git.get_remote_branch_head("git ls-remote", "deadbeef")
+        + spec_data()
+    )
 
-    yield api.fuchsia.test(
-        "successful_external_tests",
-        steps=[api.subbuild.child_build_steps(builds=[child_build])],
-    ) + spec_data(
-        gcs_bucket="gcs-bucket", run_tests=False, run_external_tests=True
-    ) + external_tests_step_data()
+    yield (
+        test("successful_external_tests")
+        + api.subbuild.child_build_steps(builds=[child_build])
+        + spec_data(gcs_bucket="gcs-bucket", run_tests=False, run_external_tests=True)
+        + external_tests_step_data()
+    )
 
-    yield api.fuchsia.test(
-        "failed_external_tests",
-        status="failure",
-        steps=[api.subbuild.child_build_steps(builds=[child_build])],
-    ) + spec_data(
-        gcs_bucket="gcs-bucket", run_tests=False, run_external_tests=True
-    ) + external_tests_step_data(
-        success=False
+    yield (
+        test("failed_external_tests", status="failure")
+        + spec_data(gcs_bucket="gcs-bucket", run_tests=False, run_external_tests=True)
+        + api.subbuild.child_build_steps(builds=[child_build])
+        + external_tests_step_data(success=False)
     )

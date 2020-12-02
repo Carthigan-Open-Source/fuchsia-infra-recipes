@@ -204,8 +204,7 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
     def create_shards_step_data(self, shards):
         """Returns mock step data for test shards.
 
-        This should be used by any test which calls api.fuchsia.test*() and expects
-        to shard tests.
+        This should be used by any test which expects to shard tests.
 
         Args:
           shards (seq[api.testsharder.Shard]): A set of example shards which should

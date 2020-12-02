@@ -10,11 +10,12 @@ DEPS = [
     "fuchsia/build",
     "fuchsia/build_input_resolver",
     "fuchsia/checkout",
-    "fuchsia/fuchsia",
+    "fuchsia/status_check",
     "fuchsia/upload",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/path",
+    "recipe_engine/properties",
     "recipe_engine/step",
 ]
 
@@ -89,16 +90,17 @@ def RunSteps(
 
 
 def GenTests(api):
-    yield api.fuchsia.test(
-        "basic",
-        properties={
-            "manifest": "minimal",
-            "remote": "https://fuchsia.googlesource.com/fuchsia",
-            "board": "boards/x64.gni",
-            "build_type": "release",
-            "fint_params_path": "specs/linux-sysroot.textproto",
-            "packages": ["//tools/debroot"],
-            "product": "products/core.gni",
-            "target": "x64",
-        },
+    yield (
+        api.status_check.test("basic")
+        + api.buildbucket.ci_build(git_repo="https://fuchsia.googlesource.com/fuchsia")
+        + api.properties(
+            manifest="minimal",
+            remote="https://fuchsia.googlesource.com/fuchsia",
+            board="boards/x64.gni",
+            build_type="release",
+            fint_params_path="specs/linux-sysroot.textproto",
+            packages=["//tools/debroot"],
+            product="products/core.gni",
+            target="x64",
+        )
     )

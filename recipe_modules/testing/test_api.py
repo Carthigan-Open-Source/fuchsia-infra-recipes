@@ -118,8 +118,6 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
     ):
         """Returns mock step data for collecting Swarming test tasks.
 
-        This should be used by any test which calls api.fuchsia.test*().
-
         Args:
           task_results (seq[StepTestData]): step test data to be used for the
             collect step.
@@ -172,9 +170,6 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
         run_count_per_test=1,
     ):
         """Returns mock step data for test results.
-
-        This should be used by any test which calls api.fuchsia.test*() and expects
-        it to make it to the tests analysis phase.
 
         Args:
           failure (bool): Whether a test failed or not.
