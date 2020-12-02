@@ -189,7 +189,7 @@
       "-summary",
       "core.x64-asan failed 2 times in a row",
       "-description",
-      "The tree was closed because core.x64-asan failed 2 times in a row.\n\nFull builder history: https://ci.chromium.org/p/fuchsia/builders/global.ci/core.x64-asan?limit=200\n\nFailed builds:\n\n- https://ci.chromium.org/p/fuchsia/builders/global.ci/core.x64-asan/68850688\n\n  > 5 tests failed\n\n- https://ci.chromium.org/p/fuchsia/builders/global.ci/core.x64-asan/66545664\n\n  > 5 tests failed\n",
+      "The tree was closed because core.x64-asan failed 2 times in a row.\n\nFull builder history: https://ci.chromium.org/p/fuchsia/builders/global.ci/core.x64-asan?limit=200\n\nFailed builds:\n\n- https://ci.chromium.org/p/fuchsia/builders/global.ci/core.x64-asan/b68850688\n\n  > 5 tests failed\n\n- https://ci.chromium.org/p/fuchsia/builders/global.ci/core.x64-asan/b66545664\n\n  > 5 tests failed\n",
       "-component",
       "tree-closure",
       "-label",

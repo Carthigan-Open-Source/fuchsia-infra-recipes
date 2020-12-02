@@ -183,7 +183,7 @@ class ReasonConcurrentFailures(TreeClosureReason):
 
 
 def _build_link(build):
-    return "%s/%d" % (_builder_link(build.builder), build.id)
+    return "%s/b%d" % (_builder_link(build.builder), build.id)
 
 
 def _builder_link(builder, limit=None):
