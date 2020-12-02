@@ -17,7 +17,6 @@ from recipe_engine import recipe_api
 import collections
 import contextlib
 import copy
-import functools
 import re
 
 from .orchestration_inputs import _TestOrchestrationInputs
@@ -770,19 +769,19 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             pave=pave,
             skip_if_unaffected=build_spec.skip_if_unaffected,
             test_durations_file=test_durations_file,
-            static_spec_path=build_spec.static_spec_path,
+            fint_params_path=build_spec.fint_params_path,
             fint_set=build_spec.fint_set,
             fint_build=build_spec.fint_build,
             size_checker_ignore_per_component_budget=build_spec.size_checker_ignore_per_component_budget,
         )
 
     @memoize
-    def _context_spec(self, checkout, fuchsia_build_dir, sdk_id):
+    def _fint_context(self, checkout, fuchsia_build_dir, sdk_id):
         """Assembles a fint Context spec.
 
         Returns the Path to a temporary textproto file containing the spec.
         """
-        context_spec = context_pb2.Context(
+        context = context_pb2.Context(
             checkout_dir=str(checkout.root_dir),
             build_dir=str(fuchsia_build_dir),
             sdk_id=sdk_id or "",
@@ -800,9 +799,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         )
         path = self.m.path.mkdtemp("context").join("context.textproto")
         self.m.file.write_text(
-            "write context spec",
-            path,
-            self.m.proto.encode(context_spec, codec="TEXTPB"),
+            "write fint context", path, self.m.proto.encode(context, codec="TEXTPB"),
         )
         return path
 
@@ -844,7 +841,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         pave=True,
         skip_if_unaffected=False,
         test_durations_file="",
-        static_spec_path=None,
+        fint_params_path=None,
         fint_set=False,
         fint_build=False,
         size_checker_ignore_per_component_budget=False,
@@ -884,7 +881,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             gerrit change doesn't affect the build graph.
           test_durations_file (str): Path in the checkout containing historical
             test duration data for the current build config.
-          static_spec_path (str): The path, relative to the checkout root, of
+          fint_params_path (str): The path, relative to the checkout root, of
             a platform spec textproto to pass to fint. Required if `fint_set`
             or `fint_build` is set.
           fint_set (bool): Whether to use fint for running `gn gen` rather
@@ -919,7 +916,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             product=product,
             sdk_id=sdk_id,
             test_durations_file=test_durations_file,
-            static_spec_path=static_spec_path if fint_set else None,
+            fint_params_path=fint_params_path if fint_set else None,
             generate_compdb=generate_compdb,
             generate_ide=generate_ide,
         )
@@ -1111,7 +1108,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         self,
         checkout,
         generate_compdb=False,
-        static_spec_path=None,
+        fint_params_path=None,
         sdk_id=None,
         **kwargs
     ):
@@ -1121,7 +1118,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             checkout (CheckoutApi.CheckoutResults): The checkout results.
             generate_compdb (bool): Whether to generate a compilation
                 database.
-            static_spec_path (str): The path to a Static spec textproto to
+            fint_params_path (str): The path to a build params textproto to
                 pass to fint, relative to the checkout directory.
             sdk_id (str): The current SDK ID
             **kwargs (dict): Passed to _gn_gen_args() if using `gn gen`
@@ -1147,16 +1144,16 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         )
 
         with self.m.macos_sdk(), self.m.context(cwd=checkout.root_dir):
-            if static_spec_path:
+            if fint_params_path:
                 self.m.step(
                     "fint set",
                     [
                         self._fint_path(checkout),
                         "set",
                         "-static",
-                        checkout.root_dir.join(static_spec_path),
+                        checkout.root_dir.join(fint_params_path),
                         "-context",
-                        self._context_spec(checkout, fuchsia_build_dir, sdk_id),
+                        self._fint_context(checkout, fuchsia_build_dir, sdk_id),
                     ],
                 )
             else:

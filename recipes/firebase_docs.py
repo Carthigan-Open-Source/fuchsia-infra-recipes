@@ -62,8 +62,8 @@ PROPERTIES = {
         help="Remote manifest repository",
         default="https://fuchsia.googlesource.com/integration",
     ),
-    "static_spec_path": Property(
-        kind=str, help="Path to a fint spec path", default=None
+    "fint_params_path": Property(
+        kind=str, help="Path to a fint params file", default=None
     ),
     "target": Property(kind=Enum(*TARGETS), help="Target to build"),
 }
@@ -422,7 +422,7 @@ def RunSteps(
     product,
     remote,
     target,
-    static_spec_path,
+    fint_params_path,
 ):
     cipd_dir = api.path["start_dir"].join("cipd")
     node_modules_dir = cipd_dir.join("node_modules")
@@ -462,8 +462,8 @@ def RunSteps(
         packages=packages,
         generate_compdb=generate_compdb,
         generate_ide=generate_ide,
-        static_spec_path=static_spec_path,
-        fint_set=bool(static_spec_path),
+        fint_params_path=fint_params_path,
+        fint_set=bool(fint_params_path),
     )
 
     out_dir = api.path["start_dir"].join("docs_out")
@@ -513,7 +513,7 @@ def GenTests(api):
             generate_ide=True,
             packages=["//bundles:kitchen_sink"],
             product="products/core.gni",
-            static_spec_path="specs/firebase-docs.textproto",
+            fint_params_path="specs/firebase-docs.textproto",
             target="x64",
         )
         + api.step_data(

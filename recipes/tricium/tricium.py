@@ -49,7 +49,9 @@ PROPERTIES = {
     ),
     "packages": Property(kind=List(basestring), help="Packages to build", default=()),
     "product": Property(kind=str, help="Product to build", default=""),
-    "static_spec_path": Property(kind=str, help="Path to a fint spec path", default=""),
+    "fint_params_path": Property(
+        kind=str, help="Path to a fint params file", default=""
+    ),
     "target": Property(kind=str, help="Target to build", default=""),
 }
 
@@ -69,7 +71,7 @@ def RunSteps(
     generate_compdb,
     packages,
     product,
-    static_spec_path,
+    fint_params_path,
     target,
 ):
     with api.context(infra_steps=True):
@@ -138,7 +140,7 @@ def RunSteps(
             generate_compdb=generate_compdb,
             packages=packages,
             product=product,
-            static_spec_path=static_spec_path,
+            fint_params_path=fint_params_path,
             target=target,
         )
 

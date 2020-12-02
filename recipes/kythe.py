@@ -33,8 +33,8 @@ PROPERTIES = {
     "packages": Property(kind=List(basestring), help="Packages to build"),
     "product": Property(kind=str, help="Product to build"),
     "remote": Property(kind=str, help="Remote manifest repository"),
-    "static_spec_path": Property(
-        kind=str, help="Path to a fint spec path", default=None
+    "fint_params_path": Property(
+        kind=str, help="Path to a fint params file", default=None
     ),
     "target": Property(kind=str, help="Targets from which to generate a kzip",),
 }
@@ -54,7 +54,7 @@ def RunSteps(
     packages,
     product,
     remote,
-    static_spec_path,
+    fint_params_path,
     target,
 ):
     # Get a clean checkout of fuchsia.git
@@ -68,12 +68,12 @@ def RunSteps(
         checkout=checkout,
         board=board,
         build_type=build_type,
-        fint_set=bool(static_spec_path),
+        fint_set=bool(fint_params_path),
         generate_compdb=generate_compdb,
         gn_args=gn_args,
         packages=packages,
         product=product,
-        static_spec_path=static_spec_path,
+        fint_params_path=fint_params_path,
         target=target,
     )
     merged_compdb_path = build_results.gn_results.filtered_compdb([])
@@ -113,7 +113,7 @@ def GenTests(api):
             "product": "products/core.gni",
             "board": "boards/x64.gni",
             "gcs_bucket": "fuchsia-kythe",
-            "static_spec_path": "specs/kythe.textproto",
+            "fint_params_path": "specs/kythe.textproto",
             "packages": [],
             "generate_compdb": True,
             "gn_args": [],

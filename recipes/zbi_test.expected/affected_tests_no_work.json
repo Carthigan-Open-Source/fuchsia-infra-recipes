@@ -491,7 +491,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
-    "name": "build.write context spec",
+    "name": "build.write fint context",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]/fuchsia\"@@@",
@@ -511,7 +511,7 @@
       "[CLEANUP]/fint_tmp_1/fint",
       "set",
       "-static",
-      "[START_DIR]/fuchsia/specs/zbi_test-x64.static.textproto",
+      "[START_DIR]/fuchsia/specs/zbi_test-x64.textproto",
       "-context",
       "[CLEANUP]/context_tmp_1/context.textproto"
     ],

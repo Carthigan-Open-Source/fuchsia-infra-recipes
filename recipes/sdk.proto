@@ -114,7 +114,7 @@ message Sdk {
   // Product configuration for gn gen.
   string product = 14;
 
-  // Path to a fint static spec file within the fuchsia checkout. If
-  // set will use `fint set` instead of `gn gen`.
-  string static_spec_path = 15;
+  // Path to a fint parameters file within the fuchsia checkout. If set will use
+  // `fint set` instead of `gn gen`.
+  string fint_params_path = 15;
 }

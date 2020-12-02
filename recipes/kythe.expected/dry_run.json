@@ -251,7 +251,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
-    "name": "build.write context spec",
+    "name": "build.write fint context",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]/fuchsia\"@@@",

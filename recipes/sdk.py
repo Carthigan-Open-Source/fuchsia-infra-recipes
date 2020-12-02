@@ -406,7 +406,7 @@ def RunSteps(api, props):
             checkout=checkout,
             target=props.target,
             build_type=props.build_type,
-            static_spec_path=props.static_spec_path,
+            fint_params_path=props.fint_params_path,
             product=props.product,
         )
         bazel_path = gn_results.tool("bazel")

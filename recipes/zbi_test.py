@@ -104,9 +104,9 @@ PROPERTIES = {
         help="The swarming pool to run test tasks in",
         default="fuchsia.tests",
     ),
-    "static_spec_path": Property(
+    "fint_params_path": Property(
         kind=str,
-        help="A path within the checkout to a static spec containing build parameters",
+        help="A path within the checkout to a fint parameters file",
         default=None,
     ),
 }
@@ -416,7 +416,7 @@ def RunSteps(
     ninja_targets,
     allowed_device_types,
     test_pool,
-    static_spec_path,
+    fint_params_path,
 ):
     """Builds and executes Zircon tests in QEMU on a different machine."""
 
@@ -442,7 +442,7 @@ def RunSteps(
             packages=packages,
             args=gn_args,
             use_goma=use_goma,
-            static_spec_path=static_spec_path,
+            fint_params_path=fint_params_path,
         )
 
         if (
@@ -637,7 +637,7 @@ def GenTests(api):
 
     yield (
         api.status_check.test("affected_tests_no_work", "success")
-        + properties(static_spec_path="specs/zbi_test-x64.static.textproto")
+        + properties(fint_params_path="specs/zbi_test-x64.textproto")
         + api.buildbucket.try_build()
         + api.step_data(
             "build.check should build.zircon",

@@ -114,7 +114,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         packages,
         product,
         target,
-        static_spec_path=None,
+        fint_params_path=None,
     ):
         """Check for errors in the given files.
 
@@ -142,7 +142,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                     generate_compdb=generate_compdb,
                     packages=packages,
                     product=product,
-                    static_spec_path=static_spec_path,
+                    fint_params_path=fint_params_path,
                     target=target,
                 )
                 # If all of the analyzers for the changed files require only prebuilt

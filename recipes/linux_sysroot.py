@@ -25,7 +25,7 @@ PROPERTIES = {
     "build_type": Property(kind=str, help="The build type"),
     "packages": Property(kind=List(basestring), help="Packages to build"),
     "product": Property(kind=str, help="Product to build"),
-    "static_spec_path": Property(kind=str, help="Path to a fint spec path"),
+    "fint_params_path": Property(kind=str, help="Path to a fint params file"),
     "target": Property(kind=str, help="Target to build"),
 }
 
@@ -40,7 +40,7 @@ def RunSteps(
     build_type,
     packages,
     product,
-    static_spec_path,
+    fint_params_path,
     target,
 ):
     api.build_input_resolver.resolve(
@@ -60,10 +60,10 @@ def RunSteps(
         checkout=checkout,
         board=board,
         build_type=build_type,
-        fint_set=bool(static_spec_path),
+        fint_set=bool(fint_params_path),
         packages=packages,
         product=product,
-        static_spec_path=static_spec_path,
+        fint_params_path=fint_params_path,
         target=target,
     )
 
@@ -96,7 +96,7 @@ def GenTests(api):
             "remote": "https://fuchsia.googlesource.com/fuchsia",
             "board": "boards/x64.gni",
             "build_type": "release",
-            "static_spec_path": "specs/linux-sysroot.textproto",
+            "fint_params_path": "specs/linux-sysroot.textproto",
             "packages": ["//tools/debroot"],
             "product": "products/core.gni",
             "target": "x64",

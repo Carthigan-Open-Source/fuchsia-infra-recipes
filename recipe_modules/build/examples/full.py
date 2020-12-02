@@ -167,7 +167,7 @@ def RunSteps(
         upload_results=bool(gcs_bucket),
         use_goma=use_goma,
         fint_set=use_fint,
-        static_spec_path="infra/specs/static-spec.textproto",
+        fint_params_path="infra/specs/fint-params.textproto",
         stats_gcs_bucket=gcs_bucket,
         size_checker_ignore_per_component_budget=size_checker_ignore_per_component_budget,
     )
