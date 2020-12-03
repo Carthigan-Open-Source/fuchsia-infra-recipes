@@ -1,14 +1,32 @@
 [
   {
     "cmd": [],
-    "name": "ensure buildset lookup"
+    "name": "install fuchsia/infra/buildsetlookup"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/fuchsia/infra/buildsetlookup/git_revision%3A6d396fabbcf4777d512466990d247bdde55c3e46"
+    ],
+    "infra_step": true,
+    "name": "install fuchsia/infra/buildsetlookup.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd/buildsetlookup",
+      "[CACHE]/cipd/fuchsia/infra/buildsetlookup/git_revision%3A6d396fabbcf4777d512466990d247bdde55c3e46",
       "-ensure-file",
       "fuchsia/infra/buildsetlookup/${platform} git_revision:6d396fabbcf4777d512466990d247bdde55c3e46",
       "-max-threads",
@@ -17,7 +35,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "ensure buildset lookup.ensure_installed",
+    "name": "install fuchsia/infra/buildsetlookup.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -34,23 +52,15 @@
     ]
   },
   {
-    "cmd": [
-      "[START_DIR]/cipd/buildsetlookup/buildsetlookup",
-      "-builder-id",
-      "fuchsia/ci/garnet-x64-qemu_kvm",
-      "-build-set",
-      "commit/gitiles/fuchsia.googlesource.com/topaz/+/e3127e0bd6d57da7a5959ee70eb0a396590e6d53",
-      "-build-status",
-      "12"
-    ],
+    "cmd": [],
     "name": "test",
     "~followup_annotations": [
-      "@@@STEP_FAILURE@@@"
+      "@@@STEP_EXCEPTION@@@"
     ]
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/buildsetlookup/buildsetlookup",
+      "[CACHE]/cipd/fuchsia/infra/buildsetlookup/git_revision%3A6d396fabbcf4777d512466990d247bdde55c3e46/buildsetlookup",
       "-builder-id",
       "fuchsia/ci/garnet-x64-qemu_kvm",
       "-build-set",
@@ -58,15 +68,30 @@
       "-build-status",
       "12"
     ],
-    "name": "test (2)",
+    "name": "test.attempt 0",
     "~followup_annotations": [
-      "@@@STEP_FAILURE@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/infra/buildsetlookup/git_revision%3A6d396fabbcf4777d512466990d247bdde55c3e46/buildsetlookup",
+      "-builder-id",
+      "fuchsia/ci/garnet-x64-qemu_kvm",
+      "-build-set",
+      "commit/gitiles/fuchsia.googlesource.com/topaz/+/e3127e0bd6d57da7a5959ee70eb0a396590e6d53",
+      "-build-status",
+      "12"
+    ],
+    "name": "test.attempt 1",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_EXCEPTION@@@"
     ]
   },
   {
     "failure": {
-      "failure": {},
-      "humanReason": "Step('test (2)') (retcode: 1)"
+      "humanReason": "could not find build for fuchsia/ci/garnet-x64-qemu_kvm, buildset commit/gitiles/fuchsia.googlesource.com/topaz/+/e3127e0bd6d57da7a5959ee70eb0a396590e6d53"
     },
     "name": "$result"
   }

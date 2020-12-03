@@ -1,14 +1,32 @@
 [
   {
     "cmd": [],
-    "name": "ensure buildset lookup"
+    "name": "install fuchsia/infra/buildsetlookup"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/fuchsia/infra/buildsetlookup/git_revision%3A6d396fabbcf4777d512466990d247bdde55c3e46"
+    ],
+    "infra_step": true,
+    "name": "install fuchsia/infra/buildsetlookup.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd/buildsetlookup",
+      "[CACHE]/cipd/fuchsia/infra/buildsetlookup/git_revision%3A6d396fabbcf4777d512466990d247bdde55c3e46",
       "-ensure-file",
       "fuchsia/infra/buildsetlookup/${platform} git_revision:6d396fabbcf4777d512466990d247bdde55c3e46",
       "-max-threads",
@@ -17,7 +35,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "ensure buildset lookup.ensure_installed",
+    "name": "install fuchsia/infra/buildsetlookup.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -34,8 +52,12 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "test"
+  },
+  {
     "cmd": [
-      "[START_DIR]/cipd/buildsetlookup/buildsetlookup",
+      "[CACHE]/cipd/fuchsia/infra/buildsetlookup/git_revision%3A6d396fabbcf4777d512466990d247bdde55c3e46/buildsetlookup",
       "-builder-id",
       "fuchsia/ci/garnet-x64-qemu_kvm",
       "-build-set",
@@ -43,14 +65,14 @@
       "-build-status",
       "12"
     ],
-    "name": "test",
+    "name": "test.attempt 0",
     "~followup_annotations": [
-      "@@@STEP_FAILURE@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/buildsetlookup/buildsetlookup",
+      "[CACHE]/cipd/fuchsia/infra/buildsetlookup/git_revision%3A6d396fabbcf4777d512466990d247bdde55c3e46/buildsetlookup",
       "-builder-id",
       "fuchsia/ci/garnet-x64-qemu_kvm",
       "-build-set",
@@ -58,7 +80,10 @@
       "-build-status",
       "12"
     ],
-    "name": "test (2)"
+    "name": "test.attempt 1",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "name": "$result"

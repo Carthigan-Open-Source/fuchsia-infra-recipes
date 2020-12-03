@@ -20,9 +20,9 @@ def RunSteps(api):
 
 
 def GenTests(api):
-    yield (api.test("retry_into_success") + api.step_data("test", retcode=1))
+    yield (api.test("retry_into_success") + api.step_data("test.attempt 0", retcode=1))
     yield (
         api.test("retry_multi_failure")
-        + api.step_data("test", retcode=1)
-        + api.step_data("test (2)", retcode=1)
+        + api.step_data("test.attempt 0", retcode=1)
+        + api.step_data("test.attempt 1", retcode=1)
     )
