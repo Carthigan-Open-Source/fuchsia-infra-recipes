@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for building FFmpeg and uploading it and required source files."""
 
+from PB.recipes.fuchsia.ffmpeg import InputProperties
+
 DEPS = [
     "fuchsia/build",
     "fuchsia/buildbucket_util",
@@ -20,21 +22,19 @@ DEPS = [
     "recipe_engine/step",
 ]
 
+PROPERTIES = InputProperties
+
 # Patterns of source code to include in the archive that this recipe produces.
 # All relative to third_party/ffmpeg.
 SOURCE_PATTERNS = ["fuchsia/config/**/*", "lib*/*.h"]
 
-TARGETS = ["arm64", "x64"]
 
-VARIANTS = ["lto", "thinlto", "profile", "asan", "ubsan", "asan-ubsan"]
-
-
-def RunSteps(api):
+def RunSteps(api, props):
     checkout = api.checkout.fuchsia_with_options(
         path=api.path["start_dir"],
         build=api.buildbucket.build,
-        manifest="third_party/ffmpeg",
-        remote="https://fuchsia.googlesource.com/integration",
+        manifest=props.manifest,
+        remote=props.remote,
     )
 
     staging_dir = api.path.mkdtemp("ffmpeg")
@@ -42,32 +42,31 @@ def RunSteps(api):
 
     # Build and archive for all targets before uploading any to avoid an
     # incomplete upload.
-    for target in TARGETS:
-        with api.step.nest(target):
-            ninja_targets = ["%s-shared/libffmpeg.so" % target]
-            for variant in VARIANTS:
-                ninja_targets.append("%s-%s-shared/libffmpeg.so" % (target, variant))
+    for build in props.builds:
+        with api.step.nest(build.target):
             build_results = api.build.with_options(
                 checkout=checkout,
-                target=target,
-                build_type="release",
-                product="products/core.gni",
-                packages=["//third_party/ffmpeg:ffmpeg_variants"],
-                ninja_targets=ninja_targets,
-                variants=VARIANTS,
-                gn_args=["use_prebuilt_ffmpeg=false"],
-                build_images=False,
+                target=build.target,
+                build_type=build.build_type,
+                product=build.product,
+                packages=build.packages,
+                ninja_targets=build.ninja_targets,
+                variants=build.variants,
+                gn_args=build.gn_args,
+                build_images=not build.exclude_images,
+                fint_set=bool(build.fint_params_path),
+                fint_params_path=build.fint_params_path,
             )
             with api.context(infra_steps=True):
                 shared_build_dir = build_results.fuchsia_build_dir.join(
-                    "%s-shared" % target
+                    "%s-shared" % build.target
                 )
-                lib_dir = pkg_dir.join("arch", target, "lib")
+                lib_dir = pkg_dir.join("arch", build.target, "lib")
                 api.file.ensure_directory("create lib dir", lib_dir)
                 api.file.copy(
                     "copy libffmpeg.so", shared_build_dir.join("libffmpeg.so"), lib_dir
                 )
-                debug_dir = pkg_dir.join("arch", target, "debug")
+                debug_dir = pkg_dir.join("arch", build.target, "debug")
                 api.file.ensure_directory("create debug dir", debug_dir)
                 api.file.copy(
                     "copy libffmpeg.so (debug)",
@@ -75,10 +74,10 @@ def RunSteps(api):
                     debug_dir,
                 )
 
-                for variant in VARIANTS:
+                for variant in build.variants:
                     with api.step.nest(variant):
                         shared_variant_build_dir = build_results.fuchsia_build_dir.join(
-                            "%s-%s-shared" % (target, variant)
+                            "%s-%s-shared" % (build.target, variant)
                         )
                         lib_variant_dir = lib_dir.join(variant)
                         api.file.ensure_directory("create lib dir", lib_variant_dir)
@@ -125,8 +124,32 @@ def RunSteps(api):
 
 
 def GenTests(api):
+    def properties():
+        return api.properties(
+            manifest="third_party/ffmpeg",
+            remote="https://fuchsia.googlesource.com/integration",
+            builds=[
+                {
+                    "target": "arm64",
+                    "build_type": "release",
+                    "variants": ["lto", "asan"],
+                    "exclude_images": True,
+                    "ninja_targets": ["arm64/libffmpeg.so"],
+                    "fint_params_path": "specs/ffmpeg.fint.textproto",
+                },
+                {
+                    "target": "x64",
+                    "build_type": "release",
+                    "variants": ["lto", "asan"],
+                    "exclude_images": True,
+                    "ninja_targets": ["x64/libffmpeg.so"],
+                },
+            ],
+        )
+
     yield (
         api.status_check.test("default")
+        + properties()
         + api.buildbucket.ci_build(
             git_repo="https://fuchsia.googlesource.com/third_party/ffmpeg"
         )
@@ -138,6 +161,7 @@ def GenTests(api):
     )
     yield (
         api.status_check.test("cq")
+        + properties()
         + api.buildbucket.try_build(
             git_repo="https://fuchsia.googlesource.com/third_party/ffmpeg"
         )
