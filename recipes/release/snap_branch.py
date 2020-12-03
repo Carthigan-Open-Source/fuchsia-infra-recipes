@@ -268,6 +268,13 @@ def RunSteps(api, props):
         output.presentation.properties["release_version"] = str(release_version)
         output.presentation.properties["release_revision"] = release_revision
 
+    if not props.dryrun and props.downstream_builders:
+        api.release.lookup_builds(
+            builders=props.downstream_builders,
+            revision=release_revision,
+            remote=https_remote,
+        )
+
 
 def snap_petals(api, target_branch, checkout_root):
     """Snap any existing petal branches to their global integration revisions.
@@ -416,6 +423,7 @@ def GenTests(api):
             target_branch=default_branch,
             manifest=default_manifest,
             remote=default_remote,
+            downstream_builders=["a/b/c"],
         )
         + revision_has_no_release_history
         + version_does_not_exist

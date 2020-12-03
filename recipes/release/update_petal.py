@@ -195,6 +195,13 @@ def RunSteps(api, props):
         output.presentation.properties["release_version"] = str(release_version)
         output.presentation.properties["release_revision"] = release_revision
 
+    if not props.dryrun and props.downstream_builders:
+        api.release.lookup_builds(
+            builders=props.downstream_builders,
+            revision=release_revision,
+            remote=https_remote,
+        )
+
 
 def GenTests(api):
     default_revision = "foo"
@@ -313,6 +320,8 @@ def GenTests(api):
             project=default_project,
             revision=default_revision,
             target_branch=default_branch,
+            remote=default_remote,
+            downstream_builders=["a/b/c"],
         )
         + branch_version
         + version_does_not_exist
@@ -325,6 +334,7 @@ def GenTests(api):
             version=default_version,
             lockfiles=default_lockfiles,
             target_branch=default_branch,
+            remote=default_remote,
         )
         + branch_version
         + version_does_not_exist
@@ -337,6 +347,7 @@ def GenTests(api):
             version=default_version,
             lockfiles=default_lockfiles,
             target_branch=default_branch,
+            remote=default_remote,
         )
         + branch_version
         + version_does_not_exist
@@ -349,6 +360,7 @@ def GenTests(api):
             version=default_version,
             lockfiles=default_lockfiles,
             target_branch=default_branch,
+            remote=default_remote,
             latest_packages=True,
         )
         + branch_version

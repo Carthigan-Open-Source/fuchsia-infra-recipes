@@ -47,4 +47,7 @@ message InputProperties {
 
   // Remote integration manifest repository.
   string remote = 10;
+
+  // Downstream builders to display links to.
+  repeated string downstream_builders = 11;
 }
