@@ -6,6 +6,7 @@ import re
 
 import attr
 
+from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from recipe_engine import recipe_api
 
 # Regex patterns for each part of a release version.
@@ -202,6 +203,34 @@ class ReleaseApi(recipe_api.RecipeApi):
             ReleaseVersion(major=major, date=date, release=release, candidate=candidate)
             for major, date, release, candidate in matches
         ]
+
+    def lookup_builds(self, builders, revision, remote):
+        """
+        Lookup release builds for a revision.
+
+        Args:
+          builders (seq(str)): A sequence of fully-qualified builder names.
+          revision (str): The desired revision of the builds.
+          remote (str): Remote integration URL.
+        """
+        with self.m.step.nest("lookup builds") as presentation:
+            buildset = self._BUILDSET_TEMPLATE.format(
+                stripped_https_remote=remote.replace("https://", ""), revision=revision,
+            )
+            for builder in builders:
+                build_id = self.m.buildsetlookup(
+                    step_name="lookup %s" % builder,
+                    builder=builder,
+                    buildset=buildset,
+                    # We want to show links to builds as soon as they exist. Any
+                    # status is acceptable.
+                    build_status=common_pb2.STATUS_UNSPECIFIED,
+                    retries=10,
+                    interval=60,
+                )
+                presentation.links[builder] = self.m.buildbucket.build_url(
+                    build_id=build_id
+                )
 
     def ref_to_release_version(self, ref, repo_path):
         """Convert a ref to a release version.

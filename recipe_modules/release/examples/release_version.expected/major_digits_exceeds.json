@@ -11,7 +11,7 @@
       "    major=major, date=date, release=release, candidate=candidate",
       "  File \"<attrs generated init RECIPE_MODULES.fuchsia.release.api.ReleaseVersion>\", line 7, in __init__",
       "    __attr_validator_major(self, __attr_major, self.major)",
-      "  File \"RECIPE_REPO[fuchsia]/recipe_modules/release/api.py\", line 31, in validator",
+      "  File \"RECIPE_REPO[fuchsia]/recipe_modules/release/api.py\", line 32, in validator",
       "    pattern,",
       "AssertionError: 'major' value 10 does not match regex '[0-9]'"
     ]

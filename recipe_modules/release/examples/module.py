@@ -27,6 +27,11 @@ def RunSteps(api, ref, date):
     api.release.get_next_candidate_version(ref=ref, add_track=True, repo_path=repo_path)
     api.release.get_release_versions(ref=ref, date=date, repo_path=repo_path)
     api.release.get_next_candidate_version(ref="not_a_tag", repo_path=repo_path)
+    api.release.lookup_builds(
+        builders=["a/b/c", "d/e/f"],
+        revision=ref,
+        remote="https://fuchsia.googlesource.com/integration",
+    )
     api.release.shorten_revision(revision=ref)
     api.release.validate_branch("releases/abc")
 

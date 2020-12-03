@@ -11,7 +11,7 @@
       "    major=major, date=date, release=release, candidate=candidate",
       "  File \"<attrs generated init RECIPE_MODULES.fuchsia.release.api.ReleaseVersion>\", line 8, in __init__",
       "    __attr_validator_date(self, __attr_date, self.date)",
-      "  File \"RECIPE_REPO[fuchsia]/recipe_modules/release/api.py\", line 31, in validator",
+      "  File \"RECIPE_REPO[fuchsia]/recipe_modules/release/api.py\", line 32, in validator",
       "    pattern,",
       "AssertionError: 'date' value 2019101920 does not match regex '[0-9]{8}'"
     ]
