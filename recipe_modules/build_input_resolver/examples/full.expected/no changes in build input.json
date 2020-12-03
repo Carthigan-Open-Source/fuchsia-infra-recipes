@@ -1,5 +1,9 @@
 [
   {
+    "cmd": [],
+    "name": "resolve base commit"
+  },
+  {
     "cmd": [
       "git",
       "ls-remote",
@@ -8,7 +12,10 @@
       "refs/heads/master"
     ],
     "infra_step": true,
-    "name": "git ls-remote"
+    "name": "resolve base commit.git ls-remote",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "name": "$result"

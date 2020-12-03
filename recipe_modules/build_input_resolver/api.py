@@ -58,7 +58,8 @@ class BuildInputResolverApi(recipe_api.RecipeApi):
         """
         with self.m.context(infra_steps=True):
             if not self._resolved_commit:
-                self._resolved_commit = self._resolve_once(default_project_url)
+                with self.m.step.nest("resolve base commit"):
+                    self._resolved_commit = self._resolve_once(default_project_url)
                 self._bb_input.gitiles_commit.CopyFrom(self._resolved_commit)
 
     @property
@@ -84,6 +85,7 @@ class BuildInputResolverApi(recipe_api.RecipeApi):
             change_id=str(change.change),
             host=change.host,
             max_attempts=5,
+            test_data=self.m.json.test_api.output({"branch": "master"}),
         ).json.output
         host = change.host.replace("-review.googlesource", ".googlesource")
         url = "https://{}/{}".format(host, change.project)

@@ -9,7 +9,6 @@ DEPS = [
     "fuchsia/build_input_resolver",
     "fuchsia/checkout",
     "fuchsia/commit_queue",
-    "fuchsia/git",
     "fuchsia/recipe_testing",
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
@@ -80,8 +79,6 @@ def GenTests(api):  # pylint: disable=invalid-name
     def test(name, **props):
         return (
             api.status_check.test(name)
-            + api.build_input_resolver.set_gerrit_branch()
-            + api.git.get_remote_branch_head("git ls-remote", "c" * 40)
             + api.commit_queue.test_data()
             + api.recipe_testing.affected_recipes_data(["none"])
             + api.buildbucket.try_build(

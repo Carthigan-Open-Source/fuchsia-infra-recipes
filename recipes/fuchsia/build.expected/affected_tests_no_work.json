@@ -1,7 +1,14 @@
 [
   {
     "cmd": [],
-    "name": "install infra/tools/luci/gerrit"
+    "name": "resolve base commit"
+  },
+  {
+    "cmd": [],
+    "name": "resolve base commit.install infra/tools/luci/gerrit",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -16,9 +23,9 @@
       "[CACHE]/cipd/infra/tools/luci/gerrit/latest"
     ],
     "infra_step": true,
-    "name": "install infra/tools/luci/gerrit.ensure package directory",
+    "name": "resolve base commit.install infra/tools/luci/gerrit.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -35,9 +42,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "install infra/tools/luci/gerrit.ensure_installed",
+    "name": "resolve base commit.install infra/tools/luci/gerrit.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -63,9 +70,10 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "get gerrit details",
+    "name": "resolve base commit.get gerrit details",
     "timeout": 600,
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"branch\": \"master\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
@@ -85,7 +93,10 @@
       "refs/heads/master"
     ],
     "infra_step": true,
-    "name": "git ls-remote"
+    "name": "resolve base commit.git ls-remote",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [],
@@ -2193,7 +2204,7 @@
     "cmd": [
       "[START_DIR]/cipd/bqupload/bqupload",
       "fuchsia-infra.artifacts.binary_sizes",
-      "{\"build_create_time_seconds\": 1527292217, \"build_id\": \"8945511751514863184\", \"builder_name\": \"builder\", \"component\": \"component\", \"gitiles_commit_host\": \"chromium.googlesource.com\", \"gitiles_commit_id\": \"deadbeef\", \"gitiles_commit_project\": \"project\", \"size\": 1}"
+      "{\"build_create_time_seconds\": 1527292217, \"build_id\": \"8945511751514863184\", \"builder_name\": \"builder\", \"component\": \"component\", \"gitiles_commit_host\": \"chromium.googlesource.com\", \"gitiles_commit_id\": \"h3ll0\", \"gitiles_commit_project\": \"project\", \"size\": 1}"
     ],
     "name": "upload build results.upload size_checker output",
     "~followup_annotations": [

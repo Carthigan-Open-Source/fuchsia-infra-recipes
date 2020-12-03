@@ -6,9 +6,7 @@ from PB.infra.fuchsia import Fuchsia
 from recipe_engine.recipe_api import Property
 
 DEPS = [
-    "fuchsia/build_input_resolver",
     "fuchsia/fuchsia",
-    "fuchsia/git",
     "fuchsia/spec",
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
@@ -83,10 +81,6 @@ def GenTests(api):
         )
         return api.spec.spec_loaded_ok(step_name="load spec.read spec", message=spec)
 
-    default_get_remote_branch_head = api.git.get_remote_branch_head(
-        "git ls-remote", "deadbeef"
-    )
-
     spec_remote = "https://fuchsia.googlesource.com/integration"
 
     yield (
@@ -107,8 +101,6 @@ def GenTests(api):
         api.test("spec_remote_cq")
         + spec_data(run_tests=True)
         + api.buildbucket.try_build(git_repo=spec_remote)
-        + api.build_input_resolver.set_gerrit_branch("master")
-        + default_get_remote_branch_head
         + api.properties(spec_remote=spec_remote)
     )
 
@@ -116,8 +108,6 @@ def GenTests(api):
         api.test("spec_remote_cq_with_spec_revision")
         + spec_data(run_tests=True)
         + api.buildbucket.try_build(git_repo=spec_remote)
-        + api.build_input_resolver.set_gerrit_branch("master")
-        + default_get_remote_branch_head
         + api.properties(spec_remote=spec_remote, spec_revision="deadbeef2")
     )
 

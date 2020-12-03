@@ -687,12 +687,7 @@ def GenTests(api):
         + api.properties(revision=revision)
     )
 
-    topaz_local_cq = (
-        topaz_properties
-        + api.buildbucket.try_build()
-        + api.build_input_resolver.set_gerrit_branch()
-        + api.git.get_remote_branch_head("git ls-remote", "deadbeef")
-    )
+    topaz_local_cq = topaz_properties + api.buildbucket.try_build()
 
     ci_subbuilds = api.subbuild.child_build_steps(
         builds=[

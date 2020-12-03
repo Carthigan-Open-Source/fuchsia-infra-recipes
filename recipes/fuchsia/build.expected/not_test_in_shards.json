@@ -1,6 +1,10 @@
 [
   {
     "cmd": [],
+    "name": "resolve base commit"
+  },
+  {
+    "cmd": [],
     "name": "load spec",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@textproto@checkout {@@@",

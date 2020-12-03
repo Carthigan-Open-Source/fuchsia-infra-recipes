@@ -108,5 +108,4 @@ def GenTests(api):
         api.test("cq")
         + api.buildbucket.try_build()
         + api.properties(subbuilders=subbuilders)
-        + api.build_input_resolver.set_gerrit_branch()
     )

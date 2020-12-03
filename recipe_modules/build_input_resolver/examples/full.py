@@ -52,7 +52,9 @@ class TestBed(object):
             ret += api.build_input_resolver.set_gerrit_branch(branch)
         ret += api.buildbucket.build(buildbucket_build)
         if git_rev:
-            ret += api.git.get_remote_branch_head("git ls-remote", git_rev)
+            ret += api.git.get_remote_branch_head(
+                "resolve base commit.git ls-remote", git_rev
+            )
         return ret
 
     def run(self, api, name):

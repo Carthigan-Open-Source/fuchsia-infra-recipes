@@ -45,12 +45,10 @@ from PB.recipes.fuchsia.fuchsia.fuchsia import InputProps
 DEPS = [
     "fuchsia/artifacts",
     "fuchsia/build",
-    "fuchsia/build_input_resolver",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "fuchsia/fuchsia",
     "fuchsia/fxt",
-    "fuchsia/git",
     "fuchsia/led",
     "fuchsia/recipe_testing",
     "fuchsia/spec",
@@ -826,8 +824,6 @@ def GenTests(api):
             }
         )
         + api.subbuild.child_led_steps(builds=[failed_try_child_build])
-        + api.build_input_resolver.set_gerrit_branch()
-        + api.git.get_remote_branch_head("git ls-remote", "deadbeef")
         + spec_data()
     )
 

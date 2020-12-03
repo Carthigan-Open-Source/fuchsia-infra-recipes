@@ -174,8 +174,6 @@ def GenTests(api):
                 project="bloaty",
                 git_repo="https://fuchsia.googlesource.com/third_party/bloaty",
             )
-            + api.git.get_remote_branch_head("git ls-remote", "deadbeef")
-            + api.build_input_resolver.set_gerrit_branch("fuchsia")
             + api.platform.name(platform)
             + api.properties(platform=platform + "-amd64")
         )

@@ -35,11 +35,9 @@ from RECIPE_MODULES.fuchsia.testing_requests import api as testing_requests_api
 DEPS = [
     "fuchsia/artifacts",
     "fuchsia/build",
-    "fuchsia/build_input_resolver",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "fuchsia/fuchsia",
-    "fuchsia/git",
     "fuchsia/gsutil",
     "fuchsia/spec",
     "fuchsia/subbuild",
@@ -359,10 +357,6 @@ def GenTests(api):
         )
         return api.spec.spec_loaded_ok(step_name="load spec.read spec", message=spec)
 
-    default_remote_branch_head = api.build_input_resolver.set_gerrit_branch() + api.git.get_remote_branch_head(
-        "git ls-remote", "deadbeef"
-    )
-
     task_request_jsonish = api.testing.task_request_jsonish(legacy_qemu=False)
     download_step_data = (
         api.testing.task_requests_step_data(
@@ -477,7 +471,6 @@ def GenTests(api):
         + api.build.test("default_led", create_shards=False, tryjob=True)
         + spec_data()
         + api.properties(**led_properties)
-        + default_remote_branch_head
         + collect_steps
         + api.subbuild.child_led_steps(
             builds=[profile_build, profile_build_without_tasks],
