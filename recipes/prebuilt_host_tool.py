@@ -42,6 +42,9 @@ PROPERTIES = {
     "board": Property(kind=str, help="Board to build", default=None),
     "target": Property(kind=Enum(*TARGETS), help="Target to build"),
     "remote": Property(kind=str, help="Remote manifest repository"),
+    "fint_params_path": Property(kind=str, help="Path to a fint params path"),
+    "build_type": Property(kind=str, help="The build type"),
+    "exclude_images": Property(kind=bool, help="Exclude Images"),
 }
 
 
@@ -84,6 +87,9 @@ def RunSteps(
     product,
     board,
     remote,
+    fint_params_path,
+    build_type,
+    exclude_images,
 ):
 
     with api.context(infra_steps=True):
@@ -100,12 +106,14 @@ def RunSteps(
     build_results = api.build.with_options(
         checkout=checkout,
         target=target,
-        build_type="release",
+        build_type=build_type,
         packages=packages,
         board=board,
         product=product,
         ninja_targets=ninja_targets,
-        build_images=False,
+        build_images=not exclude_images,
+        fint_set=bool(fint_params_path),
+        fint_params_path=fint_params_path,
     )
 
     if not api.buildbucket_util.is_tryjob:
@@ -138,6 +146,9 @@ def GenTests(api):
         packages=["//build/packages:json_validator"],
         project="build",
         remote="https://fuchsia.googlesource.com/build",
+        fint_params_path="specs/linux-sysroot.textproto",
+        build_type="release",
+        exclude_images=True,
     ) + api.step_data(
         # Mock api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
         # by expanding the internal step name and providing a result for the step
@@ -153,6 +164,9 @@ def GenTests(api):
         packages=["//build/packages:json_validator"],
         project="build",
         remote="https://fuchsia.googlesource.com/build",
+        fint_params_path="specs/linux-sysroot.textproto",
+        build_type="release",
+        exclude_images=True,
     ) + api.step_data(
         # Mock api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
         # by expanding the internal step name and providing a result for the step
@@ -168,6 +182,9 @@ def GenTests(api):
         packages=["//build/packages:json_validator"],
         project="build",
         remote="https://fuchsia.googlesource.com/build",
+        fint_params_path="specs/linux-sysroot.textproto",
+        build_type="release",
+        exclude_images=True,
     ) + api.step_data(
         "cipd.cipd search fuchsia/tools/json_validator/${platform} git_revision:%s"
         % revision,
@@ -183,4 +200,7 @@ def GenTests(api):
         packages=["//build/packages:json_validator"],
         project="build",
         remote="https://fuchsia.googlesource.com/build",
+        fint_params_path="specs/linux-sysroot.textproto",
+        build_type="release",
+        exclude_images=True,
     )
