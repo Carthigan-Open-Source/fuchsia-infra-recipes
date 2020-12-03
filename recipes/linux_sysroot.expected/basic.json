@@ -298,12 +298,15 @@
       "-static",
       "[START_DIR]/linux_sysroot/specs/linux-sysroot.textproto",
       "-context",
-      "[CLEANUP]/context_tmp_1/context.textproto"
+      "[CLEANUP]/context_tmp_1/context.textproto",
+      "-failure-summary",
+      "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/linux_sysroot",
-    "name": "build.fint set",
+    "name": "build.gn gen",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@run by `fint set`@@@"
     ]
   },
   {

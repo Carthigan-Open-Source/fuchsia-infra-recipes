@@ -1145,8 +1145,10 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
         with self.m.macos_sdk(), self.m.context(cwd=checkout.root_dir):
             if fint_params_path:
-                self.m.step(
-                    "fint set",
+                step = self.m.step(
+                    # We call this step `gn gen` even though it runs `fint set`
+                    # to avoid confusion about when the recipe runs `gn gen`.
+                    "gn gen",
                     [
                         self._fint_path(checkout),
                         "set",
@@ -1154,8 +1156,21 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                         checkout.root_dir.join(fint_params_path),
                         "-context",
                         self._fint_context(checkout, fuchsia_build_dir, sdk_id),
+                        "-failure-summary",
+                        self.m.raw_io.output_text(),
                     ],
+                    ok_ret="any",
                 )
+                step.presentation.step_text = "run by `fint set`"
+                if step.retcode:
+                    step.presentation.status = self.m.step.FAILURE
+                    raise self.m.step.StepFailure(
+                        self.m.buildbucket_util.summary_message(
+                            step.raw_io.output_text,
+                            "(failure summary truncated, see `gn gen` stdout for full "
+                            "failure details)",
+                        )
+                    )
             else:
                 self.m.gn.gen(
                     self._gn_gen_options(

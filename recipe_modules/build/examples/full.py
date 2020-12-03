@@ -382,6 +382,16 @@ def GenTests(api):
         },
     )
 
+    yield (
+        api.build.test(
+            "fint_set_failure",
+            properties={"use_fint": True},
+            create_shards=False,
+            status="failure",
+        )
+        + api.step_data("build.gn gen", api.raw_io.output_text("gen failed"), retcode=1)
+    )
+
     download_orchestration_inputs = api.testing_requests.task_requests_step_data(
         [api.testing_requests.task_request_jsonish(legacy_qemu=True)],
         "download test orchestration inputs.load task requests",

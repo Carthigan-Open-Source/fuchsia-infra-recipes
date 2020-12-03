@@ -267,12 +267,15 @@
       "-static",
       "[START_DIR]/fuchsia/specs/kythe.textproto",
       "-context",
-      "[CLEANUP]/context_tmp_1/context.textproto"
+      "[CLEANUP]/context_tmp_1/context.textproto",
+      "-failure-summary",
+      "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "build.fint set",
+    "name": "build.gn gen",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@run by `fint set`@@@"
     ]
   },
   {
