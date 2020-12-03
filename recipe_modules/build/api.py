@@ -1021,6 +1021,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         gcs_bucket,
         tool=None,
         output_path=None,
+        timeout=None,
     ):
         try:
             self.m.ninja(
@@ -1032,6 +1033,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 stdout=(
                     self.m.raw_io.output(leak_to=output_path) if output_path else None
                 ),
+                timeout=timeout,
             )
 
         except self.m.step.StepFailure:
@@ -1614,6 +1616,7 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
                         jobs,
                         self.m.buildbucket.build.id,
                         gcs_bucket,
+                        timeout=30 * 60,
                     )
                 finally:
                     self._gen_build_perf_data(
@@ -1635,6 +1638,7 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
                         jobs,
                         self.m.buildbucket.build.id,
                         gcs_bucket,
+                        timeout=90 * 60,
                     )
                 finally:
                     self._gen_build_perf_data(

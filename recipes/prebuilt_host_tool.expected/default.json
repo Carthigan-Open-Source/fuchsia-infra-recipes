@@ -451,6 +451,7 @@
       "GOMA_USE_LOCAL": "False"
     },
     "name": "build.ninja.zircon",
+    "timeout": 1800,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -549,6 +550,7 @@
       "GOMA_USE_LOCAL": "False"
     },
     "name": "build.ninja.fuchsia",
+    "timeout": 5400,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

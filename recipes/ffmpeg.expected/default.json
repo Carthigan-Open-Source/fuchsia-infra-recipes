@@ -452,6 +452,7 @@
       "GOMA_USE_LOCAL": "False"
     },
     "name": "arm64.build.ninja.zircon",
+    "timeout": 1800,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -550,6 +551,7 @@
       "GOMA_USE_LOCAL": "False"
     },
     "name": "arm64.build.ninja.fuchsia",
+    "timeout": 5400,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1260,6 +1262,7 @@
       "GOMA_USE_LOCAL": "False"
     },
     "name": "x64.build.ninja.zircon",
+    "timeout": 1800,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1358,6 +1361,7 @@
       "GOMA_USE_LOCAL": "False"
     },
     "name": "x64.build.ninja.fuchsia",
+    "timeout": 5400,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]

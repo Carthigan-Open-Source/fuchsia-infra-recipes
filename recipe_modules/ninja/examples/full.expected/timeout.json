@@ -1,0 +1,34 @@
+[
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[fuchsia::ninja]/resources/ninja_wrapper.py",
+      "--ninja_info_output",
+      "/path/to/tmp/json",
+      "--failure_output",
+      "/path/to/tmp/",
+      "--",
+      "[START_DIR]/ninja",
+      "-C",
+      "[START_DIR]/build",
+      "-j",
+      "42",
+      "-f",
+      "[START_DIR]/build.ninja",
+      "-k",
+      "2",
+      "-v",
+      "//bar",
+      "//foo"
+    ],
+    "name": "ninja",
+    "timeout": 1
+  },
+  {
+    "failure": {
+      "humanReason": "Infra Failure: Step('ninja') (timeout)"
+    },
+    "name": "$result"
+  }
+]

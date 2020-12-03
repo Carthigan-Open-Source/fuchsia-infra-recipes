@@ -128,6 +128,8 @@ class NinjaApi(recipe_api.RecipeApi):
             **kwargs
         )
         # Handle failure ourselves so we can include the failure summary.
+        if ninja_step_result.exc_result.had_timeout:
+            raise self.m.step.InfraFailure(step_name, result=ninja_step_result)
         if ninja_step_result.exc_result.retcode:
             ninja_step_result.presentation.status = self.m.step.FAILURE
 

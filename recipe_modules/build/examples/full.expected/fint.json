@@ -355,6 +355,7 @@
       "manifest-$cpu"
     ],
     "name": "build.ninja.zircon",
+    "timeout": 1800,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -448,6 +449,7 @@
       "zircon-r.zbi"
     ],
     "name": "build.ninja.fuchsia",
+    "timeout": 5400,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -872,6 +874,7 @@
       "manifest-$cpu"
     ],
     "name": "ninja.zircon",
+    "timeout": 1800,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -955,6 +958,7 @@
       "generated_header.h"
     ],
     "name": "ninja.fuchsia",
+    "timeout": 5400,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

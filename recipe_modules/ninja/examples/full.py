@@ -17,10 +17,11 @@ DEPS = [
 
 PROPERTIES = {
     "tool": Property(kind=str, help="Tool to run", default=None,),
+    "timeout": Property(kind=int, help="ninja step timeout", default=None,),
 }
 
 
-def RunSteps(api, tool):
+def RunSteps(api, tool, timeout):
     api.ninja.set_path(api.path["start_dir"].join("ninja"))
     api.ninja(
         build_dir=api.path["start_dir"].join("build"),
@@ -30,6 +31,7 @@ def RunSteps(api, tool):
         fail_threshold=2,
         verbose=True,
         tool=tool,
+        timeout=timeout,
         stdout=api.raw_io.output_text(),
     )
 
@@ -108,3 +110,7 @@ def GenTests(api):
     )
 
     yield (api.status_check.test("tool") + api.properties(tool="graph"))
+
+    yield api.status_check.test("timeout", status="infra_failure") + api.step_data(
+        "ninja", times_out_after=2
+    ) + api.properties(timeout=1)
