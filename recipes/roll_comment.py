@@ -98,29 +98,29 @@ def RunSteps(api, props):
             ):
                 # Skip any commits made by Copybara that bypassed Gerrit.
                 skip_reason = "copybara bypassed gerrit"
-            elif reviewed_on:
+            elif not reviewed_on:
+                # All Fuchsia-owned repos set the Reviewed-on footer for
+                # commits that go through Gerrit. So if a commit doesn't set
+                # the footer then either it came from a non-Fuchsia-owned repo
+                # or it didn't go through Gerrit. In either case we shouldn't
+                # try to add a comment.
+                skip_reason = "no %s footer" % REVIEWED_ON_FOOTER
+            elif urlparse(reviewed_on).netloc != gerrit_host:
                 # If this is a Gerrit commit but it was reviewed on a different host,
                 # skip it. This applies to repos that are mirrors of other
-                # Gerrit-managed repos, such as Go. It's not a perfect solution since
-                # not all Gerrit hosts add the Reviewed-on footer, but it's a decent
-                # heuristic for skipping some comments that would fail.
-                if urlparse(reviewed_on).netloc != gerrit_host:
-                    skip_reason = "reviewed on different gerrit host"
+                # Gerrit-managed repos, such as Go.
+                skip_reason = "reviewed on different gerrit host"
 
             if skip_reason:
                 step = api.step("skipping %s" % revision, None).get_result()
                 step.presentation.step_text = skip_reason
                 continue
 
-            # Get change number.
-            step = api.gerrit.change_details(
-                "change details for %s" % change_id,
-                change_id,
-                host=gerrit_host,
-                test_data=api.json.test_api.output({"_number": 12345}),
-            ).get_result()
-            change = step.json.output
-            change_number = str(change["_number"])
+            change_number = urlparse(reviewed_on).path.split("/")[-1]
+            assert change_number.isdigit(), "Invalid change number in %s URL: %s" % (
+                REVIEWED_ON_FOOTER,
+                reviewed_on,
+            )
 
             api.gerrit.set_review(
                 "comment on %s" % revision,
@@ -135,8 +135,10 @@ def RunSteps(api, props):
 
 
 def GenTests(api):
-
     default_props = api.properties(max_attempts=3)
+
+    remote = "https://foo.googlesource.com/bar-project"
+    gerrit_project = "https://foo-review.googlesource.com/c/bar-project"
 
     yield (
         api.status_check.test("basic")
@@ -147,11 +149,33 @@ def GenTests(api):
             "A",
             n=1,
             extra_footers={
-                ROLLED_REPO_FOOTER: "https://foo.googlesource.com/bar-project",
+                ROLLED_REPO_FOOTER: remote,
                 ROLLED_COMMITS_FOOTER: "1000005..100000a",
             },
         )
-        + api.gitiles.log("log source repo", "B", n=6, add_change_id=True)
+        + api.gitiles.log(
+            "log source repo",
+            "B",
+            n=6,
+            add_change_id=True,
+            extra_footers={REVIEWED_ON_FOOTER: "%s/+/12345" % gerrit_project},
+        )
+    )
+
+    yield (
+        api.status_check.test("no_reviewed_on")
+        + default_props
+        + api.buildbucket.ci_build()
+        + api.gitiles.log(
+            "get commit message",
+            "A",
+            n=1,
+            extra_footers={
+                ROLLED_REPO_FOOTER: remote,
+                ROLLED_COMMITS_FOOTER: "1000005..100000a",
+            },
+        )
+        + api.gitiles.log("log source repo", "B", n=1, add_change_id=True)
     )
 
     yield (
@@ -163,7 +187,7 @@ def GenTests(api):
             "A",
             n=1,
             extra_footers={
-                ROLLED_REPO_FOOTER: "https://foo.googlesource.com/bar-project",
+                ROLLED_REPO_FOOTER: remote,
                 ROLLED_COMMITS_FOOTER: "1000005..100000a",
             },
         )
@@ -179,7 +203,7 @@ def GenTests(api):
             "A",
             n=1,
             extra_footers={
-                ROLLED_REPO_FOOTER: "https://foo.googlesource.com/bar-project",
+                ROLLED_REPO_FOOTER: remote,
                 ROLLED_COMMITS_FOOTER: "1000005..100000a",
             },
         )
@@ -203,7 +227,7 @@ def GenTests(api):
             "A",
             n=1,
             extra_footers={
-                ROLLED_REPO_FOOTER: "https://foo.googlesource.com/bar-project",
+                ROLLED_REPO_FOOTER: remote,
                 ROLLED_COMMITS_FOOTER: "1000005..100000a",
             },
         )
@@ -235,7 +259,7 @@ def GenTests(api):
             "A",
             n=1,
             extra_footers={
-                ROLLED_REPO_FOOTER: "https://foo.googlesource.com/bar-project",
+                ROLLED_REPO_FOOTER: remote,
                 ROLLED_COMMITS_FOOTER: "100000a..100000b",
             },
         )
@@ -243,8 +267,24 @@ def GenTests(api):
             "log source repo",
             api.json.output(
                 [
-                    {"id": "100000a", "message": "Change-Id: Iabc"},
-                    {"id": "100000b", "message": "Change-Id: Ixyz"},
+                    {
+                        "id": "100000a",
+                        "message": "\n".join(
+                            [
+                                "%s: Iabc" % CHANGE_ID_FOOTER,
+                                "%s: %s/+/12345" % (REVIEWED_ON_FOOTER, gerrit_project),
+                            ]
+                        ),
+                    },
+                    {
+                        "id": "100000b",
+                        "message": "\n".join(
+                            [
+                                "%s: Ixyz" % CHANGE_ID_FOOTER,
+                                "%s: %s/+/5678" % (REVIEWED_ON_FOOTER, gerrit_project),
+                            ]
+                        ),
+                    },
                 ]
             ),
         )

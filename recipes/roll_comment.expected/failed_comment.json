@@ -111,11 +111,11 @@
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"id\": \"100000a\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"message\": \"Change-Id: Iabc\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"message\": \"Change-Id: Iabc\\nReviewed-on: https://foo-review.googlesource.com/c/bar-project/+/12345\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"id\": \"100000b\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"message\": \"Change-Id: Ixyz\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"message\": \"Change-Id: Ixyz\\nReviewed-on: https://foo-review.googlesource.com/c/bar-project/+/5678\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -186,31 +186,6 @@
   {
     "cmd": [
       "[CACHE]/cipd/infra/tools/luci/gerrit/latest/gerrit",
-      "change-detail",
-      "-host",
-      "https://foo-review.googlesource.com",
-      "-input",
-      "{\"change_id\": \"Iabc\"}",
-      "-output",
-      "/path/to/tmp/json"
-    ],
-    "name": "comment successful roll.change details for Iabc",
-    "timeout": 600,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"_number\": 12345@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"Iabc\"@@@",
-      "@@@STEP_LOG_LINE@json.input@}@@@",
-      "@@@STEP_LOG_END@json.input@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CACHE]/cipd/infra/tools/luci/gerrit/latest/gerrit",
       "set-review",
       "-host",
       "https://foo-review.googlesource.com",
@@ -240,36 +215,11 @@
   {
     "cmd": [
       "[CACHE]/cipd/infra/tools/luci/gerrit/latest/gerrit",
-      "change-detail",
-      "-host",
-      "https://foo-review.googlesource.com",
-      "-input",
-      "{\"change_id\": \"Ixyz\"}",
-      "-output",
-      "/path/to/tmp/json"
-    ],
-    "name": "comment successful roll.change details for Ixyz",
-    "timeout": 600,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"_number\": 12345@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"Ixyz\"@@@",
-      "@@@STEP_LOG_LINE@json.input@}@@@",
-      "@@@STEP_LOG_END@json.input@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CACHE]/cipd/infra/tools/luci/gerrit/latest/gerrit",
       "set-review",
       "-host",
       "https://foo-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"12345\", \"input\": {\"message\": \"Change has been successfully rolled: http://go/roll-cl/2d72510e447ab60a9728aeea2362d8be2cbd7789\"}, \"revision_id\": \"current\"}",
+      "{\"change_id\": \"5678\", \"input\": {\"message\": \"Change has been successfully rolled: http://go/roll-cl/2d72510e447ab60a9728aeea2362d8be2cbd7789\"}, \"revision_id\": \"current\"}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -280,20 +230,20 @@
       "@@@STEP_LOG_LINE@json.output@{}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"12345\", @@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"5678\", @@@",
       "@@@STEP_LOG_LINE@json.input@  \"input\": {@@@",
       "@@@STEP_LOG_LINE@json.input@    \"message\": \"Change has been successfully rolled: http://go/roll-cl/2d72510e447ab60a9728aeea2362d8be2cbd7789\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }, @@@",
       "@@@STEP_LOG_LINE@json.input@  \"revision_id\": \"current\"@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://foo-review.googlesource.com/c/12345@@@"
+      "@@@STEP_LINK@gerrit link@https://foo-review.googlesource.com/c/5678@@@"
     ]
   },
   {
     "failure": {
       "failure": {},
-      "humanReason": "1 out of 4 aggregated steps failed: Step('comment successful roll.comment on 100000a') (retcode: 1)"
+      "humanReason": "1 out of 2 aggregated steps failed: Step('comment successful roll.comment on 100000a') (retcode: 1)"
     },
     "name": "$result"
   }
