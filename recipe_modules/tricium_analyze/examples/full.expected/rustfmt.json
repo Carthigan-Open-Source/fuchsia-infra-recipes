@@ -577,7 +577,7 @@
     "cmd": [],
     "name": "write results",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@tricium@\"{\\n  \\\"comments\\\": [\\n    {\\n      \\\"category\\\": \\\"Format/RustFmt\\\", \\n      \\\"path\\\": \\\"path/to/file.rs\\\", \\n      \\\"message\\\": \\\"File not formatted properly.\\\\nRun the following to format:\\\\n\\\\nfx format-code --files=path/to/file.rs\\\"\\n    }\\n  ]\\n}\"@@@"
+      "@@@SET_BUILD_PROPERTY@tricium@\"{\\n\\\"comments\\\": [\\n{\\n\\\"category\\\": \\\"Format/RustFmt\\\", \\n\\\"path\\\": \\\"path/to/file.rs\\\", \\n\\\"message\\\": \\\"File not formatted properly.\\\\nRun the following to format:\\\\n\\\\nfx format-code --files=path/to/file.rs\\\"\\n}\\n]\\n}\"@@@"
     ]
   },
   {

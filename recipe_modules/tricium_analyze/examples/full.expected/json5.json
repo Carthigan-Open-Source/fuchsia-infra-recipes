@@ -1036,7 +1036,7 @@
     "cmd": [],
     "name": "write results",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@tricium@\"{\\n  \\\"comments\\\": [\\n    {\\n      \\\"category\\\": \\\"Format/Json5Format\\\", \\n      \\\"path\\\": \\\"path/to/file.triage\\\", \\n      \\\"message\\\": \\\"File not formatted properly.\\\\nRun the following to format:\\\\n\\\\nfx format-code --files=path/to/file.triage\\\"\\n    }\\n  ]\\n}\"@@@"
+      "@@@SET_BUILD_PROPERTY@tricium@\"{\\n\\\"comments\\\": [\\n{\\n\\\"category\\\": \\\"Format/Json5Format\\\", \\n\\\"path\\\": \\\"path/to/file.triage\\\", \\n\\\"message\\\": \\\"File not formatted properly.\\\\nRun the following to format:\\\\n\\\\nfx format-code --files=path/to/file.triage\\\"\\n}\\n]\\n}\"@@@"
     ]
   },
   {

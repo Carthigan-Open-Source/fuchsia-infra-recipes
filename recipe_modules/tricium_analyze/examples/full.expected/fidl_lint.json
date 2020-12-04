@@ -1029,7 +1029,7 @@
     "cmd": [],
     "name": "write results",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@tricium@\"{\\n  \\\"comments\\\": [\\n    {\\n      \\\"category\\\": \\\"Lint/FidlLint\\\", \\n      \\\"startChar\\\": 14, \\n      \\\"startLine\\\": 29, \\n      \\\"endChar\\\": 20, \\n      \\\"path\\\": \\\"../topaz/app/term/term.fidl\\\", \\n      \\\"message\\\": \\\"Specify bounds for vector.\\\", \\n      \\\"endLine\\\": 29\\n    }, \\n    {\\n      \\\"category\\\": \\\"Lint/FidlLint\\\", \\n      \\\"startChar\\\": 7, \\n      \\\"startLine\\\": 23, \\n      \\\"endChar\\\": 29, \\n      \\\"path\\\": \\\"../zircon/tools/fidl/examples/types.test.fidl\\\", \\n      \\\"message\\\": \\\"Structs must be named in UpperCamelCase. Change 'this_is_another_struct' to 'ThisIsAnotherStruct'.\\\", \\n      \\\"endLine\\\": 23\\n    }\\n  ]\\n}\"@@@"
+      "@@@SET_BUILD_PROPERTY@tricium@\"{\\n\\\"comments\\\": [\\n{\\n\\\"category\\\": \\\"Lint/FidlLint\\\", \\n\\\"startChar\\\": 14, \\n\\\"startLine\\\": 29, \\n\\\"endChar\\\": 20, \\n\\\"path\\\": \\\"../topaz/app/term/term.fidl\\\", \\n\\\"message\\\": \\\"Specify bounds for vector.\\\", \\n\\\"endLine\\\": 29\\n}, \\n{\\n\\\"category\\\": \\\"Lint/FidlLint\\\", \\n\\\"startChar\\\": 7, \\n\\\"startLine\\\": 23, \\n\\\"endChar\\\": 29, \\n\\\"path\\\": \\\"../zircon/tools/fidl/examples/types.test.fidl\\\", \\n\\\"message\\\": \\\"Structs must be named in UpperCamelCase. Change 'this_is_another_struct' to 'ThisIsAnotherStruct'.\\\", \\n\\\"endLine\\\": 23\\n}\\n]\\n}\"@@@"
     ]
   },
   {

@@ -658,7 +658,7 @@
     "cmd": [],
     "name": "write results",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@tricium@\"{\\n  \\\"comments\\\": [\\n    {\\n      \\\"category\\\": \\\"Lint/ClangTidy\\\", \\n      \\\"path\\\": \\\"../../../path/to/file.cpp\\\", \\n      \\\"message\\\": \\\"fuchsia-default: error\\\"\\n    }\\n  ]\\n}\"@@@"
+      "@@@SET_BUILD_PROPERTY@tricium@\"{\\n\\\"comments\\\": [\\n{\\n\\\"category\\\": \\\"Lint/ClangTidy\\\", \\n\\\"path\\\": \\\"../../../path/to/file.cpp\\\", \\n\\\"message\\\": \\\"fuchsia-default: error\\\"\\n}\\n]\\n}\"@@@"
     ]
   },
   {
