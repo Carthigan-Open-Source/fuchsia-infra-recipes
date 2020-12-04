@@ -153,6 +153,7 @@ def make_runtimes_spec(clang_version):
                 ([], "", []),
                 (["-fsanitize=address"], "asan/", ["libclang_rt.asan.so"]),
                 (["-fsanitize=undefined"], "", ["libclang_rt.ubsan_standalone.so"]),
+                (["-fexperimental-relative-c++-abi-vtables", "relative-vtables/", []]),
             ]:
                 runtime = [
                     {"dist": runtime_dir + "/" + soname} for soname in mode_runtimes
