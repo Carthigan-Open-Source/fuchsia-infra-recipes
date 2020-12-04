@@ -31,6 +31,7 @@ class SubbuildApi(recipe_api.RecipeApi):
         presentation,
         extra_properties=None,
         set_swarming_parent_run_id=True,
+        hide_in_gerrit=True,
     ):
         """Launches builds with buildbucket or led.
 
@@ -45,6 +46,7 @@ class SubbuildApi(recipe_api.RecipeApi):
             passed to the children by default.
           set_swarming_parent_run_id (bool): Whether to set swarming parent run
             ID on buildbucket builds.
+          hide_in_gerrit (bool): Hide buildbucket subbuilds in the Gerrit UI.
 
         Returns:
           launched_builds (dict): The launched_builds is a map from builder name
@@ -89,6 +91,7 @@ class SubbuildApi(recipe_api.RecipeApi):
                 builder_names,
                 properties,
                 set_swarming_parent_run_id=set_swarming_parent_run_id,
+                hide_in_gerrit=hide_in_gerrit,
             )
         for builder, build in builds.iteritems():
             presentation.links[builder] = build.url
@@ -135,15 +138,20 @@ class SubbuildApi(recipe_api.RecipeApi):
         return builds
 
     def _launch_with_buildbucket(
-        self, builder_names, properties, set_swarming_parent_run_id=True
+        self,
+        builder_names,
+        properties,
+        set_swarming_parent_run_id=True,
+        hide_in_gerrit=True,
     ):
         reqs = []
         swarming_parent_run_id = (
             self.m.swarming.task_id if set_swarming_parent_run_id else None
         )
-        tags = self.m.buildbucket.tags(
-            **{"hide-in-gerrit": "subbuild", "skip-retry-in-gerrit": "subbuild"}
-        )
+        bb_tags = {"skip-retry-in-gerrit": "subbuild"}
+        if hide_in_gerrit:
+            bb_tags["hide-in-gerrit"] = "subbuild"
+        tags = self.m.buildbucket.tags(**bb_tags)
         for builder_name in builder_names:
             reqs.append(
                 self.m.buildbucket.schedule_request(
