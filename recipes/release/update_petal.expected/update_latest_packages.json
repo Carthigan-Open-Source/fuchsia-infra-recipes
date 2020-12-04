@@ -401,7 +401,7 @@
       "git",
       "commit",
       "-m",
-      "[release] Update fuchsia/foo/linux-amd64, fuchsia/foo/linux-arm64 to version:abc",
+      "[release] Update fuchsia/foo/linux-arm64, fuchsia/foo/linux-amd64 to version:abc",
       "-a"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",

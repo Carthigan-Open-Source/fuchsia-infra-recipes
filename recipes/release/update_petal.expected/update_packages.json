@@ -277,7 +277,8 @@
       "-json-output",
       "/path/to/tmp/json",
       "fuchsia/foo/linux-amd64",
-      "fuchsia/foo/linux-arm64"
+      "fuchsia/foo/linux-arm64",
+      "fuchsia/foo/debug-symbols-amd64"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "name": "update packages.jiri package",
@@ -401,7 +402,7 @@
       "git",
       "commit",
       "-m",
-      "[release] Update fuchsia/foo/linux-amd64, fuchsia/foo/linux-arm64 to version:abc",
+      "[release] Update fuchsia/foo/linux-arm64, fuchsia/foo/linux-amd64 to version:abc",
       "-a"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
