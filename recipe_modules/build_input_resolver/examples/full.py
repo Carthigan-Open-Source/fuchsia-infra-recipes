@@ -2,7 +2,11 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+import copy
+import difflib
+
 from google.protobuf import text_format as textpb
+from google.protobuf import json_format as jsonpb
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
@@ -17,210 +21,138 @@ DEPS = [
 ]
 
 PROPERTIES = {
-    "test": Property(kind=str, help="the name of the test case to run"),
+    "expected_resolved_commit": Property(
+        kind=dict, help="The expected resolved GitilesCommit in JSON format"
+    ),
 }
 
 
-class TestBed(object):
-    """A Helper class for unit testing BuildInputApi methods."""
+def RunSteps(api, expected_resolved_commit):
+    expected_resolved_commit = jsonpb.ParseDict(
+        expected_resolved_commit, message=common_pb2.GitilesCommit()
+    )
 
-    def __init__(self):
-        self._expected_output = {}
+    build_input = api.buildbucket.build.input
+    original_gerrit_changes = copy.deepcopy(build_input.gerrit_changes)
 
-    def register(
-        self,
-        api,
-        name,
-        buildbucket_build,
-        expected_output,
-        git_rev=None,
-        status="success",
-        branch=None,
-    ):
-        """Registers a test case.
+    api.build_input_resolver.resolve(
+        default_project_url="https://fuchsia.googlesource.com/fuchsia"
+    )
 
-        Args:
-          name (string): The name of the test.
-          buildbucket_build: The input build.
-          expected_output: The expected resolved Buildbucket build input.
-          git_rev (string): Ref's resolved HEAD revision
-          branch: The gerrit branch the CL should pretend to be part of.
-        """
-        self._expected_output[name] = expected_output
-        ret = api.status_check.test(name, status=status) + api.properties(test=name)
-        if branch:
-            ret += api.build_input_resolver.set_gerrit_branch(branch)
-        ret += api.buildbucket.build(buildbucket_build)
-        if git_rev:
-            ret += api.git.get_remote_branch_head(
-                "resolve base commit.git ls-remote", git_rev
-            )
-        return ret
-
-    def run(self, api, name):
-        """Executes the test with the given name with its registered inputs."""
-        expected = self._expected_output[name]
-        api.build_input_resolver.resolve(
-            default_project_url="https://fuchsia.googlesource.com/fuchsia",
-        )
-
-        actual = api.buildbucket.build.input
-        diff_message = self._diff_message(expected, actual)
-        assert (
-            actual.gerrit_changes == expected.gerrit_changes
-            and actual.gitiles_commit == expected.gitiles_commit
-        ), diff_message
-
-    def _diff_message(self, expected, actual):
-        """Produces a string diff of expected and actual."""
-
-        def _str(build_input):
-            gerrit_change = ""
-            if build_input.gerrit_changes:
-                gerrit_change = textpb.MessageToString(build_input.gerrit_changes[0])
-            gitiles_commit = textpb.MessageToString(build_input.gitiles_commit)
-
-            return "gerrit_change:\n{}\ngitiles_commit:\n{}".format(
-                gerrit_change, gitiles_commit,
-            )
-
-        return "wanted\n{}\ngot\n{}".format(_str(expected), _str(actual))
+    actual = build_input
+    expected = build_pb2.Build.Input(
+        gitiles_commit=expected_resolved_commit,
+        # build_input_resolver should not touch the input gerrit changes.
+        gerrit_changes=original_gerrit_changes,
+    )
+    diff = _diff(expected, actual)
+    assert not diff, "Resolved build input differs from expected:\n%s" % diff
 
 
-# Global Test bed for all cases in this example.
-testbed = TestBed()
+def _diff(expected, actual):
+    """Returns a git-style diff between two messages' text protos."""
 
+    def textpb_lines(message):
+        return textpb.MessageToString(message).splitlines()
 
-def RunSteps(api, test):
-    testbed.run(api, test)
+    diff_lines = difflib.unified_diff(
+        textpb_lines(expected), textpb_lines(actual), fromfile="want", tofile="got"
+    )
+    return "\n".join(l.rstrip() for l in diff_lines)
 
 
 def GenTests(api):
+    def should_resolve_to(expected_resolved_commit):
+        """Asserts that a test's build input is resolved to the given GitilesCommit.
+        """
+        return api.properties(expected_resolved_commit=expected_resolved_commit)
 
-    yield testbed.register(
-        api,
-        name="single gerrit change",
-        git_rev="deadbeef",
-        buildbucket_build=build_pb2.Build(
-            input=build_pb2.Build.Input(
-                gerrit_changes=[
-                    common_pb2.GerritChange(
-                        host="fuchsia-review.googlesource.com",
-                        project="fuchsia",
-                        change=456789,
-                        patchset=1,
-                    ),
-                ],
-            ),
-        ),
-        expected_output=build_pb2.Build.Input(
-            gerrit_changes=[
-                common_pb2.GerritChange(
-                    host="fuchsia-review.googlesource.com",
-                    project="fuchsia",
-                    change=456789,
-                    patchset=1,
-                ),
-            ],
-            gitiles_commit=common_pb2.GitilesCommit(
+    yield (
+        api.status_check.test("single_gerrit_change")
+        + api.git.get_remote_branch_head(
+            "resolve base commit.git ls-remote", "deadbeef"
+        )
+        + api.buildbucket.try_build(
+            git_repo="https://fuchsia-review.googlesource.com/fuchsia",
+            change_number=456789,
+            patch_set=1,
+        )
+        + should_resolve_to(
+            common_pb2.GitilesCommit(
                 host="fuchsia.googlesource.com",
                 project="fuchsia",
                 ref="refs/heads/master",
                 id="deadbeef",
             ),
-        ),
-        branch="master",
+        )
     )
-    yield testbed.register(
-        api,
-        name="non-master gerrit change",
-        git_rev="deadbeef",
-        buildbucket_build=build_pb2.Build(
-            input=build_pb2.Build.Input(
-                gerrit_changes=[
-                    common_pb2.GerritChange(
-                        host="fuchsia-review.googlesource.com",
-                        project="fuchsia",
-                        change=456789,
-                        patchset=1,
-                    ),
-                ],
-            ),
-        ),
-        expected_output=build_pb2.Build.Input(
-            gerrit_changes=[
-                common_pb2.GerritChange(
-                    host="fuchsia-review.googlesource.com",
-                    project="fuchsia",
-                    change=456789,
-                    patchset=1,
-                ),
-            ],
-            gitiles_commit=common_pb2.GitilesCommit(
+
+    yield (
+        api.status_check.test("non_master_gerrit_change")
+        + api.git.get_remote_branch_head(
+            "resolve base commit.git ls-remote", "deadbeef"
+        )
+        + api.build_input_resolver.set_gerrit_branch("non-master-branch")
+        + api.buildbucket.try_build(
+            git_repo="https://fuchsia-review.googlesource.com/fuchsia",
+            change_number=456789,
+            patch_set=1,
+        )
+        + should_resolve_to(
+            common_pb2.GitilesCommit(
                 host="fuchsia.googlesource.com",
                 project="fuchsia",
-                ref="refs/heads/branch",
+                ref="refs/heads/non-master-branch",
                 id="deadbeef",
             ),
-        ),
-        branch="branch",
+        )
     )
-    yield testbed.register(
-        api,
-        name="single resolved gitiles commit",
-        buildbucket_build=build_pb2.Build(
-            input=build_pb2.Build.Input(
-                gitiles_commit=common_pb2.GitilesCommit(
-                    host="fuchsia.googlesource.com",
-                    project="fuchsia",
-                    ref="refs/heads/feature",
-                    id="deadbeef",
-                ),
-            ),
-        ),
-        expected_output=build_pb2.Build.Input(
-            gitiles_commit=common_pb2.GitilesCommit(
+
+    yield (
+        api.status_check.test("single_resolved_gitiles_commit")
+        + api.buildbucket.ci_build(
+            git_repo="https://fuchsia.googlesource.com/fuchsia",
+            revision="deadbeef",
+            git_ref="refs/heads/feature",
+        )
+        + should_resolve_to(
+            common_pb2.GitilesCommit(
                 host="fuchsia.googlesource.com",
                 project="fuchsia",
                 ref="refs/heads/feature",
                 id="deadbeef",
             ),
-        ),
+        )
     )
-    yield testbed.register(
-        api,
-        name="single unresolved gitiles commit",
-        git_rev="abcdefg",
-        buildbucket_build=build_pb2.Build(
-            input=build_pb2.Build.Input(
-                gitiles_commit=common_pb2.GitilesCommit(
-                    host="fuchsia.googlesource.com",
-                    project="fuchsia",
-                    ref="refs/heads/bugfix",
-                    id="HEAD",
-                ),
-            ),
-        ),
-        expected_output=build_pb2.Build.Input(
-            gitiles_commit=common_pb2.GitilesCommit(
-                host="fuchsia.googlesource.com",
-                project="fuchsia",
-                ref="refs/heads/bugfix",
-                id="abcdefg",
-            ),
-        ),
-    )
-    yield testbed.register(
-        api,
-        name="no changes in build input",
-        git_rev="deadbeef",
-        buildbucket_build=build_pb2.Build(input=build_pb2.Build.Input(),),
-        expected_output=build_pb2.Build.Input(
-            gitiles_commit=common_pb2.GitilesCommit(
+
+    yield (
+        api.status_check.test("single_unresolved_gitiles_commit")
+        + api.buildbucket.ci_build(
+            git_repo="https://fuchsia.googlesource.com/fuchsia",
+            # Unresolved "HEAD" should be resolved to a specific commit hash.
+            revision="HEAD",
+        )
+        + api.git.get_remote_branch_head("resolve base commit.git ls-remote", "abcdefg")
+        + should_resolve_to(
+            common_pb2.GitilesCommit(
                 host="fuchsia.googlesource.com",
                 project="fuchsia",
                 ref="refs/heads/master",
-                id="deadbeef",
+                id="abcdefg",
             ),
-        ),
+        )
+    )
+
+    yield (
+        api.status_check.test("empty_build_input")
+        + api.buildbucket.build(build_pb2.Build(input=build_pb2.Build.Input()))
+        + api.git.get_remote_branch_head("resolve base commit.git ls-remote", "abcdefg")
+        + should_resolve_to(
+            common_pb2.GitilesCommit(
+                host="fuchsia.googlesource.com",
+                project="fuchsia",
+                ref="refs/heads/master",
+                id="abcdefg",
+            ),
+        )
     )
