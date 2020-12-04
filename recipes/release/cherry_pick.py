@@ -122,8 +122,10 @@ def RunSteps(api, props):
             test_data=api.json.test_api.output({"current_revision": "foo"}),
         ).json.output
         change_revision = change_details["current_revision"]
-        change_url = "%s/c/%s/+/%s".format(
-            gerrit_host, props.target_project, props.change_id
+        change_url = "%s/c/%s/+/%s" % (
+            gerrit_host,
+            props.target_project,
+            props.change_id,
         )
         if props.revision != change_revision:
             api.python.failing_step(
@@ -175,7 +177,7 @@ def RunSteps(api, props):
             api.jiri.init()
             api.jiri.edit_manifest(
                 manifest=project_info["manifest"],
-                projects=[(project_info["name"], props.revision)],
+                projects=[(project_info["name"], new_revision)],
             )
             update_message = COMMIT_MESSAGE.format(
                 prefix=api.release._COMMIT_MESSAGE_PREFIX,

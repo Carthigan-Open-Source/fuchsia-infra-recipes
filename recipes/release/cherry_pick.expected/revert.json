@@ -529,7 +529,7 @@
       "-json-output",
       "/path/to/tmp/json",
       "-project",
-      "test-project=foo",
+      "test-project=deadbeef",
       "test-project/manifest"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
@@ -542,7 +542,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"projects\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"name\": \"test-project\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"new_revision\": \"foo\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"new_revision\": \"deadbeef\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"old_revision\": \"[OLD_REVISION]\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"path\": \"/path/to/test-project\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"remote\": \"http://example.com\"@@@",
@@ -557,7 +557,7 @@
       "git",
       "commit",
       "-m",
-      "[release] Update test-project to deadbeef after revert %s/c/%s/+/%s\n\n[foo] bar\nbaz",
+      "[release] Update test-project to deadbeef after revert https://fuchsia-review.googlesource.com/c/test-project/+/Ia123b\n\n[foo] bar\nbaz",
       "-a"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",

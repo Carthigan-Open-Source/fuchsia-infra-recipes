@@ -468,7 +468,7 @@
     "name": "apply cherry-pick.cherry-pick conflict",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@%s/c/%s/+/%s: cannot cleanly cherry-pick test-project revision foo onto base revision deadbeef on branch releases/targetbranch@@@",
+      "@@@STEP_TEXT@https://fuchsia-review.googlesource.com/c/test-project/+/Ia123b: cannot cleanly cherry-pick test-project revision foo onto base revision deadbeef on branch releases/targetbranch@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },

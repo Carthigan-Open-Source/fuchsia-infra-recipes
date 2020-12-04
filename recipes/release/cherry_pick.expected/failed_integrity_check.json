@@ -426,7 +426,7 @@
     "name": "get project info.revision integrity check failed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@specified revision notcurrent is not equal to the resolved change revision foo, indicating that %s/c/%s/+/%s may have been updated recently@@@",
+      "@@@STEP_TEXT@specified revision notcurrent is not equal to the resolved change revision foo, indicating that https://fuchsia-review.googlesource.com/c/test-project/+/Ia123b may have been updated recently@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
