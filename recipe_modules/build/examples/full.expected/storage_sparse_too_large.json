@@ -1502,6 +1502,10 @@
     "cmd": [],
     "name": "check binary sizes",
     "~followup_annotations": [
+      "@@@STEP_LOG_LINE@size_checker JSON output@component@@@",
+      "@@@STEP_LOG_END@size_checker JSON output@@@",
+      "@@@STEP_LOG_LINE@size_checker stdout@@@@",
+      "@@@STEP_LOG_END@size_checker stdout@@@",
       "@@@SET_BUILD_PROPERTY@binary_sizes@{\"component\": 1}@@@",
       "@@@STEP_FAILURE@@@"
     ]

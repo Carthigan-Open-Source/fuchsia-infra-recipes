@@ -151,7 +151,11 @@ class _FuchsiaBuildResults(object):
 
     @cached_property
     def _binary_sizes(self):
-        """The binary sizes data produced by the build."""
+        """The binary sizes data produced by the build.
+
+        Returns:
+            Tuple of (sizes dict, stdout str).
+        """
         cmd = [
             self.tool("size_checker"),
             "--build-dir",
@@ -166,9 +170,10 @@ class _FuchsiaBuildResults(object):
             cmd,
             step_test_data=lambda: self._api.json.test_api.output({"component": 1}),
             ok_ret="any",
+            stdout=self._api.raw_io.output(),
         )
         self._size_check_failed = bool(check_sizes_result.exc_result.retcode)
-        return check_sizes_result.json.output
+        return check_sizes_result.json.output, check_sizes_result.stdout
 
     @cached_property
     def generated_sources(self):
@@ -205,14 +210,12 @@ class _FuchsiaBuildResults(object):
         """
         # This property is read by the binary-size Gerrit plugin.
         with self._api.step.nest("check binary sizes") as presentation:
-            if self._binary_sizes:
-                presentation.properties["binary_sizes"] = self._binary_sizes
+            if self._binary_sizes[0]:
+                presentation.properties["binary_sizes"] = self._binary_sizes[0]
             if self._size_check_failed:
-                # TODO(fxbug.dev/63301): Improve the messaging.
-                raise self._api.step.StepFailure(
-                    "binary size checks failed, see step named 'size_checker'"
-                    " for a detailed log (may be among passed steps)"
-                )
+                presentation.logs["size_checker JSON output"] = self._binary_sizes[0]
+                presentation.logs["size_checker stdout"] = self._binary_sizes[1]
+                raise self._api.step.StepFailure("binary size checks failed")
 
     def calculate_affected_tests(self, bb_input):
         """Returns (path of affected tests, whether all testing can be skipped)."""
@@ -1769,7 +1772,7 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
         The upload also includes metadata about this build so that the
         data can be used to create a self-contained BigQuery table.
         """
-        if not build_results._binary_sizes:  # pragma: no cover
+        if not build_results._binary_sizes[0]:  # pragma: no cover
             return
         metadata = {
             "builder_name": self.m.buildbucket.builder_name,
@@ -1783,7 +1786,7 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
             "gitiles_commit_project": self.m.buildbucket.gitiles_commit.project,
         }
         size_data = []
-        for component, item in build_results._binary_sizes.items():
+        for component, item in build_results._binary_sizes[0].items():
             # The size_checker output includes additional meta-data for
             # binary sizes beyond just the size/budget values themselves. Some
             # of this (e.g component owner URL) is encoded as strings, which
