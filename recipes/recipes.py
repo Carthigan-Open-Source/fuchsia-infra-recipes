@@ -27,6 +27,9 @@ PROPERTIES = {
     "include_private": Property(
         kind=bool, help="Include private tryjobs", default=False
     ),
+    "commit_queue_project": Property(
+        kind=str, help="Commit queue project", default="fuchsia"
+    ),
 }
 
 # If this build is being triggered from a change to this recipe, we need
@@ -40,7 +43,14 @@ SELFTEST_CL = "https://fuchsia-review.googlesource.com/c/infra/recipes/+/303171"
 
 
 def RunSteps(
-    api, project, manifest, remote, unittest_only, include_public, include_private
+    api,
+    project,
+    manifest,
+    remote,
+    unittest_only,
+    include_public,
+    include_private,
+    commit_queue_project,
 ):
     """Run tests for recipes."""
 
@@ -67,6 +77,7 @@ def RunSteps(
         api.recipe_testing.run_unit_tests(recipes_path)
 
     if not unittest_only:
+        api.recipe_testing.projects = (commit_queue_project,)
         api.recipe_testing.run_led_tests(
             recipes_path,
             SELFTEST_CL,
