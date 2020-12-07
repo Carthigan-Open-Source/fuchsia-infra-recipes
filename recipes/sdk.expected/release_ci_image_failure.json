@@ -1298,22 +1298,9 @@
     ]
   },
   {
-    "cmd": [
-      "python",
-      "-u",
-      "import sys; sys.exit(1)"
-    ],
-    "name": "display image subbuilds.build(s) failed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@step failures: ###SDK_IMAGE_BUILDER###@@@",
-      "@@@STEP_FAILURE@@@"
-    ]
-  },
-  {
     "failure": {
       "failure": {},
-      "humanReason": "Step('display image subbuilds.build(s) failed') (retcode: 1)"
+      "humanReason": "```\nbuild(s) failed\n\nstep failures: ###SDK_IMAGE_BUILDER###\n```"
     },
     "name": "$result"
   }

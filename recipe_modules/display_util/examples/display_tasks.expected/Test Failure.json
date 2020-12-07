@@ -240,22 +240,9 @@
     ]
   },
   {
-    "cmd": [
-      "python",
-      "-u",
-      "import sys; sys.exit(1)"
-    ],
-    "name": "display tasks.build(s) failed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@step failures: task2@@@",
-      "@@@STEP_FAILURE@@@"
-    ]
-  },
-  {
     "failure": {
       "failure": {},
-      "humanReason": "Step('display tasks.build(s) failed') (retcode: 1)"
+      "humanReason": "```\nbuild(s) failed\n\nstep failures: task2\n```"
     },
     "name": "$result"
   }

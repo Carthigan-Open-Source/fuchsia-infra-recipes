@@ -239,22 +239,8 @@
     ]
   },
   {
-    "cmd": [
-      "python",
-      "-u",
-      "import sys; sys.exit(1)"
-    ],
-    "infra_step": true,
-    "name": "display tasks.build(s) failed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@infra failures: task1, step failures: task2@@@",
-      "@@@STEP_EXCEPTION@@@"
-    ]
-  },
-  {
     "failure": {
-      "humanReason": "Infra Failure: Step('display tasks.build(s) failed') (retcode: 1)"
+      "humanReason": "```\nbuild(s) failed\n\ninfra failures: task1, step failures: task2\n```"
     },
     "name": "$result"
   }

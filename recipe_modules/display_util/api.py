@@ -131,8 +131,7 @@ class DisplayUtilApi(recipe_api.RecipeApi):
         """
         infra_failed_builders = []
         failed_builders = []
-        # Create per-build display steps.
-        with self.m.step.nest(step_name):
+        with self.m.step.nest(step_name) as presentation:
             for build in builds:
                 args = {
                     "result": build,
@@ -144,9 +143,8 @@ class DisplayUtilApi(recipe_api.RecipeApi):
                 process_func(**args)
 
             if raise_on_failure:
-                # Construct failure header and message. Include both types of failures,
+                # Construct failure message. Include both types of failures,
                 # regardless of whether we raise purple or red.
-                failure_header = "build(s) failed"
                 failure_message = []
                 if infra_failed_builders:
                     failure_message.append(
@@ -160,14 +158,20 @@ class DisplayUtilApi(recipe_api.RecipeApi):
                             failed_builders=", ".join(failed_builders)
                         )
                     )
-                failure_message = ", ".join(failure_message)
                 # If there were any infra failures, raise purple.
                 if infra_failed_builders:
-                    self.m.python.infra_failing_step(
-                        failure_header, failure_message,
-                    )
+                    presentation.status = self.m.step.EXCEPTION
+                    exception_type = self.m.step.InfraFailure
                 # Otherwise if there were any step failures, raise red.
-                if failed_builders:
-                    self.m.python.failing_step(
-                        failure_header, failure_message,
+                elif failed_builders:
+                    presentation.status = self.m.step.FAILURE
+                    exception_type = self.m.step.StepFailure
+                else:
+                    return
+                raise exception_type(
+                    self.m.buildbucket_util.summary_message(
+                        "build(s) failed\n\n%s" % ", ".join(failure_message),
+                        "(failure summary truncated, see individual builds for "
+                        "full failure details)",
                     )
+                )

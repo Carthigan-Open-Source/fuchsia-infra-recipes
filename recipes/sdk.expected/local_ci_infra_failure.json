@@ -553,22 +553,8 @@
     ]
   },
   {
-    "cmd": [
-      "python",
-      "-u",
-      "import sys; sys.exit(1)"
-    ],
-    "infra_step": true,
-    "name": "display SDK subbuilds.build(s) failed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@infra failures: sdk-core-linux-x64-build_only, sdk-core-linux-arm64-build_only@@@",
-      "@@@STEP_EXCEPTION@@@"
-    ]
-  },
-  {
     "failure": {
-      "humanReason": "Infra Failure: Step('display SDK subbuilds.build(s) failed') (retcode: 1)"
+      "humanReason": "```\nbuild(s) failed\n\ninfra failures: sdk-core-linux-x64-build_only, sdk-core-linux-arm64-build_only\n```"
     },
     "name": "$result"
   }

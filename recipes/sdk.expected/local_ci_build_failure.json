@@ -553,22 +553,9 @@
     ]
   },
   {
-    "cmd": [
-      "python",
-      "-u",
-      "import sys; sys.exit(1)"
-    ],
-    "name": "display SDK subbuilds.build(s) failed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@step failures: sdk-core-linux-x64-build_only, sdk-core-linux-arm64-build_only@@@",
-      "@@@STEP_FAILURE@@@"
-    ]
-  },
-  {
     "failure": {
       "failure": {},
-      "humanReason": "Step('display SDK subbuilds.build(s) failed') (retcode: 1)"
+      "humanReason": "```\nbuild(s) failed\n\nstep failures: sdk-core-linux-x64-build_only, sdk-core-linux-arm64-build_only\n```"
     },
     "name": "$result"
   }
