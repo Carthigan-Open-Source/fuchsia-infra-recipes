@@ -522,9 +522,15 @@ class AutoRollerApi(recipe_api.RecipeApi):
         push_ref = "HEAD:refs/for/%s" % upstream_ref
         if gerrit_options:
             push_ref += "%" + ",".join(gerrit_options)
-        # Gerrit sometimes rejects pushes with spurious "found private key"
-        # errors, so we disable key checking.
-        return self.m.git.push(push_ref, options=["nokeycheck"], timeout=3 * 60)
+
+        def do_push():
+            # Gerrit sometimes rejects pushes with spurious "found private key"
+            # errors, so we disable key checking.
+            return self.m.git.push(push_ref, options=["nokeycheck"], timeout=3 * 60)
+
+        # Retry in case Gerrit backend replication delays cause the backend to
+        # think that a recently restored CL is still closed.
+        return self.m.utils.retry(do_push, max_attempts=5, sleep=5, backoff_factor=2)
 
     def _is_cq_complete(self, iteration, change, dry_run, labels_to_wait_on):
         with self.m.context(infra_steps=True):
@@ -793,10 +799,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
     def _force_submit(self, change):
         def submit_func():
-            step = self.m.gerrit.submit(
+            self.m.gerrit.submit(
                 "force-submit change", change.full_id, host=change.host
             )
-            return step.retcode == 0
 
         # Retry submission in case Gerrit backend replication delays cause 404s.
         self.m.utils.retry(submit_func, max_attempts=5)

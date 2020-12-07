@@ -29,7 +29,8 @@ def test_retry(api):
         api.step("step to retry", None)
         # Only the last attempt is successful.
         success = call_count["count"] == max_attempts
-        return success
+        if not success:
+            raise api.step.StepFailure("step failed")
 
     api.utils.retry(func_to_retry, max_attempts)
     assert call_count["count"] == max_attempts

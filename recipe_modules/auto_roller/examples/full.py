@@ -501,14 +501,6 @@ def GenTests(api):
         )
     )
 
-    yield (
-        api.status_check.test("fuchsia_failed_push", status="infra_failure")
-        + api.properties(
-            project="integration", remote="https://fuchsia.googlesource.com/integration"
-        )
-        + api.step_data("git push", retcode=1)
-    )
-
     # Set extra labels on push, and wait for extra labels at end.
     yield (
         api.status_check.test("test-extra-labels")
