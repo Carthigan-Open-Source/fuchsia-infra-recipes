@@ -2382,7 +2382,7 @@
     "name": "upload artifacts",
     "timeout": 1800,
     "~followup_annotations": [
-      "@@@STEP_LINK@cloud_storage_browser@http://console.cloud.google.com/storage/browser/fuchsia-infra-artifacts/builds/8945511751514863184@@@"
+      "@@@STEP_LINK@build_artifacts@http://console.cloud.google.com/storage/browser/fuchsia-infra-artifacts/builds/8945511751514863184@@@"
     ]
   },
   {

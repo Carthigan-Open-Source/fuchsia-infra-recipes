@@ -108,4 +108,4 @@ class ArtifactsApi(recipe_api.RecipeApi):
 
         cmd.append(build.fuchsia_build_dir)
         step = self.m.step(step_name, cmd, timeout=timeout_secs)
-        step.presentation.links["cloud_storage_browser"] = self.cloud_storage_url()
+        step.presentation.links["build_artifacts"] = self.cloud_storage_url()
