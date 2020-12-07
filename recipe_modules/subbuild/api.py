@@ -29,6 +29,7 @@ class SubbuildApi(recipe_api.RecipeApi):
         self,
         builder_names,
         presentation,
+        pass_parent_properties=True,
         extra_properties=None,
         set_swarming_parent_run_id=True,
         hide_in_gerrit=True,
@@ -41,6 +42,8 @@ class SubbuildApi(recipe_api.RecipeApi):
         Args:
           builder_names (list(str)): The names of the builders to launch.
           presentation (StepPresentation): The presentation to add logs to.
+          pass_parent_properties (bool): Whether to pass parent properties to
+            subbuilds.
           extra_properties (dict): The extra set of properties to launch the
             builders with. These will override the parent properties that will be
             passed to the children by default.
@@ -52,7 +55,7 @@ class SubbuildApi(recipe_api.RecipeApi):
           launched_builds (dict): The launched_builds is a map from builder name
           to the corresponding SubbuildResult.
         """
-        parent_properties = self.m.properties.thaw()
+        parent_properties = self.m.properties.thaw() if pass_parent_properties else {}
         # These are reserved by kitchen and swarming. See
         # https://chromium.googlesource.com/infra/infra/+/2c2389a00fcdb93d90a628f941814f2abd34428e/go/src/infra/tools/kitchen/cook.go#266
         # and https://chromium.googlesource.com/infra/infra/+/7fcd559afa7a866a5ad039019e6ef6a91922e09c/appengine/cr-buildbucket/validation.py#36.
