@@ -78,7 +78,7 @@ def RunSteps(
 
     if not unittest_only:
         api.recipe_testing.projects = (commit_queue_project,)
-        api.recipe_testing.run_led_tests(
+        api.recipe_testing.run_tests(
             recipes_path,
             SELFTEST_CL,
             include_public=include_public,

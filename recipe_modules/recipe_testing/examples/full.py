@@ -25,7 +25,7 @@ def RunSteps(api):  # pylint: disable=invalid-name
     api.recipe_testing.run_unit_tests(recipes_path)
 
     selftest_cl = "https://fuchsia-review.googlesource.com/c/fuchsia/+/123456"
-    api.recipe_testing.run_led_tests(recipes_path, selftest_cl)
+    api.recipe_testing.run_tests(recipes_path, selftest_cl)
 
 
 def GenTests(api):  # pylint: disable=invalid-name

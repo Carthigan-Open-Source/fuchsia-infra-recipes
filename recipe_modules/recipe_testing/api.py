@@ -289,11 +289,18 @@ class RecipeTestingApi(recipe_api.RecipeApi):
                 "test", self.m.context.cwd.join("recipes.py"), args=["test", "run"]
             )
 
-    def run_led_tests(
-        self, recipes_path, selftest_cl, include_public=True, include_private=False
+    def run_tests(
+        self, recipes_path, selftest_cl, include_public=True, include_private=False,
     ):
-        """Launch led jobs for CQ builders."""
+        """Launch CQ builders.
 
+        Args:
+          recipes_path (Path): Path to recipes repo checkout.
+          selftest_cl (str): The CL to use to test a recursive recipe testing
+            invocation.
+          include_public (bool): Include public tryjobs.
+          include_private (bool): Include private tryjobs.
+        """
         # When run against a change to the recipes recipe, this is what the
         # swarming task stack should look like:
         #
@@ -321,26 +328,34 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         if not affected_recipes:
             return
 
-        builds = []
-        with self.m.step.nest("get builders") as nest:
-            with self.m.context(cwd=recipes_path):
-                for builder in builders:
-                    with self.m.step.nest(builder) as parent_step:
-                        orig_build = self._get_last_green_build(builder)
-                        if not orig_build:
-                            parent_step.step_summary_text = "no recent builds found"
-                            continue
+        # TODO(atyfto): Add alternate Buildbucket codepath.
+        self._run_led_tests(recipes_path, selftest_cl, builders, affected_recipes)
 
-                        recipe = orig_build.input.properties["recipe"]
-                        assert recipe
-                        if recipe in affected_recipes:
-                            parent_step.step_summary_text = "SELECTED"
-                            build = self._create_led_build(orig_build, selftest_cl)
-                            build.include_recipe_bundle()
-                            builds.append(build)
-                        else:
-                            parent_step.step_summary_text = "skipped"
-                        parent_step.logs["recipe_used"] = recipe
+    def _is_build_affected(self, orig_build, affected_recipes, presentation):
+        if not orig_build:
+            presentation.step_summary_text = "no recent builds found"
+            return False
+
+        recipe = orig_build.input.properties["recipe"]
+        assert recipe
+
+        is_recipe_affected = recipe in affected_recipes
+        presentation.step_summary_text = "SELECTED" if is_recipe_affected else "skipped"
+        presentation.logs["recipe_used"] = recipe
+        return is_recipe_affected
+
+    def _run_led_tests(self, recipes_path, selftest_cl, builders, affected_recipes):
+        builds = []
+        with self.m.step.nest("get builders") as nest, self.m.context(cwd=recipes_path):
+            for builder in builders:
+                with self.m.step.nest(builder) as presentation:
+                    orig_build = self._get_last_green_build(builder)
+                    if self._is_build_affected(
+                        orig_build, affected_recipes, presentation
+                    ):
+                        build = self._create_led_build(orig_build, selftest_cl)
+                        build.include_recipe_bundle()
+                        builds.append(build)
 
             nest.step_summary_text = "selected {} builds".format(len(builds))
 
