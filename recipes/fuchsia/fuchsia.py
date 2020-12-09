@@ -384,14 +384,10 @@ def GenTests(api):
             api.file.read_json(["triage/config.triage", "other/triage/config.triage"]),
         )
 
-    def test_step_data(test_in_shards=True, id="610", failure=False):
+    def test_step_data(id="610", failure=False):
         shard_name = "QEMU"
-        if test_in_shards:
-            legacy_qemu = False
-            outputs = ["out/path/to/output/file"]
-        else:
-            legacy_qemu = True
-            outputs = ["output.fs"]
+        legacy_qemu = False
+        outputs = ["out/path/to/output/file"]
         return download_step_data(legacy_qemu) + (
             api.testing.task_retry_step_data(
                 [api.swarming.task_result(id=id, name=shard_name, outputs=outputs,),]
@@ -416,7 +412,6 @@ def GenTests(api):
         device_type="QEMU",
         run_tests=True,
         run_external_tests=False,
-        test_in_shards=True,
         gcs_bucket=None,
         max_attempts=None,
         retry_task_on_test_failure=False,
@@ -428,7 +423,6 @@ def GenTests(api):
                 max_shard_size=0,
                 timeout_secs=30 * 60,
                 pool="fuchsia.tests",
-                test_in_shards=test_in_shards,
                 swarming_expiration_timeout_secs=10 * 60,
                 swarming_io_timeout_secs=5 * 60,
                 upload_results=bool(gcs_bucket),
@@ -768,10 +762,10 @@ def GenTests(api):
     )
 
     yield (
-        test("child_build_provided__test_not_in_shards")
+        test("child_build_provided")
         + api.buildbucket.simulated_get(child_build, step_name="build.buildbucket.get")
-        + spec_data(gcs_bucket="gcs-bucket", test_in_shards=False)
-        + test_step_data(test_in_shards=False)
+        + spec_data(gcs_bucket="gcs-bucket")
+        + test_step_data()
         + api.properties(child_build_id=str(child_build.id))
     )
 

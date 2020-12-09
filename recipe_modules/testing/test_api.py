@@ -87,19 +87,6 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
             ret += s
         return ret
 
-    def task_result(self, on_device, shard_name="all tests"):
-        outputs = (
-            ["out/path/to/test_output_file.txt", "serial_log.txt"]
-            if on_device
-            else ["output.fs"]
-        )
-        task_result = self.m.swarming.task_result(
-            id="0", name=shard_name, outputs=outputs
-        )
-        # needed for checking serial log
-        task_result["output_dir"] = "output_dir"
-        return task_result
-
     def task_requests_step_data(self, task_requests, step_name):
         """Returns mock step data for swarming task requests.
 

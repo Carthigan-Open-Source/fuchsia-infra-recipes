@@ -32,14 +32,6 @@ PROPERTIES = {
         kind=bool, help="Passed through to spec field Fuchsia.Test.pave", default=True
     ),
     "target_cpu": Property(kind=str, help="target CPU for build", default="arm64"),
-    "test_in_shards": Property(
-        kind=bool,
-        help="Passed through to spec field Fuchsia.Test.test_in_shards",
-        default=False,
-    ),
-    "deprecated": Property(
-        kind=bool, help="Whether to use the deprecated code path", default=False
-    ),
     "per_test_timeout_secs": Property(
         kind=int,
         help="Passed through to spec field Fuchsia.Test.per_test_timeout_secs",
@@ -58,8 +50,6 @@ def RunSteps(
     device_type,
     pave,
     target_cpu,
-    test_in_shards,
-    deprecated,
     per_test_timeout_secs,
     use_runtests,
     variants,
@@ -99,10 +89,8 @@ def RunSteps(
     api.artifacts.uuid = api.buildbucket_util.id
 
     test_spec = Fuchsia.Test(
-        device_type=device_type,
         pave=pave,
         pool="fuchsia.tests",
-        test_in_shards=test_in_shards,
         per_test_timeout_secs=per_test_timeout_secs,
         use_runtests=use_runtests,
         default_service_account="default_service_account",
@@ -110,53 +98,39 @@ def RunSteps(
         zircon_args=zircon_args,
     )
 
-    if deprecated:
-        task_requests = api.testing_requests.deprecated_task_requests(
-            build_results,
-            api.buildbucket.build,
-            api.testing_requests.deprecated_test_cmds(test_spec),
-            test_spec.device_type,
-            test_spec.pool,
-            test_spec.timeout_secs,
-            test_spec.pave,
-            default_service_account=test_spec.default_service_account,
-            zircon_args=test_spec.zircon_args,
-        )
-        assert len(task_requests) == 1
-    else:
-        shards = (
-            api.testsharder.Shard(
-                "NAME",
-                tests=[
-                    api.testsharder.Test(
-                        name="TEST",
-                        label="//path/to/test:test(//toolchain)",
-                        os="linux",
-                        path="/path/to/test",
-                    )
-                ],
-                deps=["path/to/a/dep"],
-                dimensions={"device_type": device_type},
-                netboot=not pave,
-                service_account="foo@bar.com",
-            ),
-        )
-        task_requests = api.testing_requests.task_requests(
-            build_results,
-            api.buildbucket.build,
-            test_spec.per_test_timeout_secs,
-            test_spec.pool,
-            shards,
-            test_spec.swarming_expiration_timeout_secs,
-            test_spec.swarming_io_timeout_secs,
-            test_spec.use_runtests,
-            test_spec.timeout_secs,
-            test_spec.default_service_account,
-            test_spec.pave,
-            test_spec.targets_serial,
-            release_version="0.20200531.0.1",
-            zircon_args=test_spec.zircon_args,
-        )
+    shards = (
+        api.testsharder.Shard(
+            "NAME",
+            tests=[
+                api.testsharder.Test(
+                    name="TEST",
+                    label="//path/to/test:test(//toolchain)",
+                    os="linux",
+                    path="/path/to/test",
+                )
+            ],
+            deps=["path/to/a/dep"],
+            dimensions={"device_type": device_type},
+            netboot=not pave,
+            service_account="foo@bar.com",
+        ),
+    )
+    task_requests = api.testing_requests.task_requests(
+        build_results,
+        api.buildbucket.build,
+        test_spec.per_test_timeout_secs,
+        test_spec.pool,
+        shards,
+        test_spec.swarming_expiration_timeout_secs,
+        test_spec.swarming_io_timeout_secs,
+        test_spec.use_runtests,
+        test_spec.timeout_secs,
+        test_spec.default_service_account,
+        test_spec.pave,
+        test_spec.targets_serial,
+        release_version="0.20200531.0.1",
+        zircon_args=test_spec.zircon_args,
+    )
 
     task_requests_data = [r.to_jsonish() for r in task_requests]
     step = api.step("task requests", None)
@@ -249,35 +223,6 @@ def GenTests(api):
         return api.test(name) + api.step_data(
             "read images", api.file.read_json(api.build.mock_image_manifest())
         )
-
-    # Test cases for running Fuchsia tests as a swarming task.
-    yield test("deprecated_qemu") + api.properties(
-        deprecated=True,
-        device_type="QEMU",
-        per_test_timeout_secs=1,
-        test_in_shards=False,
-        variants=["host-asan", "asan"],
-        zircon_args=["zircon_arg=true", "zircon_arg2=true"],
-    )
-    yield test("deprecated_aemu") + api.properties(
-        deprecated=True,
-        device_type="AEMU",
-        per_test_timeout_secs=1,
-        test_in_shards=False,
-        variants=["host-asan", "asan"],
-    )
-
-    yield test("deprecated_non_emu_pave") + api.properties(
-        deprecated=True,
-        pave=True,
-        device_type="DEVICE TYPE",
-        test_in_shards=False,
-        variants=["host-asan", "asan"],
-        zircon_args=["zircon_arg=true", "zircon_arg2=true"],
-    )
-    yield test("deprecated_non_emu_netboot") + api.properties(
-        deprecated=True, pave=False, device_type="DEVICE TYPE", test_in_shards=False,
-    )
 
     yield test("not_emu_pave") + api.properties(
         device_type="DEVICE TYPE",

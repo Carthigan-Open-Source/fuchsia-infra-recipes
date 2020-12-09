@@ -59,7 +59,6 @@ class _TestOrchestrationInputs(object):
     llvm_cov = tool_attrib(tool="llvm-cov", isolate_path="llvm_cov")
     llvm_profdata = tool_attrib(tool="llvm-profdata", isolate_path="llvm_profdata")
     llvm_symbolizer = tool_attrib(tool="llvm-symbolizer")
-    minfs = tool_attrib(tool="minfs")
     perfcompare = tool_attrib(tool="perfcompare")
     symbolize_tool = tool_attrib(tool="symbolize", isolate_path="symbolize_tool")
     resultdb = tool_attrib(tool="resultdb", linux_x64=True)

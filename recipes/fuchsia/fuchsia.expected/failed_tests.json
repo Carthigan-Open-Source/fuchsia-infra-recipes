@@ -25,7 +25,6 @@
       "@@@STEP_LOG_LINE@textproto@  pool: \"fuchsia.tests\"@@@",
       "@@@STEP_LOG_LINE@textproto@  swarming_expiration_timeout_secs: 600@@@",
       "@@@STEP_LOG_LINE@textproto@  swarming_io_timeout_secs: 300@@@",
-      "@@@STEP_LOG_LINE@textproto@  test_in_shards: true@@@",
       "@@@STEP_LOG_LINE@textproto@  timeout_secs: 1800@@@",
       "@@@STEP_LOG_LINE@textproto@  max_attempts: 1@@@",
       "@@@STEP_LOG_LINE@textproto@  use_runtests: true@@@",

@@ -124,7 +124,6 @@ class _FuchsiaBuildResults(object):
     _size_check_failed = attr.ib(init=False, default=False)
     authorized_key = attr.ib(init=False)
     llvm_symbolizer = attr.ib(init=False)
-    minfs = attr.ib(init=False)
     private_key = attr.ib(init=False)
     zbi = attr.ib(init=False)
     fuchsia_targets = attr.ib(default=[])
@@ -134,7 +133,6 @@ class _FuchsiaBuildResults(object):
     def __attrs_post_init__(self):
         self.authorized_key = self.checkout.root_dir.join(CHECKOUT_AUTHORIZED_KEY)
         self.llvm_symbolizer = self.tool("llvm-symbolizer")
-        self.minfs = self.tool("minfs")
         self.private_key = self.checkout.root_dir.join(CHECKOUT_PRIVATE_KEY)
         self.zbi = self.tool("zbi")
 

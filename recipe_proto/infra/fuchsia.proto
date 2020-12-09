@@ -10,8 +10,10 @@ package infra.fuchsia;  // `from PB.infra.fuchsia import Fuchsia`
 
 option go_package = "recipes";
 
-option (luci.file_metadata) = {
-  doc_url: "https://fuchsia.googlesource.com/infra/recipes/+/HEAD/recipe_proto/infra/fuchsia.proto";
+option(luci.file_metadata) = {
+  doc_url :
+      "https://fuchsia.googlesource.com/infra/recipes/+/HEAD/recipe_proto/"
+      "infra/fuchsia.proto";
 }
 ;
 
@@ -161,10 +163,12 @@ message Fuchsia {
     // The GCS bucket to upload build stats to.
     string stats_gcs_bucket = 28;
 
-    // Whether to use fint for running `gn gen` rather than invoking GN directly.
+    // Whether to use fint for running `gn gen` rather than invoking GN
+    // directly.
     bool fint_set = 29;
 
-    // Whether to use fint for running `gn gen` rather than invoking GN directly.
+    // Whether to use fint for running `gn gen` rather than invoking GN
+    // directly.
     bool fint_build = 30;
 
     // Whether to ignore per-component budget when checking binary sizes.
@@ -177,9 +181,7 @@ message Fuchsia {
 
   // Describes how to test Fuchsia.
   message Test {
-    // The type of device to execute tests on. Only used for deprecated
-    // (non-sharded) testing. If the value is not QEMU it will be passed to
-    // Swarming as the device_type dimension.
+    // TODO(fxbug.dev/48701): This is ignored. Delete it.
     string device_type = 1;
 
     // Whether to pave images the device for testing. (Ignored if
@@ -201,7 +203,7 @@ message Fuchsia {
     // swarming task if there's no output being produced
     int32 swarming_io_timeout_secs = 7;
 
-    // Whether to run tests as shards.
+    // TODO(fxbug.dev/48701): This is ignored. Delete it.
     bool test_in_shards = 8;
 
     // How long to wait until timing out on tests.

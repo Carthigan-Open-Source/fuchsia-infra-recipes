@@ -2004,7 +2004,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"810\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"output.fs\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"out/summary.json\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"serial.log\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
@@ -2024,7 +2024,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"910\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"output.fs\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"out/summary.json\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"bot_id\": \"vm-123\", @@@",
@@ -2151,42 +2151,12 @@
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
+      "move",
+      "[CLEANUP]/swarming_tmp_1/810/out",
       "[CLEANUP]/810_tmp_1/test_results"
     ],
     "infra_step": true,
-    "name": "process result for QEMU-(2).create test results dir",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CLEANUP]/test-orchestration-inputs_tmp_2/minfs",
-      "[CLEANUP]/swarming_tmp_1/810/output.fs",
-      "cp",
-      "::",
-      "[CLEANUP]/810_tmp_1/test_results"
-    ],
     "name": "process result for QEMU-(2).extract",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "remove",
-      "[CLEANUP]/swarming_tmp_1/810/output.fs"
-    ],
-    "infra_step": true,
-    "name": "process result for QEMU-(2).remove output.fs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

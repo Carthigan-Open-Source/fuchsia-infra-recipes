@@ -323,9 +323,7 @@ def RunSteps(api, spec_remote, profile_builder_names):
                     symbolizer_output_files.append(symbolizer_json_output)
 
                 results_dir = api.testing.extract_test_results(
-                    step_name="extract",
-                    task_result=result,
-                    minfs_path=orchestration_inputs.minfs,
+                    step_name="extract", task_result=result,
                 )
                 summary_files.append(results_dir.join(api.testing.TEST_SUMMARY_JSON))
 
@@ -392,10 +390,12 @@ def GenTests(api):
                         outputs=["out/path/to/output/file"],
                     ),
                     api.swarming.task_result(
-                        id="810", name="QEMU-(2)", outputs=["output.fs", "serial.log"],
+                        id="810",
+                        name="QEMU-(2)",
+                        outputs=["out/summary.json", "serial.log"],
                     ),
                     api.swarming.task_result(
-                        id="910", name="QEMU-(3)", outputs=["output.fs"],
+                        id="910", name="QEMU-(3)", outputs=["out/summary.json"],
                     ),
                 ]
             ),

@@ -28,18 +28,8 @@ PROPERTIES = {
         help="GCS bucket for uploading checkout, build, and test results",
         default="fuchsia_infra",
     ),
-    "device_type": Property(
-        kind=str,
-        help="Passed through to spec field Fuchsia.Test.device_type",
-        default="QEMU",
-    ),
     "pave": Property(
         kind=bool, help="Passed through to spec field Fuchsia.Test.pave", default=True
-    ),
-    "test_in_shards": Property(
-        kind=bool,
-        help="Passed through to spec field Fuchsia.Test.test_in_shards",
-        default=False,
     ),
     "upload_to_catapult": Property(kind=bool, default=False),
     "per_test_timeout_secs": Property(
@@ -65,9 +55,7 @@ PROPERTIES = {
 def RunSteps(
     api,
     gcs_bucket,
-    device_type,
     pave,
-    test_in_shards,
     upload_to_catapult,
     per_test_timeout_secs,
     rerun_budget_secs,
@@ -110,10 +98,8 @@ def RunSteps(
     api.artifacts.uuid = api.buildbucket_util.id
 
     test_spec = Fuchsia.Test(
-        device_type=device_type,
         pave=pave,
         pool="fuchsia.tests",
-        test_in_shards=test_in_shards,
         per_test_timeout_secs=per_test_timeout_secs,
         use_runtests=use_runtests,
         default_service_account="default_service_account",
@@ -125,35 +111,22 @@ def RunSteps(
         test_spec.max_attempts = max_attempts
     spec = Fuchsia(test=test_spec)
 
-    if test_in_shards:
-        shards = api.testsharder.execute(
-            "load test shards", "testsharder", fuchsia_build_dir
-        )
-        task_requests = api.testing_requests.task_requests(
-            build_results,
-            api.buildbucket.build,
-            spec.test.per_test_timeout_secs,
-            spec.test.pool,
-            shards,
-            spec.test.swarming_expiration_timeout_secs,
-            spec.test.swarming_io_timeout_secs,
-            spec.test.use_runtests,
-            timeout_secs=spec.test.timeout_secs,
-            default_service_account=test_spec.default_service_account,
-        )
-    else:
-        task_requests = api.testing_requests.deprecated_task_requests(
-            build_results,
-            api.buildbucket.build,
-            api.testing_requests.deprecated_test_cmds(test_spec),
-            test_spec.device_type,
-            test_spec.pool,
-            test_spec.timeout_secs,
-            test_spec.pave,
-            swarming_expiration_timeout_secs=spec.test.swarming_expiration_timeout_secs,
-            swarming_io_timeout_secs=spec.test.swarming_io_timeout_secs,
-            default_service_account=test_spec.default_service_account,
-        )
+    shards = api.testsharder.execute(
+        "load test shards", "testsharder", fuchsia_build_dir
+    )
+    task_requests = api.testing_requests.task_requests(
+        build_results,
+        api.buildbucket.build,
+        spec.test.per_test_timeout_secs,
+        spec.test.pool,
+        shards,
+        spec.test.swarming_expiration_timeout_secs,
+        spec.test.swarming_io_timeout_secs,
+        spec.test.use_runtests,
+        timeout_secs=spec.test.timeout_secs,
+        default_service_account=test_spec.default_service_account,
+    )
+
     orchestration_inputs = api.build.test_orchestration_inputs_from_build_results(
         build_results, task_requests
     )
@@ -173,9 +146,6 @@ def RunSteps(
             for task in testing_tasks
             if task.get_all_attempts()[-1].test_results
         ]
-        resultdb_base_variant = {
-            "device_type_for_test": spec.test.device_type,
-        }
         for test_results in final_results:
             test_results.run_triage(
                 orchestration_inputs.triage, orchestration_inputs.triage_sources
@@ -184,7 +154,7 @@ def RunSteps(
                 gcs_bucket=gcs_bucket,
                 upload_to_catapult=upload_to_catapult,
                 orchestration_inputs=orchestration_inputs,
-                resultdb_base_variant=resultdb_base_variant,
+                resultdb_base_variant={"test_environment": test_results.env_name},
             )
 
     api.testing.raise_failures(testing_tasks)
@@ -198,11 +168,6 @@ def GenTests(api):
         return api.testing.test(*args, **kwargs) + api.step_data(
             "read images", api.file.read_json(api.build.mock_image_manifest())
         )
-
-    # Test cases for deprecated testing functions.
-    yield test("deprecated")
-
-    # Test cases for testing in shards.
 
     # TODO(fxb/9784): during mass clean-up, move into into api.testing.test_api.
     test_task_outputs = [
@@ -236,7 +201,6 @@ def GenTests(api):
     yield test(
         "test_with_no_shards",
         clear_default_steps=True,
-        properties={"test_in_shards": True,},
         steps=[api.testsharder.execute("load test shards", shards=())],
     )
 
@@ -244,13 +208,14 @@ def GenTests(api):
     # fuchsia-0001 has tests that always fail.
     # fuchsia-0002 always times out.
     # fuchsia-0003 has tests that fail the first time but pass the second time.
+    # TODO(fxbug.dev/48701): Rename to remove test_in_shards prefix.
+    # It's not meaningful any more.
     yield test(
         "test_in_shards_mixed_failure",
         status="failure",
         clear_default_steps=True,
         properties={
             "max_attempts": 0,  # 0 means default
-            "test_in_shards": True,
             # Here to get coverage for this path without adding another test.
             "per_test_timeout_secs": 1,
         },
@@ -364,7 +329,7 @@ def GenTests(api):
         "test_in_shards_single_attempt",
         status="failure",
         clear_default_steps=True,
-        properties={"test_in_shards": True, "per_test_timeout_secs": 1,},
+        properties={"per_test_timeout_secs": 1,},
         steps=[
             api.testsharder.execute(
                 "load test shards",
@@ -398,7 +363,7 @@ def GenTests(api):
     yield test(
         "upload_to_catapult",
         clear_default_steps=True,
-        properties={"test_in_shards": True, "upload_to_catapult": True},
+        properties={"upload_to_catapult": True},
         steps=[
             api.testsharder.execute(
                 "load test shards",
@@ -419,7 +384,6 @@ def GenTests(api):
         "symbolizer_failure",
         expect_failure=True,
         clear_default_steps=True,
-        properties={"test_in_shards": True},
         steps=[
             api.testsharder.execute(
                 "load test shards",
@@ -451,7 +415,7 @@ def GenTests(api):
         "rerun",
         expect_failure=True,
         clear_default_steps=True,
-        properties={"test_in_shards": True, "rerun_budget_secs": 100,},
+        properties={"rerun_budget_secs": 100,},
         steps=[
             api.testsharder.execute(
                 "load test shards",
@@ -489,7 +453,6 @@ def GenTests(api):
         "many_tests_fail",
         expect_failure=True,
         clear_default_steps=True,
-        properties={"test_in_shards": True},
         steps=[
             api.testsharder.execute(
                 "load test shards",
@@ -520,11 +483,7 @@ def GenTests(api):
         "failed_affected_tests_aborts_early",
         status="failure",
         clear_default_steps=True,
-        properties={
-            "max_attempts": 0,  # 0 means default
-            "test_in_shards": True,
-            "run_affected": True,
-        },
+        properties={"max_attempts": 0, "run_affected": True,},  # 0 means default
         steps=[
             api.testsharder.execute(
                 "load test shards",

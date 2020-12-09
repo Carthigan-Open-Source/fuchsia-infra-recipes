@@ -332,60 +332,45 @@ def run_build_steps(
             if not comment_led:
                 should_report_multipliers = False
 
-        if spec.test.test_in_shards:
-            shards = api.testsharder.execute(
-                "create test shards",
-                testsharder_path=build_results.tool("testsharder"),
-                build_dir=build_results.fuchsia_build_dir,
-                max_shard_size=spec.test.max_shard_size,
-                target_duration_secs=spec.test.target_shard_duration_secs,
-                max_shards_per_env=spec.test.max_shards_per_env,
-                modifiers=modifiers,
-                tags=spec.build.environment_tags,
-                # TODO(fxbug.dev/50301): Remove "and" once rolled out.
-                use_affected_tests=use_affected_tests
-                and spec.test.affected_tests_multiply_threshold,
-                affected_tests_file=affected_tests_file,
-                affected_tests_multiply_threshold=spec.test.affected_tests_multiply_threshold,
-                affected_tests_max_attempts=affected_tests_max_attempts,
-            )
+        shards = api.testsharder.execute(
+            "create test shards",
+            testsharder_path=build_results.tool("testsharder"),
+            build_dir=build_results.fuchsia_build_dir,
+            max_shard_size=spec.test.max_shard_size,
+            target_duration_secs=spec.test.target_shard_duration_secs,
+            max_shards_per_env=spec.test.max_shards_per_env,
+            modifiers=modifiers,
+            tags=spec.build.environment_tags,
+            # TODO(fxbug.dev/50301): Remove "and" once rolled out.
+            use_affected_tests=use_affected_tests
+            and spec.test.affected_tests_multiply_threshold,
+            affected_tests_file=affected_tests_file,
+            affected_tests_multiply_threshold=spec.test.affected_tests_multiply_threshold,
+            affected_tests_max_attempts=affected_tests_max_attempts,
+        )
 
-            if bb_input.gerrit_changes and should_report_multipliers:
-                gerrit_change = bb_input.gerrit_changes[0]
-                report_multipliers(api, shards, gerrit_change, build_url)
+        if bb_input.gerrit_changes and should_report_multipliers:
+            gerrit_change = bb_input.gerrit_changes[0]
+            report_multipliers(api, shards, gerrit_change, build_url)
 
-            task_requests = api.testing_requests.task_requests(
-                build_results,
-                buildbucket_build,
-                spec.test.per_test_timeout_secs,
-                spec.test.pool,
-                shards,
-                spec.test.swarming_expiration_timeout_secs,
-                spec.test.swarming_io_timeout_secs,
-                spec.test.use_runtests,
-                spec.test.timeout_secs,
-                default_service_account=spec.test.default_service_account,
-                pave=spec.test.pave,
-                targets_serial=spec.test.targets_serial,
-                catapult_dashboard_master=spec.test.catapult_dashboard_master,
-                catapult_dashboard_bot=spec.test.catapult_dashboard_bot,
-                release_version=checkout.release_version,
-                zircon_args=spec.test.zircon_args,
-            )
-        else:
-            task_requests = api.testing_requests.deprecated_task_requests(
-                build_results,
-                buildbucket_build,
-                api.testing_requests.deprecated_test_cmds(spec.test),
-                spec.test.device_type,
-                spec.test.pool,
-                spec.test.timeout_secs,
-                spec.test.pave,
-                swarming_expiration_timeout_secs=spec.test.swarming_expiration_timeout_secs,
-                swarming_io_timeout_secs=spec.test.swarming_io_timeout_secs,
-                default_service_account=spec.test.default_service_account,
-                zircon_args=spec.test.zircon_args,
-            )
+        task_requests = api.testing_requests.task_requests(
+            build_results,
+            buildbucket_build,
+            spec.test.per_test_timeout_secs,
+            spec.test.pool,
+            shards,
+            spec.test.swarming_expiration_timeout_secs,
+            spec.test.swarming_io_timeout_secs,
+            spec.test.use_runtests,
+            spec.test.timeout_secs,
+            default_service_account=spec.test.default_service_account,
+            pave=spec.test.pave,
+            targets_serial=spec.test.targets_serial,
+            catapult_dashboard_master=spec.test.catapult_dashboard_master,
+            catapult_dashboard_bot=spec.test.catapult_dashboard_bot,
+            release_version=checkout.release_version,
+            zircon_args=spec.test.zircon_args,
+        )
 
         orchestration_inputs = api.build.test_orchestration_inputs_from_build_results(
             build_results,
@@ -687,13 +672,6 @@ def GenTests(api):
             sdk_subbuild=True,
         )
         + api.properties(parent_id="sdk-id")
-    )
-
-    yield (
-        api.checkout.test("not_test_in_shards", source_info=source_info)
-        + api.build.test("", create_shards=False)
-        + spec_data(run_tests=True, test_in_shards=False, pave=True)
-        + api.properties(**properties)
     )
 
     test = (

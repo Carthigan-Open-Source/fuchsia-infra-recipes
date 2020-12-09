@@ -37,7 +37,6 @@ def GenTests(api):
         variants=(),
         device_type="QEMU",
         run_tests=True,
-        test_in_shards=True,
         gcs_bucket=None,
         pave=True,
     ):
@@ -50,7 +49,6 @@ def GenTests(api):
                 max_shards_per_env=8,
                 timeout_secs=30 * 60,
                 pool="fuchsia.tests",
-                test_in_shards=test_in_shards,
                 swarming_expiration_timeout_secs=10 * 60,
                 swarming_io_timeout_secs=5 * 60,
                 default_service_account="service_account",

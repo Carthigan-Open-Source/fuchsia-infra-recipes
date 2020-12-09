@@ -239,7 +239,6 @@ def RunSteps(
         )
 
     # Run the testsharder to collect test specifications and shard them.
-    # Always create shards regardless test_in_shards in true or not.
     shards = api.testsharder.execute(
         "create test shards",
         testsharder_path=build_results.tool("testsharder"),

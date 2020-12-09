@@ -318,7 +318,6 @@ class Task(swarming_retry_api.TriggeredTask):
         llvm_symbolizer,
         debug_symbol_url,
         tefmocheck,
-        minfs=None,
         retry_task_on_test_failure=False,
         per_test_timeout_secs=0,
         **kwargs
@@ -328,7 +327,6 @@ class Task(swarming_retry_api.TriggeredTask):
         self._llvm_symbolizer = llvm_symbolizer
         self._debug_symbol_url = debug_symbol_url
         self._tefmocheck = tefmocheck
-        self._minfs = minfs
         self._retry_task_on_test_failure = retry_task_on_test_failure
         self._per_test_timeout_secs = per_test_timeout_secs
         # Test shards with the 'multiplied:' prefix come from
@@ -440,7 +438,7 @@ class Task(swarming_retry_api.TriggeredTask):
             self._api.path.mock_add_paths(log.path)
 
         test_results_dir = self._api.testing.extract_test_results(
-            step_name="extract results", task_result=result, minfs_path=self._minfs,
+            step_name="extract results", task_result=result
         )
         # Copy syslog and serial.log to test_results_dir. We look for artifacts from test_results_dir
         # to upload to ResultDB.
@@ -587,7 +585,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         name = task_result.name.lower()
         return "linux" not in name and "mac" not in name
 
-    def extract_test_results(self, step_name, task_result, minfs_path=None):
+    def extract_test_results(self, step_name, task_result):
         """Extracts test results from task_result.
 
         Moves test results from the task_result's outputs into a new
@@ -599,7 +597,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             step_name (str): The name of the step.
             task_result (api.swarming.TaskResult): The task result from which to extract
                 the test results.
-            minfs_path (Path): The path to the minfs tool.
 
         Returns:
             The Path to the directory into which test results were extracted.
@@ -614,42 +611,23 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             self.m.file.ensure_directory("create test results dir", test_results_dir)
             return test_results_dir
 
-        if self.m.testing_requests.TEST_RESULTS_MINFS_NAME in task_result.outputs:
-            assert minfs_path, "minfs path not set"
-            self.m.minfs.minfs_path = minfs_path
-            test_results_path = task_result.outputs[
-                self.m.testing_requests.TEST_RESULTS_MINFS_NAME
-            ]
-            self.m.file.ensure_directory("create test results dir", test_results_dir)
-            self.m.minfs.copy_image(
-                step_name=step_name,
-                image_path=test_results_path,
-                out_dir=test_results_dir,
-            )
-            # Delete the archive so it doesn't get uploaded with the other files in
-            # the swarming task's output directory.
-            self.m.file.remove(
-                "remove %s" % self.m.path.basename(test_results_path), test_results_path
-            )
-        else:
-            # The outputs should be in an out directory defined by
-            # TEST_RESULTS_DIR_NAME.
-            test_results_path = None
-            for relative_path in sorted(task_result.outputs.keys()):
-                if relative_path.startswith(
-                    self.m.testing_requests.TEST_RESULTS_DIR_NAME + "/"
-                ):
-                    test_results_path = str(
-                        task_result.output_dir.join(
-                            self.m.testing_requests.TEST_RESULTS_DIR_NAME
-                        )
+        # The outputs should be in TEST_RESULTS_DIR_NAME.
+        test_results_path = None
+        for relative_path in sorted(task_result.outputs.keys()):
+            if relative_path.startswith(
+                self.m.testing_requests.TEST_RESULTS_DIR_NAME + "/"
+            ):
+                test_results_path = str(
+                    task_result.output_dir.join(
+                        self.m.testing_requests.TEST_RESULTS_DIR_NAME
                     )
-                    break
-            assert test_results_path, (
-                "test results not found amongst outputs of task %s: %s"
-                % (task_result.name, task_result.outputs)
-            )
-            self.m.file.move(step_name, source=test_results_path, dest=test_results_dir)
+                )
+                break
+        assert test_results_path, (
+            "test results not found amongst outputs of task %s: %s"
+            % (task_result.name, task_result.outputs)
+        )
+        self.m.file.move(step_name, source=test_results_path, dest=test_results_dir)
 
         # This is only needed for the recipe tests. file.listdir() doesn't mock the
         # existence of the paths it returns, so we must add it separately.
@@ -721,7 +699,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                     llvm_symbolizer=orchestration_inputs.llvm_symbolizer,
                     debug_symbol_url=debug_symbol_url,
                     tefmocheck=orchestration_inputs.tefmocheck,
-                    minfs=orchestration_inputs.minfs,
                     retry_task_on_test_failure=retry_task_on_test_failure,
                     per_test_timeout_secs=per_test_timeout_secs,
                 )
