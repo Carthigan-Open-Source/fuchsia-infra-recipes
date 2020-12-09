@@ -301,13 +301,13 @@ class _FuchsiaBuildResults(object):
 
 
 class _GNResults(object):
-    """_GNResults is represents the result of a `gn gen` invocation in the fuchsia build.
+    """_GNResults represents the result of a `gn gen` invocation in the fuchsia build.
 
     It exposes the API of the build, which defines how one can invoke
     ninja.
     """
 
-    def __init__(self, api, fuchsia_build_dir, compdb_exported=False):
+    def __init__(self, api, fuchsia_build_dir):
         self._api = api
         self._fuchsia_build_dir = fuchsia_build_dir
 
@@ -323,15 +323,6 @@ class _GNResults(object):
             ),
         )
         self._canonical_zircon_ninja_targets = zircon_ninja_instructions["targets"]
-
-        self._fuchsia_compdb = None
-        self._zircon_compdb = None
-
-        if compdb_exported:
-            self._fuchsia_compdb = self._fuchsia_build_dir.join(COMPDB_FILENAME)
-            api.path.mock_add_paths(self._fuchsia_compdb)
-            self._zircon_compdb = self._zircon_build_dir.join(COMPDB_FILENAME)
-            api.path.mock_add_paths(self._zircon_compdb)
 
     @property
     def fuchsia_build_dir(self):
@@ -541,11 +532,15 @@ class _GNResults(object):
 
     @memoize
     def _filtered_compdb(self, filters):
+        # Assumes that the current builder is configured to generate compdbs.
+        fuchsia_compdb = self._fuchsia_build_dir.join(COMPDB_FILENAME)
+        zircon_compdb = self._zircon_build_dir.join(COMPDB_FILENAME)
+
         with self._api.step.nest("merge compdbs"):
             compdb = []
             compdb += self._api.file.read_json(
                 "read zircon compdb",
-                self._zircon_compdb,
+                zircon_compdb,
                 test_data=[
                     {
                         "directory": "[START_DIR]/out/not-default.zircon",
@@ -557,7 +552,7 @@ class _GNResults(object):
             )
             compdb += self._api.file.read_json(
                 "read compdb",
-                self._fuchsia_compdb,
+                fuchsia_compdb,
                 test_data=[
                     {
                         "directory": "[START_DIR]/out/not-default",
@@ -1185,7 +1180,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                     )
                 )
 
-            return self.gn_results(fuchsia_build_dir, generate_compdb)
+            return self.gn_results(fuchsia_build_dir)
 
     def _gn_gen_options(
         self,
