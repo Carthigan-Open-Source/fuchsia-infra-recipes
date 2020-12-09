@@ -87,16 +87,22 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
             # child's summary as its own summary, with a prefix.
             - 150
         )
+        # TODO(olivernewman): In Python 3 the length of a unicode character is
+        # always one regardless of how many bytes it contains, so we'll need to
+        # adjust max_line_length by `len(dots.encode())` to make it correct.
+        dots = "…"
         truncated_line = False
         failure_lines = []
         for line in raw_text.split("\n"):
             if len(line) > max_line_length:
-                line = line[: max_line_length - 3] + "…"
+                line = unicode_truncate(line, max_line_length - len(dots)) + dots
                 truncated_line = True
             failure_lines.append(line)
         final_summary = "\n".join(failure_lines)
         if len(final_summary) > truncate_length:
-            final_summary = final_summary[: truncate_length - 3] + "…"
+            final_summary = (
+                unicode_truncate(final_summary, truncate_length - len(dots)) + dots
+            )
         elif not truncated_line:
             # No need to include a truncation warning if we didn't truncate
             # any lines or the entire failure summary.
@@ -109,3 +115,20 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
             final_summary,
             "\n\n%s" % truncation_message if truncation_message else "",
         )
+
+
+def unicode_truncate(string, max_bytes):
+    """Truncates a string while avoiding splitting unicode characters.
+
+    The resulting string will have have len() <= max_bytes and will contain
+    valid UTF-8.
+    """
+    chars = []
+    byte_count = 0
+    for unicode_char in string.decode("utf-8"):
+        encoded = unicode_char.encode("utf-8")
+        if byte_count + len(encoded) > max_bytes:
+            break
+        chars.append(encoded)
+        byte_count += len(encoded)
+    return "".join(chars)

@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 # Copyright 2019 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
@@ -38,6 +39,18 @@ def RunSteps(api):
     api.buildbucket_util.summary_message(
         "INFO: useful information\n" * 10, "(message truncated)",
     )
+
+    # Truncation should happen here, but the split must not be in the middle of
+    # a unicode char's bytes or else the string will no longer be valid utf-8
+    # and passing it into a Build proto's summary_markdown field will fail.
+    char = "😊"
+    original_summary = char * 10
+    truncated_summary = api.buildbucket_util.summary_message(
+        original_summary, "(message truncated)", max_line_length=(5 * len(char)) - 1
+    )
+    assert truncated_summary.count(char) == 4
+    # This should not fail (the summary should be valid UTF-8).
+    truncated_summary.decode("utf-8")
 
     # pylint: disable=pointless-statement
     api.buildbucket_util.is_tryjob
