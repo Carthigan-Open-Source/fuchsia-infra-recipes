@@ -9,6 +9,7 @@ from RECIPE_MODULES.fuchsia.jiri.api import JiriApi
 class JiriTestApi(recipe_test_api.RecipeTestApi):
     # Exposed for use in examples
     EnsureFileVerificationError = JiriApi.EnsureFileVerificationError
+    NoSuchProjectError = JiriApi.NoSuchProjectError
     RebaseError = JiriApi.RebaseError
 
     def read_manifest_element(

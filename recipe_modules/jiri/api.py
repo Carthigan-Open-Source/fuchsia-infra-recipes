@@ -8,11 +8,16 @@ from recipe_engine import recipe_api
 COMMON_FLAGS = ["-vv", "-time", "-j=16"]
 
 # Pinned jiri version.
-JIRI_VERSION = "git_revision:31b1f595bab0e88de3c7d82d78b6201f517f78d3"
+JIRI_VERSION = "git_revision:82017695b8a8ace3bb27906e756ebf26585fe2a1"
 
 
 class JiriApi(recipe_api.RecipeApi):
     """JiriApi provides support for Jiri managed checkouts."""
+
+    class NoSuchProjectError(recipe_api.StepFailure):
+        # Keep in sync with
+        # https://fuchsia.googlesource.com/jiri/+/master/cmd/jiri/patch.go
+        EXIT_CODE = 23
 
     class RebaseError(recipe_api.StepFailure):
         # Keep in sync with
@@ -416,8 +421,15 @@ class JiriApi(recipe_api.RecipeApi):
             cmd.extend(["-cherry-pick=true"])
         cmd.extend([ref])
 
-        step_result = self(*cmd, ok_ret=(0, self.RebaseError.EXIT_CODE))
-        if step_result.retcode == self.RebaseError.EXIT_CODE:
+        step_result = self(
+            *cmd,
+            ok_ret=(0, self.NoSuchProjectError.EXIT_CODE, self.RebaseError.EXIT_CODE)
+        )
+        if step_result.retcode == self.NoSuchProjectError.EXIT_CODE:
+            raise self.NoSuchProjectError(
+                "Project %s is not part of the checkout" % project
+            )
+        elif step_result.retcode == self.RebaseError.EXIT_CODE:
             raise self.RebaseError("Failed to rebase")
         return step_result
 

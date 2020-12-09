@@ -552,6 +552,12 @@ class CheckoutApi(recipe_api.RecipeApi):
                 timeout_secs=timeout_secs,
                 skip_patch_projects=skip_patch_projects,
             )
+        except self.m.jiri.NoSuchProjectError:
+            # If a patch files because the specified project is not in the
+            # checkout, it probably means someone triggered a builder on a CL
+            # that's not part of the builder's checkout. This is not an infra
+            # issue.
+            raise
         except self.m.jiri.RebaseError:
             # A failure to rebase is closer to user error than an infra failure.
             # It can be fixed by the user by rebasing their change and then

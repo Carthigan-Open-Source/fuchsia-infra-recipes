@@ -258,29 +258,33 @@ def GenTests(api):
         )
     )
 
-    # This should result in a non-infra failure.
-    yield (
-        api.status_check.test("patch_rebase_error", status="failure")
-        + api.step_data("jiri patch", retcode=api.jiri.RebaseError.EXIT_CODE)
-        + api.jiri.read_manifest_element(
-            manifest="minimal",
-            element_type="import",
-            element_name="test/import",
-            test_output=api.jiri.read_manifest_project_output,
+    # Either of these patch failures should result in a non-infra failure.
+    for name, exc_type in {
+        "patch_no_such_project": api.jiri.NoSuchProjectError,
+        "patch_rebase_error": api.jiri.RebaseError,
+    }.items():
+        yield (
+            api.status_check.test(name, status="failure")
+            + api.step_data("jiri patch", retcode=exc_type.EXIT_CODE)
+            + api.jiri.read_manifest_element(
+                manifest="minimal",
+                element_type="import",
+                element_name="test/import",
+                test_output=api.jiri.read_manifest_project_output,
+            )
+            + api.jiri.read_manifest_element(
+                manifest="minimal",
+                element_type="project",
+                element_name="test/project",
+                test_output=api.jiri.read_manifest_project_output,
+            )
+            + api.jiri.read_manifest_element(
+                manifest="minimal",
+                element_type="package",
+                element_name="test/package",
+                test_output=api.jiri.read_manifest_project_output,
+            )
         )
-        + api.jiri.read_manifest_element(
-            manifest="minimal",
-            element_type="project",
-            element_name="test/project",
-            test_output=api.jiri.read_manifest_project_output,
-        )
-        + api.jiri.read_manifest_element(
-            manifest="minimal",
-            element_type="package",
-            element_name="test/package",
-            test_output=api.jiri.read_manifest_project_output,
-        )
-    )
 
     # This should result in a non-infra failure.
     yield (

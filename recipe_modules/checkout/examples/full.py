@@ -128,6 +128,14 @@ def GenTests(api):
     ) + api.step_data("checkout.jiri patch", retcode=api.jiri.RebaseError.EXIT_CODE)
 
     yield api.checkout.test(
+        "local_integration_tryjob_patch_no_such_project",
+        status="failure",
+        properties=dict(project="garnet",),
+    ) + api.step_data(
+        "checkout.jiri patch", retcode=api.jiri.NoSuchProjectError.EXIT_CODE
+    )
+
+    yield api.checkout.test(
         "local_integration_ci", tryjob=False,
     ) + api.buildbucket.ci_build(git_repo="https://fuchsia.googlesource.com/not-garnet")
 
