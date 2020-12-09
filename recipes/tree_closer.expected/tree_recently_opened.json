@@ -13,7 +13,7 @@
     "cmd": [
       "python",
       "-u",
-      "RECIPE[fuchsia::tree_closer].resources/tree_status.py",
+      "RECIPE_MODULE[fuchsia::tree_status]/resources/tree_status.py",
       "example.com",
       "get"
     ],

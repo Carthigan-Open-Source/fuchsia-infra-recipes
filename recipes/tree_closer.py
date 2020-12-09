@@ -27,12 +27,12 @@ from PB.recipes.fuchsia.tree_closer import InputProperties
 DEPS = [
     "fuchsia/luci_config",
     "fuchsia/status_check",
+    "fuchsia/tree_status",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/json",
     "recipe_engine/properties",
-    "recipe_engine/python",
     "recipe_engine/raw_io",
     "recipe_engine/step",
     "recipe_engine/time",
@@ -109,7 +109,11 @@ def RunSteps(api, props):
         )
 
         message = "Tree is closed: %s" % bug_link
-        _close_tree(api, props.tree_status_host, props.tree_status_password, message)
+        api.tree_status.close_tree(
+            message=message,
+            hostname=props.tree_status_host,
+            password=props.tree_status_password,
+        )
 
         return RawResult(
             summary_markdown=closure_reason.bug_title(), status=common_pb2.FAILURE
@@ -368,38 +372,12 @@ def _file_bug(api, monorail_path, closure_reason, bug_components, bug_labels):
     return bug_link
 
 
-def _close_tree(api, tree_hostname, password, message):
-    api.python(
-        "close tree",
-        api.resource("tree_status.py"),
-        [
-            tree_hostname,
-            "set",
-            message,
-            "--username",
-            api.buildbucket.builder_name,
-            "--password",
-            password,
-        ],
-    )
-
-
 def _can_close_tree(api, tree_hostname, grace_period):
-    step = api.python(
-        "get current tree status",
-        api.resource("tree_status.py"),
-        [tree_hostname, "get"],
-        stdout=api.json.output(),
-        step_test_data=lambda: api.json.test_api.output_stream({}),
-    )
-    status = step.stdout
-    step.presentation.step_text = status["general_state"]
-    step.presentation.links[tree_hostname] = "https://%s" % tree_hostname
+    status = api.tree_status.get(tree_hostname)
     # No need to close the tree if it's already closed.
-    if status["general_state"] not in ("open", "throttled"):
+    if not status.open:
         return False
-    open_date = datetime.datetime.strptime(status["date"], TREE_STATUS_DATE_FORMAT)
-    open_duration = api.time.utcnow() - open_date
+    open_duration = api.time.utcnow() - status.date
     return open_duration > grace_period
 
 
