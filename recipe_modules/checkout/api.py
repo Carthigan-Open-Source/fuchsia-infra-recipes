@@ -108,11 +108,11 @@ class _CheckoutResults(object):
             **kwargs (dict): Passed through to `api.git.get_changed_files()`.
 
         Returns:
-            None if buildbucket_input.gerrit_changes is empty.
+            Empty list if buildbucket_input.gerrit_changes is empty.
             list of paths otherwise.
         """
         if not buildbucket_input.gerrit_changes:
-            return None
+            return []
 
         change = buildbucket_input.gerrit_changes[0]
         cache_key = (change.host, change.project, change.change, change.patchset)
@@ -133,7 +133,7 @@ class _CheckoutResults(object):
                             "path"
                         ]
                     except self._api.checkout.NoSuchProject:
-                        return None
+                        return []
                 with self._api.context(cwd=self._api.path.abs_to_path(repo_path)):
                     changed_files = self._api.git.get_changed_files(
                         test_data=test_data, **kwargs

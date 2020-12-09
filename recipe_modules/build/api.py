@@ -224,7 +224,7 @@ class _FuchsiaBuildResults(object):
         with self._api.step.nest("affected tests") as presentation:
             changed_files = self.checkout.changed_files(bb_input)
             # In CI runs we won't have changed files to analyze and this is expected.
-            if changed_files is None:
+            if not changed_files:
                 return affected_tests_file, no_work
 
             # The affected tests analysis is not valid for changes to integration.
@@ -1402,7 +1402,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         # changed_files = None -> CI, which we always want to test.
         # The analysis is not valid for changes to integration.
         # In particular for both infra configs and jiri manifests.
-        if changed_files is None or bb_input.gerrit_changes[0].project == "integration":
+        if not changed_files or bb_input.gerrit_changes[0].project == "integration":
             return True
 
         # Rebase paths to be relative to the checkout root, and prefix with "//"
