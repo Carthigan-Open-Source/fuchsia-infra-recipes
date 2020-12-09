@@ -45,7 +45,7 @@ def main():
 
     for relpath in os.listdir(modules_dir):
         path = os.path.join(modules_dir, relpath)
-        if os.path.isdir(path):
+        if os.path.exists(os.path.join(path, "api.py")):
             cleanup_module(path, repo_name)
 
 
@@ -171,7 +171,12 @@ def cleanup_module(module_dir, repo_name):
     # We'll search for matches of this regex in each of this module's files as
     # a heuristic for determining which dependencies the module uses.
     usage_regex = re.compile(r"\b((self\.)?\b_?api|self\.m)\.(?P<dep>\w+)\b")
-    init_file = FileWithDEPS(os.path.join(module_dir, "__init__.py"), repo_name)
+    init_path = os.path.join(module_dir, "__init__.py")
+    if not os.path.exists(init_path):
+        raise Exception(
+            "recipe module %s has no __init__.py file" % (os.path.dirname(module_dir))
+        )
+    init_file = FileWithDEPS(init_path, repo_name)
     used_deps = set()
     for subdir, subdirs, files in os.walk(module_dir, topdown=True):
         # The "examples" directory contains standalone recipes that don't
