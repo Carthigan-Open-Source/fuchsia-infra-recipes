@@ -115,7 +115,6 @@
       "@@@STEP_LOG_LINE@textproto@  target: \"x64\"@@@",
       "@@@STEP_LOG_LINE@textproto@}@@@",
       "@@@STEP_LOG_LINE@textproto@test {@@@",
-      "@@@STEP_LOG_LINE@textproto@  device_type: \"QEMU\"@@@",
       "@@@STEP_LOG_LINE@textproto@  pave: true@@@",
       "@@@STEP_LOG_LINE@textproto@  pool: \"fuchsia.tests\"@@@",
       "@@@STEP_LOG_LINE@textproto@  swarming_expiration_timeout_secs: 600@@@",

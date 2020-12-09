@@ -408,7 +408,6 @@ def GenTests(api):
 
     def spec_data(
         variants=(),
-        device_type="QEMU",
         run_tests=True,
         run_external_tests=False,
         gcs_bucket=None,
@@ -418,7 +417,6 @@ def GenTests(api):
         test_spec = None
         if run_tests:
             test_spec = Fuchsia.Test(
-                device_type=device_type,
                 max_shard_size=0,
                 timeout_secs=30 * 60,
                 pool="fuchsia.tests",

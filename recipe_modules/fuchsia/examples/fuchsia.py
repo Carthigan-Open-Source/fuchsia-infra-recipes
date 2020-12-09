@@ -35,7 +35,6 @@ def GenTests(api):
         ninja_targets=(),
         sdk_subbuild=False,
         variants=(),
-        device_type="QEMU",
         run_tests=True,
         gcs_bucket=None,
         pave=True,
@@ -43,7 +42,6 @@ def GenTests(api):
         test_spec = None
         if run_tests:
             test_spec = Fuchsia.Test(
-                device_type=device_type,
                 max_shard_size=0,
                 target_shard_duration_secs=10 * 60,
                 max_shards_per_env=8,

@@ -106,7 +106,7 @@ def RunSteps(
     # Load test multipliers before building so we can fail fast if the message is
     # malformed, which avoids wasting a build.
     multipliers = []
-    if bb_input.gerrit_changes and spec.test.test_in_shards:
+    if bb_input.gerrit_changes:
         with api.step.nest("test multipliers") as presentation:
             multipliers = read_multipliers(api, bb_input, checkout)
             presentation.logs["multipliers"] = api.json.dumps(
@@ -453,9 +453,7 @@ def GenTests(api):
         ninja_targets=(),
         sdk_subbuild=False,
         variants=(),
-        device_type="QEMU",
         run_tests=True,
-        test_in_shards=True,
         gcs_bucket=None,
         pave=True,
         catapult_dashboard_master=None,
@@ -468,13 +466,11 @@ def GenTests(api):
         test_spec = None
         if run_tests:
             test_spec = Fuchsia.Test(
-                device_type=device_type,
                 max_shard_size=0,
                 target_shard_duration_secs=10 * 60,
                 max_shards_per_env=8,
                 timeout_secs=30 * 60,
                 pool="fuchsia.tests",
-                test_in_shards=test_in_shards,
                 swarming_expiration_timeout_secs=10 * 60,
                 swarming_io_timeout_secs=5 * 60,
                 default_service_account="service_account",
