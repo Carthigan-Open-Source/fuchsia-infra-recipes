@@ -378,41 +378,35 @@ class AutoRollerApi(recipe_api.RecipeApi):
             assert len(identical_changes) == 1, "%d != 1" % len(identical_changes)
             change_details = identical_changes[0]
 
-            if change_details["status"] == "ABANDONED":
-                # Don't bother restoring the change if we're in dry-run mode,
-                # since we'll just reuse the result of the previous dry run
-                # instead of retrying CQ.
-                if not dry_run:
-                    restore_step = self.m.gerrit.restore_change(
-                        "restore previous roll attempt",
-                        change_id,
-                        host=gerrit_host,
-                        message="Retrying CQ.",
-                    )
-                    restore_step.presentation.step_text = (
-                        "\nfound a previous identical roll that was abandoned."
-                    )
-                return change_id, change_details
-            elif change_details["status"] == "MERGED":
+            if change_details["status"] == "MERGED":
                 # If there's a merged change with the same change ID, we'll
                 # recalculate the change ID using more specific hash inputs.
                 continue
+            elif change_details["status"] == "ABANDONED" and not dry_run:
+                # Don't bother restoring abandoned changes in dry-run mode,
+                # since we'll just reuse the result of the previous dry run
+                # instead of retrying CQ.
+                restore_step = self.m.gerrit.restore_change(
+                    "restore CL from previous roll attempt",
+                    change_id,
+                    host=gerrit_host,
+                    message="Retrying CQ.",
+                )
+                restore_step.presentation.step_text = (
+                    "\nfound an identical roll CL that was abandoned."
+                )
             else:
-                # If there's an *open* CL with the same diff (maybe because
-                # someone manually restored a previous roll attempt), we should
-                # exit to avoid racing with that CL.
-                # TODO(fxbug.dev/64807): Retry CQ even if the CL is open. It
-                # may have been manually restored with the expectation that the
-                # roller would pick it up and retry CQ.
-                try:
-                    self.m.python.failing_step(
-                        "found an open identical CL",
-                        "aborting to avoid a race condition",
-                    )
-                finally:
-                    self.m.step.active_result.presentation.links[
-                        GERRIT_LINK_NAME
-                    ] = _change_url(change_details)
+                # Either we're in dry-run mode, or the previous roll attempt's
+                # CL is open, rather than abandoned. If the change is open,
+                # it's likely that either:
+                # - Someone restored a previously abandoned auto-roll CL
+                #   expecting the roller to pick it back up.
+                # - OR the roller failed to clean up properly on its last
+                #   attempt.
+                # In either case we should re-CQ the CL.
+                self.m.step("reusing CL from previous roll attempt", None)
+
+            return change_id, change_details
 
         raise self.m.step.InfraFailure(
             "failed to calculate a unique Change-Id for this CL"

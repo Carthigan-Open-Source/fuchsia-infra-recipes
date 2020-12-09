@@ -487,18 +487,33 @@ def GenTests(api):
     )
 
     # If we detect a previous identical roll CL that is still open, we should
-    # abort to avoid a race condition.
+    # attempt to re-CQ it.
     yield (
-        api.status_check.test(
-            "fuchsia_existing_roll_not_abandoned", status="infra_failure"
-        )
+        api.status_check.test("fuchsia_existing_roll_not_abandoned")
         + api.properties(
             project="integration", remote="https://fuchsia.googlesource.com/integration"
         )
         + api.step_data(
             "check for identical roll",
-            api.json.output([{"_number": 123, "change_id": "Iabc", "status": "OPEN"}]),
+            api.json.output(
+                [
+                    {
+                        "_number": 123,
+                        "change_id": "Iabc",
+                        "status": "OPEN",
+                        "current_revision": "abc",
+                        "revisions": {
+                            "abc": {
+                                "commit": {"message": "[roll] Previous commit message"}
+                            }
+                        },
+                    }
+                ]
+            ),
         )
+        + api.auto_roller.success()
+        + mock_manifest_data
+        + mock_log_data
     )
 
     # Set extra labels on push, and wait for extra labels at end.
