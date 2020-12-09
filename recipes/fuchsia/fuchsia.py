@@ -37,6 +37,7 @@ from google.protobuf import json_format
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.infra.fuchsia import Fuchsia
+from PB.recipe_engine.result import RawResult
 from PB.recipe_modules.recipe_engine.led.properties import (
     InputProperties as LedInputProperties,
 )
@@ -101,10 +102,11 @@ def RunSteps(api, props):
                 child_props.get("affected_tests_no_work")
                 and not api.recipe_testing.enabled
             ):
-                presentation.step_text = (
-                    "Testing skipped because the change did not affect the build graph"
+                message = (
+                    "Testing skipped because the change did not affect the build graph."
                 )
-                return
+                presentation.step_text = message
+                return RawResult(summary_markdown=message, status=common_pb2.SUCCESS)
 
         # Present the link to the build artifacts uploaded by the child build.
         if api.artifacts.gcs_bucket:

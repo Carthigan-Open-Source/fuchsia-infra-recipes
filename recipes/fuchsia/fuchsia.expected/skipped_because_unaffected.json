@@ -330,7 +330,7 @@
     "cmd": [],
     "name": "build",
     "~followup_annotations": [
-      "@@@STEP_TEXT@Testing skipped because the change did not affect the build graph@@@",
+      "@@@STEP_TEXT@Testing skipped because the change did not affect the build graph.@@@",
       "@@@STEP_LINK@builder-subbuild@https://ci.chromium.org/b/8945511751514863184@@@"
     ]
   },
