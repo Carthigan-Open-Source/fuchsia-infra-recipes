@@ -85,7 +85,7 @@
       "-time",
       "-j=16",
       "-name",
-      "fuchsia-infra/config",
+      "integration",
       "-revision",
       "HEAD",
       "manifest/infra",
@@ -193,20 +193,51 @@
       "-time",
       "-j=16",
       "-json-output",
-      "/path/to/tmp/json"
+      "/path/to/tmp/json",
+      "fuchsia/prebuilt"
     ],
     "name": "jiri project",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"fuchsia-infra/config\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"config\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/infra/config\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"branches\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"(HEAD detached at c22471f)\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    ], @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"fuchsia/prebuilt\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"path/to/fuchsia/prebuilt\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"fuchsia/prebuilt\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/fuchsia/prebuilt\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
+      "project",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-json-output",
+      "/path/to/tmp/json",
+      "integration"
+    ],
+    "name": "jiri project (2)",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"prebuilt\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"fuchsia-infra/prebuilt\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/infra/prebuilt\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"branches\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"(HEAD detached at c22471f)\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    ], @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"integration\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"path/to/integration\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"integration\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/integration\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -218,10 +249,10 @@
   },
   {
     "cmd": [
-      "[START_DIR]/fuchsia-infra/prebuilt/tools/lucicfg",
+      "[START_DIR]/path/to/fuchsia/prebuilt/tools/lucicfg",
       "validate",
       "-fail-on-warnings",
-      "[START_DIR]/config/main.star"
+      "[START_DIR]/path/to/integration/main.star"
     ],
     "name": "validate.main.star",
     "~followup_annotations": [
@@ -230,10 +261,10 @@
   },
   {
     "cmd": [
-      "[START_DIR]/fuchsia-infra/prebuilt/tools/lucicfg",
+      "[START_DIR]/path/to/fuchsia/prebuilt/tools/lucicfg",
       "validate",
       "-fail-on-warnings",
-      "[START_DIR]/config/dev.star"
+      "[START_DIR]/path/to/integration/dev.star"
     ],
     "name": "validate.dev.star",
     "~followup_annotations": [
