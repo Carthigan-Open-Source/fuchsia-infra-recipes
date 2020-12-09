@@ -13,6 +13,7 @@ from recipe_engine.recipe_api import Property
 DEPS = [
     "fuchsia/gerrit",
     "fuchsia/status_check",
+    "fuchsia/tree_status",
     "recipe_engine/buildbucket",
     "recipe_engine/json",
     "recipe_engine/properties",
@@ -33,6 +34,11 @@ PROPERTIES = {
         default="fuchsia-review.googlesource.com",
     ),
     "dry_run": Property(kind=bool, help="", default=False),
+    "tree_status_host": Property(
+        kind=str,
+        help="Hostname of tree status site",
+        default="fuchsia-stem-status.appspot.com",
+    ),
 }
 
 MAX_ATTEMPTS = 4
@@ -142,10 +148,15 @@ def filter_state(now, state):
     return state
 
 
-def can_try_submit(now, change_state):
+def can_try_submit(now, change_state, tree_status):
     # Never seen this change before.
     if not change_state:
         return True
+    elif not tree_status.open:
+        # Don't retry CQ if the tree is closed, to avoid overwhelming CQ during
+        # widespread breakages.
+        return False
+
     # Check if we attempted to submit too recently.
     if (
         now - change_state["last_action_time_secs"]
@@ -156,12 +167,12 @@ def can_try_submit(now, change_state):
     return False
 
 
-def submit(api, now, gerrit_host, state, changes):
+def submit(api, now, gerrit_host, state, changes, tree_status):
     submitted_changes = []
     for change in changes:
         current_revision = change["current_revision"]
         change_state = state.get(current_revision, {})
-        if can_try_submit(now, change_state):
+        if can_try_submit(now, change_state, tree_status):
             if set_commit_queue(api, gerrit_host, change):
                 change_state["attempts"] = change_state.get("attempts", 0) + 1
                 change_state["last_action_time_secs"] = now
@@ -172,7 +183,8 @@ def submit(api, now, gerrit_host, state, changes):
 
 # TODO(nmulcahey): Add a Change class to the GerritApi to simplify this, and
 # other logic in recipes.
-def RunSteps(api, gerrit_host, dry_run, auto_submit_label):
+def RunSteps(api, gerrit_host, dry_run, auto_submit_label, tree_status_host):
+    tree_status = api.tree_status.get(tree_status_host)
     state = fetch_previous_state(api)
     changes = None
     try:
@@ -194,11 +206,11 @@ def RunSteps(api, gerrit_host, dry_run, auto_submit_label):
                     # (e.g. because they've been submitted)
                     state = filter_state(now, state)
                     # Attempt to submit all the changes we found.
-                    changes = submit(api, now, gerrit_host, state, changes)
+                    changes = submit(api, now, gerrit_host, state, changes, tree_status)
     finally:
         step = api.step("record state", [])
         step.presentation.properties["state"] = api.json.dumps(state)
-        return raw_result(gerrit_host, changes, dry_run)
+    return raw_result(gerrit_host, changes, dry_run)
 
 
 def GenTests(api):
@@ -298,6 +310,19 @@ def GenTests(api):
         + changes_submitted_together_test_data()
         + mergeable_test_data()
     )
+
+    # If the tree is closed we should wait to retry changes.
+    yield (
+        api.status_check.test("state_tree_closed")
+        + api.buildbucket.simulated_search_results(
+            [api.buildbucket.ci_build_message(), previous_run_retryable]
+        )
+        + api.tree_status.get("closed")
+        + changes_query_test_data()
+        + changes_submitted_together_test_data()
+        + mergeable_test_data()
+    )
+
     yield (
         api.status_check.test("no_changes")
         + api.step_data(
