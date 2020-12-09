@@ -192,9 +192,7 @@ def GenTests(api):
                     id=str(idx), name=name, outputs=test_task_outputs
                 )
             )
-            step_data += api.testing.test_step_data(
-                shard_name=name, legacy_qemu="EMU" in name
-            )
+            step_data += api.testing.test_step_data(shard_name=name)
         step_data += api.testing.task_retry_step_data(results, iteration=iteration)
         return step_data
 
@@ -286,7 +284,6 @@ def GenTests(api):
                 # Test that multiplied shards (where the same test executable is
                 # run many times) are handled correctly.
                 shard_name="fuchsia-0000",
-                legacy_qemu=False,
                 tests_json=[
                     {
                         "test": {
@@ -300,7 +297,6 @@ def GenTests(api):
             ),
             api.testing.test_step_data(
                 shard_name="fuchsia-0001",
-                legacy_qemu=False,
                 failure=True,
                 tefmocheck_failure=True,
                 iteration=0,
@@ -313,14 +309,11 @@ def GenTests(api):
             ),
             api.testing.test_step_data(
                 shard_name="fuchsia-0003",
-                legacy_qemu=False,
                 failure=True,
                 tefmocheck_failure=True,
                 iteration=0,
             ),
-            api.testing.test_step_data(
-                shard_name="fuchsia-0003", legacy_qemu=False, iteration=1
-            ),
+            api.testing.test_step_data(shard_name="fuchsia-0003", iteration=1),
         ],
     )
 

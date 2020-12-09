@@ -17,6 +17,7 @@ DEPS = [
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/step",
+    "recipe_engine/swarming",
 ]
 
 PROPERTIES = {
@@ -215,7 +216,7 @@ def unit_tests(api):
 def GenTests(api):
     # For coverage
     api.testing_requests.task_requests_step_data(
-        [api.testing_requests.task_request_jsonish(False)], ""
+        [api.swarming.example_task_request_jsonish()], ""
     )
     api.testing_requests.default_tests()
 

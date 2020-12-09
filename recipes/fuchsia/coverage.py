@@ -355,7 +355,7 @@ def GenTests(api):
         )
         return api.spec.spec_loaded_ok(step_name="load spec.read spec", message=spec)
 
-    task_request_jsonish = api.testing.task_request_jsonish(legacy_qemu=False)
+    task_request_jsonish = api.testing.task_request_jsonish()
     download_step_data = (
         api.testing.task_requests_step_data(
             [task_request_jsonish],

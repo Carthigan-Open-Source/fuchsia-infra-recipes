@@ -27,6 +27,7 @@ DEPS = [
     "recipe_engine/platform",
     "recipe_engine/raw_io",
     "recipe_engine/step",
+    "recipe_engine/swarming",
 ]
 
 PROPERTIES = {
@@ -392,7 +393,7 @@ def GenTests(api):
     )
 
     download_orchestration_inputs = api.testing_requests.task_requests_step_data(
-        [api.testing_requests.task_request_jsonish(legacy_qemu=True)],
+        [api.swarming.example_task_request_jsonish()],
         "download test orchestration inputs.load task requests",
     ) + api.step_data(
         "download test orchestration inputs.load triage sources",

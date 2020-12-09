@@ -8,12 +8,11 @@ from RECIPE_MODULES.fuchsia.testing_requests.api import TestingRequestsApi
 
 
 class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
-    def task_request_jsonish(self, legacy_qemu, name="QEMU"):
+    def task_request_jsonish(self, name="QEMU"):
         ret = self.m.swarming.example_task_request_jsonish()
         assert "name" in ret
         ret["name"] = name
         tags = {
-            "uses_legacy_qemu": str(legacy_qemu).lower(),
             TestingRequestsApi.TEST_ENVIRONMENT_TAG_NAME: "env-name",
         }
         ret["tags"] = ["%s:%s" % item for item in tags.items()]
@@ -152,7 +151,6 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
         shard_name=None,
         iteration=0,
         tests_json=None,
-        legacy_qemu=True,
         output_dir_contents=None,
         run_count_per_test=1,
     ):
@@ -165,8 +163,6 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
           iteration (int): iteration of launch/collect step for step name
           tests_json (seq(dict)): The tests.json to mock. Defaults to
             `testing_requests.EXAMPLE_TESTS_JSON`.
-          legacy_qemu (bool): Whether the tests are being run on QEMU using
-            runtests (not testrunner).
           run_count_per_test (int): How many times to present each test in the
             summary.json. This represents the number of times the test was
             attempted. All attempts except the last is a flake.
@@ -185,7 +181,6 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
                 failure=failure,
                 tefmocheck_failure=tefmocheck_failure,
                 tests_json=tests_json,
-                legacy_qemu=legacy_qemu,
                 run_count_per_test=run_count_per_test,
             )
         steps = self.step_data(
@@ -203,7 +198,6 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
         failure=False,
         tefmocheck_failure=False,
         tests_json=None,
-        legacy_qemu=True,
         run_count_per_test=1,
     ):
         """Returns mock data for the test results directory.
@@ -226,18 +220,16 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
             output_file = name if "." in name else "%s.out" % name
             for attempt_index in range(run_count_per_test):
                 summary_test = {
-                    # QEMU outputs path as the name field.
-                    "name": test["path"] if legacy_qemu else name,
+                    "name": name,
                     "result": result,
                     "output_file": output_file,
                     "is_testing_failure_mode": tefmocheck_failure,
                     "duration_milliseconds": 1e5,
                 }
-                if not legacy_qemu:
-                    summary_test["gn_label"] = "//path/to/%s:%s(//toolchain)" % (
-                        name,
-                        name,
-                    )
+                summary_test["gn_label"] = "//path/to/%s:%s(//toolchain)" % (
+                    name,
+                    name,
+                )
                 if attempt_index + 1 < run_count_per_test:
                     summary_test["result"] = "FAIL"
                 summary_tests.append(summary_test)

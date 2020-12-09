@@ -388,9 +388,6 @@ def run_build_steps(
             api.checkout.ROOT_DIR_PROPERTY
         ] = api.path.abspath(checkout.root_dir)
 
-    # Must be done after testing_requests.task_requests() is called, because that
-    # modifies the filesystem images. TODO(garymm,joshuaseaton): once legacy_qemu
-    # code paths are removed, remove this comment as it will become false.
     if spec.artifact_gcs_bucket:
         api.artifacts.upload(
             "upload artifacts",

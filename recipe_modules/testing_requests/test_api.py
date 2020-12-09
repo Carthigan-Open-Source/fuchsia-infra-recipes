@@ -41,11 +41,6 @@ class FuchsiaTestingRequestsTestApi(recipe_test_api.RecipeTestApi):
         """
         return [self.m.testsharder.test(**t["test"]) for t in self.EXAMPLE_TESTS_JSON]
 
-    def task_request_jsonish(self, legacy_qemu):
-        ret = self.m.swarming.example_task_request_jsonish()
-        ret["tags"] = ["uses_legacy_qemu:%s" % str(legacy_qemu).lower()]
-        return ret
-
     def task_requests_step_data(self, task_requests, step_name):
         """Returns mock step data for swarming task requests.
 

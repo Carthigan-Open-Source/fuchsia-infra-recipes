@@ -376,8 +376,8 @@ def make_perfcompare_dataset_dir(api, dest_dir, all_results):
 
 
 def GenTests(api):
-    def download_step_data(legacy_qemu):
-        task_request_jsonish = api.testing.task_request_jsonish(legacy_qemu=legacy_qemu)
+    def download_step_data():
+        task_request_jsonish = api.testing.task_request_jsonish()
         return api.testing.task_requests_step_data(
             [task_request_jsonish],
             "build.download test orchestration inputs.load task requests",
@@ -388,15 +388,12 @@ def GenTests(api):
 
     def test_step_data(id="610", failure=False):
         shard_name = "QEMU"
-        legacy_qemu = False
         outputs = ["out/path/to/output/file"]
-        return download_step_data(legacy_qemu) + (
+        return download_step_data() + (
             api.testing.task_retry_step_data(
                 [api.swarming.task_result(id=id, name=shard_name, outputs=outputs,),]
             )
-            + api.testing.test_step_data(
-                shard_name=shard_name, legacy_qemu=legacy_qemu, failure=failure
-            )
+            + api.testing.test_step_data(shard_name=shard_name, failure=failure)
         )
 
     def external_tests_step_data(success=True):
@@ -560,8 +557,8 @@ def GenTests(api):
             # Expectations for shard task descriptions.
             + api.testing.task_requests_step_data(
                 [
-                    api.testing.task_request_jsonish(legacy_qemu=False, name="Shard1"),
-                    api.testing.task_request_jsonish(legacy_qemu=False, name="Shard2"),
+                    api.testing.task_request_jsonish(name="Shard1"),
+                    api.testing.task_request_jsonish(name="Shard2"),
                 ],
                 "build.download test orchestration inputs.load task requests",
             )
@@ -603,9 +600,7 @@ def GenTests(api):
                 [api.swarming.task_result(id="600", name="Shard2", outputs=outputs)],
                 iteration=2,
             )
-            + api.testing.test_step_data(
-                shard_name="Shard2", legacy_qemu=False, failure=True, iteration=2
-            )
+            + api.testing.test_step_data(shard_name="Shard2", failure=True, iteration=2)
         )
 
     yield test_stopping_after_max_attempts()
@@ -619,10 +614,8 @@ def GenTests(api):
             # Expectations for shard task descriptions.
             + api.testing.task_requests_step_data(
                 [
-                    api.testing.task_request_jsonish(
-                        legacy_qemu=False, name="affected:Shard1"
-                    ),
-                    api.testing.task_request_jsonish(legacy_qemu=False, name="Shard2"),
+                    api.testing.task_request_jsonish(name="affected:Shard1"),
+                    api.testing.task_request_jsonish(name="Shard2"),
                 ],
                 "build.download test orchestration inputs.load task requests",
             )
@@ -658,10 +651,7 @@ def GenTests(api):
                 iteration=1,
             )
             + api.testing.test_step_data(
-                shard_name="affected:Shard1",
-                legacy_qemu=False,
-                failure=True,
-                iteration=1,
+                shard_name="affected:Shard1", failure=True, iteration=1,
             )
             # Shard2 is not collected because the affected shards completed and
             # failed.
@@ -677,7 +667,7 @@ def GenTests(api):
         task_id1 = str(task_id_base)
         task_id2 = str(task_id_base + 1)
         test = (
-            download_step_data(legacy_qemu=False)
+            download_step_data()
             # Expectations for the task launch steps.
             + api.swarming_retry.trigger_data("QEMU", task_id1, attempt=0)
             + api.swarming_retry.trigger_data("QEMU", task_id2, attempt=1)
@@ -700,12 +690,8 @@ def GenTests(api):
                 iteration=1,
             )
             # Expectations for the "process results" steps.
-            + api.testing.test_step_data(
-                shard_name=shard_name, legacy_qemu=False, iteration=0,
-            )
-            + api.testing.test_step_data(
-                shard_name=shard_name, legacy_qemu=False, iteration=1,
-            )
+            + api.testing.test_step_data(shard_name=shard_name, iteration=0,)
+            + api.testing.test_step_data(shard_name=shard_name, iteration=1,)
         )
         return test
 
