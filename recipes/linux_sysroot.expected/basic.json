@@ -9,16 +9,9 @@
   },
   {
     "cmd": [],
-    "name": "checkout.checkout",
+    "name": "checkout.install fuchsia/tools/jiri",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "checkout.checkout.install fuchsia/tools/jiri",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -34,9 +27,9 @@
       "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version"
     ],
     "infra_step": true,
-    "name": "checkout.checkout.install fuchsia/tools/jiri.ensure package directory",
+    "name": "checkout.install fuchsia/tools/jiri.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -53,9 +46,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "checkout.checkout.install fuchsia/tools/jiri.ensure_installed",
+    "name": "checkout.install fuchsia/tools/jiri.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -82,10 +75,9 @@
       "[CACHE]/git",
       "[START_DIR]/linux_sysroot"
     ],
-    "infra_step": true,
-    "name": "checkout.checkout.jiri init",
+    "name": "checkout.jiri init",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -103,10 +95,9 @@
       "https://fuchsia.googlesource.com/fuchsia"
     ],
     "cwd": "[START_DIR]/linux_sysroot",
-    "infra_step": true,
-    "name": "checkout.checkout.jiri import",
+    "name": "checkout.jiri import",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -122,10 +113,9 @@
       "https://fuchsia.googlesource.com/fuchsia"
     ],
     "cwd": "[START_DIR]/linux_sysroot",
-    "infra_step": true,
-    "name": "checkout.checkout.jiri override",
+    "name": "checkout.jiri override",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -141,9 +131,9 @@
     ],
     "cwd": "[START_DIR]/linux_sysroot",
     "infra_step": true,
-    "name": "checkout.checkout.write guard file",
+    "name": "checkout.write guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@.GUARD_FILE@@@"
     ]
   },
@@ -159,11 +149,10 @@
       "-run-hooks=false"
     ],
     "cwd": "[START_DIR]/linux_sysroot",
-    "infra_step": true,
-    "name": "checkout.checkout.jiri update",
+    "name": "checkout.jiri update",
     "timeout": 1800,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -178,9 +167,9 @@
     ],
     "cwd": "[START_DIR]/linux_sysroot",
     "infra_step": true,
-    "name": "checkout.checkout.remove guard file",
+    "name": "checkout.remove guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -197,10 +186,9 @@
       "HOME": "[START_DIR]/linux_sysroot",
       "INFRA_RECIPES": "1"
     },
-    "infra_step": true,
-    "name": "checkout.checkout.jiri run-hooks",
+    "name": "checkout.jiri run-hooks",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -214,10 +202,9 @@
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/linux_sysroot",
-    "infra_step": true,
-    "name": "checkout.checkout.source-info",
+    "name": "checkout.source-info",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@[]@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
@@ -233,9 +220,9 @@
     ],
     "cwd": "[START_DIR]/linux_sysroot",
     "infra_step": true,
-    "name": "checkout.checkout.jiri snapshot",
+    "name": "checkout.jiri snapshot",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -251,9 +238,9 @@
     ],
     "cwd": "[START_DIR]/linux_sysroot",
     "infra_step": true,
-    "name": "checkout.checkout.read snapshot",
+    "name": "checkout.read snapshot",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@jiri_snapshot.xml@@@"
     ]
   },

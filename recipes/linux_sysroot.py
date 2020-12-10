@@ -13,7 +13,6 @@ DEPS = [
     "fuchsia/status_check",
     "fuchsia/upload",
     "recipe_engine/buildbucket",
-    "recipe_engine/context",
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/step",
@@ -40,13 +39,12 @@ def RunSteps(
     )
     bb_build = api.buildbucket.build
 
-    with api.step.nest("checkout"), api.context(infra_steps=True):
-        checkout = api.checkout.fuchsia_with_options(
-            path=api.path["start_dir"].join("linux_sysroot"),
-            manifest=manifest,
-            remote=remote,
-            build=bb_build,
-        )
+    checkout = api.checkout.fuchsia_with_options(
+        path=api.path["start_dir"].join("linux_sysroot"),
+        manifest=manifest,
+        remote=remote,
+        build=bb_build,
+    )
 
     build_results = api.build.with_options(
         checkout=checkout,

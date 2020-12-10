@@ -5,16 +5,9 @@
   },
   {
     "cmd": [],
-    "name": "checkout.checkout",
+    "name": "checkout.install fuchsia/tools/jiri",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "checkout.checkout.install fuchsia/tools/jiri",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -30,9 +23,9 @@
       "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version"
     ],
     "infra_step": true,
-    "name": "checkout.checkout.install fuchsia/tools/jiri.ensure package directory",
+    "name": "checkout.install fuchsia/tools/jiri.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -49,9 +42,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "checkout.checkout.install fuchsia/tools/jiri.ensure_installed",
+    "name": "checkout.install fuchsia/tools/jiri.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -78,17 +71,16 @@
       "[CACHE]/git",
       "[START_DIR]/3p_prebuilts"
     ],
-    "infra_step": true,
-    "name": "checkout.checkout.jiri init",
+    "name": "checkout.jiri init",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "checkout.checkout.install infra/tools/luci/gerrit",
+    "name": "checkout.install infra/tools/luci/gerrit",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -104,9 +96,9 @@
       "[CACHE]/cipd/infra/tools/luci/gerrit/latest"
     ],
     "infra_step": true,
-    "name": "checkout.checkout.install infra/tools/luci/gerrit.ensure package directory",
+    "name": "checkout.install infra/tools/luci/gerrit.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -123,9 +115,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "checkout.checkout.install infra/tools/luci/gerrit.ensure_installed",
+    "name": "checkout.install infra/tools/luci/gerrit.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -150,11 +142,10 @@
       "-output",
       "/path/to/tmp/json"
     ],
-    "infra_step": true,
-    "name": "checkout.checkout.get change details",
+    "name": "checkout.get change details",
     "timeout": 600,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"branch\": \"master\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"revisions\": {@@@",
@@ -199,10 +190,9 @@
       "https://fuchsia.googlesource.com/manifest"
     ],
     "cwd": "[START_DIR]/3p_prebuilts",
-    "infra_step": true,
-    "name": "checkout.checkout.jiri import",
+    "name": "checkout.jiri import",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -218,9 +208,9 @@
     ],
     "cwd": "[START_DIR]/3p_prebuilts",
     "infra_step": true,
-    "name": "checkout.checkout.write guard file",
+    "name": "checkout.write guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@.GUARD_FILE@@@"
     ]
   },
@@ -237,10 +227,9 @@
       "-fetch-packages=false"
     ],
     "cwd": "[START_DIR]/3p_prebuilts",
-    "infra_step": true,
-    "name": "checkout.checkout.jiri update",
+    "name": "checkout.jiri update",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -255,9 +244,9 @@
     ],
     "cwd": "[START_DIR]/3p_prebuilts",
     "infra_step": true,
-    "name": "checkout.checkout.remove guard file",
+    "name": "checkout.remove guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -275,9 +264,9 @@
       "refs/changes/00/100/7"
     ],
     "cwd": "[START_DIR]/3p_prebuilts",
-    "name": "checkout.checkout.jiri patch",
+    "name": "checkout.jiri patch",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -292,9 +281,9 @@
       "project"
     ],
     "cwd": "[START_DIR]/3p_prebuilts",
-    "name": "checkout.checkout.jiri project",
+    "name": "checkout.jiri project",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"branches\": [@@@",
@@ -321,9 +310,9 @@
       "10"
     ],
     "cwd": "[START_DIR]/3p_prebuilts",
-    "name": "checkout.checkout.git log",
+    "name": "checkout.git log",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -341,10 +330,9 @@
       "HOME": "[START_DIR]/3p_prebuilts",
       "INFRA_RECIPES": "1"
     },
-    "infra_step": true,
-    "name": "checkout.checkout.jiri run-hooks",
+    "name": "checkout.jiri run-hooks",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -358,10 +346,9 @@
       "-local-manifest=true"
     ],
     "cwd": "[START_DIR]/3p_prebuilts",
-    "infra_step": true,
-    "name": "checkout.checkout.jiri fetch-packages",
+    "name": "checkout.jiri fetch-packages",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -375,10 +362,9 @@
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/3p_prebuilts",
-    "infra_step": true,
-    "name": "checkout.checkout.source-info",
+    "name": "checkout.source-info",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@[]@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
@@ -396,9 +382,8 @@
     ],
     "cwd": "[START_DIR]/3p_prebuilts",
     "infra_step": true,
-    "name": "checkout.jiri project",
+    "name": "jiri project",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"branches\": [@@@",
