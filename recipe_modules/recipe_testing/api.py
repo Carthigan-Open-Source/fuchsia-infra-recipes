@@ -290,7 +290,13 @@ class RecipeTestingApi(recipe_api.RecipeApi):
             )
 
     def run_tests(
-        self, recipes_path, selftest_cl, include_public=True, include_private=False,
+        self,
+        recipes_path,
+        selftest_cl,
+        include_public=True,
+        include_private=False,
+        use_buildbucket=False,
+        selftest_builder=None,
     ):
         """Launch CQ builders.
 
@@ -300,6 +306,10 @@ class RecipeTestingApi(recipe_api.RecipeApi):
             invocation.
           include_public (bool): Include public tryjobs.
           include_private (bool): Include private tryjobs.
+          use_buildbucket (bool): Whether to use Buildbucket for tryjobs
+            instead of led.
+          selftest_builder (str|None): Builder to use to guarantee that we
+            exercise the scheduling codepath when `use_buildbucket` is True.
         """
         # When run against a change to the recipes recipe, this is what the
         # swarming task stack should look like:
@@ -328,8 +338,10 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         if not affected_recipes:
             return
 
-        # TODO(atyfto): Add alternate Buildbucket codepath.
-        self._run_led_tests(recipes_path, selftest_cl, builders, affected_recipes)
+        if use_buildbucket:
+            self._run_buildbucket_tests(selftest_builder, builders, affected_recipes)
+        else:
+            self._run_led_tests(recipes_path, selftest_cl, builders, affected_recipes)
 
     def _is_build_affected(self, orig_build, affected_recipes, presentation):
         if not orig_build:
@@ -343,6 +355,56 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         presentation.step_summary_text = "SELECTED" if is_recipe_affected else "skipped"
         presentation.logs["recipe_used"] = recipe
         return is_recipe_affected
+
+    def _run_buildbucket_tests(self, selftest_builder, builders, affected_recipes):
+        affected_builders = []
+        recipes_is_affected = False
+
+        with self.m.step.nest("get builders") as nest:
+            for builder in builders:
+                with self.m.step.nest(builder) as presentation:
+                    orig_build = self._get_last_green_build(builder)
+                    if self._is_build_affected(
+                        orig_build, affected_recipes, presentation
+                    ):
+                        # With recipe versioning, the `recipes` recipe is
+                        # already tested in this invocation, so don't schedule
+                        # any more `recipes` builds.
+                        if orig_build.input.properties["recipe"] == "recipes":
+                            recipes_is_affected = True
+                            continue
+                        affected_builders.append(builder)
+
+        # If `affected_builders` is empty, but the current recipe was affected,
+        # then we should schedule one self-test builder so we can still exercise
+        # the scheduling codepath.
+        if not affected_builders and recipes_is_affected:
+            affected_builders = [selftest_builder]
+
+        with self.m.step.nest("launch builds") as presentation:
+            builds = self.m.subbuild.launch(
+                # TODO(atyfto): Fix subbuild.launch so it can accept builders
+                # with `bucket`s and/or `project`s which don't necessarily match
+                # the current build's.
+                builder_names=[b.split("/")[-1] for b in affected_builders],
+                presentation=presentation,
+                # Present tryjobs in Gerrit since they are effectively
+                # top-level builds.
+                hide_in_gerrit=False,
+                # Again, since these are effectively top-level builds, they
+                # should not inherit any properties of the parent.
+                pass_parent_properties=False,
+            )
+        with self.m.step.nest("collect builds") as presentation:
+            results = self.m.subbuild.collect(
+                build_ids=[b.build_id for b in builds.itervalues()],
+                presentation=presentation,
+            )
+            self.m.display_util.display_builds(
+                "check builds",
+                [b.build_proto for b in results.itervalues()],
+                raise_on_failure=True,
+            )
 
     def _run_led_tests(self, recipes_path, selftest_cl, builders, affected_recipes):
         builds = []

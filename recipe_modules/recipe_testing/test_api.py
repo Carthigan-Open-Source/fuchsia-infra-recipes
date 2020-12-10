@@ -26,6 +26,7 @@ class RecipeTestingTestApi(recipe_test_api.RecipeTestApi):
         bucket="try",
         # used for both buildbucket build id and swarming task id.
         fake_id=100,
+        using_led=True,
     ):
         # This time is taken from the time recipe_engine module. I see no way
         # of getting it programmatically.
@@ -54,6 +55,12 @@ class RecipeTestingTestApi(recipe_test_api.RecipeTestApi):
             priority=34500, project=project, bucket=bucket, builder=name
         )
         build.input.properties["recipe"] = recipe
+
+        # Don't inject test data for led steps when not using led, i.e. using
+        # the Buildbucket scheduling codepath.
+        if not using_led:
+            return result
+
         # It's unrealistic for the get-builder response to have a task ID set,
         # but the only way of mocking the task ID returned by `led launch` is
         # to set the task ID on the input to `led launch`, which, for recipe

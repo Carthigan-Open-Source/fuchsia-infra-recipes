@@ -5,10 +5,13 @@
 
 import datetime
 
+from recipe_engine.recipe_api import Property
+
 DEPS = [
     "fuchsia/commit_queue",
     "fuchsia/recipe_testing",
     "fuchsia/status_check",
+    "fuchsia/subbuild",
     "fuchsia/swarming_retry",
     "recipe_engine/path",
     "recipe_engine/properties",
@@ -18,14 +21,29 @@ ONE_DAY = int(datetime.timedelta(days=1).total_seconds())
 MAX_BUILD_AGE_SECONDS = int(datetime.timedelta(days=28).total_seconds())
 
 
-def RunSteps(api):  # pylint: disable=invalid-name
+PROPERTIES = {
+    "use_buildbucket": Property(
+        kind=bool,
+        help="Launch tryjobs through Buildbucket API instead of led",
+        default=False,
+    ),
+}
+
+
+def RunSteps(api, use_buildbucket):  # pylint: disable=invalid-name
     recipes_path = api.path["start_dir"].join("recipe_path")
 
     api.recipe_testing.run_lint(recipes_path, allowlist=r"allowed_module")
     api.recipe_testing.run_unit_tests(recipes_path)
 
     selftest_cl = "https://fuchsia-review.googlesource.com/c/fuchsia/+/123456"
-    api.recipe_testing.run_tests(recipes_path, selftest_cl)
+    selftest_builder = "fuchsia/try/foo.bar-debug"
+    api.recipe_testing.run_tests(
+        recipes_path,
+        selftest_cl,
+        selftest_builder=selftest_builder,
+        use_buildbucket=use_buildbucket,
+    )
 
 
 def GenTests(api):  # pylint: disable=invalid-name
@@ -111,6 +129,34 @@ def GenTests(api):  # pylint: disable=invalid-name
         + api.swarming_retry.collect_data(
             [test.task_result(100, "fuchsia/try/recipes")]
         )
+    )
+
+    yield (
+        api.status_check.test("with_buildbucket")
+        + api.commit_queue.test_data()
+        + test.affected_recipes_data(["fuchsia"])
+        + test.build_data(
+            "fuchsia/try/cobalt-x64-linux", "cobalt", skip=True, using_led=False
+        )
+        + test.build_data(
+            "fuchsia/try/fuchsia-x64-debug",
+            "fuchsia",
+            cl_cached=True,
+            fake_id=100,
+            using_led=False,
+        )
+        + test.build_data(
+            "fuchsia/try/fuchsia-arm64-debug", "fuchsia", fake_id=200, using_led=False,
+        )
+        + api.properties(use_buildbucket=True)
+    )
+
+    yield (
+        api.status_check.test("recipes_with_buildbucket")
+        + api.commit_queue.test_data("recipes-only")
+        + test.affected_recipes_data(["recipes"])
+        + test.build_data("fuchsia/try/recipes", "recipes", using_led=False)
+        + api.properties(use_buildbucket=True)
     )
 
     yield (

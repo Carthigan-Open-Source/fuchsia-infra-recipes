@@ -23,6 +23,11 @@ PROPERTIES = {
     "manifest": Property(kind=str, help="Jiri manifest to use"),
     "remote": Property(kind=str, help="Remote manifest repository"),
     "unittest_only": Property(kind=bool, help="Finish after unit tests", default=False),
+    "use_buildbucket": Property(
+        kind=bool,
+        help="Launch tryjobs through Buildbucket API instead of led",
+        default=False,
+    ),
     "include_public": Property(kind=bool, help="Include public tryjobs", default=True),
     "include_private": Property(
         kind=bool, help="Include private tryjobs", default=False
@@ -41,6 +46,13 @@ PROPERTIES = {
 # takes less than 10 minutes.)
 SELFTEST_CL = "https://fuchsia-review.googlesource.com/c/infra/recipes/+/303171"
 
+# If this build is being triggered from a change to this recipe, and we're
+# using the Buildbucket testing codepath, then we need to explicitly pass a
+# builder. This builder will run in the case that the only affected recipe is
+# this one, so we are guaranteed to exercise the scheduling codepath without
+# recursing infinitely.
+SELFTEST_BUILDER = "fuchsia/try/bringup.x64-debug-no_opt-build_only"
+
 
 def RunSteps(
     api,
@@ -48,6 +60,7 @@ def RunSteps(
     manifest,
     remote,
     unittest_only,
+    use_buildbucket,
     include_public,
     include_private,
     commit_queue_project,
@@ -83,6 +96,8 @@ def RunSteps(
             SELFTEST_CL,
             include_public=include_public,
             include_private=include_private,
+            use_buildbucket=use_buildbucket,
+            selftest_builder=SELFTEST_BUILDER,
         )
 
 

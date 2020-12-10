@@ -7,10 +7,12 @@ from recipe_engine.recipe_api import Property
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/commit_queue",
+    "fuchsia/display_util",
     "fuchsia/gerrit",
     "fuchsia/git",
     "fuchsia/gitiles",
     "fuchsia/led",
+    "fuchsia/subbuild",
     "fuchsia/swarming_retry",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
