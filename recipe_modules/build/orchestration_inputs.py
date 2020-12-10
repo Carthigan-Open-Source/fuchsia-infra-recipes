@@ -55,12 +55,17 @@ class _TestOrchestrationInputs(object):
     triage_sources_root = attr.ib(type=Path)
 
     # Tools that will be copied to the orchestrator via Isolate.
-    covargs = tool_attrib(tool="covargs")
+    # These should really all be linux_x64=True, but on Mac builders we don't have
+    # access to linux_x64 versions of some of the tools, and we get away with it
+    # because the tools aren't actually needed by the orchestrator.
+    covargs = tool_attrib(tool="covargs", linux_x64=True)
     llvm_cov = tool_attrib(tool="llvm-cov", isolate_path="llvm_cov")
     llvm_profdata = tool_attrib(tool="llvm-profdata", isolate_path="llvm_profdata")
     llvm_symbolizer = tool_attrib(tool="llvm-symbolizer")
     perfcompare = tool_attrib(tool="perfcompare")
-    symbolize_tool = tool_attrib(tool="symbolize", isolate_path="symbolize_tool")
+    symbolize_tool = tool_attrib(
+        tool="symbolize", isolate_path="symbolize_tool", linux_x64=True
+    )
     resultdb = tool_attrib(tool="resultdb", linux_x64=True)
     tefmocheck = tool_attrib(tool="tefmocheck", linux_x64=True)
     triage = tool_attrib(tool="triage", linux_x64=True)
