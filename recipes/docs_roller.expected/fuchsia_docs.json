@@ -1,14 +1,32 @@
 [
   {
     "cmd": [],
-    "name": "ensure_packages"
+    "name": "install fuchsia/tools/gndoc"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/fuchsia/tools/gndoc/latest"
+    ],
+    "infra_step": true,
+    "name": "install fuchsia/tools/gndoc.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd",
+      "[CACHE]/cipd/fuchsia/tools/gndoc/latest",
       "-ensure-file",
       "fuchsia/tools/gndoc/${platform} latest",
       "-max-threads",
@@ -17,7 +35,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "ensure_packages.ensure_installed",
+    "name": "install fuchsia/tools/gndoc.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -267,7 +285,7 @@
   },
   {
     "cmd": [],
-    "name": "gndoc"
+    "name": "arm64"
   },
   {
     "cmd": [
@@ -276,7 +294,7 @@
       "[START_DIR]/root_build_dir",
       "--args=import(\"//boards/arm64.gni\") import(\"//products/core.gni\") base_package_labels += [\"//fuchsia/packages:default\"]"
     ],
-    "name": "gndoc.gn gen (arm64)",
+    "name": "arm64.gn gen",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -289,10 +307,14 @@
       "--list",
       "--json"
     ],
-    "name": "gndoc.gn args --list (arm64)",
+    "name": "arm64.gn args --list",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
+  },
+  {
+    "cmd": [],
+    "name": "x64"
   },
   {
     "cmd": [
@@ -301,7 +323,7 @@
       "[START_DIR]/root_build_dir",
       "--args=import(\"//boards/x64.gni\") import(\"//products/core.gni\") base_package_labels += [\"//fuchsia/packages:default\"]"
     ],
-    "name": "gndoc.gn gen (x64)",
+    "name": "x64.gn gen",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -314,10 +336,14 @@
       "--list",
       "--json"
     ],
-    "name": "gndoc.gn args --list (x64)",
+    "name": "x64.gn args --list",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
+  },
+  {
+    "cmd": [],
+    "name": "gndoc"
   },
   {
     "cmd": [
@@ -345,7 +371,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/gndoc",
+      "[CACHE]/cipd/fuchsia/tools/gndoc/latest/gndoc",
       "-key",
       "target_cpu",
       "-out",
