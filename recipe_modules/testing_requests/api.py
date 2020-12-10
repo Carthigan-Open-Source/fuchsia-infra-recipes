@@ -122,6 +122,8 @@ class _TaskRequester(object):
 
         # Ensure we use GCE VMs whenever possible.
         is_linux = not shard.os or shard.os.lower() == "linux"
+        if is_linux:
+            dimensions["kvm"] = "1"
         if (
             (is_emu_type or not shard.device_type)
             and test_bot_cpu == "x64"
