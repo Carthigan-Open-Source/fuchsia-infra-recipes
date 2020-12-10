@@ -44,10 +44,8 @@ message Fuchsia {
   // The GCS bucket to upload build artifacts to.
   string artifact_gcs_bucket = 5;
 
-  reserved 6;
-
   // How to test Fuchsia in external infrastructures. See ExternalTests docs.
-  ExternalTests external_tests = 7;
+  ExternalTests external_tests = 6;
 
   // Describes how to fetch the Fuchsia build inputs.
   message Checkout {
@@ -56,10 +54,8 @@ message Fuchsia {
     // skipped unless one or more of the attribute values are specified here.
     repeated string attributes = 1;
 
-    reserved 2;
-
     // The name of the manifest to import from the integration repository.
-    string manifest = 4;
+    string manifest = 2;
 
     // Jiri remote manifest project,
     //
@@ -68,18 +64,18 @@ message Fuchsia {
     // build input. Delete this in favor of a hard-coded constant since this
     // value will only ever change if we completely restructure our CI/CD model
     // or rename the integration repo, and thus this recipe.
-    string project = 6;
+    string project = 3;
 
     // The remote integration manifest repository.
-    string remote = 7;
+    string remote = 4;
 
     // Whether or not checkout is a release version.
-    bool is_release_version = 8;
+    bool is_release_version = 5;
 
     // Whether or not to upload checkout results to cloud storage.
     // If true, gcs_bucket must be set.
     // TODO(fxbug.dev/65086): Delete once protos no longer reference it.
-    bool upload_results = 9;
+    bool upload_results = 6;
   }
 
   // Describes how to build Fuchsia.
@@ -90,167 +86,153 @@ message Fuchsia {
     // Board to build
     string board = 2;
 
-    reserved 3;
-
     // Tags of environments on which the testsharder will key
-    repeated string environment_tags = 4;
+    repeated string environment_tags = 3;
 
     // Whether to exclude images during the build.
-    bool exclude_images = 5;
+    bool exclude_images = 4;
 
     // Extra args to pass to GN.
-    repeated string gn_args = 6;
-
-    reserved 7, 8;
+    repeated string gn_args = 5;
 
     // Extra targets to pass to Ninja.
-    repeated string ninja_targets = 9;
+    repeated string ninja_targets = 6;
 
     // A list of Fuchsia packages to build.
-    repeated string packages = 10;
+    repeated string packages = 7;
 
     // The product to build.
-    string product = 11;
+    string product = 8;
 
     // Whether to run any tests.
-    bool run_tests = 12;
+    bool run_tests = 9;
 
     // The target architecture. One of x64 or arm64.
-    string target = 13;
+    string target = 10;
 
     // Packages to build and add to the universe set
-    repeated string universe_packages = 14;
+    repeated string universe_packages = 11;
 
     // --variant arguments to GN in `select_variant`
-    repeated string variants = 15;
-
-    reserved 16, 17;
+    repeated string variants = 12;
 
     // Whether build is an SDK subbuild.
-    bool sdk_subbuild = 18;
-
-    reserved 19;
+    bool sdk_subbuild = 13;
 
     // Whether or not to upload build results to cloud storage.
     // If true, gcs_bucket must be set.
-    bool upload_results = 20;
+    bool upload_results = 14;
 
     // Whether to include archives in the build.
-    bool include_archives = 21;
+    bool include_archives = 15;
 
     // Whether to sign the artifacts.
-    bool sign_artifacts = 22;
+    bool sign_artifacts = 16;
 
     // Packages to build and add to the cache set
-    repeated string cache_packages = 23;
+    repeated string cache_packages = 17;
 
     // If true, the ninja build will be skipped if the following is true:
     // 1. The buidlbucket build is testing a specific Gerrit change (i.e. CQ).
     // 2. The GN graph indicates that the changed files don't affect the build.
-    bool skip_if_unaffected = 24;
+    bool skip_if_unaffected = 18;
 
     // Whether to use goma to build.
-    bool use_goma = 25;
+    bool use_goma = 19;
 
     // The path within the checkout of a file containing test duration data that
     // should be passed to testsharder to use when sharding by time.
-    string test_durations_file = 26;
+    string test_durations_file = 20;
 
     // If `test_durations_file` doesn't exist within the checkout, pass this
     // file to testsharder instead (we'll assume it always exists).
-    string default_test_durations_file = 27;
+    string default_test_durations_file = 21;
 
     // The GCS bucket to upload build stats to.
-    string stats_gcs_bucket = 28;
+    string stats_gcs_bucket = 22;
 
     // Whether to use fint for running `gn gen` rather than invoking GN
     // directly.
-    bool fint_set = 29;
+    bool fint_set = 23;
 
     // Whether to use fint for running `gn gen` rather than invoking GN
     // directly.
-    bool fint_build = 30;
+    bool fint_build = 24;
 
     // Whether to ignore per-component budget when checking binary sizes.
-    bool size_checker_ignore_per_component_budget = 31;
+    bool size_checker_ignore_per_component_budget = 25;
 
     // The path within the checkout to a textproto file containing build
     // parameters to pass to fint.
-    string fint_params_path = 32;
+    string fint_params_path = 26;
   }
 
   // Describes how to test Fuchsia.
   message Test {
     // Whether to pave images the device for testing. (Ignored if
     // device_type == QEMU)
-    bool pave = 2;
+    bool pave = 1;
 
     // Swarming pool from which a test task will be drawn
-    string pool = 3;
-
-    reserved 5;
+    string pool = 2;
 
     // How long to wait for Swarming to find a bot on which to test
-    int32 swarming_expiration_timeout_secs = 6;
+    int32 swarming_expiration_timeout_secs = 3;
 
     // How long to wait (in seconds) before killing the test
     // swarming task if there's no output being produced
-    int32 swarming_io_timeout_secs = 7;
+    int32 swarming_io_timeout_secs = 4;
 
     // How long to wait until timing out on tests.
-    int32 timeout_secs = 9;
-
-    reserved 10;
+    int32 timeout_secs = 5;
 
     // Target number of tests in a given testing swarming task ("max" name is a
     // historical artifact).
     // Deprecated in favor of target_shard_duration_secs
-    int32 max_shard_size = 11;
+    int32 max_shard_size = 6;
 
     // Maximum number of attempts to make for each individual shard.
     // 1 means that shards will not be retried if they fail.
     //
     // If this protobuf field is 0 (the default for this field), the recipe
     // will use a non-zero default for the maximum number of attempts.
-    int32 max_attempts = 12;
-
-    reserved 13;
+    int32 max_attempts = 7;
 
     // Whether to use runtests by default when running fuchsia tests; if false,
     // run_test_component will be used.
-    bool use_runtests = 14;
+    bool use_runtests = 8;
 
     // A default service account to attach to test tasks; used for shards that
     // do not specify one themselves.
-    string default_service_account = 15;
+    string default_service_account = 9;
 
     // Any test that executes for longer than this will be considered failed.
     // 0 means no timeout.
-    uint32 per_test_timeout_secs = 16;
+    uint32 per_test_timeout_secs = 10;
 
     // Whether or not to upload build results to cloud storage.
     // If true, gcs_bucket must be set.
-    bool upload_results = 17;
+    bool upload_results = 11;
 
     // Whether or not to pave using images from GCS.
-    bool pave_from_gcs = 18;
+    bool pave_from_gcs = 12;
 
     // Whether the test task needs to require a device with serial, QEMU
     // conventionally always having 'serial' enabled.
-    bool targets_serial = 19;
+    bool targets_serial = 13;
 
     // If >0, will keep launching tasks until this many seconds have
     // elapsed. max_attempts should be set to 1 if this is >0.
-    uint32 rerun_budget_secs = 20;
+    uint32 rerun_budget_secs = 14;
 
     // If >0, will distribute tests into shards that are each expected to take
     // approximately this duration.
-    uint32 target_shard_duration_secs = 21;
+    uint32 target_shard_duration_secs = 15;
 
     // Maximum number of shards allowed per test environment. If 0, will not
     // pass a max to testsharder (so testsharder will use the hardcoded default
     // max). If <0, testsharder will not set a max at all.
-    int32 max_shards_per_env = 22;
+    int32 max_shards_per_env = 16;
 
     // These two fields specify the names the builder should use when
     // uploading performance test results to the Catapult performance
@@ -260,21 +242,21 @@ message Fuchsia {
     // These correspond to the "masters" and "bots" fields described here:
     // https://fuchsia.googlesource.com/fuchsia/+/master/garnet/bin/catapult_converter/README.md
     // https://chromium.googlesource.com/catapult/+/master/docs/how-to-write-metrics.md
-    string catapult_dashboard_master = 23;
-    string catapult_dashboard_bot = 24;
+    string catapult_dashboard_master = 17;
+    string catapult_dashboard_bot = 18;
 
     // Kernel command-line arguments to pass on boot.
-    repeated string zircon_args = 25;
+    repeated string zircon_args = 19;
 
     // Max attempts to run each individual test. A value of 0 will default to 1.
-    int32 max_attempts_per_test = 26;
+    int32 max_attempts_per_test = 20;
 
     // Whether to enable task-level retries for test failures.
-    bool retry_task_on_test_failure = 27;
+    bool retry_task_on_test_failure = 21;
 
     // If >0, and the number of affected tests is <= this threshold, then
     // the recipe will tell testsharder to multiply the affected tests.
-    uint32 affected_tests_multiply_threshold = 28;
+    uint32 affected_tests_multiply_threshold = 22;
   }
 
   // Describes how to test Fuchsia in external infrastructures.
