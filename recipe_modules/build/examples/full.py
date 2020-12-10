@@ -36,22 +36,8 @@ PROPERTIES = {
     "build_type": Property(
         kind=Enum(*BUILD_TYPES), help="The build type", default="debug"
     ),
-    "packages": Property(kind=List(basestring), help="Packages to build", default=[]),
-    "cache_packages": Property(
-        kind=List(basestring),
-        help="Packages to build and add to the cache set",
-        default=[],
-    ),
-    "universe_packages": Property(
-        kind=List(basestring),
-        help="Packages to build and add to the universe set",
-        default=[],
-    ),
     "variants": Property(
         kind=List(basestring), help="--variant arguments to gen.py", default=[]
-    ),
-    "gn_args": Property(
-        kind=List(basestring), help="Extra args to pass to GN", default=[]
     ),
     "ninja_targets": Property(
         kind=List(basestring), help="Extra target args to pass to ninja", default=[]
@@ -72,9 +58,6 @@ PROPERTIES = {
         kind=str,
         help="Artifacts GCS bucket for uploading build results",
         default="artifact_gcs_bucket",
-    ),
-    "generate_compdb": Property(
-        kind=bool, help="Whether to export a compdb from GN.", default=False
     ),
     "release_version": Property(
         kind=str, help="The release version of the checkout.", default=None
@@ -103,7 +86,6 @@ PROPERTIES = {
         default=False,
     ),
     "use_goma": Property(kind=bool, help="Whether to use goma to build", default=True),
-    "use_fint": Property(kind=bool, help="Whether to use fint to build", default=False),
     "size_checker_ignore_per_component_budget": Property(
         kind=bool,
         help="Whether to ignore per-component budget when checking binary sizes",
@@ -116,11 +98,7 @@ def RunSteps(
     api,
     target,
     build_type,
-    packages,
-    cache_packages,
-    universe_packages,
     variants,
-    gn_args,
     ninja_targets,
     board,
     product,
@@ -134,7 +112,6 @@ def RunSteps(
     pave,
     skip_if_unaffected,
     use_goma,
-    use_fint,
     size_checker_ignore_per_component_budget,
 ):
     checkout_root = api.path["start_dir"]
@@ -148,11 +125,7 @@ def RunSteps(
     build_spec = Fuchsia.Build(
         target=target,
         build_type=build_type,
-        packages=packages,
-        cache_packages=cache_packages,
-        universe_packages=universe_packages,
         variants=variants,
-        gn_args=gn_args,
         ninja_targets=ninja_targets,
         board=board,
         # Trigger building of host tests for coverage.
@@ -163,11 +136,8 @@ def RunSteps(
         include_archives=include_archives,
         exclude_images=exclude_images,
         skip_if_unaffected=skip_if_unaffected,
-        test_durations_file="prebuilt/infra/test_durations/fuchsia/build_config.json",
-        default_test_durations_file="prebuilt/infra/test_duration/fuchsia/default.json",
         upload_results=bool(gcs_bucket),
         use_goma=use_goma,
-        fint_set=use_fint,
         fint_params_path="infra/specs/fint-params.textproto",
         stats_gcs_bucket=gcs_bucket,
         size_checker_ignore_per_component_budget=size_checker_ignore_per_component_budget,
@@ -331,7 +301,6 @@ def GenTests(api):
             "release_version": "0.19700101.0.77",
             "product": "topaz/products/default.gni",
             "board": "topaz/boards/x64.gni",
-            "generate_compdb": True,
             "build_generated_sources": True,
         },
     )
@@ -350,26 +319,8 @@ def GenTests(api):
         stdout=api.raw_io.output("signature"),
     )
 
-    yield api.build.test(
-        "fint",
-        properties={
-            "use_fint": True,
-            "build.rust_toolchain": {
-                "type": "cipd",
-                "instance": api.cipd.make_resolved_version(None),
-            },
-            "use_goma": False,
-            "release_version": "0.19700101.0.77",
-        },
-    )
-
     yield (
-        api.build.test(
-            "fint_set_failure",
-            properties={"use_fint": True},
-            create_shards=False,
-            status="failure",
-        )
+        api.build.test("fint_set_failure", create_shards=False, status="failure")
         + api.step_data("build.gn gen", api.raw_io.output_text("gen failed"), retcode=1)
     )
 
@@ -381,12 +332,7 @@ def GenTests(api):
         api.file.read_json(["config.triage", "other/config.triage"]),
     )
     yield api.build.test(
-        "thinlto__gn_args__extract_artifacts",
-        properties={
-            "variants": ["thinlto"],
-            "gn_args": ["super_arg=false", "less_super_arg=true"],
-            "extract_artifacts": True,
-        },
+        "extract_artifacts", properties={"extract_artifacts": True,},
     ) + download_orchestration_inputs
 
     yield api.build.test(
@@ -401,12 +347,7 @@ def GenTests(api):
     )
 
     yield api.build.test(
-        "exclude_images__with_packages",
-        properties={
-            "exclude_images": True,
-            "use_goma": False,
-            "packages": ["//src/examples:package"],
-        },
+        "exclude_images", properties={"exclude_images": True, "use_goma": False,},
     )
 
     yield (
@@ -418,14 +359,6 @@ def GenTests(api):
             api.path["start_dir"].join("out", "not-default", "filesystem_sizes.json")
         )
         + api.step_data("check binary sizes.size_checker", retcode=1)
-    )
-
-    yield api.build.test(
-        "product_with_cache_and_universe_packages",
-        properties={
-            "cache_packages": ["//packages:cache"],
-            "universe_packages": ["//packages:default"],
-        },
     )
 
     # Test case for generating build traces and bloaty analysis

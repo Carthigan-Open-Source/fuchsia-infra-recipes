@@ -80,91 +80,67 @@ message Fuchsia {
 
   // Describes how to build Fuchsia.
   message Build {
+    // The path within the checkout to a textproto file containing build
+    // parameters to pass to fint.
+    string fint_params_path = 1;
+
     // The build type
-    string build_type = 1;
+    string build_type = 2;
 
     // Board to build
-    string board = 2;
+    string board = 3;
 
     // Tags of environments on which the testsharder will key
-    repeated string environment_tags = 3;
+    repeated string environment_tags = 4;
 
     // Whether to exclude images during the build.
-    bool exclude_images = 4;
-
-    // Extra args to pass to GN.
-    repeated string gn_args = 5;
+    bool exclude_images = 5;
 
     // Extra targets to pass to Ninja.
     repeated string ninja_targets = 6;
 
-    // A list of Fuchsia packages to build.
-    repeated string packages = 7;
-
     // The product to build.
-    string product = 8;
+    string product = 7;
 
     // Whether to run any tests.
-    bool run_tests = 9;
+    bool run_tests = 8;
 
     // The target architecture. One of x64 or arm64.
-    string target = 10;
-
-    // Packages to build and add to the universe set
-    repeated string universe_packages = 11;
+    string target = 9;
 
     // --variant arguments to GN in `select_variant`
-    repeated string variants = 12;
+    repeated string variants = 10;
 
     // Whether build is an SDK subbuild.
-    bool sdk_subbuild = 13;
+    bool sdk_subbuild = 11;
 
     // Whether or not to upload build results to cloud storage.
     // If true, gcs_bucket must be set.
-    bool upload_results = 14;
+    bool upload_results = 12;
 
     // Whether to include archives in the build.
-    bool include_archives = 15;
+    bool include_archives = 13;
 
     // Whether to sign the artifacts.
-    bool sign_artifacts = 16;
-
-    // Packages to build and add to the cache set
-    repeated string cache_packages = 17;
+    bool sign_artifacts = 14;
 
     // If true, the ninja build will be skipped if the following is true:
     // 1. The buidlbucket build is testing a specific Gerrit change (i.e. CQ).
     // 2. The GN graph indicates that the changed files don't affect the build.
-    bool skip_if_unaffected = 18;
+    bool skip_if_unaffected = 15;
 
     // Whether to use goma to build.
-    bool use_goma = 19;
-
-    // The path within the checkout of a file containing test duration data that
-    // should be passed to testsharder to use when sharding by time.
-    string test_durations_file = 20;
-
-    // If `test_durations_file` doesn't exist within the checkout, pass this
-    // file to testsharder instead (we'll assume it always exists).
-    string default_test_durations_file = 21;
+    bool use_goma = 16;
 
     // The GCS bucket to upload build stats to.
-    string stats_gcs_bucket = 22;
+    string stats_gcs_bucket = 17;
 
     // Whether to use fint for running `gn gen` rather than invoking GN
     // directly.
-    bool fint_set = 23;
-
-    // Whether to use fint for running `gn gen` rather than invoking GN
-    // directly.
-    bool fint_build = 24;
+    bool fint_build = 18;
 
     // Whether to ignore per-component budget when checking binary sizes.
-    bool size_checker_ignore_per_component_budget = 25;
-
-    // The path within the checkout to a textproto file containing build
-    // parameters to pass to fint.
-    string fint_params_path = 26;
+    bool size_checker_ignore_per_component_budget = 19;
   }
 
   // Describes how to test Fuchsia.
