@@ -181,18 +181,12 @@ message Fuchsia {
 
   // Describes how to test Fuchsia.
   message Test {
-    // TODO(fxbug.dev/48701): This is ignored. Delete it.
-    string device_type = 1;
-
     // Whether to pave images the device for testing. (Ignored if
     // device_type == QEMU)
     bool pave = 2;
 
     // Swarming pool from which a test task will be drawn
     string pool = 3;
-
-    // Shell-quoted string to add to the runtests commandline
-    string runtests_args = 4;
 
     reserved 5;
 
@@ -202,9 +196,6 @@ message Fuchsia {
     // How long to wait (in seconds) before killing the test
     // swarming task if there's no output being produced
     int32 swarming_io_timeout_secs = 7;
-
-    // TODO(fxbug.dev/48701): This is ignored. Delete it.
-    bool test_in_shards = 8;
 
     // How long to wait until timing out on tests.
     int32 timeout_secs = 9;
