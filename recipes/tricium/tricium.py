@@ -45,7 +45,9 @@ PROPERTIES = {
     "board": Property(kind=str, help="Board to build", default=""),
     "build_type": Property(kind=str, help="The build type", default=""),
     "product": Property(kind=str, help="Product to build", default=""),
-    "fint_params_path": Property(kind=str, help="Path to a fint params file"),
+    "fint_params_path": Property(
+        kind=str, help="Path to a fint params file", default=None
+    ),
     "target": Property(kind=str, help="Target to build", default=""),
 }
 
@@ -204,18 +206,27 @@ index e684c1e..a76a10e 100644
         git_repo="https://fuchsia.googlesource.com/topaz"
     )
 
-    def properties(**kwargs):
+    def properties(cipd_packages=(), **kwargs):
         defaults = dict(
             manifest="flower",
             project="integration",
             remote="https://fuchsia.googlesource.com/integration",
             ref="refs/changes/12345/2",
-            fint_params_path="specs/tricium.fint.textproto",
-            target="x64",
-            build_type="release",
-            board="boards/x64.gni",
-            product="products/core.gni",
         )
+        # Using CIPD packages implies that we don't need to do a build, and
+        # vice versa.
+        if cipd_packages:
+            defaults["cipd_packages"] = cipd_packages
+        else:
+            defaults.update(
+                dict(
+                    fint_params_path="specs/tricium.fint.textproto",
+                    target="x64",
+                    build_type="release",
+                    board="boards/x64.gni",
+                    product="products/core.gni",
+                )
+            )
         defaults.update(kwargs)
         return api.properties(**defaults)
 
