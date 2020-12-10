@@ -59,10 +59,15 @@ PROPERTIES = {
         default=False,
         help="Whether to force-submit the change, bypassing CQ",
     ),
+    "no_tryjobs": Property(
+        kind=bool,
+        default=False,
+        help="Whether CQ should skip running tryjobs (but still respect tree status)",
+    ),
     "dry_run": Property(
         kind=bool,
         default=False,
-        help=("Whether to dry-run the auto-roller (CQ+1 and abandon the change)"),
+        help="Whether to dry-run the auto-roller (CQ+1 and abandon the change)",
     ),
     "commit_divider": Property(
         kind=str,
@@ -257,6 +262,7 @@ def RunSteps(
     lockfiles,
     enforce_locks,
     force_submit,
+    no_tryjobs,
     dry_run,
     commit_divider,
     send_comment,
@@ -354,6 +360,7 @@ def RunSteps(
             repo_dir=project_dir,
             commit_message=commit_message,
             force_submit=force_submit,
+            no_tryjobs=no_tryjobs,
             author_override=author_override,
             dry_run=dry_run,
             raise_on_failure=False,

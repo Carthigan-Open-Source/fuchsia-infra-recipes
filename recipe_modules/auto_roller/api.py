@@ -217,6 +217,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         labels,
         dry_run,
         force_submit,
+        no_tryjobs,
         author_override=None,
         upstream_ref=UPSTREAM_REF,
     ):
@@ -283,6 +284,8 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 "CQ-Do-Not-Cancel-Tryjobs: true",
                 "Change-Id: %s" % change_id,
             ]
+            if no_tryjobs:
+                extra_footers.append("No-Try: true")
             if len(commit_message.splitlines()) == 1:
                 # Make sure we have a blank line after the commit message title.
                 commit_message += "\n"
@@ -653,6 +656,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         commit_message,
         commit_untracked=False,
         force_submit=False,
+        no_tryjobs=False,
         author_override=None,
         dry_run=False,
         upstream_ref=UPSTREAM_REF,
@@ -691,6 +695,15 @@ class AutoRollerApi(recipe_api.RecipeApi):
             automatically append a Gerrit Change ID to the change. Also, it may be a
             multiline string (embedded newlines are allowed).
           commit_untracked (bool): Whether to commit untracked files as well.
+          force_submit (bool): Whether to force-submit the CL, bypassing CQ
+            entirely (so changes will land even if the tree is closed). This
+            is useful when rolling changes that have already been validated
+            well enough that it's considered safe to roll them without
+            further checks.
+          no_tryjobs (bool): Whether CQ should skip running tryjobs on the CL.
+            This is useful for rolling changes that are known to be no-ops
+            but for which the tree status should still be respected to avoid
+            launching unnecessary CI builds during tree closures.
           author_override (dict): Dict representation of a git.Commit_User
             containing name and email keys. If specified, override the author of
             the commit.
@@ -714,6 +727,10 @@ class AutoRollerApi(recipe_api.RecipeApi):
             self.m.step("no changes to roll", None)
             return None
 
+        assert not (
+            force_submit and no_tryjobs
+        ), "`force_submit` and `no_tryjobs` are mutually exclusive"
+
         labels = {}
         if not dry_run:
             labels["Code-Review"] = 2
@@ -735,6 +752,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
             commit_untracked=commit_untracked,
             dry_run=dry_run,
             force_submit=force_submit,
+            no_tryjobs=no_tryjobs,
             upstream_ref=upstream_ref,
             labels=labels,
             author_override=author_override,

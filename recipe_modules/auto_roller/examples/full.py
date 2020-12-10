@@ -42,6 +42,9 @@ PROPERTIES = {
         default=False,
         help="Whether to force-submit the change, bypassing CQ",
     ),
+    "no_tryjobs": Property(
+        kind=bool, default=False, help="Whether CQ should skip running tryjobs",
+    ),
     "labels_to_set": Property(
         kind=Dict(), default=None, help="Extra labels to set on push.",  # str->int
     ),
@@ -58,6 +61,7 @@ def RunSteps(
     commit_untracked_files,
     dry_run,
     force_submit,
+    no_tryjobs,
     labels_to_set,
     labels_to_wait_on,
 ):
@@ -77,6 +81,7 @@ def RunSteps(
         commit_message="hello world!",
         commit_untracked=commit_untracked_files,
         force_submit=force_submit,
+        no_tryjobs=no_tryjobs,
         dry_run=dry_run,
         labels_to_set=labels_to_set,
         labels_to_wait_on=labels_to_wait_on,
@@ -322,6 +327,20 @@ def GenTests(api):
             poll_interval_secs=0.001,
             poll_timeout_secs=0.1,
         )
+        + mock_manifest_data
+        + mock_log_data
+    )
+
+    yield (
+        api.status_check.test("no_tryjobs")
+        + api.properties(
+            project="integration",
+            remote="https://fuchsia.googlesource.com/integration",
+            no_tryjobs=True,
+            poll_interval_secs=0.001,
+            poll_timeout_secs=0.1,
+        )
+        + api.auto_roller.success()
         + mock_manifest_data
         + mock_log_data
     )
