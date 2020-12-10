@@ -206,10 +206,8 @@ def GenTests(api):
     # fuchsia-0001 has tests that always fail.
     # fuchsia-0002 always times out.
     # fuchsia-0003 has tests that fail the first time but pass the second time.
-    # TODO(fxbug.dev/48701): Rename to remove test_in_shards prefix.
-    # It's not meaningful any more.
     yield test(
-        "test_in_shards_mixed_failure",
+        "mixed_failure",
         status="failure",
         clear_default_steps=True,
         properties={
@@ -319,7 +317,7 @@ def GenTests(api):
 
     multiplied_tests = [api.testing_requests.default_tests()[0]] * 5
     yield test(
-        "test_in_shards_single_attempt",
+        "single_attempt",
         status="failure",
         clear_default_steps=True,
         properties={"per_test_timeout_secs": 1,},
