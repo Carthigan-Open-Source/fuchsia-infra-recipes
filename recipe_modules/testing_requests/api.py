@@ -111,7 +111,7 @@ class _TaskRequester(object):
             cmd.extend(["./luci-auth", "context", "--"])
 
         if is_emu_type:
-            dimensions.update(os="Debian", cpu=build_results.target, kvm="1")
+            dimensions.update(os="Linux", cpu=build_results.target, kvm="1")
             # To take advantage of KVM, we execute QEMU-arm tasks on arm hardware.
             test_bot_cpu = build_results.target
         else:
