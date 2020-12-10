@@ -403,11 +403,7 @@ def RunSteps(api, props):
     with api.step.nest("test sdk"):
         # Generate tool_path.json to access bazel tool.
         gn_results = api.build.gen(
-            checkout=checkout,
-            target=props.target,
-            build_type=props.build_type,
-            fint_params_path=props.fint_params_path,
-            product=props.product,
+            checkout=checkout, fint_params_path=props.fint_params_path,
         )
         bazel_path = gn_results.tool("bazel")
         bazel_user_root_path = api.path["cleanup"].join("bazel")
@@ -650,6 +646,7 @@ def GenTests(api):
         product="products/bringup.gni",
         subbuild_collect_timeout_secs=3600,
         target="x64",
+        fint_params_path="specs/sdk.fint.textproto",
     )
 
     topaz_properties = default_properties + api.properties(

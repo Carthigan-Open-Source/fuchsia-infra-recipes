@@ -184,42 +184,23 @@ def RunSteps(
         assert skip_if_unaffected and not api.recipe_testing.enabled
         return
 
-    # One may more precisely parametrize a build by using the gen() and ninja()
-    # methods.
-    gn_results = api.build.gen(
-        checkout=checkout,
-        target=target,
-        build_type=build_type,
-        board=board,
-        product=product,
-        packages=packages,
-        cache_packages=cache_packages,
-        universe_packages=universe_packages,
-        variants=variants,
-        args=gn_args,
-        generate_compdb=True,
-        generate_ide=True,
-        use_goma=use_goma,
-    )
-
-    gn_results.filtered_compdb(["third_party"])
-    gn_results.zbi_tests  # pylint: disable=pointless-statement
-
     build_results.calculate_affected_tests(api.buildbucket.build.input)
 
     api.build.ninja(
-        gn_results=gn_results,
+        gn_results=build_results.gn_results,
         build_generated_sources=True,
         build_zbi_tests=True,
         use_goma=use_goma,
     )
 
+    build_results.gn_results.filtered_compdb(["third_party"])
     # These statements are just for test coverage, so don't lint them.
     # pylint: disable=pointless-statement
     build_results.variants
     build_results.build_type
     build_results.secret_specs
     build_results.generated_sources
+    build_results.gn_results.zbi_tests
     try:
         build_results.tool("does-not-exist", mock_for_tests=False)
     except api.build.NoSuchTool:

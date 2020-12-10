@@ -105,16 +105,7 @@ message Sdk {
     bool use_staging_host = 2;
   }
 
-  // Target CPU arch for gn gen.
-  string target = 12;
-
-  // Build type for for gn gen.
-  string build_type = 13;
-
-  // Product configuration for gn gen.
-  string product = 14;
-
   // Path to a fint parameters file within the fuchsia checkout. If set will use
   // `fint set` instead of `gn gen`.
-  string fint_params_path = 15;
+  string fint_params_path = 12;
 }

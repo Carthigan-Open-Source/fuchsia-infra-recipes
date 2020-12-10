@@ -65,8 +65,7 @@ def RunSteps(api, suggest_fx):
             build_type="release",
             board="boards/x64.gni",
             product="products/core.gni",
-            packages=["//bundles:kitchen_sink"],
-            generate_compdb=True,
+            fint_params_path="specs/tricium.fint.textproto",
         )
 
 

@@ -502,6 +502,7 @@ def GenTests(api):
                 use_goma=True,
                 stats_gcs_bucket=gcs_bucket,
                 size_checker_ignore_per_component_budget=size_checker_ignore_per_component_budget,
+                fint_params_path="specs/core.fint.textproto",
             ),
             test=test_spec,
             gcs_bucket=gcs_bucket,

@@ -22,19 +22,11 @@ DEPS = [
 PROPERTIES = {
     "manifest": Property(kind=str, help="Jiri manifest to use. Should include //topaz"),
     "remote": Property(kind=str, help="Remote manifest repository"),
-    "build_type": Property(kind=str, help="Build optimization level"),
-    "packages": Property(kind=List(basestring), help="Packages to build"),
-    "product": Property(kind=str, help="Product file to build"),
-    "target": Property(kind=str, help="Target device architecture"),
-    "fint_params_path": Property(
-        kind=str, help="Spec path to pass to fint", default=None
-    ),
+    "fint_params_path": Property(kind=str, help="Spec path to pass to fint"),
 }
 
 
-def RunSteps(
-    api, remote, manifest, build_type, packages, product, fint_params_path, target
-):
+def RunSteps(api, remote, manifest, fint_params_path):
     checkout_root = api.path["start_dir"].join("fuchsia")
     checkout = api.checkout.fuchsia_with_options(
         path=checkout_root,
@@ -46,13 +38,7 @@ def RunSteps(
     # Check docs.
     with api.step.nest("build"):
         gn_results = api.build.gen(
-            checkout=checkout,
-            build_type=build_type,
-            packages=packages,
-            # Product doesn't matter; bringup.gni is faster that core.gni
-            product=product,
-            fint_params_path=fint_params_path,
-            target=target,
+            checkout=checkout, fint_params_path=fint_params_path,
         )
         check_licenses_path = gn_results.tool("check-licenses")
         doc_checker_path = gn_results.tool("doc-checker")
@@ -106,15 +92,11 @@ def RunSteps(
 
 
 def GenTests(api):
-    def props(**kwargs):
+    def props():
         return api.properties(
             manifest="fuchsia",
             remote="https://fuchsia.googlesource.com/manifest",
-            build_type="debug",
-            target="x64",
-            product="products/bringup.gni",
-            packages=["//tools/doc_checker", "//tools/check-licenses:host"],
-            **kwargs
+            fint_params_path="specs/static-checks.textproto",
         )
 
     yield (
@@ -123,7 +105,7 @@ def GenTests(api):
         + props()
     )
     yield (
-        api.status_check.test("default_cq_fint")
+        api.status_check.test("default_cq")
         + api.buildbucket.try_build(git_repo="https://fuchsia.googlesource.com/fuchsia")
-        + props(fint_params_path="specs/static-checks.textproto")
+        + props()
     )

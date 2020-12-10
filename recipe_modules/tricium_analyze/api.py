@@ -106,15 +106,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         return analyzers
 
     def __call__(
-        self,
-        filenames,
-        board,
-        build_type,
-        generate_compdb,
-        packages,
-        product,
-        target,
-        fint_params_path=None,
+        self, filenames, board, build_type, product, target, fint_params_path,
     ):
         """Check for errors in the given files.
 
@@ -136,14 +128,9 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         )
         if gen_needed:
             with self.m.step.nest("build"):
-                self._gn_results = self._gen(
-                    board=board,
-                    build_type=build_type,
-                    generate_compdb=generate_compdb,
-                    packages=packages,
-                    product=product,
-                    fint_params_path=fint_params_path,
-                    target=target,
+                assert self.checkout
+                self._gn_results = self.m.build.gen(
+                    checkout=self.checkout, fint_params_path=fint_params_path
                 )
                 # If all of the analyzers for the changed files require only prebuilt
                 # tools, then we can skip doing a build.
@@ -175,12 +162,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             for analyzer_func in self._ext_to_analyzers.get(ext, [])
             if _analyzer_name(analyzer_func) in self._enabled
         ]
-
-    def _gen(self, **kwargs):
-        # If any build-based analyzers are desired on topaz, experiences, etc.,
-        # we should add these build config parameters to properties.
-        assert self.checkout
-        return self.m.build.gen(checkout=self.checkout, **kwargs)
 
     def _build(self):
         built_tools = self._analyzers_with_built_tools.values()

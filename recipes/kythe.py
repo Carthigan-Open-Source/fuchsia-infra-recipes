@@ -27,15 +27,11 @@ PROPERTIES = {
     "gcs_bucket": Property(
         kind=str, help="GCS bucket for uploading extracted kzip for kythe indexing",
     ),
-    "generate_compdb": Property(kind=bool, help="Whether to export a compdb from GN"),
-    "gn_args": Property(kind=List(basestring), help="Extra args to pass to GN"),
     "manifest": Property(kind=str, help="Jiri manifest to use"),
     "packages": Property(kind=List(basestring), help="Packages to build"),
     "product": Property(kind=str, help="Product to build"),
     "remote": Property(kind=str, help="Remote manifest repository"),
-    "fint_params_path": Property(
-        kind=str, help="Path to a fint params file", default=None
-    ),
+    "fint_params_path": Property(kind=str, help="Path to a fint params file"),
     "target": Property(kind=str, help="Targets from which to generate a kzip",),
 }
 
@@ -48,10 +44,7 @@ def RunSteps(
     build_type,
     dry_run,
     gcs_bucket,
-    generate_compdb,
-    gn_args,
     manifest,
-    packages,
     product,
     remote,
     fint_params_path,
@@ -68,10 +61,6 @@ def RunSteps(
         checkout=checkout,
         board=board,
         build_type=build_type,
-        fint_set=bool(fint_params_path),
-        generate_compdb=generate_compdb,
-        gn_args=gn_args,
-        packages=packages,
         product=product,
         fint_params_path=fint_params_path,
         target=target,
@@ -114,9 +103,6 @@ def GenTests(api):
             "board": "boards/x64.gni",
             "gcs_bucket": "fuchsia-kythe",
             "fint_params_path": "specs/kythe.textproto",
-            "packages": [],
-            "generate_compdb": True,
-            "gn_args": [],
         }
         props.update(kwargs)
         return api.properties(**props)

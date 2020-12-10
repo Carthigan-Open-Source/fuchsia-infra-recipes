@@ -49,12 +49,9 @@ def RunSteps(api, props):
                 target=build.target,
                 build_type=build.build_type,
                 product=build.product,
-                packages=build.packages,
                 ninja_targets=build.ninja_targets,
                 variants=build.variants,
-                gn_args=build.gn_args,
                 build_images=not build.exclude_images,
-                fint_set=bool(build.fint_params_path),
                 fint_params_path=build.fint_params_path,
             )
             with api.context(infra_steps=True):
@@ -135,7 +132,7 @@ def GenTests(api):
                     "variants": ["lto", "asan"],
                     "exclude_images": True,
                     "ninja_targets": ["arm64/libffmpeg.so"],
-                    "fint_params_path": "specs/ffmpeg.fint.textproto",
+                    "fint_params_path": "specs/ffmpeg-arm64.fint.textproto",
                 },
                 {
                     "target": "x64",
@@ -143,6 +140,7 @@ def GenTests(api):
                     "variants": ["lto", "asan"],
                     "exclude_images": True,
                     "ninja_targets": ["x64/libffmpeg.so"],
+                    "fint_params_path": "specs/ffmpeg-x64.fint.textproto",
                 },
             ],
         )

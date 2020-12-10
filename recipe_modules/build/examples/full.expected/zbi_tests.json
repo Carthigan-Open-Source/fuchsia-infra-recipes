@@ -5,19 +5,52 @@
   },
   {
     "cmd": [
-      "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
-      "gen",
-      "[START_DIR]/out/not-default",
-      "--check=system",
-      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  if (!defined(zircon_extra_args)) { zircon_extra_args = { } } build_info_board=\"x64\" build_info_product=\"core\" build_sdk_archives=true goma_dir=\"[START_DIR]/prebuilt/third_party/goma/linux-x64\" is_debug=true sdk_id=\"sdk-id\" target_cpu=\"x64\" test_durations_file=\"prebuilt/infra/test_duration/fuchsia/default.json\" use_goma=true zircon_tracelog=\"[START_DIR]/out/not-default/zircon_gn_trace.json\"",
-      "--tracelog=[START_DIR]/out/not-default/gn_trace.json",
-      "--fail-on-unused-args"
+      "[START_DIR]/tools/integration/bootstrap.sh",
+      "-o",
+      "[CLEANUP]/fint_tmp_1/fint"
+    ],
+    "name": "build.bootstrap fint",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "checkout_dir: \"[START_DIR]\"\nbuild_dir: \"[START_DIR]/out/not-default\"\nsdk_id: \"sdk-id\"\ncache_dir: \"[CACHE]\"\n",
+      "[CLEANUP]/context_tmp_1/context.textproto"
+    ],
+    "infra_step": true,
+    "name": "build.write fint context",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/out/not-default\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@sdk_id: \"sdk-id\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
+      "@@@STEP_LOG_END@context.textproto@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CLEANUP]/fint_tmp_1/fint",
+      "set",
+      "-static",
+      "[START_DIR]/infra/specs/fint-params.textproto",
+      "-context",
+      "[CLEANUP]/context_tmp_1/context.textproto",
+      "-failure-summary",
+      "/path/to/tmp/"
     ],
     "name": "build.gn gen",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@stdout@Done. Made 123 targets from 45 files in 678ms@@@",
-      "@@@STEP_LOG_END@stdout@@@"
+      "@@@STEP_TEXT@run by `fint set`@@@"
     ]
   },
   {
@@ -882,159 +915,8 @@
     ]
   },
   {
-    "cmd": [
-      "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
-      "gen",
-      "[START_DIR]/out/not-default",
-      "--check=system",
-      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  if (!defined(zircon_extra_args)) { zircon_extra_args = { } } build_info_board=\"x64\" build_info_product=\"core\" goma_dir=\"[START_DIR]/prebuilt/third_party/goma/linux-x64\" is_debug=true target_cpu=\"x64\" use_goma=true zircon_tracelog=\"[START_DIR]/out/not-default/zircon_gn_trace.json\"",
-      "--tracelog=[START_DIR]/out/not-default/gn_trace.json",
-      "--export-compile-commands",
-      "--ide=json",
-      "--fail-on-unused-args"
-    ],
-    "name": "gn gen",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@stdout@Done. Made 123 targets from 45 files in 678ms@@@",
-      "@@@STEP_LOG_END@stdout@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/out/not-default/zircon.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "read zircon ninja instructions",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@zircon.json@{@@@",
-      "@@@STEP_LOG_LINE@zircon.json@  \"dir\": \"../default.zircon\",@@@",
-      "@@@STEP_LOG_LINE@zircon.json@  \"targets\": [@@@",
-      "@@@STEP_LOG_LINE@zircon.json@    \"legacy-host_tests\",@@@",
-      "@@@STEP_LOG_LINE@zircon.json@    \"manifest-$cpu\"@@@",
-      "@@@STEP_LOG_LINE@zircon.json@  ]@@@",
-      "@@@STEP_LOG_LINE@zircon.json@}@@@",
-      "@@@STEP_LOG_END@zircon.json@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "merge compdbs"
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/out/default.zircon/compile_commands.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "merge compdbs.read zircon compdb",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/out/not-default/compile_commands.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "merge compdbs.read compdb",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[{\"command\": \"clang++ zircon.cpp\", \"directory\": \"[START_DIR]/out/not-default.zircon\", \"file\": \"../../zircon.cpp\"}, {\"command\": \"clang++ foo.cpp\", \"directory\": \"[START_DIR]/out/not-default\", \"file\": \"../../foo.cpp\"}]",
-      "[CLEANUP]/compile_commands.json"
-    ],
-    "infra_step": true,
-    "name": "write merged compdb"
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/out/not-default/zbi_tests.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "read zbi test manifest",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@zbi_tests.json@[@@@",
-      "@@@STEP_LOG_LINE@zbi_tests.json@  {@@@",
-      "@@@STEP_LOG_LINE@zbi_tests.json@    \"name\": \"zbi-test-arm64\",@@@",
-      "@@@STEP_LOG_LINE@zbi_tests.json@    \"device_types\": [@@@",
-      "@@@STEP_LOG_LINE@zbi_tests.json@      \"QEMU\",@@@",
-      "@@@STEP_LOG_LINE@zbi_tests.json@      \"AEMU\",@@@",
-      "@@@STEP_LOG_LINE@zbi_tests.json@      \"DEVICE_TYPE\"@@@",
-      "@@@STEP_LOG_LINE@zbi_tests.json@    ],@@@",
-      "@@@STEP_LOG_LINE@zbi_tests.json@    \"success_string\": \"purple monkey dishwasher\",@@@",
-      "@@@STEP_LOG_LINE@zbi_tests.json@    \"timeout\": 60,@@@",
-      "@@@STEP_LOG_LINE@zbi_tests.json@    \"path\": \"zbi-test-arm64.zbi\",@@@",
-      "@@@STEP_LOG_LINE@zbi_tests.json@    \"type\": \"zbi\",@@@",
-      "@@@STEP_LOG_LINE@zbi_tests.json@    \"cpu\": \"arm64\"@@@",
-      "@@@STEP_LOG_LINE@zbi_tests.json@  }@@@",
-      "@@@STEP_LOG_LINE@zbi_tests.json@]@@@",
-      "@@@STEP_LOG_END@zbi_tests.json@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "affected tests"
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/out/not-default/tool_paths.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "read tool_paths manifest",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@tool_paths.json@[@@@",
-      "@@@STEP_LOG_LINE@tool_paths.json@  {@@@",
-      "@@@STEP_LOG_LINE@tool_paths.json@    \"cpu\": \"x64\",@@@",
-      "@@@STEP_LOG_LINE@tool_paths.json@    \"name\": \"foo\",@@@",
-      "@@@STEP_LOG_LINE@tool_paths.json@    \"os\": \"linux\",@@@",
-      "@@@STEP_LOG_LINE@tool_paths.json@    \"path\": \"linux_x64/foo\"@@@",
-      "@@@STEP_LOG_LINE@tool_paths.json@  }@@@",
-      "@@@STEP_LOG_LINE@tool_paths.json@]@@@",
-      "@@@STEP_LOG_END@tool_paths.json@@@"
-    ]
   },
   {
     "cmd": [
@@ -1075,6 +957,38 @@
       "@@@STEP_LOG_LINE@generated_sources.json@  \"../default.zircon/generated_header.h\"@@@",
       "@@@STEP_LOG_LINE@generated_sources.json@]@@@",
       "@@@STEP_LOG_END@generated_sources.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/out/not-default/zbi_tests.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "read zbi test manifest",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@zbi_tests.json@[@@@",
+      "@@@STEP_LOG_LINE@zbi_tests.json@  {@@@",
+      "@@@STEP_LOG_LINE@zbi_tests.json@    \"name\": \"zbi-test-arm64\",@@@",
+      "@@@STEP_LOG_LINE@zbi_tests.json@    \"device_types\": [@@@",
+      "@@@STEP_LOG_LINE@zbi_tests.json@      \"QEMU\",@@@",
+      "@@@STEP_LOG_LINE@zbi_tests.json@      \"AEMU\",@@@",
+      "@@@STEP_LOG_LINE@zbi_tests.json@      \"DEVICE_TYPE\"@@@",
+      "@@@STEP_LOG_LINE@zbi_tests.json@    ],@@@",
+      "@@@STEP_LOG_LINE@zbi_tests.json@    \"success_string\": \"purple monkey dishwasher\",@@@",
+      "@@@STEP_LOG_LINE@zbi_tests.json@    \"timeout\": 60,@@@",
+      "@@@STEP_LOG_LINE@zbi_tests.json@    \"path\": \"zbi-test-arm64.zbi\",@@@",
+      "@@@STEP_LOG_LINE@zbi_tests.json@    \"type\": \"zbi\",@@@",
+      "@@@STEP_LOG_LINE@zbi_tests.json@    \"cpu\": \"arm64\"@@@",
+      "@@@STEP_LOG_LINE@zbi_tests.json@  }@@@",
+      "@@@STEP_LOG_LINE@zbi_tests.json@]@@@",
+      "@@@STEP_LOG_END@zbi_tests.json@@@"
     ]
   },
   {
@@ -1493,6 +1407,58 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
+  },
+  {
+    "cmd": [],
+    "name": "merge compdbs"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/out/default.zircon/compile_commands.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "merge compdbs.read zircon compdb",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/out/not-default/compile_commands.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "merge compdbs.read compdb",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[{\"command\": \"clang++ zircon.cpp\", \"directory\": \"[START_DIR]/out/not-default.zircon\", \"file\": \"../../zircon.cpp\"}, {\"command\": \"clang++ foo.cpp\", \"directory\": \"[START_DIR]/out/not-default\", \"file\": \"../../foo.cpp\"}]",
+      "[CLEANUP]/compile_commands.json"
+    ],
+    "infra_step": true,
+    "name": "write merged compdb"
   },
   {
     "cmd": [

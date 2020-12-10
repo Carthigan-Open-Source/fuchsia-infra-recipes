@@ -32,9 +32,7 @@ message InputProperties {
     string build_type = 4;
     bool exclude_images = 5;
     string product = 6;
-    repeated string gn_args = 7;
-    repeated string ninja_targets = 8;
-    repeated string packages = 9;
+    repeated string ninja_targets = 7;
   }
 
   repeated Build builds = 3;

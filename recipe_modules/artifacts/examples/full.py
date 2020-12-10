@@ -21,11 +21,11 @@ def RunSteps(api):
     )
     build_results = api.build.with_options(
         checkout=checkout,
+        fint_params_path="specs/builder.fint.textproto",
         target="x64",
         build_type="debug",
         product="products/core.gni",
         board="boards/x64.gni",
-        packages=["//bundles/buildbot:core"],
     )
 
     api.artifacts.gcs_bucket = "fuchsia-artifacts"

@@ -84,14 +84,8 @@ PROPERTIES = {
     "build_type": Property(kind=str, help="Optimization level for the build"),
     "product": Property(kind=str, help="Product to build"),
     "variants": Property(kind=List(basestring), help="Variants to use"),
-    "gn_args": Property(
-        kind=List(basestring), help="GN args to pass to build", default=(),
-    ),
     "use_goma": Property(
         kind=bool, help="Whether to use goma for the build", default=True
-    ),
-    "packages": Property(
-        kind=List(basestring), help="Base packages to build", default=(),
     ),
     "ninja_targets": Property(
         kind=List(basestring), help="Additional ninja targets to build", default=(),
@@ -105,9 +99,7 @@ PROPERTIES = {
         default="fuchsia.tests",
     ),
     "fint_params_path": Property(
-        kind=str,
-        help="A path within the checkout to a fint parameters file",
-        default=None,
+        kind=str, help="A path within the checkout to a fint parameters file",
     ),
 }
 
@@ -410,9 +402,7 @@ def RunSteps(
     build_type,
     product,
     variants,
-    gn_args,
     use_goma,
-    packages,
     ninja_targets,
     allowed_device_types,
     test_pool,
@@ -434,15 +424,7 @@ def RunSteps(
 
     with api.step.nest("build") as presentation:
         gn_results = api.build.gen(
-            checkout=checkout,
-            target=target,
-            build_type=build_type,
-            product=product,
-            variants=variants,
-            packages=packages,
-            args=gn_args,
-            use_goma=use_goma,
-            fint_params_path=fint_params_path,
+            checkout=checkout, fint_params_path=fint_params_path,
         )
 
         if (
@@ -536,12 +518,12 @@ def GenTests(api):
         props = dict(
             manifest="manifest",
             remote="https://fuchsia.googlesource.com/fuchsia",
+            fint_params_path="specs/zbi_test-arm64.fint.textproto",
             target="x64",
             build_type="debug",
             product="products/bringup.gni",
             variants=["clang"],
             ninja_targets=["bundles:infratools"],
-            packages=["//bundles:infratools"],
             allowed_device_types=["QEMU"],
             test_pool="fuchsia.tests",
         )

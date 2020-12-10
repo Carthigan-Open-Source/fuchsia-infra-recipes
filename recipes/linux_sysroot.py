@@ -24,7 +24,6 @@ PROPERTIES = {
     "remote": Property(kind=str, help="Remote manifest repository"),
     "board": Property(kind=str, help="Board to build"),
     "build_type": Property(kind=str, help="The build type"),
-    "packages": Property(kind=List(basestring), help="Packages to build"),
     "product": Property(kind=str, help="Product to build"),
     "fint_params_path": Property(kind=str, help="Path to a fint params file"),
     "target": Property(kind=str, help="Target to build"),
@@ -34,15 +33,7 @@ PACKAGE = "fuchsia/third_party/sysroot/linux"
 
 
 def RunSteps(
-    api,
-    manifest,
-    remote,
-    board,
-    build_type,
-    packages,
-    product,
-    fint_params_path,
-    target,
+    api, manifest, remote, board, build_type, product, fint_params_path, target,
 ):
     api.build_input_resolver.resolve(
         default_project_url="https://fuchsia.googlesource.com/fuchsia"
@@ -61,8 +52,6 @@ def RunSteps(
         checkout=checkout,
         board=board,
         build_type=build_type,
-        fint_set=bool(fint_params_path),
-        packages=packages,
         product=product,
         fint_params_path=fint_params_path,
         target=target,
@@ -99,7 +88,6 @@ def GenTests(api):
             board="boards/x64.gni",
             build_type="release",
             fint_params_path="specs/linux-sysroot.textproto",
-            packages=["//tools/debroot"],
             product="products/core.gni",
             target="x64",
         )

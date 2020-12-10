@@ -261,7 +261,7 @@
     ],
     "infra_step": true,
     "name": "launch SDK subbuilds.schedule",
-    "stdin": "{\"requests\": [{\"scheduleBuild\": {\"builder\": {\"bucket\": \"###global-integration-bucket###\", \"builder\": \"builder-arm64-build_only\", \"project\": \"project\"}, \"experimental\": \"NO\", \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", \"gitilesCommit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"project\": \"topaz\", \"ref\": \"refs/heads/master\"}, \"properties\": {\"build_type\": \"debug\", \"cipd_root\": \"fuchsia\", \"external_testing\": {\"bucket_filepath\": \"build/fuchsia/sdk-bucket.txt\", \"gerrit_host\": \"chromium-review.googlesource.com\", \"gerrit_project\": \"chromium/src\", \"timeout_secs\": 7200, \"tryjobs\": [\"chromium/try/fuchsia_x64\"], \"tryjobs_wait_secs\": 180, \"version_filepath\": \"build/fuchsia/sdk.version\", \"version_list_contents\": \"sdk.version\", \"version_list_filepath\": \"build/fuchsia/sdk.list\"}, \"gcs_bucket\": \"fuchsia\", \"is_release_version\": false, \"manifest\": \"fuchsia/topaz/topaz\", \"parent_id\": \"8945511751514863184\", \"product\": \"products/bringup.gni\", \"project\": \"integration\", \"ref_settings\": [{\"branch\": \"refs/heads/master\", \"update_ref\": \"latest\"}], \"remote\": \"https://fuchsia.googlesource.com/integration\", \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"sdk_name\": \"core\", \"subbuild_collect_timeout_secs\": 3600, \"target\": \"x64\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-000000001337\", \"tags\": [{\"key\": \"hide-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"skip-retry-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"user_agent\", \"value\": \"recipe\"}]}}, {\"scheduleBuild\": {\"builder\": {\"bucket\": \"###global-integration-bucket###\", \"builder\": \"builder-x64-build_only\", \"project\": \"project\"}, \"experimental\": \"NO\", \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", \"gitilesCommit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"project\": \"topaz\", \"ref\": \"refs/heads/master\"}, \"properties\": {\"build_type\": \"debug\", \"cipd_root\": \"fuchsia\", \"external_testing\": {\"bucket_filepath\": \"build/fuchsia/sdk-bucket.txt\", \"gerrit_host\": \"chromium-review.googlesource.com\", \"gerrit_project\": \"chromium/src\", \"timeout_secs\": 7200, \"tryjobs\": [\"chromium/try/fuchsia_x64\"], \"tryjobs_wait_secs\": 180, \"version_filepath\": \"build/fuchsia/sdk.version\", \"version_list_contents\": \"sdk.version\", \"version_list_filepath\": \"build/fuchsia/sdk.list\"}, \"gcs_bucket\": \"fuchsia\", \"is_release_version\": false, \"manifest\": \"fuchsia/topaz/topaz\", \"parent_id\": \"8945511751514863184\", \"product\": \"products/bringup.gni\", \"project\": \"integration\", \"ref_settings\": [{\"branch\": \"refs/heads/master\", \"update_ref\": \"latest\"}], \"remote\": \"https://fuchsia.googlesource.com/integration\", \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"sdk_name\": \"core\", \"subbuild_collect_timeout_secs\": 3600, \"target\": \"x64\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-00000000133a\", \"tags\": [{\"key\": \"hide-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"skip-retry-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"user_agent\", \"value\": \"recipe\"}]}}]}",
+    "stdin": "{\"requests\": [{\"scheduleBuild\": {\"builder\": {\"bucket\": \"###global-integration-bucket###\", \"builder\": \"builder-arm64-build_only\", \"project\": \"project\"}, \"experimental\": \"NO\", \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", \"gitilesCommit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"project\": \"topaz\", \"ref\": \"refs/heads/master\"}, \"properties\": {\"build_type\": \"debug\", \"cipd_root\": \"fuchsia\", \"external_testing\": {\"bucket_filepath\": \"build/fuchsia/sdk-bucket.txt\", \"gerrit_host\": \"chromium-review.googlesource.com\", \"gerrit_project\": \"chromium/src\", \"timeout_secs\": 7200, \"tryjobs\": [\"chromium/try/fuchsia_x64\"], \"tryjobs_wait_secs\": 180, \"version_filepath\": \"build/fuchsia/sdk.version\", \"version_list_contents\": \"sdk.version\", \"version_list_filepath\": \"build/fuchsia/sdk.list\"}, \"fint_params_path\": \"specs/sdk.fint.textproto\", \"gcs_bucket\": \"fuchsia\", \"is_release_version\": false, \"manifest\": \"fuchsia/topaz/topaz\", \"parent_id\": \"8945511751514863184\", \"product\": \"products/bringup.gni\", \"project\": \"integration\", \"ref_settings\": [{\"branch\": \"refs/heads/master\", \"update_ref\": \"latest\"}], \"remote\": \"https://fuchsia.googlesource.com/integration\", \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"sdk_name\": \"core\", \"subbuild_collect_timeout_secs\": 3600, \"target\": \"x64\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-000000001337\", \"tags\": [{\"key\": \"hide-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"skip-retry-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"user_agent\", \"value\": \"recipe\"}]}}, {\"scheduleBuild\": {\"builder\": {\"bucket\": \"###global-integration-bucket###\", \"builder\": \"builder-x64-build_only\", \"project\": \"project\"}, \"experimental\": \"NO\", \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", \"gitilesCommit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"project\": \"topaz\", \"ref\": \"refs/heads/master\"}, \"properties\": {\"build_type\": \"debug\", \"cipd_root\": \"fuchsia\", \"external_testing\": {\"bucket_filepath\": \"build/fuchsia/sdk-bucket.txt\", \"gerrit_host\": \"chromium-review.googlesource.com\", \"gerrit_project\": \"chromium/src\", \"timeout_secs\": 7200, \"tryjobs\": [\"chromium/try/fuchsia_x64\"], \"tryjobs_wait_secs\": 180, \"version_filepath\": \"build/fuchsia/sdk.version\", \"version_list_contents\": \"sdk.version\", \"version_list_filepath\": \"build/fuchsia/sdk.list\"}, \"fint_params_path\": \"specs/sdk.fint.textproto\", \"gcs_bucket\": \"fuchsia\", \"is_release_version\": false, \"manifest\": \"fuchsia/topaz/topaz\", \"parent_id\": \"8945511751514863184\", \"product\": \"products/bringup.gni\", \"project\": \"integration\", \"ref_settings\": [{\"branch\": \"refs/heads/master\", \"update_ref\": \"latest\"}], \"remote\": \"https://fuchsia.googlesource.com/integration\", \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"sdk_name\": \"core\", \"subbuild_collect_timeout_secs\": 3600, \"target\": \"x64\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-00000000133a\", \"tags\": [{\"key\": \"hide-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"skip-retry-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"user_agent\", \"value\": \"recipe\"}]}}]}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -322,6 +322,7 @@
       "@@@STEP_LOG_LINE@request@            \"version_list_contents\": \"sdk.version\", @@@",
       "@@@STEP_LOG_LINE@request@            \"version_list_filepath\": \"build/fuchsia/sdk.list\"@@@",
       "@@@STEP_LOG_LINE@request@          }, @@@",
+      "@@@STEP_LOG_LINE@request@          \"fint_params_path\": \"specs/sdk.fint.textproto\", @@@",
       "@@@STEP_LOG_LINE@request@          \"gcs_bucket\": \"fuchsia\", @@@",
       "@@@STEP_LOG_LINE@request@          \"is_release_version\": false, @@@",
       "@@@STEP_LOG_LINE@request@          \"manifest\": \"fuchsia/topaz/topaz\", @@@",
@@ -388,6 +389,7 @@
       "@@@STEP_LOG_LINE@request@            \"version_list_contents\": \"sdk.version\", @@@",
       "@@@STEP_LOG_LINE@request@            \"version_list_filepath\": \"build/fuchsia/sdk.list\"@@@",
       "@@@STEP_LOG_LINE@request@          }, @@@",
+      "@@@STEP_LOG_LINE@request@          \"fint_params_path\": \"specs/sdk.fint.textproto\", @@@",
       "@@@STEP_LOG_LINE@request@          \"gcs_bucket\": \"fuchsia\", @@@",
       "@@@STEP_LOG_LINE@request@          \"is_release_version\": false, @@@",
       "@@@STEP_LOG_LINE@request@          \"manifest\": \"fuchsia/topaz/topaz\", @@@",
@@ -808,20 +810,54 @@
   },
   {
     "cmd": [
-      "[START_DIR]/fuchsia/prebuilt/third_party/gn/linux-x64/gn",
-      "gen",
-      "[START_DIR]/fuchsia/out/not-default",
-      "--check=system",
-      "--args=import(\"//products/bringup.gni\")  if (!defined(zircon_extra_args)) { zircon_extra_args = { } } build_info_product=\"bringup\" goma_dir=\"[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64\" is_debug=true target_cpu=\"x64\" use_goma=true zircon_tracelog=\"[START_DIR]/fuchsia/out/not-default/zircon_gn_trace.json\"",
-      "--tracelog=[START_DIR]/fuchsia/out/not-default/gn_trace.json",
-      "--fail-on-unused-args"
+      "[START_DIR]/fuchsia/tools/integration/bootstrap.sh",
+      "-o",
+      "[CLEANUP]/fint_tmp_1/fint"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "test sdk.bootstrap fint",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/not-default\"\ncache_dir: \"[CACHE]\"\n",
+      "[CLEANUP]/context_tmp_1/context.textproto"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "name": "test sdk.write fint context",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]/fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/fuchsia/out/not-default\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
+      "@@@STEP_LOG_END@context.textproto@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CLEANUP]/fint_tmp_1/fint",
+      "set",
+      "-static",
+      "[START_DIR]/fuchsia/specs/sdk.fint.textproto",
+      "-context",
+      "[CLEANUP]/context_tmp_1/context.textproto",
+      "-failure-summary",
+      "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "test sdk.gn gen",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@stdout@Done. Made 123 targets from 45 files in 678ms@@@",
-      "@@@STEP_LOG_END@stdout@@@"
+      "@@@STEP_TEXT@run by `fint set`@@@"
     ]
   },
   {

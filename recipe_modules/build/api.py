@@ -726,31 +726,11 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             # packages archive.
             ninja_targets.append("build/images:updates")
 
-        test_durations_file = build_spec.test_durations_file
-        # We might not yet have any historical test duration data for the tests
-        # built under the current build config, in which case a test duration
-        # file specific to the current build config would not yet exist in the
-        # checkout. So fall back to using a "default" test durations file whose
-        # data is not specific to the current build config, but which is
-        # guaranteed to exist.
-        #
-        # But if `test_durations_file` is empty to begin with, that means that
-        # this build doesn't require test durations at all, so don't fall back
-        # to `default_test_durations_file`.
-        if test_durations_file and not self.m.path.exists(
-            checkout.root_dir.join(test_durations_file)
-        ):
-            test_durations_file = build_spec.default_test_durations_file
-
         return self.with_options(
             checkout=checkout,
             target=build_spec.target,
             build_type=build_spec.build_type,
-            packages=build_spec.packages,
-            cache_packages=build_spec.cache_packages,
-            universe_packages=build_spec.universe_packages,
             variants=build_spec.variants,
-            gn_args=build_spec.gn_args,
             use_goma=build_spec.use_goma,
             sdk_id=sdk_id,
             ninja_targets=ninja_targets,
@@ -764,9 +744,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             upload_namespace=buildstats_upload_namespace,
             pave=pave,
             skip_if_unaffected=build_spec.skip_if_unaffected,
-            test_durations_file=test_durations_file,
             fint_params_path=build_spec.fint_params_path,
-            fint_set=build_spec.fint_set,
             fint_build=build_spec.fint_build,
             size_checker_ignore_per_component_budget=build_spec.size_checker_ignore_per_component_budget,
         )
@@ -816,13 +794,10 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     def _with_options(
         self,
         checkout,
+        fint_params_path,
         target,
         build_type,
-        packages,
-        cache_packages=(),
-        universe_packages=(),
         variants=(),
-        gn_args=(),
         use_goma=True,
         sdk_id=None,
         ninja_targets=(),
@@ -836,28 +811,19 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         upload_namespace=None,
         pave=True,
         skip_if_unaffected=False,
-        test_durations_file="",
-        fint_params_path=None,
-        fint_set=False,
         fint_build=False,
         size_checker_ignore_per_component_budget=False,
-        generate_compdb=False,
-        generate_ide=False,
     ):
         """Builds Fuchsia from a Jiri checkout.
 
         Args:
           checkout (CheckoutResult): The Fuchsia checkout result.
+          fint_params_path (str): The path, relative to the checkout root, of
+            a platform spec textproto to pass to fint.
           target (str): The build target, see TARGETS for allowed targets.
           build_type (str): One of the build types in BUILD_TYPES
-          packages (sequence[str]): A sequence of packages to pass to GN to build.
-          cache_packages (sequence[str]): A sequence of packages to pass to GN
-            to build and add to the set of 'cache' packages.
-          universe_packages (sequence[str]): A sequence of packages to pass to GN
-            to build and add to the set of 'universe' packages,
           variants (sequence[str]): A sequence of build variant selectors to pass
             to GN in `select_variant`.
-          gn_args (sequence[str]): Additional arguments to pass to GN
           use_goma (bool): Whether to use goma when building fuchsia.
           ninja_targets (sequence[str]): Additional target args to pass to ninja
           sdk_id (str): If specified, set sdk_id in GN.
@@ -875,13 +841,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           pave (bool): Whether the resulting images will be paved (vs. netbooted).
           skip_if_unaffected (bool): Whether to skip building if the current
             gerrit change doesn't affect the build graph.
-          test_durations_file (str): Path in the checkout containing historical
-            test duration data for the current build config.
-          fint_params_path (str): The path, relative to the checkout root, of
-            a platform spec textproto to pass to fint. Required if `fint_set`
-            or `fint_build` is set.
-          fint_set (bool): Whether to use fint for running `gn gen` rather
-            than invoking GN directly.
           fint_build (bool): Whether to use fint for running ninja rather
             than invoking ninja directly.
 
@@ -899,22 +858,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         bb_input = self.m.buildbucket.build.input
 
         gn_results = self.gen(
-            checkout=checkout,
-            target=target,
-            build_type=build_type,
-            packages=packages,
-            cache_packages=cache_packages,
-            universe_packages=universe_packages,
-            variants=variants,
-            use_goma=use_goma,
-            args=gn_args,
-            board=board,
-            product=product,
-            sdk_id=sdk_id,
-            test_durations_file=test_durations_file,
-            fint_params_path=fint_params_path if fint_set else None,
-            generate_compdb=generate_compdb,
-            generate_ide=generate_ide,
+            checkout=checkout, fint_params_path=fint_params_path, sdk_id=sdk_id,
         )
 
         if (
@@ -1103,28 +1047,21 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         )
 
     def gen(
-        self,
-        checkout,
-        generate_compdb=False,
-        fint_params_path=None,
-        sdk_id=None,
-        **kwargs
+        self, checkout, fint_params_path, sdk_id=None,
     ):
         """Sets up and calls `gn gen`.
 
         Args:
             checkout (CheckoutApi.CheckoutResults): The checkout results.
-            generate_compdb (bool): Whether to generate a compilation
-                database.
             fint_params_path (str): The path to a build params textproto to
                 pass to fint, relative to the checkout directory.
             sdk_id (str): The current SDK ID
-            **kwargs (dict): Passed to _gn_gen_args() if using `gn gen`
-                *directly.
 
         Returns:
           A _GNResults object.
         """
+        assert fint_params_path, "fint_params_path must be set"
+
         # Some parts of the build require the build dir to be two
         # directories nested underneath the checkout dir.
         # We choose the path to be intentionally different from
@@ -1142,247 +1079,34 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         )
 
         with self.m.macos_sdk(), self.m.context(cwd=checkout.root_dir):
-            if fint_params_path:
-                step = self.m.step(
-                    # We call this step `gn gen` even though it runs `fint set`
-                    # to avoid confusion about when the recipe runs `gn gen`.
-                    "gn gen",
-                    [
-                        self._fint_path(checkout),
-                        "set",
-                        "-static",
-                        checkout.root_dir.join(fint_params_path),
-                        "-context",
-                        self._fint_context(checkout, fuchsia_build_dir, sdk_id),
-                        "-failure-summary",
-                        self.m.raw_io.output_text(),
-                    ],
-                    ok_ret="any",
-                )
-                step.presentation.step_text = "run by `fint set`"
-                if step.retcode:
-                    step.presentation.status = self.m.step.FAILURE
-                    raise self.m.step.StepFailure(
-                        self.m.buildbucket_util.summary_message(
-                            step.raw_io.output_text,
-                            "(failure summary truncated, see `gn gen` stdout for full "
-                            "failure details)",
-                        )
-                    )
-            else:
-                self.m.gn.gen(
-                    self._gn_gen_options(
-                        checkout=checkout,
-                        fuchsia_build_dir=fuchsia_build_dir,
-                        generate_compdb=generate_compdb,
-                        sdk_id=sdk_id,
-                        **kwargs
+            step = self.m.step(
+                # We call this step `gn gen` even though it runs `fint set`
+                # to avoid confusion about when the recipe runs `gn gen`.
+                "gn gen",
+                [
+                    self._fint_path(checkout),
+                    "set",
+                    "-static",
+                    checkout.root_dir.join(fint_params_path),
+                    "-context",
+                    self._fint_context(checkout, fuchsia_build_dir, sdk_id),
+                    "-failure-summary",
+                    self.m.raw_io.output_text(),
+                ],
+                ok_ret="any",
+            )
+            step.presentation.step_text = "run by `fint set`"
+            if step.retcode:
+                step.presentation.status = self.m.step.FAILURE
+                raise self.m.step.StepFailure(
+                    self.m.buildbucket_util.summary_message(
+                        step.raw_io.output_text,
+                        "(failure summary truncated, see `gn gen` stdout for full "
+                        "failure details)",
                     )
                 )
 
             return self.gn_results(fuchsia_build_dir)
-
-    def _gn_gen_options(
-        self,
-        checkout,
-        fuchsia_build_dir,
-        target,
-        build_type,
-        product,
-        board=None,
-        packages=(),
-        cache_packages=(),
-        universe_packages=(),
-        variants=(),
-        args=(),
-        use_goma=True,
-        generate_compdb=False,
-        generate_ide=False,
-        fail_on_unused_args=True,
-        sdk_id=None,
-        test_durations_file="",
-    ):
-        """Formats options to pass to `gn gen`.
-
-        Args:
-          checkout (CheckoutApi.CheckoutResults): The checkout results.
-          fuchsia_build_dir (Path): The output directory for the fuchsia build.
-          target (str): The build target, see TARGETS for allowed targets.
-          build_type (str): One of the build types in BUILD_TYPES.
-          product (str): A product to pass to GN to build.
-          board (str or None): A board to pass to GN to build.
-          packages (sequence[str]): A sequence of packages to pass to GN to build.
-          cache_packages (sequence[str]): A sequence of packages to pass to GN
-            to build and add to the set of 'cache' packages.
-          universe_packages (sequence[str]): A sequence of packages to pass to GN
-            to build and add to the set of 'universe' packages.
-          variants (sequence[str]): A sequence of build variant selectors to pass
-            to GN in `select_variant`.
-          args (sequence[str]): Additional arguments to pass to GN.
-          generate_compdb (bool): Whether to generate a compilation database.
-          generate_ide (bool): Whether to generate an IDE project.json.
-          fail_on_unused_args (bool): Treat unused build args warnings as errors.
-          sdk_id (str): If specified, set sdk_id in GN.
-          test_durations_file (str): Path in the checkout containing historical
-            test duration data for the current build config.
-
-        Returns:
-          A list of strings suitable to pass as command-line args to `gn gen`.
-        """
-        # Set the path to GN executable since it is not installed from CIPD.
-        self.m.gn.set_path(
-            self._prebuilt_path(checkout.root_dir, "third_party", "gn").join("gn")
-        )
-
-        # We need to modify the arguments when setting up toolchain so make a copy.
-        args = list(args)
-
-        if checkout.release_version:
-            args.append(
-                'build_info_version="{version}"'.format(
-                    version=checkout.release_version
-                )
-            )
-
-        if product:
-            product_base = self.m.path.splitext(self.m.path.basename(product))[0]
-            args.append('build_info_product="%s"' % product_base)
-        if board:
-            board_base = self.m.path.splitext(self.m.path.basename(board))[0]
-            args.append('build_info_board="%s"' % board_base)
-
-        if sdk_id:
-            args.extend(["build_sdk_archives=true", 'sdk_id="%s"' % sdk_id])
-
-        if self._clang_toolchain_dir:
-            assert (
-                not use_goma
-            ), "goma is not supported for builds using a custom clang toolchain"
-            args.append('clang_prefix="%s"' % self._clang_toolchain_dir.join("bin"))
-
-        if self._gcc_toolchain_dir:
-            assert (
-                not use_goma
-            ), "goma is not supported for builds using a custom gcc toolchain"
-            args.append(
-                'zircon_extra_args.gcc_tool_dir = "%s"'
-                % self._gcc_toolchain_dir.join("bin")
-            )
-
-        if self._rust_toolchain_dir:
-            args.append('rustc_prefix="%s"' % self._rust_toolchain_dir.join("bin"))
-
-        args.extend(
-            [
-                'target_cpu="%s"' % target,
-                "is_debug=%s" % ("true" if build_type == "debug" else "false"),
-            ]
-        )
-
-        if test_durations_file:
-            args.append('test_durations_file="%s"' % test_durations_file)
-
-        if board:
-            args.append('import("//%s") ' % board)
-        if product:
-            args.append('import("//%s") ' % product)
-        if packages:
-            base_package_labels_format = "base_package_labels=[%s]"
-            # if product is set, append to base_package_labels.
-            if product:
-                base_package_labels_format = "base_package_labels+=[%s]"
-
-            args.append(
-                base_package_labels_format % ",".join('"%s"' % pkg for pkg in packages)
-            )
-
-        if cache_packages:
-            cache_package_labels_format = "cache_package_labels=[%s]"
-            # if product is set, append to cache_package_labels.
-            if product:
-                cache_package_labels_format = "cache_package_labels+=[%s]"
-
-            args.append(
-                cache_package_labels_format
-                % ",".join('"%s"' % pkg for pkg in cache_packages)
-            )
-
-        if universe_packages:
-            universe_package_labels_format = "universe_package_labels=[%s]"
-            # if product is set, append to universe_package_labels.
-            if product:
-                universe_package_labels_format = "universe_package_labels+=[%s]"
-
-            args.append(
-                universe_package_labels_format
-                % ",".join('"%s"' % pkg for pkg in universe_packages)
-            )
-
-        if variants:
-            # Apply double-quotes to `select_variant_shortcut`s (a string;
-            # e.g host-asan), but do not for `selector`s (a scope;
-            # e.g {variant="asan-fuzzer" target_type=["fuzzed_executable"]})
-            formatted_variants = [
-                v if re.match("^{.*}$", v) else '"%s"' % v for v in variants
-            ]
-            args.append("select_variant=[%s]" % ",".join(formatted_variants))
-
-            if "thinlto" in variants:
-                args.append(
-                    'thinlto_cache_dir="%s"' % self.m.path["cache"].join("thinlto")
-                )
-
-        args.append(
-            'zircon_tracelog="%s"' % str(fuchsia_build_dir.join(ZIRCON_GN_TRACE))
-        )
-
-        if use_goma:
-            args.extend(["use_goma=true", 'goma_dir="%s"' % self.m.goma.goma_dir])
-
-        def sorted_with_imports_first(arglist):
-            """Sorts arguments while ensuring that imports come first.
-
-            The `--args` passed to gen are sorted for a deterministic
-            ordering with imports coming first, as otherwise they might
-            blindly redefine variables set or modified by other
-            arguments). This will ease reviews, as a re-ordering of
-            build logic will yield the same GN invocation.
-            """
-            import_args, normal_args = [], []
-            for arg in arglist:
-                if arg.startswith("import("):
-                    import_args.append(arg)
-                else:
-                    normal_args.append(arg)
-            return (
-                sorted(import_args)
-                # Initialize zircon_extra_args before any variable-setting
-                # args, so that it's safe for subsequent args to do things like
-                # `zircon_extra_args.foo = "bar"` without worrying about
-                # initializing zircon_extra_args if it hasn't yet been defined.
-                # But do it after all imports in case one of the imported files
-                # sets `zircon_extra_args`.
-                + ["if (!defined(zircon_extra_args)) { zircon_extra_args = { } }"]
-                + sorted(normal_args)
-            )
-
-        gen_options = [
-            fuchsia_build_dir,
-            "--check=system",
-            "--args=%s" % " ".join(sorted_with_imports_first(args)),
-            "--tracelog=%s" % str(fuchsia_build_dir.join(FUCHSIA_GN_TRACE)),
-        ]
-
-        if generate_compdb:
-            gen_options.append("--export-compile-commands")
-
-        if generate_ide:
-            gen_options.append("--ide=json")
-
-        if fail_on_unused_args:
-            gen_options.append("--fail-on-unused-args")
-
-        return gen_options
 
     def is_affected(self, bb_input, checkout, gn_results):
         """Returns whether or not the build should continue.

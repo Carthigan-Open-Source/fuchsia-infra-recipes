@@ -40,10 +40,6 @@ PROPERTIES = {
     "exclude_images": Property(
         kind=bool, help="Whether to skip building Fuchsia images"
     ),
-    "generate_compdb": Property(
-        kind=bool, help="Whether to generate a compilation database"
-    ),
-    "generate_ide": Property(kind=bool, help="Whether to generate IDE project files"),
     # TODO(olivernewman): Convert to protobuf properties and make a Generator
     # enum.
     "generators": Property(
@@ -55,16 +51,13 @@ PROPERTIES = {
         help="Name of top-level output reference-docs directory",
         default="all",
     ),
-    "packages": Property(kind=List(basestring), help="Packages to build"),
     "product": Property(kind=str, help="Product to build"),
     "remote": Property(
         kind=str,
         help="Remote manifest repository",
         default="https://fuchsia.googlesource.com/integration",
     ),
-    "fint_params_path": Property(
-        kind=str, help="Path to a fint params file", default=None
-    ),
+    "fint_params_path": Property(kind=str, help="Path to a fint params file"),
     "target": Property(kind=Enum(*TARGETS), help="Target to build"),
 }
 
@@ -413,12 +406,9 @@ def RunSteps(
     build_type,
     dry_run,
     exclude_images,
-    generate_compdb,
-    generate_ide,
     generators,
     manifest,
     output_name,
-    packages,
     product,
     remote,
     target,
@@ -459,11 +449,7 @@ def RunSteps(
         build_type=build_type,
         board=board,
         product=product,
-        packages=packages,
-        generate_compdb=generate_compdb,
-        generate_ide=generate_ide,
         fint_params_path=fint_params_path,
-        fint_set=bool(fint_params_path),
     )
 
     out_dir = api.path["start_dir"].join("docs_out")
@@ -509,9 +495,6 @@ def GenTests(api):
             board="boards/x64.gni",
             build_type="release",
             exclude_images=True,
-            generate_compdb=True,
-            generate_ide=True,
-            packages=["//bundles:kitchen_sink"],
             product="products/core.gni",
             fint_params_path="specs/firebase-docs.textproto",
             target="x64",

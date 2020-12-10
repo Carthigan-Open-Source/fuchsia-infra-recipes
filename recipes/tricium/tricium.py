@@ -44,14 +44,8 @@ PROPERTIES = {
     ),
     "board": Property(kind=str, help="Board to build", default=""),
     "build_type": Property(kind=str, help="The build type", default=""),
-    "generate_compdb": Property(
-        kind=bool, help="Whether to generate a compilation database", default=False
-    ),
-    "packages": Property(kind=List(basestring), help="Packages to build", default=()),
     "product": Property(kind=str, help="Product to build", default=""),
-    "fint_params_path": Property(
-        kind=str, help="Path to a fint params file", default=""
-    ),
+    "fint_params_path": Property(kind=str, help="Path to a fint params file"),
     "target": Property(kind=str, help="Target to build", default=""),
 }
 
@@ -68,8 +62,6 @@ def RunSteps(
     cipd_packages,
     board,
     build_type,
-    generate_compdb,
-    packages,
     product,
     fint_params_path,
     target,
@@ -137,8 +129,6 @@ def RunSteps(
             paths,
             board=board,
             build_type=build_type,
-            generate_compdb=generate_compdb,
-            packages=packages,
             product=product,
             fint_params_path=fint_params_path,
             target=target,
@@ -220,12 +210,11 @@ index e684c1e..a76a10e 100644
             project="integration",
             remote="https://fuchsia.googlesource.com/integration",
             ref="refs/changes/12345/2",
+            fint_params_path="specs/tricium.fint.textproto",
             target="x64",
             build_type="release",
             board="boards/x64.gni",
             product="products/core.gni",
-            packages=["//bundles:kitchen_sink"],
-            generate_compdb=True,
         )
         defaults.update(kwargs)
         return api.properties(**defaults)
