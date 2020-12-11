@@ -115,7 +115,13 @@ class _CheckoutResults(object):
             return []
 
         change = buildbucket_input.gerrit_changes[0]
-        cache_key = (change.host, change.project, change.change, change.patchset)
+        cache_key = (
+            change.host,
+            change.project,
+            change.change,
+            change.patchset,
+            kwargs,
+        )
         if not self._changed_files_cache or cache_key != self._changed_files_cache[0]:
             with self._api.step.nest("get changed files"):
                 project = change.project
