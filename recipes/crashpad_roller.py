@@ -55,6 +55,11 @@ COMMIT_MESSAGE = """\
 {logs}
 """
 
+PROJECT_LOG_FORMAT = """\
+{project} {old}..{new} ({count} commits)
+{commits}
+"""
+
 TEST_DEPS_DATA_TEMPLATE = """\
   '%s':
       Var('chromium_git') + '/linux-syscall-support.git@' +
@@ -100,7 +105,8 @@ def update_crashpad_deps(api, crashpad_revision, manifest):
     """
     updated_deps = OrderedDict()
     with api.step.nest("crashpad"):
-        api.auto_roller.update_manifest_project(
+        update_manifest_project(
+            api,
             manifest=manifest,
             project_name=CRASHPAD_PROJECT_NAME,
             revision=crashpad_revision,
@@ -113,7 +119,7 @@ def update_crashpad_deps(api, crashpad_revision, manifest):
         crashpad_dir = tmp_dir.join("crashpad")
         crashpad_deps_path = crashpad_dir.join("DEPS")
         # Checkout the Crashpad revision that we are rolling to in order to view
-        # its sub-depedencies which are defined in the Crashpad repo's DEPS file
+        # its sub-dependencies which are defined in the Crashpad repo's DEPS file
         api.git.checkout(
             url=CRASHPAD_REMOTE, path=crashpad_dir, ref=crashpad_revision,
         )
@@ -123,7 +129,8 @@ def update_crashpad_deps(api, crashpad_revision, manifest):
         lss_revision = extract_revision_from_deps(api, crashpad_deps_path, "lss")
 
         with api.step.nest("mini_chromium"):
-            api.auto_roller.update_manifest_project(
+            update_manifest_project(
+                api,
                 manifest=manifest,
                 project_name=MINI_CHROMIUM_PROJECT_NAME,
                 revision=mini_chromium_revision,
@@ -131,13 +138,71 @@ def update_crashpad_deps(api, crashpad_revision, manifest):
             )
 
         with api.step.nest("lss"):
-            api.auto_roller.update_manifest_project(
+            update_manifest_project(
+                api,
                 manifest=manifest,
                 project_name=LSS_PROJECT_NAME,
                 revision=lss_revision,
                 updated_deps=updated_deps,
             )
     return updated_deps
+
+
+def update_manifest_project(api, manifest, project_name, revision, updated_deps):
+    """Updates the revision for a project in a manifest.
+
+    Adds an entry to "updated_deps" if manifest is successfully updated;
+    otherwise, no new entries are added.
+
+    Args:
+        manifest (Path): Path to the Jiri manifest to update.
+        project_name (str): Name of the project in the Jiri manifest to update.
+        revision (str): SHA-1 hash representing the updated revision for
+            project_name in the manifest.
+        updated_deps (OrderedDict): A dictionary mapping project name to a formatted
+            log of the corresponding changes.
+
+    Returns:
+      The project's remote property.
+    """
+    remote = api.jiri.read_manifest_element(
+        manifest=manifest, element_type="project", element_name=project_name,
+    ).get("remote")
+    changes = api.jiri.edit_manifest(
+        manifest=manifest,
+        projects=[(project_name, revision)],
+        test_data={"projects": [{"old_revision": "abc123", "new_revision": "def456"}]},
+        name="jiri edit %s" % project_name,
+    )
+    if not changes["projects"]:
+        api.step.active_result.presentation.step_text = (
+            "manifest up-to-date, nothing to roll"
+        )
+        return remote
+
+    old_rev = changes["projects"][0]["old_revision"]
+    new_rev = changes["projects"][0]["new_revision"]
+    log = api.gitiles.log(
+        remote, "%s..%s" % (old_rev, new_rev), step_name="log %s" % project_name
+    )
+    formatted_log = PROJECT_LOG_FORMAT.format(
+        project=project_name,
+        old=old_rev[:7],
+        new=new_rev[:7],
+        count=len(log),
+        commits="\n".join(
+            [
+                "{commit} {subject}".format(
+                    commit=commit["id"][:7], subject=commit["message"].splitlines()[0],
+                )
+                for commit in log
+            ]
+        ),
+    )
+
+    # Add dependency update entry
+    updated_deps[project_name] = formatted_log
+    return remote
 
 
 def RunSteps(api, manifest, remote, project, revision, import_in, lockfiles):

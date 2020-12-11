@@ -6,8 +6,6 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/gerrit",
     "fuchsia/git",
-    "fuchsia/gitiles",
-    "fuchsia/jiri",
     "fuchsia/led",
     "fuchsia/utils",
     "recipe_engine/buildbucket",

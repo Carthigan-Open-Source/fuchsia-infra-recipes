@@ -17,8 +17,6 @@ DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/gerrit",
     "fuchsia/git",
-    "fuchsia/gitiles",
-    "fuchsia/jiri",
     "fuchsia/status_check",
     "recipe_engine/json",
     "recipe_engine/path",
@@ -90,25 +88,10 @@ def RunSteps(
         assert change.public_url
         change.revision  # pylint: disable=pointless-statement
 
-    # Update project manifest
-    api.auto_roller.update_manifest_project(
-        manifest="minimal", project_name="fuchsia", revision="revision", updated_deps={}
-    )
-
     return api.auto_roller.raw_result(change)
 
 
 def GenTests(api):
-    mock_manifest_data = api.jiri.read_manifest_element(
-        manifest="minimal",
-        element_name="fuchsia",
-        element_type="project",
-        test_output={"remote": "https://fuchsia.googlesource.com/fuchsia",},
-    )
-    mock_log_data = api.gitiles.log("log fuchsia", "A")
-
-    noop_edit = api.step_data("jiri edit fuchsia", api.json.output({"projects": []}))
-
     # Test a successful roll of fuchsia into integration w/ manifest update.
     yield (
         api.status_check.test("fuchsia-manifest-update")
@@ -119,8 +102,6 @@ def GenTests(api):
             poll_timeout_secs=0.1,
         )
         + api.auto_roller.success()
-        + mock_manifest_data
-        + mock_log_data
     )
 
     # Test a successful roll of fuchsia into integration w/ no-op manifest
@@ -134,8 +115,6 @@ def GenTests(api):
             poll_timeout_secs=0.1,
         )
         + api.auto_roller.success()
-        + mock_manifest_data
-        + noop_edit
     )
 
     # Test a successful roll of fuchsia into integration w/ no-op package update.
@@ -148,8 +127,6 @@ def GenTests(api):
             poll_timeout_secs=0.1,
         )
         + api.auto_roller.success()
-        + mock_manifest_data
-        + mock_log_data
     )
 
     # Test a successful roll of fuchsia into integration with the default poll
@@ -160,8 +137,6 @@ def GenTests(api):
             project="integration", remote="https://fuchsia.googlesource.com/integration"
         )
         + api.auto_roller.success()
-        + mock_manifest_data
-        + mock_log_data
     )
 
     # Test a successful roll of fuchsia into integration with the default poll
@@ -177,8 +152,6 @@ def GenTests(api):
             }
         )
         + api.auto_roller.success()
-        + mock_manifest_data
-        + mock_log_data
     )
 
     # Test a no-op roll of fuchsia into integration with the default poll
@@ -189,8 +162,6 @@ def GenTests(api):
             project="integration", remote="https://fuchsia.googlesource.com/integration"
         )
         + api.step_data("check for no-op commit", api.raw_io.stream_output(""))
-        + mock_manifest_data
-        + mock_log_data
     )
 
     # Test a failure to roll fuchsia into integration because CQ failed. The
@@ -230,8 +201,6 @@ def GenTests(api):
             poll_timeout_secs=0.1,
         )
         + api.auto_roller.dry_run_success()
-        + mock_manifest_data
-        + mock_log_data
     )
 
     yield (
@@ -287,8 +256,6 @@ def GenTests(api):
         )
         + api.auto_roller.dry_run_incomplete(iteration=0)
         + api.auto_roller.dry_run_success(iteration=1)
-        + mock_manifest_data
-        + mock_log_data
     )
 
     # Test force-submitting the roll CL.
@@ -301,8 +268,6 @@ def GenTests(api):
             poll_interval_secs=0.001,
             poll_timeout_secs=0.1,
         )
-        + mock_manifest_data
-        + mock_log_data
     )
 
     yield (
@@ -315,8 +280,6 @@ def GenTests(api):
             poll_interval_secs=0.001,
             poll_timeout_secs=0.1,
         )
-        + mock_manifest_data
-        + mock_log_data
     )
 
     yield (
@@ -329,8 +292,6 @@ def GenTests(api):
             poll_timeout_secs=0.1,
         )
         + api.auto_roller.success()
-        + mock_manifest_data
-        + mock_log_data
     )
 
     def previous_dry_run_attempt_data(success):
@@ -365,8 +326,6 @@ def GenTests(api):
             dry_run=True,
         )
         + previous_dry_run_attempt_data(success=True)
-        + mock_manifest_data
-        + mock_log_data
     )
 
     # If a previous identical CL failed a CQ dry run, exit immediately without
@@ -410,8 +369,6 @@ def GenTests(api):
         )
         + api.auto_roller.timeout(iteration=0)
         + api.auto_roller.success(iteration=1)
-        + mock_manifest_data
-        + mock_log_data
     )
 
     # Test a successful roll of fuchsia with integral arguments to poll_*_secs.
@@ -426,8 +383,6 @@ def GenTests(api):
             poll_timeout_secs=1,
         )
         + api.auto_roller.success()
-        + mock_manifest_data
-        + mock_log_data
     )
 
     # If we find a previous roll with the same diff that has been abandoned, we
@@ -456,8 +411,6 @@ def GenTests(api):
             ),
         )
         + api.auto_roller.success()
-        + mock_manifest_data
-        + mock_log_data
     )
 
     # If we find a previous roll CL with the same diff that's merged, we should
@@ -489,8 +442,6 @@ def GenTests(api):
         # collide with another change.
         + api.post_process(MustRun, "check for identical roll (2)")
         + api.auto_roller.success()
-        + mock_manifest_data
-        + mock_log_data
     )
 
     # If we detect a previous identical roll CL that is still open, we should
@@ -519,8 +470,6 @@ def GenTests(api):
             ),
         )
         + api.auto_roller.success()
-        + mock_manifest_data
-        + mock_log_data
     )
 
     # Set extra labels on push, and wait for extra labels at end.
@@ -537,8 +486,6 @@ def GenTests(api):
         + api.auto_roller.success(
             labels={"Verified": {"approved": {}}, "Commit-Queue": {},}
         )
-        + mock_manifest_data
-        + mock_log_data
     )
 
     # Rejected extra label.
@@ -572,6 +519,4 @@ def GenTests(api):
         # same.
         + api.auto_roller.timeout(labels={"Verified": {}}, iteration=0)
         + api.auto_roller.failure(labels={"Verified": {"approved": {}}}, iteration=1)
-        + mock_manifest_data
-        + mock_log_data
     )
