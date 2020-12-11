@@ -117,7 +117,7 @@ def GenTests(api):
 
     yield api.checkout.test(
         "local_integration_tryjob_patch_failure",
-        status="infra_failure",
+        status="failure",
         properties=dict(project="garnet",),
     ) + api.step_data("checkout.jiri patch", retcode=1)
 

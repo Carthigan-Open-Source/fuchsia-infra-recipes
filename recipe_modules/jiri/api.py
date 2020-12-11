@@ -14,16 +14,26 @@ JIRI_VERSION = "git_revision:a933f8ef8c18f5e9d8cff477c62df026c6168f4a"
 class JiriApi(recipe_api.RecipeApi):
     """JiriApi provides support for Jiri managed checkouts."""
 
+    # If a patch fails because the specified project is not in the
+    # checkout, it probably means someone triggered a builder on a CL
+    # that's not part of the builder's checkout. This is not an infra
+    # issue.
     class NoSuchProjectError(recipe_api.StepFailure):
         # Keep in sync with
         # https://fuchsia.googlesource.com/jiri/+/master/cmd/jiri/patch.go
         EXIT_CODE = 23
 
+    # A failure to rebase is closer to user error than an infra failure.
+    # It can be fixed by the user by rebasing their change and then
+    # retrying the patch. The infrastructure is working properly.
     class RebaseError(recipe_api.StepFailure):
         # Keep in sync with
         # https://fuchsia.googlesource.com/jiri/+/master/cmd/jiri/patch.go
         EXIT_CODE = 24
 
+    # A failure in `cipd verify-ensure-file` indicates a missing or
+    # malformed package entry. This most often represents a user error
+    # when modifying jiri manifests in integration.
     class EnsureFileVerificationError(recipe_api.StepFailure):
         EXIT_CODE = 25
 

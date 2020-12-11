@@ -170,6 +170,7 @@
       "[CACHE]/git",
       "[START_DIR]/fuchsia"
     ],
+    "infra_step": true,
     "name": "checkout.jiri init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -186,6 +187,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "name": "checkout.get change details",
     "timeout": 600,
     "~followup_annotations": [
@@ -234,6 +236,7 @@
       "https://fuchsia.googlesource.com/integration"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
     "name": "checkout.jiri import",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -271,6 +274,7 @@
       "-fetch-packages=false"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
     "name": "checkout.jiri update",
     "timeout": 1800,
     "~followup_annotations": [
@@ -375,6 +379,7 @@
       "HOME": "[START_DIR]/fuchsia",
       "INFRA_RECIPES": "1"
     },
+    "infra_step": true,
     "name": "checkout.jiri run-hooks",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -391,6 +396,7 @@
       "-local-manifest=true"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
     "name": "checkout.jiri fetch-packages",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -407,6 +413,7 @@
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
     "name": "checkout.source-info",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",

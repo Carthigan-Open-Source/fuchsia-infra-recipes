@@ -123,6 +123,7 @@
       "[CACHE]/git",
       "[START_DIR]"
     ],
+    "infra_step": true,
     "name": "checkout.jiri init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -142,6 +143,7 @@
       "fuchsia",
       "https://fuchsia.googlesource.com/fuchsia"
     ],
+    "infra_step": true,
     "name": "checkout.jiri import",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -159,6 +161,7 @@
       "garnet",
       "https://fuchsia.googlesource.com/garnet"
     ],
+    "infra_step": true,
     "name": "checkout.jiri override",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -193,6 +196,7 @@
       "-attempts=1",
       "-run-hooks=false"
     ],
+    "infra_step": true,
     "name": "checkout.jiri update",
     "timeout": 1800,
     "~followup_annotations": [
@@ -228,6 +232,7 @@
       "HOME": "[START_DIR]",
       "INFRA_RECIPES": "1"
     },
+    "infra_step": true,
     "name": "checkout.jiri run-hooks",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -243,6 +248,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "name": "checkout.source-info",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",

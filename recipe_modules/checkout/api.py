@@ -138,7 +138,7 @@ class _CheckoutResults(object):
                         repo_path = self.project(project, test_data=project_test_data)[
                             "path"
                         ]
-                    except self._api.checkout.NoSuchProject:
+                    except self._api.jiri.NoSuchProjectError:
                         return []
                 with self._api.context(cwd=self._api.path.abs_to_path(repo_path)):
                     changed_files = self._api.git.get_changed_files(
@@ -182,13 +182,9 @@ class CheckoutApi(recipe_api.RecipeApi):
     REVISION_COUNT_PROPERTY = REVISION_COUNT_PROPERTY
     ROOT_DIR_PROPERTY = ROOT_DIR_PROPERTY
 
+    # An invalid patch file represents a user error not an infra
+    # failure. A user should correct their change.
     class PatchFileValidationError(recipe_api.StepFailure):
-        pass
-
-    # This most often happens because someone triggers a tryjob on a CL in a
-    # repo that's not part of the builder's checkout, hence StepFailure rather
-    # than InfraFailure.
-    class NoSuchProject(recipe_api.StepFailure):
         pass
 
     def __init__(self, buildset, *args, **kwargs):
@@ -221,7 +217,11 @@ class CheckoutApi(recipe_api.RecipeApi):
         )
 
     @_nest
-    def with_options(
+    def with_options(self, *args, **kwargs):
+        with self.m.context(infra_steps=True):
+            return self._with_options(*args, **kwargs)
+
+    def _with_options(
         self,
         path,
         manifest,
@@ -265,7 +265,6 @@ class CheckoutApi(recipe_api.RecipeApi):
         Returns:
             A Python dictionary representing the source info.
         """
-
         if build_input and build_input.gerrit_changes:
             gerrit_change = build_input.gerrit_changes[0]
             rest = build_input.gerrit_changes[1:]
@@ -509,13 +508,9 @@ class CheckoutApi(recipe_api.RecipeApi):
         build,
         manifest,
         remote,
-        rebase_revision=None,
-        attributes=(),
         is_release_version=False,
-        run_hooks=True,
-        fetch_packages=True,
         timeout_secs=30 * 60,
-        skip_patch_projects=SKIP_PATCH_PROJECTS,
+        **kwargs
     ):
         """Uses Jiri to check out a Fuchsia project.
 
@@ -526,61 +521,24 @@ class CheckoutApi(recipe_api.RecipeApi):
             build (buildbucket.build_pb2.Build): A buildbucket build.
             manifest (str): A path to the manifest in the remote (e.g. manifest/minimal)
             remote (str): A URL to the remote repository which Jiri will be pointed at
-            rebase_revision (str): The base revision to patch on top of, if the
-                build input is a Gerrit Change. TODO(kjharland): This is hacky, find a
-                better way to carry this information through to `from_patchset`.
-            attributes (seq(str)): A list of jiri manifest attributes; projects or
-                packages with matching attributes - otherwise regarded as optional -
-                will be downloaded.
             is_release_version (bool): Whether the checkout is a release version.
-            run_hooks (bool): Whether or not to run the hooks.
-            fetch_packages (bool): Whether or not to fetch CIPD packages.
             timeout_secs (int): How long to wait for the checkout to complete
                 before failing
-            skip_patch_projects (seq(str)): Do not attempt to patch these
-                projects.
+            **kwargs (dict): Passed through to with_options().
 
         Returns:
             A _CheckoutResults containing details of the checkout.
         """
-        try:
-            source_info = self.with_options(
-                path,
-                manifest,
-                remote,
-                # Currently all valid fuchsia checkouts use a manifest from a repo named 'integration'
-                project="integration",
-                rebase_revision=rebase_revision,
-                attributes=attributes,
-                build_input=build.input,
-                run_hooks=run_hooks,
-                fetch_packages=fetch_packages,
-                timeout_secs=timeout_secs,
-                skip_patch_projects=skip_patch_projects,
-            )
-        except self.m.jiri.NoSuchProjectError:
-            # If a patch files because the specified project is not in the
-            # checkout, it probably means someone triggered a builder on a CL
-            # that's not part of the builder's checkout. This is not an infra
-            # issue.
-            raise
-        except self.m.jiri.RebaseError:
-            # A failure to rebase is closer to user error than an infra failure.
-            # It can be fixed by the user by rebasing their change and then
-            # retrying the patch. The infrastructure is working properly.
-            raise
-        except self.m.jiri.EnsureFileVerificationError:
-            # A failure in `cipd verify-ensure-file` indicates a missing or
-            # malformed package entry. This most often represents a user error
-            # when modifying jiri manifests in integration.
-            raise
-        except self.PatchFileValidationError:
-            # An invalid patch file represents a user error not an infra
-            # failure. A user should correct their change.
-            raise
-        except recipe_api.StepFailure as e:
-            # All other failures are the infra's fault.
-            raise recipe_api.InfraFailure(e.name or e.reason, result=e.result)
+        source_info = self.with_options(
+            path,
+            manifest,
+            remote,
+            # Currently all valid fuchsia checkouts use a manifest from a repo named 'integration'
+            project="integration",
+            build_input=build.input,
+            timeout_secs=timeout_secs,
+            **kwargs
+        )
 
         with self.m.context(infra_steps=True, cwd=path):
             snapshot_file = self.m.path["cleanup"].join("jiri_snapshot.xml")
@@ -653,7 +611,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             # would not affect this build / test run.  Skip this patch.
             try:
                 self.project(patch_input.project)
-            except self.NoSuchProject:
+            except self.m.jiri.NoSuchProjectError:
                 warning = (
                     "Warning: skipping patch for %s which is not in the checkout"
                     % patch_input.project
@@ -750,15 +708,15 @@ class CheckoutApi(recipe_api.RecipeApi):
     def project(self, project_name, checkout_root=None, **kwargs):
         """Returns metadata for a project in the checkout.
 
-        Raises NoSuchProject if the project is not among the repos in the
-        checkout.
+        Raises NoSuchProjectError if the project is not among the repos in
+        the checkout.
         """
         if not checkout_root:
             checkout_root = self.m.context.cwd
         with self.m.context(cwd=checkout_root):
             output = self.m.jiri.project(projects=[project_name], **kwargs).json.output
         if not output:
-            raise self.NoSuchProject(
+            raise self.m.jiri.NoSuchProjectError(
                 "project %r is not present in the checkout" % project_name
             )
         return output[0]
