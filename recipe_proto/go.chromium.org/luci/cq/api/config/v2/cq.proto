@@ -16,19 +16,15 @@ syntax = "proto3";
 
 package cq.config;
 
-option go_package = "go.chromium.org/luci/cq/api/config/v2;config";
+option go_package = "go.chromium.org/luci/cv/api/config/v2;config";
 
 import "google/protobuf/duration.proto";
 
-/* TODO(fxb/46095): Figure out why the copy in
- * https://chromium.googlesource.com/infra/luci/recipes-py.git/+/master/recipe_proto/
- * is not used
 import "go.chromium.org/luci/common/proto/options.proto";
 
 option (luci.file_metadata) = {
   doc_url: "https://luci-config.appspot.com/schemas/projects:commit-queue.cfg";
 };
-*/
 
 // This message describes a CQ configuration.
 //
@@ -106,7 +102,7 @@ message ConfigGroup {
 
   // The human- and machine-readable name (unique within this project) of this
   // config group. This is used in messages posted to users and in monitoring
-  // data.
+  // data. Must match regex "^[a-zA-Z][a-zA-Z0-9_-]*$".
   string name = 6;
 
   // Enumerates repositories on a Gerrit instance for which CQ should work.
@@ -149,6 +145,14 @@ message ConfigGroup {
       // that every typical Git branch to be CQ-able, including
       // "refs/heads/experimental/foobar".
       repeated string ref_regexp = 2;
+
+      // Exclude matching refs in this repo. Optional.
+      //
+      // If a ref is matches at least one of the ref_regexp_exclude,
+      // then it is ignored by this config group regardless of ref_regexp.
+      //
+      // The syntax is the same as for ref_regexp.
+      repeated string ref_regexp_exclude = 3;
     }
   }
 
@@ -341,13 +345,11 @@ message Verifiers {
     // Optional, defaulting to no retries whatsoever.
     RetryConfig retry_config = 2;
 
-    // EXPERIMENTAL. WORK IN PROGRESS. https://crbug.com/909895.
-    // Optional. If YES, running or not-yet-started tryjobs will be cancelled as
-    // soon as substantially different patchset is uploaded to a CL.
-    Toggle cancel_stale_tryjobs = 3;
+    // DEPRECATED. Use per-builder `cancel_stale` instead.
+    Toggle cancel_stale_tryjobs = 3 [deprecated = true];
 
     message Builder {
-      // Next field number: 11
+      // Next field number: 12
 
       // Required. Name of the builder as <project>/<bucket>/<builder>
       //
@@ -358,6 +360,9 @@ message Verifiers {
 
       // If true, this builder will only be used if specified via
       // `CQ-Include-Trybots:` on CL description.
+      //
+      // If false, the builder may still be included via `CQ-Include-Trybots:`
+      // on CL description.
       //
       // This is useful if you want individual CLs to opt-in to this builder,
       // e.g.:
@@ -386,6 +391,20 @@ message Verifiers {
       // additional OWNERS, lint, etc checks which are useful to run against
       // the latest revision of the CL's target branch.
       bool disable_reuse = 2;
+
+      // Optional. If YES (default), running or not-yet-started builds of this
+      // builder previously triggered by CQ will be cancelled as soon as
+      // a substantially different patchset is uploaded to a CL.
+      //
+      // The following paragraph is only applicable to LUCI Change Verifier (
+      // The successor of legacy CQ). As of 09/2020, the implementation is
+      // still WIP. TODO(crbug/1127991): Remove after migration is done.
+      //
+      // CV will snapshot the value of this option when a Run is created
+      // and use it throughout the lifecycle of this Run. Therefore,
+      // modification on this option will only take effect on newly-created
+      // Runs after config change is propagated to CV.
+      Toggle cancel_stale = 11;
 
       // Optional name of a builder (aka parent) which will trigger this builder
       // (aka child).
@@ -432,7 +451,8 @@ message Verifiers {
       // experimental. It is only triggered on a given percentage of the CLs
       // and the outcome does not affect the decision of whether a CL can land
       // or not. This is typically used to test new builders and estimate their
-      // capacity requirements.
+      // capacity requirements.  May be combined with location_regexp and
+      // location_regexp_exclude.
       float experiment_percentage = 4;
 
       // Optionally specified alternative builder for CQ to choose instead.
@@ -456,7 +476,7 @@ message Verifiers {
       // If location_regexp is not specified (default), builder will be used
       // on all CLs.
       //
-      // The location_regexp is matches are done against the following string:
+      // The location_regexp matches are done against the following string:
       //   <gerrit_url>/<gerrit_project_name>/+/<cl_file_path>
       // File path must be relative to root of the repo, and it uses Unix /
       // directory separators.
@@ -464,10 +484,12 @@ message Verifiers {
       // The comparison is a full match; the pattern is implicitly anchored with
       // "^" and "$", so there is no need add them.
       //
+      // CQ uses Google's re2 syntax for regexp, documented here:
+      // https://github.com/google/re2/wiki/Syntax.
+      //
       // Touching a file means either adding, modifying or removing it.
       //
       // These options currently can not be combined with the following other options:
-      //   * experiment_percentage
       //   * triggered_by
       //   * GerritCQAbility.allow_submit_with_open_deps
       // If you need to combine them, please talk to CQ owners.
@@ -537,6 +559,16 @@ message Verifiers {
     // Collection of parameters for deciding whether to retry a single build.
     // If parameter is not specified, its value defaults to 0 (per proto3).
     // Thus, omitting all parameters means no retries of any kind.
+    //
+    // CQ's retry logic is as follows:
+    // All builds triggered during the lifetime of a CQ attempt for a tryjob are
+    // weighted according to the failure type, as described below. The resulting
+    // weights are then added together. Call this number W. If W > single_quota,
+    // then no more builds are scheduled for that tryjob.
+    //
+    // W for every tryjob is then summed up. If that result is strictly greater
+    // than global_quota, then the CQ attempt fails, and no more builds are
+    // scheduled for the attempt.
     message RetryConfig {
       // Retry quota for a single tryjob.
       int32 single_quota = 1;
@@ -544,13 +576,18 @@ message Verifiers {
       // Retry quota for all tryjobs in a CL.
       int32 global_quota = 2;
 
-      // The weight assigned to each tryjob failure.
+      // The weight assigned to each tryjob failure. A failure is as a
+      // buildbucket build whose result == 'FAILURE'.
       int32 failure_weight = 3;
 
-      // The weight assigned to each transient failure.
+      // The weight assigned to each transient failure. A transient failure is a
+      // buildbucket build which has result == 'FAILURE' and 'failure_reason' in
+      // ('BUILDBUCKET_FAILURE', 'INFRA_FAILURE').
       int32 transient_failure_weight = 4;
 
-      // The weight assigned to tryjob timeouts.
+      // The weight assigned to tryjob timeouts. A tryjob timeout is as a
+      // buildbucket build with result == 'CANCELED' and cancelation_reason ==
+      // 'TIMEOUT'.
       int32 timeout_weight = 5;
     }
   }
