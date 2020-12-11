@@ -18,10 +18,6 @@ PROJECT_LOG_FORMAT = """\
 {commits}
 """
 
-PACKAGE_LOG_FORMAT = """\
-{package} {old}..{new}
-"""
-
 # The name of the link to the Gerrit change created for a roll. This is
 # displayed in the CQ failure error message to help others understand where to
 # look when debugging failed rolls.
@@ -876,48 +872,6 @@ class AutoRollerApi(recipe_api.RecipeApi):
         # Add dependency update entry
         updated_deps[project_name] = formatted_log
         return remote
-
-    def update_manifest_package(self, manifest, package_name, version, updated_deps):
-        """Updates the version for a package in a manifest.
-
-        Adds an entry to "updated_deps" if manifest is successfully updated;
-        otherwise, no new entries are added.
-
-        Args:
-          manifest (Path): Path to the Jiri manifest to update.
-          package_name (str): Name of the package in the Jiri manifest to update.
-          version (str): String representing the updated version for package_name
-            in the manifest.
-          updated_deps (OrderedDict): A dictionary mapping package name to a
-            formatted log of the corresponding changes.
-        """
-        changes = self.m.jiri.edit_manifest(
-            manifest=manifest,
-            packages=[(package_name, version)],
-            test_data={
-                "packages": [
-                    {
-                        "old_version": "git_revision:abc123",
-                        "new_version": "git_revision:def456",
-                    }
-                ],
-            },
-            name="jiri edit %s" % package_name,
-        )
-        if not changes["packages"]:
-            self.m.step.active_result.presentation.step_text = (
-                "manifest up-to-date, nothing to roll"
-            )
-            return
-
-        formatted_log = PACKAGE_LOG_FORMAT.format(
-            package=package_name,
-            old=changes["packages"][0]["old_version"],
-            new=changes["packages"][0]["new_version"],
-        )
-
-        # Add dependency update entry
-        updated_deps[package_name] = formatted_log
 
     def raw_result(self, change):
         """Return a RawResult object containing a Gerrit link.

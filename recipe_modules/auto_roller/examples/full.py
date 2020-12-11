@@ -95,13 +95,6 @@ def RunSteps(
         manifest="minimal", project_name="fuchsia", revision="revision", updated_deps={}
     )
 
-    # Update package manifest
-    api.auto_roller.update_manifest_package(
-        manifest="minimal",
-        package_name="package_name",
-        version="git_revision:revision",
-        updated_deps={},
-    )
     return api.auto_roller.raw_result(change)
 
 
@@ -115,10 +108,6 @@ def GenTests(api):
     mock_log_data = api.gitiles.log("log fuchsia", "A")
 
     noop_edit = api.step_data("jiri edit fuchsia", api.json.output({"projects": []}))
-
-    noop_package_edit = api.step_data(
-        "jiri edit package_name", api.json.output({"packages": []})
-    )
 
     # Test a successful roll of fuchsia into integration w/ manifest update.
     yield (
@@ -161,7 +150,6 @@ def GenTests(api):
         + api.auto_roller.success()
         + mock_manifest_data
         + mock_log_data
-        + noop_package_edit
     )
 
     # Test a successful roll of fuchsia into integration with the default poll
