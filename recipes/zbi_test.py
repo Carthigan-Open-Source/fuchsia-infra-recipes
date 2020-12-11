@@ -223,7 +223,7 @@ class Task(swarming_retry_api.TriggeredTask):
         if is_emu_type:
             dimensions = {
                 "pool": test_pool,
-                "os": "Linux",
+                "os": "Debian",
                 "cpu": zbi_test["cpu"],
                 "kvm": "1",
             }
