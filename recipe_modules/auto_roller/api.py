@@ -161,21 +161,211 @@ class AutoRollerApi(recipe_api.RecipeApi):
         self._poll_interval_secs = poll_interval_secs
         self._poll_timeout_secs = poll_timeout_secs
 
-    @property
-    def poll_interval_secs(self):
-        """Returns how many seconds roll() will wait in between each poll.
+    def attempt_roll(
+        self,
+        gerrit_host,
+        gerrit_project,
+        repo_dir,
+        commit_message,
+        commit_untracked=False,
+        force_submit=False,
+        no_tryjobs=False,
+        author_override=None,
+        dry_run=False,
+        upstream_ref=UPSTREAM_REF,
+        raise_on_failure=True,
+        labels_to_set=None,
+        labels_to_wait_on=None,
+    ):
+        """Commit and attempt to submit local edits to a git repo.
 
-        Defined by the input property with the same name.
+        The high-level steps it performs are as follows (some of these steps
+        will differ slightly in practice depending on argument values, but
+        this is what most rollers do):
+
+        1.  Calculate a Gerrit change ID using the local change diff, along
+            with several other fields, as the input to a hash function.
+        2.  Query Gerrit to see if there's an existing change with the same
+            change ID (and thus the same diff).
+            -   If there is no duplicate change, commit the local changes and
+                push them to Gerrit to create a new change, setting the
+                appropriate labels (CQ+1 in dry-run mode, or CQ+2 and CR+2 in
+                production mode) using Gerrit push options to avoid making
+                separate API request to set the labels.
+            -   If there is a change with the same diff:
+                -   If we're running in production mode, the change probably
+                    failed a previous CQ attempt and got abandoned. Restore
+                    the change if it's abandoned and then set the
+                    Commit-Queue+2 and Code-Review+2 labels using the Gerrit
+                    CLI.
+                -   If we're running in dry-run mode, assume that we've
+                    already done a dry run on the CL, and exit the build
+                    early. If the previous dry run succeeded, the build will
+                    turn green, otherwise it will turn red. This is to avoid
+                    needlessly running CQ many times on a broken dry run CL.
+        3. Wait for CQ to complete.
+            -   If CQ passes:
+                -   If we're running in production mode, then CQ will have
+                    submitted the CL after CQ passed. Exit and turn the build
+                    green.
+                -   If we're running in dry-run mode, abandon the CL now that
+                    we're done with it. Then exit and turn the build green.
+            -   If CQ fails, abandon the CL and exit, turning the build red.
+            -   If the change is manually abandoned while CQ is running, exit
+                and turn the build red.
+
+        Args:
+            gerrit_host (str): The name of the Gerrit host. e.g.
+                "fuchsia-review.googlesource.com".
+            gerrit_project (str): The name of the project to roll to in
+                Gerrit, which is hosted on gerrit_host.
+            repo_dir (Path): The path to the directory containing a local
+                copy of the git repo with unstaged changes that will be
+                committed and rolled.
+            commit_message (str): The commit message for the roll. Note that
+                this method will automatically append a Gerrit Change ID and
+                several other footers to the change. Also, it may be a
+                multiline string (embedded newlines are allowed).
+            commit_untracked (bool): Whether to commit untracked files as
+                well.
+            force_submit (bool): Whether to force-submit the CL, bypassing CQ
+                entirely (so changes will land even if the tree is closed).
+                This is useful when rolling changes that have already been
+                validated well enough that it's considered safe to roll them
+                without further checks.
+            no_tryjobs (bool): Whether CQ should skip running tryjobs on the
+                CL. This is useful for rolling changes that are known to be
+                no-ops but for which the tree status should still be
+                respected to avoid launching unnecessary CI builds during
+                tree closures.
+            author_override (dict): Dict representation of a git.Commit_User
+                containing name and email keys. If specified, override the
+                author of the commit.
+            dry_run (bool): Whether to execute this method in dry_run mode
+                (upload the changes and do a CQ dry run, but don't submit).
+            upstream_ref (str): The git ref to roll changes onto.
+            raise_on_failure (bool): Whether to raise an exception if the
+                roll fails.
+            labels_to_set (dict(str, int)): Labels to set on created CL. This
+                is in addition to Code-Review and Commit-Queue (depending on
+                dry_run), but {"Commit-Queue": 0} deletes the "Commit-Queue"
+                label. This allows for integration with projects not using
+                CQ.
+            labels_to_wait_on (seq(str)): Non-CQ/CR labels to wait on before
+                submitting.
+
+        Returns:
+            A GerritChange corresponding to the roll CL created, or None if
+            there were no changes to roll.
         """
-        return self._poll_interval_secs
+        # Check to see if there are actually any changes in repo_dir before
+        # continuing.
+        if not self._repo_has_uncommitted_files(repo_dir, commit_untracked):
+            self.m.step("no changes to roll", None)
+            return None
 
-    @property
-    def poll_timeout_secs(self):
-        """Returns how many seconds roll() will poll for.
+        assert not (
+            force_submit and no_tryjobs
+        ), "`force_submit` and `no_tryjobs` are mutually exclusive"
 
-        Defined by the input property with the same name.
+        labels = {}
+        if not dry_run:
+            labels["Code-Review"] = 2
+        if not force_submit:
+            labels["Commit-Queue"] = 1 if dry_run else 2
+
+        if labels_to_set:
+            labels.update(labels_to_set)
+            labels = {k: v for k, v in labels.iteritems() if v}
+
+        # Create the change both locally and remotely and push, applying the
+        # specified labels (which will trigger CQ if the Commit-Queue label is
+        # set).
+        change = self._create_gerrit_change(
+            gerrit_host=gerrit_host,
+            gerrit_project=gerrit_project,
+            repo_dir=repo_dir,
+            commit_message=commit_message,
+            commit_untracked=commit_untracked,
+            dry_run=dry_run,
+            force_submit=force_submit,
+            no_tryjobs=no_tryjobs,
+            upstream_ref=upstream_ref,
+            labels=labels,
+            author_override=author_override,
+        )
+
+        if force_submit:
+            change.cq_result = CQResult.SKIPPED
+            if dry_run:
+                self._ensure_abandoned(change, reason="would force-submit")
+            else:
+                self._force_submit(change)
+            return change
+
+        # If we already have a CQ result for this change (e.g. because we found
+        # a previous dry run attempt) then don't bother rerunning CQ.
+        if not change.cq_result:
+            change.cq_result = self._wait_for_cq(change, dry_run, labels_to_wait_on)
+
+        # Interpret the result and finish.
+        if dry_run:
+            # Only abandon the roll on success if it was a dry-run.
+            self._ensure_abandoned(
+                change,
+                reason="dry run %s" % ("passed" if change.success else "failed"),
+            )
+        elif not change.success:
+            self._ensure_abandoned(change)
+        elif change.last_seen_status and change.last_seen_status != "MERGED":
+            # For Gerrit hosts that do not use CQ, the roller itself must
+            # handle submission.
+            self._force_submit(change)
+
+        if raise_on_failure:
+            change.raise_if_failed()
+
+        return change
+
+    def raw_result(self, change):
+        """Return a RawResult object containing a Gerrit link.
+
+        If the change failed, will raise a user-friendly exception with a link
+        to the roll CL.
+
+        This is meant to be returned from RunSteps(). If done so, it results in
+        the Gerrit link being included in the run summary at the top of the
+        build page in MILO and in the "Summary" column of the builder page.
+
+        If `change` is None, we assume that no roll was attempted because
+        everything was already up to date.
+
+        Args:
+            change (GerritChange or None): The change created for the roll
+                attempt, or None if no change was necessary.
         """
-        return self._poll_timeout_secs
+        if not change:
+            return self.nothing_to_roll()
+
+        # Possibly redundant, but doesn't hurt anything.
+        change.raise_if_failed()
+
+        return result.RawResult(
+            summary_markdown="{} succeeded. [{}]({})".format(
+                "Dry run" if change.dry_run else "Roll", GERRIT_LINK_NAME, change.url
+            ),
+            status=common.SUCCESS,
+        )
+
+    def nothing_to_roll(self):
+        """Returns a RawResult suitable for returning from RunSteps.
+
+        Roller recipes should return this value when exiting early due to all
+        dependencies already being up to date.
+        """
+        return result.RawResult(
+            summary_markdown="Nothing to roll.", status=common.SUCCESS,
+        )
 
     def _repo_has_uncommitted_files(self, repo_dir, check_untracked):
         """Checks whether the git repository at repo_dir has any changes.
@@ -621,8 +811,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         self.m.time.sleep(30)
 
         with self.m.step.nest("check for completion"):
-            # TODO(mknyszek): Figure out a cleaner solution than polling.
-            num_iterations = int(self.poll_timeout_secs / self.poll_interval_secs)
+            num_iterations = int(self._poll_timeout_secs / self._poll_interval_secs)
             for i in range(num_iterations + 1):
                 # Check the status of the CL.
                 status = self._is_cq_complete(i, change_id, dry_run, labels_to_wait_on)
@@ -635,151 +824,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 # trying again. Don't sleep after the final check.
 
                 if i < num_iterations:
-                    self.m.time.sleep(self.poll_interval_secs)
+                    self.m.time.sleep(self._poll_interval_secs)
 
         return CQResult.TIMEOUT
-
-    def attempt_roll(
-        self,
-        gerrit_host,
-        gerrit_project,
-        repo_dir,
-        commit_message,
-        commit_untracked=False,
-        force_submit=False,
-        no_tryjobs=False,
-        author_override=None,
-        dry_run=False,
-        upstream_ref=UPSTREAM_REF,
-        raise_on_failure=True,
-        labels_to_set=None,
-        labels_to_wait_on=None,
-    ):
-        """Attempts to submit local edits via the CQ.
-
-        It additionally has two modes of operation, dry-run mode and production mode.
-        The precise steps it performs are as follows:
-
-         * Create a patch in Gerrit and grab Change ID
-         * Create a patch locally with Change ID
-         * Push local patch to Gerrit
-         * Production mode:
-           * Set labels Code-Review+2 and Commit-Queue+2 on Gerrit patch
-           * Wait for CQ to finish tryjobs and either merge the change or
-             remove the label Commit-Queue+2 (failed tryjobs)
-           * Abandon the change if the tryjobs failed
-         * Dry-run Mode:
-           * Set label Commit-Queue+1 on Gerrit patch
-           * Wait for CQ to finish tryjobs and remove label Commit-Queue+1
-           * Abandon the change to clean up
-
-        It assumes that repo_dir contains unstaged changes to only tracked files.
-
-        Args:
-          gerrit_host (str): The name of the gerrit host. e.g.
-            "fuchsia-review.googlesource.com".
-          gerrit_project (str): The name of the project to roll to in Gerrit, which
-            is hosted on gerrit_host.
-          repo_dir (Path): The path to the directory containing a local copy of the
-            git repo with changes that will be rolled.
-          commit_message (str): The commit message for the roll. Note that this method will
-            automatically append a Gerrit Change ID to the change. Also, it may be a
-            multiline string (embedded newlines are allowed).
-          commit_untracked (bool): Whether to commit untracked files as well.
-          force_submit (bool): Whether to force-submit the CL, bypassing CQ
-            entirely (so changes will land even if the tree is closed). This
-            is useful when rolling changes that have already been validated
-            well enough that it's considered safe to roll them without
-            further checks.
-          no_tryjobs (bool): Whether CQ should skip running tryjobs on the CL.
-            This is useful for rolling changes that are known to be no-ops
-            but for which the tree status should still be respected to avoid
-            launching unnecessary CI builds during tree closures.
-          author_override (dict): Dict representation of a git.Commit_User
-            containing name and email keys. If specified, override the author of
-            the commit.
-          dry_run (bool): Whether to execute this method in dry_run mode.
-          upstream_ref (str): The git ref to roll changes onto.
-          raise_on_failure (bool): Whether to raise an exception if the roll fails.
-          labels_to_set(dict(str, int)): Labels to set on created CL. This is in
-            addition to Code-Review and Commit-Queue (depending on dry_run), but
-            {"Commit-Queue": 0} deletes the "Commit-Queue" label. This allows
-            for integration with projects not using CQ.
-          labels_to_wait_on(seq(str)): Non-CQ/CR labels to wait on before
-            submitting.
-
-        Returns:
-          A GerritChange corresponding to the roll CL created, or None if there
-          were no changes to roll.
-        """
-        # Check to see if there are actually any changes in repo_dir before
-        # continuing.
-        if not self._repo_has_uncommitted_files(repo_dir, commit_untracked):
-            self.m.step("no changes to roll", None)
-            return None
-
-        assert not (
-            force_submit and no_tryjobs
-        ), "`force_submit` and `no_tryjobs` are mutually exclusive"
-
-        labels = {}
-        if not dry_run:
-            labels["Code-Review"] = 2
-        if not force_submit:
-            labels["Commit-Queue"] = 1 if dry_run else 2
-
-        if labels_to_set:
-            labels.update(labels_to_set)
-            labels = {k: v for k, v in labels.iteritems() if v}
-
-        # Create the change both locally and remotely and push, applying the
-        # specified labels (which will trigger CQ if the Commit-Queue label is
-        # set).
-        change = self._create_gerrit_change(
-            gerrit_host=gerrit_host,
-            gerrit_project=gerrit_project,
-            repo_dir=repo_dir,
-            commit_message=commit_message,
-            commit_untracked=commit_untracked,
-            dry_run=dry_run,
-            force_submit=force_submit,
-            no_tryjobs=no_tryjobs,
-            upstream_ref=upstream_ref,
-            labels=labels,
-            author_override=author_override,
-        )
-
-        if force_submit:
-            change.cq_result = CQResult.SKIPPED
-            if dry_run:
-                self._ensure_abandoned(change, reason="would force-submit")
-            else:
-                self._force_submit(change)
-            return change
-
-        # If we already have a CQ result for this change (e.g. because we found
-        # a previous dry run attempt) then don't bother rerunning CQ.
-        if not change.cq_result:
-            change.cq_result = self._wait_for_cq(change, dry_run, labels_to_wait_on)
-
-        # Interpret the result and finish.
-        if dry_run:
-            # Only abandon the roll on success if it was a dry-run.
-            self._ensure_abandoned(
-                change,
-                reason="dry run %s" % ("passed" if change.success else "failed"),
-            )
-        elif not change.success:
-            self._ensure_abandoned(change)
-        elif change.last_seen_status and change.last_seen_status != "MERGED":
-            # For Gerrit hosts that do not use CQ, the roller itself must
-            # handle submission.
-            self._force_submit(change)
-
-        if raise_on_failure:
-            change.raise_if_failed()
-
-        return change
 
     def _ensure_abandoned(self, change, reason=""):
         if not reason:
@@ -808,43 +855,3 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
         # Retry submission in case Gerrit backend replication delays cause 404s.
         self.m.utils.retry(submit_func, max_attempts=5)
-
-    def raw_result(self, change):
-        """Return a RawResult object containing a Gerrit link.
-
-        If the change failed, will raise a user-friendly exception with a link
-        to the roll CL.
-
-        This is meant to be returned from RunSteps(). If done so, it results in
-        the Gerrit link being included in the run summary at the top of the
-        build page in MILO and in the "Summary" column of the builder page.
-
-        If `change` is None, we assume that no roll was attempted because
-        everything was already up to date.
-
-        Args:
-            change (GerritChange or None): The change created for the roll
-                attempt, or None if no change was necessary.
-        """
-        if not change:
-            return self.nothing_to_roll()
-
-        # Possibly redundant, but doesn't hurt anything.
-        change.raise_if_failed()
-
-        return result.RawResult(
-            summary_markdown="{} succeeded. [{}]({})".format(
-                "Dry run" if change.dry_run else "Roll", GERRIT_LINK_NAME, change.url
-            ),
-            status=common.SUCCESS,
-        )
-
-    def nothing_to_roll(self):
-        """Returns a RawResult suitable for returning from RunSteps.
-
-        Roller recipes should return this value when exiting early due to all
-        dependencies already being up to date.
-        """
-        return result.RawResult(
-            summary_markdown="Nothing to roll.", status=common.SUCCESS,
-        )
