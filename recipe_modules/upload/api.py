@@ -38,7 +38,14 @@ class UploadApi(recipe_api.RecipeApi):
     DirectoryPath = DirectoryPath
 
     def file_to_gcs(
-        self, source, bucket, subpath, namespace=None, metadata=None, no_clobber=True
+        self,
+        source,
+        bucket,
+        subpath,
+        namespace=None,
+        metadata=None,
+        no_clobber=True,
+        unauthenticated_url=False,
     ):
         """Uploads a file to GCS under a subpath specific to the given build.
 
@@ -65,6 +72,7 @@ class UploadApi(recipe_api.RecipeApi):
             link_name=subpath,
             metadata=metadata,
             no_clobber=no_clobber,
+            unauthenticated_url=unauthenticated_url,
             name="upload %s to %s" % (subpath, bucket),
         )
 

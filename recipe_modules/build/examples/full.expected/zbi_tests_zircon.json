@@ -1509,98 +1509,75 @@
   },
   {
     "cmd": [],
-    "name": "upload tracing data"
+    "name": "upload traces",
+    "~followup_annotations": [
+      "@@@STEP_LINK@fuchsia.dev guide@https://fuchsia.dev/fuchsia-src/development/tracing/tutorial/converting-visualizing-a-trace#html-trace@@@"
+    ]
   },
   {
     "cmd": [
-      "python",
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
       "-u",
-      "[START_DIR]/third_party/catapult/tracing/bin/trace2html",
-      "--output",
-      "[CLEANUP]/gn_trace.html",
-      "[START_DIR]/out/not-default/gn_trace.json"
+      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "-n",
+      "[START_DIR]/out/not-default/zircon_gn_trace.json",
+      "gs://artifact_gcs_bucket/builds/namespace/zircon_gn_trace.json"
     ],
-    "name": "upload tracing data.gn trace2html",
+    "infra_step": true,
+    "name": "upload traces.upload zircon_gn_trace.json to artifact_gcs_bucket",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@zircon_gn_trace.json@https://storage.googleapis.com/artifact_gcs_bucket/builds/namespace/zircon_gn_trace.json@@@",
+      "@@@STEP_LINK@perfetto_ui@https://ui.perfetto.dev/#!?url=https://storage.googleapis.com/artifact_gcs_bucket/builds/namespace/zircon_gn_trace.json@@@"
     ]
   },
   {
     "cmd": [
-      "python",
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
       "-u",
-      "[START_DIR]/third_party/catapult/tracing/bin/trace2html",
-      "--output",
-      "[CLEANUP]/zircon_gn_trace.html",
-      "[START_DIR]/out/not-default/zircon_gn_trace.json"
+      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "-n",
+      "[START_DIR]/out/not-default/gn_trace.json",
+      "gs://artifact_gcs_bucket/builds/namespace/fuchsia_gn_trace.json"
     ],
-    "name": "upload tracing data.gn trace2html (2)",
+    "infra_step": true,
+    "name": "upload traces.upload fuchsia_gn_trace.json to artifact_gcs_bucket",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@fuchsia_gn_trace.json@https://storage.googleapis.com/artifact_gcs_bucket/builds/namespace/fuchsia_gn_trace.json@@@",
+      "@@@STEP_LINK@perfetto_ui@https://ui.perfetto.dev/#!?url=https://storage.googleapis.com/artifact_gcs_bucket/builds/namespace/fuchsia_gn_trace.json@@@"
     ]
   },
   {
     "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/ninjatrace",
-      "-ninjalog",
-      "[START_DIR]/out/not-default/.ninja_log",
-      "-compdb",
-      "[START_DIR]/out/not-default/compile_commands.json",
-      "-graph",
-      "[START_DIR]/out/not-default/graph.dot",
-      "-critical-path",
-      "-trace-json",
-      "[CLEANUP]/ninja_trace.json"
-    ],
-    "name": "upload tracing data.ninja tracing",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
       "-u",
-      "[START_DIR]/third_party/catapult/tracing/bin/trace2html",
-      "--output",
-      "[CLEANUP]/ninja_trace.html",
-      "[CLEANUP]/ninja_trace.json"
-    ],
-    "name": "upload tracing data.ninja trace2html",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/ninjatrace",
-      "-ninjalog",
+      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "-n",
       "[START_DIR]/out/default.zircon/.ninja_log",
-      "-compdb",
-      "[START_DIR]/out/default.zircon/compile_commands.json",
-      "-graph",
-      "[START_DIR]/out/default.zircon/graph.dot",
-      "-critical-path",
-      "-trace-json",
-      "[CLEANUP]/zircon_ninja_trace.json"
+      "gs://artifact_gcs_bucket/builds/namespace/zircon_ninja_log.json"
     ],
-    "name": "upload tracing data.ninja tracing (2)",
+    "infra_step": true,
+    "name": "upload traces.upload zircon_ninja_log.json to artifact_gcs_bucket",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "[START_DIR]/third_party/catapult/tracing/bin/trace2html",
-      "--output",
-      "[CLEANUP]/zircon_ninja_trace.html",
-      "[CLEANUP]/zircon_ninja_trace.json"
-    ],
-    "name": "upload tracing data.ninja trace2html (2)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@zircon_ninja_log.json@https://storage.googleapis.com/artifact_gcs_bucket/builds/namespace/zircon_ninja_log.json@@@",
+      "@@@STEP_LINK@perfetto_ui@https://ui.perfetto.dev/#!?url=https://storage.googleapis.com/artifact_gcs_bucket/builds/namespace/zircon_ninja_log.json@@@"
     ]
   },
   {
@@ -1614,77 +1591,15 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "-n",
-      "[CLEANUP]/gn_trace.html",
-      "gs://artifact_gcs_bucket/builds/namespace/gn_trace.html"
+      "[START_DIR]/out/not-default/.ninja_log",
+      "gs://artifact_gcs_bucket/builds/namespace/fuchsia_ninja_log.json"
     ],
     "infra_step": true,
-    "name": "upload tracing data.upload gn_trace.html to artifact_gcs_bucket",
+    "name": "upload traces.upload fuchsia_ninja_log.json to artifact_gcs_bucket",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@gn_trace.html@https://storage.cloud.google.com/artifact_gcs_bucket/builds/namespace/gn_trace.html@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "-n",
-      "[CLEANUP]/zircon_gn_trace.html",
-      "gs://artifact_gcs_bucket/builds/namespace/zircon_gn_trace.html"
-    ],
-    "infra_step": true,
-    "name": "upload tracing data.upload zircon_gn_trace.html to artifact_gcs_bucket",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@zircon_gn_trace.html@https://storage.cloud.google.com/artifact_gcs_bucket/builds/namespace/zircon_gn_trace.html@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "-n",
-      "[CLEANUP]/ninja_trace.html",
-      "gs://artifact_gcs_bucket/builds/namespace/ninja_trace.html"
-    ],
-    "infra_step": true,
-    "name": "upload tracing data.upload ninja_trace.html to artifact_gcs_bucket",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@ninja_trace.html@https://storage.cloud.google.com/artifact_gcs_bucket/builds/namespace/ninja_trace.html@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "-n",
-      "[CLEANUP]/zircon_ninja_trace.html",
-      "gs://artifact_gcs_bucket/builds/namespace/zircon_ninja_trace.html"
-    ],
-    "infra_step": true,
-    "name": "upload tracing data.upload zircon_ninja_trace.html to artifact_gcs_bucket",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@zircon_ninja_trace.html@https://storage.cloud.google.com/artifact_gcs_bucket/builds/namespace/zircon_ninja_trace.html@@@"
+      "@@@STEP_LINK@fuchsia_ninja_log.json@https://storage.googleapis.com/artifact_gcs_bucket/builds/namespace/fuchsia_ninja_log.json@@@",
+      "@@@STEP_LINK@perfetto_ui@https://ui.perfetto.dev/#!?url=https://storage.googleapis.com/artifact_gcs_bucket/builds/namespace/fuchsia_ninja_log.json@@@"
     ]
   },
   {

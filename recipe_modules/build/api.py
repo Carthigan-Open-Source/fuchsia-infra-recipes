@@ -296,8 +296,7 @@ class _FuchsiaBuildResults(object):
             if None, the current build's ID is used.
         """
         assert gcs_bucket
-        with self._api.step.nest("upload tracing data"):
-            self._api.build._upload_tracing_data(self, gcs_bucket, namespace)
+        self._api.build._upload_tracing_data(self, gcs_bucket, namespace)
 
 
 class _GNResults(object):
@@ -1599,87 +1598,44 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
     def _upload_tracing_data(self, build_results, gcs_bucket, build_id):
         """Uploads GN and ninja tracing results for this build to GCS."""
         paths_to_upload = [
-            self._extract_gn_tracing_data(build_results, FUCHSIA_GN_TRACE),
-            self._extract_gn_tracing_data(build_results, ZIRCON_GN_TRACE),
-            self._extract_ninja_tracing_data(
-                build_results, build_results.fuchsia_build_dir, "ninja_trace"
+            (
+                "zircon_gn_trace.json",
+                build_results.fuchsia_build_dir.join(ZIRCON_GN_TRACE),
             ),
-            self._extract_ninja_tracing_data(
-                build_results, build_results.zircon_build_dir, "zircon_ninja_trace"
+            (
+                "fuchsia_gn_trace.json",
+                build_results.fuchsia_build_dir.join(FUCHSIA_GN_TRACE),
+            ),
+            (
+                "zircon_ninja_log.json",
+                build_results.zircon_build_dir.join(NINJA_LOG_FILENAME),
+            ),
+            (
+                "fuchsia_ninja_log.json",
+                build_results.fuchsia_build_dir.join(NINJA_LOG_FILENAME),
             ),
         ]
 
-        for path in paths_to_upload:
-            self.m.upload.file_to_gcs(
-                source=path,
-                bucket=gcs_bucket,
-                subpath=self.m.path.basename(path),
-                namespace=build_id,
-            )
-
-    def _extract_ninja_tracing_data(self, build_results, build_dir, trace_name):
-        """Extracts the tracing data from the .ninja_log.
-
-        Args:
-            build_results (_FuchsiaBuildResults): The results of the build.
-            build_dir (Path): The build output directory.
-            trace_name (str): The name of both the input and output files (no
-                extension).
-        """
-        trace = self.m.path["cleanup"].join("%s.json" % trace_name)
-        self.m.step(
-            "ninja tracing",
-            [
-                build_results.tool("ninjatrace"),
-                "-ninjalog",
-                build_dir.join(NINJA_LOG_FILENAME),
-                "-compdb",
-                build_dir.join(COMPDB_FILENAME),
-                "-graph",
-                build_dir.join(GRAPH_FILENAME),
-                "-critical-path",
-                "-trace-json",
-                trace,
-            ],
-            stdout=self.m.raw_io.output(leak_to=trace),
-        )
-        return self._trace2html(
-            "ninja trace2html", trace, build_results.checkout.root_dir
-        )
-
-    def _extract_gn_tracing_data(self, build_results, trace_path):
-        """Extracts the tracing data from this GN run.
-
-        Args:
-            build_results (_FuchsiaBuildResults): The results of the build.
-            trace_path (str): The path to the JSON output trace file.
-        """
-        return self._trace2html(
-            "gn trace2html",
-            build_results.fuchsia_build_dir.join(trace_path),
-            build_results.checkout.root_dir,
-        )
-
-    def _trace2html(self, name, trace_path, checkout_root):
-        """Converts an about:tracing file to HTML using the trace2html tool.
-
-        Returns:
-            A Path to the file containing the gn tracing data in Chromium's
-            about:tracing html format.
-        """
-        # Write the file to a file in a temporary directory, instead of a
-        # top-level temporary file so that it can always have the same name and
-        # can be uploaded to a GCS file with that same name.
-        trace_name, _ = self.m.path.splitext(self.m.path.basename(trace_path))
-        output_path = self.m.path["cleanup"].join("%s.html" % trace_name)
-        self.m.python(
-            name=name,
-            script=checkout_root.join(
-                "third_party", "catapult", "tracing", "bin", "trace2html"
-            ),
-            args=["--output", output_path, trace_path],
-        )
-        return output_path
+        with self.m.step.nest("upload traces") as presentation:
+            for filename, path in paths_to_upload:
+                step = self.m.upload.file_to_gcs(
+                    source=path,
+                    bucket=gcs_bucket,
+                    subpath=filename,
+                    namespace=build_id,
+                    # Perfetto needs an unauthenticated URL.
+                    unauthenticated_url=True,
+                )
+                step.presentation.links["perfetto_ui"] = (
+                    "https://ui.perfetto.dev/#!?url=%s"
+                    % (step.presentation.links[filename])
+                )
+                # TODO(fxbug.dev/66249): Once auth issue is resolved with traces
+                # on the Perfetto UI, we no longer need to link to the fuchsia.dev
+                # documentation.
+                presentation.links[
+                    "fuchsia.dev guide"
+                ] = "https://fuchsia.dev/fuchsia-src/development/tracing/tutorial/converting-visualizing-a-trace#html-trace"
 
     def _download_toolchain(self, name, toolchain_info, cipd_package):
         """Downloads a prebuilt toolchain from isolate or CIPD.
