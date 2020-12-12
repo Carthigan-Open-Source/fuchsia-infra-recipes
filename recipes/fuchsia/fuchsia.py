@@ -96,8 +96,12 @@ def RunSteps(api, props):
         child_build = run_build_steps(
             api, presentation, child_build_id, spec_revision, orchestrator_id
         )
+        child_props = json_format.MessageToDict(child_build.output.properties)
+        if child_props.get(api.build.FINT_PARAMS_PROPERTY):
+            presentation.logs["fint_params"] = child_props[
+                api.build.FINT_PARAMS_PROPERTY
+            ]
         if spec.build.run_tests or spec.external_tests.tap_projects:
-            child_props = json_format.MessageToDict(child_build.output.properties)
             if child_props.get("skipped_because_unaffected") or (
                 child_props.get("affected_tests_no_work")
                 and not api.recipe_testing.enabled
@@ -460,6 +464,7 @@ def GenTests(api):
             "checkout_root": "/checkout/root",
             "integration-revision-count": 1,
             "test_orchestration_inputs_hash": "abc",
+            "fint_params": 'field: "value"',
         },
         status="SUCCESS",
     )

@@ -252,7 +252,31 @@
   },
   {
     "cmd": [],
-    "name": "build"
+    "name": "build",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@fint_params@field: \"value\"@@@",
+      "@@@STEP_LOG_END@fint_params@@@",
+      "@@@SET_BUILD_PROPERTY@fint_params@\"field: \\\"value\\\"\"@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/linux_sysroot/specs/linux-sysroot.textproto",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "build.read fint params",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@linux-sysroot.textproto@field: \"value\"@@@",
+      "@@@STEP_LOG_END@linux-sysroot.textproto@@@"
+    ]
   },
   {
     "cmd": [

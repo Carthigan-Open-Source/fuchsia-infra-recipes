@@ -328,6 +328,8 @@
     "cmd": [],
     "name": "build",
     "~followup_annotations": [
+      "@@@STEP_LOG_LINE@fint_params@field: \"value\"@@@",
+      "@@@STEP_LOG_END@fint_params@@@",
       "@@@STEP_LINK@builder-subbuild@https://ci.chromium.org/b/8945511751514863184@@@",
       "@@@STEP_LINK@build_artifacts@http://console.cloud.google.com/storage/browser/gcs-bucket/builds/8945511751514863184@@@"
     ]
@@ -484,6 +486,7 @@
       "@@@STEP_LOG_LINE@json.output@        \"output\": {@@@",
       "@@@STEP_LOG_LINE@json.output@          \"properties\": {@@@",
       "@@@STEP_LOG_LINE@json.output@            \"checkout_root\": \"/checkout/root\", @@@",
+      "@@@STEP_LOG_LINE@json.output@            \"fint_params\": \"field: \\\"value\\\"\", @@@",
       "@@@STEP_LOG_LINE@json.output@            \"integration-revision-count\": 1, @@@",
       "@@@STEP_LOG_LINE@json.output@            \"test_orchestration_inputs_hash\": \"abc\"@@@",
       "@@@STEP_LOG_LINE@json.output@          }@@@",

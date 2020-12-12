@@ -626,6 +626,7 @@ class _GNResults(object):
 class FuchsiaBuildApi(recipe_api.RecipeApi):
     """APIs for building Fuchsia."""
 
+    FINT_PARAMS_PROPERTY = "fint_params"
     TEST_ORCHESTRATION_INPUTS_HASH_PROPERTY = _TestOrchestrationInputs.HASH_PROPERTY
     NoSuchTool = NoSuchTool
 
@@ -786,9 +787,19 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         self.m.step("bootstrap fint", [bootstrap_path, "-o", fint_path])
         return fint_path
 
-    def with_options(self, *args, **kwargs):
-        with self.m.step.nest("build"):
-            return self._with_options(*args, **kwargs)
+    def with_options(self, checkout, fint_params_path, **kwargs):
+        with self.m.step.nest("build") as presentation:
+            fint_params = self.m.file.read_text(
+                "read fint params",
+                checkout.root_dir.join(fint_params_path),
+                test_data='field: "value"',
+            )
+            presentation.logs["fint_params"] = fint_params
+            # Write the fint params file to output properties so it can be
+            # logged by the orchestrator build if we're running in subbuild
+            # mode.
+            presentation.properties[self.FINT_PARAMS_PROPERTY] = fint_params
+            return self._with_options(checkout, fint_params_path, **kwargs)
 
     def _with_options(
         self,
