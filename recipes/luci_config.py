@@ -9,7 +9,6 @@ from recipe_engine.recipe_api import Property
 DEPS = [
     "fuchsia/checkout",
     "fuchsia/status_check",
-    "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/path",
     "recipe_engine/properties",
@@ -39,7 +38,6 @@ def RunSteps(api, config_project, prebuilt_project, manifest, remote, starlark_p
             manifest=manifest,
             remote=remote,
             project=config_project,
-            build_input=api.buildbucket.build.input,
         )
 
     prebuilt_path = api.checkout.project(prebuilt_project, checkout_root)["path"]

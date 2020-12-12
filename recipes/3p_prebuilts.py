@@ -68,11 +68,7 @@ def RunSteps(
 ):
     checkout_root = api.path["start_dir"].join("3p_prebuilts")
     api.checkout.with_options(
-        path=checkout_root,
-        manifest=manifest,
-        remote=remote,
-        project=project,
-        build_input=api.buildbucket.build_input,
+        path=checkout_root, manifest=manifest, remote=remote, project=project,
     )
     with api.context(infra_steps=True, cwd=checkout_root):
         revision = api.checkout.project(project)["revision"]

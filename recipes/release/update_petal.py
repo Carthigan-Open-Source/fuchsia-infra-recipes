@@ -90,11 +90,9 @@ def RunSteps(api, props):
         checkout_root = api.path["start_dir"].join("fuchsia")
         checkout = api.checkout.fuchsia_with_options(
             path=checkout_root,
-            build=build_pb2.Build(
-                input=build_pb2.Build.Input(
-                    gitiles_commit=common_pb2.GitilesCommit(
-                        id=branch_revision, project="integration",
-                    ),
+            build_input=build_pb2.Build.Input(
+                gitiles_commit=common_pb2.GitilesCommit(
+                    id=branch_revision, project="integration",
                 ),
             ),
             manifest=props.manifest,

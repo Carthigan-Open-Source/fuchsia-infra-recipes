@@ -9,7 +9,6 @@ DEPS = [
     "fuchsia/checkout",
     "fuchsia/git",
     "fuchsia/jiri",
-    "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/path",
@@ -36,10 +35,7 @@ LOCAL_BRANCH_NAME = "latest"
 
 def RunSteps(api, manifest, remote, super_manifest_project):
     api.checkout.fuchsia_with_options(
-        build=api.buildbucket.build,
-        manifest=manifest,
-        path=api.path["start_dir"],
-        remote=remote,
+        manifest=manifest, path=api.path["start_dir"], remote=remote,
     )
 
     with api.context(cwd=api.path["start_dir"]):

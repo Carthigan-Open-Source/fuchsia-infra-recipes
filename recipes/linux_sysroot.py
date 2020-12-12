@@ -43,7 +43,6 @@ def RunSteps(
         path=api.path["start_dir"].join("linux_sysroot"),
         manifest=manifest,
         remote=remote,
-        build=bb_build,
     )
 
     build_results = api.build.with_options(

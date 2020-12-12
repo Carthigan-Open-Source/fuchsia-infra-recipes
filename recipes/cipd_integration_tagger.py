@@ -9,7 +9,6 @@ from recipe_engine.recipe_api import Property
 DEPS = [
     "fuchsia/checkout",
     "fuchsia/jiri",
-    "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/path",
     "recipe_engine/properties",
@@ -37,10 +36,7 @@ def RunSteps(api, manifest, remote, packages, ref):
     # may be possible to do it by running int + import + using remote
     # manifests.
     api.checkout.fuchsia_with_options(
-        build=api.buildbucket.build,
-        manifest=manifest,
-        path=api.path["start_dir"],
-        remote=remote,
+        manifest=manifest, path=api.path["start_dir"], remote=remote,
     )
 
     package_data = api.jiri.package(packages).json.output

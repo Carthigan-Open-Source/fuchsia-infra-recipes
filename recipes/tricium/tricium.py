@@ -72,7 +72,6 @@ def RunSteps(
         checkout_root = api.path["start_dir"]
         checkout = api.checkout.fuchsia_with_options(
             path=checkout_root,
-            build=api.buildbucket.build,
             manifest=manifest,
             remote=remote,
             # Tricium should always be triggered on CLs that affect projects in

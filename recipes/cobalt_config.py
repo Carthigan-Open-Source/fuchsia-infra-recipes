@@ -33,9 +33,8 @@ PROPERTIES = {
 def RunSteps(api, remote, manifest):
     # Check out the project from the specified manifest.
     with api.context(infra_steps=True):
-        build = api.buildbucket.build
         api.checkout.fuchsia_with_options(
-            path=api.path["start_dir"], manifest=manifest, remote=remote, build=build,
+            path=api.path["start_dir"], manifest=manifest, remote=remote
         )
 
     cobalt_config_projects = api.jiri.project(

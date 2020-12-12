@@ -24,10 +24,7 @@ PROPERTIES = {
 def RunSteps(api, manifest, remote):
     with api.context(infra_steps=True):
         api.checkout.fuchsia_with_options(
-            path=api.path["start_dir"],
-            manifest=manifest,
-            remote=remote,
-            build=api.buildbucket.build,
+            path=api.path["start_dir"], manifest=manifest, remote=remote,
         )
 
     # Start the cobalt build process.

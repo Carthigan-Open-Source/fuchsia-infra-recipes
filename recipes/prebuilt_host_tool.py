@@ -95,7 +95,7 @@ def RunSteps(
         assert remote
         build = api.buildbucket.build
         checkout = api.checkout.fuchsia_with_options(
-            path=api.path["start_dir"], manifest=manifest, remote=remote, build=build
+            path=api.path["start_dir"], manifest=manifest, remote=remote
         )
 
         revision = str(build.input.gitiles_commit.id)

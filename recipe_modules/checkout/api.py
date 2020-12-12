@@ -265,7 +265,9 @@ class CheckoutApi(recipe_api.RecipeApi):
         Returns:
             A Python dictionary representing the source info.
         """
-        if build_input and build_input.gerrit_changes:
+        build_input = build_input or self.m.buildbucket.build.input
+
+        if build_input.gerrit_changes:
             gerrit_change = build_input.gerrit_changes[0]
             rest = build_input.gerrit_changes[1:]
             assert rest == [], "build information contains more than one patchset"
@@ -328,17 +330,17 @@ class CheckoutApi(recipe_api.RecipeApi):
         Args:
           checkout_spec: infra.fuchsia.Fuchsia.Checkout protocol buffer message.
         """
-        build = self.m.buildbucket.build
+        build_input = self.m.buildbucket.build.input
         if self._gitiles_commit:
             # Override build input gitiles_commit with gitiles_commit from
             # properties.
-            build.input.gitiles_commit.CopyFrom(self._gitiles_commit)
+            build_input.gitiles_commit.CopyFrom(self._gitiles_commit)
         checkout_root = self.m.path["start_dir"].join("fuchsia")
         assert checkout_spec.manifest
         assert checkout_spec.remote
         checkout = self.fuchsia_with_options(
             path=checkout_root,
-            build=build,
+            build_input=build_input,
             manifest=checkout_spec.manifest,
             remote=checkout_spec.remote,
             attributes=checkout_spec.attributes,
@@ -505,7 +507,6 @@ class CheckoutApi(recipe_api.RecipeApi):
     def fuchsia_with_options(
         self,
         path,
-        build,
         manifest,
         remote,
         is_release_version=False,
@@ -518,7 +519,6 @@ class CheckoutApi(recipe_api.RecipeApi):
 
         Args:
             path (Path): The Fuchsia checkout root.
-            build (buildbucket.build_pb2.Build): A buildbucket build.
             manifest (str): A path to the manifest in the remote (e.g. manifest/minimal)
             remote (str): A URL to the remote repository which Jiri will be pointed at
             is_release_version (bool): Whether the checkout is a release version.
@@ -535,7 +535,6 @@ class CheckoutApi(recipe_api.RecipeApi):
             remote,
             # Currently all valid fuchsia checkouts use a manifest from a repo named 'integration'
             project="integration",
-            build_input=build.input,
             timeout_secs=timeout_secs,
             **kwargs
         )

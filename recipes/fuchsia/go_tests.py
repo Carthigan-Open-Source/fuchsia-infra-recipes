@@ -21,7 +21,6 @@ from PB.recipes.fuchsia.fuchsia.go_tests import InputProperties
 DEPS = [
     "fuchsia/build_input_resolver",
     "fuchsia/checkout",
-    "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/path",
@@ -44,7 +43,6 @@ def RunSteps(api, props):
     )
     checkout = api.checkout.fuchsia_with_options(
         path=api.path["start_dir"].join("fuchsia"),
-        build=api.buildbucket.build,
         manifest=props.manifest,
         remote=props.remote,
     )

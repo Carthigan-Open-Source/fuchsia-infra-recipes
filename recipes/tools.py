@@ -66,15 +66,12 @@ def tool_name(pkg_path):
 
 
 def RunSteps(api, project, manifest, remote, output_name_map, publish):
-    build_input = api.buildbucket.build.input
-
     with api.context(infra_steps=True):
         api.checkout.with_options(
             path=api.path["start_dir"],
             manifest=manifest,
             remote=remote,
             project=project,
-            build_input=build_input,
         )
         project_info = api.checkout.project(project)
 

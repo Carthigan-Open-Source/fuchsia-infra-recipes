@@ -436,10 +436,7 @@ def RunSteps(
     checkout_root = api.path["start_dir"]
     with api.step.nest("checkout fuchsia"):
         checkout = api.checkout.fuchsia_with_options(
-            path=checkout_root,
-            manifest=manifest,
-            remote=remote,
-            build=api.buildbucket.build,
+            path=checkout_root, manifest=manifest, remote=remote,
         )
 
     build_results = api.build.with_options(

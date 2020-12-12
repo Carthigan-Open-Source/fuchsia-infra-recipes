@@ -45,10 +45,7 @@ def RunSteps(api, manifest, remote, packages, do_zircon):
     gndoc_path = api.cipd.ensure_tool("fuchsia/tools/gndoc/${platform}", "latest")
 
     checkout = api.checkout.fuchsia_with_options(
-        path=api.path["start_dir"],
-        build=api.buildbucket.build,
-        manifest=manifest,
-        remote=remote,
+        path=api.path["start_dir"], manifest=manifest, remote=remote,
     )
 
     cpu = {"intel": {32: "386", 64: "x64",}, "arm": {32: "armv6", 64: "arm64",},}[

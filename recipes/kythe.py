@@ -11,7 +11,6 @@ DEPS = [
     "fuchsia/checkout",
     "fuchsia/kythe",
     "fuchsia/status_check",
-    "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/path",
     "recipe_engine/properties",
@@ -53,7 +52,7 @@ def RunSteps(
     # Get a clean checkout of fuchsia.git
     fuchsia_dir = api.path["start_dir"].join("fuchsia")
     checkout = api.checkout.fuchsia_with_options(
-        path=fuchsia_dir, build=api.buildbucket.build, manifest=manifest, remote=remote,
+        path=fuchsia_dir, manifest=manifest, remote=remote,
     )
 
     # Build so we have all the generated files.

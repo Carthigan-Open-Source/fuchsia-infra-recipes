@@ -76,7 +76,6 @@ def RunSteps(
             manifest=manifest,
             remote=remote,
             project=project,
-            build_input=api.buildbucket.build.input,
             # Override defaults. We should always attempt to patch.
             skip_patch_projects=(),
         )
