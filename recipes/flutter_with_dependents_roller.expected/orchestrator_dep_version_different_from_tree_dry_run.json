@@ -634,7 +634,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/infra/tools/luci/gerrit/latest"
+      "[CACHE]/cipd/infra/tools/luci/gerrit/pinned-gerrit-version"
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
     "infra_step": true,
@@ -648,9 +648,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/infra/tools/luci/gerrit/latest",
+      "[CACHE]/cipd/infra/tools/luci/gerrit/pinned-gerrit-version",
       "-ensure-file",
-      "infra/tools/luci/gerrit/${platform} latest",
+      "infra/tools/luci/gerrit/${platform} pinned-gerrit-version",
       "-max-threads",
       "0",
       "-json-output",
@@ -665,7 +665,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-pinned-gerrit-ve\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/gerrit/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
@@ -676,7 +676,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/infra/tools/luci/gerrit/latest/gerrit",
+      "[CACHE]/cipd/infra/tools/luci/gerrit/pinned-gerrit-version/gerrit",
       "change-query",
       "-host",
       "https://fuchsia-review.googlesource.com",
@@ -748,7 +748,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/infra/tools/luci/gerrit/latest/gerrit",
+      "[CACHE]/cipd/infra/tools/luci/gerrit/pinned-gerrit-version/gerrit",
       "change-detail",
       "-host",
       "https://fuchsia-review.googlesource.com",
@@ -794,7 +794,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/infra/tools/luci/gerrit/latest/gerrit",
+      "[CACHE]/cipd/infra/tools/luci/gerrit/pinned-gerrit-version/gerrit",
       "change-abandon",
       "-host",
       "https://fuchsia-review.googlesource.com",

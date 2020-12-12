@@ -9,6 +9,10 @@ from recipe_engine import recipe_api
 from RECIPE_MODULES.fuchsia.utils import cached_property
 
 
+CIPD_PACKAGE = "infra/tools/luci/gerrit/${platform}"
+CIPD_VERSION = "git_revision:bb5a68c3aedf8d06a3e6b7f161df6436d1e7b1ee"
+
+
 class GerritApi(recipe_api.RecipeApi):
     """Module for querying a Gerrit host through the Gerrit API."""
 
@@ -94,7 +98,12 @@ class GerritApi(recipe_api.RecipeApi):
 
     @property
     def _gerrit_path(self):
-        return self.m.cipd.ensure_tool("infra/tools/luci/gerrit/${platform}", "latest")
+        version = CIPD_VERSION
+        if self._test_data.enabled:
+            # Mock the version used by tests so that bumping the pinned version
+            # doesn't produce a massive expectation file diff.
+            version = "pinned-gerrit-version"
+        return self.m.cipd.ensure_tool(CIPD_PACKAGE, version)
 
     @cached_property
     def host(self):
