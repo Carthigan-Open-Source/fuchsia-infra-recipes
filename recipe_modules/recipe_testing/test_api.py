@@ -4,7 +4,10 @@
 
 import datetime
 
+from google.protobuf import timestamp_pb2
+
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
+from PB.go.chromium.org.luci.buildbucket.proto import builder as builder_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.led.job import job as job_pb2
 from recipe_engine import recipe_test_api
@@ -132,4 +135,20 @@ class RecipeTestingTestApi(recipe_test_api.RecipeTestApi):
             name="recipes-cq:%s" % name,
             state=None if not name else self.m.swarming.TaskState.COMPLETED,
             failure=failed,
+        )
+
+    def existing_green_tryjobs(self, tryjobs):
+        search_results = []
+        for builder_name in tryjobs:
+            project, bucket, builder = builder_name.split("/")
+            search_results.append(
+                build_pb2.Build(
+                    builder=builder_pb2.BuilderID(
+                        project=project, bucket=bucket, builder=builder,
+                    ),
+                    create_time=timestamp_pb2.Timestamp(seconds=1527292217),
+                )
+            )
+        return self.m.buildbucket.simulated_search_results(
+            search_results, step_name="get builders.get green tryjobs",
         )

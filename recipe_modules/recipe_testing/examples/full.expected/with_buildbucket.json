@@ -160,6 +160,30 @@
     "name": "get builders"
   },
   {
+    "cmd": [
+      "bb",
+      "ls",
+      "-host",
+      "cr-buildbucket.appspot.com",
+      "-json",
+      "-nopage",
+      "-n",
+      "1000",
+      "-fields",
+      "builder",
+      "-predicate",
+      "{\"createTime\": {\"startTime\": \"2012-05-13T12:53:21Z\"}, \"status\": \"SUCCESS\"}"
+    ],
+    "infra_step": true,
+    "name": "get builders.get green tryjobs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@{\"builder\": {\"project\": \"fuchsia\", \"builder\": \"fuchsia-arm64-release\", \"bucket\": \"try\"}, \"createTime\": \"2018-05-25T23:50:17Z\"}@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@",
+      "@@@STEP_LINK@0@https://cr-buildbucket.appspot.com/build/0@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "get builders.fuchsia/try/cobalt-x64-linux",
     "~followup_annotations": [

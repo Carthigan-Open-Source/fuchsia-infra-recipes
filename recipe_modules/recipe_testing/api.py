@@ -7,8 +7,12 @@ import datetime
 import fnmatch
 
 from google.protobuf import json_format
+from google.protobuf import timestamp_pb2
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+from PB.go.chromium.org.luci.buildbucket.proto import (
+    builds_service as builds_service_pb2,
+)
 from PB.recipe_modules.fuchsia.recipe_testing import properties as properties_pb2
 from recipe_engine import recipe_api
 from RECIPE_MODULES.fuchsia.swarming_retry import api as swarming_retry_api
@@ -356,11 +360,38 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         presentation.logs["recipe_used"] = recipe
         return is_recipe_affected
 
+    def _get_green_tryjobs(self, expiry_secs=24 * 60 * 60):
+        """Return the set of tryjobs that are green on the current patchset.
+
+        Args:
+          expiry_secs (int): Do not return tryjobs which are older than this
+            value in seconds.
+        """
+        builds = self.m.buildbucket.search(
+            builds_service_pb2.BuildPredicate(
+                gerrit_changes=list(self.m.buildbucket.build.input.gerrit_changes),
+                status=common_pb2.SUCCESS,
+                create_time=common_pb2.TimeRange(
+                    start_time=timestamp_pb2.Timestamp(
+                        seconds=int(self.m.time.time()) - expiry_secs,
+                    ),
+                ),
+            ),
+            fields=["builder"],
+            step_name="get green tryjobs",
+        )
+        return {
+            "/".join((b.builder.project, b.builder.bucket, b.builder.builder))
+            for b in builds
+        }
+
     def _run_buildbucket_tests(self, selftest_builder, builders, affected_recipes):
         affected_builders = []
         recipes_is_affected = False
 
         with self.m.step.nest("get builders") as nest:
+            green_tryjobs = self._get_green_tryjobs()
+            builders = [b for b in builders if b not in green_tryjobs]
             for builder in builders:
                 with self.m.step.nest(builder) as presentation:
                     orig_build = self._get_last_green_build(builder)

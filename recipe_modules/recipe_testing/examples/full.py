@@ -148,6 +148,7 @@ def GenTests(api):  # pylint: disable=invalid-name
         + test.build_data(
             "fuchsia/try/fuchsia-arm64-debug", "fuchsia", fake_id=200, using_led=False,
         )
+        + test.existing_green_tryjobs(["fuchsia/try/fuchsia-arm64-release"])
         + api.properties(use_buildbucket=True)
     )
 
