@@ -459,6 +459,36 @@
       "-json-output",
       "/path/to/tmp/json",
       "-package",
+      "fuchsia/dart-sdk/${platform}=git_revision:dart_version_xyz",
+      "integration/fuchsia/prebuilts"
+    ],
+    "name": "edit jiri manifests.fuchsia/dart-sdk/${platform}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"imports\": [], @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"packages\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"fuchsia/dart-sdk/${platform}\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"new_version\": \"git_revision:dart_version_xyz\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"old_version\": \"[OLD_VERSION]\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  ], @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"projects\": []@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
+      "edit",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-json-output",
+      "/path/to/tmp/json",
+      "-package",
       "fuchsia/orchestrator=git_revision:revision_jkl",
       "fuchsia/prebuilts"
     ],
@@ -960,7 +990,7 @@
       "git",
       "commit",
       "-m",
-      "[roll] Roll flutter packages and projects:\n\nproject dart/sdk rolled from [OLD_REVISION] to dart_version_xyz\n\nproject skia rolled from [OLD_REVISION] to skia_version_xyz\n\npackage flutter/fuchsia rolled from [OLD_VERSION] to git_revision:engine_version_xyz\n\npackage fuchsia/orchestrator rolled from [OLD_VERSION] to git_revision:revision_jkl\n\nTest: CQ\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nCq-Cl-Tag: roller-builder:flutter-dependents-roller\nCq-Cl-Tag: roller-bid:8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I3551f14d756bcad4cb3622b69771006bd8ae2504",
+      "[roll] Roll flutter packages and projects:\n\nproject dart/sdk rolled from [OLD_REVISION] to dart_version_xyz\n\nproject skia rolled from [OLD_REVISION] to skia_version_xyz\n\npackage flutter/fuchsia rolled from [OLD_VERSION] to git_revision:engine_version_xyz\n\npackage fuchsia/dart-sdk/${platform} rolled from [OLD_VERSION] to git_revision:dart_version_xyz\n\npackage fuchsia/orchestrator rolled from [OLD_VERSION] to git_revision:revision_jkl\n\nTest: CQ\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nCq-Cl-Tag: roller-builder:flutter-dependents-roller\nCq-Cl-Tag: roller-bid:8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I3551f14d756bcad4cb3622b69771006bd8ae2504",
       "-a"
     ],
     "cwd": "[START_DIR]/integration",

@@ -459,6 +459,36 @@
       "-json-output",
       "/path/to/tmp/json",
       "-package",
+      "fuchsia/dart-sdk/${platform}=git_revision:dart_version_xyz",
+      "integration/fuchsia/prebuilts"
+    ],
+    "name": "edit jiri manifests.fuchsia/dart-sdk/${platform}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"imports\": [], @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"packages\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"fuchsia/dart-sdk/${platform}\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"new_version\": \"git_revision:dart_version_xyz\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"old_version\": \"[OLD_VERSION]\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  ], @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"projects\": []@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
+      "edit",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-json-output",
+      "/path/to/tmp/json",
+      "-package",
       "fuchsia/orchestrator=git_revision:revision_jkl",
       "fuchsia/prebuilts"
     ],

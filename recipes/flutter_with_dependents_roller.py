@@ -150,7 +150,9 @@ PROPERTIES = {
         ),
     ),
     "debug_symbol_gcs_buckets": Property(
-        kind=List(str), default=(), help="GCS buckets to upload debug symbols to",
+        kind=List(str),
+        default=(),
+        help="GCS buckets to upload debug symbols to",
     ),
 }
 
@@ -303,19 +305,22 @@ def RunSteps(
                 package_msgs.append(package_msg)
 
     # Update fuchsia's third-party dart packages (including flutter dependencies),
-    with api.step.nest("third-party dart packages") as presentation:
-        checkout_root = api.path["start_dir"]
-        rolled_hash = update_3p_packages(
-            api=api,
-            presentation=presentation,
-            checkout_root=checkout_root,
-            flutter_revision=orchestrator_version_dict["flutter_version"],
-        )
-        changes = api.jiri.edit_manifest(
-            "integration/fuchsia/topaz/dart",
-            name="third_party/dart-pkg",
-            projects=[("third_party/dart-pkg", rolled_hash)],
-        )
+    # only if we are rolling a new version of dart-sdk.
+    rolling_package_names = [p["name"] for p in rolling_packages_projects]
+    if "fuchsia/dart-sdk/${platform}" in rolling_package_names:
+        with api.step.nest("third-party dart packages") as presentation:
+            checkout_root = api.path["start_dir"]
+            rolled_hash = update_3p_packages(
+                api=api,
+                presentation=presentation,
+                checkout_root=checkout_root,
+                flutter_revision=orchestrator_version_dict["flutter_version"],
+            )
+            changes = api.jiri.edit_manifest(
+                "integration/fuchsia/topaz/dart",
+                name="third_party/dart-pkg",
+                projects=[("third_party/dart-pkg", rolled_hash)],
+            )
 
     # Update lock files
     with api.step.nest("update jiri lock files"):
@@ -451,6 +456,12 @@ def GenTests(api):
                 "import_in": "fuchsia/prebuilts",
                 "version_tag": "engine_version",
             },
+            {
+                "import_in": "integration/fuchsia/prebuilts",
+                "name": "fuchsia/dart-sdk/${platform}",
+                "type": "package",
+                "version_tag": "dart_version",
+            },
         ],
         "versions_file": "flutter/versions.json",
         "owners": ["abc@gmail.com"],
@@ -576,5 +587,48 @@ def GenTests(api):
         )
         + api.auto_roller.success(
             name="third-party dart packages.check for completion.check if done (0)"
+        )
+    )
+    # Validate the dar-sdk plugins steps is not executed when dart-sdk is not
+    # being rolled.
+    rolling_packages = [
+        {
+            "name": "dart/sdk",
+            "type": "project",
+            "import_in": "fuchsia/prebuilts",
+            "version_tag": "dart_version",
+        },
+        {
+            "name": "skia",
+            "type": "project",
+            "import_in": "fuchsia/prebuilts",
+            "version_tag": "skia_version",
+        },
+        {
+            "name": "flutter/fuchsia",
+            "type": "package",
+            "import_in": "fuchsia/prebuilts",
+            "version_tag": "engine_version",
+        },
+    ]
+    props = copy.deepcopy(properties)
+    props["dry_run"] = False
+    props["rolling_packages_projects"] = rolling_packages
+    no_dry_run_props = api.properties(**props)
+    yield (
+        api.test("do_not_roll_plugins_if_dart_not_rolled")
+        + no_dry_run_props
+        + package_match_test_data
+        + api.step_data("jiri package", api.jiri.package(jiri_package_test_data))
+        + api.step_data(
+            "read versions", api.file.read_json(json_content=package_versions)
+        )
+        + api.step_data(
+            "jiri package (2)",
+            api.jiri.package(jiri_flutter_package_test_data_no_match),
+        )
+        + api.auto_roller.success()
+        + api.buildbucket.build(
+            api.buildbucket.ci_build_message(builder="flutter-dependents-roller")
         )
     )
