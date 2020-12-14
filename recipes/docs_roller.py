@@ -16,6 +16,7 @@ DEPS = [
     "fuchsia/checkout",
     "fuchsia/gerrit",
     "fuchsia/jiri",
+    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/json",
@@ -28,11 +29,8 @@ DEPS = [
 PROPERTIES = {
     "manifest": Property(kind=str, help="Jiri manifest to use"),
     "remote": Property(kind=str, help="Remote manifest repository"),
-    # Only run the Zircon portion of this if specified. This is because this
-    # roller is run on the Fuchsia and the Topaz repos, and will likely be run
-    # for other petal repos as they emerge.
-    "do_zircon": Property(
-        kind=bool, help="Also run for the Zircon GN build", default=False
+    "zircon_target_arch": Property(
+        kind=str, help="Target arch for which zircon argument docs should be generated"
     ),
     "fint_params_paths": Property(
         kind=dict, help="Mapping from target arch to fint parameter file path"
@@ -40,7 +38,7 @@ PROPERTIES = {
 }
 
 
-def RunSteps(api, manifest, remote, do_zircon, fint_params_paths):
+def RunSteps(api, manifest, remote, zircon_target_arch, fint_params_paths):
     gndoc_path = api.cipd.ensure_tool("fuchsia/tools/gndoc/${platform}", "latest")
 
     checkout = api.checkout.fuchsia_with_options(
@@ -51,8 +49,8 @@ def RunSteps(api, manifest, remote, do_zircon, fint_params_paths):
     gn_args_files = []
 
     # Generate a GN args JSON file for each build target.
-    for target, fint_params_path in fint_params_paths.items():
-        with api.step.nest(target):
+    for target_arch, fint_params_path in fint_params_paths.items():
+        with api.step.nest(target_arch):
             gn_results = api.build.gen(checkout, fint_params_path)
             gn_args = gn_args_json(
                 "gn args --list", api, gn_results, gn_results.fuchsia_build_dir
@@ -60,7 +58,7 @@ def RunSteps(api, manifest, remote, do_zircon, fint_params_paths):
             # Add targets to final gndoc command
             gn_args_files.append(api.raw_io.input(gn_args))
 
-            if do_zircon and target == "x64":
+            if target_arch == zircon_target_arch:
                 zircon_args_file = gn_args_json(
                     "gn args --list (zircon)",
                     api,
@@ -123,90 +121,17 @@ def gndoc(api, gndoc_path, args_files, out_file):
 
 
 def GenTests(api):
-    roller_success = api.auto_roller.success()
-
-    def properties(**kwargs):
-        return api.properties(
+    yield (
+        api.status_check.test("basic")
+        + api.buildbucket.ci_build(git_repo="https://fuchsia.googlesource.com/fuchsia")
+        + api.properties(
             manifest="fuchsia",
             remote="https://fuchsia.googlesource.com/fuchsia",
             fint_params_paths={
                 "arm64": "specs/docs-roller-arm64.fint.textproto",
                 "x64": "specs/docs-roller-x64.fint.textproto",
             },
-            **kwargs
+            zircon_target_arch="x64",
         )
-
-    def gndoc_test_data(project):
-        return api.step_data(
-            "gndoc.jiri project",
-            api.json.output(
-                [
-                    {
-                        "name": "build",
-                        "path": "/path/to/build",
-                        "relativePath": "build",
-                        "remote": "https://fuchsia.googlesource.com/build",
-                    }
-                ]
-            ),
-        ) + api.step_data(
-            "x64.gn args --list",
-            api.json.output(
-                [
-                    {
-                        "current": {
-                            "file": "//" + project + "/out/x64/args.gn",
-                            "line": 1,
-                            "value": '"x64"',
-                        },
-                        "default": {"value": '""'},
-                        "name": "target_cpu",
-                    }
-                ]
-            ),
-        )
-
-    yield (
-        api.test("fuchsia_docs")
-        + api.buildbucket.ci_build(git_repo="https://fuchsia.googlesource.com/garnet")
-        + roller_success
-        + properties()
-        + gndoc_test_data("fuchsia")
-    )
-
-    yield (
-        api.test("zircon_docs")
-        + api.buildbucket.ci_build(git_repo="https://fuchsia.googlesource.com/fuchsia")
-        + roller_success
-        + properties(do_zircon=True)
-        + gndoc_test_data("integration")
-        + api.step_data(
-            "gndoc.jiri project",
-            api.json.output(
-                [
-                    {
-                        "name": "build",
-                        "path": "/path/to/build",
-                        "relativePath": "build",
-                        "remote": "https://fuchsia.googlesource.com/build",
-                    }
-                ]
-            ),
-        )
-        + api.step_data(
-            "x64.gn args --list (zircon)",
-            api.json.output(
-                [
-                    {
-                        "current": {
-                            "file": "//zircon/out/x64/args.gn",
-                            "line": 1,
-                            "value": '"x64"',
-                        },
-                        "default": {"value": '""'},
-                        "name": "target_cpu",
-                    }
-                ]
-            ),
-        )
+        + api.auto_roller.success()
     )
