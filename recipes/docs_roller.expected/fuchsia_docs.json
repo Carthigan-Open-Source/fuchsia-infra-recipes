@@ -295,21 +295,109 @@
   },
   {
     "cmd": [
-      "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
-      "gen",
-      "[START_DIR]/root_build_dir",
-      "--args=import(\"//boards/arm64.gni\") import(\"//products/core.gni\") base_package_labels += [\"//fuchsia/packages:default\"]"
+      "[START_DIR]/tools/integration/bootstrap.sh",
+      "-o",
+      "[CLEANUP]/fint_tmp_1/fint"
     ],
-    "name": "arm64.gn gen",
+    "name": "arm64.bootstrap fint",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [
-      "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "checkout_dir: \"[START_DIR]\"\nbuild_dir: \"[START_DIR]/out/not-default\"\ncache_dir: \"[CACHE]\"\n",
+      "[CLEANUP]/context_tmp_1/context.textproto"
+    ],
+    "infra_step": true,
+    "name": "arm64.write fint context",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/out/not-default\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
+      "@@@STEP_LOG_END@context.textproto@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CLEANUP]/fint_tmp_1/fint",
+      "set",
+      "-static",
+      "[START_DIR]/specs/docs-roller-arm64.fint.textproto",
+      "-context",
+      "[CLEANUP]/context_tmp_1/context.textproto",
+      "-failure-summary",
+      "/path/to/tmp/"
+    ],
+    "name": "arm64.gn gen",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@run by `fint set`@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/out/not-default/zircon.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "arm64.read zircon ninja instructions",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@zircon.json@{@@@",
+      "@@@STEP_LOG_LINE@zircon.json@  \"dir\": \"../default.zircon\",@@@",
+      "@@@STEP_LOG_LINE@zircon.json@  \"targets\": [@@@",
+      "@@@STEP_LOG_LINE@zircon.json@    \"legacy-host_tests\",@@@",
+      "@@@STEP_LOG_LINE@zircon.json@    \"manifest-$cpu\"@@@",
+      "@@@STEP_LOG_LINE@zircon.json@  ]@@@",
+      "@@@STEP_LOG_LINE@zircon.json@}@@@",
+      "@@@STEP_LOG_END@zircon.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/out/not-default/tool_paths.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "arm64.read tool_paths manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@[@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@  {@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@    \"cpu\": \"x64\",@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@    \"name\": \"foo\",@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@    \"os\": \"linux\",@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@    \"path\": \"linux_x64/foo\"@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@  }@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@]@@@",
+      "@@@STEP_LOG_END@tool_paths.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/not-default/linux_x64/gn",
       "args",
-      "[START_DIR]/root_build_dir",
+      "[START_DIR]/out/not-default",
       "--list",
       "--json"
     ],
@@ -324,21 +412,77 @@
   },
   {
     "cmd": [
-      "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
-      "gen",
-      "[START_DIR]/root_build_dir",
-      "--args=import(\"//boards/x64.gni\") import(\"//products/core.gni\") base_package_labels += [\"//fuchsia/packages:default\"]"
+      "[CLEANUP]/fint_tmp_1/fint",
+      "set",
+      "-static",
+      "[START_DIR]/specs/docs-roller-x64.fint.textproto",
+      "-context",
+      "[CLEANUP]/context_tmp_1/context.textproto",
+      "-failure-summary",
+      "/path/to/tmp/"
     ],
     "name": "x64.gn gen",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@run by `fint set`@@@"
     ]
   },
   {
     "cmd": [
-      "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/out/not-default/zircon.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "x64.read zircon ninja instructions",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@zircon.json@{@@@",
+      "@@@STEP_LOG_LINE@zircon.json@  \"dir\": \"../default.zircon\",@@@",
+      "@@@STEP_LOG_LINE@zircon.json@  \"targets\": [@@@",
+      "@@@STEP_LOG_LINE@zircon.json@    \"legacy-host_tests\",@@@",
+      "@@@STEP_LOG_LINE@zircon.json@    \"manifest-$cpu\"@@@",
+      "@@@STEP_LOG_LINE@zircon.json@  ]@@@",
+      "@@@STEP_LOG_LINE@zircon.json@}@@@",
+      "@@@STEP_LOG_END@zircon.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/out/not-default/tool_paths.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "x64.read tool_paths manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@[@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@  {@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@    \"cpu\": \"x64\",@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@    \"name\": \"foo\",@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@    \"os\": \"linux\",@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@    \"path\": \"linux_x64/foo\"@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@  }@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@]@@@",
+      "@@@STEP_LOG_END@tool_paths.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/not-default/linux_x64/gn",
       "args",
-      "[START_DIR]/root_build_dir",
+      "[START_DIR]/out/not-default",
       "--list",
       "--json"
     ],
@@ -359,7 +503,7 @@
       "-time",
       "-j=16",
       "-json-output",
-      "[CLEANUP]/projects.json"
+      "/path/to/tmp/json"
     ],
     "name": "gndoc.jiri project",
     "~followup_annotations": [
@@ -383,11 +527,11 @@
       "-out",
       "[START_DIR]/docs/gen/build_arguments.md",
       "-s",
-      "[CLEANUP]/projects.json",
+      "[{\"name\": \"build\", \"path\": \"/path/to/build\", \"relativePath\": \"build\", \"remote\": \"https://fuchsia.googlesource.com/build\"}]",
       "-in",
-      "[CLEANUP]/arm64.json",
+      "{}",
       "-in",
-      "[CLEANUP]/x64.json"
+      "{}"
     ],
     "name": "gndoc.gndoc",
     "~followup_annotations": [
