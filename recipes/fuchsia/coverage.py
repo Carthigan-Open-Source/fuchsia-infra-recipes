@@ -22,7 +22,7 @@ coverage report based on the profile data.
 
 from google.protobuf import json_format
 
-from recipe_engine.config import List
+from recipe_engine.config import Dict, List
 from recipe_engine.recipe_api import Property
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
@@ -44,6 +44,7 @@ DEPS = [
     "fuchsia/symbolize",
     "fuchsia/testing",
     "recipe_engine/buildbucket",
+    "recipe_engine/cipd",
     "recipe_engine/file",
     "recipe_engine/isolated",
     "recipe_engine/json",
@@ -66,6 +67,11 @@ PROPERTIES = {
         help="The list of builders to poll and process coverage on",
         default=(),
     ),
+    "absolute_coverage_args": Property(
+        kind=Dict(),
+        help="Extra args to pass to the absolute coverage uploader tool",
+        default=None,
+    ),
 }
 
 # The property name for the list of test task ids run by a fuchsia builder.
@@ -76,6 +82,10 @@ COVARGS_OUTPUT_JSON = "covargs-output.json"
 CODE_COVERAGE_BUCKET = "code-coverage-data"
 CODE_COVERAGE_PATH = "{type}/{host}/{project}/{change}/{bucket}/{builder}/{id}/metadata"
 COVERAGE_REPORT_NAME = "index.html"
+COVERAGE_DATA_JSON = "coverage.json"
+ABSOLUTE_COVERAGE_UPLOADER_CIPD_PKG = "fuchsia/coverage/upload-absolute-amd64"
+ABSOLUTE_COVERAGE_UPLOADER_CIPD_VERSION = "absolute_coverage_google3_cl:346843315"
+COVERAGE_UPLOADER_NAME = "llvm_cloud_uploader"
 
 
 def _get_output_property(build, property_name):
@@ -118,6 +128,7 @@ def process_coverage(
     llvm_cov,
     gcs_bucket,
     base_dir,
+    absolute_coverage_args,
 ):
     output_dir = api.path["cleanup"].join("coverage")
     report_dir = api.path["cleanup"].join("metadata")
@@ -203,6 +214,44 @@ def process_coverage(
             }
         )
 
+    # Upload the coverage data to the absolute coverage service.
+    # TODO(ihuh): Output the coverage.json to the output directory instead of
+    # the temp directory used for debugging purposes.
+    if absolute_coverage_args and not api.buildbucket_util.is_tryjob:
+        test_coverage = api.path.join(temp_dir, COVERAGE_DATA_JSON)
+        tool_path = api.cipd.ensure_tool(
+            ABSOLUTE_COVERAGE_UPLOADER_CIPD_PKG,
+            ABSOLUTE_COVERAGE_UPLOADER_CIPD_VERSION,
+            executable_path=COVERAGE_UPLOADER_NAME,
+        )
+        cmd = [
+            tool_path,
+            "--absolute_coverage_service_env=prod",
+            "--host=%s" % absolute_coverage_args["host"],
+            "--project=%s" % absolute_coverage_args["project"],
+            "--ref=%s" % gitiles_commit.ref,
+            "--uploader_name=%s" % api.buildbucket.build.builder.builder,
+            "--uploader_id=%s" % api.buildbucket_util.id,
+            "--llvm_json_file=%s" % test_coverage,
+            "--trim_path_prefix=%s" % base_dir,
+            "--insert_path_prefix=fuchsia-mirror",
+        ]
+
+        # The absolute coverage service expects commit_id=refs/heads/master for
+        # the latest, or `HEAD`, version of code coverage (regardless of the
+        # actual ref), so we upload a copy for both this particular hardcoded
+        # commit id and the real commit id.
+        api.step(
+            "upload to absolute coverage service for HEAD",
+            cmd + ["--commit_id=refs/heads/master"],
+            ok_ret="any",
+        )
+        api.step(
+            "upload to absolute coverage service for %s" % gitiles_commit.id,
+            cmd + ["--commit_id=%s" % gitiles_commit.id],
+            ok_ret="any",
+        )
+
     # Upload the coverage report to our own bucket.
     # TODO(ihuh): move this into gsutil module/deduplicate this with other GCS logic
     dst = "builds/%s/coverage" % api.buildbucket_util.id
@@ -229,7 +278,7 @@ def process_coverage(
         coverage_report_step.presentation.links[COVERAGE_REPORT_NAME] = link
 
 
-def RunSteps(api, spec_remote, profile_builder_names):
+def RunSteps(api, spec_remote, profile_builder_names, absolute_coverage_args):
     spec, spec_revision = api.fuchsia.setup_with_spec(spec_remote)
 
     build_ids = _get_builds(api, profile_builder_names, spec_revision=spec_revision)
@@ -340,6 +389,7 @@ def RunSteps(api, spec_remote, profile_builder_names):
         llvm_cov=orchestration_inputs.llvm_cov,
         gcs_bucket=spec.artifact_gcs_bucket,
         base_dir=base_dir,
+        absolute_coverage_args=absolute_coverage_args,
     )
 
 
@@ -406,10 +456,9 @@ def GenTests(api):
     properties = {
         "spec_remote": spec_remote,
         "profile_builder_names": ["profile-builder", "profile-builder2"],
+        "absolute_coverage_args": {"host": "fuchsia", "project": "fuchsia"},
     }
     led_properties = {
-        "spec_remote": spec_remote,
-        "profile_builder_names": ["profile-builder", "profile-builder2"],
         "$recipe_engine/led": LedInputProperties(
             led_run_id="led/user_example.com/abc123",
             isolated_input=LedInputProperties.IsolatedInput(
@@ -419,6 +468,7 @@ def GenTests(api):
             ),
         ),
     }
+    led_properties.update(properties)
     profile_build = api.subbuild.ci_build_message(
         build_id=8945511751514863184,
         builder="profile-builder",

@@ -330,7 +330,7 @@
     ],
     "infra_step": true,
     "name": "launch builders.schedule",
-    "stdin": "{\"requests\": [{\"scheduleBuild\": {\"builder\": {\"bucket\": \"ci\", \"builder\": \"profile-builder\", \"project\": \"fuchsia\"}, \"experimental\": \"NO\", \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", \"gitilesCommit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \"project\": \"fuchsia\", \"ref\": \"refs/heads/master\"}, \"properties\": {\"board\": \"boards/x64.gni\", \"build_type\": \"debug\", \"gcs_bucket\": \"###fuchsia-build###\", \"product\": \"products/core.gni\", \"profile_builder_names\": [\"profile-builder\", \"profile-builder2\"], \"spec_remote\": \"https://fuchsia.googlesource.com/integration\", \"spec_revision\": \"deadbeef\", \"target\": \"x64\", \"variants\": []}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-000000001337\", \"swarming\": {\"parentRunId\": \"fake-task-id\"}, \"tags\": [{\"key\": \"hide-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"skip-retry-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"user_agent\", \"value\": \"recipe\"}]}}, {\"scheduleBuild\": {\"builder\": {\"bucket\": \"ci\", \"builder\": \"profile-builder2\", \"project\": \"fuchsia\"}, \"experimental\": \"NO\", \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", \"gitilesCommit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \"project\": \"fuchsia\", \"ref\": \"refs/heads/master\"}, \"properties\": {\"board\": \"boards/x64.gni\", \"build_type\": \"debug\", \"gcs_bucket\": \"###fuchsia-build###\", \"product\": \"products/core.gni\", \"profile_builder_names\": [\"profile-builder\", \"profile-builder2\"], \"spec_remote\": \"https://fuchsia.googlesource.com/integration\", \"spec_revision\": \"deadbeef\", \"target\": \"x64\", \"variants\": []}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-00000000133a\", \"swarming\": {\"parentRunId\": \"fake-task-id\"}, \"tags\": [{\"key\": \"hide-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"skip-retry-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"user_agent\", \"value\": \"recipe\"}]}}]}",
+    "stdin": "{\"requests\": [{\"scheduleBuild\": {\"builder\": {\"bucket\": \"ci\", \"builder\": \"profile-builder\", \"project\": \"fuchsia\"}, \"experimental\": \"NO\", \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", \"gitilesCommit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \"project\": \"fuchsia\", \"ref\": \"refs/heads/master\"}, \"properties\": {\"absolute_coverage_args\": {\"host\": \"fuchsia\", \"project\": \"fuchsia\"}, \"board\": \"boards/x64.gni\", \"build_type\": \"debug\", \"gcs_bucket\": \"###fuchsia-build###\", \"product\": \"products/core.gni\", \"profile_builder_names\": [\"profile-builder\", \"profile-builder2\"], \"spec_remote\": \"https://fuchsia.googlesource.com/integration\", \"spec_revision\": \"deadbeef\", \"target\": \"x64\", \"variants\": []}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-000000001337\", \"swarming\": {\"parentRunId\": \"fake-task-id\"}, \"tags\": [{\"key\": \"hide-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"skip-retry-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"user_agent\", \"value\": \"recipe\"}]}}, {\"scheduleBuild\": {\"builder\": {\"bucket\": \"ci\", \"builder\": \"profile-builder2\", \"project\": \"fuchsia\"}, \"experimental\": \"NO\", \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", \"gitilesCommit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \"project\": \"fuchsia\", \"ref\": \"refs/heads/master\"}, \"properties\": {\"absolute_coverage_args\": {\"host\": \"fuchsia\", \"project\": \"fuchsia\"}, \"board\": \"boards/x64.gni\", \"build_type\": \"debug\", \"gcs_bucket\": \"###fuchsia-build###\", \"product\": \"products/core.gni\", \"profile_builder_names\": [\"profile-builder\", \"profile-builder2\"], \"spec_remote\": \"https://fuchsia.googlesource.com/integration\", \"spec_revision\": \"deadbeef\", \"target\": \"x64\", \"variants\": []}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-00000000133a\", \"swarming\": {\"parentRunId\": \"fake-task-id\"}, \"tags\": [{\"key\": \"hide-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"skip-retry-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"user_agent\", \"value\": \"recipe\"}]}}]}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -376,6 +376,10 @@
       "@@@STEP_LOG_LINE@request@          \"ref\": \"refs/heads/master\"@@@",
       "@@@STEP_LOG_LINE@request@        }, @@@",
       "@@@STEP_LOG_LINE@request@        \"properties\": {@@@",
+      "@@@STEP_LOG_LINE@request@          \"absolute_coverage_args\": {@@@",
+      "@@@STEP_LOG_LINE@request@            \"host\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@request@            \"project\": \"fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@request@          }, @@@",
       "@@@STEP_LOG_LINE@request@          \"board\": \"boards/x64.gni\", @@@",
       "@@@STEP_LOG_LINE@request@          \"build_type\": \"debug\", @@@",
       "@@@STEP_LOG_LINE@request@          \"gcs_bucket\": \"###fuchsia-build###\", @@@",
@@ -425,6 +429,10 @@
       "@@@STEP_LOG_LINE@request@          \"ref\": \"refs/heads/master\"@@@",
       "@@@STEP_LOG_LINE@request@        }, @@@",
       "@@@STEP_LOG_LINE@request@        \"properties\": {@@@",
+      "@@@STEP_LOG_LINE@request@          \"absolute_coverage_args\": {@@@",
+      "@@@STEP_LOG_LINE@request@            \"host\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@request@            \"project\": \"fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@request@          }, @@@",
       "@@@STEP_LOG_LINE@request@          \"board\": \"boards/x64.gni\", @@@",
       "@@@STEP_LOG_LINE@request@          \"build_type\": \"debug\", @@@",
       "@@@STEP_LOG_LINE@request@          \"gcs_bucket\": \"###fuchsia-build###\", @@@",
@@ -1636,6 +1644,90 @@
       "@@@SET_BUILD_PROPERTY@coverage_metadata_gs_paths@[\"postsubmit/fuchsia.googlesource.com/fuchsia/2d72510e447ab60a9728aeea2362d8be2cbd7789/ci/builder/8945511751514863184/metadata\"]@@@",
       "@@@SET_BUILD_PROPERTY@mimic_builder_names@[\"builder\"]@@@"
     ]
+  },
+  {
+    "cmd": [],
+    "name": "install fuchsia/coverage/upload-absolute-amd64"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/fuchsia/coverage/upload-absolute-amd64/absolute_coverage_google3_cl%3A346843315"
+    ],
+    "infra_step": true,
+    "name": "install fuchsia/coverage/upload-absolute-amd64.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CACHE]/cipd/fuchsia/coverage/upload-absolute-amd64/absolute_coverage_google3_cl%3A346843315",
+      "-ensure-file",
+      "fuchsia/coverage/upload-absolute-amd64 absolute_coverage_google3_cl:346843315",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "install fuchsia/coverage/upload-absolute-amd64.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-absolute_coverag\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/coverage/upload-absolute-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/coverage/upload-absolute-amd64/absolute_coverage_google3_cl%3A346843315/llvm_cloud_uploader",
+      "--absolute_coverage_service_env=prod",
+      "--host=fuchsia",
+      "--project=fuchsia",
+      "--ref=refs/heads/master",
+      "--uploader_name=builder",
+      "--uploader_id=8945511751514863184",
+      "--llvm_json_file=[CLEANUP]/covargs_tmp_1/coverage.json",
+      "--trim_path_prefix=/some/other/checkout/root",
+      "--insert_path_prefix=fuchsia-mirror",
+      "--commit_id=refs/heads/master"
+    ],
+    "name": "upload to absolute coverage service for HEAD"
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/coverage/upload-absolute-amd64/absolute_coverage_google3_cl%3A346843315/llvm_cloud_uploader",
+      "--absolute_coverage_service_env=prod",
+      "--host=fuchsia",
+      "--project=fuchsia",
+      "--ref=refs/heads/master",
+      "--uploader_name=builder",
+      "--uploader_id=8945511751514863184",
+      "--llvm_json_file=[CLEANUP]/covargs_tmp_1/coverage.json",
+      "--trim_path_prefix=/some/other/checkout/root",
+      "--insert_path_prefix=fuchsia-mirror",
+      "--commit_id=2d72510e447ab60a9728aeea2362d8be2cbd7789"
+    ],
+    "name": "upload to absolute coverage service for 2d72510e447ab60a9728aeea2362d8be2cbd7789"
   },
   {
     "cmd": [
