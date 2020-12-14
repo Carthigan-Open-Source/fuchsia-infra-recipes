@@ -33,8 +33,25 @@ PLATFORM_TO_TARGET = {
     "mac-amd64": "darwin",
 }
 
+BREAKPAD_UPLOAD_KEY_PATH = {
+    "linux": "/creds/aemu/symbols_upload",
+    "mac": "/opt/creds/generic/generic-fuchsia-aemu-symbols-upload-api-token",
+}
+
 
 def RunSteps(api, platform):
+    is_prod = api.buildbucket.build.builder.bucket == "prod"
+
+    # AEMU build expects the breakpad upload key in $HOME, so create a fake
+    # $HOME and move the key to it.
+    fake_home = api.path.mkdtemp()
+    if is_prod:
+        api.file.copy(
+            "copy upload key",
+            BREAKPAD_UPLOAD_KEY_PATH[api.platform.name],
+            fake_home.join(".emulator_symbol_server_key"),
+        )
+
     cipd_dir = api.path["start_dir"].join("cipd")
     pkgs = api.cipd.EnsureFile()
     pkgs.add_package(*REPO_CIPD_PKG)
@@ -74,9 +91,6 @@ def RunSteps(api, platform):
             qemu_dir.join("android", "build", "python", "cmake.py"),
             "--cmake_option",
             "ANDROIDSTUDIO=OFF",
-            # TODO(nmulcahey): Re-enable when symbol uploads work again.
-            # "--crash",
-            # "prod",
             "--minbuild",
             "--dist",
             install_dir,
@@ -84,14 +98,17 @@ def RunSteps(api, platform):
 
         if platform:
             cmd.extend(["--target", PLATFORM_TO_TARGET[platform]])
+        if is_prod:
+            cmd.extend(["--crash", "prod"])
 
-        api.python("cmake", cmd[0], cmd[1:], venv=api.resource("cmake.vpython"))
+        with api.context(env={"HOME": fake_home}):
+            api.python("cmake", cmd[0], cmd[1:], venv=api.resource("cmake.vpython"))
 
     pkg_dir = qemu_dir.join("objs", "distribution", "emulator")
 
     api.upload.upload_isolated(pkg_dir)
 
-    if api.buildbucket.builder_id.bucket == "prod":
+    if is_prod:
         if not platform:
             platform = "%s-%s" % (
                 api.platform.name.replace("win", "windows"),

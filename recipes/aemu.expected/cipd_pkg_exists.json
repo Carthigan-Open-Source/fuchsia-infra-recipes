@@ -1,6 +1,20 @@
 [
   {
     "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "/creds/aemu/symbols_upload",
+      "[CLEANUP]/tmp_tmp_1/.emulator_symbol_server_key"
+    ],
+    "infra_step": true,
+    "name": "copy upload key"
+  },
+  {
+    "cmd": [
       "cipd",
       "ensure",
       "-root",
@@ -93,9 +107,14 @@
       "ANDROIDSTUDIO=OFF",
       "--minbuild",
       "--dist",
-      "[START_DIR]/aemu/install"
+      "[START_DIR]/aemu/install",
+      "--crash",
+      "prod"
     ],
     "cwd": "[START_DIR]/aemu/src/external/qemu",
+    "env": {
+      "HOME": "[CLEANUP]/tmp_tmp_1"
+    },
     "name": "cmake"
   },
   {
