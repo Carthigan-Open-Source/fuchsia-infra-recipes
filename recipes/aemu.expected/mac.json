@@ -7,7 +7,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "/opt/creds/generic/generic-fuchsia-aemu-symbols-upload-api-token",
+      "/creds/generic/generic-fuchsia-aemu-symbols-upload-api-token",
       "[CLEANUP]/tmp_tmp_1/.emulator_symbol_server_key"
     ],
     "infra_step": true,
