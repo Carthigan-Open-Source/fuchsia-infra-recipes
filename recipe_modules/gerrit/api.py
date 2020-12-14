@@ -10,7 +10,7 @@ from RECIPE_MODULES.fuchsia.utils import cached_property
 
 
 CIPD_PACKAGE = "infra/tools/luci/gerrit/${platform}"
-CIPD_VERSION = "git_revision:bb5a68c3aedf8d06a3e6b7f161df6436d1e7b1ee"
+CIPD_VERSION = "git_revision:e29d97ebb131ebad2b5d186d22b4ecdf0f663407"
 
 
 class GerritApi(recipe_api.RecipeApi):
@@ -225,6 +225,21 @@ class GerritApi(recipe_api.RecipeApi):
         """
         return self(
             name=name, subcmd="submit", input_json={"change_id": change_id}, **kwargs
+        )
+
+    def rebase(self, name, change_id, **kwargs):
+        """Rebase a change.
+
+        Returns a JSON dict of details regarding the change.
+
+        Args:
+            name (str): The name of the step.
+            change_id (str): A change ID that uniquely defines a change on the
+                host.
+            **kwargs: Passed through to __call__().
+        """
+        return self(
+            name=name, subcmd="rebase", input_json={"change_id": change_id}, **kwargs
         )
 
     def change_details(self, name, change_id, query_params=None, **kwargs):

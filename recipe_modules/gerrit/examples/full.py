@@ -10,7 +10,6 @@ DEPS = [
 
 
 def RunSteps(api):
-    # Create a change.
     change = api.gerrit.create_change(
         "create change",
         "fuchsia/config",
@@ -22,7 +21,6 @@ def RunSteps(api):
     ).json.output
     change_id = change["id"]
 
-    # Get change details.
     api.gerrit.change_details(
         "get details",
         change_id,
@@ -36,7 +34,6 @@ def RunSteps(api):
         query_params=["ALL_REVISIONS"],
     )
 
-    # Set review.
     api.gerrit.set_review(
         "-1",
         change_id,
@@ -47,21 +44,18 @@ def RunSteps(api):
         notify="ALL",
     )
 
-    # Submit.
     api.gerrit.submit(
         "submit", change_id,
     )
 
-    # Abandon.
     api.gerrit.abandon("abandon", change_id, message="bad CL")
 
-    # Restore.
     api.gerrit.restore_change("restore", change_id, message="retry")
 
-    # Get Mergeable.
+    api.gerrit.rebase("rebase", change_id)
+
     api.gerrit.get_mergeable("get mergeable", change_id)
 
-    # Changes Submitted Together.
     api.gerrit.changes_submitted_together(
         "submitted together", change_id, query_params=["SUBMITTABLE"]
     )

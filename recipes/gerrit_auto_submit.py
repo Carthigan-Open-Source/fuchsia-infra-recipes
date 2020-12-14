@@ -67,11 +67,12 @@ def get_eligible_changes(api, host, auto_submit_label):
     for change in changes:
         if change["unresolved_comment_count"]:
             continue
+        change_id = api.url.unquote(change["id"])
         with api.step.nest("get details for %s" % change["_number"]) as presentation:
             presentation.links["change"] = _get_change_url(host, change)
             other_changes_info = api.gerrit.changes_submitted_together(
                 "find dependent changes",
-                api.url.unquote(change["id"]),
+                change_id,
                 query_params=["NON_VISIBLE_CHANGES"],
                 host=host,
                 max_attempts=5,
@@ -82,13 +83,18 @@ def get_eligible_changes(api, host, auto_submit_label):
             ):
                 continue
             change_mergeability = api.gerrit.get_mergeable(
-                "get mergeable",
-                change_id=api.url.unquote(change["id"]),
-                host=host,
-                max_attempts=5,
+                "get mergeable", change_id, host=host, max_attempts=5,
             ).json.output
             if not change_mergeability["mergeable"]:
-                continue
+                # Best-effort attempt at a trivial rebase. If it fails, that
+                # means there's a true merge conflict that must be resolved
+                # manually by the CL owner, so we won't try to CQ the change.
+                # TODO(olivernewman) `get_eligible_changes()` shouldn't modify
+                # state; refactor to do this in a post-process filtering step.
+                if api.gerrit.rebase(
+                    "rebase", change_id, host=host, ok_ret="any"
+                ).retcode:
+                    continue
             eligible_changes.append(change)
     return eligible_changes
 
@@ -260,6 +266,11 @@ def GenTests(api):
             api.json.output({"mergeable": mergeable,}),
         )
 
+    def rebase_test_data(success=True):
+        return api.step_data(
+            "get eligible.get details for 3965.rebase", retcode=0 if success else 1,
+        )
+
     cq_success = api.step_data("cq.3965", api.json.output({}), retcode=0)
 
     yield (
@@ -340,6 +351,13 @@ def GenTests(api):
         + changes_query_test_data()
         + changes_submitted_together_test_data()
         + mergeable_test_data(mergeable=False)
+    )
+    yield (
+        api.status_check.test("unmergeable_nontrivial_merge_conflict")
+        + changes_query_test_data()
+        + changes_submitted_together_test_data()
+        + mergeable_test_data(mergeable=False)
+        + rebase_test_data(success=False)
     )
 
     yield (
