@@ -745,6 +745,20 @@
     ]
   },
   {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/llvm-project/llvm/LICENSE.TXT",
+      "[START_DIR]/staging/root"
+    ],
+    "infra_step": true,
+    "name": "copy license file"
+  },
+  {
     "cmd": [],
     "name": "install infra/tools/luci/isolated"
   },

@@ -274,6 +274,8 @@ def RunSteps(api, repository, revision, platform, version):
     assert m, "Cannot determine LLVM version"
     llvm_version = m.group(1)
 
+    api.file.copy("copy license file", llvm_dir.join("llvm", "LICENSE.TXT"), pkg_dir)
+
     isolated = api.isolated.isolated(pkg_dir)
     isolated.add_dir(pkg_dir)
     isolated.archive("isolate")
