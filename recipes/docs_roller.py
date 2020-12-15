@@ -52,11 +52,11 @@ def RunSteps(api, manifest, remote, zircon_target_arch, fint_params_paths):
     for target_arch, fint_params_path in fint_params_paths.items():
         with api.step.nest(target_arch):
             gn_results = api.build.gen(checkout, fint_params_path)
-            gn_args = gn_args_json(
+            gn_args_file = gn_args_json(
                 "gn args --list", api, gn_results, gn_results.fuchsia_build_dir
             )
             # Add targets to final gndoc command
-            gn_args_files.append(api.raw_io.input(gn_args))
+            gn_args_files.append(gn_args_file)
 
             if target_arch == zircon_target_arch:
                 zircon_args_file = gn_args_json(
@@ -89,16 +89,19 @@ def RunSteps(api, manifest, remote, zircon_target_arch, fint_params_paths):
 
 
 def gn_args_json(step_name, api, gn_results, build_dir, root_dir=None):
-    """Return a JSON string containing the GN args."""
+    """Return a path to a JSON file containing the GN args."""
     cmd = [gn_results.tool("gn"), "args", build_dir, "--list", "--json"]
     if root_dir:
         cmd.append("--root=%s" % root_dir)
-    return api.step(
+
+    path = api.path.mkstemp("gn-args-json")
+    api.step(
         step_name,
         cmd,
-        stdout=api.raw_io.output(),
+        stdout=api.raw_io.output(leak_to=path),
         step_test_data=lambda: api.json.test_api.output_stream({}),
-    ).stdout
+    )
+    return path
 
 
 def gndoc(api, gndoc_path, args_files, out_file):

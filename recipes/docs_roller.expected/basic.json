@@ -532,7 +532,7 @@
       "-s",
       "[]",
       "-in",
-      "{}"
+      "[CLEANUP]/gn-args-json_tmp_3"
     ],
     "name": "x64.gndoc",
     "~followup_annotations": [
@@ -570,9 +570,9 @@
       "-s",
       "[]",
       "-in",
-      "{}",
+      "[CLEANUP]/gn-args-json_tmp_1",
       "-in",
-      "{}"
+      "[CLEANUP]/gn-args-json_tmp_2"
     ],
     "name": "gndoc.gndoc",
     "~followup_annotations": [
