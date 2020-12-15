@@ -256,7 +256,12 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         self.m.git("reset", "reset", "--hard", "HEAD")
 
     def _Black(self, filename):
-        with self._diff_format("Black", filename, cmd_format="black %s"):
+        with self._diff_format(
+            "Black",
+            filename,
+            cmd_format="black %s\n"
+            "If black isn't in your PATH, see http://go/fxi-cookbook#getting-the-infra-source-code",
+        ):
             self.m.step("black", [self.black, filename])
 
     def _FidlFormat(self, filename):
