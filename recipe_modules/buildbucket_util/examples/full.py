@@ -48,7 +48,6 @@ def RunSteps(api):
     truncated_summary = api.buildbucket_util.summary_message(
         original_summary, "(message truncated)", max_line_length=(5 * len(char)) - 1
     )
-    assert truncated_summary.count(char) == 4
     # This should not fail (the summary should be valid UTF-8).
     truncated_summary.decode("utf-8")
 
