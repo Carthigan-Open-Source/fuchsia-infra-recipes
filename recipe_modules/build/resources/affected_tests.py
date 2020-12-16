@@ -55,14 +55,25 @@ def main():
     tests = json.load(args.tests_json)
     stamp_to_test_names = collections.defaultdict(set)
     for entry in tests:
-        name = entry["test"]["name"]
         label = entry["test"]["label"]
-        # Transform GN label to stamp action name, for example:
-        # "//my/gn:path($my_toolchain)" -> "obj/my/gn/path.stamp"
-        stamp = os.path.join(
-            "obj", label[2:].partition("(")[0].replace(":", "/") + ".stamp"
-        )
-        stamp_to_test_names[stamp].add(name)
+        # Remove leading "//" and toolchain part
+        # "//my/gn:path(//build/toolchain:host_x64)" -> "my/gn:path"
+        no_toolchain = label[2:].partition("(")[0]
+        # Convert label to stamp path
+        # "my/gn:path" -> "obj/my/gn/path.stamp"
+        # "foo/bar:bar" -> "obj/foo/bar.stamp"
+        directory, _, name = no_toolchain.partition(":")
+        if not name:
+            # "foo/bar" -> "foo/bar"
+            stamp = directory
+        elif directory.rpartition("/")[2] == name:
+            # "foo/bar:bar" -> "foo/bar"
+            stamp = directory
+        else:
+            # "foo/bar:qux" -> "foo/bar/qux"
+            stamp = directory + "/" + name
+        stamp = os.path.join("obj", stamp + ".stamp")
+        stamp_to_test_names[stamp].add(entry["test"]["name"])
 
     def touch_and_dry_run(srcs, ignore_extensions):
         ignored = []
@@ -76,15 +87,15 @@ def main():
 
         # Build Zircon
         ninja_output = subprocess.check_output(
-            [args.ninja, "-C", args.zircon_out_dir, "-d", "explain", "-n", "-v",]
-            + args.zircon_targets,
+            [args.ninja, "-C", args.zircon_out_dir, "-d", "explain", "-n", "-v"]
+            + (args.zircon_targets or []),
             stderr=subprocess.STDOUT,
         ).decode("UTF-8")
 
         # Build Fuchsia
         ninja_output += subprocess.check_output(
-            [args.ninja, "-C", args.fuchsia_out_dir, "-d", "explain", "-n", "-v",]
-            + args.fuchsia_targets,
+            [args.ninja, "-C", args.fuchsia_out_dir, "-d", "explain", "-n", "-v"]
+            + (args.fuchsia_targets or []),
             stderr=subprocess.STDOUT,
         ).decode("UTF-8")
 
