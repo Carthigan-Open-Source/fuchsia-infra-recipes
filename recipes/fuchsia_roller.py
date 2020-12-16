@@ -209,12 +209,10 @@ def write_commit_message(
 
 def _resolve_new_revision(api, repo):
     input_commit = api.buildbucket.build.input.gitiles_commit
-    if input_commit.id:
-        commit_repo = "https://%s/%s" % (input_commit.host, input_commit.project)
-        assert commit_repo == repo, (
-            "roll triggered by %s, but can only roll commits from %s"
-            % (commit_repo, repo)
-        )
+    if (
+        input_commit.id
+        and "https://%s/%s" % (input_commit.host, input_commit.project) == repo
+    ):
         return input_commit.id
     return api.git.get_remote_branch_head(repo, "refs/heads/master")
 
