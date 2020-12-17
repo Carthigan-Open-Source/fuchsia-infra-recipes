@@ -78,6 +78,106 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "checkout.install infra/tools/luci/gerrit",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/infra/tools/luci/gerrit/pinned-gerrit-version"
+    ],
+    "infra_step": true,
+    "name": "checkout.install infra/tools/luci/gerrit.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CACHE]/cipd/infra/tools/luci/gerrit/pinned-gerrit-version",
+      "-ensure-file",
+      "infra/tools/luci/gerrit/${platform} pinned-gerrit-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "checkout.install infra/tools/luci/gerrit.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-pinned-gerrit-ve\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/gerrit/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/infra/tools/luci/gerrit/pinned-gerrit-version/gerrit",
+      "change-detail",
+      "-host",
+      "https://chromium-review.googlesource.com",
+      "-input",
+      "{\"change_id\": \"project~123456\", \"params\": {\"o\": [\"ALL_REVISIONS\"]}}",
+      "-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "checkout.get change details",
+    "timeout": 600,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"branch\": \"master\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"revisions\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"a1b2c3\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"_number\": 7, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"ref\": \"refs/changes/00/100/7\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }, @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"d4e5f6\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"_number\": 3, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"ref\": \"refs/changes/00/100/3\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }, @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"g7h8i9\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"_number\": 9, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"ref\": \"refs/changes/00/100/9\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_LINE@json.input@{@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"project~123456\", @@@",
+      "@@@STEP_LOG_LINE@json.input@  \"params\": {@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"o\": [@@@",
+      "@@@STEP_LOG_LINE@json.input@      \"ALL_REVISIONS\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    ]@@@",
+      "@@@STEP_LOG_LINE@json.input@  }@@@",
+      "@@@STEP_LOG_LINE@json.input@}@@@",
+      "@@@STEP_LOG_END@json.input@@@"
+    ]
+  },
+  {
     "cmd": [
       "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
       "import",
@@ -86,8 +186,8 @@
       "-j=16",
       "-name",
       "integration",
-      "-revision",
-      "HEAD",
+      "-remote-branch",
+      "master",
       "flower",
       "https://fuchsia.googlesource.com/integration"
     ],
@@ -126,7 +226,8 @@
       "-j=16",
       "-autoupdate=false",
       "-attempts=1",
-      "-run-hooks=false"
+      "-run-hooks=false",
+      "-fetch-packages=false"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
@@ -156,11 +257,78 @@
   {
     "cmd": [
       "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
+      "patch",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-host",
+      "https://chromium-review.googlesource.com",
+      "-project",
+      "project",
+      "-rebase=true",
+      "refs/changes/00/100/7"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "checkout.jiri patch",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
+      "project",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-json-output",
+      "/path/to/tmp/json",
+      "project"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "checkout.jiri project",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"branches\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"(HEAD detached at c22471f)\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    ], @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"project\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"path/to/project\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"project\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/project\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "-C",
+      "path/to/project",
+      "log",
+      "-n",
+      "10"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "checkout.git log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
       "run-hooks",
       "-vv",
       "-time",
       "-j=16",
-      "-attempts=3"
+      "-attempts=3",
+      "-local-manifest=true"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {
@@ -169,6 +337,23 @@
     },
     "infra_step": true,
     "name": "checkout.jiri run-hooks",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
+      "fetch-packages",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-attempts=3",
+      "-local-manifest=true"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "name": "checkout.jiri fetch-packages",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -268,6 +453,56 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "build.get changed files",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
+      "project",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-json-output",
+      "/path/to/tmp/json",
+      "project"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "build.get changed files.jiri project",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"project\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "diff-tree",
+      "--no-commit-id",
+      "--name-only",
+      "-r",
+      "-z",
+      "HEAD"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "build.get changed files.git diff-tree",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@files@foo.cc@@@",
+      "@@@STEP_LOG_LINE@files@bar.cc@@@",
+      "@@@STEP_LOG_END@files@@@"
+    ]
+  },
+  {
     "cmd": [
       "vpython",
       "-u",
@@ -275,7 +510,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/not-default\"\ncache_dir: \"[CACHE]\"\n",
+      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/not-default\"\nchanged_files {\n  path: \"foo.cc\"\n}\nchanged_files {\n  path: \"bar.cc\"\n}\ncache_dir: \"[CACHE]\"\n",
       "[CLEANUP]/context_tmp_1/context.textproto"
     ],
     "cwd": "[START_DIR]/fuchsia",
@@ -285,6 +520,12 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]/fuchsia\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/fuchsia/out/not-default\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@changed_files {@@@",
+      "@@@STEP_LOG_LINE@context.textproto@  path: \"foo.cc\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@}@@@",
+      "@@@STEP_LOG_LINE@context.textproto@changed_files {@@@",
+      "@@@STEP_LOG_LINE@context.textproto@  path: \"bar.cc\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@}@@@",
       "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
       "@@@STEP_LOG_END@context.textproto@@@"
     ]
@@ -331,6 +572,63 @@
       "@@@STEP_LOG_LINE@zircon.json@  ]@@@",
       "@@@STEP_LOG_LINE@zircon.json@}@@@",
       "@@@STEP_LOG_END@zircon.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.check should build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "RECIPE_MODULE[fuchsia::build]/resources/should_build.py",
+      "--build-directory",
+      "[START_DIR]/fuchsia/out/default.zircon",
+      "--source-directory",
+      "[START_DIR]/fuchsia/zircon",
+      "--gn-path",
+      "[START_DIR]/fuchsia/prebuilt/third_party/gn/linux-x64/gn",
+      "--changed-files",
+      "//../foo.cc",
+      "//../bar.cc"
+    ],
+    "name": "build.check should build.zircon",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@should_build_zircon@Analyzing...@@@",
+      "@@@STEP_LOG_LINE@should_build_zircon@Build Directory: out/default@@@",
+      "@@@STEP_LOG_LINE@should_build_zircon@GN Path: prebuilt/third_party/gn/linux-x64/gn@@@",
+      "@@@STEP_LOG_LINE@should_build_zircon@Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']@@@",
+      "@@@STEP_LOG_LINE@should_build_zircon@{\"result\": \"NoBuild\", \"explicitly_disabled_file_types\": false}@@@",
+      "@@@STEP_LOG_END@should_build_zircon@@@",
+      "@@@SET_BUILD_PROPERTY@should_build_zircon_structured@{\"explicitly_disabled_file_types\": false, \"result\": \"NoBuild\"}@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "RECIPE_MODULE[fuchsia::build]/resources/should_build.py",
+      "--build-directory",
+      "[START_DIR]/fuchsia/out/not-default",
+      "--source-directory",
+      "[START_DIR]/fuchsia",
+      "--gn-path",
+      "[START_DIR]/fuchsia/prebuilt/third_party/gn/linux-x64/gn",
+      "--changed-files",
+      "//foo.cc",
+      "//bar.cc"
+    ],
+    "name": "build.check should build.fuchsia",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@should_build@Analyzing...@@@",
+      "@@@STEP_LOG_LINE@should_build@Build Directory: out/default@@@",
+      "@@@STEP_LOG_LINE@should_build@GN Path: prebuilt/third_party/gn/linux-x64/gn@@@",
+      "@@@STEP_LOG_LINE@should_build@Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']@@@",
+      "@@@STEP_LOG_LINE@should_build@{\"result\": \"NoBuild\", \"explicitly_disabled_file_types\": false}@@@",
+      "@@@STEP_LOG_END@should_build@@@",
+      "@@@SET_BUILD_PROPERTY@should_build_structured@{\"explicitly_disabled_file_types\": false, \"result\": \"NoBuild\"}@@@"
     ]
   },
   {
@@ -907,6 +1205,94 @@
     ]
   },
   {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "{\"build_info\": {\"build_id\": 8945511751514863184, \"builder\": \"builder\", \"time_stamp\": \"2012-05-14 12:53:21.500000\", \"time_stamp_int\": 1337000003000}}",
+      "[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64/goma_stats.json"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "infra_step": true,
+    "name": "build.ninja.post_goma.write goma_stats.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@goma_stats.json@{\"build_info\": {\"build_id\": 8945511751514863184, \"builder\": \"builder\", \"time_stamp\": \"2012-05-14 12:53:21.500000\", \"time_stamp_int\": 1337000003000}}@@@",
+      "@@@STEP_LOG_END@goma_stats.json@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"build_info\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"build_id\": 8945511751514863184, @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"builder\": \"builder\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"time_stamp\": \"2012-05-14 12:53:21.500000\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"time_stamp_int\": 1337000003000@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.ninja.post_goma.ensure bqupload",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd/bqupload",
+      "-ensure-file",
+      "infra/tools/bqupload/${platform} git_revision:d85fe78f303c3e969f815121e17c8b08868039ef",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "infra_step": true,
+    "name": "build.ninja.post_goma.ensure bqupload.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:d85\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/bqupload/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/bqupload/bqupload",
+      "fuchsia-infra.artifacts.builds_beta_goma",
+      "[START_DIR]/fuchsia/prebuilt/third_party/goma/linux-x64/goma_stats.json"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "name": "build.ninja.post_goma.upload goma_stats_to BQ: fuchsia-infra/artifacts/builds_beta_goma",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "merge compdbs"
   },
@@ -1173,12 +1559,12 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "[START_DIR]/kythe-output/merged.kzip",
-      "gs://fuchsia-kythe/testing/fuchsia_x64_c22471f4e3f842ae18dd9adec82ed9eb78ed1127+1337000001.kzip"
+      "gs://fuchsia-kythe/testing/kythe/8945511751514863184/fuchsia_x64_c22471f4e3f842ae18dd9adec82ed9eb78ed1127+1337000004.kzip"
     ],
     "infra_step": true,
     "name": "upload kzip",
     "~followup_annotations": [
-      "@@@STEP_LINK@gsutil.upload@https://storage.cloud.google.com/fuchsia-kythe/testing/fuchsia_x64_c22471f4e3f842ae18dd9adec82ed9eb78ed1127%2B1337000001.kzip@@@"
+      "@@@STEP_LINK@gsutil.upload@https://storage.cloud.google.com/fuchsia-kythe/testing/kythe/8945511751514863184/fuchsia_x64_c22471f4e3f842ae18dd9adec82ed9eb78ed1127%2B1337000004.kzip@@@"
     ]
   },
   {

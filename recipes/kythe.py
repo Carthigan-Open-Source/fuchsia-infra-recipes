@@ -8,9 +8,11 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
     "fuchsia/build",
+    "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "fuchsia/kythe",
     "fuchsia/status_check",
+    "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/path",
     "recipe_engine/properties",
@@ -20,9 +22,6 @@ DEPS = [
 PROPERTIES = {
     "board": Property(kind=str, help="Board to build"),
     "build_type": Property(kind=str, help="The build type"),
-    "dry_run": Property(
-        kind=bool, default=False, help="Whether to skip the final upload step",
-    ),
     "gcs_bucket": Property(
         kind=str, help="GCS bucket for uploading extracted kzip for kythe indexing",
     ),
@@ -41,7 +40,6 @@ def RunSteps(
     api,
     board,
     build_type,
-    dry_run,
     gcs_bucket,
     manifest,
     product,
@@ -75,8 +73,11 @@ def RunSteps(
             commit_timestamp,
         )
 
-    if dry_run:
-        final_path = "testing/%s" % kzip_name_with_revision
+    if api.buildbucket_util.is_tryjob:
+        final_path = "testing/kythe/%s/%s" % (
+            api.buildbucket_util.id,
+            kzip_name_with_revision,
+        )
     else:
         final_path = "prod/%s" % kzip_name_with_revision
 
@@ -107,4 +108,4 @@ def GenTests(api):
         return api.properties(**props)
 
     yield api.status_check.test("basic") + properties()
-    yield api.status_check.test("dry_run") + properties(dry_run=True)
+    yield api.status_check.test("try") + properties() + api.buildbucket.try_build()
