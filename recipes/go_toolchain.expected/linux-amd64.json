@@ -214,7 +214,7 @@
       "fetch",
       "--tags",
       "origin",
-      "HEAD"
+      "master"
     ],
     "cwd": "[START_DIR]/go",
     "name": "git fetch"

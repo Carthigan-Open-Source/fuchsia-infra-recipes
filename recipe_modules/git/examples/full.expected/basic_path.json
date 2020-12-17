@@ -28,7 +28,7 @@
       "remote",
       "add",
       "origin",
-      "https://fuchsia.googlesource.com/fuchsia.git"
+      "https://fuchsia.googlesource.com/fuchsia"
     ],
     "cwd": "[START_DIR]/foo",
     "name": "git remote"
@@ -118,12 +118,129 @@
   },
   {
     "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/foo"
+    ],
+    "infra_step": true,
+    "name": "makedirs (2)"
+  },
+  {
+    "cmd": [
+      "git",
+      "init"
+    ],
+    "cwd": "[START_DIR]/foo",
+    "name": "git init (2)"
+  },
+  {
+    "cmd": [
+      "git",
+      "remote",
+      "add",
+      "origin",
+      "https://fuchsia.googlesource.com/fuchsia.git"
+    ],
+    "cwd": "[START_DIR]/foo",
+    "name": "git remote (2)"
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[START_DIR]/foo",
+    "name": "set fetch.uriprotocols (2)"
+  },
+  {
+    "cmd": [
+      "git",
+      "fetch",
+      "--tags",
+      "origin",
+      "master",
+      "--recurse-submodules"
+    ],
+    "cwd": "[START_DIR]/foo",
+    "name": "git fetch (2)"
+  },
+  {
+    "cmd": [
+      "git",
+      "checkout",
+      "-f",
+      "FETCH_HEAD"
+    ],
+    "cwd": "[START_DIR]/foo",
+    "name": "git checkout (2)"
+  },
+  {
+    "cmd": [
       "git",
       "rev-parse",
       "HEAD"
     ],
     "cwd": "[START_DIR]/foo",
     "name": "git rev-parse (2)"
+  },
+  {
+    "cmd": [
+      "git",
+      "clean",
+      "-f",
+      "-d",
+      "-x"
+    ],
+    "cwd": "[START_DIR]/foo",
+    "name": "git clean (2)"
+  },
+  {
+    "cmd": [],
+    "name": "submodule (2)"
+  },
+  {
+    "cmd": [
+      "git",
+      "submodule",
+      "sync"
+    ],
+    "cwd": "[START_DIR]/foo",
+    "name": "submodule (2).git submodule sync",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "submodule",
+      "update",
+      "--init",
+      "--recursive",
+      "--force"
+    ],
+    "cwd": "[START_DIR]/foo",
+    "name": "submodule (2).git submodule update",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "[START_DIR]/foo",
+    "name": "git rev-parse (3)"
   },
   {
     "cmd": [
@@ -257,7 +374,7 @@
       "git",
       "ls-remote",
       "--heads",
-      "https://fuchsia.googlesource.com/fuchsia.git",
+      "https://fuchsia.googlesource.com/fuchsia",
       "master"
     ],
     "cwd": "[START_DIR]/foo",
@@ -268,7 +385,7 @@
       "git",
       "ls-remote",
       "--tags",
-      "https://fuchsia.googlesource.com/fuchsia.git",
+      "https://fuchsia.googlesource.com/fuchsia",
       "testtag"
     ],
     "cwd": "[START_DIR]/foo",
@@ -476,7 +593,7 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/foo",
-    "name": "git checkout (2)"
+    "name": "git checkout (3)"
   },
   {
     "cmd": [

@@ -1,318 +1,5 @@
 [
   {
-    "cmd": [],
-    "name": "fetch refs/heads/master"
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[START_DIR]/go"
-    ],
-    "infra_step": true,
-    "name": "fetch refs/heads/master.makedirs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "init"
-    ],
-    "cwd": "[START_DIR]/go",
-    "name": "fetch refs/heads/master.git init",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "remote",
-      "add",
-      "origin",
-      "https://fuchsia.googlesource.com/garnet"
-    ],
-    "cwd": "[START_DIR]/go",
-    "name": "fetch refs/heads/master.git remote",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "config",
-      "fetch.uriprotocols",
-      "https"
-    ],
-    "cwd": "[START_DIR]/go",
-    "name": "fetch refs/heads/master.set fetch.uriprotocols",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "fetch refs/heads/master.cache",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "",
-      "[CACHE]/git/.GUARD_FILE"
-    ],
-    "cwd": "[START_DIR]/go",
-    "infra_step": true,
-    "name": "fetch refs/heads/master.cache.write guard file",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_END@.GUARD_FILE@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[CACHE]/git/fuchsia.googlesource.com-garnet"
-    ],
-    "cwd": "[START_DIR]/go",
-    "infra_step": true,
-    "name": "fetch refs/heads/master.cache.makedirs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "init",
-      "--bare"
-    ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-garnet",
-    "name": "fetch refs/heads/master.cache.git init",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "config",
-      "remote.origin.url",
-      "https://fuchsia.googlesource.com/garnet"
-    ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-garnet",
-    "name": "fetch refs/heads/master.cache.remote set-url",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "config",
-      "fetch.uriprotocols",
-      "https"
-    ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-garnet",
-    "name": "fetch refs/heads/master.cache.set fetch.uriprotocols",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "config",
-      "--replace-all",
-      "remote.origin.fetch",
-      "+refs/heads/*:refs/heads/*",
-      "\\+refs/heads/\\*:.*"
-    ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-garnet",
-    "name": "fetch refs/heads/master.cache.replace fetch configs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "fetch",
-      "--prune",
-      "--tags",
-      "origin"
-    ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-garnet",
-    "name": "fetch refs/heads/master.cache.git fetch",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[START_DIR]/go/.git/objects/info"
-    ],
-    "cwd": "[START_DIR]/go",
-    "infra_step": true,
-    "name": "fetch refs/heads/master.cache.makedirs object/info",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CACHE]/git/fuchsia.googlesource.com-garnet/objects\n",
-      "[START_DIR]/go/.git/objects/info/alternates"
-    ],
-    "cwd": "[START_DIR]/go",
-    "infra_step": true,
-    "name": "fetch refs/heads/master.cache.alternates",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-garnet/objects@@@",
-      "@@@STEP_LOG_END@alternates@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "remove",
-      "[CACHE]/git/.GUARD_FILE"
-    ],
-    "cwd": "[START_DIR]/go",
-    "infra_step": true,
-    "name": "fetch refs/heads/master.cache.remove guard file",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "fetch",
-      "--tags",
-      "origin",
-      "master"
-    ],
-    "cwd": "[START_DIR]/go",
-    "name": "fetch refs/heads/master.git fetch",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "checkout",
-      "-f",
-      "FETCH_HEAD"
-    ],
-    "cwd": "[START_DIR]/go",
-    "name": "fetch refs/heads/master.git checkout",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "rev-parse",
-      "HEAD"
-    ],
-    "cwd": "[START_DIR]/go",
-    "name": "fetch refs/heads/master.git rev-parse",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "clean",
-      "-f",
-      "-d",
-      "-x"
-    ],
-    "cwd": "[START_DIR]/go",
-    "name": "fetch refs/heads/master.git clean",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "fetch refs/heads/master.submodule",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "submodule",
-      "sync"
-    ],
-    "cwd": "[START_DIR]/go",
-    "name": "fetch refs/heads/master.submodule.git submodule sync",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "submodule",
-      "update",
-      "--init"
-    ],
-    "cwd": "[START_DIR]/go",
-    "name": "fetch refs/heads/master.submodule.git submodule update",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
     "cmd": [
       "vpython",
       "-u",
@@ -330,12 +17,10 @@
   {
     "cmd": [
       "git",
-      "config",
-      "--remove-section",
-      "remote.origin"
+      "init"
     ],
     "cwd": "[START_DIR]/go",
-    "name": "remove section"
+    "name": "git init"
   },
   {
     "cmd": [
@@ -343,7 +28,7 @@
       "remote",
       "add",
       "origin",
-      "https://fuchsia.googlesource.com/garnet"
+      "https://fuchsia.googlesource.com/third_party/go"
     ],
     "cwd": "[START_DIR]/go",
     "name": "git remote"
@@ -391,7 +76,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/git/fuchsia.googlesource.com-garnet"
+      "[CACHE]/git/fuchsia.googlesource.com-third_party-go"
     ],
     "cwd": "[START_DIR]/go",
     "infra_step": true,
@@ -406,7 +91,7 @@
       "init",
       "--bare"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-garnet",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-go",
     "name": "cache.git init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -417,9 +102,9 @@
       "git",
       "config",
       "remote.origin.url",
-      "https://fuchsia.googlesource.com/garnet"
+      "https://fuchsia.googlesource.com/third_party/go"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-garnet",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-go",
     "name": "cache.remote set-url",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -432,7 +117,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-garnet",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-go",
     "name": "cache.set fetch.uriprotocols",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -447,7 +132,7 @@
       "+refs/heads/*:refs/heads/*",
       "\\+refs/heads/\\*:.*"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-garnet",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-go",
     "name": "cache.replace fetch configs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -461,7 +146,7 @@
       "--tags",
       "origin"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-garnet",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-go",
     "name": "cache.git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -494,7 +179,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CACHE]/git/fuchsia.googlesource.com-garnet/objects\n",
+      "[CACHE]/git/fuchsia.googlesource.com-third_party-go/objects\n",
       "[START_DIR]/go/.git/objects/info/alternates"
     ],
     "cwd": "[START_DIR]/go",
@@ -502,7 +187,7 @@
     "name": "cache.alternates",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-garnet/objects@@@",
+      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-third_party-go/objects@@@",
       "@@@STEP_LOG_END@alternates@@@"
     ]
   },
@@ -529,7 +214,7 @@
       "fetch",
       "--tags",
       "origin",
-      "refs/changes/56/123456/7"
+      "master"
     ],
     "cwd": "[START_DIR]/go",
     "name": "git fetch"
@@ -592,16 +277,6 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
-  },
-  {
-    "cmd": [
-      "git",
-      "rebase",
-      "--rebase-merges",
-      "deadbeef"
-    ],
-    "cwd": "[START_DIR]/go",
-    "name": "git rebase"
   },
   {
     "cmd": [],

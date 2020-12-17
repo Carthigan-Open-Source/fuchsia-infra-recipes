@@ -19,6 +19,7 @@ DEPS = [
 ]
 
 PROPERTIES = {
+    "repo": Property(kind=str, help="Repository to checkout."),
     "script": Property(kind=str, help="Relative path to the script to run."),
     "upload_to_cipd": Property(
         kind=bool, help="Whether to upload a package to CIPD.", default=False
@@ -26,14 +27,14 @@ PROPERTIES = {
 }
 
 
-def RunSteps(api, script, upload_to_cipd):
+def RunSteps(api, repo, script, upload_to_cipd):
     bb_input = api.buildbucket.build.input
 
     with api.step.nest("checkout"), api.context(infra_steps=True):
         checkout_dir = api.path["start_dir"].join(
             "run-script-%s" % api.url.quote(script.replace(".", "-"))
         )
-        api.git.checkout_from_build_input(path=checkout_dir)
+        api.git.checkout_from_build_input(path=checkout_dir, repo=repo)
 
     with api.context(cwd=checkout_dir):
         script_cmd = [script]
@@ -71,30 +72,30 @@ def GenTests(api):
 
     yield (
         api.status_check.test("ci")
-        + api.properties(script="run-tests.sh")
+        + api.properties(script="run-tests.sh", repo=repo)
         + api.buildbucket.ci_build(git_repo=repo)
     )
 
     yield (
         api.status_check.test("ci_upload")
-        + api.properties(script="build-pkg.sh", upload_to_cipd=True)
+        + api.properties(script="build-pkg.sh", repo=repo, upload_to_cipd=True)
         + api.buildbucket.ci_build(git_repo=repo)
     )
 
     yield (
         api.status_check.test("cq")
-        + api.properties(script="run-tests.sh")
+        + api.properties(script="run-tests.sh", repo=repo)
         + api.buildbucket.try_build(git_repo=repo)
     )
 
     yield (
         api.status_check.test("script_failed", status="failure")
-        + api.properties(script="run-tests.sh")
+        + api.properties(script="run-tests.sh", repo=repo)
         + api.buildbucket.ci_build(git_repo=repo)
         + api.step_data("run run-tests.sh", retcode=1)
     )
 
     yield (
-        api.status_check.test("no_buildbucket_input", status="infra_failure")
-        + api.properties(script="run-tests.sh")
+        api.status_check.test("no_buildbucket_input")
+        + api.properties(script="run-tests.sh", repo=repo)
     )

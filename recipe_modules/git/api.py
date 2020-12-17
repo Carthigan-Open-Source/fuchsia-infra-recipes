@@ -416,25 +416,33 @@ class GitApi(recipe_api.RecipeApi):
             self.rebase(onto, rebase_merges=rebase_merges)
         return checkout_result
 
-    def checkout_from_build_input(self, path, rebase_merges=False, **kwargs):
+    def checkout_from_build_input(self, path, repo, rebase_merges=False, **kwargs):
         """Use the Buildbucket input to checkout the triggering revision.
 
-        Checks out the triggering CL in CQ, or the triggering commit in CI.
+        Checkout the triggering CL in CQ, or the triggering commit in CI.
+        If repo does not match the build input, fallback to checkout the repo
+        at HEAD.
         """
         build_input = self.m.buildbucket.build.input
         if build_input.gerrit_changes:
-            return self.checkout_cl(
-                build_input.gerrit_changes[0],
-                path=path,
-                rebase_merges=rebase_merges,
-                **kwargs
-            )
+            change = build_input.gerrit_changes[0]
+            if (
+                "https://%s/%s" % (change.host.replace("-review", ""), change.project)
+                == repo
+            ):
+                return self.checkout_cl(
+                    change, path=path, rebase_merges=rebase_merges, **kwargs
+                )
         elif build_input.gitiles_commit.project:
-            return self.checkout_commit(build_input.gitiles_commit, path=path, **kwargs)
-        else:  # pragma: no cover
-            raise self.m.step.InfraFailure(
-                "gitiles_commit or gerrit_changes must be populated"
-            )
+            gitiles_commit = build_input.gitiles_commit
+            if "https://%s/%s" % (gitiles_commit.host, gitiles_commit.project) == repo:
+                return self.checkout_commit(
+                    build_input.gitiles_commit, path=path, **kwargs
+                )
+
+        # If the target repo doesn't match the build input, checkout the repo
+        # at HEAD.
+        return self.checkout(repo, path=path, **kwargs)
 
     def commit(
         self,

@@ -62,14 +62,9 @@ def RunSteps(api, platform):
     target_platform = platform or host_platform
 
     go_dir = api.path["start_dir"].join("go")
-    build_input = api.buildbucket.build.input
-    if build_input.gerrit_changes:
-        cl = build_input.gerrit_changes[0]
-        revision = api.git.checkout_cl(cl, path=go_dir, rebase_merges=True)
-    else:
-        revision = api.git.checkout(
-            FUCHSIA_THIRD_PARTY_GO_REPO, path=go_dir, ref="HEAD",
-        )
+    revision = api.git.checkout_from_build_input(
+        path=go_dir, repo=FUCHSIA_THIRD_PARTY_GO_REPO, rebase_merges=True
+    )
 
     cipd_os, cipd_cpu = target_platform.split("-")
     goos = cipd_os.replace("mac", "darwin")

@@ -33,6 +33,7 @@ PROPERTIES = {
     "platform": Property(kind=str, help="CIPD target platform", default=None),
 }
 
+BLOATY_REPO = "https://fuchsia.googlesource.com/third_party/bloaty"
 PLATFORM_TO_TRIPLE = {
     "linux-amd64": "x86_64-linux-gnu",
     "linux-arm64": "aarch64-linux-gnu",
@@ -96,9 +97,7 @@ def cmake(api, cipd_dir, src_dir, platform, step_name="cmake"):
 
 
 def RunSteps(api, repository, revision, platform):
-    api.build_input_resolver.resolve(
-        default_project_url="https://fuchsia.googlesource.com/third_party/bloaty"
-    )
+    api.build_input_resolver.resolve(default_project_url=BLOATY_REPO,)
 
     api.goma.ensure()
 
@@ -113,7 +112,9 @@ def RunSteps(api, repository, revision, platform):
 
     src_dir = api.path["start_dir"].join("bloaty_src")
     with api.step.nest("checkout"), api.context(infra_steps=True):
-        revision = api.git.checkout_from_build_input(src_dir, rebase_merges=True)
+        revision = api.git.checkout_from_build_input(
+            src_dir, repo=BLOATY_REPO, rebase_merges=True
+        )
 
     build_dir = api.path["start_dir"].join("bloaty_build")
     api.file.ensure_directory("ensure build dir", build_dir)

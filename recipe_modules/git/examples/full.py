@@ -38,7 +38,7 @@ PROPERTIES = {
     "depth": Property(kind=int, help="Depth of checkout", default=None),
 }
 
-URL = "https://fuchsia.googlesource.com/fuchsia.git"
+URL = "https://fuchsia.googlesource.com/fuchsia"
 
 
 def RunSteps(
@@ -66,10 +66,8 @@ def RunSteps(
         depth=depth,
     )
     build_input = api.buildbucket.build.input
-    if build_input.gerrit_changes or build_input.gitiles_commit.project:
-        api.git.checkout_from_build_input(rebase_merges=True, **checkout_kwargs)
-    else:
-        api.git.checkout(URL, ref=revision, **checkout_kwargs)
+    api.git.checkout_from_build_input(rebase_merges=True, repo=URL, **checkout_kwargs)
+    api.git.checkout(URL + ".git", ref=revision, **checkout_kwargs)
 
     root_dir = absolute_path or api.path["start_dir"].join("fuchsia")
 

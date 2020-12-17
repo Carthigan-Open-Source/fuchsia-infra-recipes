@@ -28,7 +28,7 @@
       "remote",
       "add",
       "origin",
-      "https://fuchsia.googlesource.com/fuchsia.git"
+      "https://fuchsia.googlesource.com/fuchsia"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "git remote"
@@ -79,7 +79,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/git/fuchsia.googlesource.com-fuchsia.git"
+      "[CACHE]/git/fuchsia.googlesource.com-fuchsia"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
@@ -94,7 +94,7 @@
       "init",
       "--bare"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia.git",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia",
     "name": "cache.git init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -105,9 +105,9 @@
       "git",
       "config",
       "remote.None.url",
-      "https://fuchsia.googlesource.com/fuchsia.git"
+      "https://fuchsia.googlesource.com/fuchsia"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia.git",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia",
     "name": "cache.remote set-url",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -120,7 +120,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia.git",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia",
     "name": "cache.set fetch.uriprotocols",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -135,7 +135,7 @@
       "+refs/heads/*:refs/heads/*",
       "\\+refs/heads/\\*:.*"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia.git",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia",
     "name": "cache.replace fetch configs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -149,7 +149,7 @@
       "--tags",
       "origin"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia.git",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia",
     "name": "cache.git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
