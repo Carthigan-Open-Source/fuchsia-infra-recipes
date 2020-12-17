@@ -11,7 +11,6 @@ DEPS = [
     "fuchsia/commit_queue",
     "fuchsia/recipe_testing",
     "fuchsia/status_check",
-    "fuchsia/subbuild",
     "fuchsia/swarming_retry",
     "recipe_engine/path",
     "recipe_engine/properties",

@@ -13,6 +13,7 @@ DEPS = [
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
+    "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/step",
@@ -34,6 +35,11 @@ PROPERTIES = {
     ),
     "commit_queue_project": Property(
         kind=str, help="Commit queue project", default="fuchsia"
+    ),
+    "check_deps": Property(
+        kind=bool,
+        help="Whether to check for out-of-order and unused recipe deps",
+        default=False,
     ),
 }
 
@@ -64,6 +70,7 @@ def RunSteps(
     include_public,
     include_private,
     commit_queue_project,
+    check_deps,
 ):
     """Run tests for recipes."""
 
@@ -81,6 +88,10 @@ def RunSteps(
         )
 
     recipes_path = api.path["start_dir"].join("infra", "recipes")
+
+    if check_deps:
+        with api.context(cwd=recipes_path):
+            run_check_deps(api, recipes_path)
 
     with api.step.defer_results():
         # TODO(olivernewman): Stop allowlisting pipes after it's no longer used by
@@ -100,21 +111,49 @@ def RunSteps(
         )
 
 
+def run_check_deps(api, recipes_path):
+    step = api.step(
+        "check deps",
+        [
+            recipes_path.join("scripts", "cleanup_deps.py"),
+            "--check",
+            "--json-output",
+            api.json.output(),
+        ],
+        ok_ret=(0, 1),
+        step_test_data=lambda: api.json.test_api.output([]),
+    )
+    if not step.retcode:
+        return
+
+    step.presentation.status = api.step.FAILURE
+    bad_files = step.json.output
+    summary = (
+        "Files with malformatted DEPS (run ./scripts/cleanup_deps.py to fix):\n\n"
+        + "\n".join(["- `%s`" % path for path in bad_files])
+    )
+    raise api.step.StepFailure(summary)
+
+
 def GenTests(api):  # pylint: disable=invalid-name
-    def test(name, **props):
-        return (
-            api.status_check.test(name)
-            + api.commit_queue.test_data()
-            + api.recipe_testing.affected_recipes_data(["none"])
+    def test(name, status="success", run_tests=True, **props):
+        ret = (
+            api.status_check.test(name, status=status)
             + api.buildbucket.try_build(
                 git_repo="https://fuchsia.googlesource.com/infra/recipes"
             )
             + api.properties(
                 manifest="manifest/minimal",
                 remote="https://fuchsia.googlesource.com/infra/recipes",
+                check_deps=True,
                 **props
             )
         )
+        if run_tests:
+            ret += api.commit_queue.test_data() + api.recipe_testing.affected_recipes_data(
+                ["none"]
+            )
+        return ret
 
     yield (
         test("cq_try")
@@ -132,4 +171,9 @@ def GenTests(api):  # pylint: disable=invalid-name
     yield (
         test("cq_try_private", include_public=False, include_private=True)
         + api.recipe_testing.build_data("fuchsia/try/secret-tryjob", "docs", skip=True)
+    )
+
+    yield (
+        test("check_deps_fails", run_tests=False, status="failure")
+        + api.step_data("check deps", api.json.output(["recipes/foo.py"]), retcode=1)
     )

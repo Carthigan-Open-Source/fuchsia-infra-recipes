@@ -410,6 +410,20 @@
   },
   {
     "cmd": [
+      "[START_DIR]/infra/recipes/scripts/cleanup_deps.py",
+      "--check",
+      "--json-output",
+      "/path/to/tmp/json"
+    ],
+    "cwd": "[START_DIR]/infra/recipes",
+    "name": "check deps",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@[]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
       "python",
       "-u",
       "[START_DIR]/infra/recipes/recipes.py",
