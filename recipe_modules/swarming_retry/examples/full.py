@@ -10,10 +10,10 @@ from PB.go.chromium.org.luci.led.job import job as job_pb2
 from RECIPE_MODULES.fuchsia.swarming_retry import api as swarming_retry_api
 
 DEPS = [
-    "fuchsia/led",
     "fuchsia/status_check",
     "fuchsia/swarming_retry",
     "recipe_engine/buildbucket",
+    "recipe_engine/led",
     "recipe_engine/properties",
     "recipe_engine/step",
     "recipe_engine/swarming",

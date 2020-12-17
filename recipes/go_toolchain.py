@@ -12,7 +12,6 @@ DEPS = [
     "fuchsia/go",
     "fuchsia/macos_sdk",
     "fuchsia/upload",
-    "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",

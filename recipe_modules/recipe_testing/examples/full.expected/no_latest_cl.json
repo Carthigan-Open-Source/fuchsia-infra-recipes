@@ -230,37 +230,7 @@
   },
   {
     "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[CACHE]/led",
-      "-ensure-file",
-      "infra/tools/luci/led/${platform} git_revision:d8b7d81ba05a6575328580f4ae39e361c57e96dc",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "cwd": "[START_DIR]/recipe_path",
-    "name": "get builders.fuchsia/try/fuchsia-arm64-debug.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:d8b\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/led/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CACHE]/led/led",
+      "led",
       "get-builder",
       "fuchsia/try:fuchsia/try/fuchsia-arm64-debug"
     ],
@@ -309,7 +279,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/led/led",
+      "led",
       "edit",
       "-name",
       "recipes-cq:fuchsia/try/fuchsia-arm64-debug"
@@ -437,7 +407,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/led/led",
+      "led",
       "edit-cr-cl",
       "https://fuchsia-review.googlesource.com/c/fuchsia/+/0/0"
     ],
@@ -494,7 +464,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/led/led",
+      "led",
       "edit",
       "-pa",
       "$fuchsia/recipe_testing={\n  \"enabled\": true\n}"
@@ -555,7 +525,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/led/led",
+      "led",
       "edit-recipe-bundle"
     ],
     "cwd": "[START_DIR]/recipe_path",
@@ -652,7 +622,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/led/led",
+      "led",
       "get-builder",
       "fuchsia/try:fuchsia/try/fuchsia-x64-debug"
     ],
@@ -701,7 +671,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/led/led",
+      "led",
       "edit",
       "-name",
       "recipes-cq:fuchsia/try/fuchsia-x64-debug"
@@ -753,7 +723,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/led/led",
+      "led",
       "edit-cr-cl",
       "https://fuchsia-review.googlesource.com/c/fuchsia/+/0/0"
     ],
@@ -810,7 +780,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/led/led",
+      "led",
       "edit",
       "-pa",
       "$fuchsia/recipe_testing={\n  \"enabled\": true\n}"
@@ -871,7 +841,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/led/led",
+      "led",
       "edit-recipe-bundle"
     ],
     "cwd": "[START_DIR]/recipe_path",
@@ -960,7 +930,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/led/led",
+      "led",
       "launch",
       "-modernize"
     ],
@@ -989,7 +959,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/led/led",
+      "led",
       "launch",
       "-modernize"
     ],
