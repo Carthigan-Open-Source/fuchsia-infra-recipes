@@ -38,6 +38,13 @@ def RunSteps(api):
     api.artifacts.image_url()
     api.artifacts.image_url(host="127.0.0.1")
 
+    api.artifacts.create_gce_image(
+        True, build_results, "chrome-swarming", "50a0cbcff444d810"
+    )
+    api.artifacts.create_gce_image(
+        False, build_results, "chrome-swarming", "50a0cbcff444d810"
+    )
+
 
 def GenTests(api):
     yield api.test("basic") + api.buildbucket.try_build()

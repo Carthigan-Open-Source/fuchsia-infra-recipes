@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 """Recipe for building Fuchsia and isolating build artifacts."""
 
+from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.infra.fuchsia import Fuchsia
 from recipe_engine import post_process
 from recipe_engine.recipe_api import Property
@@ -17,6 +18,7 @@ DEPS = [
     "fuchsia/build",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
+    "fuchsia/experimental",
     "fuchsia/fuchsia",
     "fuchsia/gerrit",
     "fuchsia/git",
@@ -395,6 +397,22 @@ def run_build_steps(
             spec.build.run_tests,
             sign_artifacts=spec.build.sign_artifacts,
         )
+        if (
+            api.experimental.test_on_gce
+            and spec.build.run_tests
+            and build_results.target == "x64"
+        ):
+            # Get the hostname of the swarming server (without the appspot.com
+            # suffix).
+            swarming_host = api.buildbucket.build.infra.swarming.hostname.split(".")[0]
+            api.artifacts.create_gce_image(
+                # TODO(rudymathu): Move the gcem_host and cloud_project into
+                # specs so that recipes don't have knowledge of this.
+                "dev" in api.buildbucket.build.builder.bucket,
+                build_results,
+                swarming_host,
+                api.buildbucket.build.infra.swarming.task_id,
+            )
 
 
 def read_multipliers(api, bb_input, checkout):
@@ -683,3 +701,24 @@ def GenTests(api):
         "create test shards"
     ]
     yield test
+
+    test_on_gce_props = properties.copy()
+    test_on_gce_props.update(
+        {"experimental.test_on_gce": True,}
+    )
+    yield (
+        api.checkout.test("test_on_gce", tryjob=False, source_info=source_info)
+        + api.build.test("test_on_gce")
+        + spec_data(gcs_bucket="fuchsia-infra", run_tests=True)
+        + api.buildbucket.build(
+            build_pb2.Build(
+                infra=build_pb2.BuildInfra(
+                    swarming=build_pb2.BuildInfra.Swarming(
+                        hostname="chrome-swarming.appspot.com",
+                        task_id=" 50a11839dfdb5911",
+                    )
+                )
+            )
+        )
+        + api.properties(**test_on_gce_props)
+    )
