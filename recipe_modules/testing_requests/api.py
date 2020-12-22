@@ -78,6 +78,7 @@ class _TaskRequester(object):
         dimensions = {"pool": self._pool}
         test_bot_cpu = "x64"
         is_emu_type = self._api.emu.is_emulator_type(shard.device_type)
+        is_gce_type = shard.device_type == "GCE"
 
         # TODO(fxbug.dev/40840): In the hardware case, we cannot yet run the GCS
         # proxy server in the task (it must be run outside of the container on the
@@ -90,10 +91,13 @@ class _TaskRequester(object):
         # botanist. This is because we cannot know an absolute address ahead of
         # time. Botanist has logic to resolve this address and scope it for the
         # host and target accordingly.
+        #
+        # In the testing on GCE case, ephemerality is still unsupported, so
+        # leave gcsproxy out.
         if is_emu_type:
             gcsproxy_port = "8080"
             gcsproxy_host = "localhost:%s" % gcsproxy_port
-        else:
+        elif not is_gce_type:
             gcsproxy_host = "$GCS_PROXY_HOST"
 
         # This command spins up a metadata server that allows its subcommands to
@@ -114,6 +118,10 @@ class _TaskRequester(object):
             dimensions.update(os="Debian", cpu=build_results.target, kvm="1")
             # To take advantage of KVM, we execute QEMU-arm tasks on arm hardware.
             test_bot_cpu = build_results.target
+        elif is_gce_type:
+            # Have any GCE shards target the GCE executors, which are e2-2
+            # machines running Linux.
+            dimensions.update(os="Linux", cores="2", gce="1")
         else:
             # No device -> no serial.
             if self._targets_serial and shard.device_type:
@@ -144,7 +152,7 @@ class _TaskRequester(object):
                 cmd.extend(
                     ["./gcsproxy", "-port", gcsproxy_port,]
                 )
-            else:
+            elif not is_gce_type:
                 ensure_file.add_package(
                     "fuchsia/infra/catalyst/${platform}", CATALYST_CIPD_REVISION
                 )
@@ -168,15 +176,18 @@ class _TaskRequester(object):
 
             if self._pave:
                 botanist_cmd.extend(
-                    [
-                        "-syslog",
-                        SYSLOG_NAME,
-                        "-repo",
-                        self._api.artifacts.package_repo_url(host=gcsproxy_host),
-                        "-blobs",
-                        self._api.artifacts.package_blob_url(host=gcsproxy_host),
-                    ]
+                    ["-syslog", SYSLOG_NAME,]
                 )
+                # Testing on GCE does not yet support ephemerality.
+                if not is_gce_type:
+                    botanist_cmd.extend(
+                        [
+                            "-repo",
+                            self._api.artifacts.package_repo_url(host=gcsproxy_host),
+                            "-blobs",
+                            self._api.artifacts.package_blob_url(host=gcsproxy_host),
+                        ]
+                    )
                 outputs.append(SYSLOG_NAME)
 
                 if is_emu_type:
@@ -230,6 +241,38 @@ class _TaskRequester(object):
                     "write qemu config",
                     isolate_tree.root.join("qemu.json"),
                     qemu_config,
+                    indent=2,
+                )
+            elif is_gce_type:
+                config = "./gce.json"
+
+                if "dev" in self._pool:
+                    gcem_host = "fuchsia-gce-mediator-dev.uc.r.appspot.com"
+                    cloud_project = "fuchsia-testing-vms-dev"
+                else:
+                    gcem_host = "fuchsia-gce-mediator-prod.uc.r.appspot.com"
+                    cloud_project = "fuchsia-testing-vms"
+
+                swarming_url_elems = self._api.buildbucket.build.infra.swarming.hostname.split(
+                    "."
+                )
+                swarming_host = ""
+                if swarming_url_elems:
+                    swarming_host = swarming_url_elems[0]
+                gce_config = [
+                    {
+                        "type": shard.device_type.lower(),
+                        "mediator_url": gcem_host,
+                        "build_id": self._api.buildbucket.build.infra.swarming.task_id,
+                        "cloud_project": cloud_project,
+                        "swarming_server": swarming_host,
+                        "machine_shape": "n2-standard-4",
+                    },
+                ]
+                self._api.file.write_json(
+                    "write gce config",
+                    isolate_tree.root.join("gce.json"),
+                    gce_config,
                     indent=2,
                 )
 
@@ -391,6 +434,10 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         )
         task_requests = []
         for s in shards:
+            if s.device_type == "GCE" and not self.m.experimental.test_on_gce:
+                # Do not generate a task request for GCE shards if the
+                # test_on_gce flag is disabled.
+                continue
             with self.m.step.nest("shard %s" % s.name):
                 task_requests.append(task_requester.request(s, build_results))
         return task_requests

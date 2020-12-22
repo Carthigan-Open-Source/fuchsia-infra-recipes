@@ -2,6 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.infra.fuchsia import Fuchsia
 from recipe_engine.recipe_api import Property
 
@@ -32,6 +33,11 @@ PROPERTIES = {
     "pave": Property(
         kind=bool, help="Passed through to spec field Fuchsia.Test.pave", default=True
     ),
+    "pool": Property(
+        kind=str,
+        help="Passed through to spec field Fuchsia.Test.pool",
+        default="fuchsia.tests",
+    ),
     "target_cpu": Property(kind=str, help="target CPU for build", default="arm64"),
     "per_test_timeout_secs": Property(
         kind=int,
@@ -55,6 +61,7 @@ def RunSteps(
     use_runtests,
     variants,
     zircon_args,
+    pool,
 ):
     unit_tests(api)
 
@@ -91,7 +98,7 @@ def RunSteps(
 
     test_spec = Fuchsia.Test(
         pave=pave,
-        pool="fuchsia.tests",
+        pool=pool,
         per_test_timeout_secs=per_test_timeout_secs,
         use_runtests=use_runtests,
         default_service_account="default_service_account",
@@ -254,3 +261,37 @@ def GenTests(api):
     )
 
     yield test("aemu") + api.properties(device_type="AEMU",)
+
+    yield test("gce_not_enabled") + api.properties(
+        **{"device_type": "GCE", "pool": "fuchsia.dev.tests",}
+    )
+    yield test("gce_dev") + api.properties(
+        **{
+            "experimental.test_on_gce": True,
+            "device_type": "GCE",
+            "pool": "fuchsia.dev.tests",
+        }
+    ) + api.buildbucket.build(
+        build_pb2.Build(
+            infra=build_pb2.BuildInfra(
+                swarming=build_pb2.BuildInfra.Swarming(
+                    hostname="chrome-swarming.appspot.com", task_id="50a11839dfdb5911",
+                )
+            )
+        )
+    )
+    yield test("gce_prod") + api.properties(
+        **{
+            "experimental.test_on_gce": True,
+            "device_type": "GCE",
+            "pool": "fuchsia.tests",
+        }
+    ) + api.buildbucket.build(
+        build_pb2.Build(
+            infra=build_pb2.BuildInfra(
+                swarming=build_pb2.BuildInfra.Swarming(
+                    hostname="chrome-swarming.appspot.com", task_id="50a11839dfdb5911",
+                )
+            )
+        )
+    )

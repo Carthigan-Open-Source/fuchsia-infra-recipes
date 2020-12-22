@@ -5,8 +5,10 @@
 DEPS = [
     "fuchsia/artifacts",
     "fuchsia/emu",
+    "fuchsia/experimental",
     "fuchsia/testsharder",
     "fuchsia/zbi",
+    "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/file",
     "recipe_engine/isolated",
