@@ -23,6 +23,7 @@ _PRIVATE_KEY_PATH = "private_key"
 
 CATALYST_CIPD_REVISION = "git_revision:d0f1c217a82b83a5566b8a66427a8c80a75c0293"
 GCSPROXY_CIPD_REVISION = "git_revision:0cc1113899f4b755d22fe878723270fb24e65af7"
+GCEM_CLIENT_CIPD_REVISION = "g3-revision:gce-mediator-client_20201221_RC00"
 
 SERIAL_LOG_NAME = "serial_log.txt"
 SYSLOG_NAME = "syslog.txt"
@@ -130,7 +131,7 @@ class _TaskRequester(object):
 
         # Ensure we use GCE VMs whenever possible.
         is_linux = not shard.os or shard.os.lower() == "linux"
-        if is_linux:
+        if is_linux and not is_gce_type:
             dimensions["kvm"] = "1"
         if (
             (is_emu_type or not shard.device_type)
@@ -245,6 +246,10 @@ class _TaskRequester(object):
                 )
             elif is_gce_type:
                 config = "./gce.json"
+                ensure_file.add_package(
+                    "fuchsia/gce_mediator/client/gcem_client",
+                    GCEM_CLIENT_CIPD_REVISION,
+                )
 
                 if "dev" in self._pool:
                     gcem_host = "fuchsia-gce-mediator-dev.uc.r.appspot.com"

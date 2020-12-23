@@ -411,7 +411,7 @@ def run_build_steps(
                 "dev" in api.buildbucket.build.builder.bucket,
                 build_results,
                 swarming_host,
-                api.buildbucket.build.infra.swarming.task_id,
+                api.buildbucket.build.infra.swarming.parent_run_id,
             )
 
 
@@ -715,7 +715,7 @@ def GenTests(api):
                 infra=build_pb2.BuildInfra(
                     swarming=build_pb2.BuildInfra.Swarming(
                         hostname="chrome-swarming.appspot.com",
-                        task_id=" 50a11839dfdb5911",
+                        parent_run_id=" 50a11839dfdb5911",
                     )
                 )
             )

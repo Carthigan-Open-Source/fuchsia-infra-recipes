@@ -3,13 +3,11 @@
 # found in the LICENSE file.
 
 from recipe_engine import recipe_api
+from RECIPE_MODULES.fuchsia.testing_requests import api as testing_requests_api
 
 # The path to the private key used to sign release builds. Only set on release
 # builders.
 RELEASE_PKEY_PATH = "/etc/release_keys/release_key.pem"
-
-# The version of the GCE Mediator client to use.
-GCEM_CLIENT_CIPD_REVISION = "g3-revision:gce-mediator-client_20201221_RC00"
 
 
 class ArtifactsApi(recipe_api.RecipeApi):
@@ -89,7 +87,8 @@ class ArtifactsApi(recipe_api.RecipeApi):
         """
         assert self.gcs_bucket and self.uuid
         gcem_cli_path = self.m.cipd.ensure_tool(
-            "fuchsia/gce_mediator/client/gcem_client", GCEM_CLIENT_CIPD_REVISION
+            "fuchsia/gce_mediator/client/gcem_client",
+            testing_requests_api.GCEM_CLIENT_CIPD_REVISION,
         )
 
         if dev:
