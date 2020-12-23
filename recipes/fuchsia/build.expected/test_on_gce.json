@@ -2372,7 +2372,7 @@
       "-build-id",
       " 50a11839dfdb5911",
       "-gcs-path",
-      "fuchsia-infra-artifacts/builds/8945511751514863184/images/obj/build/images/uefi_disk.img"
+      "https://storage.googleapis.com/fuchsia-infra-artifacts/builds/8945511751514863184/images/obj/build/images/disk.tar.gz"
     ],
     "name": "create GCE Image",
     "timeout": 300

@@ -105,10 +105,12 @@ class ArtifactsApi(recipe_api.RecipeApi):
         gcs_path = ""
         for image in build_results.gn_results.image_manifest:
             if image["name"] == "uefi-disk":
-                gcs_path = "%s/builds/%s/images/%s" % (
-                    self.gcs_bucket,
-                    self.uuid,
-                    image["path"],
+                # The filename here must match the canonical GCE image name used
+                # in artifactory here:
+                # http://cs/fuchsia/fuchsia-mirror/tools/artifactory/images.go?l=22&rcl=024bd7b06c1667a0eb38484320d73997344c3185
+                gcs_path = (
+                    "https://storage.googleapis.com/%s/builds/%s/images/%s/disk.tar.gz"
+                    % (self.gcs_bucket, self.uuid, self.m.path.dirname(image["path"]),)
                 )
                 break
 
