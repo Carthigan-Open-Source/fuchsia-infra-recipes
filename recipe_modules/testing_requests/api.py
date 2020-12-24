@@ -268,7 +268,7 @@ class _TaskRequester(object):
                     {
                         "type": shard.device_type.lower(),
                         "mediator_url": gcem_host,
-                        "build_id": self._api.buildbucket.build.infra.swarming.task_id,
+                        "build_id": self._api.buildbucket.build.infra.swarming.parent_run_id,
                         "cloud_project": cloud_project,
                         "swarming_server": swarming_host,
                         "machine_shape": "n2-standard-4",

@@ -275,7 +275,8 @@ def GenTests(api):
         build_pb2.Build(
             infra=build_pb2.BuildInfra(
                 swarming=build_pb2.BuildInfra.Swarming(
-                    hostname="chrome-swarming.appspot.com", task_id="50a11839dfdb5911",
+                    hostname="chrome-swarming.appspot.com",
+                    parent_run_id="50a11839dfdb5911",
                 )
             )
         )
@@ -290,7 +291,8 @@ def GenTests(api):
         build_pb2.Build(
             infra=build_pb2.BuildInfra(
                 swarming=build_pb2.BuildInfra.Swarming(
-                    hostname="chrome-swarming.appspot.com", task_id="50a11839dfdb5911",
+                    hostname="chrome-swarming.appspot.com",
+                    parent_run_id="50a11839dfdb5911",
                 )
             )
         )
