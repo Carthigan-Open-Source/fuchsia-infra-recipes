@@ -200,11 +200,13 @@ class NinjaApi(recipe_api.RecipeApi):
                 mac_message = ""
                 if is_mac:
                     mac_message = (
-                        ". If this failure is specific to Mac, confirm that it's not "
+                        "If this failure is specific to Mac, confirm that it's not "
                         "related to fxbug.dev/61784."
                     )
                 raise self.m.step.StepFailure(
-                    "Ninja build did not converge to no-op" + mac_message
+                    "Ninja build did not converge to no-op.\n"
+                    + "See: https://fuchsia.dev/fuchsia-src/development/build/ninja_no_op\n"
+                    + mac_message
                 )
 
         return ninja_step_result

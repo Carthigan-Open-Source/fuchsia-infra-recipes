@@ -63,7 +63,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "Ninja build did not converge to no-op"
+      "humanReason": "Ninja build did not converge to no-op.\nSee: https://fuchsia.dev/fuchsia-src/development/build/ninja_no_op\n"
     },
     "name": "$result"
   }
