@@ -158,7 +158,7 @@ def can_try_submit(now, change_state, tree_status):
     # Never seen this change before.
     if not change_state:
         return True
-    elif not tree_status.open:
+    elif tree_status and not tree_status.open:
         # Don't retry CQ if the tree is closed, to avoid overwhelming CQ during
         # widespread breakages.
         return False
@@ -190,7 +190,9 @@ def submit(api, now, gerrit_host, state, changes, tree_status):
 # TODO(nmulcahey): Add a Change class to the GerritApi to simplify this, and
 # other logic in recipes.
 def RunSteps(api, gerrit_host, dry_run, auto_submit_label, tree_status_host):
-    tree_status = api.tree_status.get(tree_status_host)
+    tree_status = None
+    if tree_status_host:
+        tree_status = api.tree_status.get(tree_status_host)
     state = fetch_previous_state(api)
     changes = None
     try:
