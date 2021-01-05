@@ -916,10 +916,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "affected tests"
-  },
-  {
     "cmd": [
       "vpython",
       "-u",

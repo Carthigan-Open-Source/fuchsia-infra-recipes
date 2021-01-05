@@ -625,9 +625,7 @@ def GenTests(api):
             project="fuchsia",
             git_repo="https://fuchsia.googlesource.com/fuchsia",
         )
-        + api.step_data(
-            "affected tests.find affected tests", api.raw_io.stream_output("")
-        )
+        + api.step_data("find affected tests", api.raw_io.stream_output(""))
         + api.properties(**properties)
     )
 

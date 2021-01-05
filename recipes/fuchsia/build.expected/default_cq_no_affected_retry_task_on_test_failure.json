@@ -1995,14 +1995,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "affected tests",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@affected_tests.txt@@@@",
-      "@@@STEP_LOG_END@affected_tests.txt@@@"
-    ]
-  },
-  {
     "cmd": [
       "python",
       "-u",
@@ -2036,50 +2028,20 @@
       "--fuchsia-out-dir",
       "[START_DIR]/fuchsia/out/not-default",
       "--ninja-out",
-      "[CLEANUP]/ninja_out_tmp_1",
+      "/path/to/tmp/",
       "--no-work-status",
-      "[CLEANUP]/no_work_status_tmp_1"
+      "/path/to/tmp/json"
     ],
-    "name": "affected tests.find affected tests",
+    "name": "find affected tests",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/ninja_out_tmp_1",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "affected tests.read ninja dry run output",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_END@ninja_out_tmp_1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/no_work_status_tmp_1",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "affected tests.read no work status",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@no_work_status_tmp_1@false@@@",
-      "@@@STEP_LOG_END@no_work_status_tmp_1@@@"
+      "@@@STEP_LOG_LINE@json.output@false@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_LINE@affected_tests.txt@@@@",
+      "@@@STEP_LOG_END@affected_tests.txt@@@",
+      "@@@STEP_LOG_LINE@ninja dry run output@@@@",
+      "@@@STEP_LOG_END@ninja dry run output@@@",
+      "@@@STEP_LOG_LINE@no work@false@@@",
+      "@@@STEP_LOG_END@no work@@@"
     ]
   },
   {

@@ -69,8 +69,7 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
             ret += self.m.buildbucket.try_build(project="fuchsia", git_repo=git_repo,)
             if affected_tests_no_work is not None:
                 ret += self.step_data(
-                    "affected tests.read no work status",
-                    self.m.file.read_json(affected_tests_no_work),
+                    "find affected tests", self.m.json.output(affected_tests_no_work),
                 )
         else:
             final_properties["gcs_bucket"] = "###fuchsia-build###"

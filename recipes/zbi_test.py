@@ -625,7 +625,7 @@ def GenTests(api):
             stdout=api.json.output({"result": "Build"}),
             override=True,
         )
-        + api.step_data("affected tests.read no work status", api.file.read_json(True))
+        + api.step_data("find affected tests", api.json.output(True))
     )
 
     yield (
