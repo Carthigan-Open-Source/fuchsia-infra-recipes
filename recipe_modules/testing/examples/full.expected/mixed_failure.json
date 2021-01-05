@@ -4379,7 +4379,7 @@
     "name": "passes.fuchsia-0000.attempt 0 (pass).all passed tests",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_TEXT@<br/>foo_test (1)<br/>foo_test (2)<br/>foo_test (3)<br/>foo_test (4)<br/>foo_test (5)@@@",
+      "@@@STEP_TEXT@<br/>`foo_test (1)`<br/>`foo_test (2)`<br/>`foo_test (3)`<br/>`foo_test (4)`<br/>`foo_test (5)`@@@",
       "@@@STEP_SUMMARY_TEXT@5 passed tests@@@"
     ]
   },
@@ -4482,7 +4482,7 @@
     "name": "passes.fuchsia-0003.attempt 1 (pass).all passed tests",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_TEXT@<br/>hello<br/>goodbye@@@",
+      "@@@STEP_TEXT@<br/>`hello`<br/>`goodbye`@@@",
       "@@@STEP_SUMMARY_TEXT@2 passed tests@@@"
     ]
   },
@@ -4575,7 +4575,7 @@
     "name": "flakes.fuchsia-0003.attempt 1 (pass).all passed tests",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_TEXT@<br/>hello<br/>goodbye@@@",
+      "@@@STEP_TEXT@<br/>`hello`<br/>`goodbye`@@@",
       "@@@STEP_SUMMARY_TEXT@2 passed tests@@@"
     ]
   },

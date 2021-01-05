@@ -361,13 +361,17 @@ def GenTests(api):
                 shards=[
                     api.testsharder.shard(
                         name="Linux",
-                        tests=api.testing_requests.default_tests(),
+                        tests=multiplied_tests,
                         # For coverage of non-fuchsia specific code paths.
                         dimensions=dict(os="linux"),
                     ),
                 ],
             ),
             test_task_data("Linux"),
+            api.testing.test_step_data(
+                shard_name="Linux",
+                tests_json=[{"test": t.render_to_jsonish()} for t in multiplied_tests],
+            ),
         ],
     )
 

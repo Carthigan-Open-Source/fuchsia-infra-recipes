@@ -1528,7 +1528,7 @@
     "name": "passes.QEMU.attempt 0 (pass).all passed tests",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_TEXT@<br/>hello<br/>goodbye@@@",
+      "@@@STEP_TEXT@<br/>`hello`<br/>`goodbye`@@@",
       "@@@STEP_SUMMARY_TEXT@2 passed tests@@@"
     ]
   },
@@ -1553,7 +1553,7 @@
     "name": "passes.QEMU.attempt 1 (pass).all passed tests",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_TEXT@<br/>hello<br/>goodbye@@@",
+      "@@@STEP_TEXT@<br/>`hello`<br/>`goodbye`@@@",
       "@@@STEP_SUMMARY_TEXT@2 passed tests@@@"
     ]
   },
@@ -2713,7 +2713,7 @@
     "name": "test without CL.passes.QEMU.attempt 0 (pass).all passed tests",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_TEXT@<br/>hello<br/>goodbye@@@",
+      "@@@STEP_TEXT@<br/>`hello`<br/>`goodbye`@@@",
       "@@@STEP_SUMMARY_TEXT@2 passed tests@@@"
     ]
   },
@@ -2738,7 +2738,7 @@
     "name": "test without CL.passes.QEMU.attempt 1 (pass).all passed tests",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_TEXT@<br/>hello<br/>goodbye@@@",
+      "@@@STEP_TEXT@<br/>`hello`<br/>`goodbye`@@@",
       "@@@STEP_SUMMARY_TEXT@2 passed tests@@@"
     ]
   },

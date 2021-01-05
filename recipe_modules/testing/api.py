@@ -186,11 +186,36 @@ class FuchsiaTestResults(object):
                 "passed test", self.passed_tests
             )
             if show_passed:
-                # Start with a newline to prevent the first test from showing up on
-                # the same line as the step name.
-                passed_tests_step.presentation.step_text = "".join(
-                    "\n" + test["name"] for test in self.passed_tests
+                passed_tests_step.presentation.step_text = self._passed_tests_text(
+                    self.passed_tests
                 )
+
+    def _passed_tests_text(self, tests):
+        """Format test names for presentation in Milo.
+
+        If a single test ran many times in a row, we'll compress those runs
+        into a single line with a run count, to improve readability.
+        """
+        test_names = [t["name"] for t in tests]
+        lines = []
+        current_test_count = 0
+        for i, test_name in enumerate(test_names):
+            current_test_count += 1
+            # If we've reached the last test OR the next test has a different
+            # name then we've reached the end of a repeated streak of running a
+            # single test, so add a line of text for that streak.
+            if i + 1 >= len(test_names) or test_names[i + 1] != test_name:
+                # Surround test names in backticks so that Milo's markdown
+                # renderer doesn't try to parse them as markdown.
+                line = "`%s`" % test_name
+                if current_test_count > 1:
+                    line += " (%d runs)" % current_test_count
+                lines.append(line)
+                current_test_count = 0
+
+        # Start with a newline to prevent the first test from showing up on
+        # the same line as the step name.
+        return "".join("\n" + l for l in lines)
 
     def get_output(self, output_path):
         """Returns the contents of the file at output_path.
