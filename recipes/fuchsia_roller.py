@@ -8,11 +8,7 @@ from urlparse import urlparse
 import re
 from recipe_engine.config import Enum, List
 from recipe_engine.recipe_api import Property
-
-# ROLL_TYPES lists the types of rolls we can perform on the target manifest.
-# * 'import': An <import> tag will be updated.
-# * 'project': A <project> tag will be updated.
-ROLL_TYPES = ["import", "project"]
+from PB.recipes.fuchsia.fuchsia_roller import InputProperties
 
 DEPS = [
     "fuchsia/auto_roller",
@@ -31,63 +27,7 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-PROPERTIES = {
-    "project": Property(kind=str, help="Jiri remote manifest project", default=None),
-    "manifest": Property(kind=str, help="Jiri manifest to use"),
-    "remote": Property(kind=str, help="Remote manifest repository"),
-    "roll_type": Property(
-        kind=Enum(*ROLL_TYPES), help="The type of roll to perform", default="import"
-    ),
-    "import_in": Property(
-        kind=str, help="Path to the manifest to edit relative to $project"
-    ),
-    "import_from": Property(
-        kind=str, help="Name of the <project> or <import> to edit in $import_in"
-    ),
-    "lockfiles": Property(
-        kind=List(str),
-        default=(),
-        help=("The list of lockfiles to update in " '"${manifest}=${lockfile}" format'),
-    ),
-    # TODO: delete this property after we have full lockfile support in
-    # integration repo
-    "enforce_locks": Property(
-        kind=bool, default=False, help="Whether to enforce locks from lockfiles"
-    ),
-    "force_submit": Property(
-        kind=bool,
-        default=False,
-        help="Whether to force-submit the change, bypassing CQ",
-    ),
-    "no_tryjobs": Property(
-        kind=bool,
-        default=False,
-        help="Whether CQ should skip running tryjobs (but still respect tree status)",
-    ),
-    "dry_run": Property(
-        kind=bool,
-        default=False,
-        help="Whether to dry-run the auto-roller (CQ+1 and abandon the change)",
-    ),
-    "commit_divider": Property(
-        kind=str,
-        default="",
-        help=("Line of text to divide the commit header and body from the footers"),
-    ),
-    "send_comment": Property(
-        kind=bool,
-        default=True,
-        help="Whether to comment on the rolled commits once roll is complete",
-    ),
-    "owners": Property(
-        kind=List(str),
-        default=(),
-        help=(
-            "The owners responsible for watching this roller "
-            '(example: "username@google.com").'
-        ),
-    ),
-}
+PROPERTIES = InputProperties
 
 COMMIT_MESSAGE = """[roll] Roll {header}
 {body}
@@ -249,38 +189,25 @@ def _sanitize_lines(lines):
 # useful because now we can have an auto-roller in staging, and we can block
 # updates behind 'dry_run' as a sort of feature gate. It is passed to
 # api.auto_roller.attempt_roll() which handles committing changes.
-def RunSteps(
-    api,
-    project,
-    manifest,
-    remote,
-    roll_type,
-    import_in,
-    import_from,
-    lockfiles,
-    enforce_locks,
-    force_submit,
-    no_tryjobs,
-    dry_run,
-    commit_divider,
-    send_comment,
-    owners,
-):
+def RunSteps(api, props):
     with api.context(infra_steps=True):
-        if owners:
+        assert props.roll_type in ("import", "project")
+        if props.owners:
             owners_step = api.step("owners", None)
-            owners_step.presentation.step_summary_text = ", ".join(owners)
+            owners_step.presentation.step_summary_text = ", ".join(props.owners)
 
         with api.step.nest("checkout"):
-            api.jiri.init(use_lock_file=enforce_locks)
-            api.jiri.import_manifest(manifest, remote, name=project)
+            api.jiri.init(use_lock_file=props.enforce_locks)
+            api.jiri.import_manifest(props.manifest, props.remote, name=props.project)
             api.jiri.update(run_hooks=False)
 
-        project_dir = api.path["start_dir"].join(*project.split("/"))
+        project_dir = api.path["start_dir"].join(*props.project.split("/"))
         with api.step.nest("edit manifest"), api.context(cwd=project_dir):
             # Read the remote URL of the repo we're rolling from.
             origin_manifest_element = api.jiri.read_manifest_element(
-                manifest=import_in, element_type=roll_type, element_name=import_from,
+                manifest=props.import_in,
+                element_type=props.roll_type,
+                element_name=props.import_from,
             )
 
             roll_from_repo = origin_manifest_element.get("remote")
@@ -308,15 +235,15 @@ def RunSteps(
                 )
 
             # Determine whether to update manifest imports or projects.
-            if roll_type == "import":
-                imports = [(import_from, new_rev)]
+            if props.roll_type == "import":
+                imports = [(props.import_from, new_rev)]
                 projects = None
-            elif roll_type == "project":
+            elif props.roll_type == "project":
                 imports = None
-                projects = [(import_from, new_rev)]
+                projects = [(props.import_from, new_rev)]
 
-            api.jiri.edit_manifest(import_in, projects=projects, imports=imports)
-            for lock_entry in lockfiles:
+            api.jiri.edit_manifest(props.import_in, projects=projects, imports=imports)
+            for lock_entry in props.lockfiles:
                 fields = lock_entry.split("=")
                 manifest = fields[0]
                 lock = fields[1]
@@ -334,12 +261,12 @@ def RunSteps(
             api,
             log=log,
             roll_from_repo=roll_from_repo,
-            import_from=import_from,
+            import_from=props.import_from,
             old_rev=old_rev,
             new_rev=new_rev,
             origin_host=origin_host,
-            commit_divider=commit_divider,
-            send_comment=send_comment,
+            commit_divider=props.commit_divider,
+            send_comment=props.send_comment,
         )
 
         # If we're rolling a single commit, override the author with the original
@@ -353,14 +280,14 @@ def RunSteps(
 
         # Land the changes.
         change = api.auto_roller.attempt_roll(
-            api.gerrit.host_from_remote_url(remote),
-            gerrit_project=project,
+            api.gerrit.host_from_remote_url(props.remote),
+            gerrit_project=props.project,
             repo_dir=project_dir,
             commit_message=commit_message,
-            force_submit=force_submit,
-            no_tryjobs=no_tryjobs,
+            force_submit=props.force_submit,
+            no_tryjobs=props.no_tryjobs,
             author_override=author_override,
-            dry_run=dry_run,
+            dry_run=props.dry_run,
             raise_on_failure=False,
         )
 
@@ -378,6 +305,8 @@ def GenTests(api):
             import_in="stem",
             import_from="fuchsia",
             owners=["nobody@google.com", "noreply@google.com"],
+            roll_type="import",
+            send_comment=True,
         )
         props.update(**kwargs)
         return api.properties(**props)
