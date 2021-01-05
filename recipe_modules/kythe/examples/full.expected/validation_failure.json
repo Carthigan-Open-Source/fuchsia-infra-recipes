@@ -1,0 +1,148 @@
+[
+  {
+    "cmd": [],
+    "name": "ensure kythe"
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]",
+      "-ensure-file",
+      "@Subdir kythe\nfuchsia/third_party/kythe version:1.0.1\n@Subdir kythe-libs\nfuchsia/third_party/kythe-libs/linux-amd64 latest",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure kythe.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"kythe\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:1.0.1---\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/kythe\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ], @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"kythe-libs\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/kythe-libs/linux-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/kythe-output"
+    ],
+    "infra_step": true,
+    "name": "kzip directory"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/kythe/tools/runextractor",
+      "compdb",
+      "-extractor",
+      "[START_DIR]/kythe/extractors/cxx_extractor",
+      "-path",
+      "[START_DIR]/build/compile_commands.json"
+    ],
+    "cwd": "[START_DIR]/build",
+    "env": {
+      "KYTHE_CORPUS": "corpus",
+      "KYTHE_OUTPUT_DIRECTORY": "[START_DIR]/kythe-output",
+      "KYTHE_ROOT_DIRECTORY": "[START_DIR]/checkout",
+      "LD_LIBRARY_PATH": "[START_DIR]/kythe-libs"
+    },
+    "name": "extract C++ kzips"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/kythe/extractors/fuchsia_rust_extractor",
+      "--basedir",
+      "[START_DIR]/build",
+      "--inputdir",
+      "[START_DIR]/build/save-analysis-temp",
+      "--output",
+      "[START_DIR]/kythe-output",
+      "--revisions",
+      "unknown"
+    ],
+    "cwd": "[START_DIR]/build",
+    "env": {
+      "KYTHE_CORPUS": "corpus",
+      "KYTHE_OUTPUT_DIRECTORY": "[START_DIR]/kythe-output",
+      "KYTHE_ROOT_DIRECTORY": "[START_DIR]/checkout",
+      "LD_LIBRARY_PATH": "[START_DIR]/kythe-libs"
+    },
+    "name": "extract Rust kzips"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "glob",
+      "[START_DIR]/kythe-output",
+      "*.kzip"
+    ],
+    "infra_step": true,
+    "name": "glob kzips",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@glob@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/kythe/tools/kzip",
+      "merge",
+      "-encoding",
+      "PROTO",
+      "-output",
+      "[START_DIR]/kythe-output/merged.kzip"
+    ],
+    "name": "merge into final kzip"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/kythe/tools/kzip",
+      "info",
+      "--input",
+      "[START_DIR]/kythe-output/merged.kzip"
+    ],
+    "name": "validate kzip",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"critical_kzip_errors\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"error\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  ]@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "failure": {
+      "failure": {},
+      "humanReason": "kzip validation failed: [\"error\"]"
+    },
+    "name": "$result"
+  }
+]

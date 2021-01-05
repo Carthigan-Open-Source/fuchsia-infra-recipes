@@ -1497,6 +1497,19 @@
     "name": "merge into final kzip"
   },
   {
+    "cmd": [
+      "[START_DIR]/kythe/tools/kzip",
+      "info",
+      "--input",
+      "[START_DIR]/kythe-output/merged.kzip"
+    ],
+    "name": "validate kzip",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "install infra/gsutil"
   },

@@ -81,6 +81,22 @@ class KytheApi(recipe_api.RecipeApi):
             ],
         )
 
+    def _validate(self, kzip_path):
+        info = self.m.step(
+            "validate kzip",
+            [self.kythe_dir.join("tools", "kzip"), "info", "--input", kzip_path],
+            stdout=self.m.json.output(),
+        ).stdout
+        if info is None:
+            raise self.m.step.StepFailure(
+                "kzip validation failed: no stdout from `kzip info`"
+            )
+        errors = info.get("critical_kzip_errors", [])
+        if errors:
+            raise self.m.step.StepFailure(
+                "kzip validation failed: %s" % self.m.json.dumps(errors)
+            )
+
     def extract_and_upload(
         self,
         checkout_dir,
@@ -136,6 +152,8 @@ class KytheApi(recipe_api.RecipeApi):
 
         # Then merge those resulting kzips together.
         self._merge_kzips("merge into final kzip", intermediary_kzips, kzip_path)
+
+        self._validate(kzip_path)
 
         # Upload merged kzip to the GCS bucket where kythe expects to find it,
         # so that it can be indexed
