@@ -14,7 +14,6 @@ DEPS = [
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
-    "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/time",
@@ -108,12 +107,11 @@ def GenTests(api):
         props.update(kwargs)
         return api.properties(**props)
 
-    yield api.status_check.test("basic") + properties() + api.step_data(
-        "validate kzip", stdout=api.json.output({})
-    )
+    yield api.status_check.test("basic") + properties() + api.kythe.valid()
+
     yield (
         api.status_check.test("try")
         + properties()
         + api.buildbucket.try_build()
-        + api.step_data("validate kzip", stdout=api.json.output({}))
+        + api.kythe.valid()
     )

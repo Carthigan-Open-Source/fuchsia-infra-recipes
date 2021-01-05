@@ -11,7 +11,6 @@ DEPS = [
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/file",
-    "recipe_engine/json",
     "recipe_engine/path",
 ]
 
@@ -34,22 +33,18 @@ def RunSteps(api):
 
 def GenTests(api):
     yield (
-        api.status_check.test("try")
-        + api.buildbucket.try_build()
-        + api.step_data("validate kzip", stdout=api.json.output({}))
+        api.status_check.test("try") + api.buildbucket.try_build() + api.kythe.valid()
     )
 
     yield (
         api.status_check.test("kzips")
         + api.step_data("glob kzips", api.file.glob_paths(["foo.kzip", "bar.kzip"]))
-        + api.step_data("validate kzip", stdout=api.json.output({}))
+        + api.kythe.valid()
     )
 
     yield api.status_check.test("validation_no_output", status="failure")
 
     yield (
         api.status_check.test("validation_failure", status="failure")
-        + api.step_data(
-            "validate kzip", stdout=api.json.output({"critical_kzip_errors": ["error"]})
-        )
+        + api.kythe.invalid()
     )
