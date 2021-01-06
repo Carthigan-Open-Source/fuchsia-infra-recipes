@@ -50,4 +50,7 @@ message InputProperties {
 
   // The owners responsible for watching this roller e.g. username@google.com.
   repeated string owners = 14;
+
+  // Whether to make roll Change-Ids unique to the build.
+  bool create_unique_change_id = 15;
 }

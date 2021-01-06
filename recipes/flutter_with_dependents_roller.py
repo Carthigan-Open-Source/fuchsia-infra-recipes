@@ -355,8 +355,13 @@ def RunSteps(
     # Skip building and pushing Flutter debug symbols if a new version is not
     # provided or running in dry run mode. For dry run mode, dependencies won't
     # be available in the tree.
-    if (rolled and debug_symbol_gcs_buckets and flutter_fuchsia_version and
-            debug_symbol_packages and not dry_run):
+    if (
+        rolled
+        and debug_symbol_gcs_buckets
+        and flutter_fuchsia_version
+        and debug_symbol_packages
+        and not dry_run
+    ):
         api.debug_symbols.fetch_and_upload(
             packages=debug_symbol_packages,
             version=flutter_fuchsia_version,

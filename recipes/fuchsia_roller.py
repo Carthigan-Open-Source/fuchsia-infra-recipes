@@ -287,6 +287,7 @@ def RunSteps(api, props):
             force_submit=props.force_submit,
             no_tryjobs=props.no_tryjobs,
             author_override=author_override,
+            create_unique_id=props.create_unique_change_id,
             dry_run=props.dry_run,
             raise_on_failure=False,
         )

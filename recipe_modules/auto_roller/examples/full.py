@@ -30,6 +30,11 @@ PROPERTIES = {
     "commit_untracked_files": Property(
         kind=bool, default=False, help="Whether to commit untracked files"
     ),
+    "create_unique_id": Property(
+        kind=bool,
+        default=False,
+        help="Whether to create a Gerrit Change ID unique to this build",
+    ),
     "dry_run": Property(
         kind=bool,
         default=False,
@@ -57,6 +62,7 @@ def RunSteps(
     project,
     remote,
     commit_untracked_files,
+    create_unique_id,
     dry_run,
     force_submit,
     no_tryjobs,
@@ -80,6 +86,7 @@ def RunSteps(
         commit_untracked=commit_untracked_files,
         force_submit=force_submit,
         no_tryjobs=no_tryjobs,
+        create_unique_id=create_unique_id,
         dry_run=dry_run,
         labels_to_set=labels_to_set,
         labels_to_wait_on=labels_to_wait_on,
@@ -196,6 +203,8 @@ def GenTests(api):
         + api.properties(
             project="integration",
             remote="https://fuchsia.googlesource.com/integration",
+            # Do not collide with other concurrent dryruns.
+            create_unique_id=True,
             dry_run=True,
             poll_interval_secs=0.001,
             poll_timeout_secs=0.1,

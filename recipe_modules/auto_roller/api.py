@@ -171,6 +171,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         force_submit=False,
         no_tryjobs=False,
         author_override=None,
+        create_unique_id=False,
         dry_run=False,
         upstream_ref=UPSTREAM_REF,
         raise_on_failure=True,
@@ -241,6 +242,8 @@ class AutoRollerApi(recipe_api.RecipeApi):
             author_override (dict): Dict representation of a git.Commit_User
                 containing name and email keys. If specified, override the
                 author of the commit.
+            create_unique_id (bool): Whether to create a Gerrit Change ID
+                for the roll that is unique to this build.
             dry_run (bool): Whether to execute this method in dry_run mode
                 (upload the changes and do a CQ dry run, but don't submit).
             upstream_ref (str): The git ref to roll changes onto.
@@ -293,6 +296,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
             upstream_ref=upstream_ref,
             labels=labels,
             author_override=author_override,
+            create_unique_id=create_unique_id,
         )
 
         if force_submit:
@@ -400,6 +404,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         force_submit,
         no_tryjobs,
         author_override=None,
+        create_unique_id=False,
         upstream_ref=UPSTREAM_REF,
     ):
         """Creates a Gerrit change containing modified files under repo_dir.
@@ -415,7 +420,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
             self.m.git.add(**add_kwargs)
 
             change_id, dupe_details = self._find_usable_change_id(
-                gerrit_host, gerrit_project, dry_run, upstream_ref,
+                gerrit_host, gerrit_project, create_unique_id, dry_run, upstream_ref,
             )
 
             if dupe_details:
@@ -497,7 +502,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
             return change
 
     def _find_usable_change_id(
-        self, gerrit_host, gerrit_project, dry_run, upstream_ref,
+        self, gerrit_host, gerrit_project, create_unique_id, dry_run, upstream_ref,
     ):
         """Finds a Change-Id for the CL that Gerrit will allow.
 
@@ -526,7 +531,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
         for i in range(len(possible_extra_hash_inputs) + 1):
             with self.m.step.nest("calculate Change-Id") as presentation:
                 change_id = self._calculate_change_id(
-                    dry_run, extra_hash_inputs=possible_extra_hash_inputs[:i]
+                    create_unique_id,
+                    dry_run,
+                    extra_hash_inputs=possible_extra_hash_inputs[:i],
                 )
                 presentation.step_text = change_id
 
@@ -596,7 +603,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
             "failed to calculate a unique Change-Id for this CL"
         )  # pragma: no cover
 
-    def _calculate_change_id(self, dry_run, extra_hash_inputs=()):
+    def _calculate_change_id(self, create_unique_id, dry_run, extra_hash_inputs=()):
         """Compute a Gerrit change ID for the roll commit.
 
         This function assumes that it's run in the directory corresponding to
@@ -674,6 +681,8 @@ class AutoRollerApi(recipe_api.RecipeApi):
             # toes.
             ("led" if self.m.led.launched_by_led else ""),
         ]
+        if create_unique_id:
+            hash_inputs.append(self.m.buildbucket_util.id)
         hash_inputs.extend(extra_hash_inputs)
         hash_step = self.m.git.hash_object(
             # Separate hash inputs with a special string just to be extra
