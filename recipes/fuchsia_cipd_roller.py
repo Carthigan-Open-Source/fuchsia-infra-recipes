@@ -69,6 +69,11 @@ PROPERTIES = {
         default=(),
         help='The list of lockfiles to update in "${manifest}=${lockfile}" format',
     ),
+    "create_unique_change_id": Property(
+        kind=bool,
+        default=False,
+        help="Whether to make roll Change-Id unique to the build.",
+    ),
     "dry_run": Property(
         kind=bool,
         default=False,
@@ -447,6 +452,7 @@ def RunSteps(
     preroll_debug_symbol_gcs_buckets,
     postroll_debug_symbol_gcs_buckets,
     lockfiles,
+    create_unique_change_id,
     dry_run,
     force_submit,
     commit_divider,
@@ -576,6 +582,7 @@ def RunSteps(
         gerrit_project=project,
         repo_dir=project_dir,
         commit_message=message,
+        create_unique_id=create_unique_change_id,
         dry_run=dry_run,
         force_submit=force_submit,
     )
