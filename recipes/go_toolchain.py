@@ -110,38 +110,19 @@ def RunSteps(api, platform):
 
 
 def GenTests(api):
-    def props(platform):
+    def props():
         return {
-            "platform": platform,
+            "platform": "linux-amd64",
             "checkout.project": "integration",
             "checkout.manifest": "third_party/go",
             "checkout.remote": "https://fuchsia.googlesource.com/third_party/go",
         }
 
-    def name(platform):
-        return api.platform.name(platform.split("-")[0])
-
-    for platform in ("linux-amd64", "linux-arm64", "mac-amd64"):
-        yield (
-            api.checkout.test(platform, properties=props(platform), tryjob=False)
-            + name(platform)
+    yield api.checkout.test("cq", properties=props(), tryjob=True)
+    yield (
+        api.checkout.test("ci", properties=props(), tryjob=False)
+        + api.step_data(
+            "cipd.cipd search fuchsia/go/linux-amd64 git_revision:deadbeef",
+            api.cipd.example_search("fuchsia/go/linux-amd64", []),
         )
-        yield (
-            api.checkout.test(platform + "_cq", properties=props(platform), tryjob=True)
-            + name(platform)
-        )
-        yield (
-            api.checkout.test(
-                platform.replace("-", "_") + "_new",
-                properties=props(platform),
-                tryjob=False,
-            )
-            + name(platform)
-            + api.step_data(
-                "cipd.cipd search fuchsia/go/"
-                + platform
-                + " git_revision:"
-                + "deadbeef",
-                api.cipd.example_search("fuchsia/go/" + platform, []),
-            )
-        )
+    )

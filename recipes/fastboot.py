@@ -122,22 +122,17 @@ def GenTests(api):
         git_repo="https://android.googlesource.com/platform/system/core",
         revision=revision,
     )
-    for os in ("linux", "mac"):
-        yield api.status_check.test("try_%s" % os) + try_build + api.platform.name(os)
 
-        yield (
-            api.status_check.test("ci_%s_cipd_pkg_exists" % os)
-            + ci_build
-            + api.platform.name(os)
-        )
+    yield api.status_check.test("mac") + try_build + api.platform.name("mac")
 
-        yield (
-            api.status_check.test("ci_%s_cipd_pkg_new" % os)
-            + ci_build
-            + api.step_data("git rev-parse", api.raw_io.stream_output(revision))
-            + api.platform.name(os)
-            + api.step_data(
-                "cipd.cipd search %s git_revision:%s" % (FASTBOOT_CIPD_NAME, revision),
-                api.cipd.example_search(FASTBOOT_CIPD_NAME, []),
-            )
+    yield api.status_check.test("ci_cipd_pkg_exists") + ci_build
+
+    yield (
+        api.status_check.test("ci_cipd_pkg_new")
+        + ci_build
+        + api.step_data("git rev-parse", api.raw_io.stream_output(revision))
+        + api.step_data(
+            "cipd.cipd search %s git_revision:%s" % (FASTBOOT_CIPD_NAME, revision),
+            api.cipd.example_search(FASTBOOT_CIPD_NAME, []),
         )
+    )
