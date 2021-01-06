@@ -101,7 +101,7 @@ def RunSteps(
 def GenTests(api):
     # Test a successful roll of fuchsia into integration w/ manifest update.
     yield (
-        api.status_check.test("fuchsia-manifest-update")
+        api.status_check.test("fuchsia_manifest_update")
         + api.properties(
             project="integration",
             remote="https://fuchsia.googlesource.com/integration",
@@ -114,7 +114,7 @@ def GenTests(api):
     # Test a successful roll of fuchsia into integration w/ no-op manifest
     # update.
     yield (
-        api.status_check.test("fuchsia-no-manifest-update")
+        api.status_check.test("fuchsia_no_manifest_update")
         + api.properties(
             project="integration",
             remote="https://fuchsia.googlesource.com/integration",
@@ -126,7 +126,7 @@ def GenTests(api):
 
     # Test a successful roll of fuchsia into integration w/ no-op package update.
     yield (
-        api.status_check.test("no-package-update")
+        api.status_check.test("no_package_update")
         + api.properties(
             project="integration",
             remote="https://fuchsia.googlesource.com/integration",
@@ -483,7 +483,7 @@ def GenTests(api):
 
     # Set extra labels on push, and wait for extra labels at end.
     yield (
-        api.status_check.test("test-extra-labels")
+        api.status_check.test("test_extra_labels")
         + api.properties(
             project="integration",
             remote="https://fuchsia.googlesource.com/integration",
@@ -499,7 +499,7 @@ def GenTests(api):
 
     # Rejected extra label.
     yield (
-        api.status_check.test("test-extra-labels-rejected", status="failure")
+        api.status_check.test("test_extra_labels_rejected", status="failure")
         + api.properties(
             project="integration",
             remote="https://fuchsia.googlesource.com/integration",
@@ -515,7 +515,7 @@ def GenTests(api):
 
     # No Commit-Queue label on target repository.
     yield (
-        api.status_check.test("no-commit-queue")
+        api.status_check.test("no_commit_queue")
         + api.properties(
             project="integration",
             remote="https://fuchsia.googlesource.com/integration",

@@ -132,7 +132,9 @@ def GenTests(api):
         )
         yield (
             api.checkout.test(
-                platform + "_new", properties=props(platform), tryjob=False
+                platform.replace("-", "_") + "_new",
+                properties=props(platform),
+                tryjob=False,
             )
             + name(platform)
             + api.step_data(

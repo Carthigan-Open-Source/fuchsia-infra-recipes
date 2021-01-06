@@ -7,6 +7,7 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/git",
     "fuchsia/macos_sdk",
+    "fuchsia/status_check",
     "fuchsia/upload",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -122,14 +123,16 @@ def GenTests(api):
         revision=revision,
     )
     for os in ("linux", "mac"):
-        yield api.test("try-%s" % os) + try_build + api.platform.name(os)
+        yield api.status_check.test("try_%s" % os) + try_build + api.platform.name(os)
 
         yield (
-            api.test("ci-%s-cipd_pkg_exists" % os) + ci_build + api.platform.name(os)
+            api.status_check.test("ci_%s_cipd_pkg_exists" % os)
+            + ci_build
+            + api.platform.name(os)
         )
 
         yield (
-            api.test("ci-%s-cipd_pkg_new" % os)
+            api.status_check.test("ci_%s_cipd_pkg_new" % os)
             + ci_build
             + api.step_data("git rev-parse", api.raw_io.stream_output(revision))
             + api.platform.name(os)

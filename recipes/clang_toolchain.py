@@ -15,6 +15,7 @@ DEPS = [
     "fuchsia/git",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
+    "fuchsia/status_check",
     "fuchsia/toolchain",
     "fuchsia/upload",
     "fuchsia/windows_sdk",
@@ -752,7 +753,7 @@ def RunSteps(api, repository, revision, platform):
 def GenTests(api):
     for os in ("linux", "mac"):
         yield (
-            api.test("ci-%s-x64" % os)
+            api.status_check.test("ci_%s_x64" % os)
             + api.buildbucket.ci_build(
                 project="fuchsia",
                 bucket="ci",
@@ -764,7 +765,7 @@ def GenTests(api):
         )
 
         yield (
-            api.test("prod-%s-x64" % os)
+            api.status_check.test("prod_%s_x64" % os)
             + api.buildbucket.ci_build(
                 project="fuchsia",
                 bucket="prod",
@@ -777,7 +778,7 @@ def GenTests(api):
         )
 
     yield (
-        api.test("windows-amd64")
+        api.status_check.test("windows_amd64")
         + api.buildbucket.ci_build(
             project="fuchsia",
             bucket="ci",
@@ -789,7 +790,7 @@ def GenTests(api):
     )
 
     yield (
-        api.test("linux-arm64")
+        api.status_check.test("linux_arm64")
         + api.buildbucket.ci_build(
             project="fuchsia",
             bucket="ci",

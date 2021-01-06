@@ -404,7 +404,7 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.status_check.test("yapf-no-fx")
+        api.status_check.test("yapf_no_fx")
         + try_build
         + api.properties(**{"analyses": ["Yapf"], "suggest_fx": False})
         + api.step_data(
