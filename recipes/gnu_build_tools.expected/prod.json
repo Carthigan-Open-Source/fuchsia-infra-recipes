@@ -345,7 +345,7 @@
   },
   {
     "cmd": [],
-    "name": "make.cipd.Package is up-to-date",
+    "name": "make.cipd.package is up-to-date",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -613,7 +613,7 @@
   },
   {
     "cmd": [],
-    "name": "m4.cipd.Package is up-to-date",
+    "name": "m4.cipd.package is up-to-date",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -916,7 +916,7 @@
   },
   {
     "cmd": [],
-    "name": "autoconf.cipd.Package is up-to-date",
+    "name": "autoconf.cipd.package is up-to-date",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1228,7 +1228,7 @@
   },
   {
     "cmd": [],
-    "name": "automake.cipd.Package is up-to-date",
+    "name": "automake.cipd.package is up-to-date",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1519,7 +1519,7 @@
   },
   {
     "cmd": [],
-    "name": "help2man.cipd.Package is up-to-date",
+    "name": "help2man.cipd.package is up-to-date",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1853,7 +1853,7 @@
   },
   {
     "cmd": [],
-    "name": "libtool.cipd.Package is up-to-date",
+    "name": "libtool.cipd.package is up-to-date",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2168,7 +2168,7 @@
   },
   {
     "cmd": [],
-    "name": "pkg-config.cipd.Package is up-to-date",
+    "name": "pkg-config.cipd.package is up-to-date",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2487,7 +2487,7 @@
   },
   {
     "cmd": [],
-    "name": "bison.cipd.Package is up-to-date",
+    "name": "bison.cipd.package is up-to-date",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2815,7 +2815,7 @@
   },
   {
     "cmd": [],
-    "name": "flex.cipd.Package is up-to-date",
+    "name": "flex.cipd.package is up-to-date",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

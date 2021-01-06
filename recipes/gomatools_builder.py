@@ -226,6 +226,6 @@ def GenTests(api):
         git_repo="https://fuchsia.googlesource.com/integration"
     )
 
-    yield api.test("dry run off") + dry_run_off_properties + api.buildbucket.try_build(
+    yield api.test("dry_run_off") + dry_run_off_properties + api.buildbucket.try_build(
         git_repo="https://fuchsia.googlesource.com/integration"
     )

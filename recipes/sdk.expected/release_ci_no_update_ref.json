@@ -1704,7 +1704,7 @@
   },
   {
     "cmd": [],
-    "name": "upload core.cipd.Package is up-to-date",
+    "name": "upload core.cipd.package is up-to-date",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1791,7 +1791,7 @@
   },
   {
     "cmd": [],
-    "name": "publish gn sdk.cipd.Package is up-to-date",
+    "name": "publish gn sdk.cipd.package is up-to-date",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

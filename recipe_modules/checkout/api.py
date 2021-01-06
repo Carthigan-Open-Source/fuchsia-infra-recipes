@@ -612,7 +612,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                 self.project(patch_input.project)
             except self.m.jiri.NoSuchProjectError:
                 warning = (
-                    "Warning: skipping patch for %s which is not in the checkout"
+                    "warning: skipping patch for %s which is not in the checkout"
                     % patch_input.project
                 )
                 self.m.step(warning, [])

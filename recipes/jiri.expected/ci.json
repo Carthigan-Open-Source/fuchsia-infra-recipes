@@ -396,7 +396,7 @@
   },
   {
     "cmd": [],
-    "name": "linux-amd64.cipd.Package is up-to-date",
+    "name": "linux-amd64.cipd.package is up-to-date",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -614,7 +614,7 @@
   },
   {
     "cmd": [],
-    "name": "linux-arm64.cipd.Package is up-to-date",
+    "name": "linux-arm64.cipd.package is up-to-date",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -757,7 +757,7 @@
   },
   {
     "cmd": [],
-    "name": "mac-amd64.cipd.Package is up-to-date",
+    "name": "mac-amd64.cipd.package is up-to-date",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

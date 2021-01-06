@@ -26,4 +26,4 @@ def GenTests(api):
         ),
     )
 
-    yield api.test("ssh_paths missing")
+    yield api.test("ssh_paths_missing")

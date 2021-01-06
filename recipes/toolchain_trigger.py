@@ -171,7 +171,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("default fail", status="failure")
+        api.status_check.test("default_fail", status="failure")
         + api.buildbucket.ci_build(
             bucket="ci",
             git_repo="https://fuchsia.googlesource.com/example",

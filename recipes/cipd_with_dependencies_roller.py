@@ -211,14 +211,14 @@ def RunSteps(
             versions_dict=versions_json,
         )
         if summary:
-            api.step("Package dependencies not satisfied: {}".format(summary), None)
+            api.step("package dependencies not satisfied: {}".format(summary), None)
             return
         # Verify source dependencies are satisfied.
         summary = api.cipd_dependencies.validate_against_tree(
             package, project_dependencies, versions_json, is_package=False
         )
         if summary:
-            api.step("Project dependencies not satisfied: {}".format(summary), None)
+            api.step("project dependencies not satisfied: {}".format(summary), None)
             return
 
         changes = api.jiri.edit_manifest(import_in, packages=[(package, version)])

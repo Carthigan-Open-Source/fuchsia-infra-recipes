@@ -1874,7 +1874,7 @@
     ],
     "cwd": "[START_DIR]/reference-docs",
     "infra_step": true,
-    "name": "dartdoc.Clear reference-docs/out/dart",
+    "name": "dartdoc.clear reference-docs/out/dart",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1892,7 +1892,7 @@
     ],
     "cwd": "[START_DIR]/reference-docs",
     "infra_step": true,
-    "name": "dartdoc.Move docs to reference-docs/out/dart",
+    "name": "dartdoc.move docs to reference-docs/out/dart",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1909,7 +1909,7 @@
     ],
     "cwd": "[START_DIR]/reference-docs",
     "infra_step": true,
-    "name": "dartdoc.Remove reference-docs/out/dart/index.json",
+    "name": "dartdoc.remove reference-docs/out/dart/index.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1926,7 +1926,7 @@
     ],
     "cwd": "[START_DIR]/reference-docs",
     "infra_step": true,
-    "name": "dartdoc.Remove reference-docs/out/dart/categories.json",
+    "name": "dartdoc.remove reference-docs/out/dart/categories.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1943,7 +1943,7 @@
     ],
     "cwd": "[START_DIR]/reference-docs",
     "infra_step": true,
-    "name": "dartdoc.Remove reference-docs/out/dart/__404error.md",
+    "name": "dartdoc.remove reference-docs/out/dart/__404error.md",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2366,7 +2366,7 @@
     ],
     "cwd": "[START_DIR]/reference-docs",
     "infra_step": true,
-    "name": "fidldoc.Clear reference-docs/out/fidl",
+    "name": "fidldoc.clear reference-docs/out/fidl",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

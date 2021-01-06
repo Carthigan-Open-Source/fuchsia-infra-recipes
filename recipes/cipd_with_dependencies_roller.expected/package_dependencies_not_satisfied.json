@@ -325,7 +325,7 @@
   },
   {
     "cmd": [],
-    "name": "Package dependencies not satisfied: Package flutter/dependent/${platform} depends on package flutter/fuchsia with version git_revision:engine_version_xyz but found git_revision:engine_revision_abc"
+    "name": "package dependencies not satisfied: package flutter/dependent/${platform} depends on package flutter/fuchsia with version git_revision:engine_version_xyz but found git_revision:engine_revision_abc"
   },
   {
     "name": "$result"

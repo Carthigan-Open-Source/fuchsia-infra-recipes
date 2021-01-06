@@ -357,7 +357,7 @@ def GenTests(api):
         git_repo="https://fuchsia.googlesource.com/integration"
     ) + region_step_data
     yield api.test(
-        "deploy ssl"
+        "deploy_ssl"
     ) + default_properties + region_step_data + api.override_step_data(
         "get addr", api.raw_io.stream_output("test")
     ) + api.override_step_data(
@@ -366,14 +366,14 @@ def GenTests(api):
         git_repo="https://fuchsia.googlesource.com/integration"
     )
     yield api.test(
-        "force update"
+        "force_update"
     ) + force_update_properties + region_step_data + api.override_step_data(
         "get addr", api.raw_io.stream_output("test")
     ) + api.buildbucket.try_build(
         git_repo="https://fuchsia.googlesource.com/integration"
     )
     yield api.test(
-        "default service account"
+        "default_service_account"
     ) + default_service_account_properties + region_step_data + api.override_step_data(
         "get addr", api.raw_io.stream_output("test")
     ) + api.buildbucket.try_build(

@@ -30,8 +30,7 @@ def RunSteps(api):
         .with_containment_type("AUTO"),
     )
     # Trigger the task request.
-    metadata = api.swarming.trigger("Trigger Tests", requests=[request])
-    links = {m.id: m.task_ui_link for m in metadata}
+    metadata = api.swarming.trigger("trigger tests", requests=[request])
     # Collect the result of the task by metadata.
     fuchsia_output = api.path["cleanup"].join("fuchsia_test_output")
     api.file.ensure_directory("swarming output", fuchsia_output)
@@ -48,9 +47,9 @@ def RunSteps(api):
 
 def GenTests(api):
     yield (
-        api.status_check.test("Test Infra Failure", status="infra_failure")
+        api.status_check.test("test_infra_failure", status="infra_failure")
         + api.step_data(
-            "Trigger Tests", api.swarming.trigger(["task1", "task2"], initial_id=0)
+            "trigger tests", api.swarming.trigger(["task1", "task2"], initial_id=0)
         )
         + api.step_data(
             "collect",
@@ -65,9 +64,9 @@ def GenTests(api):
         )
     )
     yield (
-        api.status_check.test("Test Failure", status="failure")
+        api.status_check.test("test_failure", status="failure")
         + api.step_data(
-            "Trigger Tests", api.swarming.trigger(["task1", "task2"], initial_id=0)
+            "trigger tests", api.swarming.trigger(["task1", "task2"], initial_id=0)
         )
         + api.step_data(
             "collect",
@@ -80,8 +79,8 @@ def GenTests(api):
         )
     )
     yield (
-        api.status_check.test("Test Success", status="success")
-        + api.step_data("Trigger Tests", api.swarming.trigger(["task1"], initial_id=0))
+        api.status_check.test("test_success", status="success")
+        + api.step_data("trigger tests", api.swarming.trigger(["task1"], initial_id=0))
         + api.step_data(
             "collect",
             api.swarming.collect([api.swarming.task_result(id="0", name="task1"),]),

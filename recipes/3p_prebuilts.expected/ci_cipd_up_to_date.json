@@ -401,7 +401,7 @@
   },
   {
     "cmd": [],
-    "name": "fuchsia/third_party/foo.cipd.Package is up-to-date",
+    "name": "fuchsia/third_party/foo.cipd.package is up-to-date",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

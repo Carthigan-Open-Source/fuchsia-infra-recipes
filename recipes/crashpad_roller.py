@@ -290,7 +290,7 @@ def GenTests(api):
     )
     lss_log_data = log_data("lss")
     yield (
-        api.test("noop roll")
+        api.test("noop_roll")
         + api.properties(
             revision="abc123",
             project="integration",
@@ -302,7 +302,7 @@ def GenTests(api):
     )
 
     yield (
-        api.test("DEPS parsing error")
+        api.test("DEPS_parsing_error")
         + api.properties(
             revision="abc123",
             project="integration",
@@ -337,7 +337,7 @@ def GenTests(api):
     )
 
     yield (
-        api.test("crashpad roll with lockfile")
+        api.test("crashpad_roll_with_lockfile")
         + api.properties(
             revision="abc123",
             project="integration",
@@ -372,7 +372,7 @@ def GenTests(api):
     )
 
     yield (
-        api.test("crashpad and mini_chromium")
+        api.test("crashpad_and_mini_chromium")
         + api.properties(
             revision="abc123",
             project="integration",
@@ -389,7 +389,7 @@ def GenTests(api):
     )
 
     yield (
-        api.test("crashpad, mini_chromium and lss")
+        api.test("crashpad_mini_chromium_and_lss")
         + api.properties(
             revision="abc123",
             project="integration",

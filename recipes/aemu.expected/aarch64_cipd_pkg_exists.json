@@ -257,7 +257,7 @@
   },
   {
     "cmd": [],
-    "name": "cipd.Package is up-to-date",
+    "name": "cipd.package is up-to-date",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

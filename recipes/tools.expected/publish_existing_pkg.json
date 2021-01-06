@@ -391,7 +391,7 @@
   },
   {
     "cmd": [],
-    "name": "go.fuchsia.dev/tools/cmd/gndoc.linux-amd64.cipd.Package is up-to-date",
+    "name": "go.fuchsia.dev/tools/cmd/gndoc.linux-amd64.cipd.package is up-to-date",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -492,7 +492,7 @@
   },
   {
     "cmd": [],
-    "name": "go.fuchsia.dev/tools/cmd/gndoc.linux-arm64.cipd.Package is up-to-date",
+    "name": "go.fuchsia.dev/tools/cmd/gndoc.linux-arm64.cipd.package is up-to-date",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -593,7 +593,7 @@
   },
   {
     "cmd": [],
-    "name": "go.fuchsia.dev/tools/cmd/gndoc.mac-amd64.cipd.Package is up-to-date",
+    "name": "go.fuchsia.dev/tools/cmd/gndoc.mac-amd64.cipd.package is up-to-date",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -698,7 +698,7 @@
   },
   {
     "cmd": [],
-    "name": "go.fuchsia.dev/tools/symbolizer/cmd.linux-amd64.cipd.Package is up-to-date",
+    "name": "go.fuchsia.dev/tools/symbolizer/cmd.linux-amd64.cipd.package is up-to-date",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -799,7 +799,7 @@
   },
   {
     "cmd": [],
-    "name": "go.fuchsia.dev/tools/symbolizer/cmd.linux-arm64.cipd.Package is up-to-date",
+    "name": "go.fuchsia.dev/tools/symbolizer/cmd.linux-arm64.cipd.package is up-to-date",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -900,7 +900,7 @@
   },
   {
     "cmd": [],
-    "name": "go.fuchsia.dev/tools/symbolizer/cmd.mac-amd64.cipd.Package is up-to-date",
+    "name": "go.fuchsia.dev/tools/symbolizer/cmd.mac-amd64.cipd.package is up-to-date",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]

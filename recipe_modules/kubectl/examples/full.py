@@ -17,6 +17,6 @@ def RunSteps(api):
 
 def GenTests(api):
     yield api.test("example")
-    yield api.test("override version") + api.override_step_data(
+    yield api.test("override_version") + api.override_step_data(
         "retrieve kubectl version", api.raw_io.stream_output("Foo: bar")
     )

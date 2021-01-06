@@ -53,7 +53,7 @@ def GenTests(api):
     revision_data = api.step_data("git rev-parse", api.raw_io.stream_output(revision))
 
     yield (
-        api.test("not yet built for current revision")
+        api.test("not_yet_built_for_current_revision")
         + revision_data
         + api.override_step_data(
             "cipd.cipd search fuchsia/firmware/ovmf/amd64 git_revision:%s" % revision,
@@ -61,7 +61,7 @@ def GenTests(api):
         )
     )
     yield (
-        api.test("already built for current revision")
+        api.test("already_built_for_current_revision")
         + revision_data
         + api.override_step_data(
             "cipd.cipd search fuchsia/firmware/ovmf/amd64 git_revision:%s" % revision,

@@ -16,6 +16,6 @@ def RunSteps(api):
 
 def GenTests(api):
     yield api.status_check.test("basic")
-    yield api.status_check.test("gen failure", status="failure") + api.step_data(
+    yield api.status_check.test("gen_failure", status="failure") + api.step_data(
         "gn gen", retcode=1,
     )

@@ -63,7 +63,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "Trigger Tests",
+    "name": "trigger tests",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"tasks\": [@@@",
@@ -186,13 +186,14 @@
       "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"bot_id\": \"vm-123\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"duration\": 62.35, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"exit_code\": 0, @@@",
       "@@@STEP_LOG_LINE@json.output@      \"name\": \"task1\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"outputs_ref\": {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"isolated\": \"abc123\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"isolatedserver\": \"https://isolateserver.appspot.com\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"namespace\": \"default-gzip\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }, @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"state\": \"KILLED\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"state\": \"COMPLETED\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"0\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
@@ -227,7 +228,7 @@
     "cmd": [],
     "name": "display tasks",
     "~followup_annotations": [
-      "@@@STEP_EXCEPTION@@@"
+      "@@@STEP_FAILURE@@@"
     ]
   },
   {
@@ -236,7 +237,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@0@https://example.swarmingserver.appspot.com/task?id=0@@@",
-      "@@@STEP_EXCEPTION@@@"
+      "@@@STEP_WARNINGS@@@"
     ]
   },
   {
@@ -250,7 +251,8 @@
   },
   {
     "failure": {
-      "humanReason": "```\nbuild(s) failed\n\ninfra failures: task1, step failures: task2\n```"
+      "failure": {},
+      "humanReason": "```\nbuild(s) failed\n\nstep failures: task2\n```"
     },
     "name": "$result"
   }

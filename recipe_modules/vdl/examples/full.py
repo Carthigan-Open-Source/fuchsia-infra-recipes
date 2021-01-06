@@ -55,7 +55,7 @@ def GenTests(api):
     )
 
     yield api.test(
-        "vdl missing image files",
+        "vdl_missing_image_files",
         api.path.exists(
             api.path["cache"].join(
                 "builder/0.20200101.0.1/fuchsia_packages/linux_intel_64/pm"
@@ -72,7 +72,7 @@ def GenTests(api):
         ),
     )
     yield api.test(
-        "vdl missing package files",
+        "vdl_missing_package_files",
         api.path.exists(
             api.path["cache"].join(
                 "builder/0.20200101.0.1/fuchsia_image/linux_intel_64/buildargs.gn"
@@ -92,7 +92,7 @@ def GenTests(api):
         ),
     )
     yield api.test(
-        "vdl missing ssh files",
+        "vdl_missing_ssh_files",
         api.path.exists(
             api.path["cache"].join(
                 "builder/0.20200101.0.1/fuchsia_image/linux_intel_64/buildargs.gn"

@@ -110,7 +110,7 @@ def GenTests(api):
     )
 
     yield (
-        api.test("valid buildname and build_id")
+        api.test("valid_buildname_and_build_id")
         + api.platform.name("linux")
         + api.buildbucket.try_build(project="test", builder="test")
     )

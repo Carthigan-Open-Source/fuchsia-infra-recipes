@@ -22,6 +22,6 @@ def RunSteps(api):
 
 def GenTests(api):
     yield api.test("example")
-    yield api.test("test retrieve field") + api.step_data(
+    yield api.test("test_retrieve_field") + api.step_data(
         "load yaml [CLEANUP]/test2.yaml", stdout=api.json.output({"a": "b"})
     )

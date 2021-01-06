@@ -351,7 +351,7 @@
   },
   {
     "cmd": [],
-    "name": "Project dependencies not satisfied: Package flutter/dependent/${platform} depends on project dart/sdk with version dart_version_abc but found dart_version_xyz"
+    "name": "project dependencies not satisfied: package flutter/dependent/${platform} depends on project dart/sdk with version dart_version_abc but found dart_version_xyz"
   },
   {
     "name": "$result"

@@ -63,7 +63,7 @@ class CipdDependenciesApi(recipe_api.RecipeApi):
         deps_to_dict = {d["name"]: d[version_key] for d in deps_info.json.output}
         summary = []
         summary_pattern = (
-            "Package {} depends on %s {} with version {} but found {}"
+            "package {} depends on %s {} with version {} but found {}"
         ) % dep_name
         for package_name, key in package_dependencies.items():
             expected_version = (

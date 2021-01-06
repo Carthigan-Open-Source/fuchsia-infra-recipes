@@ -209,7 +209,7 @@ def GenTests(api):
     ) + api.step_data("checkout.jiri project", api.json.output([]))
 
     yield api.checkout.test(
-        "should ignore recipe changes", properties=dict(project="infra/recipes"),
+        "should_ignore_recipe_changes", properties=dict(project="infra/recipes"),
     ) + api.step_data("get changed files.jiri project", api.json.output([]))
 
     yield api.checkout.test(

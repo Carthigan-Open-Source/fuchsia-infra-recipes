@@ -34,4 +34,4 @@ def GenTests(api):
         "copy and extend", api.raw_io.output("output.zbi manifest")
     )
 
-    yield api.test("copy and extend") + manifest_data
+    yield api.test("copy_and_extend") + manifest_data

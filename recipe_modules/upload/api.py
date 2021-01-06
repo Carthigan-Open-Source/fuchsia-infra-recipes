@@ -222,7 +222,7 @@ class UploadApi(recipe_api.RecipeApi):
                 pkg_name, "%s:%s" % (search_tag_key, search_tag_value)
             )
             if cipd_pins:
-                self.m.step("Package is up-to-date", cmd=None)
+                self.m.step("package is up-to-date", cmd=None)
                 assert len(cipd_pins) == 1, "%s has too many pins" % pkg_name
                 return cipd_pins[0].instance_id
 

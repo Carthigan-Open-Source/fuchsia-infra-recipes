@@ -212,24 +212,24 @@ def gen_dartdoc(api, out_dir, docs_dir, cipd_dir, output_name, dry_run):
         reference_docs_dart_dir = reference_docs_dir.join(output_name, "dart")
         # Clear the prior dart docs and move results in.
         api.file.rmtree(
-            name="Clear reference-docs/out/dart", source=reference_docs_dart_dir,
+            name="clear reference-docs/out/dart", source=reference_docs_dart_dir,
         )
         api.file.move(
-            name="Move docs to reference-docs/out/dart",
+            name="move docs to reference-docs/out/dart",
             source=md_docs_dir,
             dest=reference_docs_dart_dir,
         )
         # Remove artifacts of dartdoc that will not be used.
         api.file.remove(
-            name="Remove reference-docs/out/dart/index.json",
+            name="remove reference-docs/out/dart/index.json",
             source=reference_docs_dart_dir.join("index.json"),
         )
         api.file.remove(
-            name="Remove reference-docs/out/dart/categories.json",
+            name="remove reference-docs/out/dart/categories.json",
             source=reference_docs_dart_dir.join("categories.json"),
         )
         api.file.remove(
-            name="Remove reference-docs/out/dart/__404error.md",
+            name="remove reference-docs/out/dart/__404error.md",
             source=reference_docs_dart_dir.join("__404error.md"),
         )
 
@@ -350,7 +350,7 @@ def gen_fidldoc(api, build_dir, output_name, dry_run):
     with api.context(cwd=reference_docs_dir):
         # Clear the repository and move results in.
         api.file.rmtree(
-            name="Clear reference-docs/out/fidl",
+            name="clear reference-docs/out/fidl",
             source=reference_docs_dir.join(output_name, "fidl"),
         )
         api.file.move(

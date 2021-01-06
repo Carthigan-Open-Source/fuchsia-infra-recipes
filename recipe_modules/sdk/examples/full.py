@@ -122,7 +122,7 @@ def GenTests(api):
     )
 
     yield api.test(
-        "missing image file",
+        "missing_image_file",
         api.override_step_data(
             "ensure image.check image cache content",
             api.file.listdir(
@@ -148,7 +148,7 @@ def GenTests(api):
     )
 
     yield api.test(
-        "missing package file",
+        "missing_package_file",
         api.override_step_data(
             "ensure image.check image cache content",
             api.file.listdir(

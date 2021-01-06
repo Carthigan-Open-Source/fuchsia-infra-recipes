@@ -612,6 +612,6 @@ def GenTests(api):
 
     yield api.test("default") + default_properties + region_step_data
 
-    yield api.test("change id collision") + default_properties + api.step_data(
+    yield api.test("change_id_collision") + default_properties + api.step_data(
         "git push", retcode=1
     ) + region_step_data

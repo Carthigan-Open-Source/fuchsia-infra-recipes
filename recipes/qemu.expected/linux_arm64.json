@@ -2645,7 +2645,7 @@
   },
   {
     "cmd": [],
-    "name": "qemu.cipd.Package is up-to-date",
+    "name": "qemu.cipd.package is up-to-date",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
