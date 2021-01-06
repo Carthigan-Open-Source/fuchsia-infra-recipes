@@ -233,7 +233,7 @@ def RunSteps(
             expected_version,
             local_version,
         )
-        api.step("validation_summary", cmd=None).presentation.step_text = msg
+        api.step("validation summary", cmd=None).presentation.step_text = msg
         return api.auto_roller.nothing_to_roll()
     # Start rolling orchestrator
     rolling_packages_projects.append(
@@ -532,7 +532,6 @@ def GenTests(api):
         + api.step_data(
             "jiri package (2)", api.jiri.package(jiri_flutter_package_test_data)
         )
-        + api.post_process(StepSuccess, "validation_summary")
     )
 
     # Version of the validation cipd package is different from the one in the tree

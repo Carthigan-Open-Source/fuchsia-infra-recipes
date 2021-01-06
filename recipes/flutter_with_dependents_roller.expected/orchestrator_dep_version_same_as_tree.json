@@ -353,7 +353,7 @@
   },
   {
     "cmd": [],
-    "name": "validation_summary",
+    "name": "validation summary",
     "~followup_annotations": [
       "@@@STEP_TEXT@Expected version [git_revision:flutter_version_xyz] == local fuchsia tree version [git_revision:flutter_version_xyz]@@@"
     ]

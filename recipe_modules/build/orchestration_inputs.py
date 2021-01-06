@@ -177,7 +177,7 @@ class _TestOrchestrationInputs(object):
             root = self._api.path.mkdtemp("test_orchestration_inputs")
             symlink_tree = self._api.file.symlink_tree(root)
             self._symlink(symlink_tree, root)
-            symlink_tree.create_links("create_links")
+            symlink_tree.create_links("create links")
             isolated = self._api.isolated.isolated(root)
             isolated.add_dir(root)
             return isolated.archive("isolate")

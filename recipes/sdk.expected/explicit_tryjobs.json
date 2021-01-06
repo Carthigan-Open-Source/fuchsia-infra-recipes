@@ -756,7 +756,7 @@
       "*/*.tar.gz"
     ],
     "infra_step": true,
-    "name": "merge archives.get_sdk_paths",
+    "name": "merge archives.get sdk paths",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@glob@[START_DIR]/fuchsia/archives/123/core.tar.gz@@@",

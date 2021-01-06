@@ -250,7 +250,7 @@
       "[CLEANUP]/catapult_tmp_1/output.catapult_json"
     ],
     "infra_step": true,
-    "name": "write_json",
+    "name": "write json",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@output.catapult_json@{}@@@",
       "@@@STEP_LOG_END@output.catapult_json@@@"
@@ -268,7 +268,7 @@
       "[CLEANUP]/catapult_tmp_1/deprecated.catapult_json"
     ],
     "infra_step": true,
-    "name": "write_json (2)",
+    "name": "write json (2)",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@deprecated.catapult_json@{}@@@",
       "@@@STEP_LOG_END@deprecated.catapult_json@@@"

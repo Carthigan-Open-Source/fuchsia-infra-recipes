@@ -356,7 +356,7 @@ def RunSteps(api, props):
 
         sdk_archives_dir = checkout.root_dir.join("archives")
         sdk_archives_paths = api.file.glob_paths(
-            "get_sdk_paths",
+            "get sdk paths",
             sdk_archives_dir,
             "*/*.tar.gz",
             test_data=["%s/core.tar.gz" % b for b in sdk_builds],
