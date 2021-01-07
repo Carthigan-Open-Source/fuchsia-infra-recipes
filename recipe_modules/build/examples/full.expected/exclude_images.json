@@ -237,6 +237,24 @@
   },
   {
     "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/out/default.zircon/ninja_build_metadata"
+    ],
+    "infra_step": true,
+    "name": "build.ninja.ensure build stats dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/out/not-default/linux_x64/ninja",
       "-C",
       "[START_DIR]/out/default.zircon",
@@ -318,6 +336,24 @@
   },
   {
     "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/out/not-default/ninja_build_metadata"
+    ],
+    "infra_step": true,
+    "name": "build.ninja.ensure build stats dir (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/out/not-default/linux_x64/ninja",
       "-C",
       "[START_DIR]/out/not-default",
@@ -353,9 +389,9 @@
       "--ninjalog",
       "[START_DIR]/out/default.zircon/.ninja_log",
       "--compdb",
-      "[START_DIR]/out/default.zircon/compile_commands.json",
+      "[START_DIR]/out/default.zircon/ninja_build_metadata/compile_commands.json",
       "--graph",
-      "[START_DIR]/out/default.zircon/graph.dot",
+      "[START_DIR]/out/default.zircon/ninja_build_metadata/graph.dot",
       "--output",
       "[CLEANUP]/zircon-buildstats.json"
     ],
@@ -447,9 +483,9 @@
       "--ninjalog",
       "[START_DIR]/out/not-default/.ninja_log",
       "--compdb",
-      "[START_DIR]/out/not-default/compile_commands.json",
+      "[START_DIR]/out/not-default/ninja_build_metadata/compile_commands.json",
       "--graph",
-      "[START_DIR]/out/not-default/graph.dot",
+      "[START_DIR]/out/not-default/ninja_build_metadata/graph.dot",
       "--output",
       "[CLEANUP]/fuchsia-buildstats.json"
     ],
@@ -598,6 +634,24 @@
   },
   {
     "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/out/default.zircon/ninja_build_metadata"
+    ],
+    "infra_step": true,
+    "name": "ninja.ensure build stats dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/out/not-default/linux_x64/ninja",
       "-C",
       "[START_DIR]/out/default.zircon",
@@ -674,6 +728,24 @@
       "-v"
     ],
     "name": "ninja.fuchsia confirm no-op",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/out/not-default/ninja_build_metadata"
+    ],
+    "infra_step": true,
+    "name": "ninja.ensure build stats dir (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

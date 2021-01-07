@@ -1498,6 +1498,28 @@
   },
   {
     "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/fuchsia/out/default.zircon/ninja_build_metadata"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "infra_step": true,
+    "name": "build.ninja.ensure build stats dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/fuchsia/out/not-default/linux_x64/ninja",
       "-C",
       "[START_DIR]/fuchsia/out/default.zircon",
@@ -1613,6 +1635,28 @@
       "GOMA_USE_LOCAL": "False"
     },
     "name": "build.ninja.fuchsia confirm no-op",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/fuchsia/out/not-default/ninja_build_metadata"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "infra_step": true,
+    "name": "build.ninja.ensure build stats dir (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1896,9 +1940,9 @@
       "--ninjalog",
       "[START_DIR]/fuchsia/out/default.zircon/.ninja_log",
       "--compdb",
-      "[START_DIR]/fuchsia/out/default.zircon/compile_commands.json",
+      "[START_DIR]/fuchsia/out/default.zircon/ninja_build_metadata/compile_commands.json",
       "--graph",
-      "[START_DIR]/fuchsia/out/default.zircon/graph.dot",
+      "[START_DIR]/fuchsia/out/default.zircon/ninja_build_metadata/graph.dot",
       "--output",
       "[CLEANUP]/zircon-buildstats.json"
     ],
@@ -1935,9 +1979,9 @@
       "--ninjalog",
       "[START_DIR]/fuchsia/out/not-default/.ninja_log",
       "--compdb",
-      "[START_DIR]/fuchsia/out/not-default/compile_commands.json",
+      "[START_DIR]/fuchsia/out/not-default/ninja_build_metadata/compile_commands.json",
       "--graph",
-      "[START_DIR]/fuchsia/out/not-default/graph.dot",
+      "[START_DIR]/fuchsia/out/not-default/ninja_build_metadata/graph.dot",
       "--output",
       "[CLEANUP]/fuchsia-buildstats.json"
     ],
