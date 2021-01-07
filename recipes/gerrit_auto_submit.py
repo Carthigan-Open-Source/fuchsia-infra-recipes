@@ -3,9 +3,6 @@
 # found in the LICENSE file.
 """Recipe for triggering CQ+2 on changes which meet submitability criteria and have opted in via Auto-Submit+1."""
 
-from PB.go.chromium.org.luci.buildbucket.proto import (
-    builds_service as builds_service_pb2,
-)
 from recipe_engine.recipe_api import Property
 
 DEPS = [
@@ -20,7 +17,7 @@ PROPERTIES = {
 
 
 def RunSteps(api, dry_run):
-    api.gerrit_auto_submit(dry_run=dry_run)
+    return api.gerrit_auto_submit(dry_run=dry_run)
 
 
 def GenTests(api):
