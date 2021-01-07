@@ -12,9 +12,9 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
     "fuchsia/gerrit",
+    "fuchsia/state",
     "fuchsia/status_check",
     "fuchsia/tree_status",
-    "recipe_engine/buildbucket",
     "recipe_engine/json",
     "recipe_engine/properties",
     "recipe_engine/step",
@@ -126,24 +126,6 @@ def raw_result(host, changes, dry_run):
     )
 
 
-def fetch_previous_state(api):
-    state = {}
-    previous_runs = api.buildbucket.search(
-        builds_service_pb2.BuildPredicate(builder=api.buildbucket.build.builder,),
-        fields=["output.properties"],
-        limit=5,
-    )
-    for run in previous_runs:
-        try:
-            previous_state = run.output.properties["state"]
-        except ValueError:
-            continue
-        if previous_state:
-            state = api.json.loads(previous_state)
-            break
-    return state
-
-
 def filter_state(now, state):
     delete = []
     for k, v in state.items():
@@ -193,7 +175,7 @@ def RunSteps(api, gerrit_host, dry_run, auto_submit_label, tree_status_host):
     tree_status = None
     if tree_status_host:
         tree_status = api.tree_status.get(tree_status_host)
-    state = fetch_previous_state(api)
+    state = api.state.fetch()
     changes = None
     try:
         with api.step.nest("get eligible") as presentation:
@@ -216,8 +198,7 @@ def RunSteps(api, gerrit_host, dry_run, auto_submit_label, tree_status_host):
                     # Attempt to submit all the changes we found.
                     changes = submit(api, now, gerrit_host, state, changes, tree_status)
     finally:
-        step = api.step("record state", [])
-        step.presentation.properties["state"] = api.json.dumps(state)
+        api.state.save(state)
     return raw_result(gerrit_host, changes, dry_run)
 
 
@@ -282,43 +263,35 @@ def GenTests(api):
         + mergeable_test_data()
         + cq_success
     )
-    previous_run_retryable = api.buildbucket.ci_build_message()
-    previous_run_retryable.output.properties["state"] = api.json.dumps(
-        {
-            "27cc4558b5a3d3387dd11ee2df7a117e7e581825": {
-                "last_action_time_secs": 1336913500,
-                "attempts": 1,
-            },
-            "27cc4558b5a3d3387dd11ee2df7a117e7e581822": {
-                "last_action_time_secs": 1336913700,
-                "attempts": 1,
-            },
-        }
-    )
+
+    previous_state_retryable = {
+        "27cc4558b5a3d3387dd11ee2df7a117e7e581825": {
+            "last_action_time_secs": 1336913500,
+            "attempts": 1,
+        },
+        "27cc4558b5a3d3387dd11ee2df7a117e7e581822": {
+            "last_action_time_secs": 1336913700,
+            "attempts": 1,
+        },
+    }
     yield (
         api.status_check.test("state_retryable")
-        + api.buildbucket.simulated_search_results(
-            [api.buildbucket.ci_build_message(), previous_run_retryable,]
-        )
+        + api.state(previous_state_retryable)
         + changes_query_test_data()
         + changes_submitted_together_test_data()
         + mergeable_test_data()
         + cq_success
     )
-    previous_run_attempts = api.buildbucket.ci_build_message()
-    previous_run_attempts.output.properties["state"] = api.json.dumps(
-        {
-            "27cc4558b5a3d3387dd11ee2df7a117e7e581822": {
-                "last_action_time_secs": 1336913700,
-                "attempts": 5,
-            }
-        }
-    )
+
+    previous_state_attempts = {
+        "27cc4558b5a3d3387dd11ee2df7a117e7e581822": {
+            "last_action_time_secs": 1336913700,
+            "attempts": 5,
+        },
+    }
     yield (
         api.status_check.test("state_too_many_attempts")
-        + api.buildbucket.simulated_search_results(
-            [api.buildbucket.ci_build_message(), previous_run_attempts,]
-        )
+        + api.state(previous_state_attempts)
         + changes_query_test_data()
         + changes_submitted_together_test_data()
         + mergeable_test_data()
@@ -327,9 +300,7 @@ def GenTests(api):
     # If the tree is closed we should wait to retry changes.
     yield (
         api.status_check.test("state_tree_closed")
-        + api.buildbucket.simulated_search_results(
-            [api.buildbucket.ci_build_message(), previous_run_retryable]
-        )
+        + api.state(previous_state_retryable)
         + api.tree_status.get("closed")
         + changes_query_test_data()
         + changes_submitted_together_test_data()
