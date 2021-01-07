@@ -703,7 +703,7 @@
   },
   {
     "cmd": [],
-    "name": "arm64.build.ninja.pre_goma",
+    "name": "arm64.build.ninja.setup goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -727,7 +727,7 @@
       "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
-    "name": "arm64.build.ninja.pre_goma.start_goma",
+    "name": "arm64.build.ninja.setup goma.start goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -976,7 +976,7 @@
   },
   {
     "cmd": [],
-    "name": "arm64.build.ninja.post_goma",
+    "name": "arm64.build.ninja.teardown goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1000,7 +1000,7 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "arm64.build.ninja.post_goma.goma_jsonstatus",
+    "name": "arm64.build.ninja.teardown goma.goma jsonstatus",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1034,7 +1034,7 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "arm64.build.ninja.post_goma.goma_stats",
+    "name": "arm64.build.ninja.teardown goma.goma stats",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1057,7 +1057,7 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "arm64.build.ninja.post_goma.stop_goma",
+    "name": "arm64.build.ninja.teardown goma.stop goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1078,7 +1078,7 @@
       "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
-    "name": "arm64.build.ninja.post_goma.read goma_client warning log",
+    "name": "arm64.build.ninja.teardown goma.read goma_client warning log",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@compiler_proxy.WARNING@test log@@@",
@@ -1101,7 +1101,7 @@
       "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
-    "name": "arm64.build.ninja.post_goma.read goma_stats.json",
+    "name": "arm64.build.ninja.teardown goma.read goma_stats.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@goma_stats.json@{}@@@",
@@ -1124,7 +1124,7 @@
       "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
-    "name": "arm64.build.ninja.post_goma.write goma_stats.json",
+    "name": "arm64.build.ninja.teardown goma.write goma_stats.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@goma_stats.json@{\"build_info\": {\"build_id\": 8945511751514863184, \"builder\": \"builder\", \"time_stamp\": \"2012-05-14 12:53:21.500000\", \"time_stamp_int\": 1337000003000}}@@@",
@@ -1142,7 +1142,7 @@
   },
   {
     "cmd": [],
-    "name": "arm64.build.ninja.post_goma.ensure bqupload",
+    "name": "arm64.build.ninja.teardown goma.ensure bqupload",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1165,7 +1165,7 @@
       "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
-    "name": "arm64.build.ninja.post_goma.ensure bqupload.ensure_installed",
+    "name": "arm64.build.ninja.teardown goma.ensure bqupload.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1191,7 +1191,7 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "arm64.build.ninja.post_goma.upload goma_stats_to BQ: fuchsia-infra/artifacts/builds_beta_goma",
+    "name": "arm64.build.ninja.teardown goma.upload goma_stats_to BQ: fuchsia-infra/artifacts/builds_beta_goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1636,7 +1636,7 @@
   },
   {
     "cmd": [],
-    "name": "x64.build.ninja.pre_goma",
+    "name": "x64.build.ninja.setup goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1660,7 +1660,7 @@
       "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
-    "name": "x64.build.ninja.pre_goma.start_goma",
+    "name": "x64.build.ninja.setup goma.start goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1909,7 +1909,7 @@
   },
   {
     "cmd": [],
-    "name": "x64.build.ninja.post_goma",
+    "name": "x64.build.ninja.teardown goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1933,7 +1933,7 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "x64.build.ninja.post_goma.goma_jsonstatus",
+    "name": "x64.build.ninja.teardown goma.goma jsonstatus",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1967,7 +1967,7 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "x64.build.ninja.post_goma.goma_stats",
+    "name": "x64.build.ninja.teardown goma.goma stats",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1990,7 +1990,7 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "x64.build.ninja.post_goma.stop_goma",
+    "name": "x64.build.ninja.teardown goma.stop goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -2011,7 +2011,7 @@
       "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
-    "name": "x64.build.ninja.post_goma.read goma_client warning log",
+    "name": "x64.build.ninja.teardown goma.read goma_client warning log",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@compiler_proxy.WARNING@test log@@@",
@@ -2034,7 +2034,7 @@
       "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
-    "name": "x64.build.ninja.post_goma.read goma_stats.json",
+    "name": "x64.build.ninja.teardown goma.read goma_stats.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@goma_stats.json@{}@@@",
@@ -2057,7 +2057,7 @@
       "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
-    "name": "x64.build.ninja.post_goma.write goma_stats.json",
+    "name": "x64.build.ninja.teardown goma.write goma_stats.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@goma_stats.json@{\"build_info\": {\"build_id\": 8945511751514863184, \"builder\": \"builder\", \"time_stamp\": \"2012-05-14 12:53:24.500000\", \"time_stamp_int\": 1337000006000}}@@@",
@@ -2083,7 +2083,7 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "x64.build.ninja.post_goma.upload goma_stats_to BQ: fuchsia-infra/artifacts/builds_beta_goma",
+    "name": "x64.build.ninja.teardown goma.upload goma_stats_to BQ: fuchsia-infra/artifacts/builds_beta_goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]

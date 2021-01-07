@@ -92,21 +92,21 @@ def GenTests(api):
     yield (
         api.status_check.test("linux_start_goma_failed", status="infra_failure")
         + api.platform.name("linux")
-        + api.step_data("pre_goma.start_goma", retcode=1)
+        + api.step_data("setup goma.start goma", retcode=1)
         + api.properties.generic(**properties)
     )
 
     yield (
         api.status_check.test("linux_stop_goma_failed", status="failure")
         + api.platform.name("linux")
-        + api.step_data("post_goma.stop_goma", retcode=1)
+        + api.step_data("teardown goma.stop goma", retcode=1)
         + api.properties.generic(**properties)
     )
 
     yield (
         api.status_check.test("linux_invalid_goma_jsonstatus")
         + api.platform.name("linux")
-        + api.step_data("post_goma.goma_jsonstatus", api.json.output(data=None))
+        + api.step_data("teardown goma.goma jsonstatus", api.json.output(data=None))
         + api.properties.generic(**properties)
     )
 

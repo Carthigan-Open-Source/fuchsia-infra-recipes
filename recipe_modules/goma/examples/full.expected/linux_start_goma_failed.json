@@ -82,7 +82,7 @@
   },
   {
     "cmd": [],
-    "name": "pre_goma",
+    "name": "setup goma",
     "~followup_annotations": [
       "@@@STEP_EXCEPTION@@@"
     ]
@@ -106,7 +106,7 @@
       "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
-    "name": "pre_goma.start_goma",
+    "name": "setup goma.start goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_EXCEPTION@@@"
@@ -131,7 +131,7 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "pre_goma.goma_jsonstatus",
+    "name": "setup goma.goma jsonstatus",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -165,14 +165,14 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "pre_goma.stop_goma (start failure)",
+    "name": "setup goma.stop goma (start failure)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "failure": {
-      "humanReason": "Infra Failure: Step('pre_goma.start_goma') (retcode: 1)"
+      "humanReason": "Infra Failure: Step('setup goma.start goma') (retcode: 1)"
     },
     "name": "$result"
   }

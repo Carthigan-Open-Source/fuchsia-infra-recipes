@@ -113,7 +113,7 @@ class GomaApi(recipe_api.RecipeApi):
     def _run_jsonstatus(self):
         with self.m.context(env=self._goma_ctl_env):
             jsonstatus_result = self.m.python(
-                name="goma_jsonstatus",
+                name="goma jsonstatus",
                 script=self.goma_ctl,
                 args=["jsonstatus", self.m.json.output(leak_to=self.json_path)],
                 step_test_data=lambda: self.m.json.test_api.output(
@@ -172,7 +172,7 @@ class GomaApi(recipe_api.RecipeApi):
         assert self._goma_dir
         assert not self._goma_started
 
-        with self.m.step.nest("pre_goma") as nested_result:
+        with self.m.step.nest("setup goma") as nested_result:
             # Allow user to override from the command line.
             self._goma_ctl_env["GOMA_TMP_DIR"] = self.m.context.env.get(
                 "GOMA_TMP_DIR", self.m.path["cleanup"].join("goma")
@@ -224,7 +224,7 @@ class GomaApi(recipe_api.RecipeApi):
             try:
                 with self.m.context(env=goma_ctl_env):
                     self.m.python(
-                        name="start_goma",
+                        name="start goma",
                         script=self.goma_ctl,
                         args=["restart"],
                         infra_step=True,
@@ -239,7 +239,7 @@ class GomaApi(recipe_api.RecipeApi):
 
                     with self.m.context(env=self._goma_ctl_env):
                         self.m.python(
-                            name="stop_goma (start failure)",
+                            name="stop goma (start failure)",
                             script=self.goma_ctl,
                             args=["stop"],
                             **kwargs
@@ -259,7 +259,7 @@ class GomaApi(recipe_api.RecipeApi):
         assert self._goma_dir
         assert self._goma_started
 
-        with self.m.step.nest("post_goma") as nested_result:
+        with self.m.step.nest("teardown goma") as nested_result:
             try:
                 with self.m.step.defer_results():
                     self._run_jsonstatus()
@@ -268,13 +268,13 @@ class GomaApi(recipe_api.RecipeApi):
 
                     with self.m.context(env=self._goma_ctl_env):
                         self.m.python(
-                            name="goma_stats",
+                            name="goma stats",
                             script=self.goma_ctl,
                             args=["stat"],
                             **kwargs
                         )
                         self.m.python(
-                            name="stop_goma",
+                            name="stop goma",
                             script=self.goma_ctl,
                             args=["stop"],
                             **kwargs
