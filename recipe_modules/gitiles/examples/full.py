@@ -4,6 +4,7 @@
 
 DEPS = [
     "fuchsia/gitiles",
+    "fuchsia/status_check",
 ]
 
 
@@ -18,7 +19,7 @@ def RunSteps(api):
 
 def GenTests(api):
     yield (
-        api.test("basic")
+        api.status_check.test("basic")
         + api.gitiles.log("gitiles log: refs/heads/A", "A",)
         + api.gitiles.log(
             "gitiles log: refs/heads/B",

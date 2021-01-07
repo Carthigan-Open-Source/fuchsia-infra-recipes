@@ -6,6 +6,7 @@ from recipe_engine.post_process import DoesNotRun, Filter, StatusFailure
 
 DEPS = [
     "fuchsia/docker",
+    "fuchsia/status_check",
     "recipe_engine/context",
     "recipe_engine/path",
     "recipe_engine/raw_io",
@@ -44,10 +45,10 @@ def RunSteps(api):
 
 
 def GenTests(api):
-    yield api.test("example")
+    yield api.status_check.test("example")
 
     yield (
-        api.test("fail_get_version")
+        api.status_check.test("fail_get_version")
         + api.override_step_data("docker version", api.raw_io.stream_output("Foo: bar"))
         + api.post_process(DoesNotRun, "log version")
         + api.post_process(Filter("docker version"))

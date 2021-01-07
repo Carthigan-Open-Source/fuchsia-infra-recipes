@@ -10,6 +10,7 @@ DEPS = [
     "fuchsia/gn",
     "fuchsia/macos_sdk",
     "fuchsia/ninja",
+    "fuchsia/status_check",
     "fuchsia/upload",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -206,16 +207,16 @@ def RunSteps(api, repository, revision, dry_run):
 
 
 def GenTests(api):
-    yield api.test("default") + api.buildbucket.try_build(
+    yield api.status_check.test("default") + api.buildbucket.try_build(
         git_repo="https://fuchsia.googlesource.com/integration"
     )
-    yield api.test("dry_run") + api.properties(
+    yield api.status_check.test("dry_run") + api.properties(
         dry_run=True
     ) + api.buildbucket.try_build(
         git_repo="https://fuchsia.googlesource.com/integration"
     )
     yield (
-        api.test("default_with_buildset")
+        api.status_check.test("default_with_buildset")
         + api.buildbucket.ci_build(
             bucket="ci",
             git_repo="https://fuchsia.googlesource.com/example",

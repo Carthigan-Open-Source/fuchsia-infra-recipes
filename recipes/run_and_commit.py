@@ -10,6 +10,7 @@ DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/gerrit",
     "fuchsia/git",
+    "fuchsia/status_check",
     "recipe_engine/context",
     "recipe_engine/path",
     "recipe_engine/properties",
@@ -58,7 +59,7 @@ def RunSteps(api, remote, commit_untracked_files, script, dry_run):
 
 def GenTests(api):
     yield (
-        api.test("basic")
+        api.status_check.test("basic")
         + api.properties(
             remote="https://fuchsia.googlesource.com/foo/bar",
             script="example/script.sh",

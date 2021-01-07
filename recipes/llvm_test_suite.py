@@ -8,6 +8,7 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
     "fuchsia/git",
+    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -123,7 +124,7 @@ def RunSteps(api, repository, platform, clang_toolchain):
 
 def GenTests(api):
     yield (
-        api.test("cipd")
+        api.status_check.test("cipd")
         + api.buildbucket.ci_build(
             project="fuchsia",
             bucket="ci",
@@ -139,7 +140,7 @@ def GenTests(api):
         )
     )
     yield (
-        api.test("isolate")
+        api.status_check.test("isolate")
         + api.buildbucket.ci_build(
             project="fuchsia",
             bucket="ci",

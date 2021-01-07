@@ -9,6 +9,7 @@ DEPS = [
     "fuchsia/docker",
     "fuchsia/git",
     "fuchsia/go",
+    "fuchsia/status_check",
     "fuchsia/upload",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -222,10 +223,14 @@ def GenTests(api):
         dry_run=False,
     )
 
-    yield api.test("default") + default_properties + api.buildbucket.try_build(
+    yield api.status_check.test(
+        "default"
+    ) + default_properties + api.buildbucket.try_build(
         git_repo="https://fuchsia.googlesource.com/integration"
     )
 
-    yield api.test("dry_run_off") + dry_run_off_properties + api.buildbucket.try_build(
+    yield api.status_check.test(
+        "dry_run_off"
+    ) + dry_run_off_properties + api.buildbucket.try_build(
         git_repo="https://fuchsia.googlesource.com/integration"
     )

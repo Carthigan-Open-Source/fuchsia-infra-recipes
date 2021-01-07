@@ -12,6 +12,7 @@ DEPS = [
     "fuchsia/build",
     "fuchsia/checkout",
     "fuchsia/git",
+    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -532,9 +533,9 @@ def GenTests(api):
         )
         + api.step_data("fidldoc.git diff", retcode=1)
     )
-    yield (api.test("firebase_docs") + base)
+    yield (api.status_check.test("firebase_docs") + base)
     yield (
-        api.test("firebase_docs_failing_rustdoc")
+        api.status_check.test("firebase_docs_failing_rustdoc")
         + base
         + api.step_data("rustdoc.rustdoc //topaz/target:lib", retcode=1)
     )

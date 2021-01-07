@@ -8,6 +8,7 @@ from recipe_engine.recipe_api import Property
 DEPS = [
     "fuchsia/git",
     "fuchsia/macos_sdk",
+    "fuchsia/status_check",
     "fuchsia/upload",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -129,7 +130,7 @@ def RunSteps(api, platform):
 
 def GenTests(api):
     yield (
-        api.test("cipd_pkg_exists")
+        api.status_check.test("cipd_pkg_exists")
         + api.buildbucket.ci_build(
             project="fuchsia",
             bucket="prod",
@@ -140,7 +141,7 @@ def GenTests(api):
     )
 
     yield (
-        api.test("mac")
+        api.status_check.test("mac")
         + api.buildbucket.ci_build(
             project="fuchsia",
             bucket="prod",
@@ -151,7 +152,7 @@ def GenTests(api):
     )
 
     yield (
-        api.test("aarch64_cipd_pkg_exists")
+        api.status_check.test("aarch64_cipd_pkg_exists")
         + api.buildbucket.ci_build(
             project="fuchsia",
             bucket="prod",
@@ -162,7 +163,7 @@ def GenTests(api):
     )
 
     yield (
-        api.test("cipd_pkg_new")
+        api.status_check.test("cipd_pkg_new")
         + api.buildbucket.ci_build(
             project="fuchsia",
             bucket="prod",

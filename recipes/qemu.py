@@ -10,6 +10,7 @@ DEPS = [
     "fuchsia/git",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
+    "fuchsia/status_check",
     "fuchsia/upload",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -709,7 +710,7 @@ def GenTests(api):
     version = "QEMU emulator version 2.8.0 (v2.8.0-15-g28cd8b6577-dirty)"
     for platform in ["linux", "mac"]:
         yield (
-            api.test(platform)
+            api.status_check.test(platform)
             + api.platform.name(platform)
             + api.git.get_remote_branch_head("git ls-remote", revision)
             + api.properties(
@@ -721,7 +722,7 @@ def GenTests(api):
             + api.post_process(StatusSuccess)
         )
         yield (
-            api.test(platform + "_new")
+            api.status_check.test(platform + "_new")
             + api.platform.name(platform)
             + api.git.get_remote_branch_head("git ls-remote", revision)
             + api.properties(
@@ -740,7 +741,7 @@ def GenTests(api):
             + api.post_process(StatusSuccess)
         )
     yield (
-        api.test("linux_arm64")
+        api.status_check.test("linux_arm64")
         + api.platform.name("linux")
         + api.git.get_remote_branch_head("git ls-remote", revision)
         + api.properties(

@@ -8,6 +8,7 @@ from recipe_engine.recipe_api import Property
 DEPS = [
     "fuchsia/docker",
     "fuchsia/gcloud",
+    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/properties",
     "recipe_engine/time",
@@ -83,6 +84,8 @@ def GenTests(api):
         upstream_tag="latest",
     )
 
-    yield api.test("default") + default_properties + api.buildbucket.try_build(
+    yield api.status_check.test(
+        "default"
+    ) + default_properties + api.buildbucket.try_build(
         git_repo="https://fuchsia.googlesource.com/integration"
     )

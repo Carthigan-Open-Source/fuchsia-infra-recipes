@@ -6,6 +6,7 @@
 from recipe_engine.recipe_api import Property
 
 DEPS = [
+    "fuchsia/status_check",
     "fuchsia/upload",
     "recipe_engine/archive",
     "recipe_engine/cipd",
@@ -63,8 +64,8 @@ def GenTests(api):
             )
         )
     yield (
-        api.test("existing")
+        api.status_check.test("existing")
         + api.properties(version=version)
         + reduce(lambda a, b: a + b, cipd_search_step_data)
     )
-    yield (api.test("new") + api.properties(version=version))
+    yield api.status_check.test("new") + api.properties(version=version)

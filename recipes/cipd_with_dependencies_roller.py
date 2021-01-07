@@ -21,6 +21,7 @@ DEPS = [
     "fuchsia/cipd_dependencies",
     "fuchsia/gerrit",
     "fuchsia/jiri",
+    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -311,14 +312,14 @@ def GenTests(api):
     default_properties_dryrun = api.properties(**properties_no_dryrun)
 
     yield (
-        api.test("nothing_to_roll")
+        api.status_check.test("nothing_to_roll")
         + default_properties
         + flutter_dependent_no_match_test_data
         + api.step_data("jiri package", api.jiri.package(package_test_data))
     )
 
     yield (
-        api.test("nothing_to_roll_dryrun")
+        api.status_check.test("nothing_to_roll_dryrun")
         + default_properties_dryrun
         + flutter_dependent_no_match_test_data
         + api.step_data("jiri package", api.jiri.package(package_test_data))
@@ -344,7 +345,7 @@ def GenTests(api):
         },
     ]
     yield (
-        api.test("package_dependencies_not_satisfied")
+        api.status_check.test("package_dependencies_not_satisfied")
         + default_properties
         + flutter_dependent_match_test_data
         + api.step_data("jiri package", api.jiri.package(package_test_data))
@@ -358,7 +359,7 @@ def GenTests(api):
     )
 
     yield (
-        api.test("package_dependencies_not_satisfied_dryrun")
+        api.status_check.test("package_dependencies_not_satisfied_dryrun")
         + default_properties_dryrun
         + flutter_dependent_match_test_data
         + api.step_data("jiri package", api.jiri.package(package_test_data))
@@ -398,7 +399,7 @@ def GenTests(api):
         ),
     )
     yield (
-        api.test("dependencies_satisfied_package_with_platform")
+        api.status_check.test("dependencies_satisfied_package_with_platform")
         + default_properties
         + flutter_dependent_match_test_data_no_platform
         + api.step_data("jiri package", api.jiri.package(package_test_data))
@@ -422,8 +423,8 @@ def GenTests(api):
     default_properties = api.properties(**properties)
 
     yield (
-        api.test("dependencies_satisfied")
-        + default_properties
+        api.status_check.test("dependencies_satisfied")
+        + default_properties_dryrun
         + flutter_dependent_match_test_data
         + api.step_data("jiri package", api.jiri.package(package_test_data))
         + api.step_data(
@@ -444,7 +445,7 @@ def GenTests(api):
     )
 
     yield (
-        api.test("dependencies_satisfied_dryrun")
+        api.status_check.test("dependencies_satisfied_dryrun")
         + default_properties_dryrun
         + flutter_dependent_match_test_data
         + api.step_data("jiri package", api.jiri.package(package_test_data))
@@ -474,7 +475,7 @@ def GenTests(api):
         }
     ]
     yield (
-        api.test("project_dependencies_not_satisfied")
+        api.status_check.test("project_dependencies_not_satisfied")
         + default_properties
         + flutter_dependent_match_test_data
         + api.step_data("jiri package", api.jiri.package(package_test_data))
@@ -490,7 +491,7 @@ def GenTests(api):
     )
 
     yield (
-        api.test("project_dependencies_not_satisfied_dryrun")
+        api.status_check.test("project_dependencies_not_satisfied_dryrun")
         + default_properties_dryrun
         + flutter_dependent_match_test_data
         + api.step_data("jiri package", api.jiri.package(package_test_data))

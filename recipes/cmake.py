@@ -12,6 +12,7 @@ import re
 DEPS = [
     "fuchsia/git",
     "fuchsia/macos_sdk",
+    "fuchsia/status_check",
     "fuchsia/upload",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -153,7 +154,7 @@ def RunSteps(api):
 def GenTests(api):
     for platform in ("linux", "mac", "win"):
         yield (
-            api.test(platform)
+            api.status_check.test(platform)
             + api.platform.name(platform)
             + api.buildbucket.ci_build(
                 project="fuchsia", bucket="prod", git_repo=GIT_URL, revision="a" * 40,

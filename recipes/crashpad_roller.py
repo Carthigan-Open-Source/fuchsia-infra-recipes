@@ -17,6 +17,7 @@ DEPS = [
     "fuchsia/git",
     "fuchsia/gitiles",
     "fuchsia/jiri",
+    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -290,7 +291,7 @@ def GenTests(api):
     )
     lss_log_data = log_data("lss")
     yield (
-        api.test("noop_roll")
+        api.status_check.test("noop_roll")
         + api.properties(
             revision="abc123",
             project="integration",
@@ -302,7 +303,7 @@ def GenTests(api):
     )
 
     yield (
-        api.test("DEPS_parsing_error")
+        api.status_check.test("DEPS_parsing_error", status="infra_failure")
         + api.properties(
             revision="abc123",
             project="integration",
@@ -318,7 +319,7 @@ def GenTests(api):
     )
 
     yield (
-        api.test("missing_revision")
+        api.status_check.test("missing_revision")
         + api.properties(
             project="integration",
             manifest="fuchsia/minimal",
@@ -337,7 +338,7 @@ def GenTests(api):
     )
 
     yield (
-        api.test("crashpad_roll_with_lockfile")
+        api.status_check.test("crashpad_roll_with_lockfile")
         + api.properties(
             revision="abc123",
             project="integration",
@@ -355,7 +356,7 @@ def GenTests(api):
     )
 
     yield (
-        api.test("crashpad")
+        api.status_check.test("crashpad")
         + api.properties(
             revision="abc123",
             project="integration",
@@ -372,7 +373,7 @@ def GenTests(api):
     )
 
     yield (
-        api.test("crashpad_and_mini_chromium")
+        api.status_check.test("crashpad_and_mini_chromium")
         + api.properties(
             revision="abc123",
             project="integration",
@@ -389,7 +390,7 @@ def GenTests(api):
     )
 
     yield (
-        api.test("crashpad_mini_chromium_and_lss")
+        api.status_check.test("crashpad_mini_chromium_and_lss")
         + api.properties(
             revision="abc123",
             project="integration",

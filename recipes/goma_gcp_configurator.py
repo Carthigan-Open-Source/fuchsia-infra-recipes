@@ -11,6 +11,7 @@ DEPS = [
     "fuchsia/gerrit",
     "fuchsia/git",
     "fuchsia/kubectl",
+    "fuchsia/status_check",
     "fuchsia/yaml",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -608,10 +609,10 @@ def GenTests(api):
         stdout=api.json.output({"region": "us-central"}),
     )
 
-    yield api.test("dry_run") + dry_run_properties + region_step_data
+    yield api.status_check.test("dry_run") + dry_run_properties + region_step_data
 
-    yield api.test("default") + default_properties + region_step_data
+    yield api.status_check.test("default") + default_properties + region_step_data
 
-    yield api.test("change_id_collision") + default_properties + api.step_data(
-        "git push", retcode=1
-    ) + region_step_data
+    yield api.status_check.test(
+        "change_id_collision"
+    ) + default_properties + api.step_data("git push", retcode=1) + region_step_data

@@ -13,6 +13,7 @@ DEPS = [
     "fuchsia/git",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
+    "fuchsia/status_check",
     "fuchsia/toolchain",
     "fuchsia/upload",
     "recipe_engine/cipd",
@@ -248,7 +249,7 @@ def GenTests(api):
         for package in ("rust", "rust_tools"):
             for arch in ("intel", "arm") if platform == "linux" else ("intel",):
                 yield (
-                    api.test("%s_%s_%s" % (package, arch, platform))
+                    api.status_check.test("%s_%s_%s" % (package, arch, platform))
                     + api.platform.name(platform)
                     + api.platform.arch(arch)
                     + api.properties(package=package)
@@ -256,7 +257,7 @@ def GenTests(api):
                     + api.step_data("generate runtime spec", stdout=api.json.output([]))
                 )
                 yield (
-                    api.test("%s_%s_%s_new" % (package, arch, platform))
+                    api.status_check.test("%s_%s_%s_new" % (package, arch, platform))
                     + api.platform.name(platform)
                     + api.platform.arch(arch)
                     + api.properties(package=package)

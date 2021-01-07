@@ -11,6 +11,7 @@ DEPS = [
     "fuchsia/gcloud",
     "fuchsia/git",
     "fuchsia/kubectl",
+    "fuchsia/status_check",
     "fuchsia/yaml",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -351,12 +352,14 @@ def GenTests(api):
         stdout=api.json.output({"region": "us-central"}),
     )
 
-    yield api.test("default") + default_properties + api.override_step_data(
+    yield api.status_check.test(
+        "default"
+    ) + default_properties + api.override_step_data(
         "get addr", api.raw_io.stream_output("test")
     ) + api.buildbucket.try_build(
         git_repo="https://fuchsia.googlesource.com/integration"
     ) + region_step_data
-    yield api.test(
+    yield api.status_check.test(
         "deploy_ssl"
     ) + default_properties + region_step_data + api.override_step_data(
         "get addr", api.raw_io.stream_output("test")
@@ -365,14 +368,14 @@ def GenTests(api):
     ) + api.buildbucket.try_build(
         git_repo="https://fuchsia.googlesource.com/integration"
     )
-    yield api.test(
+    yield api.status_check.test(
         "force_update"
     ) + force_update_properties + region_step_data + api.override_step_data(
         "get addr", api.raw_io.stream_output("test")
     ) + api.buildbucket.try_build(
         git_repo="https://fuchsia.googlesource.com/integration"
     )
-    yield api.test(
+    yield api.status_check.test(
         "default_service_account"
     ) + default_service_account_properties + region_step_data + api.override_step_data(
         "get addr", api.raw_io.stream_output("test")

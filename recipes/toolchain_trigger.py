@@ -91,7 +91,7 @@ def GenTests(api):
     )
 
     yield (
-        api.test("default")
+        api.status_check.test("default")
         + api.buildbucket.ci_build(
             bucket="ci",
             git_repo="https://fuchsia.googlesource.com/example",
@@ -117,7 +117,7 @@ def GenTests(api):
     )
 
     yield (
-        api.test("mismatch")
+        api.status_check.test("mismatch", status="failure")
         + api.buildbucket.ci_build(
             bucket="ci",
             git_repo="https://fuchsia.googlesource.com/example",
@@ -142,7 +142,7 @@ def GenTests(api):
         enforce_output=False,
     )
     yield (
-        api.test("no_output")
+        api.status_check.test("no_output")
         + api.buildbucket.ci_build(
             bucket="ci",
             git_repo="https://fuchsia.googlesource.com/example",
@@ -151,7 +151,7 @@ def GenTests(api):
     ) + no_output_properties + mock_schedule_data_no_output + mock_collect_data_no_output
 
     yield (
-        api.test("no_output_with_enforce")
+        api.status_check.test("no_output_with_enforce", status="failure")
         + api.buildbucket.ci_build(
             bucket="ci",
             git_repo="https://fuchsia.googlesource.com/example",

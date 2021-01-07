@@ -4,6 +4,7 @@
 
 DEPS = [
     "fuchsia/daemonizer",
+    "fuchsia/status_check",
     "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/step",
@@ -21,4 +22,4 @@ def RunSteps(api):
 
 
 def GenTests(api):
-    yield api.test("basic") + api.platform.name("linux")
+    yield api.status_check.test("basic") + api.platform.name("linux")

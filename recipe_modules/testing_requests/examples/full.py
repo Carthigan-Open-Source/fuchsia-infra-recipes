@@ -11,6 +11,7 @@ DEPS = [
     "fuchsia/build",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
+    "fuchsia/status_check",
     "fuchsia/testing_requests",
     "fuchsia/testsharder",
     "recipe_engine/buildbucket",
@@ -228,7 +229,7 @@ def GenTests(api):
     api.testing_requests.default_tests()
 
     def test(name):
-        return api.test(name) + api.step_data(
+        return api.status_check.test(name) + api.step_data(
             "read images", api.file.read_json(api.build.mock_image_manifest())
         )
 

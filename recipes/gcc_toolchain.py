@@ -13,6 +13,7 @@ DEPS = [
     "fuchsia/git",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
+    "fuchsia/status_check",
     "fuchsia/upload",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -520,11 +521,14 @@ def GenTests(api):
     for bucket in ("ci", "prod"):
         for platform, arch in (("linux", "intel"), ("linux", "arm"), ("mac", "intel")):
 
-            def Test(name, git_repo=GCC_GIT, revision=gcc_revision, fail=False):
+            def test(name, git_repo=GCC_GIT, revision=gcc_revision, fail=False):
                 # The point of this helper is to capture the loop variables.
                 # pylint: disable=cell-var-from-loop
                 result = (
-                    api.test("%s_%s" % (bucket, name))
+                    api.status_check.test(
+                        "%s_%s" % (bucket, name),
+                        status="failure" if fail else "success",
+                    )
                     + api.buildbucket.ci_build(
                         project="fuchsia",
                         bucket=bucket,
@@ -546,7 +550,7 @@ def GenTests(api):
                 return result
 
             yield (
-                Test("%s_%s" % (platform, arch))
+                test("%s_%s" % (platform, arch))
                 + api.step_data(
                     "binutils-gdb.git rev-parse",
                     api.raw_io.stream_output(binutils_revision),
@@ -559,7 +563,7 @@ def GenTests(api):
                 salt = "%s" % salt
                 if bucket == "prod":
                     yield (
-                        Test("%s_%s_new%s" % (platform, arch, salt))
+                        test("%s_%s_new%s" % (platform, arch, salt))
                         + api.step_data(
                             "binutils-gdb.git rev-parse",
                             api.raw_io.stream_output(binutils_revision),
@@ -575,7 +579,7 @@ def GenTests(api):
                         + api.step_data("gcc version", api.file.read_text("7.1.2\n"))
                     )
                 yield (
-                    Test(
+                    test(
                         "%s_%s_binutils_configure_fail%s" % (platform, arch, salt),
                         git_repo=BINUTILS_GIT,
                         revision=binutils_revision,
@@ -587,7 +591,7 @@ def GenTests(api):
                     + api.step_data("x86_64 binutils.configure", retcode=1)
                 )
                 yield (
-                    Test(
+                    test(
                         "%s_%s_binutils_build_fail%s" % (platform, arch, salt),
                         git_repo=BINUTILS_GIT,
                         revision=binutils_revision,
@@ -599,7 +603,7 @@ def GenTests(api):
                     + api.step_data("x86_64 binutils.build", retcode=1)
                 )
                 yield (
-                    Test(
+                    test(
                         "%s_%s_binutils_test_fail%s" % (platform, arch, salt),
                         git_repo=BINUTILS_GIT,
                         revision=binutils_revision,
@@ -612,7 +616,7 @@ def GenTests(api):
                 )
                 if platform != "mac":
                     yield (
-                        Test(
+                        test(
                             "%s_%s_gcc_test_fail%s" % (platform, arch, salt), fail=True
                         )
                         + api.step_data(

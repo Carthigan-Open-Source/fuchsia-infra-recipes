@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 
 DEPS = [
+    "fuchsia/status_check",
     "fuchsia/tar",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -47,4 +48,4 @@ def RunSteps(api):
 
 def GenTests(api):
     for platform in ("linux", "mac"):
-        yield api.test(platform) + api.platform.name(platform)
+        yield api.status_check.test(platform) + api.platform.name(platform)

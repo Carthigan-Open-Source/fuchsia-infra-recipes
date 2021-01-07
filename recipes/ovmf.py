@@ -11,6 +11,7 @@ boot Zircon off of disk. Currently this is only supported for x64.
 
 DEPS = [
     "fuchsia/git",
+    "fuchsia/status_check",
     "fuchsia/upload",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -53,7 +54,7 @@ def GenTests(api):
     revision_data = api.step_data("git rev-parse", api.raw_io.stream_output(revision))
 
     yield (
-        api.test("not_yet_built_for_current_revision")
+        api.status_check.test("not_yet_built_for_current_revision")
         + revision_data
         + api.override_step_data(
             "cipd.cipd search fuchsia/firmware/ovmf/amd64 git_revision:%s" % revision,
@@ -61,7 +62,7 @@ def GenTests(api):
         )
     )
     yield (
-        api.test("already_built_for_current_revision")
+        api.status_check.test("already_built_for_current_revision")
         + revision_data
         + api.override_step_data(
             "cipd.cipd search fuchsia/firmware/ovmf/amd64 git_revision:%s" % revision,

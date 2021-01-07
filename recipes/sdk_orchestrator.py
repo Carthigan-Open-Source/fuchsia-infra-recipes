@@ -37,6 +37,7 @@ DEPS = [
     "fuchsia/build_input_resolver",
     "fuchsia/buildbucket_util",
     "fuchsia/display_util",
+    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/properties",
     "recipe_engine/swarming",
@@ -100,12 +101,12 @@ def GenTests(api):
     subbuilders = ["sdk-core-linux", "sdk-core-mac"]
 
     yield (
-        api.test("ci")
+        api.status_check.test("ci")
         + api.buildbucket.ci_build()
         + api.properties(subbuilders=subbuilders)
     )
     yield (
-        api.test("cq")
+        api.status_check.test("cq")
         + api.buildbucket.try_build()
         + api.properties(subbuilders=subbuilders)
     )

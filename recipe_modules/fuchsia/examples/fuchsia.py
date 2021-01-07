@@ -80,28 +80,28 @@ def GenTests(api):
     spec_remote = "https://fuchsia.googlesource.com/integration"
 
     yield (
-        api.test("default")
+        api.status_check.test("default")
         + api.buildbucket.ci_build()
         + spec_data(gcs_bucket="fuchsia-infra", run_tests=True)
         + api.properties(spec_revision="HEAD")
     )
 
     yield (
-        api.test("setup_with_spec_revision")
+        api.status_check.test("setup_with_spec_revision")
         + api.buildbucket.ci_build()
         + spec_data(gcs_bucket="fuchsia-infra", run_tests=True)
         + api.properties(spec_revision="deadbeef")
     )
 
     yield (
-        api.test("spec_remote_cq")
+        api.status_check.test("spec_remote_cq")
         + spec_data(run_tests=True)
         + api.buildbucket.try_build(git_repo=spec_remote)
         + api.properties(spec_remote=spec_remote)
     )
 
     yield (
-        api.test("spec_remote_cq_with_spec_revision")
+        api.status_check.test("spec_remote_cq_with_spec_revision")
         + spec_data(run_tests=True)
         + api.buildbucket.try_build(git_repo=spec_remote)
         + api.properties(spec_remote=spec_remote, spec_revision="deadbeef2")

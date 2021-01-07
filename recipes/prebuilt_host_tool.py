@@ -11,6 +11,7 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "fuchsia/jiri",
+    "fuchsia/status_check",
     "fuchsia/upload",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -134,7 +135,7 @@ def GenTests(api):
         git_repo="https://fuchsia.googlesource.com/build", revision=revision,
     )
 
-    yield api.test("default") + ci_build + api.properties(
+    yield api.status_check.test("default") + ci_build + api.properties(
         cipd_pkg_prefix="fuchsia/tools",
         manifest="manifest/build",
         ninja_targets=["tools/json_validator"],
@@ -151,7 +152,9 @@ def GenTests(api):
         % revision,
         api.json.output({"result": []}),
     )
-    yield api.test("gn_target_with_trailing_fwd_slash") + ci_build + api.properties(
+    yield api.status_check.test(
+        "gn_target_with_trailing_fwd_slash"
+    ) + ci_build + api.properties(
         cipd_pkg_prefix="fuchsia/tools",
         manifest="manifest/build",
         ninja_targets=["tools/json_validator/"],
@@ -168,7 +171,7 @@ def GenTests(api):
         % revision,
         api.json.output({"result": []}),
     )
-    yield api.test("cipd_has_revision") + ci_build + api.properties(
+    yield api.status_check.test("cipd_has_revision") + ci_build + api.properties(
         cipd_pkg_prefix="fuchsia/tools",
         manifest="manifest/build",
         ninja_targets=["tools/json_validator"],
@@ -185,7 +188,7 @@ def GenTests(api):
             "fuchsia/tools/json_validator/${platform}:%s" % revision
         ),
     )
-    yield api.test("no_revision") + ci_build + api.properties(
+    yield api.status_check.test("no_revision") + ci_build + api.properties(
         cipd_pkg_prefix="fuchsia/tools",
         manifest="manifest/build",
         ninja_targets=["tools/json_validator"],

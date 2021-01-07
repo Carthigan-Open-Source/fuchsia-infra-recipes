@@ -4,6 +4,7 @@
 
 DEPS = [
     "fuchsia/experimental",
+    "fuchsia/status_check",
     "recipe_engine/properties",
 ]
 
@@ -17,7 +18,7 @@ def RunSteps(api):
 
 
 def GenTests(api):
-    yield api.test("basic") + api.properties(
+    yield api.status_check.test("basic") + api.properties(
         **dict(
             {
                 "experimental.resultstore": True,

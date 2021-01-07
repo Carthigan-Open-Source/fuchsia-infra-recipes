@@ -10,6 +10,7 @@ DEPS = [
     "fuchsia/git",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
+    "fuchsia/status_check",
     "fuchsia/upload",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -250,7 +251,7 @@ def GenTests(api):
     revision = "301b5a1f16414bc031091eb214ddd6c589e6ed9a"
     for platform in ("linux", "mac"):
         yield (
-            api.test(platform)
+            api.status_check.test(platform)
             + api.platform.name(platform)
             + api.step_data(
                 "dart-sdk.git rev-parse", api.raw_io.stream_output(revision)
@@ -258,7 +259,7 @@ def GenTests(api):
             + api.buildbucket.ci_build(git_repo=DART_SDK_GIT, revision=revision)
         )
         yield (
-            api.test(platform + "_new")
+            api.status_check.test(platform + "_new")
             + api.platform.name(platform)
             + api.buildbucket.ci_build(git_repo=DART_SDK_GIT, revision=revision)
             + api.step_data(
@@ -277,7 +278,7 @@ def GenTests(api):
     for host_os, host_cpu, cipd_host_cpu in [("linux", "arm64", "arm64")]:
         cipd_platform = host_os + "-" + cipd_host_cpu
         yield (
-            api.test(host_os + "_cross")
+            api.status_check.test(host_os + "_cross")
             + api.platform.name(host_os)
             + api.properties(host_cpu=host_cpu, host_os=host_os)
             + api.buildbucket.ci_build(git_repo=DART_SDK_GIT, revision=revision)

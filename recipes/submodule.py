@@ -9,6 +9,7 @@ DEPS = [
     "fuchsia/checkout",
     "fuchsia/git",
     "fuchsia/jiri",
+    "fuchsia/status_check",
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/path",
@@ -80,5 +81,5 @@ def RunSteps(api, manifest, remote, super_manifest_project):
 
 
 def GenTests(api):
-    yield api.test("no_diff")
-    yield api.test("yes_diff") + api.step_data("git diff", retcode=1)
+    yield api.status_check.test("no_diff")
+    yield api.status_check.test("yes_diff") + api.step_data("git diff", retcode=1)

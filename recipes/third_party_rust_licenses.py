@@ -5,6 +5,7 @@
 
 DEPS = [
     "fuchsia/jiri",
+    "fuchsia/status_check",
     "recipe_engine/context",
     "recipe_engine/path",
     "recipe_engine/step",
@@ -32,4 +33,4 @@ def RunSteps(api):
 
 
 def GenTests(api):
-    yield api.test("basic")
+    yield api.status_check.test("basic")

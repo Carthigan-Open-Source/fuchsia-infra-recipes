@@ -9,6 +9,7 @@ from recipe_engine.recipe_api import Property
 DEPS = [
     "fuchsia/checkout",
     "fuchsia/jiri",
+    "fuchsia/status_check",
     "recipe_engine/cipd",
     "recipe_engine/path",
     "recipe_engine/properties",
@@ -73,7 +74,7 @@ def GenTests(api):
     properties = {"packages": ["ref-set", "ref-unset"]}
 
     yield (
-        api.test("default")
+        api.status_check.test("default")
         + api.properties(**properties)
         + api.step_data("jiri package", api.jiri.package(package_test_data))
     )

@@ -9,6 +9,7 @@ DEPS = [
     "fuchsia/checkout",
     "fuchsia/go",
     "fuchsia/jiri",
+    "fuchsia/status_check",
     "fuchsia/upload",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
@@ -158,7 +159,7 @@ def GenTests(api):
             )
 
     yield (
-        api.test("publish_new_pkg")
+        api.status_check.test("publish_new_pkg")
         + api.buildbucket.ci_build(
             git_repo="https://fuchsia.googlesource.com/tools",
             revision=api.jiri.example_revision,
@@ -176,7 +177,7 @@ def GenTests(api):
     )
 
     yield (
-        api.test("publish_existing_pkg")
+        api.status_check.test("publish_existing_pkg")
         + api.buildbucket.ci_build(
             git_repo="https://fuchsia.googlesource.com/tools",
             revision=api.jiri.example_revision,
@@ -193,7 +194,7 @@ def GenTests(api):
     )
 
     yield (
-        api.test("ci")
+        api.status_check.test("ci")
         + api.buildbucket.ci_build(
             git_repo="https://fuchsia.googlesource.com/tools",
             revision=api.jiri.example_revision,
@@ -209,7 +210,7 @@ def GenTests(api):
     )
 
     yield (
-        api.test("cq_try")
+        api.status_check.test("cq_try")
         + api.buildbucket.try_build(git_repo="https://fuchsia.googlesource.com/tools",)
         + api.properties(
             project="tools",

@@ -12,6 +12,7 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
     "fuchsia/macos_sdk",
+    "fuchsia/status_check",
     "fuchsia/upload",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -264,9 +265,9 @@ def RunSteps(api):
 
 
 def GenTests(api):
-    yield api.test("ci") + api.buildbucket.ci_build(
+    yield api.status_check.test("ci") + api.buildbucket.ci_build(
         project="fuchsia", bucket="ci",
     ) + api.platform.name("linux")
-    yield api.test("prod") + api.buildbucket.ci_build(
+    yield api.status_check.test("prod") + api.buildbucket.ci_build(
         project="fuchsia", bucket="prod",
     ) + api.platform.name("mac")

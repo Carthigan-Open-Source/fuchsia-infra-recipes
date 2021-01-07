@@ -9,6 +9,7 @@ DEPS = [
     "fuchsia/checkout",
     "fuchsia/git",
     "fuchsia/jiri",
+    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/path",
@@ -61,6 +62,8 @@ def GenTests(api):
         lockfile_script="update-lockfiles.sh",
     )
 
-    yield api.test("default") + default_properties + api.buildbucket.try_build(
+    yield api.status_check.test(
+        "default"
+    ) + default_properties + api.buildbucket.try_build(
         git_repo="https://fuchsia.googlesource.com/integration"
     )

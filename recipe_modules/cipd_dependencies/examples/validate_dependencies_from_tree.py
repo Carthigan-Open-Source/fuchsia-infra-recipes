@@ -10,6 +10,7 @@ from recipe_engine.post_process import StepSuccess, StepFailure
 DEPS = [
     "fuchsia/cipd_dependencies",
     "fuchsia/jiri",
+    "fuchsia/status_check",
     "recipe_engine/properties",
     "recipe_engine/step",
 ]
@@ -43,7 +44,7 @@ def GenTests(api):
         },
     ]
     yield (
-        api.test("package_dependencies_not_satisfied")
+        api.status_check.test("package_dependencies_not_satisfied")
         + api.properties(is_package=True)
         + api.step_data("jiri package", api.jiri.package(package_test_data))
         + api.post_process(StepFailure, "summary")
@@ -52,7 +53,7 @@ def GenTests(api):
     package_correct_versions = copy.deepcopy(package_test_data)
     package_correct_versions[0]["version"] = "git_revision:engine_version_xyz"
     yield (
-        api.test("package_dependencies_satisfied")
+        api.status_check.test("package_dependencies_satisfied")
         + api.properties(is_package=True)
         + api.step_data("jiri package", api.jiri.package(package_correct_versions))
         + api.post_process(StepSuccess, "summary")
@@ -67,7 +68,7 @@ def GenTests(api):
         }
     ]
     yield (
-        api.test("project_dependencies_not_satisfied")
+        api.status_check.test("project_dependencies_not_satisfied")
         + api.properties(is_package=False)
         + api.step_data("jiri project", api.jiri.package(project_test_data))
         + api.post_process(StepFailure, "summary")
@@ -76,7 +77,7 @@ def GenTests(api):
     project_correct_versions = copy.deepcopy(project_test_data)
     project_correct_versions[0]["revision"] = "engine_version_xyz"
     yield (
-        api.test("project_dependencies_satisfied")
+        api.status_check.test("project_dependencies_satisfied")
         + api.properties(is_package=False)
         + api.step_data("jiri project", api.jiri.package(project_correct_versions))
         + api.post_process(StepSuccess, "summary")

@@ -12,6 +12,7 @@ DEPS = [
     "fuchsia/docker",
     "fuchsia/gcloud",
     "fuchsia/gsutil",
+    "fuchsia/status_check",
     "recipe_engine/archive",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -410,13 +411,13 @@ def GenTests(api):
             root="fuchsia_linux",
         )
 
-        yield api.test(
+        yield api.status_check.test(
             "%s_default" % toolchain
         ) + default_properties + api.buildbucket.try_build(
             git_repo="https://fuchsia.googlesource.com/integration"
         )
 
-        yield api.test(
+        yield api.status_check.test(
             "%s_base_image_missing" % toolchain
         ) + default_properties + api.buildbucket.try_build(
             git_repo="https://fuchsia.googlesource.com/integration"
@@ -431,13 +432,13 @@ def GenTests(api):
             retcode=1,
         )
 
-        yield api.test(
+        yield api.status_check.test(
             "%s_wrong_platform" % toolchain
         ) + wrong_platform_properties + api.buildbucket.try_build(
             git_repo="https://fuchsia.googlesource.com/integration"
         )
 
-        yield api.test(
+        yield api.status_check.test(
             "%s_cross_compile" % toolchain
         ) + cross_compile_properties + api.buildbucket.try_build(
             git_repo="https://fuchsia.googlesource.com/integration"
@@ -451,7 +452,7 @@ def GenTests(api):
             root="fuchsia_linux",
         )
         yield (
-            api.test("%s_default_with_buildset" % toolchain)
+            api.status_check.test("%s_default_with_buildset" % toolchain)
             + api.buildbucket.ci_build(
                 bucket="ci",
                 git_repo="https://fuchsia.googlesource.com/example",

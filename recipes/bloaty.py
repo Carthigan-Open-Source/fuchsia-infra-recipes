@@ -11,6 +11,7 @@ DEPS = [
     "fuchsia/git",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
+    "fuchsia/status_check",
     "fuchsia/upload",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -152,7 +153,7 @@ def RunSteps(api, repository, revision, platform):
 def GenTests(api):
     for platform in ["linux", "mac"]:
         yield (
-            api.test(platform + "_ci_success")
+            api.status_check.test(platform + "_ci_success")
             + api.buildbucket.ci_build(
                 git_repo="https://fuchsia.googlesource.com/third_party/bloaty",
                 revision="deadbeef",
@@ -170,7 +171,7 @@ def GenTests(api):
             )
         )
         yield (
-            api.test(platform + "_try_success")
+            api.status_check.test(platform + "_try_success")
             + api.buildbucket.try_build(
                 project="bloaty",
                 git_repo="https://fuchsia.googlesource.com/third_party/bloaty",

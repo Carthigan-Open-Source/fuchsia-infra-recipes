@@ -4,6 +4,7 @@
 
 DEPS = [
     "fuchsia/go",
+    "fuchsia/status_check",
     "recipe_engine/platform",
     "recipe_engine/raw_io",
 ]
@@ -45,4 +46,4 @@ func main() {
 
 
 def GenTests(api):
-    yield (api.test("basic") + api.platform("linux", 64))
+    yield (api.status_check.test("basic") + api.platform("linux", 64))

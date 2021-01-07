@@ -5,6 +5,7 @@
 from recipe_engine.recipe_api import Property
 
 DEPS = [
+    "fuchsia/status_check",
     "fuchsia/symbolize",
     "recipe_engine/properties",
     "recipe_engine/step",
@@ -39,12 +40,14 @@ def RunSteps(api, level, build_id_dirs, debug_symbol_url):
 
 
 def GenTests(api):
-    yield api.test("debug_symbol_url") + api.properties(
+    yield api.status_check.test("debug_symbol_url") + api.properties(
         debug_symbol_url="gs://artifacts/debug"
     )
 
-    yield api.test("build_id_dirs") + api.properties(build_id_dirs=list("abcde"))
+    yield api.status_check.test("build_id_dirs") + api.properties(
+        build_id_dirs=list("abcde")
+    )
 
-    yield api.test("no_level") + api.properties(
+    yield api.status_check.test("no_level") + api.properties(
         debug_symbol_url="gs://artifacts/debug", level=""
     )

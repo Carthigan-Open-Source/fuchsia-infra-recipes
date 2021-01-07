@@ -44,6 +44,7 @@ DEPS = [
     "fuchsia/gerrit",
     "fuchsia/git",
     "fuchsia/jiri",
+    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -495,7 +496,7 @@ def GenTests(api):
     # Version of the cipd orchestrator package is the same as the one
     # in the tree.
     yield (
-        api.test("nothing_to_roll")
+        api.status_check.test("nothing_to_roll")
         + default_properties
         + package_no_match_test_data
         + api.step_data("jiri package", api.jiri.package(jiri_package_test_data))
@@ -527,7 +528,7 @@ def GenTests(api):
         },
     ]
     yield (
-        api.test("orchestrator_dep_version_same_as_tree")
+        api.status_check.test("orchestrator_dep_version_same_as_tree")
         + default_properties
         + api.step_data("jiri package", api.jiri.package(jiri_package_test_data))
         + api.step_data(
@@ -550,7 +551,9 @@ def GenTests(api):
         },
     ]
     yield (
-        api.test("orchestrator_dep_version_different_from_tree_dry_run")
+        api.status_check.test(
+            "orchestrator_dep_version_different_from_tree_dry_run", status="failure"
+        )
         + default_properties
         + package_match_test_data
         + api.step_data("jiri package", api.jiri.package(jiri_package_test_data))
@@ -574,7 +577,7 @@ def GenTests(api):
     props["dry_run"] = False
     no_dry_run_props = api.properties(**props)
     yield (
-        api.test("orchestrator_dep_version_different_from_tree")
+        api.status_check.test("orchestrator_dep_version_different_from_tree")
         + no_dry_run_props
         + package_match_test_data
         + api.step_data("jiri package", api.jiri.package(jiri_package_test_data))
@@ -620,7 +623,7 @@ def GenTests(api):
     props["rolling_packages_projects"] = rolling_packages
     no_dry_run_props = api.properties(**props)
     yield (
-        api.test("do_not_roll_plugins_if_dart_not_rolled")
+        api.status_check.test("do_not_roll_plugins_if_dart_not_rolled")
         + no_dry_run_props
         + package_match_test_data
         + api.step_data("jiri package", api.jiri.package(jiri_package_test_data))

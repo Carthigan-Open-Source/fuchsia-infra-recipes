@@ -5,6 +5,7 @@
 from recipe_engine.post_process import DoesNotRun, Filter, StatusFailure
 
 DEPS = [
+    "fuchsia/status_check",
     "fuchsia/yaml",
     "recipe_engine/json",
     "recipe_engine/path",
@@ -21,7 +22,7 @@ def RunSteps(api):
 
 
 def GenTests(api):
-    yield api.test("example")
-    yield api.test("test_retrieve_field") + api.step_data(
+    yield api.status_check.test("example")
+    yield api.status_check.test("test_retrieve_field") + api.step_data(
         "load yaml [CLEANUP]/test2.yaml", stdout=api.json.output({"a": "b"})
     )

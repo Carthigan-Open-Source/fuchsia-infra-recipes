@@ -4,6 +4,7 @@
 
 DEPS = [
     "fuchsia/catapult",
+    "fuchsia/status_check",
     "recipe_engine/json",
     "recipe_engine/raw_io",
 ]
@@ -28,4 +29,4 @@ def RunSteps(api):
 
 
 def GenTests(api):
-    yield api.test("basic")
+    yield api.status_check.test("basic")

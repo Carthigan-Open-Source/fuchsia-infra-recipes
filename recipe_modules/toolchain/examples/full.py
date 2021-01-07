@@ -6,6 +6,7 @@
 from recipe_engine.recipe_api import Property
 
 DEPS = [
+    "fuchsia/status_check",
     "fuchsia/toolchain",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -68,4 +69,4 @@ def RunSteps(api):
 
 
 def GenTests(api):
-    yield api.test("full")
+    yield api.status_check.test("full")

@@ -11,6 +11,7 @@ from recipe_engine.recipe_api import Property
 DEPS = [
     "fuchsia/docker",
     "fuchsia/gsutil",
+    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/file",
     "recipe_engine/path",
@@ -69,6 +70,6 @@ def RunSteps(
 
 
 def GenTests(api):
-    yield api.test("default") + api.buildbucket.try_build(
+    yield api.status_check.test("default") + api.buildbucket.try_build(
         git_repo="https://fuchsia.googlesource.com/integration"
     )

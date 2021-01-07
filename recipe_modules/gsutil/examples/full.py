@@ -4,6 +4,7 @@
 
 DEPS = [
     "fuchsia/gsutil",
+    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/path",
 ]
@@ -98,5 +99,5 @@ def RunSteps(api):
 
 
 def GenTests(api):
-    yield api.test("basic")
-    yield api.test("tryjob_with_build_info") + api.buildbucket.try_build()
+    yield api.status_check.test("basic")
+    yield api.status_check.test("tryjob_with_build_info") + api.buildbucket.try_build()

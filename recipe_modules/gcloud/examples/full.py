@@ -4,6 +4,7 @@
 
 DEPS = [
     "fuchsia/gcloud",
+    "fuchsia/status_check",
 ]
 
 
@@ -21,4 +22,4 @@ def RunSteps(api):
 
 
 def GenTests(api):
-    yield api.test("example")
+    yield api.status_check.test("example")

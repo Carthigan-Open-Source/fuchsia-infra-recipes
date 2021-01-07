@@ -6,6 +6,7 @@ from RECIPE_MODULES.fuchsia.release.api import ReleaseVersion
 from recipe_engine.recipe_api import Property
 
 DEPS = [
+    "fuchsia/status_check",
     "recipe_engine/properties",
 ]
 
@@ -40,41 +41,41 @@ def RunSteps(api, major, date, release, candidate):
 
 def GenTests(api):
     yield (
-        api.test("pass")
+        api.status_check.test("pass")
         + api.properties(major=0, date="20191019", release=0, candidate=1)
     )
     yield (
-        api.test("negative_major")
+        api.status_check.test("negative_major", status="infra_failure")
         + api.properties(major=-1, date="20191019", release=0, candidate=1)
         + api.expect_exception("AssertionError")
     )
     yield (
-        api.test("major_digits_exceeds")
+        api.status_check.test("major_digits_exceeds", status="infra_failure")
         + api.properties(major=10, date="20191019", release=0, candidate=1)
         + api.expect_exception("AssertionError")
     )
     yield (
-        api.test("short_date")
+        api.status_check.test("short_date", status="infra_failure")
         + api.properties(major=0, date="2019", release=0, candidate=1)
         + api.expect_exception("AssertionError")
     )
     yield (
-        api.test("long_date")
+        api.status_check.test("long_date", status="infra_failure")
         + api.properties(major=0, date="2019101920", release=0, candidate=1)
         + api.expect_exception("AssertionError")
     )
     yield (
-        api.test("negative_release")
+        api.status_check.test("negative_release", status="infra_failure")
         + api.properties(major=0, date="20191019", release=-1, candidate=1)
         + api.expect_exception("AssertionError")
     )
     yield (
-        api.test("zero_candidate")
+        api.status_check.test("zero_candidate", status="infra_failure")
         + api.properties(major=0, date="20191019", release=0, candidate=0)
         + api.expect_exception("AssertionError")
     )
     yield (
-        api.test("negative_candidate")
+        api.status_check.test("negative_candidate", status="infra_failure")
         + api.properties(major=0, date="20191019", release=0, candidate=-1)
         + api.expect_exception("AssertionError")
     )

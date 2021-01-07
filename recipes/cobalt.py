@@ -8,6 +8,7 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
     "fuchsia/checkout",
+    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/path",
@@ -37,7 +38,7 @@ def RunSteps(api, manifest, remote):
 
 def GenTests(api):
     yield (
-        api.test("ci")
+        api.status_check.test("ci")
         + api.properties(
             manifest="cobalt", remote="https://fuchsia.googlesource.com/manifest"
         )
@@ -45,7 +46,7 @@ def GenTests(api):
     )
 
     yield (
-        api.test("cq_try")
+        api.status_check.test("cq_try")
         + api.buildbucket.try_build(git_repo="https://fuchsia.googlesource.com/cobalt")
         + api.properties(
             manifest="cobalt", remote="https://fuchsia.googlesource.com/manifest",

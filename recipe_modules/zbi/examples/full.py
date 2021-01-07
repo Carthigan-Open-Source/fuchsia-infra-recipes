@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 
 DEPS = [
+    "fuchsia/status_check",
     "fuchsia/zbi",
     "recipe_engine/path",
     "recipe_engine/raw_io",
@@ -34,4 +35,4 @@ def GenTests(api):
         "copy and extend", api.raw_io.output("output.zbi manifest")
     )
 
-    yield api.test("copy_and_extend") + manifest_data
+    yield api.status_check.test("copy_and_extend") + manifest_data

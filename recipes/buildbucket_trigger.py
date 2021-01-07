@@ -9,6 +9,7 @@ from recipe_engine.recipe_api import Property
 from PB.recipes.fuchsia.buildbucket_trigger import InputProps
 
 DEPS = [
+    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/properties",
     "recipe_engine/swarming",
@@ -32,7 +33,7 @@ def RunSteps(api, props):
 
 def GenTests(api):
     yield (
-        api.test("default")
+        api.status_check.test("default")
         + api.buildbucket.ci_build(
             bucket="ci",
             git_repo="https://fuchsia.googlesource.com/example",

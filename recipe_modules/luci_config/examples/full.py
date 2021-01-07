@@ -7,6 +7,7 @@ from PB.go.chromium.org.luci.milo.api.config import project as milo_pb2
 
 DEPS = [
     "fuchsia/luci_config",
+    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/properties",
 ]
@@ -31,7 +32,7 @@ def RunSteps(api, console_exists):
 
 def GenTests(api):
     yield (
-        api.test("basic")
+        api.status_check.test("basic")
         + api.buildbucket.try_build()
         + api.luci_config.mock_config("commit-queue.cfg", cq_pb2.Config())
         + api.luci_config.mock_config(
@@ -41,7 +42,7 @@ def GenTests(api):
     )
 
     yield (
-        api.test("nonexistent_console")
+        api.status_check.test("nonexistent_console")
         + api.properties(console_exists=False)
         + api.buildbucket.try_build()
         + api.luci_config.mock_config("commit-queue.cfg", cq_pb2.Config())
