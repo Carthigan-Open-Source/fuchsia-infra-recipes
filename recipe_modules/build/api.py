@@ -1644,12 +1644,20 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
                 build_results.fuchsia_build_dir.join(FUCHSIA_GN_TRACE),
             ),
             (
-                "zircon_ninja_log.json",
-                build_results.zircon_build_dir.join(NINJA_LOG_FILENAME),
+                "zircon_ninja_trace.json",
+                self._extract_ninja_tracing_data(
+                    build_results,
+                    build_results.zircon_build_dir,
+                    "zircon_ninja_trace.json",
+                ),
             ),
             (
-                "fuchsia_ninja_log.json",
-                build_results.fuchsia_build_dir.join(NINJA_LOG_FILENAME),
+                "fuchsia_ninja_trace.json",
+                self._extract_ninja_tracing_data(
+                    build_results,
+                    build_results.fuchsia_build_dir,
+                    "fuchsia_ninja_trace.json",
+                ),
             ),
         ]
 
@@ -1673,6 +1681,34 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
                 presentation.links[
                     "fuchsia.dev guide"
                 ] = "https://fuchsia.dev/fuchsia-src/development/tracing/tutorial/converting-visualizing-a-trace#html-trace"
+
+    def _extract_ninja_tracing_data(self, build_results, build_dir, trace_name):
+        """Extracts the tracing data by combining .ninjalog, compdb and graph.
+
+        Args:
+            build_results (_FuchsiaBuildResults): The results of the build.
+            build_dir (Path): The build output directory.
+            trace_name (str): The name of the trace file.
+        """
+        trace = self.m.path["cleanup"].join(trace_name)
+        stats_dir = build_dir.join(BUILDMETADATA_DIR)
+        self.m.step(
+            "ninja tracing",
+            [
+                build_results.tool("ninjatrace"),
+                "-ninjalog",
+                build_dir.join(NINJA_LOG_FILENAME),
+                "-compdb",
+                stats_dir.join(NINJA_COMPDB_FILENAME),
+                "-graph",
+                stats_dir.join(NINJA_GRAPH_FILENAME),
+                "-critical-path",
+                "-trace-json",
+                trace,
+            ],
+            stdout=self.m.raw_io.output(leak_to=trace),
+        )
+        return trace
 
     def _download_toolchain(self, name, toolchain_info, cipd_package):
         """Downloads a prebuilt toolchain from isolate or CIPD.
