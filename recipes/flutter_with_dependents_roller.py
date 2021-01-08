@@ -248,6 +248,7 @@ def RunSteps(
     orchestrator_version_dict[orchestrator_package] = orchestrator_expected_version
     # Roll all the dependencies
     package_msgs = []
+    flutter_fuchsia_version = None
     package_msg_template = "%s %s rolled from %s to %s"
     with api.step.nest("edit jiri manifests"):
         for package_project in rolling_packages_projects:
@@ -359,7 +360,7 @@ def RunSteps(
     if (
         rolled
         and debug_symbol_gcs_buckets
-        and flutter_fuchsia_version
+        and flutter_fuchsia_version is not None
         and debug_symbol_packages
         and not dry_run
     ):
@@ -624,6 +625,44 @@ def GenTests(api):
     no_dry_run_props = api.properties(**props)
     yield (
         api.status_check.test("do_not_roll_plugins_if_dart_not_rolled")
+        + no_dry_run_props
+        + package_match_test_data
+        + api.step_data("jiri package", api.jiri.package(jiri_package_test_data))
+        + api.step_data(
+            "read versions", api.file.read_json(json_content=package_versions)
+        )
+        + api.step_data(
+            "jiri package (2)",
+            api.jiri.package(jiri_flutter_package_test_data_no_match),
+        )
+        + api.auto_roller.success()
+        + api.buildbucket.build(
+            api.buildbucket.ci_build_message(builder="flutter-dependents-roller")
+        )
+    )
+
+    # Validate that uploading debug symbols is skipped when the flutter/fuchsia
+    # package is not rolled.
+    rolling_packages = [
+        {
+            "name": "dart/sdk",
+            "type": "project",
+            "import_in": "fuchsia/prebuilts",
+            "version_tag": "dart_version",
+        },
+        {
+            "name": "skia",
+            "type": "project",
+            "import_in": "fuchsia/prebuilts",
+            "version_tag": "skia_version",
+        },
+    ]
+    props = copy.deepcopy(properties)
+    props["dry_run"] = False
+    props["rolling_packages_projects"] = rolling_packages
+    no_dry_run_props = api.properties(**props)
+    yield (
+        api.status_check.test("do_not_upload_debug_symbols_if_flutter_fuchsia_is_not_rolled")
         + no_dry_run_props
         + package_match_test_data
         + api.step_data("jiri package", api.jiri.package(jiri_package_test_data))
