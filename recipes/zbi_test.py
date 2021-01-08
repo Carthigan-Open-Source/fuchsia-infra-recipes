@@ -70,12 +70,6 @@ SPECIAL_FAILURE_LOG_STRINGS_POSSIBLY_FOUND_IN_TESTS = (
     "ASSERT FAILED",
 )
 SPECIAL_FAILURE_LOG_PATTERNS = (re.compile(r"ERROR: [A-Za-z]+Sanitizer"),)
-# These files may contain the output of tests, and thus
-# SPECIAL_FAILURE_LOG_STRINGS_POSSIBLY_FOUND_IN_TESTS applies.
-LOG_FILES_WITH_TEST_OUTPUT = (
-    testing_api.TEST_TASK_OUTPUT_FILE,
-    testing_requests_api.SERIAL_LOG_NAME,
-)
 
 PROPERTIES = {
     "manifest": Property(kind=str, help="Jiri manifest to use"),
@@ -220,6 +214,7 @@ class Task(swarming_retry_api.TriggeredTask):
                 ensure_file, checkout=self._checkout.root_dir, subdir="aemu/bin"
             )
 
+        outputs = []
         if is_emu_type:
             dimensions = {
                 "pool": test_pool,
@@ -227,6 +222,9 @@ class Task(swarming_retry_api.TriggeredTask):
                 "cpu": zbi_test["cpu"],
                 "kvm": "1",
             }
+            if host_cpu == "x64":
+                dimensions["gce"] = "1"
+                dimensions["cores"] = "8"
             config = "./qemu.json"
             qemu_config = [
                 {
@@ -237,6 +235,8 @@ class Task(swarming_retry_api.TriggeredTask):
                     "memory": 4096,
                     "kvm": True,
                     "serial": True,
+                    "fvm_tool": "",
+                    "logfile": testing_requests_api.SERIAL_NAME,
                 }
             ]
             api.file.write_json(
@@ -245,12 +245,14 @@ class Task(swarming_retry_api.TriggeredTask):
                 qemu_config,
                 indent=2,
             )
+            outputs.append(testing_requests_api.SERIAL_NAME)
         else:
             config = BOTANIST_DEVICE_CONFIG
             dimensions = {
                 "pool": test_pool,
                 "device_type": device_type,
                 "serial": "1",
+                "kvm": "1",
             }
 
         cmd = [
@@ -260,31 +262,36 @@ class Task(swarming_retry_api.TriggeredTask):
             "run",
             "-images",
             IMAGES_JSON,
-            "-serial-log",
-            api.testing_requests.SERIAL_LOG_NAME,
-            "-config",
-            config,
-            "-netboot",
-            # botanist will run the following as a subprocess. seriallistener
-            # is responsible for reading in the serial output that botanist
-            # forwards to a socket; it will exit(0) if it sees it or else it
-            # will time out and fail.
-            "./seriallistener",
             "-timeout",
-            "%ss" % zbi_test.get("timeout", TEST_EXECUTION_TIMEOUT_SECS),
-            # If of emulator_type, then we are already redirecting serial to
-            # stdout. Do not double redirect.
-            "-stdout=%s" % (not is_emu_type),
-            "-success-str",
-            zbi_test["success_string"],
+            "%ds" % TEST_EXECUTION_TIMEOUT_SECS,
         ]
+        if not is_emu_type:
+            cmd.extend(["-serial-log", testing_requests_api.SERIAL_LOG_NAME])
+            outputs.append(testing_requests_api.SERIAL_LOG_NAME)
+        cmd.extend(
+            [
+                "-netboot",
+                "-config",
+                config,
+                # botanist will run the following as a subprocess. seriallistener
+                # is responsible for reading in the serial output that botanist
+                # forwards to a socket; it will exit(0) if it sees it or else it
+                # will time out and fail.
+                "./seriallistener",
+                "-timeout",
+                "%ss" % zbi_test.get("timeout", TEST_EXECUTION_TIMEOUT_SECS),
+                # If of emulator_type, then we are already redirecting serial to
+                # stdout. Do not double redirect.
+                "-stdout=%s" % (not is_emu_type),
+                "-success-str",
+                zbi_test["success_string"],
+            ]
+        )
 
-        isolate_tree.create_links("create tree of images")
+        isolate_tree.create_links("create tree of build artifacts")
         isolated = api.isolated.isolated(isolate_tree.root)
         isolated.add_dir(isolate_tree.root)
-        isolated_hash = isolated.archive("isolate images")
-
-        outputs = [api.testing_requests.SERIAL_LOG_NAME]
+        isolated_hash = isolated.archive("isolate build artifacts")
 
         env_name = "%s-%s" % (device_type, zbi_test["cpu"])
         tags = {

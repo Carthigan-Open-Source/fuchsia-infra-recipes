@@ -33,4 +33,4 @@ class EmuApi(recipe_api.RecipeApi):
         variants = ("asan", "asan-ubsan", "profile")
         if [v for v in variants if v in build_results.variants]:
             return 8192
-        return 4092
+        return 4096
