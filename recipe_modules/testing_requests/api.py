@@ -144,44 +144,47 @@ class _TaskRequester(object):
         image_manifest = "%s/%s" % (self._api.artifacts.image_url(), IMAGES_JSON)
 
         if shard.targets_fuchsia:
-            if is_emu_type:
+            if "bringup" not in build_results.product and is_emu_type:
                 # TODO(fxbug.dev/40840): As mentioned above, once this bug is resolved.
-                # we should unconditionally run gcsproxy.
+                # we should run gcsproxy regardless of is_emu_type.
                 ensure_file.add_package(
                     "fuchsia/infra/gcsproxy/${platform}", GCSPROXY_CIPD_REVISION
                 )
                 cmd.extend(
                     ["./gcsproxy", "-port", gcsproxy_port,]
                 )
-            elif not is_gce_type:
+            if not is_emu_type and not is_gce_type:
+                # catalyst is needed for testing on physical hardware.
                 ensure_file.add_package(
                     "fuchsia/infra/catalyst/${platform}", CATALYST_CIPD_REVISION
                 )
                 cmd.append("./catalyst")
 
-            botanist_cmd = [
-                "./botanist",
-                "-level",
-                BOTANIST_LOG_LEVEL,
-                "run",
-                "-images",
-                image_manifest,
-                "-timeout",
-                "%ds" % self._timeout_secs,
-            ]
+            cmd.extend(
+                [
+                    "./botanist",
+                    "-level",
+                    BOTANIST_LOG_LEVEL,
+                    "run",
+                    "-images",
+                    image_manifest,
+                    "-timeout",
+                    "%ds" % self._timeout_secs,
+                ]
+            )
 
             # In the emulator case, serial is redirected to stdio.
             if not is_emu_type:
-                botanist_cmd.extend(["-serial-log", SERIAL_LOG_NAME])
+                cmd.extend(["-serial-log", SERIAL_LOG_NAME])
                 outputs.append(SERIAL_LOG_NAME)
 
             if self._pave:
-                botanist_cmd.extend(
+                cmd.extend(
                     ["-syslog", SYSLOG_NAME,]
                 )
                 # Testing on GCE does not yet support ephemerality.
                 if not is_gce_type:
-                    botanist_cmd.extend(
+                    cmd.extend(
                         [
                             "-repo",
                             self._api.artifacts.package_repo_url(host=gcsproxy_host),
@@ -192,12 +195,12 @@ class _TaskRequester(object):
                 outputs.append(SYSLOG_NAME)
 
                 if is_emu_type:
-                    botanist_cmd.extend(["-ssh", _PRIVATE_KEY_PATH])
+                    cmd.extend(["-ssh", _PRIVATE_KEY_PATH])
             else:
-                botanist_cmd.append("-netboot")
+                cmd.append("-netboot")
 
             for arg in self._zircon_args:
-                botanist_cmd.extend(["-zircon-args", arg])
+                cmd.extend(["-zircon-args", arg])
 
             config = BOTANIST_DEVICE_CONFIG
             if is_emu_type:
@@ -281,9 +284,7 @@ class _TaskRequester(object):
                     indent=2,
                 )
 
-            botanist_cmd.extend(["-config", config])
-
-            cmd.extend(botanist_cmd)
+            cmd.extend(["-config", config])
 
         cmd.extend(
             [

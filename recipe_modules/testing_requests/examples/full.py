@@ -39,6 +39,11 @@ PROPERTIES = {
         help="Passed through to spec field Fuchsia.Test.pool",
         default="fuchsia.tests",
     ),
+    "product": Property(
+        kind=str,
+        help="The product configuration of the build",
+        default="//products/foo.gni",
+    ),
     "target_cpu": Property(kind=str, help="target CPU for build", default="arm64"),
     "per_test_timeout_secs": Property(
         kind=int,
@@ -63,6 +68,7 @@ def RunSteps(
     variants,
     zircon_args,
     pool,
+    product,
 ):
     unit_tests(api)
 
@@ -88,7 +94,7 @@ def RunSteps(
         fuchsia_build_dir,
         checkout_root.join("out", "default.zircon"),
         "//boards/foo.gni",
-        "//products/foo.gni",
+        product,
         gn_results,
         images_dict,
     )
@@ -243,6 +249,15 @@ def GenTests(api):
 
     yield test("not_emu_netboot") + api.properties(
         device_type="DEVICE TYPE",
+        product="//products/bringup.gni",
+        pave=False,
+        use_runtests=True,
+        per_test_timeout_secs=1,
+        variants=["host-asan", "asan"],
+    )
+
+    yield test("emu_bringup") + api.properties(
+        product="//products/bringup.gni",
         pave=False,
         use_runtests=True,
         per_test_timeout_secs=1,
