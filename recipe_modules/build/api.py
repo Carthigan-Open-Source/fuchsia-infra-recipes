@@ -762,13 +762,11 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
     @memoize
     def _fint_context(self, checkout, fuchsia_build_dir, sdk_id):
-        """Assembles a fint Context spec.
-
-        Returns the Path to a temporary textproto file containing the spec.
-        """
-        context = context_pb2.Context(
+        """Assembles a fint Context spec."""
+        return context_pb2.Context(
             checkout_dir=str(checkout.root_dir),
             build_dir=str(fuchsia_build_dir),
+            artifact_dir=str(self.m.path.mkdtemp("fint_artifacts")),
             sdk_id=sdk_id or "",
             changed_files=[
                 context_pb2.Context.ChangedFile(
@@ -782,11 +780,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             gcc_toolchain_dir=str(self._gcc_toolchain_dir),
             rust_toolchain_dir=str(self._rust_toolchain_dir),
         )
-        path = self.m.path.mkdtemp("context").join("context.textproto")
-        self.m.file.write_text(
-            "write fint context", path, self.m.proto.encode(context, codec="TEXTPB"),
-        )
-        return path
 
     @memoize
     def _fint_path(self, checkout):
@@ -1113,6 +1106,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         )
 
         with self.m.macos_sdk(), self.m.context(cwd=checkout.root_dir):
+            context = self._fint_context(checkout, fuchsia_build_dir, sdk_id)
+            context_textproto = self.m.proto.encode(context, "TEXTPB")
             step = self.m.step(
                 # We call this step `gn gen` even though it runs `fint set`
                 # to avoid confusion about when the recipe runs `gn gen`.
@@ -1123,12 +1118,13 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                     "-static",
                     checkout.root_dir.join(fint_params_path),
                     "-context",
-                    self._fint_context(checkout, fuchsia_build_dir, sdk_id),
+                    self.m.raw_io.input(context_textproto),
                     "-failure-summary",
                     self.m.raw_io.output_text(),
                 ],
                 ok_ret="any",
             )
+            step.presentation.logs["context.textproto"] = context_textproto
             step.presentation.step_text = "run by `fint set`"
             if step.retcode:
                 step.presentation.status = self.m.step.FAILURE

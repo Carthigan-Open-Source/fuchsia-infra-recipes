@@ -40,42 +40,26 @@
   },
   {
     "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "checkout_dir: \"[START_DIR]\"\nbuild_dir: \"[START_DIR]/out/not-default\"\nsdk_id: \"sdk-id\"\ncache_dir: \"[CACHE]\"\nrelease_version: \"0.19700101.0.77\"\n",
-      "[CLEANUP]/context_tmp_1/context.textproto"
-    ],
-    "infra_step": true,
-    "name": "build.write fint context",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]\"@@@",
-      "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/out/not-default\"@@@",
-      "@@@STEP_LOG_LINE@context.textproto@sdk_id: \"sdk-id\"@@@",
-      "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
-      "@@@STEP_LOG_LINE@context.textproto@release_version: \"0.19700101.0.77\"@@@",
-      "@@@STEP_LOG_END@context.textproto@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[CLEANUP]/fint_tmp_1/fint",
       "set",
       "-static",
       "[START_DIR]/infra/specs/fint-params.textproto",
       "-context",
-      "[CLEANUP]/context_tmp_1/context.textproto",
+      "checkout_dir: \"[START_DIR]\"\nbuild_dir: \"[START_DIR]/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nsdk_id: \"sdk-id\"\ncache_dir: \"[CACHE]\"\nrelease_version: \"0.19700101.0.77\"\n",
       "-failure-summary",
       "/path/to/tmp/"
     ],
     "name": "build.gn gen",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@run by `fint set`@@@"
+      "@@@STEP_TEXT@run by `fint set`@@@",
+      "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/out/not-default\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@sdk_id: \"sdk-id\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@release_version: \"0.19700101.0.77\"@@@",
+      "@@@STEP_LOG_END@context.textproto@@@"
     ]
   },
   {

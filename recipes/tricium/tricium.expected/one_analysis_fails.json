@@ -514,17 +514,6 @@
     "name": "build"
   },
   {
-    "cmd": [
-      "[START_DIR]/tools/integration/bootstrap.sh",
-      "-o",
-      "[CLEANUP]/fint_tmp_1/fint"
-    ],
-    "name": "build.bootstrap fint",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "build.get changed files",
     "~followup_annotations": [
@@ -575,29 +564,13 @@
   },
   {
     "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "checkout_dir: \"[START_DIR]\"\nbuild_dir: \"[START_DIR]/out/not-default\"\nchanged_files {\n  path: \"topaz/foo.cc\"\n}\nchanged_files {\n  path: \"topaz/bar.cc\"\n}\ncache_dir: \"[CACHE]\"\n",
-      "[CLEANUP]/context_tmp_1/context.textproto"
+      "[START_DIR]/tools/integration/bootstrap.sh",
+      "-o",
+      "[CLEANUP]/fint_tmp_1/fint"
     ],
-    "infra_step": true,
-    "name": "build.write fint context",
+    "name": "build.bootstrap fint",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]\"@@@",
-      "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/out/not-default\"@@@",
-      "@@@STEP_LOG_LINE@context.textproto@changed_files {@@@",
-      "@@@STEP_LOG_LINE@context.textproto@  path: \"topaz/foo.cc\"@@@",
-      "@@@STEP_LOG_LINE@context.textproto@}@@@",
-      "@@@STEP_LOG_LINE@context.textproto@changed_files {@@@",
-      "@@@STEP_LOG_LINE@context.textproto@  path: \"topaz/bar.cc\"@@@",
-      "@@@STEP_LOG_LINE@context.textproto@}@@@",
-      "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
-      "@@@STEP_LOG_END@context.textproto@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -607,14 +580,25 @@
       "-static",
       "[START_DIR]/specs/tricium.fint.textproto",
       "-context",
-      "[CLEANUP]/context_tmp_1/context.textproto",
+      "checkout_dir: \"[START_DIR]\"\nbuild_dir: \"[START_DIR]/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nchanged_files {\n  path: \"topaz/foo.cc\"\n}\nchanged_files {\n  path: \"topaz/bar.cc\"\n}\ncache_dir: \"[CACHE]\"\n",
       "-failure-summary",
       "/path/to/tmp/"
     ],
     "name": "build.gn gen",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@run by `fint set`@@@"
+      "@@@STEP_TEXT@run by `fint set`@@@",
+      "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/out/not-default\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@changed_files {@@@",
+      "@@@STEP_LOG_LINE@context.textproto@  path: \"topaz/foo.cc\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@}@@@",
+      "@@@STEP_LOG_LINE@context.textproto@changed_files {@@@",
+      "@@@STEP_LOG_LINE@context.textproto@  path: \"topaz/bar.cc\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@}@@@",
+      "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
+      "@@@STEP_LOG_END@context.textproto@@@"
     ]
   },
   {
