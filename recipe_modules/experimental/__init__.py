@@ -23,4 +23,10 @@ PROPERTIES = {
         kind=bool,
         default=False,
     ),
+    "experimental.incremental_build": Property(
+        help="Enables building incrementally",
+        param_name="incremental_build",
+        kind=bool,
+        default=False,
+    ),
 }

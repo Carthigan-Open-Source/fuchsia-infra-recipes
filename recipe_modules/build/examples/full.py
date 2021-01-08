@@ -91,6 +91,9 @@ PROPERTIES = {
         help="Whether to ignore per-component budget when checking binary sizes",
         default=True,
     ),
+    "incremental": Property(
+        kind=bool, help="Whether to build incrementally", default=False
+    ),
 }
 
 
@@ -113,6 +116,7 @@ def RunSteps(
     skip_if_unaffected,
     use_goma,
     size_checker_ignore_per_component_budget,
+    incremental,
 ):
     checkout_root = api.path["start_dir"]
     checkout = api.checkout.CheckoutResults(
@@ -149,6 +153,7 @@ def RunSteps(
         sdk_id=sdk_id,
         gcs_bucket=gcs_bucket,
         buildstats_upload_namespace="namespace",
+        incremental=incremental,
     )
     if not build_results:
         assert skip_if_unaffected and not api.recipe_testing.enabled
@@ -430,4 +435,9 @@ def GenTests(api):
         api.file.read_json(
             [api.build.mock_zbi_test("x64", override=True, zircon=True)]
         ),
+    )
+
+    # Test case for incremental builds.
+    yield api.build.test(
+        "incremental_build", properties={"incremental": True},
     )

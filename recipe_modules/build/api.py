@@ -692,6 +692,10 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         )
         return checkout_root.join("prebuilt", *path)
 
+    @cached_property
+    def builder_cache(self):
+        return self.m.path["cache"].join("builder")
+
     def from_spec(
         self,
         build_spec,
@@ -700,6 +704,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         sdk_id=None,
         gcs_bucket=None,
         buildstats_upload_namespace=None,
+        incremental=False,
     ):
         """Builds Fuchsia from a Jiri checkout.
 
@@ -712,6 +717,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           gcs_bucket (str or None): The GCS bucket to upload results to, if set.
           buildstats_upload_namespace (str|None): The namespace to upload build
             stats to.
+          incremental (bool): Whether or not to build incrementally.
 
         Returns:
           A FuchsiaBuildResults, representing the build.
@@ -751,6 +757,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             fint_params_path=build_spec.fint_params_path,
             fint_build=build_spec.fint_build,
             size_checker_ignore_per_component_budget=build_spec.size_checker_ignore_per_component_budget,
+            incremental=incremental,
         )
 
     @memoize
@@ -827,6 +834,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         skip_if_unaffected=False,
         fint_build=False,
         size_checker_ignore_per_component_budget=False,
+        incremental=False,
     ):
         """Builds Fuchsia from a Jiri checkout.
 
@@ -857,6 +865,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             gerrit change doesn't affect the build graph.
           fint_build (bool): Whether to use fint for running ninja rather
             than invoking ninja directly.
+          incremental (bool): Whether or not to build incrementally.
 
         Returns:
           A FuchsiaBuildResults, representing the recently completed build.
@@ -872,7 +881,10 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         bb_input = self.m.buildbucket.build.input
 
         gn_results = self.gen(
-            checkout=checkout, fint_params_path=fint_params_path, sdk_id=sdk_id,
+            checkout=checkout,
+            fint_params_path=fint_params_path,
+            sdk_id=sdk_id,
+            incremental=incremental,
         )
 
         if (
@@ -1061,7 +1073,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         )
 
     def gen(
-        self, checkout, fint_params_path, sdk_id=None,
+        self, checkout, fint_params_path, sdk_id=None, incremental=False,
     ):
         """Sets up and calls `gn gen`.
 
@@ -1070,6 +1082,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             fint_params_path (str): The path to a build params textproto to
                 pass to fint, relative to the checkout directory.
             sdk_id (str): The current SDK ID
+            incremental (bool): Use cached build artifacts to build incrementally.
 
         Returns:
           A _GNResults object.
@@ -1082,6 +1095,13 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         # "out/default" because that is what most developers use locally and we
         # want to prevent the build from relying on those directory names.
         fuchsia_build_dir = checkout.root_dir.join("out", "not-default")
+
+        # If we're performing an incremental build, copy in the out directory
+        # from the builder cache.
+        if incremental:
+            self.m.file.copytree(
+                "copy in builder cache", self.builder_cache, fuchsia_build_dir,
+            )
 
         # Set the path to the goma directory from the checkout.
         # TODO(olivernewman): Move this into _gn_gen_options once `fint_set`

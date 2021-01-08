@@ -22,11 +22,20 @@ class ExperimentalApi(recipe_api.RecipeApi):
     in production, it should be deleted from this module.
     """
 
-    def __init__(self, resultstore, partial_checkout, test_on_gce, *args, **kwargs):
+    def __init__(
+        self,
+        resultstore,
+        partial_checkout,
+        test_on_gce,
+        incremental_build,
+        *args,
+        **kwargs
+    ):
         super(ExperimentalApi, self).__init__(*args, **kwargs)
         self._resultstore = resultstore
         self._partial_checkout = partial_checkout
         self._test_on_gce = test_on_gce
+        self._incremental_build = incremental_build
 
     # fxbug.dev/9714
     @property
@@ -42,3 +51,8 @@ class ExperimentalApi(recipe_api.RecipeApi):
     @property
     def test_on_gce(self):
         return self._test_on_gce
+
+    # fxbug.dev/64127
+    @property
+    def incremental_build(self):
+        return self._incremental_build

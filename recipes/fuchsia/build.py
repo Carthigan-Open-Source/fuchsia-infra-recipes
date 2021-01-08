@@ -206,12 +206,23 @@ def run_build_steps(
         sdk_id=sdk_id,
         gcs_bucket=spec.gcs_bucket,
         buildstats_upload_namespace=upload_namespace,
+        incremental=api.experimental.incremental_build,
     )
 
     with api.step.nest("check if build skipped") as presentation:
         presentation.properties["skipped_because_unaffected"] = not build_results
         if not build_results:
             return
+
+    # If we're performing incremental builds, copy the build artifacts into the
+    # builder cache.
+    if api.experimental.incremental_build:
+        api.file.rmtree("remove old build results", api.build.builder_cache)
+        api.file.copytree(
+            "copy build results into cache",
+            build_results.fuchsia_build_dir,
+            api.build.builder_cache,
+        )
 
     # For simplicity we pass them into testsharder.execute() even if use_affected_tests
     # is False; initialize them here so we can do that.
@@ -719,4 +730,15 @@ def GenTests(api):
             )
         )
         + api.properties(**test_on_gce_props)
+    )
+
+    incremental_props = properties.copy()
+    incremental_props.update(
+        {"experimental.incremental_build": True,}
+    )
+    yield (
+        api.checkout.test("incremental_build", tryjob=False, source_info=source_info)
+        + api.build.test("incremental_build")
+        + spec_data(gcs_bucket="fuchsia-infra", run_tests=True)
+        + api.properties(**incremental_props)
     )

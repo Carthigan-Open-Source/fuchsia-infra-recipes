@@ -15,6 +15,7 @@ def RunSteps(api):
     assert api.experimental.resultstore
     assert api.experimental.partial_checkout
     assert api.experimental.test_on_gce
+    assert api.experimental.incremental_build
 
 
 def GenTests(api):
@@ -24,6 +25,7 @@ def GenTests(api):
                 "experimental.resultstore": True,
                 "experimental.partial_checkout": True,
                 "experimental.test_on_gce": True,
+                "experimental.incremental_build": True,
             }
         )
     )
