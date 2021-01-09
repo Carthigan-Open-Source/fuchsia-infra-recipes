@@ -12,7 +12,6 @@ from recipe_engine.recipe_api import Property
 
 from RECIPE_MODULES.fuchsia.swarming_retry import api as swarming_retry_api
 from RECIPE_MODULES.fuchsia.testing import api as testing_api
-from RECIPE_MODULES.fuchsia.testing_requests import api as testing_requests_api
 
 DEPS = [
     "fuchsia/build",
@@ -23,11 +22,10 @@ DEPS = [
     "fuchsia/swarming_retry",
     "fuchsia/symbolize",
     "fuchsia/testing_requests",
+    "fuchsia/testsharder",
     "recipe_engine/buildbucket",
-    "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
-    "recipe_engine/isolated",
     "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/platform",
@@ -148,12 +146,12 @@ class Task(swarming_retry_api.TriggeredTask):
         self,
         api,
         name,
+        task_requester,
         build_results,
         zbi_test,
         qemu_kernel,
         zedboot_images,
         device_type,
-        test_pool,
         **kwargs
     ):
         self._request = api.swarming.task_request().with_name(name)
@@ -186,147 +184,37 @@ class Task(swarming_retry_api.TriggeredTask):
             img["path"] = new_path
 
         build_results.images = {image["name"]: image for image in images}
-
-        # We emulate arm64 guests on arm64 hosts; in every other case we use an x64
-        # host in the test task.
-        host_cpu = "x64"
-        if is_emu_type and build_results.target == "arm64":
-            host_cpu = "arm64"
-        for tool in ("bootserver_new", "botanist", "seriallistener"):
-            isolate_tree.register_link(
-                target=self._gn_results.tool(tool, host_cpu),
-                linkname=isolate_tree.root.join(tool),
-            )
-
         image_manifest_path = isolate_tree.root.join(IMAGES_JSON)
         api.file.write_json(
             "write image manifest", image_manifest_path, images, indent=2
         )
 
-        ensure_file = api.cipd.EnsureFile()
-        if device_type == "QEMU":
-            api.emu.add_qemu_to_ensure_file(
-                ensure_file, checkout=self._checkout.root_dir, subdir="qemu"
-            )
-
-        if device_type == "AEMU":
-            api.emu.add_aemu_to_ensure_file(
-                ensure_file, checkout=self._checkout.root_dir, subdir="aemu/bin"
-            )
-
-        outputs = []
-        if is_emu_type:
-            dimensions = {
-                "pool": test_pool,
-                "os": "Debian",
-                "cpu": zbi_test["cpu"],
-                "kvm": "1",
-            }
-            if host_cpu == "x64":
-                dimensions["gce"] = "1"
-                dimensions["cores"] = "8"
-            config = "./qemu.json"
-            qemu_config = [
-                {
-                    "type": device_type.lower(),
-                    "path": "./%s/bin" % device_type.lower(),
-                    "target": zbi_test["cpu"],
-                    "cpu": 4,
-                    "memory": 4096,
-                    "kvm": True,
-                    "serial": True,
-                    "fvm_tool": "",
-                    "logfile": testing_requests_api.SERIAL_NAME,
-                }
-            ]
-            api.file.write_json(
-                "write qemu config",
-                isolate_tree.root.join("qemu.json"),
-                qemu_config,
-                indent=2,
-            )
-            outputs.append(testing_requests_api.SERIAL_NAME)
-        else:
-            config = BOTANIST_DEVICE_CONFIG
-            dimensions = {
-                "pool": test_pool,
-                "device_type": device_type,
-                "serial": "1",
-                "kvm": "1",
-            }
-
         cmd = [
-            "./botanist",
-            "-level",
-            BOTANIST_LOG_LEVEL,
-            "run",
-            "-images",
-            IMAGES_JSON,
+            # botanist will run the following as a subprocess. seriallistener
+            # is responsible for reading in the serial output that botanist
+            # forwards to a socket; it will exit(0) if it sees it or else it
+            # will time out and fail.
+            "./seriallistener",
             "-timeout",
-            "%ds" % TEST_EXECUTION_TIMEOUT_SECS,
+            "%ss" % zbi_test.get("timeout", TEST_EXECUTION_TIMEOUT_SECS),
+            # If of emulator_type, then we are already redirecting serial to
+            # stdout. Do not double redirect.
+            "-stdout=%s" % (not is_emu_type),
+            "-success-str",
+            zbi_test["success_string"],
         ]
-        if not is_emu_type:
-            cmd.extend(["-serial-log", testing_requests_api.SERIAL_LOG_NAME])
-            outputs.append(testing_requests_api.SERIAL_LOG_NAME)
-        cmd.extend(
-            [
-                "-netboot",
-                "-config",
-                config,
-                # botanist will run the following as a subprocess. seriallistener
-                # is responsible for reading in the serial output that botanist
-                # forwards to a socket; it will exit(0) if it sees it or else it
-                # will time out and fail.
-                "./seriallistener",
-                "-timeout",
-                "%ss" % zbi_test.get("timeout", TEST_EXECUTION_TIMEOUT_SECS),
-                # If of emulator_type, then we are already redirecting serial to
-                # stdout. Do not double redirect.
-                "-stdout=%s" % (not is_emu_type),
-                "-success-str",
-                zbi_test["success_string"],
-            ]
-        )
 
-        isolate_tree.create_links("create tree of build artifacts")
-        isolated = api.isolated.isolated(isolate_tree.root)
-        isolated.add_dir(isolate_tree.root)
-        isolated_hash = isolated.archive("isolate build artifacts")
-
-        env_name = "%s-%s" % (device_type, zbi_test["cpu"])
-        tags = {
-            "board": build_results.target,
-            "build_type": build_results.build_type,
-            "buildbucket_bucket": api.buildbucket.build.builder.bucket,
-            "buildbucket_builder": api.buildbucket.build.builder.builder,
-            "product": build_results.product,
-            "role": "tester",
-            "task_name": self.name,
-            api.testing_requests.TEST_ENVIRONMENT_TAG_NAME: env_name,
-            "variants": build_results.variants,
-        }
-        self._request = self._request.with_tags(
-            api.testing_requests.create_swarming_tags(tags)
+        zbi_shard = api.testsharder.Shard(
+            name, [], dimensions={"device_type": device_type}
         )
-        self._request = self._request.with_slice(
-            0,
-            self._request[0]
-            .with_command(cmd)
-            .with_isolated(isolated_hash)
-            .with_dimensions(**dimensions)
-            .with_execution_timeout_secs(TEST_EXECUTION_TIMEOUT_SECS)
-            .with_expiration_secs(TEST_EXPIRATION_TIMEOUT_SECS)
-            .with_io_timeout_secs(TEST_IO_TIMEOUT_SECS)
-            .with_cipd_ensure_file(ensure_file)
-            .with_outputs(outputs)
-            .with_env_vars(
-                **api.testing_requests.test_task_env_vars(
-                    api.buildbucket.build,
-                    device_type,
-                    build_results,
-                    image_manifest=IMAGES_JSON,
-                )
-            ),
+        self._request = task_requester.request(
+            zbi_shard,
+            build_results,
+            cmd,
+            isolate_tree,
+            ["seriallistener"],
+            IMAGES_JSON,
+            BOTANIST_LOG_LEVEL,
         )
 
     def process_result(self, attempt):
@@ -488,6 +376,23 @@ def RunSteps(
     if no_work and not api.recipe_testing.enabled:
         return
 
+    task_requester = api.testing_requests.get_task_requester(
+        buildbucket_build=api.buildbucket.build,
+        per_test_timeout_secs=0,
+        pave=False,
+        pool=test_pool,
+        swarming_expiration_timeout_secs=TEST_EXPIRATION_TIMEOUT_SECS,
+        swarming_io_timeout_secs=TEST_IO_TIMEOUT_SECS,
+        timeout_secs=TEST_EXECUTION_TIMEOUT_SECS,
+        use_runtests=False,
+        default_service_account="",
+        targets_serial=True,
+        catapult_dashboard_master="",
+        catapult_dashboard_bot="",
+        release_version="",
+        zircon_args=[],
+    )
+
     tasks = []
     for name, zbi_test in gn_results.zbi_tests.iteritems():
         if zbi_test.get("disabled", False):
@@ -503,6 +408,7 @@ def RunSteps(
                     Task(
                         api,
                         name=task_name,
+                        task_requester=task_requester,
                         build_results=build_results,
                         # Copy the image objects, as they are shared across different
                         # task requests and each may need to modify its object.
@@ -510,7 +416,6 @@ def RunSteps(
                         qemu_kernel=copy.deepcopy(qemu_kernels[name]),
                         zedboot_images=zedboot_imgs,
                         device_type=device_type,
-                        test_pool=test_pool,
                     )
                 )
 

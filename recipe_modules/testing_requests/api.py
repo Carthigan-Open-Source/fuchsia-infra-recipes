@@ -32,7 +32,7 @@ SNAPSHOT_NAME = "snapshot.zip"
 
 
 @attr.s
-class _TaskRequester(object):
+class TaskRequester(object):
     """Creates requests for swarming tasks that run tests."""
 
     _api = attr.ib()
@@ -51,7 +51,17 @@ class _TaskRequester(object):
     _release_version = attr.ib(type=str)
     _zircon_args = attr.ib(type=list)
 
-    def request(self, shard, build_results):
+    def testrunner_request(self, shard, build_results):
+        """Returns a swarming.TaskRequest that uses `testrunner` to run tests.
+
+        It constructs the appropriate testrunner command to run and passes that
+        as the subcommand to TaskRequester.request() which creates the task
+        request.
+
+        Args:
+          shard (testsharder.Shard): Test shard.
+          build_results (FuchsiaBuildResults): The Fuchsia build results to test.
+        """
         # Copy since we modify it for each shard.
         build_results = copy.deepcopy(build_results)
 
@@ -72,23 +82,102 @@ class _TaskRequester(object):
             [test.render_to_jsonish() for test in shard.tests],
             indent=2,
         )
+        image_manifest = "%s/%s" % (self._api.artifacts.image_url(), IMAGES_JSON)
+        cmd = [
+            "./testrunner",
+            "-level",
+            "debug",
+            "-out-dir",
+            self._api.testing_requests.TEST_RESULTS_DIR_NAME,
+            "-snapshot-output",
+            SNAPSHOT_NAME,
+        ]
+        if self._use_runtests:
+            cmd.append("-use-runtests")
+        if self._per_test_timeout_secs:
+            cmd.extend(["-per-test-timeout", "%ds" % self._per_test_timeout_secs])
+        cmd.append(test_manifest)
 
+        outputs = [self._api.testing_requests.TEST_RESULTS_DIR_NAME]
+        isolate_tools = ["testrunner"]
+        is_emu_type = self._api.emu.is_emulator_type(shard.device_type)
+        test_bot_cpu = build_results.target if is_emu_type else "x64"
+        if test_bot_cpu == "x64":
+            # Relevant for automatic symbolization of things running on host. Only
+            # the x64 variation is available in the checkout and we have nothing
+            # that runs on an arm host that needs symbolizing.
+            isolate_tools.append("llvm-symbolizer")
+
+        # If targeting emu we include a private key corresponding to an authorized
+        # key already in the boot image; this is needed as we do not pave emu.
+        if is_emu_type and self._pave:
+            isolate_tree.register_link(
+                target=build_results.private_key,
+                linkname=isolate_tree.root.join(_PRIVATE_KEY_PATH),
+            )
+            # Used to dynamically extend fvm.blk, which is relevant only to emu.
+            isolate_tools.append("fvm")
+
+        return self.request(
+            shard,
+            build_results,
+            cmd,
+            isolate_tree,
+            isolate_tools,
+            image_manifest,
+            BOTANIST_LOG_LEVEL,
+            outputs,
+        )
+
+    def request(
+        self,
+        shard,
+        build_results,
+        subcmd,
+        isolate_tree,
+        isolate_tools,
+        image_manifest,
+        log_level,
+        subcmd_outputs=[],
+    ):
+        """Returns a swarming.TaskRequest for the specified shard.
+
+        This function handles all the common logic for setting up test tasks
+        such as isolating the necessary tools and constructing the proper
+        botanist command depending on the details of the provided shard and
+        build_results.
+
+        Args:
+          shard (testsharder.Shard): Test shard.
+          build_results (FuchsiaBuildResults): The Fuchsia build results to test.
+          subcmd (list(str)): The subcommand to run botanist with on the task.
+          isolate_tree (api.file.SymlinkTree): The tree into which the isolated
+            inputs for the task are linked.
+          isolate_tools (list(str)): A list of tools to add to the isolated
+            inputs.
+          image_manifest (str): The image manifest path or URL to pass to the
+            botanist command.
+          log_level (str): Passed to the botanist command.
+          subcmd_outputs (list(str)): The expected outputs of the subcmd, added
+            to the expected outputs of the task.
+        """
         cmd = []
         outputs = []
         ensure_file = self._api.cipd.EnsureFile()
         dimensions = {"pool": self._pool}
-        test_bot_cpu = "x64"
         is_emu_type = self._api.emu.is_emulator_type(shard.device_type)
         is_gce_type = shard.device_type == "GCE"
+        # To take advantage of KVM, we execute emu-arm tasks on arm hardware.
+        test_bot_cpu = build_results.target if is_emu_type else "x64"
 
         # TODO(fxbug.dev/40840): In the hardware case, we cannot yet run the GCS
         # proxy server in the task (it must be run outside of the container on the
         # controller). In this case we rely on provisioning logic to set
         # $GCS_PROXY_HOST in the environment so that we may pass this to botanist.
         # Once we can scope the server in the task, delete this codepath and do as
-        # we do in the QEMU case.
+        # we do in the emu case.
         #
-        # Note: in the QEMU case, we pass the placeholder of "localhost" to
+        # Note: in the emu case, we pass the placeholder of "localhost" to
         # botanist. This is because we cannot know an absolute address ahead of
         # time. Botanist has logic to resolve this address and scope it for the
         # host and target accordingly.
@@ -117,8 +206,6 @@ class _TaskRequester(object):
 
         if is_emu_type:
             dimensions.update(os="Debian", cpu=build_results.target, kvm="1")
-            # To take advantage of KVM, we execute QEMU-arm tasks on arm hardware.
-            test_bot_cpu = build_results.target
         elif is_gce_type:
             # Have any GCE shards target the GCE executors, which are e2-2
             # machines running Linux.
@@ -141,8 +228,6 @@ class _TaskRequester(object):
             dimensions["gce"] = "1"
             dimensions["cores"] = "8"
 
-        image_manifest = "%s/%s" % (self._api.artifacts.image_url(), IMAGES_JSON)
-
         if shard.targets_fuchsia:
             if "bringup" not in build_results.product and is_emu_type:
                 # TODO(fxbug.dev/40840): As mentioned above, once this bug is resolved.
@@ -164,7 +249,7 @@ class _TaskRequester(object):
                 [
                     "./botanist",
                     "-level",
-                    BOTANIST_LOG_LEVEL,
+                    log_level,
                     "run",
                     "-images",
                     image_manifest,
@@ -213,7 +298,7 @@ class _TaskRequester(object):
                         "cpu": 4,
                         "memory": self._api.emu.get_memory_for_variant(build_results),
                         "kvm": True,
-                        # Is a directive to run the QEMU process in a way in which we can
+                        # Is a directive to run the emu process in a way in which we can
                         # synthesize a 'serial device'. We need only do this in the bringup
                         # case, this being used for executing tests at that level;
                         # restriction to the minimal case is especially important as this
@@ -286,27 +371,16 @@ class _TaskRequester(object):
 
             cmd.extend(["-config", config])
 
-        cmd.extend(
-            [
-                "./testrunner",
-                "-level",
-                "debug",
-                "-out-dir",
-                self._api.testing_requests.TEST_RESULTS_DIR_NAME,
-                "-snapshot-output",
-                SNAPSHOT_NAME,
-            ]
-        )
-        if self._use_runtests:
-            cmd.append("-use-runtests")
-        if self._per_test_timeout_secs:
-            cmd.extend(["-per-test-timeout", "%ds" % self._per_test_timeout_secs])
-        cmd.append(test_manifest)
+        cmd.extend(subcmd)
 
-        outputs.append(self._api.testing_requests.TEST_RESULTS_DIR_NAME)
+        outputs.extend(subcmd_outputs)
 
         isolated_hash = self._api.testing_requests._isolate_build_artifacts(
-            isolate_tree, build_results, shard=shard, test_bot_cpu=test_bot_cpu,
+            isolate_tree,
+            build_results,
+            shard=shard,
+            test_bot_cpu=test_bot_cpu,
+            extra_tools=isolate_tools,
         )
 
         tags = self._api.testing_requests.test_task_tags(
@@ -342,6 +416,7 @@ class _TaskRequester(object):
                     catapult_dashboard_master=self._catapult_dashboard_master,
                     catapult_dashboard_bot=self._catapult_dashboard_bot,
                     release_version=self._release_version,
+                    image_manifest=image_manifest,
                 )
             ),
         )
@@ -421,8 +496,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 manifest={AUTHORIZED_KEY_PATH: build_results.authorized_key},
             )
 
-        task_requester = _TaskRequester(
-            self.m,
+        task_requester = self.get_task_requester(
             buildbucket_build=buildbucket_build,
             per_test_timeout_secs=per_test_timeout_secs,
             pave=pave,
@@ -445,15 +519,25 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 # test_on_gce flag is disabled.
                 continue
             with self.m.step.nest("shard %s" % s.name):
-                task_requests.append(task_requester.request(s, build_results))
+                task_requests.append(
+                    task_requester.testrunner_request(s, build_results)
+                )
         return task_requests
+
+    def get_task_requester(self, **kwargs):
+        """Returns a TaskRequester with self.m as the api.
+
+        This allows all dependencies of TaskRequester to only need to be
+        imported into the testing_requests module.
+        """
+        return TaskRequester(self.m, **kwargs)
 
     def test_task_env_vars(
         self,
         build,
         device_type,
         build_results,
-        image_manifest=None,
+        image_manifest,
         catapult_dashboard_master=None,
         catapult_dashboard_bot=None,
         release_version=None,
@@ -495,8 +579,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             RELEASE_VERSION=release_version,
             BOOTSERVER_PATH="./"
             + self.m.path.basename(build_results.tool("bootserver_new")),
-            IMAGE_MANIFEST_PATH=image_manifest
-            or "%s/%s" % (self.m.artifacts.image_url(), IMAGES_JSON),
+            IMAGE_MANIFEST_PATH=image_manifest,
             SWARMING_BOT_FILE="${SWARMING_BOT_FILE}",
         )
         env_vars.update(
@@ -514,7 +597,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
 
     def test_task_tags(self, buildbucket_build, build_results, env_name, task_name):
         return {
-            "board": build_results.board,
+            "board": build_results.board or build_results.target,
             "build_type": build_results.build_type,
             "buildbucket_bucket": buildbucket_build.builder.bucket,
             "buildbucket_builder": buildbucket_build.builder.builder,
@@ -528,7 +611,12 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         }
 
     def _isolate_build_artifacts(
-        self, isolate_tree, build_results, shard=None, test_bot_cpu="x64",
+        self,
+        isolate_tree,
+        build_results,
+        shard=None,
+        test_bot_cpu="x64",
+        extra_tools=[],
     ):
         """Populates a tree with build artifacts and isolates it.
 
@@ -543,44 +631,25 @@ class TestingRequestsApi(recipe_api.RecipeApi):
           build_results (FuchsiaBuildResults): The result of a fuchsia build.
           shard (api.testsharder.Shard or None): A test shard.
           test_bot_cpu (str or None): The host cpu of the bot running the test task.
+          extra_tools (list(str)): A list of extra tools to isolate.
 
         Returns:
           The isolated hash that may be used to reference and download the
           artifacts.
         """
-
-        def register_link(relpath):
-            """Prepares a symlink of a relative path within the build directory to the
-            tree."""
-            isolate_tree.register_link(
-                target=build_results.fuchsia_build_dir.join(relpath),
-                linkname=isolate_tree.root.join(relpath),
-            )
-
         is_emu_type = shard and self.m.emu.is_emulator_type(shard.device_type)
 
         if shard:
             for dep in shard.deps:
-                register_link(dep)
-
-        # If targeting QEMU we include a private key corresponding to an authorized
-        # key already in the boot image; this is needed as we do not pave QEMU.
-        if is_emu_type:
-            isolate_tree.register_link(
-                target=build_results.private_key,
-                linkname=isolate_tree.root.join(_PRIVATE_KEY_PATH),
-            )
+                # Prepare a symlink of a relative path within the build
+                # directory to the tree.
+                isolate_tree.register_link(
+                    target=build_results.fuchsia_build_dir.join(dep),
+                    linkname=isolate_tree.root.join(dep),
+                )
 
         # TODO(fxb/38517): s/bootserver_new/bootserver.
-        tools = ["botanist", "testrunner", "bootserver_new"]
-        if test_bot_cpu == "x64":
-            # Relevant for automatic symbolization of things running on host. Only
-            # the x64 variation is available in the checkout and we have nothing
-            # that runs on an arm host that needs symbolizing.
-            tools.append("llvm-symbolizer")
-        if is_emu_type:
-            # Used to dynamically extend fvm.blk, which is relevant only to QEMU.
-            tools.append("fvm")
+        tools = ["botanist", "bootserver_new"] + extra_tools
 
         for tool_name in tools:
             tool = build_results.tool(tool_name, cpu=test_bot_cpu)
