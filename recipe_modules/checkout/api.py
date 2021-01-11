@@ -422,7 +422,9 @@ class CheckoutApi(recipe_api.RecipeApi):
                     )
 
             if run_hooks:
-                self.m.jiri.run_hooks(local_manifest=True)
+                self.m.jiri.run_hooks(
+                    local_manifest=True, fetch_packages=fetch_packages
+                )
                 if fetch_packages:
                     self.m.jiri.fetch_packages(local_manifest=True)
 
@@ -501,7 +503,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                 run_hooks=False, fetch_packages=fetch_packages, timeout=timeout_secs
             )
             if run_hooks:
-                self.m.jiri.run_hooks()
+                self.m.jiri.run_hooks(fetch_packages=fetch_packages)
 
     @_nest
     def fuchsia_with_options(

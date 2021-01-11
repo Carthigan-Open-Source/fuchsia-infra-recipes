@@ -381,7 +381,8 @@
       "-time",
       "-j=16",
       "-attempts=3",
-      "-local-manifest=true"
+      "-local-manifest=true",
+      "-fetch-packages=false"
     ],
     "env": {
       "HOME": "[START_DIR]",

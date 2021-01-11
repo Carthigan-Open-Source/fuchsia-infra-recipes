@@ -31,7 +31,10 @@ GENERATE_SCRIPT = "setup.sh"
 
 def RunSteps(api, manifest, remote, super_manifest_project, dry_run):
     api.checkout.fuchsia_with_options(
-        manifest=manifest, path=api.path["start_dir"], remote=remote,
+        manifest=manifest,
+        path=api.path["start_dir"],
+        remote=remote,
+        fetch_packages=False,
     )
 
     super_manifest_project_path = api.path["start_dir"].join("super")
