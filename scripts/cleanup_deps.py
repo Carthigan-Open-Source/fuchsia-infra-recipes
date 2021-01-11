@@ -75,6 +75,11 @@ def main():
     files_to_fix = [f for f in files_with_deps if f.diff]
     for f in files_to_fix:
         if args.check:
+            script_relpath = os.path.relpath(__file__, cwd)
+            print(
+                "Some recipe files' DEPS are malformatted.\n"
+                "Run ./%s to fix:\n" % script_relpath
+            )
             print(f.diff)
         else:
             f.rewrite()
