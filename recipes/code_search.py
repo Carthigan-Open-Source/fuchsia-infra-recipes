@@ -13,27 +13,23 @@ DEPS = [
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/path",
+    "recipe_engine/properties",
     "recipe_engine/step",
 ]
 
 PROPERTIES = {
     "manifest": Property(kind=str, help="Jiri manifest to use.", default="flower"),
-    "remote": Property(
-        kind=str,
-        help="Remote manifest repository.",
-        default="https://fuchsia.googlesource.com/integration",
-    ),
+    "remote": Property(kind=str, help="Remote manifest repository.",),
     "super_manifest_project": Property(
-        kind=str,
-        help="Super manifest project to update.",
-        default="https://fuchsia.googlesource.com/super",
+        kind=str, help="Super manifest project to update.",
     ),
+    "dry_run": Property(kind=bool, help="Don't push changes.", default=False),
 }
 
 GENERATE_SCRIPT = "setup.sh"
 
 
-def RunSteps(api, manifest, remote, super_manifest_project):
+def RunSteps(api, manifest, remote, super_manifest_project, dry_run):
     api.checkout.fuchsia_with_options(
         manifest=manifest, path=api.path["start_dir"], remote=remote,
     )
@@ -65,9 +61,21 @@ def RunSteps(api, manifest, remote, super_manifest_project):
             ref_base=None, cached=True, exit_code=True, ok_ret="any"
         ).retcode:
             api.git.commit(message="Update submodules based on jiri manifest")
-            api.git.push("HEAD:master")
+            api.git.push("HEAD:master", dryrun=dry_run)
 
 
 def GenTests(api):
-    yield api.status_check.test("no_diff")
-    yield api.status_check.test("yes_diff") + api.step_data("git diff", retcode=1)
+    def props(**kwargs):
+        return api.properties(
+            remote="https://fuchsia.googlesource.com/integration",
+            super_manifest_project="https://fuchsia.googlesource.com/super",
+            **kwargs
+        )
+
+    yield api.status_check.test("no_diff") + props()
+    yield api.status_check.test("yes_diff") + props() + api.step_data(
+        "git diff", retcode=1
+    )
+    yield api.status_check.test("dry_run") + props(dry_run=True) + api.step_data(
+        "git diff", retcode=1
+    )
