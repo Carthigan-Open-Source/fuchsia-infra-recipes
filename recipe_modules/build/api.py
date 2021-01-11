@@ -1635,23 +1635,26 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
                 "fuchsia_gn_trace.json",
                 build_results.fuchsia_build_dir.join(FUCHSIA_GN_TRACE),
             ),
-            (
-                "zircon_ninja_trace.json",
-                self._extract_ninja_tracing_data(
-                    build_results,
-                    build_results.zircon_build_dir,
-                    "zircon_ninja_trace.json",
-                ),
-            ),
-            (
-                "fuchsia_ninja_trace.json",
-                self._extract_ninja_tracing_data(
-                    build_results,
-                    build_results.fuchsia_build_dir,
-                    "fuchsia_ninja_trace.json",
-                ),
-            ),
         ]
+        with self.m.step.nest("extract ninja traces"):
+            paths_to_upload += [
+                (
+                    "zircon_ninja_trace.json",
+                    self._extract_ninja_tracing_data(
+                        build_results,
+                        build_results.zircon_build_dir,
+                        "zircon_ninja_trace.json",
+                    ),
+                ),
+                (
+                    "fuchsia_ninja_trace.json",
+                    self._extract_ninja_tracing_data(
+                        build_results,
+                        build_results.fuchsia_build_dir,
+                        "fuchsia_ninja_trace.json",
+                    ),
+                ),
+            ]
 
         with self.m.step.nest("upload traces") as presentation:
             for filename, path in paths_to_upload:
@@ -1685,7 +1688,7 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
         trace = self.m.path["cleanup"].join(trace_name)
         stats_dir = build_dir.join(BUILDMETADATA_DIR)
         self.m.step(
-            "ninja tracing",
+            "ninjatrace %s" % trace_name,
             [
                 build_results.tool("ninjatrace"),
                 "-ninjalog",

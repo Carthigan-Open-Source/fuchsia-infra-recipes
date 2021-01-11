@@ -2056,6 +2056,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "extract ninja traces"
+  },
+  {
     "cmd": [
       "[START_DIR]/fuchsia/out/not-default/linux_x64/ninjatrace",
       "-ninjalog",
@@ -2068,7 +2072,10 @@
       "-trace-json",
       "[CLEANUP]/zircon_ninja_trace.json"
     ],
-    "name": "ninja tracing"
+    "name": "extract ninja traces.ninjatrace zircon_ninja_trace.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -2083,7 +2090,10 @@
       "-trace-json",
       "[CLEANUP]/fuchsia_ninja_trace.json"
     ],
-    "name": "ninja tracing (2)"
+    "name": "extract ninja traces.ninjatrace fuchsia_ninja_trace.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [],

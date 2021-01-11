@@ -662,7 +662,9 @@ def GenTests(api):
     props["rolling_packages_projects"] = rolling_packages
     no_dry_run_props = api.properties(**props)
     yield (
-        api.status_check.test("do_not_upload_debug_symbols_if_flutter_fuchsia_is_not_rolled")
+        api.status_check.test(
+            "do_not_upload_debug_symbols_if_flutter_fuchsia_is_not_rolled"
+        )
         + no_dry_run_props
         + package_match_test_data
         + api.step_data("jiri package", api.jiri.package(jiri_package_test_data))
