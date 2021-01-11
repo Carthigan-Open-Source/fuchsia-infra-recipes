@@ -37,12 +37,15 @@ def RunSteps(api, manifest, remote, super_manifest_project, dry_run):
         fetch_packages=False,
     )
 
-    super_manifest_project_path = api.path["start_dir"].join("super")
-    api.file.ensure_directory("make dirs", super_manifest_project_path)
+    with api.step.nest("checkout super manifest project"):
+        super_manifest_project_path = api.path["start_dir"].join("super")
+        api.file.ensure_directory("make dirs", super_manifest_project_path)
 
-    api.git.checkout(
-        url=super_manifest_project, path=super_manifest_project_path, submodules=False
-    )
+        api.git.checkout(
+            url=super_manifest_project,
+            path=super_manifest_project_path,
+            submodules=False,
+        )
 
     generate_script_path = super_manifest_project_path.join(GENERATE_SCRIPT)
     with api.context(cwd=super_manifest_project_path):
