@@ -27,13 +27,7 @@ def main():
     )
     parser.add_argument("--ninja", required=True, help="Path to the Ninja executable")
     parser.add_argument(
-        "--zircon_targets", required=False, nargs="*", help="Ninja targets for Zircon"
-    )
-    parser.add_argument(
         "--fuchsia_targets", required=False, nargs="*", help="Ninja targets for Fuchsia"
-    )
-    parser.add_argument(
-        "--zircon-out-dir", required=True, help="Path to the Zircon out directory"
     )
     parser.add_argument(
         "--fuchsia-out-dir", required=True, help="Path to the Fuchsia out directory"
@@ -85,15 +79,8 @@ def main():
                 else:
                     os.utime(src, None)
 
-        # Build Zircon
-        ninja_output = subprocess.check_output(
-            [args.ninja, "-C", args.zircon_out_dir, "-d", "explain", "-n", "-v"]
-            + (args.zircon_targets or []),
-            stderr=subprocess.STDOUT,
-        ).decode("UTF-8")
-
         # Build Fuchsia
-        ninja_output += subprocess.check_output(
+        ninja_output = subprocess.check_output(
             [args.ninja, "-C", args.fuchsia_out_dir, "-d", "explain", "-n", "-v"]
             + (args.fuchsia_targets or []),
             stderr=subprocess.STDOUT,
@@ -142,9 +129,7 @@ def main():
         if ignored:
             ninja_output, _ = touch_and_dry_run(ignored, ())
 
-        no_work = ((NO_WORK_TEMPLATE % args.zircon_out_dir) in ninja_output) and (
-            (NO_WORK_TEMPLATE % args.fuchsia_out_dir) in ninja_output
-        )
+        no_work = (NO_WORK_TEMPLATE % args.fuchsia_out_dir) in ninja_output
         with open(args.no_work_status, "w") as f:
             json.dump(no_work, f)
 
