@@ -25,32 +25,29 @@ message InputProperties {
   // Name of the <project> or <import> to edit in $import_in.
   string import_from = 6;
 
-  // The list of lockfiles to update in ${manifest}=${lockfile} format.
-  repeated string lockfiles = 7;
-
   // Whether to enforce locks from lockfiles.
   // TODO: Delete this property after we have full lockfile support in
   // integration repo.
-  bool enforce_locks = 8;
+  bool enforce_locks = 7;
 
   // Whether to force-submit the change, bypassing CQ.
-  bool force_submit = 9;
+  bool force_submit = 8;
 
   // Whether CQ should skip running tryjobs (but still respect tree status).
-  bool no_tryjobs = 10;
+  bool no_tryjobs = 9;
 
   // Whether to dry-run the auto-roller (CQ+1 and abandon the change).
-  bool dry_run = 11;
+  bool dry_run = 10;
 
   // Line of text to divide the commit header and body from the footers.
-  string commit_divider = 12;
+  string commit_divider = 11;
 
   // Whether to comment on the rolled commits once roll is complete.
-  bool send_comment = 13;
+  bool send_comment = 12;
 
   // The owners responsible for watching this roller e.g. username@google.com.
-  repeated string owners = 14;
+  repeated string owners = 13;
 
   // Whether to make roll Change-Ids unique to the build.
-  bool create_unique_change_id = 15;
+  bool create_unique_change_id = 14;
 }

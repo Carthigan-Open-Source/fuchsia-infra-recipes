@@ -243,11 +243,6 @@ def RunSteps(api, props):
                 projects = [(props.import_from, new_rev)]
 
             api.jiri.edit_manifest(props.import_in, projects=projects, imports=imports)
-            for lock_entry in props.lockfiles:
-                fields = lock_entry.split("=")
-                manifest = fields[0]
-                lock = fields[1]
-                api.jiri.resolve(local_manifest=True, output=lock, manifests=[manifest])
 
         origin_url = origin_manifest_element.get("gerrithost")
         origin_host = None
@@ -463,21 +458,6 @@ def GenTests(api):
         )
         + api.gitiles.log("edit manifest.log", "A", add_change_id=True)
         + api.auto_roller.dry_run_success()
-    )
-
-    # Test a successful roll of fuchsia into integration with lockfile.
-    yield (
-        api.status_check.test("fuchsia_with_lockfile")
-        + properties(lockfiles=["minimal=jiri.lock"])
-        + bb_input()
-        + read_manifest_element(
-            {
-                "remote": "https://fuchsia.googlesource.com/fuchsia",
-                "revision": "123abc",
-            }
-        )
-        + api.gitiles.log("edit manifest.log", "A", add_change_id=True)
-        + api.auto_roller.success()
     )
 
     # If the currently pinned revision and the master revision are not equal,
