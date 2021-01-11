@@ -481,54 +481,6 @@
     ]
   },
   {
-    "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/gn",
-      "args",
-      "[START_DIR]/out/default.zircon",
-      "--list",
-      "--json",
-      "--root=[START_DIR]/zircon"
-    ],
-    "name": "x64.gn args --list (zircon)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
-      "project",
-      "-vv",
-      "-time",
-      "-j=16",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "name": "x64.jiri project",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@[]@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CACHE]/cipd/fuchsia/tools/gndoc/latest/gndoc",
-      "-key",
-      "target_cpu",
-      "-out",
-      "[START_DIR]/docs/gen/zircon_build_arguments.md",
-      "-s",
-      "[]",
-      "-in",
-      "[CLEANUP]/gn-args-json_tmp_3"
-    ],
-    "name": "x64.gndoc",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "gndoc"
   },

@@ -29,16 +29,13 @@ DEPS = [
 PROPERTIES = {
     "manifest": Property(kind=str, help="Jiri manifest to use"),
     "remote": Property(kind=str, help="Remote manifest repository"),
-    "zircon_target_arch": Property(
-        kind=str, help="Target arch for which zircon argument docs should be generated"
-    ),
     "fint_params_paths": Property(
         kind=dict, help="Mapping from target arch to fint parameter file path"
     ),
 }
 
 
-def RunSteps(api, manifest, remote, zircon_target_arch, fint_params_paths):
+def RunSteps(api, manifest, remote, fint_params_paths):
     gndoc_path = api.cipd.ensure_tool("fuchsia/tools/gndoc/${platform}", "latest")
 
     checkout = api.checkout.fuchsia_with_options(
@@ -58,21 +55,6 @@ def RunSteps(api, manifest, remote, zircon_target_arch, fint_params_paths):
             # Add targets to final gndoc command
             gn_args_files.append(gn_args_file)
 
-            if target_arch == zircon_target_arch:
-                zircon_args_file = gn_args_json(
-                    "gn args --list (zircon)",
-                    api,
-                    gn_results,
-                    gn_results.zircon_build_dir,
-                    root_dir=checkout.root_dir.join("zircon"),
-                )
-                gndoc(
-                    api,
-                    gndoc_path,
-                    [zircon_args_file],
-                    out_file=docs_dir.join("zircon_build_arguments.md"),
-                )
-
     with api.step.nest("gndoc"):
         gndoc(
             api, gndoc_path, gn_args_files, out_file=docs_dir.join("build_arguments.md")
@@ -88,11 +70,9 @@ def RunSteps(api, manifest, remote, zircon_target_arch, fint_params_paths):
     return api.auto_roller.raw_result(change)
 
 
-def gn_args_json(step_name, api, gn_results, build_dir, root_dir=None):
+def gn_args_json(step_name, api, gn_results, build_dir):
     """Return a path to a JSON file containing the GN args."""
     cmd = [gn_results.tool("gn"), "args", build_dir, "--list", "--json"]
-    if root_dir:
-        cmd.append("--root=%s" % root_dir)
 
     path = api.path.mkstemp("gn-args-json")
     api.step(
@@ -134,7 +114,6 @@ def GenTests(api):
                 "arm64": "specs/docs-roller-arm64.fint.textproto",
                 "x64": "specs/docs-roller-x64.fint.textproto",
             },
-            zircon_target_arch="x64",
         )
         + api.auto_roller.success()
     )
