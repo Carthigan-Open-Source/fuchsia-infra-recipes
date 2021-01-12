@@ -50,6 +50,9 @@ TREE_STATUS_DATE_FORMAT = "%Y-%m-%d %H:%M:%S.%f"
 # not be considered when deciding whether to close the tree.
 IGNORE_BUILDER_PROPERTY = "_tree_closer_ignore"
 
+MONORAIL_CIPD_PACKAGE = "fuchsia/infra/monorail/${platform}"
+MONORAIL_CIPD_VERSION = "git_revision:8e034134591263b070e92593035f234088f4373c"
+
 
 def RunSteps(api, props):
     if not _during_working_hours(api):
@@ -99,10 +102,7 @@ def RunSteps(api, props):
         step.presentation.status = api.step.FAILURE
 
         monorail_path = api.cipd.ensure_tool(
-            # Convert to str because proto strings are unicode, and Python 2
-            # recipe placeholders don't like unicode.
-            str(props.monorail_cipd_package),
-            str(props.monorail_cipd_version) or "latest",
+            MONORAIL_CIPD_PACKAGE, MONORAIL_CIPD_VERSION
         )
         bug_link = _file_bug(
             api, monorail_path, closure_reason, props.bug_components, props.bug_labels
@@ -458,7 +458,6 @@ def GenTests(api):
                 summary_regexp_ignore=list(summary_regexp_ignore),
                 tree_status_host="example.com",
                 tree_status_password="pa$$word",
-                monorail_cipd_package="fuchsia/infra/monorail/${platform}",
                 bug_components=["tree-closure"],
                 bug_labels=["tree-closure"],
             )
