@@ -21,6 +21,7 @@ class CommitQueueApi(recipe_api.RecipeApi):
         self,
         project=None,
         include_experimental=False,
+        include_includable_only=False,
         include_public=True,
         include_private=False,
     ):
@@ -43,9 +44,9 @@ class CommitQueueApi(recipe_api.RecipeApi):
                     ):
                         continue
 
-                    if not include_experimental and (
-                        builder.experiment_percentage or builder.includable_only
-                    ):
+                    if not include_experimental and builder.experiment_percentage:
+                        continue
+                    if not include_includable_only and builder.includable_only:
                         continue
 
                     builders.add(builder.name)
