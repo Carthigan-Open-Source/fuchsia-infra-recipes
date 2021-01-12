@@ -87,7 +87,6 @@ NINJA_LOG_FILENAME = ".ninja_log"
 BUILDMETADATA_FILENAME = "buildstats.json"
 
 # GN tracelogs, located in the root of the fuchsia build output directory.
-ZIRCON_GN_TRACE = "zircon_gn_trace.json"
 FUCHSIA_GN_TRACE = "gn_trace.json"
 
 
@@ -1586,24 +1585,12 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
         """Uploads GN and ninja tracing results for this build to GCS."""
         paths_to_upload = [
             (
-                "zircon_gn_trace.json",
-                build_results.fuchsia_build_dir.join(ZIRCON_GN_TRACE),
-            ),
-            (
                 "fuchsia_gn_trace.json",
                 build_results.fuchsia_build_dir.join(FUCHSIA_GN_TRACE),
             ),
         ]
         with self.m.step.nest("extract ninja traces"):
             paths_to_upload += [
-                (
-                    "zircon_ninja_trace.json",
-                    self._extract_ninja_tracing_data(
-                        build_results,
-                        build_results.zircon_build_dir,
-                        "zircon_ninja_trace.json",
-                    ),
-                ),
                 (
                     "fuchsia_ninja_trace.json",
                     self._extract_ninja_tracing_data(
