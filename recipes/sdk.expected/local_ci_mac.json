@@ -905,32 +905,6 @@
   },
   {
     "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/fuchsia/out/not-default/zircon.json",
-      "/path/to/tmp/"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "infra_step": true,
-    "name": "test sdk.read zircon ninja instructions",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@zircon.json@{@@@",
-      "@@@STEP_LOG_LINE@zircon.json@  \"dir\": \"../default.zircon\",@@@",
-      "@@@STEP_LOG_LINE@zircon.json@  \"targets\": [@@@",
-      "@@@STEP_LOG_LINE@zircon.json@    \"legacy-host_tests\",@@@",
-      "@@@STEP_LOG_LINE@zircon.json@    \"manifest-$cpu\"@@@",
-      "@@@STEP_LOG_LINE@zircon.json@  ]@@@",
-      "@@@STEP_LOG_LINE@zircon.json@}@@@",
-      "@@@STEP_LOG_END@zircon.json@@@"
-    ]
-  },
-  {
-    "cmd": [
       "sudo",
       "xcode-select",
       "--reset"

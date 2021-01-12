@@ -69,31 +69,6 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/zircon.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "build.read zircon ninja instructions",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@zircon.json@{@@@",
-      "@@@STEP_LOG_LINE@zircon.json@  \"dir\": \"../default.zircon\",@@@",
-      "@@@STEP_LOG_LINE@zircon.json@  \"targets\": [@@@",
-      "@@@STEP_LOG_LINE@zircon.json@    \"legacy-host_tests\",@@@",
-      "@@@STEP_LOG_LINE@zircon.json@    \"manifest-$cpu\"@@@",
-      "@@@STEP_LOG_LINE@zircon.json@  ]@@@",
-      "@@@STEP_LOG_LINE@zircon.json@}@@@",
-      "@@@STEP_LOG_END@zircon.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
       "[START_DIR]/out/not-default/images.json",
       "/path/to/tmp/"
     ],
@@ -716,16 +691,16 @@
     "cmd": [
       "[START_DIR]/out/not-default/linux_x64/buildstats",
       "--ninjalog",
-      "[START_DIR]/out/default.zircon/.ninja_log",
+      "[START_DIR]/out/not-default/.ninja_log",
       "--compdb",
-      "[START_DIR]/out/default.zircon/ninja_build_metadata/compile_commands.json",
+      "[START_DIR]/out/not-default/ninja_build_metadata/compile_commands.json",
       "--graph",
-      "[START_DIR]/out/default.zircon/ninja_build_metadata/graph.dot",
+      "[START_DIR]/out/not-default/ninja_build_metadata/graph.dot",
       "--output",
-      "[CLEANUP]/zircon-buildstats.json"
+      "[CLEANUP]/fuchsia-buildstats.json"
     ],
-    "cwd": "[START_DIR]/out/default.zircon",
-    "name": "build.zircon buildstats",
+    "cwd": "[START_DIR]/out/not-default",
+    "name": "build.fuchsia buildstats",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -783,45 +758,6 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "-n",
-      "[CLEANUP]/zircon-buildstats.json",
-      "gs://###fuchsia-build###/builds/namespace/zircon-buildstats.json"
-    ],
-    "infra_step": true,
-    "name": "build.upload zircon-buildstats.json to ###fuchsia-build###",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@zircon-buildstats.json@https://storage.cloud.google.com/###fuchsia-build###/builds/namespace/zircon-buildstats.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/buildstats",
-      "--ninjalog",
-      "[START_DIR]/out/not-default/.ninja_log",
-      "--compdb",
-      "[START_DIR]/out/not-default/ninja_build_metadata/compile_commands.json",
-      "--graph",
-      "[START_DIR]/out/not-default/ninja_build_metadata/graph.dot",
-      "--output",
-      "[CLEANUP]/fuchsia-buildstats.json"
-    ],
-    "cwd": "[START_DIR]/out/not-default",
-    "name": "build.fuchsia buildstats",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -1235,27 +1171,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "merge compdbs"
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/out/default.zircon/compile_commands.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "merge compdbs.read zircon compdb",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
     "cmd": [
       "vpython",
       "-u",
@@ -1267,10 +1182,7 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "merge compdbs.read compdb",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
+    "name": "read compdb"
   },
   {
     "cmd": [
@@ -1280,7 +1192,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[{\"command\": \"clang++ zircon.cpp\", \"directory\": \"[START_DIR]/out/not-default.zircon\", \"file\": \"../../zircon.cpp\"}, {\"command\": \"clang++ foo.cpp\", \"directory\": \"[START_DIR]/out/not-default\", \"file\": \"../../foo.cpp\"}]",
+      "[{\"command\": \"clang++ foo.cpp\", \"directory\": \"[START_DIR]/out/not-default\", \"file\": \"../../foo.cpp\"}]",
       "[CLEANUP]/compile_commands.json"
     ],
     "infra_step": true,

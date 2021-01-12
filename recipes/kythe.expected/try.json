@@ -532,32 +532,6 @@
     ]
   },
   {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/fuchsia/out/not-default/zircon.json",
-      "/path/to/tmp/"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "infra_step": true,
-    "name": "build.read zircon ninja instructions",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@zircon.json@{@@@",
-      "@@@STEP_LOG_LINE@zircon.json@  \"dir\": \"../default.zircon\",@@@",
-      "@@@STEP_LOG_LINE@zircon.json@  \"targets\": [@@@",
-      "@@@STEP_LOG_LINE@zircon.json@    \"legacy-host_tests\",@@@",
-      "@@@STEP_LOG_LINE@zircon.json@    \"manifest-$cpu\"@@@",
-      "@@@STEP_LOG_LINE@zircon.json@  ]@@@",
-      "@@@STEP_LOG_LINE@zircon.json@}@@@",
-      "@@@STEP_LOG_END@zircon.json@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "build.check should build",
     "~followup_annotations": [
@@ -1174,27 +1148,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "merge compdbs"
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/fuchsia/out/default.zircon/compile_commands.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "merge compdbs.read zircon compdb",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
     "cmd": [
       "vpython",
       "-u",
@@ -1206,10 +1159,7 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "merge compdbs.read compdb",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
+    "name": "read compdb"
   },
   {
     "cmd": [
@@ -1219,7 +1169,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[{\"command\": \"clang++ zircon.cpp\", \"directory\": \"[START_DIR]/out/not-default.zircon\", \"file\": \"../../zircon.cpp\"}, {\"command\": \"clang++ foo.cpp\", \"directory\": \"[START_DIR]/out/not-default\", \"file\": \"../../foo.cpp\"}, {\"command\": \"clang++ third_party/foo.cpp\", \"directory\": \"[START_DIR]/out/not-default\", \"file\": \"../../third_party/foo.cpp\"}]",
+      "[{\"command\": \"clang++ foo.cpp\", \"directory\": \"[START_DIR]/out/not-default\", \"file\": \"../../foo.cpp\"}, {\"command\": \"clang++ third_party/foo.cpp\", \"directory\": \"[START_DIR]/out/not-default\", \"file\": \"../../third_party/foo.cpp\"}]",
       "[CLEANUP]/compile_commands.json"
     ],
     "infra_step": true,

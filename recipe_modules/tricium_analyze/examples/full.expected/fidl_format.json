@@ -538,31 +538,6 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/zircon.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "build.read zircon ninja instructions",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@zircon.json@{@@@",
-      "@@@STEP_LOG_LINE@zircon.json@  \"dir\": \"../default.zircon\",@@@",
-      "@@@STEP_LOG_LINE@zircon.json@  \"targets\": [@@@",
-      "@@@STEP_LOG_LINE@zircon.json@    \"legacy-host_tests\",@@@",
-      "@@@STEP_LOG_LINE@zircon.json@    \"manifest-$cpu\"@@@",
-      "@@@STEP_LOG_LINE@zircon.json@  ]@@@",
-      "@@@STEP_LOG_LINE@zircon.json@}@@@",
-      "@@@STEP_LOG_END@zircon.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
       "[START_DIR]/out/not-default/tool_paths.json",
       "/path/to/tmp/"
     ],

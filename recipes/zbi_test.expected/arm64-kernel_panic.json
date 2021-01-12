@@ -293,32 +293,6 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/fuchsia/out/not-default/zircon.json",
-      "/path/to/tmp/"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "infra_step": true,
-    "name": "build.read zircon ninja instructions",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@zircon.json@{@@@",
-      "@@@STEP_LOG_LINE@zircon.json@  \"dir\": \"../default.zircon\",@@@",
-      "@@@STEP_LOG_LINE@zircon.json@  \"targets\": [@@@",
-      "@@@STEP_LOG_LINE@zircon.json@    \"legacy-host_tests\",@@@",
-      "@@@STEP_LOG_LINE@zircon.json@    \"manifest-$cpu\"@@@",
-      "@@@STEP_LOG_LINE@zircon.json@  ]@@@",
-      "@@@STEP_LOG_LINE@zircon.json@}@@@",
-      "@@@STEP_LOG_END@zircon.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
       "[START_DIR]/fuchsia/out/not-default/zbi_tests.json",
       "/path/to/tmp/"
     ],
@@ -524,6 +498,7 @@
       "[START_DIR]/fuchsia/out/not-default",
       "-j",
       "80",
+      "../default.zircon/zbi-test-arm64.zbi",
       "bundles:infratools",
       "multiboot.bin",
       "zedboot.zbi"
@@ -553,6 +528,7 @@
       "[START_DIR]/fuchsia/out/not-default",
       "-j",
       "80",
+      "../default.zircon/zbi-test-arm64.zbi",
       "bundles:infratools",
       "multiboot.bin",
       "zedboot.zbi",
@@ -601,6 +577,7 @@
       "80",
       "-t",
       "graph",
+      "../default.zircon/zbi-test-arm64.zbi",
       "bundles:infratools",
       "multiboot.bin",
       "zedboot.zbi"

@@ -31,20 +31,11 @@ def RunSteps(api):
         source_info={},
     )
     build_results = api.build.build_results(
-        checkout,
-        "arm64",
-        ["host_asan"],
-        None,
-        None,
-        None,
-        None,
-        None,
-        gn_results,
-        None,
+        checkout, "arm64", ["host_asan"], None, None, None, None, gn_results, None,
     )
     api.emu.get_memory_for_variant(build_results)
     build_results = api.build.build_results(
-        checkout, "arm64", ["asan"], None, None, None, None, None, gn_results, None,
+        checkout, "arm64", ["asan"], None, None, None, None, gn_results, None,
     )
     api.emu.get_memory_for_variant(build_results)
 

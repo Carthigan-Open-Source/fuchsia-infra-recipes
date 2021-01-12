@@ -193,13 +193,6 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
         """Returns a mock triage_sources.json file."""
         return ["../../config.triage", "../../other/config.triage"]
 
-    def mock_zircon_instructions(self):
-        """Returns a mock zircon.json file."""
-        return {
-            "dir": "../default.zircon",
-            "targets": ["legacy-host_tests", "manifest-$cpu"],
-        }
-
     def create_shards_step_data(self, shards):
         """Returns mock step data for test shards.
 

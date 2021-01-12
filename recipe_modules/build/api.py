@@ -52,7 +52,6 @@ PREBUILT_BINARIES_JSON = "prebuilt_binaries.json"
 TESTS_JSON = "tests.json"
 TOOL_PATHS_JSON = "tool_paths.json"
 TRIAGE_SOURCES_JSON = "triage_sources.json"
-ZIRCON_JSON = "zircon.json"
 
 # Name of BigQuery project and table for uploading artifacts.
 BIGQUERY_PROJECT = "fuchsia-infra"
@@ -122,7 +121,6 @@ class _FuchsiaBuildResults(object):
     variants = attr.ib()
     build_type = attr.ib()
     fuchsia_build_dir = attr.ib()
-    zircon_build_dir = attr.ib()
     board = attr.ib()
     product = attr.ib()
     gn_results = attr.ib()
@@ -134,7 +132,6 @@ class _FuchsiaBuildResults(object):
     private_key = attr.ib(init=False)
     zbi = attr.ib(init=False)
     fuchsia_targets = attr.ib(default=[])
-    zircon_targets = attr.ib(default=[])
     size_checker_ignore_per_component_budget = attr.ib(factory=bool)
 
     def __attrs_post_init__(self):
@@ -309,34 +306,10 @@ class _GNResults(object):
         self._api = api
         self._fuchsia_build_dir = fuchsia_build_dir
 
-        zircon_ninja_instructions = api.file.read_json(
-            "read zircon ninja instructions",
-            fuchsia_build_dir.join(ZIRCON_JSON),
-            test_data=api.build.test_api.mock_zircon_instructions(),
-        )
-
-        self._zircon_build_dir = api.path.abs_to_path(
-            api.path.realpath(
-                fuchsia_build_dir.join(zircon_ninja_instructions["dir"]),
-            ),
-        )
-        self._canonical_zircon_ninja_targets = zircon_ninja_instructions["targets"]
-
     @property
     def fuchsia_build_dir(self):
         """Returns the fuchsia build directory (Path)."""
         return self._fuchsia_build_dir
-
-    @property
-    def zircon_build_dir(self):
-        """Returns the associated zircon build directory (Path)."""
-        return self._zircon_build_dir
-
-    @property
-    def canonical_zircon_ninja_targets(self):
-        """Returns the canonical zircon ninja targets (list(string)) that the fuchsia
-        build is informed of."""
-        return self._canonical_zircon_ninja_targets
 
     @cached_property
     def image_manifest(self):
@@ -491,49 +464,34 @@ class _GNResults(object):
     def _filtered_compdb(self, filters):
         # Assumes that the current builder is configured to generate compdbs.
         fuchsia_compdb = self._fuchsia_build_dir.join(GN_COMPDB_FILENAME)
-        zircon_compdb = self._zircon_build_dir.join(GN_COMPDB_FILENAME)
 
-        with self._api.step.nest("merge compdbs"):
-            compdb = []
-            compdb += self._api.file.read_json(
-                "read zircon compdb",
-                zircon_compdb,
-                test_data=[
-                    {
-                        "directory": "[START_DIR]/out/not-default.zircon",
-                        "file": "../../zircon.cpp",
-                        "command": "clang++ zircon.cpp",
-                    }
-                ],
-                include_log=False,
-            )
-            compdb += self._api.file.read_json(
-                "read compdb",
-                fuchsia_compdb,
-                test_data=[
-                    {
-                        "directory": "[START_DIR]/out/not-default",
-                        "file": "../../foo.cpp",
-                        "command": "clang++ foo.cpp",
-                    },
-                    {
-                        "directory": "[START_DIR]/out/not-default",
-                        "file": "../../third_party/foo.cpp",
-                        "command": "clang++ third_party/foo.cpp",
-                    },
-                    {
-                        "directory": "[START_DIR]/out/not-default",
-                        "file": "../../out/not-default/foo.cpp",
-                        "command": "clang++ foo.cpp",
-                    },
-                    {
-                        "directory": "[START_DIR]/out/not-default",
-                        "file": "/bin/ln",
-                        "command": "/bin/ln -s foo bar",
-                    },
-                ],
-                include_log=False,
-            )
+        compdb = self._api.file.read_json(
+            "read compdb",
+            fuchsia_compdb,
+            test_data=[
+                {
+                    "directory": "[START_DIR]/out/not-default",
+                    "file": "../../foo.cpp",
+                    "command": "clang++ foo.cpp",
+                },
+                {
+                    "directory": "[START_DIR]/out/not-default",
+                    "file": "../../third_party/foo.cpp",
+                    "command": "clang++ third_party/foo.cpp",
+                },
+                {
+                    "directory": "[START_DIR]/out/not-default",
+                    "file": "../../out/not-default/foo.cpp",
+                    "command": "clang++ foo.cpp",
+                },
+                {
+                    "directory": "[START_DIR]/out/not-default",
+                    "file": "/bin/ln",
+                    "command": "/bin/ln -s foo bar",
+                },
+            ],
+            include_log=False,
+        )
 
         def keep_in_compdb(entry):
             # Filenames are relative to the build directory, and the build directory is absolute.
@@ -913,7 +871,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             variants=variants,
             build_type=build_type,
             fuchsia_build_dir=gn_results.fuchsia_build_dir,
-            zircon_build_dir=gn_results.zircon_build_dir,
             checkout=checkout,
             board=board,
             product=product,
@@ -921,7 +878,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             images=images,
             archives=archives,
             fuchsia_targets=fuchsia_targets,
-            zircon_targets=[],
             size_checker_ignore_per_component_budget=size_checker_ignore_per_component_budget,
         )
 
@@ -1113,10 +1069,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             "//" + self.m.path.relpath(changed, checkout.root_dir)
             for changed in changed_files
         ]
-        changed_files_zircon = [
-            "//" + self.m.path.relpath(changed, checkout.root_dir.join("zircon"))
-            for changed in changed_files
-        ]
 
         with self.m.step.nest("check should build"):
             result = self.should_build(
@@ -1179,9 +1131,7 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
         self,
         gn_results,
         targets=(),
-        zircon_targets=(),
         path_targets=(),
-        build_canonical_zircon_targets=True,
         build_images=False,
         image_filter=None,
         archives_to_build=(),
@@ -1198,10 +1148,7 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
         Args:
           gn_results (_GNResults): GN gen results.
           targets (seq(str)): Fuchsia ninja targets.
-          zircon_targets (seq(str)): Zircon ninja targets.
           path_targets (seq(path)): Files to build as ninja targets.
-          build_canonical_zircon_targets (bool): Whether to build the zircon ninja
-            targets given in the fuchsia build 'instructions' of zircon.json.
           build_images (bool): Whether to build images within the GN graph.
           image_filter (lambda): A bool-valued map on the contents of
             gn_results.image_manifest. If build_images is true, then only the images
@@ -1221,27 +1168,12 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
         # Set the path to Ninja executable since it is not installed from CIPD.
         self.m.ninja.set_path(gn_results.tool("ninja"))
 
-        targets = list(targets)
-        zircon_targets = list(zircon_targets)
-
-        def append_target(path):
-            abspath = self.m.path.abs_to_path(
-                self.m.path.realpath(gn_results.fuchsia_build_dir.join(path))
-            )
-            if gn_results.zircon_build_dir.is_parent_of(abspath):
-                zircon_targets.append(
-                    self.m.path.relpath(abspath, gn_results.zircon_build_dir)
-                )
-            else:
-                targets.append(path)
-
-        for path in path_targets:  # pragma: nocover
-            append_target(path)
+        targets = list(targets) + list(path_targets)
 
         if build_images:
             filtered_image_manifest = filter(image_filter, gn_results.image_manifest)
             for image in filtered_image_manifest:
-                append_target(image["path"])
+                targets.append(image["path"])
 
         if archives_to_build:
             targets.extend(
@@ -1267,10 +1199,7 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
 
         if build_zbi_tests:
             for zbi_test in gn_results.zbi_tests.itervalues():
-                append_target(zbi_test["path"])
-
-        if build_canonical_zircon_targets:
-            zircon_targets.extend(gn_results.canonical_zircon_ninja_targets)
+                targets.append(zbi_test["path"])
 
         built_fuchsia_targets = []
 
@@ -1489,30 +1418,23 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
         )
 
     def _upload_buildstats_output(self, gn_results, gcs_bucket, build_id):
-        """Runs the buildstats command for Zircon and Fuchsia and uploads the output files to GCS."""
+        """Runs the buildstats command for Fuchsia and uploads the output files to GCS."""
         buildstats_binary_path = gn_results.tool("buildstats")
-        builds = collections.OrderedDict(
-            [
-                ("zircon", gn_results.zircon_build_dir),
-                ("fuchsia", gn_results.fuchsia_build_dir),
-            ]
-        )
 
-        for name, build_dir in builds.items():
-            output_name = "%s-%s" % (name, BUILDMETADATA_FILENAME)
-            buildstats_output_path = self.m.path["cleanup"].join(output_name)
-            if self._run_buildstats(
-                "%s buildstats" % name,
-                buildstats_binary_path,
-                build_dir,
-                buildstats_output_path,
-            ):
-                self.m.upload.file_to_gcs(
-                    source=buildstats_output_path,
-                    bucket=gcs_bucket,
-                    subpath=output_name,
-                    namespace=build_id,
-                )
+        output_name = "fuchsia-" + BUILDMETADATA_FILENAME
+        buildstats_output_path = self.m.path["cleanup"].join(output_name)
+        if self._run_buildstats(
+            "fuchsia buildstats",
+            buildstats_binary_path,
+            gn_results.fuchsia_build_dir,
+            buildstats_output_path,
+        ):
+            self.m.upload.file_to_gcs(
+                source=buildstats_output_path,
+                bucket=gcs_bucket,
+                subpath=output_name,
+                namespace=build_id,
+            )
 
     def _run_buildstats(
         self, step_name, buildstats_binary_path, build_dir, output_path

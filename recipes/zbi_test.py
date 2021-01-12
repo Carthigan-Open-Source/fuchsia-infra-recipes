@@ -362,12 +362,10 @@ def RunSteps(
             variants=variants,
             build_type=build_type,
             fuchsia_build_dir=gn_results.fuchsia_build_dir,
-            zircon_build_dir=gn_results.fuchsia_build_dir,
             checkout=checkout,
             product=product,
             gn_results=gn_results,
             fuchsia_targets=fuchsia_targets,
-            zircon_targets=[],
         )
 
     _, no_work = build_results.calculate_affected_tests(bb_input)

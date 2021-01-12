@@ -92,7 +92,6 @@ def RunSteps(
         variants,
         "build-type",
         fuchsia_build_dir,
-        checkout_root.join("out", "default.zircon"),
         "//boards/foo.gni",
         product,
         gn_results,
