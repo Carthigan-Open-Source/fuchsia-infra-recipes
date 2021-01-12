@@ -227,7 +227,7 @@ class Task(swarming_retry_api.TriggeredTask):
         )
         llvm_symbolizer = self._gn_results.tool("llvm-symbolizer")
         build_id_dirs = (
-            self._gn_results.zircon_build_dir.join(".build-id"),
+            self._gn_results.fuchsia_build_dir.join(".build-id"),
             clang_dir.join("lib", "debug", ".build-id"),
         )
 
@@ -348,7 +348,7 @@ def RunSteps(
         for img in zedboot_imgs:
             path_targets.add(img["path"])
 
-        zircon_targets, fuchsia_targets = api.build.ninja(
+        _, fuchsia_targets = api.build.ninja(
             gn_results=gn_results,
             targets=ninja_targets,
             path_targets=path_targets,
@@ -362,12 +362,12 @@ def RunSteps(
             variants=variants,
             build_type=build_type,
             fuchsia_build_dir=gn_results.fuchsia_build_dir,
-            zircon_build_dir=gn_results.zircon_build_dir,
+            zircon_build_dir=gn_results.fuchsia_build_dir,
             checkout=checkout,
             product=product,
             gn_results=gn_results,
             fuchsia_targets=fuchsia_targets,
-            zircon_targets=zircon_targets,
+            zircon_targets=[],
         )
 
     _, no_work = build_results.calculate_affected_tests(bb_input)
@@ -533,7 +533,7 @@ def GenTests(api):
         + properties(fint_params_path="specs/zbi_test-x64.textproto")
         + api.buildbucket.try_build()
         + api.step_data(
-            "build.check should build.zircon",
+            "build.check should build.fuchsia",
             stdout=api.json.output({"result": "Build"}),
             override=True,
         )
