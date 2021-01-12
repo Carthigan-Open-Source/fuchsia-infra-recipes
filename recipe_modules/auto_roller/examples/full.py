@@ -86,6 +86,7 @@ def RunSteps(
         commit_untracked=commit_untracked_files,
         force_submit=force_submit,
         no_tryjobs=no_tryjobs,
+        cl_notify_option="ALL",
         create_unique_id=create_unique_id,
         dry_run=dry_run,
         labels_to_set=labels_to_set,

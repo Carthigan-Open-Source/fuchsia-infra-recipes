@@ -112,6 +112,9 @@ PROPERTIES = {
         default=None,
         help=("A list of test multipliers to pass into the roll CL MULTIPLY footer."),
     ),
+    "cl_notify_option": Property(
+        kind=str, default=None, help="Notify option when pushing roll CL.",
+    ),
 }
 
 COMMIT_MESSAGE_TITLE = """{prepend}[{type}] {type_descr} {roller} CIPD packages:"""
@@ -460,6 +463,7 @@ def RunSteps(
     ref,
     owners,
     test_multipliers,
+    cl_notify_option,
 ):
     if owners:
         owners_step = api.step("owners", None)
@@ -582,6 +586,7 @@ def RunSteps(
         gerrit_project=project,
         repo_dir=project_dir,
         commit_message=message,
+        cl_notify_option=cl_notify_option,
         create_unique_id=create_unique_change_id,
         dry_run=dry_run,
         force_submit=force_submit,

@@ -483,7 +483,7 @@
       "--push-option",
       "nokeycheck",
       "origin",
-      "HEAD:refs/for/master"
+      "HEAD:refs/for/master%notify=ALL"
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
@@ -510,7 +510,7 @@
       "--push-option",
       "nokeycheck",
       "origin",
-      "HEAD:refs/for/master%l=Commit-Queue+2,l=Code-Review+2"
+      "HEAD:refs/for/master%l=Commit-Queue+2,l=Code-Review+2,notify=ALL"
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
