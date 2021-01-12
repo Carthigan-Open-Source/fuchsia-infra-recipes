@@ -647,8 +647,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         return checkout_root.join("prebuilt", *path)
 
     @cached_property
-    def builder_cache(self):
-        return self.m.path["cache"].join("builder")
+    def incremental_cache(self):
+        """The name of the cache used for incremental builds."""
+        return self.m.path["cache"].join("incremental")
 
     def from_spec(
         self,
@@ -1047,7 +1048,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         # from the builder cache.
         if incremental:
             self.m.file.copytree(
-                "copy in builder cache", self.builder_cache, fuchsia_build_dir,
+                "copy in builder cache", self.incremental_cache, fuchsia_build_dir,
             )
 
         # Set the path to the goma directory from the checkout.

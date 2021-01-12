@@ -245,11 +245,13 @@ def run_build_steps(
     # If we're performing incremental builds, copy the build artifacts into the
     # builder cache.
     if api.experimental.incremental_build:
-        api.file.rmtree("remove old build results", api.build.builder_cache)
+        api.file.rmtree(
+            "remove old build results", api.build.incremental_cache,
+        )
         api.file.copytree(
             "copy build results into cache",
             build_results.fuchsia_build_dir,
-            api.build.builder_cache,
+            api.build.incremental_cache,
         )
 
     # For simplicity we pass them into testsharder.execute() even if use_affected_tests

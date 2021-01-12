@@ -35,7 +35,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copytree",
-      "[CACHE]/builder",
+      "[CACHE]/incremental",
       "[START_DIR]/out/not-default"
     ],
     "infra_step": true,
