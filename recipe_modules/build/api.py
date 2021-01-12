@@ -185,7 +185,7 @@ class _FuchsiaBuildResults(object):
     def generated_sources(self):
         """The paths to the generated source files relative to the checkout root."""
         generated_sources = []
-        for path in self.gn_results.all_generated_sources:
+        for path in self.gn_results.generated_sources:
             abspath = self._api.path.abs_to_path(
                 self._api.path.realpath(self.fuchsia_build_dir.join(path.lstrip("/")))
             )
@@ -383,56 +383,15 @@ class _GNResults(object):
         return self.fuchsia_build_dir.join(TESTS_JSON)
 
     @cached_property
-    def all_generated_sources(self):
-        """Returns all the generated source files (list(str)) from the zircon and
-        fuchsia builds.
-
-        The returned paths are relative to the fuchsia build directory.
-
-        TODO(fxb/53415): Remove generated_sources() and zircon_generated_sources()
-        and use this method instead once bug is fixed.
-        """
-        return self._api.file.read_json(
-            "read generated sources",
-            self.fuchsia_build_dir.join("generated_sources.json"),
-            test_data=["generated_header.h", "../default.zircon/generated_header.h"],
-        )
-
-    @cached_property
     def generated_sources(self):
         """Returns the generated source files (list(str)) from the fuchsia build.
 
         The returned paths are relative to the fuchsia build directory.
         """
-        filter_prefixes = [
-            # remove zircon targets from fuchsia generated_sources as they will
-            # cause build errors.
-            self._api.path.relpath(self.zircon_build_dir, self.fuchsia_build_dir),
-        ]
-        all_targets = self._api.file.read_json(
+        return self._api.file.read_json(
             "read generated sources",
             self.fuchsia_build_dir.join("generated_sources.json"),
-            test_data=["generated_header.h", "../default.zircon/generated_header.h"],
-        )
-        generated_sources = []
-        for target in all_targets:
-            for filter_prefix in filter_prefixes:
-                if target.startswith(filter_prefix):
-                    break
-            else:
-                generated_sources.append(target)
-        return generated_sources
-
-    @cached_property
-    def zircon_generated_sources(self):
-        """Returns the generated source files (list(str)) from the zircon build.
-
-        The returned paths are relative to the zircon build directory.
-        """
-        return self._api.file.read_json(
-            "read zircon generated sources",
-            self.zircon_build_dir.join("generated_sources.json"),
-            test_data=["//generated_header.h"],
+            test_data=["generated_header.h"],
         )
 
     def tool_and_target(self, name, cpu="x64", os=None, mock_for_tests=True):
@@ -1329,7 +1288,6 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
                 targets.append(bins["manifest"])
 
         if build_generated_sources:
-            zircon_targets.extend(gn_results.zircon_generated_sources)
             targets.extend(gn_results.generated_sources)
 
         if build_zbi_tests:

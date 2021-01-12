@@ -974,26 +974,6 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/default.zircon/generated_sources.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "read zircon generated sources",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@generated_sources.json@[@@@",
-      "@@@STEP_LOG_LINE@generated_sources.json@  \"//generated_header.h\"@@@",
-      "@@@STEP_LOG_LINE@generated_sources.json@]@@@",
-      "@@@STEP_LOG_END@generated_sources.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
       "[START_DIR]/out/not-default/generated_sources.json",
       "/path/to/tmp/"
     ],
@@ -1001,8 +981,7 @@
     "name": "read generated sources",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@generated_sources.json@[@@@",
-      "@@@STEP_LOG_LINE@generated_sources.json@  \"generated_header.h\",@@@",
-      "@@@STEP_LOG_LINE@generated_sources.json@  \"../default.zircon/generated_header.h\"@@@",
+      "@@@STEP_LOG_LINE@generated_sources.json@  \"generated_header.h\"@@@",
       "@@@STEP_LOG_LINE@generated_sources.json@]@@@",
       "@@@STEP_LOG_END@generated_sources.json@@@"
     ]
@@ -1075,7 +1054,6 @@
       "[START_DIR]/out/default.zircon",
       "-j",
       "80",
-      "//generated_header.h",
       "legacy-host_tests",
       "manifest-$cpu"
     ],
@@ -1104,7 +1082,6 @@
       "[START_DIR]/out/default.zircon",
       "-j",
       "80",
-      "//generated_header.h",
       "legacy-host_tests",
       "manifest-$cpu",
       "-d",
@@ -1152,7 +1129,6 @@
       "80",
       "-t",
       "graph",
-      "//generated_header.h",
       "legacy-host_tests",
       "manifest-$cpu"
     ],
@@ -1534,27 +1510,6 @@
     ],
     "infra_step": true,
     "name": "write merged compdb"
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/out/not-default/generated_sources.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "read generated sources (2)",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@generated_sources.json@[@@@",
-      "@@@STEP_LOG_LINE@generated_sources.json@  \"generated_header.h\",@@@",
-      "@@@STEP_LOG_LINE@generated_sources.json@  \"../default.zircon/generated_header.h\"@@@",
-      "@@@STEP_LOG_LINE@generated_sources.json@]@@@",
-      "@@@STEP_LOG_END@generated_sources.json@@@"
-    ]
   },
   {
     "cmd": [],
