@@ -8,6 +8,7 @@ import datetime
 import hashlib
 import re
 import textwrap
+import urlparse
 
 import attr
 
@@ -25,6 +26,7 @@ from PB.recipes.fuchsia.tree_closer import InputProperties
 
 
 DEPS = [
+    "fuchsia/gitiles",
     "fuchsia/luci_config",
     "fuchsia/status_check",
     "fuchsia/tree_status",
@@ -101,11 +103,8 @@ def RunSteps(api, props):
         step = api.step(closure_reason.bug_title(), None)
         step.presentation.status = api.step.FAILURE
 
-        monorail_path = api.cipd.ensure_tool(
-            MONORAIL_CIPD_PACKAGE, MONORAIL_CIPD_VERSION
-        )
         bug_link = file_bug(
-            api, monorail_path, closure_reason, props.bug_components, props.bug_labels
+            api, console, closure_reason, props.bug_components, props.bug_labels
         )
 
         message = "Tree is closed: %s" % bug_link
@@ -124,7 +123,13 @@ class TreeClosureReason(object):  # pragma: no cover
     def bug_title(self):
         raise NotImplementedError()
 
-    def bug_description(self):
+    def bug_description(self, repo_head_url):
+        """Returns the description of the bug to file.
+
+        Takes a URL pointing to HEAD of the repo that triggered the tree
+        closure, for help with debugging. This commit will often be slightly
+        later than the commit(s) that triggered the failing builder(s).
+        """
         raise NotImplementedError()
 
 
@@ -139,9 +144,11 @@ class ReasonConsecutiveFailures(TreeClosureReason):
             len(self._failed_builds),
         )
 
-    def bug_description(self):
+    def bug_description(self, repo_head_url):
         description = """\
         The tree was closed because {builder} failed {failures} times in a row.
+
+        Latest commit: {repo_head_url}
 
         Full builder history: {builder_link}
 
@@ -150,6 +157,7 @@ class ReasonConsecutiveFailures(TreeClosureReason):
         """.format(
             builder=self._builder,
             failures=len(self._failed_builds),
+            repo_head_url=repo_head_url,
             builder_link=builder_link(self._failed_builds[0].builder, limit=200),
         )
         lines = textwrap.dedent(description).splitlines()
@@ -169,16 +177,18 @@ class ReasonConcurrentFailures(TreeClosureReason):
     def bug_title(self):
         return "%d builders are failing" % len(self._failed_builds_by_builder)
 
-    def bug_description(self):
-        lines = [
-            (
-                "The tree was closed because %d builders are failing."
-                % len(self._failed_builds_by_builder)
-            ),
-            "",
-            "Failing builders:",
-            "",
-        ]
+    def bug_description(self, repo_head_url):
+        description = """\
+        The tree was closed because {failures} builders are failing.
+
+        Latest commit: {repo_head_url}
+
+        Failing builders:
+
+        """.format(
+            failures=len(self._failed_builds_by_builder), repo_head_url=repo_head_url,
+        )
+        lines = textwrap.dedent(description).splitlines()
         for builder, latest_build in self._failed_builds_by_builder.items():
             lines.append("- %s: %s" % (builder, build_link(latest_build)))
             if latest_build.summary_markdown:
@@ -346,15 +356,17 @@ def last_n_builds(api, console_builder, n):
     return builds
 
 
-def file_bug(api, monorail_path, closure_reason, bug_components, bug_labels):
+def file_bug(api, console, closure_reason, bug_components, bug_labels):
     """Every tree closure needs a tracking bug linked from the tree status."""
+    repo_head_url = get_head_url(api, console)
+    monorail_path = api.cipd.ensure_tool(MONORAIL_CIPD_PACKAGE, MONORAIL_CIPD_VERSION)
     args = [
         monorail_path,
         "new-issue",
         "-summary",
         closure_reason.bug_title(),
         "-description",
-        closure_reason.bug_description(),
+        closure_reason.bug_description(repo_head_url),
     ]
     for component in bug_components:
         args.extend(["-component", component])
@@ -398,6 +410,23 @@ def during_working_hours(api):
         ).stdout.strip()
     day, hour = map(int, time.split(" "))
     return 1 <= day <= 5 and 9 <= hour < 17
+
+
+def get_head_url(api, console):
+    """Returns a URL pointing to HEAD of the repo tracked by the Milo console."""
+    project_name = urlparse.urlparse(console.repo_url).path.lstrip("/")
+    with api.step.nest("get latest revision of %s" % project_name):
+        # For simplicity, we assume that the console only tracks one ref and that
+        # the ref is an exact match rather than a regexp (although it might
+        # still have the "regexp:" prefix, since the default is
+        # "regexp:refs/heads/master").
+        ref = console.refs[0]
+        prefix = "regexp:"
+        if ref.startswith(prefix):
+            ref = ref[len(prefix) :]
+        log = api.gitiles.log(console.repo_url, ref, limit=1, step_name="log")
+        latest_revision = log[0]["id"]
+        return "%s/+/%s" % (console.repo_url, latest_revision)
 
 
 def GenTests(api):
@@ -526,6 +555,9 @@ def GenTests(api):
             res += api.buildbucket.simulated_search_results(
                 search_results, step_name="check console health.%s" % builder,
             )
+
+        if should_close_tree:
+            res += api.gitiles.log("get latest revision of integration.log", s="a", n=1)
 
         return res
 
