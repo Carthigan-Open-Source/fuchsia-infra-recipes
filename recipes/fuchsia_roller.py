@@ -114,7 +114,7 @@ def write_commit_message(
     if len(log) == 1:
         commit = log[0]
         message_lines = commit["message"].splitlines()
-        message_lines = _sanitize_lines(message_lines)
+        message_lines = sanitize_lines(message_lines)
         header = SINGLE_COMMIT_HEADER.format(
             project=import_from, original_header=message_lines[0],
         )
@@ -147,7 +147,7 @@ def write_commit_message(
     return message
 
 
-def _resolve_new_revision(api, repo):
+def resolve_new_revision(api, repo):
     input_commit = api.buildbucket.build.input.gitiles_commit
     if (
         input_commit.id
@@ -157,7 +157,7 @@ def _resolve_new_revision(api, repo):
     return api.git.get_remote_branch_head(repo, "refs/heads/master")
 
 
-def _sanitize_lines(lines):
+def sanitize_lines(lines):
     """Sanitize lines of a commit message.
 
     Prepend 'Original-' to lines which begin with ESCAPE_TAGS. Filter
@@ -217,7 +217,7 @@ def RunSteps(api, props):
             roll_from_repo = api.sso.sso_to_https(roll_from_repo)
 
             old_rev = origin_manifest_element["revision"]
-            new_rev = _resolve_new_revision(api, roll_from_repo)
+            new_rev = resolve_new_revision(api, roll_from_repo)
             assert new_rev, "failed to resolve commit to roll"
 
             if old_rev == new_rev:

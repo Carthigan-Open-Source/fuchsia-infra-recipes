@@ -45,11 +45,11 @@ def RunSteps(api, expected_resolved_commit):
         # build_input_resolver should not touch the input gerrit changes.
         gerrit_changes=original_gerrit_changes,
     )
-    diff = _diff(expected, actual)
-    assert not diff, "Resolved build input differs from expected:\n%s" % diff
+    d = diff(expected, actual)
+    assert not d, "Resolved build input differs from expected:\n%s" % d
 
 
-def _diff(expected, actual):
+def diff(expected, actual):
     """Returns a git-style diff between two messages' text protos."""
 
     def textpb_lines(message):

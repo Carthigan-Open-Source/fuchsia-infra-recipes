@@ -107,7 +107,7 @@ Test: CQ
 CIPD_URL = "https://chrome-infra-packages.appspot.com/p/{package}/+/{version}"
 
 
-def _get_platform_specific_packages(package, output):
+def get_platform_specific_packages(package, output):
     platform_regex = "(?<=" + package.replace("${platform}", r"\${platform=).*(?=})")
     if not package.endswith("${platform}"):
         return [package]
@@ -118,7 +118,7 @@ def _get_platform_specific_packages(package, output):
         return [package.replace("${platform}", platform) for platform in platforms]
 
 
-def _append_urls(packages, old_version, new_version):
+def append_urls(packages, old_version, new_version):
     package_line = "{package} old:{old} new:{new}"
     packages_with_urls = []
     for package in packages:
@@ -135,7 +135,7 @@ def _append_urls(packages, old_version, new_version):
     return packages_with_urls
 
 
-def _generate_message(builder_name, packages, old_version, version, build_id, dry_run):
+def generate_message(builder_name, packages, old_version, version, build_id, dry_run):
     roller_string = builder_name.replace("-roller", "").replace("-dryrun", "")
 
     if dry_run:
@@ -234,14 +234,14 @@ def RunSteps(
             resolve_output = api.jiri.resolve(
                 local_manifest=True, output=lock, manifests=[manifest]
             ).stdout
-            platform_pkgs = _get_platform_specific_packages(package, resolve_output)
+            platform_pkgs = get_platform_specific_packages(package, resolve_output)
             exact_packages = exact_packages.union(platform_pkgs)
             exact_packages.add(package)
 
         exact_packages = sorted(exact_packages)
-        packages_with_urls = _append_urls(exact_packages, old_version, version)
+        packages_with_urls = append_urls(exact_packages, old_version, version)
 
-        message = _generate_message(
+        message = generate_message(
             builder_name=api.buildbucket.builder_name,
             packages="\n".join(packages_with_urls),
             old_version=old_version,

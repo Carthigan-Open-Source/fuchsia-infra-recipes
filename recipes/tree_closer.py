@@ -55,7 +55,7 @@ MONORAIL_CIPD_VERSION = "git_revision:8e034134591263b070e92593035f234088f4373c"
 
 
 def RunSteps(api, props):
-    if not _during_working_hours(api):
+    if not during_working_hours(api):
         return RawResult(
             summary_markdown="outside working hours", status=common_pb2.SUCCESS
         )
@@ -70,7 +70,7 @@ def RunSteps(api, props):
         )
 
     with api.context(infra_steps=True):
-        if not _can_close_tree(api, props.tree_status_host, grace_period):
+        if not can_close_tree(api, props.tree_status_host, grace_period):
             # The tree is already closed or the status has been changed recently,
             # so its status shouldn't be set to closed again. So no need to even
             # check the builders; we'll just exit early.
@@ -86,7 +86,7 @@ def RunSteps(api, props):
 
         with api.step.nest("check console health"):
             summary_regexp_ignore = [re.compile(r) for r in props.summary_regexp_ignore]
-            closure_reason = _get_tree_closure_reason(
+            closure_reason = get_tree_closure_reason(
                 api, console, props.rules, summary_regexp_ignore
             )
 
@@ -104,7 +104,7 @@ def RunSteps(api, props):
         monorail_path = api.cipd.ensure_tool(
             MONORAIL_CIPD_PACKAGE, MONORAIL_CIPD_VERSION
         )
-        bug_link = _file_bug(
+        bug_link = file_bug(
             api, monorail_path, closure_reason, props.bug_components, props.bug_labels
         )
 
@@ -150,14 +150,14 @@ class ReasonConsecutiveFailures(TreeClosureReason):
         """.format(
             builder=self._builder,
             failures=len(self._failed_builds),
-            builder_link=_builder_link(self._failed_builds[0].builder, limit=200),
+            builder_link=builder_link(self._failed_builds[0].builder, limit=200),
         )
         lines = textwrap.dedent(description).splitlines()
 
         for build in self._failed_builds:
-            lines.append("- %s" % _build_link(build))
+            lines.append("- %s" % build_link(build))
             if build.summary_markdown:
-                lines.extend(_formatted_summary_lines(build))
+                lines.extend(formatted_summary_lines(build))
 
         return "\n".join(lines)
 
@@ -180,17 +180,17 @@ class ReasonConcurrentFailures(TreeClosureReason):
             "",
         ]
         for builder, latest_build in self._failed_builds_by_builder.items():
-            lines.append("- %s: %s" % (builder, _build_link(latest_build)))
+            lines.append("- %s: %s" % (builder, build_link(latest_build)))
             if latest_build.summary_markdown:
-                lines.extend(_formatted_summary_lines(latest_build))
+                lines.extend(formatted_summary_lines(latest_build))
         return "\n".join(lines)
 
 
-def _build_link(build):
-    return "%s/b%d" % (_builder_link(build.builder), build.id)
+def build_link(build):
+    return "%s/b%d" % (builder_link(build.builder), build.id)
 
 
-def _builder_link(builder, limit=None):
+def builder_link(builder, limit=None):
     url = "https://ci.chromium.org/p/%s/builders/%s/%s" % (
         builder.project,
         builder.bucket,
@@ -201,14 +201,14 @@ def _builder_link(builder, limit=None):
     return url
 
 
-def _formatted_summary_lines(build):
+def formatted_summary_lines(build):
     lines = [""]
     lines.extend("  > " + line for line in build.summary_markdown.split("\n"))
     lines.append("")
     return lines
 
 
-def _get_tree_closure_reason(api, console, rules, summary_regexp_ignore):
+def get_tree_closure_reason(api, console, rules, summary_regexp_ignore):
     """Determines if and why the tree should be closed.
 
     Args:
@@ -244,7 +244,7 @@ def _get_tree_closure_reason(api, console, rules, summary_regexp_ignore):
     # request rather than doing them serially. This will likely be
     # significantly more efficient.
     for builder in console.builders:
-        builds = _last_n_builds(api, builder, count_to_fetch)
+        builds = last_n_builds(api, builder, count_to_fetch)
         # Rules only apply to builds that failed, so no need to even iterate
         # over the rules if all of its builds passed.
         if all(build.status == common_pb2.SUCCESS for build in builds):
@@ -294,7 +294,7 @@ def _get_tree_closure_reason(api, console, rules, summary_regexp_ignore):
                 if build.status == common_pb2.SUCCESS:
                     rule_matched = False
                     break
-                failed_step = _find_failed_step_match(build, rule.failed_step_regexp)
+                failed_step = find_failed_step_match(build, rule.failed_step_regexp)
                 if not failed_step:
                     rule_matched = False
                     break
@@ -309,7 +309,7 @@ def _get_tree_closure_reason(api, console, rules, summary_regexp_ignore):
         # We only consider the most recent build of each builder when checking
         # for concurrently failing builders.
         for builder, latest_build in failing_builders.items():
-            failed_step = _find_failed_step_match(latest_build, rule.failed_step_regexp)
+            failed_step = find_failed_step_match(latest_build, rule.failed_step_regexp)
             if failed_step:
                 matched_builders[builder] = latest_build
 
@@ -319,14 +319,14 @@ def _get_tree_closure_reason(api, console, rules, summary_regexp_ignore):
     return None
 
 
-def _find_failed_step_match(build, step_regex):
+def find_failed_step_match(build, step_regex):
     for step in build.steps:
         if step.status != common_pb2.SUCCESS and re.search(step_regex, step.name):
             return step
     return None
 
 
-def _last_n_builds(api, console_builder, n):
+def last_n_builds(api, console_builder, n):
     # builder.name is of the form
     # "buildbucket/luci.{project}.{bucket}/{builder}".
     _, full_bucket, builder_name = console_builder.name.split("/")
@@ -346,7 +346,7 @@ def _last_n_builds(api, console_builder, n):
     return builds
 
 
-def _file_bug(api, monorail_path, closure_reason, bug_components, bug_labels):
+def file_bug(api, monorail_path, closure_reason, bug_components, bug_labels):
     """Every tree closure needs a tracking bug linked from the tree status."""
     args = [
         monorail_path,
@@ -372,7 +372,7 @@ def _file_bug(api, monorail_path, closure_reason, bug_components, bug_labels):
     return bug_link
 
 
-def _can_close_tree(api, tree_hostname, grace_period):
+def can_close_tree(api, tree_hostname, grace_period):
     status = api.tree_status.get(tree_hostname)
     # No need to close the tree if it's already closed.
     if not status.open:
@@ -381,7 +381,7 @@ def _can_close_tree(api, tree_hostname, grace_period):
     return open_duration > grace_period
 
 
-def _during_working_hours(api):
+def during_working_hours(api):
     """Checks if the current time is within West Coast working hours.
 
     Working hours are 9 AM to 5 PM, Monday-Friday.

@@ -327,7 +327,7 @@ def find_common_tags(api, packages, packages_requiring_ref, tag, ref):
     return common_tags
 
 
-def _manifest_up_to_date(api, manifest, packages, candidate_versions):
+def manifest_up_to_date(api, manifest, packages, candidate_versions):
     """Determines whether every package in the manifest is pinned to one of
     the candidate versions.
 
@@ -357,7 +357,7 @@ def _manifest_up_to_date(api, manifest, packages, candidate_versions):
     return True
 
 
-def _get_platform_specific_packages(api, manifest, package):
+def get_platform_specific_packages(api, manifest, package):
     """Resolve the platform-specific versions of a package name.
 
     Uses jiri to determine the platform-specific versions that are included
@@ -396,7 +396,7 @@ def _get_platform_specific_packages(api, manifest, package):
     ]
 
 
-def _append_urls(packages, old_version, new_version):
+def append_urls(packages, old_version, new_version):
     package_line = "{package} old:{old} new:{new}"
     packages_with_urls = []
     for package in packages:
@@ -410,7 +410,7 @@ def _append_urls(packages, old_version, new_version):
     return packages_with_urls
 
 
-def _generate_message(
+def generate_message(
     builder_name, packages, old_version, version, build_id, multiply, divider, dry_run
 ):
     roller_string = builder_name.replace("-roller", "").replace("-dryrun", "")
@@ -483,7 +483,7 @@ def RunSteps(
         for manifest, packages in unresolved_packages_by_manifest.items():
             manifest_resolved_packages = []
             for package in packages:
-                resolved_packages = _get_platform_specific_packages(
+                resolved_packages = get_platform_specific_packages(
                     api, manifest, package
                 )
                 manifest_resolved_packages.extend(resolved_packages)
@@ -511,7 +511,7 @@ def RunSteps(
         # We have to use the non-platform-specific packages here because those
         # are the names that are in the manifests.
         for manifest, packages in unresolved_packages_by_manifest.iteritems():
-            if _manifest_up_to_date(api, manifest, packages, candidate_versions):
+            if manifest_up_to_date(api, manifest, packages, candidate_versions):
                 continue
             changes = api.jiri.edit_manifest(
                 manifest,
@@ -535,13 +535,13 @@ def RunSteps(
                 local_manifest=True, output=lock, manifests=[manifest],
             )
 
-    packages_with_urls = _append_urls(sorted(all_packages), old_version, version)
+    packages_with_urls = append_urls(sorted(all_packages), old_version, version)
 
     multiply = ""
     if test_multipliers:
         multiply = "\nMULTIPLY: `%s`\n" % api.json.dumps(test_multipliers, indent=2)
 
-    message = _generate_message(
+    message = generate_message(
         builder_name=api.buildbucket.builder_name,
         packages="\n".join(packages_with_urls),
         old_version=old_version,
