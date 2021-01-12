@@ -45,6 +45,7 @@ POSTBUILD_CLEAN_FILES = [
 ]
 POSTBUILD_CLEAN_DIRS = [
     "pkg/bootstrap",
+    "pkg/obj",
 ]
 
 FUCHSIA_THIRD_PARTY_GO_REPO = "https://fuchsia.googlesource.com/third_party/go"
