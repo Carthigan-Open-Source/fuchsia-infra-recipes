@@ -45,6 +45,7 @@ def RunSteps(api, multiplied_tests):
         affected_tests_file=api.path["start_dir"].join("affected_tests.txt"),
         affected_tests_multiply_threshold=1,
         affected_tests_max_attempts=1,
+        affected_only=True,
     )
 
     # One may access a number of different aspects of the shard easily as it is a

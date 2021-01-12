@@ -226,6 +226,7 @@ class TestsharderApi(recipe_api.RecipeApi):
         affected_tests_file=None,
         affected_tests_multiply_threshold=0,
         affected_tests_max_attempts=0,
+        affected_only=False,
     ):
         """Executes the testsharder tool.
 
@@ -258,6 +259,7 @@ class TestsharderApi(recipe_api.RecipeApi):
             tests, they'll be considered for multiplication.
           affected_tests_max_attempts (int): max attempts for affected tests which are
             not multiplied.
+          affected_only (bool): whether to only create shards for affected tests.
 
         Returns:
           A list of Shards, each representing one test shard.
@@ -301,6 +303,9 @@ class TestsharderApi(recipe_api.RecipeApi):
                 "-affected-tests-multiply-threshold",
                 affected_tests_multiply_threshold,
             ]
+        if affected_only:
+            cmd.append("-affected-only")
+
         try:
             step = self.m.step(step_name, cmd, stdout=self.m.raw_io.output_text())
         finally:

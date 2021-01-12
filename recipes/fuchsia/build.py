@@ -67,14 +67,23 @@ PROPERTIES = {
     ),
     "comment_led": Property(
         kind=bool,
-        help=("Whether to add comments for multipliers on led tasks."),
+        help="Whether to add comments for multipliers on led tasks.",
         default=False,
+    ),
+    "affected_tests_only": Property(
+        kind=bool, help="Whether to only run affected tests.", default=False,
     ),
 }
 
 
 def RunSteps(
-    api, parent_id, spec_remote, spec_revision, perfcompare, comment_led,
+    api,
+    parent_id,
+    spec_remote,
+    spec_revision,
+    perfcompare,
+    comment_led,
+    affected_tests_only,
 ):
     spec, spec_revision = api.fuchsia.setup_with_spec(spec_remote, spec_revision)
 
@@ -150,6 +159,7 @@ def RunSteps(
         without_cl=False,
         comment_led=comment_led,
         use_affected_tests=use_affected_tests,
+        affected_tests_only=affected_tests_only,
     )
     if perfcompare:
         with api.step.nest("build without CL"):
@@ -174,6 +184,7 @@ def RunSteps(
                 without_cl=True,
                 comment_led=comment_led,
                 use_affected_tests=use_affected_tests,
+                affected_tests_only=affected_tests_only,
             )
 
 
@@ -188,6 +199,7 @@ def run_build_steps(
     without_cl,
     comment_led,
     use_affected_tests,
+    affected_tests_only,
 ):
     had_input_multipliers = bool(modifiers)
 
@@ -360,6 +372,7 @@ def run_build_steps(
             affected_tests_file=affected_tests_file,
             affected_tests_multiply_threshold=spec.test.affected_tests_multiply_threshold,
             affected_tests_max_attempts=affected_tests_max_attempts,
+            affected_only=affected_tests_only and affected_tests,
         )
 
         if bb_input.gerrit_changes and should_report_multipliers:

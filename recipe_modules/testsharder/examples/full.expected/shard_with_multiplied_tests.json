@@ -29,7 +29,8 @@
       "-affected-tests-max-attempts",
       "1",
       "-affected-tests-multiply-threshold",
-      "1"
+      "1",
+      "-affected-only"
     ],
     "name": "shard test specs",
     "~followup_annotations": [

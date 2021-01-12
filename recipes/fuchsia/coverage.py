@@ -72,6 +72,9 @@ PROPERTIES = {
         help="Extra args to pass to the absolute coverage uploader tool",
         default=None,
     ),
+    "affected_tests_only": Property(
+        kind=bool, help="Whether to only run affected tests", default=False,
+    ),
 }
 
 # The property name for the list of test task ids run by a fuchsia builder.
@@ -95,17 +98,15 @@ def _get_output_property(build, property_name):
     return property_value
 
 
-def _get_builds(api, builder_names, spec_revision=None):
+def _get_builds(api, builder_names, spec_revision=None, affected_tests_only=False):
     # TODO(fxb/9847): Instead of launching all builds, get existing builds
     # corresponding to same gerrit_change or gitiles_commit.
     builders_to_launch = list(builder_names)
     # launch builders_to_launch
     with api.step.nest("launch builders") as presentation:
-        properties = {}
+        properties = {"affected_tests_only": affected_tests_only}
         if spec_revision:
-            properties = {
-                "spec_revision": spec_revision,
-            }
+            properties["spec_revision"] = spec_revision
         builds = api.subbuild.launch(
             builders_to_launch, presentation, extra_properties=properties
         )
@@ -278,10 +279,17 @@ def process_coverage(
         coverage_report_step.presentation.links[COVERAGE_REPORT_NAME] = link
 
 
-def RunSteps(api, spec_remote, profile_builder_names, absolute_coverage_args):
+def RunSteps(
+    api, spec_remote, profile_builder_names, absolute_coverage_args, affected_tests_only
+):
     spec, spec_revision = api.fuchsia.setup_with_spec(spec_remote)
 
-    build_ids = _get_builds(api, profile_builder_names, spec_revision=spec_revision)
+    build_ids = _get_builds(
+        api,
+        profile_builder_names,
+        spec_revision=spec_revision,
+        affected_tests_only=affected_tests_only,
+    )
     assert build_ids, "failed to get builds"
 
     checkout = api.checkout.from_spec(spec.checkout)
