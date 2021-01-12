@@ -884,7 +884,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         }
 
         try:
-            zircon_targets, fuchsia_targets = self.ninja(
+            fuchsia_targets = self.ninja(
                 gn_results=gn_results,
                 gcs_bucket=gcs_bucket,
                 targets=ninja_targets,
@@ -920,7 +920,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             images=images,
             archives=archives,
             fuchsia_targets=fuchsia_targets,
-            zircon_targets=zircon_targets,
+            zircon_targets=[],
             size_checker_ignore_per_component_budget=size_checker_ignore_per_component_budget,
         )
 
@@ -1119,23 +1119,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
         with self.m.step.nest("check should build"):
             result = self.should_build(
-                "zircon",
-                checkout,
-                gn_results.zircon_build_dir,
-                checkout.root_dir.join("zircon"),
-                changed_files_zircon,
-            )
-
-            result.presentation.logs["should_build_zircon"] = (
-                result.stderr.splitlines() + result.stdout.splitlines()
-            )
-            structured_output = self.m.json.loads(result.stdout)
-            result.presentation.properties[
-                "should_build_zircon_structured"
-            ] = structured_output
-            build_zircon = structured_output["result"]
-
-            result = self.should_build(
                 "fuchsia",
                 checkout,
                 gn_results.fuchsia_build_dir,
@@ -1151,7 +1134,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             ] = structured_output
             build_fuchsia = structured_output["result"]
 
-            return build_zircon != "NoBuild" or build_fuchsia != "NoBuild"
+            return build_fuchsia != "NoBuild"
 
     def should_build(
         self, step_name, checkout, build_dir, source_dir, changed_files,
@@ -1206,8 +1189,6 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
         build_generated_sources=False,
         build_zbi_tests=False,
         gcs_bucket=None,
-        build_fuchsia=True,
-        build_zircon=True,
         use_goma=True,
     ):
         """A high-level ninja abstraction that consumes GN build APIs - exposed
@@ -1234,12 +1215,6 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
           build_generated_sources (bool): Whether to build generated sources.
           build_zbi_tests (bool): Whether to build the zbi tests in the GN graph.
           gcs_bucket (str or None): A GCS bucket to upload crash reports to.
-          build_fuchsia (bool): Don't run Ninja on Fuchsia, only Zircon. Useful when
-            targets = () indicates no targets should be built for Fuchsia, rather
-            than indicating all targets should be built.
-          build_zircon (bool): Don't run Ninja on Zircon, only Fuchsia. Useful when
-            targets = () indicates no targets should be built for Zircon, rather
-            than indicating all targets should be built.
           use_goma (bool): Whether to use goma when building.
         """
         # Set the path to Ninja executable since it is not installed from CIPD.
@@ -1296,7 +1271,6 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
         if build_canonical_zircon_targets:
             zircon_targets.extend(gn_results.canonical_zircon_ninja_targets)
 
-        built_zircon_targets = []
         built_fuchsia_targets = []
 
         if use_goma:
@@ -1309,51 +1283,29 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
 
         with self.m.macos_sdk(), self.m.step.nest("ninja"), goma_context():
             jobs = self.m.goma.jobs if use_goma else self.m.platform.cpu_count
-            if build_zircon:
-                built_zircon_targets = zircon_targets
-                try:
-                    self._run_ninja(
-                        "zircon",
-                        gn_results.zircon_build_dir,
-                        zircon_targets,
-                        jobs,
-                        self.m.buildbucket.build.id,
-                        gcs_bucket,
-                        timeout=30 * 60,
-                    )
-                finally:
-                    self._gen_build_perf_data(
-                        "zircon",
-                        gn_results.zircon_build_dir,
-                        zircon_targets,
-                        jobs,
-                        self.m.buildbucket.build.id,
-                        gcs_bucket,
-                    )
 
-            if build_fuchsia:
-                built_fuchsia_targets = targets
-                try:
-                    self._run_ninja(
-                        "fuchsia",
-                        gn_results.fuchsia_build_dir,
-                        targets,
-                        jobs,
-                        self.m.buildbucket.build.id,
-                        gcs_bucket,
-                        timeout=90 * 60,
-                    )
-                finally:
-                    self._gen_build_perf_data(
-                        "fuchsia",
-                        gn_results.fuchsia_build_dir,
-                        targets,
-                        jobs,
-                        self.m.buildbucket.build.id,
-                        gcs_bucket,
-                    )
+            built_fuchsia_targets = targets
+            try:
+                self._run_ninja(
+                    "fuchsia",
+                    gn_results.fuchsia_build_dir,
+                    targets,
+                    jobs,
+                    self.m.buildbucket.build.id,
+                    gcs_bucket,
+                    timeout=90 * 60,
+                )
+            finally:
+                self._gen_build_perf_data(
+                    "fuchsia",
+                    gn_results.fuchsia_build_dir,
+                    targets,
+                    jobs,
+                    self.m.buildbucket.build.id,
+                    gcs_bucket,
+                )
 
-        return built_zircon_targets, built_fuchsia_targets
+        return built_fuchsia_targets
 
     def _upload_build_results(
         self, build_results, gcs_bucket, is_release_version, namespace

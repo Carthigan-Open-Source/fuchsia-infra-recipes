@@ -46,8 +46,6 @@ def RunSteps(api, remote, manifest, fint_params_path):
                 api.path.relpath(check_licenses_path, gn_results.fuchsia_build_dir),
                 api.path.relpath(doc_checker_path, gn_results.fuchsia_build_dir),
             ],
-            # Skip building zircon since it is unnecessary
-            build_zircon=False,
         )
 
     with api.context(cwd=checkout.root_dir):

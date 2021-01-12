@@ -22,7 +22,6 @@ DEPS = [
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/file",
-    "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/raw_io",
@@ -262,24 +261,6 @@ def GenTests(api):
         tryjob=True,
     )
 
-    yield (
-        api.build.test(
-            "skip_if_unaffected_mixed",
-            properties={"skip_if_unaffected": True},
-            tryjob=True,
-        )
-        + api.step_data(
-            "build.check should build.zircon",
-            stdout=api.json.output({"result": "Build"}),
-            override=True,
-        )
-        + api.step_data(
-            "build.check should build.fuchsia",
-            stdout=api.json.output({"result": "NoBuild"}),
-            override=True,
-        )
-    )
-
     yield api.build.test("netboot", properties={"pave": False})
 
     yield (
@@ -410,7 +391,7 @@ def GenTests(api):
         properties={"gcs_bucket": "###fuchsia-build###"},
         create_shards=False,
     ) + api.step_data("build.ninja.fuchsia", retcode=1) + api.step_data(
-        "build.upload zircon-buildstats.json to ###fuchsia-build###", retcode=1
+        "build.upload fuchsia-buildstats.json to ###fuchsia-build###", retcode=1
     )
 
     yield api.build.test(
@@ -418,7 +399,7 @@ def GenTests(api):
         properties={"gcs_bucket": "fuchsia-build"},
         create_shards=True,
     ) + api.step_data(
-        "build.upload zircon-buildstats.json to ###fuchsia-build###", retcode=1
+        "build.upload fuchsia-buildstats.json to ###fuchsia-build###", retcode=1
     )
 
     yield api.build.test(

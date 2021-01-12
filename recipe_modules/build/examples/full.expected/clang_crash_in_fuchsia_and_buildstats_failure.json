@@ -350,127 +350,6 @@
       "--",
       "[START_DIR]/out/not-default/linux_x64/ninja",
       "-C",
-      "[START_DIR]/out/default.zircon",
-      "-j",
-      "80",
-      "legacy-host_tests",
-      "manifest-$cpu"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "name": "build.ninja.zircon",
-    "timeout": 1800,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[fuchsia::ninja]/resources/ninja_wrapper.py",
-      "--ninja_info_output",
-      "/path/to/tmp/json",
-      "--failure_output",
-      "/path/to/tmp/",
-      "--",
-      "[START_DIR]/out/not-default/linux_x64/ninja",
-      "-C",
-      "[START_DIR]/out/default.zircon",
-      "-j",
-      "80",
-      "legacy-host_tests",
-      "manifest-$cpu",
-      "-d",
-      "explain",
-      "-n",
-      "-v"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "name": "build.ninja.zircon confirm no-op",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[START_DIR]/out/default.zircon/ninja_build_metadata"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "infra_step": true,
-    "name": "build.ninja.ensure build stats dir",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/ninja",
-      "-C",
-      "[START_DIR]/out/default.zircon",
-      "-j",
-      "80",
-      "-t",
-      "graph",
-      "legacy-host_tests",
-      "manifest-$cpu"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "name": "build.ninja.zircon graph",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/ninja",
-      "-C",
-      "[START_DIR]/out/default.zircon",
-      "-j",
-      "80",
-      "-t",
-      "compdb"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "name": "build.ninja.zircon compdb",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[fuchsia::ninja]/resources/ninja_wrapper.py",
-      "--ninja_info_output",
-      "/path/to/tmp/json",
-      "--failure_output",
-      "/path/to/tmp/",
-      "--",
-      "[START_DIR]/out/not-default/linux_x64/ninja",
-      "-C",
       "[START_DIR]/out/not-default",
       "-j",
       "80",
@@ -746,7 +625,7 @@
       "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
-    "name": "build.ninja.ensure build stats dir (2)",
+    "name": "build.ninja.ensure build stats dir",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1060,6 +939,45 @@
     "name": "build.upload zircon-buildstats.json to ###fuchsia-build###",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@zircon-buildstats.json@https://storage.cloud.google.com/###fuchsia-build###/builds/namespace/zircon-buildstats.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/not-default/linux_x64/buildstats",
+      "--ninjalog",
+      "[START_DIR]/out/not-default/.ninja_log",
+      "--compdb",
+      "[START_DIR]/out/not-default/ninja_build_metadata/compile_commands.json",
+      "--graph",
+      "[START_DIR]/out/not-default/ninja_build_metadata/graph.dot",
+      "--output",
+      "[CLEANUP]/fuchsia-buildstats.json"
+    ],
+    "cwd": "[START_DIR]/out/not-default",
+    "name": "build.fuchsia buildstats",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "-n",
+      "[CLEANUP]/fuchsia-buildstats.json",
+      "gs://###fuchsia-build###/builds/namespace/fuchsia-buildstats.json"
+    ],
+    "infra_step": true,
+    "name": "build.upload fuchsia-buildstats.json to ###fuchsia-build###",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_EXCEPTION@@@"
     ]
   },
@@ -1068,7 +986,7 @@
     "name": "build.upload buildstats failure",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@exception@Infra Failure: Step(u'build.upload zircon-buildstats.json to ###fuchsia-build###') (retcode: 1)@@@",
+      "@@@STEP_LOG_LINE@exception@Infra Failure: Step(u'build.upload fuchsia-buildstats.json to ###fuchsia-build###') (retcode: 1)@@@",
       "@@@STEP_LOG_END@exception@@@"
     ]
   },

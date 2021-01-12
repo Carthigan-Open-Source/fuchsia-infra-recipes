@@ -348,7 +348,7 @@ def RunSteps(
         for img in zedboot_imgs:
             path_targets.add(img["path"])
 
-        _, fuchsia_targets = api.build.ninja(
+        fuchsia_targets = api.build.ninja(
             gn_results=gn_results,
             targets=ninja_targets,
             path_targets=path_targets,
