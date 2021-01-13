@@ -1132,9 +1132,11 @@
     "name": "build.read fint set artifacts",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@proto.output@{}@@@",
+      "@@@STEP_LOG_LINE@proto.output@{@@@",
+      "@@@STEP_LOG_LINE@proto.output@  \"gn_trace_path\": \"[CLEANUP]/fint_artifacts_tmp_1/mock-gn-trace.json\"@@@",
+      "@@@STEP_LOG_LINE@proto.output@}@@@",
       "@@@STEP_LOG_END@proto.output@@@",
-      "@@@STEP_LOG_LINE@set_artifacts.textproto@@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.textproto@gn_trace_path: \"[CLEANUP]/fint_artifacts_tmp_1/mock-gn-trace.json\"@@@",
       "@@@STEP_LOG_END@set_artifacts.textproto@@@"
     ]
   },
@@ -1954,7 +1956,7 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "-n",
-      "[START_DIR]/fuchsia/out/not-default/gn_trace.json",
+      "[CLEANUP]/fint_artifacts_tmp_1/mock-gn-trace.json",
       "gs://fuchsia-infra-artifacts/builds/8945511751514863184/fuchsia_gn_trace.json"
     ],
     "infra_step": true,
@@ -2647,9 +2649,11 @@
     "name": "build without CL.build.read fint set artifacts",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@proto.output@{}@@@",
+      "@@@STEP_LOG_LINE@proto.output@{@@@",
+      "@@@STEP_LOG_LINE@proto.output@  \"gn_trace_path\": \"[CLEANUP]/fint_artifacts_tmp_1/mock-gn-trace.json\"@@@",
+      "@@@STEP_LOG_LINE@proto.output@}@@@",
       "@@@STEP_LOG_END@proto.output@@@",
-      "@@@STEP_LOG_LINE@set_artifacts.textproto@@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.textproto@gn_trace_path: \"[CLEANUP]/fint_artifacts_tmp_1/mock-gn-trace.json\"@@@",
       "@@@STEP_LOG_END@set_artifacts.textproto@@@"
     ]
   },
@@ -3364,7 +3368,7 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "-n",
-      "[START_DIR]/fuchsia/out/not-default/gn_trace.json",
+      "[CLEANUP]/fint_artifacts_tmp_1/mock-gn-trace.json",
       "gs://fuchsia-infra-artifacts/builds/8945511751514863184_without_cl/fuchsia_gn_trace.json"
     ],
     "infra_step": true,
