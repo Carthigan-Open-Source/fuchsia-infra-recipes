@@ -160,6 +160,13 @@ def gen_dartdoc(api, out_dir, docs_dir, cipd_dir, output_name, dry_run):
     with api.context(cwd=out_dir):
         api.step("pub", [cipd_dir.join("dart-sdk", "bin", "pub"), "get"])
 
+    # Record the version in case changes to dartdoc cause a regression.
+    with api.context(cwd=out_dir):
+        api.step(
+            "dartdoc version",
+            [cipd_dir.join("dart-sdk", "bin", "dartdoc"), "--version"],
+        )
+
     # Run dartdoc over this package and generate HTML for firebase hosting.
     # TODO(jdkoren): remove once Fuchsia Devsite has suitable Dart reference docs.
     with api.context(cwd=out_dir):

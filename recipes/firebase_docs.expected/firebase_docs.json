@@ -1378,6 +1378,17 @@
   {
     "cmd": [
       "[START_DIR]/cipd/dart-sdk/bin/dartdoc",
+      "--version"
+    ],
+    "cwd": "[START_DIR]/docs_out",
+    "name": "dartdoc.dartdoc version",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/dart-sdk/bin/dartdoc",
       "--auto-include-dependencies",
       "--exclude-packages",
       "Dart",
