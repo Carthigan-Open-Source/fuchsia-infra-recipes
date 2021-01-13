@@ -997,11 +997,11 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         # want to prevent the build from relying on those directory names.
         build_dir = checkout.root_dir.join("out", "not-default")
 
-        # If we're performing an incremental build, copy in the out directory
+        # If we're performing an incremental build, move in the out directory
         # from the builder cache.
         if incremental:
-            self.m.file.copytree(
-                "copy in builder cache", self.incremental_cache, build_dir,
+            self.m.file.move(
+                "move in builder cache", self.incremental_cache, build_dir,
             )
 
         # Set the path to the goma directory from the checkout.

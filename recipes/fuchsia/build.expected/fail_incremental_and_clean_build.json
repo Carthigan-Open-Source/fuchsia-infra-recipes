@@ -778,12 +778,12 @@
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
-      "copytree",
+      "move",
       "[CACHE]/incremental",
       "[START_DIR]/fuchsia/out/not-default"
     ],
     "infra_step": true,
-    "name": "build.copy in builder cache",
+    "name": "build.move in builder cache",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

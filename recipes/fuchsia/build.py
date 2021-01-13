@@ -201,8 +201,6 @@ def run_build_steps(
     use_affected_tests,
     affected_tests_only,
 ):
-    had_input_multipliers = bool(modifiers)
-
     if spec.build.upload_results:
         assert spec.gcs_bucket, "gcs_bucket must be set if build.upload_results is"
 
@@ -237,22 +235,55 @@ def run_build_steps(
         else:
             raise
 
+    try:
+        postprocess_build(
+            api,
+            spec,
+            parent_id,
+            upload_namespace,
+            checkout,
+            bb_input,
+            modifiers,
+            without_cl,
+            comment_led,
+            use_affected_tests,
+            affected_tests_only,
+            build_results,
+        )
+    finally:
+        # If we're performing incremental builds, move the build artifacts into the
+        # builder cache.
+        if api.experimental.incremental_build:
+            api.file.rmtree(
+                "remove old build results", api.build.incremental_cache,
+            )
+            api.file.move(
+                "move build results into cache",
+                build_results.build_dir,
+                api.build.incremental_cache,
+            )
+
+
+def postprocess_build(
+    api,
+    spec,
+    parent_id,
+    upload_namespace,
+    checkout,
+    bb_input,
+    modifiers,
+    without_cl,
+    comment_led,
+    use_affected_tests,
+    affected_tests_only,
+    build_results,
+):
+    had_input_multipliers = bool(modifiers)
+
     with api.step.nest("check if build skipped") as presentation:
         presentation.properties["skipped_because_unaffected"] = not build_results
         if not build_results:
             return
-
-    # If we're performing incremental builds, copy the build artifacts into the
-    # builder cache.
-    if api.experimental.incremental_build:
-        api.file.rmtree(
-            "remove old build results", api.build.incremental_cache,
-        )
-        api.file.copytree(
-            "copy build results into cache",
-            build_results.build_dir,
-            api.build.incremental_cache,
-        )
 
     # For simplicity we pass them into testsharder.execute() even if use_affected_tests
     # is False; initialize them here so we can do that.
