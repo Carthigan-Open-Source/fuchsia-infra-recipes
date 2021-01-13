@@ -295,6 +295,7 @@ class _FuchsiaBuildResults(object):
         self._api.build._upload_tracing_data(self, gcs_bucket, namespace)
 
 
+@attr.s(frozen=True)
 class _GNResults(object):
     """_GNResults represents the result of a `gn gen` invocation in the fuchsia build.
 
@@ -302,14 +303,8 @@ class _GNResults(object):
     ninja.
     """
 
-    def __init__(self, api, fuchsia_build_dir):
-        self._api = api
-        self._fuchsia_build_dir = fuchsia_build_dir
-
-    @property
-    def fuchsia_build_dir(self):
-        """Returns the fuchsia build directory (Path)."""
-        return self._fuchsia_build_dir
+    _api = attr.ib()
+    fuchsia_build_dir = attr.ib()
 
     @cached_property
     def image_manifest(self):
@@ -393,7 +388,7 @@ class _GNResults(object):
             # create much more noise in expectation files.
             if self._api.build._test_data.enabled and mock_for_tests:
                 relpath = "%s_%s/%s" % (os, cpu, name)
-                return self._fuchsia_build_dir.join(relpath), relpath
+                return self.fuchsia_build_dir.join(relpath), relpath
             raise NoSuchTool(name, cpu, os)
 
     def tool(self, name, cpu="x64", os=None, **kwargs):
@@ -407,7 +402,7 @@ class _GNResults(object):
         tools = {}
         tool_paths_manifest = self._api.file.read_json(
             "read tool_paths manifest",
-            self._fuchsia_build_dir.join(TOOL_PATHS_JSON),
+            self.fuchsia_build_dir.join(TOOL_PATHS_JSON),
             test_data=[
                 {"name": "foo", "cpu": "x64", "os": "linux", "path": "linux_x64/foo"}
             ],
@@ -419,7 +414,7 @@ class _GNResults(object):
             )
             tool_target = tool["path"]
             tool_path = self._api.path.abs_to_path(
-                self._api.path.realpath(self._fuchsia_build_dir.join(tool_target))
+                self._api.path.realpath(self.fuchsia_build_dir.join(tool_target))
             )
             tools[key] = (tool_path, tool_target)
         return tools
@@ -430,12 +425,12 @@ class _GNResults(object):
         manifest."""
         triage_sources_manifest = self._api.file.read_json(
             "read triage_sources manifest",
-            self._fuchsia_build_dir.join(TRIAGE_SOURCES_JSON),
+            self.fuchsia_build_dir.join(TRIAGE_SOURCES_JSON),
             test_data=self._api.build.test_api.mock_triage_sources_manifest(),
         )
         return [
             self._api.path.abs_to_path(
-                self._api.path.realpath(self._fuchsia_build_dir.join(source))
+                self._api.path.realpath(self.fuchsia_build_dir.join(source))
             )
             for source in triage_sources_manifest
         ]
@@ -463,7 +458,7 @@ class _GNResults(object):
     @memoize
     def _filtered_compdb(self, filters):
         # Assumes that the current builder is configured to generate compdbs.
-        fuchsia_compdb = self._fuchsia_build_dir.join(GN_COMPDB_FILENAME)
+        fuchsia_compdb = self.fuchsia_build_dir.join(GN_COMPDB_FILENAME)
 
         compdb = self._api.file.read_json(
             "read compdb",
@@ -1373,7 +1368,7 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
             # binary sizes beyond just the size/budget values themselves. Some
             # of this (e.g component owner URL) is encoded as strings, which
             # do not fit with the BQ table schema for binary_sizes (and which
-            # we don't really want to perist anyway). Given that we are bound
+            # we don't really want to persist anyway). Given that we are bound
             # to the existing JSON structure (for compatibility with
             # binary-sizes gerrit plugin) filter the non-conforming items out.
             if isinstance(item, (int, float)):
