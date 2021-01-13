@@ -306,7 +306,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
         if force_submit:
             change.cq_result = CQResult.SKIPPED
             if dry_run:
-                self._ensure_abandoned(change, reason="would force-submit")
+                self._ensure_abandoned(
+                    change, reason="would force-submit", notify_option=cl_notify_option
+                )
             else:
                 self._force_submit(change)
             return change
@@ -322,9 +324,10 @@ class AutoRollerApi(recipe_api.RecipeApi):
             self._ensure_abandoned(
                 change,
                 reason="dry run %s" % ("passed" if change.success else "failed"),
+                notify_option=cl_notify_option,
             )
         elif not change.success:
-            self._ensure_abandoned(change)
+            self._ensure_abandoned(change, notify_option=cl_notify_option)
         elif change.last_seen_status and change.last_seen_status != "MERGED":
             # For Gerrit hosts that do not use CQ, the roller itself must
             # handle submission.
@@ -844,7 +847,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
         return CQResult.TIMEOUT
 
-    def _ensure_abandoned(self, change, reason=""):
+    def _ensure_abandoned(self, change, reason="", notify_option=None):
         if not reason:
             reason = FAILURE_REASONS[change.cq_result]
 
@@ -855,7 +858,11 @@ class AutoRollerApi(recipe_api.RecipeApi):
             # consistency with comments added by CQ and by Gerrit itself.
             message = reason[0].upper() + reason[1:].rstrip(".") + "."
             step = self.m.gerrit.abandon(
-                "abandon roll", change.full_id, message=message, host=change.host
+                "abandon roll",
+                change.full_id,
+                message=message,
+                host=change.host,
+                notify=notify_option,
             )
             step.presentation.step_text = reason
 

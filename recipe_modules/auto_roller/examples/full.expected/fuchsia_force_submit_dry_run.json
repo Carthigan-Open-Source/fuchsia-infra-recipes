@@ -482,7 +482,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"integration~master~Idcafe3609bd1c8c808cc0005865453850afdf06e\", \"input\": {\"message\": \"Would force-submit.\"}}",
+      "{\"change_id\": \"integration~master~Idcafe3609bd1c8c808cc0005865453850afdf06e\", \"input\": {\"message\": \"Would force-submit.\", \"notify\": \"ALL\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -496,7 +496,8 @@
       "@@@STEP_LOG_LINE@json.input@{@@@",
       "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"integration~master~Idcafe3609bd1c8c808cc0005865453850afdf06e\", @@@",
       "@@@STEP_LOG_LINE@json.input@  \"input\": {@@@",
-      "@@@STEP_LOG_LINE@json.input@    \"message\": \"Would force-submit.\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"message\": \"Would force-submit.\", @@@",
+      "@@@STEP_LOG_LINE@json.input@    \"notify\": \"ALL\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",

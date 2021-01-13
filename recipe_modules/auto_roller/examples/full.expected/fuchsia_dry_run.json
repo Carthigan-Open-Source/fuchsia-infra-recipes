@@ -531,7 +531,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"integration~master~I9769f517180e56405620a167c00a63d02c2d04b0\", \"input\": {\"message\": \"Dry run passed.\"}}",
+      "{\"change_id\": \"integration~master~I9769f517180e56405620a167c00a63d02c2d04b0\", \"input\": {\"message\": \"Dry run passed.\", \"notify\": \"ALL\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -545,7 +545,8 @@
       "@@@STEP_LOG_LINE@json.input@{@@@",
       "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"integration~master~I9769f517180e56405620a167c00a63d02c2d04b0\", @@@",
       "@@@STEP_LOG_LINE@json.input@  \"input\": {@@@",
-      "@@@STEP_LOG_LINE@json.input@    \"message\": \"Dry run passed.\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"message\": \"Dry run passed.\", @@@",
+      "@@@STEP_LOG_LINE@json.input@    \"notify\": \"ALL\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",

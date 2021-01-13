@@ -532,7 +532,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"integration~master~Ib92a62842ab6b0cc6777dcd33fb1c8532c7396ad\", \"input\": {\"message\": \"CQ failed.\"}}",
+      "{\"change_id\": \"integration~master~Ib92a62842ab6b0cc6777dcd33fb1c8532c7396ad\", \"input\": {\"message\": \"CQ failed.\", \"notify\": \"ALL\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -546,7 +546,8 @@
       "@@@STEP_LOG_LINE@json.input@{@@@",
       "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"integration~master~Ib92a62842ab6b0cc6777dcd33fb1c8532c7396ad\", @@@",
       "@@@STEP_LOG_LINE@json.input@  \"input\": {@@@",
-      "@@@STEP_LOG_LINE@json.input@    \"message\": \"CQ failed.\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"message\": \"CQ failed.\", @@@",
+      "@@@STEP_LOG_LINE@json.input@    \"notify\": \"ALL\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",

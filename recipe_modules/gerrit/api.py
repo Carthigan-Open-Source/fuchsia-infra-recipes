@@ -115,7 +115,7 @@ class GerritApi(recipe_api.RecipeApi):
             return gitiles_host.replace(".", "-review.", 1)
         return None  # pragma: no cover
 
-    def abandon(self, name, change_id, message=None, **kwargs):
+    def abandon(self, name, change_id, message=None, notify=None, **kwargs):
         """Abandons a change.
 
         Returns the details of the change, after attempting to abandon.
@@ -126,11 +126,17 @@ class GerritApi(recipe_api.RecipeApi):
             host.
           message (str): A message explaining the reason for abandoning the
             change.
+          notify (str): One of "NONE", "OWNER", "OWNER_REVIEWERS", "ALL"
+            specifying whom to send notifications to.
           **kwargs: Passed through to __call__().
         """
         input_json = {"change_id": change_id}
         if message:
             input_json["input"] = {"message": message}
+        if notify:
+            assert notify in ("NONE", "OWNER", "OWNER_REVIEWERS", "ALL")
+            input_json["input"]["notify"] = notify
+
         return self(name=name, subcmd="change-abandon", input_json=input_json, **kwargs)
 
     def create_change(self, name, project, subject, branch, topic=None, **kwargs):

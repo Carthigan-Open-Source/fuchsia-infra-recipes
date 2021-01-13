@@ -49,7 +49,7 @@ def RunSteps(api):
         "submit", change_id,
     )
 
-    api.gerrit.abandon("abandon", change_id, message="bad CL")
+    api.gerrit.abandon("abandon", change_id, message="bad CL", notify="ALL")
 
     api.gerrit.restore_change("restore", change_id, message="retry")
 
