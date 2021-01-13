@@ -8,6 +8,7 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
     "fuchsia/checkout",
+    "fuchsia/goma",
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
@@ -23,6 +24,7 @@ PROPERTIES = {
 
 
 def RunSteps(api, manifest, remote):
+    api.goma.ensure()
     with api.context(infra_steps=True):
         api.checkout.fuchsia_with_options(
             path=api.path["start_dir"], manifest=manifest, remote=remote,
@@ -31,7 +33,10 @@ def RunSteps(api, manifest, remote):
     # Start the cobalt build process.
     with api.context(cwd=api.path["start_dir"].join("cobalt")):
         api.step("setup", ["./cobaltb.py", "setup"])
-        api.step("build", ["./cobaltb.py", "build"])
+        with api.goma.build_with_goma():
+            api.step(
+                "build", ["./cobaltb.py", "build", "--goma_dir", api.goma.goma_dir]
+            )
         api.step("lint", ["./cobaltb.py", "lint", "--all"])
         api.step("test", ["./cobaltb.py", "test"])
 

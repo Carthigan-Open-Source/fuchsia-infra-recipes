@@ -12,6 +12,7 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
     "fuchsia/checkout",
+    "fuchsia/goma",
     "fuchsia/jiri",
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
@@ -32,6 +33,8 @@ PROPERTIES = {
 
 
 def RunSteps(api, remote, manifest):
+    api.goma.ensure()
+
     # Check out the project from the specified manifest.
     with api.context(infra_steps=True):
         api.checkout.fuchsia_with_options(
@@ -71,7 +74,12 @@ def RunSteps(api, remote, manifest):
     # Build config_parser.
     with api.context(cwd=cobalt_src_dir):
         api.python("setup", "./cobaltb.py", args=["setup"])
-        api.python("build", "./cobaltb.py", args=["build", "--out_dir", tools_dir])
+        with api.goma.build_with_goma():
+            api.python(
+                "build",
+                "./cobaltb.py",
+                args=["build", "--out_dir", tools_dir, "--goma_dir", api.goma.goma_dir],
+            )
 
     config_parser_bin = tools_dir.join("config_parser")
     config_validator_bin = tools_dir.join("config_change_validator")
