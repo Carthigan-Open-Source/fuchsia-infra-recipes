@@ -17,12 +17,12 @@ from recipe_engine import recipe_api
 import collections
 import contextlib
 import copy
-import re
 
 from .orchestration_inputs import _TestOrchestrationInputs
 
 from PB.go.fuchsia.dev.fuchsia.tools.integration.cmd.fint.proto import (
     context as context_pb2,
+    set_artifacts as fint_set_artifacts_pb2,
 )
 
 from RECIPE_MODULES.fuchsia.utils import cached_property, memoize
@@ -44,6 +44,10 @@ ARCHIVES = [
     "archive",  # Images and scripts for paving/netbooting.
     "packages",  # Package metadata, blobs, and tools.
 ]
+
+# `fint set` will write this file to the artifact directory from the context
+# spec.
+FINT_SET_ARTIFACTS = "set_artifacts.textproto"
 
 # Manifests produced by the build.
 ARCHIVES_JSON = "archives.json"
@@ -1025,18 +1029,27 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                     checkout.root_dir.join(fint_params_path),
                     "-context",
                     self.m.raw_io.input(context_textproto),
-                    "-failure-summary",
-                    self.m.raw_io.output_text(),
                 ],
                 ok_ret="any",
             )
-            step.presentation.logs["context.textproto"] = context_textproto
-            step.presentation.step_text = "run by `fint set`"
             if step.retcode:
                 step.presentation.status = self.m.step.FAILURE
+            step.presentation.logs["context.textproto"] = context_textproto
+            step.presentation.step_text = "run by `fint set`"
+
+            # Artifacts should be produced even if some `fint set` steps
+            # failed, as the artifacts may contain useful logs.
+            artifacts = self.m.file.read_proto(
+                "read fint set artifacts",
+                self.m.path.join(context.artifact_dir, FINT_SET_ARTIFACTS),
+                fint_set_artifacts_pb2.SetArtifacts,
+                "TEXTPB",
+            )
+
+            if step.retcode:
                 raise self.m.step.StepFailure(
                     self.m.buildbucket_util.summary_message(
-                        step.raw_io.output_text,
+                        artifacts.failure_summary,
                         "(failure summary truncated, see `gn gen` stdout for full "
                         "failure details)",
                     )

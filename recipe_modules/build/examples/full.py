@@ -6,6 +6,9 @@
 from recipe_engine.config import Enum, List
 from recipe_engine.recipe_api import Property
 
+from PB.go.fuchsia.dev.fuchsia.tools.integration.cmd.fint.proto import (
+    set_artifacts as fint_set_artifacts_pb2,
+)
 from PB.infra.fuchsia import Fuchsia
 
 TARGETS = ["arm64", "x64"]
@@ -307,7 +310,13 @@ def GenTests(api):
 
     yield (
         api.build.test("fint_set_failure", create_shards=False, status="failure")
-        + api.step_data("build.gn gen", api.raw_io.output_text("gen failed"), retcode=1)
+        + api.step_data("build.gn gen", retcode=1)
+        + api.step_data(
+            "build.read fint set artifacts",
+            api.file.read_proto(
+                fint_set_artifacts_pb2.SetArtifacts(failure_summary="gen failed"),
+            ),
+        )
     )
 
     download_orchestration_inputs = api.testing_requests.task_requests_step_data(

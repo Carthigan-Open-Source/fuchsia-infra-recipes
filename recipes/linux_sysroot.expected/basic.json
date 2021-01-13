@@ -297,9 +297,7 @@
       "-static",
       "[START_DIR]/linux_sysroot/specs/linux-sysroot.textproto",
       "-context",
-      "checkout_dir: \"[START_DIR]/linux_sysroot\"\nbuild_dir: \"[START_DIR]/linux_sysroot/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\ncache_dir: \"[CACHE]\"\n",
-      "-failure-summary",
-      "/path/to/tmp/"
+      "checkout_dir: \"[START_DIR]/linux_sysroot\"\nbuild_dir: \"[START_DIR]/linux_sysroot/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\ncache_dir: \"[CACHE]\"\n"
     ],
     "cwd": "[START_DIR]/linux_sysroot",
     "name": "build.gn gen",
@@ -311,6 +309,28 @@
       "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
       "@@@STEP_LOG_END@context.textproto@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/fint_artifacts_tmp_1/set_artifacts.textproto",
+      "/path/to/tmp/tpb"
+    ],
+    "cwd": "[START_DIR]/linux_sysroot",
+    "infra_step": true,
+    "name": "build.read fint set artifacts",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@proto.output@{}@@@",
+      "@@@STEP_LOG_END@proto.output@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.textproto@@@@",
+      "@@@STEP_LOG_END@set_artifacts.textproto@@@"
     ]
   },
   {
