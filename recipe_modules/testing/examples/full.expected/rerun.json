@@ -1536,7 +1536,7 @@
     "cmd": [],
     "name": "record failed_test_names",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@failed_test_names@[\"hello\", \"goodbye\"]@@@"
+      "@@@SET_BUILD_PROPERTY@failed_test_names@[\"goodbye\", \"hello\"]@@@"
     ]
   },
   {

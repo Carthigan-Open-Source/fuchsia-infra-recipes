@@ -772,7 +772,9 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
         # Expose these so tools can be used to re-run these failed tests.
         with self.m.step.nest("record failed_test_names") as presentation:
-            presentation.properties["failed_test_names"] = failed_tests_no_tefmo
+            presentation.properties["failed_test_names"] = sorted(
+                set(failed_tests_no_tefmo)
+            )
 
         if not failed_tests:
             return
