@@ -156,7 +156,7 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
                 # This entry is relevant to zbi_test.py in which mock_zbi_test
                 # below is used with override=True.
                 "name": "qemu-kernel-override-zircon",
-                "path": "../default.zircon/multiboot-override-zircon.bin",
+                "path": "multiboot-override-zircon.bin",
                 "type": "bin",
                 "label": QEMU_KERNEL_OVERRIDE_LABEL_ZIRCON,
             },
@@ -217,8 +217,6 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
             "device_types": ["QEMU", "AEMU", "DEVICE_TYPE"],
             "timeout": 60,
         }
-        if zircon:
-            ret["path"] = "../default.zircon/" + ret["path"]
         if override:  # pragma: no cover
             ret["qemu_kernel_label"] = (
                 QEMU_KERNEL_OVERRIDE_LABEL_ZIRCON

@@ -170,18 +170,11 @@ class Task(swarming_retry_api.TriggeredTask):
         images.extend(zedboot_images)
 
         isolate_tree = api.file.symlink_tree(root=api.path.mkdtemp("isolate"))
-        # The follow images might be coming from zircon build and thus be given at
-        # relative paths that leave the fuchsia build directory. This will not make
-        # sense when we translate these paths over to the test task, so we link
-        # these entries into the root of isolate tree to ensure that these paths
-        # remain sensible in any case.
         for img in images:
-            new_path = api.path.basename(img["path"])
             isolate_tree.register_link(
                 target=self._gn_results.build_dir.join(img["path"]),
-                linkname=isolate_tree.root.join(new_path),
+                linkname=isolate_tree.root.join(img["path"]),
             )
-            img["path"] = new_path
 
         build_results.images = {image["name"]: image for image in images}
         image_manifest_path = isolate_tree.root.join(IMAGES_JSON)

@@ -330,7 +330,7 @@
       "@@@STEP_LOG_LINE@zbi_tests.json@    ],@@@",
       "@@@STEP_LOG_LINE@zbi_tests.json@    \"success_string\": \"purple monkey dishwasher\",@@@",
       "@@@STEP_LOG_LINE@zbi_tests.json@    \"timeout\": 60,@@@",
-      "@@@STEP_LOG_LINE@zbi_tests.json@    \"path\": \"../default.zircon/zbi-test-x64.zbi\",@@@",
+      "@@@STEP_LOG_LINE@zbi_tests.json@    \"path\": \"zbi-test-x64.zbi\",@@@",
       "@@@STEP_LOG_LINE@zbi_tests.json@    \"type\": \"zbi\",@@@",
       "@@@STEP_LOG_LINE@zbi_tests.json@    \"cpu\": \"x64\",@@@",
       "@@@STEP_LOG_LINE@zbi_tests.json@    \"qemu_kernel_label\": \"//zircon/kernel:qemu_kernel_override\"@@@",
@@ -423,7 +423,7 @@
       "@@@STEP_LOG_LINE@images.json@  {@@@",
       "@@@STEP_LOG_LINE@images.json@    \"label\": \"//zircon/kernel:qemu_kernel_override\",@@@",
       "@@@STEP_LOG_LINE@images.json@    \"name\": \"qemu-kernel-override-zircon\",@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"path\": \"../default.zircon/multiboot-override-zircon.bin\",@@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"multiboot-override-zircon.bin\",@@@",
       "@@@STEP_LOG_LINE@images.json@    \"type\": \"bin\"@@@",
       "@@@STEP_LOG_LINE@images.json@  },@@@",
       "@@@STEP_LOG_LINE@images.json@  {@@@",
@@ -519,9 +519,9 @@
       "[START_DIR]/fuchsia/out/not-default",
       "-j",
       "80",
-      "../default.zircon/multiboot-override-zircon.bin",
-      "../default.zircon/zbi-test-x64.zbi",
       "bundles:infratools",
+      "multiboot-override-zircon.bin",
+      "zbi-test-x64.zbi",
       "zedboot.zbi"
     ],
     "env": {
@@ -549,9 +549,9 @@
       "[START_DIR]/fuchsia/out/not-default",
       "-j",
       "80",
-      "../default.zircon/multiboot-override-zircon.bin",
-      "../default.zircon/zbi-test-x64.zbi",
       "bundles:infratools",
+      "multiboot-override-zircon.bin",
+      "zbi-test-x64.zbi",
       "zedboot.zbi",
       "-d",
       "explain",
@@ -598,9 +598,9 @@
       "80",
       "-t",
       "graph",
-      "../default.zircon/multiboot-override-zircon.bin",
-      "../default.zircon/zbi-test-x64.zbi",
       "bundles:infratools",
+      "multiboot-override-zircon.bin",
+      "zbi-test-x64.zbi",
       "zedboot.zbi"
     ],
     "env": {
@@ -975,7 +975,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[START_DIR]/fuchsia/out/not-default/../default.zircon/multiboot-override-zircon.bin\": [\"[CLEANUP]/isolate_tmp_1/multiboot-override-zircon.bin\"], \"[START_DIR]/fuchsia/out/not-default/../default.zircon/zbi-test-x64.zbi\": [\"[CLEANUP]/isolate_tmp_1/zbi-test-x64.zbi\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_1/bootserver_new\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_1/botanist\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/seriallistener\": [\"[CLEANUP]/isolate_tmp_1/seriallistener\"], \"[START_DIR]/fuchsia/out/not-default/zedboot.zbi\": [\"[CLEANUP]/isolate_tmp_1/zedboot.zbi\"]}"
+      "{\"[START_DIR]/fuchsia/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_1/bootserver_new\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_1/botanist\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/seriallistener\": [\"[CLEANUP]/isolate_tmp_1/seriallistener\"], \"[START_DIR]/fuchsia/out/not-default/multiboot-override-zircon.bin\": [\"[CLEANUP]/isolate_tmp_1/multiboot-override-zircon.bin\"], \"[START_DIR]/fuchsia/out/not-default/zbi-test-x64.zbi\": [\"[CLEANUP]/isolate_tmp_1/zbi-test-x64.zbi\"], \"[START_DIR]/fuchsia/out/not-default/zedboot.zbi\": [\"[CLEANUP]/isolate_tmp_1/zedboot.zbi\"]}"
     ],
     "infra_step": true,
     "name": "prepare test: zbi-test-x64 - QEMU.create tree of build artifacts",
@@ -1174,7 +1174,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[START_DIR]/fuchsia/out/not-default/../default.zircon/multiboot-override-zircon.bin\": [\"[CLEANUP]/isolate_tmp_2/multiboot-override-zircon.bin\"], \"[START_DIR]/fuchsia/out/not-default/../default.zircon/zbi-test-x64.zbi\": [\"[CLEANUP]/isolate_tmp_2/zbi-test-x64.zbi\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_2/bootserver_new\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_2/botanist\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/seriallistener\": [\"[CLEANUP]/isolate_tmp_2/seriallistener\"], \"[START_DIR]/fuchsia/out/not-default/zedboot.zbi\": [\"[CLEANUP]/isolate_tmp_2/zedboot.zbi\"]}"
+      "{\"[START_DIR]/fuchsia/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_2/bootserver_new\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_2/botanist\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/seriallistener\": [\"[CLEANUP]/isolate_tmp_2/seriallistener\"], \"[START_DIR]/fuchsia/out/not-default/multiboot-override-zircon.bin\": [\"[CLEANUP]/isolate_tmp_2/multiboot-override-zircon.bin\"], \"[START_DIR]/fuchsia/out/not-default/zbi-test-x64.zbi\": [\"[CLEANUP]/isolate_tmp_2/zbi-test-x64.zbi\"], \"[START_DIR]/fuchsia/out/not-default/zedboot.zbi\": [\"[CLEANUP]/isolate_tmp_2/zedboot.zbi\"]}"
     ],
     "infra_step": true,
     "name": "prepare test: zbi-test-x64 - AEMU.create tree of build artifacts",
@@ -1255,7 +1255,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[START_DIR]/fuchsia/out/not-default/../default.zircon/zbi-test-x64.zbi\": [\"[CLEANUP]/isolate_tmp_3/zbi-test-x64.zbi\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_3/bootserver_new\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_3/botanist\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/seriallistener\": [\"[CLEANUP]/isolate_tmp_3/seriallistener\"], \"[START_DIR]/fuchsia/out/not-default/zedboot.zbi\": [\"[CLEANUP]/isolate_tmp_3/zedboot.zbi\"]}"
+      "{\"[START_DIR]/fuchsia/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_3/bootserver_new\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_3/botanist\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/seriallistener\": [\"[CLEANUP]/isolate_tmp_3/seriallistener\"], \"[START_DIR]/fuchsia/out/not-default/zbi-test-x64.zbi\": [\"[CLEANUP]/isolate_tmp_3/zbi-test-x64.zbi\"], \"[START_DIR]/fuchsia/out/not-default/zedboot.zbi\": [\"[CLEANUP]/isolate_tmp_3/zedboot.zbi\"]}"
     ],
     "infra_step": true,
     "name": "prepare test: zbi-test-x64 - DEVICE_TYPE.create tree of build artifacts",

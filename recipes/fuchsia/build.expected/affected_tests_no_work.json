@@ -1223,7 +1223,7 @@
       "@@@STEP_LOG_LINE@images.json@  {@@@",
       "@@@STEP_LOG_LINE@images.json@    \"label\": \"//zircon/kernel:qemu_kernel_override\",@@@",
       "@@@STEP_LOG_LINE@images.json@    \"name\": \"qemu-kernel-override-zircon\",@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"path\": \"../default.zircon/multiboot-override-zircon.bin\",@@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"multiboot-override-zircon.bin\",@@@",
       "@@@STEP_LOG_LINE@images.json@    \"type\": \"bin\"@@@",
       "@@@STEP_LOG_LINE@images.json@  },@@@",
       "@@@STEP_LOG_LINE@images.json@  {@@@",

@@ -164,7 +164,7 @@
       "@@@STEP_LOG_LINE@images.json@  {@@@",
       "@@@STEP_LOG_LINE@images.json@    \"label\": \"//zircon/kernel:qemu_kernel_override\",@@@",
       "@@@STEP_LOG_LINE@images.json@    \"name\": \"qemu-kernel-override-zircon\",@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"path\": \"../default.zircon/multiboot-override-zircon.bin\",@@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"multiboot-override-zircon.bin\",@@@",
       "@@@STEP_LOG_LINE@images.json@    \"type\": \"bin\"@@@",
       "@@@STEP_LOG_LINE@images.json@  },@@@",
       "@@@STEP_LOG_LINE@images.json@  {@@@",
@@ -844,7 +844,7 @@
       "@@@STEP_LOG_LINE@zbi_tests.json@    ],@@@",
       "@@@STEP_LOG_LINE@zbi_tests.json@    \"success_string\": \"purple monkey dishwasher\",@@@",
       "@@@STEP_LOG_LINE@zbi_tests.json@    \"timeout\": 60,@@@",
-      "@@@STEP_LOG_LINE@zbi_tests.json@    \"path\": \"../default.zircon/zbi-test-x64.zbi\",@@@",
+      "@@@STEP_LOG_LINE@zbi_tests.json@    \"path\": \"zbi-test-x64.zbi\",@@@",
       "@@@STEP_LOG_LINE@zbi_tests.json@    \"type\": \"zbi\",@@@",
       "@@@STEP_LOG_LINE@zbi_tests.json@    \"cpu\": \"x64\",@@@",
       "@@@STEP_LOG_LINE@zbi_tests.json@    \"qemu_kernel_label\": \"//zircon/kernel:qemu_kernel_override\"@@@",
@@ -903,8 +903,8 @@
       "[START_DIR]/out/not-default",
       "-j",
       "80",
-      "../default.zircon/zbi-test-x64.zbi",
-      "generated_header.h"
+      "generated_header.h",
+      "zbi-test-x64.zbi"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -931,8 +931,8 @@
       "[START_DIR]/out/not-default",
       "-j",
       "80",
-      "../default.zircon/zbi-test-x64.zbi",
       "generated_header.h",
+      "zbi-test-x64.zbi",
       "-d",
       "explain",
       "-n",
@@ -978,8 +978,8 @@
       "80",
       "-t",
       "graph",
-      "../default.zircon/zbi-test-x64.zbi",
-      "generated_header.h"
+      "generated_header.h",
+      "zbi-test-x64.zbi"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
