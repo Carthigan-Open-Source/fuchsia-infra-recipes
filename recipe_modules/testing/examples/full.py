@@ -73,11 +73,9 @@ def RunSteps(
         release_version=None,
         source_info={},
     )
-    fuchsia_build_dir = checkout_root.join("out", "not-default")
-    gn_results = api.build.gn_results(fuchsia_build_dir)
-    images_list = api.file.read_json(
-        "read images", fuchsia_build_dir.join("images.json")
-    )
+    build_dir = checkout_root.join("out", "not-default")
+    gn_results = api.build.gn_results(build_dir)
+    images_list = api.file.read_json("read images", build_dir.join("images.json"))
     images_dict = {i["type"] + "/" + i["name"]: i for i in images_list}
 
     build_results = api.build.build_results(
@@ -85,7 +83,7 @@ def RunSteps(
         "arm64",
         variants,
         "build-type",
-        fuchsia_build_dir,
+        build_dir,
         "//boards/foo.gni",
         "//products/foo.gni",
         gn_results,
@@ -110,9 +108,7 @@ def RunSteps(
         test_spec.max_attempts = max_attempts
     spec = Fuchsia(test=test_spec)
 
-    shards = api.testsharder.execute(
-        "load test shards", "testsharder", fuchsia_build_dir
-    )
+    shards = api.testsharder.execute("load test shards", "testsharder", build_dir)
     task_requests = api.testing_requests.task_requests(
         build_results,
         api.buildbucket.build,

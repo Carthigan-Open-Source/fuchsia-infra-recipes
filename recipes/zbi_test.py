@@ -178,7 +178,7 @@ class Task(swarming_retry_api.TriggeredTask):
         for img in images:
             new_path = api.path.basename(img["path"])
             isolate_tree.register_link(
-                target=self._gn_results.fuchsia_build_dir.join(img["path"]),
+                target=self._gn_results.build_dir.join(img["path"]),
                 linkname=isolate_tree.root.join(new_path),
             )
             img["path"] = new_path
@@ -227,7 +227,7 @@ class Task(swarming_retry_api.TriggeredTask):
         )
         llvm_symbolizer = self._gn_results.tool("llvm-symbolizer")
         build_id_dirs = (
-            self._gn_results.fuchsia_build_dir.join(".build-id"),
+            self._gn_results.build_dir.join(".build-id"),
             clang_dir.join("lib", "debug", ".build-id"),
         )
 
@@ -348,7 +348,7 @@ def RunSteps(
         for img in zedboot_imgs:
             path_targets.add(img["path"])
 
-        fuchsia_targets = api.build.ninja(
+        ninja_targets = api.build.ninja(
             gn_results=gn_results,
             targets=ninja_targets,
             path_targets=path_targets,
@@ -361,11 +361,11 @@ def RunSteps(
             target=target,
             variants=variants,
             build_type=build_type,
-            fuchsia_build_dir=gn_results.fuchsia_build_dir,
+            build_dir=gn_results.build_dir,
             checkout=checkout,
             product=product,
             gn_results=gn_results,
-            fuchsia_targets=fuchsia_targets,
+            ninja_targets=ninja_targets,
         )
 
     _, no_work = build_results.calculate_affected_tests(bb_input)

@@ -466,10 +466,10 @@ def RunSteps(
             gen_dartdoc(api, out_dir, docs_dir, cipd_dir, output_name, dry_run)
     if "fidldoc" in generators:
         with api.step.nest("fidldoc"):
-            gen_fidldoc(api, build_results.fuchsia_build_dir, output_name, dry_run)
+            gen_fidldoc(api, build_results.build_dir, output_name, dry_run)
     if "rustdoc" in generators:
         with api.step.nest("rustdoc"):
-            gen_rustdoc(api, docs_dir, build_results.fuchsia_build_dir)
+            gen_rustdoc(api, docs_dir, build_results.build_dir)
 
     # Only deploy if running the default 'all' one, to avoid deploying partial docs to firebase.
     if not dry_run and output_name == "all":

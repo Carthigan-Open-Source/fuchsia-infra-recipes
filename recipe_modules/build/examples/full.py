@@ -201,7 +201,7 @@ def RunSteps(
     shards = api.testsharder.execute(
         "create test shards",
         testsharder_path=build_results.tool("testsharder"),
-        build_dir=build_results.fuchsia_build_dir,
+        build_dir=build_results.build_dir,
         tags=[],
     )
 

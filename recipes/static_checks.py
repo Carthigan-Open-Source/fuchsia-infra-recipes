@@ -43,8 +43,8 @@ def RunSteps(api, remote, manifest, fint_params_path):
         api.build.ninja(
             gn_results=gn_results,
             targets=[
-                api.path.relpath(check_licenses_path, gn_results.fuchsia_build_dir),
-                api.path.relpath(doc_checker_path, gn_results.fuchsia_build_dir),
+                api.path.relpath(check_licenses_path, gn_results.build_dir),
+                api.path.relpath(doc_checker_path, gn_results.build_dir),
             ],
         )
 

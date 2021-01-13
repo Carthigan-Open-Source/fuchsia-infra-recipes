@@ -543,7 +543,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                     for err in errors[check]:
                         # ...and extract the information from that error for a comment.
                         error_filepath = self.m.path.abspath(
-                            self._gn_results.fuchsia_build_dir.join(
+                            self._gn_results.build_dir.join(
                                 err["DiagnosticMessage"]["FilePath"]
                             )
                         )

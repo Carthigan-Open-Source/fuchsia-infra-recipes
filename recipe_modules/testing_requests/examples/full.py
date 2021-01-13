@@ -80,18 +80,16 @@ def RunSteps(
         release_version=None,
         source_info={},
     )
-    fuchsia_build_dir = checkout_root.join("out", "not-default")
-    gn_results = api.build.gn_results(fuchsia_build_dir)
-    images_list = api.file.read_json(
-        "read images", fuchsia_build_dir.join("images.json")
-    )
+    build_dir = checkout_root.join("out", "not-default")
+    gn_results = api.build.gn_results(build_dir)
+    images_list = api.file.read_json("read images", build_dir.join("images.json"))
     images_dict = {i["type"] + "/" + i["name"]: i for i in images_list}
     build_results = api.build.build_results(
         checkout,
         target_cpu,
         variants,
         "build-type",
-        fuchsia_build_dir,
+        build_dir,
         "//boards/foo.gni",
         product,
         gn_results,

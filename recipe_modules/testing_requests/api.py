@@ -485,7 +485,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         if pave and has_emu_shard:
             self.m.zbi.zbi_path = build_results.zbi
             zbi_key = self._zbi_key(build_results)
-            zbi_path = build_results.fuchsia_build_dir.join(
+            zbi_path = build_results.build_dir.join(
                 build_results.images[zbi_key]["path"]
             )
 
@@ -644,7 +644,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 # Prepare a symlink of a relative path within the build
                 # directory to the tree.
                 isolate_tree.register_link(
-                    target=build_results.fuchsia_build_dir.join(dep),
+                    target=build_results.build_dir.join(dep),
                     linkname=isolate_tree.root.join(dep),
                 )
 

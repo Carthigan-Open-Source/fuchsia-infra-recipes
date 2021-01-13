@@ -164,6 +164,6 @@ class ArtifactsApi(recipe_api.RecipeApi):
         if sign_artifacts:
             cmd.extend(["-pkey", RELEASE_PKEY_PATH])
 
-        cmd.append(build.fuchsia_build_dir)
+        cmd.append(build.build_dir)
         step = self.m.step(step_name, cmd, timeout=timeout_secs)
         step.presentation.links["build_artifacts"] = self.cloud_storage_url()

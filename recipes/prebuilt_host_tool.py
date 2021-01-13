@@ -117,7 +117,7 @@ def RunSteps(
         platform = "${platform}"
         for ninja_target in ninja_targets:
             bin_dir, bin_name = get_bin_path_components(
-                api, build_results.fuchsia_build_dir, ninja_target
+                api, build_results.build_dir, ninja_target
             )
             api.upload.cipd_package(
                 cipd_pkg_name or "%s/%s/%s" % (cipd_pkg_prefix, bin_name, platform),

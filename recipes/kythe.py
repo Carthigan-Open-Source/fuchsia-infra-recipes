@@ -83,7 +83,7 @@ def RunSteps(
 
     api.kythe.extract_and_upload(
         checkout_dir=fuchsia_dir,
-        build_dir=build_results.fuchsia_build_dir,
+        build_dir=build_results.build_dir,
         compdb_path=merged_compdb_path,
         corpus=KYTHE_CORPUS,
         gcs_bucket=gcs_bucket,

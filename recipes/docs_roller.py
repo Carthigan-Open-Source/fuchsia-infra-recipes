@@ -50,7 +50,7 @@ def RunSteps(api, manifest, remote, fint_params_paths):
         with api.step.nest(target_arch):
             gn_results = api.build.gen(checkout, fint_params_path)
             gn_args_file = gn_args_json(
-                "gn args --list", api, gn_results, gn_results.fuchsia_build_dir
+                "gn args --list", api, gn_results, gn_results.build_dir
             )
             # Add targets to final gndoc command
             gn_args_files.append(gn_args_file)

@@ -250,7 +250,7 @@ def run_build_steps(
         )
         api.file.copytree(
             "copy build results into cache",
-            build_results.fuchsia_build_dir,
+            build_results.build_dir,
             api.build.incremental_cache,
         )
 
@@ -324,7 +324,7 @@ def run_build_steps(
 
     # In SDK subbuild mode, isolate SDK archive and ninja targets.
     if spec.build.sdk_subbuild:
-        sdk_archive_path = build_results.fuchsia_build_dir.join("sdk", "archive")
+        sdk_archive_path = build_results.build_dir.join("sdk", "archive")
         isolated = api.isolated.isolated(sdk_archive_path)
         sdk_ninja_targets = [
             target
@@ -333,7 +333,7 @@ def run_build_steps(
         ]
         for ninja_target in sdk_ninja_targets:
             isolated.add_file(
-                path=build_results.fuchsia_build_dir.join(*ninja_target.split("/"))
+                path=build_results.build_dir.join(*ninja_target.split("/"))
             )
         sdk_archive_isolated_hash = isolated.archive(ISOLATE_STEP_NAME)
         api.step.active_result.presentation.properties[
@@ -378,7 +378,7 @@ def run_build_steps(
         shards = api.testsharder.execute(
             "create test shards",
             testsharder_path=build_results.tool("testsharder"),
-            build_dir=build_results.fuchsia_build_dir,
+            build_dir=build_results.build_dir,
             max_shard_size=spec.test.max_shard_size,
             target_duration_secs=spec.test.target_shard_duration_secs,
             max_shards_per_env=spec.test.max_shards_per_env,

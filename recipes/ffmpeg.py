@@ -52,7 +52,7 @@ def RunSteps(api, props):
                 fint_params_path=build.fint_params_path,
             )
             with api.context(infra_steps=True):
-                shared_build_dir = build_results.fuchsia_build_dir.join(
+                shared_build_dir = build_results.build_dir.join(
                     "%s-shared" % build.target
                 )
                 lib_dir = pkg_dir.join("arch", build.target, "lib")
@@ -70,7 +70,7 @@ def RunSteps(api, props):
 
                 for variant in build.variants:
                     with api.step.nest(variant):
-                        shared_variant_build_dir = build_results.fuchsia_build_dir.join(
+                        shared_variant_build_dir = build_results.build_dir.join(
                             "%s-%s-shared" % (build.target, variant)
                         )
                         lib_variant_dir = lib_dir.join(variant)
