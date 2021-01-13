@@ -18,20 +18,23 @@ def RunSteps(api):
     bucket = "example"
     cloud_file = api.gsutil.join("path/", "to", "file/")
 
-    api.gsutil.upload(
+    upload_step = api.gsutil.upload(
         bucket,
         local_file,
         cloud_file,
+        link_name="file_link",
         metadata={
             "Test-Field": "value",
             "Remove-Me": None,
             "x-custom-field": "custom-value",
             "Cache-Control": "no-cache",
         },
-        unauthenticated_url=True,
+        unauthenticated_url=False,
         recursive=True,
         no_clobber=True,
     )
+
+    api.gsutil.unauthenticated_url(upload_step.presentation.links["file_link"])
 
     # Upload in parallel.
     api.gsutil.upload(

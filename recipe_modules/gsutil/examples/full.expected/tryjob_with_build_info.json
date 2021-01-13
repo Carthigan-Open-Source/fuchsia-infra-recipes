@@ -77,7 +77,7 @@
     "infra_step": true,
     "name": "gsutil cp",
     "~followup_annotations": [
-      "@@@STEP_LINK@gsutil.upload@https://storage.googleapis.com/example/path/to/file@@@"
+      "@@@STEP_LINK@file_link@https://storage.cloud.google.com/example/path/to/file@@@"
     ]
   },
   {

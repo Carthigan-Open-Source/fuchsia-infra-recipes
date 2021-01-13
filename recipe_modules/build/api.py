@@ -1491,16 +1491,20 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
                     bucket=gcs_bucket,
                     subpath=filename,
                     namespace=build_id,
-                    # Perfetto needs an unauthenticated URL.
-                    unauthenticated_url=True,
                 )
+                # Perfetto needs an unauthenticated URL.
+                # TODO(fxbug.dev/66249): Perfetto cannot load non-public traces.
+                # Consider hiding this link in such cases.
                 step.presentation.links["perfetto_ui"] = (
                     "https://ui.perfetto.dev/#!?url=%s"
-                    % (step.presentation.links[filename])
+                    % (
+                        self.m.gsutil.unauthenticated_url(
+                            step.presentation.links[filename]
+                        )
+                    )
                 )
-                # TODO(fxbug.dev/66249): Once auth issue is resolved with traces
-                # on the Perfetto UI, we no longer need to link to the fuchsia.dev
-                # documentation.
+                # This is shown as a workaround to hint users on how to load
+                # non-public traces.
                 presentation.links[
                     "fuchsia.dev guide"
                 ] = "https://fuchsia.dev/fuchsia-src/development/tracing/tutorial/converting-visualizing-a-trace#html-trace"

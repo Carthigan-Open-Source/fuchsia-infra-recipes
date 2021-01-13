@@ -103,6 +103,13 @@ class GSUtilApi(recipe_api.RecipeApi):
             provider_prefix = "x-goog-meta"
         return "%s-%s" % (provider_prefix, name)
 
+    @staticmethod
+    def unauthenticated_url(url):
+        """Transform an authenticated URL to an unauthenticated URL."""
+        return url.replace(
+            "https://storage.cloud.google.com/", "https://storage.googleapis.com/"
+        )
+
     def upload(
         self,
         bucket,

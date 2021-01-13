@@ -6,6 +6,7 @@ DEPS = [
     "fuchsia/bqupload",
     "fuchsia/buildbucket_util",
     "fuchsia/goma",
+    "fuchsia/gsutil",
     "fuchsia/macos_sdk",
     "fuchsia/ninja",
     "fuchsia/recipe_testing",
