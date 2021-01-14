@@ -14,6 +14,7 @@ import attr
 
 from recipe_engine import recipe_api
 
+import collections
 import contextlib
 import copy
 
@@ -308,18 +309,6 @@ class _GNResults(object):
 
     _api = attr.ib()
     build_dir = attr.ib()
-    _fint_set_artifacts = attr.ib(
-        # Optional for convenience when writing tests. Production recipe code
-        # should always populate this field.
-        default=None,
-        # Proto objects are not hashable.
-        hash=False,
-    )
-
-    @property
-    def gn_trace_path(self):
-        """The path to a GN trace file produced by `fint set`."""
-        return self._fint_set_artifacts.gn_trace_path
 
     @cached_property
     def image_manifest(self):
@@ -1053,11 +1042,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 self.m.path.join(context.artifact_dir, FINT_SET_ARTIFACTS),
                 fint_set_artifacts_pb2.SetArtifacts,
                 "TEXTPB",
-                test_proto=fint_set_artifacts_pb2.SetArtifacts(
-                    gn_trace_path="/".join(
-                        [context.artifact_dir, "mock-gn-trace.json"]
-                    ),
-                ),
             )
 
             if step.retcode:
@@ -1069,7 +1053,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                     )
                 )
 
-            return self.gn_results(build_dir, artifacts)
+            return self.gn_results(build_dir)
 
     def is_affected(self, bb_input, checkout, gn_results):
         """Returns whether or not the build should continue.
@@ -1481,7 +1465,7 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
     def _upload_tracing_data(self, build_results, gcs_bucket, build_id):
         """Uploads GN and ninja tracing results for this build to GCS."""
         paths_to_upload = [
-            ("fuchsia_gn_trace.json", build_results.gn_results.gn_trace_path),
+            ("fuchsia_gn_trace.json", build_results.build_dir.join(FUCHSIA_GN_TRACE),),
         ]
         with self.m.step.nest("extract ninja traces"):
             paths_to_upload += [
