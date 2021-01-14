@@ -1,0 +1,129 @@
+[
+  {
+    "cmd": [],
+    "name": "install fuchsia/infra/autocorrelator"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/fuchsia/infra/autocorrelator/git_revision%3Ae24fa8b0a8bbd5c4a2332f4f2cefdb3263dffe44"
+    ],
+    "infra_step": true,
+    "name": "install fuchsia/infra/autocorrelator.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CACHE]/cipd/fuchsia/infra/autocorrelator/git_revision%3Ae24fa8b0a8bbd5c4a2332f4f2cefdb3263dffe44",
+      "-ensure-file",
+      "fuchsia/infra/autocorrelator/${platform} git_revision:e24fa8b0a8bbd5c4a2332f4f2cefdb3263dffe44",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "install fuchsia/infra/autocorrelator.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:e24\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/autocorrelator/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/infra/autocorrelator/git_revision%3Ae24fa8b0a8bbd5c4a2332f4f2cefdb3263dffe44/autocorrelator",
+      "check-ci",
+      "-base-commit",
+      "foo",
+      "-builder",
+      "fuchsia/ci/foo.x64",
+      "-build-status",
+      "20",
+      "-summary-markdown-path",
+      "[CLEANUP]/tmp_tmp_1",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "check ci",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"build_id\": \"123\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"commit_dist\": 1, @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"is_green\": false, @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"score\": 0.97@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@correlated_ci_build@https://cr-buildbucket.appspot.com/build/123@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/infra/autocorrelator/git_revision%3Ae24fa8b0a8bbd5c4a2332f4f2cefdb3263dffe44/autocorrelator",
+      "check-try",
+      "-builder",
+      "fuchsia/try/foo.x64",
+      "-build-status",
+      "20",
+      "-summary-markdown-path",
+      "[CLEANUP]/tmp_tmp_1",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "check try",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"build_id\": \"456\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"is_green\": false, @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"score\": 0.98@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"build_id\": \"789\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"is_green\": true, @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"score\": 0@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"build_id\": \"987\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"is_green\": false, @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"score\": 0.96@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"build_id\": \"654\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"is_green\": false, @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"score\": 0.99@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@correlated_try_build: 456@https://cr-buildbucket.appspot.com/build/456@@@",
+      "@@@STEP_LINK@correlated_try_build: 987@https://cr-buildbucket.appspot.com/build/987@@@",
+      "@@@STEP_LINK@correlated_try_build: 654@https://cr-buildbucket.appspot.com/build/654@@@"
+    ]
+  },
+  {
+    "name": "$result"
+  }
+]
