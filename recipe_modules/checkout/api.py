@@ -392,6 +392,22 @@ class CheckoutApi(recipe_api.RecipeApi):
                 manifest,
                 remote,
                 name=project,
+                # Always re-resolve HEAD rather than using the base commit
+                # resolved by build_input_resolver, even for integration
+                # patches, because we want to wait as late as possible to
+                # choose a base commit for the checkout. This will make it more
+                # likely that we'll catch merge conflicts and other types of
+                # collisions between changes.
+                #
+                # The most notable risk of doing this is that the spec might
+                # come from a different version of the integration repo than
+                # the version included in this checkout, which could cause
+                # issues if the spec is not forwards-compatible with newer
+                # versions of the integration repo (e.g. it references a jiri
+                # project that is deleted from the manifests). However, this is
+                # extremely rare in practice because since we rarely make
+                # changes that simultaneously affect infra and non-infra parts
+                # of integration like jiri manifests.
                 revision="HEAD",
                 remote_branch=details["branch"],
             )
