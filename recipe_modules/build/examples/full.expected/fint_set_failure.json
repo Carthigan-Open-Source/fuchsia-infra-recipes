@@ -76,10 +76,6 @@
     "name": "build.read fint set artifacts",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@proto.output@{@@@",
-      "@@@STEP_LOG_LINE@proto.output@  \"failure_summary\": \"gen failed\"@@@",
-      "@@@STEP_LOG_LINE@proto.output@}@@@",
-      "@@@STEP_LOG_END@proto.output@@@",
       "@@@STEP_LOG_LINE@set_artifacts.textproto@failure_summary: \"gen failed\"@@@",
       "@@@STEP_LOG_END@set_artifacts.textproto@@@"
     ]
