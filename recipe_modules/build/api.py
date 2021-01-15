@@ -46,7 +46,6 @@ ARCHIVES = [
 
 # `fint set` will write this file to the artifact directory from the context
 # spec.
-FINT_SET_ARTIFACTS_TEXTPROTO = "set_artifacts.textproto"
 FINT_SET_ARTIFACTS = "set_artifacts.json"
 
 # Manifests produced by the build.
@@ -1049,36 +1048,17 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
             # Artifacts should be produced even if some `fint set` steps
             # failed, as the artifacts may contain useful logs.
-            try:
-                artifacts = self.m.file.read_proto(
-                    "read fint set artifacts",
-                    self.m.path.join(context.artifact_dir, FINT_SET_ARTIFACTS),
-                    fint_set_artifacts_pb2.SetArtifacts,
-                    "JSONPB",
-                    test_proto=fint_set_artifacts_pb2.SetArtifacts(
-                        gn_trace_path="/".join(
-                            [context.artifact_dir, "mock-gn-trace.json"]
-                        ),
+            artifacts = self.m.file.read_proto(
+                "read fint set artifacts",
+                self.m.path.join(context.artifact_dir, FINT_SET_ARTIFACTS),
+                fint_set_artifacts_pb2.SetArtifacts,
+                "JSONPB",
+                test_proto=fint_set_artifacts_pb2.SetArtifacts(
+                    gn_trace_path="/".join(
+                        [context.artifact_dir, "mock-gn-trace.json"]
                     ),
-                )
-            except self.m.file.Error:  # pragma: no cover
-                # If the JSON file doesn't exist, fall back to reading a file
-                # for backwards compatibility with old versions of fint.
-                # TODO(olivernewman): Change fint to emit set artifacts in JSON
-                # format and stop falling back to textproto.
-                artifacts = self.m.file.read_proto(
-                    "read fint set artifacts textproto",
-                    self.m.path.join(
-                        context.artifact_dir, FINT_SET_ARTIFACTS_TEXTPROTO
-                    ),
-                    fint_set_artifacts_pb2.SetArtifacts,
-                    "TEXTPB",
-                    test_proto=fint_set_artifacts_pb2.SetArtifacts(
-                        gn_trace_path="/".join(
-                            [context.artifact_dir, "mock-gn-trace.json"]
-                        ),
-                    ),
-                )
+                ),
+            )
 
             if step.retcode:
                 raise self.m.step.StepFailure(
