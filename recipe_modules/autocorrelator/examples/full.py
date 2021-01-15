@@ -7,24 +7,22 @@ from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 DEPS = [
     "fuchsia/autocorrelator",
     "fuchsia/status_check",
-    "recipe_engine/path",
 ]
 
 
 def RunSteps(api):
-    summary_markdown_path = api.path.mkstemp()
     api.autocorrelator.check_ci(
         "check ci",
         base_commit="foo",
         builder="fuchsia/ci/foo.x64",
         build_status=common_pb2.FAILURE,
-        summary_markdown=summary_markdown_path,
+        summary_markdown="2 tests failed",
     )
     api.autocorrelator.check_try(
         "check try",
         builder="fuchsia/try/foo.x64",
         build_status=common_pb2.FAILURE,
-        summary_markdown=summary_markdown_path,
+        summary_markdown="2 tests failed",
     )
 
 

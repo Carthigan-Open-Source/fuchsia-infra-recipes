@@ -1,7 +1,33 @@
 [
   {
     "cmd": [],
-    "name": "install fuchsia/infra/autocorrelator"
+    "name": "check ci"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "2 tests failed",
+      "[CLEANUP]/summary_md_tmp_1"
+    ],
+    "infra_step": true,
+    "name": "check ci.write summary markdown",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@summary_md_tmp_1@2 tests failed@@@",
+      "@@@STEP_LOG_END@summary_md_tmp_1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "check ci.install fuchsia/infra/autocorrelator",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -16,9 +42,9 @@
       "[CACHE]/cipd/fuchsia/infra/autocorrelator/git_revision%3Ae24fa8b0a8bbd5c4a2332f4f2cefdb3263dffe44"
     ],
     "infra_step": true,
-    "name": "install fuchsia/infra/autocorrelator.ensure package directory",
+    "name": "check ci.install fuchsia/infra/autocorrelator.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -35,9 +61,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "install fuchsia/infra/autocorrelator.ensure_installed",
+    "name": "check ci.install fuchsia/infra/autocorrelator.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -62,15 +88,39 @@
       "-build-status",
       "20",
       "-summary-markdown-path",
-      "[CLEANUP]/tmp_tmp_1",
+      "[CLEANUP]/summary_md_tmp_1",
       "-json-output",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "check ci",
+    "name": "check ci.run autocorrelator",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@null@@@",
       "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "check try"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "2 tests failed",
+      "[CLEANUP]/summary_md_tmp_2"
+    ],
+    "infra_step": true,
+    "name": "check try.write summary markdown",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@summary_md_tmp_2@2 tests failed@@@",
+      "@@@STEP_LOG_END@summary_md_tmp_2@@@"
     ]
   },
   {
@@ -82,13 +132,14 @@
       "-build-status",
       "20",
       "-summary-markdown-path",
-      "[CLEANUP]/tmp_tmp_1",
+      "[CLEANUP]/summary_md_tmp_2",
       "-json-output",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "check try",
+    "name": "check try.run autocorrelator",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@null@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]

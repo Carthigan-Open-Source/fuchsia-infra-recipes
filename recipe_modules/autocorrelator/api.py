@@ -33,36 +33,39 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
             builder (str): Fully-qualified Buildbucket builder name of the
                 CI-like builder to check.
             build_status (common_pb2.Status): Buildbucket status.
-            summary_markdown (Path): Path to summary markdown file.
+            summary_markdown (str): Summary markdown to compare.
             score_threshold (float): Record a finding if it meets this
                 threshold.
         """
-        args = [
-            "check-ci",
-            "-base-commit",
-            base_commit,
-            "-builder",
-            builder,
-            "-build-status",
-            build_status,
-            "-summary-markdown-path",
-            summary_markdown,
-            "-json-output",
-            self.m.json.output(),
-        ]
-        step = self(step_name, args)
-        finding = step.json.output
-        if not finding or finding["is_green"]:
+        with self.m.step.nest(step_name):
+            args = [
+                "check-ci",
+                "-base-commit",
+                base_commit,
+                "-builder",
+                builder,
+                "-build-status",
+                build_status,
+                "-summary-markdown-path",
+                self._summary_markdown_path(summary_markdown),
+                "-json-output",
+                self.m.json.output(),
+            ]
+            step = self("run autocorrelator", args)
+            finding = step.json.output
+            if not finding or finding["is_green"]:
+                return step
+            score = finding["score"]
+            if score >= score_threshold:
+                ci_build_link = self.m.buildbucket.build_url(
+                    build_id=finding["build_id"]
+                )
+                step.presentation.links["correlated_ci_build"] = ci_build_link
+                self.findings.append(
+                    "Correlated failure found in CI %s: %0.2f similarity, %d git "
+                    "commit distance" % (ci_build_link, score, finding["commit_dist"]),
+                )
             return step
-        score = finding["score"]
-        if score >= score_threshold:
-            ci_build_link = self.m.buildbucket.build_url(build_id=finding["build_id"])
-            step.presentation.links["correlated_ci_build"] = ci_build_link
-            self.findings.append(
-                "Correlated failure found in CI %s: %0.2f similarity, %d git "
-                "commit distance" % (ci_build_link, score, finding["commit_dist"]),
-            )
-        return step
 
     def check_try(
         self,
@@ -86,7 +89,7 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
             builder (str): Fully-qualified Buildbucket builder name of the
                 try-like builder to check.
             build_status (common_pb2.Status): Buildbucket status.
-            summary_markdown (Path): Path to summary markdown file.
+            summary_markdown (str): Summary markdown to compare.
             score_threshold (float): Count a finding as part of the aggregate if
                 its score meets this threshold.
             build_frequency_threshold (float): Record an aggregate finding if
@@ -94,52 +97,61 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
                 threshold means that a finding will be recorded if
                 num_findings / num_inspected_builds >= 0.5.
         """
-        args = [
-            "check-try",
-            "-builder",
-            builder,
-            "-build-status",
-            build_status,
-            "-summary-markdown-path",
-            summary_markdown,
-            "-json-output",
-            self.m.json.output(),
-        ]
-        step = self(step_name, args)
-        findings = step.json.output
-        if not findings:
-            return step
-        findings_meeting_threshold = []
-        for finding in findings:
-            if finding["score"] >= score_threshold:
-                findings_meeting_threshold.append(finding)
-                try_build_link = self.m.buildbucket.build_url(
-                    build_id=finding["build_id"]
-                )
-                step.presentation.links[
-                    "correlated_try_build: %s" % finding["build_id"]
-                ] = try_build_link
-        build_frequency = len(findings_meeting_threshold) / float(len(findings))
-        if build_frequency >= build_frequency_threshold:
-            self.findings.append(
-                "Correlated failures found in try: %0.2f avg similarity in %d "
-                "builds\n\n%s"
-                % (
-                    sum((finding["score"] for finding in findings_meeting_threshold))
-                    / len(findings_meeting_threshold),
-                    len(findings_meeting_threshold),
-                    "\n".join(
-                        build_link
-                        for build_link in step.presentation.links.itervalues()
+        with self.m.step.nest(step_name):
+            args = [
+                "check-try",
+                "-builder",
+                builder,
+                "-build-status",
+                build_status,
+                "-summary-markdown-path",
+                self._summary_markdown_path(summary_markdown),
+                "-json-output",
+                self.m.json.output(),
+            ]
+            step = self("run autocorrelator", args)
+            findings = step.json.output
+            if not findings:
+                return step
+            findings_meeting_threshold = []
+            for finding in findings:
+                if finding["score"] >= score_threshold:
+                    findings_meeting_threshold.append(finding)
+                    try_build_link = self.m.buildbucket.build_url(
+                        build_id=finding["build_id"]
+                    )
+                    step.presentation.links[
+                        "correlated_try_build: %s" % finding["build_id"]
+                    ] = try_build_link
+            build_frequency = len(findings_meeting_threshold) / float(len(findings))
+            if build_frequency >= build_frequency_threshold:
+                self.findings.append(
+                    "Correlated failures found in try: %0.2f avg similarity in %d "
+                    "builds\n\n%s"
+                    % (
+                        sum(
+                            (finding["score"] for finding in findings_meeting_threshold)
+                        )
+                        / len(findings_meeting_threshold),
+                        len(findings_meeting_threshold),
+                        "\n".join(
+                            build_link
+                            for build_link in step.presentation.links.itervalues()
+                        ),
                     ),
-                ),
-            )
-        return step
+                )
+            return step
 
     def __call__(self, step_name, args):
         return self.m.step(
             step_name, [self._autocorrelator_tool] + args, infra_step=True
         )
+
+    def _summary_markdown_path(self, summary_markdown):
+        """Write summary markdown to a file and return the Path."""
+        path = self.m.path.mkstemp("summary_md")
+        self.m.file.write_text("write summary markdown", path, summary_markdown)
+        return path
 
     @property
     def _autocorrelator_tool(self):
