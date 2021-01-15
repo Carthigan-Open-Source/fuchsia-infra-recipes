@@ -39,7 +39,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/fuchsia/infra/autocorrelator/git_revision%3Ae24fa8b0a8bbd5c4a2332f4f2cefdb3263dffe44"
+      "[CACHE]/cipd/fuchsia/infra/autocorrelator/git_revision%3Aca29352f2c3a0c39126c48e9184c779b59b46735"
     ],
     "infra_step": true,
     "name": "check ci.install fuchsia/infra/autocorrelator.ensure package directory",
@@ -52,9 +52,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/fuchsia/infra/autocorrelator/git_revision%3Ae24fa8b0a8bbd5c4a2332f4f2cefdb3263dffe44",
+      "[CACHE]/cipd/fuchsia/infra/autocorrelator/git_revision%3Aca29352f2c3a0c39126c48e9184c779b59b46735",
       "-ensure-file",
-      "fuchsia/infra/autocorrelator/${platform} git_revision:e24fa8b0a8bbd5c4a2332f4f2cefdb3263dffe44",
+      "fuchsia/infra/autocorrelator/${platform} git_revision:ca29352f2c3a0c39126c48e9184c779b59b46735",
       "-max-threads",
       "0",
       "-json-output",
@@ -68,7 +68,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:e24\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:ca2\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/autocorrelator/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
@@ -79,7 +79,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/infra/autocorrelator/git_revision%3Ae24fa8b0a8bbd5c4a2332f4f2cefdb3263dffe44/autocorrelator",
+      "[CACHE]/cipd/fuchsia/infra/autocorrelator/git_revision%3Aca29352f2c3a0c39126c48e9184c779b59b46735/autocorrelator",
       "check-ci",
       "-base-commit",
       "foo",
@@ -125,10 +125,12 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/infra/autocorrelator/git_revision%3Ae24fa8b0a8bbd5c4a2332f4f2cefdb3263dffe44/autocorrelator",
+      "[CACHE]/cipd/fuchsia/infra/autocorrelator/git_revision%3Aca29352f2c3a0c39126c48e9184c779b59b46735/autocorrelator",
       "check-try",
       "-builder",
       "fuchsia/try/foo.x64",
+      "-change-num",
+      "123456",
       "-build-status",
       "20",
       "-summary-markdown-path",

@@ -13,14 +13,15 @@ DEPS = [
 def RunSteps(api):
     api.autocorrelator.check_ci(
         "check ci",
-        base_commit="foo",
         builder="fuchsia/ci/foo.x64",
+        base_commit="foo",
         build_status=common_pb2.FAILURE,
         summary_markdown="2 tests failed",
     )
     api.autocorrelator.check_try(
         "check try",
         builder="fuchsia/try/foo.x64",
+        change_num=123456,
         build_status=common_pb2.FAILURE,
         summary_markdown="2 tests failed",
     )

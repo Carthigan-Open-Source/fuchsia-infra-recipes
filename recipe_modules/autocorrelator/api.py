@@ -5,7 +5,7 @@
 from recipe_engine import recipe_api
 
 AUTOCORRELATOR_PATH = "fuchsia/infra/autocorrelator/${platform}"
-AUTOCORRELATOR_VERSION = "git_revision:e24fa8b0a8bbd5c4a2332f4f2cefdb3263dffe44"
+AUTOCORRELATOR_VERSION = "git_revision:ca29352f2c3a0c39126c48e9184c779b59b46735"
 
 
 class AutocorrelatorApi(recipe_api.RecipeApi):
@@ -71,6 +71,7 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
         self,
         step_name,
         builder,
+        change_num,
         build_status,
         summary_markdown,
         score_threshold=0.95,
@@ -88,6 +89,7 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
             step_name (str): Name of the step.
             builder (str): Fully-qualified Buildbucket builder name of the
                 try-like builder to check.
+            change_num (int): Gerrit change number.
             build_status (common_pb2.Status): Buildbucket status.
             summary_markdown (str): Summary markdown to compare.
             score_threshold (float): Count a finding as part of the aggregate if
@@ -102,6 +104,8 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
                 "check-try",
                 "-builder",
                 builder,
+                "-change-num",
+                change_num,
                 "-build-status",
                 build_status,
                 "-summary-markdown-path",
