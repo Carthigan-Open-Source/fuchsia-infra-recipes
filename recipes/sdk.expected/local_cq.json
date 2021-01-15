@@ -1117,16 +1117,16 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/fint_artifacts_tmp_1/set_artifacts.textproto",
-      "/path/to/tmp/tpb"
+      "[CLEANUP]/fint_artifacts_tmp_1/set_artifacts.json",
+      "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "test sdk.read fint set artifacts",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@set_artifacts.textproto@gn_trace_path: \"[CLEANUP]/fint_artifacts_tmp_1/mock-gn-trace.json\"@@@",
-      "@@@STEP_LOG_END@set_artifacts.textproto@@@"
+      "@@@STEP_LOG_LINE@set_artifacts.json@gn_trace_path: \"[CLEANUP]/fint_artifacts_tmp_1/mock-gn-trace.json\"@@@",
+      "@@@STEP_LOG_END@set_artifacts.json@@@"
     ]
   },
   {
