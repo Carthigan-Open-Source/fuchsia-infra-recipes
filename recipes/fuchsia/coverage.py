@@ -88,6 +88,8 @@ COVERAGE_REPORT_NAME = "index.html"
 COVERAGE_DATA_JSON = "coverage.json"
 ABSOLUTE_COVERAGE_UPLOADER_CIPD_PKG = "fuchsia/coverage/upload-absolute-amd64"
 ABSOLUTE_COVERAGE_UPLOADER_CIPD_VERSION = "absolute_coverage_google3_cl:346843315"
+INCREMENTAL_COVERAGE_UPLOADER_CIPD_PKG = "fuchsia/coverage/upload-incremental-amd64"
+INCREMENTAL_COVERAGE_UPLOADER_CIPD_VERSION = "incremental_coverage_google3_cl:351634601"
 COVERAGE_UPLOADER_NAME = "llvm_cloud_uploader"
 
 
@@ -130,6 +132,7 @@ def process_coverage(
     gcs_bucket,
     base_dir,
     absolute_coverage_args,
+    changed_files=[],
 ):
     output_dir = api.path["cleanup"].join("coverage")
     report_dir = api.path["cleanup"].join("metadata")
@@ -166,6 +169,8 @@ def process_coverage(
         cmd.extend(["-summary", summary_file])
     for output_file in symbolizer_output_files:
         cmd.extend(["-symbolize-dump", output_file])
+    for changed_file in changed_files:
+        cmd.extend(["-src-file", changed_file])
 
     try:
         api.step("covargs", cmd)
@@ -218,8 +223,29 @@ def process_coverage(
     # Upload the coverage data to the absolute coverage service.
     # TODO(ihuh): Output the coverage.json to the output directory instead of
     # the temp directory used for debugging purposes.
-    if absolute_coverage_args and not api.buildbucket_util.is_tryjob:
-        test_coverage = api.path.join(temp_dir, COVERAGE_DATA_JSON)
+    test_coverage = api.path.join(temp_dir, COVERAGE_DATA_JSON)
+    if api.buildbucket_util.is_tryjob:
+        change = api.buildbucket.build.input.gerrit_changes[0]
+        tool_path = api.cipd.ensure_tool(
+            INCREMENTAL_COVERAGE_UPLOADER_CIPD_PKG,
+            INCREMENTAL_COVERAGE_UPLOADER_CIPD_VERSION,
+            executable_path=COVERAGE_UPLOADER_NAME,
+        )
+        cmd = [
+            tool_path,
+            "--env=prod",
+            "--host=%s" % change.host,
+            "--project=%s" % change.project,
+            "--change_id=%s" % change.change,
+            "--patchset=%d" % change.patchset,
+            "--uploader_name=%s" % api.buildbucket.build.builder.builder,
+            "--uploader_id=%s" % api.buildbucket_util.id,
+            "--format=LLVM",
+            "--coverage_file=%s" % test_coverage,
+            "--trim_file_path_prefix=%s" % base_dir,
+        ]
+        api.step("upload to incremental coverage service", cmd, ok_ret="any")
+    elif absolute_coverage_args:
         tool_path = api.cipd.ensure_tool(
             ABSOLUTE_COVERAGE_UPLOADER_CIPD_PKG,
             ABSOLUTE_COVERAGE_UPLOADER_CIPD_VERSION,
@@ -398,6 +424,7 @@ def RunSteps(
         gcs_bucket=spec.artifact_gcs_bucket,
         base_dir=base_dir,
         absolute_coverage_args=absolute_coverage_args,
+        changed_files=checkout.changed_files(api.buildbucket.build.input),
     )
 
 

@@ -2200,6 +2200,53 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "get changed files"
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
+      "project",
+      "-vv",
+      "-time",
+      "-j=16",
+      "-json-output",
+      "/path/to/tmp/json",
+      "fuchsia"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "get changed files.jiri project",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia/fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "diff-tree",
+      "--no-commit-id",
+      "--name-only",
+      "-r",
+      "-z",
+      "HEAD"
+    ],
+    "cwd": "[START_DIR]/fuchsia/fuchsia",
+    "name": "get changed files.git diff-tree",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@files@foo.cc@@@",
+      "@@@STEP_LOG_LINE@files@bar.cc@@@",
+      "@@@STEP_LOG_END@files@@@"
+    ]
+  },
+  {
     "cmd": [
       "[CLEANUP]/test-orchestration-inputs_tmp_2/covargs",
       "-level",
@@ -2227,7 +2274,11 @@
       "-summary",
       "[CLEANUP]/810_tmp_1/test_results/summary.json",
       "-symbolize-dump",
-      "[CLEANUP]/profile-builder-QEMU-(2)-symbolizer-output.json"
+      "[CLEANUP]/profile-builder-QEMU-(2)-symbolizer-output.json",
+      "-src-file",
+      "[START_DIR]/fuchsia/fuchsia/foo.cc",
+      "-src-file",
+      "[START_DIR]/fuchsia/fuchsia/bar.cc"
     ],
     "name": "covargs",
     "~followup_annotations": [
@@ -2255,6 +2306,74 @@
     "~followup_annotations": [
       "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
     ]
+  },
+  {
+    "cmd": [],
+    "name": "install fuchsia/coverage/upload-incremental-amd64"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/fuchsia/coverage/upload-incremental-amd64/incremental_coverage_google3_cl%3A351634601"
+    ],
+    "infra_step": true,
+    "name": "install fuchsia/coverage/upload-incremental-amd64.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CACHE]/cipd/fuchsia/coverage/upload-incremental-amd64/incremental_coverage_google3_cl%3A351634601",
+      "-ensure-file",
+      "fuchsia/coverage/upload-incremental-amd64 incremental_coverage_google3_cl:351634601",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "install fuchsia/coverage/upload-incremental-amd64.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-incremental_cove\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/coverage/upload-incremental-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/coverage/upload-incremental-amd64/incremental_coverage_google3_cl%3A351634601/llvm_cloud_uploader",
+      "--env=prod",
+      "--host=fuchsia-review.googlesource.com",
+      "--project=fuchsia",
+      "--change_id=123456",
+      "--patchset=7",
+      "--uploader_name=builder",
+      "--uploader_id=led/user_example.com/abc123",
+      "--format=LLVM",
+      "--coverage_file=[CLEANUP]/covargs_tmp_1/coverage.json",
+      "--trim_file_path_prefix=/checkout/root"
+    ],
+    "name": "upload to incremental coverage service"
   },
   {
     "cmd": [],
