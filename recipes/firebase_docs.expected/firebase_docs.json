@@ -1389,7 +1389,7 @@
       "[START_DIR]/cipd/dart-sdk/bin/dartdoc",
       "--auto-include-dependencies",
       "--exclude-packages",
-      "Dart",
+      "Dart,logging",
       "--output",
       "[START_DIR]/firebase/public/dart"
     ],
@@ -1404,7 +1404,7 @@
       "[START_DIR]/cipd/dart-sdk/bin/dartdoc",
       "--auto-include-dependencies",
       "--exclude-packages",
-      "Dart",
+      "Dart,logging",
       "--output",
       "[START_DIR]/dartdoc_out_md",
       "--format",

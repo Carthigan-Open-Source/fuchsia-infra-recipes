@@ -167,6 +167,10 @@ def gen_dartdoc(api, out_dir, docs_dir, cipd_dir, output_name, dry_run):
             [cipd_dir.join("dart-sdk", "bin", "dartdoc"), "--version"],
         )
 
+    excluded_packages = [
+        "Dart",  # Dart SDK
+        "logging",  # used by Fuchsia logger
+    ]
     # Run dartdoc over this package and generate HTML for firebase hosting.
     # TODO(jdkoren): remove once Fuchsia Devsite has suitable Dart reference docs.
     with api.context(cwd=out_dir):
@@ -176,7 +180,7 @@ def gen_dartdoc(api, out_dir, docs_dir, cipd_dir, output_name, dry_run):
                 cipd_dir.join("dart-sdk", "bin", "dartdoc"),
                 "--auto-include-dependencies",
                 "--exclude-packages",
-                "Dart",
+                ",".join(excluded_packages),
                 "--output",
                 docs_dir.join("public", "dart"),
             ],
@@ -192,7 +196,7 @@ def gen_dartdoc(api, out_dir, docs_dir, cipd_dir, output_name, dry_run):
                 cipd_dir.join("dart-sdk", "bin", "dartdoc"),
                 "--auto-include-dependencies",
                 "--exclude-packages",
-                "Dart",
+                ",".join(excluded_packages),
                 "--output",
                 md_docs_dir,
                 "--format",
