@@ -23,6 +23,8 @@ def RunSteps(api):
         builder="fuchsia/try/foo.x64",
         change_num=123456,
         build_status=common_pb2.FAILURE,
+        ignore_skipped_build=True,
+        ignore_skipped_tests=True,
         summary_markdown="2 tests failed",
     )
 

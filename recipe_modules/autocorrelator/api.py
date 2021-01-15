@@ -5,7 +5,7 @@
 from recipe_engine import recipe_api
 
 AUTOCORRELATOR_PATH = "fuchsia/infra/autocorrelator/${platform}"
-AUTOCORRELATOR_VERSION = "git_revision:ca29352f2c3a0c39126c48e9184c779b59b46735"
+AUTOCORRELATOR_VERSION = "git_revision:25ebd0de9766d0a16ca0fdf39618576e7b597369"
 
 
 class AutocorrelatorApi(recipe_api.RecipeApi):
@@ -74,6 +74,8 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
         change_num,
         build_status,
         summary_markdown,
+        ignore_skipped_build=False,
+        ignore_skipped_tests=False,
         score_threshold=0.95,
         build_frequency_threshold=0.75,
     ):
@@ -82,9 +84,6 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
         threshold, and the frequency of findings meets the build frequency
         threshold.
 
-        TODO(atyfto): When checking test failures, ignore green builds which
-        skip testing because of an unaffected build graph.
-
         Args:
             step_name (str): Name of the step.
             builder (str): Fully-qualified Buildbucket builder name of the
@@ -92,6 +91,10 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
             change_num (int): Gerrit change number.
             build_status (common_pb2.Status): Buildbucket status.
             summary_markdown (str): Summary markdown to compare.
+            ignore_skipped_build (bool): Whether to ignore try builds with
+                unaffected build graphs.
+            ignore_skipped_tests (bool): Whether to ignore builds which skipped
+                testing.
             score_threshold (float): Count a finding as part of the aggregate if
                 its score meets this threshold.
             build_frequency_threshold (float): Record an aggregate finding if
@@ -113,6 +116,10 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
                 "-json-output",
                 self.m.json.output(),
             ]
+            if ignore_skipped_build:
+                args.append("-ignore-skipped-build")
+            if ignore_skipped_tests:
+                args.append("-ignore-skipped-tests")
             step = self("run autocorrelator", args)
             findings = step.json.output
             if not findings:
