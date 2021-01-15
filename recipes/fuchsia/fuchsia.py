@@ -102,14 +102,25 @@ def RunSteps(api, props):
                 api.build.FINT_PARAMS_PROPERTY
             ]
         if spec.build.run_tests or spec.external_tests.tap_projects:
-            if child_props.get("skipped_because_unaffected") or (
-                child_props.get("affected_tests_no_work")
+            skipped_because_unaffected = bool(
+                child_props.get("skipped_because_unaffected")
+            )
+            affected_tests_no_work = bool(child_props.get("affected_tests_no_work"))
+            if (
+                skipped_because_unaffected
+                or affected_tests_no_work
                 and not api.recipe_testing.enabled
             ):
                 message = (
                     "Testing skipped because the change did not affect the build graph."
                 )
                 presentation.step_text = message
+                presentation.properties[
+                    "skipped_because_unaffected"
+                ] = skipped_because_unaffected
+                presentation.properties[
+                    "affected_tests_no_work"
+                ] = affected_tests_no_work
                 return RawResult(summary_markdown=message, status=common_pb2.SUCCESS)
 
         # Present the link to the build artifacts uploaded by the child build.
