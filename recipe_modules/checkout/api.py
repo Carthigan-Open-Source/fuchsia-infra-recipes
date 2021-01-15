@@ -336,6 +336,8 @@ class CheckoutApi(recipe_api.RecipeApi):
             # properties.
             build_input.gitiles_commit.CopyFrom(self._gitiles_commit)
         checkout_root = self.m.path["start_dir"].join("fuchsia")
+        if self.m.experimental.incremental_build:
+            checkout_root = self.m.path["cache"].join("incremental")
         assert checkout_spec.manifest
         assert checkout_spec.remote
         checkout = self.fuchsia_with_options(

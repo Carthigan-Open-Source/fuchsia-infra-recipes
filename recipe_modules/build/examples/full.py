@@ -432,7 +432,14 @@ def GenTests(api):
         ),
     )
 
-    # Test case for incremental builds.
+    # Test incremental build.
     yield api.build.test(
-        "incremental_build", properties={"incremental": True},
+        "incremental_build",
+        properties={"incremental": True, "experimental.incremental_build": True},
+    )
+
+    # Test clean build on builder with incremental builds enabled.
+    yield api.build.test(
+        "clean_build_incremental_builder",
+        properties={"incremental": False, "experimental.incremental_build": True},
     )

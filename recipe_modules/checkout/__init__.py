@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 
 DEPS = [
+    "fuchsia/experimental",
     "fuchsia/gerrit",
     "fuchsia/git",
     "fuchsia/jiri",

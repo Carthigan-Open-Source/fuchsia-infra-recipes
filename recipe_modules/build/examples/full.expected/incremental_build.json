@@ -29,23 +29,6 @@
   },
   {
     "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "move",
-      "[CACHE]/incremental",
-      "[START_DIR]/out/not-default"
-    ],
-    "infra_step": true,
-    "name": "build.move in builder cache",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[START_DIR]/tools/integration/bootstrap.sh",
       "-o",
       "[CLEANUP]/fint_tmp_1/fint"

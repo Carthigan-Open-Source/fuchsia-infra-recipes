@@ -238,3 +238,12 @@ def GenTests(api):
             "checkout.buildset": "commit/gitiles/fuchsia.googlesource.com/foo/+/deadbeef",
         },
     )
+
+    yield api.checkout.test(
+        "incremental_build_checkout",
+        tryjob=False,
+        properties={
+            "checkout.buildset": "commit/gitiles/fuchsia.googlesource.com/foo/+/deadbeef",
+            "experimental.incremental_build": True,
+        },
+    )

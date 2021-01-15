@@ -220,9 +220,9 @@ def run_build_steps(
             incremental=api.experimental.incremental_build,
         )
     except api.step.StepFailure:
-        # If the build failed and we were building incrementally, fall back to a
-        # clean build.
         if api.experimental.incremental_build:
+            # If the build was performed incrementally and failed, try again with
+            # a clean build.
             build_results = api.build.from_spec(
                 spec.build,
                 checkout,
@@ -235,33 +235,20 @@ def run_build_steps(
         else:
             raise
 
-    try:
-        postprocess_build(
-            api,
-            spec,
-            parent_id,
-            upload_namespace,
-            checkout,
-            bb_input,
-            modifiers,
-            without_cl,
-            comment_led,
-            use_affected_tests,
-            affected_tests_only,
-            build_results,
-        )
-    finally:
-        # If we're performing incremental builds, move the build artifacts into the
-        # builder cache.
-        if api.experimental.incremental_build:
-            api.file.rmtree(
-                "remove old build results", api.build.incremental_cache,
-            )
-            api.file.move(
-                "move build results into cache",
-                build_results.build_dir,
-                api.build.incremental_cache,
-            )
+    postprocess_build(
+        api,
+        spec,
+        parent_id,
+        upload_namespace,
+        checkout,
+        bb_input,
+        modifiers,
+        without_cl,
+        comment_led,
+        use_affected_tests,
+        affected_tests_only,
+        build_results,
+    )
 
 
 def postprocess_build(

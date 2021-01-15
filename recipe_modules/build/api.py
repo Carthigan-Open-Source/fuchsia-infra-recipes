@@ -612,11 +612,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         )
         return checkout_root.join("prebuilt", *path)
 
-    @cached_property
-    def incremental_cache(self):
-        """The name of the cache used for incremental builds."""
-        return self.m.path["cache"].join("incremental")
-
     def from_spec(
         self,
         build_spec,
@@ -994,7 +989,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             fint_params_path (str): The path to a build params textproto to
                 pass to fint, relative to the checkout directory.
             sdk_id (str): The current SDK ID
-            incremental (bool): Use cached build artifacts to build incrementally.
+            incremental (bool): Whether or not to perform an incremental build.
 
         Returns:
           A _GNResults object.
@@ -1008,12 +1003,10 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         # want to prevent the build from relying on those directory names.
         build_dir = checkout.root_dir.join("out", "not-default")
 
-        # If we're performing an incremental build, move in the out directory
-        # from the builder cache.
-        if incremental:
-            self.m.file.move(
-                "move in builder cache", self.incremental_cache, build_dir,
-            )
+        if self.m.experimental.incremental_build and not incremental:
+            # If we're not performing an incremental build, but incremental builds
+            # are enabled, remove the existing build directory.
+            self.m.file.rmtree("remove cached build dir", build_dir)
 
         # Set the path to the goma directory from the checkout.
         # TODO(olivernewman): Move this into _gn_gen_options once `fint_set`
