@@ -73,7 +73,6 @@ def RunSteps(api, platform):
                 "https://android.googlesource.com/platform/manifest",
                 "-b",
                 "emu-master-dev",
-                "--partial-clone",
             ],
         )
         api.step(
