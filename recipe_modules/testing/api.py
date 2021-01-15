@@ -169,9 +169,9 @@ class FuchsiaTestResults(object):
                 else:
                     step = self._api.step(name, None)
                 if stdio_file:
-                    step.presentation.logs["stdio"] = self._outputs[
-                        stdio_file
-                    ].splitlines()
+                    stdio = self._outputs[stdio_file]
+                    log_name = "stdio" if stdio.strip() else "stdio (empty)"
+                    step.presentation.logs[log_name] = stdio.splitlines()
                 if show_failures_in_red:
                     step.presentation.status = self._api.step.FAILURE
 
