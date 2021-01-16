@@ -40,6 +40,10 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
         else:
             return "https://ci.chromium.org/b/%d" % self.m.buildbucket.build.id
 
+    def full_builder_name(self, builder=None):
+        builder = builder or self.m.buildbucket.build.builder
+        return "/".join((builder.project, builder.bucket, builder.builder))
+
     def last_build(self, project, bucket, builder, fields=None, status=None):
         """Returns the build proto for a builder's most recent successful build.
 

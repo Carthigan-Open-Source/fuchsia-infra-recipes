@@ -3,6 +3,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+from PB.go.chromium.org.luci.buildbucket.proto import builder as builder_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 
 DEPS = [
@@ -28,6 +29,14 @@ def RunSteps(api):
         build.builder.bucket,
         build.builder.builder,
         status=common_pb2.FAILURE,
+    )
+
+    api.buildbucket_util.full_builder_name(
+        builder_pb2.BuilderID(
+            project=build.builder.project,
+            bucket=build.builder.bucket,
+            builder=build.builder.builder,
+        ),
     )
 
     # Truncation should happen here due to overlarge raw text and small max line

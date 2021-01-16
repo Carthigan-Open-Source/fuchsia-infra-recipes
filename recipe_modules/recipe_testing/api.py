@@ -383,10 +383,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
             fields=["builder"],
             step_name="get green tryjobs",
         )
-        return {
-            "/".join((b.builder.project, b.builder.bucket, b.builder.builder))
-            for b in builds
-        }
+        return {self.m.buildbucket_util.full_builder_name(b.builder) for b in builds}
 
     def _run_buildbucket_tests(self, selftest_builder, builders, affected_recipes):
         affected_builders = []
