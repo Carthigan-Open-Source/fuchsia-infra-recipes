@@ -250,16 +250,10 @@ def RunSteps(api, repository, revision, platform):
                 )
             else:
                 pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
-                if api.platform.arch == "arm" and api.platform.bits == 64:
-                    pkgs.add_package(
-                        "fuchsia/third_party/cmake/${platform}",
-                        "git_revision:4f90fef85f6391e63dfae26bd6f290c59ea48e95",
-                    )
-                else:
-                    # TODO(phosek): Switch to fuchsia/third_party/cmake when 3.19 is out.
-                    pkgs.add_package(
-                        "infra/cmake/${platform}", "version:3.14.6",
-                    )
+                pkgs.add_package(
+                    "fuchsia/third_party/cmake/${platform}",
+                    "git_revision:fab301bb9d6d7d1c92db077fcd4789c0eb03203f",
+                )
                 pkgs.add_package(
                     "fuchsia/third_party/ninja/${platform}",
                     "git_revision:0ccc7886fd4694ae1372d29b4954e2dd3be118be",
