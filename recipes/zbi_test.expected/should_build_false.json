@@ -561,6 +561,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "build.fint should_build is wrong",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "name": "$result"
   }
 ]

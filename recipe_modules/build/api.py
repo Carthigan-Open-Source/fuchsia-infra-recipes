@@ -317,6 +317,11 @@ class _GNResults(object):
     )
 
     @property
+    def skip_build(self):
+        """Whether it's safe to skip doing a full build."""
+        return self._fint_set_artifacts.skip_build
+
+    @property
     def gn_trace_path(self):
         """The path to a GN trace file produced by `fint set`."""
         return self._fint_set_artifacts.gn_trace_path
@@ -1100,9 +1105,16 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             result.presentation.properties[
                 "should_build_structured"
             ] = structured_output
-            build_fuchsia = structured_output["result"]
+            should_build = structured_output["result"] != "NoBuild"
 
-            return build_fuchsia != "NoBuild"
+        # TODO(olivernewman): Delete this check after we're confident that fint
+        # and should_build.py always return the same result, and always use
+        # fint's result rather than running should_build.py
+        fint_should_build = not gn_results.skip_build
+        if should_build != fint_should_build:
+            self.m.step("fint should_build is wrong", None)
+
+        return should_build
 
     def should_build(
         self, step_name, checkout, build_dir, source_dir, changed_files,

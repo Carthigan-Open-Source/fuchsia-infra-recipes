@@ -1169,6 +1169,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "build.fint should_build is wrong",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "vpython",
       "-u",
@@ -2679,6 +2686,13 @@
       "@@@STEP_LOG_LINE@should_build@{\"result\": \"NoBuild\", \"explicitly_disabled_file_types\": false}@@@",
       "@@@STEP_LOG_END@should_build@@@",
       "@@@SET_BUILD_PROPERTY@should_build_structured@{\"explicitly_disabled_file_types\": false, \"result\": \"NoBuild\"}@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build without CL.build.fint should_build is wrong",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
