@@ -1052,20 +1052,22 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 fint_set_artifacts_pb2.SetArtifacts,
                 "JSONPB",
                 test_proto=fint_set_artifacts_pb2.SetArtifacts(
-                    gn_trace_path="/".join(
-                        [context.artifact_dir, "mock-gn-trace.json"]
+                    gn_trace_path=self.m.path.join(
+                        context.artifact_dir, "mock-gn-trace.json"
                     ),
                 ),
             )
 
             if step.retcode:
-                raise self.m.step.StepFailure(
-                    self.m.buildbucket_util.summary_message(
+                if artifacts.failure_summary:
+                    msg = self.m.buildbucket_util.summary_message(
                         artifacts.failure_summary,
                         "(failure summary truncated, see `gn gen` stdout for full "
                         "failure details)",
                     )
-                )
+                else:
+                    msg = "Unrecognized fint set failure, see stdout for details"
+                raise self.m.step.StepFailure(msg)
 
             return self.gn_results(build_dir, artifacts)
 

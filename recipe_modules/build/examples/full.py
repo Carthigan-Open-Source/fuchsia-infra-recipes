@@ -313,13 +313,21 @@ def GenTests(api):
         + api.step_data("build.gn gen", retcode=1)
         + api.step_data(
             "build.read fint set artifacts",
-            # Use read_json rather than read_proto so we're allowed to set
-            # invalid fields, to check that we ignore any unknown fields.
-            api.file.read_json(
-                {
-                    "failure_summary": "gen failed",
-                    "foo_unknown_field": "this field should be ignored",
-                },
+            api.file.read_proto(
+                fint_set_artifacts_pb2.SetArtifacts(failure_summary="gen failed"),
+            ),
+        )
+    )
+
+    yield (
+        api.build.test(
+            "fint_set_unrecognized_failure", create_shards=False, status="failure"
+        )
+        + api.step_data("build.gn gen", retcode=1)
+        + api.step_data(
+            "build.read fint set artifacts",
+            api.file.read_proto(
+                fint_set_artifacts_pb2.SetArtifacts(failure_summary=""),
             ),
         )
     )

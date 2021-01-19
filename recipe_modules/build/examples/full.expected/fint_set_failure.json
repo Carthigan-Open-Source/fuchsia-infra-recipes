@@ -76,14 +76,14 @@
     "name": "build.read fint set artifacts",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@set_artifacts.json@gn_trace_path: \"[CLEANUP]/fint_artifacts_tmp_1/mock-gn-trace.json\"@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@failure_summary: \"gen failed\"@@@",
       "@@@STEP_LOG_END@set_artifacts.json@@@"
     ]
   },
   {
     "failure": {
       "failure": {},
-      "humanReason": "```\n\n```"
+      "humanReason": "```\ngen failed\n```"
     },
     "name": "$result"
   }
