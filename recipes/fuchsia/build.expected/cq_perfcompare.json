@@ -1137,45 +1137,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "build.check should build",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "RECIPE_MODULE[fuchsia::build]/resources/should_build.py",
-      "--build-directory",
-      "[START_DIR]/fuchsia/out/not-default",
-      "--source-directory",
-      "[START_DIR]/fuchsia",
-      "--gn-path",
-      "[START_DIR]/fuchsia/prebuilt/third_party/gn/linux-x64/gn",
-      "--changed-files",
-      "//third_party/example_repo/foo.cc",
-      "//third_party/example_repo/bar.cc"
-    ],
-    "name": "build.check should build.fuchsia",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@should_build@Analyzing...@@@",
-      "@@@STEP_LOG_LINE@should_build@Build Directory: out/default@@@",
-      "@@@STEP_LOG_LINE@should_build@GN Path: prebuilt/third_party/gn/linux-x64/gn@@@",
-      "@@@STEP_LOG_LINE@should_build@Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']@@@",
-      "@@@STEP_LOG_LINE@should_build@{\"result\": \"NoBuild\", \"explicitly_disabled_file_types\": false}@@@",
-      "@@@STEP_LOG_END@should_build@@@",
-      "@@@SET_BUILD_PROPERTY@should_build_structured@{\"explicitly_disabled_file_types\": false, \"result\": \"NoBuild\"}@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "build.fint should_build is wrong",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
     "cmd": [
       "vpython",
       "-u",
@@ -2654,45 +2615,6 @@
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@gn_trace_path: \"[CLEANUP]/fint_artifacts_tmp_1/mock-gn-trace.json\"@@@",
       "@@@STEP_LOG_END@set_artifacts.json@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "build without CL.build.check should build",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "RECIPE_MODULE[fuchsia::build]/resources/should_build.py",
-      "--build-directory",
-      "[START_DIR]/fuchsia/out/not-default",
-      "--source-directory",
-      "[START_DIR]/fuchsia",
-      "--gn-path",
-      "[START_DIR]/fuchsia/prebuilt/third_party/gn/linux-x64/gn",
-      "--changed-files",
-      "//third_party/example_repo/foo.cc",
-      "//third_party/example_repo/bar.cc"
-    ],
-    "name": "build without CL.build.check should build.fuchsia",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@should_build@Analyzing...@@@",
-      "@@@STEP_LOG_LINE@should_build@Build Directory: out/default@@@",
-      "@@@STEP_LOG_LINE@should_build@GN Path: prebuilt/third_party/gn/linux-x64/gn@@@",
-      "@@@STEP_LOG_LINE@should_build@Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']@@@",
-      "@@@STEP_LOG_LINE@should_build@{\"result\": \"NoBuild\", \"explicitly_disabled_file_types\": false}@@@",
-      "@@@STEP_LOG_END@should_build@@@",
-      "@@@SET_BUILD_PROPERTY@should_build_structured@{\"explicitly_disabled_file_types\": false, \"result\": \"NoBuild\"}@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "build without CL.build.fint should_build is wrong",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {

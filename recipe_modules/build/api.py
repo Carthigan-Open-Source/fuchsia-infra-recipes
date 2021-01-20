@@ -802,8 +802,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         )
 
         if (
-            not self.is_affected(bb_input, checkout, gn_results)
-            and skip_if_unaffected
+            skip_if_unaffected
+            and not self.is_affected(bb_input, checkout, gn_results)
             and not self.m.recipe_testing.enabled
         ):
             return None
