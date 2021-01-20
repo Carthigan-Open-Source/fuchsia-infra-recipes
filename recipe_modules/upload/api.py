@@ -164,7 +164,8 @@ class UploadApi(recipe_api.RecipeApi):
             for summary in summary_filepaths:
                 cmd.append("--summary=%s" % summary)
             self.m.step(
-                "resultdb", self.m.resultdb.wrap(cmd, base_variant=base_variant)
+                "resultdb",
+                self.m.resultdb.wrap(cmd, base_variant=base_variant, include=True),
             )
 
     def cipd_package(
