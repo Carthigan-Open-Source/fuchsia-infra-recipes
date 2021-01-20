@@ -9,25 +9,6 @@
     ]
   },
   {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/infra/specs/fint-params.textproto",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "build.read fint params",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@fint-params.textproto@field: \"value\"@@@",
-      "@@@STEP_LOG_END@fint-params.textproto@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "build.ensure XCode 12b5025f",
     "~followup_annotations": [
@@ -121,6 +102,25 @@
   },
   {
     "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/infra/specs/fint-params.textproto",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "build.read fint params",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@fint-params.textproto@field: \"value\"@@@",
+      "@@@STEP_LOG_END@fint-params.textproto@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/tools/integration/bootstrap.sh",
       "-o",
       "[CLEANUP]/fint_tmp_1/fint"
@@ -168,18 +168,6 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@gn_trace_path: \"[CLEANUP]/fint_artifacts_tmp_1/mock-gn-trace.json\"@@@",
       "@@@STEP_LOG_END@set_artifacts.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "sudo",
-      "xcode-select",
-      "--reset"
-    ],
-    "infra_step": true,
-    "name": "build.reset XCode",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -392,26 +380,6 @@
       "@@@STEP_LOG_LINE@prebuilt_binaries.json@  }@@@",
       "@@@STEP_LOG_LINE@prebuilt_binaries.json@]@@@",
       "@@@STEP_LOG_END@prebuilt_binaries.json@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "build.ensure XCode 12b5025f (2)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "sudo",
-      "xcode-select",
-      "--switch",
-      "[CACHE]/macos_sdk/XCode.app"
-    ],
-    "infra_step": true,
-    "name": "build.ensure XCode 12b5025f (2).select XCode 12b5025f",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -830,18 +798,6 @@
   },
   {
     "cmd": [
-      "sudo",
-      "xcode-select",
-      "--reset"
-    ],
-    "infra_step": true,
-    "name": "build.reset XCode (2)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[START_DIR]/out/not-default/mac_x64/buildstats",
       "--ninjalog",
       "[START_DIR]/out/not-default/.ninja_log",
@@ -932,6 +888,18 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@fuchsia-buildstats.json@https://storage.cloud.google.com/###fuchsia-build###/builds/namespace/fuchsia-buildstats.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "sudo",
+      "xcode-select",
+      "--reset"
+    ],
+    "infra_step": true,
+    "name": "build.reset XCode",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {

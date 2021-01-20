@@ -713,7 +713,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         return fint_path
 
     def with_options(self, checkout, fint_params_path, **kwargs):
-        with self.m.step.nest("build") as presentation:
+        with self.m.step.nest("build") as presentation, self.m.macos_sdk():
             fint_params = self.m.file.read_text(
                 "read fint params",
                 checkout.root_dir.join(fint_params_path),
@@ -1092,7 +1092,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             for changed in changed_files
         ]
 
-        with self.m.step.nest("check should build"):
+        with self.m.step.nest("check should build"), self.m.macos_sdk():
             result = self.should_build(
                 "fuchsia",
                 checkout,

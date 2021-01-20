@@ -25,6 +25,10 @@ class MacOSSDKApi(recipe_api.RecipeApi):
 
         self._mac_toolchain = None
 
+        # Whether the XCode SDK environment is currently set up. Read and
+        # modified only by __call__.
+        self._enabled = False
+
     @property
     def sdk_dir(self):
         assert self._sdk_dir
@@ -49,7 +53,7 @@ class MacOSSDKApi(recipe_api.RecipeApi):
             }
 
         If you have builders which e.g. use a non-current SDK, you can give them
-        a uniqely named cache:
+        a uniquely named cache:
 
             caches: {
               # Cache for N-1 version mac_toolchain tool and XCode.app
@@ -70,9 +74,12 @@ class MacOSSDKApi(recipe_api.RecipeApi):
         Raises:
           StepFailure or InfraFailure.
         """
-        if not self.m.platform.is_mac:
+        # No need to do anything if we're not running on a Mac, or if we're
+        # already running in a macos_sdk context.
+        if not self.m.platform.is_mac or self._enabled:
             yield
             return
+        self._enabled = True
         try:
             with self.m.context(infra_steps=True), self.m.step.nest(
                 "ensure XCode %s" % self._sdk_version
@@ -94,6 +101,7 @@ class MacOSSDKApi(recipe_api.RecipeApi):
                 )
             yield
         finally:
+            self._enabled = False
             with self.m.context(infra_steps=True):
                 self.m.step("reset XCode", ["sudo", "xcode-select", "--reset"])
 
