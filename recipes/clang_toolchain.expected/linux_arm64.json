@@ -1134,7 +1134,6 @@
       "[START_DIR]/cipd/bin/cmake",
       "-GNinja",
       "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd/ninja",
-      "-DCMAKE_INSTALL_PREFIX=",
       "-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang",
       "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang++",
       "-DCMAKE_ASM_COMPILER=[START_DIR]/cipd/bin/clang",
@@ -1149,6 +1148,7 @@
       "-DCMAKE_SYSROOT=[START_DIR]/cipd/linux-arm64",
       "-DCMAKE_C_FLAGS=-O3 -fPIC --target=aarch64-linux-gnu",
       "-DCMAKE_CXX_FLAGS=-O3 -fPIC --target=aarch64-linux-gnu",
+      "-DCMAKE_INSTALL_PREFIX=[START_DIR]/staging/libxml2_install",
       "-DBUILD_SHARED_LIBS=OFF",
       "-DLIBXML2_WITH_ICU=OFF",
       "-DLIBXML2_WITH_LZMA=OFF",
@@ -1179,9 +1179,6 @@
       "install"
     ],
     "cwd": "[START_DIR]/libxml2/build",
-    "env": {
-      "DESTDIR": "[START_DIR]/staging/libxml2_install"
-    },
     "name": "libxml2.install",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

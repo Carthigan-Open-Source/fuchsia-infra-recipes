@@ -1484,7 +1484,6 @@
       "[START_DIR]/cipd/bin/cmake",
       "-GNinja",
       "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd/ninja",
-      "-DCMAKE_INSTALL_PREFIX=",
       "-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang",
       "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang++",
       "-DCMAKE_ASM_COMPILER=[START_DIR]/cipd/bin/clang",
@@ -1495,6 +1494,7 @@
       "-DCMAKE_SYSROOT=/some/xcode/path",
       "-DCMAKE_C_FLAGS=-O3 -fPIC --target=x86_64-apple-darwin",
       "-DCMAKE_CXX_FLAGS=-O3 -fPIC --target=x86_64-apple-darwin",
+      "-DCMAKE_INSTALL_PREFIX=[START_DIR]/staging/libxml2_install",
       "-DBUILD_SHARED_LIBS=OFF",
       "-DLIBXML2_WITH_ICU=OFF",
       "-DLIBXML2_WITH_LZMA=OFF",
@@ -1534,7 +1534,6 @@
     ],
     "cwd": "[START_DIR]/libxml2/build",
     "env": {
-      "DESTDIR": "[START_DIR]/staging/libxml2_install",
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },

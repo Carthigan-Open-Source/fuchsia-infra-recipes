@@ -101,6 +101,15 @@ def build_zlib(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest)
 
 
 def build_libxml2(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest):
+    # TODO(leonardchan): The current version of libxml2 will fail during
+    # the configuration step if CMAKE_INSTALL_PREFIX is an empty string. As a
+    # workaround, just explicitly set the prefix to the install directory and do
+    # not set it as an environment variable as we normally do. We should remove
+    # this once this issue is addressed in upstream libxml2.
+    install_prefix = "-DCMAKE_INSTALL_PREFIX="
+    options.remove(install_prefix)
+    options.append(install_prefix + str(destdir))
+
     libxml2_dir = api.path["start_dir"].join("libxml2")
     src_dir = libxml2_dir.join("src")
     revision = api.git.checkout(
@@ -131,10 +140,9 @@ def build_libxml2(api, options, arguments, destdir, ninja_jobs, cipd_dir, manife
         api.step(
             "build", [cipd_dir.join("ninja"), "-j%d" % ninja_jobs,],
         )
-        with api.context(env={"DESTDIR": destdir}):
-            api.step(
-                "install", [cipd_dir.join("ninja"), "install",],
-            )
+        api.step(
+            "install", [cipd_dir.join("ninja"), "install",],
+        )
 
 
 # //zircon/public/gn/toolchain/clang.gni:clang_runtime sets the JSON schema.
