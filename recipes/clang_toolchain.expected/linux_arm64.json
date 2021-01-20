@@ -1032,8 +1032,7 @@
       "git",
       "fetch",
       "--tags",
-      "origin",
-      "upstream/master"
+      "origin"
     ],
     "cwd": "[START_DIR]/libxml2/src",
     "name": "libxml2.git fetch",
@@ -1046,7 +1045,7 @@
       "git",
       "checkout",
       "-f",
-      "FETCH_HEAD"
+      "f93ca3e140a371b26366f747a408588c631e0fd1"
     ],
     "cwd": "[START_DIR]/libxml2/src",
     "name": "libxml2.git checkout",
