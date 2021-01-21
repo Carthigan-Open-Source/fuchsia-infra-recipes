@@ -79,11 +79,6 @@ PROPERTIES = {
         help="Whether images will be paved to the target device",
         default=True,
     ),
-    "skip_if_unaffected": Property(
-        kind=bool,
-        help="Whether to skip the build if modified files don't affect it",
-        default=False,
-    ),
     "use_goma": Property(kind=bool, help="Whether to use goma to build", default=True),
     "size_checker_ignore_per_component_budget": Property(
         kind=bool,
@@ -112,7 +107,6 @@ def RunSteps(
     sdk_id,
     include_archives,
     pave,
-    skip_if_unaffected,
     use_goma,
     size_checker_ignore_per_component_budget,
     incremental,
@@ -138,7 +132,6 @@ def RunSteps(
         product=product,
         include_archives=include_archives,
         exclude_images=exclude_images,
-        skip_if_unaffected=skip_if_unaffected,
         upload_results=bool(gcs_bucket),
         use_goma=use_goma,
         fint_params_path="infra/specs/fint-params.textproto",
@@ -155,7 +148,7 @@ def RunSteps(
         incremental=incremental,
     )
     if not build_results:
-        assert skip_if_unaffected and not api.recipe_testing.enabled
+        assert not api.recipe_testing.enabled
         return
 
     build_results.calculate_affected_tests(api.buildbucket.build.input)
@@ -247,18 +240,12 @@ def GenTests(api):
     )
 
     yield api.build.test(
-        "skip_if_unaffected",
-        properties={"skip_if_unaffected": True},
-        tryjob=True,
-        create_shards=False,
+        "skip_if_unaffected", tryjob=True, create_shards=False,
     ) + api.build.fint_set_artifacts(skip_build=True)
 
     yield api.build.test(
         "no_skip_if_recipe_testing_enabled",
-        properties={
-            "skip_if_unaffected": True,
-            "$fuchsia/recipe_testing": {"enabled": True},
-        },
+        properties={"$fuchsia/recipe_testing": {"enabled": True}},
         tryjob=True,
     ) + api.build.fint_set_artifacts(skip_build=True)
 

@@ -674,7 +674,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             build_stats_gcs_bucket=build_spec.stats_gcs_bucket,
             upload_namespace=buildstats_upload_namespace,
             pave=pave,
-            skip_if_unaffected=build_spec.skip_if_unaffected,
             fint_params_path=build_spec.fint_params_path,
             fint_build=build_spec.fint_build,
             size_checker_ignore_per_component_budget=build_spec.size_checker_ignore_per_component_budget,
@@ -745,7 +744,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         build_stats_gcs_bucket=None,
         upload_namespace=None,
         pave=True,
-        skip_if_unaffected=False,
         fint_build=False,
         size_checker_ignore_per_component_budget=False,
         incremental=False,
@@ -775,8 +773,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           upload_namespace (str): The namespace within the build stats GCS bucket
             to upload to.
           pave (bool): Whether the resulting images will be paved (vs. netbooted).
-          skip_if_unaffected (bool): Whether to skip building if the current
-            gerrit change doesn't affect the build graph.
           fint_build (bool): Whether to use fint for running ninja rather
             than invoking ninja directly.
           incremental (bool): Whether or not to build incrementally.
@@ -802,8 +798,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         )
 
         if (
-            skip_if_unaffected
-            and self.can_skip_build(bb_input, checkout, gn_results)
+            self.can_skip_build(bb_input, checkout, gn_results)
             and not self.m.recipe_testing.enabled
         ):
             return None

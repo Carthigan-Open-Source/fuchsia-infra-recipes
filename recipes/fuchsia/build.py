@@ -537,7 +537,6 @@ def GenTests(api):
         catapult_dashboard_master=None,
         catapult_dashboard_bot=None,
         max_attempts_per_test=0,
-        skip_if_unaffected=False,
         retry_task_on_test_failure=False,
         size_checker_ignore_per_component_budget=False,
     ):
@@ -576,7 +575,6 @@ def GenTests(api):
                 product="products/core.gni",
                 target="x64",
                 upload_results=bool(gcs_bucket),
-                skip_if_unaffected=skip_if_unaffected,
                 use_goma=True,
                 stats_gcs_bucket=gcs_bucket,
                 size_checker_ignore_per_component_budget=size_checker_ignore_per_component_budget,
@@ -692,7 +690,7 @@ def GenTests(api):
     yield (
         api.checkout.test("skip_if_unaffected", tryjob=True, source_info=source_info)
         + api.build.test("skip_if_unaffected", tryjob=True, create_shards=False)
-        + spec_data(gcs_bucket="fuchsia-infra", skip_if_unaffected=True)
+        + spec_data(gcs_bucket="fuchsia-infra")
         + api.properties(**properties)
         + api.build.fint_set_artifacts(skip_build=True)
     )
