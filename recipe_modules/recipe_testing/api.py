@@ -389,7 +389,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         affected_builders = []
         recipes_is_affected = False
 
-        with self.m.step.nest("get builders") as nest:
+        with self.m.step.nest("get builders") as nest, self.m.context(infra_steps=True):
             green_tryjobs = self._get_green_tryjobs()
             builders = [b for b in builders if b not in green_tryjobs]
             for builder in builders:
@@ -439,7 +439,9 @@ class RecipeTestingApi(recipe_api.RecipeApi):
 
     def _run_led_tests(self, recipes_path, selftest_cl, builders, affected_recipes):
         builds = []
-        with self.m.step.nest("get builders") as nest, self.m.context(cwd=recipes_path):
+        with self.m.step.nest("get builders") as nest, self.m.context(
+            cwd=recipes_path, infra_steps=True
+        ):
             for builder in builders:
                 with self.m.step.nest(builder) as presentation:
                     orig_build = self._get_last_green_build(builder)
