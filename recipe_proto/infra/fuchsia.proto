@@ -124,23 +124,18 @@ message Fuchsia {
     // Whether to sign the artifacts.
     bool sign_artifacts = 14;
 
-    // If true, the ninja build will be skipped if the following is true:
-    // 1. The buidlbucket build is testing a specific Gerrit change (i.e. CQ).
-    // 2. The GN graph indicates that the changed files don't affect the build.
-    bool skip_if_unaffected = 15;
-
     // Whether to use goma to build.
-    bool use_goma = 16;
+    bool use_goma = 15;
 
     // The GCS bucket to upload build stats to.
-    string stats_gcs_bucket = 17;
+    string stats_gcs_bucket = 16;
 
     // Whether to use fint for running `gn gen` rather than invoking GN
     // directly.
-    bool fint_build = 18;
+    bool fint_build = 17;
 
     // Whether to ignore per-component budget when checking binary sizes.
-    bool size_checker_ignore_per_component_budget = 19;
+    bool size_checker_ignore_per_component_budget = 18;
   }
 
   // Describes how to test Fuchsia.
