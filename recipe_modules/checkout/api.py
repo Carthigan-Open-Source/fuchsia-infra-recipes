@@ -522,7 +522,11 @@ class CheckoutApi(recipe_api.RecipeApi):
                 )
             else:
                 self.m.jiri.import_manifest(
-                    manifest, remote, name=project, revision=revision
+                    manifest,
+                    remote,
+                    name=project,
+                    revision=revision,
+                    overwrite=self.m.experimental.incremental_build,
                 )
 
             self.m.jiri.update(
