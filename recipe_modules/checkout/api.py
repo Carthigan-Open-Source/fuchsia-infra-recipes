@@ -393,6 +393,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             self.m.jiri.import_manifest(
                 manifest,
                 remote,
+                overwrite=self.m.experimental.incremental_build,
                 name=project,
                 # Always re-resolve HEAD rather than using the base commit
                 # resolved by build_input_resolver, even for integration
@@ -415,7 +416,10 @@ class CheckoutApi(recipe_api.RecipeApi):
             )
 
             self.m.jiri.update(
-                run_hooks=False, fetch_packages=False, timeout=timeout_secs
+                run_hooks=False,
+                fetch_packages=False,
+                timeout=timeout_secs,
+                gc=self.m.experimental.incremental_build,
             )
 
             # Patch the current Gerrit change.
@@ -483,7 +487,11 @@ class CheckoutApi(recipe_api.RecipeApi):
         with self.m.context(cwd=path):
             if override:
                 self.m.jiri.import_manifest(
-                    manifest, remote, name=project, revision="HEAD"
+                    manifest,
+                    remote,
+                    name=project,
+                    revision="HEAD",
+                    overwrite=self.m.experimental.incremental_build,
                 )
 
                 # In order to identify a project to override, jiri keys on
@@ -518,7 +526,10 @@ class CheckoutApi(recipe_api.RecipeApi):
                 )
 
             self.m.jiri.update(
-                run_hooks=False, fetch_packages=fetch_packages, timeout=timeout_secs
+                run_hooks=False,
+                fetch_packages=fetch_packages,
+                timeout=timeout_secs,
+                gc=self.m.experimental.incremental_build,
             )
             if run_hooks:
                 self.m.jiri.run_hooks(fetch_packages=fetch_packages)

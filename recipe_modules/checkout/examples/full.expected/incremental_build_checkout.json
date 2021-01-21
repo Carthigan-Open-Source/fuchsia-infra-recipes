@@ -86,6 +86,7 @@
       "-j=16",
       "-name",
       "integration",
+      "-overwrite=true",
       "-revision",
       "HEAD",
       "minimal",
@@ -145,6 +146,7 @@
       "-j=16",
       "-autoupdate=false",
       "-attempts=1",
+      "-gc=true",
       "-run-hooks=false"
     ],
     "cwd": "[CACHE]/incremental",
