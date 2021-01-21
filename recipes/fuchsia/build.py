@@ -694,6 +694,7 @@ def GenTests(api):
         + api.build.test("skip_if_unaffected", tryjob=True, create_shards=False)
         + spec_data(gcs_bucket="fuchsia-infra", skip_if_unaffected=True)
         + api.properties(**properties)
+        + api.build.fint_set_artifacts(skip_build=True)
     )
 
     yield (

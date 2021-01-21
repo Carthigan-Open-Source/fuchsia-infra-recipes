@@ -803,7 +803,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
         if (
             skip_if_unaffected
-            and not self.is_affected(bb_input, checkout, gn_results)
+            and self.can_skip_build(bb_input, checkout, gn_results)
             and not self.m.recipe_testing.enabled
         ):
             return None
@@ -1071,90 +1071,21 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
             return self.gn_results(build_dir, artifacts)
 
-    def is_affected(self, bb_input, checkout, gn_results):
-        """Returns whether or not the build should continue.
+    def can_skip_build(self, bb_input, checkout, gn_results):
+        """Returns whether or not we can safely skip building (and testing).
 
-        Will return False iff bb_input indicates that we are testing a single
+        Will return True iff bb_input indicates that we are testing a single
         gerrit change in CQ, and the build graph indicates that change cannot
         affect the build.
         """
         changed_files = checkout.changed_files(bb_input)
-        # changed_files = None -> CI, which we always want to test.
-        # The analysis is not valid for changes to integration.
-        # In particular for both infra configs and jiri manifests.
+        # no changed_files -> CI, which we always want to test. The analysis is
+        # not valid for changes to integration. In particular for both infra
+        # configs and jiri manifests.
         if not changed_files or bb_input.gerrit_changes[0].project == "integration":
-            return True
+            return False
 
-        # Rebase paths to be relative to the checkout root, and prefix with "//"
-        # to indicate source-relative paths.
-        changed_files_fuchsia = [
-            "//" + self.m.path.relpath(changed, checkout.root_dir)
-            for changed in changed_files
-        ]
-
-        with self.m.step.nest("check should build"), self.m.macos_sdk():
-            result = self.should_build(
-                "fuchsia",
-                checkout,
-                gn_results.build_dir,
-                checkout.root_dir,
-                changed_files_fuchsia,
-            )
-            result.presentation.logs["should_build"] = (
-                result.stderr.splitlines() + result.stdout.splitlines()
-            )
-            structured_output = self.m.json.loads(result.stdout)
-            result.presentation.properties[
-                "should_build_structured"
-            ] = structured_output
-            should_build = structured_output["result"] != "NoBuild"
-
-        # TODO(olivernewman): Delete this check after we're confident that fint
-        # and should_build.py always return the same result, and always use
-        # fint's result rather than running should_build.py
-        fint_should_build = not gn_results.skip_build
-        if should_build != fint_should_build:
-            self.m.step("fint should_build is wrong", None)
-
-        return should_build
-
-    def should_build(
-        self, step_name, checkout, build_dir, source_dir, changed_files,
-    ):
-        """Runs the should_build.py script to analyze the provided build.
-
-        Returns the result of running the should_build.py script with the
-        provided changed_files against the specified build directory.
-        """
-        return self.m.step(
-            step_name,
-            [
-                self.m.build.resource("should_build.py"),
-                "--build-directory",
-                build_dir,
-                "--source-directory",
-                source_dir,
-                "--gn-path",
-                self._prebuilt_path(checkout.root_dir, "third_party", "gn").join("gn"),
-            ]
-            + ["--changed-files",]
-            + changed_files,
-            stdout=self.m.raw_io.output(),
-            stderr=self.m.raw_io.output(),
-            step_test_data=lambda: self.m.raw_io.test_api.stream_output(
-                """Analyzing...
-Build Directory: out/default
-GN Path: prebuilt/third_party/gn/linux-x64/gn
-Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
-""",
-                stream="stderr",
-            )
-            + self.m.raw_io.test_api.stream_output(
-                """{"result": "NoBuild", "explicitly_disabled_file_types": false}
-"""
-            ),
-            ok_ret="all",
-        )
+        return gn_results.skip_build
 
     def ninja(
         self,

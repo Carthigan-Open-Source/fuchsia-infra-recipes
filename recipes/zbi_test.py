@@ -315,7 +315,7 @@ def RunSteps(
         )
 
         if (
-            not api.build.is_affected(bb_input, checkout, gn_results)
+            api.build.can_skip_build(bb_input, checkout, gn_results)
             and not api.recipe_testing.enabled
         ):
             presentation.properties["skipped_because_unaffected"] = True
@@ -523,16 +523,13 @@ def GenTests(api):
         api.status_check.test("affected_tests_no_work", "success")
         + properties(fint_params_path="specs/zbi_test-x64.textproto")
         + api.buildbucket.try_build()
-        + api.step_data(
-            "build.check should build.fuchsia",
-            stdout=api.json.output({"result": "Build"}),
-            override=True,
-        )
+        + api.build.fint_set_artifacts(skip_build=False)
         + api.step_data("find affected tests", api.json.output(True))
     )
 
     yield (
-        api.status_check.test("should_build_false", "success")
+        api.status_check.test("skip_if_unaffected", "success")
         + properties()
         + api.buildbucket.try_build()
+        + api.build.fint_set_artifacts(skip_build=True)
     )

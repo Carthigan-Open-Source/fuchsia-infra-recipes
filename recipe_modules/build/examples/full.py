@@ -6,9 +6,6 @@
 from recipe_engine.config import Enum, List
 from recipe_engine.recipe_api import Property
 
-from PB.go.fuchsia.dev.fuchsia.tools.integration.cmd.fint.proto import (
-    set_artifacts as fint_set_artifacts_pb2,
-)
 from PB.infra.fuchsia import Fuchsia
 
 TARGETS = ["arm64", "x64"]
@@ -254,7 +251,7 @@ def GenTests(api):
         properties={"skip_if_unaffected": True},
         tryjob=True,
         create_shards=False,
-    )
+    ) + api.build.fint_set_artifacts(skip_build=True)
 
     yield api.build.test(
         "no_skip_if_recipe_testing_enabled",
@@ -263,7 +260,7 @@ def GenTests(api):
             "$fuchsia/recipe_testing": {"enabled": True},
         },
         tryjob=True,
-    )
+    ) + api.build.fint_set_artifacts(skip_build=True)
 
     yield api.build.test("netboot", properties={"pave": False})
 
@@ -312,12 +309,7 @@ def GenTests(api):
     yield (
         api.build.test("fint_set_failure", create_shards=False, status="failure")
         + api.step_data("build.gn gen", retcode=1)
-        + api.step_data(
-            "build.read fint set artifacts",
-            api.file.read_proto(
-                fint_set_artifacts_pb2.SetArtifacts(failure_summary="gen failed"),
-            ),
-        )
+        + api.build.fint_set_artifacts(failure_summary="gen failed")
     )
 
     yield (
@@ -325,12 +317,7 @@ def GenTests(api):
             "fint_set_unrecognized_failure", create_shards=False, status="failure"
         )
         + api.step_data("build.gn gen", retcode=1)
-        + api.step_data(
-            "build.read fint set artifacts",
-            api.file.read_proto(
-                fint_set_artifacts_pb2.SetArtifacts(failure_summary=""),
-            ),
-        )
+        + api.build.fint_set_artifacts(failure_summary="")
     )
 
     download_orchestration_inputs = api.testing_requests.task_requests_step_data(

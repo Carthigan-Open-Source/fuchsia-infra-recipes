@@ -4,6 +4,10 @@
 
 from recipe_engine import recipe_test_api
 
+from PB.go.fuchsia.dev.fuchsia.tools.integration.cmd.fint.proto import (
+    set_artifacts as fint_set_artifacts_pb2,
+)
+
 # A placeholder option for a ZBI test to choose its own QEMU kernel to be used.
 QEMU_KERNEL_OVERRIDE_LABEL_FUCHSIA = "//build/images:qemu_kernel_override"
 QEMU_KERNEL_OVERRIDE_LABEL_ZIRCON = "//zircon/kernel:qemu_kernel_override"
@@ -224,3 +228,9 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
                 else QEMU_KERNEL_OVERRIDE_LABEL_FUCHSIA
             )
         return ret
+
+    def fint_set_artifacts(self, **kwargs):
+        return self.step_data(
+            "build.read fint set artifacts",
+            self.m.file.read_proto(fint_set_artifacts_pb2.SetArtifacts(**kwargs)),
+        )
