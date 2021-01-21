@@ -130,7 +130,7 @@
       "-builder",
       "fuchsia/try/foo.x64",
       "-change-num",
-      "123456",
+      "112233",
       "-build-status",
       "20",
       "-summary-markdown-path",
@@ -142,6 +142,54 @@
     ],
     "infra_step": true,
     "name": "check try.run autocorrelator",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@null@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "check try with implicit inputs"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "2 tests failed",
+      "[CLEANUP]/summary_md_tmp_3"
+    ],
+    "infra_step": true,
+    "name": "check try with implicit inputs.write summary markdown",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@summary_md_tmp_3@2 tests failed@@@",
+      "@@@STEP_LOG_END@summary_md_tmp_3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/infra/autocorrelator/git_revision%3A25ebd0de9766d0a16ca0fdf39618576e7b597369/autocorrelator",
+      "check-try",
+      "-builder",
+      "garnet/try/builder",
+      "-change-num",
+      "123456",
+      "-build-status",
+      "20",
+      "-summary-markdown-path",
+      "[CLEANUP]/summary_md_tmp_3",
+      "-json-output",
+      "/path/to/tmp/json",
+      "-ignore-skipped-build",
+      "-ignore-skipped-tests"
+    ],
+    "infra_step": true,
+    "name": "check try with implicit inputs.run autocorrelator",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@null@@@",

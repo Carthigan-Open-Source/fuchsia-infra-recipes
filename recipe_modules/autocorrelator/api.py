@@ -71,10 +71,10 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
     def check_try(
         self,
         step_name,
-        builder,
-        change_num,
         exception,
         summary_markdown,
+        builder=None,
+        change_num=None,
         ignore_skipped_build=False,
         ignore_skipped_tests=False,
         score_threshold=0.95,
@@ -87,12 +87,14 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
 
         Args:
             step_name (str): Name of the step.
-            builder (str): Fully-qualified Buildbucket builder name of the
-                try-like builder to check.
-            change_num (int): Gerrit change number.
             exception (Exception): The exception corresponding to the summary
                 markdown.
             summary_markdown (str): Summary markdown to compare.
+            builder (str or None): Fully-qualified Buildbucket builder name of
+                the try-like builder to check. If None, use the current build's
+                builder name.
+            change_num (int or None): Gerrit change number. If None, use the
+                current build's change number.
             ignore_skipped_build (bool): Whether to ignore try builds with
                 unaffected build graphs.
             ignore_skipped_tests (bool): Whether to ignore builds which skipped
@@ -104,13 +106,14 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
                 threshold means that a finding will be recorded if
                 num_findings / num_inspected_builds >= 0.5.
         """
+        assert self.m.buildbucket_util.is_tryjob, "invalid command in non-try"
         with self.m.step.nest(step_name):
             args = [
                 "check-try",
                 "-builder",
-                builder,
+                builder or self.m.buildbucket_util.full_builder_name(),
                 "-change-num",
-                change_num,
+                change_num or self.m.buildbucket.build.input.gerrit_changes[0].change,
                 "-build-status",
                 self.m.buildbucket_util.build_status(exception),
                 "-summary-markdown-path",
