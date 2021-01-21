@@ -8,6 +8,7 @@ from recipe_engine import recipe_api
 from PB.go.chromium.org.luci.buildbucket.proto import (
     builds_service as builds_service_pb2,
 )
+from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 
 # The maximum number of bytes allowed in a Buildbucket build's summary markdown.
 BUILDBUCKET_MAX_SUMMARY_SIZE = 4000
@@ -43,6 +44,14 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
     def full_builder_name(self, builder=None):
         builder = builder or self.m.buildbucket.build.builder
         return "/".join((builder.project, builder.bucket, builder.builder))
+
+    def build_status(self, exc):
+        """Get corresponding build status for an exception."""
+        if isinstance(exc, self.m.step.InfraFailure):
+            return common_pb2.INFRA_FAILURE
+        if isinstance(exc, self.m.step.StepFailure):
+            return common_pb2.FAILURE
+        return common_pb2.INFRA_FAILURE
 
     def last_build(self, project, bucket, builder, fields=None, status=None):
         """Returns the build proto for a builder's most recent successful build.

@@ -2,11 +2,10 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
-
 DEPS = [
     "fuchsia/autocorrelator",
     "fuchsia/status_check",
+    "recipe_engine/step",
 ]
 
 
@@ -15,14 +14,14 @@ def RunSteps(api):
         "check ci",
         builder="fuchsia/ci/foo.x64",
         base_commit="foo",
-        build_status=common_pb2.FAILURE,
+        exception=api.step.StepFailure("failure"),
         summary_markdown="2 tests failed",
     )
     api.autocorrelator.check_try(
         "check try",
         builder="fuchsia/try/foo.x64",
         change_num=123456,
-        build_status=common_pb2.FAILURE,
+        exception=api.step.StepFailure("failure"),
         ignore_skipped_build=True,
         ignore_skipped_tests=True,
         summary_markdown="2 tests failed",

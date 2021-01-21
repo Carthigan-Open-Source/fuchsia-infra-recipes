@@ -11,6 +11,7 @@ DEPS = [
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/properties",
+    "recipe_engine/step",
 ]
 
 
@@ -30,6 +31,12 @@ def RunSteps(api):
         build.builder.builder,
         status=common_pb2.FAILURE,
     )
+
+    api.buildbucket_util.build_status(api.step.StepFailure("step failed"))
+
+    api.buildbucket_util.build_status(api.step.InfraFailure("infra step failed"))
+
+    api.buildbucket_util.build_status(Exception("recipe crash"))
 
     api.buildbucket_util.full_builder_name(
         builder_pb2.BuilderID(

@@ -20,7 +20,7 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
         step_name,
         base_commit,
         builder,
-        build_status,
+        exception,
         summary_markdown,
         score_threshold=0.95,
     ):
@@ -32,7 +32,8 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
             base_commit (str): Base commit as sha1 to check against `builder`.
             builder (str): Fully-qualified Buildbucket builder name of the
                 CI-like builder to check.
-            build_status (common_pb2.Status): Buildbucket status.
+            exception (Exception): The exception corresponding to the summary
+                markdown.
             summary_markdown (str): Summary markdown to compare.
             score_threshold (float): Record a finding if it meets this
                 threshold.
@@ -45,7 +46,7 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
                 "-builder",
                 builder,
                 "-build-status",
-                build_status,
+                self.m.buildbucket_util.build_status(exception),
                 "-summary-markdown-path",
                 self._summary_markdown_path(summary_markdown),
                 "-json-output",
@@ -72,7 +73,7 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
         step_name,
         builder,
         change_num,
-        build_status,
+        exception,
         summary_markdown,
         ignore_skipped_build=False,
         ignore_skipped_tests=False,
@@ -89,7 +90,8 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
             builder (str): Fully-qualified Buildbucket builder name of the
                 try-like builder to check.
             change_num (int): Gerrit change number.
-            build_status (common_pb2.Status): Buildbucket status.
+            exception (Exception): The exception corresponding to the summary
+                markdown.
             summary_markdown (str): Summary markdown to compare.
             ignore_skipped_build (bool): Whether to ignore try builds with
                 unaffected build graphs.
@@ -110,7 +112,7 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
                 "-change-num",
                 change_num,
                 "-build-status",
-                build_status,
+                self.m.buildbucket_util.build_status(exception),
                 "-summary-markdown-path",
                 self._summary_markdown_path(summary_markdown),
                 "-json-output",
