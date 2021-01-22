@@ -338,7 +338,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
         return change
 
-    def raw_result(self, change):
+    def raw_result(self, change, success_text=None):
         """Return a RawResult object containing a Gerrit link.
 
         If the change failed, will raise a user-friendly exception with a link
@@ -354,6 +354,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
         Args:
             change (GerritChange or None): The change created for the roll
                 attempt, or None if no change was necessary.
+            success_text (str): Custom text to include in the summary along
+                with the Gerrit link in case of a successful roll, rather
+                than the default text.
         """
         if not change:
             return self.nothing_to_roll()
@@ -361,9 +364,12 @@ class AutoRollerApi(recipe_api.RecipeApi):
         # Possibly redundant, but doesn't hurt anything.
         change.raise_if_failed()
 
+        if not success_text:
+            success_text = "%s succeeded" % "Dry run" if change.dry_run else "Roll"
+
         return result.RawResult(
-            summary_markdown="{} succeeded. [{}]({})".format(
-                "Dry run" if change.dry_run else "Roll", GERRIT_LINK_NAME, change.url
+            summary_markdown="{}. [{}]({})".format(
+                success_text, GERRIT_LINK_NAME, change.url
             ),
             status=common.SUCCESS,
         )

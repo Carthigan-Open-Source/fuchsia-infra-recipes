@@ -9,6 +9,8 @@ from recipe_engine.config import Dict, List
 from recipe_engine.post_process import DoesNotRunRE
 from recipe_engine.recipe_api import Property
 
+from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+from PB.recipe_engine import result as result_pb2
 from RECIPE_MODULES.fuchsia.utils import memoize
 
 DEPS = [
@@ -250,7 +252,7 @@ def find_common_tags(api, packages, packages_requiring_ref, tag, ref):
             )
         )
         if not common_tags:
-            raise api.step.StepFailure("unable to find common tag to roll")
+            raise api.step.StepFailure("Unable to find common tag to roll.")
     else:
         # Fetch the `ref` instance of the first package that actually has an
         # instance with `ref`. We'll consider it to be the "representative"
@@ -602,7 +604,9 @@ def RunSteps(
                 buckets=postroll_debug_symbol_gcs_buckets,
             )
 
-    return api.auto_roller.raw_result(change)
+    return api.auto_roller.raw_result(
+        change, success_text=(None if dry_run else "Rolled to %s" % version)
+    )
 
 
 def GenTests(api):
