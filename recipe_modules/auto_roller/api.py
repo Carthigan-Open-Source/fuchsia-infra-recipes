@@ -365,7 +365,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         change.raise_if_failed()
 
         if not success_text:
-            success_text = "%s succeeded" % "Dry run" if change.dry_run else "Roll"
+            success_text = "%s succeeded" % ("Dry run" if change.dry_run else "Roll")
 
         return result.RawResult(
             summary_markdown="{}. [{}]({})".format(
