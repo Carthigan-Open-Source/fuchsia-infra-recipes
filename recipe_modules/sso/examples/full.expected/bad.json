@@ -39,6 +39,61 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "steps.sso to https",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@sso@sso://fuchsia/fuchsia.git@@@",
+      "@@@STEP_LOG_END@sso@@@",
+      "@@@STEP_LOG_LINE@https@https://fuchsia.googlesource.com/fuchsia.git@@@",
+      "@@@STEP_LOG_END@https@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "steps.sso to https (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@sso@sso://fuchsia.googlesource.com/fuchsia.git@@@",
+      "@@@STEP_LOG_END@sso@@@",
+      "@@@STEP_LOG_LINE@https@https://fuchsia.googlesource.com/fuchsia.git@@@",
+      "@@@STEP_LOG_END@https@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "steps.sso to https (3)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@sso@sso://fuchsia.git.corp.google.com/fuchsia.git@@@",
+      "@@@STEP_LOG_END@sso@@@",
+      "@@@STEP_LOG_LINE@https@https://fuchsia.googlesource.com/fuchsia.git@@@",
+      "@@@STEP_LOG_END@https@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "steps.sso to https (4)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@sso@https://fuchsia.git.corp.google.com/fuchsia.git@@@",
+      "@@@STEP_LOG_END@sso@@@",
+      "@@@STEP_LOG_LINE@https@https://fuchsia.googlesource.com/fuchsia.git@@@",
+      "@@@STEP_LOG_END@https@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "steps.sso to https (5)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@sso@https://fuchsia/fuchsia@@@",
+      "@@@STEP_LOG_END@sso@@@",
+      "@@@STEP_LOG_LINE@https@https://fuchsia/fuchsia@@@",
+      "@@@STEP_LOG_END@https@@@"
+    ]
+  },
+  {
     "cmd": [
       "git",
       "config",

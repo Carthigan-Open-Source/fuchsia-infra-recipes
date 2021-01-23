@@ -74,6 +74,9 @@ class SSOApi(recipe_api.RecipeApi):
     def _sso_to_https(self, remote):
         url = urlparse.urlparse(remote)
         host = url.netloc
+        # Sometimes URLs use '.git.corp.google.com' instead of
+        # '.googlesource.com', but '.git.corp.google.com' won't work with LUCI.
+        host = host.replace(".git.corp.google.com", ".googlesource.com")
         # sso:// URLs do not usually contain '.googlesource.com' but can.
         if not host.endswith(".googlesource.com"):
             host += ".googlesource.com"
@@ -94,7 +97,8 @@ class SSOApi(recipe_api.RecipeApi):
         Returns:
           str: input as SSO URL.
         """
-        if not remote.startswith("sso://"):
+        remote = remote.replace(".git.corp.google.com", ".googlesource.com")
+        if not remote.startswith("sso://") and ".git.corp.google.com" not in remote:
             return remote
 
         host, path = self._sso_to_https(remote)

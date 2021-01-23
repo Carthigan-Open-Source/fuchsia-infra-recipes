@@ -19,13 +19,27 @@ PROPERTIES = {
 }
 
 
+def sso_to_https(api, sso):
+    with api.step.nest("sso to https") as pres:
+        pres.logs["sso"] = sso
+        pres.logs["https"] = api.sso.sso_to_https(sso)
+
+
 def RunSteps(api, extra_hosts):
     with api.step.nest("steps"):
         api.sso.initialize()
         api.sso.configure_insteadof("fuchsia")
         api.sso.configure_insteadof("sso://purple")
-        api.sso.sso_to_https("sso://fuchsia/fuchsia.git")
-        api.sso.sso_to_https("https://fuchsia/fuchsia")
+
+        # Converted to "https://fuchsia.googlesource.com/fuchsia.git".
+        sso_to_https(api, "sso://fuchsia/fuchsia.git")
+        sso_to_https(api, "sso://fuchsia.googlesource.com/fuchsia.git")
+        sso_to_https(api, "sso://fuchsia.git.corp.google.com/fuchsia.git")
+        sso_to_https(api, "https://fuchsia.git.corp.google.com/fuchsia.git")
+
+        # Not an "sso://" or ".git.corp.google.com" URL, unchanged.
+        sso_to_https(api, "https://fuchsia/fuchsia")
+
         with api.step.defer_results():
             for host in extra_hosts:
                 api.sso.configure_insteadof(host)
@@ -42,7 +56,13 @@ def GenTests(api):
 
     yield (
         api.status_check.test("multiple")
-        + props(hosts=["fuchsia", "fuchsia.googlesource.com"])
+        + props(
+            hosts=[
+                "fuchsia",
+                "fuchsia.googlesource.com",
+                "fuchsia.git.corp.google.com",
+            ],
+        )
     )
 
     yield (
