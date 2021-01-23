@@ -35,6 +35,7 @@ use-libcxx = true
 [build]
 target = [{target}]
 docs = false
+profiler = true
 extended = true
 cargo-native-static = true
 tools = [{tools}]
