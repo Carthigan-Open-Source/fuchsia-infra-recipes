@@ -39,7 +39,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/fuchsia/infra/autocorrelator/git_revision%3A25ebd0de9766d0a16ca0fdf39618576e7b597369"
+      "[CACHE]/cipd/fuchsia/infra/autocorrelator/git_revision%3A7685e70ae73c48babfd90008d4a538716be2dbc0"
     ],
     "infra_step": true,
     "name": "check ci.install fuchsia/infra/autocorrelator.ensure package directory",
@@ -52,9 +52,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/fuchsia/infra/autocorrelator/git_revision%3A25ebd0de9766d0a16ca0fdf39618576e7b597369",
+      "[CACHE]/cipd/fuchsia/infra/autocorrelator/git_revision%3A7685e70ae73c48babfd90008d4a538716be2dbc0",
       "-ensure-file",
-      "fuchsia/infra/autocorrelator/${platform} git_revision:25ebd0de9766d0a16ca0fdf39618576e7b597369",
+      "fuchsia/infra/autocorrelator/${platform} git_revision:7685e70ae73c48babfd90008d4a538716be2dbc0",
       "-max-threads",
       "0",
       "-json-output",
@@ -68,7 +68,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:25e\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:768\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/autocorrelator/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
@@ -79,7 +79,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/infra/autocorrelator/git_revision%3A25ebd0de9766d0a16ca0fdf39618576e7b597369/autocorrelator",
+      "[CACHE]/cipd/fuchsia/infra/autocorrelator/git_revision%3A7685e70ae73c48babfd90008d4a538716be2dbc0/autocorrelator",
       "check-ci",
       "-base-commit",
       "foo",
@@ -131,7 +131,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/infra/autocorrelator/git_revision%3A25ebd0de9766d0a16ca0fdf39618576e7b597369/autocorrelator",
+      "[CACHE]/cipd/fuchsia/infra/autocorrelator/git_revision%3A7685e70ae73c48babfd90008d4a538716be2dbc0/autocorrelator",
       "check-try",
       "-builder",
       "fuchsia/try/foo.x64",
@@ -203,7 +203,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/infra/autocorrelator/git_revision%3A25ebd0de9766d0a16ca0fdf39618576e7b597369/autocorrelator",
+      "[CACHE]/cipd/fuchsia/infra/autocorrelator/git_revision%3A7685e70ae73c48babfd90008d4a538716be2dbc0/autocorrelator",
       "check-try",
       "-builder",
       "garnet/try/builder",

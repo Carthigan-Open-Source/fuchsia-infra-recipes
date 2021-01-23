@@ -5,7 +5,7 @@
 from recipe_engine import recipe_api
 
 AUTOCORRELATOR_PATH = "fuchsia/infra/autocorrelator/${platform}"
-AUTOCORRELATOR_VERSION = "git_revision:25ebd0de9766d0a16ca0fdf39618576e7b597369"
+AUTOCORRELATOR_VERSION = "git_revision:7685e70ae73c48babfd90008d4a538716be2dbc0"
 
 
 class AutocorrelatorApi(recipe_api.RecipeApi):
@@ -166,7 +166,7 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
     def _summary_markdown_path(self, summary_markdown):
         """Write summary markdown to a file and return the Path."""
         path = self.m.path.mkstemp("summary_md")
-        self.m.file.write_text("write summary markdown", path, summary_markdown)
+        self.m.file.write_text("write summary markdown", path, str(summary_markdown))
         return path
 
     @property

@@ -15,6 +15,7 @@ ISOLATED_OUTPUT_KEY = "isolated_output_hash"
 
 DEPS = [
     "fuchsia/artifacts",
+    "fuchsia/autocorrelator",
     "fuchsia/build",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
@@ -148,19 +149,33 @@ def RunSteps(
     # of times, regardless of the files being changed.
     use_affected_tests = not perfcompare
 
-    run_build_steps(
-        api,
-        spec,
-        parent_id,
-        upload_namespace,
-        checkout,
-        bb_input,
-        multipliers,
-        without_cl=False,
-        comment_led=comment_led,
-        use_affected_tests=use_affected_tests,
-        affected_tests_only=affected_tests_only,
-    )
+    try:
+        run_build_steps(
+            api,
+            spec,
+            parent_id,
+            upload_namespace,
+            checkout,
+            bb_input,
+            multipliers,
+            without_cl=False,
+            comment_led=comment_led,
+            use_affected_tests=use_affected_tests,
+            affected_tests_only=affected_tests_only,
+        )
+    except api.step.StepFailure as exc:
+        if api.buildbucket_util.is_tryjob:
+            step = api.autocorrelator.check_try(
+                "check for correlated try failures",
+                exc,
+                exc.reason,
+                ignore_skipped_build=True,
+            )
+            step.presentation.properties[
+                "autocorrelator_findings"
+            ] = api.autocorrelator.findings
+        raise exc
+
     if perfcompare:
         with api.step.nest("build without CL"):
             # Unapply the topmost Git commit that was applied from Gerrit.  If
@@ -782,11 +797,16 @@ def GenTests(api):
 
     yield (
         api.checkout.test(
-            "failed_build", tryjob=False, source_info=source_info, status="failure"
+            "failed_build_cq", tryjob=True, source_info=source_info, status="failure"
         )
-        + api.build.test("failed_build", create_shards=False, status="failure",)
+        + api.build.test("failed_build", create_shards=False, status="failure")
         + api.step_data("build.ninja.fuchsia", retcode=1)
         + spec_data(gcs_bucket="fuchsia-infra", run_tests=False)
+        + api.buildbucket.try_build()
+        + api.autocorrelator.check_try(
+            "check for correlated try failures",
+            test_data=[{"build_id": "456", "score": 0.98, "is_green": False}],
+        )
         + api.properties(**properties)
     )
 
