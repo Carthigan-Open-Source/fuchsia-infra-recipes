@@ -300,9 +300,7 @@ class FuchsiaTestResults(object):
         self._api.path.mock_add_paths(snapshot_zip)
         if not self._api.path.exists(snapshot_zip):  # pragma: no cover
             return
-        with self._api.step.nest(
-            "run triage for %s" % self._shard_name
-        ) as presentation:
+        with self._api.step.nest("run triage"):
             snapshot_dir = self._api.path.mkdtemp("snapshot")
             self._api.tar.extract(
                 "extract snapshot", path=snapshot_zip, directory=snapshot_dir
@@ -312,23 +310,19 @@ class FuchsiaTestResults(object):
                 + ["--config=%s" % f for f in triage_sources]
                 + ["--data", snapshot_dir]
             )
-            triage_output = self._api.path.mkstemp(self._shard_name + "_triage")
-            triage_step = self._api.step(
+            return self._api.step(
                 "triage",
                 cmd,
                 # The triage tool returns a non-zero exit code when it detects
                 # any violations or errors. We don't want to fail in this case,
                 # but just write the output to a file for analysis.
                 ok_ret="any",
-                stdout=self._api.raw_io.output(leak_to=triage_output),
-            )
-            presentation.logs["triage_output"] = (
-                triage_step.stdout.splitlines() if triage_step.stdout else []
-            )
-            self._api.file.move(
-                "move triage output file to output dir",
-                triage_output,
-                self.task_output_dir.join("triage_output"),
+                stdout=self._api.raw_io.output(
+                    leak_to=self.task_output_dir.join("triage_output")
+                ),
+                step_test_data=lambda: self._api.raw_io.test_api.stream_output(
+                    "triage info"
+                ),
             )
 
 
@@ -339,19 +333,15 @@ class Task(swarming_retry_api.TriggeredTask):
         self,
         request,
         api,
-        symbolize_tool,
-        llvm_symbolizer,
+        orchestration_inputs,
         debug_symbol_url,
-        tefmocheck,
         retry_task_on_test_failure=False,
         per_test_timeout_secs=0,
         **kwargs
     ):
         super(Task, self).__init__(request, api, **kwargs)
-        self._symbolize_tool = symbolize_tool
-        self._llvm_symbolizer = llvm_symbolizer
+        self._orchestration_inputs = orchestration_inputs
         self._debug_symbol_url = debug_symbol_url
-        self._tefmocheck = tefmocheck
         self._retry_task_on_test_failure = retry_task_on_test_failure
         self._per_test_timeout_secs = per_test_timeout_secs
         # Test shards with the 'multiplied:' prefix come from
@@ -403,7 +393,7 @@ class Task(swarming_retry_api.TriggeredTask):
         )
 
         tefmocheck_cmd = [
-            self._tefmocheck,
+            self._orchestration_inputs.tefmocheck,
             "-swarming-summary-json",
             swarming_summary_path,
             "-swarming-host",
@@ -445,8 +435,8 @@ class Task(swarming_retry_api.TriggeredTask):
                 # the symbolizer may fail, if e.g. it was built on Mac and this is
                 # running on Linux.
                 attempt.logs[log.name] = self._api.symbolize(
-                    symbolize_tool=self._symbolize_tool,
-                    llvm_symbolizer=self._llvm_symbolizer,
+                    symbolize_tool=self._orchestration_inputs.symbolize_tool,
+                    llvm_symbolizer=self._orchestration_inputs.llvm_symbolizer,
                     data=log.data,
                     name="symbolize %s" % log.name,
                     debug_symbol_url=self._debug_symbol_url,
@@ -540,6 +530,13 @@ class Task(swarming_retry_api.TriggeredTask):
             "outputs", {}
         ).iteritems():
             attempt.logs[output_name] = test_results.get_output(output_path)
+
+        triage_step = test_results.run_triage(
+            self._orchestration_inputs.triage,
+            self._orchestration_inputs.triage_sources,
+        )
+        if triage_step:
+            attempt.logs["triage_output"] = triage_step.stdout.splitlines()
 
     def present_attempt(self, _, attempt, category=None):
         """Present an Attempt when summarizing results at the end of the run.
@@ -720,10 +717,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                 Task(
                     request=task_request,
                     api=self.m,
-                    symbolize_tool=orchestration_inputs.symbolize_tool,
-                    llvm_symbolizer=orchestration_inputs.llvm_symbolizer,
+                    orchestration_inputs=orchestration_inputs,
                     debug_symbol_url=debug_symbol_url,
-                    tefmocheck=orchestration_inputs.tefmocheck,
                     retry_task_on_test_failure=retry_task_on_test_failure,
                     per_test_timeout_secs=per_test_timeout_secs,
                 )

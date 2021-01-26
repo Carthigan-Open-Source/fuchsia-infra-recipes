@@ -1363,6 +1363,98 @@
   },
   {
     "cmd": [],
+    "name": "launch/collect.0.process results.fuchsia-0000.run triage",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect.0.process results.fuchsia-0000.run triage.install fuchsia/tools/bsdtar",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/fuchsia/tools/bsdtar/latest"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.fuchsia-0000.run triage.install fuchsia/tools/bsdtar.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@6@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CACHE]/cipd/fuchsia/tools/bsdtar/latest",
+      "-ensure-file",
+      "fuchsia/tools/bsdtar/${platform} latest",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.fuchsia-0000.run triage.install fuchsia/tools/bsdtar.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@6@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/bsdtar/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/bsdtar/latest/bsdtar",
+      "--extract",
+      "--verbose",
+      "-f",
+      "[CLEANUP]/611_tmp_2/test_results/snapshot.zip",
+      "-C",
+      "[CLEANUP]/snapshot_tmp_1"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.fuchsia-0000.run triage.extract snapshot",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/not-default/linux_x64/triage",
+      "--config=config.triage",
+      "--config=other/config.triage",
+      "--data",
+      "[CLEANUP]/snapshot_tmp_1"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.fuchsia-0000.run triage.triage",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "launch/collect.0.failed tasks",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -1406,16 +1498,18 @@
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_TEXT@1m 2s@@@",
       "@@@STEP_SUMMARY_TEXT@21 tests failed@@@",
+      "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@serial_log.txt@@@",
       "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test00:test00(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test00\", \"output_file\": \"test00.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test01:test01(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test01\", \"output_file\": \"test01.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test02:test02(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test02\", \"output_file\": \"test02.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test03:test03(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test03\", \"output_file\": \"test03.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test04:test04(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test04\", \"output_file\": \"test04.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test05:test05(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test05\", \"output_file\": \"test05.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test06:test06(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test06\", \"output_file\": \"test06.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test07:test07(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test07\", \"output_file\": \"test07.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test08:test08(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test08\", \"output_file\": \"test08.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test09:test09(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test09\", \"output_file\": \"test09.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test10:test10(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test10\", \"output_file\": \"test10.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test11:test11(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test11\", \"output_file\": \"test11.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test12:test12(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test12\", \"output_file\": \"test12.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test13:test13(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test13\", \"output_file\": \"test13.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test14:test14(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test14\", \"output_file\": \"test14.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test15:test15(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test15\", \"output_file\": \"test15.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test16:test16(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test16\", \"output_file\": \"test16.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test17:test17(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test17\", \"output_file\": \"test17.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test18:test18(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test18\", \"output_file\": \"test18.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test19:test19(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test19\", \"output_file\": \"test19.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test00:test00(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test00\", \"output_file\": \"test00.out\", \"result\": \"FAIL\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
+      "@@@STEP_LOG_LINE@triage_output@triage info@@@",
+      "@@@STEP_LOG_END@triage_output@@@",
       "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@hello world!@@@",
       "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
-      "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@serial_log.txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=611@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@",
       "@@@STEP_FAILURE@@@"
@@ -1837,113 +1931,6 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@0 passed tests@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "run triage for fuchsia-0000",
-    "~followup_annotations": [
-      "@@@STEP_LOG_END@triage_output@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "run triage for fuchsia-0000.install fuchsia/tools/bsdtar",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[CACHE]/cipd/fuchsia/tools/bsdtar/latest"
-    ],
-    "infra_step": true,
-    "name": "run triage for fuchsia-0000.install fuchsia/tools/bsdtar.ensure package directory",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[CACHE]/cipd/fuchsia/tools/bsdtar/latest",
-      "-ensure-file",
-      "fuchsia/tools/bsdtar/${platform} latest",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "name": "run triage for fuchsia-0000.install fuchsia/tools/bsdtar.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/bsdtar/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CACHE]/cipd/fuchsia/tools/bsdtar/latest/bsdtar",
-      "--extract",
-      "--verbose",
-      "-f",
-      "[CLEANUP]/611_tmp_2/test_results/snapshot.zip",
-      "-C",
-      "[CLEANUP]/snapshot_tmp_1"
-    ],
-    "name": "run triage for fuchsia-0000.extract snapshot",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/triage",
-      "--config=config.triage",
-      "--config=other/config.triage",
-      "--data",
-      "[CLEANUP]/snapshot_tmp_1"
-    ],
-    "name": "run triage for fuchsia-0000.triage",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "move",
-      "[CLEANUP]/fuchsia-0000_triage_tmp_1",
-      "[CLEANUP]/swarming_tmp_1/611/triage_output"
-    ],
-    "infra_step": true,
-    "name": "run triage for fuchsia-0000.move triage output file to output dir",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {

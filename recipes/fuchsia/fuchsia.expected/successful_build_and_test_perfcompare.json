@@ -1294,6 +1294,98 @@
   },
   {
     "cmd": [],
+    "name": "launch/collect.0.process results.QEMU.run triage",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect.0.process results.QEMU.run triage.install fuchsia/tools/bsdtar",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/fuchsia/tools/bsdtar/latest"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.QEMU.run triage.install fuchsia/tools/bsdtar.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@6@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CACHE]/cipd/fuchsia/tools/bsdtar/latest",
+      "-ensure-file",
+      "fuchsia/tools/bsdtar/${platform} latest",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.QEMU.run triage.install fuchsia/tools/bsdtar.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@6@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/bsdtar/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/bsdtar/latest/bsdtar",
+      "--extract",
+      "--verbose",
+      "-f",
+      "[CLEANUP]/9900100_tmp_2/test_results/snapshot.zip",
+      "-C",
+      "[CLEANUP]/snapshot_tmp_1"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.QEMU.run triage.extract snapshot",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CLEANUP]/test-orchestration-inputs_tmp_1/triage",
+      "--config=[CLEANUP]/test-orchestration-inputs_tmp_1/triage/config.triage",
+      "--config=[CLEANUP]/test-orchestration-inputs_tmp_1/other/triage/config.triage",
+      "--data",
+      "[CLEANUP]/snapshot_tmp_1"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.QEMU.run triage.triage",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "launch/collect.0.passed tasks",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -1497,6 +1589,43 @@
   },
   {
     "cmd": [],
+    "name": "launch/collect.1.process results.QEMU.run triage",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/bsdtar/latest/bsdtar",
+      "--extract",
+      "--verbose",
+      "-f",
+      "[CLEANUP]/9900101_tmp_2/test_results/snapshot.zip",
+      "-C",
+      "[CLEANUP]/snapshot_tmp_2"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.1.process results.QEMU.run triage.extract snapshot",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CLEANUP]/test-orchestration-inputs_tmp_1/triage",
+      "--config=[CLEANUP]/test-orchestration-inputs_tmp_1/triage/config.triage",
+      "--config=[CLEANUP]/test-orchestration-inputs_tmp_1/other/triage/config.triage",
+      "--data",
+      "[CLEANUP]/snapshot_tmp_2"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.1.process results.QEMU.run triage.triage",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "launch/collect.1.passed tasks",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -1529,6 +1658,8 @@
       "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@hello world!@@@",
       "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
+      "@@@STEP_LOG_LINE@triage_output@triage info@@@",
+      "@@@STEP_LOG_END@triage_output@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=9900100@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
     ]
@@ -1554,6 +1685,8 @@
       "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@hello world!@@@",
       "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
+      "@@@STEP_LOG_LINE@triage_output@triage info@@@",
+      "@@@STEP_LOG_END@triage_output@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=9900101@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
     ]
@@ -1584,171 +1717,6 @@
   {
     "cmd": [],
     "name": "all tasks passed"
-  },
-  {
-    "cmd": [],
-    "name": "run triage"
-  },
-  {
-    "cmd": [],
-    "name": "run triage.run triage for QEMU",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_END@triage_output@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "run triage.run triage for QEMU.install fuchsia/tools/bsdtar",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[CACHE]/cipd/fuchsia/tools/bsdtar/latest"
-    ],
-    "infra_step": true,
-    "name": "run triage.run triage for QEMU.install fuchsia/tools/bsdtar.ensure package directory",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[CACHE]/cipd/fuchsia/tools/bsdtar/latest",
-      "-ensure-file",
-      "fuchsia/tools/bsdtar/${platform} latest",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "name": "run triage.run triage for QEMU.install fuchsia/tools/bsdtar.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/bsdtar/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CACHE]/cipd/fuchsia/tools/bsdtar/latest/bsdtar",
-      "--extract",
-      "--verbose",
-      "-f",
-      "[CLEANUP]/9900100_tmp_2/test_results/snapshot.zip",
-      "-C",
-      "[CLEANUP]/snapshot_tmp_1"
-    ],
-    "name": "run triage.run triage for QEMU.extract snapshot",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CLEANUP]/test-orchestration-inputs_tmp_1/triage",
-      "--config=[CLEANUP]/test-orchestration-inputs_tmp_1/triage/config.triage",
-      "--config=[CLEANUP]/test-orchestration-inputs_tmp_1/other/triage/config.triage",
-      "--data",
-      "[CLEANUP]/snapshot_tmp_1"
-    ],
-    "name": "run triage.run triage for QEMU.triage",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "move",
-      "[CLEANUP]/QEMU_triage_tmp_1",
-      "[CLEANUP]/swarming_tmp_1/9900100/triage_output"
-    ],
-    "infra_step": true,
-    "name": "run triage.run triage for QEMU.move triage output file to output dir",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "run triage.run triage for QEMU (2)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_END@triage_output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CACHE]/cipd/fuchsia/tools/bsdtar/latest/bsdtar",
-      "--extract",
-      "--verbose",
-      "-f",
-      "[CLEANUP]/9900101_tmp_2/test_results/snapshot.zip",
-      "-C",
-      "[CLEANUP]/snapshot_tmp_2"
-    ],
-    "name": "run triage.run triage for QEMU (2).extract snapshot",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CLEANUP]/test-orchestration-inputs_tmp_1/triage",
-      "--config=[CLEANUP]/test-orchestration-inputs_tmp_1/triage/config.triage",
-      "--config=[CLEANUP]/test-orchestration-inputs_tmp_1/other/triage/config.triage",
-      "--data",
-      "[CLEANUP]/snapshot_tmp_2"
-    ],
-    "name": "run triage.run triage for QEMU (2).triage",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "move",
-      "[CLEANUP]/QEMU_triage_tmp_2",
-      "[CLEANUP]/swarming_tmp_1/9900101/triage_output"
-    ],
-    "infra_step": true,
-    "name": "run triage.run triage for QEMU (2).move triage output file to output dir",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
   },
   {
     "cmd": [],
@@ -2496,6 +2464,43 @@
   },
   {
     "cmd": [],
+    "name": "test without CL.launch/collect.0.process results.QEMU.run triage",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/bsdtar/latest/bsdtar",
+      "--extract",
+      "--verbose",
+      "-f",
+      "[CLEANUP]/9900200_tmp_2/test_results/snapshot.zip",
+      "-C",
+      "[CLEANUP]/snapshot_tmp_3"
+    ],
+    "infra_step": true,
+    "name": "test without CL.launch/collect.0.process results.QEMU.run triage.extract snapshot",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@6@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CLEANUP]/test-orchestration-inputs_tmp_2/triage",
+      "--config=[CLEANUP]/test-orchestration-inputs_tmp_2/triage/config.triage",
+      "--config=[CLEANUP]/test-orchestration-inputs_tmp_2/other/triage/config.triage",
+      "--data",
+      "[CLEANUP]/snapshot_tmp_3"
+    ],
+    "infra_step": true,
+    "name": "test without CL.launch/collect.0.process results.QEMU.run triage.triage",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@6@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "test without CL.launch/collect.0.passed tasks",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -2699,6 +2704,43 @@
   },
   {
     "cmd": [],
+    "name": "test without CL.launch/collect.1.process results.QEMU.run triage",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/bsdtar/latest/bsdtar",
+      "--extract",
+      "--verbose",
+      "-f",
+      "[CLEANUP]/9900201_tmp_2/test_results/snapshot.zip",
+      "-C",
+      "[CLEANUP]/snapshot_tmp_4"
+    ],
+    "infra_step": true,
+    "name": "test without CL.launch/collect.1.process results.QEMU.run triage.extract snapshot",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@6@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CLEANUP]/test-orchestration-inputs_tmp_2/triage",
+      "--config=[CLEANUP]/test-orchestration-inputs_tmp_2/triage/config.triage",
+      "--config=[CLEANUP]/test-orchestration-inputs_tmp_2/other/triage/config.triage",
+      "--data",
+      "[CLEANUP]/snapshot_tmp_4"
+    ],
+    "infra_step": true,
+    "name": "test without CL.launch/collect.1.process results.QEMU.run triage.triage",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@6@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "test without CL.launch/collect.1.passed tasks",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -2732,6 +2774,8 @@
       "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@hello world!@@@",
       "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
+      "@@@STEP_LOG_LINE@triage_output@triage info@@@",
+      "@@@STEP_LOG_END@triage_output@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=9900200@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
     ]
@@ -2757,6 +2801,8 @@
       "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@hello world!@@@",
       "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
+      "@@@STEP_LOG_LINE@triage_output@triage info@@@",
+      "@@@STEP_LOG_END@triage_output@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=9900201@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
     ]
@@ -2791,119 +2837,6 @@
     "name": "test without CL.all tasks passed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "test without CL.run triage",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "test without CL.run triage.run triage for QEMU",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_END@triage_output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CACHE]/cipd/fuchsia/tools/bsdtar/latest/bsdtar",
-      "--extract",
-      "--verbose",
-      "-f",
-      "[CLEANUP]/9900200_tmp_2/test_results/snapshot.zip",
-      "-C",
-      "[CLEANUP]/snapshot_tmp_3"
-    ],
-    "name": "test without CL.run triage.run triage for QEMU.extract snapshot",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CLEANUP]/test-orchestration-inputs_tmp_2/triage",
-      "--config=[CLEANUP]/test-orchestration-inputs_tmp_2/triage/config.triage",
-      "--config=[CLEANUP]/test-orchestration-inputs_tmp_2/other/triage/config.triage",
-      "--data",
-      "[CLEANUP]/snapshot_tmp_3"
-    ],
-    "name": "test without CL.run triage.run triage for QEMU.triage",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "move",
-      "[CLEANUP]/QEMU_triage_tmp_3",
-      "[CLEANUP]/swarming_tmp_2/9900200/triage_output"
-    ],
-    "infra_step": true,
-    "name": "test without CL.run triage.run triage for QEMU.move triage output file to output dir",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "test without CL.run triage.run triage for QEMU (2)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_END@triage_output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CACHE]/cipd/fuchsia/tools/bsdtar/latest/bsdtar",
-      "--extract",
-      "--verbose",
-      "-f",
-      "[CLEANUP]/9900201_tmp_2/test_results/snapshot.zip",
-      "-C",
-      "[CLEANUP]/snapshot_tmp_4"
-    ],
-    "name": "test without CL.run triage.run triage for QEMU (2).extract snapshot",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CLEANUP]/test-orchestration-inputs_tmp_2/triage",
-      "--config=[CLEANUP]/test-orchestration-inputs_tmp_2/triage/config.triage",
-      "--config=[CLEANUP]/test-orchestration-inputs_tmp_2/other/triage/config.triage",
-      "--data",
-      "[CLEANUP]/snapshot_tmp_4"
-    ],
-    "name": "test without CL.run triage.run triage for QEMU (2).triage",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "move",
-      "[CLEANUP]/QEMU_triage_tmp_4",
-      "[CLEANUP]/swarming_tmp_2/9900201/triage_output"
-    ],
-    "infra_step": true,
-    "name": "test without CL.run triage.run triage for QEMU (2).move triage output file to output dir",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
