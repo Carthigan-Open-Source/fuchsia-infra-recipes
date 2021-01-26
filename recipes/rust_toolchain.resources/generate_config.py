@@ -40,6 +40,11 @@ extended = true
 cargo-native-static = true
 tools = [{tools}]
 
+[target.wasm32-unknown-unknown]
+# Enabling the profiler for this target caused the build to fail, so we
+# disable it for now.
+profiler = false
+
 [install]
 prefix = "{prefix}"
 sysconfdir = "etc"
@@ -52,9 +57,6 @@ lld = true
 llvm-libunwind = "in-tree"
 
 # Enable full debuginfo for libstd.
-#
-# For now we only link libstd statically, so this won't affect any DSOs we
-# ship.
 debuginfo-level-std = 2
 
 [dist]
