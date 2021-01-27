@@ -35,15 +35,9 @@ use-libcxx = true
 [build]
 target = [{target}]
 docs = false
-profiler = true
 extended = true
 cargo-native-static = true
 tools = [{tools}]
-
-[target.wasm32-unknown-unknown]
-# Enabling the profiler for this target caused the build to fail, so we
-# disable it for now.
-profiler = false
 
 [install]
 prefix = "{prefix}"
