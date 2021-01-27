@@ -19,7 +19,7 @@ import copy
 
 from .orchestration_inputs import _TestOrchestrationInputs
 
-from PB.go.fuchsia.dev.fuchsia.tools.integration.cmd.fint.proto import (
+from PB.go.fuchsia.dev.fuchsia.tools.integration.fint.proto import (
     context as context_pb2,
     set_artifacts as fint_set_artifacts_pb2,
 )
