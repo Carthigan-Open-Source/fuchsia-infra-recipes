@@ -102,6 +102,10 @@ def RunSteps(api, props):
             presentation.logs["fint_params"] = child_props[
                 api.build.FINT_PARAMS_PROPERTY
             ]
+
+        got_revision = child_props.get("got_revision")
+        presentation.properties["got_revision"] = got_revision
+
         if spec.build.run_tests or spec.external_tests.tap_projects:
             skipped_because_unaffected = bool(
                 child_props.get("skipped_because_unaffected")
@@ -485,6 +489,7 @@ def GenTests(api):
             "integration-revision-count": 1,
             "test_orchestration_inputs_hash": "abc",
             "fint_params": 'field: "value"',
+            "got_revision": "abcdef",
         },
         status="SUCCESS",
     )
@@ -494,6 +499,7 @@ def GenTests(api):
             "checkout_root": "/checkout/root",
             "integration-revision-count": 1,
             "test_orchestration_inputs_hash": "abc",
+            "got_revision": "abcdef",
         },
         status="FAILURE",
     )
@@ -501,7 +507,7 @@ def GenTests(api):
 
     skipped_child_build = api.subbuild.try_build_message(
         builder="builder-subbuild",
-        output_props={"skipped_because_unaffected": True,},
+        output_props={"skipped_because_unaffected": True, "got_revision": "abcdef",},
         status="SUCCESS",
     )
 
@@ -511,6 +517,7 @@ def GenTests(api):
             "checkout_root": "/checkout/root",
             "integration-revision-count": 1,
             "test_orchestration_inputs_hash": "abc",
+            "got_revision": "abcdef",
         },
         status="FAILURE",
     )
@@ -521,6 +528,7 @@ def GenTests(api):
             "checkout_root": "/checkout/root",
             "integration-revision-count": 1,
             "test_orchestration_inputs_hash": "abc",
+            "got_revision": "abcdef",
         },
         status="INFRA_FAILURE",
     )
@@ -762,6 +770,7 @@ def GenTests(api):
                         "integration-revision-count": 1,
                         "test_orchestration_inputs_hash": "abc",
                         "test_orchestration_inputs_hash_without_cl": "efg",
+                        "got_revision": "abcdef",
                     },
                     status="SUCCESS",
                 )
