@@ -45,6 +45,7 @@ from PB.recipes.fuchsia.fuchsia.fuchsia import InputProps
 
 DEPS = [
     "fuchsia/artifacts",
+    "fuchsia/autocorrelator",
     "fuchsia/build",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
@@ -162,9 +163,23 @@ def RunSteps(api, props):
 
     if spec.build.run_tests:
         runs_per_shard = boots_per_revision if props.perfcompare else 1
-        results_with_cl = run_test_steps(
-            api, orchestration_inputs, spec, runs_per_shard
-        )
+        try:
+            results_with_cl = run_test_steps(
+                api, orchestration_inputs, spec, runs_per_shard
+            )
+        except api.step.StepFailure as exc:
+            if api.buildbucket_util.is_tryjob:
+                step = api.autocorrelator.check_try(
+                    "check for correlated try failures",
+                    exc,
+                    exc.reason,
+                    ignore_skipped_tests=True,
+                )
+                step.presentation.properties[
+                    "autocorrelator_findings"
+                ] = api.autocorrelator.findings
+            raise exc
+
         if props.perfcompare:
             with api.step.nest("test without CL"):
                 results_without_cl = run_test_steps(
@@ -538,13 +553,17 @@ def GenTests(api):
 
     # Cover the case where the build succeeds but one or more tests fail.
     yield (
-        test("failed_tests", status="failure")
+        test("failed_tests_cq", tryjob=True, status="failure")
         + api.subbuild.child_build_steps(builds=[child_build])
         # Pass max_attempts=1 because it keeps the test expectations
         # simpler.  Otherwise we would have to generate test expectations
         # for a retry of the failed task.
         + spec_data(gcs_bucket="gcs-bucket", variants=["profile"], max_attempts=1)
         + test_step_data(failure=True)
+        + api.autocorrelator.check_try(
+            "check for correlated try failures",
+            test_data=[{"build_id": "456", "score": 0.98, "is_green": False}],
+        )
     )
 
     # Test that if one shard fails after max_attempts, there are no further
