@@ -173,15 +173,16 @@ def RunSteps(api, props):
             )
         except api.step.StepFailure as exc:
             if api.buildbucket_util.is_tryjob:
-                step = api.autocorrelator.check_try(
-                    "check for correlated try failures",
-                    exc,
-                    exc.reason,
-                    ignore_skipped_tests=True,
-                )
-                step.presentation.properties[
-                    "autocorrelator_findings"
-                ] = api.autocorrelator.findings
+                with api.step.nest("check for correlated failures") as parent_step:
+                    api.autocorrelator.check_try(
+                        "check try", exc, exc.reason, ignore_skipped_tests=True,
+                    )
+                    api.autocorrelator.check_ci(
+                        "check ci", got_revision, exc, exc.reason,
+                    )
+                    parent_step.presentation.properties[
+                        "autocorrelator_findings"
+                    ] = api.autocorrelator.findings
             raise exc
 
         if props.perfcompare:
@@ -569,8 +570,20 @@ def GenTests(api):
         + spec_data(gcs_bucket="gcs-bucket", variants=["profile"], max_attempts=1)
         + test_step_data(failure=True)
         + api.autocorrelator.check_try(
-            "check for correlated try failures",
+            "check for correlated failures.check try",
             test_data=[{"build_id": "456", "score": 0.98, "is_green": False}],
+        )
+        + api.autocorrelator.check_ci(
+            "check for correlated failures.check ci",
+            test_data={
+                "build_id": "789",
+                "score": 0.96,
+                "is_green": False,
+                "commit_dist": 0,
+            },
+        )
+        + api.properties(
+            **{"$fuchsia/autocorrelator": {"ci_builder": "project/ci/builder"}}
         )
     )
 

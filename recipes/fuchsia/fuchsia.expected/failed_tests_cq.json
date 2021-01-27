@@ -449,7 +449,7 @@
     ],
     "infra_step": true,
     "name": "build.schedule",
-    "stdin": "{\"requests\": [{\"scheduleBuild\": {\"builder\": {\"bucket\": \"try\", \"builder\": \"builder-subbuild\", \"project\": \"fuchsia\"}, \"experimental\": \"NO\", \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", \"gerritChanges\": [{\"change\": \"123456\", \"host\": \"fuchsia-review.googlesource.com\", \"patchset\": \"7\", \"project\": \"fuchsia\"}], \"gitilesCommit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"h3ll0\", \"project\": \"fuchsia\", \"ref\": \"refs/heads/master\"}, \"properties\": {\"parent_id\": \"8945511751514863184\", \"spec_revision\": \"deadbeef\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-000000001337\", \"swarming\": {\"parentRunId\": \"fake-task-id\"}, \"tags\": [{\"key\": \"cq_experimental\", \"value\": \"false\"}, {\"key\": \"hide-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"skip-retry-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"user_agent\", \"value\": \"recipe\"}]}}]}",
+    "stdin": "{\"requests\": [{\"scheduleBuild\": {\"builder\": {\"bucket\": \"try\", \"builder\": \"builder-subbuild\", \"project\": \"fuchsia\"}, \"experimental\": \"NO\", \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", \"gerritChanges\": [{\"change\": \"123456\", \"host\": \"fuchsia-review.googlesource.com\", \"patchset\": \"7\", \"project\": \"fuchsia\"}], \"gitilesCommit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"h3ll0\", \"project\": \"fuchsia\", \"ref\": \"refs/heads/master\"}, \"properties\": {\"$fuchsia/autocorrelator\": {\"ci_builder\": \"project/ci/builder\"}, \"parent_id\": \"8945511751514863184\", \"spec_revision\": \"deadbeef\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-000000001337\", \"swarming\": {\"parentRunId\": \"fake-task-id\"}, \"tags\": [{\"key\": \"cq_experimental\", \"value\": \"false\"}, {\"key\": \"hide-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"skip-retry-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"user_agent\", \"value\": \"recipe\"}]}}]}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -493,6 +493,9 @@
       "@@@STEP_LOG_LINE@request@          \"ref\": \"refs/heads/master\"@@@",
       "@@@STEP_LOG_LINE@request@        }, @@@",
       "@@@STEP_LOG_LINE@request@        \"properties\": {@@@",
+      "@@@STEP_LOG_LINE@request@          \"$fuchsia/autocorrelator\": {@@@",
+      "@@@STEP_LOG_LINE@request@            \"ci_builder\": \"project/ci/builder\"@@@",
+      "@@@STEP_LOG_LINE@request@          }, @@@",
       "@@@STEP_LOG_LINE@request@          \"parent_id\": \"8945511751514863184\", @@@",
       "@@@STEP_LOG_LINE@request@          \"spec_revision\": \"deadbeef\"@@@",
       "@@@STEP_LOG_LINE@request@        }, @@@",
@@ -1650,7 +1653,17 @@
   },
   {
     "cmd": [],
-    "name": "check for correlated try failures"
+    "name": "check for correlated failures",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@autocorrelator_findings@[\"Correlated failures found in try: 0.98 avg similarity in 1 builds\\n\\nhttps://cr-buildbucket.appspot.com/build/456\", \"Correlated failure found in CI https://cr-buildbucket.appspot.com/build/789: 0.96 similarity, 0 git commit distance\"]@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "check for correlated failures.check try",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -1664,9 +1677,9 @@
       "[CLEANUP]/summary_md_tmp_1"
     ],
     "infra_step": true,
-    "name": "check for correlated try failures.write summary markdown",
+    "name": "check for correlated failures.check try.write summary markdown",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@summary_md_tmp_1@2 tests failed:@@@",
       "@@@STEP_LOG_LINE@summary_md_tmp_1@@@@",
       "@@@STEP_LOG_LINE@summary_md_tmp_1@- goodbye@@@",
@@ -1676,9 +1689,9 @@
   },
   {
     "cmd": [],
-    "name": "check for correlated try failures.install fuchsia/infra/autocorrelator",
+    "name": "check for correlated failures.check try.install fuchsia/infra/autocorrelator",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1694,9 +1707,9 @@
       "[CACHE]/cipd/fuchsia/infra/autocorrelator/git_revision%3A7685e70ae73c48babfd90008d4a538716be2dbc0"
     ],
     "infra_step": true,
-    "name": "check for correlated try failures.install fuchsia/infra/autocorrelator.ensure package directory",
+    "name": "check for correlated failures.check try.install fuchsia/infra/autocorrelator.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1713,9 +1726,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "check for correlated try failures.install fuchsia/infra/autocorrelator.ensure_installed",
+    "name": "check for correlated failures.check try.install fuchsia/infra/autocorrelator.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -1746,9 +1759,9 @@
       "-ignore-skipped-tests"
     ],
     "infra_step": true,
-    "name": "check for correlated try failures.run autocorrelator",
+    "name": "check for correlated failures.check try.run autocorrelator",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"build_id\": \"456\", @@@",
@@ -1758,6 +1771,64 @@
       "@@@STEP_LOG_LINE@json.output@]@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LINK@correlated_try_build: 456@https://cr-buildbucket.appspot.com/build/456@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "check for correlated failures.check ci",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "2 tests failed:\n\n- goodbye\n- hello",
+      "[CLEANUP]/summary_md_tmp_2"
+    ],
+    "infra_step": true,
+    "name": "check for correlated failures.check ci.write summary markdown",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@summary_md_tmp_2@2 tests failed:@@@",
+      "@@@STEP_LOG_LINE@summary_md_tmp_2@@@@",
+      "@@@STEP_LOG_LINE@summary_md_tmp_2@- goodbye@@@",
+      "@@@STEP_LOG_LINE@summary_md_tmp_2@- hello@@@",
+      "@@@STEP_LOG_END@summary_md_tmp_2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/infra/autocorrelator/git_revision%3A7685e70ae73c48babfd90008d4a538716be2dbc0/autocorrelator",
+      "check-ci",
+      "-base-commit",
+      "abcdef",
+      "-builder",
+      "project/ci/builder",
+      "-build-status",
+      "20",
+      "-summary-markdown-path",
+      "[CLEANUP]/summary_md_tmp_2",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "check for correlated failures.check ci.run autocorrelator",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"build_id\": \"789\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"commit_dist\": 0, @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"is_green\": false, @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"score\": 0.96@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@correlated_ci_build@https://cr-buildbucket.appspot.com/build/789@@@"
     ]
   },
   {
