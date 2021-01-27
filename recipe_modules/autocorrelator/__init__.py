@@ -2,6 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+from PB.recipe_modules.fuchsia.autocorrelator import properties
+
 DEPS = [
     "fuchsia/buildbucket_util",
     "recipe_engine/buildbucket",
@@ -11,3 +13,5 @@ DEPS = [
     "recipe_engine/path",
     "recipe_engine/step",
 ]
+
+PROPERTIES = properties.InputProperties

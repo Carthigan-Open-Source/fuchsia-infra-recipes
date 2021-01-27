@@ -5,6 +5,7 @@
 DEPS = [
     "fuchsia/autocorrelator",
     "fuchsia/checkout",
+    "recipe_engine/properties",
     "recipe_engine/step",
 ]
 
@@ -12,15 +13,14 @@ DEPS = [
 def RunSteps(api):
     api.autocorrelator.check_ci(
         "check ci",
-        builder="fuchsia/ci/foo.x64",
         base_commit="foo",
         exception=api.step.StepFailure("failure"),
         summary_markdown="2 tests failed",
     )
     api.autocorrelator.check_try(
         "check try",
-        builder="fuchsia/try/foo.x64",
         change_num=112233,
+        builder="fuchsia/try/foo.x64",
         exception=api.step.StepFailure("failure"),
         ignore_skipped_build=True,
         ignore_skipped_tests=True,
@@ -54,6 +54,14 @@ def GenTests(api):
         "check try", test_data=check_try_test_data
     ) + api.autocorrelator.check_try(
         "check try with implicit inputs", test_data=check_try_test_data
+    ) + api.properties(
+        **{"$fuchsia/autocorrelator": {"ci_builder": "fuchsia/ci/foo.x64"}}
+    )
+
+    yield api.checkout.test("skip_ci", tryjob=True) + api.autocorrelator.check_try(
+        "check try", test_data=check_try_test_data
+    ) + api.autocorrelator.check_try(
+        "check try with implicit inputs", test_data=check_try_test_data
     )
 
     yield api.checkout.test("no_findings", tryjob=True) + api.autocorrelator.check_ci(
@@ -62,4 +70,6 @@ def GenTests(api):
         "check try", test_data=None
     ) + api.autocorrelator.check_try(
         "check try with implicit inputs", test_data=None
+    ) + api.properties(
+        **{"$fuchsia/autocorrelator": {"ci_builder": "fuchsia/ci/foo.x64"}}
     )

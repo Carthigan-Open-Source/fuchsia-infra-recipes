@@ -11,18 +11,13 @@ AUTOCORRELATOR_VERSION = "git_revision:7685e70ae73c48babfd90008d4a538716be2dbc0"
 class AutocorrelatorApi(recipe_api.RecipeApi):
     """APIs for finding correlations between failures in Fuchsia CI/CQ."""
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, props, *args, **kwargs):
         super(AutocorrelatorApi, self).__init__(*args, **kwargs)
+        self.ci_builder = props.ci_builder
         self.findings = []
 
     def check_ci(
-        self,
-        step_name,
-        base_commit,
-        builder,
-        exception,
-        summary_markdown,
-        score_threshold=0.95,
+        self, step_name, base_commit, exception, summary_markdown, score_threshold=0.95,
     ):
         """Compare summary markdown similarity to a CI-like builder. Record a
         finding if it meets the score threshold.
@@ -30,21 +25,21 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
         Args:
             step_name (str): Name of the step.
             base_commit (str): Base commit as sha1 to check against `builder`.
-            builder (str): Fully-qualified Buildbucket builder name of the
-                CI-like builder to check.
             exception (Exception): The exception corresponding to the summary
                 markdown.
             summary_markdown (str): Summary markdown to compare.
             score_threshold (float): Record a finding if it meets this
                 threshold.
         """
+        if not self.ci_builder:
+            return None
         with self.m.step.nest(step_name):
             args = [
                 "check-ci",
                 "-base-commit",
                 base_commit,
                 "-builder",
-                builder,
+                self.ci_builder,
                 "-build-status",
                 self.m.buildbucket_util.build_status(exception),
                 "-summary-markdown-path",
