@@ -29,12 +29,11 @@
       "@@@STEP_LOG_LINE@textproto@  upload_results: true@@@",
       "@@@STEP_LOG_LINE@textproto@  retry_task_on_test_failure: true@@@",
       "@@@STEP_LOG_LINE@textproto@}@@@",
-      "@@@STEP_LOG_LINE@textproto@gcs_bucket: \"gcs-bucket\"@@@",
       "@@@STEP_LOG_LINE@textproto@artifact_gcs_bucket: \"gcs-bucket\"@@@",
       "@@@STEP_LOG_LINE@textproto@@@@",
       "@@@STEP_LOG_END@textproto@@@",
       "@@@SET_BUILD_PROPERTY@artifact_gcs_bucket@\"gcs-bucket\"@@@",
-      "@@@SET_BUILD_PROPERTY@gcs_bucket@\"gcs-bucket\"@@@"
+      "@@@SET_BUILD_PROPERTY@gcs_bucket@\"\"@@@"
     ]
   },
   {
