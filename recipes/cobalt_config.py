@@ -121,6 +121,7 @@ def RunSteps(api, remote, manifest):
                 cobalt_src_dir.join(
                     "src/algorithms/privacy/data/privacy_encoding_params"
                 ),
+                "--skip_validation",
             ],
         )
 

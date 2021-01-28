@@ -614,7 +614,8 @@
       "[START_DIR]/local/path/to/cobalt-registry",
       "--allow_empty_output",
       "--privacy_encoding_params_file",
-      "[START_DIR]/third_party/cobalt/src/algorithms/privacy/data/privacy_encoding_params"
+      "[START_DIR]/third_party/cobalt/src/algorithms/privacy/data/privacy_encoding_params",
+      "--skip_validation"
     ],
     "name": "check parent config"
   },
@@ -680,7 +681,8 @@
       "[START_DIR]/other/local/path/to/cobalt-registry",
       "--allow_empty_output",
       "--privacy_encoding_params_file",
-      "[START_DIR]/third_party/cobalt/src/algorithms/privacy/data/privacy_encoding_params"
+      "[START_DIR]/third_party/cobalt/src/algorithms/privacy/data/privacy_encoding_params",
+      "--skip_validation"
     ],
     "name": "check parent config (2)"
   },
