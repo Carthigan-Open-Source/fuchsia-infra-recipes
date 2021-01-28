@@ -62,6 +62,7 @@ cc = "{cc}"
 cxx = "{cxx}"
 ar = "{ar}"
 ranlib = "{ranlib}"
+profiler = {profiler}
 """
 
 
@@ -96,6 +97,9 @@ def generate_config_toml(args):
             cxx=path.join(args.clang_prefix, "bin", "clang++"),
             ar=path.join(args.clang_prefix, "bin", "llvm-ar"),
             ranlib=path.join(args.clang_prefix, "bin", "llvm-ranlib"),
+            # Enabling the profiler for wasm caused the build to fail, so we
+            # disable it for now.
+            profiler="false" if "wasm" in target else "true",
         )
         if "fuchsia" not in target:
             config_toml += 'linker = "%s"\n' % path.join(
