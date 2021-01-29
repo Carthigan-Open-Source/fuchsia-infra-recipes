@@ -73,6 +73,10 @@ class SubbuildApi(recipe_api.RecipeApi):
             "repository",
             "$recipe_engine/runtime",
             "recipe",
+            # Subbuilds should use their server-defined autocorrelator settings
+            # rather than inheriting the parent, since the autocorrelator tool
+            # is sensitive to exact builder names.
+            "$fuchsia/autocorrelator",
         }
         properties = {
             key: val
