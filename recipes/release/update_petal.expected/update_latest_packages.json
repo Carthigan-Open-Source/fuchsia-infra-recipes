@@ -399,6 +399,18 @@
   {
     "cmd": [
       "git",
+      "ls-files",
+      "--modified"
+    ],
+    "cwd": "[START_DIR]/fuchsia/integration",
+    "name": "update integration.check for changes",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
       "commit",
       "-m",
       "[release] Update fuchsia/foo/linux-arm64, fuchsia/foo/linux-amd64 to version:abc",

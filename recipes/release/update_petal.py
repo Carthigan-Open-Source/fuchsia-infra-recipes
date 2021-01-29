@@ -170,29 +170,34 @@ def RunSteps(api, props):
                 )
 
     # Commit and push integration.
-    with api.step.nest("update integration"), api.context(
-        cwd=integration_root, infra_steps=True
-    ):
+    with api.step.nest("update integration"), api.context(cwd=integration_root):
         commit_message = COMMIT_MESSAGE.format(
             prefix=api.release._COMMIT_MESSAGE_PREFIX,
             project_or_packages=props.project or ", ".join(found_package_names),
             revision_or_version=props.revision or props.version,
         )
-        api.git.commit(
-            message=commit_message, all_tracked=True,
-        )
-        release_revision = api.git.get_hash()
-        api.git.tag(str(release_version), step_name="tag release")
-        # Push commit and release version.
-        api.git.push(
-            step_name="push release",
-            refs=[
-                "HEAD:refs/heads/%s" % props.target_branch,
-                "refs/tags/%s" % release_version,
-            ],
-            atomic=True,
-            dryrun=props.dryrun,
-        )
+        if not api.git.ls_files(step_name="check for changes", modified=True).stdout:
+            api.python.failing_step(
+                "no changes to apply",
+                "the update operation is a no-op, indicating that the target "
+                "branch already matches the requested change input",
+            )
+        with api.context(infra_steps=True):
+            api.git.commit(
+                message=commit_message, all_tracked=True,
+            )
+            release_revision = api.git.get_hash()
+            api.git.tag(str(release_version), step_name="tag release")
+            # Push commit and release version.
+            api.git.push(
+                step_name="push release",
+                refs=[
+                    "HEAD:refs/heads/%s" % props.target_branch,
+                    "refs/tags/%s" % release_version,
+                ],
+                atomic=True,
+                dryrun=props.dryrun,
+            )
 
     with api.step.nest("set output properties") as output:
         output.presentation.properties["release_version"] = str(release_version)
@@ -239,6 +244,12 @@ def GenTests(api):
                 },
             ]
         ),
+    )
+    modified_files = api.step_data(
+        "update integration.check for changes", api.raw_io.stream_output("foo/bar"),
+    )
+    no_modified_files = api.step_data(
+        "update integration.check for changes", empty_output
     )
     package_info = api.step_data(
         "update packages.jiri package",
@@ -330,6 +341,7 @@ def GenTests(api):
         + branch_version
         + version_does_not_exist
         + project_info
+        + modified_files
     )
     yield (
         api.status_check.test("invalid_package_input", status="failure")
@@ -356,6 +368,21 @@ def GenTests(api):
         + branch_version
         + version_does_not_exist
         + package_info
+        + modified_files
+    )
+    yield (
+        api.status_check.test("no_changes_to_apply", status="failure")
+        + api.properties(
+            packages=default_packages + debug_symbol_packages,
+            version=default_version,
+            lockfiles=default_lockfiles,
+            target_branch=default_branch,
+            remote=default_remote,
+        )
+        + branch_version
+        + version_does_not_exist
+        + package_info
+        + no_modified_files
     )
     yield (
         api.status_check.test("update_latest_packages")
@@ -370,4 +397,5 @@ def GenTests(api):
         + branch_version
         + version_does_not_exist
         + package_info
+        + modified_files
     )

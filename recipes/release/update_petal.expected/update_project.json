@@ -334,6 +334,18 @@
   {
     "cmd": [
       "git",
+      "ls-files",
+      "--modified"
+    ],
+    "cwd": "[START_DIR]/fuchsia/integration",
+    "name": "update integration.check for changes",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
       "commit",
       "-m",
       "[release] Update test-project to foo",
