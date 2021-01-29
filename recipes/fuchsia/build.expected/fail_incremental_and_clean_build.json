@@ -1065,7 +1065,8 @@
       "netboot.zbi",
       "obj/build/images/uefi_disk.img",
       "pave.sh",
-      "zedboot.zbi"
+      "zedboot.zbi",
+      "zircon-r.zbi"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -1285,7 +1286,8 @@
       "netboot.zbi",
       "obj/build/images/uefi_disk.img",
       "pave.sh",
-      "zedboot.zbi"
+      "zedboot.zbi",
+      "zircon-r.zbi"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -1902,7 +1904,8 @@
       "netboot.zbi",
       "obj/build/images/uefi_disk.img",
       "pave.sh",
-      "zedboot.zbi"
+      "zedboot.zbi",
+      "zircon-r.zbi"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -2060,7 +2063,8 @@
       "netboot.zbi",
       "obj/build/images/uefi_disk.img",
       "pave.sh",
-      "zedboot.zbi"
+      "zedboot.zbi",
+      "zircon-r.zbi"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",

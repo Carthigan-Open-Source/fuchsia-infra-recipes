@@ -1064,7 +1064,8 @@
       "pave.sh",
       "sdk/archive/core.tar.gz",
       "sdk/archive/fuchsia_dart.tar.gz",
-      "zedboot.zbi"
+      "zedboot.zbi",
+      "zircon-r.zbi"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -1103,6 +1104,7 @@
       "sdk/archive/core.tar.gz",
       "sdk/archive/fuchsia_dart.tar.gz",
       "zedboot.zbi",
+      "zircon-r.zbi",
       "-d",
       "explain",
       "-n",
@@ -1159,7 +1161,8 @@
       "pave.sh",
       "sdk/archive/core.tar.gz",
       "sdk/archive/fuchsia_dart.tar.gz",
-      "zedboot.zbi"
+      "zedboot.zbi",
+      "zircon-r.zbi"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",

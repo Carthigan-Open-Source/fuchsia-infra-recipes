@@ -816,13 +816,15 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 return True
             elif image["name"] == "uefi-disk":  # Used for GCE.
                 return True
-            # In order for a user to provision without Zedboot the
-            # scripts are needed too, so we want to include them such
-            # that artifactory can upload them. This covers scripts
-            # like "pave.sh", "flash.sh" and so on.
-            elif image["type"] == "script":
-                return True
-            return False
+            return image["type"] in [
+              # In order for a user to provision without Zedboot the
+              # scripts are needed too, so we want to include them such
+              # that artifactory can upload them. This covers scripts
+              # like "pave.sh", "flash.sh" and so on.
+              "script",
+              # Some tests explicitly rely on specific ZBI images for testing.
+              "zbi",
+            ]
 
         images = {}
         ninja_targets = list(ninja_targets)

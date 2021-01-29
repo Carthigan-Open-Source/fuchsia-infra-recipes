@@ -353,7 +353,8 @@
       "obj/build/images/uefi_disk.img",
       "path/on/disk/to/test",
       "pave.sh",
-      "zedboot.zbi"
+      "zedboot.zbi",
+      "zircon-r.zbi"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -391,6 +392,7 @@
       "path/on/disk/to/test",
       "pave.sh",
       "zedboot.zbi",
+      "zircon-r.zbi",
       "-d",
       "explain",
       "-n",
@@ -446,7 +448,8 @@
       "obj/build/images/uefi_disk.img",
       "path/on/disk/to/test",
       "pave.sh",
-      "zedboot.zbi"
+      "zedboot.zbi",
+      "zircon-r.zbi"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
