@@ -831,6 +831,7 @@
       "[START_DIR]/out/not-default",
       "-j",
       "80",
+      ":default",
       "gen/prebuilt_binary_manifest.json"
     ],
     "env": {
@@ -858,6 +859,7 @@
       "[START_DIR]/out/not-default",
       "-j",
       "80",
+      ":default",
       "gen/prebuilt_binary_manifest.json",
       "-d",
       "explain",
@@ -904,6 +906,7 @@
       "80",
       "-t",
       "graph",
+      ":default",
       "gen/prebuilt_binary_manifest.json"
     ],
     "env": {

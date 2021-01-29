@@ -454,6 +454,7 @@ def RunSteps(
     build_results = api.build.with_options(
         checkout=checkout,
         target=target,
+        ninja_targets=[":default"],
         build_images=not exclude_images,
         build_type=build_type,
         board=board,
