@@ -545,7 +545,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         manifest,
         remote,
         is_release_version=False,
-        timeout_secs=30 * 60,
+        timeout_secs=45 * 60,
         **kwargs
     ):
         """Uses Jiri to check out a Fuchsia project.
