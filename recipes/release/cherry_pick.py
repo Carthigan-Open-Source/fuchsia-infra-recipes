@@ -105,8 +105,13 @@ def RunSteps(api, props):
     with api.step.nest("get project info"), api.context(cwd=integration_root):
         project_info = api.jiri.project(
             projects=[props.target_project], list_remote=True,
-        ).json.output[0]
-
+        ).json.output
+        if not project_info:
+            api.python.failing_step(
+                "invalid project input",
+                "project %s is not in the checkout" % props.target_project,
+            )
+        project_info = project_info[0]
         # Run integrity check: ensure `revision` is equivalent to the current
         # revision for `change_id`.
         gerrit_host = api.jiri.read_manifest_element(
@@ -282,6 +287,21 @@ def GenTests(api):
             remote=default_remote,
         )
         + branch_version
+    )
+
+    yield (
+        api.status_check.test("invalid_project_input", status="failure")
+        + api.properties(
+            revision=default_revision,
+            change_id=default_change_id,
+            target_project=default_project,
+            target_branch=default_branch,
+            manifest=default_manifest,
+            remote=default_remote,
+        )
+        + branch_version
+        + version_does_not_exist
+        + api.step_data("get project info.jiri project", api.jiri.project([]))
     )
 
     yield (
