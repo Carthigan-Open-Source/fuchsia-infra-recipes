@@ -857,6 +857,18 @@ class AutoRollerApi(recipe_api.RecipeApi):
         if not reason:
             reason = FAILURE_REASONS[change.cq_result]
 
+        if change.cq_result == CQResult.TIMEOUT:
+            # CQ automatically removes the CQ label in case of a tryjob
+            # failure, but if CQ has not yet completed then we'll need to
+            # remove the label ourselves so that CQ doesn't submit the CL right
+            # away if and when it's restored by a subsequent roll attempt.
+            self.m.gerrit.set_review(
+                "remove Commit-Queue label",
+                change.full_id,
+                labels={"Commit-Queue": 0},
+                host=change.host,
+            )
+
         if change.last_seen_status == "ABANDONED":
             step = self.m.step(reason, None)
         else:
