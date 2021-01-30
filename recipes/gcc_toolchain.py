@@ -436,6 +436,11 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
     ).rstrip()
     version = ",".join([gcc_version, binutils_version])
 
+    # Copy the license file to the canonical name at the root of the package.
+    api.file.copy(
+        "copy license file", gcc_dir.join("COPYING3"), pkg_dir.join("LICENSE")
+    )
+
     cipd_git_repository = ",".join([GCC_GIT, BINUTILS_GIT])
     cipd_git_revision = ",".join([gcc_revision, binutils_revision])
 

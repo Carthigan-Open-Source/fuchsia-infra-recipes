@@ -1430,6 +1430,20 @@
     ]
   },
   {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/gcc/COPYING3",
+      "[START_DIR]/staging/gcc-darwin/LICENSE"
+    ],
+    "infra_step": true,
+    "name": "copy license file"
+  },
+  {
     "cmd": [],
     "name": "isolated",
     "~followup_annotations": [
