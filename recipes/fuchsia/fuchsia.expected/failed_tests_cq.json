@@ -1805,7 +1805,7 @@
       "-base-commit",
       "abcdef",
       "-builder",
-      "project/ci/builder",
+      "fuchsia/ci/builder",
       "-build-status",
       "20",
       "-summary-markdown-path",

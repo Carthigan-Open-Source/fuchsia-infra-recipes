@@ -798,7 +798,7 @@ def GenTests(api):
 
     failed_build_cq_props = properties.copy()
     failed_build_cq_props.update(
-        {"$fuchsia/autocorrelator": {"ci_builder": "project/ci/builder"}}
+        {"$fuchsia/autocorrelator": {"ci_bucket": "ci", "ci_builder": "builder"}}
     )
 
     yield (

@@ -4,6 +4,8 @@
 
 from recipe_engine import recipe_api
 
+from PB.go.chromium.org.luci.buildbucket.proto import builder as builder_pb2
+
 AUTOCORRELATOR_PATH = "fuchsia/infra/autocorrelator/${platform}"
 AUTOCORRELATOR_VERSION = "git_revision:7685e70ae73c48babfd90008d4a538716be2dbc0"
 
@@ -13,6 +15,7 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
 
     def __init__(self, props, *args, **kwargs):
         super(AutocorrelatorApi, self).__init__(*args, **kwargs)
+        self.ci_bucket = props.ci_bucket
         self.ci_builder = props.ci_builder
         self.findings = []
 
@@ -31,7 +34,7 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
             score_threshold (float): Record a finding if it meets this
                 threshold.
         """
-        if not self.ci_builder:
+        if not self.ci_bucket:
             return None
         with self.m.step.nest(step_name):
             args = [
@@ -39,7 +42,14 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
                 "-base-commit",
                 base_commit,
                 "-builder",
-                self.ci_builder,
+                self.m.buildbucket_util.full_builder_name(
+                    builder_pb2.BuilderID(
+                        project=self.m.buildbucket.build.builder.project,
+                        bucket=self.ci_bucket,
+                        builder=self.ci_builder
+                        or self.m.buildbucket.build.builder.builder,
+                    )
+                ),
                 "-build-status",
                 self.m.buildbucket_util.build_status(exception),
                 "-summary-markdown-path",

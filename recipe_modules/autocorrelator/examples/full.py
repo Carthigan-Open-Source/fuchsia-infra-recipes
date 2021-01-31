@@ -55,7 +55,7 @@ def GenTests(api):
     ) + api.autocorrelator.check_try(
         "check try with implicit inputs", test_data=check_try_test_data
     ) + api.properties(
-        **{"$fuchsia/autocorrelator": {"ci_builder": "fuchsia/ci/foo.x64"}}
+        **{"$fuchsia/autocorrelator": {"ci_bucket": "ci", "ci_builder": "foo.x64"}}
     )
 
     yield api.checkout.test("skip_ci", tryjob=True) + api.autocorrelator.check_try(
@@ -71,5 +71,5 @@ def GenTests(api):
     ) + api.autocorrelator.check_try(
         "check try with implicit inputs", test_data=None
     ) + api.properties(
-        **{"$fuchsia/autocorrelator": {"ci_builder": "fuchsia/ci/foo.x64"}}
+        **{"$fuchsia/autocorrelator": {"ci_bucket": "ci", "ci_builder": "foo.x64"}}
     )

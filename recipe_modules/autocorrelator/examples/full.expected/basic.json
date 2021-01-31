@@ -84,7 +84,7 @@
       "-base-commit",
       "foo",
       "-builder",
-      "fuchsia/ci/foo.x64",
+      "garnet/ci/foo.x64",
       "-build-status",
       "20",
       "-summary-markdown-path",
