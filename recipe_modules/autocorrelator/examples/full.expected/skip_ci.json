@@ -121,9 +121,9 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@correlated_try_build: 456@https://cr-buildbucket.appspot.com/build/456@@@",
-      "@@@STEP_LINK@correlated_try_build: 987@https://cr-buildbucket.appspot.com/build/987@@@",
-      "@@@STEP_LINK@correlated_try_build: 654@https://cr-buildbucket.appspot.com/build/654@@@"
+      "@@@STEP_LINK@456@https://cr-buildbucket.appspot.com/build/456@@@",
+      "@@@STEP_LINK@987@https://cr-buildbucket.appspot.com/build/987@@@",
+      "@@@STEP_LINK@654@https://cr-buildbucket.appspot.com/build/654@@@"
     ]
   },
   {
@@ -193,9 +193,9 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@correlated_try_build: 456@https://cr-buildbucket.appspot.com/build/456@@@",
-      "@@@STEP_LINK@correlated_try_build: 987@https://cr-buildbucket.appspot.com/build/987@@@",
-      "@@@STEP_LINK@correlated_try_build: 654@https://cr-buildbucket.appspot.com/build/654@@@"
+      "@@@STEP_LINK@456@https://cr-buildbucket.appspot.com/build/456@@@",
+      "@@@STEP_LINK@987@https://cr-buildbucket.appspot.com/build/987@@@",
+      "@@@STEP_LINK@654@https://cr-buildbucket.appspot.com/build/654@@@"
     ]
   },
   {

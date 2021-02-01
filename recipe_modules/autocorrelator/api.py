@@ -4,6 +4,8 @@
 
 from recipe_engine import recipe_api
 
+from RECIPE_MODULES.fuchsia.utils import pluralize
+
 from PB.go.chromium.org.luci.buildbucket.proto import builder as builder_pb2
 
 AUTOCORRELATOR_PATH = "fuchsia/infra/autocorrelator/${platform}"
@@ -66,7 +68,7 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
                 ci_build_link = self.m.buildbucket.build_url(
                     build_id=finding["build_id"]
                 )
-                step.presentation.links["correlated_ci_build"] = ci_build_link
+                step.presentation.links[finding["build_id"]] = ci_build_link
                 self.findings.append(
                     "Correlated failure found in CI %s: %0.2f similarity, %d git "
                     "commit distance" % (ci_build_link, score, finding["commit_dist"]),
@@ -141,22 +143,19 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
                     try_build_link = self.m.buildbucket.build_url(
                         build_id=finding["build_id"]
                     )
-                    step.presentation.links[
-                        "correlated_try_build: %s" % finding["build_id"]
-                    ] = try_build_link
+                    step.presentation.links[finding["build_id"]] = try_build_link
             build_frequency = len(findings_meeting_threshold) / float(len(findings))
             if build_frequency >= build_frequency_threshold:
                 self.findings.append(
-                    "Correlated failures found in try: %0.2f avg similarity in %d "
-                    "builds\n\n%s"
+                    "Correlated failures found in try: %0.2f avg similarity in %s\n\n%s"
                     % (
                         sum(
                             (finding["score"] for finding in findings_meeting_threshold)
                         )
                         / len(findings_meeting_threshold),
-                        len(findings_meeting_threshold),
+                        pluralize("build", len(findings_meeting_threshold)),
                         "\n".join(
-                            build_link
+                            "- %s" % build_link
                             for build_link in step.presentation.links.itervalues()
                         ),
                     ),
