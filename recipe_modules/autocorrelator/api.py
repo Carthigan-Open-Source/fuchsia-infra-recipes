@@ -9,7 +9,10 @@ from RECIPE_MODULES.fuchsia.utils import pluralize
 from PB.go.chromium.org.luci.buildbucket.proto import builder as builder_pb2
 
 AUTOCORRELATOR_PATH = "fuchsia/infra/autocorrelator/${platform}"
-AUTOCORRELATOR_VERSION = "git_revision:7685e70ae73c48babfd90008d4a538716be2dbc0"
+AUTOCORRELATOR_VERSION = "git_revision:0d195b253b61b7960ed4625347a55b1d6a89581c"
+AUTOCORRELATOR_MAX_SUMMARY_SIZE = 750
+AUTOCORRELATOR_HEADER = "This failure may be a false rejection."
+AUTOCORRELATOR_FOOTER = "Original failure continues below."
 
 
 class AutocorrelatorApi(recipe_api.RecipeApi):
@@ -125,6 +128,10 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
                 self.m.buildbucket_util.build_status(exception),
                 "-summary-markdown-path",
                 self._summary_markdown_path(summary_markdown),
+                "-scrub-header",
+                AUTOCORRELATOR_HEADER,
+                "-scrub-footer",
+                AUTOCORRELATOR_FOOTER,
                 "-json-output",
                 self.m.json.output(),
             ]
@@ -161,6 +168,42 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
                     ),
                 )
             return step
+
+    def compose_summary(self, summary_markdown):
+        """Compose a modified summary markdown with the current autocorrelator
+        findings.
+
+        Args:
+            summary_markdown (str): Summary markdown to modify.
+
+        Returns:
+            str: Modified summary markdown including autocorrelator findings.
+        """
+        if not self.findings:
+            return summary_markdown
+        # Construct a summary markdown for current findings.
+        autocorrelator_summary = self.m.buildbucket_util.summary_message(
+            "\n\n".join(self.findings),
+            "findings truncated, see autocorrelator steps for full details",
+            truncate_length=(
+                AUTOCORRELATOR_MAX_SUMMARY_SIZE
+                # Include space for header and footer text.
+                - len(AUTOCORRELATOR_HEADER)
+                - len(AUTOCORRELATOR_FOOTER)
+                # Include space for newline characters between each component.
+                # See join() below.
+                - 2 * 3
+            ),
+        )
+        # Stitch together the full summary markdown.
+        return "\n\n".join(
+            (
+                AUTOCORRELATOR_HEADER,
+                autocorrelator_summary,
+                AUTOCORRELATOR_FOOTER,
+                summary_markdown,
+            )
+        )
 
     def __call__(self, step_name, args):
         return self.m.step(

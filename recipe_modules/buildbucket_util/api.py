@@ -82,7 +82,9 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
         assert len(builds) == 1
         return builds[0]
 
-    def summary_message(self, raw_text, truncation_message, max_line_length=200):
+    def summary_message(
+        self, raw_text, truncation_message, max_line_length=200, truncate_length=None
+    ):
         """Return a `summary_markdown`-friendly message from raw text.
 
         Args:
@@ -90,16 +92,19 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
           truncation_message (str): Message to attach to end of summary message
               if the message was truncated.
           max_line_length (int): Truncate lines longer than this value.
+          truncate_length (int): Maximum length of the summary message.
         """
-        truncate_length = (
-            BUILDBUCKET_MAX_SUMMARY_SIZE
-            - len(truncation_message)
-            # Make space for the truncation message plus two newline characters.
-            - 2
-            # Include an extra buffer so that a parent build can expose its
-            # child's summary as its own summary, with a prefix.
-            - 150
-        )
+        if not truncate_length:
+            truncate_length = (
+                BUILDBUCKET_MAX_SUMMARY_SIZE
+                # Include an extra buffer so that a parent build can expose its
+                # child's summary as its own summary, with a prefix.
+                - 150
+                # Include an extra buffer for potential autocorrelator messages.
+                - 750
+            )
+        # Make space for the truncation message plus two newline characters.
+        truncate_length -= len(truncation_message) + 2
         # TODO(olivernewman): In Python 3 the length of a unicode character is
         # always one regardless of how many bytes it contains, so we'll need to
         # adjust max_line_length by `len(dots.encode())` to make it correct.

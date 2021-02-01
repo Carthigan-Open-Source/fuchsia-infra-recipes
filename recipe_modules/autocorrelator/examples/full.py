@@ -11,11 +11,12 @@ DEPS = [
 
 
 def RunSteps(api):
+    summary_markdown = "2 tests failed"
     api.autocorrelator.check_ci(
         "check ci",
         base_commit="foo",
         exception=api.step.StepFailure("failure"),
-        summary_markdown="2 tests failed",
+        summary_markdown=summary_markdown,
     )
     api.autocorrelator.check_try(
         "check try",
@@ -24,15 +25,16 @@ def RunSteps(api):
         exception=api.step.StepFailure("failure"),
         ignore_skipped_build=True,
         ignore_skipped_tests=True,
-        summary_markdown="2 tests failed",
+        summary_markdown=summary_markdown,
     )
     api.autocorrelator.check_try(
         "check try with implicit inputs",
         exception=api.step.StepFailure("failure"),
         ignore_skipped_build=True,
         ignore_skipped_tests=True,
-        summary_markdown="2 tests failed",
+        summary_markdown=summary_markdown,
     )
+    raise api.step.StepFailure(api.autocorrelator.compose_summary(summary_markdown))
 
 
 def GenTests(api):
@@ -48,7 +50,9 @@ def GenTests(api):
         {"build_id": "987", "score": 0.96, "is_green": False},
         {"build_id": "654", "score": 0.99, "is_green": False},
     ]
-    yield api.checkout.test("basic", tryjob=True) + api.autocorrelator.check_ci(
+    yield api.checkout.test(
+        "basic", tryjob=True, status="failure"
+    ) + api.autocorrelator.check_ci(
         "check ci", test_data=check_ci_test_data
     ) + api.autocorrelator.check_try(
         "check try", test_data=check_try_test_data
@@ -58,13 +62,17 @@ def GenTests(api):
         **{"$fuchsia/autocorrelator": {"ci_bucket": "ci", "ci_builder": "foo.x64"}}
     )
 
-    yield api.checkout.test("skip_ci", tryjob=True) + api.autocorrelator.check_try(
+    yield api.checkout.test(
+        "skip_ci", tryjob=True, status="failure"
+    ) + api.autocorrelator.check_try(
         "check try", test_data=check_try_test_data
     ) + api.autocorrelator.check_try(
         "check try with implicit inputs", test_data=check_try_test_data
     )
 
-    yield api.checkout.test("no_findings", tryjob=True) + api.autocorrelator.check_ci(
+    yield api.checkout.test(
+        "no_findings", tryjob=True, status="failure"
+    ) + api.autocorrelator.check_ci(
         "check ci", test_data=None
     ) + api.autocorrelator.check_try(
         "check try", test_data=None

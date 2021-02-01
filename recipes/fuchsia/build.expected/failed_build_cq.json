@@ -1899,7 +1899,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/fuchsia/infra/autocorrelator/git_revision%3A7685e70ae73c48babfd90008d4a538716be2dbc0"
+      "[CACHE]/cipd/fuchsia/infra/autocorrelator/git_revision%3A0d195b253b61b7960ed4625347a55b1d6a89581c"
     ],
     "infra_step": true,
     "name": "check for correlated failures.check try.install fuchsia/infra/autocorrelator.ensure package directory",
@@ -1912,9 +1912,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/fuchsia/infra/autocorrelator/git_revision%3A7685e70ae73c48babfd90008d4a538716be2dbc0",
+      "[CACHE]/cipd/fuchsia/infra/autocorrelator/git_revision%3A0d195b253b61b7960ed4625347a55b1d6a89581c",
       "-ensure-file",
-      "fuchsia/infra/autocorrelator/${platform} git_revision:7685e70ae73c48babfd90008d4a538716be2dbc0",
+      "fuchsia/infra/autocorrelator/${platform} git_revision:0d195b253b61b7960ed4625347a55b1d6a89581c",
       "-max-threads",
       "0",
       "-json-output",
@@ -1928,7 +1928,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:768\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:0d1\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/autocorrelator/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
@@ -1939,7 +1939,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/infra/autocorrelator/git_revision%3A7685e70ae73c48babfd90008d4a538716be2dbc0/autocorrelator",
+      "[CACHE]/cipd/fuchsia/infra/autocorrelator/git_revision%3A0d195b253b61b7960ed4625347a55b1d6a89581c/autocorrelator",
       "check-try",
       "-builder",
       "project/try/builder",
@@ -1949,6 +1949,10 @@
       "20",
       "-summary-markdown-path",
       "[CLEANUP]/summary_md_tmp_1",
+      "-scrub-header",
+      "This failure may be a false rejection.",
+      "-scrub-footer",
+      "Original failure continues below.",
       "-json-output",
       "/path/to/tmp/json",
       "-ignore-skipped-build"
@@ -1999,7 +2003,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/infra/autocorrelator/git_revision%3A7685e70ae73c48babfd90008d4a538716be2dbc0/autocorrelator",
+      "[CACHE]/cipd/fuchsia/infra/autocorrelator/git_revision%3A0d195b253b61b7960ed4625347a55b1d6a89581c/autocorrelator",
       "check-ci",
       "-base-commit",
       "a491082dc1b632bbcd60ba3618d20b503c2de738",
