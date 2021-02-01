@@ -6,7 +6,25 @@
 set -o errexit
 set -o pipefail
 
-# Checks that recipe DEPS are properly formatted.
+# Check that files are properly formatted by Black. Ideally we would check the
+# git index rather than the current version of the file on disk, but `git show
+# HEAD:<file>` is an order of magnitude slower than just reading the current
+# version on disk, so it would take a noticeable amount of time with more than
+# ~5 changed Python files.
+#
+# This is only best-effort, so it's OK so skip if Black isn't available via the
+# user's $PATH.
+if command -v black; then
+    black_output_path=$(mktemp)
+    if ! git diff master --name-only -- "*.py" | xargs black --check 2> "$black_output_path"; then
+        >&2 echo "Files not properly formatted. Run 'black .' and then 'git add'."
+        # Only print Black's output in case of failure; it's confusing to show
+        # the "all good" output in case of success.
+        cat "$black_output_path"
+        exit 1
+    fi
+fi
 
+# Check that recipe DEPS are properly formatted.
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 ./scripts/cleanup_deps.py --check
