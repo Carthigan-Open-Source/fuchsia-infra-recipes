@@ -83,12 +83,12 @@ class Shard(object):
           netboot (bool): Whether to netboot instead of paving before running the
             tests.
         """
-        assert isinstance(name, str)
+        assert isinstance(name, basestring)
         self._name = name
         self._tests = tests
         self._dimensions = {}
         for k, v in dimensions.iteritems():
-            assert isinstance(k, str)
+            assert isinstance(k, basestring)
             self._dimensions[k] = str(v)
         self._service_account = service_account
         self._netboot = netboot

@@ -6,12 +6,11 @@
 import copy
 import re
 
-from recipe_engine.config import Enum, List
 from recipe_engine.post_process import StatusSuccess, StatusFailure
-from recipe_engine.recipe_api import Property
 
 from RECIPE_MODULES.fuchsia.swarming_retry import api as swarming_retry_api
-from RECIPE_MODULES.fuchsia.testing import api as testing_api
+
+from PB.recipes.fuchsia.zbi_test import InputProps
 
 DEPS = [
     "fuchsia/build",
@@ -24,7 +23,6 @@ DEPS = [
     "fuchsia/testing_requests",
     "fuchsia/testsharder",
     "recipe_engine/buildbucket",
-    "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/json",
     "recipe_engine/path",
@@ -34,7 +32,7 @@ DEPS = [
     "recipe_engine/swarming",
 ]
 
-TARGETS = ["x64", "arm64"]
+PROPERTIES = InputProps
 
 # How long to wait (in seconds) before forcibly terminating the test swarming
 # task if there's no output being produced.
@@ -68,32 +66,6 @@ SPECIAL_FAILURE_LOG_STRINGS_POSSIBLY_FOUND_IN_TESTS = (
     "ASSERT FAILED",
 )
 SPECIAL_FAILURE_LOG_PATTERNS = (re.compile(r"ERROR: [A-Za-z]+Sanitizer"),)
-
-PROPERTIES = {
-    "manifest": Property(kind=str, help="Jiri manifest to use"),
-    "remote": Property(kind=str, help="Remote manifest repository"),
-    "target": Property(kind=Enum(*TARGETS), help="Target to build"),
-    "build_type": Property(kind=str, help="Optimization level for the build"),
-    "product": Property(kind=str, help="Product to build"),
-    "variants": Property(kind=List(basestring), help="Variants to use"),
-    "use_goma": Property(
-        kind=bool, help="Whether to use goma for the build", default=True
-    ),
-    "ninja_targets": Property(
-        kind=List(basestring), help="Additional ninja targets to build", default=(),
-    ),
-    "allowed_device_types": Property(
-        kind=List(basestring), help="Allowed device types to run on"
-    ),
-    "test_pool": Property(
-        kind=str,
-        help="The swarming pool to run test tasks in",
-        default="fuchsia.tests",
-    ),
-    "fint_params_path": Property(
-        kind=str, help="A path within the checkout to a fint parameters file",
-    ),
-}
 
 
 def prebuilt_path(api, checkout_root, *path):
@@ -282,36 +254,22 @@ def filter_zedboot_images(api, gn_results):
     return [copy.deepcopy(img) for img in imgs]
 
 
-def RunSteps(
-    api,
-    manifest,
-    remote,
-    target,
-    build_type,
-    product,
-    variants,
-    use_goma,
-    ninja_targets,
-    allowed_device_types,
-    test_pool,
-    fint_params_path,
-):
+def RunSteps(api, props):
     """Builds and executes Zircon tests in QEMU on a different machine."""
 
-    with api.context(infra_steps=True):
-        assert manifest
-        assert remote
-        checkout = api.checkout.fuchsia_with_options(
-            path=api.path["start_dir"].join("fuchsia"),
-            manifest=manifest,
-            remote=remote,
-        )
+    assert props.manifest
+    assert props.remote
+    checkout = api.checkout.fuchsia_with_options(
+        path=api.path["start_dir"].join("fuchsia"),
+        manifest=props.manifest,
+        remote=props.remote,
+    )
 
     bb_input = api.buildbucket.build.input
 
     with api.step.nest("build") as presentation:
         gn_results = api.build.gen(
-            checkout=checkout, fint_params_path=fint_params_path,
+            checkout=checkout, fint_params_path=props.fint_params_path,
         )
 
         if (
@@ -343,20 +301,20 @@ def RunSteps(
 
         ninja_targets = api.build.ninja(
             gn_results=gn_results,
-            targets=ninja_targets,
+            targets=props.ninja_targets,
             path_targets=path_targets,
             build_zbi_tests=True,
-            use_goma=use_goma,
+            use_goma=props.use_goma,
         )
 
         build_results = api.build.build_results(
             board=None,
-            target=target,
-            variants=variants,
-            build_type=build_type,
+            target=props.target,
+            variants=props.variants,
+            build_type=props.build_type,
             build_dir=gn_results.build_dir,
             checkout=checkout,
-            product=product,
+            product=props.product,
             gn_results=gn_results,
             ninja_targets=ninja_targets,
         )
@@ -371,7 +329,7 @@ def RunSteps(
         buildbucket_build=api.buildbucket.build,
         per_test_timeout_secs=0,
         pave=False,
-        pool=test_pool,
+        pool=props.test_pool,
         swarming_expiration_timeout_secs=TEST_EXPIRATION_TIMEOUT_SECS,
         swarming_io_timeout_secs=TEST_IO_TIMEOUT_SECS,
         timeout_secs=TEST_EXECUTION_TIMEOUT_SECS,
@@ -388,7 +346,7 @@ def RunSteps(
     for name, zbi_test in gn_results.zbi_tests.iteritems():
         if zbi_test.get("disabled", False):
             continue  # pragma: no cover
-        allowed = set(allowed_device_types)
+        allowed = set(props.allowed_device_types)
         specified = set(zbi_test.get("device_types", ["QEMU"]))
         device_types = allowed.intersection(specified)
 
@@ -428,6 +386,7 @@ def GenTests(api):
             ninja_targets=["bundles:infratools"],
             allowed_device_types=["QEMU"],
             test_pool="fuchsia.tests",
+            use_goma=True,
         )
         props.update(kwargs)
         return api.properties(**props)
