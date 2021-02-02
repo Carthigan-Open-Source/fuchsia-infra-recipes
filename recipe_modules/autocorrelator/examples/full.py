@@ -23,6 +23,7 @@ def RunSteps(api):
         change_num=112233,
         builder="fuchsia/try/foo.x64",
         exception=api.step.StepFailure("failure"),
+        ignore_failed_build=True,
         ignore_skipped_build=True,
         ignore_skipped_tests=True,
         summary_markdown=summary_markdown,

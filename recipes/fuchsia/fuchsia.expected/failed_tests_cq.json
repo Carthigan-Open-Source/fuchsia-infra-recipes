@@ -1756,6 +1756,7 @@
       "Original failure continues below.",
       "-json-output",
       "/path/to/tmp/json",
+      "-ignore-failed-build",
       "-ignore-skipped-tests"
     ],
     "infra_step": true,

@@ -95,6 +95,7 @@
       "Original failure continues below.",
       "-json-output",
       "/path/to/tmp/json",
+      "-ignore-failed-build",
       "-ignore-skipped-build",
       "-ignore-skipped-tests"
     ],

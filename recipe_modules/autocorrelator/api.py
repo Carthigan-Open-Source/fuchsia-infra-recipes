@@ -85,6 +85,7 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
         summary_markdown,
         builder=None,
         change_num=None,
+        ignore_failed_build=False,
         ignore_skipped_build=False,
         ignore_skipped_tests=False,
         score_threshold=0.95,
@@ -105,6 +106,8 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
                 builder name.
             change_num (int or None): Gerrit change number. If None, use the
                 current build's change number.
+            ignore_failed_build (bool): Whether to ignore try builds which
+                failed to build.
             ignore_skipped_build (bool): Whether to ignore try builds with
                 unaffected build graphs.
             ignore_skipped_tests (bool): Whether to ignore builds which skipped
@@ -135,6 +138,8 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
                 "-json-output",
                 self.m.json.output(),
             ]
+            if ignore_failed_build:
+                args.append("-ignore-failed-build")
             if ignore_skipped_build:
                 args.append("-ignore-skipped-build")
             if ignore_skipped_tests:

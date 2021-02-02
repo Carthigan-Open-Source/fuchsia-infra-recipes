@@ -743,6 +743,14 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "build.record failed_to_build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@failed_to_build@true@@@"
+    ]
+  },
+  {
     "failure": {
       "failure": {},
       "humanReason": "[build](https://ci.chromium.org/swarming/task/fake-task-id-1?server=chromium-swarm.appspot.com) failed: failed to build fuchsia"

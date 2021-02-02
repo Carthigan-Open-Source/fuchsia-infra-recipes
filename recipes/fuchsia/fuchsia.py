@@ -175,7 +175,11 @@ def RunSteps(api, props):
             if api.buildbucket_util.is_tryjob:
                 with api.step.nest("check for correlated failures") as parent_step:
                     api.autocorrelator.check_try(
-                        "check try", exc, exc.reason, ignore_skipped_tests=True,
+                        "check try",
+                        exc,
+                        exc.reason,
+                        ignore_failed_build=True,
+                        ignore_skipped_tests=True,
                     )
                     api.autocorrelator.check_ci(
                         "check ci", got_revision, exc, exc.reason,
@@ -229,6 +233,8 @@ def run_build_steps(api, presentation, child_build_id, spec_revision, orchestrat
         output_build = builds[build_id].build_proto
 
     if output_build.status != common_pb2.SUCCESS:
+        with api.step.nest("record failed_to_build") as presentation:
+            presentation.properties["failed_to_build"] = True
         if output_build.status == common_pb2.INFRA_FAILURE:
             exception_type = api.step.InfraFailure
             description = "raised infra failure"
