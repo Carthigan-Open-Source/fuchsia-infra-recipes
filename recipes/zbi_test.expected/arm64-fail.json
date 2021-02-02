@@ -859,7 +859,14 @@
   },
   {
     "cmd": [],
-    "name": "prepare test: zbi-test-arm64 - QEMU"
+    "name": "prepare tests"
+  },
+  {
+    "cmd": [],
+    "name": "prepare tests.zbi-test-arm64 - QEMU",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -873,9 +880,9 @@
       "[CLEANUP]/isolate_tmp_1/images.json"
     ],
     "infra_step": true,
-    "name": "prepare test: zbi-test-arm64 - QEMU.write image manifest",
+    "name": "prepare tests.zbi-test-arm64 - QEMU.write image manifest",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@images.json@[@@@",
       "@@@STEP_LOG_LINE@images.json@  {@@@",
       "@@@STEP_LOG_LINE@images.json@    \"cpu\": \"arm64\", @@@",
@@ -919,9 +926,9 @@
       "fuchsia/third_party/qemu/${platform}"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "prepare test: zbi-test-arm64 - QEMU.jiri package",
+    "name": "prepare tests.zbi-test-arm64 - QEMU.jiri package",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"manifest\": \"[START_DIR]/fuchsia/third_party/qemu/${platform}/manifest\", @@@",
@@ -945,9 +952,9 @@
       "[CLEANUP]/isolate_tmp_1/qemu.json"
     ],
     "infra_step": true,
-    "name": "prepare test: zbi-test-arm64 - QEMU.write qemu config",
+    "name": "prepare tests.zbi-test-arm64 - QEMU.write qemu config",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@qemu.json@[@@@",
       "@@@STEP_LOG_LINE@qemu.json@  {@@@",
       "@@@STEP_LOG_LINE@qemu.json@    \"cpu\": 4, @@@",
@@ -973,16 +980,16 @@
       "{\"[START_DIR]/fuchsia/out/not-default/linux_arm64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_1/bootserver_new\"], \"[START_DIR]/fuchsia/out/not-default/linux_arm64/botanist\": [\"[CLEANUP]/isolate_tmp_1/botanist\"], \"[START_DIR]/fuchsia/out/not-default/linux_arm64/seriallistener\": [\"[CLEANUP]/isolate_tmp_1/seriallistener\"], \"[START_DIR]/fuchsia/out/not-default/multiboot.bin\": [\"[CLEANUP]/isolate_tmp_1/multiboot.bin\"], \"[START_DIR]/fuchsia/out/not-default/zbi-test-arm64.zbi\": [\"[CLEANUP]/isolate_tmp_1/zbi-test-arm64.zbi\"], \"[START_DIR]/fuchsia/out/not-default/zedboot.zbi\": [\"[CLEANUP]/isolate_tmp_1/zedboot.zbi\"]}"
     ],
     "infra_step": true,
-    "name": "prepare test: zbi-test-arm64 - QEMU.create tree of build artifacts",
+    "name": "prepare tests.zbi-test-arm64 - QEMU.create tree of build artifacts",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "prepare test: zbi-test-arm64 - QEMU.install infra/tools/luci/isolated",
+    "name": "prepare tests.zbi-test-arm64 - QEMU.install infra/tools/luci/isolated",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -998,9 +1005,9 @@
       "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin"
     ],
     "infra_step": true,
-    "name": "prepare test: zbi-test-arm64 - QEMU.install infra/tools/luci/isolated.ensure package directory",
+    "name": "prepare tests.zbi-test-arm64 - QEMU.install infra/tools/luci/isolated.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1017,9 +1024,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "prepare test: zbi-test-arm64 - QEMU.install infra/tools/luci/isolated.ensure_installed",
+    "name": "prepare tests.zbi-test-arm64 - QEMU.install infra/tools/luci/isolated.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -1048,15 +1055,18 @@
       "[CLEANUP]/isolate_tmp_1:."
     ],
     "infra_step": true,
-    "name": "prepare test: zbi-test-arm64 - QEMU.isolate build artifacts",
+    "name": "prepare tests.zbi-test-arm64 - QEMU.isolate build artifacts",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "prepare test: zbi-test-arm64 - AEMU"
+    "name": "prepare tests.zbi-test-arm64 - AEMU",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -1070,9 +1080,9 @@
       "[CLEANUP]/isolate_tmp_2/images.json"
     ],
     "infra_step": true,
-    "name": "prepare test: zbi-test-arm64 - AEMU.write image manifest",
+    "name": "prepare tests.zbi-test-arm64 - AEMU.write image manifest",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@images.json@[@@@",
       "@@@STEP_LOG_LINE@images.json@  {@@@",
       "@@@STEP_LOG_LINE@images.json@    \"cpu\": \"arm64\", @@@",
@@ -1116,9 +1126,9 @@
       "fuchsia/third_party/aemu/${platform}"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "prepare test: zbi-test-arm64 - AEMU.jiri package",
+    "name": "prepare tests.zbi-test-arm64 - AEMU.jiri package",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"manifest\": \"[START_DIR]/fuchsia/third_party/aemu/${platform}/manifest\", @@@",
@@ -1142,9 +1152,9 @@
       "[CLEANUP]/isolate_tmp_2/qemu.json"
     ],
     "infra_step": true,
-    "name": "prepare test: zbi-test-arm64 - AEMU.write qemu config",
+    "name": "prepare tests.zbi-test-arm64 - AEMU.write qemu config",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@qemu.json@[@@@",
       "@@@STEP_LOG_LINE@qemu.json@  {@@@",
       "@@@STEP_LOG_LINE@qemu.json@    \"cpu\": 4, @@@",
@@ -1170,9 +1180,9 @@
       "{\"[START_DIR]/fuchsia/out/not-default/linux_arm64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_2/bootserver_new\"], \"[START_DIR]/fuchsia/out/not-default/linux_arm64/botanist\": [\"[CLEANUP]/isolate_tmp_2/botanist\"], \"[START_DIR]/fuchsia/out/not-default/linux_arm64/seriallistener\": [\"[CLEANUP]/isolate_tmp_2/seriallistener\"], \"[START_DIR]/fuchsia/out/not-default/multiboot.bin\": [\"[CLEANUP]/isolate_tmp_2/multiboot.bin\"], \"[START_DIR]/fuchsia/out/not-default/zbi-test-arm64.zbi\": [\"[CLEANUP]/isolate_tmp_2/zbi-test-arm64.zbi\"], \"[START_DIR]/fuchsia/out/not-default/zedboot.zbi\": [\"[CLEANUP]/isolate_tmp_2/zedboot.zbi\"]}"
     ],
     "infra_step": true,
-    "name": "prepare test: zbi-test-arm64 - AEMU.create tree of build artifacts",
+    "name": "prepare tests.zbi-test-arm64 - AEMU.create tree of build artifacts",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1190,15 +1200,18 @@
       "[CLEANUP]/isolate_tmp_2:."
     ],
     "infra_step": true,
-    "name": "prepare test: zbi-test-arm64 - AEMU.isolate build artifacts",
+    "name": "prepare tests.zbi-test-arm64 - AEMU.isolate build artifacts",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "prepare test: zbi-test-arm64 - DEVICE_TYPE"
+    "name": "prepare tests.zbi-test-arm64 - DEVICE_TYPE",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -1212,9 +1225,9 @@
       "[CLEANUP]/isolate_tmp_3/images.json"
     ],
     "infra_step": true,
-    "name": "prepare test: zbi-test-arm64 - DEVICE_TYPE.write image manifest",
+    "name": "prepare tests.zbi-test-arm64 - DEVICE_TYPE.write image manifest",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@images.json@[@@@",
       "@@@STEP_LOG_LINE@images.json@  {@@@",
       "@@@STEP_LOG_LINE@images.json@    \"cpu\": \"arm64\", @@@",
@@ -1250,9 +1263,9 @@
       "{\"[START_DIR]/fuchsia/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_3/bootserver_new\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_3/botanist\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/seriallistener\": [\"[CLEANUP]/isolate_tmp_3/seriallistener\"], \"[START_DIR]/fuchsia/out/not-default/zbi-test-arm64.zbi\": [\"[CLEANUP]/isolate_tmp_3/zbi-test-arm64.zbi\"], \"[START_DIR]/fuchsia/out/not-default/zedboot.zbi\": [\"[CLEANUP]/isolate_tmp_3/zedboot.zbi\"]}"
     ],
     "infra_step": true,
-    "name": "prepare test: zbi-test-arm64 - DEVICE_TYPE.create tree of build artifacts",
+    "name": "prepare tests.zbi-test-arm64 - DEVICE_TYPE.create tree of build artifacts",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1270,9 +1283,9 @@
       "[CLEANUP]/isolate_tmp_3:."
     ],
     "infra_step": true,
-    "name": "prepare test: zbi-test-arm64 - DEVICE_TYPE.isolate build artifacts",
+    "name": "prepare tests.zbi-test-arm64 - DEVICE_TYPE.isolate build artifacts",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
     ]
   },

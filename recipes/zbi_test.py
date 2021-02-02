@@ -343,30 +343,31 @@ def RunSteps(api, props):
     )
 
     tasks = []
-    for name, zbi_test in gn_results.zbi_tests.iteritems():
-        if zbi_test.get("disabled", False):
-            continue  # pragma: no cover
-        allowed = set(props.allowed_device_types)
-        specified = set(zbi_test.get("device_types", ["QEMU"]))
-        device_types = allowed.intersection(specified)
+    with api.step.nest("prepare tests"):
+        for name, zbi_test in gn_results.zbi_tests.iteritems():
+            if zbi_test.get("disabled", False):
+                continue  # pragma: no cover
+            allowed = set(props.allowed_device_types)
+            specified = set(zbi_test.get("device_types", ["QEMU"]))
+            device_types = allowed.intersection(specified)
 
-        for device_type in device_types:
-            task_name = "%s - %s" % (name, device_type)
-            with api.step.nest("prepare test: %s" % task_name):
-                tasks.append(
-                    Task(
-                        api,
-                        name=task_name,
-                        task_requester=task_requester,
-                        build_results=build_results,
-                        # Copy the image objects, as they are shared across different
-                        # task requests and each may need to modify its object.
-                        zbi_test=copy.deepcopy(zbi_test),
-                        qemu_kernel=copy.deepcopy(qemu_kernels[name]),
-                        zedboot_images=zedboot_imgs,
-                        device_type=device_type,
+            for device_type in device_types:
+                task_name = "%s - %s" % (name, device_type)
+                with api.step.nest(task_name):
+                    tasks.append(
+                        Task(
+                            api,
+                            name=task_name,
+                            task_requester=task_requester,
+                            build_results=build_results,
+                            # Copy the image objects, as they are shared across different
+                            # task requests and each may need to modify its object.
+                            zbi_test=copy.deepcopy(zbi_test),
+                            qemu_kernel=copy.deepcopy(qemu_kernels[name]),
+                            zedboot_images=zedboot_imgs,
+                            device_type=device_type,
+                        )
                     )
-                )
 
     api.swarming_retry.run_and_present_tasks(
         tasks,
