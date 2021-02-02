@@ -1319,7 +1319,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "```\nbuild(s) failed\n\nstep failures: ###SDK_IMAGE_BUILDER###\n```"
+      "humanReason": "1 build failed:\n\n[###SDK_IMAGE_BUILDER###](https://cr-buildbucket.appspot.com/build/123456789)"
     },
     "name": "$result"
   }

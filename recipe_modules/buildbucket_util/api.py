@@ -10,12 +10,13 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
 )
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 
-# The maximum number of bytes allowed in a Buildbucket build's summary markdown.
-BUILDBUCKET_MAX_SUMMARY_SIZE = 4000
-
 
 class BuildbucketUtilApi(recipe_api.RecipeApi):
     """Module for high-level buildbucket utilities specific to Fuchsia infra."""
+
+    # The maximum number of bytes allowed in a Buildbucket build's summary
+    # markdown.
+    MAX_SUMMARY_SIZE = 4000
 
     @property
     def id(self):
@@ -83,20 +84,28 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
         return builds[0]
 
     def summary_message(
-        self, raw_text, truncation_message, max_line_length=200, truncate_length=None
+        self,
+        raw_text,
+        truncation_message,
+        max_line_length=200,
+        truncate_length=None,
+        escape_markdown=True,
     ):
         """Return a `summary_markdown`-friendly message from raw text.
 
         Args:
-          raw_text (str): Raw text to convert to summary message.
-          truncation_message (str): Message to attach to end of summary message
-              if the message was truncated.
-          max_line_length (int): Truncate lines longer than this value.
-          truncate_length (int): Maximum length of the summary message.
+            raw_text (str): Raw text to convert to summary message.
+            truncation_message (str): Message to attach to end of summary message
+                if the message was truncated.
+            max_line_length (int): Truncate lines longer than this value.
+            truncate_length (int): Maximum length of the summary message.
+            escape_markdown (bool): Whether to surround the summary in triple
+                backticks, causing it to render as raw monospace text in the
+                LUCI UI.
         """
         if not truncate_length:
             truncate_length = (
-                BUILDBUCKET_MAX_SUMMARY_SIZE
+                self.MAX_SUMMARY_SIZE
                 # Include an extra buffer so that a parent build can expose its
                 # child's summary as its own summary, with a prefix.
                 - 150
@@ -129,9 +138,11 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
         # Render the error details as code in the Milo build summary so
         # that whitespace is respected; otherwise it would be ignored
         # by Milo's markdown renderer.
-        return "```\n%s\n```%s" % (
-            final_summary,
-            "\n\n%s" % truncation_message if truncation_message else "",
+        if escape_markdown:
+            final_summary = "```\n%s\n```" % final_summary
+
+        return final_summary + (
+            "\n\n%s" % truncation_message if truncation_message else ""
         )
 
 

@@ -250,7 +250,7 @@
   },
   {
     "failure": {
-      "humanReason": "```\nbuild(s) failed\n\ninfra failures: task1, step failures: task2\n```"
+      "humanReason": "2 tasks failed\n\ninfra failures: task1step failures: task2"
     },
     "name": "$result"
   }

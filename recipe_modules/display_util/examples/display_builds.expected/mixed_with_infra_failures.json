@@ -92,7 +92,8 @@
       "@@@STEP_LOG_LINE@json.output@            \"ref\": \"refs/heads/master\"@@@",
       "@@@STEP_LOG_LINE@json.output@          }@@@",
       "@@@STEP_LOG_LINE@json.output@        }, @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"status\": \"INFRA_FAILURE\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"status\": \"INFRA_FAILURE\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"summaryMarkdown\": \"something failed\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    }, @@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
@@ -121,7 +122,8 @@
       "@@@STEP_LOG_LINE@json.output@            \"ref\": \"refs/heads/master\"@@@",
       "@@@STEP_LOG_LINE@json.output@          }@@@",
       "@@@STEP_LOG_LINE@json.output@        }, @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"status\": \"FAILURE\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"status\": \"FAILURE\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"summaryMarkdown\": \"something failed\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    }, @@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
@@ -235,7 +237,7 @@
   },
   {
     "failure": {
-      "humanReason": "```\nbuild(s) failed\n\ninfra failures: builder, step failures: builder\n```"
+      "humanReason": "2 builds failed:\n\n[builder](https://cr-buildbucket.appspot.com/build/987654321098765432) (infra failure):\n\nsomething failed\n\n[builder](https://cr-buildbucket.appspot.com/build/112233445566778899):\n\nsomething failed"
     },
     "name": "$result"
   }

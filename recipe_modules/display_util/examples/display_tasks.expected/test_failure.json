@@ -252,7 +252,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "```\nbuild(s) failed\n\nstep failures: task2\n```"
+      "humanReason": "1 task failed\n\nstep failures: task2"
     },
     "name": "$result"
   }

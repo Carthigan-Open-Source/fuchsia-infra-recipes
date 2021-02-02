@@ -189,7 +189,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "```\nbuild(s) failed\n\nstep failures: builder\n```"
+      "humanReason": "1 build failed:\n\n[builder](https://cr-buildbucket.appspot.com/build/8945511751514863184)"
     },
     "name": "$result"
   }
