@@ -39,4 +39,7 @@ message InputProps {
 
     // A path within the checkout to a fint parameters file.
     string fint_params_path = 11;
+
+    // Maximum number of times to run each test in case of failures.
+    int32 max_attempts_per_test = 12;
 }

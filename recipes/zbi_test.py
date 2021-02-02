@@ -369,7 +369,9 @@ def RunSteps(api, props):
                 )
 
     api.swarming_retry.run_and_present_tasks(
-        tasks, collect_output_dir=api.path.mkdtemp("swarming")
+        tasks,
+        collect_output_dir=api.path.mkdtemp("swarming"),
+        max_attempts=props.max_attempts_per_test,
     )
 
 
