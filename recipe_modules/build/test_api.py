@@ -116,6 +116,7 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
                 "path": "fuchsia.zbi",
                 "bootserver_pave": ["--boot", "--zircona"],
             },
+            {"name": "overnet", "type": "zbi", "path": "overnet.zbi",},
             {"name": "storage-full", "type": "blk", "path": "fvm.blk",},
             {
                 "name": "storage-sparse",

@@ -104,6 +104,11 @@
       "@@@STEP_LOG_LINE@images.json@    \"type\": \"zbi\"@@@",
       "@@@STEP_LOG_LINE@images.json@  },@@@",
       "@@@STEP_LOG_LINE@images.json@  {@@@",
+      "@@@STEP_LOG_LINE@images.json@    \"name\": \"overnet\",@@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"overnet.zbi\",@@@",
+      "@@@STEP_LOG_LINE@images.json@    \"type\": \"zbi\"@@@",
+      "@@@STEP_LOG_LINE@images.json@  },@@@",
+      "@@@STEP_LOG_LINE@images.json@  {@@@",
       "@@@STEP_LOG_LINE@images.json@    \"name\": \"storage-full\",@@@",
       "@@@STEP_LOG_LINE@images.json@    \"path\": \"fvm.blk\",@@@",
       "@@@STEP_LOG_LINE@images.json@    \"type\": \"blk\"@@@",
@@ -351,10 +356,10 @@
       "multiboot.bin",
       "netboot.zbi",
       "obj/build/images/uefi_disk.img",
+      "overnet.zbi",
       "path/on/disk/to/test",
       "pave.sh",
-      "zedboot.zbi",
-      "zircon-r.zbi"
+      "zedboot.zbi"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -389,10 +394,10 @@
       "multiboot.bin",
       "netboot.zbi",
       "obj/build/images/uefi_disk.img",
+      "overnet.zbi",
       "path/on/disk/to/test",
       "pave.sh",
       "zedboot.zbi",
-      "zircon-r.zbi",
       "-d",
       "explain",
       "-n",
@@ -446,10 +451,10 @@
       "multiboot.bin",
       "netboot.zbi",
       "obj/build/images/uefi_disk.img",
+      "overnet.zbi",
       "path/on/disk/to/test",
       "pave.sh",
-      "zedboot.zbi",
-      "zircon-r.zbi"
+      "zedboot.zbi"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",

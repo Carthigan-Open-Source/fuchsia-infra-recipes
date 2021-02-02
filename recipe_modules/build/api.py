@@ -803,6 +803,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         ):
             return None
 
+        # TODO(fxbug.dev/68607) This set should be determined by the build.
         def used_for_testing(image):
             # If an image is used in paving or netbooting, its manifest entry will
             # specify what flags to pass to the bootserver when doing so.
@@ -816,15 +817,16 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 return True
             elif image["name"] == "uefi-disk":  # Used for GCE.
                 return True
-            return image["type"] in [
-                # In order for a user to provision without Zedboot the
-                # scripts are needed too, so we want to include them such
-                # that artifactory can upload them. This covers scripts
-                # like "pave.sh", "flash.sh" and so on.
-                "script",
-                # Some tests explicitly rely on specific ZBI images for testing.
-                "zbi",
-            ]
+            # In order for a user to provision without Zedboot the
+            # scripts are needed too, so we want to include them such
+            # that artifactory can upload them. This covers scripts
+            # like "pave.sh", "flash.sh" and so on.
+            elif image["type"] == "script":
+                return True
+            # Allow-list a specific set of zbi images that are used for testing.
+            elif image["type"] == "zbi" and image["name"] in ["overnet"]:
+                return True
+            return False
 
         images = {}
         ninja_targets = list(ninja_targets)
