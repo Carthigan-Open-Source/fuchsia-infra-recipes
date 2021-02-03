@@ -89,7 +89,7 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
         ignore_skipped_build=False,
         ignore_skipped_tests=False,
         score_threshold=0.95,
-        build_frequency_threshold=0.75,
+        build_frequency_threshold=0.6,
     ):
         """Compare summary markdown similarity to a try-like builder. Record an
         aggregate finding if there are one or more findings that meet the score
