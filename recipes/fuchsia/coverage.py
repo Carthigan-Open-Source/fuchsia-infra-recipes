@@ -106,7 +106,10 @@ def _get_builds(api, builder_names, spec_revision=None, affected_tests_only=Fals
     builders_to_launch = list(builder_names)
     # launch builders_to_launch
     with api.step.nest("launch builders") as presentation:
-        properties = {"affected_tests_only": affected_tests_only}
+        properties = {
+            "affected_tests_only": affected_tests_only,
+            "collect_coverage": True,
+        }
         if spec_revision:
             properties["spec_revision"] = spec_revision
         builds = api.subbuild.launch(

@@ -462,6 +462,8 @@
       "-p",
       "variants=[]",
       "-p",
+      "collect_coverage=true",
+      "-p",
       "affected_tests_only=false",
       "-p",
       "build_type=\"debug\"",
@@ -503,6 +505,7 @@
       "@@@STEP_LOG_LINE@proto.output@            \"affected_tests_only\": false, @@@",
       "@@@STEP_LOG_LINE@proto.output@            \"board\": \"boards/x64.gni\", @@@",
       "@@@STEP_LOG_LINE@proto.output@            \"build_type\": \"debug\", @@@",
+      "@@@STEP_LOG_LINE@proto.output@            \"collect_coverage\": true, @@@",
       "@@@STEP_LOG_LINE@proto.output@            \"product\": \"products/core.gni\", @@@",
       "@@@STEP_LOG_LINE@proto.output@            \"profile_builder_names\": [@@@",
       "@@@STEP_LOG_LINE@proto.output@              \"profile-builder\", @@@",
@@ -528,7 +531,7 @@
       "https://fuchsia-review.googlesource.com/c/fuchsia/+/123456"
     ],
     "name": "launch builders.led edit-cr-cl",
-    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"profile-builder\", \n\"project\": \"fuchsia\"\n}, \n\"infra\": {\n\"swarming\": {\n\"priority\": -10\n}\n}, \n\"input\": {\n\"properties\": {\n\"$recipe_engine/led\": {\n\"isolated_input\": {\n\"hash\": \"abc123\", \n\"namespace\": \"default-gzip\", \n\"server\": \"isolateserver.appspot.com\"\n}, \n\"led_run_id\": \"led/user_example.com/abc123\"\n}, \n\"absolute_coverage_args\": {\n\"host\": \"fuchsia\", \n\"project\": \"fuchsia\"\n}, \n\"affected_tests_only\": false, \n\"board\": \"boards/x64.gni\", \n\"build_type\": \"debug\", \n\"product\": \"products/core.gni\", \n\"profile_builder_names\": [\n\"profile-builder\", \n\"profile-builder2\"\n], \n\"spec_remote\": \"https://fuchsia.googlesource.com/integration\", \n\"spec_revision\": \"deadbeef\", \n\"target\": \"x64\", \n\"variants\": []\n}\n}\n}\n}\n}\n}",
+    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"profile-builder\", \n\"project\": \"fuchsia\"\n}, \n\"infra\": {\n\"swarming\": {\n\"priority\": -10\n}\n}, \n\"input\": {\n\"properties\": {\n\"$recipe_engine/led\": {\n\"isolated_input\": {\n\"hash\": \"abc123\", \n\"namespace\": \"default-gzip\", \n\"server\": \"isolateserver.appspot.com\"\n}, \n\"led_run_id\": \"led/user_example.com/abc123\"\n}, \n\"absolute_coverage_args\": {\n\"host\": \"fuchsia\", \n\"project\": \"fuchsia\"\n}, \n\"affected_tests_only\": false, \n\"board\": \"boards/x64.gni\", \n\"build_type\": \"debug\", \n\"collect_coverage\": true, \n\"product\": \"products/core.gni\", \n\"profile_builder_names\": [\n\"profile-builder\", \n\"profile-builder2\"\n], \n\"spec_remote\": \"https://fuchsia.googlesource.com/integration\", \n\"spec_revision\": \"deadbeef\", \n\"target\": \"x64\", \n\"variants\": []\n}\n}\n}\n}\n}\n}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@proto.output@{@@@",
@@ -570,6 +573,7 @@
       "@@@STEP_LOG_LINE@proto.output@            \"affected_tests_only\": false, @@@",
       "@@@STEP_LOG_LINE@proto.output@            \"board\": \"boards/x64.gni\", @@@",
       "@@@STEP_LOG_LINE@proto.output@            \"build_type\": \"debug\", @@@",
+      "@@@STEP_LOG_LINE@proto.output@            \"collect_coverage\": true, @@@",
       "@@@STEP_LOG_LINE@proto.output@            \"product\": \"products/core.gni\", @@@",
       "@@@STEP_LOG_LINE@proto.output@            \"profile_builder_names\": [@@@",
       "@@@STEP_LOG_LINE@proto.output@              \"profile-builder\", @@@",
@@ -596,7 +600,7 @@
       "abc123"
     ],
     "name": "launch builders.led edit (2)",
-    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"profile-builder\", \n\"project\": \"fuchsia\"\n}, \n\"infra\": {\n\"swarming\": {\n\"priority\": -10\n}\n}, \n\"input\": {\n\"gerrit_changes\": [\n{\n\"change\": \"123456\", \n\"host\": \"fuchsia-review.googlesource.com\", \n\"patchset\": \"1337\", \n\"project\": \"fuchsia\"\n}\n], \n\"properties\": {\n\"$recipe_engine/led\": {\n\"isolated_input\": {\n\"hash\": \"abc123\", \n\"namespace\": \"default-gzip\", \n\"server\": \"isolateserver.appspot.com\"\n}, \n\"led_run_id\": \"led/user_example.com/abc123\"\n}, \n\"absolute_coverage_args\": {\n\"host\": \"fuchsia\", \n\"project\": \"fuchsia\"\n}, \n\"affected_tests_only\": false, \n\"board\": \"boards/x64.gni\", \n\"build_type\": \"debug\", \n\"product\": \"products/core.gni\", \n\"profile_builder_names\": [\n\"profile-builder\", \n\"profile-builder2\"\n], \n\"spec_remote\": \"https://fuchsia.googlesource.com/integration\", \n\"spec_revision\": \"deadbeef\", \n\"target\": \"x64\", \n\"variants\": []\n}\n}\n}\n}\n}\n}",
+    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"profile-builder\", \n\"project\": \"fuchsia\"\n}, \n\"infra\": {\n\"swarming\": {\n\"priority\": -10\n}\n}, \n\"input\": {\n\"gerrit_changes\": [\n{\n\"change\": \"123456\", \n\"host\": \"fuchsia-review.googlesource.com\", \n\"patchset\": \"1337\", \n\"project\": \"fuchsia\"\n}\n], \n\"properties\": {\n\"$recipe_engine/led\": {\n\"isolated_input\": {\n\"hash\": \"abc123\", \n\"namespace\": \"default-gzip\", \n\"server\": \"isolateserver.appspot.com\"\n}, \n\"led_run_id\": \"led/user_example.com/abc123\"\n}, \n\"absolute_coverage_args\": {\n\"host\": \"fuchsia\", \n\"project\": \"fuchsia\"\n}, \n\"affected_tests_only\": false, \n\"board\": \"boards/x64.gni\", \n\"build_type\": \"debug\", \n\"collect_coverage\": true, \n\"product\": \"products/core.gni\", \n\"profile_builder_names\": [\n\"profile-builder\", \n\"profile-builder2\"\n], \n\"spec_remote\": \"https://fuchsia.googlesource.com/integration\", \n\"spec_revision\": \"deadbeef\", \n\"target\": \"x64\", \n\"variants\": []\n}\n}\n}\n}\n}\n}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@proto.output@{@@@",
@@ -638,6 +642,7 @@
       "@@@STEP_LOG_LINE@proto.output@            \"affected_tests_only\": false, @@@",
       "@@@STEP_LOG_LINE@proto.output@            \"board\": \"boards/x64.gni\", @@@",
       "@@@STEP_LOG_LINE@proto.output@            \"build_type\": \"debug\", @@@",
+      "@@@STEP_LOG_LINE@proto.output@            \"collect_coverage\": true, @@@",
       "@@@STEP_LOG_LINE@proto.output@            \"product\": \"products/core.gni\", @@@",
       "@@@STEP_LOG_LINE@proto.output@            \"profile_builder_names\": [@@@",
       "@@@STEP_LOG_LINE@proto.output@              \"profile-builder\", @@@",
@@ -666,7 +671,7 @@
       "-modernize"
     ],
     "name": "launch builders.led launch",
-    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"profile-builder\", \n\"project\": \"fuchsia\"\n}, \n\"infra\": {\n\"swarming\": {\n\"priority\": -10\n}\n}, \n\"input\": {\n\"gerrit_changes\": [\n{\n\"change\": \"123456\", \n\"host\": \"fuchsia-review.googlesource.com\", \n\"patchset\": \"1337\", \n\"project\": \"fuchsia\"\n}\n], \n\"properties\": {\n\"$recipe_engine/led\": {\n\"isolated_input\": {\n\"hash\": \"abc123\", \n\"namespace\": \"default-gzip\", \n\"server\": \"isolateserver.appspot.com\"\n}, \n\"led_run_id\": \"led/user_example.com/abc123\"\n}, \n\"absolute_coverage_args\": {\n\"host\": \"fuchsia\", \n\"project\": \"fuchsia\"\n}, \n\"affected_tests_only\": false, \n\"board\": \"boards/x64.gni\", \n\"build_type\": \"debug\", \n\"product\": \"products/core.gni\", \n\"profile_builder_names\": [\n\"profile-builder\", \n\"profile-builder2\"\n], \n\"spec_remote\": \"https://fuchsia.googlesource.com/integration\", \n\"spec_revision\": \"deadbeef\", \n\"target\": \"x64\", \n\"variants\": []\n}\n}\n}\n}\n}, \n\"user_payload\": {\n\"digest\": \"abc123\"\n}\n}",
+    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"profile-builder\", \n\"project\": \"fuchsia\"\n}, \n\"infra\": {\n\"swarming\": {\n\"priority\": -10\n}\n}, \n\"input\": {\n\"gerrit_changes\": [\n{\n\"change\": \"123456\", \n\"host\": \"fuchsia-review.googlesource.com\", \n\"patchset\": \"1337\", \n\"project\": \"fuchsia\"\n}\n], \n\"properties\": {\n\"$recipe_engine/led\": {\n\"isolated_input\": {\n\"hash\": \"abc123\", \n\"namespace\": \"default-gzip\", \n\"server\": \"isolateserver.appspot.com\"\n}, \n\"led_run_id\": \"led/user_example.com/abc123\"\n}, \n\"absolute_coverage_args\": {\n\"host\": \"fuchsia\", \n\"project\": \"fuchsia\"\n}, \n\"affected_tests_only\": false, \n\"board\": \"boards/x64.gni\", \n\"build_type\": \"debug\", \n\"collect_coverage\": true, \n\"product\": \"products/core.gni\", \n\"profile_builder_names\": [\n\"profile-builder\", \n\"profile-builder2\"\n], \n\"spec_remote\": \"https://fuchsia.googlesource.com/integration\", \n\"spec_revision\": \"deadbeef\", \n\"target\": \"x64\", \n\"variants\": []\n}\n}\n}\n}\n}, \n\"user_payload\": {\n\"digest\": \"abc123\"\n}\n}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -725,6 +730,8 @@
       "-p",
       "variants=[]",
       "-p",
+      "collect_coverage=true",
+      "-p",
       "affected_tests_only=false",
       "-p",
       "build_type=\"debug\"",
@@ -766,6 +773,7 @@
       "@@@STEP_LOG_LINE@proto.output@            \"affected_tests_only\": false, @@@",
       "@@@STEP_LOG_LINE@proto.output@            \"board\": \"boards/x64.gni\", @@@",
       "@@@STEP_LOG_LINE@proto.output@            \"build_type\": \"debug\", @@@",
+      "@@@STEP_LOG_LINE@proto.output@            \"collect_coverage\": true, @@@",
       "@@@STEP_LOG_LINE@proto.output@            \"product\": \"products/core.gni\", @@@",
       "@@@STEP_LOG_LINE@proto.output@            \"profile_builder_names\": [@@@",
       "@@@STEP_LOG_LINE@proto.output@              \"profile-builder\", @@@",
@@ -791,7 +799,7 @@
       "https://fuchsia-review.googlesource.com/c/fuchsia/+/123456"
     ],
     "name": "launch builders.led edit-cr-cl (2)",
-    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"profile-builder2\", \n\"project\": \"fuchsia\"\n}, \n\"infra\": {\n\"swarming\": {\n\"priority\": -10\n}\n}, \n\"input\": {\n\"properties\": {\n\"$recipe_engine/led\": {\n\"isolated_input\": {\n\"hash\": \"abc123\", \n\"namespace\": \"default-gzip\", \n\"server\": \"isolateserver.appspot.com\"\n}, \n\"led_run_id\": \"led/user_example.com/abc123\"\n}, \n\"absolute_coverage_args\": {\n\"host\": \"fuchsia\", \n\"project\": \"fuchsia\"\n}, \n\"affected_tests_only\": false, \n\"board\": \"boards/x64.gni\", \n\"build_type\": \"debug\", \n\"product\": \"products/core.gni\", \n\"profile_builder_names\": [\n\"profile-builder\", \n\"profile-builder2\"\n], \n\"spec_remote\": \"https://fuchsia.googlesource.com/integration\", \n\"spec_revision\": \"deadbeef\", \n\"target\": \"x64\", \n\"variants\": []\n}\n}\n}\n}\n}\n}",
+    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"profile-builder2\", \n\"project\": \"fuchsia\"\n}, \n\"infra\": {\n\"swarming\": {\n\"priority\": -10\n}\n}, \n\"input\": {\n\"properties\": {\n\"$recipe_engine/led\": {\n\"isolated_input\": {\n\"hash\": \"abc123\", \n\"namespace\": \"default-gzip\", \n\"server\": \"isolateserver.appspot.com\"\n}, \n\"led_run_id\": \"led/user_example.com/abc123\"\n}, \n\"absolute_coverage_args\": {\n\"host\": \"fuchsia\", \n\"project\": \"fuchsia\"\n}, \n\"affected_tests_only\": false, \n\"board\": \"boards/x64.gni\", \n\"build_type\": \"debug\", \n\"collect_coverage\": true, \n\"product\": \"products/core.gni\", \n\"profile_builder_names\": [\n\"profile-builder\", \n\"profile-builder2\"\n], \n\"spec_remote\": \"https://fuchsia.googlesource.com/integration\", \n\"spec_revision\": \"deadbeef\", \n\"target\": \"x64\", \n\"variants\": []\n}\n}\n}\n}\n}\n}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@proto.output@{@@@",
@@ -833,6 +841,7 @@
       "@@@STEP_LOG_LINE@proto.output@            \"affected_tests_only\": false, @@@",
       "@@@STEP_LOG_LINE@proto.output@            \"board\": \"boards/x64.gni\", @@@",
       "@@@STEP_LOG_LINE@proto.output@            \"build_type\": \"debug\", @@@",
+      "@@@STEP_LOG_LINE@proto.output@            \"collect_coverage\": true, @@@",
       "@@@STEP_LOG_LINE@proto.output@            \"product\": \"products/core.gni\", @@@",
       "@@@STEP_LOG_LINE@proto.output@            \"profile_builder_names\": [@@@",
       "@@@STEP_LOG_LINE@proto.output@              \"profile-builder\", @@@",
@@ -859,7 +868,7 @@
       "abc123"
     ],
     "name": "launch builders.led edit (4)",
-    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"profile-builder2\", \n\"project\": \"fuchsia\"\n}, \n\"infra\": {\n\"swarming\": {\n\"priority\": -10\n}\n}, \n\"input\": {\n\"gerrit_changes\": [\n{\n\"change\": \"123456\", \n\"host\": \"fuchsia-review.googlesource.com\", \n\"patchset\": \"1337\", \n\"project\": \"fuchsia\"\n}\n], \n\"properties\": {\n\"$recipe_engine/led\": {\n\"isolated_input\": {\n\"hash\": \"abc123\", \n\"namespace\": \"default-gzip\", \n\"server\": \"isolateserver.appspot.com\"\n}, \n\"led_run_id\": \"led/user_example.com/abc123\"\n}, \n\"absolute_coverage_args\": {\n\"host\": \"fuchsia\", \n\"project\": \"fuchsia\"\n}, \n\"affected_tests_only\": false, \n\"board\": \"boards/x64.gni\", \n\"build_type\": \"debug\", \n\"product\": \"products/core.gni\", \n\"profile_builder_names\": [\n\"profile-builder\", \n\"profile-builder2\"\n], \n\"spec_remote\": \"https://fuchsia.googlesource.com/integration\", \n\"spec_revision\": \"deadbeef\", \n\"target\": \"x64\", \n\"variants\": []\n}\n}\n}\n}\n}\n}",
+    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"profile-builder2\", \n\"project\": \"fuchsia\"\n}, \n\"infra\": {\n\"swarming\": {\n\"priority\": -10\n}\n}, \n\"input\": {\n\"gerrit_changes\": [\n{\n\"change\": \"123456\", \n\"host\": \"fuchsia-review.googlesource.com\", \n\"patchset\": \"1337\", \n\"project\": \"fuchsia\"\n}\n], \n\"properties\": {\n\"$recipe_engine/led\": {\n\"isolated_input\": {\n\"hash\": \"abc123\", \n\"namespace\": \"default-gzip\", \n\"server\": \"isolateserver.appspot.com\"\n}, \n\"led_run_id\": \"led/user_example.com/abc123\"\n}, \n\"absolute_coverage_args\": {\n\"host\": \"fuchsia\", \n\"project\": \"fuchsia\"\n}, \n\"affected_tests_only\": false, \n\"board\": \"boards/x64.gni\", \n\"build_type\": \"debug\", \n\"collect_coverage\": true, \n\"product\": \"products/core.gni\", \n\"profile_builder_names\": [\n\"profile-builder\", \n\"profile-builder2\"\n], \n\"spec_remote\": \"https://fuchsia.googlesource.com/integration\", \n\"spec_revision\": \"deadbeef\", \n\"target\": \"x64\", \n\"variants\": []\n}\n}\n}\n}\n}\n}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@proto.output@{@@@",
@@ -901,6 +910,7 @@
       "@@@STEP_LOG_LINE@proto.output@            \"affected_tests_only\": false, @@@",
       "@@@STEP_LOG_LINE@proto.output@            \"board\": \"boards/x64.gni\", @@@",
       "@@@STEP_LOG_LINE@proto.output@            \"build_type\": \"debug\", @@@",
+      "@@@STEP_LOG_LINE@proto.output@            \"collect_coverage\": true, @@@",
       "@@@STEP_LOG_LINE@proto.output@            \"product\": \"products/core.gni\", @@@",
       "@@@STEP_LOG_LINE@proto.output@            \"profile_builder_names\": [@@@",
       "@@@STEP_LOG_LINE@proto.output@              \"profile-builder\", @@@",
@@ -929,7 +939,7 @@
       "-modernize"
     ],
     "name": "launch builders.led launch (2)",
-    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"profile-builder2\", \n\"project\": \"fuchsia\"\n}, \n\"infra\": {\n\"swarming\": {\n\"priority\": -10\n}\n}, \n\"input\": {\n\"gerrit_changes\": [\n{\n\"change\": \"123456\", \n\"host\": \"fuchsia-review.googlesource.com\", \n\"patchset\": \"1337\", \n\"project\": \"fuchsia\"\n}\n], \n\"properties\": {\n\"$recipe_engine/led\": {\n\"isolated_input\": {\n\"hash\": \"abc123\", \n\"namespace\": \"default-gzip\", \n\"server\": \"isolateserver.appspot.com\"\n}, \n\"led_run_id\": \"led/user_example.com/abc123\"\n}, \n\"absolute_coverage_args\": {\n\"host\": \"fuchsia\", \n\"project\": \"fuchsia\"\n}, \n\"affected_tests_only\": false, \n\"board\": \"boards/x64.gni\", \n\"build_type\": \"debug\", \n\"product\": \"products/core.gni\", \n\"profile_builder_names\": [\n\"profile-builder\", \n\"profile-builder2\"\n], \n\"spec_remote\": \"https://fuchsia.googlesource.com/integration\", \n\"spec_revision\": \"deadbeef\", \n\"target\": \"x64\", \n\"variants\": []\n}\n}\n}\n}\n}, \n\"user_payload\": {\n\"digest\": \"abc123\"\n}\n}",
+    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"profile-builder2\", \n\"project\": \"fuchsia\"\n}, \n\"infra\": {\n\"swarming\": {\n\"priority\": -10\n}\n}, \n\"input\": {\n\"gerrit_changes\": [\n{\n\"change\": \"123456\", \n\"host\": \"fuchsia-review.googlesource.com\", \n\"patchset\": \"1337\", \n\"project\": \"fuchsia\"\n}\n], \n\"properties\": {\n\"$recipe_engine/led\": {\n\"isolated_input\": {\n\"hash\": \"abc123\", \n\"namespace\": \"default-gzip\", \n\"server\": \"isolateserver.appspot.com\"\n}, \n\"led_run_id\": \"led/user_example.com/abc123\"\n}, \n\"absolute_coverage_args\": {\n\"host\": \"fuchsia\", \n\"project\": \"fuchsia\"\n}, \n\"affected_tests_only\": false, \n\"board\": \"boards/x64.gni\", \n\"build_type\": \"debug\", \n\"collect_coverage\": true, \n\"product\": \"products/core.gni\", \n\"profile_builder_names\": [\n\"profile-builder\", \n\"profile-builder2\"\n], \n\"spec_remote\": \"https://fuchsia.googlesource.com/integration\", \n\"spec_revision\": \"deadbeef\", \n\"target\": \"x64\", \n\"variants\": []\n}\n}\n}\n}\n}, \n\"user_payload\": {\n\"digest\": \"abc123\"\n}\n}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

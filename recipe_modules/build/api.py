@@ -626,6 +626,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         gcs_bucket=None,
         buildstats_upload_namespace=None,
         incremental=False,
+        collect_coverage=False,
     ):
         """Builds Fuchsia from a Jiri checkout.
 
@@ -639,6 +640,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           buildstats_upload_namespace (str|None): The namespace to upload build
             stats to.
           incremental (bool): Whether or not to build incrementally.
+          collect_coverage (bool): Whether to build for collecting coverage.
 
         Returns:
           A FuchsiaBuildResults, representing the build.
@@ -678,10 +680,11 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             fint_build=build_spec.fint_build,
             size_checker_ignore_per_component_budget=build_spec.size_checker_ignore_per_component_budget,
             incremental=incremental,
+            collect_coverage=collect_coverage,
         )
 
     @memoize
-    def _fint_context(self, checkout, build_dir, sdk_id):
+    def _fint_context(self, checkout, build_dir, sdk_id, collect_coverage):
         """Assembles a fint Context spec."""
         return context_pb2.Context(
             checkout_dir=str(checkout.root_dir),
@@ -699,6 +702,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             clang_toolchain_dir=str(self._clang_toolchain_dir),
             gcc_toolchain_dir=str(self._gcc_toolchain_dir),
             rust_toolchain_dir=str(self._rust_toolchain_dir),
+            collect_coverage=collect_coverage,
         )
 
     @memoize
@@ -747,6 +751,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         fint_build=False,
         size_checker_ignore_per_component_budget=False,
         incremental=False,
+        collect_coverage=False,
     ):
         """Builds Fuchsia from a Jiri checkout.
 
@@ -776,6 +781,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           fint_build (bool): Whether to use fint for running ninja rather
             than invoking ninja directly.
           incremental (bool): Whether or not to build incrementally.
+          collect_coverage (bool): Whether to build for collecting coverage.
 
         Returns:
           A FuchsiaBuildResults, representing the recently completed build.
@@ -795,6 +801,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             fint_params_path=fint_params_path,
             sdk_id=sdk_id,
             incremental=incremental,
+            collect_coverage=collect_coverage,
         )
 
         if (
@@ -984,7 +991,12 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         )
 
     def gen(
-        self, checkout, fint_params_path, sdk_id=None, incremental=False,
+        self,
+        checkout,
+        fint_params_path,
+        sdk_id=None,
+        incremental=False,
+        collect_coverage=False,
     ):
         """Sets up and calls `gn gen`.
 
@@ -994,6 +1006,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 pass to fint, relative to the checkout directory.
             sdk_id (str): The current SDK ID
             incremental (bool): Whether or not to perform an incremental build.
+            collect_coverage (bool): Whether to build for collecting coverage.
 
         Returns:
           A _GNResults object.
@@ -1022,7 +1035,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         )
 
         with self.m.macos_sdk(), self.m.context(cwd=checkout.root_dir):
-            context = self._fint_context(checkout, build_dir, sdk_id)
+            context = self._fint_context(checkout, build_dir, sdk_id, collect_coverage)
             context_textproto = self.m.proto.encode(context, "TEXTPB")
             step = self.m.step(
                 # We call this step `gn gen` even though it runs `fint set`

@@ -74,6 +74,11 @@ PROPERTIES = {
     "affected_tests_only": Property(
         kind=bool, help="Whether to only run affected tests.", default=False,
     ),
+    "collect_coverage": Property(
+        kind=bool,
+        help="Whether to build for the purposes of collecting coverage.",
+        default=False,
+    ),
 }
 
 
@@ -85,6 +90,7 @@ def RunSteps(
     perfcompare,
     comment_led,
     affected_tests_only,
+    collect_coverage,
 ):
     spec, spec_revision = api.fuchsia.setup_with_spec(spec_remote, spec_revision)
 
@@ -162,6 +168,7 @@ def RunSteps(
             comment_led=comment_led,
             use_affected_tests=use_affected_tests,
             affected_tests_only=affected_tests_only,
+            collect_coverage=collect_coverage,
         )
     except api.step.StepFailure as exc:
         if api.buildbucket_util.is_tryjob:
@@ -201,6 +208,7 @@ def RunSteps(
                 comment_led=comment_led,
                 use_affected_tests=use_affected_tests,
                 affected_tests_only=affected_tests_only,
+                collect_coverage=collect_coverage,
             )
 
 
@@ -216,6 +224,7 @@ def run_build_steps(
     comment_led,
     use_affected_tests,
     affected_tests_only,
+    collect_coverage,
 ):
     if spec.build.upload_results:
         assert spec.gcs_bucket, "gcs_bucket must be set if build.upload_results is"
@@ -234,6 +243,7 @@ def run_build_steps(
             gcs_bucket=spec.gcs_bucket,
             buildstats_upload_namespace=upload_namespace,
             incremental=api.experimental.incremental_build,
+            collect_coverage=collect_coverage,
         )
     except api.step.StepFailure:
         if api.experimental.incremental_build:
