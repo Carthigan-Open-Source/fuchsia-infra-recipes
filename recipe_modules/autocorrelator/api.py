@@ -39,6 +39,7 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
             score_threshold (float): Record a finding if it meets this
                 threshold.
         """
+        assert self.m.buildbucket_util.is_tryjob, "invalid command in non-try"
         if not self.ci_bucket:
             return None
         with self.m.step.nest(step_name):
