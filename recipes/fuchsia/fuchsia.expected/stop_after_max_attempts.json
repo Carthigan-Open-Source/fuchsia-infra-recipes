@@ -1942,8 +1942,7 @@
     "name": "failures.Shard2.attempt 0 (fail).failed: hello",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@stdio@output@@@",
-      "@@@STEP_LOG_END@stdio@@@",
+      "@@@STEP_LOG_END@stdout-and-stderr.txt (empty)@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -1962,8 +1961,7 @@
     "name": "failures.Shard2.attempt 0 (fail).failed: goodbye",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@stdio@output@@@",
-      "@@@STEP_LOG_END@stdio@@@",
+      "@@@STEP_LOG_END@stdout-and-stderr.txt (empty)@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },

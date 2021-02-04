@@ -1307,8 +1307,7 @@
     "name": "failures.multiplied:fuchsia-0000.attempt 0 (fail).timed out: hello",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@stdio@output@@@",
-      "@@@STEP_LOG_END@stdio@@@",
+      "@@@STEP_LOG_END@stdout-and-stderr.txt (empty)@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -1317,8 +1316,7 @@
     "name": "failures.multiplied:fuchsia-0000.attempt 0 (fail).timed out: hello (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@stdio@output@@@",
-      "@@@STEP_LOG_END@stdio@@@",
+      "@@@STEP_LOG_END@stdout-and-stderr.txt (empty)@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -1327,8 +1325,7 @@
     "name": "failures.multiplied:fuchsia-0000.attempt 0 (fail).timed out: hello (3)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@stdio@output@@@",
-      "@@@STEP_LOG_END@stdio@@@",
+      "@@@STEP_LOG_END@stdout-and-stderr.txt (empty)@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -1337,8 +1334,7 @@
     "name": "failures.multiplied:fuchsia-0000.attempt 0 (fail).timed out: hello (4)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@stdio@output@@@",
-      "@@@STEP_LOG_END@stdio@@@",
+      "@@@STEP_LOG_END@stdout-and-stderr.txt (empty)@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -1347,8 +1343,7 @@
     "name": "failures.multiplied:fuchsia-0000.attempt 0 (fail).timed out: hello (5)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@stdio@output@@@",
-      "@@@STEP_LOG_END@stdio@@@",
+      "@@@STEP_LOG_END@stdout-and-stderr.txt (empty)@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },

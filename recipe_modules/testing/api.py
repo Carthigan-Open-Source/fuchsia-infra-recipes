@@ -159,7 +159,7 @@ class FuchsiaTestResults(object):
                 stdio_file = test["output_file"]
                 if stdio_file and stdio_file not in self._outputs:
                     self._outputs[stdio_file] = self._api.file.read_text(
-                        name, self.results_dir.join(stdio_file), test_data="output"
+                        name, self.results_dir.join(stdio_file)
                     )
                     step = self._api.step.active_result
                     # file.read_text creates a step that displays a log of the file contents
@@ -170,7 +170,11 @@ class FuchsiaTestResults(object):
                     step = self._api.step(name, None)
                 if stdio_file:
                     stdio = self._outputs[stdio_file]
-                    log_name = "stdio" if stdio.strip() else "stdio (empty)"
+                    # Name chosen for consistency with the log name used by
+                    # Fuchsia's ResultDB tool.
+                    log_name = "stdout-and-stderr.txt"
+                    if not stdio.strip():
+                        log_name += " (empty)"
                     step.presentation.logs[log_name] = stdio.splitlines()
                 if show_failures_in_red:
                     step.presentation.status = self._api.step.FAILURE
