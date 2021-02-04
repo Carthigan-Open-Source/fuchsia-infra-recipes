@@ -182,7 +182,7 @@ def RunSteps(
                 parent_step.presentation.properties[
                     "autocorrelator_findings"
                 ] = api.autocorrelator.findings
-        raise exc
+        raise type(exc)(api.autocorrelator.compose_summary(exc.reason))
 
     if perfcompare:
         with api.step.nest("build without CL"):
