@@ -10,6 +10,7 @@ from recipe_engine.recipe_api import Property
 import re
 
 DEPS = [
+    "fuchsia/buildbucket_util",
     "fuchsia/git",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
@@ -233,14 +234,15 @@ def RunSteps(api, repository, branch, revision, package):
     assert m, "Cannot determine Rust version"
     version = m.group(1)
 
-    api.upload.cipd_package(
-        "fuchsia/third_party/%s/${platform}" % package,
-        pkg_dir,
-        [api.upload.DirectoryPath(pkg_dir)],
-        {"git_revision": revision},
-        repository=repository,
-        extra_tags={"version": version},
-    )
+    if not api.buildbucket_util.is_tryjob:
+        api.upload.cipd_package(
+            "fuchsia/third_party/%s/${platform}" % package,
+            pkg_dir,
+            [api.upload.DirectoryPath(pkg_dir)],
+            {"git_revision": revision},
+            repository=repository,
+            extra_tags={"version": version},
+        )
 
 
 def GenTests(api):
