@@ -13,54 +13,61 @@ uses to assign bugs for flaky tests to the tests' owners and put the bugs in
 the appropriate components.
 """
 
-import re
-
 from recipe_engine.recipe_api import Property
 
 DEPS = [
     "fuchsia/checkout",
     "fuchsia/gsutil",
     "fuchsia/status_check",
+    "recipe_engine/cipd",
     "recipe_engine/context",
+    "recipe_engine/file",
     "recipe_engine/path",
     "recipe_engine/properties",
+    "recipe_engine/raw_io",
     "recipe_engine/step",
 ]
 
 PROPERTIES = {
     "manifest": Property(kind=str, help="Jiri manifest to use"),
     "remote": Property(kind=str, help="Remote manifest repository"),
-    "test_manifest_gcs_bucket": Property(
-        kind=str, help="GCS bucket to pull test manifest from"
-    ),
-    "test_manifest_gcs_path": Property(
-        kind=str,
-        help="Path to  within `test_manifest_gcs_bucket` to file mapping test names to GN labels",
-    ),
     "owners_gcs_bucket": Property(kind=str, help="GCS bucket to upload test owners to"),
     "owners_gcs_path": Property(
         kind=str,
         help="Path within `owners_gcs_bucket` to upload the test owners manifest to",
     ),
+    "dry_run": Property(kind=bool, help="Don't upload results to GCS", default=False),
 }
 
-# OWNERS file lines that match this regex (a very crude email matcher) will be
-# considered to represent owners.
-OWNER_REGEX = re.compile(r"^\S+@\S+$")
+BIGQUERY_PROJECT = "fuchsia-infra"
 
-# OWNERS file lines that match this regex indicate Monorail bug components.
-BUG_COMPONENT_REGEX = re.compile(r"^# COMPONENT: (\S+)$")
+# Queries ResultDB to find all unique "test_id" and "gn_label" combinations.
+TEST_NAMES_QUERY = """
+SELECT DISTINCT
+  test_id AS test_name,
+  SPLIT(tags.value, ':')[OFFSET(0)] AS gn_label
+FROM
+  `fuchsia-infra.resultdb.try`,
+  UNNEST(tags) AS tags
+WHERE
+  partition_time >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 7 day)
+  AND tags.key = 'gn_label'
+  AND tags.value != ''
+UNION DISTINCT
+SELECT DISTINCT
+  test_id AS test_name,
+  SPLIT(tags.value, ':')[OFFSET(0)] AS gn_label
+FROM
+  `fuchsia-infra.resultdb.ci`,
+  UNNEST(tags) AS tags
+WHERE
+  partition_time >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 7 day)
+  AND tags.key = 'gn_label'
+  AND tags.value != ''
+"""
 
 
-def RunSteps(
-    api,
-    manifest,
-    remote,
-    test_manifest_gcs_bucket,
-    test_manifest_gcs_path,
-    owners_gcs_bucket,
-    owners_gcs_path,
-):
+def RunSteps(api, manifest, remote, owners_gcs_bucket, owners_gcs_path, dry_run):
     checkout_dir = api.path["start_dir"].join("checkout")
     api.checkout.with_options(
         path=checkout_dir,
@@ -74,12 +81,26 @@ def RunSteps(
 
     workdir = api.path.mkdtemp("workdir")
     test_manifest_path = workdir.join("test_manifest.json")
-    api.gsutil.download(
-        name="download test manifest",
-        src_bucket=test_manifest_gcs_bucket,
-        src=test_manifest_gcs_path,
-        dest=test_manifest_path,
+
+    bq_path = api.cipd.ensure_tool(
+        "fuchsia/infra/bigquery/${platform}",
+        "git_revision:315f9e290334a63cd265c67000069b82323d732f",
     )
+    api.step(
+        "query test names",
+        [
+            bq_path,
+            "query",
+            "-project",
+            BIGQUERY_PROJECT,
+            "-input",
+            api.raw_io.input(TEST_NAMES_QUERY),
+            "-json-output",
+            test_manifest_path,
+        ],
+    )
+    if dry_run:
+        api.file.read_text("log test_manifest.json", test_manifest_path)
 
     owners_path = workdir.join("test_owners.json")
     with api.context(cwd=checkout_dir):
@@ -88,23 +109,28 @@ def RunSteps(
             [api.resource("find_owners.py"), test_manifest_path, owners_path],
         )
 
-    api.gsutil.upload(
-        name="upload test owners",
-        src=owners_path,
-        bucket=owners_gcs_bucket,
-        dst=owners_gcs_path,
-    )
+    if dry_run:
+        api.file.read_text("log test_owners.json", owners_path)
+    else:
+        api.gsutil.upload(
+            name="upload test owners",
+            src=owners_path,
+            bucket=owners_gcs_bucket,
+            dst=owners_gcs_path,
+        )
 
 
 def GenTests(api):
-    yield (
-        api.status_check.test("basic")
-        + api.properties(
-            manifest="fuchsia/flower",
-            remote="https://fuchsia.googlesource.com/integration",
-            test_manifest_gcs_bucket="tests",
-            test_manifest_gcs_path="test_manifest.json",
-            owners_gcs_bucket="owners",
-            owners_gcs_path="test_owners.json",
-        )
-    )
+    def properties(**kwargs):
+        props = {
+            "manifest": "fuchsia/flower",
+            "remote": "https://fuchsia.googlesource.com/integration",
+            "owners_gcs_bucket": "owners",
+            "owners_gcs_path": "test_owners.json",
+        }
+        props.update(kwargs)
+        return api.properties(**props)
+
+    yield api.status_check.test("basic") + properties()
+
+    yield api.status_check.test("dry_run") + properties(dry_run=True)

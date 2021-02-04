@@ -172,6 +172,80 @@
   },
   {
     "cmd": [],
+    "name": "install fuchsia/infra/bigquery"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/fuchsia/infra/bigquery/git_revision%3A315f9e290334a63cd265c67000069b82323d732f"
+    ],
+    "infra_step": true,
+    "name": "install fuchsia/infra/bigquery.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CACHE]/cipd/fuchsia/infra/bigquery/git_revision%3A315f9e290334a63cd265c67000069b82323d732f",
+      "-ensure-file",
+      "fuchsia/infra/bigquery/${platform} git_revision:315f9e290334a63cd265c67000069b82323d732f",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "install fuchsia/infra/bigquery.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:315\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/bigquery/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/infra/bigquery/git_revision%3A315f9e290334a63cd265c67000069b82323d732f/bigquery",
+      "query",
+      "-project",
+      "fuchsia-infra",
+      "-input",
+      "\nSELECT DISTINCT\n  test_id AS test_name,\n  SPLIT(tags.value, ':')[OFFSET(0)] AS gn_label\nFROM\n  `fuchsia-infra.resultdb.try`,\n  UNNEST(tags) AS tags\nWHERE\n  partition_time >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 7 day)\n  AND tags.key = 'gn_label'\n  AND tags.value != ''\nUNION DISTINCT\nSELECT DISTINCT\n  test_id AS test_name,\n  SPLIT(tags.value, ':')[OFFSET(0)] AS gn_label\nFROM\n  `fuchsia-infra.resultdb.ci`,\n  UNNEST(tags) AS tags\nWHERE\n  partition_time >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 7 day)\n  AND tags.key = 'gn_label'\n  AND tags.value != ''\n",
+      "-json-output",
+      "[CLEANUP]/workdir_tmp_1/test_manifest.json"
+    ],
+    "name": "query test names"
+  },
+  {
+    "cmd": [
+      "RECIPE[fuchsia::test_owners].resources/find_owners.py",
+      "[CLEANUP]/workdir_tmp_1/test_manifest.json",
+      "[CLEANUP]/workdir_tmp_1/test_owners.json"
+    ],
+    "cwd": "[START_DIR]/checkout",
+    "name": "find owners"
+  },
+  {
+    "cmd": [],
     "name": "install infra/gsutil"
   },
   {
@@ -221,31 +295,6 @@
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "gs://tests/test_manifest.json",
-      "[CLEANUP]/workdir_tmp_1/test_manifest.json"
-    ],
-    "infra_step": true,
-    "name": "download test manifest"
-  },
-  {
-    "cmd": [
-      "RECIPE[fuchsia::test_owners].resources/find_owners.py",
-      "[CLEANUP]/workdir_tmp_1/test_manifest.json",
-      "[CLEANUP]/workdir_tmp_1/test_owners.json"
-    ],
-    "cwd": "[START_DIR]/checkout",
-    "name": "find owners"
   },
   {
     "cmd": [
