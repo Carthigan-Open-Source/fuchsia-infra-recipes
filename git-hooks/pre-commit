@@ -14,7 +14,7 @@ set -o pipefail
 #
 # This is only best-effort, so it's OK so skip if Black isn't available via the
 # user's $PATH.
-if command -v black; then
+if command -v black > /dev/null; then
     black_output_path=$(mktemp)
     if ! git diff master --name-only -- "*.py" | xargs black --check 2> "$black_output_path"; then
         >&2 echo "Files not properly formatted. Run 'black .' and then 'git add'."
