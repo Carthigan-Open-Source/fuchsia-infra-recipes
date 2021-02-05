@@ -1767,9 +1767,41 @@
     "infra_step": true,
     "name": "launch/collect.2.process results.Shard2.read goodbye.txt",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@goodbye.txt@output@@@",
-      "@@@STEP_LOG_END@goodbye.txt@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/600_tmp_2/test_results/hello.out",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.2.process results.Shard2.read hello.out",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/600_tmp_2/test_results/goodbye.out",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.2.process results.Shard2.read goodbye.out",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -1916,7 +1948,7 @@
       "@@@STEP_SUMMARY_TEXT@2 tests failed@@@",
       "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_file\": \"hello.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_file\": \"goodbye.out\", \"result\": \"FAIL\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
+      "@@@STEP_LOG_LINE@goodbye-txt@@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@hello world!@@@",
       "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
@@ -1928,17 +1960,7 @@
     ]
   },
   {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/600_tmp_2/test_results/hello.out",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
+    "cmd": [],
     "name": "failures.Shard2.attempt 0 (fail).failed: hello",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -1947,17 +1969,7 @@
     ]
   },
   {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/600_tmp_2/test_results/goodbye.out",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
+    "cmd": [],
     "name": "failures.Shard2.attempt 0 (fail).failed: goodbye",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",

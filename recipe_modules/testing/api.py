@@ -155,20 +155,12 @@ class FuchsiaTestResults(object):
                     status = "timed out"
                 else:
                     status = "failed"
-                name = "%s: %s" % (status, test["name"])
+
+                step = self._api.step("%s: %s" % (status, test["name"]), None)
                 stdio_file = test["output_file"]
-                if stdio_file and stdio_file not in self._outputs:
-                    self._outputs[stdio_file] = self._api.file.read_text(
-                        name, self.results_dir.join(stdio_file)
-                    )
-                    step = self._api.step.active_result
-                    # file.read_text creates a step that displays a log of the file contents
-                    # with the name as the basename of the file read. We want to remove this
-                    # log and rename it to `stdio`.
-                    step.presentation.logs.pop(self._api.path.basename(stdio_file))
-                else:
-                    step = self._api.step(name, None)
                 if stdio_file:
+                    # Failed test output files should have been read into
+                    # self._outputs by Task.process_result().
                     stdio = self._outputs[stdio_file]
                     # Name chosen for consistency with the log name used by
                     # Fuchsia's ResultDB tool.
@@ -230,7 +222,9 @@ class FuchsiaTestResults(object):
             self._outputs[output_path] = self._api.file.read_text(
                 "read %s" % output_path,
                 self.results_dir.join(output_path),
-                test_data="output",
+                # We're returning the log contents to be attached to other
+                # steps, so no need to log them here.
+                include_log=False,
             )
         return self._outputs[output_path]
 
@@ -534,6 +528,14 @@ class Task(swarming_retry_api.TriggeredTask):
             "outputs", {}
         ).iteritems():
             attempt.logs[output_name] = test_results.get_output(output_path)
+        for tests_by_name in [failed_tests] + [flaked_tests]:
+            for test in tests_by_name:
+                stdio_file = test["output_file"]
+                if stdio_file:
+                    # Proactively read the log so that we can use an empty step
+                    # that doesn't have "execution details" or "stdout" logs to
+                    # present the failed test more clearly.
+                    test_results.get_output(stdio_file)
 
         triage_step = test_results.run_triage(
             self._orchestration_inputs.triage,
