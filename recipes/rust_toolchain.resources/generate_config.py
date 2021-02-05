@@ -10,7 +10,7 @@ import json
 import platform
 import sys
 
-EXTRA_TOOLS = ["cargo", "rls", "rustfmt", "cargo-fmt", "miri"]
+EXTRA_TOOLS = ["cargo", "rustfmt", "cargo-fmt", "miri"]
 DEFAULT_TOOLS = ["cargo", "clippy", "src"]
 
 FUCHSIA_TRIPLE_TO_ARCH = {
