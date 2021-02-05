@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 
 from PB.infra.fuchsia import Fuchsia
+from recipe_engine.recipe_api import Property
 
 """determinism_check.py - Runs two builds side-by-side and compares their
                           output to validate the build is deterministic.
@@ -18,14 +19,22 @@ DEPS = [
     "recipe_engine/file",
     "recipe_engine/futures",
     "recipe_engine/path",
+    "recipe_engine/properties",
     "recipe_engine/step",
 ]
 
+PROPERTIES = {
+    "spec_remote": Property(
+        kind=str,
+        help="URL of the specs git repository",
+        default="https://fuchsia.googlesource.com/integration",
+    ),
+}
 
-def RunSteps(api):
+
+def RunSteps(api, spec_remote):
     spec, spec_revision = api.fuchsia.setup_with_spec(
-        "http://fuchsia.googlesource.com/integration",
-        api.buildbucket.build_input.gitiles_commit.id,
+        spec_remote, api.buildbucket.build_input.gitiles_commit.id,
     )
 
     with api.step.nest("build 1"):
@@ -105,6 +114,10 @@ def GenTests(api):
         )
         return api.spec.spec_loaded_ok(step_name="load spec.read spec", message=spec)
 
+    properties = {
+        "spec_remote": "https://fuchsia.googlesource.com/integration",
+    }
+
     # Test case for deterministic builds.
     yield (
         api.checkout.test("deterministic build", tryjob=False)
@@ -118,6 +131,7 @@ def GenTests(api):
             "build 2.reading blobs",
             api.file.read_json([{"source_path": "/foo/bar", "merkle": "hash",}]),
         )
+        + api.properties(**properties)
     )
 
     # Test case where builds generate different numbers of blobs.
@@ -130,6 +144,7 @@ def GenTests(api):
             "build 2.reading blobs",
             api.file.read_json([{"source_path": "/foo/bar", "merkle": "hash",}]),
         )
+        + api.properties(**properties)
         + api.status_check.test("compare build blobs", status="failure")
     )
 
@@ -146,5 +161,6 @@ def GenTests(api):
             "build 2.reading blobs",
             api.file.read_json([{"source_path": "/foo/bar", "merkle": "hash2",}]),
         )
+        + api.properties(**properties)
         + api.status_check.test("compare build blobs", status="failure")
     )
