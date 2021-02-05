@@ -9,7 +9,7 @@ from RECIPE_MODULES.fuchsia.utils import pluralize
 from PB.go.chromium.org.luci.buildbucket.proto import builder as builder_pb2
 
 AUTOCORRELATOR_PATH = "fuchsia/infra/autocorrelator/${platform}"
-AUTOCORRELATOR_VERSION = "git_revision:0d195b253b61b7960ed4625347a55b1d6a89581c"
+AUTOCORRELATOR_VERSION = "git_revision:3b19be8ad77b1927378b00eaa4aa12bc24c27184"
 AUTOCORRELATOR_MAX_SUMMARY_SIZE = 750
 AUTOCORRELATOR_HEADER = "This failure may be a false rejection."
 AUTOCORRELATOR_FOOTER = "Original failure continues below."
