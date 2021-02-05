@@ -161,7 +161,7 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
             build_frequency = len(findings_meeting_threshold) / float(len(findings))
             if build_frequency >= build_frequency_threshold:
                 self.findings.append(
-                    "Correlated failures found in try: %0.2f avg similarity in %s\n\n%s"
+                    "Similar failures found in try: %0.2f avg similarity in %s\n\n%s"
                     % (
                         sum(
                             (finding["score"] for finding in findings_meeting_threshold)
@@ -201,6 +201,7 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
                 # See join() below.
                 - 2 * 3
             ),
+            escape_markdown=False,
         )
         # Stitch together the full summary markdown.
         return "\n\n".join(

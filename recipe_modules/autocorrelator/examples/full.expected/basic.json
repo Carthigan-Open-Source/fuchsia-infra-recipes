@@ -262,7 +262,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "This failure may be a false rejection.\n\n```\nCorrelated failure found in CI: 0.97 similarity, 1 git commit distance\n\n- https://cr-buildbucket.appspot.com/build/123\n\nCorrelated failures found in try: 0.98 avg similarity in 3 builds\n\n- https://cr-buildbucket.appspot.com/build/456\n- https://cr-buildbucket.appspot.com/build/987\n- https://cr-buildbucket.appspot.com/build/654\n\nCorrelated failures found in try: 0.98 avg similarity in 3 builds\n\n- https://cr-buildbucket.appspot.com/build/456\n- https://cr-buildbucket.appspot.com/build/987\n- https://cr-buildbucket.appspot.com/build/654\n```\n\nOriginal failure continues below.\n\n2 tests failed"
+      "humanReason": "This failure may be a false rejection.\n\nCorrelated failure found in CI: 0.97 similarity, 1 git commit distance\n\n- https://cr-buildbucket.appspot.com/build/123\n\nSimilar failures found in try: 0.98 avg similarity in 3 builds\n\n- https://cr-buildbucket.appspot.com/build/456\n- https://cr-buildbucket.appspot.com/build/987\n- https://cr-buildbucket.appspot.com/build/654\n\nSimilar failures found in try: 0.98 avg similarity in 3 builds\n\n- https://cr-buildbucket.appspot.com/build/456\n- https://cr-buildbucket.appspot.com/build/987\n- https://cr-buildbucket.appspot.com/build/654\n\nOriginal failure continues below.\n\n2 tests failed"
     },
     "name": "$result"
   }
