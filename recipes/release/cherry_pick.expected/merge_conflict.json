@@ -415,8 +415,16 @@
   },
   {
     "cmd": [],
-    "name": "apply cherry-pick",
+    "name": "apply 1 cherry-pick",
     "~followup_annotations": [
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "apply 1 cherry-pick.Ia123b",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -427,9 +435,9 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia/path/to/test-project",
-    "name": "apply cherry-pick.git rev-parse",
+    "name": "apply 1 cherry-pick.Ia123b.git rev-parse",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -440,9 +448,9 @@
       "foo"
     ],
     "cwd": "[START_DIR]/fuchsia/path/to/test-project",
-    "name": "apply cherry-pick.git fetch",
+    "name": "apply 1 cherry-pick.Ia123b.git fetch",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -452,9 +460,9 @@
       "foo"
     ],
     "cwd": "[START_DIR]/fuchsia/path/to/test-project",
-    "name": "apply cherry-pick.git cherry-pick",
+    "name": "apply 1 cherry-pick.Ia123b.git cherry-pick",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -465,9 +473,9 @@
       "import sys; sys.exit(1)"
     ],
     "cwd": "[START_DIR]/fuchsia/path/to/test-project",
-    "name": "apply cherry-pick.cherry-pick conflict",
+    "name": "apply 1 cherry-pick.Ia123b.cherry-pick conflict",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_TEXT@https://fuchsia-review.googlesource.com/c/test-project/+/Ia123b: cannot cleanly cherry-pick test-project revision foo onto base revision deadbeef on branch releases/targetbranch@@@",
       "@@@STEP_FAILURE@@@"
     ]
@@ -475,7 +483,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "Step('apply cherry-pick.cherry-pick conflict') (retcode: 1)"
+      "humanReason": "Step(u'apply 1 cherry-pick.Ia123b.cherry-pick conflict') (retcode: 1)"
     },
     "name": "$result"
   }

@@ -415,7 +415,14 @@
   },
   {
     "cmd": [],
-    "name": "apply revert"
+    "name": "apply 1 revert"
+  },
+  {
+    "cmd": [],
+    "name": "apply 1 revert.Ia123b",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -424,9 +431,9 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia/path/to/test-project",
-    "name": "apply revert.git rev-parse",
+    "name": "apply 1 revert.Ia123b.git rev-parse",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -437,9 +444,9 @@
       "foo"
     ],
     "cwd": "[START_DIR]/fuchsia/path/to/test-project",
-    "name": "apply revert.git fetch",
+    "name": "apply 1 revert.Ia123b.git fetch",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -449,9 +456,9 @@
       "foo"
     ],
     "cwd": "[START_DIR]/fuchsia/path/to/test-project",
-    "name": "apply revert.git revert",
+    "name": "apply 1 revert.Ia123b.git revert",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -464,7 +471,7 @@
       "--oneline"
     ],
     "cwd": "[START_DIR]/fuchsia/path/to/test-project",
-    "name": "apply revert.get commit msg",
+    "name": "apply 1 revert.get commit msg",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@commit message@[foo] bar@@@",
@@ -480,7 +487,7 @@
       "HEAD:refs/heads/releases/targetbranch"
     ],
     "cwd": "[START_DIR]/fuchsia/path/to/test-project",
-    "name": "apply revert.git push",
+    "name": "apply 1 revert.git push",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -492,7 +499,7 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia/path/to/test-project",
-    "name": "apply revert.git rev-parse (2)",
+    "name": "apply 1 revert.git rev-parse",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

@@ -8,33 +8,50 @@ package recipes.fuchsia.release.cherry_pick;
 
 message InputProperties {
   // Revision to cherry-pick.
+  // NOTE: Deprecated in favor of ChangeInfo.
   string revision = 1;
 
   // Change-Id to cherry-pick.
   // The corresponding change's latest patchset must match `revision`.
+  // NOTE: Deprecated in favor of ChangeInfo.
   string change_id = 2;
 
-  // Target project to apply cherry-pick.
-  string target_project = 3;
+  message ChangeInfo {
+    // Revision to cherry-pick.
+    string revision = 1;
+
+    // Change-Id to cherry-pick.
+    // The corresponding change's latest patchset must match `revision`.
+    string change_id = 2;
+
+    // Change URL.
+    string change_url = 3;
+  }
+
+  // One or more changes to cherry-pick.
+  repeated ChangeInfo changes = 3;
+
+  // Target project to apply cherry-pick(s).
+  string target_project = 4;
 
   // Name of branch to cherry-pick to. Must start with "releases/".
-  string target_branch = 4;
+  string target_branch = 5;
 
-  // Whether to apply revert instead of cherry-pick.
-  bool revert_mode = 5;
+  // Whether to apply revert(s) instead of cherry-pick(s).
+  bool revert_mode = 6;
 
   // Cherry-pick with --strategy=theirs.
-  bool strategy_theirs = 6;
+  bool strategy_theirs = 7;
 
   // Enable dryrun mode: do not modify anything remotely.
-  bool dryrun = 7;
+  bool dryrun = 8;
 
   // Remote integration manifest name.
-  string manifest = 8;
+  string manifest = 9;
 
   // Remote integration manifest repository.
-  string remote = 9;
+  string remote = 10;
 
   // Downstream builders to display links to.
-  repeated string downstream_builders = 10;
+  repeated string downstream_builders = 11;
 }

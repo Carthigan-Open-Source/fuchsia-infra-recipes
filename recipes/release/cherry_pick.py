@@ -2,12 +2,13 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-"""Cherry-pick onto an integration.git release branch.
+"""Cherry-pick one or more changes onto an integration.git release branch.
 
 Inputs
-  - Project: The project to apply cherry-pick to.
-  - Revision: The revision to cherry-pick.
-  - Change-Id: The Gerrit change ID to cherry-pick.
+  - Project: The project to apply cherry-pick(s) to.
+  - Change(s):
+    - Revision: The revision to cherry-pick.
+    - Change-Id: The Gerrit change ID to cherry-pick.
 
 Options
   - Revert: Revert instead of cherry-picking.
@@ -16,6 +17,8 @@ Options
 """
 
 from urlparse import urlparse
+
+from RECIPE_MODULES.fuchsia.utils import pluralize
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
@@ -41,17 +44,30 @@ DEPS = [
 PROPERTIES = InputProperties
 
 COMMIT_MESSAGE = (
-    "{prefix} Update {project} to {revision} after {git_subcmd} {change_url}"
-    "\n\n{commit_msg}"
+    "{prefix} Update {project} to {revision} after {git_subcmd} {change_urls}"
+    "\n\n{commit_msgs}"
 )
 
 
 def RunSteps(api, props):
     with api.step.nest("check inputs"):
-        if not props.revision or not props.change_id or not props.target_project:
+        changes = props.changes
+        # TODO(fxbug.dev/68904): Remove these properties after soft-transition.
+        if props.revision and props.change_id:
+            changes.extend(
+                [
+                    InputProperties.ChangeInfo(
+                        revision=props.revision, change_id=props.change_id,
+                    )
+                ]
+            )
+        if not changes:
             api.python.failing_step(
-                "missing change input",
-                "`revision`, `change_id`, and `target_project` must be specified",
+                "missing changes input", "`changes` must be specified",
+            )
+        if not props.target_project:
+            api.python.failing_step(
+                "missing target_project input", "`target_project` must be specified",
             )
         if not api.release.validate_branch(props.target_branch):
             api.python.failing_step(
@@ -117,57 +133,67 @@ def RunSteps(api, props):
         gerrit_host = api.jiri.read_manifest_element(
             project_info["manifest"], "project", props.target_project
         )["gerrithost"]
-        change_details = api.gerrit.change_details(
-            name="get change details",
-            change_id=props.change_id,
-            host=urlparse(gerrit_host).netloc,
-            query_params=["CURRENT_REVISION"],
-            test_data=api.json.test_api.output({"current_revision": "foo"}),
-        ).json.output
-        change_revision = change_details["current_revision"]
-        change_url = "%s/c/%s/+/%s" % (
-            gerrit_host,
-            props.target_project,
-            props.change_id,
-        )
-        if props.revision != change_revision:
-            api.python.failing_step(
-                "revision integrity check failed",
-                "specified revision %s is not equal to the resolved change "
-                "revision %s, indicating that %s may have been updated recently"
-                % (props.revision, change_revision, change_url),
+        for change_info in changes:
+            change_details = api.gerrit.change_details(
+                name="get change details",
+                change_id=change_info.change_id,
+                host=urlparse(gerrit_host).netloc,
+                query_params=["CURRENT_REVISION"],
+                test_data=api.json.test_api.output({"current_revision": "foo"}),
+            ).json.output
+            change_revision = change_details["current_revision"]
+            change_info.change_url = "%s/c/%s/+/%s" % (
+                gerrit_host,
+                props.target_project,
+                change_info.change_id,
             )
+            if change_info.revision != change_revision:
+                api.python.failing_step(
+                    "revision integrity check failed",
+                    "specified revision %s is not equal to the resolved change "
+                    "revision %s, indicating that %s may have been updated recently"
+                    % (change_info.revision, change_revision, change_info.change_url),
+                )
 
     # Apply cherry-pick or revert.
     git_subcmd = "revert" if props.revert_mode else "cherry-pick"
-    with api.step.nest("apply %s" % git_subcmd), api.context(
+    with api.step.nest("apply %s" % pluralize(git_subcmd, len(changes))), api.context(
         cwd=checkout_root.join(project_info["path"])
     ):
-        base_revision = api.git.get_hash()
-        # Ensure revision is fetched.
-        api.git.fetch("origin", refspec=props.revision)
-        strategy_option = "theirs" if props.strategy_theirs else None
-        try:
-            if props.revert_mode:
-                api.git.revert(props.revision, strategy_option=strategy_option)
-            else:
-                api.git.cherry_pick(props.revision, strategy_option=strategy_option)
-        # On failure, raise a helpful exception.
-        except api.step.StepFailure:
-            api.python.failing_step(
-                "%s conflict" % git_subcmd,
-                "%s: cannot cleanly %s %s revision %s onto base revision %s on "
-                "branch %s"
-                % (
-                    change_url,
-                    git_subcmd,
-                    props.target_project,
-                    props.revision,
-                    base_revision,
-                    props.target_branch,
-                ),
+        commit_msgs = []
+        for change_info in changes:
+            with api.step.nest(change_info.change_id):
+                base_revision = api.git.get_hash()
+                # Ensure revision is fetched.
+                api.git.fetch("origin", refspec=change_info.revision)
+                strategy_option = "theirs" if props.strategy_theirs else None
+                try:
+                    if props.revert_mode:
+                        api.git.revert(
+                            change_info.revision, strategy_option=strategy_option
+                        )
+                    else:
+                        api.git.cherry_pick(
+                            change_info.revision, strategy_option=strategy_option
+                        )
+                # On failure, raise a helpful exception.
+                except api.step.StepFailure:
+                    api.python.failing_step(
+                        "%s conflict" % git_subcmd,
+                        "%s: cannot cleanly %s %s revision %s onto base revision %s on "
+                        "branch %s"
+                        % (
+                            change_info.change_url,
+                            git_subcmd,
+                            props.target_project,
+                            change_info.revision,
+                            base_revision,
+                            props.target_branch,
+                        ),
+                    )
+            commit_msgs.append(
+                api.git.get_commit_message(commit=change_info.revision, oneline=True)
             )
-        commit_msg = api.git.get_commit_message(commit=props.revision, oneline=True)
         # Lazily create branch.
         api.git.push(
             refs=["HEAD:refs/heads/%s" % props.target_branch], dryrun=props.dryrun,
@@ -187,8 +213,8 @@ def RunSteps(api, props):
                 project=props.target_project,
                 revision=api.release.shorten_revision(new_revision),
                 git_subcmd=git_subcmd,
-                change_url=change_url,
-                commit_msg=commit_msg,
+                change_urls=", ".join((c.change_url for c in changes)),
+                commit_msgs="\n".join(commit_msgs),
             )
             api.git.commit(
                 message=update_message, all_tracked=True,
@@ -249,11 +275,17 @@ def GenTests(api):
         },
         nesting="get project info",
     )
-    merge_conflict = api.step_data("apply cherry-pick.git cherry-pick", retcode=1)
+    merge_conflict = api.step_data(
+        "apply 1 cherry-pick.Ia123b.git cherry-pick", retcode=1
+    )
 
     yield (
-        api.status_check.test("missing_inputs", status="failure")
+        api.status_check.test("missing_changes", status="failure")
         + api.properties(revision=default_revision)
+    )
+    yield (
+        api.status_check.test("missing_target_project", status="failure")
+        + api.properties(revision=default_revision, change_id=default_change_id,)
     )
     yield (
         api.status_check.test("invalid_branch_input", status="failure")
