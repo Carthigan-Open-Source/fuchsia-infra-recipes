@@ -2135,7 +2135,7 @@
       "/path/to/tmp/json",
       "copy",
       "{\"/foo/bar\": {\"b1_merkle\": \"not found\", \"b2_merkle\": \"hash\"}}",
-      "diffs.json"
+      "[CLEANUP]/tmp_tmp_1/diffs.json"
     ],
     "infra_step": true,
     "name": "compare blobs.write diffs.json",

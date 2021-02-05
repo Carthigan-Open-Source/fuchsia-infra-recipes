@@ -87,7 +87,8 @@ def compare_blobs(api, b1_blobs, b2_blobs):
             }
 
     if len(diffs) > 0:
-        api.file.write_json("write diffs.json", "diffs.json", diffs)
+        diffs_path = api.path.join(api.path.mkdtemp(), "diffs.json")
+        api.file.write_json("write diffs.json", diffs_path, diffs)
         raise api.step.StepFailure(
             "blob hashes were different on %d paths, see diffs.json" % len(diffs)
         )
