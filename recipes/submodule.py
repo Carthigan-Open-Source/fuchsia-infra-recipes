@@ -28,13 +28,16 @@ PROPERTIES = {
         help="Super manifest project to update.",
         default="https://fuchsia.googlesource.com/sandbox/fuchsia",
     ),
+    "default_branch": Property(
+        kind=str, help="Default remote branch name.", default="master",
+    ),
 }
 
 GENERATE_SCRIPT = "setup.sh"
 LOCAL_BRANCH_NAME = "latest"
 
 
-def RunSteps(api, manifest, remote, super_manifest_project):
+def RunSteps(api, manifest, remote, super_manifest_project, default_branch):
     api.checkout.fuchsia_with_options(
         manifest=manifest, path=api.path["start_dir"], remote=remote,
     )
@@ -77,7 +80,7 @@ def RunSteps(api, manifest, remote, super_manifest_project):
             ref_base=None, cached=True, exit_code=True, ok_ret="any"
         ).retcode:
             api.git.commit(message="Update submodules based on jiri manifest")
-            api.git.push("HEAD:master")
+            api.git.push("HEAD:%s" % default_branch, options=("nokeycheck",))
 
 
 def GenTests(api):
