@@ -1,5 +1,9 @@
 [
   {
+    "cmd": [],
+    "name": "checkout edk2"
+  },
+  {
     "cmd": [
       "vpython",
       "-u",
@@ -12,7 +16,10 @@
       "[START_DIR]/edk2"
     ],
     "infra_step": true,
-    "name": "makedirs"
+    "name": "checkout edk2.makedirs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -20,7 +27,10 @@
       "init"
     ],
     "cwd": "[START_DIR]/edk2",
-    "name": "git init"
+    "name": "checkout edk2.git init",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -31,7 +41,10 @@
       "https://fuchsia.googlesource.com/third_party/edk2"
     ],
     "cwd": "[START_DIR]/edk2",
-    "name": "git remote"
+    "name": "checkout edk2.git remote",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -41,11 +54,17 @@
       "https"
     ],
     "cwd": "[START_DIR]/edk2",
-    "name": "set fetch.uriprotocols"
+    "name": "checkout edk2.set fetch.uriprotocols",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [],
-    "name": "cache"
+    "name": "checkout edk2.cache",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -60,9 +79,9 @@
     ],
     "cwd": "[START_DIR]/edk2",
     "infra_step": true,
-    "name": "cache.write guard file",
+    "name": "checkout edk2.cache.write guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@.GUARD_FILE@@@"
     ]
   },
@@ -80,9 +99,9 @@
     ],
     "cwd": "[START_DIR]/edk2",
     "infra_step": true,
-    "name": "cache.makedirs",
+    "name": "checkout edk2.cache.makedirs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -92,9 +111,9 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-edk2",
-    "name": "cache.git init",
+    "name": "checkout edk2.cache.git init",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -105,9 +124,9 @@
       "https://fuchsia.googlesource.com/third_party/edk2"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-edk2",
-    "name": "cache.remote set-url",
+    "name": "checkout edk2.cache.remote set-url",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -118,9 +137,9 @@
       "https"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-edk2",
-    "name": "cache.set fetch.uriprotocols",
+    "name": "checkout edk2.cache.set fetch.uriprotocols",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -133,9 +152,9 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-edk2",
-    "name": "cache.replace fetch configs",
+    "name": "checkout edk2.cache.replace fetch configs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -147,9 +166,9 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-edk2",
-    "name": "cache.git fetch",
+    "name": "checkout edk2.cache.git fetch",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -166,9 +185,9 @@
     ],
     "cwd": "[START_DIR]/edk2",
     "infra_step": true,
-    "name": "cache.makedirs object/info",
+    "name": "checkout edk2.cache.makedirs object/info",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -184,9 +203,9 @@
     ],
     "cwd": "[START_DIR]/edk2",
     "infra_step": true,
-    "name": "cache.alternates",
+    "name": "checkout edk2.cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-third_party-edk2/objects@@@",
       "@@@STEP_LOG_END@alternates@@@"
     ]
@@ -203,9 +222,9 @@
     ],
     "cwd": "[START_DIR]/edk2",
     "infra_step": true,
-    "name": "cache.remove guard file",
+    "name": "checkout edk2.cache.remove guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -217,7 +236,10 @@
       "master"
     ],
     "cwd": "[START_DIR]/edk2",
-    "name": "git fetch"
+    "name": "checkout edk2.git fetch",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -227,7 +249,10 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/edk2",
-    "name": "git checkout"
+    "name": "checkout edk2.git checkout",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -236,7 +261,10 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/edk2",
-    "name": "git rev-parse"
+    "name": "checkout edk2.git rev-parse",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -247,11 +275,17 @@
       "-x"
     ],
     "cwd": "[START_DIR]/edk2",
-    "name": "git clean"
+    "name": "checkout edk2.git clean",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [],
-    "name": "submodule"
+    "name": "checkout edk2.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -260,9 +294,9 @@
       "sync"
     ],
     "cwd": "[START_DIR]/edk2",
-    "name": "submodule.git submodule sync",
+    "name": "checkout edk2.submodule.git submodule sync",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -273,9 +307,9 @@
       "--init"
     ],
     "cwd": "[START_DIR]/edk2",
-    "name": "submodule.git submodule update",
+    "name": "checkout edk2.submodule.git submodule update",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -295,6 +329,20 @@
     ],
     "cwd": "[START_DIR]/edk2",
     "name": "build OVMF binaries"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/edk2/License.txt",
+      "[START_DIR]/edk2/Build/OvmfX64/RELEASE_GCC5/FV"
+    ],
+    "infra_step": true,
+    "name": "relocate License"
   },
   {
     "cmd": [],
