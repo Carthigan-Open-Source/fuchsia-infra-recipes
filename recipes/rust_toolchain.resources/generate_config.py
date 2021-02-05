@@ -115,6 +115,7 @@ def generate_env(args):
     if args.revision:
         env["CFG_VERSION"] = args.revision
 
+    # Configure Fuchsia targets.
     for target, gn_arch in FUCHSIA_TRIPLE_TO_ARCH.iteritems():
         triple_lower = target.replace("-", "_").lower()
         triple_upper = triple_lower.upper()
@@ -159,6 +160,7 @@ def generate_env(args):
             {"x86_64-apple-darwin": args.darwin_sysroot,}
         )
 
+    # Configure non-Fuchsia targets.
     for target in args.targets.split(","):
         if "wasm32" in target:
             # Skip setting sysroots for wasm32.
@@ -168,9 +170,10 @@ def generate_env(args):
         triple_upper = triple_lower.upper()
         env["CC_%s" % triple_lower] = path.join(args.clang_prefix, "bin", "clang")
         env["CXX_%s" % triple_lower] = path.join(args.clang_prefix, "bin", "clang++")
-        env["CFLAGS_%s" % triple_lower] = "--target=%s --sysroot=%s" % (
-            target,
-            sysroot,
+        env["CFLAGS_%s" % triple_lower] = " ".join(
+            ["--target=" + target, "--sysroot=" + sysroot,]
+            # TODO(https://fxbug.dev/69260): Find a longer-term solution.
+            + (["-mno-outline-atomics"] if "aarch64" in target else [])
         )
         env["CXXFLAGS_%s" % triple_lower] = "--target=%s --sysroot=%s" % (
             target,
