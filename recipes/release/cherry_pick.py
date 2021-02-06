@@ -51,17 +51,7 @@ COMMIT_MESSAGE = (
 
 def RunSteps(api, props):
     with api.step.nest("check inputs"):
-        changes = props.changes
-        # TODO(fxbug.dev/68904): Remove these properties after soft-transition.
-        if props.revision and props.change_id:
-            changes.extend(
-                [
-                    InputProperties.ChangeInfo(
-                        revision=props.revision, change_id=props.change_id,
-                    )
-                ]
-            )
-        if not changes:
+        if not props.changes:
             api.python.failing_step(
                 "missing changes input", "`changes` must be specified",
             )
@@ -133,7 +123,7 @@ def RunSteps(api, props):
         gerrit_host = api.jiri.read_manifest_element(
             project_info["manifest"], "project", props.target_project
         )["gerrithost"]
-        for change_info in changes:
+        for change_info in props.changes:
             change_details = api.gerrit.change_details(
                 name="get change details",
                 change_id=change_info.change_id,
@@ -157,11 +147,11 @@ def RunSteps(api, props):
 
     # Apply cherry-pick or revert.
     git_subcmd = "revert" if props.revert_mode else "cherry-pick"
-    with api.step.nest("apply %s" % pluralize(git_subcmd, len(changes))), api.context(
-        cwd=checkout_root.join(project_info["path"])
-    ):
+    with api.step.nest(
+        "apply %s" % pluralize(git_subcmd, len(props.changes))
+    ), api.context(cwd=checkout_root.join(project_info["path"])):
         commit_msgs = []
-        for change_info in changes:
+        for change_info in props.changes:
             with api.step.nest(change_info.change_id):
                 base_revision = api.git.get_hash()
                 # Ensure revision is fetched.
@@ -215,7 +205,7 @@ def RunSteps(api, props):
                 project=props.target_project,
                 revision=api.release.shorten_revision(new_revision),
                 git_subcmd=git_subcmd,
-                change_urls=", ".join((c.change_url for c in changes)),
+                change_urls=", ".join((c.change_url for c in props.changes)),
                 commit_msgs="\n".join(commit_msgs),
             )
             api.git.commit(
@@ -248,8 +238,8 @@ def RunSteps(api, props):
 
 
 def GenTests(api):
-    default_revision = "foo"
     default_change_id = "Ia123b"
+    default_changes = [{"revision": "foo", "change_id": default_change_id}]
     default_project = "test-project"
     default_manifest = "integration"
     default_remote = "sso://fuchsia/integration"
@@ -282,18 +272,16 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("missing_changes", status="failure")
-        + api.properties(revision=default_revision)
+        api.status_check.test("missing_changes", status="failure") + api.properties()
     )
     yield (
         api.status_check.test("missing_target_project", status="failure")
-        + api.properties(revision=default_revision, change_id=default_change_id,)
+        + api.properties(changes=default_changes)
     )
     yield (
         api.status_check.test("invalid_branch_input", status="failure")
         + api.properties(
-            revision=default_revision,
-            change_id=default_change_id,
+            changes=default_changes,
             target_project=default_project,
             target_branch="invalidbranch",
         )
@@ -302,8 +290,7 @@ def GenTests(api):
     yield (
         api.status_check.test("branch_does_not_exist", status="failure")
         + api.properties(
-            revision=default_revision,
-            change_id=default_change_id,
+            changes=default_changes,
             target_project=default_project,
             target_branch=default_branch,
         )
@@ -313,8 +300,7 @@ def GenTests(api):
     yield (
         api.status_check.test("release_version_conflict", status="failure")
         + api.properties(
-            revision=default_revision,
-            change_id=default_change_id,
+            changes=default_changes,
             target_project=default_project,
             target_branch=default_branch,
             manifest=default_manifest,
@@ -326,8 +312,7 @@ def GenTests(api):
     yield (
         api.status_check.test("invalid_project_input", status="failure")
         + api.properties(
-            revision=default_revision,
-            change_id=default_change_id,
+            changes=default_changes,
             target_project=default_project,
             target_branch=default_branch,
             manifest=default_manifest,
@@ -341,8 +326,7 @@ def GenTests(api):
     yield (
         api.status_check.test("failed_integrity_check", status="failure")
         + api.properties(
-            revision="notcurrent",
-            change_id=default_change_id,
+            changes=[{"revision": "notcurrent", "change_id": default_change_id}],
             target_project=default_project,
             target_branch=default_branch,
             manifest=default_manifest,
@@ -356,8 +340,7 @@ def GenTests(api):
     yield (
         api.status_check.test("cherry_pick")
         + api.properties(
-            revision=default_revision,
-            change_id=default_change_id,
+            changes=default_changes,
             target_project=default_project,
             target_branch=default_branch,
             manifest=default_manifest,
@@ -372,8 +355,7 @@ def GenTests(api):
     yield (
         api.status_check.test("merge_conflict", status="failure")
         + api.properties(
-            revision=default_revision,
-            change_id=default_change_id,
+            changes=default_changes,
             target_project=default_project,
             target_branch=default_branch,
             manifest=default_manifest,
@@ -388,8 +370,7 @@ def GenTests(api):
     yield (
         api.status_check.test("revert")
         + api.properties(
-            revision=default_revision,
-            change_id=default_change_id,
+            changes=default_changes,
             target_project=default_project,
             target_branch=default_branch,
             manifest=default_manifest,
