@@ -256,7 +256,7 @@
       "-v",
       "-d",
       "-t",
-      "fuchsia.googlesource.com/jiri/..."
+      "go.fuchsia.dev/jiri/..."
     ],
     "env": {
       "GOPATH": "[START_DIR]/go",
@@ -275,7 +275,7 @@
       "test",
       "-v",
       "-race",
-      "fuchsia.googlesource.com/jiri/..."
+      "go.fuchsia.dev/jiri/..."
     ],
     "env": {
       "GOPATH": "[START_DIR]/go",

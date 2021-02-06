@@ -53,9 +53,9 @@ def RunSteps(api, project, manifest, remote):
         env={"GOPATH": gopath}, env_prefixes={"PATH": [api.go.go_root.join("bin")]}
     ):
         # Fetch missing dependencies
-        api.go("get", "-v", "-d", "-t", "fuchsia.googlesource.com/jiri/...")
+        api.go("get", "-v", "-d", "-t", "go.fuchsia.dev/jiri/...")
         # Run all the tests.
-        api.go("test", "-v", "-race", "fuchsia.googlesource.com/jiri/...")
+        api.go("test", "-v", "-race", "go.fuchsia.dev/jiri/...")
 
         for goos, goarch in GO_OS_ARCH:
             with api.context(env={"GOOS": goos, "GOARCH": goarch}):
