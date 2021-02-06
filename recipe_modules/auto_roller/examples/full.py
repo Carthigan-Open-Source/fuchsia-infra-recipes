@@ -93,7 +93,6 @@ def RunSteps(
         labels_to_wait_on=labels_to_wait_on,
     )
     if change:  # For code coverage.
-        assert change.public_url
         change.revision  # pylint: disable=pointless-statement
 
     return api.auto_roller.raw_result(change)

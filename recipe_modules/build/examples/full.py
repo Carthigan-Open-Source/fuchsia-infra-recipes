@@ -165,7 +165,6 @@ def RunSteps(
     # pylint: disable=pointless-statement
     build_results.variants
     build_results.build_type
-    build_results.secret_specs
     build_results.generated_sources
     build_results.gn_results.zbi_tests
     try:

@@ -91,15 +91,6 @@ class GerritChange(object):
         return self._url
 
     @property
-    def public_url(self):
-        """A URL containing no confidential information for the CL."""
-        # For display purposes the full ID is generally too long (41 characters
-        # including the I prefix). Gerrit supports lookup by ID prefix, so we can
-        # safely truncate the ID as long as it's long enough to still uniquely
-        # identify a CL.
-        return "http://go/roll-cl/%s" % self.id[:12]
-
-    @property
     def last_seen_status(self):
         """The status most recently returned by self.get_details().
 

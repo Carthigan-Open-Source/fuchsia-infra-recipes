@@ -507,45 +507,6 @@ class JiriApi(recipe_api.RecipeApi):
         )
         return step.raw_io.output
 
-    def diff(
-        self,
-        snapshot_file_1,
-        snapshot_file_2,
-        max_cls=5,
-        out=None,
-        test_data=None,
-        **kwargs
-    ):
-        """Take a diff of two snapshots and return per-project CL changes between them.
-
-        Args:
-          snapshot_file_1 (Path): Path to first snapshot.
-          snapshot_file_2 (Path): Path to second snapshot.
-          max_cls (int): Maximum CLs per project to return.
-          out (Path): Path to write diff output to.
-
-        Returns:
-          str: Per-project CL changes. Note the jiri diff subcommand does not
-               support -json-output and stdout can include trace output, so this
-               function cannot guarantee JSON output.
-        """
-        cmd = [
-            "diff",
-            "-max-cls",
-            max_cls,
-            snapshot_file_1,
-            snapshot_file_2,
-        ]
-        if test_data is None:
-            test_data = self.test_api.example_diff
-        step = self(
-            *cmd,
-            stdout=self.m.raw_io.output(leak_to=out),
-            step_test_data=lambda: self.test_api.diff(test_data),
-            **kwargs
-        )
-        return step.stdout
-
     def source_manifest(self, output_file=None, test_data=None, **kwargs):
         """Generates a source manifest JSON file.
 
@@ -640,6 +601,9 @@ class JiriApi(recipe_api.RecipeApi):
 
         if not name:
             name = "read manifest for %s" % element_name
+        kwargs.setdefault(
+            "step_test_data", lambda: self.m.json.test_api.output_stream({})
+        )
         element_json = self.__manifest(
             manifest=manifest,
             element_name=element_name,

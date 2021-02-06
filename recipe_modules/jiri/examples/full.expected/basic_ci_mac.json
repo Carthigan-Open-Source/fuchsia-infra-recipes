@@ -249,15 +249,7 @@
     ],
     "name": "read manifest for test/project",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"gerrithost\": \"project_gerrit_host\", @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"githooks\": \"project_githooks\", @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"historydepth\": \"project_historydepth\", @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"name\": \"project_name\", @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"path\": \"project_path\", @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"remote\": \"project_remote\", @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"revision\": \"project_revision\"@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_LINE@json.output@{}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
   },
@@ -276,15 +268,7 @@
     ],
     "name": "read manifest for test/import",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"gerrithost\": \"project_gerrit_host\", @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"githooks\": \"project_githooks\", @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"historydepth\": \"project_historydepth\", @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"name\": \"project_name\", @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"path\": \"project_path\", @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"remote\": \"project_remote\", @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"revision\": \"project_revision\"@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_LINE@json.output@{}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
   },
@@ -303,15 +287,7 @@
     ],
     "name": "read manifest for test/package",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"gerrithost\": \"project_gerrit_host\", @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"githooks\": \"project_githooks\", @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"historydepth\": \"project_historydepth\", @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"name\": \"project_name\", @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"path\": \"project_path\", @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"remote\": \"project_remote\", @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"revision\": \"project_revision\"@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_LINE@json.output@{}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
   },
@@ -464,20 +440,6 @@
       "[CLEANUP]/tmp_tmp_2"
     ],
     "name": "jiri snapshot (3)"
-  },
-  {
-    "cmd": [
-      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
-      "diff",
-      "-vv",
-      "-time",
-      "-j=16",
-      "-max-cls",
-      "5",
-      "[CLEANUP]/tmp_tmp_1",
-      "[CLEANUP]/tmp_tmp_2"
-    ],
-    "name": "jiri diff"
   },
   {
     "cmd": [

@@ -84,42 +84,19 @@ def RunSteps(api, override):
     )
 
     # Read a project from the manifest.
-    project_dict = api.jiri.read_manifest_element(
+    api.jiri.read_manifest_element(
         manifest="minimal", element_type="project", element_name="test/project",
     )
-    # For the sake of testing, assert all values are filled in if the project was
-    # found.
-    if project_dict.get("name"):
-        assert project_dict == {
-            "gerrithost": "project_gerrit_host",
-            "githooks": "project_githooks",
-            "historydepth": "project_historydepth",
-            "name": "project_name",
-            "path": "project_path",
-            "remote": "project_remote",
-            "revision": "project_revision",
-        }
-    else:
-        # Otherwise just assert no info was found and the dict is empty.
-        assert not project_dict
 
     # Read an import from the manifest.
-    element_dict = api.jiri.read_manifest_element(
+    api.jiri.read_manifest_element(
         manifest="minimal", element_type="import", element_name="test/import",
     )
-    # Just assert the dict is either empty or non-empty rather than repeat the
-    # above checks with more mock data.
-    if not element_dict.get("name"):
-        assert not element_dict
 
     # Read a package from the manifest.
-    element_dict = api.jiri.read_manifest_element(
+    api.jiri.read_manifest_element(
         manifest="minimal", element_type="package", element_name="test/package",
     )
-    # Just assert the dict is either empty or non-empty rather than repeat the
-    # above checks with more mock data.
-    if not element_dict.get("name"):
-        assert not element_dict
 
     # Run hooks separately.
     api.jiri.update(rebase_tracked=True, run_hooks=False)
@@ -139,9 +116,6 @@ def RunSteps(api, override):
     snapshot_file_2 = api.path.mkstemp()
     api.jiri.snapshot(snapshot_file=snapshot_file_1)
     api.jiri.snapshot(snapshot_file=snapshot_file_2)
-    api.jiri.diff(
-        snapshot_file_1=snapshot_file_1, snapshot_file_2=snapshot_file_2,
-    )
 
     # Generate source manifest.
     api.jiri.source_manifest()
@@ -170,92 +144,28 @@ def GenTests(api):
         api.status_check.test("basic_ci")
         + api.jiri.read_manifest_element(
             manifest="minimal",
-            element_type="import",
-            element_name="test/import",
-            test_output=api.jiri.read_manifest_project_output,
-        )
-        + api.jiri.read_manifest_element(
-            manifest="minimal",
             element_type="project",
             element_name="test/project",
-            test_output=api.jiri.read_manifest_project_output,
-        )
-        + api.jiri.read_manifest_element(
-            manifest="minimal",
-            element_type="package",
-            element_name="test/package",
-            test_output=api.jiri.read_manifest_project_output,
+            test_output={
+                "gerrithost": "project_gerrit_host",
+                "githooks": "project_githooks",
+                "historydepth": "project_historydepth",
+                "name": "project_name",
+                "path": "project_path",
+                "remote": "project_remote",
+                "revision": "project_revision",
+            },
         )
     )
 
-    yield (
-        api.status_check.test("basic_ci_mac")
-        + api.jiri.read_manifest_element(
-            manifest="minimal",
-            element_type="import",
-            element_name="test/import",
-            test_output=api.jiri.read_manifest_project_output,
-        )
-        + api.jiri.read_manifest_element(
-            manifest="minimal",
-            element_type="project",
-            element_name="test/project",
-            test_output=api.jiri.read_manifest_project_output,
-        )
-        + api.jiri.read_manifest_element(
-            manifest="minimal",
-            element_type="package",
-            element_name="test/package",
-            test_output=api.jiri.read_manifest_project_output,
-        )
-        + api.platform.name(name="mac")
-    )
+    yield (api.status_check.test("basic_ci_mac") + api.platform.name(name="mac"))
 
-    yield (
-        api.status_check.test("ci_with_override")
-        + api.properties(override=True)
-        + api.jiri.read_manifest_element(
-            manifest="minimal",
-            element_type="import",
-            element_name="test/import",
-            test_output=api.jiri.read_manifest_project_output,
-        )
-        + api.jiri.read_manifest_element(
-            manifest="minimal",
-            element_type="project",
-            element_name="test/project",
-            test_output=api.jiri.read_manifest_project_output,
-        )
-        + api.jiri.read_manifest_element(
-            manifest="minimal",
-            element_type="package",
-            element_name="test/package",
-            test_output=api.jiri.read_manifest_project_output,
-        )
-    )
+    yield (api.status_check.test("ci_with_override") + api.properties(override=True))
 
     # This should result in an infra failure.
     yield (
         api.status_check.test("patch_error", status="failure")
         + api.step_data("jiri patch", retcode=1)
-        + api.jiri.read_manifest_element(
-            manifest="minimal",
-            element_type="import",
-            element_name="test/import",
-            test_output=api.jiri.read_manifest_project_output,
-        )
-        + api.jiri.read_manifest_element(
-            manifest="minimal",
-            element_type="project",
-            element_name="test/project",
-            test_output=api.jiri.read_manifest_project_output,
-        )
-        + api.jiri.read_manifest_element(
-            manifest="minimal",
-            element_type="package",
-            element_name="test/package",
-            test_output=api.jiri.read_manifest_project_output,
-        )
     )
 
     # Either of these patch failures should result in a non-infra failure.
@@ -266,24 +176,6 @@ def GenTests(api):
         yield (
             api.status_check.test(name, status="failure")
             + api.step_data("jiri patch", retcode=exc_type.EXIT_CODE)
-            + api.jiri.read_manifest_element(
-                manifest="minimal",
-                element_type="import",
-                element_name="test/import",
-                test_output=api.jiri.read_manifest_project_output,
-            )
-            + api.jiri.read_manifest_element(
-                manifest="minimal",
-                element_type="project",
-                element_name="test/project",
-                test_output=api.jiri.read_manifest_project_output,
-            )
-            + api.jiri.read_manifest_element(
-                manifest="minimal",
-                element_type="package",
-                element_name="test/package",
-                test_output=api.jiri.read_manifest_project_output,
-            )
         )
 
     # This should result in a non-infra failure.
@@ -293,24 +185,6 @@ def GenTests(api):
         )
         + api.step_data(
             "jiri run-hooks", retcode=api.jiri.EnsureFileVerificationError.EXIT_CODE
-        )
-        + api.jiri.read_manifest_element(
-            manifest="minimal",
-            element_type="import",
-            element_name="test/import",
-            test_output=api.jiri.read_manifest_project_output,
-        )
-        + api.jiri.read_manifest_element(
-            manifest="minimal",
-            element_type="project",
-            element_name="test/project",
-            test_output=api.jiri.read_manifest_project_output,
-        )
-        + api.jiri.read_manifest_element(
-            manifest="minimal",
-            element_type="package",
-            element_name="test/package",
-            test_output=api.jiri.read_manifest_project_output,
         )
     )
 
@@ -323,68 +197,10 @@ def GenTests(api):
             "jiri fetch-packages",
             retcode=api.jiri.EnsureFileVerificationError.EXIT_CODE,
         )
-        + api.jiri.read_manifest_element(
-            manifest="minimal",
-            element_type="import",
-            element_name="test/import",
-            test_output=api.jiri.read_manifest_project_output,
-        )
-        + api.jiri.read_manifest_element(
-            manifest="minimal",
-            element_type="project",
-            element_name="test/project",
-            test_output=api.jiri.read_manifest_project_output,
-        )
-        + api.jiri.read_manifest_element(
-            manifest="minimal",
-            element_type="package",
-            element_name="test/package",
-            test_output=api.jiri.read_manifest_project_output,
-        )
-    )
-
-    yield (
-        api.status_check.test("missing_manifest_project_data")
-        + api.jiri.read_manifest_element(
-            manifest="minimal",
-            element_type="import",
-            element_name="test/import",
-            test_output={},
-        )
-        + api.jiri.read_manifest_element(
-            manifest="minimal",
-            element_type="project",
-            element_name="test/project",
-            test_output={},
-        )
-        + api.jiri.read_manifest_element(
-            manifest="minimal",
-            element_type="package",
-            element_name="test/package",
-            test_output={},
-        )
     )
 
     yield (
         api.status_check.test("example_resolve_with_platform")
-        + api.jiri.read_manifest_element(
-            manifest="minimal",
-            element_type="import",
-            element_name="test/import",
-            test_output=api.jiri.read_manifest_project_output,
-        )
-        + api.jiri.read_manifest_element(
-            manifest="minimal",
-            element_type="project",
-            element_name="test/project",
-            test_output=api.jiri.read_manifest_project_output,
-        )
-        + api.jiri.read_manifest_element(
-            manifest="minimal",
-            element_type="package",
-            element_name="test/package",
-            test_output=api.jiri.read_manifest_project_output,
-        )
         + api.step_data(
             "jiri resolve",
             stdout=api.jiri.example_resolve_data("public/package/${platform}"),
@@ -392,24 +208,6 @@ def GenTests(api):
     )
     yield (
         api.status_check.test("example_resolve_no_platform")
-        + api.jiri.read_manifest_element(
-            manifest="minimal",
-            element_type="import",
-            element_name="test/import",
-            test_output=api.jiri.read_manifest_project_output,
-        )
-        + api.jiri.read_manifest_element(
-            manifest="minimal",
-            element_type="project",
-            element_name="test/project",
-            test_output=api.jiri.read_manifest_project_output,
-        )
-        + api.jiri.read_manifest_element(
-            manifest="minimal",
-            element_type="package",
-            element_name="test/package",
-            test_output=api.jiri.read_manifest_project_output,
-        )
         + api.step_data(
             "jiri resolve", stdout=api.jiri.example_resolve_data("public/package")
         )
@@ -417,23 +215,5 @@ def GenTests(api):
 
     yield (
         api.status_check.test("basic_ci_experiments")
-        + api.jiri.read_manifest_element(
-            manifest="minimal",
-            element_type="import",
-            element_name="test/import",
-            test_output=api.jiri.read_manifest_project_output,
-        )
-        + api.jiri.read_manifest_element(
-            manifest="minimal",
-            element_type="project",
-            element_name="test/project",
-            test_output=api.jiri.read_manifest_project_output,
-        )
-        + api.jiri.read_manifest_element(
-            manifest="minimal",
-            element_type="package",
-            element_name="test/package",
-            test_output=api.jiri.read_manifest_project_output,
-        )
         + api.properties(**{"experimental.partial_checkout": True})
     )

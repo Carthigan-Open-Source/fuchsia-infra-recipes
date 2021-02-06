@@ -150,10 +150,6 @@ class _FuchsiaBuildResults(object):
         new.images = copy.deepcopy(new.images, memodict)
         return new
 
-    @property
-    def secret_specs(self):
-        return self.build_dir.join("secret_specs")
-
     @cached_property
     def _binary_sizes(self):
         """The binary sizes data produced by the build.
