@@ -191,9 +191,11 @@ def RunSteps(api, props):
                             props.target_branch,
                         ),
                     )
-            commit_msgs.append(
-                api.git.get_commit_message(commit=change_info.revision, oneline=True)
-            )
+                commit_msgs.append(
+                    api.git.get_commit_message(
+                        commit=change_info.revision, oneline=True
+                    )
+                )
         # Lazily create branch.
         api.git.push(
             refs=["HEAD:refs/heads/%s" % props.target_branch], dryrun=props.dryrun,

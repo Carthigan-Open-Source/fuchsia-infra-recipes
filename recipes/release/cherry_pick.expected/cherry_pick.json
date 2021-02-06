@@ -471,9 +471,9 @@
       "--oneline"
     ],
     "cwd": "[START_DIR]/fuchsia/path/to/test-project",
-    "name": "apply 1 cherry-pick.get commit msg",
+    "name": "apply 1 cherry-pick.Ia123b.get commit msg",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@commit message@[foo] bar@@@",
       "@@@STEP_LOG_LINE@commit message@baz@@@",
       "@@@STEP_LOG_END@commit message@@@"
