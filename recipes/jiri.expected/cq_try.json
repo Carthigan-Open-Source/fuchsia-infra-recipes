@@ -487,14 +487,11 @@
   {
     "cmd": [
       "[START_DIR]/cipd/go/bin/go",
-      "get",
-      "-v",
-      "-d",
-      "-t",
-      "go.fuchsia.dev/jiri/..."
+      "build",
+      "./..."
     ],
+    "cwd": "[START_DIR]/go/src/fuchsia.googlesource.com/jiri",
     "env": {
-      "GOPATH": "[START_DIR]/go",
       "GOROOT": "[START_DIR]/cipd/go"
     },
     "env_prefixes": {
@@ -502,18 +499,17 @@
         "[START_DIR]/cipd/go/bin"
       ]
     },
-    "name": "go get"
+    "name": "go build"
   },
   {
     "cmd": [
       "[START_DIR]/cipd/go/bin/go",
       "test",
       "-v",
-      "-race",
-      "go.fuchsia.dev/jiri/..."
+      "./..."
     ],
+    "cwd": "[START_DIR]/go/src/fuchsia.googlesource.com/jiri",
     "env": {
-      "GOPATH": "[START_DIR]/go",
       "GOROOT": "[START_DIR]/cipd/go"
     },
     "env_prefixes": {
@@ -522,6 +518,25 @@
       ]
     },
     "name": "go test"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/go/bin/go",
+      "test",
+      "-v",
+      "-race",
+      "./..."
+    ],
+    "cwd": "[START_DIR]/go/src/fuchsia.googlesource.com/jiri",
+    "env": {
+      "GOROOT": "[START_DIR]/cipd/go"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/go/bin"
+      ]
+    },
+    "name": "go test (2)"
   },
   {
     "cmd": [],
@@ -533,12 +548,12 @@
       "build",
       "-o",
       "[CLEANUP]/jiri_tmp_1/jiri",
-      "fuchsia.googlesource.com/jiri/cmd/jiri"
+      "./cmd/jiri"
     ],
+    "cwd": "[START_DIR]/go/src/fuchsia.googlesource.com/jiri",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "linux",
-      "GOPATH": "[START_DIR]/go",
       "GOROOT": "[START_DIR]/cipd/go"
     },
     "env_prefixes": {
@@ -561,12 +576,12 @@
       "build",
       "-o",
       "[CLEANUP]/jiri_tmp_1/jiri",
-      "fuchsia.googlesource.com/jiri/cmd/jiri"
+      "./cmd/jiri"
     ],
+    "cwd": "[START_DIR]/go/src/fuchsia.googlesource.com/jiri",
     "env": {
       "GOARCH": "arm64",
       "GOOS": "linux",
-      "GOPATH": "[START_DIR]/go",
       "GOROOT": "[START_DIR]/cipd/go"
     },
     "env_prefixes": {
@@ -589,12 +604,12 @@
       "build",
       "-o",
       "[CLEANUP]/jiri_tmp_1/jiri",
-      "fuchsia.googlesource.com/jiri/cmd/jiri"
+      "./cmd/jiri"
     ],
+    "cwd": "[START_DIR]/go/src/fuchsia.googlesource.com/jiri",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "darwin",
-      "GOPATH": "[START_DIR]/go",
       "GOROOT": "[START_DIR]/cipd/go"
     },
     "env_prefixes": {

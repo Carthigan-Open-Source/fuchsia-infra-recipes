@@ -37,25 +37,24 @@ GO_OS_ARCH = (
 
 
 def RunSteps(api, project, manifest, remote):
+    start_dir = api.path["start_dir"]
+
     with api.context(infra_steps=True):
         api.checkout.with_options(
-            path=api.path["start_dir"],
-            manifest=manifest,
-            remote=remote,
-            project=project,
+            path=start_dir, manifest=manifest, remote=remote, project=project,
         )
         revision = api.checkout.project(project)["revision"]
 
     staging_dir = api.path.mkdtemp("jiri")
 
-    gopath = api.path["start_dir"].join("go")
     with api.context(
-        env={"GOPATH": gopath}, env_prefixes={"PATH": [api.go.go_root.join("bin")]}
+        cwd=start_dir.join("go/src/fuchsia.googlesource.com/jiri"),
+        env_prefixes={"PATH": [api.go.go_root.join("bin")]},
     ):
-        # Fetch missing dependencies
-        api.go("get", "-v", "-d", "-t", "go.fuchsia.dev/jiri/...")
         # Run all the tests.
-        api.go("test", "-v", "-race", "go.fuchsia.dev/jiri/...")
+        api.go("build", "./...")
+        api.go("test", "-v", "./...")
+        api.go("test", "-v", "-race", "./...")
 
         for goos, goarch in GO_OS_ARCH:
             with api.context(env={"GOOS": goos, "GOARCH": goarch}):
@@ -80,7 +79,7 @@ def RunSteps(api, project, manifest, remote):
                         )
                         args.extend(["-ldflags", ldflags])
 
-                    args.append("fuchsia.googlesource.com/jiri/cmd/jiri")
+                    args.append("./cmd/jiri")
 
                     # Build the package.
                     api.go(*args)

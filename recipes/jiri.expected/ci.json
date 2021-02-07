@@ -252,14 +252,11 @@
   {
     "cmd": [
       "[START_DIR]/cipd/go/bin/go",
-      "get",
-      "-v",
-      "-d",
-      "-t",
-      "go.fuchsia.dev/jiri/..."
+      "build",
+      "./..."
     ],
+    "cwd": "[START_DIR]/go/src/fuchsia.googlesource.com/jiri",
     "env": {
-      "GOPATH": "[START_DIR]/go",
       "GOROOT": "[START_DIR]/cipd/go"
     },
     "env_prefixes": {
@@ -267,18 +264,17 @@
         "[START_DIR]/cipd/go/bin"
       ]
     },
-    "name": "go get"
+    "name": "go build"
   },
   {
     "cmd": [
       "[START_DIR]/cipd/go/bin/go",
       "test",
       "-v",
-      "-race",
-      "go.fuchsia.dev/jiri/..."
+      "./..."
     ],
+    "cwd": "[START_DIR]/go/src/fuchsia.googlesource.com/jiri",
     "env": {
-      "GOPATH": "[START_DIR]/go",
       "GOROOT": "[START_DIR]/cipd/go"
     },
     "env_prefixes": {
@@ -287,6 +283,25 @@
       ]
     },
     "name": "go test"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/go/bin/go",
+      "test",
+      "-v",
+      "-race",
+      "./..."
+    ],
+    "cwd": "[START_DIR]/go/src/fuchsia.googlesource.com/jiri",
+    "env": {
+      "GOROOT": "[START_DIR]/cipd/go"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/go/bin"
+      ]
+    },
+    "name": "go test (2)"
   },
   {
     "cmd": [],
@@ -300,12 +315,12 @@
       "[CLEANUP]/jiri_tmp_1/jiri",
       "-ldflags",
       "-X \"fuchsia.googlesource.com/jiri/version.GitCommit=c22471f4e3f842ae18dd9adec82ed9eb78ed1127\" -X \"fuchsia.googlesource.com/jiri/version.BuildTime=2012-05-14T12:53:21.500000\"",
-      "fuchsia.googlesource.com/jiri/cmd/jiri"
+      "./cmd/jiri"
     ],
+    "cwd": "[START_DIR]/go/src/fuchsia.googlesource.com/jiri",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "linux",
-      "GOPATH": "[START_DIR]/go",
       "GOROOT": "[START_DIR]/cipd/go"
     },
     "env_prefixes": {
@@ -338,10 +353,10 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/go/src/fuchsia.googlesource.com/jiri",
     "env": {
       "GOARCH": "amd64",
-      "GOOS": "linux",
-      "GOPATH": "[START_DIR]/go"
+      "GOOS": "linux"
     },
     "env_prefixes": {
       "PATH": [
@@ -370,10 +385,10 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/go/src/fuchsia.googlesource.com/jiri",
     "env": {
       "GOARCH": "amd64",
-      "GOOS": "linux",
-      "GOPATH": "[START_DIR]/go"
+      "GOOS": "linux"
     },
     "env_prefixes": {
       "PATH": [
@@ -420,10 +435,10 @@
       "0777",
       "[CACHE]/cipd/infra/gsutil/version%3A4.41"
     ],
+    "cwd": "[START_DIR]/go/src/fuchsia.googlesource.com/jiri",
     "env": {
       "GOARCH": "amd64",
-      "GOOS": "linux",
-      "GOPATH": "[START_DIR]/go"
+      "GOOS": "linux"
     },
     "env_prefixes": {
       "PATH": [
@@ -449,10 +464,10 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/go/src/fuchsia.googlesource.com/jiri",
     "env": {
       "GOARCH": "amd64",
-      "GOOS": "linux",
-      "GOPATH": "[START_DIR]/go"
+      "GOOS": "linux"
     },
     "env_prefixes": {
       "PATH": [
@@ -489,10 +504,10 @@
       "[CLEANUP]/jiri_tmp_1/jiri",
       "gs://fuchsia-build/jiri/linux-amd64/c22471f4e3f842ae18dd9adec82ed9eb78ed1127"
     ],
+    "cwd": "[START_DIR]/go/src/fuchsia.googlesource.com/jiri",
     "env": {
       "GOARCH": "amd64",
-      "GOOS": "linux",
-      "GOPATH": "[START_DIR]/go"
+      "GOOS": "linux"
     },
     "env_prefixes": {
       "PATH": [
@@ -518,12 +533,12 @@
       "[CLEANUP]/jiri_tmp_1/jiri",
       "-ldflags",
       "-X \"fuchsia.googlesource.com/jiri/version.GitCommit=c22471f4e3f842ae18dd9adec82ed9eb78ed1127\" -X \"fuchsia.googlesource.com/jiri/version.BuildTime=2012-05-14T12:53:23\"",
-      "fuchsia.googlesource.com/jiri/cmd/jiri"
+      "./cmd/jiri"
     ],
+    "cwd": "[START_DIR]/go/src/fuchsia.googlesource.com/jiri",
     "env": {
       "GOARCH": "arm64",
       "GOOS": "linux",
-      "GOPATH": "[START_DIR]/go",
       "GOROOT": "[START_DIR]/cipd/go"
     },
     "env_prefixes": {
@@ -556,10 +571,10 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/go/src/fuchsia.googlesource.com/jiri",
     "env": {
       "GOARCH": "arm64",
-      "GOOS": "linux",
-      "GOPATH": "[START_DIR]/go"
+      "GOOS": "linux"
     },
     "env_prefixes": {
       "PATH": [
@@ -588,10 +603,10 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/go/src/fuchsia.googlesource.com/jiri",
     "env": {
       "GOARCH": "arm64",
-      "GOOS": "linux",
-      "GOPATH": "[START_DIR]/go"
+      "GOOS": "linux"
     },
     "env_prefixes": {
       "PATH": [
@@ -632,10 +647,10 @@
       "[CLEANUP]/jiri_tmp_1/jiri",
       "gs://fuchsia-build/jiri/linux-arm64/c22471f4e3f842ae18dd9adec82ed9eb78ed1127"
     ],
+    "cwd": "[START_DIR]/go/src/fuchsia.googlesource.com/jiri",
     "env": {
       "GOARCH": "arm64",
-      "GOOS": "linux",
-      "GOPATH": "[START_DIR]/go"
+      "GOOS": "linux"
     },
     "env_prefixes": {
       "PATH": [
@@ -661,12 +676,12 @@
       "[CLEANUP]/jiri_tmp_1/jiri",
       "-ldflags",
       "-X \"fuchsia.googlesource.com/jiri/version.GitCommit=c22471f4e3f842ae18dd9adec82ed9eb78ed1127\" -X \"fuchsia.googlesource.com/jiri/version.BuildTime=2012-05-14T12:53:24.500000\"",
-      "fuchsia.googlesource.com/jiri/cmd/jiri"
+      "./cmd/jiri"
     ],
+    "cwd": "[START_DIR]/go/src/fuchsia.googlesource.com/jiri",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "darwin",
-      "GOPATH": "[START_DIR]/go",
       "GOROOT": "[START_DIR]/cipd/go"
     },
     "env_prefixes": {
@@ -699,10 +714,10 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/go/src/fuchsia.googlesource.com/jiri",
     "env": {
       "GOARCH": "amd64",
-      "GOOS": "darwin",
-      "GOPATH": "[START_DIR]/go"
+      "GOOS": "darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -731,10 +746,10 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/go/src/fuchsia.googlesource.com/jiri",
     "env": {
       "GOARCH": "amd64",
-      "GOOS": "darwin",
-      "GOPATH": "[START_DIR]/go"
+      "GOOS": "darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -775,10 +790,10 @@
       "[CLEANUP]/jiri_tmp_1/jiri",
       "gs://fuchsia-build/jiri/darwin-amd64/c22471f4e3f842ae18dd9adec82ed9eb78ed1127"
     ],
+    "cwd": "[START_DIR]/go/src/fuchsia.googlesource.com/jiri",
     "env": {
       "GOARCH": "amd64",
-      "GOOS": "darwin",
-      "GOPATH": "[START_DIR]/go"
+      "GOOS": "darwin"
     },
     "env_prefixes": {
       "PATH": [
