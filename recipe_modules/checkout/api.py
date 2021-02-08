@@ -320,7 +320,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             return self.m.jiri.project(name="source-info").json.output
 
     @_nest
-    def from_spec(self, checkout_spec):
+    def from_spec(self, checkout_spec, checkout_root=None):
         """Initialize a Fuchsia checkout according to a checkout spec.
 
         If a gitiles_commit was provided through the buildset property, this will
@@ -329,15 +329,17 @@ class CheckoutApi(recipe_api.RecipeApi):
 
         Args:
           checkout_spec: infra.fuchsia.Fuchsia.Checkout protocol buffer message.
+          checkout_root: the path to checkout into.
         """
         build_input = self.m.buildbucket.build.input
         if self._gitiles_commit:
             # Override build input gitiles_commit with gitiles_commit from
             # properties.
             build_input.gitiles_commit.CopyFrom(self._gitiles_commit)
-        checkout_root = self.m.path["start_dir"].join("fuchsia")
-        if self.m.experimental.incremental_build:
-            checkout_root = self.m.path["cache"].join("incremental")
+        if not checkout_root:
+            checkout_root = self.m.path["start_dir"].join("fuchsia")
+            if self.m.experimental.incremental_build:
+                checkout_root = self.m.path["cache"].join("incremental")
         assert checkout_spec.manifest
         assert checkout_spec.remote
         checkout = self.fuchsia_with_options(
