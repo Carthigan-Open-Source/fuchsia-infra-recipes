@@ -243,15 +243,21 @@ def get_qemu_kernel(api, zbi_test, gn_results):
     return qemu_kernel
 
 
-def filter_zedboot_images(api, gn_results):
+def filter_zedboot_images(api, gn_results, target):
     imgs = [
-        img
+        copy.deepcopy(img)
         for img in gn_results.image_manifest
         if img.get("bootserver_pave_zedboot", [])
     ]
     if not imgs:  # pragma: no cover
         raise api.step.StepFailure("missing zedboot pave images")
-    return [copy.deepcopy(img) for img in imgs]
+    # TODO(fxbug.dev/68977): Remove when we can find a way to boot from the same
+    # slot we pave zedboot to.
+    if target == "arm64":
+        for img in imgs:
+            if "--zircona" in img["bootserver_pave_zedboot"]:
+                img["bootserver_pave_zedboot"].append("--zirconb")
+    return imgs
 
 
 def RunSteps(api, props):
@@ -295,7 +301,7 @@ def RunSteps(api, props):
 
         # Ensure that zedboot image is built for flashing with fastboot prior to
         # running task.
-        zedboot_imgs = filter_zedboot_images(api, gn_results)
+        zedboot_imgs = filter_zedboot_images(api, gn_results, props.target)
         for img in zedboot_imgs:
             path_targets.add(img["path"])
 
