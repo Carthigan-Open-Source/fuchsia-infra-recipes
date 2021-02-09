@@ -17,7 +17,6 @@ DEPS = [
     "fuchsia/checkout",
     "fuchsia/emu",
     "fuchsia/recipe_testing",
-    "fuchsia/status_check",
     "fuchsia/swarming_retry",
     "fuchsia/symbolize",
     "fuchsia/testing_requests",
@@ -400,14 +399,10 @@ def GenTests(api):
         props.update(kwargs)
         return api.properties(**props)
 
-    def test(name, zbi_test, status, output):
+    def test(name, zbi_test, status, output, tryjob=False):
         device_types = zbi_test.get("device_types", ["QEMU"])
 
-        test = api.status_check.test(name, status=status)
-        test += api.buildbucket.ci_build(
-            git_repo="https://fuchsia.googlesource.com/fuchsia"
-        )
-
+        test = api.checkout.test(name, tryjob=tryjob, status=status)
         test += properties(target=zbi_test["cpu"], allowed_device_types=device_types)
 
         test += api.step_data(
@@ -488,7 +483,7 @@ def GenTests(api):
             )
 
     yield (
-        api.status_check.test("affected_tests_no_work", "success")
+        api.checkout.test("affected_tests_no_work", "success")
         + properties(fint_params_path="specs/zbi_test-x64.textproto")
         + api.buildbucket.try_build()
         + api.build.fint_set_artifacts(skip_build=False)
@@ -496,7 +491,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("skip_if_unaffected", "success")
+        api.checkout.test("skip_if_unaffected", "success")
         + properties()
         + api.buildbucket.try_build()
         + api.build.fint_set_artifacts(skip_build=True)
