@@ -159,7 +159,7 @@
       "[CACHE]/cipd/fuchsia/infra/autocorrelator/git_revision%3A3b19be8ad77b1927378b00eaa4aa12bc24c27184/autocorrelator",
       "check-try",
       "-builder",
-      "garnet/try/builder",
+      "fuchsia/try/builder",
       "-change-num",
       "123456",
       "-build-status",
