@@ -13,7 +13,9 @@ from RECIPE_MODULES.fuchsia.swarming_retry import api as swarming_retry_api
 from PB.recipes.fuchsia.zbi_test import InputProps
 
 DEPS = [
+    "fuchsia/autocorrelator",
     "fuchsia/build",
+    "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "fuchsia/emu",
     "fuchsia/recipe_testing",
@@ -374,11 +376,26 @@ def RunSteps(api, props):
                         )
                     )
 
-    api.swarming_retry.run_and_present_tasks(
-        tasks,
-        collect_output_dir=api.path.mkdtemp("swarming"),
-        max_attempts=props.max_attempts_per_test,
-    )
+    try:
+        api.swarming_retry.run_and_present_tasks(
+            tasks,
+            collect_output_dir=api.path.mkdtemp("swarming"),
+            max_attempts=props.max_attempts_per_test,
+        )
+    except api.step.StepFailure as exc:
+        if api.buildbucket_util.is_tryjob:
+            with api.step.nest("check for correlated failures") as parent_step:
+                api.autocorrelator.check_try(
+                    "check try",
+                    exc,
+                    exc.reason,
+                    ignore_failed_build=True,
+                    ignore_skipped_tests=True,
+                )
+                parent_step.presentation.properties[
+                    "num_autocorrelator_findings"
+                ] = len(api.autocorrelator.findings)
+        raise type(exc)(api.autocorrelator.compose_summary(exc.reason))
 
 
 def GenTests(api):
@@ -454,7 +471,17 @@ def GenTests(api):
         )
 
         yield (
-            test(cpu + "-fail", zbi_test, "failure", ["not success", "not success"])
+            test(
+                cpu + "-fail",
+                zbi_test,
+                "failure",
+                ["not success", "not success"],
+                tryjob=True,
+            )
+            + api.autocorrelator.check_try(
+                "check for correlated failures.check try",
+                test_data=[{"build_id": "456", "score": 0.98, "is_green": False}],
+            )
             + api.post_process(StatusFailure)
         )
 
