@@ -160,42 +160,46 @@ def make_runtimes_spec(clang_version):
         )
         cxx_lib_dir = "{target}/c++".format(target=target_triple)
         for mode_ldflags in [[], ["-static-libstdc++"]]:
-            for mode_cflags, mode_multilib, mode_runtimes in [
-                ([], "", []),
-                (["-fsanitize=address"], "asan/", ["libclang_rt.asan.so"]),
-                (["-fsanitize=undefined"], "", ["libclang_rt.ubsan_standalone.so"]),
-                (["-fexperimental-relative-c++-abi-vtables"], "relative-vtables/", []),
-                (
-                    ["-fexperimental-relative-c++-abi-vtables", "-fsanitize=address"],
-                    "relative-vtables+asan/",
-                    ["libclang_rt.asan.so"],
-                ),
+            for mode_cxxabi_cflags, mode_cxxabi_multilibs in [
+                ([], []),
+                (["-fexperimental-relative-c++-abi-vtables"], ["relative-vtables"]),
             ]:
-                runtime = [
-                    {"dist": runtime_dir + "/" + soname} for soname in mode_runtimes
-                ]
-                if not mode_ldflags:
-                    cxx_lib = [
-                        {
-                            "dist": cxx_lib_dir + "/" + mode_multilib + soname,
-                            "name": soname.split(".")[0],
-                        }
-                        for soname in [
-                            "libc++.so.2",
-                            "libc++abi.so.1",
-                            "libunwind.so.1",
-                        ]
+                for mode_sanitizer_cflags, mode_sanitizer_multilibs, mode_runtimes in [
+                    ([], [], []),
+                    (["-fsanitize=address"], ["asan"], ["libclang_rt.asan.so"]),
+                    (["-fsanitize=undefined"], [], ["libclang_rt.ubsan_standalone.so"]),
+                ]:
+                    mode_cflags = mode_cxxabi_cflags + mode_sanitizer_cflags
+                    mode_multilib = "+".join(
+                        mode_cxxabi_multilibs + mode_sanitizer_multilibs
+                    )
+                    if mode_multilib:
+                        mode_multilib += "/"
+                    runtime = [
+                        {"dist": runtime_dir + "/" + soname} for soname in mode_runtimes
                     ]
-                    runtime.extend(cxx_lib)
+                    if not mode_ldflags:
+                        cxx_lib = [
+                            {
+                                "dist": cxx_lib_dir + "/" + mode_multilib + soname,
+                                "name": soname.split(".")[0],
+                            }
+                            for soname in [
+                                "libc++.so.2",
+                                "libc++abi.so.1",
+                                "libunwind.so.1",
+                            ]
+                        ]
+                        runtime.extend(cxx_lib)
 
-                runtimes.append(
-                    {
-                        "target": target,
-                        "cflags": mode_cflags,
-                        "ldflags": mode_ldflags,
-                        "runtime": runtime,
-                    }
-                )
+                    runtimes.append(
+                        {
+                            "target": target,
+                            "cflags": mode_cflags,
+                            "ldflags": mode_ldflags,
+                            "runtime": runtime,
+                        }
+                    )
 
     return runtimes
 
