@@ -107,6 +107,11 @@ def RunSteps(api, platform):
 
     pkg_dir = qemu_dir.join("objs", "distribution", "emulator")
 
+    api.file.copy("copy LICENSE", src_dir.join("LICENSE"), pkg_dir)
+    api.file.copytree(
+        "copy LICENSES/", src_dir.join("LICENSES"), pkg_dir.join("LICENSES")
+    )
+
     api.upload.upload_isolated(pkg_dir)
 
     if is_prod:

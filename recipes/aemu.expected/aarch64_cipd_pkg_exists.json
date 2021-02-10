@@ -120,6 +120,34 @@
     "name": "cmake"
   },
   {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/aemu/src/LICENSE",
+      "[START_DIR]/aemu/src/external/qemu/objs/distribution/emulator"
+    ],
+    "infra_step": true,
+    "name": "copy LICENSE"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copytree",
+      "[START_DIR]/aemu/src/LICENSES",
+      "[START_DIR]/aemu/src/external/qemu/objs/distribution/emulator/LICENSES"
+    ],
+    "infra_step": true,
+    "name": "copy LICENSES/"
+  },
+  {
     "cmd": [],
     "name": "isolated",
     "~followup_annotations": [
