@@ -1952,17 +1952,11 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
+      "[START_DIR]/out/not-default/linux_x64/symbolizer",
+      "--symbol-server",
       "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/out/not-default/linux_x64/llvm-symbolizer"
+      "--symbol-cache",
+      "[CACHE]/symbol"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.fuchsia-0001.symbolize infra_and_test_std_and_klog.txt",
@@ -1973,17 +1967,11 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
+      "[START_DIR]/out/not-default/linux_x64/symbolizer",
+      "--symbol-server",
       "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/out/not-default/linux_x64/llvm-symbolizer"
+      "--symbol-cache",
+      "[CACHE]/symbol"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.fuchsia-0001.symbolize syslog.txt",
@@ -1994,17 +1982,11 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
+      "[START_DIR]/out/not-default/linux_x64/symbolizer",
+      "--symbol-server",
       "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/out/not-default/linux_x64/llvm-symbolizer"
+      "--symbol-cache",
+      "[CACHE]/symbol"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.fuchsia-0001.symbolize serial_log.txt",
@@ -2601,17 +2583,11 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
+      "[START_DIR]/out/not-default/linux_x64/symbolizer",
+      "--symbol-server",
       "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/out/not-default/linux_x64/llvm-symbolizer"
+      "--symbol-cache",
+      "[CACHE]/symbol"
     ],
     "infra_step": true,
     "name": "launch/collect.1.process results.affected:fuchsia-0000.symbolize infra_and_test_std_and_klog.txt",
@@ -2622,17 +2598,11 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
+      "[START_DIR]/out/not-default/linux_x64/symbolizer",
+      "--symbol-server",
       "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/out/not-default/linux_x64/llvm-symbolizer"
+      "--symbol-cache",
+      "[CACHE]/symbol"
     ],
     "infra_step": true,
     "name": "launch/collect.1.process results.affected:fuchsia-0000.symbolize syslog.txt",
@@ -2643,17 +2613,11 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
+      "[START_DIR]/out/not-default/linux_x64/symbolizer",
+      "--symbol-server",
       "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/out/not-default/linux_x64/llvm-symbolizer"
+      "--symbol-cache",
+      "[CACHE]/symbol"
     ],
     "infra_step": true,
     "name": "launch/collect.1.process results.affected:fuchsia-0000.symbolize serial_log.txt",
@@ -2913,17 +2877,11 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
+      "[START_DIR]/out/not-default/linux_x64/symbolizer",
+      "--symbol-server",
       "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/out/not-default/linux_x64/llvm-symbolizer"
+      "--symbol-cache",
+      "[CACHE]/symbol"
     ],
     "infra_step": true,
     "name": "launch/collect.1.process results.fuchsia-0003.symbolize infra_and_test_std_and_klog.txt",
@@ -2934,17 +2892,11 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
+      "[START_DIR]/out/not-default/linux_x64/symbolizer",
+      "--symbol-server",
       "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/out/not-default/linux_x64/llvm-symbolizer"
+      "--symbol-cache",
+      "[CACHE]/symbol"
     ],
     "infra_step": true,
     "name": "launch/collect.1.process results.fuchsia-0003.symbolize syslog.txt",
@@ -2955,17 +2907,11 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
+      "[START_DIR]/out/not-default/linux_x64/symbolizer",
+      "--symbol-server",
       "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/out/not-default/linux_x64/llvm-symbolizer"
+      "--symbol-cache",
+      "[CACHE]/symbol"
     ],
     "infra_step": true,
     "name": "launch/collect.1.process results.fuchsia-0003.symbolize serial_log.txt",
@@ -3316,17 +3262,11 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
+      "[START_DIR]/out/not-default/linux_x64/symbolizer",
+      "--symbol-server",
       "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/out/not-default/linux_x64/llvm-symbolizer"
+      "--symbol-cache",
+      "[CACHE]/symbol"
     ],
     "infra_step": true,
     "name": "launch/collect.2.process results.affected:fuchsia-0002.symbolize infra_and_test_std_and_klog.txt",
@@ -3337,17 +3277,11 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
+      "[START_DIR]/out/not-default/linux_x64/symbolizer",
+      "--symbol-server",
       "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/out/not-default/linux_x64/llvm-symbolizer"
+      "--symbol-cache",
+      "[CACHE]/symbol"
     ],
     "infra_step": true,
     "name": "launch/collect.2.process results.affected:fuchsia-0002.symbolize syslog.txt",
@@ -3358,17 +3292,11 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
+      "[START_DIR]/out/not-default/linux_x64/symbolizer",
+      "--symbol-server",
       "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/out/not-default/linux_x64/llvm-symbolizer"
+      "--symbol-cache",
+      "[CACHE]/symbol"
     ],
     "infra_step": true,
     "name": "launch/collect.2.process results.affected:fuchsia-0002.symbolize serial_log.txt",
