@@ -1388,31 +1388,22 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     def _upload_buildstats_output(self, gn_results, gcs_bucket, build_id):
         """Runs the buildstats command for Fuchsia and uploads the output files to GCS."""
         buildstats_binary_path = gn_results.tool("buildstats")
+        self.m.path.mock_add_paths(buildstats_binary_path)
+        if not self.m.path.exists(buildstats_binary_path):  # pragma: no cover
+            # We might be trying to run buildstats after catching a build
+            # failure, in which case ninja may not even have gotten as far as
+            # building the buildstats tool.
+            raise Exception("The build did not produce the buildstats tool")
 
         output_name = "fuchsia-" + BUILDMETADATA_FILENAME
-        buildstats_output_path = self.m.path["cleanup"].join(output_name)
-        if self._run_buildstats(
-            "fuchsia buildstats",
-            buildstats_binary_path,
-            gn_results.build_dir,
-            buildstats_output_path,
-        ):
-            self.m.upload.file_to_gcs(
-                source=buildstats_output_path,
-                bucket=gcs_bucket,
-                subpath=output_name,
-                namespace=build_id,
-            )
+        output_path = self.m.path["cleanup"].join(output_name)
 
-    def _run_buildstats(
-        self, step_name, buildstats_binary_path, build_dir, output_path
-    ):
-        stats_dir = build_dir.join(BUILDMETADATA_DIR)
+        stats_dir = gn_results.build_dir.join(BUILDMETADATA_DIR)
         command = [
             buildstats_binary_path,
             "--ninjalog",
             # ninjalog is written automatically by Ninja to build root.
-            build_dir.join(NINJA_LOG_FILENAME),
+            gn_results.build_dir.join(NINJA_LOG_FILENAME),
             "--compdb",
             stats_dir.join(NINJA_COMPDB_FILENAME),
             "--graph",
@@ -1420,9 +1411,15 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             "--output",
             output_path,
         ]
-        with self.m.context(cwd=build_dir):
-            result = self.m.step(step_name, command, ok_ret="any")
-        return result.retcode == 0
+        with self.m.context(cwd=gn_results.build_dir):
+            self.m.step("fuchsia buildstats", command)
+
+        self.m.upload.file_to_gcs(
+            source=output_path,
+            bucket=gcs_bucket,
+            subpath=output_name,
+            namespace=build_id,
+        )
 
     def _upload_tracing_data(self, build_results, gcs_bucket, build_id):
         """Uploads GN and ninja tracing results for this build to GCS."""
