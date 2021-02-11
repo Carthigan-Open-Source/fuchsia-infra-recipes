@@ -49,7 +49,10 @@ def RunSteps(api, manifest, remote, super_manifest_project, default_branch):
     api.file.ensure_directory("make dirs", super_manifest_project_path)
 
     api.git.checkout(
-        url=super_manifest_project, path=super_manifest_project_path, submodules=False
+        url=super_manifest_project,
+        ref=default_branch,
+        path=super_manifest_project_path,
+        submodules=False,
     )
 
     generate_script_path = super_manifest_project_path.join(GENERATE_SCRIPT)
@@ -80,7 +83,9 @@ def RunSteps(api, manifest, remote, super_manifest_project, default_branch):
             ref_base=None, cached=True, exit_code=True, ok_ret="any"
         ).retcode:
             api.git.commit(message="Update submodules based on jiri manifest")
-            api.git.push("HEAD:%s" % default_branch, options=("nokeycheck",))
+            api.git.push(
+                "HEAD:%s" % default_branch, options=("nokeycheck", "skip-validation")
+            )
 
 
 def GenTests(api):
