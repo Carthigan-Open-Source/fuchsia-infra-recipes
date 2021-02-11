@@ -145,7 +145,8 @@ def GenTests(api):  # pylint: disable=invalid-name
         ret = (
             api.status_check.test(name, status=status)
             + api.buildbucket.try_build(
-                git_repo="https://fuchsia.googlesource.com/infra/recipes"
+                project="fuchsia",
+                git_repo="https://fuchsia.googlesource.com/infra/recipes",
             )
             + api.properties(
                 manifest="manifest/minimal",
@@ -155,9 +156,9 @@ def GenTests(api):  # pylint: disable=invalid-name
             )
         )
         if run_tests:
-            ret += api.commit_queue.test_data() + api.recipe_testing.affected_recipes_data(
-                ["none"]
-            )
+            ret += api.commit_queue.test_data(
+                "fuchsia"
+            ) + api.recipe_testing.affected_recipes_data(["none"])
         return ret
 
     yield (

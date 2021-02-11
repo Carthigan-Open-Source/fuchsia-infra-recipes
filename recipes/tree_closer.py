@@ -539,7 +539,7 @@ def GenTests(api):
                 )
             ]
         )
-        res += api.luci_config.mock_config("luci-milo.cfg", milo_cfg)
+        res += api.luci_config.mock_config(project, "luci-milo.cfg", milo_cfg)
 
         # History is a list of builder statuses, most recent first.
         for builder, history in builder_history.items():

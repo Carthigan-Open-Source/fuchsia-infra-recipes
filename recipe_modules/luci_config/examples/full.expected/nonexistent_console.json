@@ -1,7 +1,24 @@
 [
   {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/commit-queue.cfg",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "read project commit-queue.cfg",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@commit-queue.cfg@@@"
+    ]
+  },
+  {
     "cmd": [],
-    "name": "fetch commit-queue.cfg"
+    "name": "fetch project cr-buildbucket.cfg"
   },
   {
     "cmd": [
@@ -11,7 +28,7 @@
       "3m"
     ],
     "infra_step": true,
-    "name": "fetch commit-queue.cfg.get access token for default account",
+    "name": "fetch project cr-buildbucket.cfg.get access token for default account",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -22,7 +39,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::url]/resources/pycurl.py",
       "--url",
-      "https://luci-config.appspot.com/_ah/api/config/v1/config_sets/projects/project/config/commit-queue.cfg",
+      "https://luci-config.appspot.com/_ah/api/config/v1/config_sets/projects/project/config/cr-buildbucket.cfg",
       "--status-json",
       "/path/to/tmp/json",
       "--outfile",
@@ -30,14 +47,14 @@
       "--headers-json",
       "{\"Authorization\": \"Bearer extra.secret.token.should.not.be.logged\"}"
     ],
-    "name": "fetch commit-queue.cfg.get",
+    "name": "fetch project cr-buildbucket.cfg.get",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "fetch luci-milo.cfg"
+    "name": "fetch project luci-milo.cfg"
   },
   {
     "cmd": [
@@ -47,7 +64,7 @@
       "3m"
     ],
     "infra_step": true,
-    "name": "fetch luci-milo.cfg.get access token for default account",
+    "name": "fetch project luci-milo.cfg.get access token for default account",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -66,7 +83,7 @@
       "--headers-json",
       "{\"Authorization\": \"Bearer extra.secret.token.should.not.be.logged\"}"
     ],
-    "name": "fetch luci-milo.cfg.get",
+    "name": "fetch project luci-milo.cfg.get",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

@@ -32,7 +32,7 @@
   },
   {
     "cmd": [],
-    "name": "fetch luci-milo.cfg"
+    "name": "fetch fuchsia luci-milo.cfg"
   },
   {
     "cmd": [
@@ -42,7 +42,7 @@
       "3m"
     ],
     "infra_step": true,
-    "name": "fetch luci-milo.cfg.get access token for default account",
+    "name": "fetch fuchsia luci-milo.cfg.get access token for default account",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -62,7 +62,7 @@
       "{\"Authorization\": \"Bearer extra.secret.token.should.not.be.logged\"}"
     ],
     "infra_step": true,
-    "name": "fetch luci-milo.cfg.get",
+    "name": "fetch fuchsia luci-milo.cfg.get",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

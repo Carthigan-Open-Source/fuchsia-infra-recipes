@@ -9,6 +9,7 @@ DEPS = [
     "fuchsia/luci_config",
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
+    "recipe_engine/path",
     "recipe_engine/properties",
 ]
 
@@ -25,7 +26,8 @@ PROPERTIES = {
 
 
 def RunSteps(api, console_exists):
-    assert api.luci_config.commit_queue()
+    assert api.luci_config.commit_queue(local_dir=api.path["start_dir"])
+    assert api.luci_config.buildbucket()
     console = api.luci_config.get_milo_console("global_ci")
     assert not console_exists or console
 
@@ -33,9 +35,12 @@ def RunSteps(api, console_exists):
 def GenTests(api):
     yield (
         api.status_check.test("basic")
-        + api.buildbucket.try_build()
-        + api.luci_config.mock_config("commit-queue.cfg", cq_pb2.Config())
+        + api.buildbucket.try_build(project="project")
+        + api.luci_config.mock_local_config(
+            "project", "commit-queue.cfg", cq_pb2.Config()
+        )
         + api.luci_config.mock_config(
+            "project",
             "luci-milo.cfg",
             milo_pb2.Project(consoles=[milo_pb2.Console(id="global_ci")]),
         )
@@ -44,7 +49,9 @@ def GenTests(api):
     yield (
         api.status_check.test("nonexistent_console")
         + api.properties(console_exists=False)
-        + api.buildbucket.try_build()
-        + api.luci_config.mock_config("commit-queue.cfg", cq_pb2.Config())
-        + api.luci_config.mock_config("luci-milo.cfg", milo_pb2.Project())
+        + api.buildbucket.try_build("project")
+        + api.luci_config.mock_local_config(
+            "project", "commit-queue.cfg", cq_pb2.Config()
+        )
+        + api.luci_config.mock_config("project", "luci-milo.cfg", milo_pb2.Project())
     )

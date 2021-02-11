@@ -30,24 +30,25 @@ def RunSteps(api, include_public, include_private):
 
 
 def GenTests(api):
+    project = "project"
     yield (
         api.status_check.test("basic")
-        + api.buildbucket.try_build()
-        + api.commit_queue.test_data()
+        + api.buildbucket.try_build(project=project)
+        + api.commit_queue.test_data(project)
         + api.post_process(StatusSuccess)
     )
 
     yield (
         api.status_check.test("private")
-        + api.buildbucket.try_build()
+        + api.buildbucket.try_build(project=project)
         + api.properties(include_public=False, include_private=True)
-        + api.commit_queue.test_data()
+        + api.commit_queue.test_data(project)
         + api.post_process(StatusSuccess)
     )
 
     yield (
         api.status_check.test("includable_only")
-        + api.buildbucket.try_build()
-        + api.commit_queue.test_data("includable_only")
+        + api.buildbucket.try_build(project=project)
+        + api.commit_queue.test_data(project, "includable_only")
         + api.post_process(StatusSuccess)
     )

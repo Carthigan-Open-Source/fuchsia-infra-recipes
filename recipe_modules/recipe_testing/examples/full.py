@@ -49,9 +49,11 @@ def GenTests(api):  # pylint: disable=invalid-name
 
     test = api.recipe_testing
 
+    project = "fuchsia"
+
     yield (
         api.status_check.test("recursive_ls")
-        + api.commit_queue.test_data("empty")
+        + api.commit_queue.test_data(project, "empty")
         + test.affected_recipes_data(
             affected_recipes=[],
             recipe_files=["fuchsia/fuchsia.py", "abc.resources/bar.py", "abc.py"],
@@ -60,7 +62,7 @@ def GenTests(api):  # pylint: disable=invalid-name
 
     yield (
         api.status_check.test("recipes_cfg")
-        + api.commit_queue.test_data("empty")
+        + api.commit_queue.test_data(project, "empty")
         + test.affected_recipes_data(
             affected_recipes=[],
             recipe_files=["a.py", "b.py", "c.py", "d.py", "e.py"],
@@ -70,7 +72,7 @@ def GenTests(api):  # pylint: disable=invalid-name
 
     yield (
         api.status_check.test("recipe_proto")
-        + api.commit_queue.test_data()
+        + api.commit_queue.test_data(project)
         + test.affected_recipes_data(
             affected_recipes=[], changed_files=["recipe_proto/infra/fuchsia.proto"],
         )
@@ -78,7 +80,7 @@ def GenTests(api):  # pylint: disable=invalid-name
 
     yield (
         api.status_check.test("no_build_old_build_ignored_build")
-        + api.commit_queue.test_data()
+        + api.commit_queue.test_data(project)
         + test.affected_recipes_data(["fuchsia"])
         + test.build_data(
             "fuchsia/try/cobalt-x64-linux",
@@ -96,7 +98,7 @@ def GenTests(api):  # pylint: disable=invalid-name
 
     yield (
         api.status_check.test("two_pass_one_skip")
-        + api.commit_queue.test_data()
+        + api.commit_queue.test_data(project)
         + test.affected_recipes_data(["fuchsia"])
         + test.build_data("fuchsia/try/cobalt-x64-linux", "cobalt", skip=True)
         + test.build_data(
@@ -113,7 +115,7 @@ def GenTests(api):  # pylint: disable=invalid-name
 
     yield (
         api.status_check.test("fuchsia_recipe_unaffected")
-        + api.commit_queue.test_data()
+        + api.commit_queue.test_data(project)
         + test.affected_recipes_data(["qemu"])
         + test.build_data("fuchsia/try/cobalt-x64-linux", "cobalt", skip=True)
         + test.build_data("fuchsia/try/fuchsia-x64-debug", "fuchsia", skip=True)
@@ -122,7 +124,7 @@ def GenTests(api):  # pylint: disable=invalid-name
 
     yield (
         api.status_check.test("recipes")
-        + api.commit_queue.test_data("recipes-only")
+        + api.commit_queue.test_data(project, "recipes-only")
         + test.affected_recipes_data(["recipes"])
         + test.build_data("fuchsia/try/recipes", "recipes")
         + api.swarming_retry.collect_data(
@@ -132,7 +134,7 @@ def GenTests(api):  # pylint: disable=invalid-name
 
     yield (
         api.status_check.test("with_buildbucket")
-        + api.commit_queue.test_data()
+        + api.commit_queue.test_data(project)
         + test.affected_recipes_data(["fuchsia"])
         + test.build_data(
             "fuchsia/try/cobalt-x64-linux", "cobalt", skip=True, using_led=False
@@ -153,7 +155,7 @@ def GenTests(api):  # pylint: disable=invalid-name
 
     yield (
         api.status_check.test("recipes_with_buildbucket")
-        + api.commit_queue.test_data("recipes-only")
+        + api.commit_queue.test_data(project, "recipes-only")
         + test.affected_recipes_data(["recipes"])
         + test.build_data("fuchsia/try/recipes", "recipes", using_led=False)
         + api.properties(use_buildbucket=True)
@@ -161,7 +163,7 @@ def GenTests(api):  # pylint: disable=invalid-name
 
     yield (
         api.status_check.test("no_latest_cl")
-        + api.commit_queue.test_data()
+        + api.commit_queue.test_data(project)
         + test.affected_recipes_data(["fuchsia"])
         + test.build_data("fuchsia/try/fuchsia-x64-debug", "fuchsia", cl_cached=True)
         + test.build_data(

@@ -24,7 +24,7 @@
   },
   {
     "cmd": [],
-    "name": "fetch commit-queue.cfg"
+    "name": "fetch fuchsia commit-queue.cfg"
   },
   {
     "cmd": [
@@ -34,7 +34,7 @@
       "3m"
     ],
     "infra_step": true,
-    "name": "fetch commit-queue.cfg.get access token for default account",
+    "name": "fetch fuchsia commit-queue.cfg.get access token for default account",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -53,7 +53,7 @@
       "--headers-json",
       "{\"Authorization\": \"Bearer extra.secret.token.should.not.be.logged\"}"
     ],
-    "name": "fetch commit-queue.cfg.get",
+    "name": "fetch fuchsia commit-queue.cfg.get",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
