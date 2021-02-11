@@ -36,7 +36,7 @@ PLATFORM_TO_TARGET = {
 
 BREAKPAD_UPLOAD_KEY_PATH = {
     "linux": "/creds/aemu/symbols_upload",
-    "mac": "/creds/generic/generic-fuchsia-aemu-symbols-upload-api-token",
+    "mac": "/opt/creds/generic/generic-fuchsia-aemu-symbols-upload-api-token",
 }
 
 
