@@ -155,40 +155,6 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/infra/tools/mac_toolchain/git_revision%3Ae9b1fe29fe21a1cd36428c43ea2aba244bd31280/mac_toolchain",
-      "install",
-      "-kind",
-      "mac",
-      "-xcode-version",
-      "9f2000",
-      "-output-dir",
-      "[CACHE]/macos_sdk/9f2000/XCode.app"
-    ],
-    "infra_step": true,
-    "name": "ensure XCode 12b5025f.install XCode 9f2000",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "symlink",
-      "[CACHE]/macos_sdk/9f2000/XCode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
-      "[CACHE]/macos_sdk/XCode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX10.13.sdk"
-    ],
-    "infra_step": true,
-    "name": "ensure XCode 12b5025f.install MacOSX10.13.sdk",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
       "sudo",
       "xcode-select",
       "--switch",
