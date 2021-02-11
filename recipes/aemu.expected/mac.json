@@ -173,6 +173,9 @@
       "remote.aosp.url"
     ],
     "cwd": "[START_DIR]/aemu/src/external/qemu",
+    "env": {
+      "MACOSX_DEPLOYMENT_TARGET": "10.11"
+    },
     "name": "set config"
   },
   {
@@ -182,6 +185,9 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/aemu/src/external/qemu",
+    "env": {
+      "MACOSX_DEPLOYMENT_TARGET": "10.11"
+    },
     "name": "git rev-parse"
   },
   {
@@ -202,7 +208,8 @@
     ],
     "cwd": "[START_DIR]/aemu/src/external/qemu",
     "env": {
-      "HOME": "[CLEANUP]/tmp_tmp_1"
+      "HOME": "[CLEANUP]/tmp_tmp_1",
+      "MACOSX_DEPLOYMENT_TARGET": "10.11"
     },
     "name": "cmake"
   },
@@ -223,7 +230,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/aemu/src/LICENSE",
+      "[START_DIR]/aemu/src/external/qemu/LICENSE",
       "[START_DIR]/aemu/src/external/qemu/objs/distribution/emulator"
     ],
     "infra_step": true,
@@ -237,7 +244,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copytree",
-      "[START_DIR]/aemu/src/LICENSES",
+      "[START_DIR]/aemu/src/external/qemu/LICENSES",
       "[START_DIR]/aemu/src/external/qemu/objs/distribution/emulator/LICENSES"
     ],
     "infra_step": true,

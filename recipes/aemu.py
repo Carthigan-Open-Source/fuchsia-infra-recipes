@@ -81,7 +81,8 @@ def RunSteps(api, platform):
         )
         qemu_dir = src_dir.join("external", "qemu")
 
-    with api.macos_sdk(), api.context(cwd=qemu_dir):
+    env = {"MACOSX_DEPLOYMENT_TARGET": "10.11"}
+    with api.macos_sdk(), api.context(cwd=qemu_dir, env=env):
         repository = api.git.get_remote_url("aosp")
         revision = api.git.get_hash()
 
@@ -105,9 +106,9 @@ def RunSteps(api, platform):
 
     pkg_dir = qemu_dir.join("objs", "distribution", "emulator")
 
-    api.file.copy("copy LICENSE", src_dir.join("LICENSE"), pkg_dir)
+    api.file.copy("copy LICENSE", qemu_dir.join("LICENSE"), pkg_dir)
     api.file.copytree(
-        "copy LICENSES/", src_dir.join("LICENSES"), pkg_dir.join("LICENSES")
+        "copy LICENSES/", qemu_dir.join("LICENSES"), pkg_dir.join("LICENSES")
     )
 
     api.upload.upload_isolated(pkg_dir)
