@@ -67,7 +67,7 @@
       "init",
       "-vv",
       "-time",
-      "-j=16",
+      "-j=8",
       "-analytics-opt=false",
       "-rewrite-sso-to-https=true",
       "-cache",
@@ -86,7 +86,7 @@
       "import",
       "-vv",
       "-time",
-      "-j=16",
+      "-j=8",
       "-name",
       "integration",
       "-revision",
@@ -126,7 +126,7 @@
       "update",
       "-vv",
       "-time",
-      "-j=16",
+      "-j=8",
       "-autoupdate=false",
       "-attempts=1",
       "-run-hooks=false"
@@ -162,7 +162,7 @@
       "run-hooks",
       "-vv",
       "-time",
-      "-j=16",
+      "-j=8",
       "-attempts=3"
     ],
     "cwd": "[START_DIR]/fuchsia",
@@ -182,7 +182,7 @@
       "project",
       "-vv",
       "-time",
-      "-j=16",
+      "-j=8",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -201,7 +201,7 @@
       "snapshot",
       "-vv",
       "-time",
-      "-j=16",
+      "-j=8",
       "[CLEANUP]/jiri_snapshot.xml"
     ],
     "cwd": "[START_DIR]/fuchsia",

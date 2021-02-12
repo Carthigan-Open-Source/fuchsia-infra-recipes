@@ -372,7 +372,7 @@
       "package",
       "-vv",
       "-time",
-      "-j=16",
+      "-j=8",
       "-json-output",
       "/path/to/tmp/json",
       "fuchsia/third_party/qemu/${platform}"
@@ -634,7 +634,7 @@
       "package",
       "-vv",
       "-time",
-      "-j=16",
+      "-j=8",
       "-json-output",
       "/path/to/tmp/json",
       "fuchsia/third_party/qemu/${platform}"

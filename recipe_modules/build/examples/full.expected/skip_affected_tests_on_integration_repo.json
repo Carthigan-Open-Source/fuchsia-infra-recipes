@@ -95,7 +95,7 @@
       "project",
       "-vv",
       "-time",
-      "-j=16",
+      "-j=8",
       "-json-output",
       "/path/to/tmp/json",
       "integration"

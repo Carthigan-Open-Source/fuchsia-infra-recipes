@@ -4,9 +4,6 @@
 
 from recipe_engine import recipe_api
 
-# Flags added to all jiri commands.
-COMMON_FLAGS = ["-vv", "-time", "-j=16"]
-
 # Pinned jiri version.
 JIRI_VERSION = "git_revision:0874b18edbb510a43395ac5cafea261d422c6307"
 
@@ -49,7 +46,7 @@ class JiriApi(recipe_api.RecipeApi):
     def __call__(self, *args, **kwargs):
         """Return a jiri command step."""
         subcommand = args[0]  # E.g., 'init' or 'update'
-        flags = COMMON_FLAGS + list(args[1:])
+        flags = self._common_flags + list(args[1:])
 
         full_cmd = [self._jiri_executable, subcommand] + flags
 
@@ -61,6 +58,11 @@ class JiriApi(recipe_api.RecipeApi):
         return self.m.cipd.ensure_tool(
             "fuchsia/tools/jiri/${platform}", self._jiri_version
         )
+
+    @property
+    def _common_flags(self):
+        # Flags added to all jiri commands.
+        return ["-vv", "-time", "-j=%d" % self.m.platform.cpu_count]
 
     @property
     def jiri(self):
