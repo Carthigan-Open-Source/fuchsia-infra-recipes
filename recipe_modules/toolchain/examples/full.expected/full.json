@@ -43,6 +43,78 @@
     ]
   },
   {
+    "cmd": [
+      "git",
+      "ls-remote",
+      "--heads",
+      "https://fuchsia.googlesource.com/fuchsia",
+      "refs/heads/master"
+    ],
+    "name": "git ls-remote"
+  },
+  {
+    "cmd": [
+      "prpc",
+      "call",
+      "-format=json",
+      "luci-scheduler.appspot.com",
+      "scheduler.Scheduler.EmitTriggers"
+    ],
+    "infra_step": true,
+    "name": "luci-scheduler.EmitTriggers",
+    "stdin": "{\"batches\": [{\"jobs\": [{\"job\": \"flang_toolchain.fuchsia-arm64-debug\", \"project\": \"fuchsia\"}, {\"job\": \"flang_toolchain.fuchsia-arm64-release\", \"project\": \"fuchsia\"}, {\"job\": \"flang_toolchain.fuchsia-x64-debug\", \"project\": \"fuchsia\"}, {\"job\": \"flang_toolchain.fuchsia-x64-release\", \"project\": \"fuchsia\"}], \"trigger\": {\"buildbucket\": {\"properties\": {\"build.flang_toolchain\": {\"instance\": \"527ffd078a64dfa3f93909ba9f8dd8d71617897a\", \"type\": \"isolated\"}, \"checkout.buildset\": \"commit/gitiles/fuchsia.googlesource.com/fuchsia/+/h3ll0\", \"flang_toolchain\": {\"git_repository\": \"https://fuchsia.googlesource.com/third_party/llvm-project\", \"git_revision\": \"65577e6e78b89123aeea2699fa67ac5a09318207\"}}, \"tags\": [\"buildset:commit/gitiles/fuchsia.googlesource.com/third_party/llvm-project/+/65577e6e78b89123aeea2699fa67ac5a09318207\", \"gitiles_ref:refs/heads/master\", \"user_agent:recipe\"]}, \"id\": \"6a0a73b0-070b-492b-9135-9f26a2a00001\", \"title\": \"/0\"}}], \"timestamp\": 1337000001500000}",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@input@{@@@",
+      "@@@STEP_LOG_LINE@input@    \"batches\": [@@@",
+      "@@@STEP_LOG_LINE@input@        {@@@",
+      "@@@STEP_LOG_LINE@input@            \"jobs\": [@@@",
+      "@@@STEP_LOG_LINE@input@                {@@@",
+      "@@@STEP_LOG_LINE@input@                    \"job\": \"flang_toolchain.fuchsia-arm64-debug\", @@@",
+      "@@@STEP_LOG_LINE@input@                    \"project\": \"fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@input@                }, @@@",
+      "@@@STEP_LOG_LINE@input@                {@@@",
+      "@@@STEP_LOG_LINE@input@                    \"job\": \"flang_toolchain.fuchsia-arm64-release\", @@@",
+      "@@@STEP_LOG_LINE@input@                    \"project\": \"fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@input@                }, @@@",
+      "@@@STEP_LOG_LINE@input@                {@@@",
+      "@@@STEP_LOG_LINE@input@                    \"job\": \"flang_toolchain.fuchsia-x64-debug\", @@@",
+      "@@@STEP_LOG_LINE@input@                    \"project\": \"fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@input@                }, @@@",
+      "@@@STEP_LOG_LINE@input@                {@@@",
+      "@@@STEP_LOG_LINE@input@                    \"job\": \"flang_toolchain.fuchsia-x64-release\", @@@",
+      "@@@STEP_LOG_LINE@input@                    \"project\": \"fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@input@                }@@@",
+      "@@@STEP_LOG_LINE@input@            ], @@@",
+      "@@@STEP_LOG_LINE@input@            \"trigger\": {@@@",
+      "@@@STEP_LOG_LINE@input@                \"buildbucket\": {@@@",
+      "@@@STEP_LOG_LINE@input@                    \"properties\": {@@@",
+      "@@@STEP_LOG_LINE@input@                        \"build.flang_toolchain\": {@@@",
+      "@@@STEP_LOG_LINE@input@                            \"instance\": \"527ffd078a64dfa3f93909ba9f8dd8d71617897a\", @@@",
+      "@@@STEP_LOG_LINE@input@                            \"type\": \"isolated\"@@@",
+      "@@@STEP_LOG_LINE@input@                        }, @@@",
+      "@@@STEP_LOG_LINE@input@                        \"checkout.buildset\": \"commit/gitiles/fuchsia.googlesource.com/fuchsia/+/h3ll0\", @@@",
+      "@@@STEP_LOG_LINE@input@                        \"flang_toolchain\": {@@@",
+      "@@@STEP_LOG_LINE@input@                            \"git_repository\": \"https://fuchsia.googlesource.com/third_party/llvm-project\", @@@",
+      "@@@STEP_LOG_LINE@input@                            \"git_revision\": \"65577e6e78b89123aeea2699fa67ac5a09318207\"@@@",
+      "@@@STEP_LOG_LINE@input@                        }@@@",
+      "@@@STEP_LOG_LINE@input@                    }, @@@",
+      "@@@STEP_LOG_LINE@input@                    \"tags\": [@@@",
+      "@@@STEP_LOG_LINE@input@                        \"buildset:commit/gitiles/fuchsia.googlesource.com/third_party/llvm-project/+/65577e6e78b89123aeea2699fa67ac5a09318207\", @@@",
+      "@@@STEP_LOG_LINE@input@                        \"gitiles_ref:refs/heads/master\", @@@",
+      "@@@STEP_LOG_LINE@input@                        \"user_agent:recipe\"@@@",
+      "@@@STEP_LOG_LINE@input@                    ]@@@",
+      "@@@STEP_LOG_LINE@input@                }, @@@",
+      "@@@STEP_LOG_LINE@input@                \"id\": \"6a0a73b0-070b-492b-9135-9f26a2a00001\", @@@",
+      "@@@STEP_LOG_LINE@input@                \"title\": \"/0\"@@@",
+      "@@@STEP_LOG_LINE@input@            }@@@",
+      "@@@STEP_LOG_LINE@input@        }@@@",
+      "@@@STEP_LOG_LINE@input@    ], @@@",
+      "@@@STEP_LOG_LINE@input@    \"timestamp\": 1337000001500000@@@",
+      "@@@STEP_LOG_LINE@input@}@@@",
+      "@@@STEP_LOG_END@input@@@"
+    ]
+  },
+  {
     "name": "$result"
   }
 ]

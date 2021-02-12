@@ -600,7 +600,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     @cached_property
     def _rust_toolchain_dir(self):
         if self._rust_toolchain:
-            return self._download_toolchain("rust", self._rust_toolchain, "rust")
+            return self._download_toolchain(
+                "rust", self._rust_toolchain, "third_party/rust"
+            )
         return ""
 
     def _prebuilt_path(self, checkout_root, *path):

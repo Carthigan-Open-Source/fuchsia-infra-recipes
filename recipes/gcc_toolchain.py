@@ -14,6 +14,7 @@ DEPS = [
     "fuchsia/goma",
     "fuchsia/macos_sdk",
     "fuchsia/status_check",
+    "fuchsia/toolchain",
     "fuchsia/upload",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -23,7 +24,6 @@ DEPS = [
     "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/raw_io",
-    "recipe_engine/scheduler",
     "recipe_engine/step",
 ]
 
@@ -469,42 +469,16 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
             extra_tags={"version": version},
         )
     elif api.platform.name == "linux" and api.platform.arch == "intel":
-
-        host = "fuchsia.googlesource.com"
-        project = "fuchsia"
-        ref = "refs/heads/master"
-        revision = api.git.get_remote_branch_head(
-            "https://%s/%s" % (host, project), ref
-        )
-
         # Do a full integration build. This will use the just-built toolchain
         # to build all of Fuchsia to check whether there are any regressions.
-        #
-        # TODO(43620): This is modelled on the clang_toolchain.py code.
-        # Ideally this logic would be shared somewhere in a recipe module,
-        # perhaps just api.build.  Ideally the list of bots to test for each
-        # toolchain would be shared with/generated from fuchsia.star directly.
-        api.scheduler.emit_trigger(
-            api.scheduler.BuildbucketTrigger(
-                properties={
-                    "gcc_toolchain": {
-                        # Purely for informational purposes; not consumed by
-                        # any recipe or recipe module.
-                        "git_repository": cipd_git_repository,
-                        "git_revision": cipd_git_revision,
-                    },
-                    "build.gcc_toolchain": {"type": "isolated", "instance": isolated,},
-                    "checkout.buildset": "commit/gitiles/%s/%s/+/%s"
-                    % (host, project, revision),
-                },
-                tags={
-                    "buildset": "commit/gitiles/%s/+/%s"
-                    % (GCC_GIT.split("://")[1], gcc_revision),
-                    "gitiles_ref": ref,
-                },
-            ),
-            project=project,
-            jobs=[
+        api.toolchain.trigger_build(
+            "gcc_toolchain",
+            GCC_GIT,
+            gcc_revision,
+            isolated,
+            git_repository_info=cipd_git_repository,
+            git_revision_info=cipd_git_revision,
+            builders=[
                 "gcc_toolchain.%s" % bot
                 for bot in [
                     "bringup.arm64-gcc",

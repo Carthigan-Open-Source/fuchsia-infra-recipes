@@ -67,6 +67,19 @@ def RunSteps(api):
         dump_syms=cipd_dir.join("breakpad", "dump_syms", "dump_syms"),
     )
 
+    api.toolchain.trigger_build(
+        "flang_toolchain",
+        gitiles_repository="https://fuchsia.googlesource.com/third_party/llvm-project",
+        gitiles_revision="65577e6e78b89123aeea2699fa67ac5a09318207",
+        isolated="527ffd078a64dfa3f93909ba9f8dd8d71617897a",
+        builders=[
+            "flang_toolchain.fuchsia-arm64-debug",
+            "flang_toolchain.fuchsia-arm64-release",
+            "flang_toolchain.fuchsia-x64-debug",
+            "flang_toolchain.fuchsia-x64-release",
+        ],
+    )
+
 
 def GenTests(api):
     yield api.status_check.test("full")

@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 
 DEPS = [
+    "fuchsia/git",
     "recipe_engine/json",
     "recipe_engine/python",
+    "recipe_engine/scheduler",
 ]

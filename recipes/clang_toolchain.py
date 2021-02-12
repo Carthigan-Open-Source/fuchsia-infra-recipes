@@ -29,7 +29,6 @@ DEPS = [
     "recipe_engine/properties",
     "recipe_engine/python",
     "recipe_engine/raw_io",
-    "recipe_engine/scheduler",
     "recipe_engine/step",
 ]
 
@@ -719,39 +718,14 @@ def RunSteps(api, repository, revision, platform):
 
         # TODO(phosek): move this logic to clang_trigger.py recipe.
         if not target_platform in ["linux-arm64", "windows-amd64"]:
-            host = "fuchsia.googlesource.com"
-            project = "fuchsia"
-            ref = "refs/heads/master"
-            fuchsia_rev = api.git.get_remote_branch_head(
-                "https://%s/%s" % (host, project), ref
-            )
-
             # Do a full integration build. This will use the just-built toolchain
             # to build all of Fuchsia to check whether there are any regressions.
-            api.scheduler.emit_trigger(
-                api.scheduler.BuildbucketTrigger(
-                    properties={
-                        "clang_toolchain": {
-                            # Purely for informational purposes; not consumed by
-                            # any recipe or recipe module.
-                            "git_repository": repository,
-                            "git_revision": revision,
-                        },
-                        "build.clang_toolchain": {
-                            "type": "isolated",
-                            "instance": isolated,
-                        },
-                        "checkout.buildset": "commit/gitiles/%s/%s/+/%s"
-                        % (host, project, fuchsia_rev),
-                    },
-                    tags={
-                        "buildset": "commit/gitiles/%s/+/%s"
-                        % (repository.split("://")[1], revision),
-                        "gitiles_ref": ref,
-                    },
-                ),
-                project="fuchsia",
-                jobs={
+            api.toolchain.trigger_build(
+                "clang_toolchain",
+                repository,
+                revision,
+                isolated,
+                builders={
                     "linux-amd64": (
                         "clang_toolchain.fuchsia-arm64-debug",
                         "clang_toolchain.fuchsia-arm64-release",
