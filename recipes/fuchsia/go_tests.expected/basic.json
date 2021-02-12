@@ -288,24 +288,26 @@
       "[START_DIR]/fuchsia/prebuilt/third_party/go/linux-x64/bin/go",
       "test",
       "-v",
+      "-short",
       "-tags",
       "build_with_native_toolchain",
       "./..."
     ],
     "cwd": "[START_DIR]/fuchsia/src",
-    "name": "go test //src"
+    "name": "go test -short //src"
   },
   {
     "cmd": [
       "[START_DIR]/fuchsia/prebuilt/third_party/go/linux-x64/bin/go",
       "test",
       "-v",
+      "-short",
       "-tags",
       "build_with_native_toolchain",
       "./..."
     ],
     "cwd": "[START_DIR]/fuchsia/tools",
-    "name": "go test //tools"
+    "name": "go test -short //tools"
   },
   {
     "name": "$result"

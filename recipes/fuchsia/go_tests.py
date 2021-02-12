@@ -72,8 +72,11 @@ def RunSteps(api, props):
             pkg_dir = api.path.abs_to_path(api.path.dirname(go_mod))
             dirname = api.path.relpath(pkg_dir, start=checkout.root_dir)
             with api.context(cwd=pkg_dir):
-                cmd = [go_exe, "test", "-v", "-tags", FILTER_TAG, "./..."]
-                api.step("go test //%s" % dirname, cmd)
+                # Use -short for now to help with getting the builder green for
+                # fxbug.dev/58804. The tests requiring a fx build should call
+                # t.Skip() when testing.Short() is true.
+                cmd = [go_exe, "test", "-v", "-short", "-tags", FILTER_TAG, "./..."]
+                api.step("go test -short //%s" % dirname, cmd)
 
 
 def GenTests(api):
