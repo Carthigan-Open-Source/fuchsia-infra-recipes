@@ -56,6 +56,21 @@ class _CheckoutResults(object):
             project_name, checkout_root=self.root_dir, **kwargs
         )
 
+    @property
+    def integration_revision(self):
+        # If triggered by integration CQ, then build_input_resolver will ensure
+        # the input gitiles_commit is what we want.
+        if (
+            self._api.buildbucket.build.input.gerrit_changes
+            and self._api.buildbucket.build.input.gerrit_changes[0].project
+            == "integration"
+        ):
+            return self._api.buildbucket.build.input.gitiles_commit.id
+        # Otherwise just use the revision that we actually checked out.
+        return [repo for repo in self.source_info if repo["name"] == "integration"][0][
+            "revision"
+        ]
+
     def _upload_source_manifest(self, gcs_bucket, namespace=None):
         """Upload the jiri source manifest to GCS."""
         assert gcs_bucket

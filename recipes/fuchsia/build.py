@@ -106,20 +106,7 @@ def RunSteps(
     with api.step.nest("got_revision") as presentation:
         # Set got_revision to the baseline integration revision for the binary-size
         # Gerrit plugin.
-        # If triggered by integration CQ, then build_input_resolver will ensure the
-        # input gitiles_commit is what we want.
-        if (
-            bb_input.gerrit_changes
-            and bb_input.gerrit_changes[0].project == "integration"
-        ):
-            got_revision = bb_input.gitiles_commit.id
-        # Otherwise just use the revision that we actually checked out.
-        else:
-            got_revision = [
-                repo for repo in checkout.source_info if repo["name"] == "integration"
-            ][0]["revision"]
-
-        presentation.properties["got_revision"] = got_revision
+        presentation.properties["got_revision"] = checkout.integration_revision
 
     # Load test multipliers before building so we can fail fast if the message is
     # malformed, which avoids wasting a build.
@@ -177,7 +164,7 @@ def RunSteps(
                     "check try", exc, exc.reason, ignore_skipped_build=True,
                 )
                 api.autocorrelator.check_ci(
-                    "check ci", got_revision, exc, exc.reason,
+                    "check ci", checkout.integration_revision, exc, exc.reason,
                 )
                 parent_step.presentation.properties[
                     "autocorrelator_findings"

@@ -55,22 +55,33 @@ def RunSteps(api, project, remote, manifest, is_release_version, attributes):
     checkout = api.checkout.from_spec(checkout_spec)
     assert checkout.root_dir
     assert checkout.snapshot_file
+    checkout.integration_revision  # pylint: disable=pointless-statement
     checkout.release_version  # pylint: disable=pointless-statement
     checkout.changed_files(api.buildbucket.build.input)
     checkout.upload_results("artifact_gcs_bucket")
 
 
 def GenTests(api):
+    source_info = [
+        {
+            "name": "integration",
+            "remote": "https://fuchsia.googlesource.com/integration",
+            "revision": "a491082dc1b632bbcd60ba3618d20b503c2de738",
+            "relativePath": "integration",
+        },
+    ]
     yield api.checkout.test(
-        "default", source_info={},  # Just to cover part of test API
+        "default", source_info=source_info,
     )
     yield api.checkout.test(
-        "global_integration_tryjob", properties=dict(project="integration",),
+        "global_integration_tryjob",
+        properties=dict(project="integration"),
+        source_info=source_info,
     )
     yield api.checkout.test(
         "global_integration_tryjob_bad_cipd_change",
         status="failure",
-        properties=dict(project="integration",),
+        properties=dict(project="integration"),
     ) + api.step_data(
         "checkout.jiri run-hooks",
         retcode=api.jiri.EnsureFileVerificationError.EXIT_CODE,
@@ -78,7 +89,8 @@ def GenTests(api):
 
     yield api.checkout.test(
         "global_integration_ci",
-        properties=dict(project="integration", bucket="global",),
+        properties=dict(project="integration", bucket="global"),
+        source_info=source_info,
     ) + api.buildbucket.ci_build(
         git_repo="https://fuchsia.googlesource.com/integration"
     )
@@ -92,6 +104,7 @@ def GenTests(api):
             is_release_version=True,
             attributes=["attr1", "attr2"],
         ),
+        source_info=source_info,
     ) + api.buildbucket.ci_build(
         git_repo="https://fuchsia.googlesource.com/integration"
     ) + api.step_data(
@@ -105,6 +118,7 @@ def GenTests(api):
         properties=dict(
             project="integration", bucket="global", is_release_version=True,
         ),
+        source_info=source_info,
     ) + api.buildbucket.ci_build(
         git_repo="https://fuchsia.googlesource.com/integration"
     ) + api.step_data(
@@ -112,36 +126,39 @@ def GenTests(api):
     )
 
     yield api.checkout.test(
-        "local_integration_tryjob", properties=dict(project="garnet",),
+        "local_integration_tryjob",
+        properties=dict(project="garnet"),
+        source_info=source_info,
     )
 
     yield api.checkout.test(
         "local_integration_tryjob_patch_failure",
         status="failure",
-        properties=dict(project="garnet",),
+        properties=dict(project="garnet"),
     ) + api.step_data("checkout.jiri patch", retcode=1)
 
     yield api.checkout.test(
         "local_integration_tryjob_patch_rebase_failure",
         status="failure",
-        properties=dict(project="garnet",),
+        properties=dict(project="garnet"),
     ) + api.step_data("checkout.jiri patch", retcode=api.jiri.RebaseError.EXIT_CODE)
 
     yield api.checkout.test(
         "local_integration_tryjob_patch_no_such_project",
         status="failure",
-        properties=dict(project="garnet",),
+        properties=dict(project="garnet"),
     ) + api.step_data(
         "checkout.jiri patch", retcode=api.jiri.NoSuchProjectError.EXIT_CODE
     )
 
     yield api.checkout.test(
-        "local_integration_ci", tryjob=False,
+        "local_integration_ci", tryjob=False, source_info=source_info,
     ) + api.buildbucket.ci_build(git_repo="https://fuchsia.googlesource.com/not-garnet")
 
     yield api.checkout.test(
         "tryjob_with_patchfile",
-        properties=dict(project="garnet",),
+        properties=dict(project="garnet"),
+        source_info=source_info,
         patchfile=[
             {
                 "ref": "refs/changes/cc/aabbcc/1",
@@ -154,7 +171,7 @@ def GenTests(api):
     yield api.checkout.test(
         "fail_to_patch_over_gerrit_change",
         status="failure",
-        properties=dict(project="garnet",),
+        properties=dict(project="garnet"),
         patchfile=[
             {
                 "ref": "refs/changes/cc/aabbcc/1",
@@ -167,7 +184,7 @@ def GenTests(api):
     yield api.checkout.test(
         "fail_to_patch_same_project_many_times",
         status="failure",
-        properties=dict(project="garnet",),
+        properties=dict(project="garnet"),
         patchfile=[
             {
                 "ref": "refs/changes/cc/aabbcc/1",
@@ -184,7 +201,8 @@ def GenTests(api):
 
     yield api.checkout.test(
         "when_patchfile_host_has_protocol",
-        properties=dict(project="garnet",),
+        properties=dict(project="garnet"),
+        source_info=source_info,
         patchfile=[
             {
                 "ref": "refs/changes/cc/aabbcc/1",
@@ -196,7 +214,8 @@ def GenTests(api):
 
     yield api.checkout.test(
         "should_ignore_patches_for_non_dependant_projects",
-        properties=dict(project="zircon",),
+        properties=dict(project="zircon"),
+        source_info=source_info,
         patchfile=[
             {
                 "ref": "refs/changes/cc/aabbcc/1",
@@ -209,11 +228,15 @@ def GenTests(api):
     ) + api.step_data("checkout.jiri project", api.json.output([]))
 
     yield api.checkout.test(
-        "should_ignore_recipe_changes", properties=dict(project="infra/recipes"),
+        "should_ignore_recipe_changes",
+        properties=dict(project="infra/recipes"),
+        source_info=source_info,
     ) + api.step_data("get changed files.jiri project", api.json.output([]))
 
     yield api.checkout.test(
-        "sso_manifest_remote", properties=dict(remote="sso://manifest-host/manifest")
+        "sso_manifest_remote",
+        properties=dict(remote="sso://manifest-host/manifest"),
+        source_info=source_info,
     ) + api.buildbucket.ci_build(git_repo="https://fuchsia.googlesource.com/not-garnet")
 
     yield api.checkout.test(
@@ -229,6 +252,7 @@ def GenTests(api):
                 )
             ),
         },
+        source_info=source_info,
     )
 
     yield api.checkout.test(
@@ -237,6 +261,7 @@ def GenTests(api):
         properties={
             "checkout.buildset": "commit/gitiles/fuchsia.googlesource.com/foo/+/deadbeef",
         },
+        source_info=source_info,
     )
 
     yield api.checkout.test(
@@ -246,4 +271,5 @@ def GenTests(api):
             "checkout.buildset": "commit/gitiles/fuchsia.googlesource.com/foo/+/deadbeef",
             "experimental.incremental_build": True,
         },
+        source_info=source_info,
     )
