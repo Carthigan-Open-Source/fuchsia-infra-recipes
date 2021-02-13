@@ -10,7 +10,7 @@ from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from recipe_engine import recipe_api
 
 # Regex patterns for each part of a release version.
-MAJOR_PATTERN = r"[0-9]"
+MAJOR_PATTERN = r"[0-9]{1,10}"
 DATE_PATTERN = r"[0-9]{8}"
 RELEASE_PATTERN = r"[0-9]{1,10}"
 CANDIDATE_PATTERN = r"[1-9][0-9]{0,9}"
@@ -103,22 +103,37 @@ class ReleaseApi(recipe_api.RecipeApi):
     _COMMIT_MESSAGE_PREFIX = "[release]"
     _REVISION_LENGTH = 10
     _BUILDSET_TEMPLATE = "commit/gitiles/{stripped_https_remote}/+/{revision}"
-    # Always set major number to 0 by default.
-    _MAJOR_NUMBER = 0
 
-    def get_initial_release_version(self, date):
-        """Format an initial release version.
-
-        An initial release version only depends on the input date.
+    def get_major_number(self, repo_path):
+        """Get the major number from the root of the input repository in the
+        file named MILESTONE.
 
         Args:
+          repo_path (Path): Local git repository to get major number from.
+
+        Returns:
+          int: Major number.
+        """
+        contents = self.m.file.read_text(
+            "get major number", repo_path.join("MILESTONE"), test_data="0\n",
+        )
+        return int(contents.strip("\n"))
+
+    def get_initial_release_version(self, date, repo_path):
+        """Get an initial release version.
+
+        An initial release version depends on the input date and major number
+        found at the root of the repository.
+
+        Args:
+          repo_path (Path): Local git repository to get major number from.
           date (str): Release date as YYYYMMDD.
 
         Returns:
           ReleaseVersion: Initial release version.
         """
         return ReleaseVersion(
-            major=self._MAJOR_NUMBER, date=date, release=0, candidate=1
+            major=self.get_major_number(repo_path), date=date, release=0, candidate=1
         )
 
     def get_next_release_version(self, ref, date, repo_path):
@@ -141,7 +156,9 @@ class ReleaseApi(recipe_api.RecipeApi):
         release_versions = self.get_release_versions(
             ref=ref, date=date, repo_path=repo_path
         )
-        release_version = self.get_initial_release_version(date=date)
+        release_version = self.get_initial_release_version(
+            date=date, repo_path=repo_path
+        )
         if release_versions:
             latest_release_version = max(release_versions)
             # If the latest release version on branch matches input date, increment

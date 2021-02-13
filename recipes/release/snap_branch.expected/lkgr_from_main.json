@@ -355,6 +355,25 @@
   },
   {
     "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/integration/MILESTONE",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "resolve release version.get major number",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@MILESTONE@0@@@",
+      "@@@STEP_LOG_END@MILESTONE@@@"
+    ]
+  },
+  {
+    "cmd": [
       "git",
       "ls-remote",
       "--tags",

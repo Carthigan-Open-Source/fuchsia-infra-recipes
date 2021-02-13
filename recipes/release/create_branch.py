@@ -85,7 +85,7 @@ def RunSteps(api, props):
         # release version with the current date.
         if not release_version:
             release_version = api.release.get_initial_release_version(
-                date=api.time.utcnow().date().strftime("%Y%m%d")
+                date=api.time.utcnow().date().strftime("%Y%m%d"), repo_path=tmpdir,
             )
 
         # Assert release version does not yet exist remotely.

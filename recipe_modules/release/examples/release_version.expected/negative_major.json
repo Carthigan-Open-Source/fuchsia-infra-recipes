@@ -13,12 +13,12 @@
       "    __attr_validator_major(self, __attr_major, self.major)",
       "  File \"RECIPE_REPO[fuchsia]/recipe_modules/release/api.py\", line 32, in validator",
       "    pattern,",
-      "AssertionError: 'major' value -1 does not match regex '[0-9]'"
+      "AssertionError: 'major' value -1 does not match regex '[0-9]{1,10}'"
     ]
   },
   {
     "failure": {
-      "humanReason": "Uncaught Exception: AssertionError(\"'major' value -1 does not match regex '[0-9]'\",)"
+      "humanReason": "Uncaught Exception: AssertionError(\"'major' value -1 does not match regex '[0-9]{1,10}'\",)"
     },
     "name": "$result"
   }

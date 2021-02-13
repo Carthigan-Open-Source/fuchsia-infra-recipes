@@ -50,11 +50,6 @@ def GenTests(api):
         + api.expect_exception("AssertionError")
     )
     yield (
-        api.status_check.test("major_digits_exceeds", status="infra_failure")
-        + api.properties(major=10, date="20191019", release=0, candidate=1)
-        + api.expect_exception("AssertionError")
-    )
-    yield (
         api.status_check.test("short_date", status="infra_failure")
         + api.properties(major=0, date="2019", release=0, candidate=1)
         + api.expect_exception("AssertionError")

@@ -21,7 +21,7 @@ PROPERTIES = {
 def RunSteps(api, ref, date):
     repo_path = api.path.mkdtemp()
     api.release.ref_to_release_version(ref=ref, repo_path=repo_path)
-    api.release.get_initial_release_version(date=date)
+    api.release.get_initial_release_version(date=date, repo_path=repo_path)
     api.release.get_next_release_version(ref=ref, date=date, repo_path=repo_path)
     api.release.get_next_candidate_version(ref=ref, repo_path=repo_path)
     api.release.get_next_candidate_version(ref=ref, add_track=True, repo_path=repo_path)
