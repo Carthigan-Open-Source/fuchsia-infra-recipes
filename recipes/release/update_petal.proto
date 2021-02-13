@@ -42,12 +42,15 @@ message InputProperties {
   // Enable dryrun mode: do not modify anything remotely.
   bool dryrun = 8;
 
+  // Integration project name.
+  string project = 9;
+
   // Remote integration manifest name.
-  string manifest = 9;
+  string manifest = 10;
 
   // Remote integration manifest repository.
-  string remote = 10;
+  string remote = 11;
 
   // Downstream builders to display links to.
-  repeated string downstream_builders = 11;
+  repeated string downstream_builders = 12;
 }

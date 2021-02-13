@@ -84,16 +84,17 @@ def RunSteps(api, props):
             path=checkout_root,
             build_input=build_pb2.Build.Input(
                 gitiles_commit=common_pb2.GitilesCommit(
-                    id=branch_revision, project="integration",
+                    id=branch_revision, project=props.project,
                 ),
             ),
+            project=props.project,
             manifest=props.manifest,
             remote=props.remote,
             # Skip for faster checkout.
             fetch_packages=False,
             run_hooks=False,
         )
-        integration_root = checkout_root.join("integration")
+        integration_root = checkout_root.join(props.project)
 
     with api.step.nest("resolve release version"):
         # Attempt to increment candidate version.
@@ -194,7 +195,7 @@ def RunSteps(api, props):
 
     # On successful cherry-pick, update project pin in integration.
     with api.step.nest("update integration"), api.context(cwd=integration_root):
-        if props.target_project != "integration":
+        if props.target_project != props.project:
             api.jiri.init()
             api.jiri.edit_manifest(
                 manifest=project_info["manifest"],
@@ -240,7 +241,8 @@ def RunSteps(api, props):
 def GenTests(api):
     default_change_id = "Ia123b"
     default_changes = [{"revision": "foo", "change_id": default_change_id}]
-    default_project = "test-project"
+    default_target_project = "test-project"
+    default_project = "integration"
     default_manifest = "integration"
     default_remote = "sso://fuchsia/integration"
     default_branch = "releases/targetbranch"
@@ -259,10 +261,10 @@ def GenTests(api):
     project_info = api.jiri.read_manifest_element(
         "integration_root",
         "project",
-        default_project,
+        default_target_project,
         test_output={
             "manifest": "fuchsia/manifest",
-            "path": default_project,
+            "path": default_target_project,
             "gerrithost": "https://fuchsia-review.googlesource.com",
         },
         nesting="get project info",
@@ -282,7 +284,7 @@ def GenTests(api):
         api.status_check.test("invalid_branch_input", status="failure")
         + api.properties(
             changes=default_changes,
-            target_project=default_project,
+            target_project=default_target_project,
             target_branch="invalidbranch",
         )
     )
@@ -291,7 +293,7 @@ def GenTests(api):
         api.status_check.test("branch_does_not_exist", status="failure")
         + api.properties(
             changes=default_changes,
-            target_project=default_project,
+            target_project=default_target_project,
             target_branch=default_branch,
         )
         + branch_does_not_exist
@@ -301,8 +303,9 @@ def GenTests(api):
         api.status_check.test("release_version_conflict", status="failure")
         + api.properties(
             changes=default_changes,
-            target_project=default_project,
+            target_project=default_target_project,
             target_branch=default_branch,
+            project=default_project,
             manifest=default_manifest,
             remote=default_remote,
         )
@@ -313,8 +316,9 @@ def GenTests(api):
         api.status_check.test("invalid_project_input", status="failure")
         + api.properties(
             changes=default_changes,
-            target_project=default_project,
+            target_project=default_target_project,
             target_branch=default_branch,
+            project=default_project,
             manifest=default_manifest,
             remote=default_remote,
         )
@@ -327,8 +331,9 @@ def GenTests(api):
         api.status_check.test("failed_integrity_check", status="failure")
         + api.properties(
             changes=[{"revision": "notcurrent", "change_id": default_change_id}],
-            target_project=default_project,
+            target_project=default_target_project,
             target_branch=default_branch,
+            project=default_project,
             manifest=default_manifest,
             remote=default_remote,
         )
@@ -341,8 +346,9 @@ def GenTests(api):
         api.status_check.test("cherry_pick")
         + api.properties(
             changes=default_changes,
-            target_project=default_project,
+            target_project=default_target_project,
             target_branch=default_branch,
+            project=default_project,
             manifest=default_manifest,
             remote=default_remote,
             downstream_builders=["a/b/c"],
@@ -356,8 +362,9 @@ def GenTests(api):
         api.status_check.test("merge_conflict", status="failure")
         + api.properties(
             changes=default_changes,
-            target_project=default_project,
+            target_project=default_target_project,
             target_branch=default_branch,
+            project=default_project,
             manifest=default_manifest,
             remote=default_remote,
         )
@@ -371,8 +378,9 @@ def GenTests(api):
         api.status_check.test("revert")
         + api.properties(
             changes=default_changes,
-            target_project=default_project,
+            target_project=default_target_project,
             target_branch=default_branch,
+            project=default_project,
             manifest=default_manifest,
             remote=default_remote,
             revert_mode=True,

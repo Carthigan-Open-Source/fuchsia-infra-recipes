@@ -128,16 +128,17 @@ def RunSteps(api, props):
             path=checkout_root,
             build_input=build_pb2.Build.Input(
                 gitiles_commit=common_pb2.GitilesCommit(
-                    id=revision, project="integration",
+                    id=revision, project=props.project,
                 ),
             ),
+            project=props.project,
             manifest=props.manifest,
             remote=props.remote,
             # Skip for faster checkout.
             fetch_packages=False,
             run_hooks=False,
         )
-        integration_root = checkout_root.join("integration")
+        integration_root = checkout_root.join(props.project)
         with api.context(cwd=integration_root):
             # Ensure tags are up-to-date.
             api.git.fetch("origin", tags=True, refspec=props.target_branch)
@@ -231,7 +232,10 @@ def RunSteps(api, props):
 
     with api.step.nest("snap petals"), api.context(infra_steps=True):
         petal_paths = snap_petals(
-            api=api, target_branch=props.target_branch, checkout_root=checkout_root,
+            api=api,
+            target_branch=props.target_branch,
+            checkout_root=checkout_root,
+            integration_project=props.project,
         )
         for petal_path in petal_paths:
             with api.context(cwd=petal_path):
@@ -274,7 +278,7 @@ def RunSteps(api, props):
         )
 
 
-def snap_petals(api, target_branch, checkout_root):
+def snap_petals(api, target_branch, checkout_root, integration_project):
     """Snap any existing petal branches to their global integration revisions.
     Sync manifest revisions in global integration to their new snap revisions
     created by the snaps.
@@ -302,7 +306,7 @@ def snap_petals(api, target_branch, checkout_root):
 
     # Snap any petal branches which exist.
     for petal in petals:
-        if petal["name"] == "integration":
+        if petal["name"] == integration_project:
             continue
         petal_remote = api.sso.sso_to_https(petal["remote"])
         petal_branch_revision = api.git.get_remote_branch_head(
@@ -347,6 +351,7 @@ def snap_petals(api, target_branch, checkout_root):
 
 def GenTests(api):
     default_revision = "foo"
+    default_project = "integration"
     default_manifest = "integration"
     default_remote = "sso://fuchsia/integration"
     default_branch = "releases/targetbranch"
@@ -410,7 +415,12 @@ def GenTests(api):
 
     yield (
         api.status_check.test("release_version_conflict", status="failure")
-        + api.properties(revision=default_revision, target_branch=default_branch)
+        + api.properties(
+            revision=default_revision,
+            project=default_project,
+            remote=default_remote,
+            target_branch=default_branch,
+        )
         + revision_has_no_release_history
     )
 
@@ -419,6 +429,7 @@ def GenTests(api):
         + api.properties(
             revision=default_revision,
             target_branch=default_branch,
+            project=default_project,
             manifest=default_manifest,
             remote=default_remote,
             downstream_builders=["a/b/c"],
@@ -433,6 +444,7 @@ def GenTests(api):
         + api.properties(
             revision=default_revision,
             target_branch=default_branch,
+            project=default_project,
             manifest=default_manifest,
             remote=default_remote,
             rollback=True,
@@ -449,6 +461,7 @@ def GenTests(api):
         + api.properties(
             revision=default_revision,
             target_branch=default_branch,
+            project=default_project,
             manifest=default_manifest,
             remote=default_remote,
             rollback=True,
@@ -462,6 +475,7 @@ def GenTests(api):
         + api.properties(
             revision=default_revision,
             target_branch=default_branch,
+            project=default_project,
             manifest=default_manifest,
             remote=default_remote,
         )
@@ -475,6 +489,7 @@ def GenTests(api):
         + api.properties(
             lkg_builders=["project/bucket/builder"],
             target_branch=default_branch,
+            project=default_project,
             manifest=default_manifest,
             remote=default_remote,
         )

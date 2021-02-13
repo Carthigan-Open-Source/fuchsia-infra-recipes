@@ -546,6 +546,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         path,
         manifest,
         remote,
+        project="integration",
         is_release_version=False,
         timeout_secs=45 * 60,
         **kwargs
@@ -567,13 +568,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             A _CheckoutResults containing details of the checkout.
         """
         source_info = self.with_options(
-            path,
-            manifest,
-            remote,
-            # Currently all valid fuchsia checkouts use a manifest from a repo named 'integration'
-            project="integration",
-            timeout_secs=timeout_secs,
-            **kwargs
+            path, manifest, remote, project=project, timeout_secs=timeout_secs, **kwargs
         )
 
         with self.m.context(infra_steps=True, cwd=path):

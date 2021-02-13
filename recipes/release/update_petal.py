@@ -92,16 +92,17 @@ def RunSteps(api, props):
             path=checkout_root,
             build_input=build_pb2.Build.Input(
                 gitiles_commit=common_pb2.GitilesCommit(
-                    id=branch_revision, project="integration",
+                    id=branch_revision, project=props.project,
                 ),
             ),
+            project=props.project,
             manifest=props.manifest,
             remote=props.remote,
             # Skip for faster checkout.
             fetch_packages=False,
             run_hooks=False,
         )
-        integration_root = checkout_root.join("integration")
+        integration_root = checkout_root.join(props.project)
 
     with api.step.nest("resolve release version"):
         # Attempt to increment candidate version.
@@ -218,6 +219,7 @@ def GenTests(api):
     default_packages = ["fuchsia/foo/linux-amd64", "fuchsia/foo/linux-arm64"]
     debug_symbol_packages = ["fuchsia/foo/debug-symbols-amd64"]
     default_lockfiles = ["foo/bar=baz.lock"]
+    default_project = "integration"
     default_manifest = "integration"
     default_remote = "sso://fuchsia/integration"
     default_branch = "releases/targetbranch"
@@ -326,6 +328,9 @@ def GenTests(api):
             version=default_version,
             lockfiles=default_lockfiles,
             target_branch=default_branch,
+            project=default_project,
+            manifest=default_manifest,
+            remote=default_remote,
         )
         + branch_version
     )
@@ -335,6 +340,8 @@ def GenTests(api):
             target_project=default_target_project,
             revision=default_revision,
             target_branch=default_branch,
+            project=default_project,
+            manifest=default_manifest,
             remote=default_remote,
             downstream_builders=["a/b/c"],
         )
@@ -350,6 +357,8 @@ def GenTests(api):
             version=default_version,
             lockfiles=default_lockfiles,
             target_branch=default_branch,
+            project=default_project,
+            manifest=default_manifest,
             remote=default_remote,
         )
         + branch_version
@@ -363,6 +372,8 @@ def GenTests(api):
             version=default_version,
             lockfiles=default_lockfiles,
             target_branch=default_branch,
+            project=default_project,
+            manifest=default_manifest,
             remote=default_remote,
         )
         + branch_version
@@ -377,6 +388,8 @@ def GenTests(api):
             version=default_version,
             lockfiles=default_lockfiles,
             target_branch=default_branch,
+            project=default_project,
+            manifest=default_manifest,
             remote=default_remote,
         )
         + branch_version
@@ -391,6 +404,8 @@ def GenTests(api):
             version=default_version,
             lockfiles=default_lockfiles,
             target_branch=default_branch,
+            project=default_project,
+            manifest=default_manifest,
             remote=default_remote,
             latest_packages=True,
         )

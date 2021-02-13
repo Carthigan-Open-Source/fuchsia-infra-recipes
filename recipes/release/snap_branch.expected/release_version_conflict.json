@@ -8,7 +8,7 @@
       "git",
       "ls-remote",
       "--heads",
-      "",
+      "https://fuchsia.googlesource.com/integration",
       "releases/targetbranch"
     ],
     "name": "check inputs.get target branch HEAD",
@@ -117,7 +117,7 @@
       "-revision",
       "foo",
       "",
-      ""
+      "sso://fuchsia/integration"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
@@ -291,7 +291,7 @@
       "git",
       "ls-remote",
       "--tags",
-      "",
+      "https://fuchsia.googlesource.com/integration",
       "releases/0.20120514.0.1"
     ],
     "name": "resolve release version.get remote tag",
