@@ -15,7 +15,7 @@ message InputProperties {
   // Target project to update.
   // Must be paired with `revision`.
   // Cannot be used with `version`, `packages`, and `lockfiles`.
-  string project = 2;
+  string target_project = 2;
 
   // CIPD package version to update to.
   // Must be combined with `packages` and `lockfiles`.

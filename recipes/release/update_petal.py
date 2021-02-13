@@ -43,13 +43,13 @@ COMMIT_MESSAGE = "{prefix} Update {project_or_packages} to {revision_or_version}
 
 def RunSteps(api, props):
     with api.step.nest("check inputs"):
-        if not props.project and not props.packages:
+        if not props.target_project and not props.packages:
             api.python.failing_step(
                 "missing project or package input",
                 "at least one of `project` or `packages` must be specified",
             )
-        if (props.revision and not props.project) or (
-            props.project and not props.revision
+        if (props.revision and not props.target_project) or (
+            props.target_project and not props.revision
         ):
             api.python.failing_step(
                 "invalid project input",
@@ -117,10 +117,10 @@ def RunSteps(api, props):
             )
 
     # If updating a project, move its pin in integration to `revision`.
-    if props.project:
+    if props.target_project:
         with api.step.nest("update project"), api.context(cwd=integration_root):
             project_info = api.jiri.project(
-                projects=[props.project], list_remote=True,
+                projects=[props.target_project], list_remote=True,
             ).json.output[0]
             api.jiri.edit_manifest(
                 manifest=project_info["manifest"],
@@ -173,7 +173,7 @@ def RunSteps(api, props):
     with api.step.nest("update integration"), api.context(cwd=integration_root):
         commit_message = COMMIT_MESSAGE.format(
             prefix=api.release._COMMIT_MESSAGE_PREFIX,
-            project_or_packages=props.project or ", ".join(found_package_names),
+            project_or_packages=props.target_project or ", ".join(found_package_names),
             revision_or_version=props.revision or props.version,
         )
         if not api.git.ls_files(step_name="check for changes", modified=True).stdout:
@@ -213,7 +213,7 @@ def RunSteps(api, props):
 
 def GenTests(api):
     default_revision = "foo"
-    default_project = "test-project"
+    default_target_project = "test-project"
     default_version = "version:abc"
     default_packages = ["fuchsia/foo/linux-amd64", "fuchsia/foo/linux-arm64"]
     debug_symbol_packages = ["fuchsia/foo/debug-symbols-amd64"]
@@ -237,7 +237,7 @@ def GenTests(api):
         api.jiri.package(
             [
                 {
-                    "name": default_project,
+                    "name": default_target_project,
                     "manifest": "fuchsia/manifest",
                     "path": "path/to/project",
                     "gerrithost": "https://fuchsia-review.googlesource.com",
@@ -282,7 +282,7 @@ def GenTests(api):
     yield (api.status_check.test("missing_project_or_package_input", status="failure"))
     yield (
         api.status_check.test("missing_revision_input", status="failure")
-        + api.properties(project=default_project)
+        + api.properties(target_project=default_target_project)
     )
     yield (
         api.status_check.test("missing_project_input", status="failure")
@@ -332,7 +332,7 @@ def GenTests(api):
     yield (
         api.status_check.test("update_project")
         + api.properties(
-            project=default_project,
+            target_project=default_target_project,
             revision=default_revision,
             target_branch=default_branch,
             remote=default_remote,
