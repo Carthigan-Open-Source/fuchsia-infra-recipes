@@ -1,0 +1,35 @@
+[
+  {
+    "cmd": [],
+    "name": "nest",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
+      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
+      "@@@STEP_LOG_END@symbolized log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "symbolize-tool",
+      "-llvm-symbolizer-restart-interval",
+      "2",
+      "-symbol-server",
+      "gs://artifacts/debug",
+      "-symbol-cache",
+      "[CACHE]/symbol",
+      "-llvm-symbolizer",
+      "llvm-symbolizer",
+      "-json-output",
+      "path/to/symbolizer-output.json"
+    ],
+    "infra_step": true,
+    "name": "nest.symbolize logs",
+    "stdin": "blah\nblah\n",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "name": "$result"
+  }
+]

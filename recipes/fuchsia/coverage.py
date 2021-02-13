@@ -400,8 +400,9 @@ def RunSteps(
                         )
                     )
                     presentation.logs["symbolized log"] = api.symbolize(
-                        symbolizer_tool=orchestration_inputs.symbolizer_tool,
+                        symbolize_tool=orchestration_inputs.symbolize_tool,
                         debug_symbol_url=api.artifacts.debug_symbol_url(),
+                        llvm_symbolizer=orchestration_inputs.llvm_symbolizer,
                         data=logfile_data,
                         json_output=symbolizer_json_output,
                     )

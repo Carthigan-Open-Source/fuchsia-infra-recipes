@@ -433,7 +433,8 @@ class Task(swarming_retry_api.TriggeredTask):
                 # the symbolizer may fail, if e.g. it was built on Mac and this is
                 # running on Linux.
                 attempt.logs[log.name] = self._api.symbolize(
-                    symbolizer_tool=self._orchestration_inputs.symbolizer_tool,
+                    symbolize_tool=self._orchestration_inputs.symbolize_tool,
+                    llvm_symbolizer=self._orchestration_inputs.llvm_symbolizer,
                     data=log.data,
                     name="symbolize %s" % log.name,
                     debug_symbol_url=self._debug_symbol_url,
