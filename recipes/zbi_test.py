@@ -392,6 +392,9 @@ def RunSteps(api, props):
                     ignore_failed_build=True,
                     ignore_skipped_tests=True,
                 )
+                api.autocorrelator.check_ci(
+                    "check ci", checkout.integration_revision, exc, exc.reason,
+                )
                 parent_step.presentation.properties[
                     "num_autocorrelator_findings"
                 ] = len(api.autocorrelator.findings)
@@ -419,7 +422,25 @@ def GenTests(api):
     def test(name, zbi_test, status, output, tryjob=False):
         device_types = zbi_test.get("device_types", ["QEMU"])
 
-        test = api.checkout.test(name, tryjob=tryjob, status=status)
+        test = api.checkout.test(
+            name,
+            tryjob=tryjob,
+            status=status,
+            source_info=[
+                {
+                    "name": "integration",
+                    "remote": "https://fuchsia.googlesource.com/integration",
+                    "revision": "a491082dc1b632bbcd60ba3618d20b503c2de738",
+                    "relativePath": "integration",
+                },
+                {
+                    "name": "fuchsia",
+                    "remote": "https://fuchsia.googlesource.com/fuchsia",
+                    "revision": "a491082dc1b632bbcd60ba3618d20b503c2de738",
+                    "relativePath": ".",
+                },
+            ],
+        )
         test += properties(target=zbi_test["cpu"], allowed_device_types=device_types)
 
         test += api.step_data(
@@ -482,6 +503,16 @@ def GenTests(api):
                 "check for correlated failures.check try",
                 test_data=[{"build_id": "456", "score": 0.98, "is_green": False}],
             )
+            + api.autocorrelator.check_ci(
+                "check for correlated failures.check ci",
+                test_data={
+                    "build_id": "789",
+                    "score": 0.95,
+                    "is_green": False,
+                    "commit_dist": 0,
+                },
+            )
+            + api.properties(**{"$fuchsia/autocorrelator": {"ci_bucket": "ci",}})
             + api.post_process(StatusFailure)
         )
 
