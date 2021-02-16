@@ -57,7 +57,7 @@ outputting the final runtimes.json spec. Refinement means adding possible
 # >
 # [VPYTHON:END]
 
-
+from __future__ import print_function
 import argparse
 import collections
 import errno
@@ -119,9 +119,9 @@ def read_soname_and_build_id(readelf, filename):
 def strip_and_populate_build_id(build_id_path, runtime, debug_file, objcopy):
     # If objcopy was supplied, assume the library still needs to be
     # stripped and build-id entries need to be created.
-    assert not os.path.exists(
-        build_id_path
-    ), "Stripping was requested, but the build-id repo is already populated"
+    if os.path.exists(build_id_path):
+        print("%s already exists, skipping %s" % (build_id_path, runtime))
+        return
     try:
         # TODO(tmandry): try/except can be replaced with exist_ok=True once we
         # switch to Python 3.
