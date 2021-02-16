@@ -264,7 +264,11 @@
         "[START_DIR]/cipd/go/bin"
       ]
     },
-    "name": "go build"
+    "name": "go build",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@stdout@@@@",
+      "@@@STEP_LOG_END@stdout@@@"
+    ]
   },
   {
     "cmd": [
@@ -282,7 +286,11 @@
         "[START_DIR]/cipd/go/bin"
       ]
     },
-    "name": "go test"
+    "name": "go test",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@stdout@@@@",
+      "@@@STEP_LOG_END@stdout@@@"
+    ]
   },
   {
     "cmd": [
@@ -301,7 +309,11 @@
         "[START_DIR]/cipd/go/bin"
       ]
     },
-    "name": "go test (2)"
+    "name": "go test (2)",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@stdout@@@@",
+      "@@@STEP_LOG_END@stdout@@@"
+    ]
   },
   {
     "cmd": [],
@@ -330,7 +342,9 @@
     },
     "name": "linux-amd64.go build",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@stdout@@@@",
+      "@@@STEP_LOG_END@stdout@@@"
     ]
   },
   {
@@ -548,7 +562,9 @@
     },
     "name": "linux-arm64.go build",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@stdout@@@@",
+      "@@@STEP_LOG_END@stdout@@@"
     ]
   },
   {
@@ -691,7 +707,9 @@
     },
     "name": "mac-amd64.go build",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@stdout@@@@",
+      "@@@STEP_LOG_END@stdout@@@"
     ]
   },
   {

@@ -42,7 +42,11 @@
     "env": {
       "GOROOT": "[START_DIR]/cipd/go"
     },
-    "name": "go build"
+    "name": "go build",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@stdout@@@@",
+      "@@@STEP_LOG_END@stdout@@@"
+    ]
   },
   {
     "cmd": [
@@ -53,7 +57,11 @@
     "env": {
       "GOROOT": "[START_DIR]/cipd/go"
     },
-    "name": "go test"
+    "name": "go test",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@stdout@@@@",
+      "@@@STEP_LOG_END@stdout@@@"
+    ]
   },
   {
     "cmd": [
@@ -64,7 +72,11 @@
     "env": {
       "GOROOT": "[START_DIR]/cipd/go"
     },
-    "name": "go run"
+    "name": "go run",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@stdout@@@@",
+      "@@@STEP_LOG_END@stdout@@@"
+    ]
   },
   {
     "cmd": [
@@ -77,6 +89,8 @@
     },
     "name": "go run (2)",
     "~followup_annotations": [
+      "@@@STEP_LOG_LINE@stdout@@@@",
+      "@@@STEP_LOG_END@stdout@@@",
       "@@@STEP_LOG_LINE@go.inline@package main@@@",
       "@@@STEP_LOG_LINE@go.inline@@@@",
       "@@@STEP_LOG_LINE@go.inline@import \"fmt\"@@@",

@@ -47,3 +47,8 @@ func main() {
 
 def GenTests(api):
     yield (api.status_check.test("basic") + api.platform("linux", 64))
+    yield (
+        api.status_check.test("fail", status="failure") + api.platform("linux", 64)
+    ) + api.step_data(
+        "go build", api.raw_io.stream_output("imported and not used\n"), retcode=2
+    )

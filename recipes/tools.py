@@ -45,9 +45,7 @@ def list_main_packages(api, path):
     # While it might seem cleaner to use the -json list option over templating,
     # the output format is not parsable by python's json.loads()
     list_entry_template = "{{ .ImportPath  }},{{ .Name }}"
-    list_entries = api.go(
-        "list", "-f", list_entry_template, path, stdout=api.raw_io.output()
-    ).stdout.splitlines()
+    list_entries = api.go("list", "-f", list_entry_template, path,).stdout.splitlines()
     main_packages = []
     for entry in list_entries:
         pkg, name = entry.split(",")
