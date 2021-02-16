@@ -6,15 +6,15 @@
 # test coverage.
 
 DEPS = [
-    "fuchsia/state",
+    "fuchsia/builder_state",
     "fuchsia/status_check",
 ]
 
 
 def RunSteps(api):
-    state = api.state.fetch()
-    api.state.save(state)
+    state = api.builder_state.fetch_previous_state()
+    api.builder_state.save(state)
 
 
 def GenTests(api):
-    yield api.status_check.test("basic") + api.state({"foo": "bar"})
+    yield api.status_check.test("basic") + api.builder_state({"foo": "bar"})

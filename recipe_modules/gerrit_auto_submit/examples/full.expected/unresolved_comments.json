@@ -12,10 +12,10 @@
       "-fields",
       "output.properties",
       "-predicate",
-      "{\"builder\": {}}"
+      "{\"builder\": {}, \"status\": \"ENDED_MASK\"}"
     ],
     "infra_step": true,
-    "name": "buildbucket.search",
+    "name": "fetch previous build state",
     "~followup_annotations": [
       "@@@STEP_LOG_END@raw_io.output_text@@@"
     ]

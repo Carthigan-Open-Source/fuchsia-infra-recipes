@@ -5,8 +5,8 @@
 from recipe_engine.recipe_api import Property
 
 DEPS = [
+    "fuchsia/builder_state",
     "fuchsia/gerrit_auto_submit",
-    "fuchsia/state",
     "fuchsia/status_check",
     "fuchsia/tree_status",
     "recipe_engine/json",
@@ -38,7 +38,7 @@ def GenTests(api):
     yield (
         api.status_check.test("state_retryable")
         + api.properties(**properties)
-        + api.state(previous_state_retryable)
+        + api.builder_state(previous_state_retryable)
         + api.gerrit_auto_submit.changes_query_test_data()
         + api.gerrit_auto_submit.changes_submitted_together_test_data()
         + api.gerrit_auto_submit.mergeable_test_data()
@@ -54,7 +54,7 @@ def GenTests(api):
     yield (
         api.status_check.test("state_too_many_attempts")
         + api.properties(**properties)
-        + api.state(previous_state_attempts)
+        + api.builder_state(previous_state_attempts)
         + api.gerrit_auto_submit.changes_query_test_data()
         + api.gerrit_auto_submit.changes_submitted_together_test_data()
         + api.gerrit_auto_submit.mergeable_test_data()
@@ -64,7 +64,7 @@ def GenTests(api):
     yield (
         api.status_check.test("state_tree_closed")
         + api.properties(**properties)
-        + api.state(previous_state_retryable)
+        + api.builder_state(previous_state_retryable)
         + api.tree_status.get("closed")
         + api.gerrit_auto_submit.changes_query_test_data()
         + api.gerrit_auto_submit.changes_submitted_together_test_data()

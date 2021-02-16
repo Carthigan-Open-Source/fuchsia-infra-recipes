@@ -148,7 +148,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         tree_status = None
         if self._tree_status_host:
             tree_status = self.m.tree_status.get(self._tree_status_host)
-        state = self.m.state.fetch()
+        state = self.m.builder_state.fetch_previous_state()
         changes = None
         try:
             with self.m.step.nest("get eligible") as presentation:
@@ -172,6 +172,6 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                         changes = self.submit(now, state, changes, tree_status)
 
         finally:
-            self.m.state.save(state)
+            self.m.builder_state.save(state)
 
         return self.raw_result(changes, dry_run)
