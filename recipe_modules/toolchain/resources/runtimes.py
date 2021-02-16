@@ -119,7 +119,9 @@ def strip_and_populate_build_id(build_id_path, runtime, debug_file, objcopy):
     # If objcopy was supplied, assume the library still needs to be
     # stripped and build-id entries need to be created.
     if os.path.exists(build_id_path):
-        print("%s already exists, skipping %s" % (build_id_path, runtime))
+        print(
+            "%s already exists, skipping %s" % (build_id_path, runtime), file=sys.stderr
+        )
         return
     try:
         # TODO(tmandry): try/except can be replaced with exist_ok=True once we
