@@ -24,24 +24,7 @@ class GoApi(recipe_api.RecipeApi):
 
         with self.m.context(env=new_env):
             go_cmd = [self.go_executable]
-            step = self.m.step(
-                name,
-                go_cmd + list(args or []),
-                stdout=self.m.raw_io.output(),
-                ok_ret="any",
-                **kwargs
-            )
-            step.presentation.logs["stdout"] = step.stdout
-            if step.retcode:
-                step.presentation.status = self.m.step.FAILURE
-                raise self.m.step.StepFailure(
-                    self.m.buildbucket_util.summary_message(
-                        step.stdout,
-                        "(failure summary truncated, see `%s` stdout for full "
-                        "failure details)" % name,
-                    )
-                )
-            return step
+            return self.m.step(name, go_cmd + list(args or []), **kwargs)
 
     def _ensure(self):
         """Ensures that go distribution is installed."""

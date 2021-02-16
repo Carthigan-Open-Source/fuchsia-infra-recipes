@@ -261,11 +261,7 @@
     "env": {
       "GOROOT": "[START_DIR]/cipd/go"
     },
-    "name": "go build",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@stdout@@@@",
-      "@@@STEP_LOG_END@stdout@@@"
-    ]
+    "name": "go build"
   },
   {
     "cmd": [
@@ -279,11 +275,7 @@
     "env": {
       "GOROOT": "[START_DIR]/cipd/go"
     },
-    "name": "go test",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@stdout@@@@",
-      "@@@STEP_LOG_END@stdout@@@"
-    ]
+    "name": "go test"
   },
   {
     "cmd": [
@@ -297,12 +289,7 @@
     "env": {
       "GOROOT": "[START_DIR]/cipd/go"
     },
-    "name": "go list",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@stdout@go.fuchsia.dev/tools/cmd/gndoc,main@@@",
-      "@@@STEP_LOG_LINE@stdout@go.fuchsia.dev/tools/symbolizer/cmd,main@@@",
-      "@@@STEP_LOG_END@stdout@@@"
-    ]
+    "name": "go list"
   },
   {
     "cmd": [],
@@ -332,9 +319,7 @@
     },
     "name": "go.fuchsia.dev/tools/cmd/gndoc.linux-amd64.go build",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@stdout@@@@",
-      "@@@STEP_LOG_END@stdout@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -460,9 +445,7 @@
     },
     "name": "go.fuchsia.dev/tools/cmd/gndoc.linux-arm64.go build",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@stdout@@@@",
-      "@@@STEP_LOG_END@stdout@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -523,9 +506,7 @@
     },
     "name": "go.fuchsia.dev/tools/cmd/gndoc.mac-amd64.go build",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@stdout@@@@",
-      "@@@STEP_LOG_END@stdout@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -590,9 +571,7 @@
     },
     "name": "go.fuchsia.dev/tools/symbolizer/cmd.linux-amd64.go build",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@stdout@@@@",
-      "@@@STEP_LOG_END@stdout@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -653,9 +632,7 @@
     },
     "name": "go.fuchsia.dev/tools/symbolizer/cmd.linux-arm64.go build",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@stdout@@@@",
-      "@@@STEP_LOG_END@stdout@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -716,9 +693,7 @@
     },
     "name": "go.fuchsia.dev/tools/symbolizer/cmd.mac-amd64.go build",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@stdout@@@@",
-      "@@@STEP_LOG_END@stdout@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
