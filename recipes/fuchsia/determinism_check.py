@@ -33,7 +33,7 @@ PROPERTIES = {
 
 
 def RunSteps(api, spec_remote):
-    spec, spec_revision = api.fuchsia.setup_with_spec(
+    spec, _ = api.fuchsia.setup_with_spec(
         spec_remote, api.buildbucket.build_input.gitiles_commit.id,
     )
 

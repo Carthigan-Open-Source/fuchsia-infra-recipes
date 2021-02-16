@@ -4,7 +4,6 @@
 
 """Recipe for checks that require a checkout but not a full build."""
 
-from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
 DEPS = [

@@ -2,7 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-from recipe_engine.post_process import DoesNotRun, Filter, StatusFailure
+from recipe_engine.post_process import DoesNotRun, Filter
 
 DEPS = [
     "fuchsia/docker",

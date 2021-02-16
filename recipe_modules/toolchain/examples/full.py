@@ -3,7 +3,6 @@
 # found in the LICENSE file.
 """Recipe for uploading build and test outputs."""
 
-from recipe_engine.recipe_api import Property
 
 DEPS = [
     "fuchsia/status_check",

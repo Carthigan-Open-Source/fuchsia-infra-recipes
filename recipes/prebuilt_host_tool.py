@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 """Recipe for building and publishing CIPD prebuilts."""
 
-from recipe_engine.config import Enum, List
+from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
 DEPS = [

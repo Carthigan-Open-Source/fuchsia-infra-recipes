@@ -196,7 +196,6 @@ def RunSteps(api, repository, revision, dry_run):
     # Upload to CIPD
     if not dry_run:
         pkg_dir = build_dir.join("goma-%s" % api.platform.name)
-        pkg_file = api.path["tmp_base"].join("package.cipd")
         api.upload.cipd_package(
             GOMA_CLIENT_CIPD_PATH,
             pkg_dir,

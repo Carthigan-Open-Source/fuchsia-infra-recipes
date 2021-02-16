@@ -13,7 +13,8 @@ DEPS = [
 
 def RunSteps(api):
     with api.windows_sdk():
-        sdk_dir = api.windows_sdk.sdk_dir if api.platform.is_win else None
+        if api.platform.is_win:
+            assert api.windows_sdk.sdk_dir
         api.step("gn", ["gn", "gen", "out/Release"])
         api.step("ninja", ["ninja", "-C", "out/Release"])
 

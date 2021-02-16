@@ -3,8 +3,6 @@
 # found in the LICENSE file.
 """Recipe for triggering buildbucket builds."""
 
-from recipe_engine.config import List
-from recipe_engine.recipe_api import Property
 
 from PB.recipes.fuchsia.buildbucket_trigger import InputProps
 

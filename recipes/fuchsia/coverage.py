@@ -20,8 +20,6 @@ It collects the test results from all the profile builders and generates a
 coverage report based on the profile data.
 """
 
-from google.protobuf import json_format
-
 from recipe_engine.config import Dict, List
 from recipe_engine.recipe_api import Property
 

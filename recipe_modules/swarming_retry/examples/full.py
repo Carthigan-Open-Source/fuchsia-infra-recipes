@@ -2,7 +2,6 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-from google.protobuf import json_format
 from recipe_engine.recipe_api import Property
 
 from PB.go.chromium.org.luci.led.job import job as job_pb2

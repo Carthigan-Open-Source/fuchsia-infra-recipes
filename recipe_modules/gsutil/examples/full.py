@@ -80,7 +80,7 @@ def RunSteps(api):
     api.gsutil("cp", "gs://%s/%s" % (bucket, new_cloud_file), new_local_file)
 
     private_key_file = "path/to/key"
-    _signed_url = api.gsutil("signurl", private_key_file, bucket, cloud_file)
+    api.gsutil("signurl", private_key_file, bucket, cloud_file)
     api.gsutil("rm", "gs://%s/%s" % (bucket, new_cloud_file))
 
     api.gsutil("ls", "gs://%s/foo" % bucket)

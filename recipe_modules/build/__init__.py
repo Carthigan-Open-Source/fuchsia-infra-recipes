@@ -32,7 +32,7 @@ DEPS = [
 ]
 
 from recipe_engine.recipe_api import Property
-from recipe_engine.config import ConfigGroup, Single, Enum, Set
+from recipe_engine.config import ConfigGroup, Enum, Single
 
 PROPERTIES = {
     "build.clang_toolchain": Property(

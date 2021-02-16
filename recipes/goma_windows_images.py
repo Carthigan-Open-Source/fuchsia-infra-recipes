@@ -3,9 +3,6 @@
 # found in the LICENSE file.
 """Recipe for building goma base images for windows."""
 
-import re
-
-from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
 DEPS = [

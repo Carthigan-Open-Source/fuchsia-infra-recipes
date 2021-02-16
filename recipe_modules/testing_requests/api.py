@@ -643,8 +643,6 @@ class TestingRequestsApi(recipe_api.RecipeApi):
           The isolated hash that may be used to reference and download the
           artifacts.
         """
-        is_emu_type = shard and self.m.emu.is_emulator_type(shard.device_type)
-
         if shard:
             for dep in shard.deps:
                 # Prepare a symlink of a relative path within the build

@@ -7,7 +7,6 @@ import collections
 import json
 import os
 import subprocess
-import sys
 
 NO_WORK_TEMPLATE = "ninja: Entering directory `%s'\nninja: no work to do."
 

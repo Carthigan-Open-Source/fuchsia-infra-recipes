@@ -313,7 +313,6 @@ class Task(object):
         Returns:
           None
         """
-        pass
 
     def present_attempt(self, task_step_presentation, attempt, **kwargs):
         """Present an Attempt when summarizing results at the end of the run.

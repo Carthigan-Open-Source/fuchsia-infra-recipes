@@ -12,7 +12,6 @@ DEPS = [
 ]
 
 from recipe_engine.recipe_api import Property
-from recipe_engine.config import ConfigGroup, Single
 
 PROPERTIES = {
     "luci_context": Property(from_environ="LUCI_CONTEXT", default=None),

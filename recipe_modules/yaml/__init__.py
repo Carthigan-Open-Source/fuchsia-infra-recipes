@@ -6,6 +6,3 @@ DEPS = [
     "recipe_engine/json",
     "recipe_engine/python",
 ]
-
-from recipe_engine.recipe_api import Property
-from recipe_engine.config import ConfigGroup, Single

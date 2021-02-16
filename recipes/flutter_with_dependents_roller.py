@@ -33,7 +33,6 @@ successful roll of all the other dependencies.
 import copy
 
 from recipe_engine.config import List
-from recipe_engine.post_process import StepSuccess
 from recipe_engine.recipe_api import Property
 
 DEPS = [

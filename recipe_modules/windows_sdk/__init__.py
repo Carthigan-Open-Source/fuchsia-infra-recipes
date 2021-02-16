@@ -12,7 +12,7 @@ DEPS = [
 ]
 
 from recipe_engine.recipe_api import Property
-from recipe_engine.config import ConfigGroup, Single
+from recipe_engine.config import Single
 
 PROPERTIES = {
     "windows_sdk.sdk_dir": Property(

@@ -5,7 +5,7 @@
 
 import functools
 
-from recipe_engine.config import ConfigGroup, ConfigList, List, Single
+from recipe_engine.config import ConfigGroup, ConfigList, Single
 from recipe_engine.post_process import MustRun
 from recipe_engine.recipe_api import Property
 

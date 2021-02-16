@@ -88,7 +88,7 @@ def RunSteps(api, props):
     # Checkout at branch revision.
     with api.step.nest("checkout fuchsia"), api.context(infra_steps=True):
         checkout_root = api.path["start_dir"].join("fuchsia")
-        checkout = api.checkout.fuchsia_with_options(
+        api.checkout.fuchsia_with_options(
             path=checkout_root,
             build_input=build_pb2.Build.Input(
                 gitiles_commit=common_pb2.GitilesCommit(

@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 """Recipe for generating docs for upload to Firebase."""
 
-from recipe_engine.config import Enum, List
+from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
 import hashlib

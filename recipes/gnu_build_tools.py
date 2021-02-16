@@ -6,9 +6,6 @@
 
 from collections import namedtuple
 
-from recipe_engine.config import Enum, ReturnSchema, Single
-from recipe_engine.recipe_api import Property
-
 
 DEPS = [
     "fuchsia/macos_sdk",
@@ -109,7 +106,7 @@ def build(
         )
 
     if api.buildbucket.builder_id.bucket == "ci":
-        isolated = api.upload.upload_isolated(install_dir)
+        api.upload.upload_isolated(install_dir)
     if api.buildbucket.builder_id.bucket == "prod":
         api.upload.cipd_package(
             "fuchsia/third_party/%s/%s" % (name, platform),

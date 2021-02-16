@@ -65,7 +65,7 @@ def RunSteps(
         cache=cache,
         depth=depth,
     )
-    build_input = api.buildbucket.build.input
+    api.buildbucket.build.input
     api.git.checkout_from_build_input(rebase_merges=True, repo=URL, **checkout_kwargs)
     api.git.checkout(URL + ".git", ref=revision, **checkout_kwargs)
 

@@ -96,7 +96,6 @@ class SDKApi(recipe_api.RecipeApi):
         """Downloads Fuchsia SDK from GCS and untar."""
         with self.m.step.nest("ensure sdk"):
             with self.m.context(infra_steps=True):
-                arch = self._select_arch()
                 # Ensure cache path has the correct permission
                 cache_path = self.m.buildbucket.builder_cache_path.join(
                     self.version, "fuchsia_sdk", self.platform_name

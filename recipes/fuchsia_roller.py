@@ -6,8 +6,6 @@
 from urlparse import urlparse
 
 import re
-from recipe_engine.config import Enum, List
-from recipe_engine.recipe_api import Property
 from PB.recipes.fuchsia.fuchsia_roller import InputProperties
 
 DEPS = [

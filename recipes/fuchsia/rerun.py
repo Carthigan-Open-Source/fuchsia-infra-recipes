@@ -16,8 +16,6 @@ Outline:
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipes.fuchsia.fuchsia.rerun import InputProps
 
-from recipe_engine.recipe_api import Property
-
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/status_check",

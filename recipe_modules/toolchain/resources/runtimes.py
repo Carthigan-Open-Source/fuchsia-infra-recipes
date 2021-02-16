@@ -59,7 +59,6 @@ outputting the final runtimes.json spec. Refinement means adding possible
 
 from __future__ import print_function
 import argparse
-import collections
 import errno
 import glob
 import json

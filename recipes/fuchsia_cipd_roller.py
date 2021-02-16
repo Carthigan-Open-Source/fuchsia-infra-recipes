@@ -9,8 +9,6 @@ from recipe_engine.config import Dict, List
 from recipe_engine.post_process import DoesNotRunRE
 from recipe_engine.recipe_api import Property
 
-from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
-from PB.recipe_engine import result as result_pb2
 from RECIPE_MODULES.fuchsia.utils import memoize
 
 DEPS = [

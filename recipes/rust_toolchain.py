@@ -29,13 +29,6 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-PLATFORM_TO_TRIPLE = {
-    "linux-amd64": "x86_64-unknown-linux-gnu",
-    "linux-arm64": "aarch64-unknown-linux-gnu",
-    "mac-amd64": "x86_64-apple-darwin",
-}
-PLATFORMS = PLATFORM_TO_TRIPLE.keys()
-
 PACKAGES = ["rust", "rust_tools"]
 
 PROPERTIES = {
@@ -116,7 +109,6 @@ def RunSteps(api, repository, branch, revision, package):
     api.file.ensure_directory("create pkg_dir", pkg_dir)
 
     with api.macos_sdk(), goma_context():
-        host_triple = PLATFORM_TO_TRIPLE[host_platform]
         if api.platform.name == "linux":
             host_sysroot = cipd_dir.join(host_platform)
         elif api.platform.name == "mac":
