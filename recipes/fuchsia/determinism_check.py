@@ -17,7 +17,6 @@ DEPS = [
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/file",
-    "recipe_engine/futures",
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/step",
@@ -38,13 +37,11 @@ def RunSteps(api, spec_remote):
     )
 
     with api.step.nest("build 1"):
-        b1_fut = api.futures.spawn(run_build, api, spec)
+        b1_blobs = run_build(api, spec)
 
     with api.step.nest("build 2"):
-        b2_fut = api.futures.spawn(run_build, api, spec)
+        b2_blobs = run_build(api, spec)
 
-    b1_blobs = b1_fut.result()
-    b2_blobs = b2_fut.result()
     with api.step.nest("compare blobs"):
         compare_blobs(api, b1_blobs, b2_blobs)
 
