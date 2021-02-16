@@ -244,7 +244,7 @@ def get_qemu_kernel(api, zbi_test, gn_results):
     return qemu_kernel
 
 
-def filter_zedboot_images(api, gn_results, target):
+def filter_zedboot_images(api, gn_results):
     imgs = [
         copy.deepcopy(img)
         for img in gn_results.image_manifest
@@ -254,6 +254,7 @@ def filter_zedboot_images(api, gn_results, target):
         raise api.step.StepFailure("missing zedboot pave images")
     # TODO(fxbug.dev/68977): Remove when we can find a way to boot from the same
     # slot we pave zedboot to.
+    target = gn_results.fint_set_artifacts.metadata.target_arch
     if target == "arm64":
         for img in imgs:
             if "--zircona" in img["bootserver_pave_zedboot"]:
@@ -302,7 +303,7 @@ def RunSteps(api, props):
 
         # Ensure that zedboot image is built for flashing with fastboot prior to
         # running task.
-        zedboot_imgs = filter_zedboot_images(api, gn_results, props.target)
+        zedboot_imgs = filter_zedboot_images(api, gn_results)
         for img in zedboot_imgs:
             path_targets.add(img["path"])
 
@@ -315,13 +316,8 @@ def RunSteps(api, props):
         )
 
         build_results = api.build.build_results(
-            board=None,
-            target=props.target,
-            variants=props.variants,
-            build_type=props.build_type,
             build_dir=gn_results.build_dir,
             checkout=checkout,
-            product=props.product,
             gn_results=gn_results,
             ninja_targets=ninja_targets,
         )
@@ -407,10 +403,6 @@ def GenTests(api):
             manifest="manifest",
             remote="https://fuchsia.googlesource.com/fuchsia",
             fint_params_path="specs/zbi_test-arm64.fint.textproto",
-            target="x64",
-            build_type="debug",
-            product="products/bringup.gni",
-            variants=["clang"],
             ninja_targets=["bundles:infratools"],
             allowed_device_types=["QEMU"],
             test_pool="fuchsia.tests",
@@ -441,7 +433,15 @@ def GenTests(api):
                 },
             ],
         )
-        test += properties(target=zbi_test["cpu"], allowed_device_types=device_types)
+        test += properties(allowed_device_types=device_types)
+        test += api.build.fint_set_artifacts(
+            metadata=dict(
+                optimize="debug",
+                product="products/bringup.gni",
+                target_arch=zbi_test["cpu"],
+                variants=["clang"],
+            )
+        )
 
         test += api.step_data(
             "build.read zbi test manifest", api.file.read_json([zbi_test])

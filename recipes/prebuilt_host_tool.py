@@ -21,8 +21,6 @@ DEPS = [
     "recipe_engine/properties",
 ]
 
-TARGETS = ["arm64", "x64"]
-
 PROPERTIES = {
     "cipd_pkg_prefix": Property(
         kind=str,
@@ -38,12 +36,8 @@ PROPERTIES = {
     "ninja_targets": Property(
         kind=List(basestring), help="Extra target args to pass to ninja", default=[]
     ),
-    "product": Property(kind=str, help="Product to build", default=None),
-    "board": Property(kind=str, help="Board to build", default=None),
-    "target": Property(kind=Enum(*TARGETS), help="Target to build"),
     "remote": Property(kind=str, help="Remote manifest repository"),
     "fint_params_path": Property(kind=str, help="Path to a fint params path"),
-    "build_type": Property(kind=str, help="The build type"),
     "exclude_images": Property(kind=bool, help="Exclude Images"),
 }
 
@@ -81,13 +75,9 @@ def RunSteps(
     cipd_pkg_prefix,
     cipd_pkg_name,
     manifest,
-    target,
     ninja_targets,
-    product,
-    board,
     remote,
     fint_params_path,
-    build_type,
     exclude_images,
 ):
 
@@ -104,10 +94,6 @@ def RunSteps(
 
     build_results = api.build.with_options(
         checkout=checkout,
-        target=target,
-        build_type=build_type,
-        board=board,
-        product=product,
         ninja_targets=ninja_targets,
         build_images=not exclude_images,
         fint_params_path=fint_params_path,
@@ -139,11 +125,9 @@ def GenTests(api):
         cipd_pkg_prefix="fuchsia/tools",
         manifest="manifest/build",
         ninja_targets=["tools/json_validator"],
-        target="x64",
         project="build",
         remote="https://fuchsia.googlesource.com/build",
         fint_params_path="specs/linux-sysroot.textproto",
-        build_type="release",
         exclude_images=True,
     ) + api.step_data(
         # Mock api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
@@ -158,11 +142,9 @@ def GenTests(api):
         cipd_pkg_prefix="fuchsia/tools",
         manifest="manifest/build",
         ninja_targets=["tools/json_validator/"],
-        target="x64",
         project="build",
         remote="https://fuchsia.googlesource.com/build",
         fint_params_path="specs/linux-sysroot.textproto",
-        build_type="release",
         exclude_images=True,
     ) + api.step_data(
         # Mock api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
@@ -175,11 +157,9 @@ def GenTests(api):
         cipd_pkg_prefix="fuchsia/tools",
         manifest="manifest/build",
         ninja_targets=["tools/json_validator"],
-        target="x64",
         project="build",
         remote="https://fuchsia.googlesource.com/build",
         fint_params_path="specs/linux-sysroot.textproto",
-        build_type="release",
         exclude_images=True,
     ) + api.step_data(
         "cipd.cipd search fuchsia/tools/json_validator/${platform} git_revision:%s"
@@ -192,10 +172,8 @@ def GenTests(api):
         cipd_pkg_prefix="fuchsia/tools",
         manifest="manifest/build",
         ninja_targets=["tools/json_validator"],
-        target="x64",
         project="build",
         remote="https://fuchsia.googlesource.com/build",
         fint_params_path="specs/linux-sysroot.textproto",
-        build_type="release",
         exclude_images=True,
     )

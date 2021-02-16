@@ -101,7 +101,7 @@ class TaskRequester(object):
         outputs = [self._api.testing_requests.TEST_RESULTS_DIR_NAME]
         isolate_tools = ["testrunner"]
         is_emu_type = self._api.emu.is_emulator_type(shard.device_type)
-        test_bot_cpu = build_results.target if is_emu_type else "x64"
+        test_bot_cpu = build_results.set_metadata.target_arch if is_emu_type else "x64"
         if test_bot_cpu == "x64":
             # Relevant for automatic symbolization of things running on host. Only
             # the x64 variation is available in the checkout and we have nothing
@@ -168,7 +168,7 @@ class TaskRequester(object):
         is_emu_type = self._api.emu.is_emulator_type(shard.device_type)
         is_gce_type = shard.device_type == "GCE"
         # To take advantage of KVM, we execute emu-arm tasks on arm hardware.
-        test_bot_cpu = build_results.target if is_emu_type else "x64"
+        test_bot_cpu = build_results.set_metadata.target_arch if is_emu_type else "x64"
 
         # TODO(fxbug.dev/40840): In the hardware case, we cannot yet run the GCS
         # proxy server in the task (it must be run outside of the container on the
@@ -205,7 +205,9 @@ class TaskRequester(object):
             cmd.extend(["./luci-auth", "context", "--"])
 
         if is_emu_type:
-            dimensions.update(os="Debian", cpu=build_results.target, kvm="1")
+            dimensions.update(
+                os="Debian", cpu=build_results.set_metadata.target_arch, kvm="1"
+            )
         elif is_gce_type:
             # Have any GCE shards target the GCE executors, which are e2-2
             # machines running Linux.
@@ -229,7 +231,7 @@ class TaskRequester(object):
             dimensions["cores"] = "8"
 
         if shard.targets_fuchsia:
-            if "bringup" not in build_results.product and is_emu_type:
+            if "bringup" not in build_results.set_metadata.product and is_emu_type:
                 # TODO(fxbug.dev/40840): As mentioned above, once this bug is resolved.
                 # we should run gcsproxy regardless of is_emu_type.
                 ensure_file.add_package(
@@ -294,7 +296,7 @@ class TaskRequester(object):
                     {
                         "type": shard.device_type.lower(),
                         "path": "./%s/bin" % shard.device_type.lower(),
-                        "target": build_results.target,
+                        "target": build_results.set_metadata.target_arch,
                         "cpu": 4,
                         "memory": self._api.emu.get_memory_for_variant(build_results),
                         "kvm": True,
@@ -386,7 +388,8 @@ class TaskRequester(object):
         tags = self._api.testing_requests.test_task_tags(
             self._buildbucket_build,
             build_results,
-            env_name="%s-%s" % (shard.device_type or shard.os, build_results.target),
+            env_name="%s-%s"
+            % (shard.device_type or shard.os, build_results.set_metadata.target_arch),
             task_name=shard.name,
         )
 
@@ -557,10 +560,10 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             FUCHSIA_TEST_OUTDIR="${ISOLATED_OUTDIR}",
             # Don't set BUILDBUCKET_ID for builds run using led.
             BUILDBUCKET_ID=str(build.id) if build.id else None,
-            BUILD_BOARD=build_results.board,
-            BUILD_TYPE=build_results.build_type,
-            BUILD_PRODUCT=build_results.product,
-            BUILD_TARGET=build_results.target,
+            BUILD_BOARD=build_results.set_metadata.board,
+            BUILD_TYPE=build_results.set_metadata.optimize,
+            BUILD_PRODUCT=build_results.set_metadata.product,
+            BUILD_TARGET=build_results.set_metadata.target_arch,
             BUILDBUCKET_BUCKET=build.builder.bucket,
             # Used for symbolization:
             ASAN_SYMBOLIZER_PATH=llvm_symbolizer,
@@ -597,17 +600,20 @@ class TestingRequestsApi(recipe_api.RecipeApi):
 
     def test_task_tags(self, buildbucket_build, build_results, env_name, task_name):
         return {
-            "board": build_results.board or build_results.target,
-            "build_type": build_results.build_type,
+            "board": (
+                build_results.set_metadata.board
+                or build_results.set_metadata.target_arch
+            ),
+            "build_type": build_results.set_metadata.optimize,
             "buildbucket_bucket": buildbucket_build.builder.bucket,
             "buildbucket_builder": buildbucket_build.builder.builder,
-            "product": build_results.product,
+            "product": build_results.set_metadata.product,
             "role": "tester",
             "task_name": task_name,
             # Consumed by google3 results uploader, and by the orchestrator
             # when uploading to resultdb.
             self.TEST_ENVIRONMENT_TAG_NAME: env_name,
-            "variants": list(build_results.variants),
+            "variants": build_results.set_metadata.variants,
         }
 
     def _isolate_build_artifacts(
@@ -685,11 +691,10 @@ class TestingRequestsApi(recipe_api.RecipeApi):
           strings.
         """
         swarming_tags = {}
-        for k in tags:
-            val = tags[k]
+        for k, val in tags.items():
             if not val:
                 val = []
-            if not isinstance(val, list):
+            elif isinstance(val, basestring):
                 val = [val]
             swarming_tags[str(k)] = [str(i) for i in val]
         return swarming_tags

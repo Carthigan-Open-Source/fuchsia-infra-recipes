@@ -534,7 +534,12 @@
     "name": "build.read fint set artifacts",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@set_artifacts.json@gn_trace_path: \"[CLEANUP]/fint_artifacts_tmp_1/mock-gn-trace.json\"@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@metadata {@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@  optimize: \"debug\"@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@  product: \"products/bringup.gni\"@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@  target_arch: \"x64\"@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@  variants: \"clang\"@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@}@@@",
       "@@@STEP_LOG_END@set_artifacts.json@@@"
     ]
   },

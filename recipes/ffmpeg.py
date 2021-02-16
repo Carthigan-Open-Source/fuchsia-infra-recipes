@@ -43,11 +43,7 @@ def RunSteps(api, props):
         with api.step.nest(build.target):
             build_results = api.build.with_options(
                 checkout=checkout,
-                target=build.target,
-                build_type=build.build_type,
-                product=build.product,
                 ninja_targets=build.ninja_targets,
-                variants=build.variants,
                 build_images=not build.exclude_images,
                 fint_params_path=build.fint_params_path,
             )
@@ -68,7 +64,7 @@ def RunSteps(api, props):
                     debug_dir,
                 )
 
-                for variant in build.variants:
+                for variant in build_results.set_metadata.variants:
                     with api.step.nest(variant):
                         shared_variant_build_dir = build_results.build_dir.join(
                             "%s-%s-shared" % (build.target, variant)
@@ -125,16 +121,12 @@ def GenTests(api):
             builds=[
                 {
                     "target": "arm64",
-                    "build_type": "release",
-                    "variants": ["lto", "asan"],
                     "exclude_images": True,
                     "ninja_targets": ["arm64/libffmpeg.so"],
                     "fint_params_path": "specs/ffmpeg-arm64.fint.textproto",
                 },
                 {
                     "target": "x64",
-                    "build_type": "release",
-                    "variants": ["lto", "asan"],
                     "exclude_images": True,
                     "ninja_targets": ["x64/libffmpeg.so"],
                     "fint_params_path": "specs/ffmpeg-x64.fint.textproto",

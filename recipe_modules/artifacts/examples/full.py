@@ -20,12 +20,7 @@ def RunSteps(api):
         remote="https://fuchsia.googlesource.com/manifest",
     )
     build_results = api.build.with_options(
-        checkout=checkout,
-        fint_params_path="specs/builder.fint.textproto",
-        target="x64",
-        build_type="debug",
-        product="products/core.gni",
-        board="boards/x64.gni",
+        checkout=checkout, fint_params_path="specs/builder.fint.textproto",
     )
 
     api.artifacts.gcs_bucket = "fuchsia-artifacts"

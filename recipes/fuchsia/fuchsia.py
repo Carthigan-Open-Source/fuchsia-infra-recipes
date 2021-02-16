@@ -292,6 +292,8 @@ def run_test_steps(api, orchestration_inputs, spec, runs_per_shard):
             presentation.links[link] = link.replace("go/", "https://goto.google.com/")
             swarming_task_ids = []
             resultdb_base_variant = {
+                # TODO(olivernewman): Find a way to pass these values from the
+                # subbuild before deleting them from the spec proto.
                 "board": spec.build.board,
                 "build_type": spec.build.build_type,
                 "product": spec.build.product,
@@ -444,7 +446,6 @@ def GenTests(api):
         ) + api.fxt.monitor("run external tests.monitor", success=success)
 
     def spec_data(
-        variants=(),
         run_tests=True,
         run_external_tests=False,
         artifact_gcs_bucket=None,
@@ -475,13 +476,7 @@ def GenTests(api):
             message=Fuchsia(
                 checkout=Fuchsia.Checkout(manifest="manifest", remote="remote",),
                 build=Fuchsia.Build(
-                    variants=variants,
-                    build_type="debug",
-                    run_tests=run_tests,
-                    board="boards/x64.gni",
-                    product="products/core.gni",
-                    target="x64",
-                    upload_results=bool(artifact_gcs_bucket),
+                    run_tests=run_tests, upload_results=bool(artifact_gcs_bucket),
                 ),
                 test=test_spec,
                 external_tests=external_tests_spec,
@@ -557,7 +552,7 @@ def GenTests(api):
     yield (
         test("successful_build_and_test")
         + api.subbuild.child_build_steps(builds=[child_build])
-        + spec_data(artifact_gcs_bucket="gcs-bucket", variants=["profile"])
+        + spec_data(artifact_gcs_bucket="gcs-bucket")
         + test_step_data()
     )
 
@@ -572,11 +567,9 @@ def GenTests(api):
         test("failed_tests_cq", tryjob=True, status="failure")
         + api.subbuild.child_build_steps(builds=[child_build])
         # Pass max_attempts=1 because it keeps the test expectations
-        # simpler.  Otherwise we would have to generate test expectations
+        # simpler. Otherwise we would have to generate test expectations
         # for a retry of the failed task.
-        + spec_data(
-            artifact_gcs_bucket="gcs-bucket", variants=["profile"], max_attempts=1,
-        )
+        + spec_data(artifact_gcs_bucket="gcs-bucket", max_attempts=1)
         + test_step_data(failure=True)
         + api.autocorrelator.check_try(
             "check for correlated failures.check try",
@@ -605,7 +598,6 @@ def GenTests(api):
             + api.subbuild.child_build_steps(builds=[child_build])
             + spec_data(
                 artifact_gcs_bucket="gcs-bucket",
-                variants=["profile"],
                 # This will cause Shard2 to want to retry after it fails, but it
                 # won't get to because Shard1 will have already failed the max
                 # attempts.
@@ -667,7 +659,7 @@ def GenTests(api):
         return (
             test("stop_after_failed_affected", status="failure")
             + api.subbuild.child_build_steps(builds=[child_build])
-            + spec_data(artifact_gcs_bucket="gcs-bucket", variants=["profile"])
+            + spec_data(artifact_gcs_bucket="gcs-bucket")
             # Expectations for shard task descriptions.
             + api.testing.task_requests_step_data(
                 [
@@ -798,7 +790,7 @@ def GenTests(api):
                 )
             ]
         )
-        + spec_data(artifact_gcs_bucket="gcs-bucket", variants=["profile"])
+        + spec_data(artifact_gcs_bucket="gcs-bucket")
         + test_step_data_perfcompare(task_id_base=9900100)
         + test_step_data_perfcompare_without_cl(task_id_base=9900200)
         # Pass a smaller value for boots_per_revision than the default to
@@ -821,14 +813,14 @@ def GenTests(api):
 
     yield (
         test("build_failed", status="failure")
-        + spec_data(artifact_gcs_bucket="gcs-bucket", variants=["profile"])
+        + spec_data(artifact_gcs_bucket="gcs-bucket")
         + api.subbuild.child_build_steps(builds=[failed_child_build])
     )
 
     yield (
         test("build_infra_failure", status="infra_failure",)
         + api.subbuild.child_build_steps(builds=[infra_failure_child_build])
-        + spec_data(artifact_gcs_bucket="gcs-bucket", variants=["profile"])
+        + spec_data(artifact_gcs_bucket="gcs-bucket")
     )
 
     yield (

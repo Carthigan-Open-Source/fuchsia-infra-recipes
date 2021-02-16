@@ -638,14 +638,11 @@ def GenTests(api):
     revision = api.jiri.example_revision
 
     default_properties = api.properties(
-        build_type="debug",
         gcs_bucket="fuchsia",
         sdk_name="core",
         cipd_root="fuchsia",
         is_release_version=False,
-        product="products/bringup.gni",
         subbuild_collect_timeout_secs=3600,
-        target="x64",
         fint_params_path="specs/sdk.fint.textproto",
     )
 

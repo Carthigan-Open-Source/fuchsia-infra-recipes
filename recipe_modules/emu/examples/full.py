@@ -2,6 +2,10 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+from PB.go.fuchsia.dev.fuchsia.tools.integration.fint.proto import (
+    set_artifacts as fint_set_artifacts_pb2,
+)
+
 DEPS = [
     "fuchsia/build",
     "fuchsia/checkout",
@@ -22,7 +26,9 @@ def RunSteps(api):
     api.emu.add_qemu_to_ensure_file(ensure_file, checkout=checkout_root, subdir="qemu")
 
     build_dir = checkout_root.join("out", "not-default")
-    gn_results = api.build.gn_results(build_dir)
+    gn_results = api.build.gn_results(
+        build_dir, fint_set_artifacts=fint_set_artifacts_pb2.SetArtifacts()
+    )
 
     checkout = api.checkout.CheckoutResults(
         checkout_root,
@@ -31,12 +37,12 @@ def RunSteps(api):
         source_info={},
     )
     build_results = api.build.build_results(
-        checkout, "arm64", ["host_asan"], None, None, None, None, gn_results, None,
+        checkout=checkout, build_dir=build_dir, gn_results=gn_results
     )
+    build_results.set_metadata.variants.append("host_asan")
     api.emu.get_memory_for_variant(build_results)
-    build_results = api.build.build_results(
-        checkout, "arm64", ["asan"], None, None, None, None, gn_results, None,
-    )
+
+    build_results.set_metadata.variants.append("asan")
     api.emu.get_memory_for_variant(build_results)
 
 

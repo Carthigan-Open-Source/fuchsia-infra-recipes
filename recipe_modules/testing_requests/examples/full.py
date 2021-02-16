@@ -3,7 +3,11 @@
 # found in the LICENSE file.
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
+from PB.go.fuchsia.dev.fuchsia.tools.integration.fint.proto import (
+    set_artifacts as fint_set_artifacts_pb2,
+)
 from PB.infra.fuchsia import Fuchsia
+
 from recipe_engine.recipe_api import Property
 
 DEPS = [
@@ -42,9 +46,9 @@ PROPERTIES = {
     "product": Property(
         kind=str,
         help="The product configuration of the build",
-        default="//products/foo.gni",
+        default="products/foo.gni",
     ),
-    "target_cpu": Property(kind=str, help="target CPU for build", default="arm64"),
+    "target_arch": Property(kind=str, help="target CPU for build", default="x64"),
     "per_test_timeout_secs": Property(
         kind=int,
         help="Passed through to spec field Fuchsia.Test.per_test_timeout_secs",
@@ -62,7 +66,7 @@ def RunSteps(
     api,
     device_type,
     pave,
-    target_cpu,
+    target_arch,
     per_test_timeout_secs,
     use_runtests,
     variants,
@@ -81,19 +85,25 @@ def RunSteps(
         source_info={},
     )
     build_dir = checkout_root.join("out", "not-default")
-    gn_results = api.build.gn_results(build_dir)
+    gn_results = api.build.gn_results(
+        build_dir,
+        fint_set_artifacts=fint_set_artifacts_pb2.SetArtifacts(
+            metadata=dict(
+                variants=variants,
+                product=product,
+                target_arch=target_arch,
+                board="boards/bar.gni",
+                optimize="release",
+            )
+        ),
+    )
     images_list = api.file.read_json("read images", build_dir.join("images.json"))
     images_dict = {i["type"] + "/" + i["name"]: i for i in images_list}
     build_results = api.build.build_results(
-        checkout,
-        target_cpu,
-        variants,
-        "build-type",
-        build_dir,
-        "//boards/foo.gni",
-        product,
-        gn_results,
-        images_dict,
+        checkout=checkout,
+        build_dir=build_dir,
+        gn_results=gn_results,
+        images=images_dict,
     )
 
     # Configure context of uploaded artifacts for test task construction.
@@ -246,7 +256,7 @@ def GenTests(api):
 
     yield test("not_emu_netboot") + api.properties(
         device_type="DEVICE TYPE",
-        product="//products/bringup.gni",
+        product="products/bringup.gni",
         pave=False,
         use_runtests=True,
         per_test_timeout_secs=1,
@@ -254,7 +264,7 @@ def GenTests(api):
     )
 
     yield test("emu_bringup") + api.properties(
-        product="//products/bringup.gni",
+        product="products/bringup.gni",
         pave=False,
         use_runtests=True,
         per_test_timeout_secs=1,

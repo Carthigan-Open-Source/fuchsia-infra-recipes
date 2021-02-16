@@ -450,7 +450,9 @@ def postprocess_build(
         orchestration_inputs = api.build.test_orchestration_inputs_from_build_results(
             build_results,
             task_requests,
-            include_generated_sources=("profile" in spec.build.variants),
+            include_generated_sources=(
+                "profile" in build_results.set_metadata.variants
+            ),
         )
         orchestration_inputs_hash = orchestration_inputs.isolate()
         step_result = api.step("logging orchestration_inputs_hash", cmd=None)
@@ -473,7 +475,7 @@ def postprocess_build(
         if (
             api.experimental.test_on_gce
             and spec.build.run_tests
-            and build_results.target == "x64"
+            and build_results.set_metadata.target_arch == "x64"
         ):
             # Get the hostname of the swarming server (without the appspot.com
             # suffix).
@@ -540,10 +542,8 @@ def report_multipliers(api, shards, gerrit_change, build_url):
 
 def GenTests(api):
     def spec_data(
-        build_type="debug",
         ninja_targets=(),
         sdk_subbuild=False,
-        variants=(),
         run_tests=True,
         gcs_bucket=None,
         pave=True,
@@ -579,14 +579,9 @@ def GenTests(api):
                 remote="https://fuchsia.googlesource.com/manifest",
             ),
             build=Fuchsia.Build(
-                variants=variants,
-                build_type=build_type,
                 run_tests=run_tests,
                 ninja_targets=ninja_targets,
                 sdk_subbuild=sdk_subbuild,
-                board="boards/x64.gni",
-                product="products/core.gni",
-                target="x64",
                 upload_results=bool(gcs_bucket),
                 use_goma=True,
                 stats_gcs_bucket=gcs_bucket,
@@ -626,7 +621,8 @@ def GenTests(api):
     yield (
         api.checkout.test("default", tryjob=False, source_info=source_info)
         + api.build.test("default")
-        + spec_data(gcs_bucket="fuchsia-infra", run_tests=True, variants=["profile"])
+        + spec_data(gcs_bucket="fuchsia-infra", run_tests=True)
+        + api.build.fint_set_artifacts(metadata=dict(variants=["profile"]))
         + api.properties(**properties)
     )
 

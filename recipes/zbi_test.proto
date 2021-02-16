@@ -13,33 +13,21 @@ message InputProps {
     // Remote manifest repository.
     string remote = 2;
 
-    // Target to build.
-    string target = 3;
-
-    // Optimization level for the build.
-    string build_type = 4;
-
-    // Product to build.
-    string product = 5;
-
-    // Variants to use.
-    repeated string variants = 6;
-
     // Whether to use goma for the build.
-    bool use_goma = 7;
+    bool use_goma = 3;
 
     // Additional ninja targets to build.
-    repeated string ninja_targets = 8;
+    repeated string ninja_targets = 4;
 
     // Allowed device types to run on
-    repeated string allowed_device_types = 9;
+    repeated string allowed_device_types = 5;
 
     // The swarming pool to run test tasks in.
-    string test_pool = 10;
+    string test_pool = 6;
 
     // A path within the checkout to a fint parameters file.
-    string fint_params_path = 11;
+    string fint_params_path = 7;
 
     // Maximum number of times to run each test in case of failures.
-    int32 max_attempts_per_test = 12;
+    int32 max_attempts_per_test = 8;
 }

@@ -59,12 +59,7 @@ def RunSteps(api, suggest_fx):
         filenames = [api.path.sep.join(["path", "to", "file.%s" % ext]) for ext in exts]
         # Re-analyzing another C++ file shouldn't re-run the analysis.
         api.tricium_analyze(
-            filenames,
-            target="x64",
-            build_type="release",
-            board="boards/x64.gni",
-            product="products/core.gni",
-            fint_params_path="specs/tricium.fint.textproto",
+            filenames, fint_params_path="specs/tricium.fint.textproto",
         )
 
 

@@ -4,6 +4,9 @@
 
 from recipe_engine.recipe_api import Property
 
+from PB.go.fuchsia.dev.fuchsia.tools.integration.fint.proto import (
+    set_artifacts as fint_set_artifacts_pb2,
+)
 from PB.infra.fuchsia import Fuchsia
 
 DEPS = [
@@ -43,7 +46,6 @@ PROPERTIES = {
         default=0,
     ),
     "use_runtests": Property(kind=bool, help="Whether to use runtests", default=False),
-    "variants": Property(kind=list, help="GN variants", default=[]),
     "max_attempts": Property(
         kind=int,
         help="Passed through to spec field Fuchsia.test.max_attempts",
@@ -60,7 +62,6 @@ def RunSteps(
     per_test_timeout_secs,
     rerun_budget_secs,
     use_runtests,
-    variants,
     max_attempts,
 ):
     api.swarming_retry.prune_tracebacks_for_testing()
@@ -74,20 +75,17 @@ def RunSteps(
         source_info={},
     )
     build_dir = checkout_root.join("out", "not-default")
-    gn_results = api.build.gn_results(build_dir)
+    gn_results = api.build.gn_results(
+        build_dir, fint_set_artifacts=fint_set_artifacts_pb2.SetArtifacts()
+    )
     images_list = api.file.read_json("read images", build_dir.join("images.json"))
     images_dict = {i["type"] + "/" + i["name"]: i for i in images_list}
 
     build_results = api.build.build_results(
-        checkout,
-        "arm64",
-        variants,
-        "build-type",
-        build_dir,
-        "//boards/foo.gni",
-        "//products/foo.gni",
-        gn_results,
-        images_dict,
+        checkout=checkout,
+        build_dir=build_dir,
+        gn_results=gn_results,
+        images=images_dict,
     )
 
     # Configure context of uploaded artifacts for test task construction.

@@ -42,13 +42,9 @@ PROPERTIES = {
         ),
         default=(),
     ),
-    "board": Property(kind=str, help="Board to build", default=""),
-    "build_type": Property(kind=str, help="The build type", default=""),
-    "product": Property(kind=str, help="Product to build", default=""),
     "fint_params_path": Property(
         kind=str, help="Path to a fint params file", default=None
     ),
-    "target": Property(kind=str, help="Target to build", default=""),
 }
 
 # We'll skip running checks on any files for which this git attribute is
@@ -58,15 +54,7 @@ TRICIUM_GIT_ATTR = "tricium"
 
 
 def RunSteps(
-    api,
-    manifest,
-    remote,
-    cipd_packages,
-    board,
-    build_type,
-    product,
-    fint_params_path,
-    target,
+    api, manifest, remote, cipd_packages, fint_params_path,
 ):
     with api.context(infra_steps=True):
         checkout_root = api.path["start_dir"]
@@ -127,12 +115,7 @@ def RunSteps(
         )
         api.tricium_analyze.checkout = checkout
         api.tricium_analyze(
-            paths,
-            board=board,
-            build_type=build_type,
-            product=product,
-            fint_params_path=fint_params_path,
-            target=target,
+            paths, fint_params_path=fint_params_path,
         )
 
 
@@ -217,15 +200,7 @@ index e684c1e..a76a10e 100644
         if cipd_packages:
             defaults["cipd_packages"] = cipd_packages
         else:
-            defaults.update(
-                dict(
-                    fint_params_path="specs/tricium.fint.textproto",
-                    target="x64",
-                    build_type="release",
-                    board="boards/x64.gni",
-                    product="products/core.gni",
-                )
-            )
+            defaults.update(fint_params_path="specs/tricium.fint.textproto")
         defaults.update(kwargs)
         return api.properties(**defaults)
 

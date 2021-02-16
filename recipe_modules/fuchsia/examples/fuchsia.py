@@ -31,10 +31,8 @@ def RunSteps(api, spec_remote, spec_revision):
 
 def GenTests(api):
     def spec_data(
-        build_type="debug",
         ninja_targets=(),
         sdk_subbuild=False,
-        variants=(),
         run_tests=True,
         gcs_bucket=None,
         pave=True,
@@ -61,14 +59,9 @@ def GenTests(api):
                 remote="https://fuchsia.googlesource.com/manifest",
             ),
             build=Fuchsia.Build(
-                variants=variants,
-                build_type=build_type,
                 run_tests=run_tests,
                 ninja_targets=ninja_targets,
                 sdk_subbuild=sdk_subbuild,
-                board="boards/x64.gni",
-                product="products/core.gni",
-                target="x64",
                 upload_results=bool(gcs_bucket),
             ),
             test=test_spec,

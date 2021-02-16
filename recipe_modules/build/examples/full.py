@@ -3,14 +3,10 @@
 # found in the LICENSE file.
 """Recipe for building Fuchsia."""
 
-from recipe_engine.config import Enum, List
+from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
 from PB.infra.fuchsia import Fuchsia
-
-TARGETS = ["arm64", "x64"]
-
-BUILD_TYPES = ["debug", "release", "thinlto", "lto"]
 
 DEPS = [
     "fuchsia/artifacts",
@@ -30,19 +26,9 @@ DEPS = [
 ]
 
 PROPERTIES = {
-    # Properties controlling a Fuchsia build_results.
-    "target": Property(kind=Enum(*TARGETS), help="Target to build"),
-    "build_type": Property(
-        kind=Enum(*BUILD_TYPES), help="The build type", default="debug"
-    ),
-    "variants": Property(
-        kind=List(basestring), help="--variant arguments to gen.py", default=[]
-    ),
     "ninja_targets": Property(
         kind=List(basestring), help="Extra target args to pass to ninja", default=[]
     ),
-    "board": Property(kind=str, help="Board to build", default=None),
-    "product": Property(kind=str, help="Product to build", default=None),
     "build_images": Property(
         kind=bool,
         help="Whether to build images needed to boot and test fuchsia.",
@@ -93,12 +79,7 @@ PROPERTIES = {
 
 def RunSteps(
     api,
-    target,
-    build_type,
-    variants,
     ninja_targets,
-    board,
-    product,
     gcs_bucket,
     artifact_gcs_bucket,
     release_version,
@@ -120,16 +101,11 @@ def RunSteps(
     )
 
     build_spec = Fuchsia.Build(
-        target=target,
-        build_type=build_type,
-        variants=variants,
         ninja_targets=ninja_targets,
-        board=board,
         # Trigger building of host tests for coverage.
         # This is also a realistic combination of settings:
         # we frequently exclude images when we're not running tests.
         run_tests=not exclude_images,
-        product=product,
         include_archives=include_archives,
         exclude_images=exclude_images,
         upload_results=bool(gcs_bucket),
@@ -163,8 +139,6 @@ def RunSteps(
     build_results.gn_results.filtered_compdb(["third_party"])
     # These statements are just for test coverage, so don't lint them.
     # pylint: disable=pointless-statement
-    build_results.variants
-    build_results.build_type
     build_results.generated_sources
     build_results.gn_results.zbi_tests
     try:
@@ -270,23 +244,14 @@ def GenTests(api):
     yield api.build.test(
         "release_with_version",
         properties={
-            "build_type": "release",
             "release_version": "0.19700101.0.77",
-            "product": "topaz/products/default.gni",
-            "board": "topaz/boards/x64.gni",
             "build_generated_sources": True,
         },
     )
 
     # Test signing a release build_results.
     yield api.build.test(
-        "release_with_signature",
-        properties={
-            "build_type": "release",
-            "release_version": "0.19700101.0.77",
-            "product": "topaz/products/default.gni",
-            "board": "topaz/boards/x64.gni",
-        },
+        "release_with_signature", properties={"release_version": "0.19700101.0.77",},
     ) + api.step_data(
         "upload build results.run signing script",
         stdout=api.raw_io.output("signature"),
@@ -319,8 +284,6 @@ def GenTests(api):
 
     yield api.build.test(
         "asan__ninja_targets",
-        target="arm64",
-        variants=["host_asan", "asan"],
         properties={
             "build_images": True,
             "gcs_bucket": "###fuchsia-build###",
@@ -333,10 +296,7 @@ def GenTests(api):
     )
 
     yield (
-        api.build.test(
-            "storage_sparse_too_large",
-            properties={"target": "x64"},  # specified to match out dir
-        )
+        api.build.test("storage_sparse_too_large")
         + api.path.exists(
             api.path["start_dir"].join("out", "not-default", "filesystem_sizes.json")
         )
@@ -345,7 +305,7 @@ def GenTests(api):
 
     # Test case for generating build traces and bloaty analysis
     yield api.build.test(
-        "upload_build_metrics", build_type="release", properties={"run_tests": True},
+        "upload_build_metrics", properties={"run_tests": True},
     ) + api.path.exists(
         api.path["start_dir"].join(
             "out", "not-default", "obj", "build", "images", "system.snapshot"

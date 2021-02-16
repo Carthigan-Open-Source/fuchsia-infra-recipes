@@ -31,6 +31,6 @@ class EmuApi(recipe_api.RecipeApi):
 
     def get_memory_for_variant(self, build_results):
         variants = ("asan", "asan-ubsan", "profile")
-        if [v for v in variants if v in build_results.variants]:
+        if [v for v in variants if v in build_results.set_metadata.variants]:
             return 8192
         return 4096

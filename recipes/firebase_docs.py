@@ -25,16 +25,12 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-TARGETS = ["arm64", "x64"]
-BUILD_TYPES = ["debug", "release", "thinlto", "lto"]
 GENERATORS = ["dartdoc", "rustdoc", "fidldoc", "clangdoc"]
 
 REFERENCE_DOCS_REPOSITORY = "https://fuchsia.googlesource.com/reference-docs"
 API_DOCS_RESOURCES_REPOSITORY = "https://fuchsia.googlesource.com/api-docs-resources"
 
 PROPERTIES = {
-    "board": Property(kind=str, help="Board to build"),
-    "build_type": Property(kind=Enum(*BUILD_TYPES), help="The build type"),
     "dry_run": Property(
         kind=bool, help="Whether to upload docs to firebase.", default=False
     ),
@@ -52,14 +48,12 @@ PROPERTIES = {
         help="Name of top-level output reference-docs directory",
         default="all",
     ),
-    "product": Property(kind=str, help="Product to build"),
     "remote": Property(
         kind=str,
         help="Remote manifest repository",
         default="https://fuchsia.googlesource.com/integration",
     ),
     "fint_params_path": Property(kind=str, help="Path to a fint params file"),
-    "target": Property(kind=Enum(*TARGETS), help="Target to build"),
 }
 
 DARTDOC_PUBSPEC = """name: Fuchsia
@@ -414,16 +408,12 @@ def gen_clang_doc(api, docs_dir, build_dir, gn_results):
 
 def RunSteps(
     api,
-    board,
-    build_type,
     dry_run,
     exclude_images,
     generators,
     manifest,
     output_name,
-    product,
     remote,
-    target,
     fint_params_path,
 ):
     cipd_dir = api.path["start_dir"].join("cipd")
@@ -453,12 +443,8 @@ def RunSteps(
 
     build_results = api.build.with_options(
         checkout=checkout,
-        target=target,
         ninja_targets=[":default"],
         build_images=not exclude_images,
-        build_type=build_type,
-        board=board,
-        product=product,
         fint_params_path=fint_params_path,
     )
 
@@ -502,12 +488,7 @@ def GenTests(api):
     base = (
         api.buildbucket.ci_build(git_repo="https://fuchsia.googlesource.com/topaz",)
         + api.properties(
-            board="boards/x64.gni",
-            build_type="release",
-            exclude_images=True,
-            product="products/core.gni",
-            fint_params_path="specs/firebase-docs.textproto",
-            target="x64",
+            exclude_images=True, fint_params_path="specs/firebase-docs.textproto",
         )
         + api.step_data(
             "dartdoc.load fuchsia pubspec.yaml",

@@ -26,18 +26,6 @@ from PB.go.fuchsia.dev.fuchsia.tools.integration.fint.proto import (
 
 from RECIPE_MODULES.fuchsia.utils import cached_property, memoize
 
-# Host architecture -> number of bits -> host platform name.
-# Add to this dictionary as we support building on more devices.
-HOST_PLATFORMS = {
-    "intel": {64: "x64",},
-}
-
-# List of available targets.
-TARGETS = ["x64", "arm64"]
-
-# List of available build types.
-BUILD_TYPES = ["debug", "release", "thinlto", "lto"]
-
 # List of canonical names for archives that the build can produce.
 ARCHIVES = [
     "archive",  # Images and scripts for paving/netbooting.
@@ -107,25 +95,16 @@ class _FuchsiaBuildResults(object):
     Attributes:
         archives: Mapping between the canonical name of an archive produced by the Fuchsia
             build to the absolute path to that archive on the local disk.
-        board: The board for this build.
         checkout: The Fuchsia checkout.
         build_dir: The directory where Fuchsia build artifacts may be found.
         images: Mapping between the canonical name of an image produced by the Fuchsia
             build to its path relative to the fuchsia build directory.
-        product: The product for this build.
-        target: The target CPU architecture for this build.
-        variants: The variants for this build.
         gn_results: GN gen step results
     """
 
     _api = attr.ib()
     checkout = attr.ib()
-    target = attr.ib(validator=attr.validators.in_(TARGETS))
-    variants = attr.ib()
-    build_type = attr.ib()
     build_dir = attr.ib()
-    board = attr.ib()
-    product = attr.ib()
     gn_results = attr.ib()
     images = attr.ib(factory=dict)
     archives = attr.ib(factory=dict)
@@ -149,6 +128,10 @@ class _FuchsiaBuildResults(object):
         # Only images needs to be a real deep copy.
         new.images = copy.deepcopy(new.images, memodict)
         return new
+
+    @property
+    def set_metadata(self):
+        return self.gn_results.fint_set_artifacts.metadata
 
     @cached_property
     def _binary_sizes(self):
@@ -304,7 +287,7 @@ class _GNResults(object):
 
     _api = attr.ib()
     build_dir = attr.ib()
-    _fint_set_artifacts = attr.ib(
+    fint_set_artifacts = attr.ib(
         # Optional for convenience when writing tests. Production recipe code
         # should always populate this field.
         default=None,
@@ -315,12 +298,12 @@ class _GNResults(object):
     @property
     def skip_build(self):
         """Whether it's safe to skip doing a full build."""
-        return self._fint_set_artifacts.skip_build
+        return self.fint_set_artifacts.skip_build
 
     @property
     def gn_trace_path(self):
         """The path to a GN trace file produced by `fint set`."""
-        return self._fint_set_artifacts.gn_trace_path
+        return self.fint_set_artifacts.gn_trace_path
 
     @cached_property
     def image_manifest(self):
@@ -659,14 +642,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
         return self.with_options(
             checkout=checkout,
-            target=build_spec.target,
-            build_type=build_spec.build_type,
-            variants=build_spec.variants,
             use_goma=build_spec.use_goma,
             sdk_id=sdk_id,
             ninja_targets=ninja_targets,
-            board=build_spec.board,
-            product=build_spec.product,
             build_host_tests=build_spec.run_tests,
             build_images=not build_spec.exclude_images,
             archives_to_build=tuple(archives_to_build),
@@ -731,14 +709,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         self,
         checkout,
         fint_params_path,
-        target,
-        build_type,
-        variants=(),
         use_goma=True,
         sdk_id=None,
         ninja_targets=(),
-        board=None,
-        product=None,
         build_host_tests=False,
         build_images=True,
         archives_to_build=(),
@@ -757,15 +730,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           checkout (CheckoutResult): The Fuchsia checkout result.
           fint_params_path (str): The path, relative to the checkout root, of
             a platform spec textproto to pass to fint.
-          target (str): The build target, see TARGETS for allowed targets.
-          build_type (str): One of the build types in BUILD_TYPES
-          variants (sequence[str]): A sequence of build variant selectors to pass
-            to GN in `select_variant`.
           use_goma (bool): Whether to use goma when building fuchsia.
           ninja_targets (sequence[str]): Additional target args to pass to ninja
           sdk_id (str): If specified, set sdk_id in GN.
-          board (str): A board to pass to GN to build
-          product (str): A product to pass to GN to build
           build_host_tests (bool): Whether to build the host tests.
           build_images (bool): Whether to build the basic images needed to boot
             and test on fuchsia.
@@ -788,8 +755,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         # support for calling it instead of ninja based on this parameter.
         del fint_build
 
-        assert target in TARGETS
-        assert build_type in BUILD_TYPES
         assert all(archive in ARCHIVES for archive in archives_to_build)
 
         bb_input = self.m.buildbucket.build.input
@@ -879,13 +844,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                     step.presentation.logs["exception"] = str(e).splitlines()
 
         return self.build_results(
-            target=target,
-            variants=variants,
-            build_type=build_type,
             build_dir=gn_results.build_dir,
             checkout=checkout,
-            board=board,
-            product=product,
             gn_results=gn_results,
             images=images,
             archives=archives,
@@ -1064,6 +1024,13 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 test_proto=fint_set_artifacts_pb2.SetArtifacts(
                     gn_trace_path=self.m.path.join(
                         context.artifact_dir, "mock-gn-trace.json"
+                    ),
+                    metadata=dict(
+                        board="boards/x64.gni",
+                        optimize="debug",
+                        product="products/core.gni",
+                        target_arch="x64",
+                        variants=["asan"],
                     ),
                 ),
             )
@@ -1303,9 +1270,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             "datetime": str(self.m.buildbucket.build.create_time.ToDatetime()),
             "start_time": str(self.m.buildbucket.build.start_time.ToDatetime()),
             "repo": self.m.buildbucket.build_input.gitiles_commit.project,
-            "arch": build_results.target,
-            "product": build_results.product,
-            "board": build_results.board,
+            "arch": build_results.set_metadata.target_arch,
+            "product": build_results.set_metadata.product,
+            "board": build_results.set_metadata.board,
             "channel": [""],
         }
 

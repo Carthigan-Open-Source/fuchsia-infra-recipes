@@ -106,7 +106,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         return analyzers
 
     def __call__(
-        self, filenames, board, build_type, product, target, fint_params_path,
+        self, filenames, fint_params_path,
     ):
         """Check for errors in the given files.
 

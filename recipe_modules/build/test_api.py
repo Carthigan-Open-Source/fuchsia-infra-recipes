@@ -17,11 +17,6 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
     def test(
         self,
         name,
-        target="x64",
-        variants=(),
-        build_type="debug",
-        product="products/core.gni",
-        board="boards/x64.gni",
         tryjob=False,
         properties=None,
         create_shards=True,
@@ -36,12 +31,7 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
 
         Args:
           name: Test name.
-          target (str): A build target (e.g., 'x64' or 'arm64').
-          build_type (str): A build type (e.g., 'debug' or 'release')
-          variants (sequence[str]): Variant selectors to pass to GN.
           packages (sequence[str]): A sequence of packages to pass to GN to build
-          product (str): A product to pass to GN to build.
-          board (str): A board to pass to GN to build.
           properties (dict): A dict of properties to override for this test.
           create_shards (bool): Whether to create test shards.
           with_multipliers (bool): Whether to create multiplier shards. If true,
@@ -54,16 +44,7 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
         Returns:
           TestData object.
         """
-        final_properties = {
-            "target": target,
-            "variants": list(variants),
-            "build_type": build_type,
-            "product": product,
-            "board": board,
-        }
-        # Provided properties override the defaults.
-        properties = properties or {}
-        final_properties.update(properties)
+        properties = dict(properties or {})
 
         # Assemble the return value.
         ret = self.m.status_check.test(name, status=status)
@@ -76,10 +57,10 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
                     "find affected tests", self.m.json.output(affected_tests_no_work),
                 )
         else:
-            final_properties["gcs_bucket"] = "###fuchsia-build###"
+            properties["gcs_bucket"] = "###fuchsia-build###"
             ret += self.m.buildbucket.ci_build(project="fuchsia", git_repo=git_repo,)
 
-        ret += self.m.properties(**final_properties)
+        ret += self.m.properties(**properties)
 
         if create_shards:
             shards = [

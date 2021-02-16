@@ -103,11 +103,6 @@ def GenTests(api):
                 remote="https://fuchsia.googlesource.com/manifest",
             ),
             build=Fuchsia.Build(
-                variants=(),
-                build_type="debug",
-                board="boards/x64.gni",
-                product="products/core.gni",
-                target="x64",
                 use_goma=True,
                 fint_params_path="specs/core.fint.textproto",
                 run_tests=False,

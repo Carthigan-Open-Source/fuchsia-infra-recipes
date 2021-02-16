@@ -317,6 +317,13 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@gn_trace_path: \"[CLEANUP]/fint_artifacts_tmp_1/mock-gn-trace.json\"@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@metadata {@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@  board: \"boards/x64.gni\"@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@  optimize: \"debug\"@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@  product: \"products/core.gni\"@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@  target_arch: \"x64\"@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@  variants: \"asan\"@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@}@@@",
       "@@@STEP_LOG_END@set_artifacts.json@@@"
     ]
   },
@@ -848,83 +855,6 @@
   },
   {
     "cmd": [],
-    "name": "arm64.lto",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[CLEANUP]/ffmpeg_tmp_1/root/arch/arm64/lib/lto"
-    ],
-    "infra_step": true,
-    "name": "arm64.lto.create lib dir",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/out/not-default/arm64-lto-shared/libffmpeg.so",
-      "[CLEANUP]/ffmpeg_tmp_1/root/arch/arm64/lib/lto"
-    ],
-    "infra_step": true,
-    "name": "arm64.lto.copy libffmpeg.so",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[CLEANUP]/ffmpeg_tmp_1/root/arch/arm64/debug/lto"
-    ],
-    "infra_step": true,
-    "name": "arm64.lto.create debug dir",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/out/not-default/arm64-lto-shared/lib.unstripped/libffmpeg.so",
-      "[CLEANUP]/ffmpeg_tmp_1/root/arch/arm64/debug/lto"
-    ],
-    "infra_step": true,
-    "name": "arm64.lto.copy libffmpeg.so (debug)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "arm64.asan",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -1069,6 +999,13 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@gn_trace_path: \"[CLEANUP]/fint_artifacts_tmp_1/mock-gn-trace.json\"@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@metadata {@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@  board: \"boards/x64.gni\"@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@  optimize: \"debug\"@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@  product: \"products/core.gni\"@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@  target_arch: \"x64\"@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@  variants: \"asan\"@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@}@@@",
       "@@@STEP_LOG_END@set_artifacts.json@@@"
     ]
   },
@@ -1555,83 +1492,6 @@
     "name": "x64.copy libffmpeg.so (debug)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "x64.lto",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[CLEANUP]/ffmpeg_tmp_1/root/arch/x64/lib/lto"
-    ],
-    "infra_step": true,
-    "name": "x64.lto.create lib dir",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/out/not-default/x64-lto-shared/libffmpeg.so",
-      "[CLEANUP]/ffmpeg_tmp_1/root/arch/x64/lib/lto"
-    ],
-    "infra_step": true,
-    "name": "x64.lto.copy libffmpeg.so",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[CLEANUP]/ffmpeg_tmp_1/root/arch/x64/debug/lto"
-    ],
-    "infra_step": true,
-    "name": "x64.lto.create debug dir",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/out/not-default/x64-lto-shared/lib.unstripped/libffmpeg.so",
-      "[CLEANUP]/ffmpeg_tmp_1/root/arch/x64/debug/lto"
-    ],
-    "infra_step": true,
-    "name": "x64.lto.copy libffmpeg.so (debug)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {

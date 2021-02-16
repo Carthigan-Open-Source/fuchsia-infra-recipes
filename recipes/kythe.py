@@ -20,33 +20,19 @@ DEPS = [
 ]
 
 PROPERTIES = {
-    "board": Property(kind=str, help="Board to build"),
-    "build_type": Property(kind=str, help="The build type"),
     "gcs_bucket": Property(
         kind=str, help="GCS bucket for uploading extracted kzip for kythe indexing",
     ),
     "manifest": Property(kind=str, help="Jiri manifest to use"),
     "packages": Property(kind=List(basestring), help="Packages to build"),
-    "product": Property(kind=str, help="Product to build"),
     "remote": Property(kind=str, help="Remote manifest repository"),
     "fint_params_path": Property(kind=str, help="Path to a fint params file"),
-    "target": Property(kind=str, help="Targets from which to generate a kzip",),
 }
 
 KYTHE_CORPUS = "fuchsia.googlesource.com/fuchsia"
 
 
-def RunSteps(
-    api,
-    board,
-    build_type,
-    gcs_bucket,
-    manifest,
-    product,
-    remote,
-    fint_params_path,
-    target,
-):
+def RunSteps(api, gcs_bucket, manifest, remote, fint_params_path):
     # Get a clean checkout of fuchsia.git
     fuchsia_dir = api.path["start_dir"].join("fuchsia")
     checkout = api.checkout.fuchsia_with_options(
@@ -55,12 +41,7 @@ def RunSteps(
 
     # Build so we have all the generated files.
     build_results = api.build.with_options(
-        checkout=checkout,
-        board=board,
-        build_type=build_type,
-        product=product,
-        fint_params_path=fint_params_path,
-        target=target,
+        checkout=checkout, fint_params_path=fint_params_path,
     )
     merged_compdb_path = build_results.gn_results.filtered_compdb([])
 
@@ -68,7 +49,7 @@ def RunSteps(
         revision = checkout.project("fuchsia")["revision"]
         commit_timestamp = int(api.time.time())
         kzip_name_with_revision = "fuchsia_%s_%s+%d.kzip" % (
-            target,
+            build_results.set_metadata.target_arch,
             revision,
             commit_timestamp,
         )
@@ -97,10 +78,6 @@ def GenTests(api):
         props = {
             "manifest": "flower",
             "remote": "https://fuchsia.googlesource.com/integration",
-            "target": "x64",
-            "build_type": "debug",
-            "product": "products/core.gni",
-            "board": "boards/x64.gni",
             "gcs_bucket": "fuchsia-kythe",
             "fint_params_path": "specs/kythe.textproto",
         }

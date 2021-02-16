@@ -3,7 +3,6 @@
 # found in the LICENSE file.
 """Recipe to build the Linux host sysroot and upload it to CIPD."""
 
-from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
 DEPS = [
@@ -21,19 +20,13 @@ DEPS = [
 PROPERTIES = {
     "manifest": Property(kind=str, help="Jiri manifest to use"),
     "remote": Property(kind=str, help="Remote manifest repository"),
-    "board": Property(kind=str, help="Board to build"),
-    "build_type": Property(kind=str, help="The build type"),
-    "product": Property(kind=str, help="Product to build"),
     "fint_params_path": Property(kind=str, help="Path to a fint params file"),
-    "target": Property(kind=str, help="Target to build"),
 }
 
 PACKAGE = "fuchsia/third_party/sysroot/linux"
 
 
-def RunSteps(
-    api, manifest, remote, board, build_type, product, fint_params_path, target,
-):
+def RunSteps(api, manifest, remote, fint_params_path):
     api.build_input_resolver.resolve(
         default_project_url="https://fuchsia.googlesource.com/fuchsia"
     )
@@ -46,12 +39,7 @@ def RunSteps(
     )
 
     build_results = api.build.with_options(
-        checkout=checkout,
-        board=board,
-        build_type=build_type,
-        product=product,
-        fint_params_path=fint_params_path,
-        target=target,
+        checkout=checkout, fint_params_path=fint_params_path,
     )
 
     packages_lockfile = checkout.root_dir.join(
@@ -82,10 +70,6 @@ def GenTests(api):
         + api.properties(
             manifest="minimal",
             remote="https://fuchsia.googlesource.com/fuchsia",
-            board="boards/x64.gni",
-            build_type="release",
             fint_params_path="specs/linux-sysroot.textproto",
-            product="products/core.gni",
-            target="x64",
         )
     )
