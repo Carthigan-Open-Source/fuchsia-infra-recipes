@@ -673,6 +673,7 @@ def RunSteps(api, repository, revision, platform):
         path=pkg_dir.join("lib"),
         build_id_subpath="debug/.build-id",
         readelf=cipd_dir.join("bin", "llvm-readelf"),
+        objcopy=cipd_dir.join("bin", "llvm-objcopy"),
         dump_syms=(
             cipd_dir.join("breakpad", "dump_syms", "dump_syms")
             if use_breakpad
