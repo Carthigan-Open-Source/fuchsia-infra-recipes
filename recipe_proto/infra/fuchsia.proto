@@ -84,58 +84,43 @@ message Fuchsia {
     // parameters to pass to fint.
     string fint_params_path = 1;
 
-    // The build type
-    string build_type = 2;
-
-    // Board to build
-    string board = 3;
-
     // Tags of environments on which the testsharder will key
-    repeated string environment_tags = 4;
+    repeated string environment_tags = 2;
 
     // Whether to exclude images during the build.
-    bool exclude_images = 5;
+    bool exclude_images = 3;
 
     // Extra targets to pass to Ninja.
-    repeated string ninja_targets = 6;
-
-    // The product to build.
-    string product = 7;
+    repeated string ninja_targets = 4;
 
     // Whether to run any tests.
-    bool run_tests = 8;
-
-    // The target architecture. One of x64 or arm64.
-    string target = 9;
-
-    // --variant arguments to GN in `select_variant`
-    repeated string variants = 10;
+    bool run_tests = 5;
 
     // Whether build is an SDK subbuild.
-    bool sdk_subbuild = 11;
+    bool sdk_subbuild = 6;
 
     // Whether or not to upload build results to cloud storage.
     // If true, gcs_bucket must be set.
-    bool upload_results = 12;
+    bool upload_results = 7;
 
     // Whether to include archives in the build.
-    bool include_archives = 13;
+    bool include_archives = 8;
 
     // Whether to sign the artifacts.
-    bool sign_artifacts = 14;
+    bool sign_artifacts = 9;
 
     // Whether to use goma to build.
-    bool use_goma = 15;
+    bool use_goma = 10;
 
     // The GCS bucket to upload build stats to.
-    string stats_gcs_bucket = 16;
+    string stats_gcs_bucket = 11;
 
     // Whether to use fint for running `gn gen` rather than invoking GN
     // directly.
-    bool fint_build = 17;
+    bool fint_build = 12;
 
     // Whether to ignore per-component budget when checking binary sizes.
-    bool size_checker_ignore_per_component_budget = 18;
+    bool size_checker_ignore_per_component_budget = 13;
   }
 
   // Describes how to test Fuchsia.
