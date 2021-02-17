@@ -118,7 +118,7 @@ def read_soname_and_build_id(readelf, filename):
 def strip_and_populate_build_id(build_id_path, runtime, debug_file, objcopy):
     # If objcopy was supplied, assume the library still needs to be
     # stripped and build-id entries need to be created.
-    if not os.path.exists(build_id_path):
+    if os.path.exists(build_id_path):
         print("%s exists, linking %s" % (build_id_path, runtime), file=sys.stderr)
         os.remove(runtime)
         os.link(build_id_path, runtime)
