@@ -211,7 +211,7 @@ def RunSteps(api, repository, branch, revision, package):
         ),
     )
 
-    api.upload.upload_isolated(pkg_dir)
+    isolated = api.upload.upload_isolated(pkg_dir)
 
     # package rust
     step_result = api.step(
@@ -235,6 +235,26 @@ def RunSteps(api, repository, branch, revision, package):
             repository=repository,
             extra_tags={"version": version},
         )
+
+        builders = {
+            "linux-amd64": (
+                "rust_toolchain.fuchsia-arm64-debug",
+                "rust_toolchain.fuchsia-arm64-release",
+                "rust_toolchain.fuchsia-x64-debug",
+                "rust_toolchain.fuchsia-x64-release",
+            ),
+            "mac-amd64": ("rust_toolchain.fuchsia-host-mac",),
+        }
+        if host_platform in builders:
+            # Do a full integration build. This will use the just-built toolchain
+            # to build all of Fuchsia to check whether there are any regressions.
+            api.toolchain.trigger_build(
+                "rust_toolchain",
+                repository,
+                revision,
+                isolated,
+                builders=builders[host_platform],
+            )
 
 
 def GenTests(api):
