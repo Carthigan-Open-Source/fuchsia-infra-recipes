@@ -292,11 +292,9 @@ def run_test_steps(api, orchestration_inputs, spec, runs_per_shard):
             presentation.links[link] = link.replace("go/", "https://goto.google.com/")
             swarming_task_ids = []
             resultdb_base_variant = {
-                # TODO(olivernewman): Find a way to pass these values from the
-                # subbuild before deleting them from the spec proto.
-                "board": spec.build.board,
-                "build_type": spec.build.build_type,
-                "product": spec.build.product,
+                "board": orchestration_inputs.fint_set_metadata.board,
+                "build_type": orchestration_inputs.fint_set_metadata.optimize,
+                "product": orchestration_inputs.fint_set_metadata.product,
             }
             # All test results, including non-final attempts that were retried.
             # We care so we can analyze flakiness.

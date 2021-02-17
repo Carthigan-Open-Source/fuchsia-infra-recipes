@@ -899,6 +899,28 @@
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/test-orchestration-inputs_tmp_1/fint_set_metadata.json",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "download test orchestration inputs.load fint set metadata",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@fint_set_metadata.json@board: \"board.gni\"@@@",
+      "@@@STEP_LOG_LINE@fint_set_metadata.json@optimize: \"debug\"@@@",
+      "@@@STEP_LOG_LINE@fint_set_metadata.json@product: \"product.gni\"@@@",
+      "@@@STEP_LOG_LINE@fint_set_metadata.json@target_arch: \"x64\"@@@",
+      "@@@STEP_LOG_END@fint_set_metadata.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
       "listdir",
       "[CLEANUP]/test-orchestration-inputs_tmp_1/generated_sources",
       "--recursive"

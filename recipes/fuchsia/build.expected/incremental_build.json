@@ -2117,6 +2117,29 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
+      "{\n\"board\": \"boards/x64.gni\", \n\"optimize\": \"debug\", \n\"product\": \"products/core.gni\", \n\"target_arch\": \"x64\", \n\"variants\": [\n\"asan\"\n]\n}",
+      "[CLEANUP]/test-orchestration-inputs_tmp_1/fint_set_metadata.json"
+    ],
+    "infra_step": true,
+    "name": "isolate test orchestration inputs.write fint_set_metadata.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@fint_set_metadata.json@board: \"boards/x64.gni\"@@@",
+      "@@@STEP_LOG_LINE@fint_set_metadata.json@optimize: \"debug\"@@@",
+      "@@@STEP_LOG_LINE@fint_set_metadata.json@product: \"products/core.gni\"@@@",
+      "@@@STEP_LOG_LINE@fint_set_metadata.json@target_arch: \"x64\"@@@",
+      "@@@STEP_LOG_LINE@fint_set_metadata.json@variants: \"asan\"@@@",
+      "@@@STEP_LOG_END@fint_set_metadata.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
       "[\n  \"config.triage\", \n  \"other/config.triage\"\n]",
       "[CLEANUP]/test-orchestration-inputs_tmp_1/triage_sources.json"
     ],
@@ -2137,7 +2160,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[CACHE]/incremental/config.triage\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/config.triage\"], \"[CACHE]/incremental/other/config.triage\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/other/config.triage\"], \"[CACHE]/incremental/out/not-default/linux_x64/covargs\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/covargs\"], \"[CACHE]/incremental/out/not-default/linux_x64/llvm-cov\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/llvm_cov\"], \"[CACHE]/incremental/out/not-default/linux_x64/llvm-profdata\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/llvm_profdata\"], \"[CACHE]/incremental/out/not-default/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/llvm-symbolizer\"], \"[CACHE]/incremental/out/not-default/linux_x64/perfcompare\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/perfcompare\"], \"[CACHE]/incremental/out/not-default/linux_x64/resultdb\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/resultdb\"], \"[CACHE]/incremental/out/not-default/linux_x64/symbolize\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/symbolize_tool\"], \"[CACHE]/incremental/out/not-default/linux_x64/tefmocheck\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/tefmocheck\"], \"[CACHE]/incremental/out/not-default/linux_x64/triage\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/triage\"], \"[CLEANUP]/test-orchestration-inputs_tmp_1/task_requests.json\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/task_requests.json\"], \"[CLEANUP]/test-orchestration-inputs_tmp_1/triage_sources.json\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/triage_sources.json\"]}"
+      "{\"[CACHE]/incremental/config.triage\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/config.triage\"], \"[CACHE]/incremental/other/config.triage\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/other/config.triage\"], \"[CACHE]/incremental/out/not-default/linux_x64/covargs\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/covargs\"], \"[CACHE]/incremental/out/not-default/linux_x64/llvm-cov\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/llvm_cov\"], \"[CACHE]/incremental/out/not-default/linux_x64/llvm-profdata\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/llvm_profdata\"], \"[CACHE]/incremental/out/not-default/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/llvm-symbolizer\"], \"[CACHE]/incremental/out/not-default/linux_x64/perfcompare\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/perfcompare\"], \"[CACHE]/incremental/out/not-default/linux_x64/resultdb\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/resultdb\"], \"[CACHE]/incremental/out/not-default/linux_x64/symbolize\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/symbolize_tool\"], \"[CACHE]/incremental/out/not-default/linux_x64/tefmocheck\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/tefmocheck\"], \"[CACHE]/incremental/out/not-default/linux_x64/triage\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/triage\"], \"[CLEANUP]/test-orchestration-inputs_tmp_1/fint_set_metadata.json\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/fint_set_metadata.json\"], \"[CLEANUP]/test-orchestration-inputs_tmp_1/task_requests.json\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/task_requests.json\"], \"[CLEANUP]/test-orchestration-inputs_tmp_1/triage_sources.json\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/triage_sources.json\"]}"
     ],
     "infra_step": true,
     "name": "isolate test orchestration inputs.create links",

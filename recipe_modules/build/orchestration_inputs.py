@@ -6,11 +6,16 @@ import attr
 
 from recipe_engine.config_types import Path
 
+from PB.go.fuchsia.dev.fuchsia.tools.integration.fint.proto import (
+    set_artifacts as fint_set_artifacts_pb2,
+)
 
 # The path to the generated sources dir within an isolate archive.
 GENERATED_SOURCES_DIR = "generated_sources"
 # The path to the serialized task requests an isolate archive.
 TASK_REQUESTS_JSON = "task_requests.json"
+
+FINT_SET_METADATA_JSON = "fint_set_metadata.json"
 TRIAGE_SOURCES_JSON = "triage_sources.json"
 
 
@@ -47,6 +52,7 @@ class _TestOrchestrationInputs(object):
     # A list of swarming.TaskRequests that the orchestrator should launch.
     # It will be serialized to a JSON file for transfer via Isolate.
     task_requests = attr.ib(type=list)
+    fint_set_metadata = attr.ib(type=fint_set_artifacts_pb2.SetArtifacts.Metadata)
     # generated_sources should be a list of file paths relative to the
     # generated_sources_root.
     generated_sources = attr.ib(type=list)
@@ -89,6 +95,7 @@ class _TestOrchestrationInputs(object):
                 build_results.generated_sources if include_generated_sources else []
             ),
             task_requests=task_requests,
+            fint_set_metadata=build_results.set_metadata,
             generated_sources_root=build_results.checkout.root_dir,
             triage_sources=build_results.triage_sources,
             triage_sources_root=build_results.checkout.root_dir,
@@ -130,6 +137,19 @@ class _TestOrchestrationInputs(object):
             kwargs["task_requests"] = [
                 api.swarming.task_request_from_jsonish(r) for r in task_requests_json
             ]
+
+            kwargs["fint_set_metadata"] = api.file.read_proto(
+                "load fint set metadata",
+                download_dir.join(FINT_SET_METADATA_JSON),
+                fint_set_artifacts_pb2.SetArtifacts.Metadata,
+                codec="JSONPB",
+                test_proto=fint_set_artifacts_pb2.SetArtifacts.Metadata(
+                    target_arch="x64",
+                    board="board.gni",
+                    product="product.gni",
+                    optimize="debug",
+                ),
+            )
 
             generated_sources_root = download_dir.join(GENERATED_SOURCES_DIR)
             generated_sources = []
@@ -200,6 +220,7 @@ class _TestOrchestrationInputs(object):
             )
 
         temp_dir = self._api.path.mkdtemp("test-orchestration-inputs")
+
         task_requests_file = temp_dir.join(TASK_REQUESTS_JSON)
         self._api.file.write_json(
             "write %s" % TASK_REQUESTS_JSON,
@@ -210,6 +231,18 @@ class _TestOrchestrationInputs(object):
         symlink_tree.register_link(
             linkname=root.join(TASK_REQUESTS_JSON), target=task_requests_file
         )
+
+        fint_set_metadata_file = temp_dir.join(FINT_SET_METADATA_JSON)
+        self._api.file.write_proto(
+            "write %s" % FINT_SET_METADATA_JSON,
+            fint_set_metadata_file,
+            self.fint_set_metadata,
+            codec="JSONPB",
+        )
+        symlink_tree.register_link(
+            linkname=root.join(FINT_SET_METADATA_JSON), target=fint_set_metadata_file
+        )
+
         triage_sources_json = temp_dir.join(TRIAGE_SOURCES_JSON)
         self._api.file.write_json(
             "write %s" % TRIAGE_SOURCES_JSON,
