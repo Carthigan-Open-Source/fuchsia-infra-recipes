@@ -245,7 +245,7 @@ def RunSteps(api, repository, branch, revision, package):
             ),
             "mac-amd64": ("rust_toolchain.fuchsia-host-mac",),
         }
-        if host_platform in builders:
+        if package == "rust" and host_platform in builders:
             # Do a full integration build. This will use the just-built toolchain
             # to build all of Fuchsia to check whether there are any regressions.
             api.toolchain.trigger_build(
