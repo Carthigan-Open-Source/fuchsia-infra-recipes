@@ -66,14 +66,14 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             ".triage": [self._Json5Format],
         }
 
-        # Analyzers whose tools are built as part of a Fuchsia built, rather
-        # than distributed as prebuilts.
-        self._analyzers_with_built_tools = {
-            self._CmlFormat: "cmc",
-            self._FidlFormat: "fidl-format",
-            self._FidlLint: "fidl-lint",
-            self._Json5Format: "formatjson5",
-        }
+        # Analyzer tools that are always produced as part of a Fuchsia built,
+        # rather than distributed as prebuilts.
+        self._built_tools = [
+            "cmc",
+            "fidl-format",
+            "fidl-lint",
+            "formatjson5",
+        ]
 
         # The paths to these tools may be set directly by the recipe.
         self.black = None
@@ -87,24 +87,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         # The tool only works properly when run in fuchsia.git or one of its sub-directories.
         self.suggest_fx = True
 
-    @property
-    def _analyzers_requiring_gen(self):
-        analyzers = {
-            self._ClangFormat,
-            self._ClangTidy,
-            self._DartFmt,
-            self._GNFormat,
-            self._RustFmt,
-        }
-        if not self.gofmt:
-            analyzers.add(self._GoFmt)
-        if not self.go:
-            analyzers.add(self._GoVet)
-        if not self.yapf:
-            analyzers.add(self._Yapf)
-        analyzers.update(self._analyzers_with_built_tools.keys())
-        return analyzers
-
     def __call__(
         self, filenames, fint_params_path,
     ):
@@ -113,34 +95,32 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         Runs the relevant language's analyzers over each file and posts
         Tricium comments if errors are found.
 
-        Args (see `api.build.gen()` for others):
+        Args:
             filenames (seq(str)): Relative paths files in the checkout. Must
                 be strings rather than Path objects.
+            fint_params_file (str): Path to a file containing instructions
+                for building Fuchsia. If set, we'll assume we're operating on
+                a Fuchsia checkout, and build all the necessary tools along
+                with generated sources.
         """
-        # If all of the analyzers for the changed files use tools fetched
-        # directly from CIPD, then we don't need to read tool_paths.json and
-        # can skip running `gn gen` entirely.
-        analyzers_requiring_gen = self._analyzers_requiring_gen
-        gen_needed = any(
-            analyzer_func in analyzers_requiring_gen
-            for filename in filenames
-            for analyzer_func in self._analyzers_for_file(filename)
-        )
-        if gen_needed:
+        if fint_params_path:
+            assert self.checkout
             with self.m.step.nest("build"):
-                assert self.checkout
                 self._gn_results = self.m.build.gen(
                     checkout=self.checkout, fint_params_path=fint_params_path
                 )
-                # If all of the analyzers for the changed files require only prebuilt
-                # tools, then we can skip doing a build.
-                build_needed = any(
-                    analyzer_func in self._analyzers_with_built_tools
-                    for filename in filenames
-                    for analyzer_func in self._analyzers_for_file(filename)
+                targets = [
+                    self._gn_results.tool_and_target(tool)[1]
+                    for tool in self._built_tools
+                ]
+                self.m.build.ninja(
+                    gn_results=self._gn_results,
+                    targets=targets,
+                    # Make sure we build generated files so that static
+                    # analyzers don't break on source files that import
+                    # generated files.
+                    build_generated_sources=True,
                 )
-                if build_needed:
-                    self._build()
 
         with self.m.step.defer_results():
             for filename in filenames:
@@ -162,13 +142,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             for analyzer_func in self._ext_to_analyzers.get(ext, [])
             if _analyzer_name(analyzer_func) in self._enabled
         ]
-
-    def _build(self):
-        built_tools = self._analyzers_with_built_tools.values()
-        targets = [self._gn_results.tool_and_target(tool)[1] for tool in built_tools]
-        self.m.build.ninja(
-            gn_results=self._gn_results, targets=targets, build_generated_sources=True
-        )
 
     @contextmanager
     def _diff_format(self, category, filename, cmd_format="fx format-code --files=%s"):

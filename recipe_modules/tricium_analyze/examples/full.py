@@ -5,7 +5,6 @@
 
 import textwrap
 
-from recipe_engine.post_process import DoesNotRunRE
 from recipe_engine.recipe_api import Property
 
 
@@ -303,8 +302,6 @@ go: extracting golang.org/x/text v0.3.2
             "analyze path/to/file.go.go vet.run",
             stderr=api.raw_io.output(go_vet_output),
         )
-        # go vet uses a prebuilt go binary, so a ninja build should not be required.
-        + api.post_process(DoesNotRunRE, r"^build.*ninja$")
     )
 
     yield (
