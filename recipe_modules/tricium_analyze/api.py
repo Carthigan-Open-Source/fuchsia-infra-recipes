@@ -167,7 +167,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         built_tools = self._analyzers_with_built_tools.values()
         targets = [self._gn_results.tool_and_target(tool)[1] for tool in built_tools]
         self.m.build.ninja(
-            gn_results=self._gn_results, targets=targets,
+            gn_results=self._gn_results, targets=targets, build_generated_sources=True
         )
 
     @contextmanager

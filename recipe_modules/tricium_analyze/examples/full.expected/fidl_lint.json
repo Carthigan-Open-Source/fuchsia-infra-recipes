@@ -581,6 +581,27 @@
     ]
   },
   {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/out/not-default/generated_sources.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "build.read generated sources",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@generated_sources.json@[@@@",
+      "@@@STEP_LOG_LINE@generated_sources.json@  \"generated_header.h\"@@@",
+      "@@@STEP_LOG_LINE@generated_sources.json@]@@@",
+      "@@@STEP_LOG_END@generated_sources.json@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "build.ninja",
     "~followup_annotations": [
@@ -633,6 +654,7 @@
       "[START_DIR]/out/not-default",
       "-j",
       "80",
+      "generated_header.h",
       "linux_x64/cmc",
       "linux_x64/fidl-format",
       "linux_x64/fidl-lint",
@@ -663,6 +685,7 @@
       "[START_DIR]/out/not-default",
       "-j",
       "80",
+      "generated_header.h",
       "linux_x64/cmc",
       "linux_x64/fidl-format",
       "linux_x64/fidl-lint",
@@ -712,6 +735,7 @@
       "80",
       "-t",
       "graph",
+      "generated_header.h",
       "linux_x64/cmc",
       "linux_x64/fidl-format",
       "linux_x64/fidl-lint",
