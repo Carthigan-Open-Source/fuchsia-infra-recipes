@@ -125,7 +125,6 @@ def GenTests(api):
             project="jiri",
             manifest="jiri",
             remote="https://fuchsia.googlesource.com/manifest",
-            target="linux-amd64",
         )
     )
     yield (
@@ -138,7 +137,6 @@ def GenTests(api):
             project="jiri",
             manifest="jiri",
             remote="https://fuchsia.googlesource.com/manifest",
-            target="linux-amd64",
         )
         + reduce(lambda a, b: a + b, cipd_search_step_data)
     )
@@ -149,6 +147,5 @@ def GenTests(api):
             project="jiri",
             manifest="jiri",
             remote="https://fuchsia.googlesource.com/manifest",
-            target="linux-amd64",
         )
     )

@@ -78,10 +78,7 @@ def RunSteps(api, domain, project, upstream_tag):
 
 def GenTests(api):
     default_properties = api.properties(
-        domain="gcr.io",
-        cluster="rbe-dev",
-        project="goma-fuchsia",
-        upstream_tag="latest",
+        domain="gcr.io", project="goma-fuchsia", upstream_tag="latest",
     )
 
     yield api.status_check.test(

@@ -319,8 +319,6 @@ def GenTests(api):
         cluster="rbe-dev",
         gke_operation="create",
         deploy_endpoint=True,
-        rbe_service_account="rbe-cluster",
-        force_update_secrets=False,
     )
 
     force_update_properties = api.properties(
@@ -331,8 +329,6 @@ def GenTests(api):
         cluster="rbe-dev",
         gke_operation="create",
         deploy_endpoint=True,
-        rbe_service_account="rbe-cluster",
-        force_update_secrets=True,
     )
 
     default_service_account_properties = api.properties(
@@ -343,8 +339,6 @@ def GenTests(api):
         cluster="rbe-dev",
         gke_operation="create",
         deploy_endpoint=True,
-        rbe_service_account="",
-        force_update_secrets=True,
     )
 
     region_step_data = api.step_data(

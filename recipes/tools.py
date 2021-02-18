@@ -168,7 +168,6 @@ def GenTests(api):
             project="tools",
             manifest="tools",
             remote="https://fuchsia.googlesource.com/tools",
-            packages=packages,
             output_name_map=output_name_map,
             publish=True,
         )
@@ -186,7 +185,6 @@ def GenTests(api):
             project="tools",
             manifest="tools",
             remote="https://fuchsia.googlesource.com/tools",
-            packages=packages,
             output_name_map=output_name_map,
             publish=True,
         )
@@ -204,7 +202,6 @@ def GenTests(api):
             manifest="tools",
             remote="https://fuchsia.googlesource.com/tools",
             output_name_map=output_name_map,
-            packages=packages,
         )
         + list_step_data
     )
@@ -216,7 +213,6 @@ def GenTests(api):
             project="tools",
             manifest="tools",
             remote="https://fuchsia.googlesource.com/tools",
-            packages=packages,
             output_name_map=output_name_map,
         )
         + list_step_data

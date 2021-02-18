@@ -468,7 +468,7 @@ def GenTests(api):
         "failed_affected_tests_aborts_early",
         status="failure",
         clear_default_steps=True,
-        properties={"max_attempts": 0, "run_affected": True,},  # 0 means default
+        properties={"max_attempts": 0},  # 0 means default
         steps=[
             api.testsharder.execute(
                 "load test shards",

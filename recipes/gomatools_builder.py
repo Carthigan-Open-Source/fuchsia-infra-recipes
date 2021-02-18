@@ -212,14 +212,12 @@ def GenTests(api):
         package_prefix="fuchsia_internal/third_party/goma/server",
         repository="https://chromium.googlesource.com/infra/goma/server",
         source_root="go.chromium.org/goma/server",
-        version="master",
         dry_run=True,
     )
     dry_run_off_properties = api.properties(
         package_prefix="fuchsia_internal/third_party/goma/server",
         repository="https://chromium.googlesource.com/infra/goma/server",
         source_root="go.chromium.org/goma/server",
-        version="master",
         dry_run=False,
     )
 

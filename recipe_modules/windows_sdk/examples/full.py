@@ -6,7 +6,6 @@ DEPS = [
     "fuchsia/status_check",
     "fuchsia/windows_sdk",
     "recipe_engine/platform",
-    "recipe_engine/properties",
     "recipe_engine/step",
 ]
 
@@ -21,11 +20,4 @@ def RunSteps(api):
 
 def GenTests(api):
     for platform in ("linux", "mac", "win"):
-        properties = {
-            "buildername": "test_builder",
-        }
-        yield (
-            api.status_check.test(platform)
-            + api.platform.name(platform)
-            + api.properties.generic(**properties)
-        )
+        yield api.status_check.test(platform) + api.platform.name(platform)

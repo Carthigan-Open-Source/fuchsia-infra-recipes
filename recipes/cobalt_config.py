@@ -25,7 +25,7 @@ DEPS = [
 ]
 
 PROPERTIES = {
-    "remote": Property(kind=str, help="URL to remote repo containing Jira manifest"),
+    "remote": Property(kind=str, help="URL to remote repo containing Jiri manifest"),
     "manifest": Property(
         kind=str, help="Jiri manifest file to use, relative to `remote`"
     ),
@@ -157,7 +157,6 @@ def GenTests(api):
         + api.properties(
             remote="https://fuchsia.googlesource.com/manifest",
             manifest="config.manifest",
-            project="cobalt-registry",
         )
     )
     yield (
@@ -165,18 +164,16 @@ def GenTests(api):
         + api.buildbucket.try_build(
             git_repo="https://fuchsia.googlesource.com/cobalt-registry",
         )
-        + api.properties.tryserver(
+        + api.properties(
             remote="https://fuchsia.googlesource.com/manifest",
             manifest="config.manifest",
-            project="cobalt-registry",
         )
     )
     yield (
         api.status_check.test("cq_try_not_cobalt_config")
         + api.buildbucket.try_build(git_repo="https://fuchsia.googlesource.com/cobalt",)
-        + api.properties.tryserver(
+        + api.properties(
             remote="https://fuchsia.googlesource.com/manifest",
             manifest="config.manifest",
-            project="cobalt",
         )
     )

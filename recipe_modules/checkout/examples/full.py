@@ -89,7 +89,7 @@ def GenTests(api):
 
     yield api.checkout.test(
         "global_integration_ci",
-        properties=dict(project="integration", bucket="global"),
+        properties=dict(project="integration"),
         source_info=source_info,
     ) + api.buildbucket.ci_build(
         git_repo="https://fuchsia.googlesource.com/integration"
@@ -100,7 +100,6 @@ def GenTests(api):
         tryjob=False,
         properties=dict(
             project="integration",
-            bucket="global",
             is_release_version=True,
             attributes=["attr1", "attr2"],
         ),
@@ -115,9 +114,7 @@ def GenTests(api):
         "global_integration_release_ci_invalid_tag",
         status="failure",
         tryjob=False,
-        properties=dict(
-            project="integration", bucket="global", is_release_version=True,
-        ),
+        properties=dict(project="integration", is_release_version=True,),
         source_info=source_info,
     ) + api.buildbucket.ci_build(
         git_repo="https://fuchsia.googlesource.com/integration"
@@ -238,22 +235,6 @@ def GenTests(api):
         properties=dict(remote="sso://manifest-host/manifest"),
         source_info=source_info,
     ) + api.buildbucket.ci_build(git_repo="https://fuchsia.googlesource.com/not-garnet")
-
-    yield api.checkout.test(
-        "subbuild_from_spec",
-        properties={
-            "spec_msg": json_format.MessageToJson(
-                Fuchsia(
-                    checkout=Fuchsia.Checkout(
-                        project="integration",
-                        manifest="minimal",
-                        remote="https://fuchsia.googlesource.com/manifest",
-                    )
-                )
-            ),
-        },
-        source_info=source_info,
-    )
 
     yield api.checkout.test(
         "use_gitiles_commit_from_properties",

@@ -57,7 +57,6 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
                     "find affected tests", self.m.json.output(affected_tests_no_work),
                 )
         else:
-            properties["gcs_bucket"] = "###fuchsia-build###"
             ret += self.m.buildbucket.ci_build(project="fuchsia", git_repo=git_repo,)
 
         ret += self.m.properties(**properties)

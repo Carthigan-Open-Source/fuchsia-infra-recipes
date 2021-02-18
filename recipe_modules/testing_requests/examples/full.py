@@ -272,7 +272,7 @@ def GenTests(api):
     )
 
     yield test("qemu") + api.properties(
-        target_cpu="x64",
+        target_arch="x64",
         per_test_timeout_secs=1,
         zircon_args=["zircon_arg=true", "zircon_arg2=true"],
     )

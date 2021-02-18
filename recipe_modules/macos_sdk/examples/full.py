@@ -5,8 +5,8 @@
 DEPS = [
     "fuchsia/macos_sdk",
     "fuchsia/status_check",
+    "recipe_engine/buildbucket",
     "recipe_engine/platform",
-    "recipe_engine/properties",
     "recipe_engine/step",
 ]
 
@@ -25,6 +25,6 @@ def GenTests(api):
     for platform in ("linux", "mac", "win"):
         yield (
             api.status_check.test(platform)
+            + api.buildbucket.ci_build()
             + api.platform.name(platform)
-            + api.properties.generic(buildername="test_builder")
         )

@@ -281,7 +281,6 @@ def GenTests(api):
         "import_in": "fuchsia/prebuilts",
         "package": "flutter/dependent/${platform}",
         "lockfiles": ["integration/flower=integration/jiri.lock"],
-        "tag": "git_revision",
         "version_file": "flutter/versions.json",
         "package_dependencies": ["flutter/fuchsia=engine_version"],
         "project_dependencies": ["dart/sdk=dart_version"],

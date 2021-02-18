@@ -194,40 +194,45 @@ def RunSteps(
 
 
 def GenTests(api):
-    # Test cases that run no tests.
-    yield api.build.test("default")
+    def test(name, properties=None, tryjob=False, **kwargs):
+        properties = properties or {}
+        if not tryjob:
+            properties.setdefault("gcs_bucket", "###fuchsia-build###")
+        return api.build.test(name, properties=properties, tryjob=tryjob, **kwargs)
 
-    yield api.build.test(
+    # Test cases that run no tests.
+    yield test("default")
+
+    yield test(
         "default_cq",
-        properties={"include_archives": False, "gcs_bucket": "fuchsia-build"},
+        properties={"include_archives": False},
         tryjob=True,
         with_multipliers=True,
         affected_tests_no_work=False,
     )
 
-    yield api.build.test(
-        "skip_affected_tests_on_integration_repo",
-        properties={"skip_if_unaffected": True},
-        tryjob=True,
-        git_repo="https://fuchsia.googlesource.com/integration",
-    )
-
-    yield api.build.test(
+    yield test(
         "skip_if_unaffected", tryjob=True, create_shards=False,
     ) + api.build.fint_set_artifacts(skip_build=True)
 
-    yield api.build.test(
+    yield test(
+        "no_skip_for_integration_change",
+        tryjob=True,
+        git_repo="https://fuchsia.googlesource.com/integration",
+    ) + api.build.fint_set_artifacts(skip_build=True)
+
+    yield test(
         "no_skip_if_recipe_testing_enabled",
         properties={"$fuchsia/recipe_testing": {"enabled": True}},
         tryjob=True,
     ) + api.build.fint_set_artifacts(skip_build=True)
 
-    yield api.build.test("netboot", properties={"pave": False})
+    yield test("netboot", properties={"pave": False})
 
     yield (
         # A subbuild should use the duration file corresponding to its parent
         # builder.
-        api.build.test("subbuild")
+        test("subbuild")
         + api.buildbucket.ci_build(
             project="fuchsia",
             git_repo="https://fuchsia.googlesource.com/fuchsia",
@@ -236,21 +241,14 @@ def GenTests(api):
     )
 
     # Various property edge cases.
-    yield api.build.test("mac", properties={}) + api.platform.name("mac")
-    yield api.build.test(
-        "goma_local_cache", properties={"goma_local_cache": True},
-    )
+    yield test("mac", properties={}) + api.platform.name("mac")
 
-    yield api.build.test(
-        "release_with_version",
-        properties={
-            "release_version": "0.19700101.0.77",
-            "build_generated_sources": True,
-        },
+    yield test(
+        "release_with_version", properties={"release_version": "0.19700101.0.77"},
     )
 
     # Test signing a release build_results.
-    yield api.build.test(
+    yield test(
         "release_with_signature", properties={"release_version": "0.19700101.0.77",},
     ) + api.step_data(
         "upload build results.run signing script",
@@ -258,15 +256,13 @@ def GenTests(api):
     )
 
     yield (
-        api.build.test("fint_set_failure", create_shards=False, status="failure")
+        test("fint_set_failure", create_shards=False, status="failure")
         + api.step_data("build.gn gen", retcode=1)
         + api.build.fint_set_artifacts(failure_summary="gen failed")
     )
 
     yield (
-        api.build.test(
-            "fint_set_unrecognized_failure", create_shards=False, status="failure"
-        )
+        test("fint_set_unrecognized_failure", create_shards=False, status="failure")
         + api.step_data("build.gn gen", retcode=1)
         + api.build.fint_set_artifacts(failure_summary="")
     )
@@ -278,11 +274,11 @@ def GenTests(api):
         "download test orchestration inputs.load triage sources",
         api.file.read_json(["config.triage", "other/config.triage"]),
     )
-    yield api.build.test(
-        "extract_artifacts", properties={"extract_artifacts": True,},
+    yield test(
+        "extract_artifacts", properties={"extract_artifacts": True},
     ) + download_orchestration_inputs
 
-    yield api.build.test(
+    yield test(
         "asan__ninja_targets",
         properties={
             "build_images": True,
@@ -291,12 +287,12 @@ def GenTests(api):
         },
     )
 
-    yield api.build.test(
+    yield test(
         "exclude_images", properties={"exclude_images": True, "use_goma": False,},
     )
 
     yield (
-        api.build.test("storage_sparse_too_large")
+        test("storage_sparse_too_large")
         + api.path.exists(
             api.path["start_dir"].join("out", "not-default", "filesystem_sizes.json")
         )
@@ -304,20 +300,18 @@ def GenTests(api):
     )
 
     # Test case for generating build traces and bloaty analysis
-    yield api.build.test(
-        "upload_build_metrics", properties={"run_tests": True},
-    ) + api.path.exists(
+    yield test("upload_build_metrics") + api.path.exists(
         api.path["start_dir"].join(
             "out", "not-default", "obj", "build", "images", "system.snapshot"
         )
     )
 
     # Test case for skipping blobstats uploading if the blobstats script fails.
-    yield api.build.test(
+    yield test(
         "blobstats_fails", properties={"gcs_bucket": "###fuchsia-build###"},
     ) + api.step_data("upload build results.blobstats", retcode=255)
 
-    yield api.build.test(
+    yield test(
         "custom_toolchains",
         properties={
             "build.clang_toolchain": {
@@ -334,14 +328,14 @@ def GenTests(api):
     )
 
     # Test case for crash in Clang.
-    yield api.build.test(
+    yield test(
         "clang_crash_in_fuchsia",
         status="failure",
         properties={"gcs_bucket": "###fuchsia-build###"},
         create_shards=False,
     ) + api.step_data("build.ninja.fuchsia", retcode=1)
 
-    yield api.build.test(
+    yield test(
         "clang_crash_in_fuchsia_and_buildstats_failure",
         status="failure",
         properties={"gcs_bucket": "###fuchsia-build###"},
@@ -350,24 +344,16 @@ def GenTests(api):
         "build.upload fuchsia-buildstats.json to ###fuchsia-build###", retcode=1
     )
 
-    yield api.build.test(
-        "upload_buildstats_failure",
-        properties={"gcs_bucket": "fuchsia-build"},
-        create_shards=True,
-    ) + api.step_data(
+    yield test("upload_buildstats_failure", create_shards=True) + api.step_data(
         "build.upload fuchsia-buildstats.json to ###fuchsia-build###", retcode=1
     )
 
-    yield api.build.test(
-        "zbi_tests", properties={"build_generated_sources": True},
-    ) + api.step_data(
+    yield test("zbi_tests") + api.step_data(
         "read zbi test manifest",
         api.file.read_json([api.build.mock_zbi_test("arm64")]),
     )
 
-    yield api.build.test(
-        "zbi_tests_zircon", properties={"build_generated_sources": True},
-    ) + api.step_data(
+    yield test("zbi_tests_zircon") + api.step_data(
         "read zbi test manifest",
         api.file.read_json(
             [api.build.mock_zbi_test("x64", override=True, zircon=True)]
@@ -375,13 +361,13 @@ def GenTests(api):
     )
 
     # Test incremental build.
-    yield api.build.test(
+    yield test(
         "incremental_build",
         properties={"incremental": True, "experimental.incremental_build": True},
     )
 
     # Test clean build on builder with incremental builds enabled.
-    yield api.build.test(
+    yield test(
         "clean_build_incremental_builder",
         properties={"incremental": False, "experimental.incremental_build": True},
     )
