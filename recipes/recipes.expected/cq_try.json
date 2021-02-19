@@ -447,7 +447,7 @@
   },
   {
     "cmd": [],
-    "name": "fetch fuchsia commit-queue.cfg"
+    "name": "fetch fuchsia alternate-commit-queue.cfg"
   },
   {
     "cmd": [
@@ -457,7 +457,7 @@
       "3m"
     ],
     "infra_step": true,
-    "name": "fetch fuchsia commit-queue.cfg.get access token for default account",
+    "name": "fetch fuchsia alternate-commit-queue.cfg.get access token for default account",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -468,7 +468,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::url]/resources/pycurl.py",
       "--url",
-      "https://luci-config.appspot.com/_ah/api/config/v1/config_sets/projects/fuchsia/config/commit-queue.cfg",
+      "https://luci-config.appspot.com/_ah/api/config/v1/config_sets/projects/fuchsia/config/alternate-commit-queue.cfg",
       "--status-json",
       "/path/to/tmp/json",
       "--outfile",
@@ -476,7 +476,7 @@
       "--headers-json",
       "{\"Authorization\": \"Bearer extra.secret.token.should.not.be.logged\"}"
     ],
-    "name": "fetch fuchsia commit-queue.cfg.get",
+    "name": "fetch fuchsia alternate-commit-queue.cfg.get",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

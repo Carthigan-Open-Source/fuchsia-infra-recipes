@@ -65,8 +65,12 @@ class LuciConfigApi(recipe_api.RecipeApi):
     def buildbucket(self, **kwargs):
         return self.fetch_config("cr-buildbucket.cfg", bb_pb2.BuildbucketCfg, **kwargs)
 
-    def commit_queue(self, **kwargs):
-        return self.fetch_config("commit-queue.cfg", cq_pb2.Config, **kwargs)
+    def commit_queue(self, config_name=None, **kwargs):
+        # Support loading a CQ config file with a non-default name to support
+        # projects that don't want a dedicated CQ instance but for which we
+        # still want to know which tryjobs exist.
+        config_name = config_name or "commit-queue.cfg"
+        return self.fetch_config(config_name, cq_pb2.Config, **kwargs)
 
     def milo(self, **kwargs):
         return self.fetch_config("luci-milo.cfg", milo_pb2.Project, **kwargs)

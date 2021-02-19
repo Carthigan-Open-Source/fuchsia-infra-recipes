@@ -593,6 +593,24 @@
     ]
   },
   {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/path/to/integration/generated/fuchsia/luci/commit-queue.cfg",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "check for config deployment race conditions.read fuchsia commit-queue.cfg",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@commit-queue.cfg@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "check for config deployment race conditions.fetch fuchsia commit-queue.cfg",
     "~followup_annotations": [

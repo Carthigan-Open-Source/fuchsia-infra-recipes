@@ -44,6 +44,11 @@ PROPERTIES = {
         help="Whether to check for out-of-order and unused recipe deps",
         default=False,
     ),
+    "cq_config_name": Property(
+        kind=str,
+        help="Name of the CQ config file to load, if different from the default",
+        default="",
+    ),
 }
 
 # If this build is being triggered from a change to this recipe, we need
@@ -75,6 +80,7 @@ def RunSteps(
     include_private,
     commit_queue_project,
     check_deps,
+    cq_config_name,
 ):
     """Run tests for recipes."""
 
@@ -113,6 +119,7 @@ def RunSteps(
             include_private=include_private,
             use_buildbucket=use_buildbucket,
             selftest_builder=SELFTEST_BUILDER,
+            cq_config_name=cq_config_name,
         )
 
 
@@ -152,12 +159,13 @@ def GenTests(api):  # pylint: disable=invalid-name
                 manifest="manifest/minimal",
                 remote="https://fuchsia.googlesource.com/infra/recipes",
                 check_deps=True,
+                cq_config_name="alternate-commit-queue.cfg",
                 **props
             )
         )
         if run_tests:
             ret += api.commit_queue.test_data(
-                "fuchsia"
+                "fuchsia", config_name=ret.properties["cq_config_name"]
             ) + api.recipe_testing.affected_recipes_data(["none"])
         return ret
 

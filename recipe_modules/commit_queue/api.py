@@ -5,17 +5,15 @@
 from PB.go.chromium.org.luci.cq.api.config.v2 import cq as config_pb2
 from recipe_engine import recipe_api
 
+from RECIPE_MODULES.fuchsia.utils import memoize
+
 
 class CommitQueueApi(recipe_api.RecipeApi):
     """Module for polling parsing commit-queue.cfg."""
 
-    def __init__(self, *args, **kwargs):
-        super(CommitQueueApi, self).__init__(*args, **kwargs)
-        self._cfg = None
-
-    def _load(self, project):
-        if not self._cfg:
-            self._cfg = self.m.luci_config.commit_queue(project=project)
+    @memoize
+    def _load(self, project, config_name=None):
+        return self.m.luci_config.commit_queue(project=project, config_name=config_name)
 
     def all_tryjobs(
         self,
@@ -24,12 +22,13 @@ class CommitQueueApi(recipe_api.RecipeApi):
         include_includable_only=False,
         include_public=True,
         include_private=False,
+        config_name=None,
     ):
-        self._load(project)
+        cfg = self._load(project, config_name=config_name)
 
         builders = set()
-        if self._cfg:
-            for group in self._cfg.config_groups:
+        if cfg:
+            for group in cfg.config_groups:
                 for builder in group.verifiers.tryjob.builders:
                     if (
                         not include_public

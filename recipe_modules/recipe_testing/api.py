@@ -302,6 +302,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         include_private=False,
         use_buildbucket=False,
         selftest_builder=None,
+        cq_config_name=None,
     ):
         """Launch CQ builders.
 
@@ -338,6 +339,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
                     include_includable_only=include_includable_only,
                     include_public=include_public,
                     include_private=include_private,
+                    config_name=cq_config_name,
                 )
             )
 

@@ -147,6 +147,26 @@ def check_for_deployment_race_conditions(api, generated_dir):
     for project_dir in project_dirs:
         project = api.path.basename(project_dir)
 
+        cq_config_path = project_dir.join("luci", "commit-queue.cfg")
+        api.path.mock_add_paths(cq_config_path)
+        if not api.path.exists(cq_config_path):  # pragma: no cover
+            # Skip projects that don't have CQ set up.
+            continue
+
+        local_cq_config = api.luci_config.commit_queue(
+            project=project, local_dir=project_dir.join("luci")
+        )
+
+        # Make sure that the new CQ config won't try to trigger non-existent builders.
+        nonexistent_builders = nonexistent_cq_builders(
+            local_cq_config, all_live_builders
+        )
+        if nonexistent_builders:
+            msg = NEW_BUILDERS_IN_CQ_MSG + "".join(
+                ["\n- %s" % b for b in nonexistent_builders]
+            )
+            raise api.step.StepFailure(msg)
+
         live_cq_config = api.luci_config.commit_queue(project=project)
         # Make sure that the existing CQ config won't try to trigger builders
         # that we're deleting.
@@ -155,19 +175,6 @@ def check_for_deployment_race_conditions(api, generated_dir):
         )
         if nonexistent_builders:
             msg = CQ_BUILDERS_DELETED_MSG + "".join(
-                ["\n- %s" % b for b in nonexistent_builders]
-            )
-            raise api.step.StepFailure(msg)
-
-        local_cq_config = api.luci_config.commit_queue(
-            project=project, local_dir=project_dir.join("luci")
-        )
-        # Make sure that the new CQ config won't try to trigger non-existent builders.
-        nonexistent_builders = nonexistent_cq_builders(
-            local_cq_config, all_live_builders
-        )
-        if nonexistent_builders:
-            msg = NEW_BUILDERS_IN_CQ_MSG + "".join(
                 ["\n- %s" % b for b in nonexistent_builders]
             )
             raise api.step.StepFailure(msg)

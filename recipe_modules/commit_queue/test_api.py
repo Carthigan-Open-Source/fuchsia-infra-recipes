@@ -241,8 +241,8 @@ DEFAULT_COMMIT_QUEUE_CFGS = {
 
 
 class CommitQueueTestApi(recipe_test_api.RecipeTestApi):
-    def test_data(self, project, data="default"):
+    def test_data(self, project, data="default", config_name="commit-queue.cfg"):
         if data in DEFAULT_COMMIT_QUEUE_CFGS:
             data = DEFAULT_COMMIT_QUEUE_CFGS[data]
 
-        return self.m.luci_config.mock_config(project, "commit-queue.cfg", data)
+        return self.m.luci_config.mock_config(project, config_name, data)
