@@ -109,18 +109,15 @@ message Fuchsia {
     // Whether to sign the artifacts.
     bool sign_artifacts = 9;
 
-    // Whether to use goma to build.
-    bool use_goma = 10;
-
     // The GCS bucket to upload build stats to.
-    string stats_gcs_bucket = 11;
+    string stats_gcs_bucket = 10;
 
     // Whether to use fint for running `gn gen` rather than invoking GN
     // directly.
-    bool fint_build = 12;
+    bool fint_build = 11;
 
     // Whether to ignore per-component budget when checking binary sizes.
-    bool size_checker_ignore_per_component_budget = 13;
+    bool size_checker_ignore_per_component_budget = 12;
   }
 
   // Describes how to test Fuchsia.
