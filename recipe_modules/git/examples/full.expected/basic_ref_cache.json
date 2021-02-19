@@ -659,6 +659,16 @@
   {
     "cmd": [
       "git",
+      "branch",
+      "--contains",
+      "foo"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "git branch"
+  },
+  {
+    "cmd": [
+      "git",
       "rebase",
       "origin/master"
     ],

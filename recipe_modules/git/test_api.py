@@ -7,6 +7,10 @@ from recipe_engine import recipe_test_api
 
 
 class GitTestApi(recipe_test_api.RecipeTestApi):
+    def branch(self, step_name, branches):
+        test_data = "\n".join(["  %s" % b for b in branches])
+        return self.step_data(step_name, stdout=self.m.raw_io.output_text(test_data))
+
     def get_remote_branch_head(self, step_name, revision):
         return self.step_data(step_name, stdout=self.m.raw_io.output_text(revision))
 

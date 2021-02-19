@@ -327,6 +327,16 @@
   {
     "cmd": [
       "git",
+      "branch",
+      "--contains",
+      "foo"
+    ],
+    "cwd": "[START_DIR]/foo",
+    "name": "git branch"
+  },
+  {
+    "cmd": [
+      "git",
       "rebase",
       "origin/master"
     ],

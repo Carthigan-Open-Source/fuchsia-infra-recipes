@@ -15,3 +15,9 @@ class ReleaseTestApi(recipe_test_api.RecipeTestApi):
         return self.step_data(
             step_name, self.m.raw_io.stream_output(test_data), retcode=retcode
         )
+
+    def branches_containing_ref(self, branches, nesting=None):
+        step_name = "get branches containing ref"
+        if nesting:
+            step_name = "%s.%s" % (nesting, step_name)
+        return self.m.git.branch(step_name, branches)

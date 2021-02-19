@@ -11,8 +11,21 @@
     "name": "ref to release version"
   },
   {
+    "cmd": [
+      "git",
+      "branch",
+      "--contains",
+      "foo"
+    ],
+    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "name": "get branches containing ref"
+  },
+  {
     "cmd": [],
-    "name": "parent step"
+    "name": "parent step",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@release_branches@[\"releases/foo\", \"releases/bar\"]@@@"
+    ]
   },
   {
     "cmd": [
@@ -24,6 +37,19 @@
     ],
     "cwd": "[CLEANUP]/tmp_tmp_1",
     "name": "parent step.ref to release version",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "branch",
+      "--contains",
+      "foo"
+    ],
+    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "name": "parent step.get branches containing ref",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

@@ -274,6 +274,22 @@ class ReleaseApi(recipe_api.RecipeApi):
             raise self.m.step.StepFailure("Tag %s is not a release version" % tag)
         return release_version
 
+    def branches_containing_ref(self, ref, repo_path):
+        """Get the release branch(es) containing a ref.
+
+        Args:
+          ref (str): Target git ref.
+          repo_path (Path): Local git repository to analyze ref in.
+
+        Returns:
+          list(str): A list of release branches which contain the target ref.
+        """
+        with self.m.context(cwd=repo_path):
+            branches = self.m.git.branch(
+                step_name="get branches containing ref", contains=ref
+            )
+        return [b for b in branches if self.validate_branch(b)]
+
     def shorten_revision(self, revision):
         """Shorten a revision.
 

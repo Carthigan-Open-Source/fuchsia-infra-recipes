@@ -42,6 +42,18 @@ class GitApi(recipe_api.RecipeApi):
         """
         return self("apply patch", "apply", patch, **kwargs)
 
+    def branch(self, contains=None, step_name="git branch"):
+        """Run git branch.
+
+        Args:
+          contains (str): Return branches which contain this ref.
+        """
+        args = ["branch"]
+        if contains:
+            args += ["--contains", contains]
+        out = self(step_name, stdout=self.m.raw_io.output(), *args).stdout.strip()
+        return [l.strip() for l in out.split("\n")]
+
     def init(self, bare=False, **kwargs):
         """Create an empty git repository or re-initialize an existing one.
 

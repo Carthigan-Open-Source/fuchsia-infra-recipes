@@ -22,8 +22,13 @@ PROPERTIES = {
 def RunSteps(api, ref, date):
     repo_path = api.path.mkdtemp()
     api.release.ref_to_release_version(ref=ref, repo_path=repo_path)
-    with api.step.nest("parent step"):
+    api.release.branches_containing_ref(ref=ref, repo_path=repo_path)
+    with api.step.nest("parent step") as parent:
         api.release.ref_to_release_version(ref=ref, repo_path=repo_path)
+        release_branches = api.release.branches_containing_ref(
+            ref=ref, repo_path=repo_path
+        )
+        parent.presentation.properties["release_branches"] = release_branches
     api.release.get_initial_release_version(date=date, repo_path=repo_path)
     api.release.get_next_release_version(ref=ref, date=date, repo_path=repo_path)
     api.release.get_next_candidate_version(ref=ref, repo_path=repo_path)
@@ -54,8 +59,12 @@ def GenTests(api):
         api.status_check.test("basic")
         + api.properties(date="20191019", ref="foo")
         + api.release.ref_to_release_version("releases/0.20191019.1.1")
+        + api.release.branches_containing_ref(["main", "releases/foo", "releases/bar"])
         + api.release.ref_to_release_version(
             "releases/0.20191019.1.1", nesting="parent step"
+        )
+        + api.release.branches_containing_ref(
+            ["main", "releases/foo", "releases/bar"], nesting="parent step"
         )
         + api.release.ref_to_release_version("releases/0.20191019.1.1", rep=2)
         + api.release.ref_to_release_version("releases/0.20191019.1.1", rep=3)
