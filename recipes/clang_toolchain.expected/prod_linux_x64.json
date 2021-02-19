@@ -1676,7 +1676,7 @@
   {
     "cmd": [
       "[START_DIR]/cipd/ninja",
-      "stage2-install-distribution-stripped"
+      "stage2-install-distribution"
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {

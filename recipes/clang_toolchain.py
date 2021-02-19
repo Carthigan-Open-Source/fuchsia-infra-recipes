@@ -649,7 +649,7 @@ def RunSteps(api, repository, revision, platform):
                     "install",
                     [
                         cipd_dir.join("ninja"),
-                        "{stage2_}install-distribution-stripped".format(**arguments),
+                        "{stage2_}install-distribution".format(**arguments),
                     ],
                 )
 
