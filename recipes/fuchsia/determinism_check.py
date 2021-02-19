@@ -100,9 +100,7 @@ def GenTests(api):
                 remote="https://fuchsia.googlesource.com/manifest",
             ),
             build=Fuchsia.Build(
-                use_goma=True,
-                fint_params_path="specs/core.fint.textproto",
-                run_tests=False,
+                fint_params_path="specs/core.fint.textproto", run_tests=False,
             ),
         )
         return api.spec.spec_loaded_ok(step_name="load spec.read spec", message=spec)

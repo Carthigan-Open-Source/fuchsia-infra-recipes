@@ -231,14 +231,7 @@
     "name": "build.read fint set artifacts",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@set_artifacts.json@gn_trace_path: \"[CLEANUP]/fint_artifacts_tmp_1/mock-gn-trace.json\"@@@",
-      "@@@STEP_LOG_LINE@set_artifacts.json@metadata {@@@",
-      "@@@STEP_LOG_LINE@set_artifacts.json@  board: \"boards/x64.gni\"@@@",
-      "@@@STEP_LOG_LINE@set_artifacts.json@  optimize: \"debug\"@@@",
-      "@@@STEP_LOG_LINE@set_artifacts.json@  product: \"products/core.gni\"@@@",
-      "@@@STEP_LOG_LINE@set_artifacts.json@  target_arch: \"x64\"@@@",
-      "@@@STEP_LOG_LINE@set_artifacts.json@  variants: \"asan\"@@@",
-      "@@@STEP_LOG_LINE@set_artifacts.json@}@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@@@@",
       "@@@STEP_LOG_END@set_artifacts.json@@@"
     ]
   },
@@ -930,7 +923,7 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "-n",
-      "[CLEANUP]/fint_artifacts_tmp_1/mock-gn-trace.json",
+      "",
       "gs://artifact_gcs_bucket/builds/namespace/fuchsia_gn_trace.json"
     ],
     "infra_step": true,

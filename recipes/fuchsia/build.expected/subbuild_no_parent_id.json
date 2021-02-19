@@ -110,7 +110,6 @@
       "@@@STEP_LOG_LINE@textproto@build {@@@",
       "@@@STEP_LOG_LINE@textproto@  fint_params_path: \"specs/core.fint.textproto\"@@@",
       "@@@STEP_LOG_LINE@textproto@  run_tests: true@@@",
-      "@@@STEP_LOG_LINE@textproto@  use_goma: true@@@",
       "@@@STEP_LOG_LINE@textproto@}@@@",
       "@@@STEP_LOG_LINE@textproto@test {@@@",
       "@@@STEP_LOG_LINE@textproto@  pave: true@@@",

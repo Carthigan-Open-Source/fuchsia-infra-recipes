@@ -534,6 +534,7 @@
     "name": "build.read fint set artifacts",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@use_goma: true@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@metadata {@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@  optimize: \"debug\"@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@  product: \"products/bringup.gni\"@@@",

@@ -312,7 +312,6 @@ def RunSteps(api, props):
             targets=props.ninja_targets,
             path_targets=path_targets,
             build_zbi_tests=True,
-            use_goma=props.use_goma,
         )
 
         build_results = api.build.build_results(
@@ -406,7 +405,6 @@ def GenTests(api):
             ninja_targets=["bundles:infratools"],
             allowed_device_types=["QEMU"],
             test_pool="fuchsia.tests",
-            use_goma=True,
         )
         props.update(kwargs)
         return api.properties(**props)

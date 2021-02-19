@@ -111,7 +111,6 @@
       "@@@STEP_LOG_LINE@textproto@  fint_params_path: \"specs/core.fint.textproto\"@@@",
       "@@@STEP_LOG_LINE@textproto@  run_tests: true@@@",
       "@@@STEP_LOG_LINE@textproto@  upload_results: true@@@",
-      "@@@STEP_LOG_LINE@textproto@  use_goma: true@@@",
       "@@@STEP_LOG_LINE@textproto@  stats_gcs_bucket: \"fuchsia-infra\"@@@",
       "@@@STEP_LOG_LINE@textproto@}@@@",
       "@@@STEP_LOG_LINE@textproto@test {@@@",
@@ -1115,6 +1114,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@skip_build: true@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@use_goma: true@@@",
       "@@@STEP_LOG_END@set_artifacts.json@@@"
     ]
   },

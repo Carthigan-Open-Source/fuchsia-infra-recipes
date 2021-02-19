@@ -211,6 +211,7 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
         return ret
 
     def fint_set_artifacts(self, **kwargs):
+        kwargs.setdefault("use_goma", True)
         return self.step_data(
             "build.read fint set artifacts",
             self.m.file.read_proto(fint_set_artifacts_pb2.SetArtifacts(**kwargs)),

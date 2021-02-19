@@ -583,7 +583,6 @@ def GenTests(api):
                 ninja_targets=ninja_targets,
                 sdk_subbuild=sdk_subbuild,
                 upload_results=bool(gcs_bucket),
-                use_goma=True,
                 stats_gcs_bucket=gcs_bucket,
                 size_checker_ignore_per_component_budget=size_checker_ignore_per_component_budget,
                 fint_params_path="specs/core.fint.textproto",

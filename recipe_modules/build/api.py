@@ -642,7 +642,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
         return self.with_options(
             checkout=checkout,
-            use_goma=build_spec.use_goma,
             sdk_id=sdk_id,
             ninja_targets=ninja_targets,
             build_host_tests=build_spec.run_tests,
@@ -709,7 +708,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         self,
         checkout,
         fint_params_path,
-        use_goma=True,
         sdk_id=None,
         ninja_targets=(),
         build_host_tests=False,
@@ -730,7 +728,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           checkout (CheckoutResult): The Fuchsia checkout result.
           fint_params_path (str): The path, relative to the checkout root, of
             a platform spec textproto to pass to fint.
-          use_goma (bool): Whether to use goma when building fuchsia.
           ninja_targets (sequence[str]): Additional target args to pass to ninja
           sdk_id (str): If specified, set sdk_id in GN.
           build_host_tests (bool): Whether to build the host tests.
@@ -831,7 +828,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 # At present, this is not an option we care to surface here,
                 # especially as in the common case this is a no-op.
                 build_prebuilt_binaries=True,
-                use_goma=use_goma,
             )
         finally:
             if build_stats_gcs_bucket and upload_namespace:
@@ -1025,6 +1021,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                     gn_trace_path=self.m.path.join(
                         context.artifact_dir, "mock-gn-trace.json"
                     ),
+                    use_goma=True,
                     metadata=dict(
                         board="boards/x64.gni",
                         optimize="debug",
@@ -1077,7 +1074,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         build_generated_sources=False,
         build_zbi_tests=False,
         gcs_bucket=None,
-        use_goma=True,
     ):
         """A high-level ninja abstraction that consumes GN build APIs - exposed
         through _GNResults - in determining what to run.
@@ -1100,10 +1096,10 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           build_generated_sources (bool): Whether to build generated sources.
           build_zbi_tests (bool): Whether to build the zbi tests in the GN graph.
           gcs_bucket (str or None): A GCS bucket to upload crash reports to.
-          use_goma (bool): Whether to use goma when building.
         """
         # Set the path to Ninja executable since it is not installed from CIPD.
         self.m.ninja.set_path(gn_results.tool("ninja"))
+        use_goma = gn_results.fint_set_artifacts.use_goma
 
         targets = list(targets) + list(path_targets)
 

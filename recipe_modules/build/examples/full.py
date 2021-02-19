@@ -65,7 +65,6 @@ PROPERTIES = {
         help="Whether images will be paved to the target device",
         default=True,
     ),
-    "use_goma": Property(kind=bool, help="Whether to use goma to build", default=True),
     "size_checker_ignore_per_component_budget": Property(
         kind=bool,
         help="Whether to ignore per-component budget when checking binary sizes",
@@ -88,7 +87,6 @@ def RunSteps(
     sdk_id,
     include_archives,
     pave,
-    use_goma,
     size_checker_ignore_per_component_budget,
     incremental,
 ):
@@ -109,7 +107,6 @@ def RunSteps(
         include_archives=include_archives,
         exclude_images=exclude_images,
         upload_results=bool(gcs_bucket),
-        use_goma=use_goma,
         fint_params_path="infra/specs/fint-params.textproto",
         stats_gcs_bucket=gcs_bucket,
         size_checker_ignore_per_component_budget=size_checker_ignore_per_component_budget,
@@ -133,7 +130,6 @@ def RunSteps(
         gn_results=build_results.gn_results,
         build_generated_sources=True,
         build_zbi_tests=True,
-        use_goma=use_goma,
     )
 
     build_results.gn_results.filtered_compdb(["third_party"])
@@ -288,8 +284,8 @@ def GenTests(api):
     )
 
     yield test(
-        "exclude_images", properties={"exclude_images": True, "use_goma": False,},
-    )
+        "exclude_images", properties={"exclude_images": True},
+    ) + api.build.fint_set_artifacts(use_goma=False)
 
     yield (
         test("storage_sparse_too_large")
@@ -323,9 +319,8 @@ def GenTests(api):
                 "instance": api.cipd.make_resolved_version(None),
             },
             "build.rust_toolchain": {"type": "isolated", "instance": "abc123"},
-            "use_goma": False,
         },
-    )
+    ) + api.build.fint_set_artifacts(use_goma=False)
 
     # Test case for crash in Clang.
     yield test(
