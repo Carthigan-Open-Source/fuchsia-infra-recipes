@@ -41,11 +41,6 @@ class GomaApi(recipe_api.RecipeApi):
         return self.m.path.join(self._goma_dir, "jsonstatus")
 
     @property
-    def stats_path(self):
-        assert self._goma_dir
-        return self.m.path.join(self._goma_dir, "goma_stats.json")
-
-    @property
     def jsonstatus(self):  # pragma: no cover
         return self._jsonstatus
 
@@ -86,6 +81,11 @@ class GomaApi(recipe_api.RecipeApi):
     def goma_dir(self):
         assert self._goma_dir
         return self._goma_dir
+
+    @property
+    def _stats_path(self):
+        assert self._goma_dir
+        return self.m.path.join(self._goma_dir, "goma_stats.json")
 
     def set_path(self, path):
         self._goma_dir = path
@@ -135,31 +135,28 @@ class GomaApi(recipe_api.RecipeApi):
             jsonstatus_result.presentation.status = self.m.step.WARNING
 
     def _upload_goma_stats(self):
-        test_data = {}
-        json_obj = self.m.file.read_json(
-            "read goma_stats.json", self.stats_path, test_data=test_data
+        stats = self.m.file.read_json(
+            "read goma_stats.json", self._stats_path, test_data={}, include_log=False,
         )
         if not (self.m.buildbucket.builder_name and self.m.buildbucket.build.id):
             # Skip the upload if it does not have build input information.
             return
-        build_dict = {
+        stats["build_info"] = {
             "build_id": self.m.buildbucket.build.id,
             "builder": self.m.buildbucket.builder_name,
             "time_stamp": str(self.m.time.utcnow()),
             "time_stamp_int": self.m.time.ms_since_epoch(),
         }
-        json_obj["build_info"] = build_dict
-        self.m.file.write_json("write goma_stats.json", self.stats_path, json_obj)
         self.m.step.active_result.presentation.logs["json.output"] = self.m.json.dumps(
-            json_obj, indent=4
+            stats, indent=4
         ).splitlines()
 
         self.m.bqupload.insert(
-            step_name="upload goma_stats_to BQ: fuchsia-infra/artifacts/builds_beta_goma",
+            step_name="upload goma stats to bigquery",
             project="fuchsia-infra",
             dataset="artifacts",
             table="builds_beta_goma",
-            data_file=self.stats_path,
+            data_file=self.m.json.input(stats),
             ignore_failure=True,
         )
 
@@ -217,7 +214,7 @@ class GomaApi(recipe_api.RecipeApi):
                     "GOMA_ARBITRARY_TOOLCHAIN_SUPPORT"
                 ] = self._enable_arbitrary_toolchains
 
-            self._goma_ctl_env["GOMA_DUMP_STATS_FILE"] = self.stats_path
+            self._goma_ctl_env["GOMA_DUMP_STATS_FILE"] = self._stats_path
 
             goma_ctl_env = self._goma_ctl_env.copy()
 
