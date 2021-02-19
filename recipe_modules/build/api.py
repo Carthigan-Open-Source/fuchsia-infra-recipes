@@ -164,9 +164,14 @@ class _FuchsiaBuildResults(object):
         """The paths to the generated source files relative to the checkout root."""
         generated_sources = []
         for path in self.gn_results.generated_sources:
-            abspath = self._api.path.abs_to_path(
-                self._api.path.realpath(self.build_dir.join(path.lstrip("/")))
-            )
+            try:
+                abspath = self._api.path.abs_to_path(
+                    self._api.path.realpath(self.build_dir.join(path.lstrip("/")))
+                )
+            except ValueError:  # pragma: no cover
+                raise self._api.step.StepFailure(
+                    "Invalid path in generated_sources.json: %s" % path
+                )
             self._api.path.mock_add_paths(abspath)
             if self._api.path.exists(abspath):
                 generated_sources.append(
@@ -412,9 +417,15 @@ class _GNResults(object):
                 "only one tool with (name, cpu, os) == (%s, %s, %s) is allowed" % key
             )
             tool_target = tool["path"]
-            tool_path = self._api.path.abs_to_path(
-                self._api.path.realpath(self.build_dir.join(tool_target))
-            )
+            try:
+                tool_path = self._api.path.abs_to_path(
+                    self._api.path.realpath(self.build_dir.join(tool_target))
+                )
+            except ValueError:  # pragma: no cover
+                raise self._api.step.StepFailure(
+                    "Invalid path in tool_paths.json: %s" % tool_target
+                )
+
             tools[key] = (tool_path, tool_target)
         return tools
 
