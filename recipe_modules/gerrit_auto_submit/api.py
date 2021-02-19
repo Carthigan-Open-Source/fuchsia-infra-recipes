@@ -33,6 +33,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             query_params=["CURRENT_REVISION"],
             host=self._gerrit_host,
             max_attempts=5,
+            timeout=30,
         ).json.output
 
         # API returns None if there is no search results instead of [].
@@ -54,6 +55,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                     query_params=["NON_VISIBLE_CHANGES"],
                     host=self._gerrit_host,
                     max_attempts=5,
+                    timeout=30,
                 ).json.output
 
                 if (
@@ -62,7 +64,11 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                 ):
                     continue
                 change_mergeability = self.m.gerrit.get_mergeable(
-                    "get mergeable", change_id, host=self._gerrit_host, max_attempts=5,
+                    "get mergeable",
+                    change_id,
+                    host=self._gerrit_host,
+                    max_attempts=5,
+                    timeout=30,
                 ).json.output
                 if not change_mergeability["mergeable"]:
                     # Best-effort attempt at a trivial rebase. If it fails, that
@@ -71,7 +77,11 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                     # TODO(olivernewman) `get_eligible_changes()` shouldn't modify
                     # state; refactor to do this in a post-process filtering step.
                     if self.m.gerrit.rebase(
-                        "rebase", change_id, host=self._gerrit_host, ok_ret="any",
+                        "rebase",
+                        change_id,
+                        host=self._gerrit_host,
+                        ok_ret="any",
+                        timeout=30,
                     ).retcode:
                         continue
                 eligible_changes.append(change)
@@ -85,6 +95,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             host=self._gerrit_host,
             notify="NONE",
             ok_ret="any",
+            timeout=30,
         )
         step.presentation.links["change"] = self._get_change_url(change)
         return step.retcode == 0

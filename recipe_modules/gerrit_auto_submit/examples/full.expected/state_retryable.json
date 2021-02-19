@@ -113,7 +113,7 @@
       "/path/to/tmp/json"
     ],
     "name": "get eligible.get changes for fuchsia-review.googlesource.com",
-    "timeout": 600,
+    "timeout": 30,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
@@ -166,7 +166,7 @@
       "/path/to/tmp/json"
     ],
     "name": "get eligible.get details for 3965.find dependent changes",
-    "timeout": 600,
+    "timeout": 30,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -197,7 +197,7 @@
       "/path/to/tmp/json"
     ],
     "name": "get eligible.get details for 3965.get mergeable",
-    "timeout": 600,
+    "timeout": 30,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -227,7 +227,7 @@
       "/path/to/tmp/json"
     ],
     "name": "cq.3965",
-    "timeout": 600,
+    "timeout": 30,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{}@@@",
