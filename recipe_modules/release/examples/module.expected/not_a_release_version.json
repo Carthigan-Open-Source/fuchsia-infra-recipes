@@ -8,7 +8,7 @@
       "foo"
     ],
     "cwd": "[CLEANUP]/tmp_tmp_1",
-    "name": "git describe"
+    "name": "ref to release version"
   },
   {
     "failure": {

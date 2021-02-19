@@ -793,9 +793,7 @@ def GenTests(api):
         "releases/0.20191019.0.1",
         "releases/0.20191018.0.1",
     ]
-    describe = api.step_data(
-        "git describe", api.raw_io.stream_output("releases/0.20191018.0.1")
-    )
+    describe = api.release.ref_to_release_version("releases/0.20191018.0.1",)
     ref_settings = [
         {"branch": "refs/heads/master", "update_ref": "latest",},
     ]

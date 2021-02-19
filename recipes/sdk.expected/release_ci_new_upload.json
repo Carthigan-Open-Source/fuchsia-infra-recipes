@@ -259,7 +259,7 @@
       "c22471f4e3f842ae18dd9adec82ed9eb78ed1127"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
-    "name": "git describe"
+    "name": "ref to release version"
   },
   {
     "cmd": [

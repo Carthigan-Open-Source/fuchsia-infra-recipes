@@ -1,0 +1,17 @@
+# Copyright 2021 The Fuchsia Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+from recipe_engine import recipe_test_api
+
+
+class ReleaseTestApi(recipe_test_api.RecipeTestApi):
+    def ref_to_release_version(self, test_data, nesting=None, rep=None, retcode=None):
+        step_name = "ref to release version"
+        if nesting:
+            step_name = "%s.%s" % (nesting, step_name)
+        if rep:
+            step_name += " (%d)" % rep
+        return self.step_data(
+            step_name, self.m.raw_io.stream_output(test_data), retcode=retcode
+        )

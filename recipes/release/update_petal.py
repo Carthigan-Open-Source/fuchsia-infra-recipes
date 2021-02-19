@@ -227,9 +227,8 @@ def GenTests(api):
     branch_does_not_exist = api.step_data(
         "check inputs.get target branch HEAD", empty_output
     )
-    branch_version = api.step_data(
-        "resolve release version.git describe",
-        api.raw_io.stream_output("releases/0.20200101.0.1"),
+    branch_version = api.release.ref_to_release_version(
+        "releases/0.20200101.0.1", nesting="resolve release version",
     )
     version_does_not_exist = api.step_data(
         "resolve release version.get remote tag", empty_output

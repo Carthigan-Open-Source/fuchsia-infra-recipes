@@ -276,7 +276,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
-    "name": "resolve release version.check rollback inputs.git describe",
+    "name": "resolve release version.check rollback inputs.ref to release version",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -291,7 +291,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
-    "name": "resolve release version.check rollback inputs.git describe (2)",
+    "name": "resolve release version.check rollback inputs.ref to release version (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

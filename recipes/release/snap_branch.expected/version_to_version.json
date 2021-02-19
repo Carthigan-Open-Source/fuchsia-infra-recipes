@@ -264,7 +264,7 @@
       "foo"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
-    "name": "resolve release version.git describe",
+    "name": "resolve release version.ref to release version",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -329,7 +329,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "infra_step": true,
-    "name": "snap integration.git describe",
+    "name": "snap integration.ref to release version",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

@@ -150,22 +150,20 @@ def GenTests(api):
     branch_does_not_exist = api.step_data(
         "check inputs.get remote branch", empty_output
     )
-    revision_has_no_release_history = api.step_data(
-        "resolve release version.git describe", retcode=1,
+    revision_has_no_release_history = api.release.ref_to_release_version(
+        "", nesting="resolve release version", retcode=1,
     )
-    source_version = api.step_data(
-        "resolve release version.git describe",
-        api.raw_io.stream_output("releases/0.20200102.0.1"),
+    source_version = api.release.ref_to_release_version(
+        "releases/0.20200102.0.1", nesting="resolve release version",
     )
     version_does_not_exist = api.step_data(
         "resolve release version.get remote tag", empty_output
     )
-    revision_is_release_version = api.step_data(
-        "create release branch.git describe",
-        api.raw_io.stream_output("releases/0.20200101.0.1"),
+    revision_is_release_version = api.release.ref_to_release_version(
+        "releases/0.20200101.0.1", nesting="create release branch",
     )
-    no_matching_version = api.step_data(
-        "create release branch.git describe", retcode=1,
+    no_matching_version = api.release.ref_to_release_version(
+        "", nesting="create release branch", retcode=1,
     )
 
     yield (

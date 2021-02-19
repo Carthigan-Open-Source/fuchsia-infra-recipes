@@ -264,7 +264,7 @@ class ReleaseApi(recipe_api.RecipeApi):
           StepFailure: input ref is not a valid release version.
         """
         with self.m.context(cwd=repo_path):
-            tags = self.m.git.describe(commit=ref)
+            tags = self.m.git.describe(step_name="ref to release version", commit=ref)
             if not tags:
                 return None
             tag = tags[0]

@@ -713,14 +713,13 @@ class CheckoutApi(recipe_api.RecipeApi):
         return patch.PatchFile.from_json(js)
 
     def _get_release_version(self, path):
-        """Get release version of checkout."""
-        release_version = self.m.release.ref_to_release_version(
-            ref="HEAD", repo_path=path.join("integration")
-        )
-        release_version_str = str(release_version).replace("releases/", "")
-        self.m.step.active_result.presentation.logs["release_version"] = [
-            release_version_str
-        ]
+        """Get release version corresponding to HEAD."""
+        with self.m.step.nest("resolve release version") as presentation:
+            release_version = self.m.release.ref_to_release_version(
+                ref="HEAD", repo_path=path.join("integration"),
+            )
+            release_version_str = str(release_version).replace("releases/", "")
+            presentation.properties["release_version"] = release_version_str
         return release_version_str
 
     def finalize_checkout(self, path, snapshot_file, is_release_version, source_info):

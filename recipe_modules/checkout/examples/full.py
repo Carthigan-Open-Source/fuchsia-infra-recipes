@@ -12,9 +12,9 @@ from PB.infra.fuchsia import Fuchsia
 DEPS = [
     "fuchsia/checkout",
     "fuchsia/jiri",
+    "fuchsia/release",
     "recipe_engine/buildbucket",
     "recipe_engine/json",
-    "recipe_engine/raw_io",
 ]
 
 PROPERTIES = {
@@ -106,20 +106,8 @@ def GenTests(api):
         source_info=source_info,
     ) + api.buildbucket.ci_build(
         git_repo="https://fuchsia.googlesource.com/integration"
-    ) + api.step_data(
-        "checkout.git describe", api.raw_io.stream_output("releases/0.20190603.0.1")
-    )
-
-    yield api.checkout.test(
-        "global_integration_release_ci_invalid_tag",
-        status="failure",
-        tryjob=False,
-        properties=dict(project="integration", is_release_version=True,),
-        source_info=source_info,
-    ) + api.buildbucket.ci_build(
-        git_repo="https://fuchsia.googlesource.com/integration"
-    ) + api.step_data(
-        "checkout.git describe", api.raw_io.stream_output("invalidtag")
+    ) + api.release.ref_to_release_version(
+        "releases/0.20190603.0.1", nesting="checkout.resolve release version",
     )
 
     yield api.checkout.test(

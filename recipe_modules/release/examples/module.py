@@ -10,6 +10,7 @@ DEPS = [
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/raw_io",
+    "recipe_engine/step",
 ]
 
 PROPERTIES = {
@@ -21,6 +22,8 @@ PROPERTIES = {
 def RunSteps(api, ref, date):
     repo_path = api.path.mkdtemp()
     api.release.ref_to_release_version(ref=ref, repo_path=repo_path)
+    with api.step.nest("parent step"):
+        api.release.ref_to_release_version(ref=ref, repo_path=repo_path)
     api.release.get_initial_release_version(date=date, repo_path=repo_path)
     api.release.get_next_release_version(ref=ref, date=date, repo_path=repo_path)
     api.release.get_next_candidate_version(ref=ref, repo_path=repo_path)
@@ -50,16 +53,13 @@ def GenTests(api):
     yield (
         api.status_check.test("basic")
         + api.properties(date="20191019", ref="foo")
-        + api.step_data(
-            "git describe", api.raw_io.stream_output("releases/0.20191019.1.1")
+        + api.release.ref_to_release_version("releases/0.20191019.1.1")
+        + api.release.ref_to_release_version(
+            "releases/0.20191019.1.1", nesting="parent step"
         )
-        + api.step_data(
-            "git describe (2)", api.raw_io.stream_output("releases/0.20191019.1.1")
-        )
-        + api.step_data(
-            "git describe (3)", api.raw_io.stream_output("releases/0.20191019.1.1")
-        )
-        + api.step_data("git describe (4)", retcode=1)
+        + api.release.ref_to_release_version("releases/0.20191019.1.1", rep=2)
+        + api.release.ref_to_release_version("releases/0.20191019.1.1", rep=3)
+        + api.release.ref_to_release_version("", rep=4, retcode=1)
         + api.step_data(
             "get release versions on foo",
             api.raw_io.stream_output("\n".join(test_tags)),
@@ -73,7 +73,5 @@ def GenTests(api):
     yield (
         api.status_check.test("not_a_release_version", status="failure")
         + api.properties(date="20191019", ref="foo")
-        + api.step_data(
-            "git describe", api.raw_io.stream_output("not_a_release_version")
-        )
+        + api.release.ref_to_release_version("not_a_release_version")
     )

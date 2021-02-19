@@ -186,7 +186,7 @@
       "foo"
     ],
     "cwd": "[CLEANUP]/tmp_tmp_1",
-    "name": "resolve release version.git describe",
+    "name": "resolve release version.ref to release version",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

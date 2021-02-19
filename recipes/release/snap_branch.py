@@ -357,36 +357,38 @@ def GenTests(api):
     default_branch = "releases/targetbranch"
     empty_output = api.raw_io.stream_output("")
     branch_does_not_exist = api.step_data(
-        "check inputs.get target branch HEAD", empty_output
+        "check inputs.get target branch HEAD", empty_output,
     )
-    revision_has_no_release_history = api.step_data(
-        "resolve release version.git describe", retcode=1
+    revision_has_no_release_history = api.release.ref_to_release_version(
+        "", nesting="resolve release version", retcode=1,
     )
     version_does_not_exist = api.step_data(
-        "resolve release version.get remote tag", empty_output
+        "resolve release version.get remote tag", empty_output,
     )
-    source_version = api.step_data(
-        "resolve release version.check rollback inputs.git describe",
-        api.raw_io.stream_output("releases/0.20200101.0.1"),
+    source_version = api.release.ref_to_release_version(
+        "releases/0.20200101.0.1",
+        nesting="resolve release version.check rollback inputs",
     )
-    rollback_branch_version = api.step_data(
-        "resolve release version.check rollback inputs.git describe (2)",
-        api.raw_io.stream_output("releases/0.20200101.0.2"),
+    rollback_branch_version = api.release.ref_to_release_version(
+        "releases/0.20200101.0.2",
+        nesting="resolve release version.check rollback inputs",
+        rep=2,
     )
-    invalid_rollback_branch_version = api.step_data(
-        "resolve release version.check rollback inputs.git describe (2)",
-        api.raw_io.stream_output("releases/0.20200101.1.1"),
+    invalid_rollback_branch_version = api.release.ref_to_release_version(
+        "releases/0.20200101.1.1",
+        nesting="resolve release version.check rollback inputs",
+        rep=2,
     )
-    rollback_target_version = api.step_data(
-        "resolve release version.check rollback inputs.git describe (3)",
-        api.raw_io.stream_output("releases/0.20200101.0.3"),
+    rollback_target_version = api.release.ref_to_release_version(
+        "releases/0.20200101.0.3",
+        nesting="resolve release version.check rollback inputs",
+        rep=3,
     )
-    matching_source_version = api.step_data(
-        "snap integration.git describe",
-        api.raw_io.stream_output("releases/0.20200101.0.1"),
+    matching_source_version = api.release.ref_to_release_version(
+        "releases/0.20200101.0.1", nesting="snap integration",
     )
-    no_matching_source_version = api.step_data(
-        "snap integration.git describe", retcode=1,
+    no_matching_source_version = api.release.ref_to_release_version(
+        "", nesting="snap integration", retcode=1,
     )
 
     yield (
