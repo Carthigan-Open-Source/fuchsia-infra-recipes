@@ -110,7 +110,9 @@ def GenTests(api):
     ) + api.release.ref_to_release_version(
         "releases/0.20190603.0.1", nesting="checkout.resolve release version",
     ) + api.release.branches_containing_ref(
-        ["releases/foo", "releases/bar"], nesting="checkout.resolve release branches",
+        ["releases/foo", "releases/bar"],
+        remotes=True,
+        nesting="checkout.resolve release branches",
     )
 
     yield api.checkout.test(

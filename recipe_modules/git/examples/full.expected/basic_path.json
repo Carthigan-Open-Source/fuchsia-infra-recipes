@@ -337,6 +337,17 @@
   {
     "cmd": [
       "git",
+      "branch",
+      "--remotes",
+      "--contains",
+      "foo"
+    ],
+    "cwd": "[START_DIR]/foo",
+    "name": "git branch remotes"
+  },
+  {
+    "cmd": [
+      "git",
       "rebase",
       "origin/master"
     ],

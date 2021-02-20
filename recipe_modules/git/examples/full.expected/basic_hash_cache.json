@@ -668,6 +668,17 @@
   {
     "cmd": [
       "git",
+      "branch",
+      "--remotes",
+      "--contains",
+      "foo"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "git branch remotes"
+  },
+  {
+    "cmd": [
+      "git",
       "rebase",
       "origin/master"
     ],

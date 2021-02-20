@@ -84,6 +84,7 @@ def RunSteps(
 
         # List branches.
         api.git.branch(contains="foo")
+        api.git.branch(step_name="git branch remotes", contains="foo", remotes=True)
 
         # You can use api.git.rebase to rebase the current branch onto another one
         api.git.rebase("origin/master")
@@ -215,7 +216,9 @@ def GenTests(api):
     )
     yield api.status_check.test("basic_ci") + api.buildbucket.ci_build(
         git_repo=URL
-    ) + api.git.branch("git branch", ["a", "b"])
+    ) + api.git.branch("git branch", ["a", "b"]) + api.git.branch(
+        "git branch remotes", ["c", "d"], remotes=True
+    )
     yield api.status_check.test("basic_cq") + api.buildbucket.try_build(git_repo=URL)
     yield api.status_check.test("basic_path") + api.properties(path="foo")
     yield api.status_check.test("basic_ref") + api.properties(revision="refs/foo/bar")

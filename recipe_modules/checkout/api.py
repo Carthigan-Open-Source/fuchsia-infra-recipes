@@ -746,7 +746,7 @@ class CheckoutApi(recipe_api.RecipeApi):
     def _get_release_branches(self, path):
         with self.m.step.nest("resolve release branches") as presentation:
             branches = self.m.release.branches_containing_ref(
-                ref="HEAD", repo_path=path.join("integration"),
+                ref="HEAD", repo_path=path.join("integration"), remotes=True,
             )
             presentation.properties["release_branches"] = branches
         return branches

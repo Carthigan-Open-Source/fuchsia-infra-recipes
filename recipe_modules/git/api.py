@@ -42,17 +42,32 @@ class GitApi(recipe_api.RecipeApi):
         """
         return self("apply patch", "apply", patch, **kwargs)
 
-    def branch(self, contains=None, step_name="git branch"):
+    def branch(self, contains=None, remotes=False, step_name="git branch"):
         """Run git branch.
 
         Args:
-          contains (str): Return branches which contain this ref.
+          contains (str): Return local branches which contain this ref.
+          remotes (bool): Return only remote branches.
         """
         args = ["branch"]
+        if remotes:
+            args.append("--remotes")
         if contains:
             args += ["--contains", contains]
-        out = self(step_name, stdout=self.m.raw_io.output(), *args).stdout.strip()
-        return [l.strip() for l in out.split("\n")]
+        lines = (
+            self(step_name, stdout=self.m.raw_io.output(), *args)
+            .stdout.strip()
+            .split("\n")
+        )
+        branches = []
+        for line in lines:
+            branch = line.strip()
+            if remotes:
+                prefix = "origin/"
+                if branch.startswith(prefix):
+                    branch = branch[len(prefix) :]
+            branches.append(branch)
+        return branches
 
     def init(self, bare=False, **kwargs):
         """Create an empty git repository or re-initialize an existing one.

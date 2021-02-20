@@ -270,6 +270,7 @@
     "cmd": [
       "git",
       "branch",
+      "--remotes",
       "--contains",
       "HEAD"
     ],
