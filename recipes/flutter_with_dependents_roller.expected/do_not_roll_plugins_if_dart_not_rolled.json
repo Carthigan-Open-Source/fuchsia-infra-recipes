@@ -832,7 +832,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/fuchsia/tools/debugsyms/git_revision%3A5d1e049b9a7065aa20f0f027145b62f52933bb69"
+      "[CACHE]/cipd/fuchsia/tools/debugsyms/git_revision%3Acd8fdd61ae1e1553987cdaffdf4ac1b9396dab66"
     ],
     "infra_step": true,
     "name": "upload debug symbols.install fuchsia/tools/debugsyms.ensure package directory",
@@ -845,9 +845,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/fuchsia/tools/debugsyms/git_revision%3A5d1e049b9a7065aa20f0f027145b62f52933bb69",
+      "[CACHE]/cipd/fuchsia/tools/debugsyms/git_revision%3Acd8fdd61ae1e1553987cdaffdf4ac1b9396dab66",
       "-ensure-file",
-      "fuchsia/tools/debugsyms/${platform} git_revision:5d1e049b9a7065aa20f0f027145b62f52933bb69",
+      "fuchsia/tools/debugsyms/${platform} git_revision:cd8fdd61ae1e1553987cdaffdf4ac1b9396dab66",
       "-max-threads",
       "0",
       "-json-output",
@@ -861,7 +861,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:5d1\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:cd8\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/debugsyms/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
@@ -872,7 +872,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/tools/debugsyms/git_revision%3A5d1e049b9a7065aa20f0f027145b62f52933bb69/debugsyms",
+      "[CACHE]/cipd/fuchsia/tools/debugsyms/git_revision%3Acd8fdd61ae1e1553987cdaffdf4ac1b9396dab66/debugsyms",
       "upload",
       "-bucket",
       "fuchsia-debug-symbols-shortlived",

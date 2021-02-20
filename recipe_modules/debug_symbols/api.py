@@ -4,7 +4,7 @@
 
 from recipe_engine import recipe_api
 
-DEBUGSYMS_VERSION = "git_revision:5d1e049b9a7065aa20f0f027145b62f52933bb69"
+DEBUGSYMS_VERSION = "git_revision:cd8fdd61ae1e1553987cdaffdf4ac1b9396dab66"
 
 
 class DebugSymbolsApi(recipe_api.RecipeApi):
