@@ -253,10 +253,11 @@ def RunSteps(
         for package_project in rolling_packages_projects:
             package_msg = ""
             if package_project["type"] == "package":
-                if package_project["name"] == orchestrator_package:
-                    expected_version = orchestrator_version_dict[
-                        package_project["version_tag"]
-                    ]
+                if (
+                    package_project["name"] == orchestrator_package
+                    or package_project["version_tag"] == "orchestrator_version"
+                ):
+                    expected_version = orchestrator_version_dict[orchestrator_package]
                 else:
                     expected_version = (
                         "git_revision:%s"
@@ -664,6 +665,37 @@ def GenTests(api):
         api.status_check.test(
             "do_not_upload_debug_symbols_if_flutter_fuchsia_is_not_rolled"
         )
+        + no_dry_run_props
+        + package_match_test_data
+        + api.step_data("jiri package", api.jiri.package(jiri_package_test_data))
+        + api.step_data(
+            "read versions", api.file.read_json(json_content=package_versions)
+        )
+        + api.step_data(
+            "jiri package (2)",
+            api.jiri.package(jiri_flutter_package_test_data_no_match),
+        )
+        + api.auto_roller.success()
+        + api.buildbucket.build(
+            api.buildbucket.ci_build_message(builder="flutter-dependents-roller")
+        )
+    )
+
+    # Validate that rolling_packages can use the orchestrator version_tag.
+    rolling_packages = [
+        {
+            "name": "flutter/fuchsia",
+            "type": "package",
+            "import_in": "fuchsia/prebuilts",
+            "version_tag": "orchestrator_version",
+        },
+    ]
+    props = copy.deepcopy(properties)
+    props["dry_run"] = False
+    props["rolling_packages_projects"] = rolling_packages
+    no_dry_run_props = api.properties(**props)
+    yield (
+        api.status_check.test("rolling_packages_can_use_orchestrator_version_tag")
         + no_dry_run_props
         + package_match_test_data
         + api.step_data("jiri package", api.jiri.package(jiri_package_test_data))
