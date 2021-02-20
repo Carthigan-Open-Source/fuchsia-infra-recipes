@@ -44,6 +44,11 @@ PROPERTIES = {
         help="Artifacts GCS bucket for uploading build results",
         default="artifact_gcs_bucket",
     ),
+    "release_branches": Property(
+        kind=List(basestring),
+        help="The release branches containing checkout ref.",
+        default=None,
+    ),
     "release_version": Property(
         kind=str, help="The release version of the checkout.", default=None
     ),
@@ -81,6 +86,7 @@ def RunSteps(
     ninja_targets,
     gcs_bucket,
     artifact_gcs_bucket,
+    release_branches,
     release_version,
     extract_artifacts,
     exclude_images,
@@ -94,6 +100,7 @@ def RunSteps(
     checkout = api.checkout.CheckoutResults(
         root_dir=checkout_root,
         snapshot_file=checkout_root.join("snapshot"),
+        release_branches=release_branches,
         release_version=release_version,
         source_info={},
     )

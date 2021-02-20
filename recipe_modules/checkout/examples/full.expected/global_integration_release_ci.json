@@ -260,6 +260,28 @@
   },
   {
     "cmd": [],
+    "name": "checkout.resolve release branches",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@release_branches@[\"releases/foo\", \"releases/bar\"]@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "branch",
+      "--contains",
+      "HEAD"
+    ],
+    "cwd": "[START_DIR]/fuchsia/integration",
+    "infra_step": true,
+    "name": "checkout.resolve release branches.get branches containing ref",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "upload checkout results",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@integration-revision-count@1@@@"
