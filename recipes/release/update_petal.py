@@ -171,7 +171,9 @@ def RunSteps(api, props):
                 )
 
     # Commit and push integration.
-    with api.step.nest("update integration"), api.context(cwd=integration_root):
+    with api.context(cwd=integration_root), api.step.nest(
+        "update integration"
+    ) as presentation:
         commit_message = COMMIT_MESSAGE.format(
             prefix=api.release._COMMIT_MESSAGE_PREFIX,
             project_or_packages=props.target_project or ", ".join(found_package_names),
@@ -199,10 +201,8 @@ def RunSteps(api, props):
                 atomic=True,
                 dryrun=props.dryrun,
             )
-
-    with api.step.nest("set output properties") as output:
-        output.presentation.properties["release_version"] = str(release_version)
-        output.presentation.properties["release_revision"] = release_revision
+        presentation.properties["release_version"] = str(release_version)
+        presentation.properties["release_revision"] = release_revision
 
     if not props.dryrun and props.downstream_builders:
         api.release.lookup_builds(

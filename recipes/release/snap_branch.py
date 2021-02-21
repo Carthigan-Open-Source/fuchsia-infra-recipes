@@ -245,9 +245,9 @@ def RunSteps(api, props):
                     dryrun=props.dryrun,
                 )
 
-    with api.step.nest("push integration"), api.context(
-        cwd=integration_root, infra_steps=True
-    ):
+    with api.context(cwd=integration_root, infra_steps=True), api.step.nest(
+        "push integration"
+    ) as presentation:
         # Squash integration snap and petal syncs together.
         if petal_paths:
             api.git.add(step_name="add petal syncs", add_all=True)
@@ -265,10 +265,8 @@ def RunSteps(api, props):
             atomic=True,
             dryrun=props.dryrun,
         )
-
-    with api.step.nest("set output properties") as output:
-        output.presentation.properties["release_version"] = str(release_version)
-        output.presentation.properties["release_revision"] = release_revision
+        presentation.properties["release_version"] = str(release_version)
+        presentation.properties["release_revision"] = release_revision
 
     if not props.dryrun and props.downstream_builders:
         api.release.lookup_builds(

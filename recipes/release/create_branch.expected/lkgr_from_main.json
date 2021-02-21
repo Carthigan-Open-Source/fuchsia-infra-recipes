@@ -286,7 +286,11 @@
   },
   {
     "cmd": [],
-    "name": "create release branch"
+    "name": "create release branch",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@release_revision@\"deadbeef\"@@@",
+      "@@@SET_BUILD_PROPERTY@release_version@\"releases/0.20120514.0.1\"@@@"
+    ]
   },
   {
     "cmd": [
@@ -353,14 +357,6 @@
     "name": "create release branch.push release",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "set output properties",
-    "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@release_revision@\"deadbeef\"@@@",
-      "@@@SET_BUILD_PROPERTY@release_version@\"releases/0.20120514.0.1\"@@@"
     ]
   },
   {

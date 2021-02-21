@@ -97,7 +97,9 @@ def RunSteps(api, props):
                 % (release_version, revision),
             )
 
-    with api.context(cwd=tmpdir), api.step.nest("create release branch"):
+    with api.context(cwd=tmpdir), api.step.nest(
+        "create release branch"
+    ) as presentation:
         # Construct commit message.
         create_message = "[release] Initialize branch %s to revision %s" % (
             props.target_branch,
@@ -129,10 +131,8 @@ def RunSteps(api, props):
             atomic=True,
             dryrun=props.dryrun,
         )
-
-    with api.step.nest("set output properties") as output:
-        output.presentation.properties["release_version"] = str(release_version)
-        output.presentation.properties["release_revision"] = release_revision
+        presentation.properties["release_version"] = str(release_version)
+        presentation.properties["release_revision"] = release_revision
 
     if not props.dryrun and props.downstream_builders:
         api.release.lookup_builds(

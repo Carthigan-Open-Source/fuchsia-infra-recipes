@@ -194,7 +194,9 @@ def RunSteps(api, props):
         new_revision = api.git.get_hash()
 
     # On successful cherry-pick, update project pin in integration.
-    with api.step.nest("update integration"), api.context(cwd=integration_root):
+    with api.context(cwd=integration_root), api.step.nest(
+        "update integration"
+    ) as presentation:
         if props.target_project != props.project:
             api.jiri.init()
             api.jiri.edit_manifest(
@@ -225,10 +227,8 @@ def RunSteps(api, props):
                 atomic=True,
                 dryrun=props.dryrun,
             )
-
-    with api.step.nest("set output properties") as output:
-        output.presentation.properties["release_version"] = str(release_version)
-        output.presentation.properties["release_revision"] = release_revision
+        presentation.properties["release_version"] = str(release_version)
+        presentation.properties["release_revision"] = release_revision
 
     if not props.dryrun and props.downstream_builders:
         api.release.lookup_builds(

@@ -506,7 +506,11 @@
   },
   {
     "cmd": [],
-    "name": "update integration"
+    "name": "update integration",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@release_revision@\"deadbeef\"@@@",
+      "@@@SET_BUILD_PROPERTY@release_version@\"releases/0.20200101.0.2\"@@@"
+    ]
   },
   {
     "cmd": [
@@ -613,14 +617,6 @@
     "name": "update integration.push release",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "set output properties",
-    "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@release_revision@\"deadbeef\"@@@",
-      "@@@SET_BUILD_PROPERTY@release_version@\"releases/0.20200101.0.2\"@@@"
     ]
   },
   {
