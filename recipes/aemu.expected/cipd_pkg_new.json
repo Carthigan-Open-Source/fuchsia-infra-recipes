@@ -14,23 +14,47 @@
     "name": "copy upload key"
   },
   {
+    "cmd": [],
+    "name": "install fuchsia/third_party/repo"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/fuchsia/third_party/repo/version%3A2.8"
+    ],
+    "infra_step": true,
+    "name": "install fuchsia/third_party/repo.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd",
+      "[CACHE]/cipd/fuchsia/third_party/repo/version%3A2.8",
       "-ensure-file",
-      "@Subdir repo\nfuchsia/third_party/repo version:2.8",
+      "fuchsia/third_party/repo version:2.8",
       "-max-threads",
       "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "ensure_installed",
+    "infra_step": true,
+    "name": "install fuchsia/third_party/repo.ensure_installed",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"repo\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:2.8-----\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/repo\"@@@",
@@ -58,7 +82,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/repo/repo",
+      "[CACHE]/cipd/fuchsia/third_party/repo/version%3A2.8/repo",
       "init",
       "-u",
       "https://android.googlesource.com/platform/manifest",
@@ -70,7 +94,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/repo/repo",
+      "[CACHE]/cipd/fuchsia/third_party/repo/version%3A2.8/repo",
       "sync",
       "-j8"
     ],

@@ -1564,9 +1564,27 @@
   },
   {
     "cmd": [],
-    "name": "upload build results.ensure bqupload",
+    "name": "upload build results.install infra/tools/bqupload",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/infra/tools/bqupload/git_revision%3Ad85fe78f303c3e969f815121e17c8b08868039ef"
+    ],
+    "infra_step": true,
+    "name": "upload build results.install infra/tools/bqupload.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1574,7 +1592,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd/bqupload",
+      "[CACHE]/cipd/infra/tools/bqupload/git_revision%3Ad85fe78f303c3e969f815121e17c8b08868039ef",
       "-ensure-file",
       "infra/tools/bqupload/${platform} git_revision:d85fe78f303c3e969f815121e17c8b08868039ef",
       "-max-threads",
@@ -1583,7 +1601,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "upload build results.ensure bqupload.ensure_installed",
+    "name": "upload build results.install infra/tools/bqupload.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1601,7 +1619,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/bqupload/bqupload",
+      "[CACHE]/cipd/infra/tools/bqupload/git_revision%3Ad85fe78f303c3e969f815121e17c8b08868039ef/bqupload",
       "fuchsia-infra.artifacts.binary_sizes",
       "{\"build_create_time_seconds\": 0, \"build_id\": \"0\", \"builder_name\": \"\", \"component\": \"component\", \"gitiles_commit_host\": \"fuchsia.googlesource.com\", \"gitiles_commit_id\": \"h3ll0\", \"gitiles_commit_project\": \"fuchsia\", \"size\": 1}"
     ],

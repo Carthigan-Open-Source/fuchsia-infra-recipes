@@ -126,11 +126,36 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "ensure goma base images.ensure gcloud.install infra/gcloud",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/infra/gcloud/version%3A266.0.0.chromium0"
+    ],
+    "infra_step": true,
+    "name": "ensure goma base images.ensure gcloud.install infra/gcloud.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
     "cmd": [
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd/gcloud",
+      "[CACHE]/cipd/infra/gcloud/version%3A266.0.0.chromium0",
       "-ensure-file",
       "infra/gcloud/${platform} version:266.0.0.chromium0",
       "-max-threads",
@@ -139,9 +164,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "ensure goma base images.ensure gcloud.ensure_installed",
+    "name": "ensure goma base images.ensure gcloud.install infra/gcloud.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -163,7 +188,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "remove",
-      "[START_DIR]/cipd/gcloud/bin/gcloud"
+      "[CACHE]/cipd/infra/gcloud/version%3A266.0.0.chromium0/bin/gcloud"
     ],
     "infra_step": true,
     "name": "ensure goma base images.ensure gcloud.remove gcloud wrapper",
@@ -180,7 +205,7 @@
       "/path/to/tmp/json",
       "copy",
       "RECIPE_MODULE[fuchsia::gcloud]/resources/gcloud",
-      "[START_DIR]/cipd/gcloud/bin/gcloud"
+      "[CACHE]/cipd/infra/gcloud/version%3A266.0.0.chromium0/bin/gcloud"
     ],
     "infra_step": true,
     "name": "ensure goma base images.ensure gcloud.copy patched gcloud",
@@ -190,7 +215,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/gcloud/bin/gcloud",
+      "[CACHE]/cipd/infra/gcloud/version%3A266.0.0.chromium0/bin/gcloud",
       "container",
       "images",
       "describe",
@@ -246,7 +271,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/gcloud/bin/gcloud",
+      "[CACHE]/cipd/infra/gcloud/version%3A266.0.0.chromium0/bin/gcloud",
       "container",
       "images",
       "describe",
@@ -348,7 +373,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/gcloud/bin/gcloud",
+      "[CACHE]/cipd/infra/gcloud/version%3A266.0.0.chromium0/bin/gcloud",
       "container",
       "images",
       "describe",

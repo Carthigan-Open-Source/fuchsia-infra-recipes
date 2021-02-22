@@ -22,7 +22,8 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-REPO_CIPD_PKG = ("fuchsia/third_party/repo", "version:2.8", "repo")
+REPO_CIPD_PKG = "fuchsia/third_party/repo"
+REPO_CIPD_VERSION = "version:2.8"
 
 PROPERTIES = {
     "platform": Property(kind=str, help="CIPD target platform", default=None),
@@ -53,12 +54,7 @@ def RunSteps(api, platform):
             fake_home.join(".emulator_symbol_server_key"),
         )
 
-    cipd_dir = api.path["start_dir"].join("cipd")
-    pkgs = api.cipd.EnsureFile()
-    pkgs.add_package(*REPO_CIPD_PKG)
-    api.cipd.ensure(cipd_dir, pkgs)
-
-    repo_dir = cipd_dir.join("repo")
+    repo_path = api.cipd.ensure_tool(REPO_CIPD_PKG, REPO_CIPD_VERSION)
 
     src_dir = api.path["start_dir"].join("aemu", "src")
     api.file.ensure_directory("aemu src dir", src_dir)
@@ -67,7 +63,7 @@ def RunSteps(api, platform):
         api.step(
             "repo init",
             [
-                repo_dir.join("repo"),
+                repo_path,
                 "init",
                 "-u",
                 "https://android.googlesource.com/platform/manifest",
@@ -75,10 +71,7 @@ def RunSteps(api, platform):
                 "emu-master-dev",
             ],
         )
-        api.step(
-            "repo sync",
-            [repo_dir.join("repo"), "sync", "-j%d" % api.platform.cpu_count],
-        )
+        api.step("repo sync", [repo_path, "sync", "-j%d" % api.platform.cpu_count])
         qemu_dir = src_dir.join("external", "qemu")
 
     env = {"MACOSX_DEPLOYMENT_TARGET": "10.11"}

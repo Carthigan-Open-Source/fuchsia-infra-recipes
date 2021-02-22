@@ -21,8 +21,9 @@ DEPS = [
 
 ANDROID_SOURCE_REPO = "https://android.googlesource.com/platform/manifest"
 ANDROID_SOURCE_BRANCH = "platform-tools-29.0.4"
-FASTBOOT_CIPD_NAME = "fuchsia/third_party/fastboot/${platform}"
-REPO_CIPD_PKG = ("fuchsia/third_party/repo", "version:1.13.2", "repo")
+FASTBOOT_CIPD_PKG = "fuchsia/third_party/fastboot/${platform}"
+REPO_CIPD_PKG = "fuchsia/third_party/repo"
+REPO_CIPD_VERSION = "version:1.13.2"
 
 # The source file that checks whether the host filesystem is case-sensitive,
 # a fails if not, along with the pattern that matches the invocation of that
@@ -32,11 +33,7 @@ CASE_SENSITIVITY_CHECK_PATTERN = "checkCaseSensitivity(ctx, config)"
 
 
 def RunSteps(api):
-    cipd_dir = api.path["start_dir"].join("cipd")
-    pkgs = api.cipd.EnsureFile()
-    pkgs.add_package(*REPO_CIPD_PKG)
-    api.cipd.ensure(cipd_dir, pkgs)
-    repo_dir = cipd_dir.join("repo")
+    repo_path = api.cipd.ensure_tool(REPO_CIPD_PKG, REPO_CIPD_VERSION)
 
     src_dir = api.path["start_dir"].join("android", "src")
     api.file.ensure_directory("ensure source directory", src_dir)
@@ -44,7 +41,7 @@ def RunSteps(api):
         api.step(
             "repo init",
             [
-                repo_dir.join("repo"),
+                repo_path,
                 "init",
                 "-u",
                 ANDROID_SOURCE_REPO,
@@ -53,8 +50,7 @@ def RunSteps(api):
             ],
         )
         api.step(
-            "repo sync",
-            [repo_dir.join("repo"), "sync", "-j%d" % api.platform.cpu_count,],
+            "repo sync", [repo_path, "sync", "-j%d" % api.platform.cpu_count],
         )
 
     if api.platform.is_mac:
@@ -99,7 +95,7 @@ def RunSteps(api):
         api.upload.upload_isolated(out_bin_dir, upload_paths=upload_paths)
     else:
         api.upload.cipd_package(
-            FASTBOOT_CIPD_NAME,
+            FASTBOOT_CIPD_PKG,
             out_bin_dir,
             upload_paths,
             search_tag={"git_revision": revision},
@@ -132,7 +128,7 @@ def GenTests(api):
         + ci_build
         + api.step_data("git rev-parse", api.raw_io.stream_output(revision))
         + api.step_data(
-            "cipd.cipd search %s git_revision:%s" % (FASTBOOT_CIPD_NAME, revision),
-            api.cipd.example_search(FASTBOOT_CIPD_NAME, []),
+            "cipd.cipd search %s git_revision:%s" % (FASTBOOT_CIPD_PKG, revision),
+            api.cipd.example_search(FASTBOOT_CIPD_PKG, []),
         )
     )
