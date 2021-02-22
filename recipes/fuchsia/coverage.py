@@ -111,7 +111,10 @@ def _get_builds(api, builder_names, spec_revision=None, affected_tests_only=Fals
         if spec_revision:
             properties["spec_revision"] = spec_revision
         builds = api.subbuild.launch(
-            builders_to_launch, presentation, extra_properties=properties
+            builders_to_launch,
+            presentation,
+            extra_properties=properties,
+            hide_in_gerrit=False,
         )
     return [build.build_id for build in builds.values()]
 
