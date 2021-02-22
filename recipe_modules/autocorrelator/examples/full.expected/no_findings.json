@@ -206,6 +206,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "foo",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@num_autocorrelator_findings@0@@@"
+    ]
+  },
+  {
     "failure": {
       "failure": {},
       "humanReason": "2 tests failed"

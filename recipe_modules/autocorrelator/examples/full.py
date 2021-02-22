@@ -35,6 +35,8 @@ def RunSteps(api):
         ignore_skipped_tests=True,
         summary_markdown=summary_markdown,
     )
+    with api.step.nest("foo") as presentation:
+        api.autocorrelator.set_properties(presentation)
     raise api.step.StepFailure(api.autocorrelator.compose_summary(summary_markdown))
 
 

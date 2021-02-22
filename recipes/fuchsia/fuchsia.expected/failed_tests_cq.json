@@ -1678,7 +1678,7 @@
     "cmd": [],
     "name": "check for correlated failures",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@autocorrelator_findings@[\"Similar failures found in try: 0.98 avg similarity in 1 build\\n\\n- https://cr-buildbucket.appspot.com/build/456\", \"Correlated failure found in CI: 0.96 similarity, 0 git commit distance\\n\\n- https://cr-buildbucket.appspot.com/build/789\"]@@@"
+      "@@@SET_BUILD_PROPERTY@num_autocorrelator_findings@2@@@"
     ]
   },
   {

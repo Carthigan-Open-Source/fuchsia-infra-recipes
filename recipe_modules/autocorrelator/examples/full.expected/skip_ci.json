@@ -208,6 +208,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "foo",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@num_autocorrelator_findings@2@@@"
+    ]
+  },
+  {
     "failure": {
       "failure": {},
       "humanReason": "This failure may be a false rejection.\n\nSimilar failures found in try: 0.98 avg similarity in 3 builds\n\n- https://cr-buildbucket.appspot.com/build/456\n- https://cr-buildbucket.appspot.com/build/987\n- https://cr-buildbucket.appspot.com/build/654\n\nSimilar failures found in try: 0.98 avg similarity in 3 builds\n\n- https://cr-buildbucket.appspot.com/build/456\n- https://cr-buildbucket.appspot.com/build/987\n- https://cr-buildbucket.appspot.com/build/654\n\nOriginal failure continues below.\n\n2 tests failed"

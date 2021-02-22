@@ -390,9 +390,7 @@ def RunSteps(api, props):
                 api.autocorrelator.check_ci(
                     "check ci", checkout.integration_revision, exc, exc.reason,
                 )
-                parent_step.presentation.properties[
-                    "num_autocorrelator_findings"
-                ] = len(api.autocorrelator.findings)
+                api.autocorrelator.set_properties(parent_step)
         raise type(exc)(api.autocorrelator.compose_summary(exc.reason))
 
 

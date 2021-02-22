@@ -176,6 +176,10 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
                 )
             return step
 
+    def set_properties(self, presentation):
+        """Set output properties for current autocorrelator findings."""
+        presentation.properties["num_autocorrelator_findings"] = len(self.findings)
+
     def compose_summary(self, summary_markdown):
         """Compose a modified summary markdown with the current autocorrelator
         findings.
