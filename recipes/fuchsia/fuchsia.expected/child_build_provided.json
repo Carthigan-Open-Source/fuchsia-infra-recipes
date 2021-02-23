@@ -877,11 +877,17 @@
   },
   {
     "cmd": [
-      "[CLEANUP]/test-orchestration-inputs_tmp_1/symbolizer_tool",
-      "--symbol-server",
+      "[CLEANUP]/test-orchestration-inputs_tmp_1/symbolize_tool",
+      "-llvm-symbolizer-restart-interval",
+      "2",
+      "-level",
+      "debug",
+      "-symbol-server",
       "gs://gcs-bucket/debug",
-      "--symbol-cache",
-      "[CACHE]/symbol"
+      "-symbol-cache",
+      "[CACHE]/symbol",
+      "-llvm-symbolizer",
+      "[CLEANUP]/test-orchestration-inputs_tmp_1/llvm-symbolizer"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.QEMU.symbolize infra_and_test_std_and_klog.txt",

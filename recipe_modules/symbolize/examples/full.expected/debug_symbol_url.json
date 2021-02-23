@@ -10,12 +10,18 @@
   },
   {
     "cmd": [
-      "symbolizer-tool",
-      "--symbol-server",
+      "symbolize-tool",
+      "-llvm-symbolizer-restart-interval",
+      "2",
+      "-level",
+      "up",
+      "-symbol-server",
       "gs://artifacts/debug",
-      "--symbol-cache",
+      "-symbol-cache",
       "[CACHE]/symbol",
-      "--dumpfile-output",
+      "-llvm-symbolizer",
+      "llvm-symbolizer",
+      "-json-output",
       "path/to/symbolizer-output.json"
     ],
     "infra_step": true,
