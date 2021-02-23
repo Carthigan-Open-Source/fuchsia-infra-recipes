@@ -37,6 +37,7 @@ DEPS = [
     "fuchsia/checkout",
     "fuchsia/fuchsia",
     "fuchsia/gsutil",
+    "fuchsia/recipe_testing",
     "fuchsia/spec",
     "fuchsia/subbuild",
     "fuchsia/symbolize",
@@ -123,6 +124,29 @@ def _collect_builds(api, build_ids):
     with api.step.nest("collect builds") as presentation:
         builds = api.subbuild.collect(build_ids, presentation)
         return [build.build_proto for build in builds.values()]
+
+
+def upload_incremental(api, test_coverage, base_dir):
+    change = api.buildbucket.build.input.gerrit_changes[0]
+    tool_path = api.cipd.ensure_tool(
+        INCREMENTAL_COVERAGE_UPLOADER_CIPD_PKG,
+        INCREMENTAL_COVERAGE_UPLOADER_CIPD_VERSION,
+        executable_path=COVERAGE_UPLOADER_NAME,
+    )
+    cmd = [
+        tool_path,
+        "--env=prod",
+        "--host=%s" % change.host,
+        "--project=%s" % change.project,
+        "--change_id=%s" % change.change,
+        "--patchset=%d" % change.patchset,
+        "--uploader_name=%s" % api.buildbucket.build.builder.builder,
+        "--uploader_id=%s" % api.buildbucket_util.id,
+        "--format=LLVM",
+        "--coverage_file=%s" % test_coverage,
+        "--trim_file_path_prefix=%s" % base_dir,
+    ]
+    api.step("upload to incremental coverage service", cmd, ok_ret="any")
 
 
 def process_coverage(
@@ -229,26 +253,7 @@ def process_coverage(
     # the temp directory used for debugging purposes.
     test_coverage = api.path.join(temp_dir, COVERAGE_DATA_JSON)
     if api.buildbucket_util.is_tryjob:
-        change = api.buildbucket.build.input.gerrit_changes[0]
-        tool_path = api.cipd.ensure_tool(
-            INCREMENTAL_COVERAGE_UPLOADER_CIPD_PKG,
-            INCREMENTAL_COVERAGE_UPLOADER_CIPD_VERSION,
-            executable_path=COVERAGE_UPLOADER_NAME,
-        )
-        cmd = [
-            tool_path,
-            "--env=prod",
-            "--host=%s" % change.host,
-            "--project=%s" % change.project,
-            "--change_id=%s" % change.change,
-            "--patchset=%d" % change.patchset,
-            "--uploader_name=%s" % api.buildbucket.build.builder.builder,
-            "--uploader_id=%s" % api.buildbucket_util.id,
-            "--format=LLVM",
-            "--coverage_file=%s" % test_coverage,
-            "--trim_file_path_prefix=%s" % base_dir,
-        ]
-        api.step("upload to incremental coverage service", cmd, ok_ret="any")
+        upload_incremental(api, test_coverage, base_dir)
     elif absolute_coverage_args:
         tool_path = api.cipd.ensure_tool(
             ABSOLUTE_COVERAGE_UPLOADER_CIPD_PKG,
@@ -328,10 +333,22 @@ def RunSteps(
     # Get orchestration_inputs from any build. The artifacts used from here
     # are host tools that should be the same across all builders.
     orchestration_inputs = None
-    base_dir = ""
-    exception_type = None
+    base_dir = api.path.abspath(checkout.root_dir)
+    exception_type = api.step.InfraFailure
+    testing_skipped = True
     failed_builds_summaries = []
     for build in builds:
+        skipped_because_unaffected = _get_output_property(
+            build, "skipped_because_unaffected"
+        )
+        affected_tests_no_work = _get_output_property(build, "affected_tests_no_work")
+        if (
+            skipped_because_unaffected
+            or affected_tests_no_work
+            and not api.recipe_testing.enabled
+        ):
+            continue
+        testing_skipped = False
         orchestration_inputs_hash = _get_output_property(
             build, api.build.TEST_ORCHESTRATION_INPUTS_HASH_PROPERTY
         )
@@ -340,8 +357,6 @@ def RunSteps(
             # Otherwise, return a StepFailure.
             if build.status == common_pb2.FAILURE:
                 exception_type = api.step.StepFailure
-            elif build.status == common_pb2.INFRA_FAILURE and not exception_type:
-                exception_type = api.step.InfraFailure
             failed_builds_summaries.append(build.summary_markdown)
             continue
         base_dir = _get_output_property(build, api.checkout.ROOT_DIR_PROPERTY)
@@ -360,8 +375,15 @@ def RunSteps(
             ],
         )
 
+    if testing_skipped:
+        return
+
     if not orchestration_inputs:
-        raise exception_type("\n".join(failed_builds_summaries))
+        raise exception_type(
+            "\n".join(failed_builds_summaries)
+            if failed_builds_summaries
+            else "no orchestration inputs found"
+        )
 
     # Configure context of uploaded artifacts to get debug_symbol url.
     api.artifacts.gcs_bucket = spec.artifact_gcs_bucket
@@ -541,6 +563,22 @@ def GenTests(api):
         status="FAILURE",
     )
     profile_build_with_failure.summary_markdown = "failed to build fuchsia"
+    profile_build_with_no_affected_tests = api.subbuild.ci_build_message(
+        build_id=8945511751514863188,
+        builder="profile-builder5",
+        output_props={
+            "affected_tests_no_work": True,
+            "test_orchestration_inputs_hash": "abc",
+            "checkout_root": "/some/other/checkout/root",
+        },
+        status="SUCCESS",
+    )
+    profile_build_with_skipped_build = api.subbuild.ci_build_message(
+        build_id=8945511751514863189,
+        builder="profile-builder6",
+        output_props={"skipped_because_unaffected": True,},
+        status="SUCCESS",
+    )
 
     yield (
         api.checkout.test("default", tryjob=False)
@@ -588,6 +626,30 @@ def GenTests(api):
         + api.properties(**properties)
         + api.subbuild.child_build_steps(
             builds=[profile_build_with_infra_failure, profile_build_with_failure],
+            launch_step="launch builders",
+            collect_step="collect builds",
+        )
+    )
+
+    yield (
+        api.checkout.test("skipped_testing", tryjob=True)
+        + api.build.test("skipped_testing", create_shards=False, tryjob=True)
+        + spec_data()
+        + api.properties(**properties)
+        + api.subbuild.child_build_steps(
+            builds=[profile_build_with_no_affected_tests],
+            launch_step="launch builders",
+            collect_step="collect builds",
+        )
+    )
+
+    yield (
+        api.checkout.test("skipped_build", tryjob=True)
+        + api.build.test("skipped_build", create_shards=False, tryjob=True)
+        + spec_data()
+        + api.properties(**properties)
+        + api.subbuild.child_build_steps(
+            builds=[profile_build_with_skipped_build],
             launch_step="launch builders",
             collect_step="collect builds",
         )
