@@ -53,10 +53,10 @@
     ],
     "name": "ninja confirm no-op",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@ninja -d explain -n -v@ninja: Entering directory@@@",
-      "@@@STEP_LOG_END@ninja -d explain -n -v@@@",
-      "@@@STEP_LOG_LINE@dirty paths@ninja explain: ../usr/bin/env is dirty@@@",
-      "@@@STEP_LOG_END@dirty paths@@@",
+      "@@@STEP_LOG_LINE@`ninja -d explain -n -v` stdout@ninja: Entering directory@@@",
+      "@@@STEP_LOG_END@`ninja -d explain -n -v` stdout@@@",
+      "@@@STEP_LOG_LINE@`ninja -d explain -n -v` stderr@ninja explain: ../usr/bin/env is dirty@@@",
+      "@@@STEP_LOG_END@`ninja -d explain -n -v` stderr@@@",
       "@@@STEP_WARNINGS@@@"
     ]
   },

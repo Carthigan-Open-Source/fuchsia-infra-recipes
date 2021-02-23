@@ -181,15 +181,17 @@ class NinjaApi(recipe_api.RecipeApi):
                     return True
             return False
 
-        # There shouldn't still be work to do.
-        if not self.NO_WORK_PAT.search(ninja_explain_step_result.stdout):
-            ninja_explain_step_result.presentation.logs[
-                "ninja -d explain -n -v"
-            ] = ninja_explain_step_result.stdout
+        stdout = ninja_explain_step_result.stdout
+        stderr = ninja_explain_step_result.stderr
 
+        # There shouldn't still be work to do.
+        if not self.NO_WORK_PAT.search(stdout) and not self.NO_WORK_PAT.search(stderr):
             ninja_explain_step_result.presentation.logs[
-                "dirty paths"
-            ] = ninja_explain_step_result.stderr
+                "`ninja -d explain -n -v` stdout"
+            ] = stdout
+            ninja_explain_step_result.presentation.logs[
+                "`ninja -d explain -n -v` stderr"
+            ] = stderr
 
             # This should be an error everywhere; see https://fxbug.dev/61784.
             is_mac = self.m.platform.is_mac
