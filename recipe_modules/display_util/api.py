@@ -53,37 +53,20 @@ class DisplayUtilApi(recipe_api.RecipeApi):
                         continue
 
             num_failed = len(failures) + len(infra_failures)
-
-            def summary_section(build):
-                url = self.m.buildbucket.build_url(build_id=b.id)
-                failure_header = "[%s](%s)" % (b.builder.builder, url)
-                if build.status == common_pb2.INFRA_FAILURE:
-                    failure_header += " (infra failure)"
-
-                # If the build failed, include it in the final message.
-                # This is a very conservative estimate about how much of each
-                # build's summary we should truncate. May not work well with
-                # large numbers of failed builds.
-                truncate_length = self.m.buildbucket_util.MAX_SUMMARY_SIZE / (
-                    2 * num_failed
-                )
-                summary = self.m.buildbucket_util.summary_message(
-                    b.summary_markdown.strip(),
-                    truncation_message="(truncated)",
-                    escape_markdown=False,
-                    truncate_length=truncate_length,
-                )
-                # Don't include an empty summary, or any summaries if we'll
-                # have to truncate them by so much that they won't contain much
-                # useful information.
-                if truncate_length < 75 or not summary:
-                    return failure_header
-                return failure_header + ":\n\n%s" % summary
+            if num_failed == 0:
+                return
 
             failure_message_parts = []
 
+            # If the build failed, include it in the final message, truncating
+            # its summary_markdown. This is a very conservative estimate about
+            # how much of each build's summary we should truncate. May not work
+            # well with large numbers of failed builds.
+            truncate_length = self.m.buildbucket_util.MAX_SUMMARY_SIZE / (
+                2 * num_failed
+            )
             for b in infra_failures + failures:
-                failure_message_parts.append(summary_section(b))
+                failure_message_parts.append(self._summary_section(b, truncate_length))
 
             if not raise_on_failure:  # pragma: no cover
                 return
@@ -93,16 +76,33 @@ class DisplayUtilApi(recipe_api.RecipeApi):
                 presentation.status = self.m.step.EXCEPTION
                 exception_type = self.m.step.InfraFailure
             # Otherwise if there were any step failures, raise red.
-            elif failures:
+            else:
                 presentation.status = self.m.step.FAILURE
                 exception_type = self.m.step.StepFailure
-            else:
-                return
 
         raise exception_type(
             "%s failed:\n\n%s"
             % (pluralize("build", num_failed), "\n\n".join(failure_message_parts))
         )
+
+    def _summary_section(self, build, truncate_length):
+        url = self.m.buildbucket.build_url(build_id=build.id)
+        failure_header = "[%s](%s)" % (build.builder.builder, url)
+        if build.status == common_pb2.INFRA_FAILURE:
+            failure_header += " (infra failure)"
+
+        summary = self.m.buildbucket_util.summary_message(
+            build.summary_markdown.strip(),
+            truncation_message="(truncated)",
+            escape_markdown=False,
+            truncate_length=truncate_length,
+        )
+        # Don't include an empty summary, or any summaries if we'll
+        # have to truncate them by so much that they won't contain much
+        # useful information.
+        if truncate_length < 75 or not summary:
+            return failure_header
+        return failure_header + ":\n\n%s" % summary
 
     def display_tasks(self, step_name, results, metadata, raise_on_failure=False):
         """Display task links and status for each input task.
