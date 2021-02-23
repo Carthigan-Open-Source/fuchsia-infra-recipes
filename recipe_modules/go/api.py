@@ -6,6 +6,9 @@ from recipe_engine import recipe_api
 
 import textwrap
 
+GO_CIPD_PACKAGE = "infra/3pp/tools/go/${platform}"
+GO_CIPD_VERSION = "version:1.16"
+
 
 class GoApi(recipe_api.RecipeApi):
     """GoApi provides support for Go."""
@@ -34,10 +37,7 @@ class GoApi(recipe_api.RecipeApi):
         with self.m.step.nest("ensure go"):
             with self.m.context(infra_steps=True):
                 pkgs = self.m.cipd.EnsureFile()
-                # The `fuchsia/go` CIPD package contains the Fuchsia fork of
-                # the Go toolchain and is therefore aware of Fuchsia as valid
-                # GOOS value.
-                pkgs.add_package("fuchsia/go/${platform}", "latest")
+                pkgs.add_package(GO_CIPD_PACKAGE, GO_CIPD_VERSION)
                 self._go_dir = self.m.path["start_dir"].join("cipd", "go")
                 self.m.cipd.ensure(self._go_dir, pkgs)
 
