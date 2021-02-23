@@ -71,7 +71,7 @@ def RunSteps(
     checkout = api.checkout.CheckoutResults(
         checkout_root,
         snapshot_file=api.path["start_dir"].join("snapshot"),
-        release_branches=None,
+        release_branch=None,
         release_version=None,
         source_info={},
     )

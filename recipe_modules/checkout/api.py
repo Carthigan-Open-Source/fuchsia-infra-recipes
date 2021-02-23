@@ -33,14 +33,14 @@ class _CheckoutResults(object):
         api,
         root_dir,
         snapshot_file,
-        release_branches,
+        release_branch,
         release_version,
         source_info,
     ):
         self._api = api
         self._root_dir = root_dir
         self._snapshot_file = snapshot_file
-        self._release_branches = release_branches
+        self._release_branch = release_branch
         self._release_version = release_version
         self.source_info = source_info
         self._changed_files_cache = None
@@ -56,9 +56,9 @@ class _CheckoutResults(object):
         return self._snapshot_file
 
     @property
-    def release_branches(self):
-        """Release branches containing checkout ref if applicable."""
-        return self._release_branches
+    def release_branch(self):
+        """Release branch corresponding to checkout if applicable, otherwise None."""
+        return self._release_branch
 
     @property
     def release_version(self):
@@ -237,7 +237,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             )
 
     def CheckoutResults(
-        self, root_dir, snapshot_file, release_branches, release_version, source_info
+        self, root_dir, snapshot_file, release_branch, release_version, source_info
     ):
         """Return a CheckoutResults object.
 
@@ -247,7 +247,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             self.m,
             root_dir,
             snapshot_file,
-            release_branches,
+            release_branch,
             release_version,
             source_info,
         )
@@ -743,13 +743,14 @@ class CheckoutApi(recipe_api.RecipeApi):
             presentation.properties["release_version"] = release_version_str
         return release_version_str
 
-    def _get_release_branches(self, path):
-        with self.m.step.nest("resolve release branches") as presentation:
-            branches = self.m.release.branches_containing_ref(
-                ref="HEAD", repo_path=path.join("integration"), remotes=True,
+    def _get_release_branch(self, path):
+        with self.m.step.nest("resolve release branch") as presentation:
+            ref = self.m.buildbucket.build.input.gitiles_commit.ref.replace(
+                "refs/heads/", ""
             )
-            presentation.properties["release_branches"] = branches
-        return branches
+            if self.m.release.validate_branch(ref):
+                presentation.properties["release_branch"] = ref
+                return ref
 
     def finalize_checkout(self, path, snapshot_file, is_release_version, source_info):
         """Finalizes a checkout; constructs a _CheckoutResults object.
@@ -769,15 +770,15 @@ class CheckoutApi(recipe_api.RecipeApi):
 
         # If using a release version, resolve release version and release
         # branches.
-        release_version = release_branches = None
+        release_version = release_branch = None
         if is_release_version:
             release_version = self._get_release_version(path)
-            release_branches = self._get_release_branches(path)
+            release_branch = self._get_release_branch(path)
 
         return self.CheckoutResults(
             root_dir=path,
             snapshot_file=snapshot_file,
-            release_branches=release_branches,
+            release_branch=release_branch,
             release_version=release_version,
             source_info=source_info,
         )
