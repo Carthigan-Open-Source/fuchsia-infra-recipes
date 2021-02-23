@@ -6,6 +6,13 @@
 set -o errexit
 set -o pipefail
 
+# Ref that we'll use as the "base" when determining which files have been
+# changed and should be validated.
+base_ref="JIRI_HEAD"
+if ! git rev-parse "$base_ref"; then
+    exit 0
+fi
+
 # Check that files are properly formatted by Black. Ideally we would check the
 # git index rather than the current version of the file on disk, but `git show
 # HEAD:<file>` is an order of magnitude slower than just reading the current
@@ -16,7 +23,8 @@ set -o pipefail
 # user's $PATH.
 if command -v black > /dev/null; then
     black_output_path=$(mktemp)
-    if ! git diff master --name-only -- "*.py" | xargs black --check 2> "$black_output_path"; then
+    changed_files="$(git diff "$base_ref" --name-only -- "*.py")"
+    if ! echo "$changed_files" | xargs black --check 2> "$black_output_path"; then
         >&2 echo "Files not properly formatted. Run 'black .' and then 'git add'."
         # Only print Black's output in case of failure; it's confusing to show
         # the "all good" output in case of success.
