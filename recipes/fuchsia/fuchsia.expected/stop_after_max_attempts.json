@@ -1743,9 +1743,9 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@listdir@[CLEANUP]/600_tmp_2/test_results/benchmark.catapult_json@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/600_tmp_2/test_results/goodbye.out@@@",
       "@@@STEP_LOG_LINE@listdir@[CLEANUP]/600_tmp_2/test_results/goodbye.txt@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/600_tmp_2/test_results/hello.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/600_tmp_2/test_results/goodbye/stdio.txt@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/600_tmp_2/test_results/hello/stdio.txt@@@",
       "@@@STEP_LOG_LINE@listdir@[CLEANUP]/600_tmp_2/test_results/summary.json@@@",
       "@@@STEP_LOG_END@listdir@@@"
     ]
@@ -1795,11 +1795,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/600_tmp_2/test_results/hello.out",
+      "[CLEANUP]/600_tmp_2/test_results/hello/stdio.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "launch/collect.2.process results.Shard2.read hello.out",
+    "name": "launch/collect.2.process results.Shard2.read hello/stdio.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1812,11 +1812,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/600_tmp_2/test_results/goodbye.out",
+      "[CLEANUP]/600_tmp_2/test_results/goodbye/stdio.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "launch/collect.2.process results.Shard2.read goodbye.out",
+    "name": "launch/collect.2.process results.Shard2.read goodbye/stdio.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1963,7 +1963,7 @@
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_TEXT@1m 2s@@@",
       "@@@STEP_SUMMARY_TEXT@2 tests failed@@@",
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_file\": \"hello.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_file\": \"goodbye.out\", \"result\": \"FAIL\"}]}@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_file\": \"hello/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_file\": \"goodbye/stdio.txt\", \"result\": \"FAIL\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
@@ -1981,7 +1981,7 @@
     "name": "failures.Shard2.attempt 0 (fail).failed: hello",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_END@stdout-and-stderr.txt (empty)@@@",
+      "@@@STEP_LOG_END@stdio.txt (empty)@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -1990,7 +1990,7 @@
     "name": "failures.Shard2.attempt 0 (fail).failed: goodbye",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_END@stdout-and-stderr.txt (empty)@@@",
+      "@@@STEP_LOG_END@stdio.txt (empty)@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -2188,14 +2188,14 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_file\": \"hello.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_file\": \"goodbye.out\", \"result\": \"FAIL\"}]}",
+      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_file\": \"hello/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_file\": \"goodbye/stdio.txt\", \"result\": \"FAIL\"}]}",
       "[CLEANUP]/swarming_tmp_1/600/summary.json"
     ],
     "infra_step": true,
     "name": "upload test results.upload Shard2 test results.write summary.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_file\": \"hello.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_file\": \"goodbye.out\", \"result\": \"FAIL\"}]}@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_file\": \"hello/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_file\": \"goodbye/stdio.txt\", \"result\": \"FAIL\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@"
     ]
   },
@@ -2264,7 +2264,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/swarming_tmp_1/600"
+      "[CLEANUP]/swarming_tmp_1/600/goodbye"
     ],
     "infra_step": true,
     "name": "upload test results.upload Shard2 test results.move test outputs.mkdir",
@@ -2280,8 +2280,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/600_tmp_2/test_results/goodbye.out",
-      "[CLEANUP]/swarming_tmp_1/600/goodbye.out"
+      "[CLEANUP]/600_tmp_2/test_results/goodbye/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/600/goodbye/stdio.txt"
     ],
     "infra_step": true,
     "name": "upload test results.upload Shard2 test results.move test outputs.mv",
@@ -2299,7 +2299,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/swarming_tmp_1/600"
+      "[CLEANUP]/swarming_tmp_1/600/hello"
     ],
     "infra_step": true,
     "name": "upload test results.upload Shard2 test results.move test outputs.mkdir (2)",
@@ -2315,8 +2315,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/600_tmp_2/test_results/hello.out",
-      "[CLEANUP]/swarming_tmp_1/600/hello.out"
+      "[CLEANUP]/600_tmp_2/test_results/hello/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/600/hello/stdio.txt"
     ],
     "infra_step": true,
     "name": "upload test results.upload Shard2 test results.move test outputs.mv (2)",

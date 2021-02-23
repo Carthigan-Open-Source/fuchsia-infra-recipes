@@ -1247,26 +1247,26 @@
       "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_2/test_results/benchmark.catapult_json@@@",
       "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_2/test_results/goodbye.txt@@@",
       "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_2/test_results/summary.json@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_2/test_results/test00.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_2/test_results/test01.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_2/test_results/test02.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_2/test_results/test03.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_2/test_results/test04.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_2/test_results/test05.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_2/test_results/test06.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_2/test_results/test07.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_2/test_results/test08.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_2/test_results/test09.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_2/test_results/test10.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_2/test_results/test11.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_2/test_results/test12.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_2/test_results/test13.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_2/test_results/test14.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_2/test_results/test15.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_2/test_results/test16.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_2/test_results/test17.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_2/test_results/test18.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_2/test_results/test19.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_2/test_results/test00/stdio.txt@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_2/test_results/test01/stdio.txt@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_2/test_results/test02/stdio.txt@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_2/test_results/test03/stdio.txt@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_2/test_results/test04/stdio.txt@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_2/test_results/test05/stdio.txt@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_2/test_results/test06/stdio.txt@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_2/test_results/test07/stdio.txt@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_2/test_results/test08/stdio.txt@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_2/test_results/test09/stdio.txt@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_2/test_results/test10/stdio.txt@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_2/test_results/test11/stdio.txt@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_2/test_results/test12/stdio.txt@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_2/test_results/test13/stdio.txt@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_2/test_results/test14/stdio.txt@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_2/test_results/test15/stdio.txt@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_2/test_results/test16/stdio.txt@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_2/test_results/test17/stdio.txt@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_2/test_results/test18/stdio.txt@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/611_tmp_2/test_results/test19/stdio.txt@@@",
       "@@@STEP_LOG_END@listdir@@@"
     ]
   },
@@ -1353,11 +1353,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/611_tmp_2/test_results/test00.out",
+      "[CLEANUP]/611_tmp_2/test_results/test00/stdio.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.fuchsia-0000.read test00.out",
+    "name": "launch/collect.0.process results.fuchsia-0000.read test00/stdio.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1370,11 +1370,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/611_tmp_2/test_results/test01.out",
+      "[CLEANUP]/611_tmp_2/test_results/test01/stdio.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.fuchsia-0000.read test01.out",
+    "name": "launch/collect.0.process results.fuchsia-0000.read test01/stdio.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1387,11 +1387,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/611_tmp_2/test_results/test02.out",
+      "[CLEANUP]/611_tmp_2/test_results/test02/stdio.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.fuchsia-0000.read test02.out",
+    "name": "launch/collect.0.process results.fuchsia-0000.read test02/stdio.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1404,11 +1404,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/611_tmp_2/test_results/test03.out",
+      "[CLEANUP]/611_tmp_2/test_results/test03/stdio.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.fuchsia-0000.read test03.out",
+    "name": "launch/collect.0.process results.fuchsia-0000.read test03/stdio.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1421,11 +1421,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/611_tmp_2/test_results/test04.out",
+      "[CLEANUP]/611_tmp_2/test_results/test04/stdio.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.fuchsia-0000.read test04.out",
+    "name": "launch/collect.0.process results.fuchsia-0000.read test04/stdio.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1438,11 +1438,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/611_tmp_2/test_results/test05.out",
+      "[CLEANUP]/611_tmp_2/test_results/test05/stdio.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.fuchsia-0000.read test05.out",
+    "name": "launch/collect.0.process results.fuchsia-0000.read test05/stdio.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1455,11 +1455,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/611_tmp_2/test_results/test06.out",
+      "[CLEANUP]/611_tmp_2/test_results/test06/stdio.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.fuchsia-0000.read test06.out",
+    "name": "launch/collect.0.process results.fuchsia-0000.read test06/stdio.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1472,11 +1472,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/611_tmp_2/test_results/test07.out",
+      "[CLEANUP]/611_tmp_2/test_results/test07/stdio.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.fuchsia-0000.read test07.out",
+    "name": "launch/collect.0.process results.fuchsia-0000.read test07/stdio.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1489,11 +1489,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/611_tmp_2/test_results/test08.out",
+      "[CLEANUP]/611_tmp_2/test_results/test08/stdio.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.fuchsia-0000.read test08.out",
+    "name": "launch/collect.0.process results.fuchsia-0000.read test08/stdio.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1506,11 +1506,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/611_tmp_2/test_results/test09.out",
+      "[CLEANUP]/611_tmp_2/test_results/test09/stdio.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.fuchsia-0000.read test09.out",
+    "name": "launch/collect.0.process results.fuchsia-0000.read test09/stdio.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1523,11 +1523,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/611_tmp_2/test_results/test10.out",
+      "[CLEANUP]/611_tmp_2/test_results/test10/stdio.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.fuchsia-0000.read test10.out",
+    "name": "launch/collect.0.process results.fuchsia-0000.read test10/stdio.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1540,11 +1540,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/611_tmp_2/test_results/test11.out",
+      "[CLEANUP]/611_tmp_2/test_results/test11/stdio.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.fuchsia-0000.read test11.out",
+    "name": "launch/collect.0.process results.fuchsia-0000.read test11/stdio.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1557,11 +1557,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/611_tmp_2/test_results/test12.out",
+      "[CLEANUP]/611_tmp_2/test_results/test12/stdio.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.fuchsia-0000.read test12.out",
+    "name": "launch/collect.0.process results.fuchsia-0000.read test12/stdio.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1574,11 +1574,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/611_tmp_2/test_results/test13.out",
+      "[CLEANUP]/611_tmp_2/test_results/test13/stdio.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.fuchsia-0000.read test13.out",
+    "name": "launch/collect.0.process results.fuchsia-0000.read test13/stdio.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1591,11 +1591,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/611_tmp_2/test_results/test14.out",
+      "[CLEANUP]/611_tmp_2/test_results/test14/stdio.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.fuchsia-0000.read test14.out",
+    "name": "launch/collect.0.process results.fuchsia-0000.read test14/stdio.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1608,11 +1608,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/611_tmp_2/test_results/test15.out",
+      "[CLEANUP]/611_tmp_2/test_results/test15/stdio.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.fuchsia-0000.read test15.out",
+    "name": "launch/collect.0.process results.fuchsia-0000.read test15/stdio.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1625,11 +1625,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/611_tmp_2/test_results/test16.out",
+      "[CLEANUP]/611_tmp_2/test_results/test16/stdio.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.fuchsia-0000.read test16.out",
+    "name": "launch/collect.0.process results.fuchsia-0000.read test16/stdio.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1642,11 +1642,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/611_tmp_2/test_results/test17.out",
+      "[CLEANUP]/611_tmp_2/test_results/test17/stdio.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.fuchsia-0000.read test17.out",
+    "name": "launch/collect.0.process results.fuchsia-0000.read test17/stdio.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1659,11 +1659,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/611_tmp_2/test_results/test18.out",
+      "[CLEANUP]/611_tmp_2/test_results/test18/stdio.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.fuchsia-0000.read test18.out",
+    "name": "launch/collect.0.process results.fuchsia-0000.read test18/stdio.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1676,11 +1676,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/611_tmp_2/test_results/test19.out",
+      "[CLEANUP]/611_tmp_2/test_results/test19/stdio.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.fuchsia-0000.read test19.out",
+    "name": "launch/collect.0.process results.fuchsia-0000.read test19/stdio.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1824,7 +1824,7 @@
       "@@@STEP_SUMMARY_TEXT@21 tests failed@@@",
       "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial_log.txt@@@",
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test00:test00(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test00\", \"output_file\": \"test00.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test01:test01(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test01\", \"output_file\": \"test01.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test02:test02(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test02\", \"output_file\": \"test02.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test03:test03(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test03\", \"output_file\": \"test03.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test04:test04(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test04\", \"output_file\": \"test04.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test05:test05(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test05\", \"output_file\": \"test05.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test06:test06(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test06\", \"output_file\": \"test06.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test07:test07(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test07\", \"output_file\": \"test07.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test08:test08(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test08\", \"output_file\": \"test08.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test09:test09(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test09\", \"output_file\": \"test09.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test10:test10(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test10\", \"output_file\": \"test10.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test11:test11(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test11\", \"output_file\": \"test11.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test12:test12(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test12\", \"output_file\": \"test12.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test13:test13(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test13\", \"output_file\": \"test13.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test14:test14(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test14\", \"output_file\": \"test14.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test15:test15(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test15\", \"output_file\": \"test15.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test16:test16(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test16\", \"output_file\": \"test16.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test17:test17(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test17\", \"output_file\": \"test17.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test18:test18(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test18\", \"output_file\": \"test18.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test19:test19(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test19\", \"output_file\": \"test19.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test00:test00(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test00\", \"output_file\": \"test00.out\", \"result\": \"FAIL\"}]}@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test00:test00(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test00\", \"output_file\": \"test00/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test01:test01(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test01\", \"output_file\": \"test01/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test02:test02(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test02\", \"output_file\": \"test02/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test03:test03(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test03\", \"output_file\": \"test03/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test04:test04(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test04\", \"output_file\": \"test04/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test05:test05(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test05\", \"output_file\": \"test05/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test06:test06(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test06\", \"output_file\": \"test06/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test07:test07(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test07\", \"output_file\": \"test07/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test08:test08(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test08\", \"output_file\": \"test08/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test09:test09(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test09\", \"output_file\": \"test09/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test10:test10(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test10\", \"output_file\": \"test10/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test11:test11(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test11\", \"output_file\": \"test11/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test12:test12(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test12\", \"output_file\": \"test12/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test13:test13(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test13\", \"output_file\": \"test13/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test14:test14(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test14\", \"output_file\": \"test14/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test15:test15(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test15\", \"output_file\": \"test15/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test16:test16(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test16\", \"output_file\": \"test16/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test17:test17(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test17\", \"output_file\": \"test17/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test18:test18(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test18\", \"output_file\": \"test18/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test19:test19(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test19\", \"output_file\": \"test19/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000.0, \"gn_label\": \"//path/to/test00:test00(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test00\", \"output_file\": \"test00/stdio.txt\", \"result\": \"FAIL\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
@@ -1844,7 +1844,7 @@
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test00",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_END@stdout-and-stderr.txt (empty)@@@",
+      "@@@STEP_LOG_END@stdio.txt (empty)@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -1853,7 +1853,7 @@
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test00 (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_END@stdout-and-stderr.txt (empty)@@@",
+      "@@@STEP_LOG_END@stdio.txt (empty)@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -1862,7 +1862,7 @@
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test01",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_END@stdout-and-stderr.txt (empty)@@@",
+      "@@@STEP_LOG_END@stdio.txt (empty)@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -1871,7 +1871,7 @@
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test02",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_END@stdout-and-stderr.txt (empty)@@@",
+      "@@@STEP_LOG_END@stdio.txt (empty)@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -1880,7 +1880,7 @@
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test03",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_END@stdout-and-stderr.txt (empty)@@@",
+      "@@@STEP_LOG_END@stdio.txt (empty)@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -1889,7 +1889,7 @@
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test04",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_END@stdout-and-stderr.txt (empty)@@@",
+      "@@@STEP_LOG_END@stdio.txt (empty)@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -1898,7 +1898,7 @@
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test05",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_END@stdout-and-stderr.txt (empty)@@@",
+      "@@@STEP_LOG_END@stdio.txt (empty)@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -1907,7 +1907,7 @@
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test06",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_END@stdout-and-stderr.txt (empty)@@@",
+      "@@@STEP_LOG_END@stdio.txt (empty)@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -1916,7 +1916,7 @@
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test07",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_END@stdout-and-stderr.txt (empty)@@@",
+      "@@@STEP_LOG_END@stdio.txt (empty)@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -1925,7 +1925,7 @@
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test08",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_END@stdout-and-stderr.txt (empty)@@@",
+      "@@@STEP_LOG_END@stdio.txt (empty)@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -1934,7 +1934,7 @@
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test09",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_END@stdout-and-stderr.txt (empty)@@@",
+      "@@@STEP_LOG_END@stdio.txt (empty)@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -1943,7 +1943,7 @@
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test10",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_END@stdout-and-stderr.txt (empty)@@@",
+      "@@@STEP_LOG_END@stdio.txt (empty)@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -1952,7 +1952,7 @@
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test11",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_END@stdout-and-stderr.txt (empty)@@@",
+      "@@@STEP_LOG_END@stdio.txt (empty)@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -1961,7 +1961,7 @@
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test12",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_END@stdout-and-stderr.txt (empty)@@@",
+      "@@@STEP_LOG_END@stdio.txt (empty)@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -1970,7 +1970,7 @@
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test13",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_END@stdout-and-stderr.txt (empty)@@@",
+      "@@@STEP_LOG_END@stdio.txt (empty)@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -1979,7 +1979,7 @@
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test14",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_END@stdout-and-stderr.txt (empty)@@@",
+      "@@@STEP_LOG_END@stdio.txt (empty)@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -1988,7 +1988,7 @@
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test15",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_END@stdout-and-stderr.txt (empty)@@@",
+      "@@@STEP_LOG_END@stdio.txt (empty)@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -1997,7 +1997,7 @@
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test16",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_END@stdout-and-stderr.txt (empty)@@@",
+      "@@@STEP_LOG_END@stdio.txt (empty)@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -2006,7 +2006,7 @@
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test17",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_END@stdout-and-stderr.txt (empty)@@@",
+      "@@@STEP_LOG_END@stdio.txt (empty)@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -2015,7 +2015,7 @@
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test18",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_END@stdout-and-stderr.txt (empty)@@@",
+      "@@@STEP_LOG_END@stdio.txt (empty)@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -2024,7 +2024,7 @@
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test19",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_END@stdout-and-stderr.txt (empty)@@@",
+      "@@@STEP_LOG_END@stdio.txt (empty)@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -2048,14 +2048,14 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test00:test00(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test00\", \"output_file\": \"test00.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test01:test01(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test01\", \"output_file\": \"test01.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test02:test02(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test02\", \"output_file\": \"test02.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test03:test03(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test03\", \"output_file\": \"test03.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test04:test04(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test04\", \"output_file\": \"test04.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test05:test05(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test05\", \"output_file\": \"test05.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test06:test06(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test06\", \"output_file\": \"test06.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test07:test07(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test07\", \"output_file\": \"test07.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test08:test08(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test08\", \"output_file\": \"test08.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test09:test09(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test09\", \"output_file\": \"test09.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test10:test10(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test10\", \"output_file\": \"test10.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test11:test11(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test11\", \"output_file\": \"test11.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test12:test12(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test12\", \"output_file\": \"test12.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test13:test13(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test13\", \"output_file\": \"test13.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test14:test14(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test14\", \"output_file\": \"test14.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test15:test15(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test15\", \"output_file\": \"test15.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test16:test16(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test16\", \"output_file\": \"test16.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test17:test17(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test17\", \"output_file\": \"test17.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test18:test18(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test18\", \"output_file\": \"test18.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test19:test19(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test19\", \"output_file\": \"test19.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test00:test00(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test00\", \"output_file\": \"test00.out\", \"result\": \"FAIL\"}]}",
+      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test00:test00(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test00\", \"output_file\": \"test00/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test01:test01(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test01\", \"output_file\": \"test01/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test02:test02(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test02\", \"output_file\": \"test02/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test03:test03(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test03\", \"output_file\": \"test03/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test04:test04(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test04\", \"output_file\": \"test04/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test05:test05(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test05\", \"output_file\": \"test05/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test06:test06(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test06\", \"output_file\": \"test06/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test07:test07(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test07\", \"output_file\": \"test07/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test08:test08(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test08\", \"output_file\": \"test08/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test09:test09(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test09\", \"output_file\": \"test09/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test10:test10(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test10\", \"output_file\": \"test10/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test11:test11(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test11\", \"output_file\": \"test11/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test12:test12(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test12\", \"output_file\": \"test12/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test13:test13(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test13\", \"output_file\": \"test13/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test14:test14(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test14\", \"output_file\": \"test14/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test15:test15(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test15\", \"output_file\": \"test15/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test16:test16(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test16\", \"output_file\": \"test16/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test17:test17(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test17\", \"output_file\": \"test17/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test18:test18(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test18\", \"output_file\": \"test18/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test19:test19(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test19\", \"output_file\": \"test19/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test00:test00(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test00\", \"output_file\": \"test00/stdio.txt\", \"result\": \"FAIL\"}]}",
       "[CLEANUP]/swarming_tmp_1/611/summary.json"
     ],
     "infra_step": true,
     "name": "upload fuchsia-0000 test results.write summary.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test00:test00(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test00\", \"output_file\": \"test00.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test01:test01(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test01\", \"output_file\": \"test01.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test02:test02(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test02\", \"output_file\": \"test02.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test03:test03(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test03\", \"output_file\": \"test03.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test04:test04(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test04\", \"output_file\": \"test04.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test05:test05(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test05\", \"output_file\": \"test05.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test06:test06(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test06\", \"output_file\": \"test06.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test07:test07(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test07\", \"output_file\": \"test07.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test08:test08(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test08\", \"output_file\": \"test08.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test09:test09(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test09\", \"output_file\": \"test09.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test10:test10(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test10\", \"output_file\": \"test10.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test11:test11(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test11\", \"output_file\": \"test11.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test12:test12(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test12\", \"output_file\": \"test12.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test13:test13(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test13\", \"output_file\": \"test13.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test14:test14(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test14\", \"output_file\": \"test14.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test15:test15(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test15\", \"output_file\": \"test15.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test16:test16(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test16\", \"output_file\": \"test16.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test17:test17(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test17\", \"output_file\": \"test17.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test18:test18(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test18\", \"output_file\": \"test18.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test19:test19(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test19\", \"output_file\": \"test19.out\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test00:test00(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test00\", \"output_file\": \"test00.out\", \"result\": \"FAIL\"}]}@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test00:test00(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test00\", \"output_file\": \"test00/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test01:test01(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test01\", \"output_file\": \"test01/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test02:test02(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test02\", \"output_file\": \"test02/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test03:test03(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test03\", \"output_file\": \"test03/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test04:test04(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test04\", \"output_file\": \"test04/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test05:test05(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test05\", \"output_file\": \"test05/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test06:test06(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test06\", \"output_file\": \"test06/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test07:test07(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test07\", \"output_file\": \"test07/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test08:test08(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test08\", \"output_file\": \"test08/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test09:test09(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test09\", \"output_file\": \"test09/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test10:test10(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test10\", \"output_file\": \"test10/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test11:test11(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test11\", \"output_file\": \"test11/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test12:test12(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test12\", \"output_file\": \"test12/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test13:test13(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test13\", \"output_file\": \"test13/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test14:test14(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test14\", \"output_file\": \"test14/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test15:test15(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test15\", \"output_file\": \"test15/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test16:test16(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test16\", \"output_file\": \"test16/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test17:test17(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test17\", \"output_file\": \"test17/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test18:test18(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test18\", \"output_file\": \"test18/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test19:test19(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test19\", \"output_file\": \"test19/stdio.txt\", \"result\": \"FAIL\"}, {\"duration_milliseconds\": 100000, \"gn_label\": \"//path/to/test00:test00(//toolchain)\", \"is_testing_failure_mode\": false, \"name\": \"test00\", \"output_file\": \"test00/stdio.txt\", \"result\": \"FAIL\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@"
     ]
   },
@@ -2118,7 +2118,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/swarming_tmp_1/611"
+      "[CLEANUP]/swarming_tmp_1/611/test00"
     ],
     "infra_step": true,
     "name": "upload fuchsia-0000 test results.move test outputs.mkdir",
@@ -2134,8 +2134,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/611_tmp_2/test_results/test05.out",
-      "[CLEANUP]/swarming_tmp_1/611/test05.out"
+      "[CLEANUP]/611_tmp_2/test_results/test00/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/611/test00/stdio.txt"
     ],
     "infra_step": true,
     "name": "upload fuchsia-0000 test results.move test outputs.mv",
@@ -2153,7 +2153,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/swarming_tmp_1/611"
+      "[CLEANUP]/swarming_tmp_1/611/test13"
     ],
     "infra_step": true,
     "name": "upload fuchsia-0000 test results.move test outputs.mkdir (2)",
@@ -2169,8 +2169,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/611_tmp_2/test_results/test19.out",
-      "[CLEANUP]/swarming_tmp_1/611/test19.out"
+      "[CLEANUP]/611_tmp_2/test_results/test13/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/611/test13/stdio.txt"
     ],
     "infra_step": true,
     "name": "upload fuchsia-0000 test results.move test outputs.mv (2)",
@@ -2188,7 +2188,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/swarming_tmp_1/611"
+      "[CLEANUP]/swarming_tmp_1/611/test10"
     ],
     "infra_step": true,
     "name": "upload fuchsia-0000 test results.move test outputs.mkdir (3)",
@@ -2204,8 +2204,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/611_tmp_2/test_results/test10.out",
-      "[CLEANUP]/swarming_tmp_1/611/test10.out"
+      "[CLEANUP]/611_tmp_2/test_results/test10/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/611/test10/stdio.txt"
     ],
     "infra_step": true,
     "name": "upload fuchsia-0000 test results.move test outputs.mv (3)",
@@ -2223,7 +2223,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/swarming_tmp_1/611"
+      "[CLEANUP]/swarming_tmp_1/611/test17"
     ],
     "infra_step": true,
     "name": "upload fuchsia-0000 test results.move test outputs.mkdir (4)",
@@ -2239,8 +2239,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/611_tmp_2/test_results/test08.out",
-      "[CLEANUP]/swarming_tmp_1/611/test08.out"
+      "[CLEANUP]/611_tmp_2/test_results/test17/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/611/test17/stdio.txt"
     ],
     "infra_step": true,
     "name": "upload fuchsia-0000 test results.move test outputs.mv (4)",
@@ -2258,7 +2258,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/swarming_tmp_1/611"
+      "[CLEANUP]/swarming_tmp_1/611/test05"
     ],
     "infra_step": true,
     "name": "upload fuchsia-0000 test results.move test outputs.mkdir (5)",
@@ -2274,8 +2274,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/611_tmp_2/test_results/test15.out",
-      "[CLEANUP]/swarming_tmp_1/611/test15.out"
+      "[CLEANUP]/611_tmp_2/test_results/test05/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/611/test05/stdio.txt"
     ],
     "infra_step": true,
     "name": "upload fuchsia-0000 test results.move test outputs.mv (5)",
@@ -2293,7 +2293,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/swarming_tmp_1/611"
+      "[CLEANUP]/swarming_tmp_1/611/test06"
     ],
     "infra_step": true,
     "name": "upload fuchsia-0000 test results.move test outputs.mkdir (6)",
@@ -2309,8 +2309,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/611_tmp_2/test_results/test16.out",
-      "[CLEANUP]/swarming_tmp_1/611/test16.out"
+      "[CLEANUP]/611_tmp_2/test_results/test06/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/611/test06/stdio.txt"
     ],
     "infra_step": true,
     "name": "upload fuchsia-0000 test results.move test outputs.mv (6)",
@@ -2328,7 +2328,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/swarming_tmp_1/611"
+      "[CLEANUP]/swarming_tmp_1/611/test12"
     ],
     "infra_step": true,
     "name": "upload fuchsia-0000 test results.move test outputs.mkdir (7)",
@@ -2344,8 +2344,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/611_tmp_2/test_results/test11.out",
-      "[CLEANUP]/swarming_tmp_1/611/test11.out"
+      "[CLEANUP]/611_tmp_2/test_results/test12/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/611/test12/stdio.txt"
     ],
     "infra_step": true,
     "name": "upload fuchsia-0000 test results.move test outputs.mv (7)",
@@ -2363,7 +2363,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/swarming_tmp_1/611"
+      "[CLEANUP]/swarming_tmp_1/611/test08"
     ],
     "infra_step": true,
     "name": "upload fuchsia-0000 test results.move test outputs.mkdir (8)",
@@ -2379,8 +2379,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/611_tmp_2/test_results/test13.out",
-      "[CLEANUP]/swarming_tmp_1/611/test13.out"
+      "[CLEANUP]/611_tmp_2/test_results/test08/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/611/test08/stdio.txt"
     ],
     "infra_step": true,
     "name": "upload fuchsia-0000 test results.move test outputs.mv (8)",
@@ -2414,8 +2414,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/611_tmp_2/test_results/test14.out",
-      "[CLEANUP]/swarming_tmp_1/611/test14.out"
+      "[CLEANUP]/611_tmp_2/test_results/goodbye.txt",
+      "[CLEANUP]/swarming_tmp_1/611/goodbye.txt"
     ],
     "infra_step": true,
     "name": "upload fuchsia-0000 test results.move test outputs.mv (9)",
@@ -2433,7 +2433,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/swarming_tmp_1/611"
+      "[CLEANUP]/swarming_tmp_1/611/test11"
     ],
     "infra_step": true,
     "name": "upload fuchsia-0000 test results.move test outputs.mkdir (10)",
@@ -2449,8 +2449,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/611_tmp_2/test_results/goodbye.txt",
-      "[CLEANUP]/swarming_tmp_1/611/goodbye.txt"
+      "[CLEANUP]/611_tmp_2/test_results/test11/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/611/test11/stdio.txt"
     ],
     "infra_step": true,
     "name": "upload fuchsia-0000 test results.move test outputs.mv (10)",
@@ -2468,7 +2468,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/swarming_tmp_1/611"
+      "[CLEANUP]/swarming_tmp_1/611/test14"
     ],
     "infra_step": true,
     "name": "upload fuchsia-0000 test results.move test outputs.mkdir (11)",
@@ -2484,8 +2484,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/611_tmp_2/test_results/test17.out",
-      "[CLEANUP]/swarming_tmp_1/611/test17.out"
+      "[CLEANUP]/611_tmp_2/test_results/test14/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/611/test14/stdio.txt"
     ],
     "infra_step": true,
     "name": "upload fuchsia-0000 test results.move test outputs.mv (11)",
@@ -2503,7 +2503,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/swarming_tmp_1/611"
+      "[CLEANUP]/swarming_tmp_1/611/test16"
     ],
     "infra_step": true,
     "name": "upload fuchsia-0000 test results.move test outputs.mkdir (12)",
@@ -2519,8 +2519,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/611_tmp_2/test_results/test18.out",
-      "[CLEANUP]/swarming_tmp_1/611/test18.out"
+      "[CLEANUP]/611_tmp_2/test_results/test16/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/611/test16/stdio.txt"
     ],
     "infra_step": true,
     "name": "upload fuchsia-0000 test results.move test outputs.mv (12)",
@@ -2538,7 +2538,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/swarming_tmp_1/611"
+      "[CLEANUP]/swarming_tmp_1/611/test01"
     ],
     "infra_step": true,
     "name": "upload fuchsia-0000 test results.move test outputs.mkdir (13)",
@@ -2554,8 +2554,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/611_tmp_2/test_results/test01.out",
-      "[CLEANUP]/swarming_tmp_1/611/test01.out"
+      "[CLEANUP]/611_tmp_2/test_results/test01/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/611/test01/stdio.txt"
     ],
     "infra_step": true,
     "name": "upload fuchsia-0000 test results.move test outputs.mv (13)",
@@ -2573,7 +2573,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/swarming_tmp_1/611"
+      "[CLEANUP]/swarming_tmp_1/611/test02"
     ],
     "infra_step": true,
     "name": "upload fuchsia-0000 test results.move test outputs.mkdir (14)",
@@ -2589,8 +2589,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/611_tmp_2/test_results/test06.out",
-      "[CLEANUP]/swarming_tmp_1/611/test06.out"
+      "[CLEANUP]/611_tmp_2/test_results/test02/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/611/test02/stdio.txt"
     ],
     "infra_step": true,
     "name": "upload fuchsia-0000 test results.move test outputs.mv (14)",
@@ -2608,7 +2608,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/swarming_tmp_1/611"
+      "[CLEANUP]/swarming_tmp_1/611/test18"
     ],
     "infra_step": true,
     "name": "upload fuchsia-0000 test results.move test outputs.mkdir (15)",
@@ -2624,8 +2624,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/611_tmp_2/test_results/test07.out",
-      "[CLEANUP]/swarming_tmp_1/611/test07.out"
+      "[CLEANUP]/611_tmp_2/test_results/test18/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/611/test18/stdio.txt"
     ],
     "infra_step": true,
     "name": "upload fuchsia-0000 test results.move test outputs.mv (15)",
@@ -2643,7 +2643,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/swarming_tmp_1/611"
+      "[CLEANUP]/swarming_tmp_1/611/test04"
     ],
     "infra_step": true,
     "name": "upload fuchsia-0000 test results.move test outputs.mkdir (16)",
@@ -2659,8 +2659,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/611_tmp_2/test_results/test04.out",
-      "[CLEANUP]/swarming_tmp_1/611/test04.out"
+      "[CLEANUP]/611_tmp_2/test_results/test04/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/611/test04/stdio.txt"
     ],
     "infra_step": true,
     "name": "upload fuchsia-0000 test results.move test outputs.mv (16)",
@@ -2678,7 +2678,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/swarming_tmp_1/611"
+      "[CLEANUP]/swarming_tmp_1/611/test15"
     ],
     "infra_step": true,
     "name": "upload fuchsia-0000 test results.move test outputs.mkdir (17)",
@@ -2694,8 +2694,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/611_tmp_2/test_results/test02.out",
-      "[CLEANUP]/swarming_tmp_1/611/test02.out"
+      "[CLEANUP]/611_tmp_2/test_results/test15/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/611/test15/stdio.txt"
     ],
     "infra_step": true,
     "name": "upload fuchsia-0000 test results.move test outputs.mv (17)",
@@ -2713,7 +2713,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/swarming_tmp_1/611"
+      "[CLEANUP]/swarming_tmp_1/611/test09"
     ],
     "infra_step": true,
     "name": "upload fuchsia-0000 test results.move test outputs.mkdir (18)",
@@ -2729,8 +2729,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/611_tmp_2/test_results/test03.out",
-      "[CLEANUP]/swarming_tmp_1/611/test03.out"
+      "[CLEANUP]/611_tmp_2/test_results/test09/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/611/test09/stdio.txt"
     ],
     "infra_step": true,
     "name": "upload fuchsia-0000 test results.move test outputs.mv (18)",
@@ -2748,7 +2748,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/swarming_tmp_1/611"
+      "[CLEANUP]/swarming_tmp_1/611/test19"
     ],
     "infra_step": true,
     "name": "upload fuchsia-0000 test results.move test outputs.mkdir (19)",
@@ -2764,8 +2764,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/611_tmp_2/test_results/test00.out",
-      "[CLEANUP]/swarming_tmp_1/611/test00.out"
+      "[CLEANUP]/611_tmp_2/test_results/test19/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/611/test19/stdio.txt"
     ],
     "infra_step": true,
     "name": "upload fuchsia-0000 test results.move test outputs.mv (19)",
@@ -2783,7 +2783,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/swarming_tmp_1/611"
+      "[CLEANUP]/swarming_tmp_1/611/test03"
     ],
     "infra_step": true,
     "name": "upload fuchsia-0000 test results.move test outputs.mkdir (20)",
@@ -2799,8 +2799,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/611_tmp_2/test_results/test09.out",
-      "[CLEANUP]/swarming_tmp_1/611/test09.out"
+      "[CLEANUP]/611_tmp_2/test_results/test03/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/611/test03/stdio.txt"
     ],
     "infra_step": true,
     "name": "upload fuchsia-0000 test results.move test outputs.mv (20)",
@@ -2818,7 +2818,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/swarming_tmp_1/611"
+      "[CLEANUP]/swarming_tmp_1/611/test07"
     ],
     "infra_step": true,
     "name": "upload fuchsia-0000 test results.move test outputs.mkdir (21)",
@@ -2834,8 +2834,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/611_tmp_2/test_results/test12.out",
-      "[CLEANUP]/swarming_tmp_1/611/test12.out"
+      "[CLEANUP]/611_tmp_2/test_results/test07/stdio.txt",
+      "[CLEANUP]/swarming_tmp_1/611/test07/stdio.txt"
     ],
     "infra_step": true,
     "name": "upload fuchsia-0000 test results.move test outputs.mv (21)",

@@ -217,7 +217,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
         for item in tests_json:
             test = item["test"]
             name = test["name"]
-            output_file = name if "." in name else "%s.out" % name
+            output_file = "/".join([name, "stdio.txt"])
             for attempt_index in range(run_count_per_test):
                 summary_test = {
                     "name": name,

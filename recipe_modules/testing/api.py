@@ -162,9 +162,7 @@ class FuchsiaTestResults(object):
                     # Failed test output files should have been read into
                     # self._outputs by Task.process_result().
                     stdio = self._outputs[stdio_file]
-                    # Name chosen for consistency with the log name used by
-                    # Fuchsia's ResultDB tool.
-                    log_name = "stdout-and-stderr.txt"
+                    log_name = self._api.path.basename(stdio_file)
                     if not stdio.strip():
                         log_name += " (empty)"
                     step.presentation.logs[log_name] = stdio.splitlines()
