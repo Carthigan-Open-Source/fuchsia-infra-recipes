@@ -2133,17 +2133,11 @@
   },
   {
     "cmd": [
-      "[START_DIR]/fuchsia/out/not-default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-build-id-dir",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/symbolizer",
+      "--build-id-dir",
       "[START_DIR]/fuchsia/out/not-default/.build-id",
-      "-build-id-dir",
-      "[START_DIR]/fuchsia/prebuilt/third_party/clang/linux-x64/lib/debug/.build-id",
-      "-llvm-symbolizer",
-      "[START_DIR]/fuchsia/out/not-default/linux_x64/llvm-symbolizer"
+      "--build-id-dir",
+      "[START_DIR]/fuchsia/prebuilt/third_party/clang/linux-x64/lib/debug/.build-id"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.zbi-test-arm64 - AEMU.zbi-test-arm64 - AEMU.symbolize logs",
@@ -2168,17 +2162,11 @@
   },
   {
     "cmd": [
-      "[START_DIR]/fuchsia/out/not-default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-build-id-dir",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/symbolizer",
+      "--build-id-dir",
       "[START_DIR]/fuchsia/out/not-default/.build-id",
-      "-build-id-dir",
-      "[START_DIR]/fuchsia/prebuilt/third_party/clang/linux-x64/lib/debug/.build-id",
-      "-llvm-symbolizer",
-      "[START_DIR]/fuchsia/out/not-default/linux_x64/llvm-symbolizer"
+      "--build-id-dir",
+      "[START_DIR]/fuchsia/prebuilt/third_party/clang/linux-x64/lib/debug/.build-id"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.zbi-test-arm64 - DEVICE_TYPE.zbi-test-arm64 - DEVICE_TYPE.symbolize logs",
@@ -2203,17 +2191,11 @@
   },
   {
     "cmd": [
-      "[START_DIR]/fuchsia/out/not-default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-build-id-dir",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/symbolizer",
+      "--build-id-dir",
       "[START_DIR]/fuchsia/out/not-default/.build-id",
-      "-build-id-dir",
-      "[START_DIR]/fuchsia/prebuilt/third_party/clang/linux-x64/lib/debug/.build-id",
-      "-llvm-symbolizer",
-      "[START_DIR]/fuchsia/out/not-default/linux_x64/llvm-symbolizer"
+      "--build-id-dir",
+      "[START_DIR]/fuchsia/prebuilt/third_party/clang/linux-x64/lib/debug/.build-id"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.zbi-test-arm64 - QEMU.zbi-test-arm64 - QEMU.symbolize logs",
@@ -3017,17 +2999,11 @@
   },
   {
     "cmd": [
-      "[START_DIR]/fuchsia/out/not-default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-build-id-dir",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/symbolizer",
+      "--build-id-dir",
       "[START_DIR]/fuchsia/out/not-default/.build-id",
-      "-build-id-dir",
-      "[START_DIR]/fuchsia/prebuilt/third_party/clang/linux-x64/lib/debug/.build-id",
-      "-llvm-symbolizer",
-      "[START_DIR]/fuchsia/out/not-default/linux_x64/llvm-symbolizer"
+      "--build-id-dir",
+      "[START_DIR]/fuchsia/prebuilt/third_party/clang/linux-x64/lib/debug/.build-id"
     ],
     "infra_step": true,
     "name": "launch/collect.1.process results.zbi-test-arm64 - AEMU.zbi-test-arm64 - AEMU.symbolize logs",
@@ -3052,17 +3028,11 @@
   },
   {
     "cmd": [
-      "[START_DIR]/fuchsia/out/not-default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-build-id-dir",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/symbolizer",
+      "--build-id-dir",
       "[START_DIR]/fuchsia/out/not-default/.build-id",
-      "-build-id-dir",
-      "[START_DIR]/fuchsia/prebuilt/third_party/clang/linux-x64/lib/debug/.build-id",
-      "-llvm-symbolizer",
-      "[START_DIR]/fuchsia/out/not-default/linux_x64/llvm-symbolizer"
+      "--build-id-dir",
+      "[START_DIR]/fuchsia/prebuilt/third_party/clang/linux-x64/lib/debug/.build-id"
     ],
     "infra_step": true,
     "name": "launch/collect.1.process results.zbi-test-arm64 - DEVICE_TYPE.zbi-test-arm64 - DEVICE_TYPE.symbolize logs",
@@ -3087,17 +3057,11 @@
   },
   {
     "cmd": [
-      "[START_DIR]/fuchsia/out/not-default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-build-id-dir",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/symbolizer",
+      "--build-id-dir",
       "[START_DIR]/fuchsia/out/not-default/.build-id",
-      "-build-id-dir",
-      "[START_DIR]/fuchsia/prebuilt/third_party/clang/linux-x64/lib/debug/.build-id",
-      "-llvm-symbolizer",
-      "[START_DIR]/fuchsia/out/not-default/linux_x64/llvm-symbolizer"
+      "--build-id-dir",
+      "[START_DIR]/fuchsia/prebuilt/third_party/clang/linux-x64/lib/debug/.build-id"
     ],
     "infra_step": true,
     "name": "launch/collect.1.process results.zbi-test-arm64 - QEMU.zbi-test-arm64 - QEMU.symbolize logs",

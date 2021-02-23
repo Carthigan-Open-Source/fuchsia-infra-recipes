@@ -69,9 +69,7 @@ class _TestOrchestrationInputs(object):
     llvm_profdata = tool_attrib(tool="llvm-profdata", isolate_path="llvm_profdata")
     llvm_symbolizer = tool_attrib(tool="llvm-symbolizer")
     perfcompare = tool_attrib(tool="perfcompare")
-    symbolize_tool = tool_attrib(
-        tool="symbolize", isolate_path="symbolize_tool", linux_x64=True
-    )
+    symbolizer_tool = tool_attrib(tool="symbolizer", isolate_path="symbolizer_tool")
     resultdb = tool_attrib(tool="resultdb", linux_x64=True)
     tefmocheck = tool_attrib(tool="tefmocheck", linux_x64=True)
     triage = tool_attrib(tool="triage", linux_x64=True)
