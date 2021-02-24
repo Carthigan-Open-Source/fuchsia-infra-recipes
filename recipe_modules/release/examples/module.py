@@ -33,7 +33,8 @@ def RunSteps(api, ref, date):
         remote="https://fuchsia.googlesource.com/integration",
     )
     api.release.shorten_revision(revision=ref)
-    api.release.validate_branch("releases/abc")
+    assert api.release.validate_branch("releases/abc")
+    assert not api.release.validate_branch("releases/abc/def")
 
 
 def GenTests(api):

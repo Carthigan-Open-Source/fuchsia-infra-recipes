@@ -274,7 +274,7 @@ class ReleaseApi(recipe_api.RecipeApi):
         Args:
           branch (str): Branch name to validate.
 
-        Raises:
+        Returns:
           bool: True if branch name is valid, otherwise False.
         """
-        return branch.startswith("releases/")
+        return bool(re.compile(r"^releases/[^/]+$").match(branch))

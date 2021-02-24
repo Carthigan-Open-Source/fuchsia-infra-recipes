@@ -55,6 +55,7 @@ def RunSteps(api, project, remote, manifest, is_release_version, attributes):
     checkout = api.checkout.from_spec(checkout_spec)
     assert checkout.root_dir
     assert checkout.snapshot_file
+    checkout.release_branch  # pylint: disable=pointless-statement
     checkout.release_version  # pylint: disable=pointless-statement
     checkout.changed_files(api.buildbucket.build.input)
     checkout.upload_results("artifact_gcs_bucket")
@@ -93,7 +94,8 @@ def GenTests(api):
             attributes=["attr1", "attr2"],
         ),
     ) + api.buildbucket.ci_build(
-        git_repo="https://fuchsia.googlesource.com/integration"
+        git_repo="https://fuchsia.googlesource.com/integration",
+        git_ref="refs/heads/releases/foo",
     ) + api.step_data(
         "checkout.git describe", api.raw_io.stream_output("releases/0.20190603.0.1")
     )

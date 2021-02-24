@@ -430,6 +430,7 @@ def postprocess_build(
             targets_serial=spec.test.targets_serial,
             catapult_dashboard_master=spec.test.catapult_dashboard_master,
             catapult_dashboard_bot=spec.test.catapult_dashboard_bot,
+            release_branch=checkout.release_branch,
             release_version=checkout.release_version,
             zircon_args=spec.test.zircon_args,
         )

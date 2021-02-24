@@ -48,6 +48,7 @@ class TaskRequester(object):
     _targets_serial = attr.ib(type=bool)
     _catapult_dashboard_master = attr.ib(type=str)
     _catapult_dashboard_bot = attr.ib(type=str)
+    _release_branch = attr.ib(type=str)
     _release_version = attr.ib(type=str)
     _zircon_args = attr.ib(type=list)
 
@@ -415,6 +416,7 @@ class TaskRequester(object):
                     build_results,
                     catapult_dashboard_master=self._catapult_dashboard_master,
                     catapult_dashboard_bot=self._catapult_dashboard_bot,
+                    release_branch=self._release_branch,
                     release_version=self._release_version,
                     image_manifest=image_manifest,
                 )
@@ -448,6 +450,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         targets_serial=False,
         catapult_dashboard_master=None,
         catapult_dashboard_bot=None,
+        release_branch=None,
         release_version=None,
         zircon_args=(),
     ):
@@ -472,6 +475,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             QEMU).
           targets_serial (bool): Whether the task should target a bot with serial
             enabled.
+          release_branches (str or None): The release branch corresponding to
+            the checkout. Passed as a task environment variable.
           release_version (str or None): The release version that we checked out.
             Passed as a task environment variable.
           zircon_args (list(str)): Kernel command-line arguments to pass on boot.
@@ -509,6 +514,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             targets_serial=targets_serial,
             catapult_dashboard_master=catapult_dashboard_master,
             catapult_dashboard_bot=catapult_dashboard_bot,
+            release_branch=release_branch,
             release_version=release_version,
             zircon_args=zircon_args,
         )
@@ -540,6 +546,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         image_manifest,
         catapult_dashboard_master=None,
         catapult_dashboard_bot=None,
+        release_branch=None,
         release_version=None,
     ):
         """Returns the environment variables to be set for the test task.
@@ -576,6 +583,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             INPUT_COMMIT_HOST=commit.host,
             INPUT_COMMIT_PROJECT=commit.project,
             INPUT_COMMIT_REF=commit.ref,
+            RELEASE_BRANCH=release_branch,
             RELEASE_VERSION=release_version,
             BOOTSERVER_PATH="./"
             + self.m.path.basename(build_results.tool("bootserver_new")),

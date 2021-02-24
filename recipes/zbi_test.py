@@ -380,6 +380,7 @@ def RunSteps(
         targets_serial=True,
         catapult_dashboard_master="",
         catapult_dashboard_bot="",
+        release_branch="",
         release_version="",
         zircon_args=[],
     )

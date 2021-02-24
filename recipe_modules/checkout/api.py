@@ -28,10 +28,19 @@ SKIP_PATCH_PROJECTS = ("infra/recipes",)
 class _CheckoutResults(object):
     """Represents a Fuchsia source checkout."""
 
-    def __init__(self, api, root_dir, snapshot_file, release_version, source_info):
+    def __init__(
+        self,
+        api,
+        root_dir,
+        snapshot_file,
+        release_branch,
+        release_version,
+        source_info,
+    ):
         self._api = api
         self._root_dir = root_dir
         self._snapshot_file = snapshot_file
+        self._release_branch = release_branch
         self._release_version = release_version
         self.source_info = source_info
         self._changed_files_cache = None
@@ -45,6 +54,11 @@ class _CheckoutResults(object):
     def snapshot_file(self):
         """The path to the jiri snapshot file."""
         return self._snapshot_file
+
+    @property
+    def release_branch(self):
+        """Release branch corresponding to checkout if applicable, otherwise None."""
+        return self._release_branch
 
     @property
     def release_version(self):
@@ -207,13 +221,20 @@ class CheckoutApi(recipe_api.RecipeApi):
                 host=host, project=project, id=revision,
             )
 
-    def CheckoutResults(self, root_dir, snapshot_file, release_version, source_info):
+    def CheckoutResults(
+        self, root_dir, snapshot_file, release_branch, release_version, source_info
+    ):
         """Return a CheckoutResults object.
 
         Outside this module, should only be used in testing example recipes.
         """
         return _CheckoutResults(
-            self.m, root_dir, snapshot_file, release_version, source_info
+            self.m,
+            root_dir,
+            snapshot_file,
+            release_branch,
+            release_version,
+            source_info,
         )
 
     @_nest
@@ -696,6 +717,15 @@ class CheckoutApi(recipe_api.RecipeApi):
         ]
         return release_version_str
 
+    def _get_release_branch(self, path):
+        with self.m.step.nest("resolve release branch") as presentation:
+            ref = self.m.buildbucket.build.input.gitiles_commit.ref.replace(
+                "refs/heads/", ""
+            )
+            if self.m.release.validate_branch(ref):
+                presentation.properties["release_branch"] = ref
+                return ref
+
     def finalize_checkout(self, path, snapshot_file, is_release_version, source_info):
         """Finalizes a checkout; constructs a _CheckoutResults object.
 
@@ -712,14 +742,17 @@ class CheckoutApi(recipe_api.RecipeApi):
         # things like tryjob failures during roller-commits.
         self.m.file.read_text("read snapshot", snapshot_file)
 
-        # If using a release version, get release version string.
-        release_version = (
-            self._get_release_version(path) if is_release_version else None
-        )
+        # If using a release version, resolve release version and release
+        # branches.
+        release_version = release_branch = None
+        if is_release_version:
+            release_version = self._get_release_version(path)
+            release_branch = self._get_release_branch(path)
 
         return self.CheckoutResults(
             root_dir=path,
             snapshot_file=snapshot_file,
+            release_branch=release_branch,
             release_version=release_version,
             source_info=source_info,
         )
