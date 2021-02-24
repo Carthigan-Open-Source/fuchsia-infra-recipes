@@ -41,7 +41,7 @@ def RunSteps(api, gcs_bucket, manifest, remote, fint_params_path):
 
     # Build so we have all the generated files.
     build_results = api.build.with_options(
-        checkout=checkout, fint_params_path=fint_params_path, build_images=False
+        checkout=checkout, fint_params_path=fint_params_path,
     )
     merged_compdb_path = build_results.gn_results.filtered_compdb([])
 
