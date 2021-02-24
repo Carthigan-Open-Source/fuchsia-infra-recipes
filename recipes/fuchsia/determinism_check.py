@@ -2,19 +2,18 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-from PB.infra.fuchsia import Fuchsia
-from recipe_engine.recipe_api import Property
-
 """determinism_check.py - Runs two builds side-by-side and compares their
                           output to validate the build is deterministic.
 """
+
+from PB.infra.fuchsia import Fuchsia
+from recipe_engine.recipe_api import Property
 
 DEPS = [
     "fuchsia/build",
     "fuchsia/checkout",
     "fuchsia/fuchsia",
     "fuchsia/spec",
-    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/file",
     "recipe_engine/path",
@@ -111,7 +110,7 @@ def GenTests(api):
 
     # Test case for deterministic builds.
     yield (
-        api.checkout.test("deterministic build", tryjob=False)
+        api.checkout.test("deterministic_build", tryjob=False)
         + api.build.test("test", create_shards=False)
         + spec_data()
         + api.step_data(
@@ -127,7 +126,7 @@ def GenTests(api):
 
     # Test case where builds generate different numbers of blobs.
     yield (
-        api.checkout.test("different number of blobs", tryjob=False, status="failure",)
+        api.checkout.test("different_number_of_blobs", tryjob=False, status="failure",)
         + api.build.test("test", create_shards=False, status="failure")
         + spec_data()
         + api.step_data("build 1.reading blobs", api.file.read_json([]))
@@ -136,12 +135,11 @@ def GenTests(api):
             api.file.read_json([{"source_path": "/foo/bar", "merkle": "hash",}]),
         )
         + api.properties(**properties)
-        + api.status_check.test("compare build blobs", status="failure")
     )
 
     # Test case where build artifacts differ.
     yield (
-        api.checkout.test("different hashes", tryjob=False, status="failure")
+        api.checkout.test("different_hashes", tryjob=False, status="failure")
         + api.build.test("test", create_shards=False, status="failure")
         + spec_data()
         + api.step_data(
@@ -153,5 +151,4 @@ def GenTests(api):
             api.file.read_json([{"source_path": "/foo/bar", "merkle": "hash2",}]),
         )
         + api.properties(**properties)
-        + api.status_check.test("compare build blobs", status="failure")
     )

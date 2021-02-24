@@ -13,6 +13,11 @@ from recipe_engine import post_process
 
 class StatusCheckTestApi(recipe_test_api.RecipeTestApi):
     def test(self, name, status="success"):
+        if " " in name:  # pragma: no cover
+            raise Exception(
+                "Invalid recipe test name %r. Test names should use underscores, not "
+                "spaces. See http://go/fuchsia-recipe-docs#test-case-naming" % name
+            )
         return super(StatusCheckTestApi, self).test(name) + self.status(status)
 
     def status(self, status="success"):
