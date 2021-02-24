@@ -39,7 +39,7 @@ def RunSteps(api, manifest, remote, fint_params_path):
     )
 
     build_results = api.build.with_options(
-        checkout=checkout, fint_params_path=fint_params_path,
+        checkout=checkout, fint_params_path=fint_params_path, build_images=False
     )
 
     packages_lockfile = checkout.root_dir.join(
