@@ -83,21 +83,26 @@ def RunSteps(api, props):
         with api.step.nest("checkout"):
             api.jiri.init()
             api.jiri.import_manifest(props.manifest, props.remote, name=props.project)
-            api.jiri.update(run_hooks=False)
+            api.jiri.update(run_hooks=False, fetch_packages=False)
 
         manifest_project, import_from_project = api.jiri.project(
             projects=(props.project, props.import_from),
             test_data=(
-                {"name": props.project, "path": props.project,},
+                {
+                    "name": props.project,
+                    "path": str(api.path["start_dir"].join(props.project)),
+                    "remote": props.remote,
+                },
                 {
                     "name": props.import_from,
-                    "path": props.import_from,
+                    "path": str(api.path["start_dir"].join(props.import_from)),
                     "remote": "https://fuchsia.googlesource.com/%s" % props.import_from,
                     "revision": TEST_DATA_OLD_REV,
                 },
             ),
         ).json.output
-        project_dir = api.path["start_dir"].join(*manifest_project["path"].split("/"))
+
+        project_dir = api.path.abs_to_path(manifest_project["path"])
         with api.step.nest("edit manifest"), api.context(cwd=project_dir):
             roll_from_repo = import_from_project["remote"]
             roll_from_repo = api.sso.sso_to_https(roll_from_repo)
@@ -139,9 +144,7 @@ def RunSteps(api, props):
 
         # For clarity we update the master branch the same revision
         # that is pinned in the jiri manifest.
-        import_from_dir = api.path["start_dir"].join(
-            *import_from_project["path"].split("/")
-        )
+        import_from_dir = api.path.abs_to_path(import_from_project["path"])
         with api.context(cwd=import_from_dir):
             api.git.push(
                 "%s:master" % new_rev,
