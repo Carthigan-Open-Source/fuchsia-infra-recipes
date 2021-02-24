@@ -9,7 +9,7 @@ set -o pipefail
 # Ref that we'll use as the "base" when determining which files have been
 # changed and should be validated.
 base_ref="JIRI_HEAD"
-if ! git rev-parse "$base_ref"; then
+if ! git rev-parse "$base_ref" > /dev/null; then
     exit 0
 fi
 
