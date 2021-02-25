@@ -500,7 +500,7 @@
       "-static",
       "[START_DIR]/specs/ffmpeg-arm64.fint.textproto",
       "-context",
-      "checkout_dir: \"[START_DIR]\"\nbuild_dir: \"[START_DIR]/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nchanged_files {\n  path: \"third_party/ffmpeg/foo.cc\"\n}\nchanged_files {\n  path: \"third_party/ffmpeg/bar.cc\"\n}\ncache_dir: \"[CACHE]\"\n"
+      "checkout_dir: \"[START_DIR]\"\nbuild_dir: \"[START_DIR]/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nchanged_files {\n  path: \"third_party/ffmpeg/foo.cc\"\n}\nchanged_files {\n  path: \"third_party/ffmpeg/bar.cc\"\n}\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n"
     ],
     "name": "arm64.build.gn gen",
     "~followup_annotations": [
@@ -516,6 +516,7 @@
       "@@@STEP_LOG_LINE@context.textproto@  path: \"third_party/ffmpeg/bar.cc\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@}@@@",
       "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@goma_job_count: 80@@@",
       "@@@STEP_LOG_END@context.textproto@@@"
     ]
   },
@@ -1186,7 +1187,7 @@
       "-static",
       "[START_DIR]/specs/ffmpeg-x64.fint.textproto",
       "-context",
-      "checkout_dir: \"[START_DIR]\"\nbuild_dir: \"[START_DIR]/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nchanged_files {\n  path: \"third_party/ffmpeg/foo.cc\"\n}\nchanged_files {\n  path: \"third_party/ffmpeg/bar.cc\"\n}\ncache_dir: \"[CACHE]\"\n"
+      "checkout_dir: \"[START_DIR]\"\nbuild_dir: \"[START_DIR]/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nchanged_files {\n  path: \"third_party/ffmpeg/foo.cc\"\n}\nchanged_files {\n  path: \"third_party/ffmpeg/bar.cc\"\n}\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n"
     ],
     "name": "x64.build.gn gen",
     "~followup_annotations": [
@@ -1202,6 +1203,7 @@
       "@@@STEP_LOG_LINE@context.textproto@  path: \"third_party/ffmpeg/bar.cc\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@}@@@",
       "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@goma_job_count: 80@@@",
       "@@@STEP_LOG_END@context.textproto@@@"
     ]
   },

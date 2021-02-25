@@ -689,6 +689,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             gcc_toolchain_dir=str(self._gcc_toolchain_dir),
             rust_toolchain_dir=str(self._rust_toolchain_dir),
             collect_coverage=collect_coverage,
+            goma_job_count=self.m.goma.jobs,
         )
 
     @memoize
