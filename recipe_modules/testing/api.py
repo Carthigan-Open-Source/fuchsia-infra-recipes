@@ -314,7 +314,7 @@ class FuchsiaTestResults(object):
                 # but just write the output to a file for analysis.
                 ok_ret="any",
                 stdout=self._api.raw_io.output(
-                    leak_to=self.task_output_dir.join("triage_output")
+                    leak_to=self.results_dir.join("triage_output"),
                 ),
                 step_test_data=lambda: self._api.raw_io.test_api.stream_output(
                     "triage info"
