@@ -77,7 +77,10 @@ class GerritApi(recipe_api.RecipeApi):
             except self.m.step.StepFailure:
                 # Raise exception if not a transient failure or on the last attempt
                 step = self.m.step.active_result
-                if step.retcode != 1 or i == max_attempts - 1:
+                # Most gerrit command failures result in an exit code of 1, but
+                # timeouts have an exit code of -15 because the recipe engine
+                # kills them with SIGTERM which is 15.
+                if step.retcode not in (1, -15) or i == max_attempts - 1:
                     raise
                 self.m.time.sleep(sleep)
                 sleep *= 2
