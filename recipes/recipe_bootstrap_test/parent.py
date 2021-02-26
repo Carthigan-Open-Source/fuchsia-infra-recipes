@@ -51,7 +51,9 @@ def RunSteps(api, props):
         api.go("build", "-o", recipe_bootstrap, props.go_package)
 
     subbuild = build_pb2.Build()
-    subbuild.input.properties["recipe"] = "recipe_bootstrap_test/child"
+    subbuild.input.properties.update(
+        {"recipe": "recipe_bootstrap_test/child", "recipe_bootstrap_enabled": True}
+    )
 
     subbuild = api.step.sub_build(
         "recipe_bootstrap",
