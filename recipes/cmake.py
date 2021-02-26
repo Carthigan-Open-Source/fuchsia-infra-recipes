@@ -32,18 +32,10 @@ def RunSteps(api):
     manifest = Manifest()
 
     with api.step.nest("checkout sources"), api.context(infra_steps=True):
-        gitiles_commit = api.buildbucket.build_input.gitiles_commit
-        url = (
-            "https://%s/%s" % (gitiles_commit.host, gitiles_commit.project)
-            if gitiles_commit.host and gitiles_commit.project
-            else GIT_URL
-        )
-        ref = gitiles_commit.id
-
         src_dir = api.path["start_dir"].join("cmake")
-        revision = api.git.checkout(url, path=src_dir, ref=ref)
+        revision = api.git.checkout_from_build_input(src_dir, GIT_URL)
         git_checkout = manifest.directories[str(src_dir)].git_checkout
-        git_checkout.repo_url = url
+        git_checkout.repo_url = GIT_URL
         git_checkout.revision = revision
 
     with api.step.nest("ensure packages"), api.context(infra_steps=True):
@@ -146,7 +138,7 @@ def RunSteps(api):
             pkg_dir,
             [api.upload.DirectoryPath(pkg_dir)],
             {"git_revision": revision},
-            repository=url,
+            repository=GIT_URL,
             extra_tags={"version": cmake_version},
         )
 
