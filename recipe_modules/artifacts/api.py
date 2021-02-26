@@ -136,7 +136,7 @@ class ArtifactsApi(recipe_api.RecipeApi):
         build,
         upload_host_tests,
         sign_artifacts=False,
-        timeout_secs=30 * 60,
+        timeout_secs=45 * 60,
     ):
         """Uploads built and assembled artifacts.
 
