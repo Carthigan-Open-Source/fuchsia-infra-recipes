@@ -33,6 +33,7 @@ DEPS = [
     "recipe_engine/context",
     "recipe_engine/path",
     "recipe_engine/properties",
+    "recipe_engine/proto",
     "recipe_engine/python",
     "recipe_engine/step",
 ]
@@ -55,14 +56,39 @@ def RunSteps(api, props):
         {"recipe": "recipe_bootstrap_test/child", "recipe_bootstrap_enabled": True}
     )
 
-    subbuild = api.step.sub_build(
-        "recipe_bootstrap",
-        [recipe_bootstrap],
-        subbuild,
-        step_test_data=lambda: api.step.test_api.sub_build(
-            mock_output_build(output_properties={"output_property": "foo"})
-        ),
-    ).step.sub_build
+    # Log the input build.proto for debugging purposes.
+    step = api.step("construct child build.proto", None)
+    step.presentation.logs["child build.proto"] = api.proto.encode(
+        subbuild, "JSONPB", indent=2
+    ).splitlines()
+
+    try:
+        subbuild = api.step.sub_build(
+            "recipe_bootstrap",
+            [recipe_bootstrap],
+            subbuild,
+            step_test_data=lambda: api.step.test_api.sub_build(
+                mock_output_build(output_properties={"output_property": "foo"})
+            ),
+        ).step.sub_build
+    except api.step.InfraFailure as e:
+        subbuild = api.step.active_result.step.sub_build
+        # If the child build completed with an infra failure status, then there
+        # was probably a true infra failure within the subbuild (e.g. checkout
+        # failure due to a Git server outage).
+        if subbuild and subbuild.status == common_pb2.INFRA_FAILURE:
+            summary = "child build had infra failure"
+            if subbuild.summary_markdown:
+                summary = "%s: %s" % (summary, subbuild.summary_markdown)
+            raise api.step.InfraFailure(summary)
+        # If no child build was retrieved, or if the child build *didn't* have
+        # an infra failure but processing the child build produced an infra
+        # failure, then the version of recipe_bootstrap that we're testing is
+        # probably buggy.
+        raise api.step.StepFailure(
+            "recipe_bootstrap failed to produce a valid output build.proto (retcode %d)"
+            % e.retcode
+        )
 
     # Validate that recipe_bootstrap forwarded any output properties set by the
     # child recipe.
@@ -73,8 +99,8 @@ def RunSteps(api, props):
         )
 
 
-def mock_output_build(status=common_pb2.SUCCESS, output_properties=None):
-    build = build_pb2.Build(status=status)
+def mock_output_build(status=common_pb2.SUCCESS, output_properties=None, **kwargs):
+    build = build_pb2.Build(status=status, **kwargs)
     build.output.properties.update(output_properties or {})
     return build
 
@@ -97,6 +123,20 @@ def GenTests(api):
     )
 
     yield (
+        api.status_check.test("subbuild_infra_fails", status="infra_failure")
+        + api.buildbucket.try_build()
+        + api.properties(repo="https://host.googlesource.com/infra")
+        + api.step_data(
+            "recipe_bootstrap",
+            api.step.sub_build(
+                mock_output_build(
+                    status=common_pb2.INFRA_FAILURE, summary_markdown="checkout failed"
+                )
+            ),
+        )
+    )
+
+    yield (
         api.status_check.test("missing_output_property", status="failure")
         + api.buildbucket.try_build()
         + api.properties(repo="https://host.googlesource.com/infra")
@@ -104,4 +144,14 @@ def GenTests(api):
             "recipe_bootstrap",
             api.step.sub_build(mock_output_build(output_properties={})),
         )
+    )
+
+    yield (
+        api.status_check.test("recipe_bootstrap_broken", status="failure")
+        + api.buildbucket.try_build()
+        + api.properties(repo="https://host.googlesource.com/infra")
+        # The retcode of a luciexe is ignored, what causes an exception is when
+        # the luciexe doesn't produce an output build (or the output build is
+        # malformed).
+        + api.step_data("recipe_bootstrap", api.step.sub_build(None), retcode=2)
     )

@@ -376,6 +376,21 @@
     "name": "go build"
   },
   {
+    "cmd": [],
+    "name": "construct child build.proto",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@child build.proto@{@@@",
+      "@@@STEP_LOG_LINE@child build.proto@  \"input\": {@@@",
+      "@@@STEP_LOG_LINE@child build.proto@    \"properties\": {@@@",
+      "@@@STEP_LOG_LINE@child build.proto@      \"recipe\": \"recipe_bootstrap_test/child\", @@@",
+      "@@@STEP_LOG_LINE@child build.proto@      \"recipe_bootstrap_enabled\": true@@@",
+      "@@@STEP_LOG_LINE@child build.proto@    }@@@",
+      "@@@STEP_LOG_LINE@child build.proto@  }@@@",
+      "@@@STEP_LOG_LINE@child build.proto@}@@@",
+      "@@@STEP_LOG_END@child build.proto@@@"
+    ]
+  },
+  {
     "cmd": [
       "[CLEANUP]/build_tmp_1/recipe_bootstrap",
       "--output",
