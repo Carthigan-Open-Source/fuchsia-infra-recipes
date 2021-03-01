@@ -132,7 +132,12 @@ class GerritChange(object):
             A dict corresponding to the Gerrit API response.
         """
         step = self._api.gerrit.change_details(
-            step_name, self.full_id, host=self.host, query_params=["CURRENT_REVISION"]
+            step_name,
+            self.full_id,
+            host=self.host,
+            query_params=["CURRENT_REVISION"],
+            max_attempts=3,
+            timeout=30,
         )
         details = step.json.output
         self._last_seen_status = details["status"]
