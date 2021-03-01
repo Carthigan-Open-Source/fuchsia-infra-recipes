@@ -1,0 +1,15 @@
+// Copyright 2021 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.cobalt_config;
+
+message CobaltConfig {
+  // URL to remote repo containing Jiri manifest.
+  string remote = 1;
+
+  // Jiri manifest file to use, relative to `remote`.
+  string manifest = 2;
+}

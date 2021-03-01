@@ -8,7 +8,8 @@ runs it on Cobalt's `config` repo.
 """
 
 from urlparse import urlparse
-from recipe_engine.recipe_api import Property
+
+from PB.recipes.fuchsia.cobalt_config import CobaltConfig
 
 DEPS = [
     "fuchsia/checkout",
@@ -24,21 +25,16 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-PROPERTIES = {
-    "remote": Property(kind=str, help="URL to remote repo containing Jiri manifest"),
-    "manifest": Property(
-        kind=str, help="Jiri manifest file to use, relative to `remote`"
-    ),
-}
+PROPERTIES = CobaltConfig
 
 
-def RunSteps(api, remote, manifest):
+def RunSteps(api, props):
     api.goma.ensure()
 
     # Check out the project from the specified manifest.
     with api.context(infra_steps=True):
         api.checkout.fuchsia_with_options(
-            path=api.path["start_dir"], manifest=manifest, remote=remote
+            path=api.path["start_dir"], manifest=props.manifest, remote=props.remote
         )
 
     cobalt_config_projects = api.jiri.project(
