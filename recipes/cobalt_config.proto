@@ -12,4 +12,7 @@ message CobaltConfig {
 
   // Jiri manifest file to use, relative to `remote`.
   string manifest = 2;
+
+  // Path to a fint params file within the fuchsia checkout.
+  string fint_params_path = 3;
 }
