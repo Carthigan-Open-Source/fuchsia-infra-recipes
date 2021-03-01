@@ -38,7 +38,9 @@ DEPS = [
 
 PROPERTIES = InputProperties
 
-COMMIT_MESSAGE = "{prefix} Update {project_or_packages} to {revision_or_version}"
+COMMIT_MESSAGE = (
+    "{prefix} Update {project_or_packages} to {revision_or_version}\n\nBug: {bug}"
+)
 
 
 def RunSteps(api, props):
@@ -66,6 +68,10 @@ def RunSteps(api, props):
             api.python.failing_step(
                 "missing lockfiles input",
                 "`lockfiles` must be specified if `packages` are",
+            )
+        if not props.bug:
+            api.python.failing_step(
+                "missing bug input", "`bug` must be specified",
             )
         if not api.release.validate_branch(props.target_branch):
             api.python.failing_step(
@@ -178,6 +184,7 @@ def RunSteps(api, props):
             prefix=api.release._COMMIT_MESSAGE_PREFIX,
             project_or_packages=props.target_project or ", ".join(found_package_names),
             revision_or_version=props.revision or props.version,
+            bug=props.bug,
         )
         if not api.git.ls_files(step_name="check for changes", modified=True).stdout:
             api.python.failing_step(
@@ -218,6 +225,7 @@ def GenTests(api):
     default_version = "version:abc"
     default_packages = ["fuchsia/foo/linux-amd64", "fuchsia/foo/linux-arm64"]
     debug_symbol_packages = ["fuchsia/foo/debug-symbols-amd64"]
+    default_bug = "123456"
     default_lockfiles = ["foo/bar=baz.lock"]
     default_project = "integration"
     default_manifest = "integration"
@@ -299,7 +307,15 @@ def GenTests(api):
     )
     yield (
         api.status_check.test("missing_lockfiles_input", status="failure")
-        + api.properties(packages=default_packages, version=default_version,)
+        + api.properties(packages=default_packages, version=default_version)
+    )
+    yield (
+        api.status_check.test("missing_bug_input", status="failure")
+        + api.properties(
+            packages=default_packages,
+            version=default_version,
+            lockfiles=default_lockfiles,
+        )
     )
     yield (
         api.status_check.test("invalid_branch_input", status="failure")
@@ -307,6 +323,7 @@ def GenTests(api):
             packages=default_packages,
             version=default_version,
             lockfiles=default_lockfiles,
+            bug=default_bug,
             target_branch="invalidbranch",
         )
     )
@@ -316,6 +333,7 @@ def GenTests(api):
             packages=default_packages,
             version=default_version,
             lockfiles=default_lockfiles,
+            bug=default_bug,
             target_branch=default_branch,
         )
         + branch_does_not_exist
@@ -326,6 +344,7 @@ def GenTests(api):
             packages=default_packages,
             version=default_version,
             lockfiles=default_lockfiles,
+            bug=default_bug,
             target_branch=default_branch,
             project=default_project,
             manifest=default_manifest,
@@ -338,6 +357,7 @@ def GenTests(api):
         + api.properties(
             target_project=default_target_project,
             revision=default_revision,
+            bug=default_bug,
             target_branch=default_branch,
             project=default_project,
             manifest=default_manifest,
@@ -355,6 +375,7 @@ def GenTests(api):
             packages=["invalid/package"],
             version=default_version,
             lockfiles=default_lockfiles,
+            bug=default_bug,
             target_branch=default_branch,
             project=default_project,
             manifest=default_manifest,
@@ -370,6 +391,7 @@ def GenTests(api):
             packages=default_packages + debug_symbol_packages,
             version=default_version,
             lockfiles=default_lockfiles,
+            bug=default_bug,
             target_branch=default_branch,
             project=default_project,
             manifest=default_manifest,
@@ -386,6 +408,7 @@ def GenTests(api):
             packages=default_packages + debug_symbol_packages,
             version=default_version,
             lockfiles=default_lockfiles,
+            bug=default_bug,
             target_branch=default_branch,
             project=default_project,
             manifest=default_manifest,
@@ -402,6 +425,7 @@ def GenTests(api):
             packages=default_packages,
             version=default_version,
             lockfiles=default_lockfiles,
+            bug=default_bug,
             target_branch=default_branch,
             project=default_project,
             manifest=default_manifest,

@@ -45,7 +45,7 @@ PROPERTIES = InputProperties
 
 COMMIT_MESSAGE = (
     "{prefix} Update {project} to {revision} after {git_subcmd} {change_urls}"
-    "\n\n{commit_msgs}"
+    "\n\n{commit_msgs}\n\nBug: {bug}"
 )
 
 
@@ -58,6 +58,10 @@ def RunSteps(api, props):
         if not props.target_project:
             api.python.failing_step(
                 "missing target_project input", "`target_project` must be specified",
+            )
+        if not props.bug:
+            api.python.failing_step(
+                "missing bug input", "`bug` must be specified",
             )
         if not api.release.validate_branch(props.target_branch):
             api.python.failing_step(
@@ -210,6 +214,7 @@ def RunSteps(api, props):
                 git_subcmd=git_subcmd,
                 change_urls=", ".join((c.change_url for c in props.changes)),
                 commit_msgs="\n".join(commit_msgs),
+                bug=props.bug,
             )
             api.git.commit(
                 message=update_message, all_tracked=True,
@@ -241,6 +246,7 @@ def RunSteps(api, props):
 def GenTests(api):
     default_change_id = "Ia123b"
     default_changes = [{"revision": "foo", "change_id": default_change_id}]
+    default_bug = "123456"
     default_target_project = "test-project"
     default_project = "integration"
     default_manifest = "integration"
@@ -280,9 +286,16 @@ def GenTests(api):
         + api.properties(changes=default_changes)
     )
     yield (
+        api.status_check.test("missing_bug_input", status="failure")
+        + api.properties(
+            changes=default_changes, target_project=default_target_project,
+        )
+    )
+    yield (
         api.status_check.test("invalid_branch_input", status="failure")
         + api.properties(
             changes=default_changes,
+            bug=default_bug,
             target_project=default_target_project,
             target_branch="invalidbranch",
         )
@@ -292,6 +305,7 @@ def GenTests(api):
         api.status_check.test("branch_does_not_exist", status="failure")
         + api.properties(
             changes=default_changes,
+            bug=default_bug,
             target_project=default_target_project,
             target_branch=default_branch,
         )
@@ -302,6 +316,7 @@ def GenTests(api):
         api.status_check.test("release_version_conflict", status="failure")
         + api.properties(
             changes=default_changes,
+            bug=default_bug,
             target_project=default_target_project,
             target_branch=default_branch,
             project=default_project,
@@ -315,6 +330,7 @@ def GenTests(api):
         api.status_check.test("invalid_project_input", status="failure")
         + api.properties(
             changes=default_changes,
+            bug=default_bug,
             target_project=default_target_project,
             target_branch=default_branch,
             project=default_project,
@@ -330,6 +346,7 @@ def GenTests(api):
         api.status_check.test("failed_integrity_check", status="failure")
         + api.properties(
             changes=[{"revision": "notcurrent", "change_id": default_change_id}],
+            bug=default_bug,
             target_project=default_target_project,
             target_branch=default_branch,
             project=default_project,
@@ -345,6 +362,7 @@ def GenTests(api):
         api.status_check.test("cherry_pick")
         + api.properties(
             changes=default_changes,
+            bug=default_bug,
             target_project=default_target_project,
             target_branch=default_branch,
             project=default_project,
@@ -361,6 +379,7 @@ def GenTests(api):
         api.status_check.test("merge_conflict", status="failure")
         + api.properties(
             changes=default_changes,
+            bug=default_bug,
             target_project=default_target_project,
             target_branch=default_branch,
             project=default_project,
@@ -377,6 +396,7 @@ def GenTests(api):
         api.status_check.test("revert")
         + api.properties(
             changes=default_changes,
+            bug=default_bug,
             target_project=default_target_project,
             target_branch=default_branch,
             project=default_project,

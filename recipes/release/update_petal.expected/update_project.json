@@ -352,7 +352,7 @@
       "git",
       "commit",
       "-m",
-      "[release] Update test-project to foo",
+      "[release] Update test-project to foo\n\nBug: 123456",
       "-a"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
