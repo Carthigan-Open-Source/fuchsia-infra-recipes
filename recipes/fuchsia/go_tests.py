@@ -15,7 +15,6 @@ compatibility has several advantages:
   get up to speed writing Go in Fuchsia.
 """
 
-
 from PB.recipes.fuchsia.fuchsia.go_tests import InputProperties
 
 DEPS = [
@@ -23,7 +22,6 @@ DEPS = [
     "fuchsia/checkout",
     "fuchsia/status_check",
     "recipe_engine/context",
-    "recipe_engine/file",
     "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/step",
@@ -61,22 +59,12 @@ def RunSteps(api, props):
             "go executable does not exist at expected path: %s" % go_exe
         )
 
-    go_mod_files = api.file.glob_paths(
-        "find go package dirs",
-        source=checkout.root_dir,
-        pattern="*/go.mod",
-        test_data=["src/go.mod", "tools/go.mod"],
-    )
-    with api.step.defer_results():
-        for go_mod in go_mod_files:
-            pkg_dir = api.path.abs_to_path(api.path.dirname(go_mod))
-            dirname = api.path.relpath(pkg_dir, start=checkout.root_dir)
-            with api.context(cwd=pkg_dir):
-                # Use -short for now to help with getting the builder green for
-                # fxbug.dev/58804. The tests requiring a fx build should call
-                # t.Skip() when testing.Short() is true.
-                cmd = [go_exe, "test", "-v", "-short", "-tags", FILTER_TAG, "./..."]
-                api.step("go test -short //%s" % dirname, cmd)
+    # Use -short for now to help with getting the builder green for
+    # fxbug.dev/58804. The tests requiring a fx build should call
+    # t.Skip() when testing.Short() is true.
+    cmd = [go_exe, "test", "-v", "-short", "-tags", FILTER_TAG, "./..."]
+    with api.context(cwd=checkout.root_dir):
+        api.step("go test -short", cmd)
 
 
 def GenTests(api):

@@ -266,25 +266,6 @@
   },
   {
     "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "glob",
-      "[START_DIR]/fuchsia",
-      "*/go.mod"
-    ],
-    "infra_step": true,
-    "name": "find go package dirs",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@glob@[START_DIR]/fuchsia/src/go.mod@@@",
-      "@@@STEP_LOG_LINE@glob@[START_DIR]/fuchsia/tools/go.mod@@@",
-      "@@@STEP_LOG_END@glob@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[START_DIR]/fuchsia/prebuilt/third_party/go/linux-x64/bin/go",
       "test",
       "-v",
@@ -293,21 +274,8 @@
       "build_with_native_toolchain",
       "./..."
     ],
-    "cwd": "[START_DIR]/fuchsia/src",
-    "name": "go test -short //src"
-  },
-  {
-    "cmd": [
-      "[START_DIR]/fuchsia/prebuilt/third_party/go/linux-x64/bin/go",
-      "test",
-      "-v",
-      "-short",
-      "-tags",
-      "build_with_native_toolchain",
-      "./..."
-    ],
-    "cwd": "[START_DIR]/fuchsia/tools",
-    "name": "go test -short //tools"
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "go test -short"
   },
   {
     "name": "$result"
