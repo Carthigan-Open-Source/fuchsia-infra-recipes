@@ -51,7 +51,13 @@ def RunSteps(api, props):
     with api.context(cwd=checkout_dir):
         api.go("build", "-o", recipe_bootstrap, props.go_package)
 
-    subbuild = build_pb2.Build()
+    subbuild = build_pb2.Build(
+        builder=dict(
+            builder=props.child_builder,
+            bucket=api.buildbucket.build.builder.bucket,
+            project=api.buildbucket.build.builder.project,
+        )
+    )
     subbuild.input.properties.update(
         {"recipe": "recipe_bootstrap_test/child", "recipe_bootstrap_enabled": True}
     )
@@ -106,16 +112,17 @@ def mock_output_build(status=common_pb2.SUCCESS, output_properties=None, **kwarg
 
 
 def GenTests(api):
-    yield (
-        api.status_check.test("basic")
-        + api.buildbucket.try_build()
-        + api.properties(repo="https://host.googlesource.com/infra")
-    )
+    def properties():
+        return api.properties(
+            repo="https://host.googlesource.com/infra", child_builder="child-builder",
+        )
+
+    yield (api.status_check.test("basic") + api.buildbucket.try_build() + properties())
 
     yield (
         api.status_check.test("subbuild_fails", status="failure")
         + api.buildbucket.try_build()
-        + api.properties(repo="https://host.googlesource.com/infra")
+        + properties()
         + api.step_data(
             "recipe_bootstrap",
             api.step.sub_build(mock_output_build(status=common_pb2.FAILURE)),
@@ -125,7 +132,7 @@ def GenTests(api):
     yield (
         api.status_check.test("subbuild_infra_fails", status="infra_failure")
         + api.buildbucket.try_build()
-        + api.properties(repo="https://host.googlesource.com/infra")
+        + properties()
         + api.step_data(
             "recipe_bootstrap",
             api.step.sub_build(
@@ -139,7 +146,7 @@ def GenTests(api):
     yield (
         api.status_check.test("missing_output_property", status="failure")
         + api.buildbucket.try_build()
-        + api.properties(repo="https://host.googlesource.com/infra")
+        + properties()
         + api.step_data(
             "recipe_bootstrap",
             api.step.sub_build(mock_output_build(output_properties={})),
@@ -149,7 +156,7 @@ def GenTests(api):
     yield (
         api.status_check.test("recipe_bootstrap_broken", status="failure")
         + api.buildbucket.try_build()
-        + api.properties(repo="https://host.googlesource.com/infra")
+        + properties()
         # The retcode of a luciexe is ignored, what causes an exception is when
         # the luciexe doesn't produce an output build (or the output build is
         # malformed).

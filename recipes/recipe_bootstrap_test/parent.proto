@@ -12,4 +12,8 @@ message InputProps {
 
     // The Go package corresponding to the recipe_bootstrap executable.
     string go_package = 2;
+
+    // Name of the child builder. It's assumed to be in the same LUCI project
+    // and bucket as the parent.
+    string child_builder = 3;
 }
