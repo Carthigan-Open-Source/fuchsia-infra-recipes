@@ -38,14 +38,6 @@ PROPERTIES = {
 
 
 def RunSteps(api, repository, platform, clang_toolchain):
-    build_input = api.buildbucket.build_input
-    revision = build_input.gitiles_commit.id
-    if build_input.gitiles_commit.host and build_input.gitiles_commit.project:
-        repository = "https://%s/%s" % (
-            build_input.gitiles_commit.host,
-            build_input.gitiles_commit.project,
-        )
-
     # TODO: factor this out into a host_build recipe module.
     host_platform = "%s-%s" % (
         api.platform.name.replace("win", "windows"),
@@ -85,7 +77,7 @@ def RunSteps(api, repository, platform, clang_toolchain):
     # Get sources for test-suite.
     with api.step.nest("git"), api.context(infra_steps=True):
         test_suite_dir = api.path["start_dir"].join("llvm-test-suite")
-        revision = api.git.checkout(repository, test_suite_dir, ref=revision)
+        revision = api.git.checkout_from_build_input(test_suite_dir, repository)
 
     build_dir = api.path["start_dir"].join("test-suite-build")
     api.file.ensure_directory("create test-suite-build dir", build_dir)
