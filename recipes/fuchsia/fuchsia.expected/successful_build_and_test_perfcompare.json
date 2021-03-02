@@ -1295,6 +1295,23 @@
   },
   {
     "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/swarming_tmp_1/9900100/infra_and_test_std_and_klog.txt",
+      "[CLEANUP]/9900100_tmp_2/test_results/infra_and_test_std_and_klog.txt"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.QEMU.copy serial_log.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[CLEANUP]/test-orchestration-inputs_tmp_1/tefmocheck",
       "-swarming-summary-json",
       "[CLEANUP]/9900100_tmp_1",
@@ -1584,6 +1601,23 @@
       "@@@STEP_LOG_LINE@listdir@[CLEANUP]/9900101_tmp_2/test_results/hello/stdio.txt@@@",
       "@@@STEP_LOG_LINE@listdir@[CLEANUP]/9900101_tmp_2/test_results/summary.json@@@",
       "@@@STEP_LOG_END@listdir@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/swarming_tmp_1/9900101/infra_and_test_std_and_klog.txt",
+      "[CLEANUP]/9900101_tmp_2/test_results/infra_and_test_std_and_klog.txt"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.1.process results.QEMU.copy serial_log.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -2461,6 +2495,23 @@
   },
   {
     "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/swarming_tmp_2/9900200/infra_and_test_std_and_klog.txt",
+      "[CLEANUP]/9900200_tmp_2/test_results/infra_and_test_std_and_klog.txt"
+    ],
+    "infra_step": true,
+    "name": "test without CL.launch/collect.0.process results.QEMU.copy serial_log.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[CLEANUP]/test-orchestration-inputs_tmp_2/tefmocheck",
       "-swarming-summary-json",
       "[CLEANUP]/9900200_tmp_1",
@@ -2695,6 +2746,23 @@
       "@@@STEP_LOG_LINE@listdir@[CLEANUP]/9900201_tmp_2/test_results/hello/stdio.txt@@@",
       "@@@STEP_LOG_LINE@listdir@[CLEANUP]/9900201_tmp_2/test_results/summary.json@@@",
       "@@@STEP_LOG_END@listdir@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/swarming_tmp_2/9900201/infra_and_test_std_and_klog.txt",
+      "[CLEANUP]/9900201_tmp_2/test_results/infra_and_test_std_and_klog.txt"
+    ],
+    "infra_step": true,
+    "name": "test without CL.launch/collect.1.process results.QEMU.copy serial_log.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@"
     ]
   },
   {

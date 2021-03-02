@@ -992,11 +992,15 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             self.m.file.rmtree("remove cached build dir", build_dir)
 
         if incremental:
-          # If we're building incrementally, we need to rebuild all nonhermetic
-          # actions. This is done by touching a particular source file in the
-          # fuchsia tree.
-          rebuild_actions_path = checkout.root_dir.join("build", "tracer", "force_nonhermetic_rebuild")
-          self.m.step("force nonhermetic action rebuild", ["touch", rebuild_actions_path])
+            # If we're building incrementally, we need to rebuild all nonhermetic
+            # actions. This is done by touching a particular source file in the
+            # fuchsia tree.
+            rebuild_actions_path = checkout.root_dir.join(
+                "build", "tracer", "force_nonhermetic_rebuild"
+            )
+            self.m.step(
+                "force nonhermetic action rebuild", ["touch", rebuild_actions_path]
+            )
 
         # Set the path to the goma directory from the checkout.
         # TODO(olivernewman): Move this into _gn_gen_options once `fint_set`

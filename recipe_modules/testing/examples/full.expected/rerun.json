@@ -983,6 +983,23 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
+      "[CLEANUP]/swarming_tmp_1/611/infra_and_test_std_and_klog.txt",
+      "[CLEANUP]/611_tmp_2/test_results/infra_and_test_std_and_klog.txt"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.fuchsia-0000.copy serial_log.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
       "[CLEANUP]/swarming_tmp_1/611/syslog.txt",
       "[CLEANUP]/611_tmp_2/test_results/syslog.txt"
     ],
@@ -1004,7 +1021,7 @@
       "[CLEANUP]/611_tmp_2/test_results/serial_log.txt"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.fuchsia-0000.copy serial_log.txt",
+    "name": "launch/collect.0.process results.fuchsia-0000.copy serial_log.txt (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
