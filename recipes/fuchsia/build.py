@@ -219,32 +219,16 @@ def run_build_steps(
 
     # If SDK subbuild, set SDK ID to parent ID.
     sdk_id = parent_id if spec.build.sdk_subbuild else None
-    try:
-        build_results = api.build.from_spec(
-            spec.build,
-            checkout,
-            pave=spec.test.pave,
-            sdk_id=sdk_id,
-            gcs_bucket=spec.gcs_bucket,
-            buildstats_upload_namespace=upload_namespace,
-            incremental=api.experimental.incremental_build,
-            collect_coverage=collect_coverage,
-        )
-    except api.step.StepFailure:
-        if api.experimental.incremental_build:
-            # If the build was performed incrementally and failed, try again with
-            # a clean build.
-            build_results = api.build.from_spec(
-                spec.build,
-                checkout,
-                pave=spec.test.pave,
-                sdk_id=sdk_id,
-                gcs_bucket=spec.gcs_bucket,
-                buildstats_upload_namespace=upload_namespace,
-                incremental=False,
-            )
-        else:
-            raise
+    build_results = api.build.from_spec(
+        spec.build,
+        checkout,
+        pave=spec.test.pave,
+        sdk_id=sdk_id,
+        gcs_bucket=spec.gcs_bucket,
+        buildstats_upload_namespace=upload_namespace,
+        incremental=api.experimental.incremental_build,
+        collect_coverage=collect_coverage,
+    )
 
     postprocess_build(
         api,
@@ -824,31 +808,5 @@ def GenTests(api):
         api.checkout.test("incremental_build", tryjob=False, source_info=source_info)
         + api.build.test("incremental_build")
         + spec_data(gcs_bucket="fuchsia-infra", run_tests=True)
-        + api.properties(**incremental_props)
-    )
-
-    yield (
-        api.checkout.test(
-            "fail_incremental_and_clean_build",
-            tryjob=False,
-            source_info=source_info,
-            status="failure",
-        )
-        + api.build.test(
-            "fail_incremental_and_clean_build", create_shards=False, status="failure"
-        )
-        + api.step_data("build.ninja.fuchsia", retcode=1)
-        + api.step_data("build (2).ninja.fuchsia", retcode=1)
-        + spec_data(gcs_bucket="fuchsia-infra", run_tests=False)
-        + api.properties(**incremental_props)
-    )
-
-    yield (
-        api.checkout.test(
-            "fail_incremental_pass_clean_build", tryjob=False, source_info=source_info,
-        )
-        + api.build.test("fail_incremental_pass_clean_build", create_shards=False,)
-        + api.step_data("build.ninja.fuchsia", retcode=1)
-        + spec_data(gcs_bucket="fuchsia-infra", run_tests=False)
         + api.properties(**incremental_props)
     )

@@ -781,6 +781,16 @@
   },
   {
     "cmd": [
+      "touch",
+      "[CACHE]/incremental/build/tracer/force_nonhermetic_rebuild"
+    ],
+    "name": "build.force nonhermetic action rebuild",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[CACHE]/incremental/tools/integration/bootstrap.sh",
       "-o",
       "[CLEANUP]/fint_tmp_1/fint"
