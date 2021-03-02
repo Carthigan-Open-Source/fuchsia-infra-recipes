@@ -16,12 +16,12 @@ DEPS = [
     "fuchsia/checkout",
     "fuchsia/goma",
     "fuchsia/jiri",
+    "fuchsia/sso",
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/path",
     "recipe_engine/properties",
-    "recipe_engine/python",
     "recipe_engine/raw_io",
     "recipe_engine/step",
 ]
@@ -60,46 +60,22 @@ def RunSteps(api, props):
         cobalt_config_projects = [
             p
             for p in cobalt_config_projects
-            if urlparse(p["remote"]).netloc
+            if urlparse(api.sso.sso_to_https(p["remote"])).netloc
             == urlparse(changes[0].host).path.replace("-review", "")
         ]
 
+    gn_results = api.build.gen(checkout, props.fint_params_path)
+    config_parser_bin, config_parser_target = gn_results.tool_and_target(
+        "config_parser"
+    )
+    config_validator_bin, config_validator_target = gn_results.tool_and_target(
+        "config_change_validator"
+    )
+    api.build.ninja(
+        gn_results=gn_results, targets=(config_validator_target, config_parser_target),
+    )
     # Root of the cobalt repo as checked out by the manifest.
     cobalt_src_dir = api.path["start_dir"].join("third_party/cobalt")
-
-    if props.fint_params_path:
-        gn_results = api.build.gen(checkout, props.fint_params_path)
-        config_parser_bin, config_parser_target = gn_results.tool_and_target(
-            "config_parser"
-        )
-        config_validator_bin, config_validator_target = gn_results.tool_and_target(
-            "config_change_validator"
-        )
-        api.build.ninja(
-            gn_results=gn_results,
-            targets=(config_validator_target, config_parser_target),
-        )
-    else:
-        tools_dir = api.path["start_dir"].join("tools")
-
-        # Build config_parser.
-        with api.context(cwd=cobalt_src_dir):
-            api.python("setup", "./cobaltb.py", args=["setup"])
-            with api.goma.build_with_goma():
-                api.python(
-                    "build",
-                    "./cobaltb.py",
-                    args=[
-                        "build",
-                        "--out_dir",
-                        tools_dir,
-                        "--goma_dir",
-                        api.goma.goma_dir,
-                    ],
-                )
-
-        config_parser_bin = tools_dir.join("config_parser")
-        config_validator_bin = tools_dir.join("config_change_validator")
 
     for cobalt_config_project in cobalt_config_projects:
         # Root of the config repo as checked out by the manifest.
@@ -167,7 +143,7 @@ def RunSteps(api, props):
 
 def GenTests(api):
     yield (
-        api.status_check.test("ci_fint")
+        api.status_check.test("ci")
         + api.buildbucket.ci_build(
             git_repo="https://fuchsia.googlesource.com/cobalt-registry",
         )
@@ -178,16 +154,6 @@ def GenTests(api):
         )
     )
     yield (
-        api.status_check.test("ci")
-        + api.buildbucket.ci_build(
-            git_repo="https://fuchsia.googlesource.com/cobalt-registry",
-        )
-        + api.properties(
-            remote="https://fuchsia.googlesource.com/manifest",
-            manifest="config.manifest",
-        )
-    )
-    yield (
         api.status_check.test("cq_try")
         + api.buildbucket.try_build(
             git_repo="https://fuchsia.googlesource.com/cobalt-registry",
@@ -195,6 +161,7 @@ def GenTests(api):
         + api.properties(
             remote="https://fuchsia.googlesource.com/manifest",
             manifest="config.manifest",
+            fint_params_path="foo/cobalt_config.textproto",
         )
     )
     yield (
@@ -203,5 +170,6 @@ def GenTests(api):
         + api.properties(
             remote="https://fuchsia.googlesource.com/manifest",
             manifest="config.manifest",
+            fint_params_path="foo/cobalt_config.textproto",
         )
     )
