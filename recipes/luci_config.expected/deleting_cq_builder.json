@@ -432,6 +432,7 @@
     "cmd": [
       "[START_DIR]/path/to/fuchsia/prebuilt/tools/lucicfg",
       "validate",
+      "-strict",
       "-fail-on-warnings",
       "[START_DIR]/path/to/integration/main.star"
     ],
@@ -444,6 +445,7 @@
     "cmd": [
       "[START_DIR]/path/to/fuchsia/prebuilt/tools/lucicfg",
       "validate",
+      "-strict",
       "-fail-on-warnings",
       "[START_DIR]/path/to/integration/dev.star"
     ],

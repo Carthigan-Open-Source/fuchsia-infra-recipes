@@ -87,7 +87,8 @@ def RunSteps(
         for relative_path in starlark_paths:
             abs_path = config_path.join(relative_path)
             api.step(
-                relative_path, [lucicfg_path, "validate", "-fail-on-warnings", abs_path]
+                relative_path,
+                [lucicfg_path, "validate", "-strict", "-fail-on-warnings", abs_path],
             )
 
     with api.step.nest("check for config deployment race conditions"):
