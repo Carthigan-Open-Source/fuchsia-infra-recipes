@@ -65,7 +65,13 @@ def RunSteps(api, props):
         ROLLED_COMMITS_FOOTER,
     )
 
-    source_log = api.gitiles.log(source_repo, commit_range, step_name="log source repo")
+    source_log = api.gitiles.log(
+        source_repo,
+        commit_range,
+        step_name="log source repo",
+        max_attempts=3,
+        timeout=30,
+    )
 
     gerrit_host = api.gerrit.host_from_remote_url(source_repo)
     roll_cl_url = "http://go/roll-cl/%s" % commit.id

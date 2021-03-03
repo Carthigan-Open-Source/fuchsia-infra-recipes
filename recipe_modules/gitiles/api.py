@@ -10,16 +10,20 @@ from recipe_engine import recipe_api
 class GitilesApi(recipe_api.RecipeApi):
     """Module for polling a Git repository using the Gitiles web interface."""
 
-    def __call__(self, step_name, cmd, test_data=None):
+    def __call__(self, step_name, cmd, test_data=None, max_attempts=1, **kwargs):
         full_cmd = [self._gitiles_path]
         full_cmd.extend(cmd)
-        return self.m.step(step_name, full_cmd, step_test_data=test_data)
+
+        def run():
+            return self.m.step(step_name, full_cmd, step_test_data=test_data, **kwargs)
+
+        return self.m.utils.retry(run, max_attempts=max_attempts)
 
     @property
     def _gitiles_path(self):
         return self.m.cipd.ensure_tool("infra/tools/luci/gitiles/${platform}", "latest")
 
-    def log(self, url, treeish, limit=0, step_name=None, test_data=None):
+    def log(self, url, treeish, limit=0, step_name=None, **kwargs):
         """Returns the most recent commits for treeish object.
 
         Args:
@@ -37,10 +41,10 @@ class GitilesApi(recipe_api.RecipeApi):
             cmd.extend(["-limit", limit])
         cmd.extend([url, treeish])
         step_name = step_name or "gitiles log: %s" % treeish
-        return self(step_name, cmd, test_data=test_data).json.output
+        return self(step_name, cmd, **kwargs).json.output
 
     def fetch(
-        self, host, project, path, ref="master", step_name=None, timeout_secs=None
+        self, host, project, path, ref="master", step_name=None, timeout_secs=None,
     ):
         """Fetches raw file content from a Gitiles repository.
 

@@ -107,6 +107,7 @@
       "1000005..100000a"
     ],
     "name": "log source repo",
+    "timeout": 30,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
