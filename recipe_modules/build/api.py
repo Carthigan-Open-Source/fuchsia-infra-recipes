@@ -26,12 +26,6 @@ from PB.go.fuchsia.dev.fuchsia.tools.integration.fint.proto import (
 
 from RECIPE_MODULES.fuchsia.utils import cached_property, memoize
 
-# List of canonical names for archives that the build can produce.
-ARCHIVES = [
-    "archive",  # Images and scripts for paving/netbooting.
-    "packages",  # Package metadata, blobs, and tools.
-]
-
 # `fint set` will write this file to the artifact directory from the context
 # spec.
 FINT_SET_ARTIFACTS = "set_artifacts.json"
@@ -607,28 +601,14 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         Returns:
           A FuchsiaBuildResults, representing the build.
         """
-        archives_to_build = []
-        ninja_targets = build_spec.ninja_targets
-
-        # TODO(fxb/43568): Remove once it is always false.
-        if build_spec.include_archives:
-            # If we are not building images, then we need not build package-related
-            # targets.
-            if not build_spec.exclude_images:
-                archives_to_build.extend(["archive", "packages"])
-        elif not build_spec.exclude_images:
-            # This will build the amber-files tree that was included in the
-            # packages archive.
-            ninja_targets.append("build/images:updates")
-
         return self.with_options(
             checkout=checkout,
             sdk_id=sdk_id,
-            ninja_targets=ninja_targets,
+            ninja_targets=build_spec.ninja_targets,
             build_host_tests=build_spec.run_tests,
             build_images=not build_spec.exclude_images,
-            archives_to_build=tuple(archives_to_build),
             gcs_bucket=gcs_bucket,
+            include_archives=build_spec.include_archives,
             build_stats_gcs_bucket=build_spec.stats_gcs_bucket,
             upload_namespace=buildstats_upload_namespace,
             pave=pave,
@@ -661,8 +641,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         ninja_targets=(),
         build_host_tests=False,
         build_images=True,
-        archives_to_build=(),
         gcs_bucket=None,
+        include_archives=False,
         build_stats_gcs_bucket=None,
         upload_namespace=None,
         pave=True,
@@ -682,9 +662,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           build_host_tests (bool): Whether to build the host tests.
           build_images (bool): Whether to build the basic images needed to boot
             and test on fuchsia.
-          archives_to_build (seq(str)): A tuple of canonical names of archives to
-            build.
           gcs_bucket (str): GCS bucket name to upload build results to.
+          include_archives (seq(str)): Whether to build archives.
           build_stats_gcs_bucket (str): GCS bucket name to upload build stats to.
           upload_namespace (str): The namespace within the build stats GCS bucket
             to upload to.
@@ -700,8 +679,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         # TODO(olivernewman): Once the `fint build` command is implemented, add
         # support for calling it instead of ninja based on this parameter.
         del fint_build
-
-        assert all(archive in ARCHIVES for archive in archives_to_build)
 
         bb_input = self.m.buildbucket.build.input
 
@@ -746,6 +723,18 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
         images = {}
         ninja_targets = list(ninja_targets)
+        archives_to_build = []
+
+        # TODO(fxb/43568): Remove once it is always false.
+        if include_archives:
+            # If we are not building images, then we need not build package-related
+            # targets.
+            if build_images:
+                archives_to_build.extend(["archive", "packages"])
+        elif build_images:
+            # This will build the amber-files tree that was included in the
+            # packages archive.
+            ninja_targets.append("build/images:updates")
 
         if build_images:
             images = {
