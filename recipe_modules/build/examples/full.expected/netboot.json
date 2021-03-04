@@ -894,6 +894,7 @@
       "[START_DIR]/out/not-default",
       "-j",
       "80",
+      "gen/prebuilt_binary_manifest.json",
       "generated_header.h"
     ],
     "env": {
@@ -921,6 +922,7 @@
       "[START_DIR]/out/not-default",
       "-j",
       "80",
+      "gen/prebuilt_binary_manifest.json",
       "generated_header.h",
       "-d",
       "explain",
@@ -967,6 +969,7 @@
       "80",
       "-t",
       "graph",
+      "gen/prebuilt_binary_manifest.json",
       "generated_header.h"
     ],
     "env": {

@@ -594,6 +594,29 @@
     ]
   },
   {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/out/not-default/prebuilt_binaries.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "read prebuilt binary manifest",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@prebuilt_binaries.json@[@@@",
+      "@@@STEP_LOG_LINE@prebuilt_binaries.json@  {@@@",
+      "@@@STEP_LOG_LINE@prebuilt_binaries.json@    \"manifest\": \"gen/prebuilt_binary_manifest.json\",@@@",
+      "@@@STEP_LOG_LINE@prebuilt_binaries.json@    \"name\": \"prebuilt_binaries\"@@@",
+      "@@@STEP_LOG_LINE@prebuilt_binaries.json@  }@@@",
+      "@@@STEP_LOG_LINE@prebuilt_binaries.json@]@@@",
+      "@@@STEP_LOG_END@prebuilt_binaries.json@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "ninja"
   },
@@ -643,6 +666,7 @@
       "[START_DIR]/out/not-default",
       "-j",
       "80",
+      "gen/prebuilt_binary_manifest.json",
       "linux_x64/config_change_validator",
       "linux_x64/config_parser"
     ],
@@ -671,6 +695,7 @@
       "[START_DIR]/out/not-default",
       "-j",
       "80",
+      "gen/prebuilt_binary_manifest.json",
       "linux_x64/config_change_validator",
       "linux_x64/config_parser",
       "-d",
@@ -718,6 +743,7 @@
       "80",
       "-t",
       "graph",
+      "gen/prebuilt_binary_manifest.json",
       "linux_x64/config_change_validator",
       "linux_x64/config_parser"
     ],

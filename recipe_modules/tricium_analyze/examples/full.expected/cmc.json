@@ -590,6 +590,30 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
+      "[START_DIR]/out/not-default/prebuilt_binaries.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "build.read prebuilt binary manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@prebuilt_binaries.json@[@@@",
+      "@@@STEP_LOG_LINE@prebuilt_binaries.json@  {@@@",
+      "@@@STEP_LOG_LINE@prebuilt_binaries.json@    \"manifest\": \"gen/prebuilt_binary_manifest.json\",@@@",
+      "@@@STEP_LOG_LINE@prebuilt_binaries.json@    \"name\": \"prebuilt_binaries\"@@@",
+      "@@@STEP_LOG_LINE@prebuilt_binaries.json@  }@@@",
+      "@@@STEP_LOG_LINE@prebuilt_binaries.json@]@@@",
+      "@@@STEP_LOG_END@prebuilt_binaries.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
       "[START_DIR]/out/not-default/generated_sources.json",
       "/path/to/tmp/"
     ],
@@ -656,6 +680,7 @@
       "[START_DIR]/out/not-default",
       "-j",
       "80",
+      "gen/prebuilt_binary_manifest.json",
       "generated_header.h",
       "linux_x64/cmc",
       "linux_x64/fidl-format",
@@ -687,6 +712,7 @@
       "[START_DIR]/out/not-default",
       "-j",
       "80",
+      "gen/prebuilt_binary_manifest.json",
       "generated_header.h",
       "linux_x64/cmc",
       "linux_x64/fidl-format",
@@ -737,6 +763,7 @@
       "80",
       "-t",
       "graph",
+      "gen/prebuilt_binary_manifest.json",
       "generated_header.h",
       "linux_x64/cmc",
       "linux_x64/fidl-format",

@@ -774,9 +774,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 image_filter=used_for_testing,
                 archives_to_build=archives_to_build,
                 build_host_tests=build_host_tests,
-                # At present, this is not an option we care to surface here,
-                # especially as in the common case this is a no-op.
-                build_prebuilt_binaries=True,
             )
         finally:
             if build_stats_gcs_bucket and upload_namespace:
@@ -919,7 +916,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         image_filter=None,
         archives_to_build=(),
         build_host_tests=False,
-        build_prebuilt_binaries=False,
         build_generated_sources=False,
         build_zbi_tests=False,
         gcs_bucket=None,
@@ -938,10 +934,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           archives_to_build (seq(str)): A list of archives in the GN graph to build.
           build_host_tests (bool): Whether to build host test executables in the
             GN graph.
-          build_prebuilt_binaries (bool): Whether to create manifests from supplied
-            prebuilt .build-id directories. In the common case, no such prebuilts
-            are supplied and this is a no-op. This variable name is a misnomer, but
-            hopefully forgivable as it keeps with the existing naming scheme.
           build_generated_sources (bool): Whether to build generated sources.
           build_zbi_tests (bool): Whether to build the zbi tests in the GN graph.
           gcs_bucket (str or None): A GCS bucket to upload crash reports to.
@@ -972,9 +964,12 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 if test.os != "fuchsia":
                     targets.append(test.path)
 
-        if build_prebuilt_binaries:
-            for bins in gn_results.prebuilt_binaries:
-                targets.append(bins["manifest"])
+        # Prebuilt binary manifests contain listings of prebuilt debug symbols
+        # and will be empty (and thus very quick to build) in the common case
+        # where prebuilt debug symbols aren't included in the checkout. So it
+        # won't hurt to always build them even if they're not needed.
+        for bins in gn_results.prebuilt_binaries:
+            targets.append(bins["manifest"])
 
         if build_generated_sources:
             targets.extend(gn_results.generated_sources)

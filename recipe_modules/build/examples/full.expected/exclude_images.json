@@ -410,6 +410,7 @@
       "[START_DIR]/out/not-default",
       "-j",
       "8",
+      "gen/prebuilt_binary_manifest.json",
       "generated_header.h"
     ],
     "name": "ninja.fuchsia",
@@ -433,6 +434,7 @@
       "[START_DIR]/out/not-default",
       "-j",
       "8",
+      "gen/prebuilt_binary_manifest.json",
       "generated_header.h",
       "-d",
       "explain",
@@ -471,6 +473,7 @@
       "8",
       "-t",
       "graph",
+      "gen/prebuilt_binary_manifest.json",
       "generated_header.h"
     ],
     "name": "ninja.fuchsia graph",

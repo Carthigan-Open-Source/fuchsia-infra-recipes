@@ -914,6 +914,7 @@
       "[START_DIR]/out/not-default",
       "-j",
       "80",
+      "gen/prebuilt_binary_manifest.json",
       "generated_header.h",
       "zbi-test-arm64.zbi"
     ],
@@ -942,6 +943,7 @@
       "[START_DIR]/out/not-default",
       "-j",
       "80",
+      "gen/prebuilt_binary_manifest.json",
       "generated_header.h",
       "zbi-test-arm64.zbi",
       "-d",
@@ -989,6 +991,7 @@
       "80",
       "-t",
       "graph",
+      "gen/prebuilt_binary_manifest.json",
       "generated_header.h",
       "zbi-test-arm64.zbi"
     ],

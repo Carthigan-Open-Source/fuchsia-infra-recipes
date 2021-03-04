@@ -490,6 +490,30 @@
     ]
   },
   {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/out/not-default/prebuilt_binaries.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "build.read prebuilt binary manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@prebuilt_binaries.json@[@@@",
+      "@@@STEP_LOG_LINE@prebuilt_binaries.json@  {@@@",
+      "@@@STEP_LOG_LINE@prebuilt_binaries.json@    \"manifest\": \"gen/prebuilt_binary_manifest.json\",@@@",
+      "@@@STEP_LOG_LINE@prebuilt_binaries.json@    \"name\": \"prebuilt_binaries\"@@@",
+      "@@@STEP_LOG_LINE@prebuilt_binaries.json@  }@@@",
+      "@@@STEP_LOG_LINE@prebuilt_binaries.json@]@@@",
+      "@@@STEP_LOG_END@prebuilt_binaries.json@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "build.ninja",
     "~followup_annotations": [
@@ -543,6 +567,7 @@
       "-j",
       "80",
       "bundles:infratools",
+      "gen/prebuilt_binary_manifest.json",
       "multiboot-override-fuchsia.bin",
       "zbi-test-arm64.zbi",
       "zedboot.zbi"
@@ -573,6 +598,7 @@
       "-j",
       "80",
       "bundles:infratools",
+      "gen/prebuilt_binary_manifest.json",
       "multiboot-override-fuchsia.bin",
       "zbi-test-arm64.zbi",
       "zedboot.zbi",
@@ -622,6 +648,7 @@
       "-t",
       "graph",
       "bundles:infratools",
+      "gen/prebuilt_binary_manifest.json",
       "multiboot-override-fuchsia.bin",
       "zbi-test-arm64.zbi",
       "zedboot.zbi"
