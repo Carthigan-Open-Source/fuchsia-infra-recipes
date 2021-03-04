@@ -527,7 +527,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A13"
+      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A14"
     ],
     "infra_step": true,
     "name": "run external tests.install fuchsia_internal/infra/fxt.ensure package directory",
@@ -540,9 +540,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A13",
+      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A14",
       "-ensure-file",
-      "fuchsia_internal/infra/fxt/${platform} version:13",
+      "fuchsia_internal/infra/fxt/${platform} version:14",
       "-max-threads",
       "0",
       "-json-output",
@@ -556,7 +556,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:13------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:14------\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia_internal/infra/fxt/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
@@ -567,7 +567,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A13/fxt",
+      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A14/fxt",
       "launch",
       "-gcs-bucket",
       "gcs-bucket",
@@ -594,7 +594,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A13/fxt",
+      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A14/fxt",
       "monitor",
       "-request-id",
       "test-id"
@@ -607,7 +607,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A13/fxt",
+      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A14/fxt",
       "cleanup",
       "-workspace",
       "test-ws"
