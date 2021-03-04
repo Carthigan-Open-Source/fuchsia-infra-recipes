@@ -222,17 +222,15 @@ def run_build_steps(api, presentation, child_build_id, spec_revision, orchestrat
         build_id = builds[builder_name].build_id
         build_url = builds[builder_name].url
         if not api.led.launched_by_led:
-            # Consumed by rerun recipe.
-            with api.step.nest("child build id") as pres:
-                # Passing build IDs directly as properties doesn't work because all
-                # numbers get cast to floats, which is lossy, so we convert to str.
-                pres.properties["child_build_id"] = str(build_id)
+            # Consumed by rerun recipe. Passing build IDs directly as
+            # properties doesn't work because all numbers get cast to floats,
+            # which is lossy, so we convert to str.
+            presentation.properties["child_build_id"] = str(build_id)
         builds = api.subbuild.collect([build_id], presentation)
         output_build = builds[build_id].build_proto
 
     if output_build.status != common_pb2.SUCCESS:
-        with api.step.nest("record failed_to_build") as presentation:
-            presentation.properties["failed_to_build"] = True
+        presentation.properties["failed_to_build"] = True
         if output_build.status == common_pb2.INFRA_FAILURE:
             exception_type = api.step.InfraFailure
             description = "raised infra failure"

@@ -329,6 +329,8 @@
     "name": "build",
     "~followup_annotations": [
       "@@@STEP_LINK@builder-subbuild@https://ci.chromium.org/b/8945511751514863184@@@",
+      "@@@SET_BUILD_PROPERTY@child_build_id@\"8945511751514863184\"@@@",
+      "@@@SET_BUILD_PROPERTY@failed_to_build@true@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -404,14 +406,6 @@
       "@@@STEP_LOG_LINE@request@}@@@",
       "@@@STEP_LOG_END@request@@@",
       "@@@STEP_LINK@8945511751514863184@https://cr-buildbucket.appspot.com/build/8945511751514863184@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "build.child build id",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@SET_BUILD_PROPERTY@child_build_id@\"8945511751514863184\"@@@"
     ]
   },
   {
@@ -505,14 +499,6 @@
       "@@@STEP_LOG_LINE@request@}@@@",
       "@@@STEP_LOG_END@request@@@",
       "@@@STEP_LINK@8945511751514863184@https://cr-buildbucket.appspot.com/build/8945511751514863184@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "build.record failed_to_build",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@SET_BUILD_PROPERTY@failed_to_build@true@@@"
     ]
   },
   {

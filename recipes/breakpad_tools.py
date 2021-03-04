@@ -61,11 +61,11 @@ def RunSteps(api, url, ref):
 
             # This sync updates the dependencies to those matching |revision| as
             # specified by DEPS in the root git repo.
-            api.step(
+            step = api.step(
                 "gclient sync",
                 ["gclient", "sync", "-v", "--output-json", api.json.output(),],
             )
-            api.step.active_result.presentation.properties["got_revision"] = revision
+            step.presentation.properties["got_revision"] = revision
 
         # Build the two required tools, dump_syms and sym_upload using configure and
         # make.

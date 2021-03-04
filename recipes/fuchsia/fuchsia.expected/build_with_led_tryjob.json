@@ -465,6 +465,7 @@
       "@@@STEP_LOG_LINE@fake-task-id-1-build.proto.json@}@@@",
       "@@@STEP_LOG_END@fake-task-id-1-build.proto.json@@@",
       "@@@STEP_LINK@builder-subbuild@https://ci.chromium.org/swarming/task/fake-task-id-1?server=chromium-swarm.appspot.com@@@",
+      "@@@SET_BUILD_PROPERTY@failed_to_build@true@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -941,14 +942,6 @@
       "@@@STEP_LOG_LINE@build.proto.json@  \"id\": \"8945511751514863184\"@@@",
       "@@@STEP_LOG_LINE@build.proto.json@}@@@",
       "@@@STEP_LOG_END@build.proto.json@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "build.record failed_to_build",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@SET_BUILD_PROPERTY@failed_to_build@true@@@"
     ]
   },
   {
