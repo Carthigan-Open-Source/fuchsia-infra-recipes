@@ -331,30 +331,22 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/fuchsia/out/not-default/zbi_tests.json",
+      "[START_DIR]/fuchsia/out/not-default/archives.json",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
-    "name": "build.read zbi test manifest",
+    "name": "build.read archive manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@zbi_tests.json@[@@@",
-      "@@@STEP_LOG_LINE@zbi_tests.json@  {@@@",
-      "@@@STEP_LOG_LINE@zbi_tests.json@    \"name\": \"zbi-test-x64\",@@@",
-      "@@@STEP_LOG_LINE@zbi_tests.json@    \"device_types\": [@@@",
-      "@@@STEP_LOG_LINE@zbi_tests.json@      \"QEMU\",@@@",
-      "@@@STEP_LOG_LINE@zbi_tests.json@      \"AEMU\",@@@",
-      "@@@STEP_LOG_LINE@zbi_tests.json@      \"DEVICE_TYPE\"@@@",
-      "@@@STEP_LOG_LINE@zbi_tests.json@    ],@@@",
-      "@@@STEP_LOG_LINE@zbi_tests.json@    \"success_string\": \"purple monkey dishwasher\",@@@",
-      "@@@STEP_LOG_LINE@zbi_tests.json@    \"timeout\": 60,@@@",
-      "@@@STEP_LOG_LINE@zbi_tests.json@    \"path\": \"zbi-test-x64.zbi\",@@@",
-      "@@@STEP_LOG_LINE@zbi_tests.json@    \"type\": \"zbi\",@@@",
-      "@@@STEP_LOG_LINE@zbi_tests.json@    \"cpu\": \"x64\",@@@",
-      "@@@STEP_LOG_LINE@zbi_tests.json@    \"qemu_kernel_label\": \"//zircon/kernel:qemu_kernel_override\"@@@",
-      "@@@STEP_LOG_LINE@zbi_tests.json@  }@@@",
-      "@@@STEP_LOG_LINE@zbi_tests.json@]@@@",
-      "@@@STEP_LOG_END@zbi_tests.json@@@"
+      "@@@STEP_LOG_LINE@archives.json@[@@@",
+      "@@@STEP_LOG_LINE@archives.json@  {@@@",
+      "@@@STEP_LOG_LINE@archives.json@    \"name\": \"archive\",@@@",
+      "@@@STEP_LOG_LINE@archives.json@    \"path\": \"build-archive.tgz\",@@@",
+      "@@@STEP_LOG_LINE@archives.json@    \"type\": \"tgz\"@@@",
+      "@@@STEP_LOG_LINE@archives.json@  }@@@",
+      "@@@STEP_LOG_LINE@archives.json@]@@@",
+      "@@@STEP_LOG_END@archives.json@@@"
     ]
   },
   {
@@ -368,6 +360,7 @@
       "[START_DIR]/fuchsia/out/not-default/images.json",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "build.read image manifest",
     "~followup_annotations": [
@@ -474,6 +467,7 @@
       "[START_DIR]/fuchsia/out/not-default/tool_paths.json",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "build.read tool_paths manifest",
     "~followup_annotations": [
@@ -487,6 +481,40 @@
       "@@@STEP_LOG_LINE@tool_paths.json@  }@@@",
       "@@@STEP_LOG_LINE@tool_paths.json@]@@@",
       "@@@STEP_LOG_END@tool_paths.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/out/not-default/zbi_tests.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "build.read zbi test manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@zbi_tests.json@[@@@",
+      "@@@STEP_LOG_LINE@zbi_tests.json@  {@@@",
+      "@@@STEP_LOG_LINE@zbi_tests.json@    \"name\": \"zbi-test-x64\",@@@",
+      "@@@STEP_LOG_LINE@zbi_tests.json@    \"device_types\": [@@@",
+      "@@@STEP_LOG_LINE@zbi_tests.json@      \"QEMU\",@@@",
+      "@@@STEP_LOG_LINE@zbi_tests.json@      \"AEMU\",@@@",
+      "@@@STEP_LOG_LINE@zbi_tests.json@      \"DEVICE_TYPE\"@@@",
+      "@@@STEP_LOG_LINE@zbi_tests.json@    ],@@@",
+      "@@@STEP_LOG_LINE@zbi_tests.json@    \"success_string\": \"purple monkey dishwasher\",@@@",
+      "@@@STEP_LOG_LINE@zbi_tests.json@    \"timeout\": 60,@@@",
+      "@@@STEP_LOG_LINE@zbi_tests.json@    \"path\": \"zbi-test-x64.zbi\",@@@",
+      "@@@STEP_LOG_LINE@zbi_tests.json@    \"type\": \"zbi\",@@@",
+      "@@@STEP_LOG_LINE@zbi_tests.json@    \"cpu\": \"x64\",@@@",
+      "@@@STEP_LOG_LINE@zbi_tests.json@    \"qemu_kernel_label\": \"//zircon/kernel:qemu_kernel_override\"@@@",
+      "@@@STEP_LOG_LINE@zbi_tests.json@  }@@@",
+      "@@@STEP_LOG_LINE@zbi_tests.json@]@@@",
+      "@@@STEP_LOG_END@zbi_tests.json@@@"
     ]
   },
   {

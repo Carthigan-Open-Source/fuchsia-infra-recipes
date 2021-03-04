@@ -667,9 +667,36 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
+      "[CLEANUP]/tmp_tmp_1/out/not-default/archives.json",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "infra_step": true,
+    "name": "build 1.build.read archive manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@archives.json@[@@@",
+      "@@@STEP_LOG_LINE@archives.json@  {@@@",
+      "@@@STEP_LOG_LINE@archives.json@    \"name\": \"archive\",@@@",
+      "@@@STEP_LOG_LINE@archives.json@    \"path\": \"build-archive.tgz\",@@@",
+      "@@@STEP_LOG_LINE@archives.json@    \"type\": \"tgz\"@@@",
+      "@@@STEP_LOG_LINE@archives.json@  }@@@",
+      "@@@STEP_LOG_LINE@archives.json@]@@@",
+      "@@@STEP_LOG_END@archives.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
       "[CLEANUP]/tmp_tmp_1/out/not-default/images.json",
       "/path/to/tmp/"
     ],
+    "cwd": "[CLEANUP]/tmp_tmp_1",
     "infra_step": true,
     "name": "build 1.build.read image manifest",
     "~followup_annotations": [
@@ -773,34 +800,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/tmp_tmp_1/out/not-default/archives.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "build 1.build.read archive manifest",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@archives.json@[@@@",
-      "@@@STEP_LOG_LINE@archives.json@  {@@@",
-      "@@@STEP_LOG_LINE@archives.json@    \"name\": \"archive\",@@@",
-      "@@@STEP_LOG_LINE@archives.json@    \"path\": \"build-archive.tgz\",@@@",
-      "@@@STEP_LOG_LINE@archives.json@    \"type\": \"tgz\"@@@",
-      "@@@STEP_LOG_LINE@archives.json@  }@@@",
-      "@@@STEP_LOG_LINE@archives.json@]@@@",
-      "@@@STEP_LOG_END@archives.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
       "[CLEANUP]/tmp_tmp_1/out/not-default/tool_paths.json",
       "/path/to/tmp/"
     ],
+    "cwd": "[CLEANUP]/tmp_tmp_1",
     "infra_step": true,
     "name": "build 1.build.read tool_paths manifest",
     "~followup_annotations": [
@@ -1562,9 +1565,36 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
+      "[CLEANUP]/tmp_tmp_2/out/not-default/archives.json",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[CLEANUP]/tmp_tmp_2",
+    "infra_step": true,
+    "name": "build 2.build.read archive manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@archives.json@[@@@",
+      "@@@STEP_LOG_LINE@archives.json@  {@@@",
+      "@@@STEP_LOG_LINE@archives.json@    \"name\": \"archive\",@@@",
+      "@@@STEP_LOG_LINE@archives.json@    \"path\": \"build-archive.tgz\",@@@",
+      "@@@STEP_LOG_LINE@archives.json@    \"type\": \"tgz\"@@@",
+      "@@@STEP_LOG_LINE@archives.json@  }@@@",
+      "@@@STEP_LOG_LINE@archives.json@]@@@",
+      "@@@STEP_LOG_END@archives.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
       "[CLEANUP]/tmp_tmp_2/out/not-default/images.json",
       "/path/to/tmp/"
     ],
+    "cwd": "[CLEANUP]/tmp_tmp_2",
     "infra_step": true,
     "name": "build 2.build.read image manifest",
     "~followup_annotations": [
@@ -1668,34 +1698,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/tmp_tmp_2/out/not-default/archives.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "build 2.build.read archive manifest",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@archives.json@[@@@",
-      "@@@STEP_LOG_LINE@archives.json@  {@@@",
-      "@@@STEP_LOG_LINE@archives.json@    \"name\": \"archive\",@@@",
-      "@@@STEP_LOG_LINE@archives.json@    \"path\": \"build-archive.tgz\",@@@",
-      "@@@STEP_LOG_LINE@archives.json@    \"type\": \"tgz\"@@@",
-      "@@@STEP_LOG_LINE@archives.json@  }@@@",
-      "@@@STEP_LOG_LINE@archives.json@]@@@",
-      "@@@STEP_LOG_END@archives.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
       "[CLEANUP]/tmp_tmp_2/out/not-default/tool_paths.json",
       "/path/to/tmp/"
     ],
+    "cwd": "[CLEANUP]/tmp_tmp_2",
     "infra_step": true,
     "name": "build 2.build.read tool_paths manifest",
     "~followup_annotations": [

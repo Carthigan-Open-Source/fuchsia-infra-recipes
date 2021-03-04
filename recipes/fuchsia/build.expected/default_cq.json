@@ -1118,9 +1118,36 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
+      "[START_DIR]/fuchsia/out/not-default/archives.json",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "name": "build.read archive manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@archives.json@[@@@",
+      "@@@STEP_LOG_LINE@archives.json@  {@@@",
+      "@@@STEP_LOG_LINE@archives.json@    \"name\": \"archive\",@@@",
+      "@@@STEP_LOG_LINE@archives.json@    \"path\": \"build-archive.tgz\",@@@",
+      "@@@STEP_LOG_LINE@archives.json@    \"type\": \"tgz\"@@@",
+      "@@@STEP_LOG_LINE@archives.json@  }@@@",
+      "@@@STEP_LOG_LINE@archives.json@]@@@",
+      "@@@STEP_LOG_END@archives.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
       "[START_DIR]/fuchsia/out/not-default/images.json",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "build.read image manifest",
     "~followup_annotations": [
@@ -1224,34 +1251,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/fuchsia/out/not-default/archives.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "build.read archive manifest",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@archives.json@[@@@",
-      "@@@STEP_LOG_LINE@archives.json@  {@@@",
-      "@@@STEP_LOG_LINE@archives.json@    \"name\": \"archive\",@@@",
-      "@@@STEP_LOG_LINE@archives.json@    \"path\": \"build-archive.tgz\",@@@",
-      "@@@STEP_LOG_LINE@archives.json@    \"type\": \"tgz\"@@@",
-      "@@@STEP_LOG_LINE@archives.json@  }@@@",
-      "@@@STEP_LOG_LINE@archives.json@]@@@",
-      "@@@STEP_LOG_END@archives.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
       "[START_DIR]/fuchsia/out/not-default/tool_paths.json",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "build.read tool_paths manifest",
     "~followup_annotations": [
