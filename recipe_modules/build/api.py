@@ -551,29 +551,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
     def __init__(self, clang_toolchain, gcc_toolchain, rust_toolchain, *args, **kwargs):
         super(FuchsiaBuildApi, self).__init__(*args, **kwargs)
-        # TODO(fxb/35063): Remove most of these properties, use a spec msg.
         self._clang_toolchain = clang_toolchain
         self._gcc_toolchain = gcc_toolchain
         self._rust_toolchain = rust_toolchain
-
-    def gn_results(self, *args, **kwargs):
-        return _GNResults(self.m, *args, **kwargs)
-
-    def build_results(self, *args, **kwargs):
-        return _FuchsiaBuildResults(self.m, *args, **kwargs)
-
-    def download_test_orchestration_inputs(self, isolated_hash):
-        return _TestOrchestrationInputs.download(self.m, isolated_hash)
-
-    def test_orchestration_inputs_from_build_results(self, *args, **kwargs):
-        return _TestOrchestrationInputs.from_build_results(self.m, *args, **kwargs)
-
-    @staticmethod
-    def test_orchestration_inputs_property_name(without_cl):
-        if without_cl:
-            return _TestOrchestrationInputs.HASH_PROPERTY_WITHOUT_CL
-        else:
-            return _TestOrchestrationInputs.HASH_PROPERTY
 
     @cached_property
     def _clang_toolchain_dir(self):
@@ -598,16 +578,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 "rust", self._rust_toolchain, "third_party/rust"
             )
         return ""
-
-    def _prebuilt_path(self, checkout_root, *path):
-        """Returns the Path to the host-platform subdir under the given subdirs."""
-        path = list(path)
-        path.append(
-            "{os}-{arch}".format(
-                os=self.m.platform.name, arch={"intel": "x64"}[self.m.platform.arch],
-            )
-        )
-        return checkout_root.join("prebuilt", *path)
 
     def from_spec(
         self,
@@ -668,39 +638,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             incremental=incremental,
             collect_coverage=collect_coverage,
         )
-
-    @memoize
-    def _fint_context(self, checkout, build_dir, sdk_id, collect_coverage):
-        """Assembles a fint Context spec."""
-        return context_pb2.Context(
-            checkout_dir=str(checkout.root_dir),
-            build_dir=str(build_dir),
-            artifact_dir=str(self.m.path.mkdtemp("fint_artifacts")),
-            sdk_id=sdk_id or "",
-            changed_files=[
-                context_pb2.Context.ChangedFile(
-                    path=self.m.path.relpath(path, checkout.root_dir)
-                )
-                for path in checkout.changed_files(self.m.buildbucket.build.input) or []
-            ],
-            cache_dir=str(self.m.path["cache"]),
-            release_version=checkout.release_version,
-            clang_toolchain_dir=str(self._clang_toolchain_dir),
-            gcc_toolchain_dir=str(self._gcc_toolchain_dir),
-            rust_toolchain_dir=str(self._rust_toolchain_dir),
-            collect_coverage=collect_coverage,
-            goma_job_count=self.m.goma.jobs,
-        )
-
-    @memoize
-    def _fint_path(self, checkout):
-        """Builds and returns the path to a fint executable."""
-        # TODO(olivernewman): Rebuild fint if the checkout hash changes (e.g.
-        # for perfcompare).
-        fint_path = self.m.path.mkdtemp("fint").join("fint")
-        bootstrap_path = checkout.root_dir.join("tools", "integration", "bootstrap.sh")
-        self.m.step("bootstrap fint", [bootstrap_path, "-o", fint_path])
-        return fint_path
 
     def with_options(self, checkout, fint_params_path, **kwargs):
         with self.m.step.nest("build") as presentation, self.m.macos_sdk():
@@ -861,101 +798,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             size_checker_ignore_per_component_budget=size_checker_ignore_per_component_budget,
         )
 
-    def _run_ninja(
-        self,
-        step_name,
-        build_dir,
-        ninja_targets,
-        jobs,
-        build_id,
-        gcs_bucket,
-        tool=None,
-        output_path=None,
-        timeout=None,
-    ):
-        try:
-            self.m.ninja(
-                step_name=step_name,
-                build_dir=build_dir,
-                targets=ninja_targets,
-                job_count=jobs,
-                tool=tool,
-                stdout=(
-                    self.m.raw_io.output(leak_to=output_path) if output_path else None
-                ),
-                timeout=timeout,
-            )
-
-        except self.m.step.StepFailure:
-            crashreports_dir = build_dir.join("clang-crashreports")
-            self.m.path.mock_add_paths(crashreports_dir)
-            if gcs_bucket and self.m.path.exists(crashreports_dir):
-                with self.m.step.nest("clang-crashreports"):
-                    with self.m.context(infra_steps=True):
-                        temp = self.m.path.mkdtemp("reproducers")
-                        reproducers = self.m.file.glob_paths(
-                            "find reproducers",
-                            crashreports_dir,
-                            "*.sh",
-                            test_data=(crashreports_dir.join("foo.sh"),),
-                        )
-                        for reproducer in reproducers:
-                            base = self.m.path.splitext(
-                                self.m.path.basename(reproducer)
-                            )[0]
-                            files = self.m.file.glob_paths(
-                                "find %s files" % base,
-                                crashreports_dir,
-                                base + ".*",
-                                test_data=(
-                                    crashreports_dir.join("foo.sh"),
-                                    crashreports_dir.join("foo.cpp"),
-                                ),
-                            )
-                            tgz_basename = "%s.tar.gz" % base
-                            tgz_path = temp.join(tgz_basename)
-                            archive = self.m.tar.create(tgz_path, compression="gzip")
-                            for f in files:
-                                archive.add(f, crashreports_dir)
-                            archive.tar("create %s" % tgz_basename)
-                            self.m.upload.file_to_gcs(
-                                source=tgz_path,
-                                bucket=gcs_bucket,
-                                subpath=tgz_basename,
-                                namespace=build_id,
-                            )
-            raise
-
-    def _gen_build_perf_data(
-        self, step_name, build_dir, ninja_targets, jobs, build_id, gcs_bucket
-    ):
-        stats_dir = build_dir.join(BUILDMETADATA_DIR)
-        self.m.file.ensure_directory("ensure build stats dir", stats_dir)
-        # Generate Ninja build graph and compdb for build performance analysis.
-        self._run_ninja(
-            "%s graph" % step_name,
-            build_dir=build_dir,
-            # Pass in all targets to generate a complete graph for build analysis.
-            ninja_targets=ninja_targets,
-            jobs=jobs,
-            build_id=build_id,
-            gcs_bucket=gcs_bucket,
-            tool="graph",
-            output_path=stats_dir.join(NINJA_GRAPH_FILENAME),
-        )
-
-        self._run_ninja(
-            "%s compdb" % step_name,
-            build_dir=build_dir,
-            # Omit targets for all build edges to be generated.
-            ninja_targets=[],
-            jobs=jobs,
-            build_id=build_id,
-            gcs_bucket=gcs_bucket,
-            tool="compdb",
-            output_path=stats_dir.join(NINJA_COMPDB_FILENAME),
-        )
-
     def gen(
         self,
         checkout,
@@ -1068,22 +910,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
             return self.gn_results(build_dir, artifacts)
 
-    def can_skip_build(self, bb_input, checkout, gn_results):
-        """Returns whether or not we can safely skip building (and testing).
-
-        Will return True iff bb_input indicates that we are testing a single
-        gerrit change in CQ, and the build graph indicates that change cannot
-        affect the build.
-        """
-        changed_files = checkout.changed_files(bb_input)
-        # no changed_files -> CI, which we always want to test. The analysis is
-        # not valid for changes to integration. In particular for both infra
-        # configs and jiri manifests.
-        if not changed_files or bb_input.gerrit_changes[0].project == "integration":
-            return False
-
-        return gn_results.skip_build
-
     def ninja(
         self,
         gn_results,
@@ -1192,6 +1018,211 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 )
 
         return built_targets
+
+    def can_skip_build(self, bb_input, checkout, gn_results):
+        """Returns whether or not we can safely skip building (and testing).
+
+        Will return True iff bb_input indicates that we are testing a single
+        gerrit change in CQ, and the build graph indicates that change cannot
+        affect the build.
+        """
+        changed_files = checkout.changed_files(bb_input)
+        # no changed_files -> CI, which we always want to test. The analysis is
+        # not valid for changes to integration. In particular for both infra
+        # configs and jiri manifests.
+        if not changed_files or bb_input.gerrit_changes[0].project == "integration":
+            return False
+
+        return gn_results.skip_build
+
+    def gn_results(self, *args, **kwargs):
+        return _GNResults(self.m, *args, **kwargs)
+
+    def build_results(self, *args, **kwargs):
+        return _FuchsiaBuildResults(self.m, *args, **kwargs)
+
+    def download_test_orchestration_inputs(self, isolated_hash):
+        return _TestOrchestrationInputs.download(self.m, isolated_hash)
+
+    def test_orchestration_inputs_from_build_results(self, *args, **kwargs):
+        return _TestOrchestrationInputs.from_build_results(self.m, *args, **kwargs)
+
+    def test_orchestration_inputs_property_name(self, without_cl):
+        if without_cl:
+            return _TestOrchestrationInputs.HASH_PROPERTY_WITHOUT_CL
+        else:
+            return _TestOrchestrationInputs.HASH_PROPERTY
+
+    @memoize
+    def _fint_context(self, checkout, build_dir, sdk_id, collect_coverage):
+        """Assembles a fint Context spec."""
+        return context_pb2.Context(
+            checkout_dir=str(checkout.root_dir),
+            build_dir=str(build_dir),
+            artifact_dir=str(self.m.path.mkdtemp("fint_artifacts")),
+            sdk_id=sdk_id or "",
+            changed_files=[
+                context_pb2.Context.ChangedFile(
+                    path=self.m.path.relpath(path, checkout.root_dir)
+                )
+                for path in checkout.changed_files(self.m.buildbucket.build.input) or []
+            ],
+            cache_dir=str(self.m.path["cache"]),
+            release_version=checkout.release_version,
+            clang_toolchain_dir=str(self._clang_toolchain_dir),
+            gcc_toolchain_dir=str(self._gcc_toolchain_dir),
+            rust_toolchain_dir=str(self._rust_toolchain_dir),
+            collect_coverage=collect_coverage,
+            goma_job_count=self.m.goma.jobs,
+        )
+
+    @memoize
+    def _fint_path(self, checkout):
+        """Builds and returns the path to a fint executable."""
+        # TODO(olivernewman): Rebuild fint if the checkout hash changes (e.g.
+        # for perfcompare).
+        fint_path = self.m.path.mkdtemp("fint").join("fint")
+        bootstrap_path = checkout.root_dir.join("tools", "integration", "bootstrap.sh")
+        self.m.step("bootstrap fint", [bootstrap_path, "-o", fint_path])
+        return fint_path
+
+    def _prebuilt_path(self, checkout_root, *path):
+        """Returns the Path to the host-platform subdir under the given subdirs."""
+        path = list(path)
+        path.append(
+            "{os}-{arch}".format(
+                os=self.m.platform.name, arch={"intel": "x64"}[self.m.platform.arch],
+            )
+        )
+        return checkout_root.join("prebuilt", *path)
+
+    def _run_ninja(
+        self,
+        step_name,
+        build_dir,
+        ninja_targets,
+        jobs,
+        build_id,
+        gcs_bucket,
+        tool=None,
+        output_path=None,
+        timeout=None,
+    ):
+        try:
+            self.m.ninja(
+                step_name=step_name,
+                build_dir=build_dir,
+                targets=ninja_targets,
+                job_count=jobs,
+                tool=tool,
+                stdout=(
+                    self.m.raw_io.output(leak_to=output_path) if output_path else None
+                ),
+                timeout=timeout,
+            )
+
+        except self.m.step.StepFailure:
+            crashreports_dir = build_dir.join("clang-crashreports")
+            self.m.path.mock_add_paths(crashreports_dir)
+            if gcs_bucket and self.m.path.exists(crashreports_dir):
+                with self.m.step.nest("clang-crashreports"):
+                    with self.m.context(infra_steps=True):
+                        temp = self.m.path.mkdtemp("reproducers")
+                        reproducers = self.m.file.glob_paths(
+                            "find reproducers",
+                            crashreports_dir,
+                            "*.sh",
+                            test_data=(crashreports_dir.join("foo.sh"),),
+                        )
+                        for reproducer in reproducers:
+                            base = self.m.path.splitext(
+                                self.m.path.basename(reproducer)
+                            )[0]
+                            files = self.m.file.glob_paths(
+                                "find %s files" % base,
+                                crashreports_dir,
+                                base + ".*",
+                                test_data=(
+                                    crashreports_dir.join("foo.sh"),
+                                    crashreports_dir.join("foo.cpp"),
+                                ),
+                            )
+                            tgz_basename = "%s.tar.gz" % base
+                            tgz_path = temp.join(tgz_basename)
+                            archive = self.m.tar.create(tgz_path, compression="gzip")
+                            for f in files:
+                                archive.add(f, crashreports_dir)
+                            archive.tar("create %s" % tgz_basename)
+                            self.m.upload.file_to_gcs(
+                                source=tgz_path,
+                                bucket=gcs_bucket,
+                                subpath=tgz_basename,
+                                namespace=build_id,
+                            )
+            raise
+
+    def _download_toolchain(self, name, toolchain_info, cipd_package):
+        """Downloads a prebuilt toolchain from isolate or CIPD.
+
+        Args:
+            name (str): Name of the toolchain (e.g. "clang").
+            toolchain_info (dict): Information about where to download the
+                toolchain from. Should contain a "type" field equal to "cipd"
+                or "isolated", and an "instance" field specifying the
+                isolated hash or CIPD package version.
+            cipd_package (str): The name of the CIPD package to download if
+                toolchain_info["type"] is "cipd".
+
+        Returns: A Path to the root of a temporary directory where the
+        toolchain was downloaded.
+        """
+        with self.m.step.nest("%s_toolchain" % name), self.m.context(infra_steps=True):
+            instance = toolchain_info["instance"]
+            typ = toolchain_info["type"]
+            root_dir = self.m.path.mkdtemp(name)
+
+            if typ == "cipd":
+                pkgs = self.m.cipd.EnsureFile()
+                pkgs.add_package("fuchsia/%s/${platform}" % cipd_package, instance)
+                self.m.cipd.ensure(root_dir, pkgs)
+            elif typ == "isolated":
+                self.m.isolated.download(
+                    "download", isolated_hash=instance, output_dir=root_dir
+                )
+            else:  # pragma: no cover
+                raise KeyError('%s_toolchain type "%s" not recognized' % (name, typ))
+
+            return root_dir
+
+    def _gen_build_perf_data(
+        self, step_name, build_dir, ninja_targets, jobs, build_id, gcs_bucket
+    ):
+        stats_dir = build_dir.join(BUILDMETADATA_DIR)
+        self.m.file.ensure_directory("ensure build stats dir", stats_dir)
+        # Generate Ninja build graph and compdb for build performance analysis.
+        self._run_ninja(
+            "%s graph" % step_name,
+            build_dir=build_dir,
+            # Pass in all targets to generate a complete graph for build analysis.
+            ninja_targets=ninja_targets,
+            jobs=jobs,
+            build_id=build_id,
+            gcs_bucket=gcs_bucket,
+            tool="graph",
+            output_path=stats_dir.join(NINJA_GRAPH_FILENAME),
+        )
+
+        self._run_ninja(
+            "%s compdb" % step_name,
+            build_dir=build_dir,
+            # Omit targets for all build edges to be generated.
+            ninja_targets=[],
+            jobs=jobs,
+            build_id=build_id,
+            gcs_bucket=gcs_bucket,
+            tool="compdb",
+            output_path=stats_dir.join(NINJA_COMPDB_FILENAME),
+        )
 
     def _upload_build_results(
         self, build_results, gcs_bucket, is_release_version, namespace
@@ -1478,36 +1509,3 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             stdout=self.m.raw_io.output(leak_to=trace),
         )
         return trace
-
-    def _download_toolchain(self, name, toolchain_info, cipd_package):
-        """Downloads a prebuilt toolchain from isolate or CIPD.
-
-        Args:
-            name (str): Name of the toolchain (e.g. "clang").
-            toolchain_info (dict): Information about where to download the
-                toolchain from. Should contain a "type" field equal to "cipd"
-                or "isolated", and an "instance" field specifying the
-                isolated hash or CIPD package version.
-            cipd_package (str): The name of the CIPD package to download if
-                toolchain_info["type"] is "cipd".
-
-        Returns: A Path to the root of a temporary directory where the
-        toolchain was downloaded.
-        """
-        with self.m.step.nest("%s_toolchain" % name), self.m.context(infra_steps=True):
-            instance = toolchain_info["instance"]
-            typ = toolchain_info["type"]
-            root_dir = self.m.path.mkdtemp(name)
-
-            if typ == "cipd":
-                pkgs = self.m.cipd.EnsureFile()
-                pkgs.add_package("fuchsia/%s/${platform}" % cipd_package, instance)
-                self.m.cipd.ensure(root_dir, pkgs)
-            elif typ == "isolated":
-                self.m.isolated.download(
-                    "download", isolated_hash=instance, output_dir=root_dir
-                )
-            else:  # pragma: no cover
-                raise KeyError('%s_toolchain type "%s" not recognized' % (name, typ))
-
-            return root_dir
