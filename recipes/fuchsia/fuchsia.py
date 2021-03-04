@@ -387,6 +387,9 @@ def display_performance_results(
         isolated.add_dir(dir_to_upload)
         dataset_hash = isolated.archive("isolate")
         presentation.properties[property_name] = dataset_hash
+        # Consumers also need to know *which* isolate server the dataset is
+        # stored on.
+        presentation.properties["isolate_server"] = api.isolated.isolate_server
 
     api.python(
         display_step_name,

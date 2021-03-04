@@ -1459,6 +1459,7 @@
     "cmd": [],
     "name": "aggregate task outputs into single directory",
     "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@isolate_server@\"https://example.isolateserver.appspot.com\"@@@",
       "@@@SET_BUILD_PROPERTY@perf_dataset_hash@\"[dummy hash]\"@@@"
     ]
   },
