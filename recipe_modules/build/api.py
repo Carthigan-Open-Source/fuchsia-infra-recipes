@@ -619,21 +619,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             collect_coverage=collect_coverage,
         )
 
-    def with_options(self, checkout, fint_params_path, **kwargs):
-        with self.m.step.nest("build") as presentation, self.m.macos_sdk():
-            fint_params = self.m.file.read_text(
-                "read fint params",
-                checkout.root_dir.join(fint_params_path),
-                test_data='field: "value"',
-            )
-            presentation.logs["fint_params"] = fint_params
-            # Write the fint params file to output properties so it can be
-            # logged by the orchestrator build if we're running in subbuild
-            # mode.
-            presentation.properties[self.FINT_PARAMS_PROPERTY] = fint_params
-            return self._with_options(checkout, fint_params_path, **kwargs)
-
-    def _with_options(
+    def with_options(
         self,
         checkout,
         fint_params_path,
@@ -656,6 +642,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             incremental (bool): Whether or not to build incrementally.
             sdk_id (str): If specified, set sdk_id in GN.
             **kwargs (dict): Passed through to ninja().
+
+        Returns:
+            A FuchsiaBuildResults, representing the build.
         """
         # TODO(olivernewman): Once the `fint build` command is implemented, add
         # support for calling it instead of ninja based on this parameter.
@@ -663,21 +652,33 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
         bb_input = self.m.buildbucket.build.input
 
-        gn_results = self.gen(
-            checkout=checkout,
-            fint_params_path=fint_params_path,
-            sdk_id=sdk_id,
-            incremental=incremental,
-            collect_coverage=collect_coverage,
-        )
+        with self.m.step.nest("build") as presentation, self.m.macos_sdk():
+            fint_params = self.m.file.read_text(
+                "read fint params",
+                checkout.root_dir.join(fint_params_path),
+                test_data='field: "value"',
+            )
+            presentation.logs["fint_params"] = fint_params
+            # Write the fint params file to output properties so it can be
+            # logged by the orchestrator build if we're running in subbuild
+            # mode.
+            presentation.properties[self.FINT_PARAMS_PROPERTY] = fint_params
 
-        if (
-            self.can_skip_build(bb_input, checkout, gn_results)
-            and not self.m.recipe_testing.enabled
-        ):
-            return None
+            gn_results = self.gen(
+                checkout=checkout,
+                fint_params_path=fint_params_path,
+                sdk_id=sdk_id,
+                incremental=incremental,
+                collect_coverage=collect_coverage,
+            )
 
-        return self.ninja(checkout=checkout, gn_results=gn_results, **kwargs)
+            if (
+                self.can_skip_build(bb_input, checkout, gn_results)
+                and not self.m.recipe_testing.enabled
+            ):
+                return None
+
+            return self.ninja(checkout=checkout, gn_results=gn_results, **kwargs)
 
     def gen(
         self,
@@ -832,6 +833,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 stats to.
             upload_namespace (str): The namespace within the build stats GCS
                 bucket to upload to.
+
+        Returns:
+            A FuchsiaBuildResults, representing the build.
         """
         # Set the path to Ninja executable since it is not installed from CIPD.
         self.m.ninja.set_path(gn_results.tool("ninja"))
