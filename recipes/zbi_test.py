@@ -307,18 +307,12 @@ def RunSteps(api, props):
         for img in zedboot_imgs:
             path_targets.add(img["path"])
 
-        ninja_targets = api.build.ninja(
-            gn_results=gn_results,
-            targets=props.ninja_targets,
-            path_targets=path_targets,
-            build_zbi_tests=True,
-        )
-
-        build_results = api.build.build_results(
-            build_dir=gn_results.build_dir,
+        build_results = api.build.ninja(
             checkout=checkout,
             gn_results=gn_results,
-            ninja_targets=ninja_targets,
+            ninja_targets=list(props.ninja_targets) + list(path_targets),
+            build_zbi_tests=True,
+            build_images=False,
         )
 
     _, no_work = build_results.calculate_affected_tests(bb_input)

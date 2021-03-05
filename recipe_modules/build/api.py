@@ -647,44 +647,31 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         self,
         checkout,
         fint_params_path,
+        fint_build=False,
+        collect_coverage=False,
+        incremental=False,
         sdk_id=None,
-        ninja_targets=(),
-        build_host_tests=False,
-        build_images=True,
-        gcs_bucket=None,
-        include_archives=False,
         build_stats_gcs_bucket=None,
         upload_namespace=None,
-        pave=True,
-        fint_build=False,
-        size_checker_ignore_per_component_budget=False,
-        incremental=False,
-        collect_coverage=False,
+        **kwargs
     ):
         """Builds Fuchsia from a Jiri checkout.
 
         Args:
-          checkout (CheckoutResult): The Fuchsia checkout result.
-          fint_params_path (str): The path, relative to the checkout root, of
-            a platform spec textproto to pass to fint.
-          ninja_targets (sequence[str]): Additional target args to pass to ninja
-          sdk_id (str): If specified, set sdk_id in GN.
-          build_host_tests (bool): Whether to build the host tests.
-          build_images (bool): Whether to build the basic images needed to boot
-            and test on fuchsia.
-          gcs_bucket (str): GCS bucket name to upload build results to.
-          include_archives (seq(str)): Whether to build archives.
-          build_stats_gcs_bucket (str): GCS bucket name to upload build stats to.
-          upload_namespace (str): The namespace within the build stats GCS bucket
-            to upload to.
-          pave (bool): Whether the resulting images will be paved (vs. netbooted).
-          fint_build (bool): Whether to use fint for running ninja rather
-            than invoking ninja directly.
-          incremental (bool): Whether or not to build incrementally.
-          collect_coverage (bool): Whether to build for collecting coverage.
-
-        Returns:
-          A FuchsiaBuildResults, representing the recently completed build.
+            checkout (CheckoutResult): The Fuchsia checkout result.
+            fint_params_path (str): The path, relative to the checkout root,
+                of a platform spec textproto to pass to fint.
+            fint_build (bool): Whether to use fint for running ninja rather
+                than invoking ninja directly.
+            collect_coverage (bool): Whether to build for collecting
+                coverage.
+            incremental (bool): Whether or not to build incrementally.
+            sdk_id (str): If specified, set sdk_id in GN.
+            build_stats_gcs_bucket (str): GCS bucket name to upload build
+                stats to.
+            upload_namespace (str): The namespace within the build stats GCS
+                bucket to upload to.
+            **kwargs (dict): Passed through to ninja().
         """
         # TODO(olivernewman): Once the `fint build` command is implemented, add
         # support for calling it instead of ninja based on this parameter.
@@ -706,74 +693,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         ):
             return None
 
-        # TODO(fxbug.dev/68607) This set should be determined by the build.
-        def used_for_testing(image):
-            # If an image is used in paving or netbooting, its manifest entry will
-            # specify what flags to pass to the bootserver when doing so.
-            if "bootserver_pave_zedboot" in image:  # Used by catalyst.
-                return True
-            elif pave and "bootserver_pave" in image:  # Used for paving.
-                return True
-            elif not pave and "bootserver_netboot" in image:  # Used for netboot.
-                return True
-            elif image["name"] in QEMU_IMAGES:  # Used for QEMU.
-                return True
-            elif image["name"] == "uefi-disk":  # Used for GCE.
-                return True
-            # In order for a user to provision without Zedboot the
-            # scripts are needed too, so we want to include them such
-            # that artifactory can upload them. This covers scripts
-            # like "pave.sh", "flash.sh" and so on.
-            elif image["type"] == "script":
-                return True
-            # Allow-list a specific set of zbi images that are used for testing.
-            elif image["type"] == "zbi" and image["name"] in ["overnet"]:
-                return True
-            return False
-
-        images = {}
-        ninja_targets = list(ninja_targets)
-        archives_to_build = []
-
-        # TODO(fxb/43568): Remove once it is always false.
-        if include_archives:
-            # If we are not building images, then we need not build package-related
-            # targets.
-            if build_images:
-                archives_to_build.extend(["archive", "packages"])
-        elif build_images:
-            # This will build the amber-files tree that was included in the
-            # packages archive.
-            ninja_targets.append("build/images:updates")
-
-        if build_images:
-            images = {
-                image["type"] + "/" + image["name"]: image
-                for image in gn_results.image_manifest
-                if used_for_testing(image)
-            }
-            # Needed for size checks and tracking.
-            ninja_targets.append("build/images:record_filesystem_sizes")
-            ninja_targets.append("build/images:system_snapshot")
-
-        archives = {
-            archive["name"]: self.m.path.abspath(
-                gn_results.build_dir.join(archive["path"])
-            )
-            for archive in gn_results.archives
-            if archive["name"] in archives_to_build
-        }
-
         try:
-            ninja_targets = self.ninja(
-                gn_results=gn_results,
-                gcs_bucket=gcs_bucket,
-                targets=ninja_targets,
-                build_images=build_images,
-                image_filter=used_for_testing,
-                archives_to_build=archives_to_build,
-                build_host_tests=build_host_tests,
-            )
+            return self.ninja(checkout=checkout, gn_results=gn_results, **kwargs)
         finally:
             if build_stats_gcs_bucket and upload_namespace:
                 try:
@@ -783,16 +704,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 except Exception as e:
                     step = self.m.step("upload buildstats failure", None)
                     step.presentation.logs["exception"] = str(e).splitlines()
-
-        return self.build_results(
-            build_dir=gn_results.build_dir,
-            checkout=checkout,
-            gn_results=gn_results,
-            images=images,
-            archives=archives,
-            ninja_targets=ninja_targets,
-            size_checker_ignore_per_component_budget=size_checker_ignore_per_component_budget,
-        )
 
     def gen(
         self,
@@ -908,76 +819,96 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
     def ninja(
         self,
+        checkout,
         gn_results,
-        targets=(),
-        path_targets=(),
-        build_images=False,
-        image_filter=None,
-        archives_to_build=(),
+        ninja_targets=(),
+        build_images=True,
         build_host_tests=False,
         build_generated_sources=False,
         build_zbi_tests=False,
+        include_archives=False,
+        pave=True,
+        size_checker_ignore_per_component_budget=False,
         gcs_bucket=None,
     ):
         """A high-level ninja abstraction that consumes GN build APIs - exposed
         through _GNResults - in determining what to run.
 
         Args:
-          gn_results (_GNResults): GN gen results.
-          targets (seq(str)): Fuchsia ninja targets.
-          path_targets (seq(path)): Files to build as ninja targets.
-          build_images (bool): Whether to build images within the GN graph.
-          image_filter (lambda): A bool-valued map on the contents of
-            gn_results.image_manifest. If build_images is true, then only the images
-            for which this function is true will be built.
-          archives_to_build (seq(str)): A list of archives in the GN graph to build.
-          build_host_tests (bool): Whether to build host test executables in the
-            GN graph.
-          build_generated_sources (bool): Whether to build generated sources.
-          build_zbi_tests (bool): Whether to build the zbi tests in the GN graph.
-          gcs_bucket (str or None): A GCS bucket to upload crash reports to.
+            checkout (CheckoutResult): The Fuchsia checkout result.
+            gn_results (_GNResults): GN gen results.
+            ninja_targets (seq(str)): Targets to build.
+            build_images (bool): Whether to build images within the GN graph.
+            build_host_tests (bool): Whether to build host test executables
+                in the GN graph.
+            build_generated_sources (bool): Whether to build generated
+                sources.
+            build_zbi_tests (bool): Whether to build the zbi tests in the GN
+                graph.
+            include_archives (seq(str)): Whether to build archives.
+            pave (bool): Whether the resulting images will be paved (vs.
+                netbooted).
+            size_checker_ignore_per_component_budget (bool): Whether to
+                ignore per-component budget when checking binary sizes.
+            gcs_bucket (str or None): A GCS bucket to upload crash reports
+                to.
         """
         # Set the path to Ninja executable since it is not installed from CIPD.
         self.m.ninja.set_path(gn_results.tool("ninja"))
         use_goma = gn_results.fint_set_artifacts.use_goma
 
-        targets = list(targets) + list(path_targets)
+        ninja_targets = list(ninja_targets)
 
+        images = {}
+        archives = {}
         if build_images:
-            filtered_image_manifest = filter(image_filter, gn_results.image_manifest)
-            for image in filtered_image_manifest:
-                targets.append(image["path"])
+            # Needed for size checks and tracking.
+            ninja_targets.append("build/images:record_filesystem_sizes")
+            ninja_targets.append("build/images:system_snapshot")
 
-        if archives_to_build:
-            targets.extend(
-                [
-                    archive["path"]
-                    for archive in gn_results.archives
-                    if archive["name"] in archives_to_build
-                ]
-            )
+            for image in gn_results.image_manifest:
+                if not self._used_for_testing(image, pave):
+                    continue
+                images[image["type"] + "/" + image["name"]] = image
+                ninja_targets.append(image["path"])
+
+            # TODO(fxb/43568): Remove once it is always false.
+            if include_archives:
+                archives_to_build = (
+                    "archive",  # Images and scripts for paving/netbooting.
+                    "packages",  # Package metadata, blobs, and tools.
+                )
+                for archive in gn_results.archives:
+                    name, path = archive["name"], archive["path"]
+                    if name in archives_to_build:
+                        archives[name] = self.m.path.abspath(
+                            gn_results.build_dir.join(path)
+                        )
+                        ninja_targets.append(path)
+            else:
+                # This will build the amber-files tree that was included in the
+                # packages archive.
+                ninja_targets.append("build/images:updates")
 
         if build_host_tests:
             for test_spec in gn_results.test_manifest:
                 test = self.m.testsharder.Test.from_jsonish(test_spec["test"])
                 if test.os != "fuchsia":
-                    targets.append(test.path)
+                    ninja_targets.append(test.path)
 
         # Prebuilt binary manifests contain listings of prebuilt debug symbols
         # and will be empty (and thus very quick to build) in the common case
         # where prebuilt debug symbols aren't included in the checkout. So it
         # won't hurt to always build them even if they're not needed.
         for bins in gn_results.prebuilt_binaries:
-            targets.append(bins["manifest"])
+            ninja_targets.append(bins["manifest"])
 
         if build_generated_sources:
-            targets.extend(gn_results.generated_sources)
+            ninja_targets.extend(gn_results.generated_sources)
 
         if build_zbi_tests:
             for zbi_test in gn_results.zbi_tests.itervalues():
-                targets.append(zbi_test["path"])
-
-        built_targets = []
+                ninja_targets.append(zbi_test["path"])
 
         if use_goma:
             goma_context = self.m.goma.build_with_goma
@@ -989,13 +920,11 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
         with self.m.macos_sdk(), self.m.step.nest("ninja"), goma_context():
             jobs = self.m.goma.jobs if use_goma else self.m.platform.cpu_count
-
-            built_targets = targets
             try:
                 self._run_ninja(
                     "fuchsia",
                     gn_results.build_dir,
-                    targets,
+                    ninja_targets,
                     jobs,
                     self.m.buildbucket.build.id,
                     gcs_bucket,
@@ -1005,13 +934,21 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 self._gen_build_perf_data(
                     "fuchsia",
                     gn_results.build_dir,
-                    targets,
+                    ninja_targets,
                     jobs,
                     self.m.buildbucket.build.id,
                     gcs_bucket,
                 )
 
-        return built_targets
+        return self.build_results(
+            build_dir=gn_results.build_dir,
+            checkout=checkout,
+            gn_results=gn_results,
+            images=images,
+            archives=archives,
+            ninja_targets=ninja_targets,
+            size_checker_ignore_per_component_budget=size_checker_ignore_per_component_budget,
+        )
 
     def can_skip_build(self, bb_input, checkout, gn_results):
         """Returns whether or not we can safely skip building (and testing).
@@ -1046,6 +983,30 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             return _TestOrchestrationInputs.HASH_PROPERTY_WITHOUT_CL
         else:
             return _TestOrchestrationInputs.HASH_PROPERTY
+
+    def _used_for_testing(self, image, pave):
+        # If an image is used in paving or netbooting, its manifest entry will
+        # specify what flags to pass to the bootserver when doing so.
+        if "bootserver_pave_zedboot" in image:  # Used by catalyst.
+            return True
+        elif pave and "bootserver_pave" in image:  # Used for paving.
+            return True
+        elif not pave and "bootserver_netboot" in image:  # Used for netboot.
+            return True
+        elif image["name"] in QEMU_IMAGES:  # Used for QEMU.
+            return True
+        elif image["name"] == "uefi-disk":  # Used for GCE.
+            return True
+        # In order for a user to provision without Zedboot the
+        # scripts are needed too, so we want to include them such
+        # that artifactory can upload them. This covers scripts
+        # like "pave.sh", "flash.sh" and so on.
+        elif image["type"] == "script":
+            return True
+        # Allow-list a specific set of zbi images that are used for testing.
+        elif image["type"] == "zbi" and image["name"] in ["overnet"]:
+            return True
+        return False
 
     @memoize
     def _fint_context(self, checkout, build_dir, sdk_id, collect_coverage):

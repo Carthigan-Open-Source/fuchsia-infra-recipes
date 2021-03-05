@@ -114,8 +114,10 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                     for tool in self._built_tools
                 ]
                 self.m.build.ninja(
+                    checkout=self.checkout,
                     gn_results=self._gn_results,
-                    targets=targets,
+                    ninja_targets=targets,
+                    build_images=False,
                     # Make sure we build generated files so that static
                     # analyzers don't break on source files that import
                     # generated files.

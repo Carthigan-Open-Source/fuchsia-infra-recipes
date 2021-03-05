@@ -134,9 +134,11 @@ def RunSteps(
     build_results.calculate_affected_tests(api.buildbucket.build.input)
 
     api.build.ninja(
+        checkout=checkout,
         gn_results=build_results.gn_results,
         build_generated_sources=True,
         build_zbi_tests=True,
+        build_images=False,
     )
 
     build_results.gn_results.filtered_compdb(["third_party"])

@@ -72,7 +72,10 @@ def RunSteps(api, props):
         "config_change_validator"
     )
     api.build.ninja(
-        gn_results=gn_results, targets=(config_validator_target, config_parser_target),
+        checkout=checkout,
+        gn_results=gn_results,
+        ninja_targets=(config_validator_target, config_parser_target),
+        build_images=False,
     )
     # Root of the cobalt repo as checked out by the manifest.
     cobalt_src_dir = api.path["start_dir"].join("third_party/cobalt")

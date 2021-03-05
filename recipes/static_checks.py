@@ -40,11 +40,13 @@ def RunSteps(api, remote, manifest, fint_params_path):
         doc_checker_path = gn_results.tool("doc-checker")
 
         api.build.ninja(
+            checkout=checkout,
             gn_results=gn_results,
-            targets=[
+            ninja_targets=[
                 api.path.relpath(check_licenses_path, gn_results.build_dir),
                 api.path.relpath(doc_checker_path, gn_results.build_dir),
             ],
+            build_images=False,
         )
 
     with api.context(cwd=checkout.root_dir):
