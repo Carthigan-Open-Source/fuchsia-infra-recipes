@@ -4,6 +4,7 @@
 
 """Recipe for checks that require a checkout but not a full build."""
 
+from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
 DEPS = [
@@ -21,11 +22,16 @@ DEPS = [
 PROPERTIES = {
     "manifest": Property(kind=str, help="Jiri manifest to use. Should include //topaz"),
     "remote": Property(kind=str, help="Remote manifest repository"),
+    "check_licenses_configs": Property(
+        kind=List(str),
+        help="Config file paths to pass to check-licenses, relative to checkout root",
+        default=(),
+    ),
     "fint_params_path": Property(kind=str, help="Spec path to pass to fint"),
 }
 
 
-def RunSteps(api, remote, manifest, fint_params_path):
+def RunSteps(api, remote, manifest, check_licenses_configs, fint_params_path):
     checkout_root = api.path["start_dir"].join("fuchsia")
     checkout = api.checkout.fuchsia_with_options(
         path=checkout_root, manifest=manifest, remote=remote,
@@ -82,23 +88,28 @@ def RunSteps(api, remote, manifest, fint_params_path):
                     "gn format --dry-run",
                     [gn_results.tool("gn"), "format", "--dry-run"] + files,
                 )
-        api.step(
-            "check-licenses", [check_licenses_path, "-output_license_file=false"],
-        )
+
+        check_licenses_command = [check_licenses_path, "-output_license_file=false"]
+        if check_licenses_configs:
+            check_licenses_command.append(
+                "-config_file=%s" % ",".join(check_licenses_configs)
+            )
+        api.step("check-licenses", check_licenses_command)
 
 
 def GenTests(api):
-    def props():
+    def props(**kwargs):
         return api.properties(
             manifest="fuchsia",
             remote="https://fuchsia.googlesource.com/manifest",
             fint_params_path="specs/static-checks.textproto",
+            **kwargs
         )
 
     yield (
         api.status_check.test("default_ci")
         + api.buildbucket.ci_build(git_repo="https://fuchsia.googlesource.com/fuchsia")
-        + props()
+        + props(check_licenses_configs=["config1.json", "config2.json"])
     )
     yield (
         api.status_check.test("default_cq")
