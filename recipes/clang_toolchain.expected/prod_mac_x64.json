@@ -2197,7 +2197,7 @@
       "ls-remote",
       "--heads",
       "https://fuchsia.googlesource.com/fuchsia",
-      "refs/heads/releases/canary"
+      "refs/heads/master"
     ],
     "name": "git ls-remote"
   },
