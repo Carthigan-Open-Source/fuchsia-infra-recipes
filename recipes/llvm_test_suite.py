@@ -7,6 +7,7 @@ from recipe_engine.config import ConfigGroup, Enum, Single
 from recipe_engine.recipe_api import Property
 
 DEPS = [
+    "fuchsia/cipd_platform",
     "fuchsia/git",
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
@@ -38,14 +39,7 @@ PROPERTIES = {
 
 
 def RunSteps(api, repository, platform, clang_toolchain):
-    # TODO: factor this out into a host_build recipe module.
-    host_platform = "%s-%s" % (
-        api.platform.name.replace("win", "windows"),
-        {"intel": {32: "386", 64: "amd64",}, "arm": {32: "armv6", 64: "arm64",},}[
-            api.platform.arch
-        ][api.platform.bits],
-    )
-    target_platform = platform or host_platform
+    target_platform = platform or api.cipd_platform.name
 
     with api.step.nest("cipd_packages"), api.context(infra_steps=True):
         cipd_dir = api.path["start_dir"].join("cipd")

@@ -8,6 +8,7 @@ from recipe_engine.recipe_api import Property
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
+    "fuchsia/cipd_platform",
     "fuchsia/git",
     "fuchsia/go",
     "fuchsia/macos_sdk",
@@ -16,7 +17,6 @@ DEPS = [
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/path",
-    "recipe_engine/platform",
     "recipe_engine/step",
 ]
 
@@ -52,13 +52,7 @@ FUCHSIA_THIRD_PARTY_GO_REPO = "https://fuchsia.googlesource.com/third_party/go"
 
 
 def RunSteps(api, platform):
-    # TODO: factor this out into a host_build recipe module.
-    host_platform = "%s-%s" % (
-        api.platform.name.replace("win", "windows"),
-        {"intel": {32: "386", 64: "amd64",}, "arm": {32: "armv6", 64: "arm64",},}[
-            api.platform.arch
-        ][api.platform.bits],
-    )
+    host_platform = api.cipd_platform.name
     target_platform = platform or host_platform
 
     go_dir = api.path["start_dir"].join("go")

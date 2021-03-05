@@ -46,7 +46,7 @@ def RunSteps(api):
     if use_goma:  # pragma: no cover
         api.goma.ensure()
         compile_jobs = api.goma.jobs
-        goma_context = lambda: api.goma.build_with_goma()
+        goma_context = api.goma.build_with_goma
     else:
         compile_jobs = api.platform.cpu_count
 

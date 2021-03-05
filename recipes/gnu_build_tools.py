@@ -8,6 +8,7 @@ from collections import namedtuple
 
 
 DEPS = [
+    "fuchsia/cipd_platform",
     "fuchsia/macos_sdk",
     "fuchsia/status_check",
     "fuchsia/upload",
@@ -44,7 +45,6 @@ def build(
     name,
     version,
     cipd_dir,
-    platform,
     patches=(),
     options=(),
     cflags=(),
@@ -109,7 +109,7 @@ def build(
         api.upload.upload_isolated(install_dir)
     if api.buildbucket.builder_id.bucket == "prod":
         api.upload.cipd_package(
-            "fuchsia/third_party/%s/%s" % (name, platform),
+            "fuchsia/third_party/%s/%s" % (name, api.cipd_platform.name),
             install_dir,
             [api.upload.DirectoryPath(install_dir)],
             {"version": version},
@@ -119,14 +119,6 @@ def build(
 
 
 def RunSteps(api):
-    # TODO: factor this out into a host_build recipe module.
-    platform = "%s-%s" % (
-        api.platform.name.replace("win", "windows"),
-        {"intel": {32: "386", 64: "amd64",}, "arm": {32: "armv6", 64: "arm64",},}[
-            api.platform.arch
-        ][api.platform.bits],
-    )
-
     with api.step.nest("ensure packages"):
         with api.context(infra_steps=True):
             cipd_dir = api.path["start_dir"].join("cipd")
@@ -251,7 +243,6 @@ def RunSteps(api):
                     package.name,
                     package.version,
                     cipd_dir,
-                    platform,
                     package.patches,
                     package.options,
                     package.cflags,

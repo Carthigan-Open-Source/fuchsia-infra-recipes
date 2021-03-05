@@ -7,6 +7,7 @@ from recipe_engine.post_process import StatusSuccess
 from recipe_engine.recipe_api import Property
 
 DEPS = [
+    "fuchsia/cipd_platform",
     "fuchsia/git",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
@@ -567,13 +568,7 @@ def RunSteps(api, repository, branch, revision, platform, prod):
     if not revision:
         revision = api.git.get_remote_branch_head(repository, branch)
 
-    # TODO: factor this out into a host_build recipe module.
-    host_platform = "%s-%s" % (
-        api.platform.name.replace("win", "windows"),
-        {"intel": {32: "386", 64: "amd64",}, "arm": {32: "armv6", 64: "arm64",},}[
-            api.platform.arch
-        ][api.platform.bits],
-    )
+    host_platform = api.cipd_platform.name
     target_platform = platform or host_platform
 
     with api.step.nest("ensure_packages"):

@@ -6,6 +6,7 @@
 from recipe_engine.recipe_api import Property
 
 DEPS = [
+    "fuchsia/cipd_platform",
     "fuchsia/git",
     "fuchsia/macos_sdk",
     "fuchsia/status_check",
@@ -107,17 +108,8 @@ def RunSteps(api, platform):
     api.upload.upload_isolated(pkg_dir)
 
     if is_prod:
-        if not platform:
-            platform = "%s-%s" % (
-                api.platform.name.replace("win", "windows"),
-                {
-                    "intel": {32: "386", 64: "amd64",},
-                    "arm": {32: "armv6", 64: "arm64",},
-                }[api.platform.arch][api.platform.bits],
-            )
-
         api.upload.cipd_package(
-            "fuchsia/third_party/aemu/" + platform,
+            "fuchsia/third_party/aemu/%s" % (platform or api.cipd_platform.name),
             pkg_dir,
             [api.upload.DirectoryPath(pkg_dir)],
             {"git_revision": revision},

@@ -9,6 +9,7 @@ from recipe_engine.recipe_api import Property
 import re
 
 DEPS = [
+    "fuchsia/cipd_platform",
     "fuchsia/git",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
@@ -62,7 +63,7 @@ def RunSteps(api, repository, revision, platform, version):
     if use_goma:
         api.goma.ensure()
         ninja_jobs = api.goma.jobs
-        goma_context = lambda: api.goma.build_with_goma()
+        goma_context = api.goma.build_with_goma
     else:
         ninja_jobs = api.platform.cpu_count
 
@@ -77,13 +78,7 @@ def RunSteps(api, repository, revision, platform, version):
         repository = "https://%s/%s" % (gitiles_commit.host, gitiles_commit.project)
         revision = gitiles_commit.id
 
-    # TODO: factor this out into a host_build recipe module.
-    host_platform = "%s-%s" % (
-        api.platform.name.replace("win", "windows"),
-        {"intel": {32: "386", 64: "amd64",}, "arm": {32: "armv6", 64: "arm64",},}[
-            api.platform.arch
-        ][api.platform.bits],
-    )
+    host_platform = api.cipd_platform.name
     platform = platform or host_platform
 
     with api.step.nest("ensure_packages"):

@@ -8,6 +8,7 @@ from recipe_engine.recipe_api import Property
 DEPS = [
     "fuchsia/build_input_resolver",
     "fuchsia/buildbucket_util",
+    "fuchsia/cipd_platform",
     "fuchsia/git",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
@@ -102,14 +103,7 @@ def RunSteps(api, repository, revision, platform):
 
     api.goma.ensure()
 
-    # TODO: factor this out into a host_build recipe module.
-    host_platform = "%s-%s" % (
-        api.platform.name.replace("win", "windows"),
-        {"intel": {32: "386", 64: "amd64",}, "arm": {32: "armv6", 64: "arm64",},}[
-            api.platform.arch
-        ][api.platform.bits],
-    )
-    target_platform = platform or host_platform
+    target_platform = platform or api.cipd_platform.name
 
     src_dir = api.path["start_dir"].join("bloaty_src")
     with api.step.nest("checkout"), api.context(infra_steps=True):

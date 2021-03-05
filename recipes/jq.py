@@ -6,6 +6,7 @@
 
 
 DEPS = [
+    "fuchsia/cipd_platform",
     "fuchsia/git",
     "fuchsia/status_check",
     "fuchsia/upload",
@@ -140,15 +141,8 @@ def RunSteps(api):
     if api.buildbucket.builder_id.bucket == "ci":
         api.upload.upload_isolated(install_dir)
     if api.buildbucket.builder_id.bucket == "prod":
-        # TODO: factor this out into a host_build recipe module.
-        platform = "%s-%s" % (
-            api.platform.name.replace("win", "windows"),
-            {"intel": {32: "386", 64: "amd64",}, "arm": {32: "armv6", 64: "arm64",},}[
-                api.platform.arch
-            ][api.platform.bits],
-        )
         api.upload.cipd_package(
-            "fuchsia/third_party/jq/%s" % platform,
+            "fuchsia/third_party/jq/%s" % api.cipd_platform.name,
             install_dir,
             [api.upload.DirectoryPath(install_dir)],
             {"git_revision": JQ_REPO_REVISION},
