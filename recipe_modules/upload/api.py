@@ -179,6 +179,7 @@ class UploadApi(recipe_api.RecipeApi):
         refs=("latest",),
         extra_tags=None,
         add_version_file=True,
+        name=None,
     ):
         """Creates and uploads a CIPD package containing the tool at pkg_dir.
 
@@ -197,6 +198,8 @@ class UploadApi(recipe_api.RecipeApi):
           refs (str): Refs to set on the package.
           extra_tags (dict or None): Extra tags to add to the package.
           add_version_file (bool): Include a .cipd_version file in the package.
+          name (str or None): Logical name of the package. Defaults to
+            second-to-last part of pkg_name.
         Returns:
           The CIPDApi.Pin instance_id.
         """
@@ -206,8 +209,9 @@ class UploadApi(recipe_api.RecipeApi):
         for path in pkg_paths:
             path.add_to_package(pkg_def)
 
-        # E.g., "fuchsia/go/linux-amd64" -> "go".
-        name = str(pkg_name.split("/")[-2])
+        if not name:
+            # E.g., "fuchsia/go/linux-amd64" -> "go".
+            name = str(pkg_name.split("/")[-2])
         if add_version_file:
             pkg_def.add_version_file(".versions/%s.cipd_version" % name)
         cipd_pkg_file = self.m.path["cleanup"].join("%s.cipd" % name)
