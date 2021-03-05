@@ -161,9 +161,7 @@ def RunSteps(api, repository, revision, dry_run):
                     "--args=%s" % " ".join(gn_args),
                     name="gn gen",
                 )
-                api.ninja(
-                    build_dir, [],
-                )
+                api.ninja.build(build_dir)
         # Run basic tests
         api.python(
             name="tests",

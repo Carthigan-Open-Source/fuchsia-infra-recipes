@@ -14,15 +14,11 @@
       "[START_DIR]/build",
       "-j",
       "42",
-      "-f",
-      "[START_DIR]/build.ninja",
-      "-k",
-      "2",
-      "-v",
       "//bar",
       "//foo"
     ],
-    "name": "ninja"
+    "name": "ninja",
+    "timeout": 1
   },
   {
     "cmd": [
@@ -39,11 +35,6 @@
       "[START_DIR]/build",
       "-j",
       "42",
-      "-f",
-      "[START_DIR]/build.ninja",
-      "-k",
-      "2",
-      "-v",
       "//bar",
       "//foo",
       "-d",

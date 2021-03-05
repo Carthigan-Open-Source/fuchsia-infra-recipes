@@ -911,7 +911,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         with self.m.macos_sdk(), self.m.step.nest("ninja"), goma_context():
             jobs = self.m.goma.jobs if use_goma else self.m.platform.cpu_count
             try:
-                self._run_ninja(
+                self._ninja_build(
                     "fuchsia",
                     gn_results.build_dir,
                     ninja_targets,
@@ -922,12 +922,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 )
             finally:
                 self._gen_build_perf_data(
-                    "fuchsia",
-                    gn_results.build_dir,
-                    ninja_targets,
-                    jobs,
-                    self.m.buildbucket.build.id,
-                    gcs_bucket,
+                    "fuchsia", gn_results.build_dir, ninja_targets, jobs,
                 )
 
         return self.build_results(
@@ -1041,7 +1036,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         )
         return checkout_root.join("prebuilt", *path)
 
-    def _run_ninja(
+    def _ninja_build(
         self,
         step_name,
         build_dir,
@@ -1049,23 +1044,17 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         jobs,
         build_id,
         gcs_bucket,
-        tool=None,
-        output_path=None,
         timeout=None,
     ):
+        """Does a build using Ninja."""
         try:
-            self.m.ninja(
+            self.m.ninja.build(
                 step_name=step_name,
                 build_dir=build_dir,
                 targets=ninja_targets,
                 job_count=jobs,
-                tool=tool,
-                stdout=(
-                    self.m.raw_io.output(leak_to=output_path) if output_path else None
-                ),
                 timeout=timeout,
             )
-
         except self.m.step.StepFailure:
             crashreports_dir = build_dir.join("clang-crashreports")
             self.m.path.mock_add_paths(crashreports_dir)
@@ -1139,34 +1128,29 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
             return root_dir
 
-    def _gen_build_perf_data(
-        self, step_name, build_dir, ninja_targets, jobs, build_id, gcs_bucket
-    ):
+    def _gen_build_perf_data(self, step_name, build_dir, ninja_targets, jobs):
         stats_dir = build_dir.join(BUILDMETADATA_DIR)
         self.m.file.ensure_directory("ensure build stats dir", stats_dir)
         # Generate Ninja build graph and compdb for build performance analysis.
-        self._run_ninja(
-            "%s graph" % step_name,
-            build_dir=build_dir,
-            # Pass in all targets to generate a complete graph for build analysis.
-            ninja_targets=ninja_targets,
-            jobs=jobs,
-            build_id=build_id,
-            gcs_bucket=gcs_bucket,
+        self.m.ninja.run_tool(
             tool="graph",
-            output_path=stats_dir.join(NINJA_GRAPH_FILENAME),
-        )
-
-        self._run_ninja(
-            "%s compdb" % step_name,
             build_dir=build_dir,
-            # Omit targets for all build edges to be generated.
-            ninja_targets=[],
-            jobs=jobs,
-            build_id=build_id,
-            gcs_bucket=gcs_bucket,
+            step_name="%s graph" % step_name,
+            # Pass in all targets to generate a complete graph for build analysis.
+            targets=ninja_targets,
+            job_count=jobs,
+            stdout=(self.m.raw_io.output(leak_to=stats_dir.join(NINJA_GRAPH_FILENAME))),
+        )
+        self.m.ninja.run_tool(
             tool="compdb",
-            output_path=stats_dir.join(NINJA_COMPDB_FILENAME),
+            build_dir=build_dir,
+            step_name="%s compdb" % step_name,
+            # Omit targets for all build edges to be generated.
+            targets=[],
+            job_count=jobs,
+            stdout=(
+                self.m.raw_io.output(leak_to=stats_dir.join(NINJA_COMPDB_FILENAME))
+            ),
         )
 
     def _upload_build_results(

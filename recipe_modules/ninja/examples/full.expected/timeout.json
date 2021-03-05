@@ -14,11 +14,6 @@
       "[START_DIR]/build",
       "-j",
       "42",
-      "-f",
-      "[START_DIR]/build.ninja",
-      "-k",
-      "2",
-      "-v",
       "//bar",
       "//foo"
     ],

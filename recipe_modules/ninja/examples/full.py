@@ -2,7 +2,6 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-from recipe_engine.recipe_api import Property
 from RECIPE_MODULES.fuchsia.ninja.api import BUILDBUCKET_MAX_SUMMARY_SIZE
 
 
@@ -11,36 +10,29 @@ DEPS = [
     "fuchsia/status_check",
     "recipe_engine/path",
     "recipe_engine/platform",
-    "recipe_engine/properties",
     "recipe_engine/raw_io",
 ]
 
-PROPERTIES = {
-    "tool": Property(kind=str, help="Tool to run", default=None,),
-    "timeout": Property(kind=int, help="ninja step timeout", default=None,),
-}
+TIMEOUT_SECS = 1
 
 
-def RunSteps(api, tool, timeout):
+def RunSteps(api):
     api.ninja.set_path(api.path["start_dir"].join("ninja"))
-    api.ninja(
-        build_dir=api.path["start_dir"].join("build"),
+    build_dir = api.path["start_dir"].join("build")
+    api.ninja.build(
+        build_dir=build_dir,
         targets=["//foo", "//bar"],
         job_count=42,
-        build_file=api.path["start_dir"].join("build.ninja"),
-        fail_threshold=2,
-        verbose=True,
-        tool=tool,
-        timeout=timeout,
-        stdout=api.raw_io.output_text(),
+        timeout=TIMEOUT_SECS,
     )
+    api.ninja.run_tool("graph", build_dir=build_dir)
 
 
 def GenTests(api):
     yield api.status_check.test("basic")
 
     yield api.status_check.test("fail", status="failure") + api.step_data(
-        "ninja", retcode=1,
+        "ninja", retcode=1
     )
 
     # Mock a very long failure summary (with a single very long line) so we
@@ -77,7 +69,6 @@ def GenTests(api):
     # Ninja not converging is a failure
     yield (
         api.status_check.test("noop_failure", status="failure")
-        # api.status_check.test("noop_failure", status="failure")
         + api.step_data(
             "ninja confirm no-op",
             api.raw_io.stream_output("ninja: Entering directory"),
@@ -109,8 +100,6 @@ def GenTests(api):
         + api.platform.name("mac")
     )
 
-    yield (api.status_check.test("tool") + api.properties(tool="graph"))
-
     yield api.status_check.test("timeout", status="infra_failure") + api.step_data(
-        "ninja", times_out_after=2
-    ) + api.properties(timeout=1)
+        "ninja", times_out_after=TIMEOUT_SECS + 1
+    )

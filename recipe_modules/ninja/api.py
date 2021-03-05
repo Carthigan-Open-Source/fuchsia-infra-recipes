@@ -32,64 +32,20 @@ class NinjaApi(recipe_api.RecipeApi):
         super(NinjaApi, self).__init__(*args, **kwargs)
         self._exe = None
 
-    def __call__(
-        self,
-        build_dir,
-        tool=None,
-        targets=[],
-        step_name="ninja",
-        job_count=None,
-        build_file=None,
-        fail_threshold=None,
-        verbose=False,
-        **kwargs
-    ):
-        """Runs Ninja.
+    def build(self, build_dir, targets=(), step_name="ninja", job_count=None, **kwargs):
+        """Does a build using Ninja.
 
         Args:
-          build_dir (Path): CD into this directory before executing.
-          job_count (int): No. parallel jobs (Ninja default is to guess from available CPUs).
-          tool (string): Ninja tool to run, e.g. "graph".
-          targets (List(string)): List of targets to build.
-          build_file (Path): Ninja build file (default=build.ninja)
-          fail_threshold (int): Keep going until this many jobs fail (Ninja default of 1).
-          step_name (string): Step name (default: 'ninja').
-          verbose (bool): Show all command lines when building.
-
-        Returns:
-          The step result of running Ninja.
+            build_dir (Path): CD into this directory before executing.
+            targets (seq(str)): List of targets to build.
+            step_name (string): Step name (default: 'ninja').
+            job_count (int): No. parallel jobs (Ninja default is to guess
+                from available CPUs).
+            **kwargs (dict): Passed through to `api.step()`.
         """
-        assert self._exe, "missing executable. Did you call set_path?"
-
-        # Construct command for ninja
-        ninja_command = [
-            self._exe,
-            "-C",
-            build_dir,
-        ]
-
-        if job_count:
-            ninja_command.extend(["-j", job_count])
-        if build_file:
-            ninja_command.extend(["-f", build_file])
-        if fail_threshold:
-            ninja_command.extend(["-k", fail_threshold])
-        if verbose:
-            ninja_command.append("-v")
-        if tool:
-            ninja_command.extend(["-t", tool])
-
-        # Sort the targets for a deterministic ordering. This will ease reviews,
-        # as a re-ordering of build logic will yield the same ninja invocation.
-        ninja_command.extend(sorted(targets))
-
-        if tool:
-            # Run tools directly with ninja since ninja_wrapper.py provides no additional value.
-            ninja_step_result = self.m.step(
-                step_name, ninja_command, ok_ret="any", **kwargs
-            )
-            return ninja_step_result
-
+        ninja_command = self._construct_args(
+            build_dir=build_dir, targets=targets, job_count=job_count
+        )
         # Use ninja_wrapper to run ninja build
         ninja_wrapper_args = [
             "--ninja_info_output",
@@ -213,6 +169,54 @@ class NinjaApi(recipe_api.RecipeApi):
 
         return ninja_step_result
 
+    def run_tool(
+        self, tool, build_dir, targets=(), step_name=None, job_count=None, **kwargs
+    ):
+        """Run a ninja tool like "graph".
+
+        We run tools directly with ninja since ninja_wrapper.py provides no
+        additional value.
+        """
+        step_name = step_name or "ninja %s" % tool
+        command = self._construct_args(
+            build_dir=build_dir,
+            targets=targets,
+            job_count=job_count,
+            extra_args=["-t", tool],
+        )
+        ninja_step_result = self.m.step(step_name, command, ok_ret="any", **kwargs)
+        return ninja_step_result
+
     def set_path(self, path):
         """Sets the path to the Ninja executable."""
         self._exe = path
+
+    def _construct_args(
+        self, build_dir, targets, job_count, extra_args=(),
+    ):
+        """Constructs Ninja command-line args.
+
+        Args:
+            build_dir (Path): CD into this directory before executing.
+            job_count (int): No. parallel jobs (Ninja default is to guess
+                from available CPUs).
+            targets (seq(string)): List of targets to build.
+            extra_args (seq(str)): Extra command-line flags to pass.
+        """
+        assert self._exe, "missing executable. Did you call set_path?"
+
+        # Construct command for ninja
+        ninja_command = [
+            self._exe,
+            "-C",
+            build_dir,
+        ]
+
+        if job_count:
+            ninja_command.extend(["-j", job_count])
+        if extra_args:
+            ninja_command.extend(extra_args)
+        # Sort the targets for a deterministic ordering. This will ease reviews,
+        # as a re-ordering of build logic will yield the same ninja invocation.
+        ninja_command.extend(sorted(targets))
+        return ninja_command
