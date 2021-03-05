@@ -548,9 +548,9 @@
       "[START_DIR]/out/not-default/ninja_build_metadata"
     ],
     "infra_step": true,
-    "name": "build.ninja.ensure build stats dir",
+    "name": "build.ensure build stats dir",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -577,9 +577,9 @@
       "zedboot.zbi",
       "zircon-r.zbi"
     ],
-    "name": "build.ninja.ninja graph",
+    "name": "build.ninja graph",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -592,9 +592,9 @@
       "-t",
       "compdb"
     ],
-    "name": "build.ninja.ninja compdb",
+    "name": "build.ninja compdb",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -797,10 +797,7 @@
       "[START_DIR]/out/not-default/ninja_build_metadata"
     ],
     "infra_step": true,
-    "name": "ninja.ensure build stats dir",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
+    "name": "ensure build stats dir"
   },
   {
     "cmd": [
@@ -814,10 +811,7 @@
       "gen/prebuilt_binary_manifest.json",
       "generated_header.h"
     ],
-    "name": "ninja.ninja graph",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
+    "name": "ninja graph"
   },
   {
     "cmd": [
@@ -829,10 +823,7 @@
       "-t",
       "compdb"
     ],
-    "name": "ninja.ninja compdb",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
+    "name": "ninja compdb"
   },
   {
     "cmd": [

@@ -64,19 +64,20 @@ def RunSteps(api, props):
             == urlparse(changes[0].host).path.replace("-review", "")
         ]
 
-    gn_results = api.build.gen(checkout, props.fint_params_path)
-    config_parser_bin, config_parser_target = gn_results.tool_and_target(
-        "config_parser"
-    )
-    config_validator_bin, config_validator_target = gn_results.tool_and_target(
-        "config_change_validator"
-    )
-    api.build.ninja(
-        checkout=checkout,
-        gn_results=gn_results,
-        ninja_targets=(config_validator_target, config_parser_target),
-        build_images=False,
-    )
+    with api.step.nest("build"):
+        gn_results = api.build.gen(checkout, props.fint_params_path)
+        config_parser_bin, config_parser_target = gn_results.tool_and_target(
+            "config_parser"
+        )
+        config_validator_bin, config_validator_target = gn_results.tool_and_target(
+            "config_change_validator"
+        )
+        api.build.ninja(
+            checkout=checkout,
+            gn_results=gn_results,
+            ninja_targets=(config_validator_target, config_parser_target),
+            build_images=False,
+        )
     # Root of the cobalt repo as checked out by the manifest.
     cobalt_src_dir = api.path["start_dir"].join("third_party/cobalt")
 

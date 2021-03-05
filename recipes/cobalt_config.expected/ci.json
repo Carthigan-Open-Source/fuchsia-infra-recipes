@@ -300,12 +300,19 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "build"
+  },
+  {
     "cmd": [
       "[START_DIR]/tools/integration/bootstrap.sh",
       "-o",
       "[CLEANUP]/fint_tmp_1/fint"
     ],
-    "name": "bootstrap fint"
+    "name": "build.bootstrap fint",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -316,8 +323,9 @@
       "-context",
       "checkout_dir: \"[START_DIR]\"\nbuild_dir: \"[START_DIR]/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n"
     ],
-    "name": "gn gen",
+    "name": "build.gn gen",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@run by `fint set`@@@",
       "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/out/not-default\"@@@",
@@ -339,8 +347,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "read fint set artifacts",
+    "name": "build.read fint set artifacts",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@gn_trace_path: \"[CLEANUP]/fint_artifacts_tmp_1/mock-gn-trace.json\"@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@use_goma: true@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@metadata {@@@",
@@ -365,8 +374,9 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "read tool_paths manifest",
+    "name": "build.read tool_paths manifest",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@tool_paths.json@[@@@",
       "@@@STEP_LOG_LINE@tool_paths.json@  {@@@",
       "@@@STEP_LOG_LINE@tool_paths.json@    \"cpu\": \"x64\",@@@",
@@ -390,8 +400,9 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "read prebuilt binary manifest",
+    "name": "build.read prebuilt binary manifest",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@prebuilt_binaries.json@[@@@",
       "@@@STEP_LOG_LINE@prebuilt_binaries.json@  {@@@",
       "@@@STEP_LOG_LINE@prebuilt_binaries.json@    \"manifest\": \"gen/prebuilt_binary_manifest.json\",@@@",
@@ -403,11 +414,7 @@
   },
   {
     "cmd": [],
-    "name": "ninja"
-  },
-  {
-    "cmd": [],
-    "name": "ninja.setup goma",
+    "name": "build.setup goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -431,9 +438,16 @@
       "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
-    "name": "ninja.setup goma.start goma",
+    "name": "build.setup goma.start goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.ninja",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -459,10 +473,10 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "ninja.fuchsia",
+    "name": "build.ninja.fuchsia",
     "timeout": 5400,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -492,9 +506,9 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "ninja.fuchsia confirm no-op",
+    "name": "build.ninja.fuchsia confirm no-op",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -514,7 +528,7 @@
       "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
-    "name": "ninja.ensure build stats dir",
+    "name": "build.ensure build stats dir",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -536,7 +550,7 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "ninja.ninja graph",
+    "name": "build.ninja graph",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -555,14 +569,14 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "ninja.ninja compdb",
+    "name": "build.ninja compdb",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "ninja.teardown goma",
+    "name": "build.teardown goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -586,7 +600,7 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "ninja.teardown goma.goma jsonstatus",
+    "name": "build.teardown goma.goma jsonstatus",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -620,7 +634,7 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "ninja.teardown goma.goma stats",
+    "name": "build.teardown goma.goma stats",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -643,7 +657,7 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "ninja.teardown goma.stop goma",
+    "name": "build.teardown goma.stop goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -664,7 +678,7 @@
       "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
-    "name": "ninja.teardown goma.read goma_client warning log",
+    "name": "build.teardown goma.read goma_client warning log",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@compiler_proxy.WARNING@test log@@@",
@@ -687,7 +701,7 @@
       "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
-    "name": "ninja.teardown goma.read goma_stats.json",
+    "name": "build.teardown goma.read goma_stats.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -703,7 +717,7 @@
   },
   {
     "cmd": [],
-    "name": "ninja.teardown goma.install infra/tools/bqupload",
+    "name": "build.teardown goma.install infra/tools/bqupload",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -725,7 +739,7 @@
       "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
-    "name": "ninja.teardown goma.install infra/tools/bqupload.ensure package directory",
+    "name": "build.teardown goma.install infra/tools/bqupload.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -748,7 +762,7 @@
       "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
-    "name": "ninja.teardown goma.install infra/tools/bqupload.ensure_installed",
+    "name": "build.teardown goma.install infra/tools/bqupload.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -774,7 +788,7 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "ninja.teardown goma.upload goma stats to bigquery",
+    "name": "build.teardown goma.upload goma stats to bigquery",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

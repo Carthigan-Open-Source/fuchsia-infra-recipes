@@ -641,8 +641,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         collect_coverage=False,
         incremental=False,
         sdk_id=None,
-        build_stats_gcs_bucket=None,
-        upload_namespace=None,
         **kwargs
     ):
         """Builds Fuchsia from a Jiri checkout.
@@ -657,10 +655,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 coverage.
             incremental (bool): Whether or not to build incrementally.
             sdk_id (str): If specified, set sdk_id in GN.
-            build_stats_gcs_bucket (str): GCS bucket name to upload build
-                stats to.
-            upload_namespace (str): The namespace within the build stats GCS
-                bucket to upload to.
             **kwargs (dict): Passed through to ninja().
         """
         # TODO(olivernewman): Once the `fint build` command is implemented, add
@@ -683,17 +677,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         ):
             return None
 
-        try:
-            return self.ninja(checkout=checkout, gn_results=gn_results, **kwargs)
-        finally:
-            if build_stats_gcs_bucket and upload_namespace:
-                try:
-                    self._upload_buildstats_output(
-                        gn_results, build_stats_gcs_bucket, upload_namespace
-                    )
-                except Exception as e:
-                    step = self.m.step("upload buildstats failure", None)
-                    step.presentation.logs["exception"] = str(e).splitlines()
+        return self.ninja(checkout=checkout, gn_results=gn_results, **kwargs)
 
     def gen(
         self,
@@ -820,6 +804,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         pave=True,
         size_checker_ignore_per_component_budget=False,
         gcs_bucket=None,
+        build_stats_gcs_bucket=None,
+        upload_namespace=None,
     ):
         """A high-level ninja abstraction that consumes GN build APIs - exposed
         through _GNResults - in determining what to run.
@@ -842,6 +828,10 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 ignore per-component budget when checking binary sizes.
             gcs_bucket (str or None): A GCS bucket to upload crash reports
                 to.
+            build_stats_gcs_bucket (str): GCS bucket name to upload build
+                stats to.
+            upload_namespace (str): The namespace within the build stats GCS
+                bucket to upload to.
         """
         # Set the path to Ninja executable since it is not installed from CIPD.
         self.m.ninja.set_path(gn_results.tool("ninja"))
@@ -908,15 +898,15 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             def goma_context():
                 yield
 
-        with self.m.macos_sdk(), self.m.step.nest("ninja"), goma_context():
+        with self.m.macos_sdk(), goma_context():
             self._ninja_build(
-                name="fuchsia",
-                build_dir=gn_results.build_dir,
+                gn_results=gn_results,
                 ninja_targets=ninja_targets,
                 jobs=self.m.goma.jobs if use_goma else self.m.platform.cpu_count,
                 build_id=self.m.buildbucket.build.id,
                 gcs_bucket=gcs_bucket,
-                timeout=90 * 60,
+                build_stats_gcs_bucket=build_stats_gcs_bucket,
+                upload_namespace=upload_namespace,
             )
 
         return self.build_results(
@@ -1031,25 +1021,41 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         return checkout_root.join("prebuilt", *path)
 
     def _ninja_build(
-        self, name, build_dir, ninja_targets, jobs, build_id, gcs_bucket, timeout=None
+        self,
+        gn_results,
+        ninja_targets,
+        jobs,
+        build_id,
+        gcs_bucket,
+        build_stats_gcs_bucket,
+        upload_namespace,
     ):
         """Does a build using Ninja."""
         try:
-            self.m.ninja.build(
-                step_name=name,
-                build_dir=build_dir,
-                targets=ninja_targets,
-                job_count=jobs,
-                timeout=timeout,
-            )
+            with self.m.step.nest("ninja"):
+                self.m.ninja.build(
+                    step_name="fuchsia",
+                    build_dir=gn_results.build_dir,
+                    targets=ninja_targets,
+                    job_count=jobs,
+                    timeout=90 * 60,
+                )
         except self.m.step.StepFailure:
             with self.m.step.nest("clang-crashreports"), self.m.context(
                 infra_steps=True
             ):
-                self._upload_crash_report(build_dir, gcs_bucket, build_id)
+                self._upload_crash_report(gn_results.build_dir, gcs_bucket, build_id)
             raise
         finally:
-            self._gen_build_perf_data(build_dir, ninja_targets, jobs)
+            self._gen_build_perf_data(gn_results.build_dir, ninja_targets, jobs)
+            if build_stats_gcs_bucket and upload_namespace:
+                try:
+                    self._upload_buildstats_output(
+                        gn_results, build_stats_gcs_bucket, upload_namespace
+                    )
+                except Exception as e:
+                    step = self.m.step("upload buildstats failure", None)
+                    step.presentation.logs["exception"] = str(e).splitlines()
 
     def _upload_crash_report(self, build_dir, gcs_bucket, build_id):
         crashreports_dir = build_dir.join("clang-crashreports")
@@ -1106,6 +1112,42 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             targets=[],
             job_count=jobs,
             stdout=self.m.raw_io.output(leak_to=stats_dir.join(NINJA_COMPDB_FILENAME)),
+        )
+
+    def _upload_buildstats_output(self, gn_results, gcs_bucket, build_id):
+        """Runs the buildstats command for Fuchsia and uploads the output files to GCS."""
+        buildstats_binary_path = gn_results.tool("buildstats")
+        self.m.path.mock_add_paths(buildstats_binary_path)
+        if not self.m.path.exists(buildstats_binary_path):  # pragma: no cover
+            # We might be trying to run buildstats after catching a build
+            # failure, in which case ninja may not even have gotten as far as
+            # building the buildstats tool.
+            raise Exception("The build did not produce the buildstats tool")
+
+        output_name = "fuchsia-" + BUILDMETADATA_FILENAME
+        output_path = self.m.path["cleanup"].join(output_name)
+
+        stats_dir = gn_results.build_dir.join(BUILDMETADATA_DIR)
+        command = [
+            buildstats_binary_path,
+            "--ninjalog",
+            # ninjalog is written automatically by Ninja to build root.
+            gn_results.build_dir.join(NINJA_LOG_FILENAME),
+            "--compdb",
+            stats_dir.join(NINJA_COMPDB_FILENAME),
+            "--graph",
+            stats_dir.join(NINJA_GRAPH_FILENAME),
+            "--output",
+            output_path,
+        ]
+        with self.m.context(cwd=gn_results.build_dir):
+            self.m.step("fuchsia buildstats", command)
+
+        self.m.upload.file_to_gcs(
+            source=output_path,
+            bucket=gcs_bucket,
+            subpath=output_name,
+            namespace=build_id,
         )
 
     def _download_toolchain(self, name, toolchain_info, cipd_package):
@@ -1319,42 +1361,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             subpath=dir_name,
             namespace=build_id,
             rsync=False,
-        )
-
-    def _upload_buildstats_output(self, gn_results, gcs_bucket, build_id):
-        """Runs the buildstats command for Fuchsia and uploads the output files to GCS."""
-        buildstats_binary_path = gn_results.tool("buildstats")
-        self.m.path.mock_add_paths(buildstats_binary_path)
-        if not self.m.path.exists(buildstats_binary_path):  # pragma: no cover
-            # We might be trying to run buildstats after catching a build
-            # failure, in which case ninja may not even have gotten as far as
-            # building the buildstats tool.
-            raise Exception("The build did not produce the buildstats tool")
-
-        output_name = "fuchsia-" + BUILDMETADATA_FILENAME
-        output_path = self.m.path["cleanup"].join(output_name)
-
-        stats_dir = gn_results.build_dir.join(BUILDMETADATA_DIR)
-        command = [
-            buildstats_binary_path,
-            "--ninjalog",
-            # ninjalog is written automatically by Ninja to build root.
-            gn_results.build_dir.join(NINJA_LOG_FILENAME),
-            "--compdb",
-            stats_dir.join(NINJA_COMPDB_FILENAME),
-            "--graph",
-            stats_dir.join(NINJA_GRAPH_FILENAME),
-            "--output",
-            output_path,
-        ]
-        with self.m.context(cwd=gn_results.build_dir):
-            self.m.step("fuchsia buildstats", command)
-
-        self.m.upload.file_to_gcs(
-            source=output_path,
-            bucket=gcs_bucket,
-            subpath=output_name,
-            namespace=build_id,
         )
 
     def _upload_tracing_data(self, build_results, gcs_bucket, build_id):
