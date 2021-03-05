@@ -977,7 +977,7 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "build 1.build.ninja.fuchsia graph",
+    "name": "build 1.build.ninja.ninja graph",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -996,7 +996,7 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "build 1.build.ninja.fuchsia compdb",
+    "name": "build 1.build.ninja.ninja compdb",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1847,7 +1847,7 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "build 2.build.ninja.fuchsia graph",
+    "name": "build 2.build.ninja.ninja graph",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1866,7 +1866,7 @@
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "build 2.build.ninja.fuchsia compdb",
+    "name": "build 2.build.ninja.ninja compdb",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]

@@ -1049,7 +1049,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 self._upload_crash_report(build_dir, gcs_bucket, build_id)
             raise
         finally:
-            self._gen_build_perf_data(name, build_dir, ninja_targets, jobs)
+            self._gen_build_perf_data(build_dir, ninja_targets, jobs)
 
     def _upload_crash_report(self, build_dir, gcs_bucket, build_id):
         crashreports_dir = build_dir.join("clang-crashreports")
@@ -1087,29 +1087,25 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 namespace=build_id,
             )
 
-    def _gen_build_perf_data(self, step_name, build_dir, ninja_targets, jobs):
+    def _gen_build_perf_data(self, build_dir, ninja_targets, jobs):
+        """Generate build graph and compdb for build performance analysis."""
         stats_dir = build_dir.join(BUILDMETADATA_DIR)
         self.m.file.ensure_directory("ensure build stats dir", stats_dir)
-        # Generate Ninja build graph and compdb for build performance analysis.
         self.m.ninja.run_tool(
-            tool="graph",
+            "graph",
             build_dir=build_dir,
-            step_name="%s graph" % step_name,
             # Pass in all targets to generate a complete graph for build analysis.
             targets=ninja_targets,
             job_count=jobs,
-            stdout=(self.m.raw_io.output(leak_to=stats_dir.join(NINJA_GRAPH_FILENAME))),
+            stdout=self.m.raw_io.output(leak_to=stats_dir.join(NINJA_GRAPH_FILENAME)),
         )
         self.m.ninja.run_tool(
-            tool="compdb",
+            "compdb",
             build_dir=build_dir,
-            step_name="%s compdb" % step_name,
             # Omit targets for all build edges to be generated.
             targets=[],
             job_count=jobs,
-            stdout=(
-                self.m.raw_io.output(leak_to=stats_dir.join(NINJA_COMPDB_FILENAME))
-            ),
+            stdout=self.m.raw_io.output(leak_to=stats_dir.join(NINJA_COMPDB_FILENAME)),
         )
 
     def _download_toolchain(self, name, toolchain_info, cipd_package):
