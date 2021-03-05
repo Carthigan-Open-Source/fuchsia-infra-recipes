@@ -909,21 +909,15 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 yield
 
         with self.m.macos_sdk(), self.m.step.nest("ninja"), goma_context():
-            jobs = self.m.goma.jobs if use_goma else self.m.platform.cpu_count
-            try:
-                self._ninja_build(
-                    "fuchsia",
-                    gn_results.build_dir,
-                    ninja_targets,
-                    jobs,
-                    self.m.buildbucket.build.id,
-                    gcs_bucket,
-                    timeout=90 * 60,
-                )
-            finally:
-                self._gen_build_perf_data(
-                    "fuchsia", gn_results.build_dir, ninja_targets, jobs,
-                )
+            self._ninja_build(
+                name="fuchsia",
+                build_dir=gn_results.build_dir,
+                ninja_targets=ninja_targets,
+                jobs=self.m.goma.jobs if use_goma else self.m.platform.cpu_count,
+                build_id=self.m.buildbucket.build.id,
+                gcs_bucket=gcs_bucket,
+                timeout=90 * 60,
+            )
 
         return self.build_results(
             build_dir=gn_results.build_dir,
@@ -1037,63 +1031,86 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         return checkout_root.join("prebuilt", *path)
 
     def _ninja_build(
-        self,
-        step_name,
-        build_dir,
-        ninja_targets,
-        jobs,
-        build_id,
-        gcs_bucket,
-        timeout=None,
+        self, name, build_dir, ninja_targets, jobs, build_id, gcs_bucket, timeout=None
     ):
         """Does a build using Ninja."""
         try:
             self.m.ninja.build(
-                step_name=step_name,
+                step_name=name,
                 build_dir=build_dir,
                 targets=ninja_targets,
                 job_count=jobs,
                 timeout=timeout,
             )
         except self.m.step.StepFailure:
-            crashreports_dir = build_dir.join("clang-crashreports")
-            self.m.path.mock_add_paths(crashreports_dir)
-            if gcs_bucket and self.m.path.exists(crashreports_dir):
-                with self.m.step.nest("clang-crashreports"):
-                    with self.m.context(infra_steps=True):
-                        temp = self.m.path.mkdtemp("reproducers")
-                        reproducers = self.m.file.glob_paths(
-                            "find reproducers",
-                            crashreports_dir,
-                            "*.sh",
-                            test_data=(crashreports_dir.join("foo.sh"),),
-                        )
-                        for reproducer in reproducers:
-                            base = self.m.path.splitext(
-                                self.m.path.basename(reproducer)
-                            )[0]
-                            files = self.m.file.glob_paths(
-                                "find %s files" % base,
-                                crashreports_dir,
-                                base + ".*",
-                                test_data=(
-                                    crashreports_dir.join("foo.sh"),
-                                    crashreports_dir.join("foo.cpp"),
-                                ),
-                            )
-                            tgz_basename = "%s.tar.gz" % base
-                            tgz_path = temp.join(tgz_basename)
-                            archive = self.m.tar.create(tgz_path, compression="gzip")
-                            for f in files:
-                                archive.add(f, crashreports_dir)
-                            archive.tar("create %s" % tgz_basename)
-                            self.m.upload.file_to_gcs(
-                                source=tgz_path,
-                                bucket=gcs_bucket,
-                                subpath=tgz_basename,
-                                namespace=build_id,
-                            )
+            with self.m.step.nest("clang-crashreports"), self.m.context(
+                infra_steps=True
+            ):
+                self._upload_crash_report(build_dir, gcs_bucket, build_id)
             raise
+        finally:
+            self._gen_build_perf_data(name, build_dir, ninja_targets, jobs)
+
+    def _upload_crash_report(self, build_dir, gcs_bucket, build_id):
+        crashreports_dir = build_dir.join("clang-crashreports")
+        self.m.path.mock_add_paths(crashreports_dir)
+        if not gcs_bucket or not self.m.path.exists(crashreports_dir):
+            return  # pragma: no cover
+        temp = self.m.path.mkdtemp("reproducers")
+        reproducers = self.m.file.glob_paths(
+            "find reproducers",
+            crashreports_dir,
+            "*.sh",
+            test_data=[crashreports_dir.join("foo.sh")],
+        )
+        for reproducer in reproducers:
+            base = self.m.path.splitext(self.m.path.basename(reproducer))[0]
+            files = self.m.file.glob_paths(
+                "find %s files" % base,
+                crashreports_dir,
+                base + ".*",
+                test_data=[
+                    crashreports_dir.join("foo.sh"),
+                    crashreports_dir.join("foo.cpp"),
+                ],
+            )
+            tgz_basename = "%s.tar.gz" % base
+            tgz_path = temp.join(tgz_basename)
+            archive = self.m.tar.create(tgz_path, compression="gzip")
+            for f in files:
+                archive.add(f, crashreports_dir)
+            archive.tar("create %s" % tgz_basename)
+            self.m.upload.file_to_gcs(
+                source=tgz_path,
+                bucket=gcs_bucket,
+                subpath=tgz_basename,
+                namespace=build_id,
+            )
+
+    def _gen_build_perf_data(self, step_name, build_dir, ninja_targets, jobs):
+        stats_dir = build_dir.join(BUILDMETADATA_DIR)
+        self.m.file.ensure_directory("ensure build stats dir", stats_dir)
+        # Generate Ninja build graph and compdb for build performance analysis.
+        self.m.ninja.run_tool(
+            tool="graph",
+            build_dir=build_dir,
+            step_name="%s graph" % step_name,
+            # Pass in all targets to generate a complete graph for build analysis.
+            targets=ninja_targets,
+            job_count=jobs,
+            stdout=(self.m.raw_io.output(leak_to=stats_dir.join(NINJA_GRAPH_FILENAME))),
+        )
+        self.m.ninja.run_tool(
+            tool="compdb",
+            build_dir=build_dir,
+            step_name="%s compdb" % step_name,
+            # Omit targets for all build edges to be generated.
+            targets=[],
+            job_count=jobs,
+            stdout=(
+                self.m.raw_io.output(leak_to=stats_dir.join(NINJA_COMPDB_FILENAME))
+            ),
+        )
 
     def _download_toolchain(self, name, toolchain_info, cipd_package):
         """Downloads a prebuilt toolchain from isolate or CIPD.
@@ -1127,31 +1144,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 raise KeyError('%s_toolchain type "%s" not recognized' % (name, typ))
 
             return root_dir
-
-    def _gen_build_perf_data(self, step_name, build_dir, ninja_targets, jobs):
-        stats_dir = build_dir.join(BUILDMETADATA_DIR)
-        self.m.file.ensure_directory("ensure build stats dir", stats_dir)
-        # Generate Ninja build graph and compdb for build performance analysis.
-        self.m.ninja.run_tool(
-            tool="graph",
-            build_dir=build_dir,
-            step_name="%s graph" % step_name,
-            # Pass in all targets to generate a complete graph for build analysis.
-            targets=ninja_targets,
-            job_count=jobs,
-            stdout=(self.m.raw_io.output(leak_to=stats_dir.join(NINJA_GRAPH_FILENAME))),
-        )
-        self.m.ninja.run_tool(
-            tool="compdb",
-            build_dir=build_dir,
-            step_name="%s compdb" % step_name,
-            # Omit targets for all build edges to be generated.
-            targets=[],
-            job_count=jobs,
-            stdout=(
-                self.m.raw_io.output(leak_to=stats_dir.join(NINJA_COMPDB_FILENAME))
-            ),
-        )
 
     def _upload_build_results(
         self, build_results, gcs_bucket, is_release_version, namespace
