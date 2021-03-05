@@ -1176,7 +1176,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A14"
+      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A15"
     ],
     "infra_step": true,
     "name": "run tap tests.install fuchsia_internal/infra/fxt.ensure package directory",
@@ -1189,9 +1189,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A14",
+      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A15",
       "-ensure-file",
-      "fuchsia_internal/infra/fxt/${platform} version:14",
+      "fuchsia_internal/infra/fxt/${platform} version:15",
       "-max-threads",
       "0",
       "-json-output",
@@ -1205,7 +1205,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:14------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:15------\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia_internal/infra/fxt/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
@@ -1216,7 +1216,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A14/fxt",
+      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A15/fxt",
       "launch",
       "-gcs-bucket",
       "fuchsia",
@@ -1244,7 +1244,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A14/fxt",
+      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A15/fxt",
       "monitor",
       "-request-id",
       "test-id"
@@ -1256,7 +1256,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A14/fxt",
+      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A15/fxt",
       "cleanup",
       "-workspace",
       "test-ws"
