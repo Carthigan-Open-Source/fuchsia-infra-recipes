@@ -294,16 +294,6 @@ class _GNResults(object):
         hash=False,
     )
 
-    # Pre-load manifests so that they'll always show up in the same place in
-    # expectation files.
-    # TODO(fxbug.dev/67861): Delete after refactoring is complete.
-    def __attrs_post_init__(self):
-        # pylint: disable=pointless-statement
-        self.archives
-        self.image_manifest
-        self._tools
-        # pylint: enable=pointless-statement
-
     @property
     def skip_build(self):
         """Whether it's safe to skip doing a full build."""

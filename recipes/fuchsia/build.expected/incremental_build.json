@@ -859,22 +859,22 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CACHE]/incremental/out/not-default/archives.json",
+      "[CACHE]/incremental/out/not-default/tool_paths.json",
       "/path/to/tmp/"
     ],
-    "cwd": "[CACHE]/incremental",
     "infra_step": true,
-    "name": "build.read archive manifest",
+    "name": "build.read tool_paths manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@archives.json@[@@@",
-      "@@@STEP_LOG_LINE@archives.json@  {@@@",
-      "@@@STEP_LOG_LINE@archives.json@    \"name\": \"archive\",@@@",
-      "@@@STEP_LOG_LINE@archives.json@    \"path\": \"build-archive.tgz\",@@@",
-      "@@@STEP_LOG_LINE@archives.json@    \"type\": \"tgz\"@@@",
-      "@@@STEP_LOG_LINE@archives.json@  }@@@",
-      "@@@STEP_LOG_LINE@archives.json@]@@@",
-      "@@@STEP_LOG_END@archives.json@@@"
+      "@@@STEP_LOG_LINE@tool_paths.json@[@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@  {@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@    \"cpu\": \"x64\",@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@    \"name\": \"foo\",@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@    \"os\": \"linux\",@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@    \"path\": \"linux_x64/foo\"@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@  }@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@]@@@",
+      "@@@STEP_LOG_END@tool_paths.json@@@"
     ]
   },
   {
@@ -888,7 +888,6 @@
       "[CACHE]/incremental/out/not-default/images.json",
       "/path/to/tmp/"
     ],
-    "cwd": "[CACHE]/incremental",
     "infra_step": true,
     "name": "build.read image manifest",
     "~followup_annotations": [
@@ -982,33 +981,6 @@
       "@@@STEP_LOG_LINE@images.json@  }@@@",
       "@@@STEP_LOG_LINE@images.json@]@@@",
       "@@@STEP_LOG_END@images.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CACHE]/incremental/out/not-default/tool_paths.json",
-      "/path/to/tmp/"
-    ],
-    "cwd": "[CACHE]/incremental",
-    "infra_step": true,
-    "name": "build.read tool_paths manifest",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@tool_paths.json@[@@@",
-      "@@@STEP_LOG_LINE@tool_paths.json@  {@@@",
-      "@@@STEP_LOG_LINE@tool_paths.json@    \"cpu\": \"x64\",@@@",
-      "@@@STEP_LOG_LINE@tool_paths.json@    \"name\": \"foo\",@@@",
-      "@@@STEP_LOG_LINE@tool_paths.json@    \"os\": \"linux\",@@@",
-      "@@@STEP_LOG_LINE@tool_paths.json@    \"path\": \"linux_x64/foo\"@@@",
-      "@@@STEP_LOG_LINE@tool_paths.json@  }@@@",
-      "@@@STEP_LOG_LINE@tool_paths.json@]@@@",
-      "@@@STEP_LOG_END@tool_paths.json@@@"
     ]
   },
   {
