@@ -176,6 +176,8 @@ def resolve_ref_to_update(api, ref_settings, remote, integration_repo, release_v
         branch_head = api.git.get_remote_branch_head(
             api.sso.sso_to_https(remote), settings.branch
         )
+        with api.context(cwd=integration_repo):
+            api.git.fetch("origin", refspec=branch_head)
         if release_version in api.release.get_release_versions(
             ref=branch_head, repo_path=integration_repo
         ):
