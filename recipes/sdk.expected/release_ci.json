@@ -274,15 +274,6 @@
   {
     "cmd": [
       "git",
-      "fetch",
-      "origin",
-      "h3ll0"
-    ],
-    "name": "git fetch"
-  },
-  {
-    "cmd": [
-      "git",
       "--no-pager",
       "tag",
       "--merged",
