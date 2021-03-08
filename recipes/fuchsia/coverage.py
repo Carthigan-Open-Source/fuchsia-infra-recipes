@@ -7,7 +7,7 @@
 
 ## Get build results
 
-This recipe gets or triggers profile builders and collects the results.
+This recipe gets or triggers coverage builders and collects the results.
 
 ## Checkout + Build
 
@@ -16,8 +16,8 @@ can be uploaded with the coverage report to GCS.
 
 ## Process coverage
 
-It collects the test results from all the profile builders and generates a
-coverage report based on the profile data.
+It collects the test results from all the coverage builders and generates a
+coverage report based on the coverage data.
 """
 
 from recipe_engine.config import Dict, List
@@ -36,6 +36,7 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "fuchsia/fuchsia",
+    "fuchsia/gerrit",
     "fuchsia/gsutil",
     "fuchsia/recipe_testing",
     "fuchsia/spec",
@@ -61,10 +62,10 @@ PROPERTIES = {
         help="URL of the specs git repository",
         default="https://fuchsia.googlesource.com/integration",
     ),
-    "profile_builder_names": Property(
-        kind=List(str),
-        help="The list of builders to poll and process coverage on",
-        default=(),
+    "coverage_builders": Property(
+        kind=Dict(),
+        help="The map of builders to process coverage on and the filetypes they collect coverage for",
+        default=None,
     ),
     "absolute_coverage_args": Property(
         kind=Dict(),
@@ -314,14 +315,69 @@ def process_coverage(
         coverage_report_step.presentation.links[COVERAGE_REPORT_NAME] = link
 
 
+def builders_by_filetype(api, builders_to_filetypes):
+    if not api.buildbucket_util.is_tryjob:
+        return builders_to_filetypes.keys()
+
+    gerrit_change = api.buildbucket.build.input.gerrit_changes[0]
+    change_details = api.gerrit.change_details(
+        name="get change details",
+        change_id="%s~%s" % (gerrit_change.project, gerrit_change.change),
+        host=gerrit_change.host,
+        query_params=["ALL_REVISIONS", "ALL_FILES"],
+        test_data=api.json.test_api.output(
+            {
+                "branch": "master",
+                "revisions": {
+                    "d4e5f6": {
+                        "_number": 3,
+                        "ref": "refs/changes/00/100/3",
+                        "files": {"file.cc": {}},
+                    },
+                    "a1b2c3": {
+                        "_number": 7,
+                        "ref": "refs/changes/00/100/7",
+                        "files": {"file.cc": {}, "file.c": {}, "file.h": {}},
+                    },
+                    "g7h8i9": {
+                        "_number": 9,
+                        "ref": "refs/changes/00/100/9",
+                        "files": {"unsupported": {}},
+                    },
+                },
+            }
+        ),
+    ).json.output
+    patchsets = [
+        rev
+        for rev in change_details["revisions"].itervalues()
+        if rev["_number"] == gerrit_change.patchset
+    ]
+    assert len(patchsets) == 1
+    changed_files = patchsets[0].get("files", {}).keys()
+    changed_filetypes = {api.path.splitext(f)[1] for f in changed_files}
+
+    return [
+        builder
+        for builder, filetypes in builders_to_filetypes.iteritems()
+        if changed_filetypes & set(filetypes)
+    ]
+
+
 def RunSteps(
-    api, spec_remote, profile_builder_names, absolute_coverage_args, affected_tests_only
+    api, spec_remote, coverage_builders, absolute_coverage_args, affected_tests_only
 ):
+    with api.step.nest("get builders to launch") as pres:
+        builder_names = builders_by_filetype(api, coverage_builders)
+        if not builder_names:
+            pres.step_text = "no builders collect coverage for the changed files"
+            return
+
     spec, spec_revision = api.fuchsia.setup_with_spec(spec_remote)
 
     build_ids = _get_builds(
         api,
-        profile_builder_names,
+        builder_names,
         spec_revision=spec_revision,
         affected_tests_only=affected_tests_only,
     )
@@ -516,7 +572,10 @@ def GenTests(api):
     spec_remote = "https://fuchsia.googlesource.com/integration"
     properties = {
         "spec_remote": spec_remote,
-        "profile_builder_names": ["profile-builder", "profile-builder2"],
+        "coverage_builders": {
+            "coverage-builder": [".cc"],
+            "coverage-builder2": [".h", ".c"],
+        },
         "absolute_coverage_args": {"host": "fuchsia", "project": "fuchsia"},
     }
     led_properties = {
@@ -530,9 +589,9 @@ def GenTests(api):
         ),
     }
     led_properties.update(properties)
-    profile_build = api.subbuild.ci_build_message(
+    coverage_build = api.subbuild.ci_build_message(
         build_id=8945511751514863184,
-        builder="profile-builder",
+        builder="coverage-builder",
         output_props={
             "test-swarming-task-ids": ["610", "710", "810", "910"],
             "test_orchestration_inputs_hash": "abc",
@@ -540,32 +599,32 @@ def GenTests(api):
         },
         status="SUCCESS",
     )
-    profile_build_without_tasks = api.subbuild.ci_build_message(
+    coverage_build_without_tasks = api.subbuild.ci_build_message(
         build_id=8945511751514863185,
-        builder="profile-builder2",
+        builder="coverage-builder2",
         output_props={
             "test_orchestration_inputs_hash": "abc",
             "checkout_root": "/some/other/checkout/root",
         },
         status="SUCCESS",
     )
-    profile_build_with_infra_failure = api.subbuild.ci_build_message(
+    coverage_build_with_infra_failure = api.subbuild.ci_build_message(
         build_id=8945511751514863186,
-        builder="profile-builder3",
+        builder="coverage-builder3",
         output_props={"checkout_root": "/some/other/checkout/root",},
         status="INFRA_FAILURE",
     )
-    profile_build_with_infra_failure.summary_markdown = "raised infra failure"
-    profile_build_with_failure = api.subbuild.ci_build_message(
+    coverage_build_with_infra_failure.summary_markdown = "raised infra failure"
+    coverage_build_with_failure = api.subbuild.ci_build_message(
         build_id=8945511751514863187,
-        builder="profile-builder4",
+        builder="coverage-builder4",
         output_props={"checkout_root": "/some/other/checkout/root",},
         status="FAILURE",
     )
-    profile_build_with_failure.summary_markdown = "failed to build fuchsia"
-    profile_build_with_no_affected_tests = api.subbuild.ci_build_message(
+    coverage_build_with_failure.summary_markdown = "failed to build fuchsia"
+    coverage_build_with_no_affected_tests = api.subbuild.ci_build_message(
         build_id=8945511751514863188,
-        builder="profile-builder5",
+        builder="coverage-builder5",
         output_props={
             "affected_tests_no_work": True,
             "test_orchestration_inputs_hash": "abc",
@@ -573,21 +632,20 @@ def GenTests(api):
         },
         status="SUCCESS",
     )
-    profile_build_with_skipped_build = api.subbuild.ci_build_message(
+    coverage_build_with_skipped_build = api.subbuild.ci_build_message(
         build_id=8945511751514863189,
-        builder="profile-builder6",
+        builder="coverage-builder6",
         output_props={"skipped_because_unaffected": True,},
         status="SUCCESS",
     )
 
     yield (
         api.checkout.test("default", tryjob=False)
-        + api.build.test("default", create_shards=False)
         + spec_data()
         + api.properties(**properties)
         + collect_steps
         + api.subbuild.child_build_steps(
-            builds=[profile_build, profile_build_without_tasks],
+            builds=[coverage_build, coverage_build_without_tasks],
             launch_step="launch builders",
             collect_step="collect builds",
         )
@@ -595,23 +653,21 @@ def GenTests(api):
 
     yield (
         api.checkout.test("default_led", tryjob=True)
-        + api.build.test("default_led", create_shards=False, tryjob=True)
         + spec_data()
         + api.properties(**led_properties)
         + collect_steps
         + api.subbuild.child_led_steps(
-            builds=[profile_build, profile_build_without_tasks],
+            builds=[coverage_build, coverage_build_without_tasks],
             collect_step="collect builds",
         )
     )
 
     yield (
         api.checkout.test("no_test_tasks", tryjob=False, status="failure")
-        + api.build.test("no_test_tasks", create_shards=False, status="failure")
         + spec_data()
         + api.properties(**properties)
         + api.subbuild.child_build_steps(
-            builds=[profile_build_without_tasks],
+            builds=[coverage_build_without_tasks],
             launch_step="launch builders",
             collect_step="collect builds",
         )
@@ -619,13 +675,10 @@ def GenTests(api):
 
     yield (
         api.checkout.test("no_orchestration_inputs", tryjob=False, status="failure")
-        + api.build.test(
-            "no_orchestration_inputs", create_shards=False, status="failure"
-        )
         + spec_data()
         + api.properties(**properties)
         + api.subbuild.child_build_steps(
-            builds=[profile_build_with_infra_failure, profile_build_with_failure],
+            builds=[coverage_build_with_infra_failure, coverage_build_with_failure],
             launch_step="launch builders",
             collect_step="collect builds",
         )
@@ -633,11 +686,16 @@ def GenTests(api):
 
     yield (
         api.checkout.test("skipped_testing", tryjob=True)
-        + api.build.test("skipped_testing", create_shards=False, tryjob=True)
+        + api.buildbucket.try_build(
+            project="fuchsia",
+            git_repo="https://fuchsia.googlesource.com/fuchsia",
+            bucket=properties.get("bucket", "try"),
+            patch_set=3,
+        )
         + spec_data()
         + api.properties(**properties)
         + api.subbuild.child_build_steps(
-            builds=[profile_build_with_no_affected_tests],
+            builds=[coverage_build_with_no_affected_tests],
             launch_step="launch builders",
             collect_step="collect builds",
         )
@@ -645,12 +703,28 @@ def GenTests(api):
 
     yield (
         api.checkout.test("skipped_build", tryjob=True)
-        + api.build.test("skipped_build", create_shards=False, tryjob=True)
+        + api.buildbucket.try_build(
+            project="fuchsia",
+            git_repo="https://fuchsia.googlesource.com/fuchsia",
+            bucket=properties.get("bucket", "try"),
+            patch_set=7,
+        )
         + spec_data()
         + api.properties(**properties)
         + api.subbuild.child_build_steps(
-            builds=[profile_build_with_skipped_build],
+            builds=[coverage_build_with_skipped_build],
             launch_step="launch builders",
             collect_step="collect builds",
         )
+    )
+
+    yield (
+        api.checkout.test("unsupported_changed_files", tryjob=True)
+        + api.buildbucket.try_build(
+            project="fuchsia",
+            git_repo="https://fuchsia.googlesource.com/fuchsia",
+            bucket=properties.get("bucket", "try"),
+            patch_set=9,
+        )
+        + api.properties(**properties)
     )
