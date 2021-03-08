@@ -148,10 +148,10 @@ class _FuchsiaBuildResults(object):
             cmd,
             step_test_data=lambda: self._api.json.test_api.output({"component": 1}),
             ok_ret="any",
-            stdout=self._api.raw_io.output(),
+            stderr=self._api.raw_io.output(),
         )
         self._size_check_failed = bool(check_sizes_result.exc_result.retcode)
-        return check_sizes_result.json.output, check_sizes_result.stdout
+        return check_sizes_result.json.output, check_sizes_result.stderr
 
     @cached_property
     def generated_sources(self):
@@ -193,11 +193,12 @@ class _FuchsiaBuildResults(object):
         """
         # This property is read by the binary-size Gerrit plugin.
         with self._api.step.nest("check binary sizes") as presentation:
-            if self._binary_sizes[0]:
-                presentation.properties["binary_sizes"] = self._binary_sizes[0]
+            sizes_json, size_checker_logs = self._binary_sizes
+            if sizes_json:
+                presentation.properties["binary_sizes"] = sizes_json
             if self._size_check_failed:
-                presentation.logs["size_checker JSON output"] = self._binary_sizes[0]
-                presentation.logs["size_checker stdout"] = self._binary_sizes[1]
+                presentation.logs["size_checker JSON output"] = sizes_json
+                presentation.logs["size_checker logs"] = size_checker_logs
                 raise self._api.step.StepFailure("binary size checks failed")
 
     def calculate_affected_tests(self, bb_input):
