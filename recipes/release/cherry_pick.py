@@ -156,6 +156,20 @@ def RunSteps(api, props):
         "apply %s" % pluralize(git_subcmd, len(props.changes))
     ), api.context(cwd=checkout_root.join(project_info["path"])):
         commit_msgs = []
+        # If the project branch doesn't already exist, initialize it. This
+        # ensures that even if the cherry-pick has a merge conflict, the
+        # "cherry-pick" feature in Gerrit will not fail due to the branch not
+        # yet existing.
+        if not api.git.get_remote_branch_head(
+            step_name="check project branch exists",
+            url=project_info["remote"],
+            branch=props.target_branch,
+        ):
+            api.git.push(
+                step_name="initialize project branch",
+                refs=["HEAD:refs/heads/%s" % props.target_branch],
+                dryrun=props.dryrun,
+            )
         for change_info in props.changes:
             with api.step.nest(change_info.change_id):
                 base_revision = api.git.get_hash()
@@ -191,7 +205,6 @@ def RunSteps(api, props):
                         commit=change_info.revision, oneline=True
                     )
                 )
-        # Lazily create branch.
         api.git.push(
             refs=["HEAD:refs/heads/%s" % props.target_branch], dryrun=props.dryrun,
         )
@@ -273,6 +286,9 @@ def GenTests(api):
             "gerrithost": "https://fuchsia-review.googlesource.com",
         },
         nesting="get project info",
+    )
+    project_branch_does_not_exist = api.step_data(
+        "apply 1 cherry-pick.check project branch exists", empty_output
     )
     merge_conflict = api.step_data(
         "apply 1 cherry-pick.Ia123b.git cherry-pick", retcode=1
@@ -389,6 +405,7 @@ def GenTests(api):
         + branch_version
         + version_does_not_exist
         + project_info
+        + project_branch_does_not_exist
         + merge_conflict
     )
 

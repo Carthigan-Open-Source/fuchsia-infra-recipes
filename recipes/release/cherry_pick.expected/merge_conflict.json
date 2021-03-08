@@ -421,6 +421,33 @@
     ]
   },
   {
+    "cmd": [
+      "git",
+      "ls-remote",
+      "--heads",
+      "https://fuchsia.googlesource.com/test-project",
+      "releases/targetbranch"
+    ],
+    "cwd": "[START_DIR]/fuchsia/path/to/test-project",
+    "name": "apply 1 cherry-pick.check project branch exists",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "push",
+      "origin",
+      "HEAD:refs/heads/releases/targetbranch"
+    ],
+    "cwd": "[START_DIR]/fuchsia/path/to/test-project",
+    "name": "apply 1 cherry-pick.initialize project branch",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "apply 1 cherry-pick.Ia123b",
     "~followup_annotations": [
