@@ -59,6 +59,10 @@ def RunSteps(api, props):
             api.python.failing_step(
                 "missing target_project input", "`target_project` must be specified",
             )
+        if not props.target_remote:
+            api.python.failing_step(
+                "missing target_remote input", "`target_remote` must be specified",
+            )
         if not props.bug:
             api.python.failing_step(
                 "missing bug input", "`bug` must be specified",
@@ -114,15 +118,22 @@ def RunSteps(api, props):
             )
 
     with api.step.nest("get project info"), api.context(cwd=integration_root):
-        project_info = api.jiri.project(
+        project_list = api.jiri.project(
             projects=[props.target_project], list_remote=True,
         ).json.output
-        if not project_info:
+        # Under most circumstances, the project name is unique, so we just use
+        # the first and only element in these cases. However, it is possible for
+        # the project name to be duplicated, so we use the `target_remote`
+        # property to disambiguate.
+        for project_info in project_list:
+            if api.sso.sso_to_https(project_info["remote"]) == props.target_remote:
+                break
+        else:
             api.python.failing_step(
                 "invalid project input",
-                "project %s is not in the checkout" % props.target_project,
+                "project %s with remote %s is not in the checkout"
+                % (props.target_project, props.target_remote),
             )
-        project_info = project_info[0]
         # Run integrity check: ensure `revision` is equivalent to the current
         # revision for `change_id`.
         gerrit_host = api.jiri.read_manifest_element(
@@ -261,6 +272,7 @@ def GenTests(api):
     default_changes = [{"revision": "foo", "change_id": default_change_id}]
     default_bug = "123456"
     default_target_project = "test-project"
+    default_target_remote = "https://fuchsia.googlesource.com/test-project"
     default_project = "integration"
     default_manifest = "integration"
     default_remote = "sso://fuchsia/integration"
@@ -302,9 +314,15 @@ def GenTests(api):
         + api.properties(changes=default_changes)
     )
     yield (
+        api.status_check.test("missing_target_remote", status="failure")
+        + api.properties(changes=default_changes, target_project=default_target_project)
+    )
+    yield (
         api.status_check.test("missing_bug_input", status="failure")
         + api.properties(
-            changes=default_changes, target_project=default_target_project,
+            changes=default_changes,
+            target_project=default_target_project,
+            target_remote=default_target_remote,
         )
     )
     yield (
@@ -313,6 +331,7 @@ def GenTests(api):
             changes=default_changes,
             bug=default_bug,
             target_project=default_target_project,
+            target_remote=default_target_remote,
             target_branch="invalidbranch",
         )
     )
@@ -323,6 +342,7 @@ def GenTests(api):
             changes=default_changes,
             bug=default_bug,
             target_project=default_target_project,
+            target_remote=default_target_remote,
             target_branch=default_branch,
         )
         + branch_does_not_exist
@@ -334,6 +354,7 @@ def GenTests(api):
             changes=default_changes,
             bug=default_bug,
             target_project=default_target_project,
+            target_remote=default_target_remote,
             target_branch=default_branch,
             project=default_project,
             manifest=default_manifest,
@@ -348,6 +369,7 @@ def GenTests(api):
             changes=default_changes,
             bug=default_bug,
             target_project=default_target_project,
+            target_remote=default_target_remote,
             target_branch=default_branch,
             project=default_project,
             manifest=default_manifest,
@@ -364,6 +386,7 @@ def GenTests(api):
             changes=[{"revision": "notcurrent", "change_id": default_change_id}],
             bug=default_bug,
             target_project=default_target_project,
+            target_remote=default_target_remote,
             target_branch=default_branch,
             project=default_project,
             manifest=default_manifest,
@@ -380,6 +403,7 @@ def GenTests(api):
             changes=default_changes,
             bug=default_bug,
             target_project=default_target_project,
+            target_remote=default_target_remote,
             target_branch=default_branch,
             project=default_project,
             manifest=default_manifest,
@@ -397,6 +421,7 @@ def GenTests(api):
             changes=default_changes,
             bug=default_bug,
             target_project=default_target_project,
+            target_remote=default_target_remote,
             target_branch=default_branch,
             project=default_project,
             manifest=default_manifest,
@@ -415,6 +440,7 @@ def GenTests(api):
             changes=default_changes,
             bug=default_bug,
             target_project=default_target_project,
+            target_remote=default_target_remote,
             target_branch=default_branch,
             project=default_project,
             manifest=default_manifest,

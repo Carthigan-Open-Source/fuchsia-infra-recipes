@@ -300,7 +300,7 @@
     "name": "get project info.invalid project input",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@project test-project is not in the checkout@@@",
+      "@@@STEP_TEXT@project test-project with remote https://fuchsia.googlesource.com/test-project is not in the checkout@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },

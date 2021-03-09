@@ -25,30 +25,34 @@ message InputProperties {
   // Target project to apply cherry-pick(s).
   string target_project = 2;
 
+  // Target project's remote.
+  // Used to disambiguate projects with the same name.
+  string target_remote = 3;
+
   // Name of branch to cherry-pick to. Must start with "releases/".
-  string target_branch = 3;
+  string target_branch = 4;
 
   // Whether to apply revert(s) instead of cherry-pick(s).
-  bool revert_mode = 4;
+  bool revert_mode = 5;
 
   // Cherry-pick with --strategy=theirs.
-  bool strategy_theirs = 5;
+  bool strategy_theirs = 6;
 
   // Enable dryrun mode: do not modify anything remotely.
-  bool dryrun = 6;
+  bool dryrun = 7;
 
   // Integration project name.
-  string project = 7;
+  string project = 8;
 
   // Remote integration manifest name.
-  string manifest = 8;
+  string manifest = 9;
 
   // Remote integration manifest repository.
-  string remote = 9;
+  string remote = 10;
 
   // Bug to reference in commit message.
-  string bug = 10;
+  string bug = 11;
 
   // Downstream builders to display links to.
-  repeated string downstream_builders = 11;
+  repeated string downstream_builders = 12;
 }
