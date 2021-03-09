@@ -272,7 +272,18 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
     def _RustFmt(self, filename):
         with self._diff_format("RustFmt", filename):
             with self.m.step.nest("rustfmt"):
-                self.m.step("run", [self._gn_results.tool("rustfmt"), filename,])
+                self.m.step(
+                    "run",
+                    [
+                        self._gn_results.tool("rustfmt"),
+                        "--config-path={}".format(
+                            self.checkout.root_dir.join("rustfmt.toml")
+                        ),
+                        "--unstable-features",
+                        "--skip-children",
+                        filename,
+                    ],
+                )
 
     def _Yapf(self, filename):
         cmd_format = "fx format-code --files=%s"
@@ -311,6 +322,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                     "-p1",
                     "-i",
                     "-style=file",
+                    "-fallback-style=Google",
                     "-sort-includes",
                     "-binary",
                     self._gn_results.tool("clang-format"),

@@ -1049,6 +1049,9 @@
   {
     "cmd": [
       "[START_DIR]/out/not-default/linux_x64/rustfmt",
+      "--config-path=[START_DIR]/rustfmt.toml",
+      "--unstable-features",
+      "--skip-children",
       "path/to/file.rs"
     ],
     "name": "analyze path/to/file.rs.rustfmt.run",
