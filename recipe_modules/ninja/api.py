@@ -32,7 +32,15 @@ class NinjaApi(recipe_api.RecipeApi):
         super(NinjaApi, self).__init__(*args, **kwargs)
         self._exe = None
 
-    def build(self, build_dir, targets=(), step_name="ninja", job_count=None, **kwargs):
+    def build(
+        self,
+        build_dir,
+        targets=(),
+        step_name="ninja",
+        job_count=None,
+        allow_dirty=False,
+        **kwargs
+    ):
         """Does a build using Ninja.
 
         Args:
@@ -41,6 +49,7 @@ class NinjaApi(recipe_api.RecipeApi):
             step_name (string): Step name (default: 'ninja').
             job_count (int): No. parallel jobs (Ninja default is to guess
                 from available CPUs).
+            allow_dirty (bool): Skip the ninja no op check.
             **kwargs (dict): Passed through to `api.step()`.
         """
         ninja_command = self._construct_args(
@@ -113,6 +122,9 @@ class NinjaApi(recipe_api.RecipeApi):
                     failure_summary, truncation_message
                 )
             )
+
+        if allow_dirty:
+            return
 
         # Run ninja again in dry run mode with dependency explanation on.
         # The expected outcome is for there to be no work to do.

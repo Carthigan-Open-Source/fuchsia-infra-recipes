@@ -25,6 +25,13 @@ def RunSteps(api):
         job_count=42,
         timeout=TIMEOUT_SECS,
     )
+    api.ninja.build(
+        build_dir=build_dir,
+        targets=["//foo", "//bar"],
+        job_count=42,
+        allow_dirty=True,
+        timeout=TIMEOUT_SECS,
+    )
     api.ninja.run_tool("graph", build_dir=build_dir)
 
 

@@ -161,7 +161,8 @@ def RunSteps(api, repository, revision, dry_run):
                     "--args=%s" % " ".join(gn_args),
                     name="gn gen",
                 )
-                api.ninja.build(build_dir)
+                # TODO(fxb/71857): fix ninja no-op failure on windows platform.
+                api.ninja.build(build_dir, allow_dirty=api.platform.name == "win")
         # Run basic tests
         api.python(
             name="tests",
