@@ -162,7 +162,7 @@ def RunSteps(api, props):
         # yet existing.
         if not api.git.get_remote_branch_head(
             step_name="check project branch exists",
-            url=project_info["remote"],
+            url=api.sso.sso_to_https(project_info["remote"]),
             branch=props.target_branch,
         ):
             api.git.push(
