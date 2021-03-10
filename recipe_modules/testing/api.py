@@ -157,15 +157,14 @@ class FuchsiaTestResults(object):
                     status = "failed"
 
                 step = self._api.step("%s: %s" % (status, test["name"]), None)
-                stdio_file = test["output_file"]
-                if stdio_file:
+                for output_file in test["output_files"]:
                     # Failed test output files should have been read into
                     # self._outputs by Task.process_result().
-                    stdio = self._outputs[stdio_file]
-                    log_name = self._api.path.basename(stdio_file)
-                    if not stdio.strip():
+                    output = self._outputs[output_file]
+                    log_name = self._api.path.basename(output_file)
+                    if not output.strip():
                         log_name += " (empty)"
-                    step.presentation.logs[log_name] = stdio.splitlines()
+                    step.presentation.logs[log_name] = output.splitlines()
                 if show_failures_in_red:
                     step.presentation.status = self._api.step.FAILURE
 
@@ -534,12 +533,11 @@ class Task(swarming_retry_api.TriggeredTask):
             attempt.logs[output_name] = test_results.get_output(output_path)
         for tests_by_name in [failed_tests] + [flaked_tests]:
             for test in tests_by_name:
-                stdio_file = test["output_file"]
-                if stdio_file:
+                for output_file in test["output_files"]:
                     # Proactively read the log so that we can use an empty step
                     # that doesn't have "execution details" or "stdout" logs to
                     # present the failed test more clearly.
-                    test_results.get_output(stdio_file)
+                    test_results.get_output(output_file)
 
         triage_step = test_results.run_triage(
             self._orchestration_inputs.triage,

@@ -222,7 +222,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
                 summary_test = {
                     "name": name,
                     "result": result,
-                    "output_file": output_file,
+                    "output_files": [output_file],
                     "is_testing_failure_mode": tefmocheck_failure,
                     "duration_milliseconds": 1e5,
                 }
