@@ -45,50 +45,6 @@
     "name": "go build"
   },
   {
-    "cmd": [
-      "[START_DIR]/cipd/go/bin/go",
-      "test",
-      "fuchsia.googlesource.com/foo"
-    ],
-    "env": {
-      "GOROOT": "[START_DIR]/cipd/go"
-    },
-    "name": "go test"
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd/go/bin/go",
-      "run",
-      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Printf(\"Hello, world.\n\")\n}"
-    ],
-    "env": {
-      "GOROOT": "[START_DIR]/cipd/go"
-    },
-    "name": "go run"
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd/go/bin/go",
-      "run",
-      "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Printf(\"Hello, world.\n\")\n}"
-    ],
-    "env": {
-      "GOROOT": "[START_DIR]/cipd/go"
-    },
-    "name": "go run (2)",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@go.inline@package main@@@",
-      "@@@STEP_LOG_LINE@go.inline@@@@",
-      "@@@STEP_LOG_LINE@go.inline@import \"fmt\"@@@",
-      "@@@STEP_LOG_LINE@go.inline@@@@",
-      "@@@STEP_LOG_LINE@go.inline@func main() {@@@",
-      "@@@STEP_LOG_LINE@go.inline@\tfmt.Printf(\"Hello, world.@@@",
-      "@@@STEP_LOG_LINE@go.inline@\")@@@",
-      "@@@STEP_LOG_LINE@go.inline@}@@@",
-      "@@@STEP_LOG_END@go.inline@@@"
-    ]
-  },
-  {
     "name": "$result"
   }
 ]

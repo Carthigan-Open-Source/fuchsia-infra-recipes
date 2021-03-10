@@ -6,43 +6,12 @@ DEPS = [
     "fuchsia/go",
     "fuchsia/status_check",
     "recipe_engine/platform",
-    "recipe_engine/raw_io",
 ]
 
 
 def RunSteps(api):
     assert api.go.go_root
-
-    # Build a go package.
     api.go("build", "fuchsia.googlesource.com/foo")
-
-    # Test a go package.
-    api.go("test", "fuchsia.googlesource.com/foo")
-
-    # Run a go program.
-    input_program = api.raw_io.input(
-        """package main
-
-import "fmt"
-
-func main() {
-	fmt.Printf("Hello, world.\n")
-}""",
-        ".go",
-    )
-
-    api.go("run", input_program)
-
-    # Run an inline go program.
-    api.go.inline(
-        """package main
-
-import "fmt"
-
-func main() {
-	fmt.Printf("Hello, world.\n")
-}"""
-    )
 
 
 def GenTests(api):
