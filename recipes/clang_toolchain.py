@@ -484,7 +484,7 @@ def RunSteps(api, repository, revision, platform):
             else {"BOOTSTRAP_": "", "STAGE2_": "", "stage2_": "", "_stage2": "-stage2",}
         )
 
-        llvm_projects = ["clang", "clang-tools-extra", "lld", "llvm"]
+        llvm_projects = ["clang", "clang-tools-extra", "lld", "llvm", "polly"]
         llvm_runtimes = ["compiler-rt", "libcxx", "libcxxabi", "libunwind"]
 
         if not api.platform.is_win:
@@ -627,7 +627,7 @@ def RunSteps(api, repository, revision, platform):
                 ],
             )
             # Run the tests.
-            projects = ["llvm", "clang", "lld"]
+            projects = ["clang", "clang-tools", "lld", "llvm", "polly"]
             # TODO(phosek): run runtime tests
             #   + [(runtime + '-{target_triple}').format(**arguments)
             #      for runtime in ['unwind', 'cxxabi', 'cxx']]
@@ -686,6 +686,9 @@ def RunSteps(api, repository, revision, platform):
         ]
         + (
             [
+                "--extract",
+                llvm_dir.join("polly", "lib", "External", "isl", "LICENSE"),
+                "-",
                 "--extract",
                 api.path["start_dir"].join("libxml2", "src", "Copyright"),
                 "-",

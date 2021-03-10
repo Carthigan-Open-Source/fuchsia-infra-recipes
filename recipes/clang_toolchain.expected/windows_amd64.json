@@ -712,9 +712,11 @@
     "cmd": [
       "[START_DIR]\\cipd\\ninja",
       "-j80",
-      "check-llvm",
       "check-clang",
-      "check-lld"
+      "check-clang-tools",
+      "check-lld",
+      "check-llvm",
+      "check-polly"
     ],
     "cwd": "[START_DIR]\\staging\\llvm_build",
     "env": {
@@ -812,6 +814,7 @@
       "[START_DIR]\\llvm-project\\clang-tools-extra\\LICENSE.TXT",
       "[START_DIR]\\llvm-project\\lld\\LICENSE.TXT",
       "[START_DIR]\\llvm-project\\llvm\\LICENSE.TXT",
+      "[START_DIR]\\llvm-project\\polly\\LICENSE.TXT",
       "[START_DIR]\\llvm-project\\compiler-rt\\LICENSE.TXT",
       "[START_DIR]\\llvm-project\\libcxx\\LICENSE.TXT",
       "[START_DIR]\\llvm-project\\libcxxabi\\LICENSE.TXT",
