@@ -17,43 +17,48 @@ message InputProperties {
   // Cannot be used with `version`, `packages`, and `lockfiles`.
   string target_project = 2;
 
+  // Target project manifest to update.
+  // Can be optionally used to specify an exact manifest if `target_project` is
+  // marked as an optional project and thus not visible to Jiri by default.
+  string target_manifest = 3;
+
   // CIPD package version to update to.
   // Must be combined with `packages` and `lockfiles`.
   // Cannot be used with `revision` and `target_project`.
-  string version = 3;
+  string version = 4;
 
   // CIPD packages to update.
   // Must be combined with `version` and `lockfiles`.
   // Cannot be used with `revision` and `target_project`.
-  repeated string packages = 4;
+  repeated string packages = 5;
 
   // Lockfiles to update in ${manifest}=${lockfile} format.
   // Must be combined with `version` and `packages`.
   // Cannot be used with `revision` and `target_project`.
-  repeated string lockfiles = 5;
+  repeated string lockfiles = 6;
 
   // Name of branch to update. Must start with "releases/".
-  string target_branch = 6;
+  string target_branch = 7;
 
   // If true, only modify manifests suffixed "_latest".
   // If false, skip them.
-  bool latest_packages = 7;
+  bool latest_packages = 8;
 
   // Enable dryrun mode: do not modify anything remotely.
-  bool dryrun = 8;
+  bool dryrun = 9;
 
   // Integration project name.
-  string project = 9;
+  string project = 10;
 
   // Remote integration manifest name.
-  string manifest = 10;
+  string manifest = 11;
 
   // Remote integration manifest repository.
-  string remote = 11;
+  string remote = 12;
 
   // Bug to reference in commit message.
-  string bug = 12;
+  string bug = 13;
 
   // Downstream builders to display links to.
-  repeated string downstream_builders = 13;
+  repeated string downstream_builders = 14;
 }

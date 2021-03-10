@@ -126,18 +126,24 @@ def RunSteps(api, props):
     # If updating a project, move its pin in integration to `revision`.
     if props.target_project:
         with api.step.nest("update project"), api.context(cwd=integration_root):
-            project_info = api.jiri.project(
-                projects=[props.target_project], list_remote=True,
-            ).json.output
-            if not project_info:
-                api.python.failing_step(
-                    "invalid project input",
-                    "project %s does not exist in the checkout" % props.target_project,
-                )
-            project_info = project_info[0]
+            # The target manifest can be directed by a property. If the target
+            # manifest is not specified, use a Jiri project query to identify
+            # the target manifest.
+            target_manifest = props.target_manifest
+            if not target_manifest:
+                project_info = api.jiri.project(
+                    projects=[props.target_project], list_remote=True,
+                ).json.output
+                if not project_info:
+                    api.python.failing_step(
+                        "invalid project input",
+                        "project %s does not exist in the checkout"
+                        % props.target_project,
+                    )
+                target_manifest = project_info[0]["manifest"]
             api.jiri.edit_manifest(
-                manifest=project_info["manifest"],
-                projects=[(project_info["name"], props.revision)],
+                manifest=target_manifest,
+                projects=[(props.target_project, props.revision)],
             )
 
     # If updating package(s), move their pins in integration to `version` and
