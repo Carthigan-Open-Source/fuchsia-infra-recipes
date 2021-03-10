@@ -27,15 +27,20 @@ PROPERTIES = {
     "output_name_map": Property(
         kind=dict, help="Mapping from tool to binary name", default={}
     ),
+    "extra_arch_map": Property(
+        kind=dict,
+        help="Mapping from tool to list of extra platforms to build for",
+        default={},
+    ),
     "publish": Property(kind=bool, help="Whether to publish the tools", default=False),
 }
 
 # The current list of platforms that we build for.
-GO_OS_ARCH = (
+GO_OS_ARCH = [
     ("linux", "amd64"),
     ("linux", "arm64"),
     ("darwin", "amd64"),
-)
+]
 
 
 def list_main_packages(api, path):
@@ -66,7 +71,7 @@ def tool_name(pkg_path):
     return tokens[-1]
 
 
-def RunSteps(api, project, manifest, remote, output_name_map, publish):
+def RunSteps(api, project, manifest, remote, output_name_map, extra_arch_map, publish):
     with api.context(infra_steps=True):
         api.checkout.with_options(
             path=api.path["start_dir"],
@@ -89,11 +94,11 @@ def RunSteps(api, project, manifest, remote, output_name_map, publish):
 
         for pkg in list_main_packages(api, "./..."):
             with api.step.nest(pkg):
-                for goos, goarch in GO_OS_ARCH:
+                name = tool_name(pkg)
+                for goos, goarch in GO_OS_ARCH + extra_arch_map.get(name, []):
                     env = {"GOOS": goos, "GOARCH": goarch}
                     platform = "%s-%s" % (goos.replace("darwin", "mac"), goarch)
                     with api.context(env=env), api.step.nest(platform):
-                        name = tool_name(pkg)
                         # Rename the tool binary if a renaming is specified.
                         binary_name = output_name_map.get(name, name)
                         binary_path = staging_dir.join(binary_name)
@@ -138,9 +143,8 @@ def GenTests(api):
         "go.fuchsia.dev/tools/cmd/gndoc",
         "go.fuchsia.dev/tools/symbolizer/cmd",
     ]
-    output_name_map = {
-        "gndoc": "renamed_gndoc",
-    }
+    output_name_map = {"gndoc": "renamed_gndoc"}
+    extra_arch_map = {"gndoc": [("windows", "amd64")]}
     list_entries = ["%s,main" % pkg for pkg in packages]
     list_step_data = api.step_data(
         "go list", stdout=api.raw_io.output("\n".join(list_entries))
@@ -169,6 +173,7 @@ def GenTests(api):
             manifest="tools",
             remote="https://fuchsia.googlesource.com/tools",
             output_name_map=output_name_map,
+            extra_arch_map=extra_arch_map,
             publish=True,
         )
         + list_step_data
