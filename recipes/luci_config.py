@@ -18,6 +18,7 @@ DEPS = [
     "fuchsia/luci_config",
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
+    "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/path",
@@ -29,12 +30,16 @@ PROPERTIES = {
     "config_project": Property(
         kind=str, help="Jiri remote manifest project containing the luci configs"
     ),
-    "prebuilt_project": Property(
-        kind=str, help="Jiri remote manifest project containing the lucicfg executable",
-    ),
     "manifest": Property(kind=str, help="Jiri manifest to use"),
     "remote": Property(kind=str, help="Remote manifest repository"),
     "starlark_paths": Property(kind=list, help="Starlark file paths to validate"),
+    "lucicfg_ensure_file": Property(
+        kind=str,
+        help=(
+            "CIPD ensure file containing the pinned lucicfg tool version, relative to "
+            "the integration repo"
+        ),
+    ),
     "generated_dir": Property(
         kind=str,
         help=(
@@ -60,10 +65,10 @@ deleting them.
 def RunSteps(
     api,
     config_project,
-    prebuilt_project,
     manifest,
     remote,
     starlark_paths,
+    lucicfg_ensure_file,
     generated_dir,
 ):
     assert starlark_paths, "starlark_paths must not be empty"
@@ -77,22 +82,26 @@ def RunSteps(
             project=config_project,
         )
 
-    prebuilt_path = api.checkout.project(prebuilt_project, checkout_root)["path"]
-    lucicfg_path = checkout_root.join(prebuilt_path, "tools", "lucicfg")
-
-    config_path = checkout_root.join(
+    integration_dir = checkout_root.join(
         api.checkout.project(config_project, checkout_root)["path"]
     )
+
+    lucicfg_dir = api.path.mkdtemp("lucicfg")
+    api.cipd.ensure(
+        lucicfg_dir, integration_dir.join(lucicfg_ensure_file), "install lucicfg"
+    )
+    lucicfg_path = lucicfg_dir.join("lucicfg")
+
     with api.step.nest("validate"), api.step.defer_results():
         for relative_path in starlark_paths:
-            abs_path = config_path.join(relative_path)
+            abs_path = integration_dir.join(relative_path)
             api.step(
                 relative_path,
                 [lucicfg_path, "validate", "-strict", "-fail-on-warnings", abs_path],
             )
 
     with api.step.nest("check for config deployment race conditions"):
-        check_for_deployment_race_conditions(api, config_path.join(generated_dir))
+        check_for_deployment_race_conditions(api, integration_dir.join(generated_dir))
 
 
 def check_for_deployment_race_conditions(api, generated_dir):
@@ -208,10 +217,10 @@ def nonexistent_cq_builders(cq_config, all_known_builders):
 def GenTests(api):
     properties = api.properties(
         config_project="integration",
-        prebuilt_project="fuchsia/prebuilt",
         manifest="manifest/infra",
         remote="https://fuchsia.googlesource.com/manifest",
         starlark_paths=["main.star", "dev.star"],
+        lucicfg_ensure_file="cipd.ensure",
         generated_dir="generated",
     )
 
