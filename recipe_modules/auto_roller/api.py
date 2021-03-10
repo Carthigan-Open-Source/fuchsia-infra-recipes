@@ -299,11 +299,21 @@ class AutoRollerApi(recipe_api.RecipeApi):
             create_unique_id=create_unique_id,
         )
 
+        # If not setting Commit-Queue on upload we shouldn't try to clear it
+        # in _ensure_abandoned(). By default we set Commit-Queue, so if it's
+        # not explicitly mentioned assume we're setting it.
+        clear_commit_queue = True
+        if labels_to_set:
+            clear_commit_queue = labels_to_set.get("Commit-Queue", True)
+
         if force_submit:
             change.cq_result = CQResult.SKIPPED
             if dry_run:
                 self._ensure_abandoned(
-                    change, reason="would force-submit", notify_option=cl_notify_option
+                    change,
+                    reason="would force-submit",
+                    notify_option=cl_notify_option,
+                    clear_commit_queue=clear_commit_queue,
                 )
             else:
                 self._force_submit(change)
@@ -321,9 +331,14 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 change,
                 reason="dry run %s" % ("passed" if change.success else "failed"),
                 notify_option=cl_notify_option,
+                clear_commit_queue=clear_commit_queue,
             )
         elif not change.success:
-            self._ensure_abandoned(change, notify_option=cl_notify_option)
+            self._ensure_abandoned(
+                change,
+                notify_option=cl_notify_option,
+                clear_commit_queue=clear_commit_queue,
+            )
         elif change.last_seen_status and change.last_seen_status != "MERGED":
             # For Gerrit hosts that do not use CQ, the roller itself must
             # handle submission.
@@ -849,11 +864,13 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
         return CQResult.TIMEOUT
 
-    def _ensure_abandoned(self, change, reason="", notify_option=None):
+    def _ensure_abandoned(
+        self, change, reason="", notify_option=None, clear_commit_queue=True,
+    ):
         if not reason:
             reason = FAILURE_REASONS[change.cq_result]
 
-        if change.cq_result == CQResult.TIMEOUT:
+        if change.cq_result == CQResult.TIMEOUT and clear_commit_queue:
             # CQ automatically removes the CQ label in case of a tryjob
             # failure, but if CQ has not yet completed then we'll need to
             # remove the label ourselves so that CQ doesn't submit the CL right
