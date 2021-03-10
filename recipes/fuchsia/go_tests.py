@@ -59,12 +59,18 @@ def RunSteps(api, props):
             "go executable does not exist at expected path: %s" % go_exe
         )
 
-    # Use -short for now to help with getting the builder green for
-    # fxbug.dev/58804. The tests requiring a fx build should call
-    # t.Skip() when testing.Short() is true.
-    cmd = [go_exe, "test", "-v", "-short", "-tags", FILTER_TAG, "./..."]
+    common_args = ["-mod", "readonly", "-tags", FILTER_TAG, "./..."]
+
     with api.context(cwd=checkout.root_dir):
-        api.step("go test -short", cmd)
+        # Build separately from testing so that build failures show up as
+        # failures in the "go build" step rather than "go test".
+        api.step("go build", [go_exe, "build"] + common_args)
+
+        # Use -short for now to help with getting the builder green for
+        # fxbug.dev/58804. The tests requiring a fx build should call
+        # t.Skip() when testing.Short() is true.
+        test_cmd = [go_exe, "test", "-v", "-short"] + common_args
+        api.step("go test -short", test_cmd)
 
 
 def GenTests(api):

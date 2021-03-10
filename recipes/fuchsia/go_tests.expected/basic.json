@@ -267,9 +267,24 @@
   {
     "cmd": [
       "[START_DIR]/fuchsia/prebuilt/third_party/go/linux-x64/bin/go",
+      "build",
+      "-mod",
+      "readonly",
+      "-tags",
+      "build_with_native_toolchain",
+      "./..."
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "go build"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/fuchsia/prebuilt/third_party/go/linux-x64/bin/go",
       "test",
       "-v",
       "-short",
+      "-mod",
+      "readonly",
       "-tags",
       "build_with_native_toolchain",
       "./..."
