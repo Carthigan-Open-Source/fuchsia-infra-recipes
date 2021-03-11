@@ -472,7 +472,7 @@
     "cwd": "[CLEANUP]/tmp_tmp_1",
     "infra_step": true,
     "name": "build 1.checkout.jiri update",
-    "timeout": 2700,
+    "timeout": 1800,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1347,7 +1347,7 @@
     "cwd": "[CLEANUP]/tmp_tmp_2",
     "infra_step": true,
     "name": "build 2.checkout.jiri update",
-    "timeout": 2700,
+    "timeout": 1800,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
