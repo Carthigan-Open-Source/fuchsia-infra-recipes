@@ -627,7 +627,7 @@ def RunSteps(api, repository, revision, platform):
                 ],
             )
             # Run the tests.
-            projects = ["clang", "clang-tools", "lld", "llvm", "polly"]
+            projects = ["clang", "lld", "llvm", "polly"]
             # TODO(phosek): run runtime tests
             #   + [(runtime + '-{target_triple}').format(**arguments)
             #      for runtime in ['unwind', 'cxxabi', 'cxx']]

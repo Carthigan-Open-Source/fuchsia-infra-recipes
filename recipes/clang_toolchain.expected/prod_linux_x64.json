@@ -1660,7 +1660,6 @@
       "[START_DIR]/cipd/ninja",
       "-j80",
       "stage2-check-clang",
-      "stage2-check-clang-tools",
       "stage2-check-lld",
       "stage2-check-llvm",
       "stage2-check-polly"

@@ -713,7 +713,6 @@
       "[START_DIR]\\cipd\\ninja",
       "-j80",
       "check-clang",
-      "check-clang-tools",
       "check-lld",
       "check-llvm",
       "check-polly"
