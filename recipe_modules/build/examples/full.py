@@ -78,6 +78,9 @@ PROPERTIES = {
     "incremental": Property(
         kind=bool, help="Whether to build incrementally", default=False
     ),
+    "fint_build": Property(
+        kind=bool, help="Whether to use fint instead of Ninja", default=False
+    ),
 }
 
 
@@ -95,6 +98,7 @@ def RunSteps(
     pave,
     size_checker_ignore_per_component_budget,
     incremental,
+    fint_build,
 ):
     checkout_root = api.path["start_dir"]
     checkout = api.checkout.CheckoutResults(
@@ -115,6 +119,7 @@ def RunSteps(
         exclude_images=exclude_images,
         upload_results=bool(gcs_bucket),
         fint_params_path="infra/specs/fint-params.textproto",
+        fint_build=fint_build,
         stats_gcs_bucket=gcs_bucket,
         size_checker_ignore_per_component_budget=size_checker_ignore_per_component_budget,
     )
@@ -232,7 +237,7 @@ def GenTests(api):
         tryjob=True,
     ) + api.build.fint_set_artifacts(skip_build=True)
 
-    yield test("netboot", properties={"pave": False})
+    yield test("netboot_with_fint", properties={"pave": False, "fint_build": True})
 
     yield (
         # A subbuild should use the duration file corresponding to its parent

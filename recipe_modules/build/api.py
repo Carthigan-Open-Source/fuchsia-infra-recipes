@@ -294,6 +294,12 @@ class _GNResults(object):
         # Proto objects are not hashable.
         hash=False,
     )
+    # The following attributes are private because they are only intended to be
+    # used from within this recipe module, not by any recipes that use this
+    # recipe module.
+    _fint_path = attr.ib(default=None)
+    _fint_params_path = attr.ib(default=None)
+    _fint_context_path = attr.ib(default=None)
 
     @property
     def skip_build(self):
@@ -624,7 +630,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         self,
         checkout,
         fint_params_path,
-        fint_build=False,
         collect_coverage=False,
         incremental=False,
         sdk_id=None,
@@ -636,8 +641,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             checkout (CheckoutResult): The Fuchsia checkout result.
             fint_params_path (str): The path, relative to the checkout root,
                 of a platform spec textproto to pass to fint.
-            fint_build (bool): Whether to use fint for running ninja rather
-                than invoking ninja directly.
             collect_coverage (bool): Whether to build for collecting
                 coverage.
             incremental (bool): Whether or not to build incrementally.
@@ -647,10 +650,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         Returns:
             A FuchsiaBuildResults, representing the build.
         """
-        # TODO(olivernewman): Once the `fint build` command is implemented, add
-        # support for calling it instead of ninja based on this parameter.
-        del fint_build
-
         bb_input = self.m.buildbucket.build.input
 
         with self.m.step.nest("build") as presentation, self.m.macos_sdk():
@@ -739,17 +738,19 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         with self.m.macos_sdk(), self.m.context(cwd=checkout.root_dir):
             context = self._fint_context(checkout, build_dir, sdk_id, collect_coverage)
             context_textproto = self.m.proto.encode(context, "TEXTPB")
+            fint_context_path = self.m.raw_io.input(context_textproto)
+            fint_path = self._fint_path(checkout)
             step = self.m.step(
                 # We call this step `gn gen` even though it runs `fint set`
                 # to avoid confusion about when the recipe runs `gn gen`.
                 "gn gen",
                 [
-                    self._fint_path(checkout),
+                    fint_path,
                     "set",
                     "-static",
                     checkout.root_dir.join(fint_params_path),
                     "-context",
-                    self.m.raw_io.input(context_textproto),
+                    fint_context_path,
                 ],
                 ok_ret="any",
             )
@@ -791,12 +792,19 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                     msg = "Unrecognized fint set failure, see stdout for details"
                 raise self.m.step.StepFailure(msg)
 
-            return self.gn_results(build_dir, artifacts)
+            return self.gn_results(
+                build_dir,
+                artifacts,
+                fint_path=fint_path,
+                fint_params_path=checkout.root_dir.join(fint_params_path),
+                fint_context_path=fint_context_path,
+            )
 
     def ninja(
         self,
         checkout,
         gn_results,
+        fint_build=False,
         ninja_targets=(),
         build_images=True,
         build_host_tests=False,
@@ -815,6 +823,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         Args:
             checkout (CheckoutResult): The Fuchsia checkout result.
             gn_results (_GNResults): GN gen results.
+            fint_build (bool): Whether to use fint for running ninja rather
+                than invoking ninja directly.
             ninja_targets (seq(str)): Targets to build.
             build_images (bool): Whether to build images within the GN graph.
             build_host_tests (bool): Whether to build host test executables
@@ -906,6 +916,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         with self.m.macos_sdk(), goma_context():
             self._ninja_build(
                 gn_results=gn_results,
+                fint_build=fint_build,
                 ninja_targets=ninja_targets,
                 jobs=self.m.goma.jobs if use_goma else self.m.platform.cpu_count,
                 build_id=self.m.buildbucket.build.id,
@@ -1028,6 +1039,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     def _ninja_build(
         self,
         gn_results,
+        fint_build,
         ninja_targets,
         jobs,
         build_id,
@@ -1035,16 +1047,39 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         build_stats_gcs_bucket,
         upload_namespace,
     ):
-        """Does a build using Ninja."""
+        """Executes Ninja against a Fuchsia checkout.
+
+        Depending on `ninja_targets`, Ninja may or may not build
+        Fuchsia-the-operating-system (i.e. the Fuchsia images).
+        """
+        # This step name is a relic of the days before build unification when
+        # we had separate zircon and fuchsia builds. It should eventually be
+        # renamed to plain old "ninja" or something more obvious, after fixing
+        # all scripts and dashboards that rely on the old name (e.g. for
+        # tracking build durations).
+        ninja_step_name = "fuchsia"
         try:
             with self.m.step.nest("ninja"):
-                self.m.ninja.build(
-                    step_name="fuchsia",
-                    build_dir=gn_results.build_dir,
-                    targets=ninja_targets,
-                    job_count=jobs,
-                    timeout=90 * 60,
-                )
+                if fint_build:
+                    self.m.step(
+                        ninja_step_name,
+                        [
+                            gn_results._fint_path,
+                            "build",
+                            "-static",
+                            gn_results._fint_params_path,
+                            "-context",
+                            gn_results._fint_context_path,
+                        ],
+                    )
+                else:
+                    self.m.ninja.build(
+                        step_name=ninja_step_name,
+                        build_dir=gn_results.build_dir,
+                        targets=ninja_targets,
+                        job_count=jobs,
+                        timeout=90 * 60,
+                    )
         except self.m.step.StepFailure:
             with self.m.step.nest("clang-crashreports"), self.m.context(
                 infra_steps=True
