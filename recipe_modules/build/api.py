@@ -369,9 +369,24 @@ class _GNResults(object):
             test_data=["generated_header.h"],
         )
 
-    def tool_and_target(self, name, cpu="x64", os=None, mock_for_tests=True):
+    def tool(self, *args, **kwargs):
         """Returns the path to the specified tool provided from the tool_paths
-        manifest, along with its ninja build target.
+        manifest."""
+        tool = self.tool_spec(*args, **kwargs)
+        relpath = tool["path"]
+        try:
+            return self._api.path.abs_to_path(
+                self._api.path.realpath(self.build_dir.join(relpath))
+            )
+        except ValueError:  # pragma: no cover
+            raise self._api.step.StepFailure(
+                "Invalid path in tool_paths.json: %s" % relpath
+            )
+
+    # TODO(fxbug.dev/67861): Delete this function once recipes no longer need
+    # to look up tool targets.
+    def tool_spec(self, name, cpu="x64", os=None, mock_for_tests=True):
+        """Returns information for specified tool provided by tool_paths.json.
 
         Args:
             name (str): The short name of the tool, as it appears in
@@ -395,15 +410,13 @@ class _GNResults(object):
             # requires modifying the mock tool_paths.json. It would also
             # create much more noise in expectation files.
             if self._api.build._test_data.enabled and mock_for_tests:
-                relpath = "%s_%s/%s" % (os, cpu, name)
-                return self.build_dir.join(relpath), relpath
+                return {
+                    "name": name,
+                    "os": os,
+                    "cpu": cpu,
+                    "path": "%s_%s/%s" % (os, cpu, name),
+                }
             raise NoSuchTool(name, cpu, os)
-
-    def tool(self, name, cpu="x64", os=None, **kwargs):
-        """Returns the path to the specified tool provided from the tool_paths
-        manifest."""
-        tool_path, _ = self.tool_and_target(name, cpu, os, **kwargs)
-        return tool_path
 
     @cached_property
     def _tools(self):
@@ -420,17 +433,7 @@ class _GNResults(object):
             assert key not in tools, (
                 "only one tool with (name, cpu, os) == (%s, %s, %s) is allowed" % key
             )
-            tool_target = tool["path"]
-            try:
-                tool_path = self._api.path.abs_to_path(
-                    self._api.path.realpath(self.build_dir.join(tool_target))
-                )
-            except ValueError:  # pragma: no cover
-                raise self._api.step.StepFailure(
-                    "Invalid path in tool_paths.json: %s" % tool_target
-                )
-
-            tools[key] = (tool_path, tool_target)
+            tools[key] = tool
         return tools
 
     @cached_property
@@ -911,8 +914,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 ninja_targets.append(zbi_test["path"])
 
         for tool in tools:
-            _, target = gn_results.tool_and_target(tool)
-            ninja_targets.append(target)
+            ninja_targets.append(gn_results.tool_spec(tool)["path"])
 
         if use_goma:
             goma_context = self.m.goma.build_with_goma
