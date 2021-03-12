@@ -45,6 +45,7 @@ DEPS = [
     "fuchsia/testing",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
+    "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/isolated",
     "recipe_engine/json",
@@ -127,7 +128,7 @@ def _collect_builds(api, build_ids):
         return [build.build_proto for build in builds.values()]
 
 
-def upload_incremental(api, test_coverage, base_dir):
+def upload_incremental(api, test_coverage, build_dir):
     change = api.buildbucket.build.input.gerrit_changes[0]
     tool_path = api.cipd.ensure_tool(
         INCREMENTAL_COVERAGE_UPLOADER_CIPD_PKG,
@@ -145,7 +146,7 @@ def upload_incremental(api, test_coverage, base_dir):
         "--uploader_id=%s" % api.buildbucket_util.id,
         "--format=LLVM",
         "--coverage_file=%s" % test_coverage,
-        "--trim_file_path_prefix=%s" % base_dir,
+        "--insert_dir_prefix=%s" % build_dir,
     ]
     api.step("upload to incremental coverage service", cmd, ok_ret="any")
 
@@ -159,7 +160,7 @@ def process_coverage(
     llvm_profdata,
     llvm_cov,
     gcs_bucket,
-    base_dir,
+    build_dir,
     absolute_coverage_args,
     changed_files=[],
 ):
@@ -190,8 +191,6 @@ def process_coverage(
         temp_dir,
         "-report-dir",
         report_dir,
-        "-base",
-        base_dir or "/b/s/w/ir/x/w/fuchsia",
     ]
 
     for summary_file in summary_files:
@@ -254,7 +253,7 @@ def process_coverage(
     # the temp directory used for debugging purposes.
     test_coverage = api.path.join(temp_dir, COVERAGE_DATA_JSON)
     if api.buildbucket_util.is_tryjob:
-        upload_incremental(api, test_coverage, base_dir)
+        upload_incremental(api, test_coverage, build_dir)
     elif absolute_coverage_args:
         tool_path = api.cipd.ensure_tool(
             ABSOLUTE_COVERAGE_UPLOADER_CIPD_PKG,
@@ -270,8 +269,7 @@ def process_coverage(
             "--uploader_name=%s" % api.buildbucket.build.builder.builder,
             "--uploader_id=%s" % api.buildbucket_util.id,
             "--llvm_json_file=%s" % test_coverage,
-            "--trim_path_prefix=%s" % base_dir,
-            "--insert_path_prefix=fuchsia-mirror",
+            "--insert_path_prefix=fuchsia-mirror/%s" % build_dir,
         ]
 
         # The absolute coverage service expects commit_id=refs/heads/master for
@@ -495,19 +493,26 @@ def RunSteps(
     if not summary_files:
         raise api.step.StepFailure("no summary files could be retrieved")
 
-    process_coverage(
-        api=api,
-        covargs_path=orchestration_inputs.covargs,
-        summary_files=summary_files,
-        symbolizer_output_files=symbolizer_output_files,
-        debug_symbol_url=api.artifacts.debug_symbol_url(),
-        llvm_profdata=orchestration_inputs.llvm_profdata,
-        llvm_cov=orchestration_inputs.llvm_cov,
-        gcs_bucket=spec.artifact_gcs_bucket,
-        base_dir=base_dir,
-        absolute_coverage_args=absolute_coverage_args,
-        changed_files=checkout.changed_files(api.buildbucket.build.input),
-    )
+    # The covargs tool must be run from the build dir since it deals with
+    # relative filepaths to the build dir. The build dir is expected to be
+    # "checkout_root/out/not-default" as set in api.build.gen().
+    build_dir = "out/not-default"
+    abs_build_dir = checkout.root_dir.join(build_dir)
+    api.file.ensure_directory("ensure build directory", abs_build_dir)
+    with api.context(cwd=abs_build_dir):
+        process_coverage(
+            api=api,
+            covargs_path=orchestration_inputs.covargs,
+            summary_files=summary_files,
+            symbolizer_output_files=symbolizer_output_files,
+            debug_symbol_url=api.artifacts.debug_symbol_url(),
+            llvm_profdata=orchestration_inputs.llvm_profdata,
+            llvm_cov=orchestration_inputs.llvm_cov,
+            gcs_bucket=spec.artifact_gcs_bucket,
+            build_dir=build_dir,
+            absolute_coverage_args=absolute_coverage_args,
+            changed_files=checkout.changed_files(api.buildbucket.build.input),
+        )
 
 
 def GenTests(api):

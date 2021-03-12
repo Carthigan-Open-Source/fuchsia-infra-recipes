@@ -1551,6 +1551,21 @@
   },
   {
     "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/fuchsia/out/not-default"
+    ],
+    "infra_step": true,
+    "name": "ensure build directory"
+  },
+  {
+    "cmd": [
       "[CLEANUP]/test-orchestration-inputs_tmp_2/covargs",
       "-level",
       "debug",
@@ -1570,8 +1585,6 @@
       "[CLEANUP]/covargs_tmp_1",
       "-report-dir",
       "[CLEANUP]/metadata",
-      "-base",
-      "/some/other/checkout/root",
       "-summary",
       "[CLEANUP]/610_tmp_1/test_results/summary.json",
       "-summary",
@@ -1579,6 +1592,7 @@
       "-symbolize-dump",
       "[CLEANUP]/coverage-builder-QEMU-(2)-symbolizer-output.json"
     ],
+    "cwd": "[START_DIR]/fuchsia/out/not-default",
     "name": "covargs",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output[covargs-output.json] (read error)@JSON file was missing or unreadable:@@@",
@@ -1600,6 +1614,7 @@
       "-dirs",
       "[CLEANUP]/covargs_tmp_1:."
     ],
+    "cwd": "[START_DIR]/fuchsia/out/not-default",
     "infra_step": true,
     "name": "isolate",
     "~followup_annotations": [
@@ -1622,6 +1637,7 @@
       "0777",
       "[CACHE]/cipd/infra/gsutil/version%3A4.41"
     ],
+    "cwd": "[START_DIR]/fuchsia/out/not-default",
     "infra_step": true,
     "name": "install infra/gsutil.ensure package directory",
     "~followup_annotations": [
@@ -1641,6 +1657,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia/out/not-default",
     "infra_step": true,
     "name": "install infra/gsutil.ensure_installed",
     "~followup_annotations": [
@@ -1677,6 +1694,7 @@
       "[CLEANUP]/metadata",
       "gs://code-coverage-data/postsubmit/fuchsia.googlesource.com/fuchsia/2d72510e447ab60a9728aeea2362d8be2cbd7789/ci/builder/8945511751514863184/metadata"
     ],
+    "cwd": "[START_DIR]/fuchsia/out/not-default",
     "infra_step": true,
     "name": "upload report",
     "~followup_annotations": [
@@ -1703,6 +1721,7 @@
       "0777",
       "[CACHE]/cipd/fuchsia/coverage/upload-absolute-amd64/absolute_coverage_google3_cl%3A346843315"
     ],
+    "cwd": "[START_DIR]/fuchsia/out/not-default",
     "infra_step": true,
     "name": "install fuchsia/coverage/upload-absolute-amd64.ensure package directory",
     "~followup_annotations": [
@@ -1722,6 +1741,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia/out/not-default",
     "infra_step": true,
     "name": "install fuchsia/coverage/upload-absolute-amd64.ensure_installed",
     "~followup_annotations": [
@@ -1749,10 +1769,10 @@
       "--uploader_name=builder",
       "--uploader_id=8945511751514863184",
       "--llvm_json_file=[CLEANUP]/covargs_tmp_1/coverage.json",
-      "--trim_path_prefix=/some/other/checkout/root",
-      "--insert_path_prefix=fuchsia-mirror",
+      "--insert_path_prefix=fuchsia-mirror/out/not-default",
       "--commit_id=refs/heads/master"
     ],
+    "cwd": "[START_DIR]/fuchsia/out/not-default",
     "name": "upload to absolute coverage service for HEAD"
   },
   {
@@ -1765,10 +1785,10 @@
       "--uploader_name=builder",
       "--uploader_id=8945511751514863184",
       "--llvm_json_file=[CLEANUP]/covargs_tmp_1/coverage.json",
-      "--trim_path_prefix=/some/other/checkout/root",
-      "--insert_path_prefix=fuchsia-mirror",
+      "--insert_path_prefix=fuchsia-mirror/out/not-default",
       "--commit_id=2d72510e447ab60a9728aeea2362d8be2cbd7789"
     ],
+    "cwd": "[START_DIR]/fuchsia/out/not-default",
     "name": "upload to absolute coverage service for 2d72510e447ab60a9728aeea2362d8be2cbd7789"
   },
   {
@@ -1793,6 +1813,7 @@
       "[CLEANUP]/coverage",
       "gs://fuchsia-infra-artifacts/builds/8945511751514863184/coverage"
     ],
+    "cwd": "[START_DIR]/fuchsia/out/not-default",
     "infra_step": true,
     "name": "upload coverage",
     "~followup_annotations": [

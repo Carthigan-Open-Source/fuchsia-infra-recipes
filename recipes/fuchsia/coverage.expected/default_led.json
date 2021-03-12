@@ -2294,6 +2294,21 @@
     ]
   },
   {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/fuchsia/out/not-default"
+    ],
+    "infra_step": true,
+    "name": "ensure build directory"
+  },
+  {
     "cmd": [],
     "name": "get changed files"
   },
@@ -2361,8 +2376,6 @@
       "[CLEANUP]/covargs_tmp_1",
       "-report-dir",
       "[CLEANUP]/metadata",
-      "-base",
-      "/checkout/root",
       "-summary",
       "[CLEANUP]/610_tmp_1/test_results/summary.json",
       "-summary",
@@ -2374,6 +2387,7 @@
       "-src-file",
       "[START_DIR]/fuchsia/fuchsia/bar.cc"
     ],
+    "cwd": "[START_DIR]/fuchsia/out/not-default",
     "name": "covargs",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output[covargs-output.json] (read error)@JSON file was missing or unreadable:@@@",
@@ -2395,6 +2409,7 @@
       "-dirs",
       "[CLEANUP]/covargs_tmp_1:."
     ],
+    "cwd": "[START_DIR]/fuchsia/out/not-default",
     "infra_step": true,
     "name": "isolate",
     "~followup_annotations": [
@@ -2417,6 +2432,7 @@
       "0777",
       "[CACHE]/cipd/fuchsia/coverage/upload-incremental-amd64/incremental_coverage_google3_cl%3A351634601"
     ],
+    "cwd": "[START_DIR]/fuchsia/out/not-default",
     "infra_step": true,
     "name": "install fuchsia/coverage/upload-incremental-amd64.ensure package directory",
     "~followup_annotations": [
@@ -2436,6 +2452,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia/out/not-default",
     "infra_step": true,
     "name": "install fuchsia/coverage/upload-incremental-amd64.ensure_installed",
     "~followup_annotations": [
@@ -2465,8 +2482,9 @@
       "--uploader_id=led/user_example.com/abc123",
       "--format=LLVM",
       "--coverage_file=[CLEANUP]/covargs_tmp_1/coverage.json",
-      "--trim_file_path_prefix=/checkout/root"
+      "--insert_dir_prefix=out/not-default"
     ],
+    "cwd": "[START_DIR]/fuchsia/out/not-default",
     "name": "upload to incremental coverage service"
   },
   {
@@ -2485,6 +2503,7 @@
       "0777",
       "[CACHE]/cipd/infra/gsutil/version%3A4.41"
     ],
+    "cwd": "[START_DIR]/fuchsia/out/not-default",
     "infra_step": true,
     "name": "install infra/gsutil.ensure package directory",
     "~followup_annotations": [
@@ -2504,6 +2523,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia/out/not-default",
     "infra_step": true,
     "name": "install infra/gsutil.ensure_installed",
     "~followup_annotations": [
@@ -2543,6 +2563,7 @@
       "[CLEANUP]/coverage",
       "gs://fuchsia-infra-artifacts/builds/led/user_example.com/abc123/coverage"
     ],
+    "cwd": "[START_DIR]/fuchsia/out/not-default",
     "infra_step": true,
     "name": "upload coverage",
     "~followup_annotations": [
