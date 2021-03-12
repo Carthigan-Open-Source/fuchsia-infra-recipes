@@ -1585,6 +1585,8 @@
       "[CLEANUP]/covargs_tmp_1",
       "-report-dir",
       "[CLEANUP]/metadata",
+      "-path-equivalence",
+      "../..,[START_DIR]/fuchsia",
       "-summary",
       "[CLEANUP]/610_tmp_1/test_results/summary.json",
       "-summary",

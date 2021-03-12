@@ -153,6 +153,7 @@ def upload_incremental(api, test_coverage, build_dir):
 
 def process_coverage(
     api,
+    checkout_root,
     covargs_path,
     summary_files,
     symbolizer_output_files,
@@ -191,6 +192,11 @@ def process_coverage(
         temp_dir,
         "-report-dir",
         report_dir,
+        # filepaths are relative to the build directory so source files in the
+        # checkout root are prepended with `../..` and need to be mapped to the
+        # checkout root.
+        "-path-equivalence",
+        "../..,%s" % checkout_root,
     ]
 
     for summary_file in summary_files:
@@ -502,6 +508,7 @@ def RunSteps(
     with api.context(cwd=abs_build_dir):
         process_coverage(
             api=api,
+            checkout_root=checkout.root_dir,
             covargs_path=orchestration_inputs.covargs,
             summary_files=summary_files,
             symbolizer_output_files=symbolizer_output_files,
