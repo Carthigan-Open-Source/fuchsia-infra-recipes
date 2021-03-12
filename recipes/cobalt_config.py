@@ -64,21 +64,14 @@ def RunSteps(api, props):
             == urlparse(changes[0].host).path.replace("-review", "")
         ]
 
-    with api.step.nest("build"):
-        gn_results = api.build.gen(checkout, props.fint_params_path)
-        config_parser_bin, config_parser_target = gn_results.tool_and_target(
-            "config_parser"
-        )
-        config_validator_bin, config_validator_target = gn_results.tool_and_target(
-            "config_change_validator"
-        )
-        api.build.ninja(
-            checkout=checkout,
-            gn_results=gn_results,
-            ninja_targets=(config_validator_target, config_parser_target),
-            build_images=False,
-            fint_build=props.fint_build,
-        )
+    build_results = api.build.with_options(
+        checkout=checkout,
+        fint_params_path=props.fint_params_path,
+        tools=["config_parser", "config_change_validator"],
+        build_images=False,
+        fint_build=props.fint_build,
+    )
+
     # Root of the cobalt repo as checked out by the manifest.
     cobalt_src_dir = api.path["start_dir"].join("third_party/cobalt")
 
@@ -86,6 +79,7 @@ def RunSteps(api, props):
         # Root of the config repo as checked out by the manifest.
         config_src_dir = api.path["start_dir"].join(cobalt_config_project["path"])
 
+        config_parser_bin = build_results.tool("config_parser")
         # Run config_parser on the config repo checkout.
         api.step(
             "check config",
@@ -135,7 +129,7 @@ def RunSteps(api, props):
         api.step(
             "validate change",
             [
-                config_validator_bin,
+                build_results.tool("config_change_validator"),
                 "--old_config",
                 api.path["start_dir"].join("old_config"),
                 "--new_config",

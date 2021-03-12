@@ -914,7 +914,8 @@
       "-j",
       "80",
       "gen/prebuilt_binary_manifest.json",
-      "generated_header.h"
+      "generated_header.h",
+      "linux_x64/testsharder"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -943,6 +944,7 @@
       "80",
       "gen/prebuilt_binary_manifest.json",
       "generated_header.h",
+      "linux_x64/testsharder",
       "-d",
       "explain",
       "-n",
@@ -986,7 +988,8 @@
       "-t",
       "graph",
       "gen/prebuilt_binary_manifest.json",
-      "generated_header.h"
+      "generated_header.h",
+      "linux_x64/testsharder"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",

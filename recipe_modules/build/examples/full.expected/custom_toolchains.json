@@ -749,7 +749,8 @@
       "-j",
       "8",
       "gen/prebuilt_binary_manifest.json",
-      "generated_header.h"
+      "generated_header.h",
+      "linux_x64/testsharder"
     ],
     "name": "ninja.fuchsia",
     "timeout": 5400,
@@ -774,6 +775,7 @@
       "8",
       "gen/prebuilt_binary_manifest.json",
       "generated_header.h",
+      "linux_x64/testsharder",
       "-d",
       "explain",
       "-n",
@@ -809,7 +811,8 @@
       "-t",
       "graph",
       "gen/prebuilt_binary_manifest.json",
-      "generated_header.h"
+      "generated_header.h",
+      "linux_x64/testsharder"
     ],
     "name": "ninja graph"
   },

@@ -42,27 +42,16 @@ def RunSteps(
         path=checkout_root, manifest=manifest, remote=remote,
     )
 
-    # Check docs.
-    with api.step.nest("build"):
-        gn_results = api.build.gen(
-            checkout=checkout, fint_params_path=fint_params_path,
-        )
-        check_licenses_path = gn_results.tool("check-licenses")
-        doc_checker_path = gn_results.tool("doc-checker")
-
-        api.build.ninja(
-            checkout=checkout,
-            gn_results=gn_results,
-            ninja_targets=[
-                api.path.relpath(check_licenses_path, gn_results.build_dir),
-                api.path.relpath(doc_checker_path, gn_results.build_dir),
-            ],
-            build_images=False,
-            fint_build=fint_build,
-        )
+    build_results = api.build.with_options(
+        checkout=checkout,
+        fint_params_path=fint_params_path,
+        build_images=False,
+        tools=["doc-checker", "check-licenses"],
+        fint_build=fint_build,
+    )
 
     with api.context(cwd=checkout.root_dir):
-        api.step("doc_check", [doc_checker_path, "--local-links-only"])
+        api.step("doc_check", [build_results.tool("doc-checker"), "--local-links-only"])
 
         # Check gn formatting. Doesn't attempt to suggest fixes, the tricium recipe
         # does that.
@@ -92,10 +81,13 @@ def RunSteps(
             if files:
                 api.step(
                     "gn format --dry-run",
-                    [gn_results.tool("gn"), "format", "--dry-run"] + files,
+                    [build_results.tool("gn"), "format", "--dry-run"] + files,
                 )
 
-        check_licenses_command = [check_licenses_path, "-output_license_file=false"]
+        check_licenses_command = [
+            build_results.tool("check-licenses"),
+            "-output_license_file=false",
+        ]
         if check_licenses_configs:
             check_licenses_command.append(
                 "-config_file=%s" % ",".join(check_licenses_configs)

@@ -378,7 +378,7 @@ def gen_fidldoc(api, build_dir, output_name, dry_run):
                 api.git.push(refs=["HEAD:master"])
 
 
-def gen_clang_doc(api, docs_dir, build_dir, gn_results):
+def gen_clang_doc(api, docs_dir, build_dir, build_results):
     """Generate clang-doc output.
 
     clang-doc runs on the translation units specified in the compilation database
@@ -387,19 +387,18 @@ def gen_clang_doc(api, docs_dir, build_dir, gn_results):
     docs_dir.
 
     Args:
-      docs_dir (Path) - The output directory for documentation.
-      build_dir (Path) - The build directory.
-      gn_results (Object) - Result of a `gn gen` invocation in the fuchsia build.
+        docs_dir (Path): The output directory for documentation.
+        build_dir (Path): The build directory.
+        build_results (FuchsiaBuildResults): Result of a fuchsia build.
     """
     with api.step.nest("filter compile commands"):
-        white_list_dirs = ["third_party"]
-        compile_commands = gn_results.filtered_compdb(white_list_dirs)
+        compile_commands = build_results.filtered_compdb(filters=["third_party"])
 
     with api.context(cwd=build_dir):
         api.step(
             "run clang-doc",
             [
-                gn_results.tool("clang-doc"),
+                build_results.tool("clang-doc"),
                 "--output",
                 docs_dir.join("public", "cpp"),
                 "--public",
@@ -461,9 +460,7 @@ def RunSteps(
 
     if "clangdoc" in generators:
         with api.step.nest("clangdoc"):
-            gen_clang_doc(
-                api, docs_dir, api.path["start_dir"], build_results.gn_results
-            )
+            gen_clang_doc(api, docs_dir, api.path["start_dir"], build_results)
     if "dartdoc" in generators:
         with api.step.nest("dartdoc"):
             gen_dartdoc(api, out_dir, docs_dir, cipd_dir, output_name, dry_run)

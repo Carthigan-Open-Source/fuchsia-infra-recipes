@@ -181,6 +181,9 @@ class _FuchsiaBuildResults(object):
             for f in self.gn_results.triage_sources
         ]
 
+    def filtered_compdb(self, *args, **kwargs):
+        return self.gn_results.filtered_compdb(*args, **kwargs)
+
     def tool(self, name, cpu="x64", os=None, **kwargs):
         """The path to a tool of the given name and cpu."""
         return self.gn_results.tool(name, cpu, os, **kwargs)
@@ -459,7 +462,7 @@ class _GNResults(object):
             ],
         )
 
-    def filtered_compdb(self, filters):
+    def filtered_compdb(self, filters=()):
         """The path to a merged compilation database, filtered via the passed
         filters."""
         # Lists aren't hashable, so convert filters to a tuple so they can be
@@ -811,6 +814,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         build_generated_sources=False,
         build_zbi_tests=False,
         include_archives=False,
+        tools=(),
         pave=True,
         size_checker_ignore_per_component_budget=False,
         gcs_bucket=None,
@@ -834,6 +838,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             build_zbi_tests (bool): Whether to build the zbi tests in the GN
                 graph.
             include_archives (seq(str)): Whether to build archives.
+            tools (seq(str)): Names of tools to build.
             pave (bool): Whether the resulting images will be paved (vs.
                 netbooted).
             size_checker_ignore_per_component_budget (bool): Whether to
@@ -904,6 +909,10 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         if build_zbi_tests:
             for zbi_test in gn_results.zbi_tests.itervalues():
                 ninja_targets.append(zbi_test["path"])
+
+        for tool in tools:
+            _, target = gn_results.tool_and_target(tool)
+            ninja_targets.append(target)
 
         if use_goma:
             goma_context = self.m.goma.build_with_goma

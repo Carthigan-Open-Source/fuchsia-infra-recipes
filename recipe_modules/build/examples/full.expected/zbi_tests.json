@@ -929,6 +929,7 @@
       "80",
       "gen/prebuilt_binary_manifest.json",
       "generated_header.h",
+      "linux_x64/testsharder",
       "zbi-test-arm64.zbi"
     ],
     "env": {
@@ -958,6 +959,7 @@
       "80",
       "gen/prebuilt_binary_manifest.json",
       "generated_header.h",
+      "linux_x64/testsharder",
       "zbi-test-arm64.zbi",
       "-d",
       "explain",
@@ -1003,6 +1005,7 @@
       "graph",
       "gen/prebuilt_binary_manifest.json",
       "generated_header.h",
+      "linux_x64/testsharder",
       "zbi-test-arm64.zbi"
     ],
     "env": {

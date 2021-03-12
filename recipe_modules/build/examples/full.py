@@ -144,9 +144,10 @@ def RunSteps(
         build_generated_sources=True,
         build_zbi_tests=True,
         build_images=False,
+        tools=["testsharder"],
     )
 
-    build_results.gn_results.filtered_compdb(["third_party"])
+    build_results.filtered_compdb(["third_party"])
     # These statements are just for test coverage, so don't lint them.
     # pylint: disable=pointless-statement
     build_results.generated_sources
