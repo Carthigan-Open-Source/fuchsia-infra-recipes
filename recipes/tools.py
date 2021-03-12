@@ -101,6 +101,11 @@ def RunSteps(api, project, manifest, remote, output_name_map, extra_arch_map, pu
                     with api.context(env=env), api.step.nest(platform):
                         # Rename the tool binary if a renaming is specified.
                         binary_name = output_name_map.get(name, name)
+                        # Specially handle Windows because using the -o flag
+                        # overrides the default behavior of adding the .exe
+                        # extension.
+                        if goos == "windows":
+                            binary_name += ".exe"
                         binary_path = staging_dir.join(binary_name)
                         args = (
                             ["build", "-o", binary_path, "-gcflags=-trimpath=%s" % path]

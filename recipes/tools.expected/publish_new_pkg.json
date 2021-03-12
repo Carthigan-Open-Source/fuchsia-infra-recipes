@@ -679,7 +679,7 @@
       "[START_DIR]/cipd/go/bin/go",
       "build",
       "-o",
-      "[CLEANUP]/staging_tmp_1/renamed_gndoc",
+      "[CLEANUP]/staging_tmp_1/renamed_gndoc.exe",
       "-gcflags=-trimpath=path/to/tools",
       "-ldflags=-s -w",
       "go.fuchsia.dev/tools/cmd/gndoc"
@@ -707,7 +707,7 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"file\": \"renamed_gndoc\"}, {\"version_file\": \".versions/gndoc.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/tools/gndoc/windows-amd64\", \"root\": \"[CLEANUP]/staging_tmp_1\"}",
+      "{\"data\": [{\"file\": \"renamed_gndoc.exe\"}, {\"version_file\": \".versions/gndoc.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/tools/gndoc/windows-amd64\", \"root\": \"[CLEANUP]/staging_tmp_1\"}",
       "-out",
       "[CLEANUP]/gndoc.cipd",
       "-hash-algo",
