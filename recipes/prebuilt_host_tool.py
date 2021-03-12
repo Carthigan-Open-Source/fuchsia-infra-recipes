@@ -39,6 +39,9 @@ PROPERTIES = {
     "remote": Property(kind=str, help="Remote manifest repository"),
     "fint_params_path": Property(kind=str, help="Path to a fint params path"),
     "exclude_images": Property(kind=bool, help="Exclude Images"),
+    "fint_build": Property(
+        kind=bool, help="Whether to build using fint instead of Ninja", default=False
+    ),
 }
 
 
@@ -79,6 +82,7 @@ def RunSteps(
     remote,
     fint_params_path,
     exclude_images,
+    fint_build,
 ):
 
     with api.context(infra_steps=True):
@@ -97,6 +101,7 @@ def RunSteps(
         ninja_targets=ninja_targets,
         build_images=not exclude_images,
         fint_params_path=fint_params_path,
+        fint_build=fint_build,
     )
 
     if not api.buildbucket_util.is_tryjob:

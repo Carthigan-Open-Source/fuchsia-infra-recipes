@@ -54,6 +54,9 @@ PROPERTIES = {
         default="https://fuchsia.googlesource.com/integration",
     ),
     "fint_params_path": Property(kind=str, help="Path to a fint params file"),
+    "fint_build": Property(
+        kind=bool, help="Whether to build using fint instead of Ninja", default=False
+    ),
 }
 
 DARTDOC_PUBSPEC = """name: Fuchsia
@@ -415,6 +418,7 @@ def RunSteps(
     output_name,
     remote,
     fint_params_path,
+    fint_build,
 ):
     cipd_dir = api.path["start_dir"].join("cipd")
     node_modules_dir = cipd_dir.join("node_modules")
@@ -446,6 +450,7 @@ def RunSteps(
         ninja_targets=[":default"],
         build_images=not exclude_images,
         fint_params_path=fint_params_path,
+        fint_build=fint_build,
     )
 
     out_dir = api.path["start_dir"].join("docs_out")

@@ -7,24 +7,27 @@ syntax = "proto3";
 package recipes.fuchsia.zbi_test;
 
 message InputProps {
-    // Jiri manifest to use.
-    string manifest = 1;
+  // Jiri manifest to use.
+  string manifest = 1;
 
-    // Remote manifest repository.
-    string remote = 2;
+  // Remote manifest repository.
+  string remote = 2;
 
-    // Additional ninja targets to build.
-    repeated string ninja_targets = 3;
+  // Additional ninja targets to build.
+  repeated string ninja_targets = 3;
 
-    // Allowed device types to run on
-    repeated string allowed_device_types = 4;
+  // Allowed device types to run on
+  repeated string allowed_device_types = 4;
 
-    // The swarming pool to run test tasks in.
-    string test_pool = 5;
+  // The swarming pool to run test tasks in.
+  string test_pool = 5;
 
-    // A path within the checkout to a fint parameters file.
-    string fint_params_path = 6;
+  // A path within the checkout to a fint parameters file.
+  string fint_params_path = 6;
 
-    // Maximum number of times to run each test in case of failures.
-    int32 max_attempts_per_test = 7;
+  // Maximum number of times to run each test in case of failures.
+  int32 max_attempts_per_test = 7;
+
+  // Whether to build using fint instead of Ninja.
+  bool fint_build = 8;
 }

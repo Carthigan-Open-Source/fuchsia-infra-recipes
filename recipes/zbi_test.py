@@ -313,6 +313,7 @@ def RunSteps(api, props):
             ninja_targets=list(props.ninja_targets) + list(path_targets),
             build_zbi_tests=True,
             build_images=False,
+            fint_build=props.fint_build,
         )
 
     _, no_work = build_results.calculate_affected_tests(bb_input)

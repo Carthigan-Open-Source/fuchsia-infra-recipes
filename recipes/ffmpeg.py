@@ -46,6 +46,7 @@ def RunSteps(api, props):
                 ninja_targets=build.ninja_targets,
                 build_images=not build.exclude_images,
                 fint_params_path=build.fint_params_path,
+                fint_build=props.fint_build,
             )
             with api.context(infra_steps=True):
                 shared_build_dir = build_results.build_dir.join(

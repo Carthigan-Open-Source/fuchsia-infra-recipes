@@ -34,4 +34,7 @@ message InputProperties {
   }
 
   repeated Build builds = 3;
+
+  // Whether to build using fint instead of Ninja.
+  bool fint_build = 4;
 }

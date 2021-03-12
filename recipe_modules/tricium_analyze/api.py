@@ -87,9 +87,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         # The tool only works properly when run in fuchsia.git or one of its sub-directories.
         self.suggest_fx = True
 
-    def __call__(
-        self, filenames, fint_params_path,
-    ):
+    def __call__(self, filenames, fint_params_path, fint_build=False):
         """Check for errors in the given files.
 
         Runs the relevant language's analyzers over each file and posts
@@ -102,6 +100,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                 for building Fuchsia. If set, we'll assume we're operating on
                 a Fuchsia checkout, and build all the necessary tools along
                 with generated sources.
+            fint_build (bool): Whether to build using fint instead of Ninja.
         """
         if fint_params_path:
             assert self.checkout
@@ -122,6 +121,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                     # analyzers don't break on source files that import
                     # generated files.
                     build_generated_sources=True,
+                    fint_build=fint_build,
                 )
 
         with self.m.step.defer_results():

@@ -45,6 +45,9 @@ PROPERTIES = {
     "fint_params_path": Property(
         kind=str, help="Path to a fint params file", default=None
     ),
+    "fint_build": Property(
+        kind=bool, help="Whether to build using fint instead of Ninja", default=False
+    ),
 }
 
 # We'll skip running checks on any files for which this git attribute is
@@ -53,9 +56,7 @@ PROPERTIES = {
 TRICIUM_GIT_ATTR = "tricium"
 
 
-def RunSteps(
-    api, manifest, remote, cipd_packages, fint_params_path,
-):
+def RunSteps(api, manifest, remote, cipd_packages, fint_params_path, fint_build):
     with api.context(infra_steps=True):
         checkout_root = api.path["start_dir"]
         checkout = api.checkout.fuchsia_with_options(
@@ -115,7 +116,7 @@ def RunSteps(
         )
         api.tricium_analyze.checkout = checkout
         api.tricium_analyze(
-            paths, fint_params_path=fint_params_path,
+            paths, fint_params_path=fint_params_path, fint_build=fint_build
         )
 
 

@@ -28,10 +28,15 @@ PROPERTIES = {
         default=(),
     ),
     "fint_params_path": Property(kind=str, help="Spec path to pass to fint"),
+    "fint_build": Property(
+        kind=bool, help="Whether to build using fint instead of Ninja", default=False
+    ),
 }
 
 
-def RunSteps(api, remote, manifest, check_licenses_configs, fint_params_path):
+def RunSteps(
+    api, remote, manifest, check_licenses_configs, fint_params_path, fint_build
+):
     checkout_root = api.path["start_dir"].join("fuchsia")
     checkout = api.checkout.fuchsia_with_options(
         path=checkout_root, manifest=manifest, remote=remote,
@@ -53,6 +58,7 @@ def RunSteps(api, remote, manifest, check_licenses_configs, fint_params_path):
                 api.path.relpath(doc_checker_path, gn_results.build_dir),
             ],
             build_images=False,
+            fint_build=fint_build,
         )
 
     with api.context(cwd=checkout.root_dir):

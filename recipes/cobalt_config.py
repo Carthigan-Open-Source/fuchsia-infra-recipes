@@ -77,6 +77,7 @@ def RunSteps(api, props):
             gn_results=gn_results,
             ninja_targets=(config_validator_target, config_parser_target),
             build_images=False,
+            fint_build=props.fint_build,
         )
     # Root of the cobalt repo as checked out by the manifest.
     cobalt_src_dir = api.path["start_dir"].join("third_party/cobalt")
