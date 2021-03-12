@@ -228,6 +228,7 @@ def run_build_steps(
         buildstats_upload_namespace=upload_namespace,
         incremental=api.experimental.incremental_build,
         collect_coverage=collect_coverage,
+        allow_dirty=without_cl,
     )
 
     postprocess_build(

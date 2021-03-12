@@ -596,6 +596,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         buildstats_upload_namespace=None,
         incremental=False,
         collect_coverage=False,
+        allow_dirty=False,
     ):
         """Builds Fuchsia from a Jiri checkout.
 
@@ -610,6 +611,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             stats to.
           incremental (bool): Whether or not to build incrementally.
           collect_coverage (bool): Whether to build for collecting coverage.
+          allow_dirty (bool): Skip the ninja no op check.
 
         Returns:
           A FuchsiaBuildResults, representing the build.
@@ -630,6 +632,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             size_checker_ignore_per_component_budget=build_spec.size_checker_ignore_per_component_budget,
             incremental=incremental,
             collect_coverage=collect_coverage,
+            allow_dirty=allow_dirty,
         )
 
     def with_options(
@@ -820,6 +823,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         tools=(),
         pave=True,
         size_checker_ignore_per_component_budget=False,
+        allow_dirty=False,
         gcs_bucket=None,
         build_stats_gcs_bucket=None,
         upload_namespace=None,
@@ -846,6 +850,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 netbooted).
             size_checker_ignore_per_component_budget (bool): Whether to
                 ignore per-component budget when checking binary sizes.
+            allow_dirty (bool): Skip the ninja no op check.
             gcs_bucket (str or None): A GCS bucket to upload crash reports
                 to.
             build_stats_gcs_bucket (str): GCS bucket name to upload build
@@ -934,6 +939,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 gcs_bucket=gcs_bucket,
                 build_stats_gcs_bucket=build_stats_gcs_bucket,
                 upload_namespace=upload_namespace,
+                allow_dirty=allow_dirty,
             )
 
         return self.build_results(
@@ -1057,6 +1063,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         gcs_bucket,
         build_stats_gcs_bucket,
         upload_namespace,
+        allow_dirty,
     ):
         """Executes Ninja against a Fuchsia checkout.
 
@@ -1090,6 +1097,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                         targets=ninja_targets,
                         job_count=jobs,
                         timeout=90 * 60,
+                        allow_dirty=allow_dirty,
                     )
         except self.m.step.StepFailure:
             with self.m.step.nest("clang-crashreports"), self.m.context(

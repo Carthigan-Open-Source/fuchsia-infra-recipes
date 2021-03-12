@@ -2915,49 +2915,6 @@
   },
   {
     "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[fuchsia::ninja]/resources/ninja_wrapper.py",
-      "--ninja_info_output",
-      "/path/to/tmp/json",
-      "--failure_output",
-      "/path/to/tmp/",
-      "--",
-      "[START_DIR]/fuchsia/out/not-default/linux_x64/ninja",
-      "-C",
-      "[START_DIR]/fuchsia/out/not-default",
-      "-j",
-      "80",
-      "build/images:record_filesystem_sizes",
-      "build/images:system_snapshot",
-      "build/images:updates",
-      "fuchsia.esp.blk",
-      "fuchsia.zbi",
-      "fvm.sparse.blk",
-      "gen/prebuilt_binary_manifest.json",
-      "multiboot.bin",
-      "obj/build/images/uefi_disk.img",
-      "overnet.zbi",
-      "path/on/disk/to/test",
-      "pave.sh",
-      "zedboot.zbi",
-      "zircon-r.zbi",
-      "-d",
-      "explain",
-      "-n",
-      "-v"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "name": "build without CL.build.ninja.fuchsia confirm no-op",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
       "vpython",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
