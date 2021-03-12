@@ -333,12 +333,14 @@ class _GNResults(object):
         Maps archive name to path relative to the fuchsia build
         directory.
         """
-        all_entries = self._api.file.read_json(
+        return self._api.file.read_json(
             "read archive manifest",
             self.build_dir.join(ARCHIVES_JSON),
-            test_data=[{"name": "archive", "path": "build-archive.tgz", "type": "tgz"}],
+            test_data=[
+                {"name": "archive", "path": "build-archive.tgz", "type": "tgz"},
+                {"name": "archive", "path": "build-archive.tar", "type": "tar"},
+            ],
         )
-        return [entry for entry in all_entries if entry["type"] == "tgz"]
 
     @cached_property
     def test_manifest(self):
@@ -888,7 +890,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 )
                 for archive in gn_results.archives:
                     name, path = archive["name"], archive["path"]
-                    if name in archives_to_build:
+                    if name in archives_to_build and archive["type"] == "tgz":
                         archives[name] = self.m.path.abspath(
                             gn_results.build_dir.join(path)
                         )

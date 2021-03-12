@@ -240,6 +240,11 @@
       "@@@STEP_LOG_LINE@archives.json@    \"name\": \"archive\",@@@",
       "@@@STEP_LOG_LINE@archives.json@    \"path\": \"build-archive.tgz\",@@@",
       "@@@STEP_LOG_LINE@archives.json@    \"type\": \"tgz\"@@@",
+      "@@@STEP_LOG_LINE@archives.json@  },@@@",
+      "@@@STEP_LOG_LINE@archives.json@  {@@@",
+      "@@@STEP_LOG_LINE@archives.json@    \"name\": \"archive\",@@@",
+      "@@@STEP_LOG_LINE@archives.json@    \"path\": \"build-archive.tar\",@@@",
+      "@@@STEP_LOG_LINE@archives.json@    \"type\": \"tar\"@@@",
       "@@@STEP_LOG_LINE@archives.json@  }@@@",
       "@@@STEP_LOG_LINE@archives.json@]@@@",
       "@@@STEP_LOG_END@archives.json@@@"
