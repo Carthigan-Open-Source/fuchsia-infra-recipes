@@ -216,6 +216,8 @@ def process_coverage(
         # checkout root.
         "-path-equivalence",
         "../..,%s" % checkout_root,
+        "-base",
+        checkout_root,
     ]
 
     for summary_file in summary_files:
