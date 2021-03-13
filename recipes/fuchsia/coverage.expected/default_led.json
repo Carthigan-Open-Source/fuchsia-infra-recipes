@@ -2363,7 +2363,7 @@
       "-json-output",
       "[CLEANUP]/covargs_tmp_1/covargs-output.json",
       "-output-dir",
-      "[CLEANUP]/coverage",
+      "[CLEANUP]/coverage/coverage/coverage/coverage/coverage",
       "-llvm-profdata",
       "[CLEANUP]/test-orchestration-inputs_tmp_2/llvm_profdata",
       "-llvm-cov",
@@ -2490,6 +2490,21 @@
     "name": "upload to incremental coverage service"
   },
   {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/coverage/coverage/coverage/coverage/coverage/style.css",
+      "[CLEANUP]/coverage"
+    ],
+    "cwd": "[START_DIR]/fuchsia/out/not-default",
+    "infra_step": true,
+    "name": "copy style.css"
+  },
+  {
     "cmd": [],
     "name": "install infra/gsutil"
   },
@@ -2576,7 +2591,7 @@
     "cmd": [],
     "name": "coverage report",
     "~followup_annotations": [
-      "@@@STEP_LINK@index.html@https://storage.googleapis.com/fuchsia-infra-artifacts/builds/led/user_example.com/abc123/coverage/index.html@@@"
+      "@@@STEP_LINK@index.html@https://storage.googleapis.com/fuchsia-infra-artifacts/builds/led/user_example.com/abc123/coverage/coverage/coverage/coverage/coverage/index.html@@@"
     ]
   },
   {

@@ -166,6 +166,25 @@ def process_coverage(
     changed_files=[],
 ):
     output_dir = api.path["cleanup"].join("coverage")
+    # llvm-cov does not properly handle `../..` in filepaths, so in the html
+    # report it just appends that to the output dir. This means we need the
+    # actual output dir to be two subdirectories within the output_dir that we
+    # upload to GCS. However the html files for the source files then reference
+    # the style.css file considering the `../..` as two more directories. For
+    # example, if a filepath is `../../path/to/file`, the index.html would be
+    # written to output_dir/index.html and reference the source file html as
+    # `coverage/../../path/to/file.html` which would be written to
+    # output_dir/coverage/../../path/to/file.html or
+    # output_dir/../path/to/file.html. Then that html would reference style.css
+    # which was written at output_dir/style.css as `../../../../../style.css` (a
+    # ../ for every directory in coverage/../../path/to/file.html) which would
+    # expect the style.css at the actual path of
+    # output_dir/../../../../style.css. Thus the actual output directory we need
+    # to pass to llvm-cov should be four subdirectories within the directory
+    # that we upload to GCS, and we'd need to copy the style.css into the
+    # top-level output directory.
+    # TODO(fxbug.dev/72177): Remove hack once llvm tools can handle ../ properly.
+    llvm_output_dir = output_dir.join("coverage/coverage/coverage/coverage")
     report_dir = api.path["cleanup"].join("metadata")
     temp_dir = api.path.mkdtemp("covargs")
 
@@ -178,7 +197,7 @@ def process_coverage(
             name=COVARGS_OUTPUT_JSON, leak_to=temp_dir.join(COVARGS_OUTPUT_JSON)
         ),
         "-output-dir",
-        output_dir,
+        llvm_output_dir,
         "-llvm-profdata",
         llvm_profdata,
         "-llvm-cov",
@@ -297,6 +316,9 @@ def process_coverage(
     # TODO(ihuh): move this into gsutil module/deduplicate this with other GCS logic
     dst = "builds/%s/coverage" % api.buildbucket_util.id
     try:
+        # As mentioned in the comment about llvm_output_dir, copy style.css to
+        # the output_dir to make the relative paths in the html files work.
+        api.file.copy("copy style.css", llvm_output_dir.join("style.css"), output_dir)
         api.gsutil.upload(
             name="upload coverage",
             src=output_dir,
@@ -314,7 +336,11 @@ def process_coverage(
     finally:
         coverage_report_step = api.step("coverage report", None)
         link = api.gsutil._http_url(
-            gcs_bucket, api.gsutil.join(dst, COVERAGE_REPORT_NAME), True
+            gcs_bucket,
+            api.gsutil.join(
+                dst, api.path.relpath(llvm_output_dir, output_dir), COVERAGE_REPORT_NAME
+            ),
+            True,
         )
         coverage_report_step.presentation.links[COVERAGE_REPORT_NAME] = link
 
