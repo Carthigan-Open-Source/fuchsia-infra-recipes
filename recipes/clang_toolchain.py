@@ -271,10 +271,11 @@ def RunSteps(api, repository, revision, platform):
                     "fuchsia/third_party/ninja/${platform}",
                     "git_revision:0ccc7886fd4694ae1372d29b4954e2dd3be118be",
                 )
-            pkgs.add_package("fuchsia/sysroot/linux-386", "latest", "linux-i386")
-            pkgs.add_package("fuchsia/sysroot/linux-amd64", "latest", "linux-amd64")
-            pkgs.add_package("fuchsia/sysroot/linux-arm64", "latest", "linux-arm64")
-            pkgs.add_package("fuchsia/sysroot/linux-armv6l", "latest", "linux-armhf")
+            pkgs.add_package(
+                "fuchsia/third_party/sysroot/linux",
+                "tp7-Zyo4pv2SVEoK_eaU6yuKmyxJWcR54vtJKTWpTIYC",
+                "linux",
+            )
             if use_breakpad:
                 pkgs.add_package(
                     "fuchsia/tools/breakpad/${platform}", "latest", "breakpad"
@@ -307,8 +308,7 @@ def RunSteps(api, repository, revision, platform):
 
     with api.macos_sdk(kind="ios"), api.windows_sdk(), goma_context():
         if api.platform.name == "linux":
-            host_sysroot = cipd_dir.join(host_platform)
-            target_sysroot = cipd_dir.join(target_platform)
+            target_sysroot = host_sysroot = cipd_dir.join("linux")
         elif api.platform.name == "mac":
             # TODO(fxbug.dev/3043): Eventually use our own hermetic sysroot as for Linux.
             step_result = api.step(
@@ -330,10 +330,7 @@ def RunSteps(api, repository, revision, platform):
             "host_triple": host_triple,
             "target_sysroot": target_sysroot,
             "host_sysroot": host_sysroot,
-            "linux_arm64_sysroot": cipd_dir.join("linux-arm64"),
-            "linux_armhf_sysroot": cipd_dir.join("linux-armhf"),
-            "linux_i386_sysroot": cipd_dir.join("linux-i386"),
-            "linux_amd64_sysroot": cipd_dir.join("linux-amd64"),
+            "linux_sysroot": cipd_dir.join("linux"),
             "fuchsia_sdk": cipd_dir.join("sdk"),
         }
 
@@ -584,10 +581,10 @@ def RunSteps(api, repository, revision, platform):
 
         options.extend(
             [
-                "-D{STAGE2_}LINUX_aarch64-unknown-linux-gnu_SYSROOT={linux_arm64_sysroot}",
-                "-D{STAGE2_}LINUX_armv7-unknown-linux-gnueabihf_SYSROOT={linux_armhf_sysroot}",
-                "-D{STAGE2_}LINUX_i386-unknown-linux-gnu_SYSROOT={linux_i386_sysroot}",
-                "-D{STAGE2_}LINUX_x86_64-unknown-linux-gnu_SYSROOT={linux_amd64_sysroot}",
+                "-D{STAGE2_}LINUX_aarch64-unknown-linux-gnu_SYSROOT={linux_sysroot}",
+                "-D{STAGE2_}LINUX_armv7-unknown-linux-gnueabihf_SYSROOT={linux_sysroot}",
+                "-D{STAGE2_}LINUX_i386-unknown-linux-gnu_SYSROOT={linux_sysroot}",
+                "-D{STAGE2_}LINUX_x86_64-unknown-linux-gnu_SYSROOT={linux_sysroot}",
                 "-D{STAGE2_}FUCHSIA_SDK={fuchsia_sdk}",
             ]
         )
