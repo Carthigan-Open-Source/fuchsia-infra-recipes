@@ -1085,7 +1085,7 @@
       "[CLEANUP]/compile_commands.json"
     ],
     "infra_step": true,
-    "name": "analyze path/to/file.cpp.clang-tidy.write merged compdb",
+    "name": "analyze path/to/file.cpp.clang-tidy.write filtered compdb",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

@@ -823,7 +823,7 @@
       "[CLEANUP]/compile_commands.json"
     ],
     "infra_step": true,
-    "name": "write merged compdb"
+    "name": "write filtered compdb"
   },
   {
     "cmd": [

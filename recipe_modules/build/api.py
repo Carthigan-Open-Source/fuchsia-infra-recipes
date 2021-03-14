@@ -470,14 +470,47 @@ class _GNResults(object):
     def filtered_compdb(self, filters=()):
         """The path to a merged compilation database, filtered via the passed
         filters."""
-        # Lists aren't hashable, so convert filters to a tuple so they can be
-        # used as a cache key for memoization.
-        return self._filtered_compdb(tuple(filters))
 
-    @memoize
-    def _filtered_compdb(self, filters):
+        def keep_in_compdb(entry):
+            # Filenames are relative to the build directory, and the build
+            # directory is absolute.
+            build_dir = self._api.path.abs_to_path(entry["directory"])
+            abspath = self._api.path.realpath(
+                self._api.path.join(build_dir, entry["file"])
+            )
+            try:
+                path = self._api.path.abs_to_path(abspath)
+            except ValueError:
+                # This happens if `abspath` is not rooted in one of the path
+                # module's known paths, which is the case for paths in `/bin`,
+                # for example. That also implies that the path isn't in the
+                # build directory, so skip it.
+                return False
+
+            if build_dir.is_parent_of(path):
+                return False
+
+            segments = entry["file"].split(self._api.path.sep)
+            if any(bad_segments in segments for bad_segments in filters):
+                return False
+            return True
+
+        compdb_filtered = [entry for entry in self._compdb if keep_in_compdb(entry)]
+        compdb_path = self._api.path["cleanup"].join(GN_COMPDB_FILENAME)
+        self._api.file.write_json(
+            "write filtered compdb",
+            compdb_path,
+            compdb_filtered,
+            # This file is generally massive, so we don't want to upload it to
+            # Logdog because that would take ages.
+            include_log=False,
+        )
+        return compdb_path
+
+    @cached_property
+    def _compdb(self):
         # Assumes that the current builder is configured to generate compdbs.
-        compdb = self._api.file.read_json(
+        return self._api.file.read_json(
             "read compdb",
             self.build_dir.join(GN_COMPDB_FILENAME),
             test_data=[
@@ -504,41 +537,6 @@ class _GNResults(object):
             ],
             include_log=False,
         )
-
-        def keep_in_compdb(entry):
-            # Filenames are relative to the build directory, and the build directory is absolute.
-            build_dir = self._api.path.abs_to_path(entry["directory"])
-            abspath = self._api.path.realpath(
-                self._api.path.join(build_dir, entry["file"])
-            )
-            try:
-                path = self._api.path.abs_to_path(abspath)
-            except ValueError:
-                # This happens if `abspath` is not rooted in one of the path
-                # module's known paths, which is the case for paths in `/bin`,
-                # for example. That also implies that the path isn't in the
-                # build directory, so skip it.
-                return False
-
-            if build_dir.is_parent_of(path):
-                return False
-
-            segments = entry["file"].split(self._api.path.sep)
-            if any(bad_segments in segments for bad_segments in filters):
-                return False
-            return True
-
-        compdb_filtered = [entry for entry in compdb if keep_in_compdb(entry)]
-        compdb_path = self._api.path["cleanup"].join(GN_COMPDB_FILENAME)
-        self._api.file.write_json(
-            "write merged compdb",
-            compdb_path,
-            compdb_filtered,
-            # This file is generally massive, so we don't want to upload it to
-            # Logdog because that would take ages.
-            include_log=False,
-        )
-        return compdb_path
 
     @cached_property
     def zbi_tests(self):

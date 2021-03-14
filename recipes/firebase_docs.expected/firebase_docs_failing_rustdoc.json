@@ -1207,7 +1207,7 @@
       "[CLEANUP]/compile_commands.json"
     ],
     "infra_step": true,
-    "name": "clangdoc.filter compile commands.write merged compdb",
+    "name": "clangdoc.filter compile commands.write filtered compdb",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
