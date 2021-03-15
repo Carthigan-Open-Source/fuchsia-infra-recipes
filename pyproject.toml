@@ -7,7 +7,7 @@ exclude = '''
 ^/(
   (
     (
-	\.eggs
+        \.eggs
       | \.git
       | \.mypy_cache
       | \.venv
