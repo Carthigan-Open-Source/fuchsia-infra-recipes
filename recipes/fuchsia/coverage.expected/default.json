@@ -1487,18 +1487,12 @@
   },
   {
     "cmd": [
-      "[CLEANUP]/test-orchestration-inputs_tmp_2/symbolize_tool",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
+      "[CLEANUP]/test-orchestration-inputs_tmp_2/symbolizer_tool",
+      "--symbol-server",
       "gs://fuchsia-infra-artifacts/debug",
-      "-symbol-cache",
+      "--symbol-cache",
       "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[CLEANUP]/test-orchestration-inputs_tmp_2/llvm-symbolizer",
-      "-json-output",
+      "--dumpfile-output",
       "[CLEANUP]/coverage-builder-QEMU-(2)-symbolizer-output.json"
     ],
     "infra_step": true,

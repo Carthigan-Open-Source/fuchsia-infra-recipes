@@ -12,11 +12,9 @@ class SymbolizeApi(recipe_api.RecipeApi):
 
     def __call__(
         self,
-        symbolize_tool,
-        llvm_symbolizer,
+        symbolizer_tool,
         data,
         name="symbolize logs",
-        level="debug",
         build_id_dirs=(),
         debug_symbol_url=None,
         symbolizer_output=None,
@@ -25,10 +23,8 @@ class SymbolizeApi(recipe_api.RecipeApi):
         """Invokes zircon's symbolization script to symbolize the given data.
 
         Args:
-          symbolize_tool (Path): The path to the symbolize tool.
-          llvm_symbolizer (Path): The path to the llvm_symbolizer tool.
+          symbolizer_tool (Path): The path to the symbolizer tool.
           data (String): Step output.
-          level (String): Debug level passed to the symbolize tool.
           build_id_dirs (seq(Path)): A list of build-id directories.
           debug_symbol_url (str): A GCS URL hosting debug symbols.
           symbolizer_output (Path): The path to save the symbolizer stdout to.
@@ -42,36 +38,31 @@ class SymbolizeApi(recipe_api.RecipeApi):
             build_id_dirs or debug_symbol_url
         ), "one of a build-id directory or debug_symbol_url must be supplied"
 
-        # Value of llvm-symbolizer-restart-interval chosen to avoid running out of
-        # memory on 1-core GCE VMs.
-        # TODO(42018): Remove restart flag when fixed.
-        symbolize_cmd = [symbolize_tool, "-llvm-symbolizer-restart-interval", "2"]
-
-        if level:
-            symbolize_cmd.extend(["-level", level])
+        symbolizer_cmd = [symbolizer_tool]
 
         for build_id_dir in build_id_dirs:
-            symbolize_cmd.extend(["-build-id-dir", build_id_dir])
+            symbolizer_cmd.extend(["--build-id-dir", build_id_dir])
         if debug_symbol_url:
             # The symbolize tool accepts a "symbol-server" argument which
             # in reality is a GCS URL hosting debug symbols indexed by build ID.
-            symbolize_cmd.extend(["-symbol-server", debug_symbol_url])
-            symbolize_cmd.extend(["-symbol-cache", self.m.path["cache"].join("symbol")])
+            symbolizer_cmd.extend(["--symbol-server", debug_symbol_url])
+            symbolizer_cmd.extend(
+                ["--symbol-cache", self.m.path["cache"].join("symbol")]
+            )
 
-        symbolize_cmd.extend(["-llvm-symbolizer", llvm_symbolizer])
         if json_output:
             # We intentionally avoid using a json output placeholder here because
             # doing so would require loading the entire (possibly massive) symbolizer
             # output json into memory, which can cause OOMs.
-            symbolize_cmd.extend(["-json-output", json_output])
+            symbolizer_cmd.extend(["--dumpfile-output", json_output])
 
-        symbolize_result = self.m.step(
+        symbolizer_result = self.m.step(
             name,
-            symbolize_cmd,
+            symbolizer_cmd,
             stdin=self.m.raw_io.input(data=data),
             stdout=self.m.raw_io.output(leak_to=symbolizer_output),
             step_test_data=lambda: self.m.raw_io.test_api.stream_output(data),
             infra_step=True,
         )
 
-        return symbolize_result.stdout
+        return symbolizer_result.stdout

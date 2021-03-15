@@ -1123,17 +1123,11 @@
   },
   {
     "cmd": [
-      "[CLEANUP]/test-orchestration-inputs_tmp_1/symbolize_tool",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
+      "[CLEANUP]/test-orchestration-inputs_tmp_1/symbolizer_tool",
+      "--symbol-server",
       "gs://gcs-bucket/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[CLEANUP]/test-orchestration-inputs_tmp_1/llvm-symbolizer"
+      "--symbol-cache",
+      "[CACHE]/symbol"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.Shard1.symbolize infra_and_test_std_and_klog.txt",
@@ -1504,17 +1498,11 @@
   },
   {
     "cmd": [
-      "[CLEANUP]/test-orchestration-inputs_tmp_1/symbolize_tool",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
+      "[CLEANUP]/test-orchestration-inputs_tmp_1/symbolizer_tool",
+      "--symbol-server",
       "gs://gcs-bucket/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[CLEANUP]/test-orchestration-inputs_tmp_1/llvm-symbolizer"
+      "--symbol-cache",
+      "[CACHE]/symbol"
     ],
     "infra_step": true,
     "name": "launch/collect.1.process results.Shard1.symbolize infra_and_test_std_and_klog.txt",
@@ -1719,17 +1707,11 @@
   },
   {
     "cmd": [
-      "[CLEANUP]/test-orchestration-inputs_tmp_1/symbolize_tool",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
+      "[CLEANUP]/test-orchestration-inputs_tmp_1/symbolizer_tool",
+      "--symbol-server",
       "gs://gcs-bucket/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[CLEANUP]/test-orchestration-inputs_tmp_1/llvm-symbolizer"
+      "--symbol-cache",
+      "[CACHE]/symbol"
     ],
     "infra_step": true,
     "name": "launch/collect.2.process results.Shard2.symbolize infra_and_test_std_and_klog.txt",

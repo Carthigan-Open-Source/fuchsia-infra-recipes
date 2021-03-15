@@ -187,11 +187,10 @@ class Task(swarming_retry_api.TriggeredTask):
         assert attempt.result
         result = attempt.result
 
-        symbolize_tool = self._gn_results.tool("symbolize")
+        symbolizer_tool = self._gn_results.tool("symbolizer")
         clang_dir = prebuilt_path(
             self._api, self._checkout.root_dir, "third_party", "clang"
         )
-        llvm_symbolizer = self._gn_results.tool("llvm-symbolizer")
         build_id_dirs = (
             self._gn_results.build_dir.join(".build-id"),
             clang_dir.join("lib", "debug", ".build-id"),
@@ -199,9 +198,8 @@ class Task(swarming_retry_api.TriggeredTask):
 
         with self._api.step.nest(result.name):
             attempt.logs["symbolized log"] = self._api.symbolize(
-                symbolize_tool=symbolize_tool,
+                symbolizer_tool=symbolizer_tool,
                 build_id_dirs=build_id_dirs,
-                llvm_symbolizer=llvm_symbolizer,
                 data=result.output,
             )
 
