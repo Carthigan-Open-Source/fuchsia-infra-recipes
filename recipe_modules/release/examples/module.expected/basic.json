@@ -13,18 +13,54 @@
   {
     "cmd": [
       "git",
-      "branch",
-      "--contains",
-      "foo"
+      "branch"
     ],
     "cwd": "[CLEANUP]/tmp_tmp_1",
-    "name": "get branches containing ref"
+    "name": "get branches"
   },
   {
     "cmd": [],
     "name": "parent step",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@release_branches@[\"releases/foo\", \"releases/bar\"]@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/tmp_tmp_1/MILESTONE",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "parent step.get major number",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@MILESTONE@2@@@",
+      "@@@STEP_LOG_END@MILESTONE@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "3",
+      "[CLEANUP]/tmp_tmp_1/MILESTONE"
+    ],
+    "infra_step": true,
+    "name": "parent step.write major number",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@MILESTONE@3@@@",
+      "@@@STEP_LOG_END@MILESTONE@@@"
     ]
   },
   {
@@ -44,12 +80,10 @@
   {
     "cmd": [
       "git",
-      "branch",
-      "--contains",
-      "foo"
+      "branch"
     ],
     "cwd": "[CLEANUP]/tmp_tmp_1",
-    "name": "parent step.get branches containing ref",
+    "name": "parent step.get branches",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -68,7 +102,7 @@
     "infra_step": true,
     "name": "get major number",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@MILESTONE@0@@@",
+      "@@@STEP_LOG_LINE@MILESTONE@1@@@",
       "@@@STEP_LOG_END@MILESTONE@@@"
     ]
   },

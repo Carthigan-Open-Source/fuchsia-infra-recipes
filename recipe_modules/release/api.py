@@ -119,6 +119,18 @@ class ReleaseApi(recipe_api.RecipeApi):
         )
         return int(contents.strip("\n"))
 
+    def write_major_number(self, number, repo_path):
+        """Write the major number in the root of the input repository in the
+        file named MILESTONE.
+
+        Args:
+          repo_path (Path): Local git repository containing MILESTONE file at
+            the root.
+        """
+        self.m.file.write_text(
+            "write major number", repo_path.join("MILESTONE"), str(number)
+        )
+
     def get_initial_release_version(self, date, repo_path):
         """Get an initial release version.
 
@@ -274,22 +286,19 @@ class ReleaseApi(recipe_api.RecipeApi):
             raise self.m.step.StepFailure("Tag %s is not a release version" % tag)
         return release_version
 
-    def branches_containing_ref(self, ref, repo_path, remotes=False):
-        """Get the release branch(es) containing a ref.
+    def get_branches(self, repo_path, remotes=False):
+        """Get release branches.
 
         Args:
-          ref (str): Target git ref.
-          repo_path (Path): Local git repository to analyze ref in.
+          repo_path (Path): Local git repository.
           remotes (bool): If set, return remote branches only. Otherwise, return
             local branches only.
 
         Returns:
-          list(str): A list of release branches which contain the target ref.
+          list(str): A list of release branches.
         """
         with self.m.context(cwd=repo_path):
-            branches = self.m.git.branch(
-                step_name="get branches containing ref", contains=ref, remotes=remotes,
-            )
+            branches = self.m.git.branch(step_name="get branches", remotes=remotes)
         return [b for b in branches if self.validate_branch(b)]
 
     def shorten_revision(self, revision):
@@ -313,3 +322,16 @@ class ReleaseApi(recipe_api.RecipeApi):
           bool: True if branch name is valid, otherwise False.
         """
         return bool(re.compile(r"^releases/[^/]+$").match(branch))
+
+    def get_milestone_from_branch(self, branch):
+        """Get the milestone number from a milestone branch, if it is a
+        milestone branch.
+
+        Args:
+          branch (str): Branch name.
+
+        Returns:
+          int: Milestone number, or -1 if the branch is not a milestone branch.
+        """
+        m = re.match(r"^releases/f([0-9]+)$", branch)
+        return int(m.group(1)) if m else -1

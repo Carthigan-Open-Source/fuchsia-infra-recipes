@@ -22,12 +22,12 @@ PROPERTIES = {
 def RunSteps(api, ref, date):
     repo_path = api.path.mkdtemp()
     api.release.ref_to_release_version(ref=ref, repo_path=repo_path)
-    api.release.branches_containing_ref(ref=ref, repo_path=repo_path)
+    api.release.get_branches(repo_path=repo_path)
     with api.step.nest("parent step") as presentation:
+        m = api.release.get_major_number(repo_path=repo_path)
+        api.release.write_major_number(m + 1, repo_path=repo_path)
         api.release.ref_to_release_version(ref=ref, repo_path=repo_path)
-        release_branches = api.release.branches_containing_ref(
-            ref=ref, repo_path=repo_path
-        )
+        release_branches = api.release.get_branches(repo_path=repo_path)
         presentation.properties["release_branches"] = release_branches
     api.release.get_initial_release_version(date=date, repo_path=repo_path)
     api.release.get_next_release_version(ref=ref, date=date, repo_path=repo_path)
@@ -43,6 +43,7 @@ def RunSteps(api, ref, date):
     api.release.shorten_revision(revision=ref)
     assert api.release.validate_branch("releases/abc")
     assert not api.release.validate_branch("releases/abc/def")
+    assert api.release.get_milestone_from_branch("releases/f12") == 12
 
 
 def GenTests(api):
@@ -59,11 +60,11 @@ def GenTests(api):
         api.status_check.test("basic")
         + api.properties(date="20191019", ref="foo")
         + api.release.ref_to_release_version("releases/0.20191019.1.1")
-        + api.release.branches_containing_ref(["main", "releases/foo", "releases/bar"])
+        + api.release.get_branches(["main", "releases/foo", "releases/bar"])
         + api.release.ref_to_release_version(
             "releases/0.20191019.1.1", nesting="parent step"
         )
-        + api.release.branches_containing_ref(
+        + api.release.get_branches(
             ["main", "releases/foo", "releases/bar"], nesting="parent step"
         )
         + api.release.ref_to_release_version("releases/0.20191019.1.1", rep=2)
@@ -77,6 +78,8 @@ def GenTests(api):
             "get release versions on foo (2)",
             api.raw_io.stream_output("\n".join(test_tags)),
         )
+        + api.release.get_major_number(1)
+        + api.release.get_major_number(2, nesting="parent step")
         + api.status_check.status("success")
     )
     yield (
