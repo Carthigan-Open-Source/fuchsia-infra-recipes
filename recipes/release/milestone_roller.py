@@ -67,6 +67,8 @@ def RunSteps(api, props):
         commit_message=COMMIT_MESSAGE.format(
             current=current_milestone, target=target_milestone
         ),
+        cl_notify_option=props.cl_notify_option,
+        create_unique_id=props.create_unique_change_id,
         dry_run=props.dry_run,
     )
     return api.auto_roller.raw_result(change)

@@ -52,7 +52,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "3",
+      "3\n",
       "[CLEANUP]/tmp_tmp_1/MILESTONE"
     ],
     "infra_step": true,

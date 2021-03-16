@@ -18,4 +18,11 @@ message InputProperties {
 
   // Whether to dry-run the auto-roller (CQ+1 and abandon the change).
   bool dry_run = 4;
+
+  // Notify option when pushing roll CL.
+  string cl_notify_option = 5;
+
+  // Whether to make roll Change-Ids unique to the build.
+  bool create_unique_change_id = 6;
+
 }
