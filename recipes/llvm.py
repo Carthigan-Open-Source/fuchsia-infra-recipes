@@ -53,10 +53,15 @@ PROPERTIES = {
     "version": Property(
         kind=str, help="CIPD version of the toolchain package", default="integration",
     ),
+    "components": Property(
+        kind=list,
+        help="LLVM components to distribute",
+        default=["llvm-headers", "llvm-libraries", "LLVM"],
+    ),
 }
 
 
-def RunSteps(api, repository, revision, platform, version):
+def RunSteps(api, repository, revision, platform, version, components):
     use_goma = (
         not api.platform.arch == "arm" and api.platform.bits == 64
     ) and not api.platform.is_win
@@ -213,7 +218,7 @@ def RunSteps(api, repository, revision, platform, version):
                         "-DCMAKE_SYSROOT=%s" % sysroot,
                         "-DLLVM_HOST_TRIPLE=%s" % triple,
                         "-DLLVM_TARGETS_TO_BUILD=X86;AArch64",
-                        "-DLLVM_DISTRIBUTION_COMPONENTS=llvm-headers;llvm-libraries;LLVM",
+                        "-DLLVM_DISTRIBUTION_COMPONENTS=" + ";".join(components),
                         "-DLLVM_BUILD_LLVM_DYLIB=ON",
                         "-DLLVM_EXTERNALIZE_DEBUGINFO=ON",
                         "-DLLVM_ENABLE_LIBXML2=OFF",
