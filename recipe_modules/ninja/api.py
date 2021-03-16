@@ -6,10 +6,6 @@ import re
 
 from recipe_engine import recipe_api
 
-# The maximum number of bytes allowed in a Buildbucket build's summary
-# markdown.
-BUILDBUCKET_MAX_SUMMARY_SIZE = 4000
-
 
 class NinjaApi(recipe_api.RecipeApi):
     """APIs for interacting with Ninja.

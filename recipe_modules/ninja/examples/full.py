@@ -2,10 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-from RECIPE_MODULES.fuchsia.ninja.api import BUILDBUCKET_MAX_SUMMARY_SIZE
-
-
 DEPS = [
+    "fuchsia/buildbucket_util",
     "fuchsia/ninja",
     "fuchsia/status_check",
     "recipe_engine/path",
@@ -45,7 +43,7 @@ def GenTests(api):
     # Mock a very long failure summary (with a single very long line) so we
     # trigger the build summary truncation logic.
     mock_failure_line = "failed to build\n"
-    count = (BUILDBUCKET_MAX_SUMMARY_SIZE / len(mock_failure_line)) + 1
+    count = (api.buildbucket_util.MAX_SUMMARY_SIZE / len(mock_failure_line)) + 1
     mock_failure_summary = mock_failure_line * count
     yield (
         api.status_check.test("long_failure_summary", status="failure")
@@ -56,7 +54,7 @@ def GenTests(api):
     # summary under the Buildbucket limit, then all shorter lines should be
     # shown in full.
     mock_failure_cmd = "cmd "
-    count = (BUILDBUCKET_MAX_SUMMARY_SIZE / len(mock_failure_cmd)) + 1
+    count = (api.buildbucket_util.MAX_SUMMARY_SIZE / len(mock_failure_cmd)) + 1
     yield (
         api.status_check.test("one_long_line_failure_summary", status="failure")
         + api.step_data(
