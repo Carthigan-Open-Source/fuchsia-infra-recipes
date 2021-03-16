@@ -56,32 +56,12 @@ class NinjaApi(recipe_api.RecipeApi):
             build_dir=build_dir, targets=targets, job_count=job_count
         )
         # Use ninja_wrapper to run ninja build
-        ninja_wrapper_args = [
-            "--ninja_info_output",
-            self.m.json.output(add_json_log="on_failure", name="failure_json_summary"),
-            "--failure_output",
-            self.m.raw_io.output(
-                add_output_log="on_failure", name="failure_raw_summary"
-            ),
-        ]
+        ninja_wrapper_args = ["--failure_output", self.m.raw_io.output()]
         ninja_wrapper_args.append("--")
         ninja_wrapper_args.extend(ninja_command)
 
-        test_json = {
-            "failures": [
-                {
-                    "output_nodes": ["a.o"],
-                    "rule": "CXX",
-                    "output": "error info",
-                    "dependencies": ["b/a.cc"],
-                }
-            ]
-        }
-        test_failure_output = "[1/1] CXX a.o\nerror info\n"
-        step_test_data = lambda: self.m.json.test_api.output(
-            test_json, name="failure_json_summary"
-        ) + self.m.raw_io.test_api.output(
-            test_failure_output, name="failure_raw_summary"
+        step_test_data = lambda: self.m.raw_io.test_api.output(
+            "[1/1] CXX a.o\nerror info\n"
         )
 
         ninja_step_result = self.m.python(
@@ -99,7 +79,7 @@ class NinjaApi(recipe_api.RecipeApi):
             ninja_step_result.presentation.status = self.m.step.FAILURE
 
             failure_summary_link = "failure summary"
-            failure_summary = ninja_step_result.raw_io.outputs["failure_raw_summary"]
+            failure_summary = ninja_step_result.raw_io.output
             ninja_step_result.presentation.logs[failure_summary_link] = failure_summary
             # Trailing newlines take up extra space in the build summary and
             # are almost certainly safe to remove without affecting the meaning

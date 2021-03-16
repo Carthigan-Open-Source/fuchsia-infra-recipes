@@ -49,11 +49,7 @@ def GenTests(api):
     mock_failure_summary = mock_failure_line * count
     yield (
         api.status_check.test("long_failure_summary", status="failure")
-        + api.step_data(
-            "ninja",
-            api.raw_io.output(mock_failure_summary, name="failure_raw_summary"),
-            retcode=1,
-        )
+        + api.step_data("ninja", api.raw_io.output(mock_failure_summary), retcode=1)
     )
 
     # Long lines should be truncated, and if truncating those lines brings the
@@ -65,10 +61,7 @@ def GenTests(api):
         api.status_check.test("one_long_line_failure_summary", status="failure")
         + api.step_data(
             "ninja",
-            api.raw_io.output(
-                (mock_failure_cmd * count) + "\nfailed to build",
-                name="failure_raw_summary",
-            ),
+            api.raw_io.output((mock_failure_cmd * count) + "\nfailed to build"),
             retcode=1,
         )
     )
