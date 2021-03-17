@@ -239,9 +239,9 @@ class TaskTracker(object):
             except recipe_api.StepFailure as e:
                 error_step = self._api.step("exception", None)
                 error_step.presentation.step_summary_text = str(e)
-                error_step.presentation.logs[
-                    "exception"
-                ] = traceback_format_exc().splitlines()
+                trace_lines = traceback_format_exc().splitlines()
+                attempt.logs["exception"] = trace_lines
+                error_step.presentation.logs["exception"] = trace_lines
                 attempt.failure_reason = "exception during result processing"
             if attempt.success:
                 self._successes_got += 1
