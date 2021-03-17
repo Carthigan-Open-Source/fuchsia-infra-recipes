@@ -73,8 +73,8 @@ class ToolchainApi(recipe_api.RecipeApi):
         git_repository_info=None,
         git_revision_info=None,
         fuchsia_host="fuchsia.googlesource.com",
-        fuchsia_project="fuchsia",
-        fuchsia_ref="refs/heads/master",
+        fuchsia_project="integration",
+        fuchsia_ref="refs/heads/releases/canary",
     ):
         """Schedules a build of Fuchsia with the newly built toolchain.
 

@@ -883,8 +883,8 @@
       "git",
       "ls-remote",
       "--heads",
-      "https://fuchsia.googlesource.com/fuchsia",
-      "refs/heads/master"
+      "https://fuchsia.googlesource.com/integration",
+      "refs/heads/releases/canary"
     ],
     "name": "git ls-remote (2)"
   },
@@ -898,7 +898,7 @@
     ],
     "infra_step": true,
     "name": "luci-scheduler.EmitTriggers",
-    "stdin": "{\"batches\": [{\"jobs\": [{\"job\": \"rust_toolchain.fuchsia-arm64-debug\", \"project\": \"fuchsia\"}, {\"job\": \"rust_toolchain.fuchsia-arm64-release\", \"project\": \"fuchsia\"}, {\"job\": \"rust_toolchain.fuchsia-x64-debug\", \"project\": \"fuchsia\"}, {\"job\": \"rust_toolchain.fuchsia-x64-release\", \"project\": \"fuchsia\"}], \"trigger\": {\"buildbucket\": {\"properties\": {\"build.rust_toolchain\": {\"instance\": \"[dummy hash]\", \"type\": \"isolated\"}, \"checkout.buildset\": \"commit/gitiles/fuchsia.googlesource.com/fuchsia/+/h3ll0\", \"rust_toolchain\": {\"git_repository\": \"https://fuchsia.googlesource.com/third_party/rust\", \"git_revision\": \"75b05681239cb309a23fcb4f8864f177e5aa62da\"}}, \"tags\": [\"buildset:commit/gitiles/fuchsia.googlesource.com/third_party/rust/+/75b05681239cb309a23fcb4f8864f177e5aa62da\", \"gitiles_ref:refs/heads/master\", \"user_agent:recipe\"]}, \"id\": \"6a0a73b0-070b-492b-9135-9f26a2a00001\", \"title\": \"/0\"}}], \"timestamp\": 1337000001500000}",
+    "stdin": "{\"batches\": [{\"jobs\": [{\"job\": \"rust_toolchain.fuchsia-arm64-debug\", \"project\": \"fuchsia\"}, {\"job\": \"rust_toolchain.fuchsia-arm64-release\", \"project\": \"fuchsia\"}, {\"job\": \"rust_toolchain.fuchsia-x64-debug\", \"project\": \"fuchsia\"}, {\"job\": \"rust_toolchain.fuchsia-x64-release\", \"project\": \"fuchsia\"}], \"trigger\": {\"buildbucket\": {\"properties\": {\"build.rust_toolchain\": {\"instance\": \"[dummy hash]\", \"type\": \"isolated\"}, \"checkout.buildset\": \"commit/gitiles/fuchsia.googlesource.com/integration/+/h3ll0\", \"rust_toolchain\": {\"git_repository\": \"https://fuchsia.googlesource.com/third_party/rust\", \"git_revision\": \"75b05681239cb309a23fcb4f8864f177e5aa62da\"}}, \"tags\": [\"buildset:commit/gitiles/fuchsia.googlesource.com/third_party/rust/+/75b05681239cb309a23fcb4f8864f177e5aa62da\", \"gitiles_ref:refs/heads/master\", \"user_agent:recipe\"]}, \"id\": \"6a0a73b0-070b-492b-9135-9f26a2a00001\", \"title\": \"/0\"}}], \"timestamp\": 1337000001500000}",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@input@{@@@",
       "@@@STEP_LOG_LINE@input@    \"batches\": [@@@",
@@ -928,7 +928,7 @@
       "@@@STEP_LOG_LINE@input@                            \"instance\": \"[dummy hash]\", @@@",
       "@@@STEP_LOG_LINE@input@                            \"type\": \"isolated\"@@@",
       "@@@STEP_LOG_LINE@input@                        }, @@@",
-      "@@@STEP_LOG_LINE@input@                        \"checkout.buildset\": \"commit/gitiles/fuchsia.googlesource.com/fuchsia/+/h3ll0\", @@@",
+      "@@@STEP_LOG_LINE@input@                        \"checkout.buildset\": \"commit/gitiles/fuchsia.googlesource.com/integration/+/h3ll0\", @@@",
       "@@@STEP_LOG_LINE@input@                        \"rust_toolchain\": {@@@",
       "@@@STEP_LOG_LINE@input@                            \"git_repository\": \"https://fuchsia.googlesource.com/third_party/rust\", @@@",
       "@@@STEP_LOG_LINE@input@                            \"git_revision\": \"75b05681239cb309a23fcb4f8864f177e5aa62da\"@@@",
