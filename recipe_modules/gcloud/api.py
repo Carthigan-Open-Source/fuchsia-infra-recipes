@@ -15,21 +15,15 @@ class GCloudApi(recipe_api.RecipeApi):
 
     @cached_property
     def _gcloud_executable(self):
-        with self.m.step.nest("ensure gcloud"):
-            gcloud_path = self.m.cipd.ensure_tool(
-                "infra/gcloud/${platform}", GCLOUD_VERSION, executable_path="bin/gcloud"
-            )
-            self.m.file.remove("remove gcloud wrapper", gcloud_path)
-            self.m.file.copy(
-                "copy patched gcloud", self.resource("gcloud"), gcloud_path,
-            )
-            return gcloud_path
+        gcloud_path = self.m.cipd.ensure_tool(
+            "infra/gcloud/${platform}", GCLOUD_VERSION, executable_path="lib/gcloud.py",
+        )
+        return gcloud_path
 
     def __call__(self, *args, **kwargs):
         """Executes specified gcloud command."""
         step_name = kwargs.pop("step_name", "gcloud %s" % args[0])
-        cmd = [self._gcloud_executable]
-        return self.m.step(step_name, cmd + list(args), **kwargs)
+        return self.m.python(step_name, self._gcloud_executable, args, **kwargs)
 
     def container_image_exists(self, image):
         step_result = self(
