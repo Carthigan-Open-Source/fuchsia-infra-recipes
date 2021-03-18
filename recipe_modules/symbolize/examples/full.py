@@ -42,3 +42,9 @@ def GenTests(api):
     yield api.status_check.test("build_id_dirs") + api.properties(
         build_id_dirs=list("abcde")
     )
+
+    yield (
+        api.status_check.test("failure", status="infra_failure")
+        + api.properties(debug_symbol_url="gs://artifacts/debug")
+        + api.step_data("nest.symbolize logs", retcode=1)
+    )

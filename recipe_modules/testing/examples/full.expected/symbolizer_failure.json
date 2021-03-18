@@ -902,6 +902,10 @@
     "stdin": "extra log contents",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@stdin@extra log contents@@@",
+      "@@@STEP_LOG_END@stdin@@@",
+      "@@@STEP_LOG_LINE@stdout@extra log contents@@@",
+      "@@@STEP_LOG_END@stdout@@@",
       "@@@STEP_EXCEPTION@@@"
     ]
   },

@@ -56,13 +56,22 @@ class SymbolizeApi(recipe_api.RecipeApi):
             # output json into memory, which can cause OOMs.
             symbolizer_cmd.extend(["--dumpfile-output", json_output])
 
-        symbolizer_result = self.m.step(
-            name,
-            symbolizer_cmd,
-            stdin=self.m.raw_io.input(data=data),
-            stdout=self.m.raw_io.output(leak_to=symbolizer_output),
-            step_test_data=lambda: self.m.raw_io.test_api.stream_output(data),
-            infra_step=True,
-        )
-
-        return symbolizer_result.stdout
+        try:
+            return self.m.step(
+                name,
+                symbolizer_cmd,
+                stdin=self.m.raw_io.input(data=data),
+                stdout=self.m.raw_io.output(leak_to=symbolizer_output),
+                step_test_data=lambda: self.m.raw_io.test_api.stream_output(data),
+                infra_step=True,
+            ).stdout
+        except self.m.step.StepFailure:
+            step = self.m.step.active_result
+            # Log stdin and stdout for easier debugging.
+            step.presentation.logs["stdin"] = data.splitlines()
+            # We could use the `add_output_log` arg to raw_io.output() to add
+            # this log, but it results in a less concise log name, and isn't
+            # supported for input placeholders, so stdout and stdin would be
+            # logged in different ways.
+            step.presentation.logs["stdout"] = step.stdout.splitlines()
+            raise
