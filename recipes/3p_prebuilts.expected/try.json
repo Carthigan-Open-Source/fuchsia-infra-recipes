@@ -265,6 +265,8 @@
       "-project",
       "project",
       "-rebase=true",
+      "-rebase-branch",
+      "master",
       "refs/changes/00/100/7"
     ],
     "cwd": "[START_DIR]/3p_prebuilts",

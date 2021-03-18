@@ -303,6 +303,8 @@
       "-project",
       "infra/recipes",
       "-rebase=true",
+      "-rebase-branch",
+      "master",
       "refs/changes/00/100/7"
     ],
     "name": "checkout.jiri patch",

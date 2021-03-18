@@ -266,7 +266,6 @@ class CheckoutApi(recipe_api.RecipeApi):
         patch_project=None,
         attributes=(),
         build_input=None,
-        rebase_revision=None,
         run_hooks=True,
         fetch_packages=True,
         skip_patch_projects=SKIP_PATCH_PROJECTS,
@@ -288,10 +287,6 @@ class CheckoutApi(recipe_api.RecipeApi):
                 will be downloaded.
             build_input (buildbucket.build_pb2.Build.Input): The input to a buildbucket
                 build.
-            rebase_revision (str): The base revision to patch on top of, if the
-                build input is a Gerrit Change.
-                TODO(kjharland): This is hacky, find a better way to carry
-                this information through to `from_patchset`.
             run_hooks (bool): Whether or not to run the hooks.
             fetch_packages (bool): Whether or not to fetch CIPD packages.
             skip_patch_projects (seq(str)): Do not attempt to patch these
@@ -324,7 +319,6 @@ class CheckoutApi(recipe_api.RecipeApi):
                 remote=remote,
                 project=project,
                 patch_project=patch_project,
-                rebase_revision=rebase_revision,
                 run_hooks=run_hooks,
                 fetch_packages=fetch_packages,
                 timeout_secs=timeout_secs,
@@ -401,7 +395,6 @@ class CheckoutApi(recipe_api.RecipeApi):
         fetch_packages,
         timeout_secs,
         gerrit_change,
-        rebase_revision=None,
         skip_patch_projects=SKIP_PATCH_PROJECTS,
     ):
         """Initializes and populates a Jiri checkout from a remote manifest and Gerrit
@@ -419,14 +412,13 @@ class CheckoutApi(recipe_api.RecipeApi):
             timeout_secs (int): A timeout for jiri update in seconds.
             gerrit_change (GerritChange): Change information derived from
                 build.input.gerrit_change.
-            rebase_revision (str): The revision to rebase gerrit_change on top of.
             skip_patch_projects (seq(str)): Do not attempt to patch these
                 projects.
         """
         is_integration_patch = project == gerrit_change.project
 
         # Fetch the project and update.
-        details = self._get_change_details(gerrit_change)
+        change_details = self._get_change_details(gerrit_change)
         with self.m.context(cwd=path):
             self.m.jiri.import_manifest(
                 manifest,
@@ -450,7 +442,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                 # changes that simultaneously affect infra and non-infra parts
                 # of integration like jiri manifests.
                 revision="HEAD",
-                remote_branch=details["branch"],
+                remote_branch=change_details["branch"],
             )
 
             self.m.jiri.update(
@@ -461,7 +453,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             )
 
             # Patch the current Gerrit change.
-            current_revision = self._get_current_revision(gerrit_change, details)
+            current_revision = self._get_current_revision(gerrit_change, change_details)
             patch_ref = current_revision["ref"]
 
             patch_project = patch_project or gerrit_change.project
@@ -476,7 +468,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                         patch_ref,
                         patch_project,
                         gerrit_change,
-                        rebase_revision,
+                        change_details,
                         is_integration_patch,
                         timeout_secs,
                     )
@@ -623,20 +615,21 @@ class CheckoutApi(recipe_api.RecipeApi):
         patch_ref,
         patch_project,
         gerrit_change,
-        rebase_revision,
+        change_details,
         is_integration_patch,
         timeout_secs,
     ):
+        rebase_branch = change_details["branch"]
         self.m.jiri.patch(
             patch_ref,
             host="https://%s" % gerrit_change.host,
             project=patch_project,
             rebase=True,
-            rebase_revision=rebase_revision,
+            rebase_branch=rebase_branch,
         )
 
         # Handle patches.json, if present.
-        self._apply_patchfile(path, gerrit_change)
+        self._apply_patchfile(path, gerrit_change, rebase_branch)
 
         if is_integration_patch:
             self.m.jiri.update(
@@ -656,7 +649,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         project_dir = self.project(patch_project)["path"]
         self.m.git.log(directory=project_dir, depth=10)
 
-    def _apply_patchfile(self, path, gerrit_change):
+    def _apply_patchfile(self, path, gerrit_change, rebase_branch):
         """Parses and applies the PatchFile for the given gerrit change."""
         # Verify patches.json exists.
         # TODO: This is a fragile assumption that relies on integration.git
@@ -698,6 +691,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                 host="https://%s" % host,
                 project=patch_input.project,
                 rebase=True,
+                rebase_branch=rebase_branch,
             )
 
     def _get_change_details(self, gerrit_change):
