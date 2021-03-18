@@ -422,7 +422,7 @@
     "cmd": [
       "git",
       "checkout",
-      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      "master"
     ],
     "cwd": "[START_DIR]/goma/client",
     "env_prefixes": {

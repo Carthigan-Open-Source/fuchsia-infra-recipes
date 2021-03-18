@@ -89,7 +89,10 @@ def RunSteps(api, repository, revision, dry_run):
 
     if not revision:
         gitiles_commit = api.buildbucket.build_input.gitiles_commit
-        if gitiles_commit.host and gitiles_commit.project and gitiles_commit.id:
+        if (
+            "https://%s/%s" % (gitiles_commit.host, gitiles_commit.project)
+            == repository
+        ):
             revision = gitiles_commit.id
         else:
             revision = "master"
@@ -205,8 +208,8 @@ def RunSteps(api, repository, revision, dry_run):
 
 
 def GenTests(api):
-    yield api.status_check.test("default") + api.buildbucket.try_build(
-        git_repo="https://fuchsia.googlesource.com/integration"
+    yield api.status_check.test("default") + api.buildbucket.ci_build(
+        git_repo="https://chromium.googlesource.com/infra/goma/client"
     )
     yield api.status_check.test("dry_run") + api.properties(
         dry_run=True
