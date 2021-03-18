@@ -22,7 +22,7 @@ DEPOT_TOOLS_GIT = "https://chromium.googlesource.com/chromium/tools/depot_tools.
 
 PROPERTIES = {
     "url": Property(kind=str, help="Git repository URL", default=BREAKPAD_GIT),
-    "ref": Property(kind=str, help="Git reference", default="refs/heads/master"),
+    "ref": Property(kind=str, help="Git reference", default="refs/heads/main"),
 }
 
 
