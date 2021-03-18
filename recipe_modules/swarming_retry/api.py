@@ -239,10 +239,20 @@ class TaskTracker(object):
             except recipe_api.StepFailure as e:
                 error_step = self._api.step("exception", None)
                 error_step.presentation.step_summary_text = str(e)
+                attempt.failure_reason = "exception during result processing"
+                if e.name and e.exc_result:
+                    attempt.failure_reason += ": %s (retcode %d)" % (
+                        # The error name generally contains the name of the
+                        # step that failed. The full step name will already be
+                        # namespaced by task name, so present everything after
+                        # the task name since the failure_reason will only be
+                        # presented in the context of this task.
+                        e.name.split(self.name + ".")[-1],
+                        e.exc_result.retcode,
+                    )
                 trace_lines = traceback_format_exc().splitlines()
                 attempt.logs["exception"] = trace_lines
                 error_step.presentation.logs["exception"] = trace_lines
-                attempt.failure_reason = "exception during result processing"
             if attempt.success:
                 self._successes_got += 1
                 if attempt.has_flakes:

@@ -144,15 +144,20 @@
     "name": "launch/collect.0.process results.task",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_FAILURE@@@"
+      "@@@STEP_EXCEPTION@@@"
     ]
   },
   {
-    "cmd": [],
-    "name": "launch/collect.0.process results.task.nested",
+    "cmd": [
+      "python",
+      "-u",
+      "import sys; sys.exit(1)"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.task.failing step",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_FAILURE@@@"
+      "@@@STEP_EXCEPTION@@@"
     ]
   },
   {
@@ -160,10 +165,10 @@
     "name": "launch/collect.0.process results.task.exception",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_SUMMARY_TEXT@something failed@@@",
+      "@@@STEP_SUMMARY_TEXT@Infra Failure: Step('launch/collect.0.process results.task.failing step') (retcode: 1)@@@",
       "@@@STEP_LOG_LINE@exception@Traceback (most recent call last):@@@",
       "@@@STEP_LOG_LINE@exception@... <traceback text omitted to simplify test expectations>@@@",
-      "@@@STEP_LOG_LINE@exception@StepFailure: something failed@@@",
+      "@@@STEP_LOG_LINE@exception@InfraFailure: Infra Failure: Step('launch/collect.0.process results.task.failing step') (retcode: 1)@@@",
       "@@@STEP_LOG_END@exception@@@"
     ]
   },
