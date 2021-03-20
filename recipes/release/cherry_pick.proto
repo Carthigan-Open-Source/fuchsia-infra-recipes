@@ -38,21 +38,25 @@ message InputProperties {
   // Cherry-pick with --strategy=theirs.
   bool strategy_theirs = 6;
 
+  // Branch preparation mode: whether to short-circuit after ensuring
+  // `target_project` branch exists.
+  bool prepare_branch = 7;
+
   // Enable dryrun mode: do not modify anything remotely.
-  bool dryrun = 7;
+  bool dryrun = 8;
 
   // Integration project name.
-  string project = 8;
+  string project = 9;
 
   // Remote integration manifest name.
-  string manifest = 9;
+  string manifest = 10;
 
   // Remote integration manifest repository.
-  string remote = 10;
+  string remote = 11;
 
   // Bug to reference in commit message.
-  string bug = 11;
+  string bug = 12;
 
   // Downstream builders to display links to.
-  repeated string downstream_builders = 12;
+  repeated string downstream_builders = 13;
 }

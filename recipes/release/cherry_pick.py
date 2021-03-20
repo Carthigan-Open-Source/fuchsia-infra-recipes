@@ -13,6 +13,7 @@ Inputs
 Options
   - Revert: Revert instead of cherry-picking.
   - Strategy-theirs: Cherry-pick with --strategy-option=theirs.
+  - Prepare-branch: Short-circuit after ensuring project's branch exists.
   - Dryrun: Run recipe without modifying anything remotely.
 """
 
@@ -181,6 +182,17 @@ def RunSteps(api, props):
                 refs=["HEAD:refs/heads/%s" % props.target_branch],
                 dryrun=props.dryrun,
             )
+        # This option may be used to short-circuit execution when we only want
+        # to initialize the project branch without attempting to cherry-pick.
+        # This provides the base branch for contributors to author new changes
+        # on.
+        if props.prepare_branch:
+            api.python.succeeding_step(
+                "project branch prepared",
+                "%s branch %s ready to accept changes"
+                % (props.target_project, props.target_branch),
+            )
+            return
         for change_info in props.changes:
             with api.step.nest(change_info.change_id):
                 base_revision = api.git.get_hash()
@@ -391,6 +403,24 @@ def GenTests(api):
             project=default_project,
             manifest=default_manifest,
             remote=default_remote,
+        )
+        + branch_version
+        + version_does_not_exist
+        + project_info
+    )
+
+    yield (
+        api.status_check.test("prepare_branch")
+        + api.properties(
+            changes=default_changes,
+            bug=default_bug,
+            target_project=default_target_project,
+            target_remote=default_target_remote,
+            target_branch=default_branch,
+            project=default_project,
+            manifest=default_manifest,
+            remote=default_remote,
+            prepare_branch=True,
         )
         + branch_version
         + version_does_not_exist
