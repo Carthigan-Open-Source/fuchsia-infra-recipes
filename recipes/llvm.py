@@ -224,6 +224,7 @@ def RunSteps(api, repository, revision, platform, version, components):
                         "-DLLVM_ENABLE_LIBXML2=OFF",
                         "-DLLVM_ENABLE_TERMINFO=OFF",
                         "-DLLVM_ENABLE_ZLIB=OFF",
+                        "-DLLVM_ENABLE_BACKTRACES=OFF",
                     ]
                     + extra_options
                     + [llvm_dir.join("llvm")],
