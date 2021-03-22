@@ -65,7 +65,6 @@ class LKGApi(recipe_api.RecipeApi):
         return self.m.step(
             step_name,
             cmd,
-            infra_step=True,
             stdout=self.m.raw_io.output(),
             step_test_data=step_test_data,
         )

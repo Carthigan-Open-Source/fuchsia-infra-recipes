@@ -84,7 +84,6 @@
       "-builder",
       "project/bucket/builder"
     ],
-    "infra_step": true,
     "name": "resolve source revision.get last-known-good revision",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

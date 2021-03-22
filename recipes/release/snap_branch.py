@@ -102,14 +102,14 @@ def RunSteps(api, props):
     # Resolve revision from one of `revision`, `lkg_builders`, or `source_branch`.
     with api.step.nest("resolve source revision"):
         revision = props.revision
-        with api.context(infra_steps=True):
-            if props.lkg_builders:
-                revision = api.lkg.revision(
-                    step_name="get last-known-good revision",
-                    builders=props.lkg_builders,
-                    test_data="lkgrevision",
-                )
-            elif props.source_branch:
+        if props.lkg_builders:
+            revision = api.lkg.revision(
+                step_name="get last-known-good revision",
+                builders=props.lkg_builders,
+                test_data="lkgrevision",
+            )
+        elif props.source_branch:
+            with api.context(infra_steps=True):
                 revision = api.git.get_remote_branch_head(
                     step_name="get source branch HEAD",
                     url=https_remote,

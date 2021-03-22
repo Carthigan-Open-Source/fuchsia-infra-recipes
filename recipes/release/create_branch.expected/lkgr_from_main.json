@@ -77,7 +77,6 @@
       "-builder",
       "project/bucket/builder"
     ],
-    "infra_step": true,
     "name": "get last-known-good revision"
   },
   {
