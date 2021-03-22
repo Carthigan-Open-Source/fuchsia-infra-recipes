@@ -1,0 +1,30 @@
+// Copyright 2021 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.prebuilt_host_tool;
+
+message InputProps {
+  // Jiri manifest to use.
+  string manifest = 1;
+
+  // Remote manifest repository.
+  string remote = 2;
+
+  // Additional ninja targets to build.
+  repeated string ninja_targets = 3;
+
+  // A path within the checkout to a fint parameters file.
+  string fint_params_path = 4;
+
+  // Whether to skip building images.
+  bool exclude_images = 5;
+
+  // Whether to build using fint instead of Ninja.
+  bool fint_build = 6;
+
+  // The CIPD prefix where the tool binaries should be uploaded.
+  string cipd_pkg_prefix = 7;
+}
