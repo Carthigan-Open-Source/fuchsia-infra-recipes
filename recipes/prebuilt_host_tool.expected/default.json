@@ -408,7 +408,7 @@
       "-j",
       "80",
       "gen/prebuilt_binary_manifest.json",
-      "host_x64/foo"
+      "linux_x64/foo"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -434,7 +434,7 @@
       "-j",
       "80",
       "gen/prebuilt_binary_manifest.json",
-      "host_x64/foo",
+      "linux_x64/foo",
       "-d",
       "explain",
       "-n",
@@ -481,7 +481,7 @@
       "-t",
       "graph",
       "gen/prebuilt_binary_manifest.json",
-      "host_x64/foo"
+      "linux_x64/foo"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -739,7 +739,7 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"file\": \"foo\"}, {\"version_file\": \".versions/foo.cipd_version\"}], \"install_mode\": \"\", \"package\": \"fuchsia/tools/foo/${platform}\", \"root\": \"[START_DIR]/out/not-default/host_x64\"}",
+      "{\"data\": [{\"file\": \"foo\"}, {\"version_file\": \".versions/foo.cipd_version\"}], \"install_mode\": \"\", \"package\": \"fuchsia/tools/foo/${platform}\", \"root\": \"[START_DIR]/out/not-default/linux_x64\"}",
       "-out",
       "[CLEANUP]/foo.cipd",
       "-hash-algo",

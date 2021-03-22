@@ -26,17 +26,17 @@ def RunSteps(api, props):
 
     build_results = api.build.with_options(
         checkout=checkout,
-        ninja_targets=props.ninja_targets,
-        build_images=not props.exclude_images,
         fint_params_path=props.fint_params_path,
         fint_build=props.fint_build,
+        build_images=not props.exclude_images,
+        tools=props.tools,
     )
 
     if not api.buildbucket_util.is_tryjob:
         revision = str(api.buildbucket.build.input.gitiles_commit.id)
         assert revision
-        for ninja_target in props.ninja_targets:
-            tool_path = build_results.build_dir.join(*ninja_target.split("/"))
+        for tool_name in props.tools:
+            tool_path = build_results.tool(tool_name)
             package_name = "%s/%s/${platform}" % (
                 props.cipd_pkg_prefix,
                 api.path.basename(tool_path),
@@ -57,7 +57,7 @@ def GenTests(api):
         properties = InputProps(
             manifest="flower",
             remote=repo,
-            ninja_targets=["host_x64/foo"],
+            tools=["foo"],
             fint_params_path="host-prebuilts.textproto",
             exclude_images=True,
             cipd_pkg_prefix="fuchsia/tools",

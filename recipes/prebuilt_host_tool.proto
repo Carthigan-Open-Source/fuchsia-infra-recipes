@@ -13,8 +13,8 @@ message InputProps {
   // Remote manifest repository.
   string remote = 2;
 
-  // Additional ninja targets to build.
-  repeated string ninja_targets = 3;
+  // Names of tools to build.
+  repeated string tools = 3;
 
   // A path within the checkout to a fint parameters file.
   string fint_params_path = 4;
