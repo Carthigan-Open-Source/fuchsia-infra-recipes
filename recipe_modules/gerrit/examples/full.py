@@ -63,6 +63,10 @@ def RunSteps(api):
         "submitted together", change_id, query_params=["SUBMITTABLE"]
     )
 
+    api.gerrit.account_query(
+        "accounts", "email:nobody@google.com", query_params=["DETAILS"]
+    )
+
 
 def GenTests(api):
     yield api.status_check.test("basic", status="failure") + api.step_data(

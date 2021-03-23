@@ -10,7 +10,7 @@ from RECIPE_MODULES.fuchsia.utils import cached_property
 
 
 CIPD_PACKAGE = "infra/tools/luci/gerrit/${platform}"
-CIPD_VERSION = "git_revision:d98ea4fedb74dfcb476ea53cbe3bcfb85b22c25a"
+CIPD_VERSION = "git_revision:b828f4609581fdaa8469855eb8966d22e8ae28c1"
 
 
 class GerritApi(recipe_api.RecipeApi):
@@ -373,3 +373,27 @@ class GerritApi(recipe_api.RecipeApi):
         return self(
             name=name, subcmd="list-change-comments", input_json=input_json, **kwargs
         )
+
+    def account_query(self, name, query_string, query_params=None, **kwargs):
+        """List comments on a change.
+
+        Returns a list of comments on the given change.
+        See the Gerrit documentation for supported query params:
+
+        Args:
+          name (str): The name of the step.
+          query_string (str): The parameters to use for the search, e.g.
+            'email:nobody@example.com'. See the Gerrit docs for supported parameters:
+            https://gerrit-review.googlesource.com/Documentation/user-search-accounts.html
+          query_params (list): A list of Gerrit REST query parameters (strings).
+            Documented at
+            https://gerrit-review.googlesource.com/Documentation/rest-api-accounts.html
+          **kwargs: Passed through to __call__().
+
+        Returns:
+          A `StepData` with the results in its `json.output`.
+        """
+        input_json = {"params": {"q": query_string}}
+        if query_params:
+            input_json["params"]["o"] = query_params
+        return self(name=name, subcmd="account-query", input_json=input_json, **kwargs)
