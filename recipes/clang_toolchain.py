@@ -5,6 +5,7 @@
 
 from contextlib import contextmanager
 from recipe_engine.recipe_api import Property
+from recipe_engine.config import Enum
 from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
 
 from google.protobuf import json_format
@@ -68,6 +69,12 @@ PROPERTIES = {
     ),
     "revision": Property(kind=str, help="Git revision", default=None),
     "platform": Property(kind=str, help="CIPD platform for the target", default=None),
+    "do_2stage": Property(kind=bool, help="Do a 2-stage build", default=None),
+    "enable_lto": Property(
+        kind=Enum("full", "thin"), help="Enable link-time optimization", default=None
+    ),
+    "enable_lld": Property(kind=bool, help="Enable LLD linker", default=None),
+    "enable_assertions": Property(kind=bool, help="Enable assertions", default=None),
 }
 
 
@@ -204,7 +211,16 @@ def make_runtimes_spec(clang_version):
     return runtimes
 
 
-def RunSteps(api, repository, revision, platform):
+def RunSteps(
+    api,
+    repository,
+    revision,
+    platform,
+    do_2stage,
+    enable_lto,
+    enable_lld,
+    enable_assertions,
+):
     use_goma = (
         not api.platform.arch == "arm" and api.platform.bits == 64
     ) and not api.platform.is_win
@@ -221,8 +237,15 @@ def RunSteps(api, repository, revision, platform):
 
         goma_context = null_context
 
-    prod = api.buildbucket.builder_id.bucket == "prod"
-    ci = api.buildbucket.builder_id.bucket == "ci"
+    # TODO: builders would ideally set this explicitly
+    if do_2stage is None:
+        do_2stage = api.buildbucket.builder_id.bucket == "prod"
+    if enable_lto is None:
+        if not do_2stage or api.platform.name == "win":
+            enable_lto = False
+    if enable_assertions is None:
+        if not do_2stage:
+            enable_assertions = True
 
     gitiles_commit = api.buildbucket.build_input.gitiles_commit
     if gitiles_commit.host and gitiles_commit.project and gitiles_commit.id:
@@ -477,7 +500,7 @@ def RunSteps(api, repository, revision, platform):
                 "stage2_": "stage2-",
                 "_stage2": "",
             }
-            if prod
+            if do_2stage
             else {"BOOTSTRAP_": "", "STAGE2_": "", "stage2_": "", "_stage2": "-stage2",}
         )
 
@@ -497,7 +520,7 @@ def RunSteps(api, repository, revision, platform):
                     % libxml2_install_dir.join("lib", "libxml2.a"),
                 ]
             )
-            if prod:
+            if do_2stage:
                 options.extend(
                     [
                         "-DZLIB_INCLUDE_DIR=%s" % zlib_install_dir.join("include"),
@@ -510,7 +533,7 @@ def RunSteps(api, repository, revision, platform):
                 )
 
         if api.platform.name == "linux":
-            if prod:
+            if do_2stage:
                 options.extend(
                     ["-D{BOOTSTRAP_}CMAKE_SYSROOT={target_sysroot}"]
                     + [
@@ -531,7 +554,6 @@ def RunSteps(api, repository, revision, platform):
                         "-D{BOOTSTRAP_}CMAKE_%s_LINKER_FLAGS=-static-libstdc++" % mode
                         for mode in ["SHARED", "MODULE", "EXE"]
                     ]
-                    + ["-DLLVM_ENABLE_LTO=OFF",]
                 )
             if host_triple != target_triple:  # pragma: no cover
                 options.extend(
@@ -543,7 +565,7 @@ def RunSteps(api, repository, revision, platform):
                     ]
                 )
         elif api.platform.name == "mac":
-            if prod:
+            if do_2stage:
                 options.extend(
                     ["-D{BOOTSTRAP_}CMAKE_SYSROOT={target_sysroot}"]
                     + [
@@ -567,16 +589,22 @@ def RunSteps(api, repository, revision, platform):
                         % (mode, cipd_dir.join("lib", "libc++.a"))
                         for mode in ["SHARED", "MODULE", "EXE"]
                     ]
-                    + ["-DLLVM_ENABLE_LTO=OFF"]
                 )
-        elif api.platform.name == "win":
-            if not prod:
-                options.extend(["-DLLVM_ENABLE_LTO=OFF"])
 
         # STAGE2_ prefixed flags are passed to the second stage by the first stage build.
-        if ci:
+
+        if enable_lto is not None:
+            options.extend(["-D{STAGE2_}LLVM_ENABLE_LTO=%s" % str(enable_lto).title()])
+
+        if enable_lld is not None:
+            options.extend(["-D{STAGE2_}LLVM_ENABLE_LLD=%s" % str(enable_lld).title()])
+
+        if enable_assertions:
             options.extend(
-                ["-D{STAGE2_}LLVM_ENABLE_ASSERTIONS=ON",]
+                [
+                    "-D{STAGE2_}LLVM_ENABLE_ASSERTIONS=%s"
+                    % str(enable_assertions).title()
+                ]
             )
 
         options.extend(
@@ -649,7 +677,7 @@ def RunSteps(api, repository, revision, platform):
         "Version.inc",
         build_dir.join(
             *(
-                (["tools", "clang", "stage2-bins"] if prod else [])
+                (["tools", "clang", "stage2-bins"] if do_2stage else [])
                 + ["tools", "clang", "include", "clang", "Basic", "Version.inc"]
             )
         ),
@@ -701,7 +729,7 @@ def RunSteps(api, repository, revision, platform):
 
     isolated = api.upload.upload_isolated(pkg_dir)
 
-    if prod:
+    if api.buildbucket.builder_id.bucket == "prod":
         # The published package has the same name for every platform.
         api.upload.cipd_package(
             "fuchsia/third_party/clang/%s" % target_platform,
@@ -784,4 +812,16 @@ def GenTests(api):
         + api.platform.arch("arm")
         + api.platform.bits(64)
         + api.properties(platform="linux-arm64")
+    )
+
+    yield (
+        api.status_check.test("mac_lld")
+        + api.buildbucket.ci_build(
+            project="fuchsia",
+            bucket="ci",
+            git_repo="https://fuchsia.googlesource.com/third_party/llvm-project",
+            revision="a" * 40,
+        )
+        + api.platform.name("mac")
+        + api.properties(platform="mac-amd64", enable_lld=True)
     )
