@@ -140,6 +140,29 @@
   {
     "cmd": [
       "[CACHE]/cipd/infra/tools/luci/gerrit/pinned-gerrit-version/gerrit",
+      "list-change-comments",
+      "-host",
+      "https://fuchsia-review.googlesource.com",
+      "-input",
+      "{\"change_id\": \"some id\"}",
+      "-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "list change comments",
+    "timeout": 600,
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@json.output (invalid)@@@",
+      "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
+      "@@@STEP_LOG_END@json.output (exception)@@@",
+      "@@@STEP_LOG_LINE@json.input@{@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"some id\"@@@",
+      "@@@STEP_LOG_LINE@json.input@}@@@",
+      "@@@STEP_LOG_END@json.input@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/infra/tools/luci/gerrit/pinned-gerrit-version/gerrit",
       "set-review",
       "-host",
       "https://fuchsia-review.googlesource.com",

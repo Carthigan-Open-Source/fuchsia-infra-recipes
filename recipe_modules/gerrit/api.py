@@ -10,7 +10,7 @@ from RECIPE_MODULES.fuchsia.utils import cached_property
 
 
 CIPD_PACKAGE = "infra/tools/luci/gerrit/${platform}"
-CIPD_VERSION = "git_revision:e29d97ebb131ebad2b5d186d22b4ecdf0f663407"
+CIPD_VERSION = "git_revision:d98ea4fedb74dfcb476ea53cbe3bcfb85b22c25a"
 
 
 class GerritApi(recipe_api.RecipeApi):
@@ -352,4 +352,24 @@ class GerritApi(recipe_api.RecipeApi):
             subcmd="changes-submitted-together",
             input_json=input_json,
             **kwargs
+        )
+
+    def list_change_comments(self, name, change_id, **kwargs):
+        """List comments on a change.
+
+        Returns a list of comments on the given change.
+        See the Gerrit documentation for supported query params:
+
+        Args:
+          name (str): The name of the step.
+          change_id (str): A change ID that uniquely defines a change on the
+            host.
+          **kwargs: Passed through to __call__().
+
+        Returns:
+          A `StepData` with the results in its `json.output`.
+        """
+        input_json = {"change_id": change_id}
+        return self(
+            name=name, subcmd="list-change-comments", input_json=input_json, **kwargs
         )

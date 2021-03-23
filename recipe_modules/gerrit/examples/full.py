@@ -35,6 +35,8 @@ def RunSteps(api):
         query_params=["ALL_REVISIONS"],
     )
 
+    api.gerrit.list_change_comments("list change comments", change_id)
+
     api.gerrit.set_review(
         "-1",
         change_id,
