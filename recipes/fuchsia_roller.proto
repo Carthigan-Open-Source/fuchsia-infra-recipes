@@ -30,27 +30,31 @@ message InputProperties {
   // integration repo.
   bool enforce_locks = 7;
 
+  // If no revision or ref is specified in the build input, resolve and roll to
+  // this ref. E.g. "refs/heads/main".
+  string default_ref = 8;
+
   // Whether to force-submit the change, bypassing CQ.
-  bool force_submit = 8;
+  bool force_submit = 9;
 
   // Whether CQ should skip running tryjobs (but still respect tree status).
-  bool no_tryjobs = 9;
+  bool no_tryjobs = 10;
 
   // Whether to dry-run the auto-roller (CQ+1 and abandon the change).
-  bool dry_run = 10;
+  bool dry_run = 11;
 
   // Line of text to divide the commit header and body from the footers.
-  string commit_divider = 11;
+  string commit_divider = 12;
 
   // Whether to comment on the rolled commits once roll is complete.
-  bool send_comment = 12;
+  bool send_comment = 13;
 
   // The owners responsible for watching this roller e.g. username@google.com.
-  repeated string owners = 13;
+  repeated string owners = 14;
 
   // Whether to make roll Change-Ids unique to the build.
-  bool create_unique_change_id = 14;
+  bool create_unique_change_id = 15;
 
   // Notify option when pushing roll CL.
-  string cl_notify_option = 15;
+  string cl_notify_option = 16;
 }

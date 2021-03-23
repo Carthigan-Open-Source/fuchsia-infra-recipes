@@ -145,14 +145,17 @@ def write_commit_message(
     return message
 
 
-def resolve_new_revision(api, repo):
+def resolve_new_revision(api, repo, default_ref):
     input_commit = api.buildbucket.build.input.gitiles_commit
     if (
         input_commit.id
         and "https://%s/%s" % (input_commit.host, input_commit.project) == repo
     ):
         return input_commit.id
-    return api.git.get_remote_branch_head(repo, "refs/heads/master")
+    assert (
+        default_ref
+    ), "`default_ref` property is required when there's no input commit"
+    return api.git.get_remote_branch_head(repo, default_ref)
 
 
 def sanitize_lines(lines):
@@ -215,7 +218,7 @@ def RunSteps(api, props):
             roll_from_repo = api.sso.sso_to_https(roll_from_repo)
 
             old_rev = origin_manifest_element["revision"]
-            new_rev = resolve_new_revision(api, roll_from_repo)
+            new_rev = resolve_new_revision(api, roll_from_repo, props.default_ref)
             assert new_rev, "failed to resolve commit to roll"
 
             if old_rev == new_rev:
@@ -299,6 +302,7 @@ def GenTests(api):
             remote="https://fuchsia.googlesource.com/integration",
             import_in="stem",
             import_from="fuchsia",
+            default_ref="refs/heads/main",
             owners=["nobody@google.com", "noreply@google.com"],
             roll_type="import",
             send_comment=True,
@@ -308,7 +312,9 @@ def GenTests(api):
 
     def bb_input(revision=DEFAULT_NEW_REV):
         return api.buildbucket.ci_build(
-            git_repo="https://fuchsia.googlesource.com/fuchsia", revision=revision
+            git_repo="https://fuchsia.googlesource.com/fuchsia",
+            revision=revision,
+            git_ref="refs/heads/main",
         )
 
     def read_manifest_element(output):
@@ -337,7 +343,7 @@ def GenTests(api):
     )
 
     # If there is no buildbucket input, fall back to using gitiles to resolve
-    # the master revision.
+    # HEAD.
     yield (
         api.status_check.test("resolve_revision_from_gitiles")
         + properties()
@@ -459,11 +465,11 @@ def GenTests(api):
         + api.auto_roller.dry_run_success()
     )
 
-    # If the currently pinned revision and the master revision are not equal,
-    # but the gitiles log between them is empty, that probably means that the
-    # currently pinned revision is actually *ahead* of master, according to
-    # `gitiles log`. This sometimes happens, possibly due to GoB
-    # synchronization issues, and we should fail instead of rolling backwards.
+    # If the currently pinned revision and HEAD are not equal, but the gitiles
+    # log between them is empty, that probably means that the currently pinned
+    # revision is actually *ahead* of HEAD, according to `gitiles log`. This
+    # sometimes happens, possibly due to GoB synchronization issues, and we
+    # should fail instead of rolling backwards.
     yield (
         api.status_check.test("backwards_roll", status="infra_failure")
         + properties()
