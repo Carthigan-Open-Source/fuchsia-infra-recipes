@@ -59,7 +59,7 @@ class UploadApi(recipe_api.RecipeApi):
             build-specific subdirectory.
           namespace (str or None): A unique ID for this build. Defaults to the current
             build ID or led run ID.
-          metadata (dict): A dictionary of metatadata values to upload along with
+          metadata (dict): A dictionary of metadata values to upload along with
             the file.
           no_clobber (bool): Skip upload if destination path already exists in GCS.
         Returns:
@@ -180,6 +180,7 @@ class UploadApi(recipe_api.RecipeApi):
         extra_tags=None,
         add_version_file=True,
         name=None,
+        step_name="cipd",
     ):
         """Creates and uploads a CIPD package containing the tool at pkg_dir.
 
@@ -216,7 +217,7 @@ class UploadApi(recipe_api.RecipeApi):
             pkg_def.add_version_file(".versions/%s.cipd_version" % name)
         cipd_pkg_file = self.m.path["cleanup"].join("%s.cipd" % name)
 
-        with self.m.step.nest("cipd") as step:
+        with self.m.step.nest(step_name) as step:
             self.m.cipd.build_from_pkg(
                 pkg_def=pkg_def, output_package=cipd_pkg_file,
             )

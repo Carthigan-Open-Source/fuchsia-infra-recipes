@@ -48,6 +48,7 @@ def RunSteps(api, props):
                 {"git_revision": revision},
                 repository=props.remote,
                 install_mode=None,
+                step_name="upload %s to cipd" % tool_name,
             )
 
 

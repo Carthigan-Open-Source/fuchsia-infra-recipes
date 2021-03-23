@@ -732,7 +732,7 @@
   },
   {
     "cmd": [],
-    "name": "cipd"
+    "name": "upload foo to cipd"
   },
   {
     "cmd": [
@@ -747,7 +747,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd.build fuchsia/tools/foo/${platform}",
+    "name": "upload foo to cipd.build fuchsia/tools/foo/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -769,7 +769,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd.cipd search fuchsia/tools/foo/${platform} git_revision:2d72510e447ab60a9728aeea2362d8be2cbd7789",
+    "name": "upload foo to cipd.cipd search fuchsia/tools/foo/${platform} git_revision:2d72510e447ab60a9728aeea2362d8be2cbd7789",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -785,7 +785,7 @@
   },
   {
     "cmd": [],
-    "name": "cipd.package is up-to-date",
+    "name": "upload foo to cipd.package is up-to-date",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
