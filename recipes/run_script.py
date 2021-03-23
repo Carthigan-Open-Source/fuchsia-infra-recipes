@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 """Recipe for running a specified script from a given repo."""
 
-from recipe_engine.recipe_api import Property
+from PB.recipes.fuchsia.run_script import InputProperties
 
 DEPS = [
     "fuchsia/git",
@@ -18,27 +18,21 @@ DEPS = [
     "recipe_engine/url",
 ]
 
-PROPERTIES = {
-    "repo": Property(kind=str, help="Repository to checkout."),
-    "script": Property(kind=str, help="Relative path to the script to run."),
-    "upload_to_cipd": Property(
-        kind=bool, help="Whether to upload a package to CIPD.", default=False
-    ),
-}
+PROPERTIES = InputProperties
 
 
-def RunSteps(api, repo, script, upload_to_cipd):
+def RunSteps(api, props):
     bb_input = api.buildbucket.build.input
 
+    checkout_dir = api.path["start_dir"].join(
+        "run-script-%s" % api.url.quote(props.script.replace(".", "-"))
+    )
     with api.step.nest("checkout"), api.context(infra_steps=True):
-        checkout_dir = api.path["start_dir"].join(
-            "run-script-%s" % api.url.quote(script.replace(".", "-"))
-        )
-        api.git.checkout_from_build_input(path=checkout_dir, repo=repo)
+        api.git.checkout_from_build_input(path=checkout_dir, repo=props.remote)
 
     with api.context(cwd=checkout_dir):
-        script_cmd = [script]
-        if upload_to_cipd:
+        script_cmd = [props.script]
+        if props.upload_to_cipd:
             # Script must emit a newline-separated txt file of CIPD yaml paths,
             # e.g. "/path/to/foo.yaml\n/path/to/bar.yaml" relative to the
             # working dir i.e. the checkout dir.
@@ -46,9 +40,9 @@ def RunSteps(api, repo, script, upload_to_cipd):
             cipd_yaml_manifest = api.path.mkstemp("cipd_manifest")
             script_cmd += ["--cipd-yaml-manifest", cipd_yaml_manifest]
 
-        api.step("run %s" % script, script_cmd)
+        api.step("run %s" % props.script, script_cmd)
 
-        if upload_to_cipd:
+        if props.upload_to_cipd:
             # Create package(s) from the script's emitted CIPD yaml(s).
             cipd_yaml_paths = (
                 api.file.read_text(
@@ -68,34 +62,34 @@ def RunSteps(api, repo, script, upload_to_cipd):
 
 
 def GenTests(api):
-    repo = "https://fuchsia.googlesource.com/foo"
+    remote = "https://fuchsia.googlesource.com/foo"
 
     yield (
         api.status_check.test("ci")
-        + api.properties(script="run-tests.sh", repo=repo)
-        + api.buildbucket.ci_build(git_repo=repo)
+        + api.properties(script="run-tests.sh", remote=remote)
+        + api.buildbucket.ci_build(git_repo=remote)
     )
 
     yield (
         api.status_check.test("ci_upload")
-        + api.properties(script="build-pkg.sh", repo=repo, upload_to_cipd=True)
-        + api.buildbucket.ci_build(git_repo=repo)
+        + api.properties(script="build-pkg.sh", remote=remote, upload_to_cipd=True)
+        + api.buildbucket.ci_build(git_repo=remote)
     )
 
     yield (
         api.status_check.test("cq")
-        + api.properties(script="run-tests.sh", repo=repo)
-        + api.buildbucket.try_build(git_repo=repo)
+        + api.properties(script="run-tests.sh", remote=remote)
+        + api.buildbucket.try_build(git_repo=remote)
     )
 
     yield (
         api.status_check.test("script_failed", status="failure")
-        + api.properties(script="run-tests.sh", repo=repo)
-        + api.buildbucket.ci_build(git_repo=repo)
+        + api.properties(script="run-tests.sh", remote=remote)
+        + api.buildbucket.ci_build(git_repo=remote)
         + api.step_data("run run-tests.sh", retcode=1)
     )
 
     yield (
         api.status_check.test("no_buildbucket_input")
-        + api.properties(script="run-tests.sh", repo=repo)
+        + api.properties(script="run-tests.sh", remote=remote)
     )
