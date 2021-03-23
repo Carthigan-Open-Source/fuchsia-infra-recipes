@@ -7,6 +7,7 @@ from PB.recipes.fuchsia.run_script import InputProperties
 
 DEPS = [
     "fuchsia/git",
+    "fuchsia/repo",
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -28,7 +29,10 @@ def RunSteps(api, props):
         "run-script-%s" % api.url.quote(props.script.replace(".", "-"))
     )
     with api.step.nest("checkout"), api.context(infra_steps=True):
-        api.git.checkout_from_build_input(path=checkout_dir, repo=props.remote)
+        if props.checkout_with_repo:
+            api.repo.checkout_from_build_input(props.remote, path=checkout_dir)
+        else:
+            api.git.checkout_from_build_input(repo=props.remote, path=checkout_dir)
 
     with api.context(cwd=checkout_dir):
         script_cmd = [props.script]
@@ -67,6 +71,12 @@ def GenTests(api):
     yield (
         api.status_check.test("ci")
         + api.properties(script="run-tests.sh", remote=remote)
+        + api.buildbucket.ci_build(git_repo=remote)
+    )
+
+    yield (
+        api.status_check.test("ci_with_repo")
+        + api.properties(script="run-tests.sh", remote=remote, checkout_with_repo=True)
         + api.buildbucket.ci_build(git_repo=remote)
     )
 

@@ -1,0 +1,59 @@
+# Copyright 2021 The Fuchsia Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+from recipe_engine import recipe_api
+
+REPO_PATH = "fuchsia/infra/repo"
+REPO_VERSION = "git_revision:e58ece5f83ece5ddfd7f3ca5eebc3a887f6bcbdb"
+
+
+class RepoApi(recipe_api.RecipeApi):
+    """APIs for invoking the repo tool."""
+
+    def __init__(self, *args, **kwargs):
+        super(RepoApi, self).__init__(*args, **kwargs)
+
+    def checkout_from_build_input(self, remote, path, timeout=15 * 60):
+        """Checkout a meta-repository from the build input.
+
+        If the build input has a GitilesCommit which matches the specified
+        remote, checkout GitilesCommit.Id. Otherwise, checkout HEAD. Do not
+        attempt to patch anything even if the build input has GerritChanges.
+
+        Args:
+            remote (str): Remote URL of the meta-repository to checkout.
+            path (Path): Directory to checkout in.
+            timeout (int): Timeout of `sync` command in seconds.
+        """
+        build_input = self.m.buildbucket.build.input
+        args = [
+            "init",
+            "--manifest-url",
+            remote,
+        ]
+        ref = "HEAD"
+        gitiles_commit = build_input.gitiles_commit
+        if gitiles_commit and "https://%s/%s" % (
+            gitiles_commit.host,
+            gitiles_commit.project,
+        ) == self.m.sso.sso_to_https(remote):
+            ref = gitiles_commit.id
+        args += [
+            # This flag is misleadingly named. It accepts a revision or a
+            # floating ref.
+            "--manifest-branch",
+            ref,
+        ]
+        with self.m.context(cwd=path):
+            self("repo init %s" % remote, args)
+            self("repo sync", ["sync"], timeout=timeout)
+
+    def __call__(self, step_name, args, timeout=None):
+        return self.m.step(
+            step_name, [self._repo_tool] + args, timeout=timeout, infra_step=True
+        )
+
+    @property
+    def _repo_tool(self):
+        return self.m.cipd.ensure_tool(REPO_PATH, REPO_VERSION)
