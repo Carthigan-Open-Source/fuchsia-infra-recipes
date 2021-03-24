@@ -76,6 +76,9 @@ PROPERTIES = {
     "affected_tests_only": Property(
         kind=bool, help="Whether to only run affected tests", default=False,
     ),
+    "sdk_version": Property(
+        kind=str, help="SDK version to use in coverage upload", default="",
+    ),
 }
 
 # The property name for the list of test task ids run by a fuchsia builder.
@@ -87,8 +90,13 @@ CODE_COVERAGE_BUCKET = "code-coverage-data"
 CODE_COVERAGE_PATH = "{type}/{host}/{project}/{change}/{bucket}/{builder}/{id}/metadata"
 COVERAGE_REPORT_NAME = "index.html"
 COVERAGE_DATA_JSON = "coverage.json"
+CTS_COVERAGE_BUILDER = "fuchsia-cts-coverage"
 ABSOLUTE_COVERAGE_UPLOADER_CIPD_PKG = "fuchsia/coverage/upload-absolute-amd64"
 ABSOLUTE_COVERAGE_UPLOADER_CIPD_VERSION = "absolute_coverage_google3_cl:346843315"
+CTS_ABSOLUTE_COVERAGE_UPLOADER_CIPD_PKG = "fuchsia/coverage/upload-absolute-cts-amd64"
+CTS_ABSOLUTE_COVERAGE_UPLOADER_CIPD_VERSION = (
+    "absolute_coverage_cts_google3_cl:364853083"
+)
 INCREMENTAL_COVERAGE_UPLOADER_CIPD_PKG = "fuchsia/coverage/upload-incremental-amd64"
 INCREMENTAL_COVERAGE_UPLOADER_CIPD_VERSION = "incremental_coverage_google3_cl:351634601"
 COVERAGE_UPLOADER_NAME = "llvm_cloud_uploader"
@@ -128,6 +136,10 @@ def _collect_builds(api, build_ids):
         return [build.build_proto for build in builds.values()]
 
 
+def _is_cts_coverage(api):
+    return api.buildbucket.build.builder.builder == CTS_COVERAGE_BUILDER
+
+
 def upload_incremental(api, test_coverage, build_dir):
     change = api.buildbucket.build.input.gerrit_changes[0]
     tool_path = api.cipd.ensure_tool(
@@ -151,6 +163,58 @@ def upload_incremental(api, test_coverage, build_dir):
     api.step("upload to incremental coverage service", cmd, ok_ret="any")
 
 
+def upload_absolute(
+    api, test_coverage, absolute_coverage_args, build_dir, gitiles_commit, sdk_version
+):
+    tool_path = ""
+    if _is_cts_coverage(api):
+        tool_path = api.cipd.ensure_tool(
+            CTS_ABSOLUTE_COVERAGE_UPLOADER_CIPD_PKG,
+            CTS_ABSOLUTE_COVERAGE_UPLOADER_CIPD_VERSION,
+            executable_path=COVERAGE_UPLOADER_NAME,
+        )
+    else:
+        tool_path = api.cipd.ensure_tool(
+            ABSOLUTE_COVERAGE_UPLOADER_CIPD_PKG,
+            ABSOLUTE_COVERAGE_UPLOADER_CIPD_VERSION,
+            executable_path=COVERAGE_UPLOADER_NAME,
+        )
+
+    cmd = [
+        tool_path,
+        "--absolute_coverage_service_env=prod",
+        "--host=%s" % absolute_coverage_args["host"],
+        "--project=%s" % absolute_coverage_args["project"],
+        "--ref=%s" % gitiles_commit.ref,
+        "--uploader_name=%s" % api.buildbucket.build.builder.builder,
+        "--uploader_id=%s" % api.buildbucket_util.id,
+        "--llvm_json_file=%s" % test_coverage,
+        "--insert_path_prefix=fuchsia-mirror/%s" % build_dir,
+    ]
+
+    if _is_cts_coverage(api):
+        api.step(
+            "upload to absolute coverage service for %s" % sdk_version,
+            cmd + ["--commit_id=%s" % sdk_version, "--use_storage_only",],
+            ok_ret="any",
+        )
+    else:
+        # The absolute coverage service expects commit_id=refs/heads/master for
+        # the latest, or `HEAD`, version of code coverage (regardless of the
+        # actual ref), so we upload a copy for both this particular hardcoded
+        # commit id and the real commit id.
+        api.step(
+            "upload to absolute coverage service for HEAD",
+            cmd + ["--commit_id=refs/heads/master"],
+            ok_ret="any",
+        )
+        api.step(
+            "upload to absolute coverage service for %s" % gitiles_commit.id,
+            cmd + ["--commit_id=%s" % gitiles_commit.id],
+            ok_ret="any",
+        )
+
+
 def process_coverage(
     api,
     checkout_root,
@@ -163,6 +227,7 @@ def process_coverage(
     gcs_bucket,
     build_dir,
     absolute_coverage_args,
+    sdk_version,
     changed_files=[],
 ):
     output_dir = api.path["cleanup"].join("coverage")
@@ -239,41 +304,42 @@ def process_coverage(
 
     # Upload the coverage report to the Chromium coverage service.
     gitiles_commit = api.buildbucket.build.input.gitiles_commit
-    if (
-        not api.buildbucket.build.input.gerrit_changes
-        and gitiles_commit.host
-        and gitiles_commit.project
-        and gitiles_commit.id
-    ):
-        dst = CODE_COVERAGE_PATH.format(
-            type="postsubmit",
-            host=gitiles_commit.host,
-            project=gitiles_commit.project,
-            change=gitiles_commit.id,
-            bucket=api.buildbucket.build.builder.bucket,
-            builder=api.buildbucket.build.builder.builder,
-            id=api.buildbucket.build.id,
-        )
-        step_result = api.gsutil.rsync(
-            name="upload report",
-            src=report_dir,
-            bucket=CODE_COVERAGE_BUCKET,
-            dst=dst,
-            recursive=True,
-            options={
-                "parallel_process_count": api.platform.cpu_count,
-                "parallel_thread_count": 1,
-            },
-            multithreaded=True,
-        )
-        step_result.presentation.properties.update(
-            {
-                "coverage_metadata_gs_paths": [dst],
-                "mimic_builder_names": [api.buildbucket.build.builder.builder],
-                "coverage_gs_bucket": CODE_COVERAGE_BUCKET,
-                "coverage_is_presubmit": False,
-            }
-        )
+    if not _is_cts_coverage(api):
+        if (
+            not api.buildbucket.build.input.gerrit_changes
+            and gitiles_commit.host
+            and gitiles_commit.project
+            and gitiles_commit.id
+        ):
+            dst = CODE_COVERAGE_PATH.format(
+                type="postsubmit",
+                host=gitiles_commit.host,
+                project=gitiles_commit.project,
+                change=gitiles_commit.id,
+                bucket=api.buildbucket.build.builder.bucket,
+                builder=api.buildbucket.build.builder.builder,
+                id=api.buildbucket.build.id,
+            )
+            step_result = api.gsutil.rsync(
+                name="upload report",
+                src=report_dir,
+                bucket=CODE_COVERAGE_BUCKET,
+                dst=dst,
+                recursive=True,
+                options={
+                    "parallel_process_count": api.platform.cpu_count,
+                    "parallel_thread_count": 1,
+                },
+                multithreaded=True,
+            )
+            step_result.presentation.properties.update(
+                {
+                    "coverage_metadata_gs_paths": [dst],
+                    "mimic_builder_names": [api.buildbucket.build.builder.builder],
+                    "coverage_gs_bucket": CODE_COVERAGE_BUCKET,
+                    "coverage_is_presubmit": False,
+                }
+            )
 
     # Upload the coverage data to the absolute coverage service.
     # TODO(ihuh): Output the coverage.json to the output directory instead of
@@ -282,36 +348,13 @@ def process_coverage(
     if api.buildbucket_util.is_tryjob:
         upload_incremental(api, test_coverage, build_dir)
     elif absolute_coverage_args:
-        tool_path = api.cipd.ensure_tool(
-            ABSOLUTE_COVERAGE_UPLOADER_CIPD_PKG,
-            ABSOLUTE_COVERAGE_UPLOADER_CIPD_VERSION,
-            executable_path=COVERAGE_UPLOADER_NAME,
-        )
-        cmd = [
-            tool_path,
-            "--absolute_coverage_service_env=prod",
-            "--host=%s" % absolute_coverage_args["host"],
-            "--project=%s" % absolute_coverage_args["project"],
-            "--ref=%s" % gitiles_commit.ref,
-            "--uploader_name=%s" % api.buildbucket.build.builder.builder,
-            "--uploader_id=%s" % api.buildbucket_util.id,
-            "--llvm_json_file=%s" % test_coverage,
-            "--insert_path_prefix=fuchsia-mirror/%s" % build_dir,
-        ]
-
-        # The absolute coverage service expects commit_id=refs/heads/master for
-        # the latest, or `HEAD`, version of code coverage (regardless of the
-        # actual ref), so we upload a copy for both this particular hardcoded
-        # commit id and the real commit id.
-        api.step(
-            "upload to absolute coverage service for HEAD",
-            cmd + ["--commit_id=refs/heads/master"],
-            ok_ret="any",
-        )
-        api.step(
-            "upload to absolute coverage service for %s" % gitiles_commit.id,
-            cmd + ["--commit_id=%s" % gitiles_commit.id],
-            ok_ret="any",
+        upload_absolute(
+            api,
+            test_coverage,
+            absolute_coverage_args,
+            build_dir,
+            gitiles_commit,
+            sdk_version,
         )
 
     # Upload the coverage report to our own bucket.
@@ -397,7 +440,12 @@ def builders_by_filetype(api, builders_to_filetypes):
 
 
 def RunSteps(
-    api, spec_remote, coverage_builders, absolute_coverage_args, affected_tests_only
+    api,
+    spec_remote,
+    coverage_builders,
+    absolute_coverage_args,
+    affected_tests_only,
+    sdk_version,
 ):
     with api.step.nest("get builders to launch") as pres:
         builder_names = builders_by_filetype(api, coverage_builders)
@@ -545,6 +593,7 @@ def RunSteps(
             gcs_bucket=spec.artifact_gcs_bucket,
             build_dir=build_dir,
             absolute_coverage_args=absolute_coverage_args,
+            sdk_version=sdk_version,
             changed_files=checkout.changed_files(api.buildbucket.build.input),
         )
 
@@ -682,6 +731,19 @@ def GenTests(api):
         api.checkout.test("default", tryjob=False)
         + spec_data()
         + api.properties(**properties)
+        + collect_steps
+        + api.subbuild.child_build_steps(
+            builds=[coverage_build, coverage_build_without_tasks],
+            launch_step="launch builders",
+            collect_step="collect builds",
+        )
+    )
+
+    yield (
+        api.checkout.test("default_cts", tryjob=False)
+        + spec_data()
+        + api.buildbucket.ci_build(builder="fuchsia-cts-coverage")
+        + api.properties(sdk_version="SDK_VERSION", **properties)
         + collect_steps
         + api.subbuild.child_build_steps(
             builds=[coverage_build, coverage_build_without_tasks],
