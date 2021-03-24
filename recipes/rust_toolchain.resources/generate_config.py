@@ -21,6 +21,8 @@ FUCHSIA_TRIPLES = FUCHSIA_TRIPLE_TO_ARCH.keys()
 FUCHSIA_RUNTIME_ARCHES = ["aarch64", "x86_64"]
 
 BUILD_CONFIG = """
+changelog-seen = 2
+
 [llvm]
 optimize = true
 thin-lto = {thinlto}
@@ -34,6 +36,7 @@ use-libcxx = true
 
 [build]
 target = [{target}]
+build-dir = "build-fuchsia"
 docs = false
 extended = true
 cargo-native-static = true
