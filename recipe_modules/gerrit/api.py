@@ -375,9 +375,9 @@ class GerritApi(recipe_api.RecipeApi):
         )
 
     def account_query(self, name, query_string, query_params=None, **kwargs):
-        """List comments on a change.
+        """Search for accounts.
 
-        Returns a list of comments on the given change.
+        Returns a list of matching accounts.
         See the Gerrit documentation for supported query params:
 
         Args:
