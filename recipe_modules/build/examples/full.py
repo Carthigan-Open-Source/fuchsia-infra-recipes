@@ -278,6 +278,28 @@ def GenTests(api):
         + api.build.fint_set_artifacts(failure_summary="")
     )
 
+    yield (
+        test(
+            "fint_build_failure",
+            properties={"fint_build": True},
+            create_shards=False,
+            status="failure",
+        )
+        + api.step_data("build.ninja.fuchsia", retcode=1)
+        + api.build.fint_build_artifacts(failure_summary="build failed")
+    )
+
+    yield (
+        test(
+            "fint_build_unrecognized_failure",
+            properties={"fint_build": True},
+            create_shards=False,
+            status="failure",
+        )
+        + api.step_data("build.ninja.fuchsia", retcode=1)
+        + api.build.fint_build_artifacts(failure_summary="")
+    )
+
     download_orchestration_inputs = api.testing_requests.task_requests_step_data(
         [api.swarming.example_task_request_jsonish()],
         "download test orchestration inputs.load task requests",

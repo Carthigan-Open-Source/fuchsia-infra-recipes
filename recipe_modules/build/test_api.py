@@ -5,6 +5,7 @@
 from recipe_engine import recipe_test_api
 
 from PB.go.fuchsia.dev.fuchsia.tools.integration.fint.proto import (
+    build_artifacts as fint_build_artifacts_pb2,
     set_artifacts as fint_set_artifacts_pb2,
 )
 
@@ -209,6 +210,12 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
                 else QEMU_KERNEL_OVERRIDE_LABEL_FUCHSIA
             )
         return ret
+
+    def fint_build_artifacts(self, **kwargs):
+        return self.step_data(
+            "build.ninja.read fint build artifacts",
+            self.m.file.read_proto(fint_build_artifacts_pb2.BuildArtifacts(**kwargs)),
+        )
 
     def fint_set_artifacts(self, **kwargs):
         kwargs.setdefault("use_goma", True)

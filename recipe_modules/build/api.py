@@ -22,13 +22,15 @@ from .orchestration_inputs import _TestOrchestrationInputs
 from PB.go.fuchsia.dev.fuchsia.tools.integration.fint.proto import (
     context as context_pb2,
     set_artifacts as fint_set_artifacts_pb2,
+    build_artifacts as fint_build_artifacts_pb2,
 )
 
 from RECIPE_MODULES.fuchsia.utils import cached_property, memoize
 
-# `fint set` will write this file to the artifact directory from the context
-# spec.
+# `fint set` and `fint build`, respectively, will write these files to the
+# artifact directory specified by the context spec.
 FINT_SET_ARTIFACTS = "set_artifacts.json"
+FINT_BUILD_ARTIFACTS = "build_artifacts.json"
 
 # Manifests produced by the build.
 ARCHIVES_JSON = "archives.json"
@@ -302,7 +304,7 @@ class _GNResults(object):
     # recipe module.
     _fint_path = attr.ib(default=None)
     _fint_params_path = attr.ib(default=None)
-    _fint_context_path = attr.ib(default=None)
+    _fint_context = attr.ib(default=None)
 
     @property
     def skip_build(self):
@@ -746,27 +748,16 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
         with self.m.macos_sdk(), self.m.context(cwd=checkout.root_dir):
             context = self._fint_context(checkout, build_dir, sdk_id, collect_coverage)
-            context_textproto = self.m.proto.encode(context, "TEXTPB")
-            fint_context_path = self.m.raw_io.input(context_textproto)
             fint_path = self._fint_path(checkout)
-            step = self.m.step(
-                # We call this step `gn gen` even though it runs `fint set`
-                # to avoid confusion about when the recipe runs `gn gen`.
+            # We call this step `gn gen` even though it runs `fint set`
+            # to avoid confusion about when the recipe runs `gn gen`.
+            step = self._run_fint(
                 "gn gen",
-                [
-                    fint_path,
-                    "set",
-                    "-static",
-                    checkout.root_dir.join(fint_params_path),
-                    "-context",
-                    fint_context_path,
-                ],
-                ok_ret="any",
+                "set",
+                fint_path,
+                checkout.root_dir.join(fint_params_path),
+                context,
             )
-            if step.retcode:
-                step.presentation.status = self.m.step.FAILURE
-            step.presentation.logs["context.textproto"] = context_textproto
-            step.presentation.step_text = "run by `fint set`"
 
             # Artifacts should be produced even if some `fint set` steps
             # failed, as the artifacts may contain useful logs.
@@ -806,7 +797,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 artifacts,
                 fint_path=fint_path,
                 fint_params_path=checkout.root_dir.join(fint_params_path),
-                fint_context_path=fint_context_path,
+                fint_context=context,
             )
 
     def ninja(
@@ -1079,17 +1070,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         try:
             with self.m.step.nest("ninja"):
                 if fint_build:
-                    self.m.step(
-                        ninja_step_name,
-                        [
-                            gn_results._fint_path,
-                            "build",
-                            "-static",
-                            gn_results._fint_params_path,
-                            "-context",
-                            gn_results._fint_context_path,
-                        ],
-                    )
+                    self._fint_build(gn_results, ninja_step_name)
                 else:
                     self.m.ninja.build(
                         step_name=ninja_step_name,
@@ -1115,6 +1096,58 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 except Exception as e:
                     step = self.m.step("upload buildstats failure", None)
                     step.presentation.logs["exception"] = str(e).splitlines()
+
+    def _fint_build(self, gn_results, step_name):
+        step = self._run_fint(
+            step_name,
+            "build",
+            gn_results._fint_path,
+            gn_results._fint_params_path,
+            gn_results._fint_context,
+        )
+        # Artifacts should be produced even if some `fint build` steps failed,
+        # as the artifacts may contain useful logs that will help understand
+        # the cause of failure.
+        artifacts = self.m.file.read_proto(
+            "read fint build artifacts",
+            self.m.path.join(
+                gn_results._fint_context.artifact_dir, FINT_BUILD_ARTIFACTS
+            ),
+            fint_build_artifacts_pb2.BuildArtifacts,
+            "JSONPB",
+            test_proto=fint_build_artifacts_pb2.BuildArtifacts(),
+        )
+
+        if step.retcode:
+            if artifacts.failure_summary:
+                msg = self.m.buildbucket_util.summary_message(
+                    artifacts.failure_summary,
+                    "(failure summary truncated, see `%s` stdout for full "
+                    "failure details)" % step_name,
+                )
+            else:
+                msg = "Unrecognized fint build failure, see stdout for details"
+            raise self.m.step.StepFailure(msg)
+
+    def _run_fint(self, step_name, command, fint_path, static_path, context):
+        context_textproto = self.m.proto.encode(context, "TEXTPB")
+        step = self.m.step(
+            step_name,
+            [
+                fint_path,
+                command,
+                "-static",
+                static_path,
+                "-context",
+                self.m.raw_io.input(context_textproto),
+            ],
+            ok_ret="any",
+        )
+        if step.retcode:
+            step.presentation.status = self.m.step.FAILURE
+        step.presentation.step_text = "run by `fint %s`" % command
+        step.presentation.logs["context.textproto"] = context_textproto
+        return step
 
     def _upload_crash_report(self, build_dir, gcs_bucket, build_id):
         crashreports_dir = build_dir.join("clang-crashreports")
