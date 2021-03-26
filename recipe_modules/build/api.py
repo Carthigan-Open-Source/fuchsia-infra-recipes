@@ -1067,17 +1067,18 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         # all scripts and dashboards that rely on the old name (e.g. for
         # tracking build durations).
         ninja_step_name = "fuchsia"
+        timeout_secs = 90 * 60
         try:
             with self.m.step.nest("ninja"):
                 if fint_build:
-                    self._fint_build(gn_results, ninja_step_name)
+                    self._fint_build(gn_results, ninja_step_name, timeout=timeout_secs)
                 else:
                     self.m.ninja.build(
                         step_name=ninja_step_name,
                         build_dir=gn_results.build_dir,
                         targets=ninja_targets,
                         job_count=jobs,
-                        timeout=90 * 60,
+                        timeout=timeout_secs,
                         allow_dirty=allow_dirty,
                     )
         except self.m.step.StepFailure:
@@ -1097,13 +1098,14 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                     step = self.m.step("upload buildstats failure", None)
                     step.presentation.logs["exception"] = str(e).splitlines()
 
-    def _fint_build(self, gn_results, step_name):
+    def _fint_build(self, gn_results, step_name, **kwargs):
         step = self._run_fint(
             step_name,
             "build",
             gn_results._fint_path,
             gn_results._fint_params_path,
             gn_results._fint_context,
+            **kwargs
         )
         # Artifacts should be produced even if some `fint build` steps failed,
         # as the artifacts may contain useful logs that will help understand
@@ -1129,7 +1131,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 msg = "Unrecognized fint build failure, see stdout for details"
             raise self.m.step.StepFailure(msg)
 
-    def _run_fint(self, step_name, command, fint_path, static_path, context):
+    def _run_fint(self, step_name, command, fint_path, static_path, context, **kwargs):
         context_textproto = self.m.proto.encode(context, "TEXTPB")
         step = self.m.step(
             step_name,
@@ -1142,6 +1144,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 self.m.raw_io.input(context_textproto),
             ],
             ok_ret="any",
+            **kwargs
         )
         if step.retcode:
             step.presentation.status = self.m.step.FAILURE
