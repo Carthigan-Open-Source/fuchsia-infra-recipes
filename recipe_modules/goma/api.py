@@ -215,6 +215,9 @@ class GomaApi(recipe_api.RecipeApi):
                 ] = self._enable_arbitrary_toolchains
 
             self._goma_ctl_env["GOMA_DUMP_STATS_FILE"] = self._stats_path
+            # The next power of 2 larger than the currently known largest
+            # output (153565624) from the core.x64 profile build.
+            self._goma_ctl_env["GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB"] = 256
 
             goma_ctl_env = self._goma_ctl_env.copy()
 
