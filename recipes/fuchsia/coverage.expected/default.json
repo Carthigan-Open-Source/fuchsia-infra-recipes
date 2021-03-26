@@ -1767,7 +1767,7 @@
       "--uploader_name=builder",
       "--uploader_id=8945511751514863184",
       "--llvm_json_file=[CLEANUP]/covargs_tmp_1/coverage.json",
-      "--insert_path_prefix=fuchsia-mirror/out/not-default",
+      "--insert_path_prefix=out/not-default",
       "--commit_id=refs/heads/master"
     ],
     "cwd": "[START_DIR]/fuchsia/out/not-default",
@@ -1783,7 +1783,7 @@
       "--uploader_name=builder",
       "--uploader_id=8945511751514863184",
       "--llvm_json_file=[CLEANUP]/covargs_tmp_1/coverage.json",
-      "--insert_path_prefix=fuchsia-mirror/out/not-default",
+      "--insert_path_prefix=out/not-default",
       "--commit_id=2d72510e447ab60a9728aeea2362d8be2cbd7789"
     ],
     "cwd": "[START_DIR]/fuchsia/out/not-default",

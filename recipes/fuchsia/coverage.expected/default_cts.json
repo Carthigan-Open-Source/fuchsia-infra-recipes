@@ -1685,7 +1685,7 @@
       "--uploader_name=fuchsia-cts-coverage",
       "--uploader_id=8945511751514863184",
       "--llvm_json_file=[CLEANUP]/covargs_tmp_1/coverage.json",
-      "--insert_path_prefix=fuchsia-mirror/out/not-default",
+      "--insert_path_prefix=out/not-default",
       "--commit_id=SDK_VERSION",
       "--use_storage_only"
     ],

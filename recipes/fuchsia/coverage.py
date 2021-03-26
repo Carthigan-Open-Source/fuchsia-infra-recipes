@@ -189,7 +189,7 @@ def upload_absolute(
         "--uploader_name=%s" % api.buildbucket.build.builder.builder,
         "--uploader_id=%s" % api.buildbucket_util.id,
         "--llvm_json_file=%s" % test_coverage,
-        "--insert_path_prefix=fuchsia-mirror/%s" % build_dir,
+        "--insert_path_prefix=%s" % build_dir,
     ]
 
     if _is_cts_coverage(api):
