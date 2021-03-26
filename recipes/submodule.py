@@ -66,6 +66,7 @@ def RunSteps(api, manifest, remote, super_manifest_project, default_branch):
             "merge",
             "-m",
             "merge upstream changes",
+            "--allow-unrelated-histories",
             "fuchsia/%s" % LOCAL_BRANCH_NAME,
         )
         api.jiri(

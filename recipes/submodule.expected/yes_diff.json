@@ -519,6 +519,7 @@
       "merge",
       "-m",
       "merge upstream changes",
+      "--allow-unrelated-histories",
       "fuchsia/latest"
     ],
     "cwd": "[START_DIR]/super",
