@@ -16,7 +16,6 @@ DEPS = [
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/step",
-    "recipe_engine/url",
 ]
 
 PROPERTIES = InputProperties
@@ -24,10 +23,7 @@ PROPERTIES = InputProperties
 
 def RunSteps(api, props):
     bb_input = api.buildbucket.build.input
-
-    checkout_dir = api.path["start_dir"].join(
-        "run-script-%s" % api.url.quote(props.script.replace(".", "-"))
-    )
+    checkout_dir = api.path["start_dir"]
     with api.step.nest("checkout"), api.context(infra_steps=True):
         if props.checkout_with_repo:
             api.repo.checkout_from_build_input(props.remote, path=checkout_dir)
