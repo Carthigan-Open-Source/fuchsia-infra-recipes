@@ -709,7 +709,7 @@ def RunSteps(
                 api.step(
                     "build", [cipd_dir.join("ninja"), "-C", runtimes_build_dir,],
                 )
-                for lib in ["libc++.a", "libc++experimental"]:
+                for lib in ["libc++.a", "libc++experimental.a"]:
                     api.step(
                         "lipo %s" % lib,
                         [

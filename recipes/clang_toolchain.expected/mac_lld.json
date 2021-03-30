@@ -1794,16 +1794,16 @@
     "cmd": [
       "[START_DIR]/staging/llvm_install/bin/llvm-lipo",
       "-create",
-      "[START_DIR]/staging/llvm_install/lib/libc++experimental",
-      "[START_DIR]/staging/runtimes_build/lib/libc++experimental",
+      "[START_DIR]/staging/llvm_install/lib/libc++experimental.a",
+      "[START_DIR]/staging/runtimes_build/lib/libc++experimental.a",
       "-output",
-      "[START_DIR]/staging/llvm_install/lib/libc++experimental"
+      "[START_DIR]/staging/llvm_install/lib/libc++experimental.a"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
-    "name": "runtimes.lipo libc++experimental",
+    "name": "runtimes.lipo libc++experimental.a",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
