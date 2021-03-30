@@ -517,7 +517,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 all_tracked=True,
             )
 
-            push_step = self._push(upstream_ref, labels, notify_option=notify_option, cc=cc)
+            push_step = self._push(
+                upstream_ref, labels, notify_option=notify_option, cc=cc
+            )
 
             change = GerritChange(
                 api=self.m,

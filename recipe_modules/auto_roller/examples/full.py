@@ -91,7 +91,7 @@ def RunSteps(
         dry_run=dry_run,
         labels_to_set=labels_to_set,
         labels_to_wait_on=labels_to_wait_on,
-        cc=("noreply@example.com", ),
+        cc=("noreply@example.com",),
     )
     if change:  # For code coverage.
         change.revision  # pylint: disable=pointless-statement
