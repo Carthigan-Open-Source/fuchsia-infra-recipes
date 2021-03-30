@@ -6,7 +6,7 @@
 set -o errexit
 set -o pipefail
 
-main_ref="JIRI_HEAD"
+main_ref="origin/HEAD"
 if ! git rev-parse "$main_ref" > /dev/null; then
     exit 0
 fi
