@@ -710,7 +710,8 @@
       "linux_x64/cmc",
       "linux_x64/fidl-format",
       "linux_x64/fidl-lint",
-      "linux_x64/formatjson5"
+      "linux_x64/formatjson5",
+      "linux_x64/mdlint"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -741,6 +742,7 @@
       "linux_x64/fidl-format",
       "linux_x64/fidl-lint",
       "linux_x64/formatjson5",
+      "linux_x64/mdlint",
       "-d",
       "explain",
       "-n",
@@ -791,7 +793,8 @@
       "linux_x64/cmc",
       "linux_x64/fidl-format",
       "linux_x64/fidl-lint",
-      "linux_x64/formatjson5"
+      "linux_x64/formatjson5",
+      "linux_x64/mdlint"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",

@@ -59,6 +59,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             ".gn": [self._GNFormat],
             ".gni": [self._GNFormat],
             ".go": [self._GoFmt, self._GoVet],
+            ".md": [self._MdLint],
             ".py": [self._Black, self._Yapf],
             ".rs": [self._RustFmt],
             ".star": [self._Yapf],
@@ -73,6 +74,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             "fidl-format",
             "fidl-lint",
             "formatjson5",
+            "mdlint",
         ]
 
         # The paths to these tools may be set directly by the recipe.
@@ -567,6 +569,38 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                 self.m.step(
                     "run", [formatjson5_path, "--replace", filename,],
                 )
+
+    def _MdLint(self, filename):
+        output = self._run_mdlint_once()
+        for finding in output.get(filename, []):
+            # mdlint's output is already of the format that tricium expects.
+            self.m.tricium.add_comment(**finding)
+
+    @memoize
+    def _run_mdlint_once(self):
+        assert self.checkout
+        mdlint = self._build_results.tool("mdlint")
+        with self.m.step.nest("mdlint"):
+            step = self.m.step(
+                "run",
+                [
+                    mdlint,
+                    "--root-dir",
+                    "docs",
+                    "--filter-filenames",
+                    "governance/rfcs",
+                    "--enable",
+                    "all",
+                    "--json",
+                ],
+                stderr=self.m.json.output(),
+                step_test_data=lambda: self.m.json.test_api.output_stream([], "stderr"),
+                ok_ret=(0, 1),
+            )
+        findings = collections.defaultdict(list)
+        for finding in step.stderr:
+            findings[finding["path"]].append(finding)
+        return findings
 
     def _parse_warnings(self, warnings_file):
         """Parse all warnings output by clang-tidy.

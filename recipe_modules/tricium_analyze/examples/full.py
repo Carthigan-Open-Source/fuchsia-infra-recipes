@@ -47,6 +47,7 @@ def RunSteps(api, suggest_fx):
         "go",
         "gn",
         "dart",
+        "md",
         "rs",
         "py",
         "o",
@@ -448,6 +449,31 @@ go: extracting golang.org/x/text v0.3.2
         )
         + change_diff_data("path/to/file.triage")
         + formatted_diff_data("path/to/file.triage")
+    )
+
+    yield (
+        api.status_check.test("mdlint")
+        + try_build
+        + api.properties(**{"analyses": ["MdLint"]})
+        + api.step_data(
+            "check commit tags.get change details", api.json.output(valid_commit_tag)
+        )
+        + api.step_data(
+            "analyze path/to/file.md.mdlint.run",
+            api.json.output_stream(
+                [
+                    {
+                        "category": "mdlint",
+                        "message": "invalid markdown",
+                        "path": "path/to/file.md",
+                        "start_line": 5,
+                        "start_char": 3,
+                    }
+                ],
+                stream="stderr",
+            ),
+            retcode=1,
+        )
     )
 
     yield (

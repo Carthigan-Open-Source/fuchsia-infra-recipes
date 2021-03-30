@@ -786,7 +786,8 @@
       "linux_x64/cmc",
       "linux_x64/fidl-format",
       "linux_x64/fidl-lint",
-      "linux_x64/formatjson5"
+      "linux_x64/formatjson5",
+      "linux_x64/mdlint"
     ],
     "cwd": "[START_DIR]/path/to/topaz",
     "env": {
@@ -818,6 +819,7 @@
       "linux_x64/fidl-format",
       "linux_x64/fidl-lint",
       "linux_x64/formatjson5",
+      "linux_x64/mdlint",
       "-d",
       "explain",
       "-n",
@@ -870,7 +872,8 @@
       "linux_x64/cmc",
       "linux_x64/fidl-format",
       "linux_x64/fidl-lint",
-      "linux_x64/formatjson5"
+      "linux_x64/formatjson5",
+      "linux_x64/mdlint"
     ],
     "cwd": "[START_DIR]/path/to/topaz",
     "env": {
