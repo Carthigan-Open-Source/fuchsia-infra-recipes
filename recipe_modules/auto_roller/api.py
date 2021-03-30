@@ -174,6 +174,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         raise_on_failure=True,
         labels_to_set=None,
         labels_to_wait_on=None,
+        cc=None,
     ):
         """Commit and attempt to submit local edits to a git repo.
 
@@ -255,6 +256,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 CQ.
             labels_to_wait_on (seq(str)): Non-CQ/CR labels to wait on before
                 submitting.
+            cc (seq(str)): List of emails to CC on the roll CL.
 
         Returns:
             A GerritChange corresponding to the roll CL created, or None if
@@ -297,6 +299,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
             author_override=author_override,
             notify_option=cl_notify_option,
             create_unique_id=create_unique_id,
+            cc=cc,
         )
 
         # If not setting Commit-Queue on upload we shouldn't try to clear it
@@ -431,6 +434,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         notify_option=None,
         create_unique_id=False,
         upstream_ref=UPSTREAM_REF,
+        cc=None,
     ):
         """Creates a Gerrit change containing modified files under repo_dir.
 
@@ -486,7 +490,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 self.m.git.commit(
                     message=old_commit_message, author_override=author_override,
                 )
-                self._push(upstream_ref, notify_option=notify_option)
+                self._push(upstream_ref, notify_option=notify_option, cc=cc)
 
             extra_footers = [
                 "Roller-URL: %s" % self.m.buildbucket_util.build_url,
@@ -513,7 +517,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 all_tracked=True,
             )
 
-            push_step = self._push(upstream_ref, labels, notify_option=notify_option)
+            push_step = self._push(upstream_ref, labels, notify_option=notify_option, cc=cc)
 
             change = GerritChange(
                 api=self.m,
@@ -718,7 +722,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
         return "I%s" % hash_step.stdout.strip()
 
-    def _push(self, upstream_ref, labels=None, notify_option=None):
+    def _push(self, upstream_ref, labels=None, notify_option=None, cc=None):
         labels = labels or {}
         # Apply labels at push time rather than using `api.gerrit.set_review()`
         # to apply them post-push in order to avoid extra Gerrit API requests as
@@ -732,6 +736,8 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 gerrit_options.append("l=%s%+d" % (label, score))
         if notify_option:
             gerrit_options.append("notify=%s" % notify_option)
+        if cc:
+            gerrit_options.extend("cc=%s" % c for c in cc)
 
         push_ref = "HEAD:refs/for/%s" % upstream_ref
         if gerrit_options:
