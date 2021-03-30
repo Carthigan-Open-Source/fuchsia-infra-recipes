@@ -13,6 +13,7 @@ from RECIPE_MODULES.fuchsia.swarming_retry import api as swarming_retry_api
 from PB.recipes.fuchsia.zbi_test import InputProps
 
 DEPS = [
+    "fuchsia/artifacts",
     "fuchsia/autocorrelator",
     "fuchsia/build",
     "fuchsia/buildbucket_util",
@@ -320,6 +321,11 @@ def RunSteps(api, props):
     if no_work and not api.recipe_testing.enabled:
         return
 
+    if props.artifact_gcs_bucket:
+        api.artifacts.gcs_bucket = props.artifact_gcs_bucket
+        api.artifacts.uuid = api.buildbucket_util.id
+        api.artifacts.upload("upload artifacts", build_results)
+
     task_requester = api.testing_requests.get_task_requester(
         buildbucket_build=api.buildbucket.build,
         per_test_timeout_secs=0,
@@ -397,6 +403,7 @@ def GenTests(api):
             ninja_targets=["bundles:infratools"],
             allowed_device_types=["QEMU"],
             test_pool="fuchsia.tests",
+            artifact_gcs_bucket="fuchsia-artifacts",
         )
         props.update(kwargs)
         return api.properties(**props)

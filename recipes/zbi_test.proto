@@ -30,4 +30,7 @@ message InputProps {
 
   // Whether to build using fint instead of Ninja.
   bool fint_build = 8;
+
+  // The GCS bucket to upload artifacts to.
+  string artifact_gcs_bucket = 9;
 }

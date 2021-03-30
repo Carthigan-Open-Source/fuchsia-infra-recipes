@@ -134,7 +134,7 @@ class ArtifactsApi(recipe_api.RecipeApi):
         self,
         step_name,
         build,
-        upload_host_tests,
+        upload_host_tests=False,
         sign_artifacts=False,
         timeout_secs=45 * 60,
     ):

@@ -453,7 +453,7 @@ def postprocess_build(
         api.artifacts.upload(
             "upload artifacts",
             build_results,
-            spec.build.run_tests,
+            upload_host_tests=spec.build.run_tests,
             sign_artifacts=spec.build.sign_artifacts,
         )
         if (
