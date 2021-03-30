@@ -36,7 +36,7 @@ use-libcxx = true
 
 [build]
 target = [{target}]
-build-dir = "build-fuchsia"
+build-dir = "fuchsia-build"
 docs = false
 extended = true
 cargo-native-static = true
