@@ -76,9 +76,6 @@ PROPERTIES = {
     "affected_tests_only": Property(
         kind=bool, help="Whether to only run affected tests", default=False,
     ),
-    "sdk_version": Property(
-        kind=str, help="SDK version to use in coverage upload", default="",
-    ),
 }
 
 # The property name for the list of test task ids run by a fuchsia builder.
@@ -93,10 +90,6 @@ COVERAGE_DATA_JSON = "coverage.json"
 CTS_COVERAGE_BUILDER = "fuchsia-cts-coverage"
 ABSOLUTE_COVERAGE_UPLOADER_CIPD_PKG = "fuchsia/coverage/upload-absolute-amd64"
 ABSOLUTE_COVERAGE_UPLOADER_CIPD_VERSION = "absolute_coverage_google3_cl:346843315"
-CTS_ABSOLUTE_COVERAGE_UPLOADER_CIPD_PKG = "fuchsia/coverage/upload-absolute-cts-amd64"
-CTS_ABSOLUTE_COVERAGE_UPLOADER_CIPD_VERSION = (
-    "absolute_coverage_cts_google3_cl:364853083"
-)
 INCREMENTAL_COVERAGE_UPLOADER_CIPD_PKG = "fuchsia/coverage/upload-incremental-amd64"
 INCREMENTAL_COVERAGE_UPLOADER_CIPD_VERSION = "incremental_coverage_google3_cl:351634601"
 COVERAGE_UPLOADER_NAME = "llvm_cloud_uploader"
@@ -164,21 +157,13 @@ def upload_incremental(api, test_coverage, build_dir):
 
 
 def upload_absolute(
-    api, test_coverage, absolute_coverage_args, build_dir, gitiles_commit, sdk_version
+    api, test_coverage, absolute_coverage_args, build_dir, gitiles_commit
 ):
-    tool_path = ""
-    if _is_cts_coverage(api):
-        tool_path = api.cipd.ensure_tool(
-            CTS_ABSOLUTE_COVERAGE_UPLOADER_CIPD_PKG,
-            CTS_ABSOLUTE_COVERAGE_UPLOADER_CIPD_VERSION,
-            executable_path=COVERAGE_UPLOADER_NAME,
-        )
-    else:
-        tool_path = api.cipd.ensure_tool(
-            ABSOLUTE_COVERAGE_UPLOADER_CIPD_PKG,
-            ABSOLUTE_COVERAGE_UPLOADER_CIPD_VERSION,
-            executable_path=COVERAGE_UPLOADER_NAME,
-        )
+    tool_path = api.cipd.ensure_tool(
+        ABSOLUTE_COVERAGE_UPLOADER_CIPD_PKG,
+        ABSOLUTE_COVERAGE_UPLOADER_CIPD_VERSION,
+        executable_path=COVERAGE_UPLOADER_NAME,
+    )
 
     cmd = [
         tool_path,
@@ -192,27 +177,20 @@ def upload_absolute(
         "--insert_path_prefix=%s" % build_dir,
     ]
 
-    if _is_cts_coverage(api):
-        api.step(
-            "upload to absolute coverage service for %s" % sdk_version,
-            cmd + ["--commit_id=%s" % sdk_version, "--use_storage_only",],
-            ok_ret="any",
-        )
-    else:
-        # The absolute coverage service expects commit_id=refs/heads/master for
-        # the latest, or `HEAD`, version of code coverage (regardless of the
-        # actual ref), so we upload a copy for both this particular hardcoded
-        # commit id and the real commit id.
-        api.step(
-            "upload to absolute coverage service for HEAD",
-            cmd + ["--commit_id=refs/heads/master"],
-            ok_ret="any",
-        )
-        api.step(
-            "upload to absolute coverage service for %s" % gitiles_commit.id,
-            cmd + ["--commit_id=%s" % gitiles_commit.id],
-            ok_ret="any",
-        )
+    # The absolute coverage service expects commit_id=refs/heads/master for
+    # the latest, or `HEAD`, version of code coverage (regardless of the
+    # actual ref), so we upload a copy for both this particular hardcoded
+    # commit id and the real commit id.
+    api.step(
+        "upload to absolute coverage service for HEAD",
+        cmd + ["--commit_id=refs/heads/master"],
+        ok_ret="any",
+    )
+    api.step(
+        "upload to absolute coverage service for %s" % gitiles_commit.id,
+        cmd + ["--commit_id=%s" % gitiles_commit.id],
+        ok_ret="any",
+    )
 
 
 def process_coverage(
@@ -227,8 +205,7 @@ def process_coverage(
     gcs_bucket,
     build_dir,
     absolute_coverage_args,
-    sdk_version,
-    changed_files=[],
+    instrumentation_files=[],
 ):
     output_dir = api.path["cleanup"].join("coverage")
     # llvm-cov does not properly handle `../..` in filepaths, so in the html
@@ -289,8 +266,8 @@ def process_coverage(
         cmd.extend(["-summary", summary_file])
     for output_file in symbolizer_output_files:
         cmd.extend(["-symbolize-dump", output_file])
-    for changed_file in changed_files:
-        cmd.extend(["-src-file", changed_file])
+    for instrumentation_file in instrumentation_files:
+        cmd.extend(["-src-file", instrumentation_file])
 
     try:
         api.step("covargs", cmd)
@@ -347,20 +324,19 @@ def process_coverage(
     test_coverage = api.path.join(temp_dir, COVERAGE_DATA_JSON)
     if api.buildbucket_util.is_tryjob:
         upload_incremental(api, test_coverage, build_dir)
-    elif absolute_coverage_args:
+    elif absolute_coverage_args and not _is_cts_coverage(api):
         upload_absolute(
-            api,
-            test_coverage,
-            absolute_coverage_args,
-            build_dir,
-            gitiles_commit,
-            sdk_version,
+            api, test_coverage, absolute_coverage_args, build_dir, gitiles_commit,
         )
 
     # Upload the coverage report to our own bucket.
     # TODO(ihuh): move this into gsutil module/deduplicate this with other GCS logic
     dst = "builds/%s/coverage" % api.buildbucket_util.id
     try:
+        # For CTS coverage, upload the test coverage.json to our GCS bucket to
+        # be available for postprocessing.
+        if _is_cts_coverage(api):
+            api.file.move("move test coverage to output dir", test_coverage, output_dir)
         # As mentioned in the comment about llvm_output_dir, copy style.css to
         # the output_dir to make the relative paths in the html files work.
         api.file.copy("copy style.css", llvm_output_dir.join("style.css"), output_dir)
@@ -390,8 +366,8 @@ def process_coverage(
         coverage_report_step.presentation.links[COVERAGE_REPORT_NAME] = link
 
 
-def builders_by_filetype(api, builders_to_filetypes):
-    if not api.buildbucket_util.is_tryjob:
+def builders_by_filetype(api, builders_to_filetypes, launch_all):
+    if not api.buildbucket_util.is_tryjob or launch_all:
         return builders_to_filetypes.keys()
 
     gerrit_change = api.buildbucket.build.input.gerrit_changes[0]
@@ -440,15 +416,13 @@ def builders_by_filetype(api, builders_to_filetypes):
 
 
 def RunSteps(
-    api,
-    spec_remote,
-    coverage_builders,
-    absolute_coverage_args,
-    affected_tests_only,
-    sdk_version,
+    api, spec_remote, coverage_builders, absolute_coverage_args, affected_tests_only,
 ):
     with api.step.nest("get builders to launch") as pres:
-        builder_names = builders_by_filetype(api, coverage_builders)
+        # For CTS coverage, we don't care about the changed files and always
+        # want to launch the coverage builders.
+        launch_all = _is_cts_coverage(api)
+        builder_names = builders_by_filetype(api, coverage_builders, launch_all)
         if not builder_names:
             pres.step_text = "no builders collect coverage for the changed files"
             return
@@ -464,6 +438,18 @@ def RunSteps(
     assert build_ids, "failed to get builds"
 
     checkout = api.checkout.from_spec(spec.checkout)
+
+    instrumentation_files = checkout.changed_files(api.buildbucket.build.input)
+    if _is_cts_coverage(api):
+        profile_source_list = api.file.read_text(
+            "read profile source list",
+            checkout.root_dir.join("sdk/sdk_source_set.profile_list"),
+            test_data="src:../../file1\nsrc:../../file2\n",
+        )
+        # Remove the "src:" in front of each line to get just the file paths.
+        instrumentation_files = [
+            f.replace("src:", "") for f in profile_source_list.splitlines()
+        ]
 
     builds = _collect_builds(api, build_ids)
     # Get orchestration_inputs from any build. The artifacts used from here
@@ -593,8 +579,7 @@ def RunSteps(
             gcs_bucket=spec.artifact_gcs_bucket,
             build_dir=build_dir,
             absolute_coverage_args=absolute_coverage_args,
-            sdk_version=sdk_version,
-            changed_files=checkout.changed_files(api.buildbucket.build.input),
+            instrumentation_files=instrumentation_files,
         )
 
 
@@ -743,7 +728,7 @@ def GenTests(api):
         api.checkout.test("default_cts", tryjob=False)
         + spec_data()
         + api.buildbucket.ci_build(builder="fuchsia-cts-coverage")
-        + api.properties(sdk_version="SDK_VERSION", **properties)
+        + api.properties(**properties)
         + collect_steps
         + api.subbuild.child_build_steps(
             builds=[coverage_build, coverage_build_without_tasks],
