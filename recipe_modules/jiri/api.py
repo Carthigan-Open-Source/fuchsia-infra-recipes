@@ -205,6 +205,19 @@ class JiriApi(recipe_api.RecipeApi):
 
         return self(*cmd, step_test_data=lambda: self.test_api.package(test_data))
 
+    def reset(self):
+        """Resets all repos to JIRI_HEAD."""
+        cmd = [
+            "runp",
+            "--",
+            "git",
+            "reset",
+            "--hard",
+            "JIRI_HEAD",
+        ]
+
+        return self(*cmd)
+
     def update(
         self,
         gc=False,

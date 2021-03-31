@@ -568,6 +568,21 @@
     "name": "jiri patch"
   },
   {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
+      "runp",
+      "-vv",
+      "-time",
+      "-j=8",
+      "--",
+      "git",
+      "reset",
+      "--hard",
+      "JIRI_HEAD"
+    ],
+    "name": "jiri runp"
+  },
+  {
     "name": "$result"
   }
 ]

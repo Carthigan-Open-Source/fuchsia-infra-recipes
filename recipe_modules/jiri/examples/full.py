@@ -138,6 +138,9 @@ def RunSteps(api, override):
         force=True,
     )
 
+    # Reset to JIRI_HEAD.
+    api.jiri.reset()
+
 
 def GenTests(api):
     yield (

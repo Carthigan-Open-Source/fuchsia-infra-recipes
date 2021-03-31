@@ -23,6 +23,7 @@ DEPS = [
     "fuchsia/fuchsia",
     "fuchsia/gerrit",
     "fuchsia/git",
+    "fuchsia/jiri",
     "fuchsia/recipe_testing",
     "fuchsia/spec",
     "fuchsia/sso",
@@ -195,6 +196,10 @@ def RunSteps(
                 affected_tests_only=affected_tests_only,
                 collect_coverage=collect_coverage,
             )
+
+    if api.experimental.incremental_build:
+        with api.context(cwd=checkout.root_dir):
+            api.jiri.reset()
 
 
 def run_build_steps(
