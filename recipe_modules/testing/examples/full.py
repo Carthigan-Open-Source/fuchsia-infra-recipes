@@ -168,7 +168,7 @@ def GenTests(api):
         # We need something under TEST_RESULTS_DIR_NAME so that the code under
         # test finds summary.json. Because of how we've mocked this,
         # the file doesn't actually need to be named summary.json.
-        # TODO(garymm): switch to summary.json for clarity.
+        # TODO(olivernewman): switch to summary.json for clarity.
         api.testing_requests.TEST_RESULTS_DIR_NAME + "/path/to/output_file.txt",
         "benchmark.catapult_json",
     ]
