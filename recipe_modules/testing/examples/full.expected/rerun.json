@@ -1303,7 +1303,9 @@
       "--",
       "[START_DIR]/out/not-default/linux_x64/resultdb",
       "--output=[CLEANUP]/611_tmp_2/test_results",
-      "--summary=[CLEANUP]/swarming_tmp_1/611/summary.json"
+      "--summary=[CLEANUP]/swarming_tmp_1/611/summary.json",
+      "--tag=key1:var1",
+      "--tag=key2:var2"
     ],
     "infra_step": true,
     "name": "upload fuchsia-0000 test results.resultdb",

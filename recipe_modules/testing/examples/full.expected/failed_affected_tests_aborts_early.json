@@ -3765,7 +3765,9 @@
       "--",
       "[START_DIR]/out/not-default/linux_x64/resultdb",
       "--output=[CLEANUP]/610_tmp_2/test_results",
-      "--summary=[CLEANUP]/swarming_tmp_1/610/summary.json"
+      "--summary=[CLEANUP]/swarming_tmp_1/610/summary.json",
+      "--tag=key1:var1",
+      "--tag=key2:var2"
     ],
     "infra_step": true,
     "name": "upload affected:fuchsia-0000 test results.resultdb",
@@ -4020,7 +4022,9 @@
       "--",
       "[START_DIR]/out/not-default/linux_x64/resultdb",
       "--output=[CLEANUP]/810_tmp_2/test_results",
-      "--summary=[CLEANUP]/swarming_tmp_1/810/summary.json"
+      "--summary=[CLEANUP]/swarming_tmp_1/810/summary.json",
+      "--tag=key1:var1",
+      "--tag=key2:var2"
     ],
     "infra_step": true,
     "name": "upload affected:fuchsia-0002 test results.resultdb",
@@ -4150,7 +4154,9 @@
       "--",
       "[START_DIR]/out/not-default/linux_x64/resultdb",
       "--output=[CLEANUP]/910_tmp_2/test_results",
-      "--summary=[CLEANUP]/swarming_tmp_1/910/summary.json"
+      "--summary=[CLEANUP]/swarming_tmp_1/910/summary.json",
+      "--tag=key1:var1",
+      "--tag=key2:var2"
     ],
     "infra_step": true,
     "name": "upload fuchsia-0003 test results.resultdb",

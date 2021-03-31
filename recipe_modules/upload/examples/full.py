@@ -70,6 +70,7 @@ def RunSteps(api, upload_to_catapult, parent_build_id, rsync):
         outputs_dir=api.path["cleanup"],
         summary_filepaths=["summary1.json", "summary2.json"],
         base_variant=base_variant,
+        tags=["key1:var1", "key2:var2"],
     )
 
     if upload_to_catapult:

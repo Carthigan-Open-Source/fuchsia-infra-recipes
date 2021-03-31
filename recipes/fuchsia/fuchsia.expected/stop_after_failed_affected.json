@@ -1980,7 +1980,9 @@
       "--",
       "[CLEANUP]/test-orchestration-inputs_tmp_1/resultdb",
       "--output=[CLEANUP]/501_tmp_2/test_results",
-      "--summary=[CLEANUP]/swarming_tmp_1/501/summary.json"
+      "--summary=[CLEANUP]/swarming_tmp_1/501/summary.json",
+      "--tag=swarming_task_id:501",
+      "--tag=swarming_bot_id:vm-123"
     ],
     "infra_step": true,
     "name": "upload test results.upload affected:Shard1 test results (2).resultdb",

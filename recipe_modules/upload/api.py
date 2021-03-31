@@ -137,7 +137,7 @@ class UploadApi(recipe_api.RecipeApi):
             self.m.catapult.upload(input_file=filepath, timeout="60s")
 
     def test_results_to_resultdb(
-        self, resultdb_bin_path, summary_filepaths, outputs_dir, base_variant
+        self, resultdb_bin_path, summary_filepaths, outputs_dir, base_variant, tags
     ):
         """Upload summary.json file contents to ResultDB.
 
@@ -149,6 +149,7 @@ class UploadApi(recipe_api.RecipeApi):
             outputs_dir: Path to directory that contains test output.
                 This value will be joined with "output_files" field in summary.json
             base_variant: A dictionary containing variant tags to upload to resultdb
+            tags: Array containing "key:value" pairs to add to testcase and test suite
         """
         if self.m.resultdb.enabled and resultdb_bin_path and summary_filepaths:
             cmd = [resultdb_bin_path]
@@ -163,6 +164,8 @@ class UploadApi(recipe_api.RecipeApi):
                 cmd.append("--output=%s" % outputs_dir)
             for summary in summary_filepaths:
                 cmd.append("--summary=%s" % summary)
+            for tag in tags:
+                cmd.append("--tag=%s" % tag)
             self.m.step(
                 "resultdb",
                 self.m.resultdb.wrap(cmd, base_variant=base_variant, include=True),

@@ -1194,7 +1194,9 @@
       "--",
       "[START_DIR]/out/not-default/linux_x64/resultdb",
       "--output=[CLEANUP]/0_tmp_2/test_results",
-      "--summary=[CLEANUP]/swarming_tmp_1/0/summary.json"
+      "--summary=[CLEANUP]/swarming_tmp_1/0/summary.json",
+      "--tag=key1:var1",
+      "--tag=key2:var2"
     ],
     "infra_step": true,
     "name": "upload Linux test results.resultdb",

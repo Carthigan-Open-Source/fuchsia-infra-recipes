@@ -39,6 +39,7 @@ class FuchsiaTestResults(object):
       task_output_dir (Path): A directory containing the outputs of the swarming
         task that ran these tests. Anything that's in this directory will be
         uploaded to GCS when upload_results() is called.
+      swarming_bot_id (str): The ID of the swarming bot that ran the task.
       swarming_task_id (str): The ID of the task that ran these tests.
       env_name (str): The name of the environment that these tags ran in.
       shard_name (str): The name of the task that ran these tests.
@@ -53,6 +54,7 @@ class FuchsiaTestResults(object):
     from_fuchsia = attr.ib(type=bool)
     results_dir = attr.ib(type=Path)
     task_output_dir = attr.ib(type=Path)
+    swarming_bot_id = attr.ib(type=str)
     swarming_task_id = attr.ib(type=str)
     env_name = attr.ib(type=str)
     _shard_name = attr.ib(type=str)
@@ -231,6 +233,7 @@ class FuchsiaTestResults(object):
         upload_to_catapult,
         orchestration_inputs,
         resultdb_base_variant,
+        resultdb_tags,
     ):
         """Upload select test results (e.g., coverage data) to a given GCS bucket."""
         assert gcs_bucket
@@ -252,6 +255,7 @@ class FuchsiaTestResults(object):
                     outputs_dir=self.results_dir,
                     summary_filepaths=[summary_path],
                     base_variant=resultdb_base_variant,
+                    tags=resultdb_tags,
                 )
             snapshot_zip = self.results_dir.join(testing_requests_api.SNAPSHOT_NAME)
             self._api.path.mock_add_paths(snapshot_zip)
@@ -488,6 +492,7 @@ class Task(swarming_retry_api.TriggeredTask):
             from_fuchsia=self._api.testing.task_targets_fuchsia(result),
             results_dir=test_results_dir,
             swarming_task_id=result.id,
+            swarming_bot_id=result.bot_id,
             shard_name=result.name,
             env_name=tags[self._api.testing_requests.TEST_ENVIRONMENT_TAG_NAME],
             api=self._api,
