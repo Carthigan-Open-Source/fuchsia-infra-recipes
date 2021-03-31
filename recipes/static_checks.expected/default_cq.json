@@ -1078,7 +1078,11 @@
       "-output_license_file=false"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "check-licenses"
+    "name": "check licenses",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@stdout@@@@",
+      "@@@STEP_LOG_END@stdout@@@"
+    ]
   },
   {
     "name": "$result"
