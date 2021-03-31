@@ -4,6 +4,24 @@
     "name": "checkout"
   },
   {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "",
+      "[CACHE]/incremental/.GUARD_FILE"
+    ],
+    "infra_step": true,
+    "name": "checkout.write guard file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@.GUARD_FILE@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "checkout.install fuchsia/tools/jiri",
     "~followup_annotations": [
@@ -131,7 +149,7 @@
     ],
     "cwd": "[CACHE]/incremental",
     "infra_step": true,
-    "name": "checkout.write guard file",
+    "name": "checkout.write guard file (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@.GUARD_FILE@@@"
@@ -253,6 +271,22 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@jiri_snapshot.xml@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[CACHE]/incremental/.GUARD_FILE"
+    ],
+    "infra_step": true,
+    "name": "checkout.remove guard file (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {

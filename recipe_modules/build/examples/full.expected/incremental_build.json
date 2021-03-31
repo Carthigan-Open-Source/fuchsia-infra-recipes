@@ -1,5 +1,22 @@
 [
   {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "",
+      "[CACHE]/incremental/.GUARD_FILE"
+    ],
+    "infra_step": true,
+    "name": "write guard file",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@.GUARD_FILE@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "build",
     "~followup_annotations": [
@@ -842,6 +859,19 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[CACHE]/incremental/.GUARD_FILE"
+    ],
+    "infra_step": true,
+    "name": "remove guard file"
   },
   {
     "cmd": [

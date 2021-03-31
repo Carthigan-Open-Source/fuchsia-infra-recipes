@@ -5,11 +5,13 @@
 DEPS = [
     "fuchsia/bqupload",
     "fuchsia/buildbucket_util",
+    "fuchsia/cache",
     "fuchsia/experimental",
     "fuchsia/goma",
     "fuchsia/gsutil",
     "fuchsia/macos_sdk",
     "fuchsia/ninja",
+    "fuchsia/nullcontext",
     "fuchsia/recipe_testing",
     "fuchsia/status_check",
     "fuchsia/tar",

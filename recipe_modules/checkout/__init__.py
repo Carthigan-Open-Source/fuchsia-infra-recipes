@@ -3,10 +3,12 @@
 # found in the LICENSE file.
 
 DEPS = [
+    "fuchsia/cache",
     "fuchsia/experimental",
     "fuchsia/gerrit",
     "fuchsia/git",
     "fuchsia/jiri",
+    "fuchsia/nullcontext",
     "fuchsia/release",
     "fuchsia/status_check",
     "fuchsia/upload",

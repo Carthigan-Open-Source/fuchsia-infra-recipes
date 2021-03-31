@@ -618,24 +618,27 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         Returns:
           A FuchsiaBuildResults, representing the build.
         """
-        return self.with_options(
-            checkout=checkout,
-            sdk_id=sdk_id,
-            ninja_targets=build_spec.ninja_targets,
-            build_host_tests=build_spec.run_tests,
-            build_images=not build_spec.exclude_images,
-            gcs_bucket=gcs_bucket,
-            include_archives=build_spec.include_archives,
-            build_stats_gcs_bucket=build_spec.stats_gcs_bucket,
-            upload_namespace=buildstats_upload_namespace,
-            pave=pave,
-            fint_params_path=build_spec.fint_params_path,
-            fint_build=build_spec.fint_build,
-            size_checker_ignore_per_component_budget=build_spec.size_checker_ignore_per_component_budget,
-            incremental=incremental,
-            collect_coverage=collect_coverage,
-            allow_dirty=allow_dirty,
-        )
+        with self.m.cache.guard(
+            "incremental"
+        ) if incremental else self.m.nullcontext.ctx():
+            return self.with_options(
+                checkout=checkout,
+                sdk_id=sdk_id,
+                ninja_targets=build_spec.ninja_targets,
+                build_host_tests=build_spec.run_tests,
+                build_images=not build_spec.exclude_images,
+                gcs_bucket=gcs_bucket,
+                include_archives=build_spec.include_archives,
+                build_stats_gcs_bucket=build_spec.stats_gcs_bucket,
+                upload_namespace=buildstats_upload_namespace,
+                pave=pave,
+                fint_params_path=build_spec.fint_params_path,
+                fint_build=build_spec.fint_build,
+                size_checker_ignore_per_component_budget=build_spec.size_checker_ignore_per_component_budget,
+                incremental=incremental,
+                collect_coverage=collect_coverage,
+                allow_dirty=allow_dirty,
+            )
 
     def with_options(
         self,
