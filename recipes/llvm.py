@@ -44,6 +44,33 @@ PLATFORMS = PLATFORM_TO_TRIPLE.keys()
 
 LLVM_PROJECT_GIT = "https://fuchsia.googlesource.com/third_party/llvm-project"
 
+# The components to build & distribute. This contains all the dependencies of zxdb, i.e.
+# LLVMAArch64Disassembler, LLVMX86Disassembler, LLVMDebugInfoDWARF and their recursive dependencies.
+DEFAULT_COMPONENTS = [
+    "llvm-headers",
+    "LLVMAArch64Desc",
+    "LLVMAArch64Disassembler",
+    "LLVMAArch64Info",
+    "LLVMAArch64Utils",
+    "LLVMBinaryFormat",
+    "LLVMBitReader",
+    "LLVMBitstreamReader",
+    "LLVMCore",
+    "LLVMDebugInfoCodeView",
+    "LLVMDebugInfoDWARF",
+    "LLVMDemangle",
+    "LLVMMC",
+    "LLVMMCDisassembler",
+    "LLVMMCParser",
+    "LLVMObject",
+    "LLVMRemarks",
+    "LLVMSupport",
+    "LLVMTextAPI",
+    "LLVMX86Desc",
+    "LLVMX86Disassembler",
+    "LLVMX86Info",
+]
+
 PROPERTIES = {
     "repository": Property(
         kind=str, help="Git repository URL", default=LLVM_PROJECT_GIT
@@ -54,9 +81,7 @@ PROPERTIES = {
         kind=str, help="CIPD version of the toolchain package", default="integration",
     ),
     "components": Property(
-        kind=list,
-        help="LLVM components to distribute",
-        default=["llvm-headers", "llvm-libraries", "LLVM"],
+        kind=list, help="LLVM components to distribute", default=DEFAULT_COMPONENTS,
     ),
 }
 
