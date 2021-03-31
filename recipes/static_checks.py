@@ -17,6 +17,7 @@ DEPS = [
     "recipe_engine/context",
     "recipe_engine/path",
     "recipe_engine/properties",
+    "recipe_engine/raw_io",
     "recipe_engine/step",
 ]
 
@@ -64,7 +65,22 @@ def RunSteps(
         raise type(exc)(api.autocorrelator.compose_summary(exc.reason))
 
     with api.context(cwd=checkout.root_dir):
-        api.step("doc_check", [build_results.tool("doc-checker"), "--local-links-only"])
+        doc_check_step = api.step(
+            "doc check",
+            [build_results.tool("doc-checker"), "--local-links-only"],
+            stdout=api.raw_io.output(),
+            ok_ret="any",
+        )
+        doc_check_step.presentation.logs["stdout"] = doc_check_step.stdout
+        if doc_check_step.retcode:
+            doc_check_step.presentation.status = api.step.FAILURE
+            raise api.step.StepFailure(
+                api.buildbucket_util.summary_message(
+                    doc_check_step.stdout,
+                    "(failure summary truncated, see `doc check` stdout for full "
+                    "failure details)",
+                )
+            )
 
         # Check gn formatting. Doesn't attempt to suggest fixes, the tricium recipe
         # does that.
@@ -145,7 +161,7 @@ def GenTests(api):
 
     yield (
         api.checkout.test(
-            "failed_cq", tryjob=True, status="failure", source_info=source_info
+            "failed_build", tryjob=True, status="failure", source_info=source_info
         )
         + api.buildbucket.try_build(git_repo="https://fuchsia.googlesource.com/fuchsia")
         + api.step_data("build.ninja.fuchsia", retcode=1)
@@ -165,4 +181,15 @@ def GenTests(api):
         + props(
             **{"$fuchsia/autocorrelator": {"ci_bucket": "ci", "ci_builder": "builder"}}
         )
+    )
+
+    yield (
+        api.checkout.test(
+            "failed_doc_check", tryjob=True, status="failure", source_info=source_info
+        )
+        + api.buildbucket.try_build(git_repo="https://fuchsia.googlesource.com/fuchsia")
+        + api.step_data(
+            "doc check", api.raw_io.stream_output("Found 2 errors."), retcode=1
+        )
+        + props()
     )

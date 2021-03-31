@@ -773,7 +773,11 @@
       "--local-links-only"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "doc_check"
+    "name": "doc check",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@stdout@@@@",
+      "@@@STEP_LOG_END@stdout@@@"
+    ]
   },
   {
     "cmd": [],
