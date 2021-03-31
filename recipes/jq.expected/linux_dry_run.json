@@ -6,7 +6,7 @@
       "-root",
       "[START_DIR]/cipd",
       "-ensure-file",
-      "fuchsia/third_party/clang/${platform} integration\nfuchsia/third_party/autoconf/${platform} version:2.69\nfuchsia/third_party/automake/${platform} version:1.16.2\nfuchsia/third_party/bison/${platform} version:3.7\nfuchsia/third_party/libtool/${platform} version:2.4.6\nfuchsia/third_party/m4/${platform} version:1.4.18\nfuchsia/third_party/make/${platform} version:4.3\n@Subdir sysroot\nfuchsia/third_party/sysroot/linux git_revision:c912d089c3d46d8982fdef76a50514cca79b6132",
+      "fuchsia/third_party/autoconf/${platform} version:2.69\nfuchsia/third_party/automake/${platform} version:1.16.2\nfuchsia/third_party/bison/${platform} version:3.7\nfuchsia/third_party/clang/${platform} integration\nfuchsia/third_party/libtool/${platform} version:2.4.6\nfuchsia/third_party/m4/${platform} version:1.4.18\nfuchsia/third_party/make/${platform} version:4.3\n@Subdir sysroot\nfuchsia/third_party/sysroot/linux git_revision:c912d089c3d46d8982fdef76a50514cca79b6132",
       "-max-threads",
       "0",
       "-json-output",
@@ -300,6 +300,7 @@
       "fetch",
       "--tags",
       "origin",
+      "master",
       "--recurse-submodules"
     ],
     "cwd": "[START_DIR]/jq",
@@ -314,7 +315,7 @@
       "git",
       "checkout",
       "-f",
-      "a17dd3248a666d01be75f6b16be37e80e20b0954"
+      "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/jq",
     "infra_step": true,

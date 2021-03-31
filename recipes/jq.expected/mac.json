@@ -6,7 +6,7 @@
       "-root",
       "[START_DIR]/cipd",
       "-ensure-file",
-      "fuchsia/third_party/clang/${platform} integration\nfuchsia/third_party/autoconf/${platform} version:2.69\nfuchsia/third_party/automake/${platform} version:1.16.2\nfuchsia/third_party/bison/${platform} version:3.7\nfuchsia/third_party/libtool/${platform} version:2.4.6\nfuchsia/third_party/m4/${platform} version:1.4.18\nfuchsia/third_party/make/${platform} version:4.3",
+      "fuchsia/third_party/autoconf/${platform} version:2.69\nfuchsia/third_party/automake/${platform} version:1.16.2\nfuchsia/third_party/bison/${platform} version:3.7\nfuchsia/third_party/clang/${platform} integration\nfuchsia/third_party/libtool/${platform} version:2.4.6\nfuchsia/third_party/m4/${platform} version:1.4.18\nfuchsia/third_party/make/${platform} version:4.3",
       "-max-threads",
       "0",
       "-json-output",
@@ -294,6 +294,7 @@
       "fetch",
       "--tags",
       "origin",
+      "master",
       "--recurse-submodules"
     ],
     "cwd": "[START_DIR]/jq",
@@ -308,7 +309,7 @@
       "git",
       "checkout",
       "-f",
-      "a17dd3248a666d01be75f6b16be37e80e20b0954"
+      "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/jq",
     "infra_step": true,
@@ -530,11 +531,11 @@
       "search",
       "fuchsia/third_party/jq/mac-amd64",
       "-tag",
-      "git_revision:a17dd3248a666d01be75f6b16be37e80e20b0954",
+      "git_revision:deadbeef",
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd.cipd search fuchsia/third_party/jq/mac-amd64 git_revision:a17dd3248a666d01be75f6b16be37e80e20b0954",
+    "name": "cipd.cipd search fuchsia/third_party/jq/mac-amd64 git_revision:deadbeef",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

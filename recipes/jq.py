@@ -4,41 +4,36 @@
 
 """Recipe for building and uploading jq to CIPD."""
 
+from PB.recipes.fuchsia.jq import InputProps
 
 DEPS = [
     "fuchsia/cipd_platform",
     "fuchsia/git",
     "fuchsia/status_check",
     "fuchsia/upload",
-    "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/path",
     "recipe_engine/platform",
+    "recipe_engine/properties",
     "recipe_engine/raw_io",
     "recipe_engine/step",
 ]
 
+PROPERTIES = InputProps
+
 JQ_REPO_URL = "https://fuchsia.googlesource.com/third_party/github.com/stedolan/jq"
-JQ_REPO_REVISION = "a17dd3248a666d01be75f6b16be37e80e20b0954"
 
-AUTOCONF_PKG = ("fuchsia/third_party/autoconf/${platform}", "version:2.69")
-AUTOMAKE_PKG = ("fuchsia/third_party/automake/${platform}", "version:1.16.2")
-BISON_PKG = ("fuchsia/third_party/bison/${platform}", "version:3.7")
-LIBTOOL_PKG = ("fuchsia/third_party/libtool/${platform}", "version:2.4.6")
-M4_PKG = ("fuchsia/third_party/m4/${platform}", "version:1.4.18")
-MAKE_PKG = ("fuchsia/third_party/make/${platform}", "version:4.3")
-
-GNU_BUILD_TOOL_PKGS = (
-    AUTOCONF_PKG,
-    AUTOMAKE_PKG,
-    BISON_PKG,
-    LIBTOOL_PKG,
-    M4_PKG,
-    MAKE_PKG,
+# CIPD packages required for building jq.
+CIPD_DEPENDENCIES = (
+    ("fuchsia/third_party/autoconf/${platform}", "version:2.69"),
+    ("fuchsia/third_party/automake/${platform}", "version:1.16.2"),
+    ("fuchsia/third_party/bison/${platform}", "version:3.7"),
+    ("fuchsia/third_party/clang/${platform}", "integration"),
+    ("fuchsia/third_party/libtool/${platform}", "version:2.4.6"),
+    ("fuchsia/third_party/m4/${platform}", "version:1.4.18"),
+    ("fuchsia/third_party/make/${platform}", "version:4.3"),
 )
-
-CLANG_PKG = ("fuchsia/third_party/clang/${platform}", "integration")
 LINUX_SYSROOT_PKG = (
     "fuchsia/third_party/sysroot/linux",
     "git_revision:c912d089c3d46d8982fdef76a50514cca79b6132",
@@ -46,28 +41,11 @@ LINUX_SYSROOT_PKG = (
 )
 
 
-def sysroot(api, cipd_dir):
-    if api.platform.is_linux:
-        return cipd_dir.join(LINUX_SYSROOT_PKG[-1])
-    elif api.platform.is_mac:  # pragma: no cover
-        # TODO(fxbug.dev/3043): Eventually use our own hermetic sysroot as for Linux.
-        step_result = api.step(
-            "xcrun",
-            ["xcrun", "--sdk", "macosx", "--show-sdk-path"],
-            stdout=api.raw_io.output(name="sdk-path", add_output_log=True),
-            step_test_data=lambda: api.raw_io.test_api.stream_output(
-                "/some/xcode/path"
-            ),
-        )
-        return step_result.stdout.strip()
-    raise api.step.StepFailure("unsupported platform")  # pragma: no cover
-
-
-def RunSteps(api):
+def RunSteps(api, props):
     cipd_dir = api.path["start_dir"].join("cipd")
     src_dir = api.path["start_dir"].join("jq")
     with api.context(infra_steps=True):
-        to_ensure = [CLANG_PKG] + list(GNU_BUILD_TOOL_PKGS)
+        to_ensure = list(CIPD_DEPENDENCIES)
         if api.platform.is_linux:
             to_ensure.append(LINUX_SYSROOT_PKG)
 
@@ -77,12 +55,8 @@ def RunSteps(api):
         api.cipd.ensure(cipd_dir, pkgs)
 
         with api.step.nest("checkout"):
-            api.git.checkout(
-                JQ_REPO_URL,
-                path=src_dir,
-                ref=JQ_REPO_REVISION,
-                recursive=True,
-                submodules=True,
+            revision = api.git.checkout_from_build_input(
+                repo=JQ_REPO_URL, path=src_dir, recursive=True, submodules=True
             )
 
     install_dir = api.path["start_dir"].join("install")
@@ -138,21 +112,38 @@ def RunSteps(api):
             "make install", ["make", "install", "DESTDIR=%s" % install_dir],
         )
 
-    if api.buildbucket.builder_id.bucket == "ci":
+    if props.dry_run:
         api.upload.upload_isolated(install_dir)
-    if api.buildbucket.builder_id.bucket == "prod":
+    else:
         api.upload.cipd_package(
             "fuchsia/third_party/jq/%s" % api.cipd_platform.name,
             install_dir,
             [api.upload.DirectoryPath(install_dir)],
-            {"git_revision": JQ_REPO_REVISION},
+            {"git_revision": revision},
         )
 
 
+def sysroot(api, cipd_dir):
+    if api.platform.is_linux:
+        return cipd_dir.join(LINUX_SYSROOT_PKG[-1])
+    elif api.platform.is_mac:
+        # TODO(fxbug.dev/3043): Eventually use our own hermetic sysroot as for Linux.
+        step_result = api.step(
+            "xcrun",
+            ["xcrun", "--sdk", "macosx", "--show-sdk-path"],
+            stdout=api.raw_io.output(name="sdk-path", add_output_log=True),
+            step_test_data=lambda: api.raw_io.test_api.stream_output(
+                "/some/xcode/path"
+            ),
+        )
+        return step_result.stdout.strip()
+    raise api.step.StepFailure("unsupported platform")  # pragma: no cover
+
+
 def GenTests(api):
-    yield api.status_check.test("ci") + api.buildbucket.ci_build(
-        project="fuchsia", bucket="ci",
-    ) + api.platform.name("linux")
-    yield api.status_check.test("prod") + api.buildbucket.ci_build(
-        project="fuchsia", bucket="prod",
-    ) + api.platform.name("mac")
+    yield api.status_check.test("mac") + api.platform.name("mac")
+    yield (
+        api.status_check.test("linux_dry_run")
+        + api.properties(dry_run=True)
+        + api.platform.name("linux")
+    )
