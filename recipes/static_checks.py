@@ -8,10 +8,11 @@ from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
 DEPS = [
+    "fuchsia/autocorrelator",
     "fuchsia/build",
+    "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "fuchsia/git",
-    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/path",
@@ -42,13 +43,25 @@ def RunSteps(
         path=checkout_root, manifest=manifest, remote=remote,
     )
 
-    build_results = api.build.with_options(
-        checkout=checkout,
-        fint_params_path=fint_params_path,
-        build_images=False,
-        tools=["doc-checker", "check-licenses"],
-        fint_build=fint_build,
-    )
+    try:
+        build_results = api.build.with_options(
+            checkout=checkout,
+            fint_params_path=fint_params_path,
+            build_images=False,
+            tools=["doc-checker", "check-licenses"],
+            fint_build=fint_build,
+        )
+    except api.step.StepFailure as exc:
+        if api.buildbucket_util.is_tryjob:
+            with api.step.nest("check for correlated failures") as parent_step:
+                api.autocorrelator.check_try(
+                    "check try", exc, exc.reason,
+                )
+                api.autocorrelator.check_ci(
+                    "check ci", checkout.integration_revision, exc, exc.reason,
+                )
+                api.autocorrelator.set_properties(parent_step)
+        raise type(exc)(api.autocorrelator.compose_summary(exc.reason))
 
     with api.context(cwd=checkout.root_dir):
         api.step("doc_check", [build_results.tool("doc-checker"), "--local-links-only"])
@@ -96,21 +109,60 @@ def RunSteps(
 
 
 def GenTests(api):
+    source_info = [
+        {
+            "name": "integration",
+            "remote": "https://fuchsia.googlesource.com/integration",
+            "revision": "a491082dc1b632bbcd60ba3618d20b503c2de738",
+            "relativePath": "integration",
+        },
+        {
+            "name": "fuchsia",
+            "remote": "https://fuchsia.googlesource.com/fuchsia",
+            "revision": "a491082dc1b632bbcd60ba3618d20b503c2de738",
+            "relativePath": ".",
+        },
+    ]
+
     def props(**kwargs):
         return api.properties(
             manifest="fuchsia",
-            remote="https://fuchsia.googlesource.com/manifest",
+            remote="https://fuchsia.googlesource.com/integration",
             fint_params_path="specs/static-checks.textproto",
             **kwargs
         )
 
     yield (
-        api.status_check.test("default_ci")
+        api.checkout.test("default_ci", tryjob=False)
         + api.buildbucket.ci_build(git_repo="https://fuchsia.googlesource.com/fuchsia")
         + props(check_licenses_configs=["config1.json", "config2.json"])
     )
     yield (
-        api.status_check.test("default_cq")
+        api.checkout.test("default_cq", tryjob=True)
         + api.buildbucket.try_build(git_repo="https://fuchsia.googlesource.com/fuchsia")
         + props()
+    )
+
+    yield (
+        api.checkout.test(
+            "failed_cq", tryjob=True, status="failure", source_info=source_info
+        )
+        + api.buildbucket.try_build(git_repo="https://fuchsia.googlesource.com/fuchsia")
+        + api.step_data("build.ninja.fuchsia", retcode=1)
+        + api.autocorrelator.check_try(
+            "check for correlated failures.check try",
+            test_data=[{"build_id": "456", "score": 0.98, "is_green": False}],
+        )
+        + api.autocorrelator.check_ci(
+            "check for correlated failures.check ci",
+            test_data={
+                "build_id": "789",
+                "score": 0.96,
+                "is_green": False,
+                "commit_dist": 0,
+            },
+        )
+        + props(
+            **{"$fuchsia/autocorrelator": {"ci_bucket": "ci", "ci_builder": "builder"}}
+        )
     )

@@ -89,7 +89,7 @@
       "-revision",
       "HEAD",
       "fuchsia",
-      "https://fuchsia.googlesource.com/manifest"
+      "https://fuchsia.googlesource.com/integration"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
