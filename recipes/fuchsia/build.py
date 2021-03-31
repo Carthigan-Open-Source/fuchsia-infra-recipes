@@ -434,8 +434,9 @@ def postprocess_build(
         orchestration_inputs = api.build.test_orchestration_inputs_from_build_results(
             build_results,
             task_requests,
-            include_generated_sources=(
-                "profile" in build_results.set_metadata.variants
+            include_generated_sources=any(
+                v in build_results.set_metadata.variants
+                for v in ["coverage", "profile", "rustcoverage"]
             ),
         )
         orchestration_inputs_hash = orchestration_inputs.isolate()
