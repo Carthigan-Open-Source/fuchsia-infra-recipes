@@ -39,7 +39,7 @@ class Platform(object):
     @property
     def is_host(self):
         """Returns True iff the target platform is host."""
-        return self == self._api.host
+        return self == self._api.platform_util.host
 
     @property
     def os(self):
@@ -86,7 +86,7 @@ class PlatformUtilApi(recipe_api.RecipeApi):
     @property
     def host(self):
         return Platform(
-            self,
+            self.m,
             self.m.platform.name.replace("win", "windows"),
             {"intel": {32: "386", 64: "amd64",}, "arm": {32: "armv6", 64: "arm64",},}[
                 self.m.platform.arch
