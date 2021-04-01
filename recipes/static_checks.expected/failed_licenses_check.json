@@ -1082,7 +1082,9 @@
     "cwd": "[START_DIR]/fuchsia",
     "name": "gn format.gn format --dry-run",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@stdout@@@@",
+      "@@@STEP_LOG_END@stdout@@@"
     ]
   },
   {

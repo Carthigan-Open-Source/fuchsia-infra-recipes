@@ -7,6 +7,8 @@
 from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
+from RECIPE_MODULES.fuchsia.utils import pluralize
+
 DEPS = [
     "fuchsia/autocorrelator",
     "fuchsia/build",
@@ -108,10 +110,33 @@ def RunSteps(
                 if f.endswith((".gn", ".gni")) and "third_party" not in f
             ]
             if files:
-                api.step(
+                format_step = api.step(
                     "gn format --dry-run",
                     [build_results.tool("gn"), "format", "--dry-run"] + files,
+                    stdout=api.raw_io.output(),
+                    ok_ret=(0, 2),
                 )
+                format_step.presentation.logs["stdout"] = format_step.stdout
+                # Retcode 2 indicates that formatting is successful but differs
+                # from disk. See `gn help format` for more information.
+                if format_step.retcode == 2:
+                    format_step.presentation.status = api.step.FAILURE
+                    unformatted_files = format_step.stdout.strip("\n").split("\n")
+                    header = "%s not formatted: \n" % pluralize(
+                        "file", len(unformatted_files)
+                    )
+                    error_lines = [header] + [
+                        "- %s" % api.path.relpath(f, checkout_root)
+                        for f in unformatted_files
+                    ]
+                    raise api.step.StepFailure(
+                        api.buildbucket_util.summary_message(
+                            "\n".join(error_lines),
+                            "(failure summary truncated, see `gn format --dry-run` "
+                            "stdout for full failure details)",
+                            escape_markdown=False,
+                        )
+                    )
 
         check_licenses_command = [
             build_results.tool("check-licenses"),
@@ -205,6 +230,19 @@ def GenTests(api):
         + api.buildbucket.try_build(git_repo="https://fuchsia.googlesource.com/fuchsia")
         + api.step_data(
             "doc check", api.raw_io.stream_output("Found 2 errors."), retcode=1
+        )
+        + props()
+    )
+
+    yield (
+        api.checkout.test(
+            "failed_gn_format", tryjob=True, status="failure", source_info=source_info,
+        )
+        + api.buildbucket.try_build(git_repo="https://fuchsia.googlesource.com/fuchsia")
+        + api.step_data(
+            "gn format.gn format --dry-run",
+            api.raw_io.stream_output("foo/BUILD.gn\nbar/BUILD.gn\n"),
+            retcode=2,
         )
         + props()
     )
