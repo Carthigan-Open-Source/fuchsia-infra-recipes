@@ -16,21 +16,3 @@ DEPS = [
     "recipe_engine/step",
     "recipe_engine/tricium",
 ]
-
-from recipe_engine.recipe_api import Property
-from recipe_engine.config import List
-
-PROPERTIES = {
-    "analyses": Property(
-        param_name="analyses",
-        kind=List(basestring),
-        help="Enabled analyses",
-        default=[],
-    ),
-    "compdb_filtered_paths": Property(
-        help="List of paths to filter out of the compilation database (e.g. gen/llcpp or third_party)",
-        param_name="compdb_filtered_paths",
-        kind=List(str),
-        default=[],
-    ),
-}

@@ -5,7 +5,7 @@
 
 import functools
 
-from recipe_engine.config import ConfigGroup, ConfigList, Single
+from recipe_engine.config import ConfigGroup, ConfigList, List, Single
 from recipe_engine.post_process import MustRun
 from recipe_engine.recipe_api import Property
 
@@ -28,6 +28,7 @@ DEPS = [
 PROPERTIES = {
     "manifest": Property(kind=str, help="Jiri manifest to use", default=None),
     "remote": Property(kind=str, help="Manifest project remote", default=None),
+    "analyses": Property(kind=List(str), help="Analyzers to run", default=()),
     "cipd_packages": Property(
         help="CIPD packages containing necessary binaries.",
         kind=ConfigList(
@@ -56,7 +57,9 @@ PROPERTIES = {
 TRICIUM_GIT_ATTR = "tricium"
 
 
-def RunSteps(api, manifest, remote, cipd_packages, fint_params_path, fint_build):
+def RunSteps(
+    api, manifest, remote, analyses, cipd_packages, fint_params_path, fint_build
+):
     with api.context(infra_steps=True):
         checkout_root = api.path["start_dir"]
         checkout = api.checkout.fuchsia_with_options(
@@ -116,7 +119,10 @@ def RunSteps(api, manifest, remote, cipd_packages, fint_params_path, fint_build)
         )
         api.tricium_analyze.checkout = checkout
         api.tricium_analyze(
-            paths, fint_params_path=fint_params_path, fint_build=fint_build
+            paths,
+            enabled_analyzers=analyses,
+            fint_params_path=fint_params_path,
+            fint_build=fint_build,
         )
 
 

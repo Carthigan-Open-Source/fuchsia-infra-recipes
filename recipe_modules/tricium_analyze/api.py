@@ -41,10 +41,8 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         r"^@@ \-(?P<before_line>\d+)(,(?P<before_count>\d+))? \+(?P<after_line>\d+)(,(?P<after_count>\d+))?",
     )
 
-    def __init__(self, analyses, compdb_filtered_paths, *args, **kwargs):
+    def __init__(self, *args, **kwargs):
         super(TriciumAnalyzeApi, self).__init__(*args, **kwargs)
-        self._enabled = [a.lower() for a in analyses]
-        self._compdb_filtered_paths = compdb_filtered_paths
 
         self._ext_to_analyzers = {
             ".c": [self._ClangFormat, self._ClangTidy],
@@ -89,7 +87,9 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         # The tool only works properly when run in fuchsia.git or one of its sub-directories.
         self.suggest_fx = True
 
-    def __call__(self, filenames, fint_params_path, fint_build=False):
+    def __call__(
+        self, filenames, enabled_analyzers, fint_params_path, fint_build=False
+    ):
         """Check for errors in the given files.
 
         Runs the relevant language's analyzers over each file and posts
@@ -98,12 +98,15 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         Args:
             filenames (seq(str)): Relative paths files in the checkout. Must
                 be strings rather than Path objects.
+            analyzers (seq(str)): Names of enabled analyzers.
             fint_params_file (str): Path to a file containing instructions
                 for building Fuchsia. If set, we'll assume we're operating on
                 a Fuchsia checkout, and build all the necessary tools along
                 with generated sources.
             fint_build (bool): Whether to build using fint instead of Ninja.
         """
+        enabled_analyzers = [a.lower() for a in enabled_analyzers]
+
         if fint_params_path:
             assert self.checkout
             self._build_results = self.m.build.with_options(
@@ -120,7 +123,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
 
         with self.m.step.defer_results():
             for filename in filenames:
-                analyzers = self._analyzers_for_file(filename)
+                analyzers = self._analyzers_for_file(filename, enabled_analyzers)
                 if not analyzers:
                     continue
                 with self.m.step.nest("analyze %s" % filename):
@@ -128,7 +131,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                         analyzer_func(filename)
             self.m.tricium.write_comments()
 
-    def _analyzers_for_file(self, filename):
+    def _analyzers_for_file(self, filename, enabled_analyzers):
         assert isinstance(
             filename, str
         ), "filenames must be string paths relative to the checkout"
@@ -136,7 +139,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         return [
             analyzer_func
             for analyzer_func in self._ext_to_analyzers.get(ext, [])
-            if _analyzer_name(analyzer_func) in self._enabled
+            if _analyzer_name(analyzer_func) in enabled_analyzers
         ]
 
     @contextmanager
@@ -473,9 +476,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         assert self.checkout
 
         with self.m.step.nest("clang-tidy"):
-            compile_commands = self._build_results.filtered_compdb(
-                self._compdb_filtered_paths
-            )
+            compile_commands = self._build_results.filtered_compdb()
 
             clang_tidy = self._build_results.tool("clang-tidy")
             clang_tidy_diff = self._build_results.tool("clang-tidy-diff")
