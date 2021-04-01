@@ -175,6 +175,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         labels_to_set=None,
         labels_to_wait_on=None,
         cc=None,
+        cc_on_failure=None,
     ):
         """Commit and attempt to submit local edits to a git repo.
 
@@ -257,6 +258,8 @@ class AutoRollerApi(recipe_api.RecipeApi):
             labels_to_wait_on (seq(str)): Non-CQ/CR labels to wait on before
                 submitting.
             cc (seq(str)): List of emails to CC on the roll CL.
+            cc_on_failure (seq(str)): Like cc, but only gets CCd on roll
+                failures.
 
         Returns:
             A GerritChange corresponding to the roll CL created, or None if
@@ -326,6 +329,11 @@ class AutoRollerApi(recipe_api.RecipeApi):
         # a previous dry run attempt) then don't bother rerunning CQ.
         if not change.cq_result:
             change.cq_result = self._wait_for_cq(change, dry_run, labels_to_wait_on)
+
+        if not change.success and cc_on_failure:
+            self.m.gerrit.set_review(
+                "cc", change.full_id, ccs=cc_on_failure, host=change.host
+            )
 
         # Interpret the result and finish.
         if dry_run:

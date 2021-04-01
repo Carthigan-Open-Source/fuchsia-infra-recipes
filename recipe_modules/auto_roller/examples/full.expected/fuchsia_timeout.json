@@ -560,6 +560,38 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
+      "{\"change_id\": \"integration~master~Ib92a62842ab6b0cc6777dcd33fb1c8532c7396ad\", \"input\": {\"reviewers\": [{\"reviewer\": \"onfailure@example.com\", \"state\": \"CC\"}]}, \"revision_id\": \"current\"}",
+      "-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "cc",
+    "timeout": 600,
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@json.output (invalid)@@@",
+      "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
+      "@@@STEP_LOG_END@json.output (exception)@@@",
+      "@@@STEP_LOG_LINE@json.input@{@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"integration~master~Ib92a62842ab6b0cc6777dcd33fb1c8532c7396ad\", @@@",
+      "@@@STEP_LOG_LINE@json.input@  \"input\": {@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"reviewers\": [@@@",
+      "@@@STEP_LOG_LINE@json.input@      {@@@",
+      "@@@STEP_LOG_LINE@json.input@        \"reviewer\": \"onfailure@example.com\", @@@",
+      "@@@STEP_LOG_LINE@json.input@        \"state\": \"CC\"@@@",
+      "@@@STEP_LOG_LINE@json.input@      }@@@",
+      "@@@STEP_LOG_LINE@json.input@    ]@@@",
+      "@@@STEP_LOG_LINE@json.input@  }, @@@",
+      "@@@STEP_LOG_LINE@json.input@  \"revision_id\": \"current\"@@@",
+      "@@@STEP_LOG_LINE@json.input@}@@@",
+      "@@@STEP_LOG_END@json.input@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/infra/tools/luci/gerrit/pinned-gerrit-version/gerrit",
+      "set-review",
+      "-host",
+      "https://fuchsia-review.googlesource.com",
+      "-input",
       "{\"change_id\": \"integration~master~Ib92a62842ab6b0cc6777dcd33fb1c8532c7396ad\", \"input\": {\"labels\": {\"Commit-Queue\": 0}}, \"revision_id\": \"current\"}",
       "-output",
       "/path/to/tmp/json"
