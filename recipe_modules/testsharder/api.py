@@ -312,7 +312,15 @@ class TestsharderApi(recipe_api.RecipeApi):
             self.m.step.active_result.presentation.step_summary_text = (
                 self.m.step.active_result.stdout
             )
-        return [Shard.from_jsonish(shard) for shard in step.json.output]
+        shards = []
+        for s in step.json.output:
+            shard = Shard.from_jsonish(s)
+            if not shard.tests:
+                raise self.m.step.StepFailure(
+                    "shard %s has no tests to run" % shard.name
+                )
+            shards.append(shard)
+        return shards
 
     def _combine_modifiers(self, modifiers):
         """Combine modifiers so there is one per test name."""
