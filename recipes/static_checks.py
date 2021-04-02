@@ -67,101 +67,135 @@ def RunSteps(
         raise type(exc)(api.autocorrelator.compose_summary(exc.reason))
 
     with api.context(cwd=checkout.root_dir):
-        doc_check_step = api.step(
-            "doc check",
-            [build_results.tool("doc-checker"), "--local-links-only"],
-            stdout=api.raw_io.output(),
-            ok_ret="any",
+        check_docs(api, build_results.tool("doc-checker"))
+        check_gn_formatting(api, checkout, build_results.tool("gn"))
+        check_licenses(
+            api, build_results.tool("check-licenses"), check_licenses_configs
         )
-        doc_check_step.presentation.logs["stdout"] = doc_check_step.stdout
-        if doc_check_step.retcode:
-            doc_check_step.presentation.status = api.step.FAILURE
-            raise api.step.StepFailure(
-                api.buildbucket_util.summary_message(
-                    doc_check_step.stdout,
-                    "(failure summary truncated, see `doc check` stdout for full "
-                    "failure details)",
-                )
+
+
+def check_docs(api, doc_checker_tool):
+    """Verify structure and content of documentation files.
+
+    Args:
+        doc_checker_tool (Path): Path to doc-checker tool.
+
+    Raises:
+        StepFailure: One or more errors found in documentation.
+    """
+    step = api.step(
+        "doc check",
+        [doc_checker_tool, "--local-links-only"],
+        stdout=api.raw_io.output(),
+        ok_ret="any",
+    )
+    step.presentation.logs["stdout"] = step.stdout
+    if step.retcode:
+        step.presentation.status = api.step.FAILURE
+        raise api.step.StepFailure(
+            api.buildbucket_util.summary_message(
+                step.stdout,
+                "(failure summary truncated, see `doc check` stdout for full "
+                "failure details)",
             )
+        )
 
-        # Check gn formatting. Doesn't attempt to suggest fixes, the tricium recipe
-        # does that.
-        with api.step.nest("gn format"):
-            # On try jobs, only check the modified files. On CI, check them all.
-            if (
-                api.buildbucket.build.input
-                and api.buildbucket.build.input.gerrit_changes
-            ):
-                files = checkout.changed_files(
-                    api.buildbucket.build.input,
-                    test_data=["bar/BUILD.gn", "foo.cc", "third_party/foo/BUILD.gn",],
-                    deleted=False,
-                )
-            else:
-                step_result = api.git.ls_files(
-                    step_name="get gn files",
-                    file="*.gn*",
-                    test_data="bar/BUILD.gn\nfoo.cc\nthird_party/foo/BUILD.gn",
-                )
-                files = step_result.stdout.strip("\n").split("\n")
-            files = [
-                f
-                for f in files
-                if f.endswith((".gn", ".gni")) and "third_party" not in f
-            ]
-            if files:
-                format_step = api.step(
-                    "gn format --dry-run",
-                    [build_results.tool("gn"), "format", "--dry-run"] + files,
-                    stdout=api.raw_io.output(),
-                    ok_ret=(0, 2),
-                )
-                format_step.presentation.logs["stdout"] = format_step.stdout
-                # Retcode 2 indicates that formatting is successful but differs
-                # from disk. See `gn help format` for more information.
-                if format_step.retcode == 2:
-                    format_step.presentation.status = api.step.FAILURE
-                    unformatted_files = format_step.stdout.strip("\n").split("\n")
-                    header = "%s not formatted: \n" % pluralize(
-                        "file", len(unformatted_files)
-                    )
-                    error_lines = [header] + [
-                        "- %s" % api.path.relpath(f, checkout_root)
-                        for f in unformatted_files
-                    ]
-                    raise api.step.StepFailure(
-                        api.buildbucket_util.summary_message(
-                            "\n".join(error_lines),
-                            "(failure summary truncated, see `gn format --dry-run` "
-                            "stdout for full failure details)",
-                            escape_markdown=False,
-                        )
-                    )
 
-        check_licenses_command = [
-            build_results.tool("check-licenses"),
-            "-output_license_file=false",
+def check_gn_formatting(api, checkout, gn_tool):
+    """Check gn formatting.
+
+    Does not attempt to suggest fixes; the tricium recipe does that.
+
+    Args:
+        checkout (CheckoutResults): CheckoutResults object.
+        gn_tool (Path): Path to gn tool.
+
+    Raises:
+        StepFailure: One or more GN files are not formatted properly.
+    """
+    with api.step.nest("gn format"):
+        # On try jobs, only check the modified files. On CI, check them all.
+        if api.buildbucket_util.is_tryjob:
+            files = checkout.changed_files(
+                api.buildbucket.build.input,
+                test_data=["bar/BUILD.gn", "foo.cc", "third_party/foo/BUILD.gn"],
+                deleted=False,
+            )
+        else:
+            step_result = api.git.ls_files(
+                step_name="get gn files",
+                file="*.gn*",
+                test_data="bar/BUILD.gn\nfoo.cc\nthird_party/foo/BUILD.gn",
+            )
+            files = step_result.stdout.strip("\n").split("\n")
+        files = [
+            f for f in files if f.endswith((".gn", ".gni")) and "third_party" not in f
         ]
-        if check_licenses_configs:
-            check_licenses_command.append(
-                "-config_file=%s" % ",".join(check_licenses_configs)
+        if files:
+            format_step = api.step(
+                "gn format --dry-run",
+                [gn_tool, "format", "--dry-run"] + files,
+                stdout=api.raw_io.output(),
+                ok_ret=(0, 2),
             )
-        licenses_step = api.step(
-            "check licenses",
-            check_licenses_command,
-            stdout=api.raw_io.output(),
-            ok_ret="any",
-        )
-        licenses_step.presentation.logs["stdout"] = licenses_step.stdout
-        if licenses_step.retcode:
-            licenses_step.presentation.status = api.step.FAILURE
-            raise api.step.StepFailure(
-                api.buildbucket_util.summary_message(
-                    licenses_step.stdout,
-                    "(failure summary truncated, see `check licenses` stdout "
-                    "for full failure details)",
+            format_step.presentation.logs["stdout"] = format_step.stdout
+            # Retcode 2 indicates that formatting is successful but differs
+            # from disk. See `gn help format` for more information.
+            if format_step.retcode == 2:
+                format_step.presentation.status = api.step.FAILURE
+                unformatted_files = format_step.stdout.strip("\n").split("\n")
+                header = "%s not formatted: \n" % pluralize(
+                    "file", len(unformatted_files)
                 )
+                error_lines = [header] + [
+                    "- %s" % api.path.relpath(f, checkout.root_dir)
+                    for f in unformatted_files
+                ]
+                raise api.step.StepFailure(
+                    api.buildbucket_util.summary_message(
+                        "\n".join(error_lines),
+                        "(failure summary truncated, see `gn format --dry-run` "
+                        "stdout for full failure details)",
+                        escape_markdown=False,
+                    )
+                )
+
+
+def check_licenses(api, check_licenses_tool, check_licenses_configs):
+    """Check the validity of licenses.
+
+    Args:
+        check_licenses_tool (Path): Path to gn tool.
+        check_licenses_configs (seq(str)): See corresponding recipe property
+          docstring.
+
+    Raises:
+        StepFailure: One or more errors found in licenses.
+    """
+    check_licenses_command = [
+        check_licenses_tool,
+        "-output_license_file=false",
+    ]
+    if check_licenses_configs:
+        check_licenses_command.append(
+            "-config_file=%s" % ",".join(check_licenses_configs)
+        )
+    step = api.step(
+        "check licenses",
+        check_licenses_command,
+        stdout=api.raw_io.output(),
+        ok_ret="any",
+    )
+    step.presentation.logs["stdout"] = step.stdout
+    if step.retcode:
+        step.presentation.status = api.step.FAILURE
+        raise api.step.StepFailure(
+            api.buildbucket_util.summary_message(
+                step.stdout,
+                "(failure summary truncated, see `check licenses` stdout for "
+                "full failure details)",
             )
+        )
 
 
 def GenTests(api):
