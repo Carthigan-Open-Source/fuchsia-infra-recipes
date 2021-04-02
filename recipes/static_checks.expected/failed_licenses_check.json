@@ -1095,8 +1095,8 @@
     "cwd": "[START_DIR]/fuchsia",
     "name": "check licenses",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@stdout@Encountered prohibited license types.@@@",
-      "@@@STEP_LOG_END@stdout@@@",
+      "@@@STEP_LOG_LINE@stderr@Encountered prohibited license types.@@@",
+      "@@@STEP_LOG_END@stderr@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },

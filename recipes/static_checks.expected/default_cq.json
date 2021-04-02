@@ -1082,8 +1082,8 @@
     "cwd": "[START_DIR]/fuchsia",
     "name": "check licenses",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@stdout@@@@",
-      "@@@STEP_LOG_END@stdout@@@"
+      "@@@STEP_LOG_LINE@stderr@@@@",
+      "@@@STEP_LOG_END@stderr@@@"
     ]
   },
   {

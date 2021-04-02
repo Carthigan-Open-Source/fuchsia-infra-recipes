@@ -182,16 +182,16 @@ def check_licenses(api, check_licenses_tool, check_licenses_configs):
     step = api.step(
         "check licenses",
         check_licenses_command,
-        stdout=api.raw_io.output(),
+        stderr=api.raw_io.output(),
         ok_ret="any",
     )
-    step.presentation.logs["stdout"] = step.stdout
+    step.presentation.logs["stderr"] = step.stderr
     if step.retcode:
         step.presentation.status = api.step.FAILURE
         raise api.step.StepFailure(
             api.buildbucket_util.summary_message(
-                step.stdout,
-                "(failure summary truncated, see `check licenses` stdout for "
+                step.stderr,
+                "(failure summary truncated, see `check licenses` stderr for "
                 "full failure details)",
             )
         )
@@ -296,7 +296,7 @@ def GenTests(api):
         + api.buildbucket.try_build(git_repo="https://fuchsia.googlesource.com/fuchsia")
         + api.step_data(
             "check licenses",
-            api.raw_io.stream_output("Encountered prohibited license types."),
+            stderr=api.raw_io.output("Encountered prohibited license types."),
             retcode=1,
         )
         + autocorrelator_test_data()
