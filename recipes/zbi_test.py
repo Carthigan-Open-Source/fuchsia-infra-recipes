@@ -6,8 +6,6 @@
 import copy
 import re
 
-from recipe_engine.post_process import StatusSuccess, StatusFailure
-
 from RECIPE_MODULES.fuchsia.swarming_retry import api as swarming_retry_api
 
 from PB.recipes.fuchsia.zbi_test import InputProps
@@ -395,22 +393,7 @@ def RunSteps(api, props):
 
 
 def GenTests(api):
-    def properties(**kwargs):
-        props = dict(
-            manifest="manifest",
-            remote="https://fuchsia.googlesource.com/fuchsia",
-            fint_params_path="specs/zbi_test-arm64.fint.textproto",
-            ninja_targets=["bundles:infratools"],
-            allowed_device_types=["QEMU"],
-            test_pool="fuchsia.tests",
-            artifact_gcs_bucket="fuchsia-artifacts",
-        )
-        props.update(kwargs)
-        return api.properties(**props)
-
-    def test(name, zbi_test, status, output, tryjob=False):
-        device_types = zbi_test.get("device_types", ["QEMU"])
-
+    def test(name, zbi_test=None, output=(), tryjob=False, status="success"):
         test = api.checkout.test(
             name,
             tryjob=tryjob,
@@ -430,7 +413,20 @@ def GenTests(api):
                 },
             ],
         )
-        test += properties(allowed_device_types=device_types)
+        test += api.properties(
+            manifest="manifest",
+            remote="https://fuchsia.googlesource.com/fuchsia",
+            fint_params_path="specs/zbi_test-arm64.fint.textproto",
+            ninja_targets=["bundles:infratools"],
+            allowed_device_types=["QEMU"],
+            test_pool="fuchsia.tests",
+            artifact_gcs_bucket="fuchsia-artifacts",
+        )
+        if not zbi_test:
+            return test
+
+        device_types = zbi_test.get("device_types", ["QEMU"])
+        test += api.properties(allowed_device_types=device_types)
         test += api.build.fint_set_artifacts(
             metadata=dict(
                 optimize="debug",
@@ -480,74 +476,52 @@ def GenTests(api):
             test += api.swarming_retry.collect_data(task_retry_data, iteration=1)
         return test
 
-    for cpu in ["arm64", "x64"]:
-        zbi_test = api.build.mock_zbi_test(cpu, zircon=True)
-        success_string = zbi_test["success_string"]
-        yield (
-            test(cpu + "-pass", zbi_test, "success", [success_string])
-            + api.post_process(StatusSuccess)
-        )
-
-        yield (
-            test(
-                cpu + "-fail",
-                zbi_test,
-                "failure",
-                ["not success", "not success"],
-                tryjob=True,
-            )
-            + api.autocorrelator.check_try(
-                "check for correlated failures.check try",
-                test_data=[{"build_id": "456", "score": 0.98, "is_green": False}],
-            )
-            + api.autocorrelator.check_ci(
-                "check for correlated failures.check ci",
-                test_data={
-                    "build_id": "789",
-                    "score": 0.95,
-                    "is_green": False,
-                    "commit_dist": 0,
-                },
-            )
-            + api.properties(**{"$fuchsia/autocorrelator": {"ci_bucket": "ci",}})
-            + api.post_process(StatusFailure)
-        )
-
-        yield (
-            test(cpu + "-flake", zbi_test, "success", ["not success", success_string])
-            + api.post_process(StatusSuccess)
-        )
-
-        # Including success string and "ZIRCON KERNEL PANIC" in output to clarify
-        # that this fails because of the kernel panic and not because the
-        # success string is not present.
-        output = zbi_test["success_string"] + "ZIRCON KERNEL PANIC"
-        yield (
-            test(cpu + "-kernel_panic", zbi_test, "failure", [output, output])
-            + api.post_process(StatusFailure)
-        )
-
-    for cpu in ["arm64", "x64"]:
-        for zircon in [True, False]:
-            zbi_test = api.build.mock_zbi_test(cpu, override=True, zircon=zircon)
-            success_string = zbi_test["success_string"]
-            name = ("zircon-" if zircon else "fuchsia-") + cpu + "-override"
-            yield (
-                test(name, zbi_test, "success", [success_string])
-                + api.post_process(StatusSuccess)
-            )
+    zbi_test = api.build.mock_zbi_test("arm64", zircon=True)
+    yield test("pass", zbi_test, [zbi_test["success_string"]])
 
     yield (
-        api.checkout.test("affected_tests_no_work", "success")
-        + properties(fint_params_path="specs/zbi_test-x64.textproto")
-        + api.buildbucket.try_build()
+        test(
+            "fail",
+            zbi_test,
+            ["not success", "not success"],
+            tryjob=True,
+            status="failure",
+        )
+        + api.autocorrelator.check_try(
+            "check for correlated failures.check try",
+            test_data=[{"build_id": "456", "score": 0.98, "is_green": False}],
+        )
+        + api.autocorrelator.check_ci(
+            "check for correlated failures.check ci",
+            test_data={
+                "build_id": "789",
+                "score": 0.95,
+                "is_green": False,
+                "commit_dist": 0,
+            },
+        )
+        + api.properties(**{"$fuchsia/autocorrelator": {"ci_bucket": "ci",}})
+    )
+
+    yield test("flake", zbi_test, ["not success", zbi_test["success_string"]])
+
+    # Including success string and "ZIRCON KERNEL PANIC" in output to clarify
+    # that this fails because of the kernel panic and not because the
+    # success string is not present.
+    output = zbi_test["success_string"] + "ZIRCON KERNEL PANIC"
+    yield test("kernel_panic", zbi_test, [output, output], status="failure")
+
+    zbi_test = api.build.mock_zbi_test("x64", override=True, zircon=True)
+    yield test("zircon-override", zbi_test, [zbi_test["success_string"]])
+
+    yield (
+        test("affected_tests_no_work", tryjob=True)
+        + api.properties(fint_params_path="specs/zbi_test-x64.textproto")
         + api.build.fint_set_artifacts(skip_build=False)
         + api.step_data("find affected tests", api.json.output(True))
     )
 
     yield (
-        api.checkout.test("skip_if_unaffected", "success")
-        + properties()
-        + api.buildbucket.try_build()
+        test("skip_if_unaffected", tryjob=True)
         + api.build.fint_set_artifacts(skip_build=True)
     )
