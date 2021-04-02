@@ -54,6 +54,12 @@ def RunSteps(
             tools=["doc-checker", "check-licenses"],
             fint_build=fint_build,
         )
+        with api.context(cwd=checkout.root_dir):
+            check_docs(api, build_results.tool("doc-checker"))
+            check_gn_formatting(api, checkout, build_results.tool("gn"))
+            check_licenses(
+                api, build_results.tool("check-licenses"), check_licenses_configs
+            )
     except api.step.StepFailure as exc:
         if api.buildbucket_util.is_tryjob:
             with api.step.nest("check for correlated failures") as parent_step:
@@ -65,13 +71,6 @@ def RunSteps(
                 )
                 api.autocorrelator.set_properties(parent_step)
         raise type(exc)(api.autocorrelator.compose_summary(exc.reason))
-
-    with api.context(cwd=checkout.root_dir):
-        check_docs(api, build_results.tool("doc-checker"))
-        check_gn_formatting(api, checkout, build_results.tool("gn"))
-        check_licenses(
-            api, build_results.tool("check-licenses"), check_licenses_configs
-        )
 
 
 def check_docs(api, doc_checker_tool):
@@ -233,17 +232,15 @@ def GenTests(api):
         + props()
     )
 
-    yield (
-        api.checkout.test(
-            "failed_build", tryjob=True, status="failure", source_info=source_info
-        )
-        + api.buildbucket.try_build(git_repo="https://fuchsia.googlesource.com/fuchsia")
-        + api.step_data("build.ninja.fuchsia", retcode=1)
-        + api.autocorrelator.check_try(
+    autocorrelator_props = {
+        "$fuchsia/autocorrelator": {"ci_bucket": "ci", "ci_builder": "builder"}
+    }
+
+    def autocorrelator_test_data():
+        return api.autocorrelator.check_try(
             "check for correlated failures.check try",
             test_data=[{"build_id": "456", "score": 0.98, "is_green": False}],
-        )
-        + api.autocorrelator.check_ci(
+        ) + api.autocorrelator.check_ci(
             "check for correlated failures.check ci",
             test_data={
                 "build_id": "789",
@@ -252,9 +249,15 @@ def GenTests(api):
                 "commit_dist": 0,
             },
         )
-        + props(
-            **{"$fuchsia/autocorrelator": {"ci_bucket": "ci", "ci_builder": "builder"}}
+
+    yield (
+        api.checkout.test(
+            "failed_build", tryjob=True, status="failure", source_info=source_info
         )
+        + api.buildbucket.try_build(git_repo="https://fuchsia.googlesource.com/fuchsia")
+        + api.step_data("build.ninja.fuchsia", retcode=1)
+        + autocorrelator_test_data()
+        + props(**autocorrelator_props)
     )
 
     yield (
@@ -265,7 +268,8 @@ def GenTests(api):
         + api.step_data(
             "doc check", api.raw_io.stream_output("Found 2 errors."), retcode=1
         )
-        + props()
+        + autocorrelator_test_data()
+        + props(**autocorrelator_props)
     )
 
     yield (
@@ -278,7 +282,8 @@ def GenTests(api):
             api.raw_io.stream_output("foo/BUILD.gn\nbar/BUILD.gn\n"),
             retcode=2,
         )
-        + props()
+        + autocorrelator_test_data()
+        + props(**autocorrelator_props)
     )
 
     yield (
@@ -294,5 +299,6 @@ def GenTests(api):
             api.raw_io.stream_output("Encountered prohibited license types."),
             retcode=1,
         )
-        + props()
+        + autocorrelator_test_data()
+        + props(**autocorrelator_props)
     )

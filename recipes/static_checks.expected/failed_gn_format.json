@@ -1093,9 +1093,192 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "check for correlated failures",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@num_autocorrelator_findings@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "check for correlated failures.check try",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "2 files not formatted: \n\n- ../../foo/BUILD.gn\n- ../../bar/BUILD.gn",
+      "[CLEANUP]/summary_md_tmp_1"
+    ],
+    "infra_step": true,
+    "name": "check for correlated failures.check try.write summary markdown",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@summary_md_tmp_1@2 files not formatted: @@@",
+      "@@@STEP_LOG_LINE@summary_md_tmp_1@@@@",
+      "@@@STEP_LOG_LINE@summary_md_tmp_1@- ../../foo/BUILD.gn@@@",
+      "@@@STEP_LOG_LINE@summary_md_tmp_1@- ../../bar/BUILD.gn@@@",
+      "@@@STEP_LOG_END@summary_md_tmp_1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "check for correlated failures.check try.install fuchsia/infra/autocorrelator",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/fuchsia/infra/autocorrelator/git_revision%3A3b19be8ad77b1927378b00eaa4aa12bc24c27184"
+    ],
+    "infra_step": true,
+    "name": "check for correlated failures.check try.install fuchsia/infra/autocorrelator.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CACHE]/cipd/fuchsia/infra/autocorrelator/git_revision%3A3b19be8ad77b1927378b00eaa4aa12bc24c27184",
+      "-ensure-file",
+      "fuchsia/infra/autocorrelator/${platform} git_revision:3b19be8ad77b1927378b00eaa4aa12bc24c27184",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "check for correlated failures.check try.install fuchsia/infra/autocorrelator.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:3b1\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/autocorrelator/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/infra/autocorrelator/git_revision%3A3b19be8ad77b1927378b00eaa4aa12bc24c27184/autocorrelator",
+      "check-try",
+      "-builder",
+      "project/try/builder",
+      "-change-num",
+      "123456",
+      "-build-status",
+      "20",
+      "-summary-markdown-path",
+      "[CLEANUP]/summary_md_tmp_1",
+      "-scrub-header",
+      "This failure may be a false rejection.",
+      "-scrub-footer",
+      "Original failure continues below.",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "check for correlated failures.check try.run autocorrelator",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"build_id\": \"456\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"is_green\": false, @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"score\": 0.98@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@456@https://cr-buildbucket.appspot.com/build/456@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "check for correlated failures.check ci",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "2 files not formatted: \n\n- ../../foo/BUILD.gn\n- ../../bar/BUILD.gn",
+      "[CLEANUP]/summary_md_tmp_2"
+    ],
+    "infra_step": true,
+    "name": "check for correlated failures.check ci.write summary markdown",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@summary_md_tmp_2@2 files not formatted: @@@",
+      "@@@STEP_LOG_LINE@summary_md_tmp_2@@@@",
+      "@@@STEP_LOG_LINE@summary_md_tmp_2@- ../../foo/BUILD.gn@@@",
+      "@@@STEP_LOG_LINE@summary_md_tmp_2@- ../../bar/BUILD.gn@@@",
+      "@@@STEP_LOG_END@summary_md_tmp_2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/infra/autocorrelator/git_revision%3A3b19be8ad77b1927378b00eaa4aa12bc24c27184/autocorrelator",
+      "check-ci",
+      "-base-commit",
+      "a491082dc1b632bbcd60ba3618d20b503c2de738",
+      "-builder",
+      "project/ci/builder",
+      "-build-status",
+      "20",
+      "-summary-markdown-path",
+      "[CLEANUP]/summary_md_tmp_2",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "check for correlated failures.check ci.run autocorrelator",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"build_id\": \"789\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"commit_dist\": 0, @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"is_green\": false, @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"score\": 0.96@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@789@https://cr-buildbucket.appspot.com/build/789@@@"
+    ]
+  },
+  {
     "failure": {
       "failure": {},
-      "humanReason": "2 files not formatted: \n\n- ../../foo/BUILD.gn\n- ../../bar/BUILD.gn"
+      "humanReason": "This failure may be a false rejection.\n\nSimilar failures found in try: 0.98 avg similarity in 1 build\n\n- https://cr-buildbucket.appspot.com/build/456\n\nCorrelated failure found in CI: 0.96 similarity, 0 git commit distance\n\n- https://cr-buildbucket.appspot.com/build/789\n\nOriginal failure continues below.\n\n2 files not formatted: \n\n- ../../foo/BUILD.gn\n- ../../bar/BUILD.gn"
     },
     "name": "$result"
   }
