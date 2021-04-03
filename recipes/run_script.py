@@ -8,6 +8,7 @@ from PB.recipes.fuchsia.run_script import InputProperties
 DEPS = [
     "fuchsia/git",
     "fuchsia/repo",
+    "fuchsia/sso",
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -26,6 +27,10 @@ def RunSteps(api, props):
     checkout_dir = api.path["start_dir"]
     with api.step.nest("checkout"), api.context(infra_steps=True):
         if props.checkout_with_repo:
+            # For repo checkouts, Git must be configured to rewrite SSO URLs to
+            # HTTPS.
+            if props.remote.startswith("sso://"):
+                api.sso.configure_insteadof(props.remote)
             api.repo.checkout_from_build_input(props.remote, path=checkout_dir)
         else:
             api.git.checkout_from_build_input(repo=props.remote, path=checkout_dir)
@@ -63,6 +68,7 @@ def RunSteps(api, props):
 
 def GenTests(api):
     remote = "https://fuchsia.googlesource.com/foo"
+    sso_remote = "sso://fuchsia/foo"
 
     yield (
         api.status_check.test("ci")
@@ -73,6 +79,14 @@ def GenTests(api):
     yield (
         api.status_check.test("ci_with_repo")
         + api.properties(script="run-tests.sh", remote=remote, checkout_with_repo=True)
+        + api.buildbucket.ci_build(git_repo=remote)
+    )
+
+    yield (
+        api.status_check.test("sso")
+        + api.properties(
+            script="run-tests.sh", remote=sso_remote, checkout_with_repo=True
+        )
         + api.buildbucket.ci_build(git_repo=remote)
     )
 
