@@ -299,6 +299,7 @@ class _GNResults(object):
         # Proto objects are not hashable.
         hash=False,
     )
+    _compdb_cache = attr.ib(factory=dict, init=False)
     # The following attributes are private because they are only intended to be
     # used from within this recipe module, not by any recipes that use this
     # recipe module.
@@ -472,7 +473,12 @@ class _GNResults(object):
     def filtered_compdb(self, filters=()):
         """The path to a merged compilation database, filtered via the passed
         filters."""
+        filters = tuple(filters)  # Ensure hashability.
+        if filters not in self._compdb_cache:
+            self._compdb_cache[filters] = self._filtered_compdb(filters)
+        return self._compdb_cache[filters]
 
+    def _filtered_compdb(self, filters):
         def keep_in_compdb(entry):
             # Filenames are relative to the build directory, and the build
             # directory is absolute.
