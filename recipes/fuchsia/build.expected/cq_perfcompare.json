@@ -2018,6 +2018,8 @@
     "cmd": [],
     "name": "check binary sizes",
     "~followup_annotations": [
+      "@@@STEP_LOG_LINE@size_checker logs@@@@",
+      "@@@STEP_LOG_END@size_checker logs@@@",
       "@@@SET_BUILD_PROPERTY@binary_sizes@{\"component\": 1}@@@"
     ]
   },
@@ -3353,6 +3355,8 @@
     "name": "build without CL.check binary sizes",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@size_checker logs@@@@",
+      "@@@STEP_LOG_END@size_checker logs@@@",
       "@@@SET_BUILD_PROPERTY@binary_sizes@{\"component\": 1}@@@"
     ]
   },

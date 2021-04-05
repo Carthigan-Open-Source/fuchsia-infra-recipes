@@ -199,11 +199,11 @@ class _FuchsiaBuildResults(object):
         # This property is read by the binary-size Gerrit plugin.
         with self._api.step.nest("check binary sizes") as presentation:
             sizes_json, size_checker_logs = self._binary_sizes
+            presentation.logs["size_checker logs"] = size_checker_logs
             if sizes_json:
                 presentation.properties["binary_sizes"] = sizes_json
             if self._size_check_failed:
                 presentation.logs["size_checker JSON output"] = sizes_json
-                presentation.logs["size_checker logs"] = size_checker_logs
                 raise self._api.step.StepFailure("binary size checks failed")
 
     def calculate_affected_tests(self, bb_input):
