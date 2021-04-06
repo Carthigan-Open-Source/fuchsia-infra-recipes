@@ -122,7 +122,7 @@ def RunSteps(api, repository, revision, platform, version, components):
             if platform.startswith("linux"):
                 pkgs.add_package("fuchsia/sysroot/%s" % platform, "latest", "sysroot")
             if platform.startswith("fuchsia"):
-                pkgs.add_package("fuchsia/sdk/${platform}", "latest", "sdk")
+                pkgs.add_package("fuchsia/sdk/core/${platform}", "latest", "sdk")
             api.cipd.ensure(cipd_dir, pkgs)
 
     staging_dir = api.path["start_dir"].join("staging")
