@@ -19,4 +19,7 @@ message InputProperties {
   // Whether to upload package(s) to CIPD based on the .yaml(s) emitted by the
   // script.
   bool upload_to_cipd = 4;
+
+  // Additional arguments to pass to script.
+  repeated string script_args = 5;
 }

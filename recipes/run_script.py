@@ -36,7 +36,7 @@ def RunSteps(api, props):
             api.git.checkout_from_build_input(repo=props.remote, path=checkout_dir)
 
     with api.context(cwd=checkout_dir):
-        script_cmd = [props.script]
+        script_cmd = [props.script] + list(props.script_args)
         if props.upload_to_cipd:
             # Script must emit a newline-separated txt file of CIPD yaml paths,
             # e.g. "/path/to/foo.yaml\n/path/to/bar.yaml" relative to the
@@ -85,7 +85,10 @@ def GenTests(api):
     yield (
         api.status_check.test("sso")
         + api.properties(
-            script="run-tests.sh", remote=sso_remote, checkout_with_repo=True
+            script="run-tests.sh",
+            remote=sso_remote,
+            checkout_with_repo=True,
+            script_args=["-flag", "flagval"],
         )
         + api.buildbucket.ci_build(git_repo=remote)
     )

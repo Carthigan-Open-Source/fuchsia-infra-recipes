@@ -102,7 +102,9 @@
   },
   {
     "cmd": [
-      "run-tests.sh"
+      "run-tests.sh",
+      "-flag",
+      "flagval"
     ],
     "name": "run run-tests.sh"
   },
