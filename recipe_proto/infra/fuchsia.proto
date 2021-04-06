@@ -210,6 +210,15 @@ message Fuchsia {
     // If >0, and the number of affected tests is <= this threshold, then
     // the recipe will tell testsharder to multiply the affected tests.
     uint32 affected_tests_multiply_threshold = 22;
+
+    // Describes how to interact with the GCE Mediator to test Fuchsia on GCE.
+    message GCEMediator {
+      // URL of the GCE Mediator endpoint.
+      string endpoint = 1;
+      // Cloud project to create Fuchsia VMs in.
+      string cloud_project = 2;
+    }
+    GCEMediator gce_mediator = 23;
   }
 
   // Describes how to test Fuchsia in external infrastructures.
