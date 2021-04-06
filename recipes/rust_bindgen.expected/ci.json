@@ -360,6 +360,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "build"
+  },
+  {
     "cmd": [
       "cargo",
       "build",
@@ -371,7 +375,10 @@
         "[START_DIR]/cipd/bin"
       ]
     },
-    "name": "build with cargo"
+    "name": "build.cargo build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -391,7 +398,10 @@
       ]
     },
     "infra_step": true,
-    "name": "move binary to install directory"
+    "name": "build.move binary to install directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [],

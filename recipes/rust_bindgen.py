@@ -8,6 +8,7 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
     "fuchsia/git",
+    "fuchsia/macos_sdk",
     "fuchsia/status_check",
     "fuchsia/upload",
     "recipe_engine/cipd",
@@ -49,10 +50,10 @@ def RunSteps(api, dry_run):
             )
 
     install_dir = api.path["start_dir"].join("install")
-    with api.context(
-        cwd=src_dir, env_prefixes={"PATH": [cipd_dir.join("bin")]},
+    with api.step.nest("build"), api.macos_sdk(), api.context(
+        cwd=src_dir, env_prefixes={"PATH": [cipd_dir.join("bin")]}
     ):
-        api.step("build with cargo", ["cargo", "build", "--release"])
+        api.step("cargo build", ["cargo", "build", "--release"])
         api.file.move(
             "move binary to install directory",
             src_dir.join("target/release/bindgen"),
