@@ -6,6 +6,7 @@ DEPS = [
     "fuchsia/artifacts",
     "fuchsia/emu",
     "fuchsia/experimental",
+    "fuchsia/gce",
     "fuchsia/testsharder",
     "fuchsia/zbi",
     "recipe_engine/buildbucket",

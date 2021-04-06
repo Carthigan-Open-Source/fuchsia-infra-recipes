@@ -7,6 +7,7 @@ import copy
 import attr
 
 from recipe_engine import recipe_api
+from RECIPE_MODULES.fuchsia.gce import api as gce_api
 
 # System path at which authorized SSH keys are stored.
 AUTHORIZED_KEY_PATH = "data/ssh/authorized_keys"
@@ -23,7 +24,6 @@ _PRIVATE_KEY_PATH = "private_key"
 
 CATALYST_CIPD_REVISION = "git_revision:d0f1c217a82b83a5566b8a66427a8c80a75c0293"
 GCSPROXY_CIPD_REVISION = "git_revision:0cc1113899f4b755d22fe878723270fb24e65af7"
-GCEM_CLIENT_CIPD_REVISION = "g3-revision:gce-mediator-client_20201221_RC00"
 
 SERIAL_LOG_NAME = "serial_log.txt"
 SYSLOG_NAME = "syslog.txt"
@@ -338,40 +338,13 @@ class TaskRequester(object):
             elif is_gce_type:
                 config = "./gce.json"
                 ensure_file.add_package(
-                    "fuchsia/gce_mediator/client/gcem_client",
-                    GCEM_CLIENT_CIPD_REVISION,
+                    gce_api.GCEM_CLIENT_CIPD_PATH, gce_api.GCEM_CLIENT_CIPD_REVISION,
                 )
-
-                if "dev" in self._pool:
-                    gcem_host = "fuchsia-gce-mediator-dev.uc.r.appspot.com"
-                    cloud_project = "fuchsia-testing-vms-dev"
-                else:
-                    gcem_host = "fuchsia-gce-mediator-prod.uc.r.appspot.com"
-                    cloud_project = "fuchsia-testing-vms"
-
-                swarming_url_elems = self._api.buildbucket.build.infra.swarming.hostname.split(
-                    "."
-                )
-                swarming_host = ""
-                if swarming_url_elems:
-                    swarming_host = swarming_url_elems[0]
-                gce_config = [
-                    {
-                        "type": shard.device_type.lower(),
-                        "mediator_url": gcem_host,
-                        "build_id": self._api.buildbucket.build.infra.swarming.parent_run_id,
-                        "cloud_project": cloud_project,
-                        "swarming_server": swarming_host,
-                        "machine_shape": "n2-standard-4",
-                    },
-                ]
-                self._api.file.write_json(
-                    "write gce config",
+                self._api.gce.create_botanist_config(
+                    "dev" in self._pool,
+                    self._api.buildbucket.build.infra.swarming.parent_run_id,
                     isolate_tree.root.join("gce.json"),
-                    gce_config,
-                    indent=2,
                 )
-
             cmd.extend(["-config", config])
 
         cmd.extend(subcmd)

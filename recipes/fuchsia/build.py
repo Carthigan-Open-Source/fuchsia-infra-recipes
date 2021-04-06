@@ -21,6 +21,7 @@ DEPS = [
     "fuchsia/checkout",
     "fuchsia/experimental",
     "fuchsia/fuchsia",
+    "fuchsia/gce",
     "fuchsia/gerrit",
     "fuchsia/git",
     "fuchsia/jiri",
@@ -467,16 +468,12 @@ def postprocess_build(
             and spec.build.run_tests
             and build_results.set_metadata.target_arch == "x64"
         ):
-            # Get the hostname of the swarming server (without the appspot.com
-            # suffix).
-            swarming_host = api.buildbucket.build.infra.swarming.hostname.split(".")[0]
-            api.artifacts.create_gce_image(
-                # TODO(rudymathu): Move the gcem_host and cloud_project into
-                # specs so that recipes don't have knowledge of this.
+            api.gce.create_image(
                 "dev" in api.buildbucket.build.builder.bucket,
-                build_results,
-                swarming_host,
+                build_results.gn_results.image_manifest,
                 api.buildbucket.build.infra.swarming.parent_run_id,
+                spec.artifact_gcs_bucket,
+                upload_namespace,
             )
 
 

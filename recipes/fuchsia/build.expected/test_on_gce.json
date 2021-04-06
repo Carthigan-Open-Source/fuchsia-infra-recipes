@@ -2191,7 +2191,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/fuchsia/gce_mediator/client/gcem_client/g3-revision%3Agce-mediator-client_20201221_RC00"
+      "[CACHE]/cipd/fuchsia/gce_mediator/client/gcem_client/g3-revision%3Agce-mediator-client_20210405_RC00"
     ],
     "infra_step": true,
     "name": "install fuchsia/gce_mediator/client/gcem_client.ensure package directory",
@@ -2204,9 +2204,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/fuchsia/gce_mediator/client/gcem_client/g3-revision%3Agce-mediator-client_20201221_RC00",
+      "[CACHE]/cipd/fuchsia/gce_mediator/client/gcem_client/g3-revision%3Agce-mediator-client_20210405_RC00",
       "-ensure-file",
-      "fuchsia/gce_mediator/client/gcem_client g3-revision:gce-mediator-client_20201221_RC00",
+      "fuchsia/gce_mediator/client/gcem_client g3-revision:gce-mediator-client_20210405_RC00",
       "-max-threads",
       "0",
       "-json-output",
@@ -2231,7 +2231,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/gce_mediator/client/gcem_client/g3-revision%3Agce-mediator-client_20201221_RC00/gcem_client",
+      "[CACHE]/cipd/fuchsia/gce_mediator/client/gcem_client/g3-revision%3Agce-mediator-client_20210405_RC00/gcem_client",
       "create-image",
       "-host",
       "fuchsia-gce-mediator-prod.uc.r.appspot.com",
@@ -2244,7 +2244,7 @@
       "-gcs-path",
       "https://storage.googleapis.com/fuchsia-infra-artifacts/builds/8945511751514863184/images/obj/build/images/disk.tar.gz"
     ],
-    "name": "create GCE Image",
+    "name": "create GCE image",
     "timeout": 300
   },
   {
