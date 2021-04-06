@@ -479,9 +479,33 @@
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/install"
+    ],
+    "cwd": "[START_DIR]/bindgen",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "build.ensure the install directory exists",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
       "move",
       "[START_DIR]/bindgen/target/release/bindgen",
-      "[START_DIR]/install"
+      "[START_DIR]/install/bindgen"
     ],
     "cwd": "[START_DIR]/bindgen",
     "env_prefixes": {

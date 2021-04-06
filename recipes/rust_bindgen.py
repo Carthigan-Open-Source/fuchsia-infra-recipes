@@ -54,10 +54,11 @@ def RunSteps(api, dry_run):
         cwd=src_dir, env_prefixes={"PATH": [cipd_dir.join("bin")]}
     ):
         api.step("cargo build", ["cargo", "build", "--release"])
+        api.file.ensure_directory("ensure the install directory exists", install_dir)
         api.file.move(
             "move binary to install directory",
             src_dir.join("target/release/bindgen"),
-            install_dir,
+            install_dir.join("bindgen"),
         )
 
     if dry_run:
