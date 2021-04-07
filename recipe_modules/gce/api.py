@@ -11,26 +11,6 @@ GCEM_CLIENT_CIPD_REVISION = "g3-revision:gce-mediator-client_20210405_RC00"
 class GCEApi(recipe_api.RecipeApi):
     """API to create GCE Images and Instances via the GCE Mediator"""
 
-    def __init__(self, *args, **kwargs):
-        super(GCEApi, self).__init__(*args, **kwargs)
-
-        # TODO(rudymathu): These static values should eventually move to specs.
-        self._envs = {
-            "dev": {
-                "gcem_host": "fuchsia-gce-mediator-dev.uc.r.appspot.com",
-                "cloud_project": "fuchsia-testing-vms-dev",
-            },
-            "prod": {
-                "gcem_host": "fuchsia-gce-mediator-prod.uc.r.appspot.com",
-                "cloud_project": "fuchsia-testing-vms",
-            },
-        }
-
-    def _get_env(self, dev):
-        """Returns the correct GCE Mediator Host and cloud project given the env."""
-        env = self._envs["dev"] if dev else self._envs["prod"]
-        return env["gcem_host"], env["cloud_project"]
-
     def _swarming_host(self):
         """Returns the swarming host this task is running on"""
         swarming_url_elems = self.m.buildbucket.build.infra.swarming.hostname.split(".")
@@ -39,24 +19,26 @@ class GCEApi(recipe_api.RecipeApi):
             swarming_host = swarming_url_elems[0]
         return swarming_host
 
-    def create_botanist_config(self, dev, swarming_task_id, output_path):
+    def create_botanist_config(
+        self, gcem_host, gcem_cloud_project, swarming_task_id, output_path
+    ):
         """Creates the config used by GCE targets in botanist.
 
         See https://cs.opensource.google/fuchsia/fuchsia/+/master:tools/botanist/target/gce.go;l=146
         for the schema used.
 
         Args:
-            dev (bool): whether or not this is running in dev.
+            gcem_host (string): the GCE Mediator endpoint to use.
+            gcem_cloud_project (string): the cloud project to create the image in.
             swarming_task_id (string): the orchestrator's swarming task.
             output_path (path): the file to output the config to.
         """
-        gcem_host, cloud_project = self._get_env(dev)
         config = [
             {
                 "type": "gce",
                 "mediator_url": gcem_host,
                 "build_id": swarming_task_id,
-                "cloud_project": cloud_project,
+                "cloud_project": gcem_cloud_project,
                 "swarming_server": self._swarming_host(),
                 "machine_shape": "n2-standard-4",
             },
@@ -67,7 +49,8 @@ class GCEApi(recipe_api.RecipeApi):
 
     def create_image(
         self,
-        dev,
+        gcem_host,
+        gcem_cloud_project,
         image_manifest,
         swarming_task_id,
         gcs_bucket,
@@ -77,7 +60,8 @@ class GCEApi(recipe_api.RecipeApi):
         """Uses a build's UEFI disk artifact to create a fuchsia image on google compute.
 
         Args:
-            dev (bool): whether or not this is running in dev.
+            gcem_host (string): the GCE Mediator endpoint to use.
+            gcem_cloud_project (string): the cloud project to create the image in.
             image_manifest (dict): Manifest of images in the GN graph.
             swarming_task_id (string): the orchestrator's swarming task.
             timeout_secs (int): the number of seconds to wait for GCE image creation.
@@ -85,7 +69,6 @@ class GCEApi(recipe_api.RecipeApi):
             namespace (string): The build ID or led run ID of the build that
                                 created the disk image.
         """
-        gcem_host, cloud_project = self._get_env(dev)
         gcem_cli_path = self.m.cipd.ensure_tool(
             GCEM_CLIENT_CIPD_PATH, GCEM_CLIENT_CIPD_REVISION,
         )
@@ -111,7 +94,7 @@ class GCEApi(recipe_api.RecipeApi):
             "-host",
             gcem_host,
             "-project",
-            cloud_project,
+            gcem_cloud_project,
             "-swarming-host",
             self._swarming_host(),
             "-build-id",

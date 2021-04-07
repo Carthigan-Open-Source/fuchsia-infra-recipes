@@ -14,7 +14,8 @@ DEPS = [
 
 def RunSteps(api):
     api.gce.create_image(
-        True,
+        "http://gce-endpoint",
+        "cloud-project",
         api.build.test_api.mock_image_manifest(),
         "50a0cbcff444d810",
         "fuchsia-artifacts",
@@ -22,7 +23,9 @@ def RunSteps(api):
     )
 
     output_path = api.path.mkdtemp().join("gce.json")
-    api.gce.create_botanist_config(True, "50a0cbcff444d810", output_path)
+    api.gce.create_botanist_config(
+        "http://gce-endpoint", "cloud-project", "50a0cbcff444d810", output_path
+    )
 
 
 def GenTests(api):

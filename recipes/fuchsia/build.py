@@ -435,6 +435,8 @@ def postprocess_build(
             release_branch=checkout.release_branch,
             release_version=checkout.release_version,
             zircon_args=spec.test.zircon_args,
+            gcem_host=spec.test.gce_mediator.endpoint,
+            gcem_cloud_project=spec.test.gce_mediator.cloud_project,
         )
 
         orchestration_inputs = api.build.test_orchestration_inputs_from_build_results(
@@ -469,7 +471,8 @@ def postprocess_build(
             and build_results.set_metadata.target_arch == "x64"
         ):
             api.gce.create_image(
-                "dev" in api.buildbucket.build.builder.bucket,
+                spec.test.gce_mediator.endpoint,
+                spec.test.gce_mediator.cloud_project,
                 build_results.gn_results.image_manifest,
                 api.buildbucket.build.infra.swarming.parent_run_id,
                 spec.artifact_gcs_bucket,
@@ -539,6 +542,7 @@ def GenTests(api):
         max_attempts_per_test=0,
         retry_task_on_test_failure=False,
         size_checker_ignore_per_component_budget=False,
+        gce_mediator=None,
     ):
         test_spec = None
         if run_tests:
@@ -557,6 +561,7 @@ def GenTests(api):
                 catapult_dashboard_bot=catapult_dashboard_bot,
                 max_attempts_per_test=max_attempts_per_test,
                 retry_task_on_test_failure=retry_task_on_test_failure,
+                gce_mediator=gce_mediator,
             )
 
         spec = Fuchsia(
@@ -761,7 +766,13 @@ def GenTests(api):
     yield (
         api.checkout.test("test_on_gce", tryjob=False, source_info=source_info)
         + api.build.test("test_on_gce")
-        + spec_data(gcs_bucket="fuchsia-infra", run_tests=True)
+        + spec_data(
+            gcs_bucket="fuchsia-infra",
+            run_tests=True,
+            gce_mediator=Fuchsia.Test.GCEMediator(
+                endpoint="gcem-endpoint", cloud_project="gcem-cloud-project"
+            ),
+        )
         + api.buildbucket.build(
             build_pb2.Build(
                 infra=build_pb2.BuildInfra(

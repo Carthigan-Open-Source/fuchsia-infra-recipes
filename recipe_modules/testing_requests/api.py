@@ -51,6 +51,8 @@ class TaskRequester(object):
     _release_branch = attr.ib(type=str)
     _release_version = attr.ib(type=str)
     _zircon_args = attr.ib(type=list)
+    _gcem_cloud_project = attr.ib(type=str, default=None)
+    _gcem_host = attr.ib(type=str, default=None)
 
     def testrunner_request(self, shard, build_results):
         """Returns a swarming.TaskRequest that uses `testrunner` to run tests.
@@ -341,7 +343,8 @@ class TaskRequester(object):
                     gce_api.GCEM_CLIENT_CIPD_PATH, gce_api.GCEM_CLIENT_CIPD_REVISION,
                 )
                 self._api.gce.create_botanist_config(
-                    "dev" in self._pool,
+                    self._gcem_host,
+                    self._gcem_cloud_project,
                     self._api.buildbucket.build.infra.swarming.parent_run_id,
                     isolate_tree.root.join("gce.json"),
                 )
@@ -429,6 +432,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         release_branch=None,
         release_version=None,
         zircon_args=(),
+        gcem_host=None,
+        gcem_cloud_project=None,
     ):
         """Returns a swarming.TaskRequest for each shard in build_artifact.shards.
 
@@ -456,6 +461,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
           release_version (str or None): The release version that we checked out.
             Passed as a task environment variable.
           zircon_args (list(str)): Kernel command-line arguments to pass on boot.
+          gcem_host (str): The endpoint the GCE Mediator can be found at.
+          gcem_cloud_project (str): The cloud project the Mediator should create VMs in.
         """
         # Embed the authorized key into the appropriate ZBI. This enabled us to SSH
         # into QEMU, in which case we are unable to supply the key at pave-time (as
@@ -493,6 +500,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             release_branch=release_branch,
             release_version=release_version,
             zircon_args=zircon_args,
+            gcem_host=gcem_host,
+            gcem_cloud_project=gcem_cloud_project,
         )
         task_requests = []
         for s in shards:

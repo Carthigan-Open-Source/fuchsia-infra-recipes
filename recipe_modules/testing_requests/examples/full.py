@@ -119,6 +119,9 @@ def RunSteps(
         default_service_account="default_service_account",
         targets_serial=True,
         zircon_args=zircon_args,
+        gce_mediator=Fuchsia.Test.GCEMediator(
+            endpoint="gcem-endpoint", cloud_project="gcem-cloud-project",
+        ),
     )
 
     shards = (
@@ -153,6 +156,8 @@ def RunSteps(
         test_spec.targets_serial,
         release_version="0.20200531.0.1",
         zircon_args=test_spec.zircon_args,
+        gcem_host=test_spec.gce_mediator.endpoint,
+        gcem_cloud_project=test_spec.gce_mediator.cloud_project,
     )
 
     task_requests_data = [r.to_jsonish() for r in task_requests]
