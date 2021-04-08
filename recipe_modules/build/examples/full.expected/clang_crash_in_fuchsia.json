@@ -393,6 +393,190 @@
     ]
   },
   {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/out/not-default/ninja_build_metadata"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "infra_step": true,
+    "name": "build.ensure build stats dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/not-default/linux_x64/ninja",
+      "-C",
+      "[START_DIR]/out/not-default",
+      "-j",
+      "80",
+      "-t",
+      "graph",
+      "build-archive.tgz",
+      "build/images:record_filesystem_sizes",
+      "build/images:system_snapshot",
+      "fuchsia.esp.blk",
+      "fuchsia.zbi",
+      "fvm.sparse.blk",
+      "gen/prebuilt_binary_manifest.json",
+      "multiboot.bin",
+      "obj/build/images/uefi_disk.img",
+      "overnet.zbi",
+      "path/on/disk/to/test",
+      "pave.sh",
+      "zedboot.zbi",
+      "zircon-r.zbi"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "name": "build.ninja graph",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/not-default/linux_x64/ninja",
+      "-C",
+      "[START_DIR]/out/not-default",
+      "-j",
+      "80",
+      "-t",
+      "compdb"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "name": "build.ninja compdb",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/not-default/linux_x64/buildstats",
+      "--ninjalog",
+      "[START_DIR]/out/not-default/.ninja_log",
+      "--compdb",
+      "[START_DIR]/out/not-default/ninja_build_metadata/compile_commands.json",
+      "--graph",
+      "[START_DIR]/out/not-default/ninja_build_metadata/graph.dot",
+      "--output",
+      "[CLEANUP]/fuchsia-buildstats.json"
+    ],
+    "cwd": "[START_DIR]/out/not-default",
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "name": "build.fuchsia buildstats",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.install infra/gsutil",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/infra/gsutil/version%3A4.41"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "infra_step": true,
+    "name": "build.install infra/gsutil.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CACHE]/cipd/infra/gsutil/version%3A4.41",
+      "-ensure-file",
+      "infra/gsutil version:4.41",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "infra_step": true,
+    "name": "build.install infra/gsutil.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:4.41----\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/gsutil\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "-n",
+      "[CLEANUP]/fuchsia-buildstats.json",
+      "gs://###fuchsia-build###/builds/namespace/fuchsia-buildstats.json"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "infra_step": true,
+    "name": "build.upload fuchsia-buildstats.json to ###fuchsia-build###",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@fuchsia-buildstats.json@https://storage.cloud.google.com/###fuchsia-build###/builds/namespace/fuchsia-buildstats.json@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "build.clang-crashreports",
     "~followup_annotations": [
@@ -532,69 +716,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "build.clang-crashreports.install infra/gsutil",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[CACHE]/cipd/infra/gsutil/version%3A4.41"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "infra_step": true,
-    "name": "build.clang-crashreports.install infra/gsutil.ensure package directory",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[CACHE]/cipd/infra/gsutil/version%3A4.41",
-      "-ensure-file",
-      "infra/gsutil version:4.41",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "infra_step": true,
-    "name": "build.clang-crashreports.install infra/gsutil.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:4.41----\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/gsutil\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
     "cmd": [
       "vpython",
       "-vpython-spec",
@@ -617,127 +738,6 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LINK@foo.tar.gz@https://storage.cloud.google.com/###fuchsia-build###/builds/8945511751514863184/foo.tar.gz@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[START_DIR]/out/not-default/ninja_build_metadata"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "infra_step": true,
-    "name": "build.ensure build stats dir",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/ninja",
-      "-C",
-      "[START_DIR]/out/not-default",
-      "-j",
-      "80",
-      "-t",
-      "graph",
-      "build-archive.tgz",
-      "build/images:record_filesystem_sizes",
-      "build/images:system_snapshot",
-      "fuchsia.esp.blk",
-      "fuchsia.zbi",
-      "fvm.sparse.blk",
-      "gen/prebuilt_binary_manifest.json",
-      "multiboot.bin",
-      "obj/build/images/uefi_disk.img",
-      "overnet.zbi",
-      "path/on/disk/to/test",
-      "pave.sh",
-      "zedboot.zbi",
-      "zircon-r.zbi"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "name": "build.ninja graph",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/ninja",
-      "-C",
-      "[START_DIR]/out/not-default",
-      "-j",
-      "80",
-      "-t",
-      "compdb"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "name": "build.ninja compdb",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/buildstats",
-      "--ninjalog",
-      "[START_DIR]/out/not-default/.ninja_log",
-      "--compdb",
-      "[START_DIR]/out/not-default/ninja_build_metadata/compile_commands.json",
-      "--graph",
-      "[START_DIR]/out/not-default/ninja_build_metadata/graph.dot",
-      "--output",
-      "[CLEANUP]/fuchsia-buildstats.json"
-    ],
-    "cwd": "[START_DIR]/out/not-default",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "name": "build.fuchsia buildstats",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "-n",
-      "[CLEANUP]/fuchsia-buildstats.json",
-      "gs://###fuchsia-build###/builds/namespace/fuchsia-buildstats.json"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "infra_step": true,
-    "name": "build.upload fuchsia-buildstats.json to ###fuchsia-build###",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@fuchsia-buildstats.json@https://storage.cloud.google.com/###fuchsia-build###/builds/namespace/fuchsia-buildstats.json@@@"
     ]
   },
   {

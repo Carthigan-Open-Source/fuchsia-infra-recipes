@@ -148,7 +148,7 @@ class Task(swarming_retry_api.TriggeredTask):
                 linkname=isolate_tree.root.join(img["path"]),
             )
 
-        build_results.images = {image["name"]: image for image in images}
+        build_results.images = images
         image_manifest_path = isolate_tree.root.join(IMAGES_JSON)
         api.file.write_json(
             "write image manifest", image_manifest_path, images, indent=2
@@ -290,13 +290,12 @@ def RunSteps(api, props):
         qemu_kernels = {}
         for name, zbi_test in gn_results.zbi_tests.iteritems():
             device_types = zbi_test.get("device_types", ["QEMU"])
-            qemu_kernel = None
             if any(
                 api.emu.is_emulator_type(device_type) for device_type in device_types
             ):
                 qemu_kernel = get_qemu_kernel(api, zbi_test, gn_results)
                 path_targets.add(qemu_kernel["path"])
-            qemu_kernels[name] = qemu_kernel
+                qemu_kernels[name] = qemu_kernel
 
         # Ensure that zedboot image is built for flashing with fastboot prior to
         # running task.
@@ -312,6 +311,9 @@ def RunSteps(api, props):
             build_images=False,
             fint_build=props.fint_build,
         )
+        if props.fint_build:
+            zedboot_imgs = build_results.zedboot_images
+            qemu_kernels = build_results.zbi_test_qemu_kernel_images
 
     _, no_work = build_results.calculate_affected_tests(bb_input)
     with api.step.nest("record affected_tests_no_work") as presentation:
@@ -363,7 +365,9 @@ def RunSteps(api, props):
                             # Copy the image objects, as they are shared across different
                             # task requests and each may need to modify its object.
                             zbi_test=copy.deepcopy(zbi_test),
-                            qemu_kernel=copy.deepcopy(qemu_kernels[name]),
+                            # Non-emulator tasks won't have a QEMU kernel
+                            # image, hence get().
+                            qemu_kernel=copy.deepcopy(qemu_kernels.get(name)),
                             zedboot_images=zedboot_imgs,
                             device_type=device_type,
                         )
@@ -393,7 +397,9 @@ def RunSteps(api, props):
 
 
 def GenTests(api):
-    def test(name, zbi_test=None, output=(), tryjob=False, status="success"):
+    def test(
+        name, zbi_test=None, output=(), tryjob=False, status="success", properties=None
+    ):
         test = api.checkout.test(
             name,
             tryjob=tryjob,
@@ -422,6 +428,8 @@ def GenTests(api):
             test_pool="fuchsia.tests",
             artifact_gcs_bucket="fuchsia-artifacts",
         )
+        if properties:
+            test += api.properties(**properties)
         if not zbi_test:
             return test
 
@@ -477,7 +485,13 @@ def GenTests(api):
         return test
 
     zbi_test = api.build.mock_zbi_test("arm64", zircon=True)
-    yield test("pass", zbi_test, [zbi_test["success_string"]])
+    yield test(
+        "pass", zbi_test, [zbi_test["success_string"]], properties={"fint_build": True}
+    ) + api.build.fint_build_artifacts(
+        zbi_test_qemu_kernel_images={
+            "zbi-test-arm64": {"path": "zbi-test-arm64.bin", "type": "bin"},
+        }
+    )
 
     yield (
         test(

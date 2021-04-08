@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 
 from recipe_engine import recipe_test_api
+from google.protobuf import json_format as jsonpb
 
 from PB.go.fuchsia.dev.fuchsia.tools.integration.fint.proto import (
     build_artifacts as fint_build_artifacts_pb2,
@@ -211,10 +212,24 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
             )
         return ret
 
+    def fint_build_artifacts_proto(self, **kwargs):
+        final_kwargs = {
+            "ninja_log_path": "/tmp/ninja_log.txt",
+            "ninja_compdb_path": "/tmp/ninja_compdb.json",
+            "ninja_graph_path": "/tmp/ninja_graph.dot",
+            "built_archives": [
+                {"name": "archive", "path": "build-archive.tgz", "type": "tgz"},
+            ],
+        }
+        final_kwargs.update(kwargs)
+        proto = fint_build_artifacts_pb2.BuildArtifacts()
+        jsonpb.ParseDict(final_kwargs, proto)
+        return proto
+
     def fint_build_artifacts(self, **kwargs):
+        proto = self.fint_build_artifacts_proto(**kwargs)
         return self.step_data(
-            "build.ninja.read fint build artifacts",
-            self.m.file.read_proto(fint_build_artifacts_pb2.BuildArtifacts(**kwargs)),
+            "build.read fint build artifacts", self.m.file.read_proto(proto)
         )
 
     def fint_set_artifacts(self, **kwargs):

@@ -391,94 +391,66 @@
       "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
-    "name": "build.ninja.read fint build artifacts",
+    "name": "build.read fint build artifacts",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@built_targets: \"target1\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@built_targets: \"target2\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@built_images {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  fields {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    key: \"name\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    value {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@      string_value: \"foo\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  fields {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    key: \"path\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    value {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@      string_value: \"foo.img\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  fields {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    key: \"type\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    value {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@      string_value: \"blk\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@}@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@built_archives {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  fields {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    key: \"name\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    value {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@      string_value: \"archive\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  fields {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    key: \"path\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    value {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@      string_value: \"build-archive.tgz\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  fields {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    key: \"type\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    value {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@      string_value: \"tgz\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@}@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@ninja_log_path: \"/tmp/ninja_log.txt\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@ninja_graph_path: \"/tmp/ninja_graph.dot\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@ninja_compdb_path: \"/tmp/ninja_compdb.json\"@@@",
       "@@@STEP_LOG_END@build_artifacts.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[START_DIR]/out/not-default/ninja_build_metadata"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "infra_step": true,
-    "name": "build.ensure build stats dir",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/ninja",
-      "-C",
-      "[START_DIR]/out/not-default",
-      "-j",
-      "80",
-      "-t",
-      "graph",
-      "build-archive.tgz",
-      "build/images:record_filesystem_sizes",
-      "build/images:system_snapshot",
-      "fuchsia.zbi",
-      "gen/prebuilt_binary_manifest.json",
-      "multiboot.bin",
-      "netboot.zbi",
-      "obj/build/images/uefi_disk.img",
-      "overnet.zbi",
-      "path/on/disk/to/test",
-      "pave.sh",
-      "zedboot.zbi"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "name": "build.ninja graph",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/ninja",
-      "-C",
-      "[START_DIR]/out/not-default",
-      "-j",
-      "80",
-      "-t",
-      "compdb"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "name": "build.ninja compdb",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [
       "[START_DIR]/out/not-default/linux_x64/buildstats",
       "--ninjalog",
-      "[START_DIR]/out/not-default/.ninja_log",
+      "/tmp/ninja_log.txt",
       "--compdb",
-      "[START_DIR]/out/not-default/ninja_build_metadata/compile_commands.json",
+      "/tmp/ninja_compdb.json",
       "--graph",
-      "[START_DIR]/out/not-default/ninja_build_metadata/graph.dot",
+      "/tmp/ninja_graph.dot",
       "--output",
       "[CLEANUP]/fuchsia-buildstats.json"
     ],
@@ -1203,11 +1175,11 @@
     "cmd": [
       "[START_DIR]/out/not-default/linux_x64/ninjatrace",
       "-ninjalog",
-      "[START_DIR]/out/not-default/.ninja_log",
+      "/tmp/ninja_log.txt",
       "-compdb",
-      "[START_DIR]/out/not-default/ninja_build_metadata/compile_commands.json",
+      "/tmp/ninja_compdb.json",
       "-graph",
-      "[START_DIR]/out/not-default/ninja_build_metadata/graph.dot",
+      "/tmp/ninja_graph.dot",
       "-critical-path",
       "-trace-json",
       "[CLEANUP]/fuchsia_ninja_trace.json"

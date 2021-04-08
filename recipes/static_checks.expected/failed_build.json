@@ -711,13 +711,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "build.clang-crashreports",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
     "cmd": [
       "vpython",
       "-u",
@@ -776,6 +769,13 @@
       "GOMA_USE_LOCAL": "False"
     },
     "name": "build.ninja compdb",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.clang-crashreports",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

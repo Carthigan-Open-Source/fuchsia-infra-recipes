@@ -10,12 +10,13 @@
 # pylint: disable=no-member, not-an-iterable, not-context-manager
 # pylint: disable=unsubscriptable-object
 
-import attr
-
-from recipe_engine import recipe_api
-
 import contextlib
 import copy
+
+import attr
+from google.protobuf import json_format as jsonpb
+
+from recipe_engine import recipe_api
 
 from .orchestration_inputs import _TestOrchestrationInputs
 
@@ -70,7 +71,7 @@ BUILDMETADATA_DIR = "ninja_build_metadata"
 NINJA_COMPDB_FILENAME = "compile_commands.json"
 NINJA_GRAPH_FILENAME = "graph.dot"
 NINJA_LOG_FILENAME = ".ninja_log"
-BUILDMETADATA_FILENAME = "buildstats.json"
+BUILDMETADATA_FILENAME = "fuchsia-buildstats.json"
 
 # GN tracelogs, located in the root of the fuchsia build output directory.
 FUCHSIA_GN_TRACE = "gn_trace.json"
@@ -102,15 +103,20 @@ class _FuchsiaBuildResults(object):
     checkout = attr.ib()
     build_dir = attr.ib()
     gn_results = attr.ib()
-    images = attr.ib(factory=dict)
-    archives = attr.ib(factory=dict)
+    images = attr.ib(factory=list)
+    archives = attr.ib(factory=list)
     _size_check_failed = attr.ib(init=False, default=False)
     authorized_key = attr.ib(init=False)
     llvm_symbolizer = attr.ib(init=False)
     private_key = attr.ib(init=False)
     zbi = attr.ib(init=False)
     ninja_targets = attr.ib(factory=list)
+    zedboot_images = attr.ib(factory=list)
+    zbi_test_qemu_kernel_images = attr.ib(factory=dict)
     size_checker_ignore_per_component_budget = attr.ib(factory=bool)
+    fint_build_artifacts = attr.ib(
+        type=fint_build_artifacts_pb2.BuildArtifacts, default=None
+    )
 
     def __attrs_post_init__(self):
         self.authorized_key = self.checkout.root_dir.join(CHECKOUT_AUTHORIZED_KEY)
@@ -809,6 +815,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 fint_context=context,
             )
 
+    # TODO(fxbug.dev/67861): Delete most of these arguments and support for
+    # building directly with Ninja after migrating all builders to use `fint
+    # build` instead of Ninja.
     def ninja(
         self,
         checkout,
@@ -830,6 +839,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     ):
         """A high-level ninja abstraction that consumes GN build APIs - exposed
         through _GNResults - in determining what to run.
+
+        Depending on `ninja_targets`, Ninja may or may not build
+        Fuchsia-the-operating-system (i.e. the Fuchsia images).
 
         Args:
             checkout (CheckoutResult): The Fuchsia checkout result.
@@ -867,8 +879,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
         ninja_targets = list(ninja_targets)
 
-        images = {}
-        archives = {}
+        built_images = []
+        built_archives = []
         if build_images:
             # Needed for size checks and tracking.
             ninja_targets.append("build/images:record_filesystem_sizes")
@@ -877,7 +889,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             for image in gn_results.image_manifest:
                 if not self._used_for_testing(image, pave):
                     continue
-                images[image["type"] + "/" + image["name"]] = image
+                built_images.append(image)
                 ninja_targets.append(image["path"])
 
             # TODO(fxb/43568): Remove once it is always false.
@@ -889,9 +901,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 for archive in gn_results.archives:
                     name, path = archive["name"], archive["path"]
                     if name in archives_to_build and archive["type"] == "tgz":
-                        archives[name] = self.m.path.abspath(
-                            gn_results.build_dir.join(path)
-                        )
+                        built_archives.append(archive)
                         ninja_targets.append(path)
             else:
                 # This will build the amber-files tree that was included in the
@@ -929,27 +939,66 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             def goma_context():
                 yield
 
+        timeout_secs = 90 * 60
+        fint_build_artifacts = None
         with self.m.macos_sdk(), goma_context():
-            self._ninja_build(
-                gn_results=gn_results,
-                fint_build=fint_build,
-                ninja_targets=ninja_targets,
-                jobs=self.m.goma.jobs if use_goma else self.m.platform.cpu_count,
-                build_id=self.m.buildbucket.build.id,
-                gcs_bucket=gcs_bucket,
-                build_stats_gcs_bucket=build_stats_gcs_bucket,
-                upload_namespace=upload_namespace,
-                allow_dirty=allow_dirty,
+            try:
+                if fint_build:
+                    fint_build_artifacts = self._fint_build(
+                        gn_results=gn_results,
+                        timeout=timeout_secs,
+                        build_stats_gcs_bucket=build_stats_gcs_bucket,
+                        upload_namespace=upload_namespace,
+                    )
+                else:
+                    self._build_with_ninja(
+                        gn_results=gn_results,
+                        targets=ninja_targets,
+                        jobs=self.m.goma.jobs
+                        if use_goma
+                        else self.m.platform.cpu_count,
+                        timeout=timeout_secs,
+                        allow_dirty=allow_dirty,
+                        build_stats_gcs_bucket=build_stats_gcs_bucket,
+                        upload_namespace=upload_namespace,
+                    )
+            except self.m.step.StepFailure:
+                with self.m.step.nest("clang-crashreports"), self.m.context(
+                    infra_steps=True
+                ):
+                    self._upload_crash_report(
+                        gn_results.build_dir, gcs_bucket, self.m.buildbucket.build.id
+                    )
+                raise
+
+        zedboot_images = []
+        zbi_test_qemu_kernel_images = {}
+        if fint_build_artifacts:
+            # Recursively convert to a dict so that we don't have to deal with
+            # proto Struct objects, which have some annoying properties like
+            # not showing the missing key value when raising a KeyError.
+            artifacts_dict = jsonpb.MessageToDict(
+                fint_build_artifacts,
+                including_default_value_fields=True,
+                preserving_proto_field_name=True,
             )
+            ninja_targets = artifacts_dict["built_targets"]
+            built_images = artifacts_dict["built_images"]
+            built_archives = artifacts_dict["built_archives"]
+            zedboot_images = artifacts_dict["built_zedboot_images"]
+            zbi_test_qemu_kernel_images = artifacts_dict["zbi_test_qemu_kernel_images"]
 
         return self.build_results(
             build_dir=gn_results.build_dir,
             checkout=checkout,
             gn_results=gn_results,
-            images=images,
-            archives=archives,
+            images=built_images,
+            archives=built_archives,
             ninja_targets=ninja_targets,
             size_checker_ignore_per_component_budget=size_checker_ignore_per_component_budget,
+            zedboot_images=zedboot_images,
+            zbi_test_qemu_kernel_images=zbi_test_qemu_kernel_images,
+            fint_build_artifacts=fint_build_artifacts,
         )
 
     def can_skip_build(self, bb_input, checkout, gn_results):
@@ -986,7 +1035,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         else:
             return _TestOrchestrationInputs.HASH_PROPERTY
 
-    def _used_for_testing(self, image, pave):
+    # TODO(fxbug.dev/67861): Delete after migrating all builders to use `fint
+    # build` instead of Ninja.
+    def _used_for_testing(self, image, pave):  # pragma: no cover
         # If an image is used in paving or netbooting, its manifest entry will
         # specify what flags to pass to the bootserver when doing so.
         if "bootserver_pave_zedboot" in image:  # Used by catalyst.
@@ -1053,69 +1104,64 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         )
         return checkout_root.join("prebuilt", *path)
 
-    def _ninja_build(
+    # TODO(fxbug.dev/67861): Delete after migrating all builders to use `fint
+    # build` instead of Ninja.
+    def _build_with_ninja(
         self,
         gn_results,
-        fint_build,
-        ninja_targets,
+        targets,
         jobs,
-        build_id,
-        gcs_bucket,
         build_stats_gcs_bucket,
         upload_namespace,
-        allow_dirty,
+        **kwargs
     ):
-        """Executes Ninja against a Fuchsia checkout.
-
-        Depending on `ninja_targets`, Ninja may or may not build
-        Fuchsia-the-operating-system (i.e. the Fuchsia images).
-        """
-        # This step name is a relic of the days before build unification when
-        # we had separate zircon and fuchsia builds. It should eventually be
-        # renamed to plain old "ninja" or something more obvious, after fixing
-        # all scripts and dashboards that rely on the old name (e.g. for
-        # tracking build durations).
-        ninja_step_name = "fuchsia"
-        timeout_secs = 90 * 60
         try:
             with self.m.step.nest("ninja"):
-                if fint_build:
-                    self._fint_build(gn_results, ninja_step_name, timeout=timeout_secs)
-                else:
-                    self.m.ninja.build(
-                        step_name=ninja_step_name,
-                        build_dir=gn_results.build_dir,
-                        targets=ninja_targets,
-                        job_count=jobs,
-                        timeout=timeout_secs,
-                        allow_dirty=allow_dirty,
-                    )
-        except self.m.step.StepFailure:
-            with self.m.step.nest("clang-crashreports"), self.m.context(
-                infra_steps=True
-            ):
-                self._upload_crash_report(gn_results.build_dir, gcs_bucket, build_id)
-            raise
+                self.m.ninja.build(
+                    step_name="fuchsia",
+                    build_dir=gn_results.build_dir,
+                    targets=targets,
+                    job_count=jobs,
+                    **kwargs
+                )
         finally:
-            self._gen_build_perf_data(gn_results.build_dir, ninja_targets, jobs)
+            stats_dir = gn_results.build_dir.join(BUILDMETADATA_DIR)
+            self.m.file.ensure_directory("ensure build stats dir", stats_dir)
+            self._gen_build_perf_data(gn_results.build_dir, targets, jobs, stats_dir)
             if build_stats_gcs_bucket and upload_namespace:
                 try:
                     self._upload_buildstats_output(
-                        gn_results, build_stats_gcs_bucket, upload_namespace
+                        gn_results,
+                        build_stats_gcs_bucket,
+                        upload_namespace,
+                        # ninjalog is written automatically by Ninja to build root.
+                        ninja_log=gn_results.build_dir.join(NINJA_LOG_FILENAME),
+                        ninja_compdb=stats_dir.join(NINJA_COMPDB_FILENAME),
+                        ninja_graph=stats_dir.join(NINJA_GRAPH_FILENAME),
                     )
                 except Exception as e:
                     step = self.m.step("upload buildstats failure", None)
                     step.presentation.logs["exception"] = str(e).splitlines()
 
-    def _fint_build(self, gn_results, step_name, **kwargs):
-        step = self._run_fint(
-            step_name,
-            "build",
-            gn_results._fint_path,
-            gn_results._fint_params_path,
-            gn_results._fint_context,
-            **kwargs
-        )
+    def _fint_build(
+        self, gn_results, build_stats_gcs_bucket, upload_namespace, **kwargs
+    ):
+        # TODO(olivernewman): Simplify the step naming. The nested
+        # "ninja.fuchsia" step name is a vestige of the days before build
+        # unification when there were separate fuchsia and zircon build
+        # systems. Now that there's only one ninja invocation, we can rename
+        # this step to just "ninja" or even "fint build", but Buildbucket SQL
+        # queries that rely on the "ninja.fuchsia" name will need to be updated
+        # first.
+        with self.m.step.nest("ninja"):
+            step = self._run_fint(
+                "fuchsia",
+                "build",
+                gn_results._fint_path,
+                gn_results._fint_params_path,
+                gn_results._fint_context,
+                **kwargs
+            )
         # Artifacts should be produced even if some `fint build` steps failed,
         # as the artifacts may contain useful logs that will help understand
         # the cause of failure.
@@ -1126,19 +1172,37 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             ),
             fint_build_artifacts_pb2.BuildArtifacts,
             "JSONPB",
-            test_proto=fint_build_artifacts_pb2.BuildArtifacts(),
+            test_proto=self.test_api.fint_build_artifacts_proto(
+                built_targets=["target1", "target2"],
+                built_images=[{"name": "foo", "type": "blk", "path": "foo.img"}],
+            ),
         )
+
+        if build_stats_gcs_bucket and upload_namespace:
+            try:
+                self._upload_buildstats_output(
+                    gn_results,
+                    build_stats_gcs_bucket,
+                    upload_namespace,
+                    ninja_log=artifacts.ninja_log_path,
+                    ninja_compdb=artifacts.ninja_compdb_path,
+                    ninja_graph=artifacts.ninja_graph_path,
+                )
+            except Exception as e:
+                step = self.m.step("upload buildstats failure", None)
+                step.presentation.logs["exception"] = str(e).splitlines()
 
         if step.retcode:
             if artifacts.failure_summary:
                 msg = self.m.buildbucket_util.summary_message(
                     artifacts.failure_summary,
-                    "(failure summary truncated, see `%s` stdout for full "
-                    "failure details)" % step_name,
+                    "(failure summary truncated, see ninja stdout for full "
+                    "failure details)",
                 )
             else:
                 msg = "Unrecognized fint build failure, see stdout for details"
             raise self.m.step.StepFailure(msg)
+        return artifacts
 
     def _run_fint(self, step_name, command, fint_path, static_path, context, **kwargs):
         context_textproto = self.m.proto.encode(context, "TEXTPB")
@@ -1197,10 +1261,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 namespace=build_id,
             )
 
-    def _gen_build_perf_data(self, build_dir, ninja_targets, jobs):
+    def _gen_build_perf_data(self, build_dir, ninja_targets, jobs, stats_dir):
         """Generate build graph and compdb for build performance analysis."""
-        stats_dir = build_dir.join(BUILDMETADATA_DIR)
-        self.m.file.ensure_directory("ensure build stats dir", stats_dir)
         self.m.ninja.run_tool(
             "graph",
             build_dir=build_dir,
@@ -1218,7 +1280,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             stdout=self.m.raw_io.output(leak_to=stats_dir.join(NINJA_COMPDB_FILENAME)),
         )
 
-    def _upload_buildstats_output(self, gn_results, gcs_bucket, build_id):
+    def _upload_buildstats_output(
+        self, gn_results, gcs_bucket, build_id, ninja_log, ninja_compdb, ninja_graph
+    ):
         """Runs the buildstats command for Fuchsia and uploads the output files to GCS."""
         buildstats_binary_path = gn_results.tool("buildstats")
         self.m.path.mock_add_paths(buildstats_binary_path)
@@ -1228,19 +1292,16 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             # building the buildstats tool.
             raise Exception("The build did not produce the buildstats tool")
 
-        output_name = "fuchsia-" + BUILDMETADATA_FILENAME
-        output_path = self.m.path["cleanup"].join(output_name)
+        output_path = self.m.path["cleanup"].join(BUILDMETADATA_FILENAME)
 
-        stats_dir = gn_results.build_dir.join(BUILDMETADATA_DIR)
         command = [
             buildstats_binary_path,
             "--ninjalog",
-            # ninjalog is written automatically by Ninja to build root.
-            gn_results.build_dir.join(NINJA_LOG_FILENAME),
+            ninja_log,
             "--compdb",
-            stats_dir.join(NINJA_COMPDB_FILENAME),
+            ninja_compdb,
             "--graph",
-            stats_dir.join(NINJA_GRAPH_FILENAME),
+            ninja_graph,
             "--output",
             output_path,
         ]
@@ -1250,7 +1311,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         self.m.upload.file_to_gcs(
             source=output_path,
             bucket=gcs_bucket,
-            subpath=output_name,
+            subpath=BUILDMETADATA_FILENAME,
             namespace=build_id,
         )
 
@@ -1292,14 +1353,15 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     ):
         assert gcs_bucket
         # Upload archives.
-        for name, path in build_results.archives.iteritems():
+        for archive in build_results.archives:
             metadata = None
+            path = build_results.build_dir.join(archive["path"])
 
             # Try and sign the build archive. If the we are on a release build and the
             # signing script returns a signature, add it to the metadata and
             # upload the public key for verification.
             # TODO(fxb/51162): Remove once this is no longer used.
-            if is_release_version and name == "archive":
+            if is_release_version and archive["name"] == "archive":
                 signature = self._try_sign_archive(path)
                 if signature:
                     # Add the signature to the metadata.
@@ -1518,17 +1580,27 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             trace_name (str): The name of the trace file.
         """
         trace = self.m.path["cleanup"].join(trace_name)
-        stats_dir = build_dir.join(BUILDMETADATA_DIR)
+
+        if build_results.fint_build_artifacts:
+            ninja_log = build_results.fint_build_artifacts.ninja_log_path
+            ninja_compdb = build_results.fint_build_artifacts.ninja_compdb_path
+            ninja_graph = build_results.fint_build_artifacts.ninja_graph_path
+        else:
+            ninja_log = build_dir.join(NINJA_LOG_FILENAME)
+            stats_dir = build_dir.join(BUILDMETADATA_DIR)
+            ninja_compdb = stats_dir.join(NINJA_COMPDB_FILENAME)
+            ninja_graph = stats_dir.join(NINJA_GRAPH_FILENAME)
+
         self.m.step(
             "ninjatrace %s" % trace_name,
             [
                 build_results.tool("ninjatrace"),
                 "-ninjalog",
-                build_dir.join(NINJA_LOG_FILENAME),
+                ninja_log,
                 "-compdb",
-                stats_dir.join(NINJA_COMPDB_FILENAME),
+                ninja_compdb,
                 "-graph",
-                stats_dir.join(NINJA_GRAPH_FILENAME),
+                ninja_graph,
                 "-critical-path",
                 "-trace-json",
                 trace,

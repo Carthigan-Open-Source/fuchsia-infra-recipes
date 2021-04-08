@@ -79,14 +79,12 @@ def RunSteps(
     gn_results = api.build.gn_results(
         build_dir, fint_set_artifacts=fint_set_artifacts_pb2.SetArtifacts()
     )
-    images_list = api.file.read_json("read images", build_dir.join("images.json"))
-    images_dict = {i["type"] + "/" + i["name"]: i for i in images_list}
 
     build_results = api.build.build_results(
         checkout=checkout,
         build_dir=build_dir,
         gn_results=gn_results,
-        images=images_dict,
+        images=api.file.read_json("read images", build_dir.join("images.json")),
     )
 
     # Configure context of uploaded artifacts for test task construction.

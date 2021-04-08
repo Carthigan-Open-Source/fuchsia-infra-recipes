@@ -379,8 +379,15 @@ def GenTests(api):
         "build.upload fuchsia-buildstats.json to ###fuchsia-build###", retcode=1
     )
 
-    yield test("upload_buildstats_failure", create_shards=True) + api.step_data(
-        "build.upload fuchsia-buildstats.json to ###fuchsia-build###", retcode=1
+    yield (
+        test(
+            "upload_buildstats_failure",
+            create_shards=True,
+            properties={"fint_build": True},
+        )
+        + api.step_data(
+            "build.upload fuchsia-buildstats.json to ###fuchsia-build###", retcode=1
+        )
     )
 
     yield test("zbi_tests") + api.step_data(

@@ -472,10 +472,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         )
         if pave and has_emu_shard:
             self.m.zbi.zbi_path = build_results.zbi
-            zbi_key = self._zbi_key(build_results)
-            zbi_path = build_results.build_dir.join(
-                build_results.images[zbi_key]["path"]
-            )
+            zbi_path = build_results.build_dir.join(self._zbi_path(build_results))
 
             self.m.zbi.copy_and_extend(
                 step_name="embed authorized key",
@@ -656,17 +653,19 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         isolated.add_dir(isolate_tree.root)
         return isolated.archive("isolate build artifacts")
 
-    def _zbi_key(self, build_results, pave=True):
-        zbi_key = "zbi/zircon-a"
+    def _zbi_path(self, build_results, pave=True):
+        zbi = None
         bootserver_type = "bootserver_%s" % ("pave" if pave else "netboot")
-        for image in build_results.images.values():
-            if (image["type"] == "zbi") and (
-                "--boot" in image.get(bootserver_type, [])
-            ):
-                zbi_key = image["type"] + "/" + image["name"]
-                break
+        for image in build_results.images:
+            if image["type"] == "zbi":
+                if "--boot" in image.get(bootserver_type, []):
+                    zbi = image
+                    break
+                elif image["name"] == "zircon-a":  # pragma: no cover
+                    zbi = image
 
-        return zbi_key
+        assert zbi, "No ZBI image found in image manifest"
+        return zbi["path"]
 
     def create_swarming_tags(self, tags):
         """Creates a properly formatted tags dict to pass to a swarming task.
