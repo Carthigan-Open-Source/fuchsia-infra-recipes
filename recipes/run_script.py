@@ -16,6 +16,7 @@ DEPS = [
     "recipe_engine/file",
     "recipe_engine/path",
     "recipe_engine/properties",
+    "recipe_engine/python",
     "recipe_engine/step",
 ]
 
@@ -36,16 +37,22 @@ def RunSteps(api, props):
             api.git.checkout_from_build_input(repo=props.remote, path=checkout_dir)
 
     with api.context(cwd=checkout_dir):
-        script_cmd = [props.script] + list(props.script_args)
+        script_args = list(props.script_args)
         if props.upload_to_cipd:
             # Script must emit a newline-separated txt file of CIPD yaml paths,
             # e.g. "/path/to/foo.yaml\n/path/to/bar.yaml" relative to the
             # working dir i.e. the checkout dir.
             assert bb_input.gitiles_commit.project, "we should only be uploading in CI"
             cipd_yaml_manifest = api.path.mkstemp("cipd_manifest")
-            script_cmd += ["--cipd-yaml-manifest", cipd_yaml_manifest]
+            script_args += ["--cipd-yaml-manifest", cipd_yaml_manifest]
 
-        api.step("run %s" % props.script, script_cmd)
+        step_name = "run %s" % props.script
+        if props.script.endswith(".py"):
+            # Run python scripts with vpython, rather than system Python, to
+            # enable installation of packages via .vpython files.
+            api.python(step_name, props.script, script_args, venv=True)
+        else:
+            api.step(step_name, [props.script] + script_args)
 
         if props.upload_to_cipd:
             # Create package(s) from the script's emitted CIPD yaml(s).
@@ -85,7 +92,7 @@ def GenTests(api):
     yield (
         api.status_check.test("sso")
         + api.properties(
-            script="run-tests.sh",
+            script="run-tests.py",
             remote=sso_remote,
             checkout_with_repo=True,
             script_args=["-flag", "flagval"],

@@ -102,11 +102,13 @@
   },
   {
     "cmd": [
-      "run-tests.sh",
+      "vpython",
+      "-u",
+      "run-tests.py",
       "-flag",
       "flagval"
     ],
-    "name": "run run-tests.sh"
+    "name": "run run-tests.py"
   },
   {
     "name": "$result"
