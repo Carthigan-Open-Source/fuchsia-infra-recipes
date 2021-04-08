@@ -947,6 +947,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                     fint_build_artifacts = self._fint_build(
                         gn_results=gn_results,
                         timeout=timeout_secs,
+                        allow_dirty=allow_dirty,
                         build_stats_gcs_bucket=build_stats_gcs_bucket,
                         upload_namespace=upload_namespace,
                     )
@@ -1144,8 +1145,15 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                     step.presentation.logs["exception"] = str(e).splitlines()
 
     def _fint_build(
-        self, gn_results, build_stats_gcs_bucket, upload_namespace, **kwargs
+        self,
+        gn_results,
+        build_stats_gcs_bucket,
+        upload_namespace,
+        allow_dirty,
+        **kwargs
     ):
+        context = copy.deepcopy(gn_results._fint_context)
+        context.skip_ninja_noop_check = allow_dirty
         # TODO(olivernewman): Simplify the step naming. The nested
         # "ninja.fuchsia" step name is a vestige of the days before build
         # unification when there were separate fuchsia and zircon build
@@ -1159,7 +1167,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 "build",
                 gn_results._fint_path,
                 gn_results._fint_params_path,
-                gn_results._fint_context,
+                context,
                 **kwargs
             )
         # Artifacts should be produced even if some `fint build` steps failed,
@@ -1167,9 +1175,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         # the cause of failure.
         artifacts = self.m.file.read_proto(
             "read fint build artifacts",
-            self.m.path.join(
-                gn_results._fint_context.artifact_dir, FINT_BUILD_ARTIFACTS
-            ),
+            self.m.path.join(context.artifact_dir, FINT_BUILD_ARTIFACTS),
             fint_build_artifacts_pb2.BuildArtifacts,
             "JSONPB",
             test_proto=self.test_api.fint_build_artifacts_proto(
