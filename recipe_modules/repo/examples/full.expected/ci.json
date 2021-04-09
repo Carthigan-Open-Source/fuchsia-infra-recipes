@@ -73,6 +73,45 @@
     "timeout": 900
   },
   {
+    "cmd": [],
+    "name": "get snapshot"
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/infra/repo/git_revision%3Ae58ece5f83ece5ddfd7f3ca5eebc3a887f6bcbdb/repo",
+      "list"
+    ],
+    "infra_step": true,
+    "name": "get snapshot.repo list",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "[START_DIR]/foo/bar",
+    "name": "get snapshot.get foo/bar HEAD",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "[START_DIR]/bar/baz",
+    "name": "get snapshot.get bar/baz HEAD",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "name": "$result"
   }
 ]

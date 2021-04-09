@@ -53,10 +53,39 @@ class RepoApi(recipe_api.RecipeApi):
             self("repo init %s" % remote, args)
             self("repo sync", ["sync"], timeout=timeout)
 
-    def __call__(self, step_name, args, timeout=None):
+    def __call__(self, step_name, args, timeout=None, **kwargs):
         return self.m.step(
-            step_name, [self._repo_tool] + args, timeout=timeout, infra_step=True
+            step_name,
+            [self._repo_tool] + args,
+            timeout=timeout,
+            infra_step=True,
+            **kwargs
         )
+
+    def snapshot(self, step_name, path):
+        """Get a snapshot of project revisions in a repo meta-repository.
+
+        This is comparable to a Jiri snapshot, albeit much more lightweight. It
+        may be useful for tracking exact pins when the repo meta-repository only
+        tracks floating refs.
+
+        Args:
+            step_name (str): Name of the step.
+            path (Path): Directory to checkout in.
+
+        Returns:
+            dict: Map of project_name: git sha1.
+        """
+        with self.m.step.nest(step_name), self.m.context(cwd=path):
+            step = self("repo list", ["list"], stdout=self.m.raw_io.output())
+            projects = [l.split(" : ") for l in step.stdout.strip().split("\n")]
+            snapshot = {}
+            for project_path, project in projects:
+                with self.m.context(cwd=path.join(project_path)):
+                    snapshot[project] = self.m.git.rev_parse(
+                        step_name="get %s HEAD" % project, ref="HEAD",
+                    )
+            return snapshot
 
     @property
     def _repo_tool(self):

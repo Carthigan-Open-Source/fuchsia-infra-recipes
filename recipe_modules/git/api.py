@@ -165,14 +165,14 @@ class GitApi(recipe_api.RecipeApi):
         """
         return self("git remote", "remote", "add", remote, url, **kwargs)
 
-    def rev_parse(self, ref, **kwargs):
+    def rev_parse(self, ref, step_name="git rev-parse", **kwargs):
         """Parse a rev into a revision.
 
         Args:
           ref (str): Git ref to parse into revision.
         """
         return self(
-            "git rev-parse", "rev-parse", ref, stdout=self.m.raw_io.output(), **kwargs
+            step_name, "rev-parse", ref, stdout=self.m.raw_io.output(), **kwargs
         ).stdout.strip()
 
     def hash_object(self, hash_input, step_name="git hash-object", step_test_data=None):
