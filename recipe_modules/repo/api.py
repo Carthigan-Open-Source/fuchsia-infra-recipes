@@ -14,7 +14,9 @@ class RepoApi(recipe_api.RecipeApi):
     def __init__(self, *args, **kwargs):
         super(RepoApi, self).__init__(*args, **kwargs)
 
-    def checkout_from_build_input(self, remote, path, timeout=15 * 60):
+    def checkout_from_build_input(
+        self, remote, path, fallback_ref=None, timeout=15 * 60
+    ):
         """Checkout a meta-repository from the build input.
 
         If the build input has a GitilesCommit which matches the specified
@@ -24,6 +26,8 @@ class RepoApi(recipe_api.RecipeApi):
         Args:
             remote (str): Remote URL of the meta-repository to checkout.
             path (Path): Directory to checkout in.
+            fallback_ref (str): Fallback ref to checkout if build input does
+              not match the specified remote.
             timeout (int): Timeout of `sync` command in seconds.
         """
         build_input = self.m.buildbucket.build.input
@@ -32,7 +36,7 @@ class RepoApi(recipe_api.RecipeApi):
             "--manifest-url",
             remote,
         ]
-        ref = "HEAD"
+        ref = fallback_ref or "HEAD"
         gitiles_commit = build_input.gitiles_commit
         if gitiles_commit and "https://%s/%s" % (
             gitiles_commit.host,

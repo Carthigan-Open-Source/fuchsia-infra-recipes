@@ -443,12 +443,14 @@ class GitApi(recipe_api.RecipeApi):
             self.rebase(onto, rebase_merges=rebase_merges)
         return checkout_result
 
-    def checkout_from_build_input(self, path, repo, rebase_merges=False, **kwargs):
+    def checkout_from_build_input(
+        self, path, repo, rebase_merges=False, fallback_ref=None, **kwargs
+    ):
         """Use the Buildbucket input to checkout the triggering revision.
 
         Checkout the triggering CL in CQ, or the triggering commit in CI.
         If repo does not match the build input, fallback to checkout the repo
-        at HEAD.
+        at HEAD, or the fallback ref if specified.
         """
         build_input = self.m.buildbucket.build.input
         if build_input.gerrit_changes:
@@ -466,10 +468,7 @@ class GitApi(recipe_api.RecipeApi):
                 return self.checkout_commit(
                     build_input.gitiles_commit, path=path, **kwargs
                 )
-
-        # If the target repo doesn't match the build input, checkout the repo
-        # at HEAD.
-        return self.checkout(repo, path=path, **kwargs)
+        return self.checkout(repo, path=path, ref=fallback_ref, **kwargs)
 
     def commit(
         self,

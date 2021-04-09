@@ -32,9 +32,13 @@ def RunSteps(api, props):
             # HTTPS.
             if props.remote.startswith("sso://"):
                 api.sso.configure_insteadof(props.remote)
-            api.repo.checkout_from_build_input(props.remote, path=checkout_dir)
+            api.repo.checkout_from_build_input(
+                props.remote, path=checkout_dir, fallback_ref=props.fallback_ref,
+            )
         else:
-            api.git.checkout_from_build_input(repo=props.remote, path=checkout_dir)
+            api.git.checkout_from_build_input(
+                repo=props.remote, path=checkout_dir, fallback_ref=props.fallback_ref,
+            )
 
     with api.context(cwd=checkout_dir):
         script_args = list(props.script_args)

@@ -22,4 +22,7 @@ message InputProperties {
 
   // Additional arguments to pass to script.
   repeated string script_args = 5;
+
+  // Ref to checkout as fallback if build input does not match remote.
+  string fallback_ref = 6;
 }
