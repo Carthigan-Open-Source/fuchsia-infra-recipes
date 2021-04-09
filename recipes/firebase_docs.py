@@ -35,7 +35,7 @@ PROPERTIES = {
         kind=bool, help="Whether to upload docs to firebase.", default=False
     ),
     "exclude_images": Property(
-        kind=bool, help="Whether to skip building Fuchsia images"
+        kind=bool, help="Whether to skip building Fuchsia images", default=True
     ),
     # TODO(olivernewman): Convert to protobuf properties and make a Generator
     # enum.
