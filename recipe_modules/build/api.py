@@ -741,17 +741,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             # are enabled, remove the existing build directory.
             self.m.file.rmtree("remove cached build dir", build_dir)
 
-        if incremental:
-            # If we're building incrementally, we need to rebuild all nonhermetic
-            # actions. This is done by touching a particular source file in the
-            # fuchsia tree.
-            rebuild_actions_path = checkout.root_dir.join(
-                "build", "tracer", "force_nonhermetic_rebuild"
-            )
-            self.m.step(
-                "force nonhermetic action rebuild", ["touch", rebuild_actions_path]
-            )
-
         # Set the path to the goma directory from the checkout.
         # TODO(olivernewman): Move this into _gn_gen_options once `fint_set`
         # implies `fint_build`. It's only necessary in the `fint_set` case as
@@ -762,7 +751,13 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         )
 
         with self.m.macos_sdk(), self.m.context(cwd=checkout.root_dir):
-            context = self._fint_context(checkout, build_dir, sdk_id, collect_coverage)
+            context = self._fint_context(
+                checkout=checkout,
+                build_dir=build_dir,
+                sdk_id=sdk_id,
+                collect_coverage=collect_coverage,
+                incremental=incremental,
+            )
             fint_path = self._fint_path(checkout)
             # We call this step `gn gen` even though it runs `fint set`
             # to avoid confusion about when the recipe runs `gn gen`.
@@ -1063,12 +1058,13 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         return False
 
     @memoize
-    def _fint_context(self, checkout, build_dir, sdk_id, collect_coverage):
+    def _fint_context(self, checkout, build_dir, sdk_id, collect_coverage, incremental):
         """Assembles a fint Context spec."""
         return context_pb2.Context(
             checkout_dir=str(checkout.root_dir),
             build_dir=str(build_dir),
             artifact_dir=str(self.m.path.mkdtemp("fint_artifacts")),
+            incremental=incremental,
             sdk_id=sdk_id or "",
             changed_files=[
                 context_pb2.Context.ChangedFile(

@@ -46,16 +46,6 @@
   },
   {
     "cmd": [
-      "touch",
-      "[START_DIR]/build/tracer/force_nonhermetic_rebuild"
-    ],
-    "name": "build.force nonhermetic action rebuild",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[START_DIR]/tools/integration/bootstrap.sh",
       "-o",
       "[CLEANUP]/fint_tmp_1/fint"
@@ -72,7 +62,7 @@
       "-static",
       "[START_DIR]/infra/specs/fint-params.textproto",
       "-context",
-      "checkout_dir: \"[START_DIR]\"\nbuild_dir: \"[START_DIR]/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nsdk_id: \"sdk-id\"\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n"
+      "checkout_dir: \"[START_DIR]\"\nbuild_dir: \"[START_DIR]/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nsdk_id: \"sdk-id\"\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\nincremental: true\n"
     ],
     "name": "build.gn gen",
     "~followup_annotations": [
@@ -84,6 +74,7 @@
       "@@@STEP_LOG_LINE@context.textproto@sdk_id: \"sdk-id\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@goma_job_count: 80@@@",
+      "@@@STEP_LOG_LINE@context.textproto@incremental: true@@@",
       "@@@STEP_LOG_END@context.textproto@@@"
     ]
   },
