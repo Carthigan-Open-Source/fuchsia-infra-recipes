@@ -1162,7 +1162,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         # queries that rely on the "ninja.fuchsia" name will need to be updated
         # first.
         with self.m.step.nest("ninja"):
-            step = self._run_fint(
+            fint_build_step = self._run_fint(
                 "fuchsia",
                 "build",
                 gn_results._fint_path,
@@ -1195,10 +1195,11 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                     ninja_graph=artifacts.ninja_graph_path,
                 )
             except Exception as e:
-                step = self.m.step("upload buildstats failure", None)
-                step.presentation.logs["exception"] = str(e).splitlines()
+                self.m.step("upload buildstats failure", None).presentation.logs[
+                    "exception"
+                ] = str(e).splitlines()
 
-        if step.retcode:
+        if fint_build_step.retcode:
             if artifacts.failure_summary:
                 msg = self.m.buildbucket_util.summary_message(
                     artifacts.failure_summary,
