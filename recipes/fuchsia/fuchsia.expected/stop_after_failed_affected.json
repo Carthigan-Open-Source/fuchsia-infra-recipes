@@ -1180,7 +1180,9 @@
       "-swarming-output",
       "[CLEANUP]/swarming_tmp_1/500/infra_and_test_std_and_klog.txt",
       "-outputs-dir",
-      "[CLEANUP]/500_tmp_2/test_results"
+      "[CLEANUP]/500_tmp_2/test_results",
+      "-json-output",
+      "/path/to/tmp/json"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.affected:Shard1.tefmocheck",
@@ -1578,7 +1580,9 @@
       "-outputs-dir",
       "[CLEANUP]/501_tmp_2/test_results",
       "-test-summary-json",
-      "[CLEANUP]/501_tmp_2/test_results/summary.json"
+      "[CLEANUP]/501_tmp_2/test_results/summary.json",
+      "-json-output",
+      "/path/to/tmp/json"
     ],
     "infra_step": true,
     "name": "launch/collect.1.process results.affected:Shard1.tefmocheck",

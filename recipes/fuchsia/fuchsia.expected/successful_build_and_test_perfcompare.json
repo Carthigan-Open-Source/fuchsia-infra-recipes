@@ -1309,7 +1309,9 @@
       "-outputs-dir",
       "[CLEANUP]/9900100_tmp_2/test_results",
       "-test-summary-json",
-      "[CLEANUP]/9900100_tmp_2/test_results/summary.json"
+      "[CLEANUP]/9900100_tmp_2/test_results/summary.json",
+      "-json-output",
+      "/path/to/tmp/json"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.QEMU.tefmocheck",
@@ -1613,7 +1615,9 @@
       "-outputs-dir",
       "[CLEANUP]/9900101_tmp_2/test_results",
       "-test-summary-json",
-      "[CLEANUP]/9900101_tmp_2/test_results/summary.json"
+      "[CLEANUP]/9900101_tmp_2/test_results/summary.json",
+      "-json-output",
+      "/path/to/tmp/json"
     ],
     "infra_step": true,
     "name": "launch/collect.1.process results.QEMU.tefmocheck",
@@ -2501,7 +2505,9 @@
       "-outputs-dir",
       "[CLEANUP]/9900200_tmp_2/test_results",
       "-test-summary-json",
-      "[CLEANUP]/9900200_tmp_2/test_results/summary.json"
+      "[CLEANUP]/9900200_tmp_2/test_results/summary.json",
+      "-json-output",
+      "/path/to/tmp/json"
     ],
     "infra_step": true,
     "name": "test without CL.launch/collect.0.process results.QEMU.tefmocheck",
@@ -2750,7 +2756,9 @@
       "-outputs-dir",
       "[CLEANUP]/9900201_tmp_2/test_results",
       "-test-summary-json",
-      "[CLEANUP]/9900201_tmp_2/test_results/summary.json"
+      "[CLEANUP]/9900201_tmp_2/test_results/summary.json",
+      "-json-output",
+      "/path/to/tmp/json"
     ],
     "infra_step": true,
     "name": "test without CL.launch/collect.1.process results.QEMU.tefmocheck",

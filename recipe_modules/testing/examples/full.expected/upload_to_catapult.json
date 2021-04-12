@@ -966,7 +966,9 @@
       "-outputs-dir",
       "[CLEANUP]/0_tmp_2/test_results",
       "-test-summary-json",
-      "[CLEANUP]/0_tmp_2/test_results/summary.json"
+      "[CLEANUP]/0_tmp_2/test_results/summary.json",
+      "-json-output",
+      "/path/to/tmp/json"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.Linux.tefmocheck",

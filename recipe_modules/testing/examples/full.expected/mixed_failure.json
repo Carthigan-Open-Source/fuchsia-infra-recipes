@@ -2108,7 +2108,9 @@
       "-outputs-dir",
       "[CLEANUP]/610_tmp_2/test_results",
       "-test-summary-json",
-      "[CLEANUP]/610_tmp_2/test_results/summary.json"
+      "[CLEANUP]/610_tmp_2/test_results/summary.json",
+      "-json-output",
+      "/path/to/tmp/json"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.fuchsia-0000.tefmocheck",
@@ -2440,7 +2442,9 @@
       "-outputs-dir",
       "[CLEANUP]/710_tmp_2/test_results",
       "-test-summary-json",
-      "[CLEANUP]/710_tmp_2/test_results/summary.json"
+      "[CLEANUP]/710_tmp_2/test_results/summary.json",
+      "-json-output",
+      "/path/to/tmp/json"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.fuchsia-0001.tefmocheck",
@@ -2675,7 +2679,9 @@
       "-syslog",
       "[CLEANUP]/swarming_tmp_1/810/syslog.txt",
       "-outputs-dir",
-      "[CLEANUP]/810_tmp_2/test_results"
+      "[CLEANUP]/810_tmp_2/test_results",
+      "-json-output",
+      "/path/to/tmp/json"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.fuchsia-0002.tefmocheck",
@@ -2935,7 +2941,9 @@
       "-outputs-dir",
       "[CLEANUP]/910_tmp_2/test_results",
       "-test-summary-json",
-      "[CLEANUP]/910_tmp_2/test_results/summary.json"
+      "[CLEANUP]/910_tmp_2/test_results/summary.json",
+      "-json-output",
+      "/path/to/tmp/json"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.fuchsia-0003.tefmocheck",
@@ -4060,7 +4068,9 @@
       "-outputs-dir",
       "[CLEANUP]/711_tmp_2/test_results",
       "-test-summary-json",
-      "[CLEANUP]/711_tmp_2/test_results/summary.json"
+      "[CLEANUP]/711_tmp_2/test_results/summary.json",
+      "-json-output",
+      "/path/to/tmp/json"
     ],
     "infra_step": true,
     "name": "launch/collect.1.process results.fuchsia-0001.tefmocheck",
@@ -4295,7 +4305,9 @@
       "-syslog",
       "[CLEANUP]/swarming_tmp_1/811/syslog.txt",
       "-outputs-dir",
-      "[CLEANUP]/811_tmp_2/test_results"
+      "[CLEANUP]/811_tmp_2/test_results",
+      "-json-output",
+      "/path/to/tmp/json"
     ],
     "infra_step": true,
     "name": "launch/collect.1.process results.fuchsia-0002.tefmocheck",
@@ -4555,7 +4567,9 @@
       "-outputs-dir",
       "[CLEANUP]/911_tmp_2/test_results",
       "-test-summary-json",
-      "[CLEANUP]/911_tmp_2/test_results/summary.json"
+      "[CLEANUP]/911_tmp_2/test_results/summary.json",
+      "-json-output",
+      "/path/to/tmp/json"
     ],
     "infra_step": true,
     "name": "launch/collect.1.process results.fuchsia-0003.tefmocheck",

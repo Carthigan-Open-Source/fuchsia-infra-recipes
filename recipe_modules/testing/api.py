@@ -478,9 +478,8 @@ class Task(swarming_retry_api.TriggeredTask):
         if self._api.path.exists(summary_json_path):
             tefmocheck_cmd.extend(("-test-summary-json", summary_json_path))
 
-        summary_bytes = self._api.step(
-            "tefmocheck", tefmocheck_cmd, stdout=self._api.raw_io.output()
-        ).stdout
+        tefmocheck_cmd.extend(("-json-output", self._api.raw_io.output(suffix="json")))
+        summary_bytes = self._api.step("tefmocheck", tefmocheck_cmd).raw_io.output
         attempt.logs[TEST_SUMMARY_JSON] = summary_bytes
 
         tags = {}
