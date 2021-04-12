@@ -482,20 +482,21 @@ def RunSteps(
             failed_builds_summaries.append(build.summary_markdown)
             continue
         base_dir = _get_output_property(build, api.checkout.ROOT_DIR_PROPERTY)
-        # Collect generated sources from all builds.
         orchestration_inputs = api.build.download_test_orchestration_inputs(
             orchestration_inputs_hash
         )
-        api.python(
-            "copy generated sources to checkout",
-            api.resource("copy_sources.py"),
-            [
-                "--source_dir",
-                orchestration_inputs.generated_sources_root,
-                "--dest_dir",
-                checkout.root_dir,
-            ],
-        )
+        # Collect generated sources from all builds.
+        if api.path.exists(orchestration_inputs.generated_sources_root):
+            api.python(
+                "copy generated sources to checkout",
+                api.resource("copy_sources.py"),
+                [
+                    "--source_dir",
+                    orchestration_inputs.generated_sources_root,
+                    "--dest_dir",
+                    checkout.root_dir,
+                ],
+            )
 
     if testing_skipped:
         return

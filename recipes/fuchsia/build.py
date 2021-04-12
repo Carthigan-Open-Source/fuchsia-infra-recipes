@@ -444,7 +444,7 @@ def postprocess_build(
             task_requests,
             include_generated_sources=any(
                 v in build_results.set_metadata.variants
-                for v in ["coverage", "coverage-rust", "profile"]
+                for v in ["coverage", "coverage-rust", "coverage-sdk", "profile"]
             ),
         )
         orchestration_inputs_hash = orchestration_inputs.isolate()
