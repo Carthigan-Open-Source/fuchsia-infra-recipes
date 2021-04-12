@@ -25,4 +25,7 @@ message InputProperties {
 
   // Ref to checkout as fallback if build input does not match remote.
   string fallback_ref = 6;
+
+  // Set tags on CIPD package(s) based on repo snapshot.
+  bool set_repo_tags = 7;
 }

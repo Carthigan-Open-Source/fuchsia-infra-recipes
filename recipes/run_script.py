@@ -69,11 +69,13 @@ def RunSteps(api, props):
                 .rstrip()
                 .split("\n")
             )
+            if props.set_repo_tags:
+                tags = api.repo.snapshot("repo snapshot", path=checkout_dir)
+            else:
+                tags = {"git_revision": bb_input.gitiles_commit.id}
             for cipd_yaml_path in cipd_yaml_paths:
                 api.cipd.create_from_yaml(
-                    checkout_dir.join(cipd_yaml_path),
-                    refs=["latest"],
-                    tags={"git_revision": bb_input.gitiles_commit.id},
+                    checkout_dir.join(cipd_yaml_path), refs=["latest"], tags=tags,
                 )
 
 
@@ -89,8 +91,15 @@ def GenTests(api):
 
     yield (
         api.status_check.test("ci_with_repo")
-        + api.properties(script="run-tests.sh", remote=remote, checkout_with_repo=True)
+        + api.properties(
+            script="run-tests.sh",
+            remote=remote,
+            checkout_with_repo=True,
+            upload_to_cipd=True,
+            set_repo_tags=True,
+        )
         + api.buildbucket.ci_build(git_repo=remote)
+        + api.repo.snapshot("repo snapshot", ["projectA", "projectB"])
     )
 
     yield (

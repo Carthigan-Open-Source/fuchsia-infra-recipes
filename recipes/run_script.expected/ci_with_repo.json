@@ -87,9 +87,127 @@
   },
   {
     "cmd": [
-      "run-tests.sh"
+      "run-tests.sh",
+      "--cipd-yaml-manifest",
+      "[CLEANUP]/cipd_manifest_tmp_1"
     ],
     "name": "run run-tests.sh"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/cipd_manifest_tmp_1",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "read CIPD yaml manifest",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@cipd_manifest_tmp_1@path/to/foo.yaml@@@",
+      "@@@STEP_LOG_LINE@cipd_manifest_tmp_1@path/to/bar.yaml@@@",
+      "@@@STEP_LOG_END@cipd_manifest_tmp_1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "repo snapshot"
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/infra/repo/git_revision%3Ae58ece5f83ece5ddfd7f3ca5eebc3a887f6bcbdb/repo",
+      "list"
+    ],
+    "infra_step": true,
+    "name": "repo snapshot.repo list",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "[START_DIR]/projectA",
+    "name": "repo snapshot.get projectA HEAD",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "[START_DIR]/projectB",
+    "name": "repo snapshot.get projectB HEAD",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "create",
+      "-pkg-def",
+      "[START_DIR]/path/to/foo.yaml",
+      "-hash-algo",
+      "sha256",
+      "-ref",
+      "latest",
+      "-tag",
+      "projectA:foo",
+      "-tag",
+      "projectB:foo",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "create foo.yaml",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"foo.yaml\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/foo.yaml/+/40-chars-fake-of-the-package-instance_id@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "create",
+      "-pkg-def",
+      "[START_DIR]/path/to/bar.yaml",
+      "-hash-algo",
+      "sha256",
+      "-ref",
+      "latest",
+      "-tag",
+      "projectA:foo",
+      "-tag",
+      "projectB:foo",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "create bar.yaml",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"bar.yaml\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@40-chars-fake-of-the-package-instance_id@https://chrome-infra-packages.appspot.com/p/bar.yaml/+/40-chars-fake-of-the-package-instance_id@@@"
+    ]
   },
   {
     "name": "$result"
