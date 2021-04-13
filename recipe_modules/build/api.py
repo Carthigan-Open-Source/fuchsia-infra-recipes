@@ -630,9 +630,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         Returns:
           A FuchsiaBuildResults, representing the build.
         """
-        with self.m.cache.guard(
-            "incremental"
-        ) if incremental else self.m.nullcontext.ctx():
+        with self.m.cache.guard("incremental") if incremental else self.m.nullcontext():
             return self.with_options(
                 checkout=checkout,
                 sdk_id=sdk_id,

@@ -3,7 +3,6 @@
 # found in the LICENSE file.
 """Recipe for building GCC toolchain."""
 
-from contextlib import contextmanager
 from recipe_engine.recipe_api import StepFailure
 
 import pipes
@@ -13,6 +12,7 @@ DEPS = [
     "fuchsia/git",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
+    "fuchsia/nullcontext",
     "fuchsia/status_check",
     "fuchsia/toolchain",
     "fuchsia/upload",
@@ -49,12 +49,7 @@ def RunSteps(api):
         goma_context = api.goma.build_with_goma
     else:
         compile_jobs = api.platform.cpu_count
-
-        @contextmanager
-        def null_context():
-            yield
-
-        goma_context = null_context
+        goma_context = api.nullcontext
 
     prod = api.buildbucket.builder_id.bucket == "prod"
 

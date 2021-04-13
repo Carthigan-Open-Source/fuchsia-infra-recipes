@@ -9,7 +9,7 @@ DEPS = [
 
 
 def RunSteps(api):
-    with api.nullcontext.ctx():
+    with api.nullcontext():
         return
 
 

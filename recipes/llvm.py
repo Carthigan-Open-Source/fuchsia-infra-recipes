@@ -3,7 +3,6 @@
 # found in the LICENSE file.
 """Recipe for building LLVM."""
 
-from contextlib import contextmanager
 from recipe_engine.recipe_api import Property
 
 import re
@@ -13,6 +12,7 @@ DEPS = [
     "fuchsia/git",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
+    "fuchsia/nullcontext",
     "fuchsia/status_check",
     "fuchsia/upload",
     "recipe_engine/buildbucket",
@@ -96,12 +96,7 @@ def RunSteps(api, repository, revision, platform, version, components):
         goma_context = api.goma.build_with_goma
     else:
         ninja_jobs = api.platform.cpu_count
-
-        @contextmanager
-        def null_context():
-            yield
-
-        goma_context = null_context
+        goma_context = api.nullcontext
 
     gitiles_commit = api.buildbucket.build_input.gitiles_commit
     if gitiles_commit.host and gitiles_commit.project and gitiles_commit.id:

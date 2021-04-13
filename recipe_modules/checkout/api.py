@@ -374,7 +374,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         assert checkout_spec.remote
         with self.m.cache.guard(
             "incremental"
-        ) if self.m.experimental.incremental_build else self.m.nullcontext.ctx():
+        ) if self.m.experimental.incremental_build else self.m.nullcontext():
             checkout = self.fuchsia_with_options(
                 path=checkout_root,
                 build_input=build_input,

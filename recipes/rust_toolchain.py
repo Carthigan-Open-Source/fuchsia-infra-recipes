@@ -3,7 +3,6 @@
 # found in the LICENSE file.
 """Recipe for building Rust toolchain."""
 
-from contextlib import contextmanager
 from recipe_engine.config import Enum
 from recipe_engine.recipe_api import Property
 
@@ -15,6 +14,7 @@ DEPS = [
     "fuchsia/git",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
+    "fuchsia/nullcontext",
     "fuchsia/status_check",
     "fuchsia/toolchain",
     "fuchsia/upload",
@@ -54,12 +54,7 @@ def RunSteps(api, repository, branch, revision, package):
         api.goma.ensure()
         goma_context = api.goma.build_with_goma
     else:
-
-        @contextmanager
-        def null_context():
-            yield
-
-        goma_context = null_context
+        goma_context = api.nullcontext
 
     if not revision:
         revision = api.git.get_remote_branch_head(repository, branch)

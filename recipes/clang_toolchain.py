@@ -3,7 +3,6 @@
 # found in the LICENSE file.
 """Recipe for building Clang toolchain."""
 
-from contextlib import contextmanager
 from recipe_engine.recipe_api import Property
 from recipe_engine.config import Enum
 from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
@@ -17,6 +16,7 @@ DEPS = [
     "fuchsia/git",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
+    "fuchsia/nullcontext",
     "fuchsia/status_check",
     "fuchsia/toolchain",
     "fuchsia/upload",
@@ -230,12 +230,7 @@ def RunSteps(
         goma_context = api.goma.build_with_goma
     else:
         ninja_jobs = api.platform.cpu_count
-
-        @contextmanager
-        def null_context():
-            yield
-
-        goma_context = null_context
+        goma_context = api.nullcontext
 
     # TODO: builders would ideally set this explicitly
     if do_2stage is None:
