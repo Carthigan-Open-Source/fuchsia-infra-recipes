@@ -88,6 +88,8 @@ CODE_COVERAGE_PATH = "{type}/{host}/{project}/{change}/{bucket}/{builder}/{id}/m
 COVERAGE_REPORT_NAME = "index.html"
 COVERAGE_DATA_JSON = "coverage.json"
 CTS_COVERAGE_BUILDER = "fuchsia-cts-coverage"
+SDK_SOURCE_LIST = "sdk_source_set_list.json"
+
 ABSOLUTE_COVERAGE_UPLOADER_CIPD_PKG = "fuchsia/coverage/upload-absolute-amd64"
 ABSOLUTE_COVERAGE_UPLOADER_CIPD_VERSION = "absolute_coverage_google3_cl:346843315"
 INCREMENTAL_COVERAGE_UPLOADER_CIPD_PKG = "fuchsia/coverage/upload-incremental-amd64"
@@ -334,9 +336,16 @@ def process_coverage(
     dst = "builds/%s/coverage" % api.buildbucket_util.id
     try:
         # For CTS coverage, upload the test coverage.json to our GCS bucket to
-        # be available for postprocessing.
+        # be available for postprocessing. Also upload the source list to see
+        # which files are missing tests completely and are thus not included in
+        # the coverage report.
         if _is_cts_coverage(api):
             api.file.move("move test coverage to output dir", test_coverage, output_dir)
+            api.file.move(
+                "move source list to output dir",
+                checkout_root.join(build_dir, SDK_SOURCE_LIST),
+                output_dir,
+            )
         # As mentioned in the comment about llvm_output_dir, copy style.css to
         # the output_dir to make the relative paths in the html files work.
         api.file.copy("copy style.css", llvm_output_dir.join("style.css"), output_dir)
@@ -441,15 +450,19 @@ def RunSteps(
 
     instrumentation_files = checkout.changed_files(api.buildbucket.build.input)
     if _is_cts_coverage(api):
-        profile_source_list = api.file.read_text(
-            "read profile source list",
-            checkout.root_dir.join("sdk/sdk_source_set.profile_list"),
-            test_data="src:../../file1\nsrc:../../file2\n",
+        # Need to run api.build.gen() to generate profile source list.
+        gn_results = api.build.gen(
+            checkout=checkout, fint_params_path=spec.build.fint_params_path,
         )
-        # Remove the "src:" in front of each line to get just the file paths.
-        instrumentation_files = [
-            f.replace("src:", "") for f in profile_source_list.splitlines()
-        ]
+        profile_source_list = api.file.read_json(
+            "read profile source list",
+            gn_results.build_dir.join(SDK_SOURCE_LIST),
+            test_data=["file1", "file2"],
+        )
+        # The file paths are relative to the checkout root, but they should
+        # either be absolute paths or relative to the build directory, so we
+        # append the paths to the checkout root to make them absolute.
+        instrumentation_files = [checkout.root_dir.join(f) for f in profile_source_list]
 
     builds = _collect_builds(api, build_ids)
     # Get orchestration_inputs from any build. The artifacts used from here
@@ -585,13 +598,16 @@ def RunSteps(
 
 
 def GenTests(api):
-    def spec_data():
+    def spec_data(is_cts=False):
         spec = Fuchsia(
             checkout=Fuchsia.Checkout(
                 manifest="minimal",
                 project="integration",
                 remote="https://fuchsia.googlesource.com/manifest",
             ),
+            build=Fuchsia.Build(fint_params_path="specs/coverage.fint.textproto")
+            if is_cts
+            else None,
             artifact_gcs_bucket="fuchsia-infra-artifacts",
         )
         return api.spec.spec_loaded_ok(step_name="load spec.read spec", message=spec)
@@ -727,7 +743,7 @@ def GenTests(api):
 
     yield (
         api.checkout.test("default_cts", tryjob=False)
-        + spec_data()
+        + spec_data(is_cts=True)
         + api.buildbucket.ci_build(builder="fuchsia-cts-coverage")
         + api.properties(**properties)
         + collect_steps

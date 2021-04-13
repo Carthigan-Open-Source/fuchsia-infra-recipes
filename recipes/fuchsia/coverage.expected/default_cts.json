@@ -16,6 +16,9 @@
       "@@@STEP_LOG_LINE@textproto@  project: \"integration\"@@@",
       "@@@STEP_LOG_LINE@textproto@  remote: \"https://fuchsia.googlesource.com/manifest\"@@@",
       "@@@STEP_LOG_LINE@textproto@}@@@",
+      "@@@STEP_LOG_LINE@textproto@build {@@@",
+      "@@@STEP_LOG_LINE@textproto@  fint_params_path: \"specs/coverage.fint.textproto\"@@@",
+      "@@@STEP_LOG_LINE@textproto@}@@@",
       "@@@STEP_LOG_LINE@textproto@artifact_gcs_bucket: \"fuchsia-infra-artifacts\"@@@",
       "@@@STEP_LOG_LINE@textproto@@@@",
       "@@@STEP_LOG_END@textproto@@@",
@@ -720,21 +723,80 @@
   },
   {
     "cmd": [
+      "[START_DIR]/fuchsia/tools/integration/bootstrap.sh",
+      "-o",
+      "[CLEANUP]/fint_tmp_1/fint"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "bootstrap fint"
+  },
+  {
+    "cmd": [
+      "[CLEANUP]/fint_tmp_1/fint",
+      "set",
+      "-static",
+      "[START_DIR]/fuchsia/specs/coverage.fint.textproto",
+      "-context",
+      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "gn gen",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@run by `fint set`@@@",
+      "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]/fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/fuchsia/out/not-default\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@goma_job_count: 80@@@",
+      "@@@STEP_LOG_END@context.textproto@@@"
+    ]
+  },
+  {
+    "cmd": [
       "vpython",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/fuchsia/sdk/sdk_source_set.profile_list",
+      "[CLEANUP]/fint_artifacts_tmp_1/set_artifacts.json",
+      "/path/to/tmp/json"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "name": "read fint set artifacts",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@set_artifacts.json@gn_trace_path: \"[CLEANUP]/fint_artifacts_tmp_1/mock-gn-trace.json\"@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@use_goma: true@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@metadata {@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@  board: \"boards/x64.gni\"@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@  optimize: \"debug\"@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@  product: \"products/core.gni\"@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@  target_arch: \"x64\"@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@  variants: \"asan\"@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@}@@@",
+      "@@@STEP_LOG_END@set_artifacts.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/out/not-default/sdk_source_set_list.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
     "name": "read profile source list",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@sdk_source_set.profile_list@src:../../file1@@@",
-      "@@@STEP_LOG_LINE@sdk_source_set.profile_list@src:../../file2@@@",
-      "@@@STEP_LOG_END@sdk_source_set.profile_list@@@"
+      "@@@STEP_LOG_LINE@sdk_source_set_list.json@[@@@",
+      "@@@STEP_LOG_LINE@sdk_source_set_list.json@  \"file1\",@@@",
+      "@@@STEP_LOG_LINE@sdk_source_set_list.json@  \"file2\"@@@",
+      "@@@STEP_LOG_LINE@sdk_source_set_list.json@]@@@",
+      "@@@STEP_LOG_END@sdk_source_set_list.json@@@"
     ]
   },
   {
@@ -1609,9 +1671,9 @@
       "-symbolize-dump",
       "[CLEANUP]/coverage-builder-QEMU-(2)-symbolizer-output.json",
       "-src-file",
-      "../../file1",
+      "[START_DIR]/fuchsia/file1",
       "-src-file",
-      "../../file2"
+      "[START_DIR]/fuchsia/file2"
     ],
     "cwd": "[START_DIR]/fuchsia/out/not-default",
     "name": "covargs",
@@ -1656,6 +1718,21 @@
     "cwd": "[START_DIR]/fuchsia/out/not-default",
     "infra_step": true,
     "name": "move test coverage to output dir"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[START_DIR]/fuchsia/out/not-default/sdk_source_set_list.json",
+      "[CLEANUP]/coverage"
+    ],
+    "cwd": "[START_DIR]/fuchsia/out/not-default",
+    "infra_step": true,
+    "name": "move source list to output dir"
   },
   {
     "cmd": [
