@@ -29,6 +29,14 @@ PROPERTIES = {
     "manifest": Property(kind=str, help="Jiri manifest to use", default=None),
     "remote": Property(kind=str, help="Manifest project remote", default=None),
     "analyses": Property(kind=List(str), help="Analyzers to run", default=()),
+    "luci_analyzers": Property(
+        kind=List(str),
+        help=(
+            "Names of 'legacy' analyzers to run from the recipe engine's tricium "
+            "recipe module"
+        ),
+        default=(),
+    ),
     "cipd_packages": Property(
         help="CIPD packages containing necessary binaries.",
         kind=ConfigList(
@@ -58,7 +66,14 @@ TRICIUM_GIT_ATTR = "tricium"
 
 
 def RunSteps(
-    api, manifest, remote, analyses, cipd_packages, fint_params_path, fint_build
+    api,
+    manifest,
+    remote,
+    analyses,
+    luci_analyzers,
+    cipd_packages,
+    fint_params_path,
+    fint_build,
 ):
     with api.context(infra_steps=True):
         checkout_root = api.path["start_dir"]
@@ -121,6 +136,7 @@ def RunSteps(
         api.tricium_analyze(
             paths,
             enabled_analyzers=analyses,
+            enabled_luci_analyzers=luci_analyzers,
             fint_params_path=fint_params_path,
             fint_build=fint_build,
         )
@@ -211,7 +227,9 @@ index e684c1e..a76a10e 100644
     yield (
         api.status_check.test("default")
         + try_build
-        + properties(analyses=["ClangFormat", "GNFormat"])
+        + properties(
+            analyses=["ClangFormat", "GNFormat"], luci_analyzers=["Spellchecker"]
+        )
         + changed_files_data(["BUILD.gn", "hello.go"])
         + change_diff_data("BUILD.gn")
         + formatted_diff_data("BUILD.gn")

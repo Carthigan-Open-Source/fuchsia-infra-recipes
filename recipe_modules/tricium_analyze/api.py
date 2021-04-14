@@ -88,7 +88,12 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         self.suggest_fx = True
 
     def __call__(
-        self, filenames, enabled_analyzers, fint_params_path, fint_build=False
+        self,
+        filenames,
+        enabled_analyzers,
+        enabled_luci_analyzers=(),
+        fint_params_path="",
+        fint_build=False,
     ):
         """Check for errors in the given files.
 
@@ -98,7 +103,9 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         Args:
             filenames (seq(str)): Relative paths files in the checkout. Must
                 be strings rather than Path objects.
-            analyzers (seq(str)): Names of enabled analyzers.
+            enabled_analyzers (seq(str)): Names of enabled analyzers.
+            enabled_luci_analyzers (seq(str)): Names of enabled analyzers
+                supported by the recipe engine's tricium recipe module.
             fint_params_file (str): Path to a file containing instructions
                 for building Fuchsia. If set, we'll assume we're operating on
                 a Fuchsia checkout, and build all the necessary tools along
@@ -122,6 +129,14 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             )
 
         with self.m.step.defer_results():
+            if enabled_luci_analyzers:
+                with self.m.step.nest("run luci analyzers"):
+                    self._run_luci_analyzers(
+                        enabled_luci_analyzers,
+                        # cwd is None if we're still in start_dir.
+                        checkout_dir=self.m.context.cwd or self.m.path["start_dir"],
+                        filenames=filenames,
+                    )
             for filename in filenames:
                 analyzers = self._analyzers_for_file(filename, enabled_analyzers)
                 if not analyzers:
@@ -130,6 +145,18 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                     for analyzer_func in analyzers:
                         analyzer_func(filename)
             self.m.tricium.write_comments()
+
+    def _run_luci_analyzers(self, enabled_luci_analyzers, checkout_dir, filenames):
+        all_analyzers = self.m.tricium.analyzers.by_name()
+        self.m.tricium.run_legacy(
+            [all_analyzers[name] for name in enabled_luci_analyzers],
+            input_base=checkout_dir,
+            affected_files=filenames,
+            commit_message=self._commit_message(),
+            # Don't emit comments yet. We'll handle that ourselves after running
+            # non-LUCI analyzers.
+            emit=False,
+        )
 
     def _analyzers_for_file(self, filename, enabled_analyzers):
         assert isinstance(
@@ -778,22 +805,56 @@ newlineoutput""",
 
         return merged_ranges
 
-    def _has_tag_label_but_no_tag(self, host, change_id):
-        """Returns true only if there is a label "Commit-Message-has-tags" that
-        has no tag.
-        """
-        deets = self.m.gerrit.change_details(
-            name="get change details", change_id=str(change_id), host=host,
-        ).json.output
-        return (deets or {}).get("labels", {}).get(
-            "Commit-Message-has-tags", None
-        ) == {}
-
     def check_commit_message(self):
+        """Checks if the "Commit-Message-has-tags" Gerrit label is unset."""
         with self.m.step.nest("check commit tags"):
-            build = self.m.buildbucket.build.input.gerrit_changes[0]
-
-            if self._has_tag_label_but_no_tag(build.host, build.change):
+            # If commit message tags are required for the repo, the label value
+            # will always be a non-null dict. The dict will be empty if the
+            # label is unset.
+            if (
+                self._gerrit_change()["labels"].get("Commit-Message-has-tags", None)
+                == {}
+            ):
                 self.m.tricium.add_comment(
                     "Format/CommitTag", MISSING_COMMIT_TAG_MESSAGE, "",
                 )
+
+    @memoize
+    def _gerrit_change(self):
+        change = self.m.buildbucket.build.input.gerrit_changes[0]
+        details = self.m.gerrit.change_details(
+            name="get change details",
+            change_id=str(change.change),
+            # Retrieve full commit message for all revisions, since the patchset
+            # that triggered this build may not be the current (latest) patchset
+            # so we'll need to retrieve the commit message from an older
+            # patchset.
+            query_params=["ALL_COMMITS", "ALL_REVISIONS"],
+            host=change.host,
+            test_data=self.m.json.test_api.output(
+                {
+                    "labels": {},
+                    "current_revision": "123abc",
+                    "revisions": {
+                        "123abc": {
+                            "_number": change.patchset,
+                            "commit": {"message": "[foo] Add tests"},
+                        }
+                    },
+                }
+            ),
+        ).json.output
+        # Gerrit's "change details" endpoint doesn't support requesting a
+        # specific patchset, so the "current_revision" field will always point
+        # to the latest patchset available, even if it's newer than the
+        # patchset that triggered the current build. So make sure that we only
+        # look at the patchset that triggered this build.
+        for sha, revision in details["revisions"].items():
+            if revision["_number"] == change.patchset:
+                details["current_revision"] = sha
+        return details
+
+    def _commit_message(self):
+        change = self._gerrit_change()
+        current_revision = change["current_revision"]
+        return change["revisions"][current_revision]["commit"]["message"]

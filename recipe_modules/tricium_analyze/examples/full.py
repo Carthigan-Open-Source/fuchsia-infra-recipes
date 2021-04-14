@@ -63,6 +63,7 @@ def RunSteps(api, enabled_analyzers, suggest_fx):
         api.tricium_analyze(
             filenames,
             enabled_analyzers,
+            enabled_luci_analyzers=["Spellchecker"],
             fint_params_path="specs/tricium.fint.textproto",
         )
 
@@ -222,6 +223,10 @@ go: extracting golang.org/x/text v0.3.2
     # However, many fields are omitted.
     no_commit_tag = {
         "labels": {"Code-Review": {}, "Commit-Message-has-tags": {},},
+        "current_revision": "123abc",
+        "revisions": {
+            "123abc": {"_number": 3, "commit": {"message": "[foo] Add tests"},}
+        },
     }
 
     valid_commit_tag = {
@@ -229,14 +234,22 @@ go: extracting golang.org/x/text v0.3.2
             "Code-Review": {},
             "Commit-Message-has-tags": {"all": [{"_account_id": 37097,},],},
         },
+        "current_revision": "123abc",
+        "revisions": {
+            "123abc": {"_number": 3, "commit": {"message": "[foo] Add tests"},}
+        },
     }
 
     no_commit_message_label = {
         "labels": {"Code-Review": {},},
+        "current_revision": "123abc",
+        "revisions": {
+            "123abc": {"_number": 3, "commit": {"message": "[foo] Add tests"},}
+        },
     }
 
     try_build = api.buildbucket.try_build(
-        git_repo="https://fuchsia.googlesource.com/topaz"
+        git_repo="https://fuchsia.googlesource.com/topaz", patch_set=3
     )
 
     yield (

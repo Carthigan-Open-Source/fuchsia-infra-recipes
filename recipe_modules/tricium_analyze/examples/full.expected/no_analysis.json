@@ -278,7 +278,7 @@
       "-rebase=true",
       "-rebase-branch",
       "master",
-      "refs/changes/00/100/7"
+      "refs/changes/00/100/3"
     ],
     "name": "checkout.jiri patch",
     "~followup_annotations": [
@@ -427,7 +427,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"123456\"}",
+      "{\"change_id\": \"123456\", \"params\": {\"o\": [\"ALL_COMMITS\", \"ALL_REVISIONS\"]}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -436,6 +436,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"current_revision\": \"123abc\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"labels\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"Code-Review\": {}, @@@",
       "@@@STEP_LOG_LINE@json.output@    \"Commit-Message-has-tags\": {@@@",
@@ -445,11 +446,25 @@
       "@@@STEP_LOG_LINE@json.output@        }@@@",
       "@@@STEP_LOG_LINE@json.output@      ]@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"revisions\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"123abc\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"_number\": 3, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"commit\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"message\": \"[foo] Add tests\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"123456\"@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"123456\", @@@",
+      "@@@STEP_LOG_LINE@json.input@  \"params\": {@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"o\": [@@@",
+      "@@@STEP_LOG_LINE@json.input@      \"ALL_COMMITS\", @@@",
+      "@@@STEP_LOG_LINE@json.input@      \"ALL_REVISIONS\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    ]@@@",
+      "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@"
     ]
@@ -1058,6 +1073,195 @@
     "name": "build.teardown goma.upload goma stats to bigquery",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "run luci analyzers"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/tricium/data"
+    ],
+    "infra_step": true,
+    "name": "run luci analyzers.ensure tricium data dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "{\n  \"files\": [\n    {\n      \"path\": \"path/to/file.cml\"\n    }, \n    {\n      \"path\": \"path/to/file.cpp\"\n    }, \n    {\n      \"path\": \"path/to/file.go\"\n    }, \n    {\n      \"path\": \"path/to/file.gn\"\n    }, \n    {\n      \"path\": \"path/to/file.dart\"\n    }, \n    {\n      \"path\": \"path/to/file.md\"\n    }, \n    {\n      \"path\": \"path/to/file.rs\"\n    }, \n    {\n      \"path\": \"path/to/file.py\"\n    }, \n    {\n      \"path\": \"path/to/file.o\"\n    }, \n    {\n      \"path\": \"path/to/file.fidl\"\n    }, \n    {\n      \"path\": \"path/to/file.test.fidl\"\n    }, \n    {\n      \"path\": \"path/to/file.triage\"\n    }\n  ], \n  \"commitMessage\": \"[foo] Add tests\"\n}",
+      "[START_DIR]/tricium/data/files.json"
+    ],
+    "infra_step": true,
+    "name": "run luci analyzers.write files.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@files.json@{@@@",
+      "@@@STEP_LOG_LINE@files.json@  \"files\": [@@@",
+      "@@@STEP_LOG_LINE@files.json@    {@@@",
+      "@@@STEP_LOG_LINE@files.json@      \"path\": \"path/to/file.cml\"@@@",
+      "@@@STEP_LOG_LINE@files.json@    }, @@@",
+      "@@@STEP_LOG_LINE@files.json@    {@@@",
+      "@@@STEP_LOG_LINE@files.json@      \"path\": \"path/to/file.cpp\"@@@",
+      "@@@STEP_LOG_LINE@files.json@    }, @@@",
+      "@@@STEP_LOG_LINE@files.json@    {@@@",
+      "@@@STEP_LOG_LINE@files.json@      \"path\": \"path/to/file.go\"@@@",
+      "@@@STEP_LOG_LINE@files.json@    }, @@@",
+      "@@@STEP_LOG_LINE@files.json@    {@@@",
+      "@@@STEP_LOG_LINE@files.json@      \"path\": \"path/to/file.gn\"@@@",
+      "@@@STEP_LOG_LINE@files.json@    }, @@@",
+      "@@@STEP_LOG_LINE@files.json@    {@@@",
+      "@@@STEP_LOG_LINE@files.json@      \"path\": \"path/to/file.dart\"@@@",
+      "@@@STEP_LOG_LINE@files.json@    }, @@@",
+      "@@@STEP_LOG_LINE@files.json@    {@@@",
+      "@@@STEP_LOG_LINE@files.json@      \"path\": \"path/to/file.md\"@@@",
+      "@@@STEP_LOG_LINE@files.json@    }, @@@",
+      "@@@STEP_LOG_LINE@files.json@    {@@@",
+      "@@@STEP_LOG_LINE@files.json@      \"path\": \"path/to/file.rs\"@@@",
+      "@@@STEP_LOG_LINE@files.json@    }, @@@",
+      "@@@STEP_LOG_LINE@files.json@    {@@@",
+      "@@@STEP_LOG_LINE@files.json@      \"path\": \"path/to/file.py\"@@@",
+      "@@@STEP_LOG_LINE@files.json@    }, @@@",
+      "@@@STEP_LOG_LINE@files.json@    {@@@",
+      "@@@STEP_LOG_LINE@files.json@      \"path\": \"path/to/file.o\"@@@",
+      "@@@STEP_LOG_LINE@files.json@    }, @@@",
+      "@@@STEP_LOG_LINE@files.json@    {@@@",
+      "@@@STEP_LOG_LINE@files.json@      \"path\": \"path/to/file.fidl\"@@@",
+      "@@@STEP_LOG_LINE@files.json@    }, @@@",
+      "@@@STEP_LOG_LINE@files.json@    {@@@",
+      "@@@STEP_LOG_LINE@files.json@      \"path\": \"path/to/file.test.fidl\"@@@",
+      "@@@STEP_LOG_LINE@files.json@    }, @@@",
+      "@@@STEP_LOG_LINE@files.json@    {@@@",
+      "@@@STEP_LOG_LINE@files.json@      \"path\": \"path/to/file.triage\"@@@",
+      "@@@STEP_LOG_LINE@files.json@    }@@@",
+      "@@@STEP_LOG_LINE@files.json@  ], @@@",
+      "@@@STEP_LOG_LINE@files.json@  \"commitMessage\": \"[foo] Add tests\"@@@",
+      "@@@STEP_LOG_LINE@files.json@}@@@",
+      "@@@STEP_LOG_END@files.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "run luci analyzers.Spellchecker",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@0 comment(s)@@@",
+      "@@@STEP_LOG_LINE@result@{}@@@",
+      "@@@STEP_LOG_END@result@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CLEANUP]/Spellchecker/package",
+      "-ensure-file",
+      "infra/tricium/function/spellchecker live",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "run luci analyzers.Spellchecker.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-live------------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tricium/function/spellchecker\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CLEANUP]/Spellchecker/package/spellchecker",
+      "-input",
+      "[START_DIR]",
+      "-output",
+      "[CLEANUP]/Spellchecker/out"
+    ],
+    "cwd": "[CLEANUP]/Spellchecker/package",
+    "name": "run luci analyzers.Spellchecker.run analyzer",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@cmd@[CLEANUP]/Spellchecker/package/spellchecker -input [START_DIR] -output [CLEANUP]/Spellchecker/out@@@",
+      "@@@STEP_LOG_END@cmd@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CLEANUP]/Spellchecker/out/tricium/data"
+    ],
+    "infra_step": true,
+    "name": "run luci analyzers.Spellchecker.ensure tricium data dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/Spellchecker/out/tricium/data/results.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "run luci analyzers.Spellchecker.read results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@results.json@{\"comments\":[]}@@@",
+      "@@@STEP_LOG_END@results.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "rmtree",
+      "[START_DIR]/tricium"
+    ],
+    "infra_step": true,
+    "name": "run luci analyzers.clean up tricium data dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
