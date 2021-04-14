@@ -513,6 +513,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         self._clang_toolchain = clang_toolchain
         self._gcc_toolchain = gcc_toolchain
         self._rust_toolchain = rust_toolchain
+        self._emitted_ninja_duration = False
 
     @cached_property
     def _clang_toolchain_dir(self):
@@ -928,6 +929,16 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 built_images=[{"name": "foo", "type": "blk", "path": "foo.img"}],
             ),
         )
+        # Only emit the ninja duration once even if we build multiple times.
+        # The builders for which we care about tracking the Ninja duration all
+        # only build once. For builders like perfcompare that build twice,
+        # the second build is incremental, so it is very fast and its duration
+        # is less meaningful than the original build's duration.
+        if not self._emitted_ninja_duration:
+            self.m.step.active_result.presentation.properties[
+                "ninja_duration_seconds"
+            ] = artifacts.ninja_duration_seconds
+            self._emitted_ninja_duration = True
 
         if build_stats_gcs_bucket and upload_namespace:
             try:

@@ -692,7 +692,9 @@
       "@@@STEP_LOG_LINE@build_artifacts.json@ninja_log_path: \"/tmp/ninja_log.txt\"@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@ninja_graph_path: \"/tmp/ninja_graph.dot\"@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@ninja_compdb_path: \"/tmp/ninja_compdb.json\"@@@",
-      "@@@STEP_LOG_END@build_artifacts.json@@@"
+      "@@@STEP_LOG_LINE@build_artifacts.json@ninja_duration_seconds: 900@@@",
+      "@@@STEP_LOG_END@build_artifacts.json@@@",
+      "@@@SET_BUILD_PROPERTY@ninja_duration_seconds@900@@@"
     ]
   },
   {
