@@ -150,7 +150,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
         tefmocheck_failure=False,
         shard_name=None,
         iteration=0,
-        tests_json=None,
+        tests=None,
         output_dir_contents=None,
         run_count_per_test=1,
     ):
@@ -161,8 +161,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
           tefmocheck_failure (bool): Whether a test failed for a testing_failure_mode.
           shard_name (str): name of the shard for step name
           iteration (int): iteration of launch/collect step for step name
-          tests_json (seq(dict)): The tests.json to mock. Defaults to
-            `testing_requests.EXAMPLE_TESTS_JSON`.
+          tests (seq(str)): Names of tests to mock.
           run_count_per_test (int): How many times to present each test in the
             summary.json. This represents the number of times the test was
             attempted. All attempts except the last is a flake.
@@ -180,7 +179,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
             output_dir_contents = self._output_dir_contents(
                 failure=failure,
                 tefmocheck_failure=tefmocheck_failure,
-                tests_json=tests_json,
+                tests=tests,
                 run_count_per_test=run_count_per_test,
             )
         steps = self.step_data(
@@ -194,11 +193,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
         return steps
 
     def _output_dir_contents(
-        self,
-        failure=False,
-        tefmocheck_failure=False,
-        tests_json=None,
-        run_count_per_test=1,
+        self, failure=False, tefmocheck_failure=False, tests=(), run_count_per_test=1,
     ):
         """Returns mock data for the test results directory.
 
@@ -212,11 +207,8 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
             "benchmark.catapult_json": '["mock_catapult_data"]',
         }
         summary_tests = []
-        if tests_json is None:
-            tests_json = self.m.testing_requests.EXAMPLE_TESTS_JSON
-        for item in tests_json:
-            test = item["test"]
-            name = test["name"]
+        tests = tests or ["hello", "goodbye"]
+        for name in tests:
             output_file = "/".join([name, "stdio.txt"])
             for attempt_index in range(run_count_per_test):
                 summary_test = {

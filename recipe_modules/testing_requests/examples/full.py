@@ -132,12 +132,12 @@ def RunSteps(
         api.testsharder.Shard(
             "NAME",
             tests=[
-                api.testsharder.Test(
-                    name="TEST",
-                    label="//path/to/test:test(//toolchain)",
-                    os="linux",
-                    path="/path/to/test",
-                )
+                {
+                    "name": "TEST",
+                    "label": "//path/to/test:test(//toolchain)",
+                    "os": "linux",
+                    "path": "/path/to/test",
+                }
             ],
             deps=["path/to/a/dep"],
             dimensions={"device_type": device_type},
@@ -249,7 +249,6 @@ def GenTests(api):
     api.testing_requests.task_requests_step_data(
         [api.swarming.example_task_request_jsonish()], ""
     )
-    api.testing_requests.default_tests()
 
     def test(name):
         return api.status_check.test(name)

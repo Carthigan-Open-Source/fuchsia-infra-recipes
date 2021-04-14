@@ -204,24 +204,16 @@ def GenTests(api):
                 "load test shards",
                 shards=[
                     api.testsharder.shard(
-                        name="fuchsia-0000",
-                        tests=api.testing_requests.default_tests(),
-                        dimensions=dict(device_type="QEMU"),
+                        name="fuchsia-0000", dimensions=dict(device_type="QEMU")
                     ),
                     api.testsharder.shard(
-                        name="fuchsia-0001",
-                        tests=[api.testsharder.test("test1")],
-                        dimensions=dict(device_type="NUC"),
+                        name="fuchsia-0001", dimensions=dict(device_type="NUC")
                     ),
                     api.testsharder.shard(
-                        name="fuchsia-0002",
-                        tests=api.testing_requests.default_tests(),
-                        dimensions=dict(device_type="QEMU"),
+                        name="fuchsia-0002", dimensions=dict(device_type="QEMU")
                     ),
                     api.testsharder.shard(
-                        name="fuchsia-0003",
-                        tests=[api.testsharder.test("test3")],
-                        dimensions=dict(device_type="NUC"),
+                        name="fuchsia-0003", dimensions=dict(device_type="NUC")
                     ),
                 ],
             ),
@@ -266,16 +258,7 @@ def GenTests(api):
                 # Test that multiplied shards (where the same test executable is
                 # run many times) are handled correctly.
                 shard_name="fuchsia-0000",
-                tests_json=[
-                    {
-                        "test": {
-                            "path": "host_x64/foo_test",
-                            "name": "foo_test (%i)" % (i + 1),
-                            "package_url": "fuchsia-pkg://fuchsia.com/foo_test",
-                        },
-                    }
-                    for i in range(5)
-                ],
+                tests=["foo_test (%i)" % (i + 1) for i in range(5)],
             ),
             api.testing.test_step_data(
                 shard_name="fuchsia-0001",
@@ -299,7 +282,7 @@ def GenTests(api):
         ],
     )
 
-    multiplied_tests = [api.testing_requests.default_tests()[0]] * 5
+    multiplied_tests = ["test0"] * 5
     yield api.testing.test(
         "single_attempt",
         status="failure",
@@ -330,7 +313,7 @@ def GenTests(api):
                 shard_name="multiplied:fuchsia-0000",
                 failure=True,
                 iteration=0,
-                tests_json=[{"test": t.render_to_jsonish()} for t in multiplied_tests],
+                tests=multiplied_tests,
             ),
         ],
     )
@@ -352,10 +335,7 @@ def GenTests(api):
                 ],
             ),
             test_task_data("Linux"),
-            api.testing.test_step_data(
-                shard_name="Linux",
-                tests_json=[{"test": t.render_to_jsonish()} for t in multiplied_tests],
-            ),
+            api.testing.test_step_data(shard_name="Linux", tests=multiplied_tests,),
         ],
     )
 
@@ -368,9 +348,7 @@ def GenTests(api):
                 "load test shards",
                 shards=[
                     api.testsharder.shard(
-                        name="fuchsia-0000",
-                        tests=api.testing_requests.default_tests(),
-                        dimensions=dict(device_type="QEMU"),
+                        name="fuchsia-0000", dimensions=dict(device_type="QEMU"),
                     ),
                 ],
             ),
@@ -400,9 +378,7 @@ def GenTests(api):
                 "load test shards",
                 shards=[
                     api.testsharder.shard(
-                        name="fuchsia-0000",
-                        tests=api.testing_requests.default_tests(),
-                        dimensions=dict(device_type="QEMU"),
+                        name="fuchsia-0000", dimensions=dict(device_type="QEMU"),
                     ),
                 ],
             ),
@@ -424,7 +400,7 @@ def GenTests(api):
         api.time.step(99)
     )
 
-    tests = [api.testsharder.test(name="test%02d" % i) for i in range(20)]
+    tests = ["test%02d" % i for i in range(20)]
     # Ensure that we cover the presentation logic for when a single test fails
     # multiple times.
     tests.append(tests[0])
@@ -444,16 +420,13 @@ def GenTests(api):
             api.testing.task_retry_step_data(
                 [
                     api.swarming.task_result(
-                        id="611", name="fuchsia-0000", outputs=test_task_outputs,
+                        id="611", name="fuchsia-0000", outputs=test_task_outputs
                     ),
                 ],
                 iteration=0,
             ),
             api.testing.test_step_data(
-                shard_name="fuchsia-0000",
-                tests_json=[{"test": t.render_to_jsonish()} for t in tests],
-                iteration=0,
-                failure=True,
+                shard_name="fuchsia-0000", tests=tests, iteration=0, failure=True,
             ),
         ],
     )
@@ -469,23 +442,17 @@ def GenTests(api):
                 shards=[
                     api.testsharder.shard(
                         name="affected:fuchsia-0000",
-                        tests=api.testing_requests.default_tests(),
                         dimensions=dict(device_type="QEMU"),
                     ),
                     api.testsharder.shard(
-                        name="fuchsia-0001",
-                        tests=[api.testsharder.test("test1")],
-                        dimensions=dict(device_type="NUC"),
+                        name="fuchsia-0001", dimensions=dict(device_type="NUC"),
                     ),
                     api.testsharder.shard(
                         name="affected:fuchsia-0002",
-                        tests=api.testing_requests.default_tests(),
                         dimensions=dict(device_type="QEMU"),
                     ),
                     api.testsharder.shard(
-                        name="fuchsia-0003",
-                        tests=[api.testsharder.test("test3")],
-                        dimensions=dict(device_type="NUC"),
+                        name="fuchsia-0003", dimensions=dict(device_type="NUC"),
                     ),
                 ],
             ),

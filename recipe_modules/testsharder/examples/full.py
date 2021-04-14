@@ -174,18 +174,16 @@ def GenTests(api):
         shards = [
             api.testsharder.shard(
                 name="QEMU",
-                tests=[api.testsharder.test("test1")],
+                tests=["test1"],
                 dimensions=dict(device_type="QEMU"),
                 service_account="myacct@example.iam.gserviceaccount.com",
             ),
             api.testsharder.shard(
-                name="Linux",
-                tests=[api.testsharder.test("test2", os="linux")],
-                dimensions=dict(os="Linux"),
+                name="Linux", tests=["test2"], dimensions=dict(os="Linux"),
             ),
             api.testsharder.shard(
                 name="NUC-netboot",
-                tests=[api.testsharder.test("test2", os="linux")],
+                tests=["test2"],
                 dimensions=dict(device_type="NUC"),
                 netboot=True,
             ),
@@ -196,13 +194,13 @@ def GenTests(api):
             shards += [
                 api.testsharder.shard(
                     name="QEMU - test1",
-                    tests=[api.testsharder.test("test1") for _ in range(2)],
+                    tests=["test1"] * 2,
                     dimensions=dict(device_type="QEMU"),
                     service_account="myacct@example.iam.gserviceaccount.com",
                 ),
                 api.testsharder.shard(
                     name="Linux - test2",
-                    tests=[api.testsharder.test("test2", os="linux") for _ in range(2)],
+                    tests=["test2"] * 2,
                     dimensions=dict(os="Linux"),
                 ),
             ]

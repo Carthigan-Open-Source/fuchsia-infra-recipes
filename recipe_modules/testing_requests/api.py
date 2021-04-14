@@ -82,7 +82,7 @@ class TaskRequester(object):
         self._api.file.write_json(
             "write test manifest",
             isolate_tree.root.join(test_manifest),
-            [test.render_to_jsonish() for test in shard.tests],
+            shard.tests,
             indent=2,
         )
         image_manifest = "%s/%s" % (self._api.artifacts.image_url(), IMAGES_JSON)

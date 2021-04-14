@@ -63,7 +63,7 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
             shards = [
                 self.m.testsharder.shard(
                     name="Vim2",
-                    tests=[self.m.testsharder.test("test", os="linux"),],
+                    tests=["test"],
                     dimensions=dict(device_type="Khadas Vim2 Max"),
                 ),
             ]
@@ -71,10 +71,7 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
                 shards.append(
                     self.m.testsharder.shard(
                         name="multiplied:Vim2-test",
-                        tests=[
-                            self.m.testsharder.test("test", os="linux")
-                            for _ in range(2)
-                        ],
+                        tests=["test"] * 2,
                         dimensions=dict(device_type="Khadas Vim2 Max"),
                     ),
                 )

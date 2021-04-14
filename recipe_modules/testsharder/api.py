@@ -17,39 +17,6 @@ import attr
 from recipe_engine import recipe_api
 
 
-# TODO(fxbug.dev/51896): The recipes shouldn't know the schema of tests.json.
-# They should pass the JSON objects straight through with no deserialization.
-class Test(object):
-    """Represents a test defined within the Fuchsia project.
-
-    Args:
-      os (str): The OS on which the test is intended to run.
-      path (str): The path to the test. Only makes sense for Linux and Mac
-        tests.
-      other_fields (dict): Fields not used by the recipes that will be passed
-        straight through.
-    """
-
-    def __init__(self, os, path="", **other_fields):
-        self.os = os
-        self.path = path
-        self._other_fields = other_fields
-
-    @classmethod
-    def from_jsonish(cls, jsond):
-        return cls(**jsond)
-
-    def render_to_jsonish(self):
-        """Returns a JSON-compatible dict representing the Test.
-
-        The format follows the format of testsharder.Test found here:
-        https://fuchsia.googlesource.com/fuchsia/+/master/tools/integration/testsharder/test.go
-        """
-        ret = {"os": self.os, "path": self.path}
-        ret.update(self._other_fields)
-        return ret
-
-
 class Shard(object):
     """Represents a shard of several tests with one common environment."""
 
@@ -58,7 +25,7 @@ class Shard(object):
         """Creates a new Shard from a JSON-compatible Python dict."""
         return cls(
             name=jsond["name"],
-            tests=[Test.from_jsonish(test) for test in jsond["tests"]],
+            tests=jsond["tests"],
             dimensions=jsond["environment"]["dimensions"],
             service_account=jsond["environment"].get("service_account", ""),
             deps=jsond.get("deps", ()),
@@ -72,7 +39,7 @@ class Shard(object):
 
         Args:
           name (str): The name of the shard.
-          tests (seq[Test]): A sequence of tests.
+          tests (seq[dict]): A sequence of tests.
           dimensions (dict[str]str): A dictionary of Swarming dimensions, mapping
             name to value.
           service_account (str): A service account to be attached to a swarming
@@ -149,7 +116,7 @@ class Shard(object):
         """
         ret = {
             "name": self.name,
-            "tests": [test.render_to_jsonish() for test in self.tests],
+            "tests": self.tests,
             "environment": {"dimensions": self.dimensions},
             "deps": self.deps,
         }
@@ -202,7 +169,6 @@ class TestsharderApi(recipe_api.RecipeApi):
     produces a file containing shards of execution.
     """
 
-    Test = Test
     Shard = Shard
     TestModifier = TestModifier
 
