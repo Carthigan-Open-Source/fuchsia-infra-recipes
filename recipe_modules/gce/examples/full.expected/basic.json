@@ -64,7 +64,7 @@
       "-build-id",
       "50a0cbcff444d810",
       "-gcs-path",
-      "https://storage.googleapis.com/fuchsia-artifacts/builds/123456789/images/obj/build/images/disk.tar.gz"
+      "https://storage.googleapis.com/fuchsia-artifacts/builds/123456789/images/images/disk.tar.gz"
     ],
     "name": "create GCE image",
     "timeout": 300

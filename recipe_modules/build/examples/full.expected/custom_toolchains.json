@@ -237,6 +237,102 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "build.ninja",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CLEANUP]/fint_tmp_1/fint",
+      "build",
+      "-static",
+      "[START_DIR]/infra/specs/fint-params.textproto",
+      "-context",
+      "checkout_dir: \"[START_DIR]\"\nbuild_dir: \"[START_DIR]/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nsdk_id: \"sdk-id\"\ncache_dir: \"[CACHE]\"\nclang_toolchain_dir: \"[CLEANUP]/clang_tmp_1\"\ngcc_toolchain_dir: \"[CLEANUP]/gcc_tmp_1\"\nrust_toolchain_dir: \"[CLEANUP]/rust_tmp_1\"\ngoma_job_count: 80\n"
+    ],
+    "name": "build.ninja.fuchsia",
+    "timeout": 5400,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_TEXT@run by `fint build`@@@",
+      "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/out/not-default\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@sdk_id: \"sdk-id\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@clang_toolchain_dir: \"[CLEANUP]/clang_tmp_1\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@gcc_toolchain_dir: \"[CLEANUP]/gcc_tmp_1\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@rust_toolchain_dir: \"[CLEANUP]/rust_tmp_1\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@goma_job_count: 80@@@",
+      "@@@STEP_LOG_END@context.textproto@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/fint_artifacts_tmp_1/build_artifacts.json",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "build.read fint build artifacts",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@built_targets: \"target1\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@built_targets: \"target2\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@built_images {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  fields {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    key: \"name\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    value {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@      string_value: \"foo\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  fields {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    key: \"path\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    value {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@      string_value: \"foo.img\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  fields {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    key: \"type\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    value {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@      string_value: \"blk\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@}@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@built_archives {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  fields {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    key: \"name\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    value {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@      string_value: \"archive\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  fields {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    key: \"path\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    value {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@      string_value: \"build-archive.tgz\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  fields {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    key: \"type\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    value {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@      string_value: \"tgz\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@}@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@ninja_log_path: \"/tmp/ninja_log.txt\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@ninja_graph_path: \"/tmp/ninja_graph.dot\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@ninja_compdb_path: \"/tmp/ninja_compdb.json\"@@@",
+      "@@@STEP_LOG_END@build_artifacts.json@@@"
+    ]
+  },
+  {
     "cmd": [
       "vpython",
       "-u",
@@ -264,351 +360,15 @@
   },
   {
     "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/out/not-default/images.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "build.read image manifest",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@images.json@[@@@",
-      "@@@STEP_LOG_LINE@images.json@  {@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"bootserver_pave\": [@@@",
-      "@@@STEP_LOG_LINE@images.json@      \"--boot\",@@@",
-      "@@@STEP_LOG_LINE@images.json@      \"--zircona\"@@@",
-      "@@@STEP_LOG_LINE@images.json@    ],@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"name\": \"zircon-a\",@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"path\": \"fuchsia.zbi\",@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"type\": \"zbi\"@@@",
-      "@@@STEP_LOG_LINE@images.json@  },@@@",
-      "@@@STEP_LOG_LINE@images.json@  {@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"name\": \"overnet\",@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"path\": \"overnet.zbi\",@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"type\": \"zbi\"@@@",
-      "@@@STEP_LOG_LINE@images.json@  },@@@",
-      "@@@STEP_LOG_LINE@images.json@  {@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"name\": \"storage-full\",@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"path\": \"fvm.blk\",@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"type\": \"blk\"@@@",
-      "@@@STEP_LOG_LINE@images.json@  },@@@",
-      "@@@STEP_LOG_LINE@images.json@  {@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"bootserver_pave\": [@@@",
-      "@@@STEP_LOG_LINE@images.json@      \"--fvm\"@@@",
-      "@@@STEP_LOG_LINE@images.json@    ],@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"name\": \"storage-sparse\",@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"path\": \"fvm.sparse.blk\",@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"type\": \"blk\"@@@",
-      "@@@STEP_LOG_LINE@images.json@  },@@@",
-      "@@@STEP_LOG_LINE@images.json@  {@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"bootserver_pave\": [@@@",
-      "@@@STEP_LOG_LINE@images.json@      \"--efi\"@@@",
-      "@@@STEP_LOG_LINE@images.json@    ],@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"name\": \"efi\",@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"path\": \"fuchsia.esp.blk\",@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"type\": \"blk\"@@@",
-      "@@@STEP_LOG_LINE@images.json@  },@@@",
-      "@@@STEP_LOG_LINE@images.json@  {@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"bootserver_netboot\": [@@@",
-      "@@@STEP_LOG_LINE@images.json@      \"--boot\"@@@",
-      "@@@STEP_LOG_LINE@images.json@    ],@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"name\": \"netboot\",@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"path\": \"netboot.zbi\",@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"type\": \"zbi\"@@@",
-      "@@@STEP_LOG_LINE@images.json@  },@@@",
-      "@@@STEP_LOG_LINE@images.json@  {@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"name\": \"qemu-kernel\",@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"path\": \"multiboot.bin\",@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"type\": \"kernel\"@@@",
-      "@@@STEP_LOG_LINE@images.json@  },@@@",
-      "@@@STEP_LOG_LINE@images.json@  {@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"bootserver_pave\": [@@@",
-      "@@@STEP_LOG_LINE@images.json@      \"--zircon-r\"@@@",
-      "@@@STEP_LOG_LINE@images.json@    ],@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"name\": \"zircon-r\",@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"path\": \"zircon-r.zbi\",@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"type\": \"zbi\"@@@",
-      "@@@STEP_LOG_LINE@images.json@  },@@@",
-      "@@@STEP_LOG_LINE@images.json@  {@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"bootserver_pave_zedboot\": [@@@",
-      "@@@STEP_LOG_LINE@images.json@      \"--zircona\"@@@",
-      "@@@STEP_LOG_LINE@images.json@    ],@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"name\": \"zircon-r\",@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"path\": \"zedboot.zbi\",@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"type\": \"zbi\"@@@",
-      "@@@STEP_LOG_LINE@images.json@  },@@@",
-      "@@@STEP_LOG_LINE@images.json@  {@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"label\": \"//build/images:qemu_kernel_override\",@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"name\": \"qemu-kernel-override-fuchsia\",@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"path\": \"multiboot-override-fuchsia.bin\",@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"type\": \"bin\"@@@",
-      "@@@STEP_LOG_LINE@images.json@  },@@@",
-      "@@@STEP_LOG_LINE@images.json@  {@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"label\": \"//zircon/kernel:qemu_kernel_override\",@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"name\": \"qemu-kernel-override-zircon\",@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"path\": \"multiboot-override-zircon.bin\",@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"type\": \"bin\"@@@",
-      "@@@STEP_LOG_LINE@images.json@  },@@@",
-      "@@@STEP_LOG_LINE@images.json@  {@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"name\": \"paver-script\",@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"path\": \"pave.sh\",@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"type\": \"script\"@@@",
-      "@@@STEP_LOG_LINE@images.json@  },@@@",
-      "@@@STEP_LOG_LINE@images.json@  {@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"name\": \"uefi-disk\",@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"path\": \"obj/build/images/uefi_disk.img\",@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"type\": \"blk\"@@@",
-      "@@@STEP_LOG_LINE@images.json@  }@@@",
-      "@@@STEP_LOG_LINE@images.json@]@@@",
-      "@@@STEP_LOG_END@images.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/out/not-default/archives.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "build.read archive manifest",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@archives.json@[@@@",
-      "@@@STEP_LOG_LINE@archives.json@  {@@@",
-      "@@@STEP_LOG_LINE@archives.json@    \"name\": \"archive\",@@@",
-      "@@@STEP_LOG_LINE@archives.json@    \"path\": \"build-archive.tgz\",@@@",
-      "@@@STEP_LOG_LINE@archives.json@    \"type\": \"tgz\"@@@",
-      "@@@STEP_LOG_LINE@archives.json@  },@@@",
-      "@@@STEP_LOG_LINE@archives.json@  {@@@",
-      "@@@STEP_LOG_LINE@archives.json@    \"name\": \"archive\",@@@",
-      "@@@STEP_LOG_LINE@archives.json@    \"path\": \"build-archive.tar\",@@@",
-      "@@@STEP_LOG_LINE@archives.json@    \"type\": \"tar\"@@@",
-      "@@@STEP_LOG_LINE@archives.json@  }@@@",
-      "@@@STEP_LOG_LINE@archives.json@]@@@",
-      "@@@STEP_LOG_END@archives.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/out/not-default/tests.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "build.read test spec manifest",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@tests.json@[@@@",
-      "@@@STEP_LOG_LINE@tests.json@  {@@@",
-      "@@@STEP_LOG_LINE@tests.json@    \"test\": {@@@",
-      "@@@STEP_LOG_LINE@tests.json@      \"label\": \"//public/lib/foo:foo_tests(//some/toolchain)\",@@@",
-      "@@@STEP_LOG_LINE@tests.json@      \"name\": \"foo_tests\",@@@",
-      "@@@STEP_LOG_LINE@tests.json@      \"os\": \"linux\",@@@",
-      "@@@STEP_LOG_LINE@tests.json@      \"path\": \"path/on/disk/to/test\"@@@",
-      "@@@STEP_LOG_LINE@tests.json@    }@@@",
-      "@@@STEP_LOG_LINE@tests.json@  },@@@",
-      "@@@STEP_LOG_LINE@tests.json@  {@@@",
-      "@@@STEP_LOG_LINE@tests.json@    \"test\": {@@@",
-      "@@@STEP_LOG_LINE@tests.json@      \"label\": \"//lib/bar:bar_unittests(//some/toolchain)\",@@@",
-      "@@@STEP_LOG_LINE@tests.json@      \"name\": \"bar_unittests\",@@@",
-      "@@@STEP_LOG_LINE@tests.json@      \"os\": \"fuchsia\",@@@",
-      "@@@STEP_LOG_LINE@tests.json@      \"path\": \"path/on/fuchsia/to/test\"@@@",
-      "@@@STEP_LOG_LINE@tests.json@    }@@@",
-      "@@@STEP_LOG_LINE@tests.json@  }@@@",
-      "@@@STEP_LOG_LINE@tests.json@]@@@",
-      "@@@STEP_LOG_END@tests.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/out/not-default/prebuilt_binaries.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "build.read prebuilt binary manifest",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@prebuilt_binaries.json@[@@@",
-      "@@@STEP_LOG_LINE@prebuilt_binaries.json@  {@@@",
-      "@@@STEP_LOG_LINE@prebuilt_binaries.json@    \"manifest\": \"gen/prebuilt_binary_manifest.json\",@@@",
-      "@@@STEP_LOG_LINE@prebuilt_binaries.json@    \"name\": \"prebuilt_binaries\"@@@",
-      "@@@STEP_LOG_LINE@prebuilt_binaries.json@  }@@@",
-      "@@@STEP_LOG_LINE@prebuilt_binaries.json@]@@@",
-      "@@@STEP_LOG_END@prebuilt_binaries.json@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "build.ninja",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[fuchsia::ninja]/resources/ninja_wrapper.py",
-      "--failure_output",
-      "/path/to/tmp/",
-      "--",
-      "[START_DIR]/out/not-default/linux_x64/ninja",
-      "-C",
-      "[START_DIR]/out/not-default",
-      "-j",
-      "8",
-      "build-archive.tgz",
-      "build/images:record_filesystem_sizes",
-      "build/images:system_snapshot",
-      "fuchsia.esp.blk",
-      "fuchsia.zbi",
-      "fvm.sparse.blk",
-      "gen/prebuilt_binary_manifest.json",
-      "multiboot.bin",
-      "obj/build/images/uefi_disk.img",
-      "overnet.zbi",
-      "path/on/disk/to/test",
-      "pave.sh",
-      "zedboot.zbi",
-      "zircon-r.zbi"
-    ],
-    "name": "build.ninja.fuchsia",
-    "timeout": 5400,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[fuchsia::ninja]/resources/ninja_wrapper.py",
-      "--failure_output",
-      "/path/to/tmp/",
-      "--",
-      "[START_DIR]/out/not-default/linux_x64/ninja",
-      "-C",
-      "[START_DIR]/out/not-default",
-      "-j",
-      "8",
-      "build-archive.tgz",
-      "build/images:record_filesystem_sizes",
-      "build/images:system_snapshot",
-      "fuchsia.esp.blk",
-      "fuchsia.zbi",
-      "fvm.sparse.blk",
-      "gen/prebuilt_binary_manifest.json",
-      "multiboot.bin",
-      "obj/build/images/uefi_disk.img",
-      "overnet.zbi",
-      "path/on/disk/to/test",
-      "pave.sh",
-      "zedboot.zbi",
-      "zircon-r.zbi",
-      "-d",
-      "explain",
-      "-n",
-      "-v"
-    ],
-    "name": "build.ninja.fuchsia confirm no-op",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[START_DIR]/out/not-default/ninja_build_metadata"
-    ],
-    "infra_step": true,
-    "name": "build.ensure build stats dir",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/ninja",
-      "-C",
-      "[START_DIR]/out/not-default",
-      "-j",
-      "8",
-      "-t",
-      "graph",
-      "build-archive.tgz",
-      "build/images:record_filesystem_sizes",
-      "build/images:system_snapshot",
-      "fuchsia.esp.blk",
-      "fuchsia.zbi",
-      "fvm.sparse.blk",
-      "gen/prebuilt_binary_manifest.json",
-      "multiboot.bin",
-      "obj/build/images/uefi_disk.img",
-      "overnet.zbi",
-      "path/on/disk/to/test",
-      "pave.sh",
-      "zedboot.zbi",
-      "zircon-r.zbi"
-    ],
-    "name": "build.ninja graph",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/ninja",
-      "-C",
-      "[START_DIR]/out/not-default",
-      "-j",
-      "8",
-      "-t",
-      "compdb"
-    ],
-    "name": "build.ninja compdb",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[START_DIR]/out/not-default/linux_x64/buildstats",
       "--ninjalog",
-      "[START_DIR]/out/not-default/.ninja_log",
+      "/tmp/ninja_log.txt",
       "--compdb",
-      "[START_DIR]/out/not-default/ninja_build_metadata/compile_commands.json",
+      "/tmp/ninja_compdb.json",
       "--graph",
-      "[START_DIR]/out/not-default/ninja_build_metadata/graph.dot",
+      "/tmp/ninja_graph.dot",
       "--output",
-      "[CLEANUP]/fuchsia-buildstats.json"
+      "[CLEANUP]/buildstats_tmp_1/fuchsia-buildstats.json"
     ],
     "cwd": "[START_DIR]/out/not-default",
     "name": "build.fuchsia buildstats",
@@ -682,7 +442,7 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "-n",
-      "[CLEANUP]/fuchsia-buildstats.json",
+      "[CLEANUP]/buildstats_tmp_1/fuchsia-buildstats.json",
       "gs://###fuchsia-build###/builds/namespace/fuchsia-buildstats.json"
     ],
     "infra_step": true,
@@ -691,6 +451,34 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@fuchsia-buildstats.json@https://storage.cloud.google.com/###fuchsia-build###/builds/namespace/fuchsia-buildstats.json@@@"
     ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/out/not-default/compile_commands.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "read compdb"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[{\"command\": \"clang++ foo.cpp\", \"directory\": \"[START_DIR]/out/not-default\", \"file\": \"../../foo.cpp\"}]",
+      "[CLEANUP]/compile_commands.json"
+    ],
+    "infra_step": true,
+    "name": "write filtered compdb"
   },
   {
     "cmd": [
@@ -732,129 +520,6 @@
   },
   {
     "cmd": [],
-    "name": "ninja"
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[fuchsia::ninja]/resources/ninja_wrapper.py",
-      "--failure_output",
-      "/path/to/tmp/",
-      "--",
-      "[START_DIR]/out/not-default/linux_x64/ninja",
-      "-C",
-      "[START_DIR]/out/not-default",
-      "-j",
-      "8",
-      "gen/prebuilt_binary_manifest.json",
-      "generated_header.h",
-      "linux_x64/testsharder"
-    ],
-    "name": "ninja.fuchsia",
-    "timeout": 5400,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[fuchsia::ninja]/resources/ninja_wrapper.py",
-      "--failure_output",
-      "/path/to/tmp/",
-      "--",
-      "[START_DIR]/out/not-default/linux_x64/ninja",
-      "-C",
-      "[START_DIR]/out/not-default",
-      "-j",
-      "8",
-      "gen/prebuilt_binary_manifest.json",
-      "generated_header.h",
-      "linux_x64/testsharder",
-      "-d",
-      "explain",
-      "-n",
-      "-v"
-    ],
-    "name": "ninja.fuchsia confirm no-op",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[START_DIR]/out/not-default/ninja_build_metadata"
-    ],
-    "infra_step": true,
-    "name": "ensure build stats dir"
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/ninja",
-      "-C",
-      "[START_DIR]/out/not-default",
-      "-j",
-      "8",
-      "-t",
-      "graph",
-      "gen/prebuilt_binary_manifest.json",
-      "generated_header.h",
-      "linux_x64/testsharder"
-    ],
-    "name": "ninja graph"
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/ninja",
-      "-C",
-      "[START_DIR]/out/not-default",
-      "-j",
-      "8",
-      "-t",
-      "compdb"
-    ],
-    "name": "ninja compdb"
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/out/not-default/compile_commands.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "read compdb"
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[{\"command\": \"clang++ foo.cpp\", \"directory\": \"[START_DIR]/out/not-default\", \"file\": \"../../foo.cpp\"}]",
-      "[CLEANUP]/compile_commands.json"
-    ],
-    "infra_step": true,
-    "name": "write filtered compdb"
-  },
-  {
-    "cmd": [],
     "name": "check binary sizes",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@size_checker logs@@@@",
@@ -888,14 +553,14 @@
     "cmd": [
       "[START_DIR]/out/not-default/linux_x64/ninjatrace",
       "-ninjalog",
-      "[START_DIR]/out/not-default/.ninja_log",
+      "/tmp/ninja_log.txt",
       "-compdb",
-      "[START_DIR]/out/not-default/ninja_build_metadata/compile_commands.json",
+      "/tmp/ninja_compdb.json",
       "-graph",
-      "[START_DIR]/out/not-default/ninja_build_metadata/graph.dot",
+      "/tmp/ninja_graph.dot",
       "-critical-path",
       "-trace-json",
-      "[CLEANUP]/fuchsia_ninja_trace.json"
+      "[CLEANUP]/ninja-trace_tmp_1/fuchsia_ninja_trace.json"
     ],
     "name": "extract ninja traces.ninjatrace fuchsia_ninja_trace.json",
     "~followup_annotations": [
@@ -942,7 +607,7 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "-n",
-      "[CLEANUP]/fuchsia_ninja_trace.json",
+      "[CLEANUP]/ninja-trace_tmp_1/fuchsia_ninja_trace.json",
       "gs://artifact_gcs_bucket/builds/namespace/fuchsia_ninja_trace.json"
     ],
     "infra_step": true,

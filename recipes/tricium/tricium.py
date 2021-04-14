@@ -54,9 +54,6 @@ PROPERTIES = {
     "fint_params_path": Property(
         kind=str, help="Path to a fint params file", default=None
     ),
-    "fint_build": Property(
-        kind=bool, help="Whether to build using fint instead of Ninja", default=False
-    ),
 }
 
 # We'll skip running checks on any files for which this git attribute is
@@ -66,14 +63,7 @@ TRICIUM_GIT_ATTR = "tricium"
 
 
 def RunSteps(
-    api,
-    manifest,
-    remote,
-    analyses,
-    luci_analyzers,
-    cipd_packages,
-    fint_params_path,
-    fint_build,
+    api, manifest, remote, analyses, luci_analyzers, cipd_packages, fint_params_path
 ):
     with api.context(infra_steps=True):
         checkout_root = api.path["start_dir"]
@@ -138,7 +128,6 @@ def RunSteps(
             enabled_analyzers=analyses,
             enabled_luci_analyzers=luci_analyzers,
             fint_params_path=fint_params_path,
-            fint_build=fint_build,
         )
 
 

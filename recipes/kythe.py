@@ -24,18 +24,14 @@ PROPERTIES = {
         kind=str, help="GCS bucket for uploading extracted kzip for kythe indexing",
     ),
     "manifest": Property(kind=str, help="Jiri manifest to use"),
-    "packages": Property(kind=List(basestring), help="Packages to build"),
     "remote": Property(kind=str, help="Remote manifest repository"),
     "fint_params_path": Property(kind=str, help="Path to a fint params file"),
-    "fint_build": Property(
-        kind=bool, help="Whether to build using fint instead of Ninja", default=False
-    ),
 }
 
 KYTHE_CORPUS = "fuchsia.googlesource.com/fuchsia"
 
 
-def RunSteps(api, gcs_bucket, manifest, remote, fint_params_path, fint_build):
+def RunSteps(api, gcs_bucket, manifest, remote, fint_params_path):
     # Get a clean checkout of fuchsia.git
     fuchsia_dir = api.path["start_dir"].join("fuchsia")
     checkout = api.checkout.fuchsia_with_options(
@@ -44,7 +40,7 @@ def RunSteps(api, gcs_bucket, manifest, remote, fint_params_path, fint_build):
 
     # Build so we have all the generated files.
     build_results = api.build.with_options(
-        checkout=checkout, fint_params_path=fint_params_path, fint_build=fint_build
+        checkout=checkout, fint_params_path=fint_params_path
     )
     compdb_path = build_results.filtered_compdb()
 

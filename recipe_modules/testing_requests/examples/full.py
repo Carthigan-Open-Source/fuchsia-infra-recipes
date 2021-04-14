@@ -19,7 +19,6 @@ DEPS = [
     "fuchsia/testing_requests",
     "fuchsia/testsharder",
     "recipe_engine/buildbucket",
-    "recipe_engine/file",
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/step",
@@ -102,7 +101,14 @@ def RunSteps(
         checkout=checkout,
         build_dir=build_dir,
         gn_results=gn_results,
-        images=api.file.read_json("read images", build_dir.join("images.json")),
+        images=[
+            {
+                "name": "zircon-a",
+                "type": "zbi",
+                "path": "fuchsia.zbi",
+                "bootserver_pave": ["--boot"],
+            }
+        ],
     )
 
     # Configure context of uploaded artifacts for test task construction.
@@ -246,9 +252,7 @@ def GenTests(api):
     api.testing_requests.default_tests()
 
     def test(name):
-        return api.status_check.test(name) + api.step_data(
-            "read images", api.file.read_json(api.build.mock_image_manifest())
-        )
+        return api.status_check.test(name)
 
     yield test("not_emu_pave") + api.properties(
         device_type="DEVICE TYPE",

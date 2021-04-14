@@ -19,7 +19,6 @@ DEPS = [
     "fuchsia/testing_requests",
     "fuchsia/testsharder",
     "recipe_engine/buildbucket",
-    "recipe_engine/file",
     "recipe_engine/path",
     "recipe_engine/swarming",
     "recipe_engine/time",
@@ -84,7 +83,7 @@ def RunSteps(
         checkout=checkout,
         build_dir=build_dir,
         gn_results=gn_results,
-        images=api.file.read_json("read images", build_dir.join("images.json")),
+        images=[{"name": "zircon-a", "type": "zbi", "path": "fuchsia.zbi"}],
     )
 
     # Configure context of uploaded artifacts for test task construction.
@@ -154,11 +153,6 @@ def GenTests(api):
     # For coverage
     api.testing.task_requests_step_data([api.testing.task_request_jsonish(False)], "")
 
-    def test(*args, **kwargs):
-        return api.testing.test(*args, **kwargs) + api.step_data(
-            "read images", api.file.read_json(api.build.mock_image_manifest())
-        )
-
     # TODO(fxb/9784): during mass clean-up, move into into api.testing.test_api.
     test_task_outputs = [
         api.testing_requests.SYSLOG_NAME,
@@ -186,7 +180,7 @@ def GenTests(api):
         step_data += api.testing.task_retry_step_data(results, iteration=iteration)
         return step_data
 
-    yield test(
+    yield api.testing.test(
         "test_with_no_shards",
         clear_default_steps=True,
         steps=[api.testsharder.execute("load test shards", shards=())],
@@ -196,7 +190,7 @@ def GenTests(api):
     # fuchsia-0001 has tests that always fail.
     # fuchsia-0002 always times out.
     # fuchsia-0003 has tests that fail the first time but pass the second time.
-    yield test(
+    yield api.testing.test(
         "mixed_failure",
         status="failure",
         clear_default_steps=True,
@@ -306,7 +300,7 @@ def GenTests(api):
     )
 
     multiplied_tests = [api.testing_requests.default_tests()[0]] * 5
-    yield test(
+    yield api.testing.test(
         "single_attempt",
         status="failure",
         clear_default_steps=True,
@@ -341,7 +335,7 @@ def GenTests(api):
         ],
     )
 
-    yield test(
+    yield api.testing.test(
         "upload_to_catapult",
         clear_default_steps=True,
         properties={"upload_to_catapult": True},
@@ -365,7 +359,7 @@ def GenTests(api):
         ],
     )
 
-    yield test(
+    yield api.testing.test(
         "symbolizer_failure",
         expect_failure=True,
         clear_default_steps=True,
@@ -396,7 +390,7 @@ def GenTests(api):
         ],
     )
 
-    yield test(
+    yield api.testing.test(
         "rerun",
         expect_failure=True,
         clear_default_steps=True,
@@ -434,7 +428,7 @@ def GenTests(api):
     # Ensure that we cover the presentation logic for when a single test fails
     # multiple times.
     tests.append(tests[0])
-    yield test(
+    yield api.testing.test(
         "many_tests_fail",
         expect_failure=True,
         clear_default_steps=True,
@@ -464,7 +458,7 @@ def GenTests(api):
         ],
     )
 
-    yield test(
+    yield api.testing.test(
         "failed_affected_tests_aborts_early",
         status="failure",
         clear_default_steps=True,

@@ -42,11 +42,7 @@ def RunSteps(api, props):
     for build in props.builds:
         with api.step.nest(build.target):
             build_results = api.build.with_options(
-                checkout=checkout,
-                ninja_targets=build.ninja_targets,
-                build_images=not build.exclude_images,
-                fint_params_path=build.fint_params_path,
-                fint_build=props.fint_build,
+                checkout=checkout, fint_params_path=build.fint_params_path
             )
             with api.context(infra_steps=True):
                 shared_build_dir = build_results.build_dir.join(
@@ -122,14 +118,10 @@ def GenTests(api):
             builds=[
                 {
                     "target": "arm64",
-                    "exclude_images": True,
-                    "ninja_targets": ["arm64/libffmpeg.so"],
                     "fint_params_path": "specs/ffmpeg-arm64.fint.textproto",
                 },
                 {
                     "target": "x64",
-                    "exclude_images": True,
-                    "ninja_targets": ["x64/libffmpeg.so"],
                     "fint_params_path": "specs/ffmpeg-x64.fint.textproto",
                 },
             ],

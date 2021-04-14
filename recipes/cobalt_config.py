@@ -65,11 +65,7 @@ def RunSteps(api, props):
         ]
 
     build_results = api.build.with_options(
-        checkout=checkout,
-        fint_params_path=props.fint_params_path,
-        tools=["config_parser", "config_change_validator"],
-        build_images=False,
-        fint_build=props.fint_build,
+        checkout=checkout, fint_params_path=props.fint_params_path
     )
 
     # Root of the cobalt repo as checked out by the manifest.

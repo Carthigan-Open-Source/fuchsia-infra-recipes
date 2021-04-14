@@ -34,9 +34,6 @@ PROPERTIES = {
     "dry_run": Property(
         kind=bool, help="Whether to upload docs to firebase.", default=False
     ),
-    "exclude_images": Property(
-        kind=bool, help="Whether to skip building Fuchsia images", default=True
-    ),
     # TODO(olivernewman): Convert to protobuf properties and make a Generator
     # enum.
     "generators": Property(
@@ -54,9 +51,6 @@ PROPERTIES = {
         default="https://fuchsia.googlesource.com/integration",
     ),
     "fint_params_path": Property(kind=str, help="Path to a fint params file"),
-    "fint_build": Property(
-        kind=bool, help="Whether to build using fint instead of Ninja", default=False
-    ),
 }
 
 DARTDOC_PUBSPEC = """name: Fuchsia
@@ -408,17 +402,7 @@ def gen_clang_doc(api, docs_dir, build_dir, build_results):
         )
 
 
-def RunSteps(
-    api,
-    dry_run,
-    exclude_images,
-    generators,
-    manifest,
-    output_name,
-    remote,
-    fint_params_path,
-    fint_build,
-):
+def RunSteps(api, dry_run, generators, manifest, output_name, remote, fint_params_path):
     cipd_dir = api.path["start_dir"].join("cipd")
     node_modules_dir = cipd_dir.join("node_modules")
     with api.step.nest("ensure_packages"):
@@ -445,11 +429,7 @@ def RunSteps(
         )
 
     build_results = api.build.with_options(
-        checkout=checkout,
-        ninja_targets=[":default"],
-        build_images=not exclude_images,
-        fint_params_path=fint_params_path,
-        fint_build=fint_build,
+        checkout=checkout, fint_params_path=fint_params_path
     )
 
     out_dir = api.path["start_dir"].join("docs_out")
@@ -489,9 +469,7 @@ def RunSteps(
 def GenTests(api):
     base = (
         api.buildbucket.ci_build(git_repo="https://fuchsia.googlesource.com/topaz",)
-        + api.properties(
-            exclude_images=True, fint_params_path="specs/firebase-docs.textproto",
-        )
+        + api.properties(fint_params_path="specs/firebase-docs.textproto")
         + api.step_data(
             "dartdoc.load fuchsia pubspec.yaml",
             stdout=api.json.output({"name": "fuchsia"}),

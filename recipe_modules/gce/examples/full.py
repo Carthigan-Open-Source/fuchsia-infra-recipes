@@ -5,7 +5,6 @@
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 
 DEPS = [
-    "fuchsia/build",
     "fuchsia/gce",
     "recipe_engine/buildbucket",
     "recipe_engine/path",
@@ -16,7 +15,7 @@ def RunSteps(api):
     api.gce.create_image(
         "http://gce-endpoint",
         "cloud-project",
-        api.build.test_api.mock_image_manifest(),
+        [{"name": "uefi-disk", "path": "images/disk.tar.gz"}],
         "50a0cbcff444d810",
         "fuchsia-artifacts",
         "123456789",

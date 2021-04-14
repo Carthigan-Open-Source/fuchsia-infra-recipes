@@ -10,10 +10,6 @@ from PB.go.fuchsia.dev.fuchsia.tools.integration.fint.proto import (
     set_artifacts as fint_set_artifacts_pb2,
 )
 
-# A placeholder option for a ZBI test to choose its own QEMU kernel to be used.
-QEMU_KERNEL_OVERRIDE_LABEL_FUCHSIA = "//build/images:qemu_kernel_override"
-QEMU_KERNEL_OVERRIDE_LABEL_ZIRCON = "//zircon/kernel:qemu_kernel_override"
-
 
 class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
     def test(
@@ -85,97 +81,6 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
             ret += self.create_shards_step_data(shards=shards)
         return ret
 
-    def mock_image_manifest(self):
-        """Returns a mock image manifest.
-
-        Args:
-          arch (str): The target architecture of the build.
-        """
-        return [
-            {
-                "name": "zircon-a",
-                "type": "zbi",
-                "path": "fuchsia.zbi",
-                "bootserver_pave": ["--boot", "--zircona"],
-            },
-            {"name": "overnet", "type": "zbi", "path": "overnet.zbi",},
-            {"name": "storage-full", "type": "blk", "path": "fvm.blk",},
-            {
-                "name": "storage-sparse",
-                "type": "blk",
-                "path": "fvm.sparse.blk",
-                "bootserver_pave": ["--fvm"],
-            },
-            {
-                "name": "efi",
-                "type": "blk",
-                "path": "fuchsia.esp.blk",
-                "bootserver_pave": ["--efi"],
-            },
-            {
-                "name": "netboot",
-                "type": "zbi",
-                "path": "netboot.zbi",
-                "bootserver_netboot": ["--boot"],
-            },
-            {"name": "qemu-kernel", "path": "multiboot.bin", "type": "kernel"},
-            {
-                "name": "zircon-r",
-                "type": "zbi",
-                "path": "zircon-r.zbi",
-                "bootserver_pave": ["--zircon-r"],
-            },
-            {
-                "name": "zircon-r",
-                "type": "zbi",
-                "path": "zedboot.zbi",
-                "bootserver_pave_zedboot": ["--zircona"],
-            },
-            {
-                # This entry is relevant to zbi_test.py in which mock_zbi_test
-                # below is used with override=True.
-                "name": "qemu-kernel-override-fuchsia",
-                "path": "multiboot-override-fuchsia.bin",
-                "type": "bin",
-                "label": QEMU_KERNEL_OVERRIDE_LABEL_FUCHSIA,
-            },
-            {
-                # This entry is relevant to zbi_test.py in which mock_zbi_test
-                # below is used with override=True.
-                "name": "qemu-kernel-override-zircon",
-                "path": "multiboot-override-zircon.bin",
-                "type": "bin",
-                "label": QEMU_KERNEL_OVERRIDE_LABEL_ZIRCON,
-            },
-            {"name": "paver-script", "path": "pave.sh", "type": "script",},
-            {
-                "name": "uefi-disk",
-                "path": "obj/build/images/uefi_disk.img",
-                "type": "blk",
-            },
-        ]
-
-    def mock_test_spec_manifest(self):
-        """Returns a mock manifest of test specs in a build."""
-        return [
-            {
-                "test": {
-                    "name": "foo_tests",
-                    "label": "//public/lib/foo:foo_tests(//some/toolchain)",
-                    "os": "linux",
-                    "path": "path/on/disk/to/test",
-                }
-            },
-            {
-                "test": {
-                    "name": "bar_unittests",
-                    "label": "//lib/bar:bar_unittests(//some/toolchain)",
-                    "os": "fuchsia",
-                    "path": "path/on/fuchsia/to/test",
-                }
-            },
-        ]
-
     def mock_triage_sources_manifest(self):
         """Returns a mock triage_sources.json file."""
         return ["../../config.triage", "../../other/config.triage"]
@@ -194,24 +99,6 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
         """
         return self.m.testsharder.execute(step_name="create test shards", shards=shards)
 
-    def mock_zbi_test(self, target, override=False, zircon=False):
-        ret = {
-            "cpu": target,
-            "name": "zbi-test-{}".format(target),
-            "type": "zbi",
-            "success_string": "purple monkey dishwasher",
-            "path": "zbi-test-{}.zbi".format(target),
-            "device_types": ["QEMU", "AEMU", "DEVICE_TYPE"],
-            "timeout": 60,
-        }
-        if override:  # pragma: no cover
-            ret["qemu_kernel_label"] = (
-                QEMU_KERNEL_OVERRIDE_LABEL_ZIRCON
-                if zircon
-                else QEMU_KERNEL_OVERRIDE_LABEL_FUCHSIA
-            )
-        return ret
-
     def fint_build_artifacts_proto(self, **kwargs):
         final_kwargs = {
             "ninja_log_path": "/tmp/ninja_log.txt",
@@ -219,6 +106,9 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
             "ninja_graph_path": "/tmp/ninja_graph.dot",
             "built_archives": [
                 {"name": "archive", "path": "build-archive.tgz", "type": "tgz"},
+            ],
+            "built_images": [
+                {"name": "zircon-a", "type": "zbi", "path": "fuchsia.zbi"}
             ],
         }
         final_kwargs.update(kwargs)

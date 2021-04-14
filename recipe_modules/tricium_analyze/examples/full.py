@@ -62,9 +62,9 @@ def RunSteps(api, enabled_analyzers, suggest_fx):
         # Re-analyzing another C++ file shouldn't re-run the analysis.
         api.tricium_analyze(
             filenames,
-            enabled_analyzers,
-            enabled_luci_analyzers=["Spellchecker"],
             fint_params_path="specs/tricium.fint.textproto",
+            enabled_analyzers=enabled_analyzers,
+            enabled_luci_analyzers=["Spellchecker"],
         )
 
 
@@ -344,9 +344,6 @@ go: extracting golang.org/x/text v0.3.2
             stderr=api.raw_io.output(go_vet_output_no_warnings),
         )
     )
-
-    analss = 4
-    del analss
 
     yield (
         api.status_check.test("fidl_lint")

@@ -228,7 +228,6 @@ def run_build_steps(
     build_results = api.build.from_spec(
         spec.build,
         checkout,
-        pave=spec.test.pave,
         sdk_id=sdk_id,
         gcs_bucket=spec.gcs_bucket,
         buildstats_upload_namespace=upload_namespace,
@@ -473,7 +472,7 @@ def postprocess_build(
             api.gce.create_image(
                 spec.test.gce_mediator.endpoint,
                 spec.test.gce_mediator.cloud_project,
-                build_results.gn_results.image_manifest,
+                build_results.images,
                 api.buildbucket.build.infra.swarming.parent_run_id,
                 spec.artifact_gcs_bucket,
                 upload_namespace,

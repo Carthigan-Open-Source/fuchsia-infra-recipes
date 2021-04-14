@@ -564,56 +564,6 @@
     ]
   },
   {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/out/not-default/tool_paths.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "arm64.build.read tool_paths manifest",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@tool_paths.json@[@@@",
-      "@@@STEP_LOG_LINE@tool_paths.json@  {@@@",
-      "@@@STEP_LOG_LINE@tool_paths.json@    \"cpu\": \"x64\",@@@",
-      "@@@STEP_LOG_LINE@tool_paths.json@    \"name\": \"foo\",@@@",
-      "@@@STEP_LOG_LINE@tool_paths.json@    \"os\": \"linux\",@@@",
-      "@@@STEP_LOG_LINE@tool_paths.json@    \"path\": \"linux_x64/foo\"@@@",
-      "@@@STEP_LOG_LINE@tool_paths.json@  }@@@",
-      "@@@STEP_LOG_LINE@tool_paths.json@]@@@",
-      "@@@STEP_LOG_END@tool_paths.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/out/not-default/prebuilt_binaries.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "arm64.build.read prebuilt binary manifest",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@prebuilt_binaries.json@[@@@",
-      "@@@STEP_LOG_LINE@prebuilt_binaries.json@  {@@@",
-      "@@@STEP_LOG_LINE@prebuilt_binaries.json@    \"manifest\": \"gen/prebuilt_binary_manifest.json\",@@@",
-      "@@@STEP_LOG_LINE@prebuilt_binaries.json@    \"name\": \"prebuilt_binaries\"@@@",
-      "@@@STEP_LOG_LINE@prebuilt_binaries.json@  }@@@",
-      "@@@STEP_LOG_LINE@prebuilt_binaries.json@]@@@",
-      "@@@STEP_LOG_END@prebuilt_binaries.json@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "arm64.build.setup goma",
     "~followup_annotations": [
@@ -654,19 +604,12 @@
   },
   {
     "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[fuchsia::ninja]/resources/ninja_wrapper.py",
-      "--failure_output",
-      "/path/to/tmp/",
-      "--",
-      "[START_DIR]/out/not-default/linux_x64/ninja",
-      "-C",
-      "[START_DIR]/out/not-default",
-      "-j",
-      "80",
-      "arm64/libffmpeg.so",
-      "gen/prebuilt_binary_manifest.json"
+      "[CLEANUP]/fint_tmp_1/fint",
+      "build",
+      "-static",
+      "[START_DIR]/specs/ffmpeg-arm64.fint.textproto",
+      "-context",
+      "checkout_dir: \"[START_DIR]\"\nbuild_dir: \"[START_DIR]/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nchanged_files {\n  path: \"third_party/ffmpeg/foo.cc\"\n}\nchanged_files {\n  path: \"third_party/ffmpeg/bar.cc\"\n}\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -675,36 +618,20 @@
     "name": "arm64.build.ninja.fuchsia",
     "timeout": 5400,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[fuchsia::ninja]/resources/ninja_wrapper.py",
-      "--failure_output",
-      "/path/to/tmp/",
-      "--",
-      "[START_DIR]/out/not-default/linux_x64/ninja",
-      "-C",
-      "[START_DIR]/out/not-default",
-      "-j",
-      "80",
-      "arm64/libffmpeg.so",
-      "gen/prebuilt_binary_manifest.json",
-      "-d",
-      "explain",
-      "-n",
-      "-v"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "name": "arm64.build.ninja.fuchsia confirm no-op",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_TEXT@run by `fint build`@@@",
+      "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/out/not-default\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@changed_files {@@@",
+      "@@@STEP_LOG_LINE@context.textproto@  path: \"third_party/ffmpeg/foo.cc\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@}@@@",
+      "@@@STEP_LOG_LINE@context.textproto@changed_files {@@@",
+      "@@@STEP_LOG_LINE@context.textproto@  path: \"third_party/ffmpeg/bar.cc\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@}@@@",
+      "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@goma_job_count: 80@@@",
+      "@@@STEP_LOG_END@context.textproto@@@"
     ]
   },
   {
@@ -714,59 +641,64 @@
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[START_DIR]/out/not-default/ninja_build_metadata"
+      "copy",
+      "[CLEANUP]/fint_artifacts_tmp_1/build_artifacts.json",
+      "/path/to/tmp/json"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
-    "name": "arm64.build.ensure build stats dir",
+    "name": "arm64.build.read fint build artifacts",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/ninja",
-      "-C",
-      "[START_DIR]/out/not-default",
-      "-j",
-      "80",
-      "-t",
-      "graph",
-      "arm64/libffmpeg.so",
-      "gen/prebuilt_binary_manifest.json"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "name": "arm64.build.ninja graph",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/ninja",
-      "-C",
-      "[START_DIR]/out/not-default",
-      "-j",
-      "80",
-      "-t",
-      "compdb"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "name": "arm64.build.ninja compdb",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@built_targets: \"target1\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@built_targets: \"target2\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@built_images {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  fields {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    key: \"name\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    value {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@      string_value: \"foo\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  fields {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    key: \"path\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    value {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@      string_value: \"foo.img\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  fields {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    key: \"type\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    value {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@      string_value: \"blk\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@}@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@built_archives {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  fields {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    key: \"name\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    value {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@      string_value: \"archive\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  fields {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    key: \"path\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    value {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@      string_value: \"build-archive.tgz\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  fields {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    key: \"type\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    value {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@      string_value: \"tgz\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@}@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@ninja_log_path: \"/tmp/ninja_log.txt\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@ninja_graph_path: \"/tmp/ninja_graph.dot\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@ninja_compdb_path: \"/tmp/ninja_compdb.json\"@@@",
+      "@@@STEP_LOG_END@build_artifacts.json@@@"
     ]
   },
   {
@@ -989,6 +921,32 @@
     "name": "arm64.build.teardown goma.upload goma stats to bigquery",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/out/not-default/tool_paths.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "arm64.build.read tool_paths manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@[@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@  {@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@    \"cpu\": \"x64\",@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@    \"name\": \"foo\",@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@    \"os\": \"linux\",@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@    \"path\": \"linux_x64/foo\"@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@  }@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@]@@@",
+      "@@@STEP_LOG_END@tool_paths.json@@@"
     ]
   },
   {
@@ -1226,56 +1184,6 @@
     ]
   },
   {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/out/not-default/tool_paths.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "x64.build.read tool_paths manifest",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@tool_paths.json@[@@@",
-      "@@@STEP_LOG_LINE@tool_paths.json@  {@@@",
-      "@@@STEP_LOG_LINE@tool_paths.json@    \"cpu\": \"x64\",@@@",
-      "@@@STEP_LOG_LINE@tool_paths.json@    \"name\": \"foo\",@@@",
-      "@@@STEP_LOG_LINE@tool_paths.json@    \"os\": \"linux\",@@@",
-      "@@@STEP_LOG_LINE@tool_paths.json@    \"path\": \"linux_x64/foo\"@@@",
-      "@@@STEP_LOG_LINE@tool_paths.json@  }@@@",
-      "@@@STEP_LOG_LINE@tool_paths.json@]@@@",
-      "@@@STEP_LOG_END@tool_paths.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/out/not-default/prebuilt_binaries.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "x64.build.read prebuilt binary manifest",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@prebuilt_binaries.json@[@@@",
-      "@@@STEP_LOG_LINE@prebuilt_binaries.json@  {@@@",
-      "@@@STEP_LOG_LINE@prebuilt_binaries.json@    \"manifest\": \"gen/prebuilt_binary_manifest.json\",@@@",
-      "@@@STEP_LOG_LINE@prebuilt_binaries.json@    \"name\": \"prebuilt_binaries\"@@@",
-      "@@@STEP_LOG_LINE@prebuilt_binaries.json@  }@@@",
-      "@@@STEP_LOG_LINE@prebuilt_binaries.json@]@@@",
-      "@@@STEP_LOG_END@prebuilt_binaries.json@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "x64.build.setup goma",
     "~followup_annotations": [
@@ -1316,19 +1224,12 @@
   },
   {
     "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[fuchsia::ninja]/resources/ninja_wrapper.py",
-      "--failure_output",
-      "/path/to/tmp/",
-      "--",
-      "[START_DIR]/out/not-default/linux_x64/ninja",
-      "-C",
-      "[START_DIR]/out/not-default",
-      "-j",
-      "80",
-      "gen/prebuilt_binary_manifest.json",
-      "x64/libffmpeg.so"
+      "[CLEANUP]/fint_tmp_1/fint",
+      "build",
+      "-static",
+      "[START_DIR]/specs/ffmpeg-x64.fint.textproto",
+      "-context",
+      "checkout_dir: \"[START_DIR]\"\nbuild_dir: \"[START_DIR]/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nchanged_files {\n  path: \"third_party/ffmpeg/foo.cc\"\n}\nchanged_files {\n  path: \"third_party/ffmpeg/bar.cc\"\n}\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -1337,36 +1238,20 @@
     "name": "x64.build.ninja.fuchsia",
     "timeout": 5400,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[fuchsia::ninja]/resources/ninja_wrapper.py",
-      "--failure_output",
-      "/path/to/tmp/",
-      "--",
-      "[START_DIR]/out/not-default/linux_x64/ninja",
-      "-C",
-      "[START_DIR]/out/not-default",
-      "-j",
-      "80",
-      "gen/prebuilt_binary_manifest.json",
-      "x64/libffmpeg.so",
-      "-d",
-      "explain",
-      "-n",
-      "-v"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "name": "x64.build.ninja.fuchsia confirm no-op",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_TEXT@run by `fint build`@@@",
+      "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/out/not-default\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@changed_files {@@@",
+      "@@@STEP_LOG_LINE@context.textproto@  path: \"third_party/ffmpeg/foo.cc\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@}@@@",
+      "@@@STEP_LOG_LINE@context.textproto@changed_files {@@@",
+      "@@@STEP_LOG_LINE@context.textproto@  path: \"third_party/ffmpeg/bar.cc\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@}@@@",
+      "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@goma_job_count: 80@@@",
+      "@@@STEP_LOG_END@context.textproto@@@"
     ]
   },
   {
@@ -1376,59 +1261,64 @@
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[START_DIR]/out/not-default/ninja_build_metadata"
+      "copy",
+      "[CLEANUP]/fint_artifacts_tmp_1/build_artifacts.json",
+      "/path/to/tmp/json"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
     },
     "infra_step": true,
-    "name": "x64.build.ensure build stats dir",
+    "name": "x64.build.read fint build artifacts",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/ninja",
-      "-C",
-      "[START_DIR]/out/not-default",
-      "-j",
-      "80",
-      "-t",
-      "graph",
-      "gen/prebuilt_binary_manifest.json",
-      "x64/libffmpeg.so"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "name": "x64.build.ninja graph",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/ninja",
-      "-C",
-      "[START_DIR]/out/not-default",
-      "-j",
-      "80",
-      "-t",
-      "compdb"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "name": "x64.build.ninja compdb",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@built_targets: \"target1\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@built_targets: \"target2\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@built_images {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  fields {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    key: \"name\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    value {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@      string_value: \"foo\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  fields {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    key: \"path\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    value {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@      string_value: \"foo.img\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  fields {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    key: \"type\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    value {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@      string_value: \"blk\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@}@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@built_archives {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  fields {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    key: \"name\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    value {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@      string_value: \"archive\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  fields {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    key: \"path\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    value {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@      string_value: \"build-archive.tgz\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  fields {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    key: \"type\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    value {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@      string_value: \"tgz\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@}@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@ninja_log_path: \"/tmp/ninja_log.txt\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@ninja_graph_path: \"/tmp/ninja_graph.dot\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@ninja_compdb_path: \"/tmp/ninja_compdb.json\"@@@",
+      "@@@STEP_LOG_END@build_artifacts.json@@@"
     ]
   },
   {
@@ -1588,6 +1478,32 @@
     "name": "x64.build.teardown goma.upload goma stats to bigquery",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/out/not-default/tool_paths.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "x64.build.read tool_paths manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@[@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@  {@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@    \"cpu\": \"x64\",@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@    \"name\": \"foo\",@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@    \"os\": \"linux\",@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@    \"path\": \"linux_x64/foo\"@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@  }@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@]@@@",
+      "@@@STEP_LOG_END@tool_paths.json@@@"
     ]
   },
   {

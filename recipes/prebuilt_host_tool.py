@@ -26,11 +26,7 @@ def RunSteps(api, props):
     )
 
     build_results = api.build.with_options(
-        checkout=checkout,
-        fint_params_path=props.fint_params_path,
-        fint_build=props.fint_build,
-        build_images=not props.exclude_images,
-        tools=[tool.name for tool in props.tools],
+        checkout=checkout, fint_params_path=props.fint_params_path
     )
 
     if not api.buildbucket_util.is_tryjob:
@@ -86,7 +82,6 @@ def GenTests(api):
                 ),
             ],
             fint_params_path="host-prebuilts.textproto",
-            exclude_images=True,
         )
         ret = api.status_check.test(name) + api.properties(properties)
         if tryjob:

@@ -21,15 +21,12 @@ PROPERTIES = {
     "manifest": Property(kind=str, help="Jiri manifest to use"),
     "remote": Property(kind=str, help="Remote manifest repository"),
     "fint_params_path": Property(kind=str, help="Path to a fint params file"),
-    "fint_build": Property(
-        kind=bool, help="Whether to build using fint instead of Ninja", default=False
-    ),
 }
 
 PACKAGE = "fuchsia/third_party/sysroot/linux"
 
 
-def RunSteps(api, manifest, remote, fint_params_path, fint_build):
+def RunSteps(api, manifest, remote, fint_params_path):
     api.build_input_resolver.resolve(
         default_project_url="https://fuchsia.googlesource.com/fuchsia"
     )
@@ -42,7 +39,7 @@ def RunSteps(api, manifest, remote, fint_params_path, fint_build):
     )
 
     build_results = api.build.with_options(
-        checkout=checkout, fint_params_path=fint_params_path, fint_build=fint_build
+        checkout=checkout, fint_params_path=fint_params_path
     )
 
     packages_lockfile = checkout.root_dir.join(

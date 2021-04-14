@@ -32,12 +32,6 @@ message InputProps {
   // A path within the checkout to a fint parameters file.
   string fint_params_path = 4;
 
-  // Whether to skip building images.
-  bool exclude_images = 5;
-
-  // Whether to build using fint instead of Ninja.
-  bool fint_build = 6;
-
   // The CIPD prefix where the tool binaries should be uploaded.
-  string cipd_pkg_prefix = 7;
+  string cipd_pkg_prefix = 5;
 }

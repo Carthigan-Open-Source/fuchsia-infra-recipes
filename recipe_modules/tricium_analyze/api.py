@@ -88,12 +88,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         self.suggest_fx = True
 
     def __call__(
-        self,
-        filenames,
-        enabled_analyzers,
-        enabled_luci_analyzers=(),
-        fint_params_path="",
-        fint_build=False,
+        self, filenames, fint_params_path, enabled_analyzers, enabled_luci_analyzers=()
     ):
         """Check for errors in the given files.
 
@@ -110,22 +105,13 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                 for building Fuchsia. If set, we'll assume we're operating on
                 a Fuchsia checkout, and build all the necessary tools along
                 with generated sources.
-            fint_build (bool): Whether to build using fint instead of Ninja.
         """
         enabled_analyzers = [a.lower() for a in enabled_analyzers]
 
         if fint_params_path:
             assert self.checkout
             self._build_results = self.m.build.with_options(
-                checkout=self.checkout,
-                fint_params_path=fint_params_path,
-                build_images=False,
-                # Make sure we build generated files so that static
-                # analyzers don't break on source files that import
-                # generated files.
-                build_generated_sources=True,
-                tools=self._built_tools,
-                fint_build=fint_build,
+                checkout=self.checkout, fint_params_path=fint_params_path
             )
 
         with self.m.step.defer_results():

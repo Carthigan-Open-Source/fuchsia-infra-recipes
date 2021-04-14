@@ -219,46 +219,6 @@ class Task(swarming_retry_api.TriggeredTask):
             step.presentation.logs[log] = data
 
 
-def get_qemu_kernel(api, zbi_test, gn_results):
-    is_eligible_img = lambda img: img["name"] == QEMU_KERNEL_NAME
-    # A ZBI test may specify a `qemu_kernel_label` to point to an override of
-    # the standard QEMU kernel.
-    if "qemu_kernel_label" in zbi_test:
-        is_eligible_img = lambda img: img.get("label") == zbi_test["qemu_kernel_label"]
-    options = list(filter(is_eligible_img, gn_results.image_manifest))
-    if len(options) != 1:  # pragma: no cover
-        raise api.step.StepFailure(
-            "no QEMU kernel match found for %s. If 'qemu_kernel_label' is \
-          specified precisely one image with that label must exist; else, \
-          precisely one with the name of %s must exist"
-            % (zbi_test["name"], QEMU_KERNEL_NAME)
-        )
-    qemu_kernel = copy.deepcopy(options[0])
-    # We override  the metadata as botanist explicitly looks for an
-    # image of name |QEMU_KERNEL_NAME| and type |kernel| to start a QEMU instance.
-    qemu_kernel["name"] = QEMU_KERNEL_NAME
-    qemu_kernel["type"] = "kernel"
-    return qemu_kernel
-
-
-def filter_zedboot_images(api, gn_results):
-    imgs = [
-        copy.deepcopy(img)
-        for img in gn_results.image_manifest
-        if img.get("bootserver_pave_zedboot", [])
-    ]
-    if not imgs:  # pragma: no cover
-        raise api.step.StepFailure("missing zedboot pave images")
-    # TODO(fxbug.dev/68977): Remove when we can find a way to boot from the same
-    # slot we pave zedboot to.
-    target = gn_results.fint_set_artifacts.metadata.target_arch
-    if target == "arm64":
-        for img in imgs:
-            if "--zircona" in img["bootserver_pave_zedboot"]:
-                img["bootserver_pave_zedboot"].append("--zirconb")
-    return imgs
-
-
 def RunSteps(api, props):
     """Builds and executes Zircon tests in QEMU on a different machine."""
 
@@ -272,48 +232,17 @@ def RunSteps(api, props):
 
     bb_input = api.buildbucket.build.input
 
-    with api.step.nest("build") as presentation:
-        gn_results = api.build.gen(
-            checkout=checkout, fint_params_path=props.fint_params_path,
-        )
+    build_results = api.build.with_options(
+        checkout=checkout, fint_params_path=props.fint_params_path,
+    )
 
-        if (
-            api.build.can_skip_build(bb_input, checkout, gn_results)
-            and not api.recipe_testing.enabled
-        ):
-            presentation.properties["skipped_because_unaffected"] = True
-            return
+    if not build_results:
+        step = api.step("build is unaffected", None)
+        step.presentation.properties["skipped_because_unaffected"] = True
+        return
 
-        # ZBI tests may specify another image to be run as the QEMU kernel.
-        # Ensure that it is built.
-        path_targets = set()
-        qemu_kernels = {}
-        for name, zbi_test in gn_results.zbi_tests.iteritems():
-            device_types = zbi_test.get("device_types", ["QEMU"])
-            if any(
-                api.emu.is_emulator_type(device_type) for device_type in device_types
-            ):
-                qemu_kernel = get_qemu_kernel(api, zbi_test, gn_results)
-                path_targets.add(qemu_kernel["path"])
-                qemu_kernels[name] = qemu_kernel
-
-        # Ensure that zedboot image is built for flashing with fastboot prior to
-        # running task.
-        zedboot_imgs = filter_zedboot_images(api, gn_results)
-        for img in zedboot_imgs:
-            path_targets.add(img["path"])
-
-        build_results = api.build.ninja(
-            checkout=checkout,
-            gn_results=gn_results,
-            ninja_targets=list(props.ninja_targets) + list(path_targets),
-            build_zbi_tests=True,
-            build_images=False,
-            fint_build=props.fint_build,
-        )
-        if props.fint_build:
-            zedboot_imgs = build_results.zedboot_images
-            qemu_kernels = build_results.zbi_test_qemu_kernel_images
+    zedboot_imgs = build_results.zedboot_images
+    qemu_kernels = build_results.zbi_test_qemu_kernel_images
 
     _, no_work = build_results.calculate_affected_tests(bb_input)
     with api.step.nest("record affected_tests_no_work") as presentation:
@@ -346,7 +275,7 @@ def RunSteps(api, props):
 
     tasks = []
     with api.step.nest("prepare tests"):
-        for name, zbi_test in gn_results.zbi_tests.iteritems():
+        for name, zbi_test in build_results.gn_results.zbi_tests.iteritems():
             if zbi_test.get("disabled", False):
                 continue  # pragma: no cover
             allowed = set(props.allowed_device_types)
@@ -397,9 +326,7 @@ def RunSteps(api, props):
 
 
 def GenTests(api):
-    def test(
-        name, zbi_test=None, output=(), tryjob=False, status="success", properties=None
-    ):
+    def test(name, zbi_test=None, output=(), tryjob=False, status="success"):
         test = api.checkout.test(
             name,
             tryjob=tryjob,
@@ -428,8 +355,6 @@ def GenTests(api):
             test_pool="fuchsia.tests",
             artifact_gcs_bucket="fuchsia-artifacts",
         )
-        if properties:
-            test += api.properties(**properties)
         if not zbi_test:
             return test
 
@@ -443,9 +368,13 @@ def GenTests(api):
                 variants=["clang"],
             )
         )
-
+        test += api.build.fint_build_artifacts(
+            zbi_test_qemu_kernel_images={
+                "zbi-test-arm64": {"path": "zbi-test-arm64.bin", "type": "bin"},
+            }
+        )
         test += api.step_data(
-            "build.read zbi test manifest", api.file.read_json([zbi_test])
+            "prepare tests.read zbi test manifest", api.file.read_json([zbi_test]),
         )
 
         def get_task_data(task_name, task_id, output):
@@ -484,14 +413,17 @@ def GenTests(api):
             test += api.swarming_retry.collect_data(task_retry_data, iteration=1)
         return test
 
-    zbi_test = api.build.mock_zbi_test("arm64", zircon=True)
-    yield test(
-        "pass", zbi_test, [zbi_test["success_string"]], properties={"fint_build": True}
-    ) + api.build.fint_build_artifacts(
-        zbi_test_qemu_kernel_images={
-            "zbi-test-arm64": {"path": "zbi-test-arm64.bin", "type": "bin"},
-        }
-    )
+    zbi_test = {
+        "cpu": "arm64",
+        "name": "zbi-test-arm64",
+        "type": "zbi",
+        "success_string": "purple monkey dishwasher",
+        "path": "zbi-test-arm64.zbi",
+        "device_types": ["QEMU", "AEMU", "DEVICE_TYPE"],
+        "timeout": 60,
+        "qemu_kernel_label": "//build/images:qemu_kernel_override",
+    }
+    yield test("pass", zbi_test, [zbi_test["success_string"]])
 
     yield (
         test(
@@ -524,9 +456,6 @@ def GenTests(api):
     # success string is not present.
     output = zbi_test["success_string"] + "ZIRCON KERNEL PANIC"
     yield test("kernel_panic", zbi_test, [output, output], status="failure")
-
-    zbi_test = api.build.mock_zbi_test("x64", override=True, zircon=True)
-    yield test("zircon-override", zbi_test, [zbi_test["success_string"]])
 
     yield (
         test("affected_tests_no_work", tryjob=True)
