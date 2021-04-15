@@ -346,9 +346,10 @@ def postprocess_build(
     if spec.build.sdk_subbuild:
         sdk_archive_path = build_results.build_dir.join("sdk", "archive")
         isolated = api.isolated.isolated(sdk_archive_path)
+        # TODO(olivernewman): Move this target filtering logic into `fint build`.
         sdk_ninja_targets = [
             target
-            for target in spec.build.ninja_targets
+            for target in build_results.fint_build_artifacts.built_targets
             if target.startswith("sdk/archive")
         ]
         for ninja_target in sdk_ninja_targets:
@@ -730,15 +731,14 @@ def GenTests(api):
     yield (
         api.checkout.test("sdk", tryjob=False, source_info=source_info)
         + api.build.test("sdk", tryjob=False, create_shards=False)
-        + spec_data(
-            run_tests=False,
-            ninja_targets=[
+        + spec_data(run_tests=False, sdk_subbuild=True)
+        + api.properties(parent_id="sdk-id")
+        + api.build.fint_build_artifacts(
+            built_targets=[
                 "sdk/archive/core.tar.gz",
                 "sdk/archive/fuchsia_dart.tar.gz",
             ],
-            sdk_subbuild=True,
         )
-        + api.properties(parent_id="sdk-id")
     )
 
     test = (
