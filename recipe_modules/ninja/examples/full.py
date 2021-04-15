@@ -3,34 +3,21 @@
 # found in the LICENSE file.
 
 DEPS = [
-    "fuchsia/buildbucket_util",
     "fuchsia/ninja",
     "fuchsia/status_check",
     "recipe_engine/path",
-    "recipe_engine/platform",
-    "recipe_engine/raw_io",
 ]
 
 TIMEOUT_SECS = 1
 
 
 def RunSteps(api):
-    api.ninja.set_path(api.path["start_dir"].join("ninja"))
-    build_dir = api.path["start_dir"].join("build")
     api.ninja.build(
-        build_dir=build_dir,
+        build_dir=api.path["start_dir"].join("build"),
         targets=["//foo", "//bar"],
         job_count=42,
         timeout=TIMEOUT_SECS,
     )
-    api.ninja.build(
-        build_dir=build_dir,
-        targets=["//foo", "//bar"],
-        job_count=42,
-        allow_dirty=True,
-        timeout=TIMEOUT_SECS,
-    )
-    api.ninja.run_tool("graph", build_dir=build_dir)
 
 
 def GenTests(api):
@@ -38,64 +25,6 @@ def GenTests(api):
 
     yield api.status_check.test("fail", status="failure") + api.step_data(
         "ninja", retcode=1
-    )
-
-    # Mock a very long failure summary (with a single very long line) so we
-    # trigger the build summary truncation logic.
-    mock_failure_line = "failed to build\n"
-    count = (api.buildbucket_util.MAX_SUMMARY_SIZE / len(mock_failure_line)) + 1
-    mock_failure_summary = mock_failure_line * count
-    yield (
-        api.status_check.test("long_failure_summary", status="failure")
-        + api.step_data("ninja", api.raw_io.output(mock_failure_summary), retcode=1)
-    )
-
-    # Long lines should be truncated, and if truncating those lines brings the
-    # summary under the Buildbucket limit, then all shorter lines should be
-    # shown in full.
-    mock_failure_cmd = "cmd "
-    count = (api.buildbucket_util.MAX_SUMMARY_SIZE / len(mock_failure_cmd)) + 1
-    yield (
-        api.status_check.test("one_long_line_failure_summary", status="failure")
-        + api.step_data(
-            "ninja",
-            api.raw_io.output((mock_failure_cmd * count) + "\nfailed to build"),
-            retcode=1,
-        )
-    )
-
-    # Ninja not converging is a failure
-    yield (
-        api.status_check.test("noop_failure", status="failure")
-        + api.step_data(
-            "ninja confirm no-op",
-            api.raw_io.stream_output("ninja: Entering directory"),
-            api.raw_io.stream_output("ninja explain: blah is dirty", stream="stderr"),
-        )
-    )
-
-    yield (
-        api.status_check.test("noop_failure_with_known_path_platform_mac",)
-        + api.step_data(
-            "ninja confirm no-op",
-            api.raw_io.stream_output("ninja: Entering directory"),
-            api.raw_io.stream_output(
-                "ninja explain: ../usr/bin/env is dirty", stream="stderr"
-            ),
-        )
-        + api.platform.name("mac")
-    )
-
-    yield (
-        api.status_check.test(
-            "noop_failure_without_known_path_platform_mac", status="failure"
-        )
-        + api.step_data(
-            "ninja confirm no-op",
-            api.raw_io.stream_output("ninja: Entering directory"),
-            api.raw_io.stream_output("ninja explain: blorp is dirty", stream="stderr"),
-        )
-        + api.platform.name("mac")
     )
 
     yield api.status_check.test("timeout", status="infra_failure") + api.step_data(

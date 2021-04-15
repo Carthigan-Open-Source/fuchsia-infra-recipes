@@ -6,7 +6,7 @@
       "-root",
       "[START_DIR]/cipd",
       "-ensure-file",
-      "gn/gn/${platform} git_revision:222ae505623476f08fd5db3544d7a9e6a0b50472\ninfra/ninja/${platform} version:1.9.0",
+      "gn/gn/${platform} git_revision:222ae505623476f08fd5db3544d7a9e6a0b50472",
       "-max-threads",
       "0",
       "-json-output",
@@ -20,10 +20,6 @@
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:222\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"gn/gn/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }, @@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:1.9.0---\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/ninja/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -534,21 +530,60 @@
     ]
   },
   {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[fuchsia::ninja]/resources/ninja_wrapper.py",
-      "--failure_output",
-      "/path/to/tmp/",
-      "--",
-      "[START_DIR]/cipd/ninja",
-      "-C",
-      "[START_DIR]/goma/client/out/Release"
-    ],
-    "cwd": "[START_DIR]/goma/client",
-    "name": "build goma-client.ninja",
+    "cmd": [],
+    "name": "build goma-client.install infra/ninja",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/infra/ninja/version%3A1.9.0"
+    ],
+    "cwd": "[START_DIR]/goma/client",
+    "infra_step": true,
+    "name": "build goma-client.install infra/ninja.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CACHE]/cipd/infra/ninja/version%3A1.9.0",
+      "-ensure-file",
+      "infra/ninja/${platform} version:1.9.0",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "cwd": "[START_DIR]/goma/client",
+    "infra_step": true,
+    "name": "build goma-client.install infra/ninja.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:1.9.0---\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/ninja/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
@@ -559,16 +594,12 @@
       "--failure_output",
       "/path/to/tmp/",
       "--",
-      "[START_DIR]/cipd/ninja",
+      "[CACHE]/cipd/infra/ninja/version%3A1.9.0/ninja",
       "-C",
-      "[START_DIR]/goma/client/out/Release",
-      "-d",
-      "explain",
-      "-n",
-      "-v"
+      "[START_DIR]/goma/client/out/Release"
     ],
     "cwd": "[START_DIR]/goma/client",
-    "name": "build goma-client.ninja confirm no-op",
+    "name": "build goma-client.ninja",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
