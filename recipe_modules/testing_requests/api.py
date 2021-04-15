@@ -471,7 +471,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             self.m.emu.is_emulator_type(shard.device_type) for shard in shards
         )
         if pave and has_emu_shard:
-            self.m.zbi.zbi_path = build_results.zbi
+            self.m.zbi.zbi_path = build_results.tool("zbi")
             zbi_path = build_results.build_dir.join(self._zbi_path(build_results))
 
             self.m.zbi.copy_and_extend(
@@ -538,7 +538,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         """
         # build = self.m.buildbucket.build
         commit = build.input.gitiles_commit
-        llvm_symbolizer = self.m.path.basename(build_results.llvm_symbolizer)
+        llvm_symbolizer = self.m.path.basename(build_results.tool("llvm-symbolizer"))
         env_vars = dict(
             # `${ISOLATED_OUTDIR}` is a magic string that Swarming will replace
             # with a temporary directory into which files will be automatically

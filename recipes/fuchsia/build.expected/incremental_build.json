@@ -905,6 +905,7 @@
       "[CACHE]/incremental/out/not-default/tool_paths.json",
       "/path/to/tmp/"
     ],
+    "cwd": "[CACHE]/incremental",
     "infra_step": true,
     "name": "build.read tool_paths manifest",
     "~followup_annotations": [

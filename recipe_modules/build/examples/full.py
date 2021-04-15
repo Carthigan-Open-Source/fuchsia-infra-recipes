@@ -94,6 +94,8 @@ def RunSteps(
     # pylint: disable=pointless-statement
     build_results.generated_sources
     build_results.gn_results.zbi_tests
+    build_results.authorized_key
+    build_results.private_key
     try:
         build_results.tool("does-not-exist", mock_for_tests=False)
     except api.build.NoSuchTool:

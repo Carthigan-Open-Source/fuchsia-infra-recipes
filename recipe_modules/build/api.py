@@ -87,22 +87,12 @@ class _FuchsiaBuildResults(object):
     images = attr.ib(factory=list)
     archives = attr.ib(factory=list)
     _size_check_failed = attr.ib(init=False, default=False)
-    authorized_key = attr.ib(init=False)
-    llvm_symbolizer = attr.ib(init=False)
-    private_key = attr.ib(init=False)
-    zbi = attr.ib(init=False)
     ninja_targets = attr.ib(factory=list)
     zedboot_images = attr.ib(factory=list)
     zbi_test_qemu_kernel_images = attr.ib(factory=dict)
     fint_build_artifacts = attr.ib(
         type=fint_build_artifacts_pb2.BuildArtifacts, default=None
     )
-
-    def __attrs_post_init__(self):
-        self.authorized_key = self.checkout.root_dir.join(CHECKOUT_AUTHORIZED_KEY)
-        self.llvm_symbolizer = self.tool("llvm-symbolizer")
-        self.private_key = self.checkout.root_dir.join(CHECKOUT_PRIVATE_KEY)
-        self.zbi = self.tool("zbi")
 
     def __deepcopy__(self, memodict):
         # Shallow copy first.
@@ -114,6 +104,14 @@ class _FuchsiaBuildResults(object):
     @property
     def set_metadata(self):
         return self.gn_results.fint_set_artifacts.metadata
+
+    @property
+    def authorized_key(self):
+        return self.checkout.root_dir.join(CHECKOUT_AUTHORIZED_KEY)
+
+    @property
+    def private_key(self):
+        return self.checkout.root_dir.join(CHECKOUT_PRIVATE_KEY)
 
     @cached_property
     def _binary_sizes(self):
@@ -291,6 +289,11 @@ class _GNResults(object):
     _fint_path = attr.ib(default=None)
     _fint_params_path = attr.ib(default=None)
     _fint_context = attr.ib(default=None)
+
+    def __attrs_post_init__(self):
+        # Eagerly read in the tools manifest so that it always has the same
+        # step name regardless of when the caller first accesses the manifest.
+        self._tools  # pylint: disable=pointless-statement
 
     @property
     def skip_build(self):

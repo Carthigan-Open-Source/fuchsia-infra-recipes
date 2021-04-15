@@ -351,6 +351,7 @@
       "[START_DIR]/linux_sysroot/out/not-default/tool_paths.json",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/linux_sysroot",
     "infra_step": true,
     "name": "build.read tool_paths manifest",
     "~followup_annotations": [
