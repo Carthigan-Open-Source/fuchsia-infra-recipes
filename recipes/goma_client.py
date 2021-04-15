@@ -13,7 +13,6 @@ DEPS = [
     "fuchsia/status_check",
     "fuchsia/upload",
     "recipe_engine/buildbucket",
-    "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/json",
@@ -40,8 +39,6 @@ PROPERTIES = {
 
 GOMA_CLIENT_CIPD_PATH = "fuchsia/third_party/goma/client/${platform}"
 DEPOT_TOOLS_GIT = "https://chromium.googlesource.com/chromium/tools/depot_tools.git"
-GN_CIPD_PATH = "gn/gn/${platform}"
-GN_CIPD_REVISION = "git_revision:222ae505623476f08fd5db3544d7a9e6a0b50472"
 DEFAULT_FUCHSIA_GOMA_BACKEND = "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog"
 DEFAULT_FUCHSIA_GOMA_PORT = "8089"
 DEFAULT_FUCHSIA_GOMA_IPC = "goma_fuchsia.ipc"
@@ -76,13 +73,6 @@ def patch_scripts(api, goma_src_path, py_script):
 
 
 def RunSteps(api, repository, revision, dry_run):
-    # Ensure GN
-    pkgs = api.cipd.EnsureFile()
-    pkgs.add_package(GN_CIPD_PATH, GN_CIPD_REVISION)
-    cipd_dir = api.path["start_dir"].join("cipd")
-    api.cipd.ensure(cipd_dir, pkgs)
-    api.gn.set_path(cipd_dir.join("gn"))
-
     if not revision:
         gitiles_commit = api.buildbucket.build_input.gitiles_commit
         if (

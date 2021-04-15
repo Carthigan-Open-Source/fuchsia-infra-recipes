@@ -5,17 +5,12 @@
 DEPS = [
     "fuchsia/gn",
     "fuchsia/status_check",
-    "recipe_engine/path",
 ]
 
 
 def RunSteps(api):
-    api.gn.set_path(api.path["start_dir"].join("gn"))
-    api.gn.gen(["//a", "//b", "//c"])
+    api.gn("gen", "//a", "//b", "//c")
 
 
 def GenTests(api):
     yield api.status_check.test("basic")
-    yield api.status_check.test("gen_failure", status="failure") + api.step_data(
-        "gn gen", retcode=1,
-    )

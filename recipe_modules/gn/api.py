@@ -4,51 +4,23 @@
 
 from recipe_engine import recipe_api
 
+GN_CIPD_PATH = "gn/gn/${platform}"
+GN_CIPD_VERSION = "git_revision:222ae505623476f08fd5db3544d7a9e6a0b50472"
+
 
 class GNApi(recipe_api.RecipeApi):
-    """APIs for interacting with build systems.
+    """APIs for interacting with GN build systems.
 
-    Clients must call set_path before using this module, to point to the
-    prebuilt GN binary.
+    NOTE: Recipes that use the Fuchsia build system should use the
+    `build` recipe module, which uses `fint` instead of running GN and
+    Ninja directly. Only recipes that build code outside of a Fuchsia
+    checkout should use this `gn` module.
     """
 
-    def __init__(self, *args, **kwargs):
-        super(GNApi, self).__init__(*args, **kwargs)
-        self._exe = None
-
     def __call__(self, *args, **kwargs):
-        assert self._exe, "missing executable. Did you call set_path?"
         name = kwargs.pop("name", "gn " + args[0])
-        cmd = [self._exe]
+        cmd = [self._gn_path()]
         return self.m.step(name, cmd + list(args or []), **kwargs)
 
-    def gen(self, args):
-        """Run `gn gen`.
-
-        Args:
-            args (seq(str)): Sequence of `gn gen` arguments.
-        """
-        step_test_data = lambda: self.m.raw_io.test_api.stream_output(
-            "Done. Made 123 targets from 45 files in 678ms\n"
-        )
-        step = self(
-            "gen",
-            *args,
-            ok_ret="any",
-            stdout=self.m.raw_io.output(),
-            step_test_data=step_test_data
-        )
-        step.presentation.logs["stdout"] = step.stdout
-        if step.retcode:
-            step.presentation.status = self.m.step.FAILURE
-            raise self.m.step.StepFailure(
-                self.m.buildbucket_util.summary_message(
-                    step.stdout,
-                    "(failure summary truncated, see `gn gen` stdout for full "
-                    "failure details)",
-                )
-            )
-
-    def set_path(self, path):
-        """Sets the path to the GN executable."""
-        self._exe = path
+    def _gn_path(self):
+        return self.m.cipd.ensure_tool(GN_CIPD_PATH, GN_CIPD_VERSION)

@@ -3,7 +3,6 @@
 # found in the LICENSE file.
 
 DEPS = [
-    "fuchsia/buildbucket_util",
-    "recipe_engine/raw_io",
+    "recipe_engine/cipd",
     "recipe_engine/step",
 ]
