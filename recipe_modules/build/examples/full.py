@@ -48,11 +48,6 @@ PROPERTIES = {
         kind=bool, help="Whether to extract the test input artifacts", default=False
     ),
     "sdk_id": Property(kind=str, help="sdk_id to set in GN", default="sdk-id"),
-    "size_checker_ignore_per_component_budget": Property(
-        kind=bool,
-        help="Whether to ignore per-component budget when checking binary sizes",
-        default=True,
-    ),
     "incremental": Property(
         kind=bool, help="Whether to build incrementally", default=False
     ),
@@ -67,7 +62,6 @@ def RunSteps(
     release_version,
     extract_artifacts,
     sdk_id,
-    size_checker_ignore_per_component_budget,
     incremental,
 ):
     checkout_root = api.path["start_dir"]
@@ -83,7 +77,6 @@ def RunSteps(
         upload_results=bool(gcs_bucket),
         fint_params_path="infra/specs/fint-params.textproto",
         stats_gcs_bucket=gcs_bucket,
-        size_checker_ignore_per_component_budget=size_checker_ignore_per_component_budget,
     )
     build_results = api.build.from_spec(
         build_spec,

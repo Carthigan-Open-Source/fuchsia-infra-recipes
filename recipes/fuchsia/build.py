@@ -540,7 +540,6 @@ def GenTests(api):
         catapult_dashboard_bot=None,
         max_attempts_per_test=0,
         retry_task_on_test_failure=False,
-        size_checker_ignore_per_component_budget=False,
         gce_mediator=None,
     ):
         test_spec = None
@@ -575,7 +574,6 @@ def GenTests(api):
                 sdk_subbuild=sdk_subbuild,
                 upload_results=bool(gcs_bucket),
                 stats_gcs_bucket=gcs_bucket,
-                size_checker_ignore_per_component_budget=size_checker_ignore_per_component_budget,
                 fint_params_path="specs/core.fint.textproto",
             ),
             test=test_spec,

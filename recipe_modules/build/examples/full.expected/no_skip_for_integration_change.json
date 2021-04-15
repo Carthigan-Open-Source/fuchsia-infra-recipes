@@ -660,8 +660,7 @@
       "--build-dir",
       "[START_DIR]/out/not-default",
       "--sizes-json-out",
-      "/path/to/tmp/json",
-      "--ignore-per-component-budget"
+      "/path/to/tmp/json"
     ],
     "name": "check binary sizes.size_checker",
     "~followup_annotations": [

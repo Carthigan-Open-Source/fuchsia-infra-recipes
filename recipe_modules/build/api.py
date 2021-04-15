@@ -94,7 +94,6 @@ class _FuchsiaBuildResults(object):
     ninja_targets = attr.ib(factory=list)
     zedboot_images = attr.ib(factory=list)
     zbi_test_qemu_kernel_images = attr.ib(factory=dict)
-    size_checker_ignore_per_component_budget = attr.ib(factory=bool)
     fint_build_artifacts = attr.ib(
         type=fint_build_artifacts_pb2.BuildArtifacts, default=None
     )
@@ -130,8 +129,6 @@ class _FuchsiaBuildResults(object):
             "--sizes-json-out",
             self._api.json.output(),
         ]
-        if self.size_checker_ignore_per_component_budget:
-            cmd.append("--ignore-per-component-budget")
         check_sizes_result = self._api.step(
             "size_checker",
             cmd,
@@ -551,7 +548,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 build_stats_gcs_bucket=build_spec.stats_gcs_bucket,
                 upload_namespace=buildstats_upload_namespace,
                 fint_params_path=build_spec.fint_params_path,
-                size_checker_ignore_per_component_budget=build_spec.size_checker_ignore_per_component_budget,
                 incremental=incremental,
                 collect_coverage=collect_coverage,
                 allow_dirty=allow_dirty,
@@ -716,7 +712,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         self,
         checkout,
         gn_results,
-        size_checker_ignore_per_component_budget=False,
         allow_dirty=False,
         gcs_bucket=None,
         build_stats_gcs_bucket=None,
@@ -730,8 +725,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         Args:
             checkout (CheckoutResult): The Fuchsia checkout result.
             gn_results (_GNResults): GN gen results.
-            size_checker_ignore_per_component_budget (bool): Whether to
-                ignore per-component budget when checking binary sizes.
             allow_dirty (bool): Skip the ninja no op check.
             gcs_bucket (str or None): A GCS bucket to upload crash reports
                 to.
@@ -783,7 +776,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             build_dir=gn_results.build_dir,
             checkout=checkout,
             gn_results=gn_results,
-            size_checker_ignore_per_component_budget=size_checker_ignore_per_component_budget,
             images=artifacts_dict["built_images"],
             archives=artifacts_dict["built_archives"],
             ninja_targets=artifacts_dict["built_targets"],
