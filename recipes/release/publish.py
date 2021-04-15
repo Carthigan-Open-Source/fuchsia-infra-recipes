@@ -1,0 +1,228 @@
+# Copyright 2021 The Fuchsia Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+"""Publish one or more releases to channels."""
+
+from PB.recipes.fuchsia.release.publish import InputProperties
+
+from RECIPE_MODULES.fuchsia.utils import pluralize
+
+DEPS = [
+    "fuchsia/git",
+    "fuchsia/release",
+    "fuchsia/sso",
+    "fuchsia/status_check",
+    "recipe_engine/cipd",
+    "recipe_engine/path",
+    "recipe_engine/properties",
+    "recipe_engine/python",
+    "recipe_engine/raw_io",
+    "recipe_engine/step",
+]
+
+PROPERTIES = InputProperties
+
+
+def RunSteps(api, props):
+    with api.step.nest("check inputs"):
+        if not props.publish_cipd_tool or not props.publish_cipd_version:
+            api.python.failing_step(
+                "missing CIPD package input(s)",
+                "`publish_cipd_tool` and `publish_cipd_version` are required",
+            )
+        if (props.release_version and props.target_branch) or (
+            not props.release_version and not props.target_branch
+        ):
+            api.python.failing_step(
+                "invalid version input",
+                "must specify exactly one of `release_version` or `target_branch`",
+            )
+        if props.target_branch and not props.remote:
+            api.python.failing_step(
+                "missing remote input",
+                "`remote` must be specified if `target_branch` is",
+            )
+        if props.target_branch and not api.release.validate_branch(props.target_branch):
+            api.python.failing_step(
+                "invalid target branch input",
+                '`target_branch` must start with "releases/"',
+            )
+
+    with api.step.nest("resolve release version"):
+        release_version = props.release_version
+        if props.target_branch:
+            checkout_dir = api.path["start_dir"].join("checkout")
+            with api.step.nest("checkout"):
+                branch_head = api.git.checkout(
+                    url=api.sso.sso_to_https(props.remote),
+                    ref=props.target_branch,
+                    path=checkout_dir,
+                    cache=False,
+                )
+            branch_version = api.release.ref_to_release_version(
+                branch_head, checkout_dir
+            )
+            if not branch_version:
+                api.python.failing_step(
+                    "invalid target branch state",
+                    "`target_branch` HEAD is not a release version",
+                )
+            release_version = str(branch_version)
+        short_version = release_version.replace("releases/", "")
+
+    successful_channels = []
+    for channel_info in props.channels:
+        publish_tool = api.cipd.ensure_tool(
+            str(props.publish_cipd_tool), str(props.publish_cipd_version)
+        )
+        cmd = [
+            publish_tool,
+            "-product-shortname",
+            channel_info.product_shortname,
+            "-version",
+            short_version,
+            "-channel",
+            channel_info.channel,
+        ]
+        if props.publish_host:
+            cmd += ["-host", props.publish_host]
+        if props.rollout_pct:
+            cmd += ["-rollout-pct", props.rollout_pct]
+        if props.urgent_update:
+            cmd.append("-urgent-update")
+        step = api.step(
+            "propose release for %s %s to %s"
+            % (channel_info.product_shortname, short_version, channel_info.channel),
+            cmd,
+            infra_step=True,
+            stdout=api.raw_io.output(),
+            ok_ret=(0, 1),
+        )
+        step.presentation.logs["stdout"] = step.stdout
+        if step.retcode:
+            step.presentation.status = api.step.EXCEPTION
+        else:
+            step.presentation.links["proposal"] = step.stdout.strip("\n")
+            successful_channels.append(channel_info.channel)
+
+    with api.step.nest("update channel branches"):
+        for channel in successful_channels:
+            update_channel_branch(api, channel, release_version)
+
+    unsuccessful_channels = set((info.channel for info in props.channels)) - set(
+        successful_channels
+    )
+    if unsuccessful_channels:
+        api.python.infra_failing_step(
+            "failed to publish to %s"
+            % pluralize("channel", len(unsuccessful_channels)),
+            "see `propose release` stdouts for full failure details",
+        )
+
+
+def update_channel_branch(api, channel, release_version):
+    # TODO(fxbug.dev/74310): Move and refactor implementation from internal
+    # repository.
+    pass
+
+
+def GenTests(api):
+    yield (
+        api.status_check.test("missing_cipd_inputs", status="failure")
+        + api.properties(
+            channels=[{"product_shortname": "product", "channel": "channel",},],
+        )
+    )
+    yield (
+        api.status_check.test("invalid_version_input", status="failure")
+        + api.properties(
+            channels=[{"product_shortname": "product", "channel": "channel",},],
+            publish_cipd_tool="fuchsia/infra/publish",
+            publish_cipd_version="version:1",
+        )
+    )
+    yield (
+        api.status_check.test("missing_remote_input", status="failure")
+        + api.properties(
+            channels=[{"product_shortname": "product", "channel": "channel",},],
+            publish_cipd_tool="fuchsia/infra/publish",
+            publish_cipd_version="version:1",
+            target_branch="releases/branch",
+        )
+    )
+    yield (
+        api.status_check.test("invalid_target_branch", status="failure")
+        + api.properties(
+            channels=[{"product_shortname": "product", "channel": "channel",},],
+            publish_cipd_tool="fuchsia/infra/publish",
+            publish_cipd_version="version:1",
+            target_branch="invalid_branch",
+            remote="sso://fuchsia/integration",
+        )
+    )
+    yield (
+        api.status_check.test("invalid_target_branch_state", status="failure")
+        + api.properties(
+            channels=[{"product_shortname": "product", "channel": "channel",},],
+            publish_cipd_tool="fuchsia/infra/publish",
+            publish_cipd_version="version:1",
+            target_branch="releases/branch",
+            remote="sso://fuchsia/integration",
+        )
+        + api.release.ref_to_release_version(
+            "", nesting="resolve release version", retcode=1,
+        )
+    )
+    yield (
+        api.status_check.test("publish_from_target_branch")
+        + api.properties(
+            channels=[{"product_shortname": "product", "channel": "channel",},],
+            rollout_pct=100,
+            publish_cipd_tool="fuchsia/infra/publish",
+            publish_cipd_version="version:1",
+            target_branch="releases/branch",
+            remote="sso://fuchsia/integration",
+        )
+        + api.release.ref_to_release_version(
+            "releases/1.20210101.0.1", nesting="resolve release version",
+        )
+        + api.step_data(
+            "propose release for product 1.20210101.0.1 to channel",
+            api.raw_io.stream_output("http://releases/proposal"),
+        )
+    )
+    yield (
+        api.status_check.test("publish_from_release_version")
+        + api.properties(
+            channels=[{"product_shortname": "product", "channel": "channel",},],
+            publish_cipd_tool="fuchsia/infra/publish",
+            publish_cipd_version="version:1",
+            release_version="1.20210101.0.1",
+            publish_host="publish.googleapis.com",
+            urgent_update=True,
+        )
+        + api.step_data(
+            "propose release for product 1.20210101.0.1 to channel",
+            api.raw_io.stream_output("http://releases/proposal"),
+        )
+    )
+    yield (
+        api.status_check.test("failed_publish", status="infra_failure")
+        + api.properties(
+            channels=[
+                {"product_shortname": "product", "channel": "old-channel",},
+                {"product_shortname": "product", "channel": "new-channel",},
+            ],
+            publish_cipd_tool="fuchsia/infra/publish",
+            publish_cipd_version="version:1",
+            release_version="1.20210101.0.1",
+        )
+        + api.step_data(
+            "propose release for product 1.20210101.0.1 to old-channel", retcode=1,
+        )
+        + api.step_data(
+            "propose release for product 1.20210101.0.1 to new-channel",
+            api.raw_io.stream_output("http://releases/proposal"),
+        )
+    )
