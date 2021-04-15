@@ -614,6 +614,32 @@
     ]
   },
   {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/out/not-default/tool_paths.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "build.read tool_paths manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@[@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@  {@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@    \"cpu\": \"x64\",@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@    \"name\": \"foo\",@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@    \"os\": \"linux\",@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@    \"path\": \"linux_x64/foo\"@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@  }@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@]@@@",
+      "@@@STEP_LOG_END@tool_paths.json@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "build.setup goma",
     "~followup_annotations": [
@@ -624,14 +650,14 @@
     "cmd": [
       "python",
       "-u",
-      "[START_DIR]/prebuilt/third_party/goma/linux-x64/goma_ctl.py",
+      "[START_DIR]/out/not-default/linux_x64/goma_ctl.py",
       "restart"
     ],
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[START_DIR]/prebuilt/third_party/goma/linux-x64/goma_stats.json",
+      "GOMA_DUMP_STATS_FILE": "[START_DIR]/out/not-default/linux_x64/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
@@ -764,15 +790,15 @@
     "cmd": [
       "python",
       "-u",
-      "[START_DIR]/prebuilt/third_party/goma/linux-x64/goma_ctl.py",
+      "[START_DIR]/out/not-default/linux_x64/goma_ctl.py",
       "jsonstatus",
-      "[START_DIR]/prebuilt/third_party/goma/linux-x64/jsonstatus"
+      "[START_DIR]/out/not-default/linux_x64/jsonstatus"
     ],
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[START_DIR]/prebuilt/third_party/goma/linux-x64/goma_stats.json",
+      "GOMA_DUMP_STATS_FILE": "[START_DIR]/out/not-default/linux_x64/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
@@ -800,14 +826,14 @@
     "cmd": [
       "python",
       "-u",
-      "[START_DIR]/prebuilt/third_party/goma/linux-x64/goma_ctl.py",
+      "[START_DIR]/out/not-default/linux_x64/goma_ctl.py",
       "stat"
     ],
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[START_DIR]/prebuilt/third_party/goma/linux-x64/goma_stats.json",
+      "GOMA_DUMP_STATS_FILE": "[START_DIR]/out/not-default/linux_x64/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
@@ -824,14 +850,14 @@
     "cmd": [
       "python",
       "-u",
-      "[START_DIR]/prebuilt/third_party/goma/linux-x64/goma_ctl.py",
+      "[START_DIR]/out/not-default/linux_x64/goma_ctl.py",
       "stop"
     ],
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[START_DIR]/prebuilt/third_party/goma/linux-x64/goma_stats.json",
+      "GOMA_DUMP_STATS_FILE": "[START_DIR]/out/not-default/linux_x64/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
@@ -875,7 +901,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/prebuilt/third_party/goma/linux-x64/goma_stats.json",
+      "[START_DIR]/out/not-default/linux_x64/goma_stats.json",
       "/path/to/tmp/"
     ],
     "env": {
@@ -973,32 +999,6 @@
     "name": "build.teardown goma.upload goma stats to bigquery",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/out/not-default/tool_paths.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "build.read tool_paths manifest",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@tool_paths.json@[@@@",
-      "@@@STEP_LOG_LINE@tool_paths.json@  {@@@",
-      "@@@STEP_LOG_LINE@tool_paths.json@    \"cpu\": \"x64\",@@@",
-      "@@@STEP_LOG_LINE@tool_paths.json@    \"name\": \"foo\",@@@",
-      "@@@STEP_LOG_LINE@tool_paths.json@    \"os\": \"linux\",@@@",
-      "@@@STEP_LOG_LINE@tool_paths.json@    \"path\": \"linux_x64/foo\"@@@",
-      "@@@STEP_LOG_LINE@tool_paths.json@  }@@@",
-      "@@@STEP_LOG_LINE@tool_paths.json@]@@@",
-      "@@@STEP_LOG_END@tool_paths.json@@@"
     ]
   },
   {

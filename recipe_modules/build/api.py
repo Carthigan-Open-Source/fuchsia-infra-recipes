@@ -743,9 +743,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         Returns:
             A FuchsiaBuildResults, representing the build.
         """
-        self.m.goma.set_path(
-            self._prebuilt_path(checkout.root_dir, "third_party", "goma")
-        )
+        self.m.goma.set_path(self.m.path.dirname(gn_results.tool("goma_ctl")))
 
         if gn_results.fint_set_artifacts.use_goma:
             goma_context = self.m.goma.build_with_goma
@@ -861,16 +859,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         bootstrap_path = checkout.root_dir.join("tools", "integration", "bootstrap.sh")
         self.m.step("bootstrap fint", [bootstrap_path, "-o", fint_path])
         return fint_path
-
-    def _prebuilt_path(self, checkout_root, *path):
-        """Returns the Path to the host-platform subdir under the given subdirs."""
-        path = list(path)
-        path.append(
-            "{os}-{arch}".format(
-                os=self.m.platform.name, arch={"intel": "x64"}[self.m.platform.arch],
-            )
-        )
-        return checkout_root.join("prebuilt", *path)
 
     def _fint_build(
         self, gn_results, build_stats_gcs_bucket, upload_namespace, allow_dirty
