@@ -786,6 +786,15 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "build",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@fint_params@field: \"value\"@@@",
+      "@@@STEP_LOG_END@fint_params@@@",
+      "@@@SET_BUILD_PROPERTY@fint_params@\"field: \\\"value\\\"\"@@@"
+    ]
+  },
+  {
     "cmd": [
       "vpython",
       "-u",
@@ -797,18 +806,10 @@
       "[CACHE]/incremental/.GUARD_FILE"
     ],
     "infra_step": true,
-    "name": "write guard file",
+    "name": "build.write guard file",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@.GUARD_FILE@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "build",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@fint_params@field: \"value\"@@@",
-      "@@@STEP_LOG_END@fint_params@@@",
-      "@@@SET_BUILD_PROPERTY@fint_params@\"field: \\\"value\\\"\"@@@"
     ]
   },
   {
@@ -1334,7 +1335,10 @@
       "[CACHE]/incremental/.GUARD_FILE"
     ],
     "infra_step": true,
-    "name": "remove guard file"
+    "name": "build.remove guard file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [],

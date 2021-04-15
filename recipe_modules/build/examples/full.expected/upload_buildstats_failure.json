@@ -364,7 +364,7 @@
     "name": "build.upload buildstats failure",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@exception@Infra Failure: Step(u'build.upload fuchsia-buildstats.json to ###fuchsia-build###') (retcode: 1)@@@",
+      "@@@STEP_LOG_LINE@exception@Infra Failure: Step('build.upload fuchsia-buildstats.json to ###fuchsia-build###') (retcode: 1)@@@",
       "@@@STEP_LOG_END@exception@@@"
     ]
   },

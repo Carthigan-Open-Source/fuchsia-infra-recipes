@@ -6,8 +6,6 @@
 from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
-from PB.infra.fuchsia import Fuchsia
-
 DEPS = [
     "fuchsia/artifacts",
     "fuchsia/build",
@@ -73,18 +71,14 @@ def RunSteps(
         source_info={},
     )
 
-    build_spec = Fuchsia.Build(
-        upload_results=bool(gcs_bucket),
-        fint_params_path="infra/specs/fint-params.textproto",
-        stats_gcs_bucket=gcs_bucket,
-    )
-    build_results = api.build.from_spec(
-        build_spec,
+    build_results = api.build.with_options(
         checkout,
-        sdk_id=sdk_id,
+        fint_params_path="infra/specs/fint-params.textproto",
         gcs_bucket=gcs_bucket,
-        buildstats_upload_namespace="namespace",
         incremental=incremental,
+        sdk_id=sdk_id,
+        stats_gcs_bucket=gcs_bucket,
+        upload_namespace="namespace",
     )
     if not build_results:
         assert not api.recipe_testing.enabled

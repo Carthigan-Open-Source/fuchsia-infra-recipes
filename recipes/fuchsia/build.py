@@ -225,15 +225,16 @@ def run_build_steps(
 
     # If SDK subbuild, set SDK ID to parent ID.
     sdk_id = parent_id if spec.build.sdk_subbuild else None
-    build_results = api.build.from_spec(
-        spec.build,
+    build_results = api.build.with_options(
         checkout,
-        sdk_id=sdk_id,
-        gcs_bucket=spec.gcs_bucket,
-        buildstats_upload_namespace=upload_namespace,
-        incremental=api.experimental.incremental_build,
-        collect_coverage=collect_coverage,
+        spec.build.fint_params_path,
         allow_dirty=without_cl,
+        collect_coverage=collect_coverage,
+        gcs_bucket=spec.gcs_bucket,
+        incremental=api.experimental.incremental_build,
+        sdk_id=sdk_id,
+        stats_gcs_bucket=spec.build.stats_gcs_bucket,
+        upload_namespace=upload_namespace,
     )
 
     postprocess_build(

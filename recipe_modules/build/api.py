@@ -513,46 +513,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             )
         return ""
 
-    def from_spec(
-        self,
-        build_spec,
-        checkout,
-        sdk_id=None,
-        gcs_bucket=None,
-        buildstats_upload_namespace=None,
-        incremental=False,
-        collect_coverage=False,
-        allow_dirty=False,
-    ):
-        """Builds Fuchsia from a Jiri checkout.
-
-        Args:
-          build_spec (fuchsia_pb2.Fuchsia.Build): The input build spec.
-          checkout (CheckoutApi.CheckoutResults): The Fuchsia checkout.
-          sdk_id (str): If specified, set sdk_id in GN.
-          gcs_bucket (str or None): The GCS bucket to upload results to, if set.
-          buildstats_upload_namespace (str|None): The namespace to upload build
-            stats to.
-          incremental (bool): Whether or not to build incrementally.
-          collect_coverage (bool): Whether to build for collecting coverage.
-          allow_dirty (bool): Skip the ninja no op check.
-
-        Returns:
-          A FuchsiaBuildResults, representing the build.
-        """
-        with self.m.cache.guard("incremental") if incremental else self.m.nullcontext():
-            return self.with_options(
-                checkout=checkout,
-                sdk_id=sdk_id,
-                gcs_bucket=gcs_bucket,
-                build_stats_gcs_bucket=build_spec.stats_gcs_bucket,
-                upload_namespace=buildstats_upload_namespace,
-                fint_params_path=build_spec.fint_params_path,
-                incremental=incremental,
-                collect_coverage=collect_coverage,
-                allow_dirty=allow_dirty,
-            )
-
     def with_options(
         self,
         checkout,
@@ -582,7 +542,12 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         """
         bb_input = self.m.buildbucket.build.input
 
-        with self.m.step.nest("build") as presentation, self.m.macos_sdk():
+        if incremental:
+            cache_ctx = lambda: self.m.cache.guard("incremental")
+        else:
+            cache_ctx = self.m.nullcontext
+
+        with self.m.step.nest("build") as presentation, cache_ctx(), self.m.macos_sdk():
             fint_params = self.m.file.read_text(
                 "read fint params",
                 checkout.root_dir.join(fint_params_path),
@@ -714,7 +679,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         gn_results,
         allow_dirty=False,
         gcs_bucket=None,
-        build_stats_gcs_bucket=None,
+        stats_gcs_bucket=None,
         upload_namespace=None,
     ):
         """Runs `fint build`.
@@ -728,8 +693,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             allow_dirty (bool): Skip the ninja no op check.
             gcs_bucket (str or None): A GCS bucket to upload crash reports
                 to.
-            build_stats_gcs_bucket (str): GCS bucket name to upload build
-                stats to.
+            stats_gcs_bucket (str): GCS bucket name to upload build stats to.
             upload_namespace (str): The namespace within the build stats GCS
                 bucket to upload to.
 
@@ -741,17 +705,14 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         if gn_results.fint_set_artifacts.use_goma:
             goma_context = self.m.goma.build_with_goma
         else:
-
-            @contextlib.contextmanager
-            def goma_context():
-                yield
+            goma_context = self.m.nullcontext
 
         with goma_context():
             try:
                 fint_build_artifacts = self._fint_build(
                     gn_results=gn_results,
                     allow_dirty=allow_dirty,
-                    build_stats_gcs_bucket=build_stats_gcs_bucket,
+                    stats_gcs_bucket=stats_gcs_bucket,
                     upload_namespace=upload_namespace,
                 )
             except self.m.step.StepFailure:
@@ -852,9 +813,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         self.m.step("bootstrap fint", [bootstrap_path, "-o", fint_path])
         return fint_path
 
-    def _fint_build(
-        self, gn_results, build_stats_gcs_bucket, upload_namespace, allow_dirty
-    ):
+    def _fint_build(self, gn_results, stats_gcs_bucket, upload_namespace, allow_dirty):
         context = copy.deepcopy(gn_results._fint_context)
         context.skip_ninja_noop_check = allow_dirty
         # TODO(olivernewman): Simplify the step naming. The nested
@@ -897,10 +856,10 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             ] = artifacts.ninja_duration_seconds
             self._emitted_ninja_duration = True
 
-        if build_stats_gcs_bucket and upload_namespace:
+        if stats_gcs_bucket and upload_namespace:
             try:
                 self._upload_buildstats_output(
-                    gn_results, build_stats_gcs_bucket, upload_namespace, artifacts
+                    gn_results, stats_gcs_bucket, upload_namespace, artifacts
                 )
             except Exception as e:
                 self.m.step("upload buildstats failure", None).presentation.logs[
