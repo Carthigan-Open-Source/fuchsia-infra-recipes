@@ -533,7 +533,6 @@ def report_multipliers(api, shards, gerrit_change, build_url):
 
 def GenTests(api):
     def spec_data(
-        ninja_targets=(),
         sdk_subbuild=False,
         run_tests=True,
         gcs_bucket=None,
@@ -572,7 +571,6 @@ def GenTests(api):
             ),
             build=Fuchsia.Build(
                 run_tests=run_tests,
-                ninja_targets=ninja_targets,
                 sdk_subbuild=sdk_subbuild,
                 upload_results=bool(gcs_bucket),
                 stats_gcs_bucket=gcs_bucket,

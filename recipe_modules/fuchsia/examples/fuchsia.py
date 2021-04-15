@@ -30,13 +30,7 @@ def RunSteps(api, spec_remote, spec_revision):
 
 
 def GenTests(api):
-    def spec_data(
-        ninja_targets=(),
-        sdk_subbuild=False,
-        run_tests=True,
-        gcs_bucket=None,
-        pave=True,
-    ):
+    def spec_data(sdk_subbuild=False, run_tests=True, gcs_bucket=None, pave=True):
         test_spec = None
         if run_tests:
             test_spec = Fuchsia.Test(
@@ -60,7 +54,6 @@ def GenTests(api):
             ),
             build=Fuchsia.Build(
                 run_tests=run_tests,
-                ninja_targets=ninja_targets,
                 sdk_subbuild=sdk_subbuild,
                 upload_results=bool(gcs_bucket),
             ),

@@ -87,34 +87,21 @@ message Fuchsia {
     // Tags of environments on which the testsharder will key
     repeated string environment_tags = 2;
 
-    // Whether to exclude images during the build.
-    bool exclude_images = 3;
-
-    // Extra targets to pass to Ninja.
-    repeated string ninja_targets = 4;
-
     // Whether to run any tests.
-    bool run_tests = 5;
+    bool run_tests = 3;
 
     // Whether build is an SDK subbuild.
-    bool sdk_subbuild = 6;
+    bool sdk_subbuild = 4;
 
     // Whether or not to upload build results to cloud storage.
     // If true, gcs_bucket must be set.
-    bool upload_results = 7;
-
-    // Whether to include archives in the build.
-    bool include_archives = 8;
+    bool upload_results = 5;
 
     // Whether to sign the artifacts.
-    bool sign_artifacts = 9;
+    bool sign_artifacts = 6;
 
     // The GCS bucket to upload build stats to.
-    string stats_gcs_bucket = 10;
-
-    // Whether to use fint for running `gn gen` rather than invoking GN
-    // directly.
-    bool fint_build = 11;
+    string stats_gcs_bucket = 7;
   }
 
   // Describes how to test Fuchsia.
