@@ -236,21 +236,102 @@ class CheckoutApi(recipe_api.RecipeApi):
                 host=host, project=project, id=revision,
             )
 
-    def CheckoutResults(
-        self, root_dir, snapshot_file, release_branch, release_version, source_info
-    ):
+    def CheckoutResults(self, *args, **kwargs):
         """Return a CheckoutResults object.
 
         Outside this module, should only be used in testing example recipes.
         """
-        return _CheckoutResults(
-            self.m,
-            root_dir,
-            snapshot_file,
-            release_branch,
-            release_version,
-            source_info,
+        return _CheckoutResults(self.m, *args, **kwargs)
+
+    @_nest
+    def from_spec(self, checkout_spec, checkout_root=None):
+        """Initialize a Fuchsia checkout according to a checkout spec.
+
+        If a gitiles_commit was provided through the buildset property, this will
+        set the buildbucket.build.input's gitiles_commit to the gitiles_commit from
+        the property.
+
+        Args:
+          checkout_spec: infra.fuchsia.Fuchsia.Checkout protocol buffer message.
+          checkout_root: the path to checkout into.
+        """
+        build_input = self.m.buildbucket.build.input
+        if self._gitiles_commit:
+            # Override build input gitiles_commit with gitiles_commit from
+            # properties.
+            build_input.gitiles_commit.CopyFrom(self._gitiles_commit)
+        if not checkout_root:
+            checkout_root = self.m.path["start_dir"].join("fuchsia")
+            if self.m.experimental.incremental_build:
+                checkout_root = self.m.path["cache"].join("incremental")
+        assert checkout_spec.manifest
+        assert checkout_spec.remote
+        with self.m.cache.guard(
+            "incremental"
+        ) if self.m.experimental.incremental_build else self.m.nullcontext():
+            checkout = self.fuchsia_with_options(
+                path=checkout_root,
+                build_input=build_input,
+                manifest=checkout_spec.manifest,
+                remote=checkout_spec.remote,
+                attributes=checkout_spec.attributes,
+                is_release_version=checkout_spec.is_release_version,
+            )
+
+        return checkout
+
+    @_nest
+    def fuchsia_with_options(
+        self,
+        path,
+        manifest,
+        remote,
+        project="integration",
+        is_release_version=False,
+        timeout_secs=30 * 60,
+        **kwargs
+    ):
+        """Uses Jiri to check out a Fuchsia project.
+
+        The root of the checkout is returned via _CheckoutResults.root_dir.
+
+        Args:
+            path (Path): The Fuchsia checkout root.
+            manifest (str): A path to the manifest in the remote (e.g. manifest/minimal)
+            remote (str): A URL to the remote repository which Jiri will be pointed at
+            is_release_version (bool): Whether the checkout is a release version.
+            timeout_secs (int): How long to wait for the checkout to complete
+                before failing
+            **kwargs (dict): Passed through to with_options().
+
+        Returns:
+            A _CheckoutResults containing details of the checkout.
+        """
+        source_info = self.with_options(
+            path, manifest, remote, project=project, timeout_secs=timeout_secs, **kwargs
         )
+
+        with self.m.context(infra_steps=True, cwd=path):
+            snapshot_file = self.m.path["cleanup"].join("jiri_snapshot.xml")
+            self.m.jiri.snapshot(snapshot_file)
+            # Always log snapshot contents (even if uploading to GCS) to help debug
+            # things like tryjob failures during roller-commits.
+            self.m.file.read_text("read snapshot", snapshot_file)
+
+            # If using a release version, resolve release version and release
+            # branches.
+            release_version = release_branch = None
+            if is_release_version:
+                release_version = self._get_release_version(path)
+                release_branch = self._get_release_branch(path)
+
+            return self.CheckoutResults(
+                root_dir=path,
+                snapshot_file=snapshot_file,
+                release_branch=release_branch,
+                release_version=release_version,
+                source_info=source_info,
+            )
 
     @_nest
     def with_options(self, *args, **kwargs):
@@ -313,7 +394,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                     )
                 ],
             )
-            self.from_patchset(
+            self._from_patchset(
                 path=path,
                 manifest=manifest,
                 remote=remote,
@@ -335,7 +416,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                 # Use gitiles_commit from properties instead of build input.
                 commit = self._gitiles_commit
 
-            self.from_commit(
+            self._from_commit(
                 path=path,
                 manifest=manifest,
                 remote=remote,
@@ -349,45 +430,23 @@ class CheckoutApi(recipe_api.RecipeApi):
         with self.m.context(cwd=path):
             return self.m.jiri.project(name="source-info").json.output
 
-    @_nest
-    def from_spec(self, checkout_spec, checkout_root=None):
-        """Initialize a Fuchsia checkout according to a checkout spec.
+    def project(self, project_name, checkout_root=None, **kwargs):
+        """Returns metadata for a project in the checkout.
 
-        If a gitiles_commit was provided through the buildset property, this will
-        set the buildbucket.build.input's gitiles_commit to the gitiles_commit from
-        the property.
-
-        Args:
-          checkout_spec: infra.fuchsia.Fuchsia.Checkout protocol buffer message.
-          checkout_root: the path to checkout into.
+        Raises NoSuchProjectError if the project is not among the repos in
+        the checkout.
         """
-        build_input = self.m.buildbucket.build.input
-        if self._gitiles_commit:
-            # Override build input gitiles_commit with gitiles_commit from
-            # properties.
-            build_input.gitiles_commit.CopyFrom(self._gitiles_commit)
         if not checkout_root:
-            checkout_root = self.m.path["start_dir"].join("fuchsia")
-            if self.m.experimental.incremental_build:
-                checkout_root = self.m.path["cache"].join("incremental")
-        assert checkout_spec.manifest
-        assert checkout_spec.remote
-        with self.m.cache.guard(
-            "incremental"
-        ) if self.m.experimental.incremental_build else self.m.nullcontext():
-            checkout = self.fuchsia_with_options(
-                path=checkout_root,
-                build_input=build_input,
-                manifest=checkout_spec.manifest,
-                remote=checkout_spec.remote,
-                attributes=checkout_spec.attributes,
-                is_release_version=checkout_spec.is_release_version,
+            checkout_root = self.m.context.cwd
+        with self.m.context(cwd=checkout_root):
+            output = self.m.jiri.project(projects=[project_name], **kwargs).json.output
+        if not output:
+            raise self.m.jiri.NoSuchProjectError(
+                "project %r is not present in the checkout" % project_name
             )
+        return output[0]
 
-        return checkout
-
-    @_nest
-    def from_patchset(
+    def _from_patchset(
         self,
         path,
         manifest,
@@ -486,8 +545,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                 if fetch_packages:
                     self.m.jiri.fetch_packages(local_manifest=True)
 
-    @_nest
-    def from_commit(
+    def _from_commit(
         self,
         path,
         manifest,
@@ -573,47 +631,6 @@ class CheckoutApi(recipe_api.RecipeApi):
             )
             if run_hooks:
                 self.m.jiri.run_hooks(fetch_packages=fetch_packages)
-
-    @_nest
-    def fuchsia_with_options(
-        self,
-        path,
-        manifest,
-        remote,
-        project="integration",
-        is_release_version=False,
-        timeout_secs=30 * 60,
-        **kwargs
-    ):
-        """Uses Jiri to check out a Fuchsia project.
-
-        The root of the checkout is returned via _CheckoutResults.root_dir.
-
-        Args:
-            path (Path): The Fuchsia checkout root.
-            manifest (str): A path to the manifest in the remote (e.g. manifest/minimal)
-            remote (str): A URL to the remote repository which Jiri will be pointed at
-            is_release_version (bool): Whether the checkout is a release version.
-            timeout_secs (int): How long to wait for the checkout to complete
-                before failing
-            **kwargs (dict): Passed through to with_options().
-
-        Returns:
-            A _CheckoutResults containing details of the checkout.
-        """
-        source_info = self.with_options(
-            path, manifest, remote, project=project, timeout_secs=timeout_secs, **kwargs
-        )
-
-        with self.m.context(infra_steps=True, cwd=path):
-            snapshot_file = self.m.path["cleanup"].join("jiri_snapshot.xml")
-            self.m.jiri.snapshot(snapshot_file)
-            return self.finalize_checkout(
-                path=path,
-                snapshot_file=snapshot_file,
-                is_release_version=is_release_version,
-                source_info=source_info,
-            )
 
     def _apply_patch(
         self,
@@ -752,50 +769,3 @@ class CheckoutApi(recipe_api.RecipeApi):
             if self.m.release.validate_branch(ref):
                 presentation.properties["release_branch"] = ref
                 return ref
-
-    def finalize_checkout(self, path, snapshot_file, is_release_version, source_info):
-        """Finalizes a checkout; constructs a _CheckoutResults object.
-
-        Args:
-          path (Path): The Fuchsia checkout root.
-          snapshot_file (Path): Path to the snapshot file.
-          is_release_version (bool): Whether this checkout is a release version.
-          source_info (dict): A Python dictionary representing the source info.
-
-        Returns:
-          A _CheckoutResults containing details of the checkout.
-        """
-        # Always log snapshot contents (even if uploading to GCS) to help debug
-        # things like tryjob failures during roller-commits.
-        self.m.file.read_text("read snapshot", snapshot_file)
-
-        # If using a release version, resolve release version and release
-        # branches.
-        release_version = release_branch = None
-        if is_release_version:
-            release_version = self._get_release_version(path)
-            release_branch = self._get_release_branch(path)
-
-        return self.CheckoutResults(
-            root_dir=path,
-            snapshot_file=snapshot_file,
-            release_branch=release_branch,
-            release_version=release_version,
-            source_info=source_info,
-        )
-
-    def project(self, project_name, checkout_root=None, **kwargs):
-        """Returns metadata for a project in the checkout.
-
-        Raises NoSuchProjectError if the project is not among the repos in
-        the checkout.
-        """
-        if not checkout_root:
-            checkout_root = self.m.context.cwd
-        with self.m.context(cwd=checkout_root):
-            output = self.m.jiri.project(projects=[project_name], **kwargs).json.output
-        if not output:
-            raise self.m.jiri.NoSuchProjectError(
-                "project %r is not present in the checkout" % project_name
-            )
-        return output[0]
