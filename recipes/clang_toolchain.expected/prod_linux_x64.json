@@ -1621,7 +1621,8 @@
       "stage2-check-clang",
       "stage2-check-lld",
       "stage2-check-llvm",
-      "stage2-check-polly"
+      "stage2-check-polly",
+      "stage2-check-runtimes-x86_64-unknown-linux-gnu"
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {

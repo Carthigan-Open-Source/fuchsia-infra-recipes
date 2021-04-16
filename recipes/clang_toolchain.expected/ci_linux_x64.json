@@ -1615,7 +1615,8 @@
       "check-clang",
       "check-lld",
       "check-llvm",
-      "check-polly"
+      "check-polly",
+      "check-runtimes-x86_64-unknown-linux-gnu"
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {

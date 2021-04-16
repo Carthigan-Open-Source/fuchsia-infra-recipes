@@ -99,11 +99,19 @@ def build_zlib(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest)
             + ["-DAMD64=ON", src_dir],
         )
         api.step(
-            "build", [cipd_dir.join("ninja"), "-j%d" % ninja_jobs,],
+            "build",
+            [
+                cipd_dir.join("ninja"),
+                "-j%d" % ninja_jobs,
+            ],
         )
         with api.context(env={"DESTDIR": destdir}):
             api.step(
-                "install", [cipd_dir.join("ninja"), "install",],
+                "install",
+                [
+                    cipd_dir.join("ninja"),
+                    "install",
+                ],
             )
 
 
@@ -145,10 +153,18 @@ def build_libxml2(api, options, arguments, destdir, ninja_jobs, cipd_dir, manife
             + [src_dir],
         )
         api.step(
-            "build", [cipd_dir.join("ninja"), "-j%d" % ninja_jobs,],
+            "build",
+            [
+                cipd_dir.join("ninja"),
+                "-j%d" % ninja_jobs,
+            ],
         )
         api.step(
-            "install", [cipd_dir.join("ninja"), "install",],
+            "install",
+            [
+                cipd_dir.join("ninja"),
+                "install",
+            ],
         )
 
 
@@ -389,7 +405,9 @@ def RunSteps(
             )
         if use_goma:
             arguments.update(
-                {"gomacc": api.goma.goma_dir.join("gomacc"),}
+                {
+                    "gomacc": api.goma.goma_dir.join("gomacc"),
+                }
             )
 
         options = [
@@ -421,7 +439,9 @@ def RunSteps(
                     "-DCMAKE_READELF={readelf}",
                     "-DCMAKE_STRIP={strip}",
                 ],
-                "mac": ["-DCMAKE_LIPO={lipo}",],
+                "mac": [
+                    "-DCMAKE_LIPO={lipo}",
+                ],
                 "win": [
                     "-DCMAKE_AR={ar}",
                     "-DCMAKE_LINKER={ld}",
@@ -496,7 +516,12 @@ def RunSteps(
                 "_stage2": "",
             }
             if do_2stage
-            else {"BOOTSTRAP_": "", "STAGE2_": "", "stage2_": "", "_stage2": "-stage2",}
+            else {
+                "BOOTSTRAP_": "",
+                "STAGE2_": "",
+                "stage2_": "",
+                "_stage2": "-stage2",
+            }
         )
 
         llvm_projects = ["clang", "clang-tools-extra", "lld", "llvm", "polly"]
@@ -648,9 +673,9 @@ def RunSteps(
             )
             # Run the tests.
             projects = ["clang", "lld", "llvm", "polly"]
-            # TODO(phosek): run runtime tests
-            #   + [(runtime + '-{target_triple}').format(**arguments)
-            #      for runtime in ['unwind', 'cxxabi', 'cxx']]
+            # TODO(leonardchan): run host runtime tests for mac and arm.
+            if host_triple == "x86_64-linux-gnu":
+                projects += ["runtimes-x86_64-unknown-linux-gnu"]
             api.step(
                 "test",
                 [cipd_dir.join("ninja"), "-j%d" % api.goma.jobs]
@@ -702,7 +727,12 @@ def RunSteps(
                     + [option.format(**arguments) for option in runtimes_options],
                 )
                 api.step(
-                    "build", [cipd_dir.join("ninja"), "-C", runtimes_build_dir,],
+                    "build",
+                    [
+                        cipd_dir.join("ninja"),
+                        "-C",
+                        runtimes_build_dir,
+                    ],
                 )
                 for lib in ["libc++.a", "libc++experimental.a"]:
                     api.step(
