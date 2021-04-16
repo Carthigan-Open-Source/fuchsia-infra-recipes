@@ -18,6 +18,7 @@ DEPS = [
     "fuchsia/gerrit",
     "fuchsia/git",
     "fuchsia/status_check",
+    "recipe_engine/buildbucket",
     "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/properties",
@@ -183,6 +184,7 @@ def GenTests(api):
             poll_interval_secs=0.001,
             poll_timeout_secs=0.1,
         )
+        + api.buildbucket.ci_build()
         + api.auto_roller.failure()
     )
 
@@ -194,6 +196,7 @@ def GenTests(api):
             poll_interval_secs=0.001,
             poll_timeout_secs=0.1,
         )
+        + api.buildbucket.ci_build()
         + api.auto_roller.abandoned()
     )
 
@@ -223,6 +226,7 @@ def GenTests(api):
             poll_interval_secs=0.001,
             poll_timeout_secs=0.1,
         )
+        + api.buildbucket.ci_build()
         + api.auto_roller.dry_run_failure()
     )
 
@@ -510,6 +514,7 @@ def GenTests(api):
             labels_to_set={"Trigger": 1},
             labels_to_wait_on=("Verified",),
         )
+        + api.buildbucket.ci_build()
         + api.auto_roller.failure(
             labels={"Verified": {"rejected": {}}, "Commit-Queue": {},}
         )
@@ -526,6 +531,7 @@ def GenTests(api):
             labels_to_set={"Commit-Queue": 0},
             labels_to_wait_on=("Verified",),
         )
+        + api.buildbucket.ci_build()
         # Not looking for failure but without CQ failure and success look the
         # same.
         + api.auto_roller.timeout(labels={"Verified": {}}, iteration=0)

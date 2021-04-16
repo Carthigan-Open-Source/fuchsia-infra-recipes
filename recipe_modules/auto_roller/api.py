@@ -118,10 +118,20 @@ class GerritChange(object):
     def raise_if_failed(self):
         """Raise an informative StepFailure if CQ failed."""
         if not self.success:
-            msg = "Failed to roll changes: {reason}.\n\n[{link_name}]({url})".format(
+            retrigger = "https://luci-scheduler.appspot.com/jobs/{}/{}".format(
+                self._api.buildbucket.build.builder.project,
+                self._api.buildbucket.build.builder.builder,
+            )
+
+            msg = (
+                "Failed to roll changes: {reason}.\n\n"
+                "[{link_name}]({url})\n\n"
+                "[Retrigger]({retrigger})"
+            ).format(
                 reason=FAILURE_REASONS[self.cq_result],
                 link_name=GERRIT_LINK_NAME,
                 url=self.url,
+                retrigger=retrigger,
             )
             raise recipe_api.StepFailure(msg)
 
