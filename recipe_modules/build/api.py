@@ -703,29 +703,84 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         Returns:
             A FuchsiaBuildResults, representing the build.
         """
-        self.m.goma.set_path(self.m.path.dirname(gn_results.tool("goma_ctl")))
-
         if gn_results.fint_set_artifacts.use_goma:
+            self.m.goma.set_path(self.m.path.dirname(gn_results.tool("goma_ctl")))
             goma_context = self.m.goma.build_with_goma
         else:
             goma_context = self.m.nullcontext
 
-        with goma_context():
+        context = copy.deepcopy(gn_results._fint_context)
+        context.skip_ninja_noop_check = allow_dirty
+
+        # TODO(olivernewman): Simplify the step naming. The nested
+        # "ninja.fuchsia" step name is a vestige of the days before build
+        # unification when there were separate fuchsia and zircon build
+        # systems. Now that there's only one ninja invocation, we can rename
+        # this step to just "ninja" or even "fint build", but Buildbucket SQL
+        # queries that rely on the "ninja.fuchsia" name will need to be updated
+        # first.
+        with goma_context(), self.m.step.nest("ninja"):
+            fint_build_step = self._run_fint(
+                "fuchsia",
+                "build",
+                gn_results._fint_path,
+                gn_results._fint_params_path,
+                context,
+                timeout=90 * 60,
+            )
+
+        # Artifacts should be produced even if some `fint build` steps failed,
+        # as the artifacts may contain useful logs that will help understand
+        # the cause of failure.
+        fint_build_artifacts = self.m.file.read_proto(
+            "read fint build artifacts",
+            self.m.path.join(context.artifact_dir, FINT_BUILD_ARTIFACTS),
+            fint_build_artifacts_pb2.BuildArtifacts,
+            "JSONPB",
+            test_proto=self.test_api.fint_build_artifacts_proto(
+                built_targets=["target1", "target2"],
+                built_images=[{"name": "foo", "type": "blk", "path": "foo.img"}],
+            ),
+        )
+        # Only emit the ninja duration once even if we build multiple times.
+        # The builders for which we care about tracking the Ninja duration all
+        # only build once. For builders like perfcompare that build twice,
+        # the second build is incremental, so it is very fast and its duration
+        # is less meaningful than the original build's duration.
+        if not self._emitted_ninja_duration:
+            self.m.step.active_result.presentation.properties[
+                "ninja_duration_seconds"
+            ] = fint_build_artifacts.ninja_duration_seconds
+            self._emitted_ninja_duration = True
+
+        if stats_gcs_bucket and upload_namespace:
             try:
-                fint_build_artifacts = self._fint_build(
-                    gn_results=gn_results,
-                    allow_dirty=allow_dirty,
-                    stats_gcs_bucket=stats_gcs_bucket,
-                    upload_namespace=upload_namespace,
+                self._upload_buildstats_output(
+                    gn_results, stats_gcs_bucket, upload_namespace, fint_build_artifacts
                 )
-            except self.m.step.StepFailure:
-                with self.m.step.nest("clang-crashreports"), self.m.context(
-                    infra_steps=True
-                ):
-                    self._upload_crash_report(
-                        gn_results.build_dir, gcs_bucket, self.m.buildbucket.build.id
-                    )
-                raise
+            except Exception as e:
+                self.m.step("upload buildstats failure", None).presentation.logs[
+                    "exception"
+                ] = str(e).splitlines()
+
+        if fint_build_step.retcode:
+            if fint_build_artifacts.failure_summary:
+                msg = self.m.buildbucket_util.summary_message(
+                    fint_build_artifacts.failure_summary,
+                    "(failure summary truncated, see ninja stdout for full "
+                    "failure details)",
+                )
+            else:
+                msg = "Unrecognized fint build failure, see stdout for details"
+
+            with self.m.step.nest("clang-crashreports"), self.m.context(
+                infra_steps=True
+            ):
+                self._upload_crash_report(
+                    gn_results.build_dir, gcs_bucket, self.m.buildbucket.build.id
+                )
+
+            raise self.m.step.StepFailure(msg)
 
         # Recursively convert to a dict so that we don't have to deal with
         # proto Struct objects, which have some annoying properties like
@@ -815,71 +870,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         bootstrap_path = checkout.root_dir.join("tools", "integration", "bootstrap.sh")
         self.m.step("bootstrap fint", [bootstrap_path, "-o", fint_path])
         return fint_path
-
-    def _fint_build(self, gn_results, stats_gcs_bucket, upload_namespace, allow_dirty):
-        context = copy.deepcopy(gn_results._fint_context)
-        context.skip_ninja_noop_check = allow_dirty
-        # TODO(olivernewman): Simplify the step naming. The nested
-        # "ninja.fuchsia" step name is a vestige of the days before build
-        # unification when there were separate fuchsia and zircon build
-        # systems. Now that there's only one ninja invocation, we can rename
-        # this step to just "ninja" or even "fint build", but Buildbucket SQL
-        # queries that rely on the "ninja.fuchsia" name will need to be updated
-        # first.
-        with self.m.step.nest("ninja"):
-            fint_build_step = self._run_fint(
-                "fuchsia",
-                "build",
-                gn_results._fint_path,
-                gn_results._fint_params_path,
-                context,
-                timeout=90 * 60,
-            )
-        # Artifacts should be produced even if some `fint build` steps failed,
-        # as the artifacts may contain useful logs that will help understand
-        # the cause of failure.
-        artifacts = self.m.file.read_proto(
-            "read fint build artifacts",
-            self.m.path.join(context.artifact_dir, FINT_BUILD_ARTIFACTS),
-            fint_build_artifacts_pb2.BuildArtifacts,
-            "JSONPB",
-            test_proto=self.test_api.fint_build_artifacts_proto(
-                built_targets=["target1", "target2"],
-                built_images=[{"name": "foo", "type": "blk", "path": "foo.img"}],
-            ),
-        )
-        # Only emit the ninja duration once even if we build multiple times.
-        # The builders for which we care about tracking the Ninja duration all
-        # only build once. For builders like perfcompare that build twice,
-        # the second build is incremental, so it is very fast and its duration
-        # is less meaningful than the original build's duration.
-        if not self._emitted_ninja_duration:
-            self.m.step.active_result.presentation.properties[
-                "ninja_duration_seconds"
-            ] = artifacts.ninja_duration_seconds
-            self._emitted_ninja_duration = True
-
-        if stats_gcs_bucket and upload_namespace:
-            try:
-                self._upload_buildstats_output(
-                    gn_results, stats_gcs_bucket, upload_namespace, artifacts
-                )
-            except Exception as e:
-                self.m.step("upload buildstats failure", None).presentation.logs[
-                    "exception"
-                ] = str(e).splitlines()
-
-        if fint_build_step.retcode:
-            if artifacts.failure_summary:
-                msg = self.m.buildbucket_util.summary_message(
-                    artifacts.failure_summary,
-                    "(failure summary truncated, see ninja stdout for full "
-                    "failure details)",
-                )
-            else:
-                msg = "Unrecognized fint build failure, see stdout for details"
-            raise self.m.step.StepFailure(msg)
-        return artifacts
 
     def _run_fint(self, step_name, command, fint_path, static_path, context, **kwargs):
         context_textproto = self.m.proto.encode(context, "TEXTPB")

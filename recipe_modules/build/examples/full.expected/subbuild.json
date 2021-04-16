@@ -180,185 +180,6 @@
     ]
   },
   {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/fint_artifacts_tmp_1/build_artifacts.json",
-      "/path/to/tmp/json"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "infra_step": true,
-    "name": "build.read fint build artifacts",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@built_targets: \"target1\"@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@built_targets: \"target2\"@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@built_images {@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@  fields {@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@    key: \"name\"@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@    value {@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@      string_value: \"foo\"@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@    }@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@  }@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@  fields {@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@    key: \"path\"@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@    value {@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@      string_value: \"foo.img\"@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@    }@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@  }@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@  fields {@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@    key: \"type\"@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@    value {@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@      string_value: \"blk\"@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@    }@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@  }@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@}@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@built_archives {@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@  fields {@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@    key: \"name\"@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@    value {@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@      string_value: \"archive\"@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@    }@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@  }@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@  fields {@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@    key: \"path\"@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@    value {@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@      string_value: \"build-archive.tgz\"@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@    }@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@  }@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@  fields {@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@    key: \"type\"@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@    value {@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@      string_value: \"tgz\"@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@    }@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@  }@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@}@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@ninja_log_path: \"/tmp/ninja_log.txt\"@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@ninja_graph_path: \"/tmp/ninja_graph.dot\"@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@ninja_compdb_path: \"/tmp/ninja_compdb.json\"@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@ninja_duration_seconds: 900@@@",
-      "@@@STEP_LOG_END@build_artifacts.json@@@",
-      "@@@SET_BUILD_PROPERTY@ninja_duration_seconds@900@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/buildstats",
-      "--ninjalog",
-      "/tmp/ninja_log.txt",
-      "--compdb",
-      "/tmp/ninja_compdb.json",
-      "--graph",
-      "/tmp/ninja_graph.dot",
-      "--output",
-      "[CLEANUP]/buildstats_tmp_1/fuchsia-buildstats.json"
-    ],
-    "cwd": "[START_DIR]/out/not-default",
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "name": "build.fuchsia buildstats",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "build.install infra/gsutil",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[CACHE]/cipd/infra/gsutil/version%3A4.41"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "infra_step": true,
-    "name": "build.install infra/gsutil.ensure package directory",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[CACHE]/cipd/infra/gsutil/version%3A4.41",
-      "-ensure-file",
-      "infra/gsutil version:4.41",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "infra_step": true,
-    "name": "build.install infra/gsutil.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:4.41----\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/gsutil\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "-n",
-      "[CLEANUP]/buildstats_tmp_1/fuchsia-buildstats.json",
-      "gs://###fuchsia-build###/builds/namespace/fuchsia-buildstats.json"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "infra_step": true,
-    "name": "build.upload fuchsia-buildstats.json to ###fuchsia-build###",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@fuchsia-buildstats.json@https://storage.cloud.google.com/###fuchsia-build###/builds/namespace/fuchsia-buildstats.json@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "build.teardown goma",
     "~followup_annotations": [
@@ -578,6 +399,165 @@
     "name": "build.teardown goma.upload goma stats to bigquery",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/fint_artifacts_tmp_1/build_artifacts.json",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "build.read fint build artifacts",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@built_targets: \"target1\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@built_targets: \"target2\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@built_images {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  fields {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    key: \"name\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    value {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@      string_value: \"foo\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  fields {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    key: \"path\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    value {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@      string_value: \"foo.img\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  fields {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    key: \"type\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    value {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@      string_value: \"blk\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@}@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@built_archives {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  fields {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    key: \"name\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    value {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@      string_value: \"archive\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  fields {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    key: \"path\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    value {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@      string_value: \"build-archive.tgz\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  fields {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    key: \"type\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    value {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@      string_value: \"tgz\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@}@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@ninja_log_path: \"/tmp/ninja_log.txt\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@ninja_graph_path: \"/tmp/ninja_graph.dot\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@ninja_compdb_path: \"/tmp/ninja_compdb.json\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@ninja_duration_seconds: 900@@@",
+      "@@@STEP_LOG_END@build_artifacts.json@@@",
+      "@@@SET_BUILD_PROPERTY@ninja_duration_seconds@900@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/not-default/linux_x64/buildstats",
+      "--ninjalog",
+      "/tmp/ninja_log.txt",
+      "--compdb",
+      "/tmp/ninja_compdb.json",
+      "--graph",
+      "/tmp/ninja_graph.dot",
+      "--output",
+      "[CLEANUP]/buildstats_tmp_1/fuchsia-buildstats.json"
+    ],
+    "cwd": "[START_DIR]/out/not-default",
+    "name": "build.fuchsia buildstats",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.install infra/gsutil",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/infra/gsutil/version%3A4.41"
+    ],
+    "infra_step": true,
+    "name": "build.install infra/gsutil.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CACHE]/cipd/infra/gsutil/version%3A4.41",
+      "-ensure-file",
+      "infra/gsutil version:4.41",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "build.install infra/gsutil.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:4.41----\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/gsutil\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "-n",
+      "[CLEANUP]/buildstats_tmp_1/fuchsia-buildstats.json",
+      "gs://###fuchsia-build###/builds/namespace/fuchsia-buildstats.json"
+    ],
+    "infra_step": true,
+    "name": "build.upload fuchsia-buildstats.json to ###fuchsia-build###",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@fuchsia-buildstats.json@https://storage.cloud.google.com/###fuchsia-build###/builds/namespace/fuchsia-buildstats.json@@@"
     ]
   },
   {
