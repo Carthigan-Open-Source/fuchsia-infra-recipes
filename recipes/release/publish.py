@@ -78,6 +78,7 @@ def RunSteps(api, props):
         )
         cmd = [
             publish_tool,
+            "release",
             "-product-shortname",
             channel_info.product_shortname,
             "-version",
