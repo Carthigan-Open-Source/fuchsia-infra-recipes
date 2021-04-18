@@ -37,6 +37,7 @@
       "0777",
       "[CACHE]/cipd/fuchsia/infra/repo/git_revision%3Ae58ece5f83ece5ddfd7f3ca5eebc3a887f6bcbdb"
     ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "name": "checkout.install fuchsia/infra/repo.ensure package directory",
     "~followup_annotations": [
@@ -56,6 +57,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "name": "checkout.install fuchsia/infra/repo.ensure_installed",
     "~followup_annotations": [
@@ -82,6 +84,7 @@
       "--manifest-branch",
       "2d72510e447ab60a9728aeea2362d8be2cbd7789"
     ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "name": "checkout.repo init sso://fuchsia/foo",
     "~followup_annotations": [
@@ -93,6 +96,7 @@
       "[CACHE]/cipd/fuchsia/infra/repo/git_revision%3Ae58ece5f83ece5ddfd7f3ca5eebc3a887f6bcbdb/repo",
       "sync"
     ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "name": "checkout.repo sync",
     "timeout": 900,
@@ -108,6 +112,7 @@
       "-flag",
       "flagval"
     ],
+    "cwd": "[START_DIR]/checkout",
     "name": "run run-tests.py"
   },
   {

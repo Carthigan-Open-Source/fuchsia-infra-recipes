@@ -22,6 +22,7 @@
       "0777",
       "[CACHE]/cipd/fuchsia/infra/repo/git_revision%3Ae58ece5f83ece5ddfd7f3ca5eebc3a887f6bcbdb"
     ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "name": "checkout.install fuchsia/infra/repo.ensure package directory",
     "~followup_annotations": [
@@ -41,6 +42,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "name": "checkout.install fuchsia/infra/repo.ensure_installed",
     "~followup_annotations": [
@@ -67,6 +69,7 @@
       "--manifest-branch",
       "2d72510e447ab60a9728aeea2362d8be2cbd7789"
     ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "name": "checkout.repo init https://fuchsia.googlesource.com/foo",
     "~followup_annotations": [
@@ -78,6 +81,7 @@
       "[CACHE]/cipd/fuchsia/infra/repo/git_revision%3Ae58ece5f83ece5ddfd7f3ca5eebc3a887f6bcbdb/repo",
       "sync"
     ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "name": "checkout.repo sync",
     "timeout": 900,
@@ -91,6 +95,7 @@
       "--cipd-yaml-manifest",
       "[CLEANUP]/cipd_manifest_tmp_1"
     ],
+    "cwd": "[START_DIR]/checkout",
     "name": "run run-tests.sh"
   },
   {
@@ -104,6 +109,7 @@
       "[CLEANUP]/cipd_manifest_tmp_1",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "name": "read CIPD yaml manifest",
     "~followup_annotations": [
@@ -121,6 +127,7 @@
       "[CACHE]/cipd/fuchsia/infra/repo/git_revision%3Ae58ece5f83ece5ddfd7f3ca5eebc3a887f6bcbdb/repo",
       "list"
     ],
+    "cwd": "[START_DIR]/checkout",
     "infra_step": true,
     "name": "repo snapshot.repo list",
     "~followup_annotations": [
@@ -133,7 +140,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/projectA",
+    "cwd": "[START_DIR]/checkout/projectA",
     "name": "repo snapshot.get projectA HEAD",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -145,7 +152,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/projectB",
+    "cwd": "[START_DIR]/checkout/projectB",
     "name": "repo snapshot.get projectB HEAD",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -156,7 +163,7 @@
       "cipd",
       "create",
       "-pkg-def",
-      "[START_DIR]/path/to/foo.yaml",
+      "[START_DIR]/checkout/path/to/foo.yaml",
       "-hash-algo",
       "sha256",
       "-ref",
@@ -168,6 +175,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/checkout",
     "name": "create foo.yaml",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -185,7 +193,7 @@
       "cipd",
       "create",
       "-pkg-def",
-      "[START_DIR]/path/to/bar.yaml",
+      "[START_DIR]/checkout/path/to/bar.yaml",
       "-hash-algo",
       "sha256",
       "-ref",
@@ -197,6 +205,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/checkout",
     "name": "create bar.yaml",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
