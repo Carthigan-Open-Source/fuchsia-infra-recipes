@@ -283,6 +283,8 @@
       "https://fuchsia-review.googlesource.com",
       "-project",
       "garnet",
+      "-delete=true",
+      "-force=true",
       "-rebase=true",
       "-rebase-branch",
       "master",

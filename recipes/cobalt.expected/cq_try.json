@@ -309,6 +309,8 @@
       "https://fuchsia-review.googlesource.com",
       "-project",
       "cobalt",
+      "-delete=true",
+      "-force=true",
       "-rebase=true",
       "-rebase-branch",
       "master",

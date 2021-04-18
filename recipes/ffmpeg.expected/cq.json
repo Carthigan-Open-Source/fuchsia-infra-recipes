@@ -275,6 +275,8 @@
       "https://fuchsia-review.googlesource.com",
       "-project",
       "third_party/ffmpeg",
+      "-delete=true",
+      "-force=true",
       "-rebase=true",
       "-rebase-branch",
       "master",

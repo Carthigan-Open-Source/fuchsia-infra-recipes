@@ -890,6 +890,8 @@
       "https://fuchsia-review.googlesource.com",
       "-project",
       "integration",
+      "-delete=true",
+      "-force=true",
       "-rebase=true",
       "-rebase-branch",
       "master",

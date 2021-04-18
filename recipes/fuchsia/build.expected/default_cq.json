@@ -653,6 +653,8 @@
       "https://chromium-review.googlesource.com",
       "-project",
       "project",
+      "-delete=true",
+      "-force=true",
       "-rebase=true",
       "-rebase-branch",
       "master",

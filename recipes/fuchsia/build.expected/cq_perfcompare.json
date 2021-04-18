@@ -653,6 +653,8 @@
       "https://fuchsia-review.googlesource.com",
       "-project",
       "third_party/example_repo",
+      "-delete=true",
+      "-force=true",
       "-rebase=true",
       "-rebase-branch",
       "master",

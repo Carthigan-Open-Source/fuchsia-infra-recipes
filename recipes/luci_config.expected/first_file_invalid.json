@@ -274,6 +274,8 @@
       "https://chromium-review.googlesource.com",
       "-project",
       "fuchsia",
+      "-delete=true",
+      "-force=true",
       "-rebase=true",
       "-rebase-branch",
       "master",
