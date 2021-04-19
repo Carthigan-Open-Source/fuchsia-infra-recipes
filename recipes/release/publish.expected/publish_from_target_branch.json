@@ -245,7 +245,7 @@
   },
   {
     "cmd": [],
-    "name": "update channel branches.channel",
+    "name": "update channel branches.product-channel",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -260,7 +260,7 @@
     ],
     "cwd": "[START_DIR]/checkout",
     "infra_step": true,
-    "name": "update channel branches.channel.get channel branch HEAD",
+    "name": "update channel branches.product-channel.get channel branch HEAD",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -274,7 +274,7 @@
     ],
     "cwd": "[START_DIR]/checkout",
     "infra_step": true,
-    "name": "update channel branches.channel.git fetch",
+    "name": "update channel branches.product-channel.git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -287,14 +287,14 @@
     ],
     "cwd": "[START_DIR]/checkout",
     "infra_step": true,
-    "name": "update channel branches.channel.git checkout",
+    "name": "update channel branches.product-channel.git checkout",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "update channel branches.channel.snap branch",
+    "name": "update channel branches.product-channel.snap branch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -307,7 +307,7 @@
     ],
     "cwd": "[START_DIR]/checkout",
     "infra_step": true,
-    "name": "update channel branches.channel.snap branch.git rev-parse",
+    "name": "update channel branches.product-channel.snap branch.git rev-parse",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -321,7 +321,7 @@
     ],
     "cwd": "[START_DIR]/checkout",
     "infra_step": true,
-    "name": "update channel branches.channel.git push",
+    "name": "update channel branches.product-channel.git push",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

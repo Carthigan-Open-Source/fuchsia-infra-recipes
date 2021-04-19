@@ -147,8 +147,11 @@ def update_channel_branch(
         revision (str): Revision corresponding to `short_version`.
         short_version (str): Release version without "releases/" prefix.
     """
-    channel_branch = "releases/channels/%s-%s" % (product_shortname, channel)
-    with api.step.nest(channel), api.context(cwd=checkout_dir, infra_steps=True):
+    product_channel = "-".join((product_shortname, channel))
+    channel_branch = "releases/channels/%s" % product_channel
+    with api.step.nest(product_channel), api.context(
+        cwd=checkout_dir, infra_steps=True
+    ):
         branch_head = api.git.get_remote_branch_head(
             https_remote, channel_branch, step_name="get channel branch HEAD"
         )
@@ -162,6 +165,9 @@ def update_channel_branch(
                 channel_branch,
                 "%s Snap to %s" % (api.release._COMMIT_MESSAGE_PREFIX, short_version),
                 path=checkout_dir,
+                # Use a unique temporary branch name to avoid collisions between
+                # snaps.
+                tmp_branch=product_channel,
                 checkout=False,
                 push=False,
             )
@@ -275,7 +281,7 @@ def GenTests(api):
             api.raw_io.stream_output("http://releases/proposal"),
         )
         + api.step_data(
-            "update channel branches.new-channel.get channel branch HEAD",
+            "update channel branches.product-new-channel.get channel branch HEAD",
             api.raw_io.stream_output(""),
         )
     )
