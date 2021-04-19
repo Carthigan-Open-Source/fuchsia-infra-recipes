@@ -244,48 +244,28 @@ class CheckoutApi(recipe_api.RecipeApi):
         return _CheckoutResults(self.m, *args, **kwargs)
 
     @_nest
-    def from_spec(self, checkout_spec, checkout_root=None):
+    def from_spec(self, checkout_spec, **kwargs):
         """Initialize a Fuchsia checkout according to a checkout spec.
 
-        If a gitiles_commit was provided through the buildset property, this will
-        set the buildbucket.build.input's gitiles_commit to the gitiles_commit from
-        the property.
-
         Args:
-          checkout_spec: infra.fuchsia.Fuchsia.Checkout protocol buffer message.
-          checkout_root: the path to checkout into.
+            checkout_spec (infra.fuchsia.Fuchsia.Checkout): Checkout spec
+                protobuf.
+            **kwargs (dict): Passed through to fuchsia_with_options().
         """
-        build_input = self.m.buildbucket.build.input
-        if self._gitiles_commit:
-            # Override build input gitiles_commit with gitiles_commit from
-            # properties.
-            build_input.gitiles_commit.CopyFrom(self._gitiles_commit)
-        if not checkout_root:
-            checkout_root = self.m.path["start_dir"].join("fuchsia")
-            if self.m.experimental.incremental_build:
-                checkout_root = self.m.path["cache"].join("incremental")
-        assert checkout_spec.manifest
-        assert checkout_spec.remote
-        with self.m.cache.guard(
-            "incremental"
-        ) if self.m.experimental.incremental_build else self.m.nullcontext():
-            checkout = self.fuchsia_with_options(
-                path=checkout_root,
-                build_input=build_input,
-                manifest=checkout_spec.manifest,
-                remote=checkout_spec.remote,
-                attributes=checkout_spec.attributes,
-                is_release_version=checkout_spec.is_release_version,
-            )
-
-        return checkout
+        return self.fuchsia_with_options(
+            manifest=checkout_spec.manifest,
+            remote=checkout_spec.remote,
+            attributes=checkout_spec.attributes,
+            is_release_version=checkout_spec.is_release_version,
+            **kwargs
+        )
 
     @_nest
     def fuchsia_with_options(
         self,
-        path,
         manifest,
         remote,
+        path=None,
         project="integration",
         is_release_version=False,
         timeout_secs=30 * 60,
@@ -296,22 +276,47 @@ class CheckoutApi(recipe_api.RecipeApi):
         The root of the checkout is returned via _CheckoutResults.root_dir.
 
         Args:
-            path (Path): The Fuchsia checkout root.
-            manifest (str): A path to the manifest in the remote (e.g. manifest/minimal)
-            remote (str): A URL to the remote repository which Jiri will be pointed at
-            is_release_version (bool): Whether the checkout is a release version.
+            manifest (str): A path to the manifest in the remote (e.g.
+                manifest/minimal).
+            remote (str): A URL to the remote repository which Jiri will be
+                pointed at.
+            path (Path or None): Path to a directory in which to check out
+                Fuchsia.
+            project (str): The name that jiri should assign to the project.
+            is_release_version (bool): Whether the checkout is a release
+                version.
             timeout_secs (int): How long to wait for the checkout to complete
-                before failing
+                before failing.
             **kwargs (dict): Passed through to with_options().
 
         Returns:
             A _CheckoutResults containing details of the checkout.
         """
-        source_info = self.with_options(
-            path, manifest, remote, project=project, timeout_secs=timeout_secs, **kwargs
-        )
+        if not path:
+            path = self.m.path["start_dir"].join("fuchsia")
+            if self.m.experimental.incremental_build:
+                path = self.m.path["cache"].join("incremental")
+
+        # Incremental builds are specific to the Fuchsia project and are not
+        # relevant in the general case of checking out a Jiri project, which is
+        # why this logic is in this function and not in with_options().
+        if self.m.experimental.incremental_build:
+            cache_ctx = lambda: self.m.cache.guard("incremental")
+        else:
+            cache_ctx = self.m.nullcontext
+        with cache_ctx():
+            self.with_options(
+                path,
+                manifest,
+                remote,
+                project=project,
+                timeout_secs=timeout_secs,
+                **kwargs
+            )
 
         with self.m.context(infra_steps=True, cwd=path):
+            source_info = self.m.jiri.project(name="source-info").json.output
+
             snapshot_file = self.m.path["cleanup"].join("jiri_snapshot.xml")
             self.m.jiri.snapshot(snapshot_file)
             # Always log snapshot contents (even if uploading to GCS) to help debug
@@ -325,16 +330,23 @@ class CheckoutApi(recipe_api.RecipeApi):
                 release_version = self._get_release_version(path)
                 release_branch = self._get_release_branch(path)
 
-            return self.CheckoutResults(
-                root_dir=path,
-                snapshot_file=snapshot_file,
-                release_branch=release_branch,
-                release_version=release_version,
-                source_info=source_info,
-            )
+        return self.CheckoutResults(
+            root_dir=path,
+            snapshot_file=snapshot_file,
+            release_branch=release_branch,
+            release_version=release_version,
+            source_info=source_info,
+        )
 
     @_nest
     def with_options(self, *args, **kwargs):
+        """Wrapper to avoid deeply nesting the function body.
+
+        Only context manager-related logic should go in this function. All
+        other logic should go in _with_options().
+
+        Args: see _with_options().
+        """
         with self.m.context(infra_steps=True):
             return self._with_options(*args, **kwargs)
 
@@ -356,6 +368,10 @@ class CheckoutApi(recipe_api.RecipeApi):
 
         Emits a source info for the build.
 
+        If a gitiles_commit was provided through the buildset property, this
+        will set the buildbucket.build.input's gitiles_commit to the
+        gitiles_commit from the property.
+
         Args:
             path (Path): The Fuchsia checkout root.
             manifest (str): Relative path to the manifest in the remote repository.
@@ -373,11 +389,15 @@ class CheckoutApi(recipe_api.RecipeApi):
             skip_patch_projects (seq(str)): Do not attempt to patch these
                 projects.
             timeout_secs (int): A timeout for jiri update in seconds.
-
-        Returns:
-            A Python dictionary representing the source info.
         """
+        assert manifest, "'manifest' must be set"
+        assert remote, "'remote' must be set"
+
         build_input = build_input or self.m.buildbucket.build.input
+        if self._gitiles_commit:
+            # Override build input gitiles_commit with gitiles_commit from
+            # properties.
+            build_input.gitiles_commit.CopyFrom(self._gitiles_commit)
 
         if build_input.gerrit_changes:
             gerrit_change = build_input.gerrit_changes[0]
@@ -426,9 +446,6 @@ class CheckoutApi(recipe_api.RecipeApi):
                 fetch_packages=fetch_packages,
                 timeout_secs=timeout_secs,
             )
-
-        with self.m.context(cwd=path):
-            return self.m.jiri.project(name="source-info").json.output
 
     def project(self, project_name, checkout_root=None, **kwargs):
         """Returns metadata for a project in the checkout.

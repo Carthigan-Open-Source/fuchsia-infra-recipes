@@ -199,25 +199,6 @@
       "-time",
       "-j=8",
       "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "cwd": "[START_DIR]/3p_prebuilts",
-    "infra_step": true,
-    "name": "checkout.source-info",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@[]@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
-      "project",
-      "-vv",
-      "-time",
-      "-j=8",
-      "-json-output",
       "/path/to/tmp/json",
       "third_party/prebuilts"
     ],

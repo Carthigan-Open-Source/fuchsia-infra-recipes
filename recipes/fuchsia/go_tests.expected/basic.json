@@ -106,8 +106,8 @@
       "integration",
       "-revision",
       "HEAD",
-      "",
-      ""
+      "flower",
+      "https://fuchsia.googlesource.com/integration"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
@@ -126,7 +126,7 @@
       "-revision",
       "h3ll0",
       "fuchsia",
-      "://fuchsia.googlesource.com/fuchsia"
+      "https://fuchsia.googlesource.com/fuchsia"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,

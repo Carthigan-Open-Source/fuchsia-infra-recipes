@@ -24,6 +24,7 @@ DEPS = [
     "recipe_engine/context",
     "recipe_engine/path",
     "recipe_engine/platform",
+    "recipe_engine/properties",
     "recipe_engine/step",
 ]
 
@@ -74,4 +75,9 @@ def RunSteps(api, props):
 
 
 def GenTests(api):
-    yield api.status_check.test("basic")
+    yield (
+        api.status_check.test("basic")
+        + api.properties(
+            manifest="flower", remote="https://fuchsia.googlesource.com/integration"
+        )
+    )

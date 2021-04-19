@@ -116,7 +116,7 @@
       "integration",
       "-revision",
       "foo",
-      "",
+      "integration",
       "sso://fuchsia/integration"
     ],
     "cwd": "[START_DIR]/fuchsia",

@@ -47,7 +47,7 @@ def RunSteps(api, spec_remote):
 
 def run_build(api, spec):
     """Performs a single build of fuchsia and retrieves blobs.json."""
-    checkout = api.checkout.from_spec(spec.checkout, api.path.mkdtemp())
+    checkout = api.checkout.from_spec(spec.checkout, path=api.path.mkdtemp())
     build_results = api.build.with_options(
         checkout, fint_params_path=spec.build.fint_params_path
     )

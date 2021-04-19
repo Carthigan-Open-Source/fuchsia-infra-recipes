@@ -418,6 +418,7 @@ def GenTests(api):
         + api.properties(
             revision=default_revision,
             project=default_project,
+            manifest=default_manifest,
             remote=default_remote,
             target_branch=default_branch,
         )
