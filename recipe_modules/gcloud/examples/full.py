@@ -19,6 +19,8 @@ def RunSteps(api):
     )
     api.gcloud("help")
     api.gcloud.container_image_exists("gcr.io/goma_fuchsia/fuchsia_linux/base")
+    api.gcloud.patch_gcloud_invoker()
+    api.gcloud.patch_gcloud_invoker()
 
 
 def GenTests(api):

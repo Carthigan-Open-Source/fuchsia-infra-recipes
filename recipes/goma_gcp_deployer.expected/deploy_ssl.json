@@ -352,6 +352,41 @@
     "name": "get credential for goma-fuchsia"
   },
   {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[CACHE]/cipd/infra/gcloud/version%3A266.0.0.chromium0/gcloud"
+    ],
+    "env": {
+      "CLOUDSDK_COMPUTE_REGION": "us-central",
+      "CLOUDSDK_CONTAINER_CLUSTER": "rbe-dev"
+    },
+    "infra_step": true,
+    "name": "remove gcloud wrapper"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::gcloud]/resources/gcloud",
+      "[CACHE]/cipd/infra/gcloud/version%3A266.0.0.chromium0/gcloud"
+    ],
+    "env": {
+      "CLOUDSDK_COMPUTE_REGION": "us-central",
+      "CLOUDSDK_CONTAINER_CLUSTER": "rbe-dev"
+    },
+    "infra_step": true,
+    "name": "copy patched gcloud"
+  },
+  {
     "cmd": [],
     "name": "install fuchsia/third_party/kubectl"
   },

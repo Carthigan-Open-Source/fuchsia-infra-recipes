@@ -28,6 +28,7 @@ class KubectlApi(recipe_api.RecipeApi):
 
     @property
     def _kubectl_executable(self):
+        self.m.gcloud.patch_gcloud_invoker()
         return self.m.cipd.ensure_tool(
             "fuchsia/third_party/kubectl/${platform}", KUBECTL_VERSION
         )

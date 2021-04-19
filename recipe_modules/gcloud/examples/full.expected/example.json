@@ -87,6 +87,33 @@
     "name": "check existence of gcr.io/goma_fuchsia/fuchsia_linux/base"
   },
   {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[CACHE]/cipd/infra/gcloud/version%3A266.0.0.chromium0/gcloud"
+    ],
+    "infra_step": true,
+    "name": "remove gcloud wrapper"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::gcloud]/resources/gcloud",
+      "[CACHE]/cipd/infra/gcloud/version%3A266.0.0.chromium0/gcloud"
+    ],
+    "infra_step": true,
+    "name": "copy patched gcloud"
+  },
+  {
     "name": "$result"
   }
 ]
