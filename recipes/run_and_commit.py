@@ -49,7 +49,7 @@ def RunSteps(api, remote, commit_untracked_files, script, dry_run):
         api.gerrit.host_from_remote_url(remote),
         gerrit_project=project,
         repo_dir=repo_dir,
-        commit_message='Updating with "%s"' % script,
+        commit_message='Run "%s"' % script,
         commit_untracked=commit_untracked_files,
         dry_run=dry_run,
     )
