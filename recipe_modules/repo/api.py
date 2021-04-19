@@ -30,6 +30,7 @@ class RepoApi(recipe_api.RecipeApi):
               not match the specified remote.
             timeout (int): Timeout of `sync` command in seconds.
         """
+        self.m.file.ensure_directory("ensure directory", path)
         build_input = self.m.buildbucket.build.input
         args = [
             "init",
