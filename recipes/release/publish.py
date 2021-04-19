@@ -14,6 +14,7 @@ DEPS = [
     "fuchsia/sso",
     "fuchsia/status_check",
     "recipe_engine/cipd",
+    "recipe_engine/context",
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/python",
@@ -49,20 +50,19 @@ def RunSteps(api, props):
                 '`target_branch` must start with "releases/"',
             )
 
-    with api.step.nest("resolve release version"):
+    checkout_dir = api.path["start_dir"].join("checkout")
+    https_remote = api.sso.sso_to_https(props.remote)
+    with api.step.nest("checkout"):
+        revision = api.git.checkout(
+            url=https_remote,
+            ref=props.target_branch or "refs/tags/releases/%s" % props.release_version,
+            path=checkout_dir,
+            cache=False,
+        )
+    with api.step.nest("resolve release version"), api.context(cwd=checkout_dir):
         release_version = props.release_version
         if props.target_branch:
-            checkout_dir = api.path["start_dir"].join("checkout")
-            with api.step.nest("checkout"):
-                branch_head = api.git.checkout(
-                    url=api.sso.sso_to_https(props.remote),
-                    ref=props.target_branch,
-                    path=checkout_dir,
-                    cache=False,
-                )
-            branch_version = api.release.ref_to_release_version(
-                branch_head, checkout_dir
-            )
+            branch_version = api.release.ref_to_release_version(revision, checkout_dir)
             if not branch_version:
                 api.python.failing_step(
                     "invalid target branch state",
@@ -105,14 +105,24 @@ def RunSteps(api, props):
             step.presentation.status = api.step.EXCEPTION
         else:
             step.presentation.links["proposal"] = step.stdout.strip("\n")
-            successful_channels.append(channel_info.channel)
+            successful_channels.append(channel_info)
 
+    # TODO(fxbug.dev/72426): Remove this behavior once go/fday no longer depends
+    # on it.
     with api.step.nest("update channel branches"):
-        for channel in successful_channels:
-            update_channel_branch(api, channel, release_version)
+        for channel_info in successful_channels:
+            update_channel_branch(
+                api,
+                https_remote,
+                checkout_dir,
+                channel_info.product_shortname,
+                channel_info.channel,
+                revision,
+                short_version,
+            )
 
     unsuccessful_channels = set((info.channel for info in props.channels)) - set(
-        successful_channels
+        (info.channel for info in successful_channels)
     )
     if unsuccessful_channels:
         api.python.infra_failing_step(
@@ -122,23 +132,61 @@ def RunSteps(api, props):
         )
 
 
-def update_channel_branch(api, channel, release_version):
-    # TODO(fxbug.dev/74310): Move and refactor implementation from internal
-    # repository.
-    pass
+def update_channel_branch(
+    api, https_remote, checkout_dir, product_shortname, channel, revision, short_version
+):
+    """Update channel branch under refs/heads/releases/channels/ to the given
+    revision. Note this will not create a new version, but merely keep a note of
+    the version it is equivalent to in the commit message.
+
+    Args:
+        https_remote (str): Remote repository in HTTPS format.
+        checkout_dir (Path): Path to checkout.
+        product_shortname (str): Product shortname.
+        channel (str): Channel name.
+        revision (str): Revision corresponding to `short_version`.
+        short_version (str): Release version without "releases/" prefix.
+    """
+    channel_branch = "releases/channels/%s-%s" % (product_shortname, channel)
+    with api.step.nest(channel), api.context(cwd=checkout_dir, infra_steps=True):
+        branch_head = api.git.get_remote_branch_head(
+            https_remote, channel_branch, step_name="get channel branch HEAD"
+        )
+        # If the channel branch exists, snap it to the current revision.
+        if branch_head:
+            api.git.fetch("origin", channel_branch)
+            api.git.raw_checkout(ref=branch_head)
+            api.git.snap_branch(
+                https_remote,
+                revision,
+                channel_branch,
+                "%s Snap to %s" % (api.release._COMMIT_MESSAGE_PREFIX, short_version),
+                path=checkout_dir,
+                checkout=False,
+                push=False,
+            )
+        # Otherwise, create the channel branch with an empty commit.
+        else:
+            api.git.raw_checkout(ref=revision)
+            api.git.commit(
+                message="%s Initialize channel branch %s to %s"
+                % (api.release._COMMIT_MESSAGE_PREFIX, channel_branch, short_version),
+                allow_empty=True,
+            )
+        api.git.push("HEAD:refs/heads/%s" % channel_branch)
 
 
 def GenTests(api):
     yield (
         api.status_check.test("missing_cipd_inputs", status="failure")
         + api.properties(
-            channels=[{"product_shortname": "product", "channel": "channel",},],
+            channels=[{"product_shortname": "product", "channel": "channel"}],
         )
     )
     yield (
         api.status_check.test("invalid_version_input", status="failure")
         + api.properties(
-            channels=[{"product_shortname": "product", "channel": "channel",},],
+            channels=[{"product_shortname": "product", "channel": "channel"}],
             publish_cipd_tool="fuchsia/infra/publish",
             publish_cipd_version="version:1",
         )
@@ -146,7 +194,7 @@ def GenTests(api):
     yield (
         api.status_check.test("missing_remote_input", status="failure")
         + api.properties(
-            channels=[{"product_shortname": "product", "channel": "channel",},],
+            channels=[{"product_shortname": "product", "channel": "channel"}],
             publish_cipd_tool="fuchsia/infra/publish",
             publish_cipd_version="version:1",
             target_branch="releases/branch",
@@ -155,7 +203,7 @@ def GenTests(api):
     yield (
         api.status_check.test("invalid_target_branch", status="failure")
         + api.properties(
-            channels=[{"product_shortname": "product", "channel": "channel",},],
+            channels=[{"product_shortname": "product", "channel": "channel"}],
             publish_cipd_tool="fuchsia/infra/publish",
             publish_cipd_version="version:1",
             target_branch="invalid_branch",
@@ -165,7 +213,7 @@ def GenTests(api):
     yield (
         api.status_check.test("invalid_target_branch_state", status="failure")
         + api.properties(
-            channels=[{"product_shortname": "product", "channel": "channel",},],
+            channels=[{"product_shortname": "product", "channel": "channel"}],
             publish_cipd_tool="fuchsia/infra/publish",
             publish_cipd_version="version:1",
             target_branch="releases/branch",
@@ -178,7 +226,7 @@ def GenTests(api):
     yield (
         api.status_check.test("publish_from_target_branch")
         + api.properties(
-            channels=[{"product_shortname": "product", "channel": "channel",},],
+            channels=[{"product_shortname": "product", "channel": "channel"}],
             rollout_pct=100,
             publish_cipd_tool="fuchsia/infra/publish",
             publish_cipd_version="version:1",
@@ -196,7 +244,7 @@ def GenTests(api):
     yield (
         api.status_check.test("publish_from_release_version")
         + api.properties(
-            channels=[{"product_shortname": "product", "channel": "channel",},],
+            channels=[{"product_shortname": "product", "channel": "channel"}],
             publish_cipd_tool="fuchsia/infra/publish",
             publish_cipd_version="version:1",
             release_version="1.20210101.0.1",
@@ -212,8 +260,8 @@ def GenTests(api):
         api.status_check.test("failed_publish", status="infra_failure")
         + api.properties(
             channels=[
-                {"product_shortname": "product", "channel": "old-channel",},
-                {"product_shortname": "product", "channel": "new-channel",},
+                {"product_shortname": "product", "channel": "old-channel"},
+                {"product_shortname": "product", "channel": "new-channel"},
             ],
             publish_cipd_tool="fuchsia/infra/publish",
             publish_cipd_version="version:1",
@@ -225,5 +273,9 @@ def GenTests(api):
         + api.step_data(
             "propose release for product 1.20210101.0.1 to new-channel",
             api.raw_io.stream_output("http://releases/proposal"),
+        )
+        + api.step_data(
+            "update channel branches.new-channel.get channel branch HEAD",
+            api.raw_io.stream_output(""),
         )
     )

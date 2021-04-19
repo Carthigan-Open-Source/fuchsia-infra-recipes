@@ -5,14 +5,7 @@
   },
   {
     "cmd": [],
-    "name": "resolve release version"
-  },
-  {
-    "cmd": [],
-    "name": "resolve release version.checkout",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
+    "name": "checkout"
   },
   {
     "cmd": [
@@ -27,9 +20,9 @@
       "[START_DIR]/checkout"
     ],
     "infra_step": true,
-    "name": "resolve release version.checkout.makedirs",
+    "name": "checkout.makedirs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -38,9 +31,9 @@
       "init"
     ],
     "cwd": "[START_DIR]/checkout",
-    "name": "resolve release version.checkout.git init",
+    "name": "checkout.git init",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -52,9 +45,9 @@
       "https://fuchsia.googlesource.com/integration"
     ],
     "cwd": "[START_DIR]/checkout",
-    "name": "resolve release version.checkout.git remote",
+    "name": "checkout.git remote",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -65,9 +58,9 @@
       "https"
     ],
     "cwd": "[START_DIR]/checkout",
-    "name": "resolve release version.checkout.set fetch.uriprotocols",
+    "name": "checkout.set fetch.uriprotocols",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -79,9 +72,9 @@
       "releases/branch"
     ],
     "cwd": "[START_DIR]/checkout",
-    "name": "resolve release version.checkout.git fetch",
+    "name": "checkout.git fetch",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -92,9 +85,9 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/checkout",
-    "name": "resolve release version.checkout.git checkout",
+    "name": "checkout.git checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -104,9 +97,9 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/checkout",
-    "name": "resolve release version.checkout.git rev-parse",
+    "name": "checkout.git rev-parse",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -118,16 +111,16 @@
       "-x"
     ],
     "cwd": "[START_DIR]/checkout",
-    "name": "resolve release version.checkout.git clean",
+    "name": "checkout.git clean",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "resolve release version.checkout.submodule",
+    "name": "checkout.submodule",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -137,9 +130,9 @@
       "sync"
     ],
     "cwd": "[START_DIR]/checkout",
-    "name": "resolve release version.checkout.submodule.git submodule sync",
+    "name": "checkout.submodule.git submodule sync",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -150,10 +143,14 @@
       "--init"
     ],
     "cwd": "[START_DIR]/checkout",
-    "name": "resolve release version.checkout.submodule.git submodule update",
+    "name": "checkout.submodule.git submodule update",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
+  },
+  {
+    "cmd": [],
+    "name": "resolve release version"
   },
   {
     "cmd": [
@@ -245,6 +242,89 @@
   {
     "cmd": [],
     "name": "update channel branches"
+  },
+  {
+    "cmd": [],
+    "name": "update channel branches.channel",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "ls-remote",
+      "--heads",
+      "https://fuchsia.googlesource.com/integration",
+      "releases/channels/product-channel"
+    ],
+    "cwd": "[START_DIR]/checkout",
+    "infra_step": true,
+    "name": "update channel branches.channel.get channel branch HEAD",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "fetch",
+      "origin",
+      "releases/channels/product-channel"
+    ],
+    "cwd": "[START_DIR]/checkout",
+    "infra_step": true,
+    "name": "update channel branches.channel.git fetch",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "checkout",
+      "h3ll0"
+    ],
+    "cwd": "[START_DIR]/checkout",
+    "infra_step": true,
+    "name": "update channel branches.channel.git checkout",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "update channel branches.channel.snap branch",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "[START_DIR]/checkout",
+    "infra_step": true,
+    "name": "update channel branches.channel.snap branch.git rev-parse",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "push",
+      "origin",
+      "HEAD:refs/heads/releases/channels/product-channel"
+    ],
+    "cwd": "[START_DIR]/checkout",
+    "infra_step": true,
+    "name": "update channel branches.channel.git push",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
   },
   {
     "name": "$result"
