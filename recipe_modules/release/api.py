@@ -178,7 +178,9 @@ class ReleaseApi(recipe_api.RecipeApi):
             # If the latest release version on branch matches input date, increment
             # release number by 1.
             if latest_release_version.date == int(date):
-                release_version.release = latest_release_version.release + 1
+                release_version = attr.evolve(
+                    release_version, release=release_version.release + 1,
+                )
         return release_version
 
     def get_next_candidate_version(self, ref, repo_path, add_track=False):
@@ -206,8 +208,7 @@ class ReleaseApi(recipe_api.RecipeApi):
             next_candidate = int(str(release_version.candidate) + "001")
         else:
             next_candidate = release_version.candidate + 1
-        release_version.candidate = next_candidate
-        return release_version
+        return attr.evolve(release_version, candidate=next_candidate)
 
     def get_release_versions(self, ref, repo_path, date=DATE_PATTERN):
         """Get release versions for a ref and date.
