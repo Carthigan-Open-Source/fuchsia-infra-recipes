@@ -33,7 +33,7 @@ PROPERTIES = {
 
 def RunSteps(api, repo, dry_run):
     # Resolve the build input to always contain a Gitiles commit.
-    api.build_input_resolver.resolve(default_project_url=repo,)
+    api.build_input_resolver.resolve(default_project_url=repo)
 
     with api.step.nest("checkout"):
         salt_path = api.path["start_dir"].join("salt")
@@ -53,7 +53,7 @@ def RunSteps(api, repo, dry_run):
 
     template_path = salt_path.join("packer", "template.json")
 
-    template = api.file.read_json(name="load packer template", source=template_path,)
+    template = api.file.read_json(name="load packer template", source=template_path)
 
     images = {}
     commit_message = "Rolling Salt Packer Base Images:\n\n"

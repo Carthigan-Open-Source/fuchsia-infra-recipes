@@ -63,7 +63,7 @@ def GenTests(api):
             "platforms": ["linux-x64", "mac-x64"],
             "version": "0123456789ABCDEF",
         },
-        {"name": "ref-set/linux-arm64", "version": "0123456789ABCDEF,1",},
+        {"name": "ref-set/linux-arm64", "version": "0123456789ABCDEF,1"},
         {
             "name": "ref-unset/${platform}",
             "platforms": ["linux-x64"],

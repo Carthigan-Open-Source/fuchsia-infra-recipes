@@ -206,7 +206,7 @@ class _FuchsiaBuildResults(object):
         result = self._api.python(
             "find affected tests",
             self._api.build.resource("affected_tests.py"),
-            ["--changed-srcs",]
+            ["--changed-srcs"]
             + changed_files
             + [
                 "--tests-json",
@@ -214,7 +214,7 @@ class _FuchsiaBuildResults(object):
                 "--ninja",
                 self.tool("ninja"),
             ]
-            + ["--fuchsia_targets",]
+            + ["--fuchsia_targets"]
             + sorted(self.ninja_targets)
             + [
                 "--fuchsia-out-dir",

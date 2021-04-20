@@ -701,14 +701,14 @@ def GenTests(api):
     coverage_build_with_infra_failure = api.subbuild.ci_build_message(
         build_id=8945511751514863186,
         builder="coverage-builder3",
-        output_props={"checkout_root": "/some/other/checkout/root",},
+        output_props={"checkout_root": "/some/other/checkout/root"},
         status="INFRA_FAILURE",
     )
     coverage_build_with_infra_failure.summary_markdown = "raised infra failure"
     coverage_build_with_failure = api.subbuild.ci_build_message(
         build_id=8945511751514863187,
         builder="coverage-builder4",
-        output_props={"checkout_root": "/some/other/checkout/root",},
+        output_props={"checkout_root": "/some/other/checkout/root"},
         status="FAILURE",
     )
     coverage_build_with_failure.summary_markdown = "failed to build fuchsia"
@@ -725,7 +725,7 @@ def GenTests(api):
     coverage_build_with_skipped_build = api.subbuild.ci_build_message(
         build_id=8945511751514863189,
         builder="coverage-builder6",
-        output_props={"skipped_because_unaffected": True,},
+        output_props={"skipped_because_unaffected": True},
         status="SUCCESS",
     )
 

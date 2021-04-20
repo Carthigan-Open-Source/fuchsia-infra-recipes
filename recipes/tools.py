@@ -218,7 +218,7 @@ def GenTests(api):
 
     yield (
         api.status_check.test("cq_try")
-        + api.buildbucket.try_build(git_repo="https://fuchsia.googlesource.com/tools",)
+        + api.buildbucket.try_build(git_repo="https://fuchsia.googlesource.com/tools")
         + api.properties(
             project="tools",
             manifest="tools",

@@ -468,7 +468,7 @@ def RunSteps(api, dry_run, generators, manifest, output_name, remote, fint_param
 
 def GenTests(api):
     base = (
-        api.buildbucket.ci_build(git_repo="https://fuchsia.googlesource.com/topaz",)
+        api.buildbucket.ci_build(git_repo="https://fuchsia.googlesource.com/topaz")
         + api.properties(fint_params_path="specs/firebase-docs.textproto")
         + api.step_data(
             "dartdoc.load fuchsia pubspec.yaml",

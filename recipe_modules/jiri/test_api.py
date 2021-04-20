@@ -177,7 +177,7 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
         for package in packages:
             name, version = package
             package_edits.append(
-                {"name": name, "old_version": "[OLD_VERSION]", "new_version": version,}
+                {"name": name, "old_version": "[OLD_VERSION]", "new_version": version}
             )
 
         return {

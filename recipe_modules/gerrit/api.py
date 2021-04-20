@@ -158,7 +158,7 @@ class GerritApi(recipe_api.RecipeApi):
           **kwargs: Passed through to __call__().
         """
         input_json = {
-            "input": {"project": project, "subject": subject, "branch": branch,}
+            "input": {"project": project, "subject": subject, "branch": branch}
         }
         if topic:
             input_json["input"]["topic"] = topic

@@ -40,7 +40,7 @@ def RunSteps(api, version):
             api.archive.extract("extract sdk", sdk_tarball, sdk_path)
 
             pkg_dir = sdk_path.join(
-                {"linux-amd64": version, "mac-amd64": "vulkansdk-macos-" + version,}[
+                {"linux-amd64": version, "mac-amd64": "vulkansdk-macos-" + version}[
                     platform
                 ]
             )

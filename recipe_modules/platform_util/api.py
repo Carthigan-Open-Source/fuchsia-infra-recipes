@@ -88,7 +88,7 @@ class PlatformUtilApi(recipe_api.RecipeApi):
         return Platform(
             self.m,
             self.m.platform.name.replace("win", "windows"),
-            {"intel": {32: "386", 64: "amd64",}, "arm": {32: "armv6", 64: "arm64",},}[
+            {"intel": {32: "386", 64: "amd64"}, "arm": {32: "armv6", 64: "arm64"}}[
                 self.m.platform.arch
             ][self.m.platform.bits],
         )

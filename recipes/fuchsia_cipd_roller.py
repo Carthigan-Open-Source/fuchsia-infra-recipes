@@ -617,7 +617,7 @@ def GenTests(api):
         project="integration",
         checkout_manifest="minimal",
         remote="https://fuchsia.googlesource.com",
-        packages_by_manifest={"chromium/chromium": default_packages,},
+        packages_by_manifest={"chromium/chromium": default_packages},
         lockfiles=default_lockfiles,
         owners=["nobody@google.com", "noreply@google.com"],
         commit_divider="BEGIN_FOOTER",
@@ -692,7 +692,7 @@ def GenTests(api):
         return cipd_describe(pkg, instance_id=None, error=error, tags=[], **kwargs)
 
     def cipd_describe_tag(pkg, instance_id, tag):
-        return cipd_describe(pkg, instance_id, [tag], older=True, backtracked=True,)
+        return cipd_describe(pkg, instance_id, [tag], older=True, backtracked=True)
 
     def check_current_version(pkg, version):
         return api.jiri.read_manifest_element(
@@ -724,7 +724,7 @@ def GenTests(api):
     yield (
         api.status_check.test("default_with_multipliers")
         + default_properties
-        + api.properties(test_multipliers=[{"name": "test1", "total_runs": 5},])
+        + api.properties(test_multipliers=[{"name": "test1", "total_runs": 5}])
         + cipd_describe("pkgA", instance_id="A2", tags=["version:2"])
         + cipd_describe("pkgB", instance_id="B2", tags=["version:2"])
         + cipd_describe(
@@ -740,7 +740,7 @@ def GenTests(api):
     yield (
         api.status_check.test("one_manifest_up_to_date")
         + multiple_manifest_properties
-        + api.properties(test_multipliers=[{"name": "test1", "total_runs": 5},])
+        + api.properties(test_multipliers=[{"name": "test1", "total_runs": 5}])
         + cipd_describe("pkgA", instance_id="A2", tags=["version:2"])
         + cipd_describe("pkgB", instance_id="B2", tags=["version:2"])
         + cipd_describe("pkgC", instance_id="C2", tags=["version:2", "version:1"])

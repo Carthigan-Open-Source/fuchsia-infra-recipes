@@ -49,7 +49,7 @@ def RunSteps(api, manifest, remote, fint_params_path):
     debroot = build_results.tool("debroot")
     api.step(
         "generate sysroot",
-        [debroot, "install", "-out", sysroot_dir, packages_lockfile,],
+        [debroot, "install", "-out", sysroot_dir, packages_lockfile],
     )
 
     commit = bb_build.input.gitiles_commit

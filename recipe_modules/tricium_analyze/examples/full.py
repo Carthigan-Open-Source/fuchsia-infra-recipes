@@ -222,29 +222,29 @@ go: extracting golang.org/x/text v0.3.2
     #     $ curl -b ~/.gitcookies https://fuchsia-review.googlesource.com/a/changes/407720/detail
     # However, many fields are omitted.
     no_commit_tag = {
-        "labels": {"Code-Review": {}, "Commit-Message-has-tags": {},},
+        "labels": {"Code-Review": {}, "Commit-Message-has-tags": {}},
         "current_revision": "123abc",
         "revisions": {
-            "123abc": {"_number": 3, "commit": {"message": "[foo] Add tests"},}
+            "123abc": {"_number": 3, "commit": {"message": "[foo] Add tests"}}
         },
     }
 
     valid_commit_tag = {
         "labels": {
             "Code-Review": {},
-            "Commit-Message-has-tags": {"all": [{"_account_id": 37097,},],},
+            "Commit-Message-has-tags": {"all": [{"_account_id": 37097}]},
         },
         "current_revision": "123abc",
         "revisions": {
-            "123abc": {"_number": 3, "commit": {"message": "[foo] Add tests"},}
+            "123abc": {"_number": 3, "commit": {"message": "[foo] Add tests"}}
         },
     }
 
     no_commit_message_label = {
-        "labels": {"Code-Review": {},},
+        "labels": {"Code-Review": {}},
         "current_revision": "123abc",
         "revisions": {
-            "123abc": {"_number": 3, "commit": {"message": "[foo] Add tests"},}
+            "123abc": {"_number": 3, "commit": {"message": "[foo] Add tests"}}
         },
     }
 

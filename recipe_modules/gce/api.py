@@ -84,7 +84,7 @@ class GCEApi(recipe_api.RecipeApi):
                 # https://cs.opensource.google/fuchsia/fuchsia/+/master:tools/artifactory/images.go;l=22
                 gcs_path = (
                     "https://storage.googleapis.com/%s/builds/%s/images/%s/disk.tar.gz"
-                    % (gcs_bucket, namespace, self.m.path.dirname(image["path"]),)
+                    % (gcs_bucket, namespace, self.m.path.dirname(image["path"]))
                 )
                 break
 

@@ -13,5 +13,5 @@ class SsoTestApi(recipe_test_api.RecipeTestApi):
         if hosts is None:
             hosts = ["fuchsia"]
         return {
-            "$fuchsia/sso": {"hosts_to_configure_insteadof": list(hosts),},
+            "$fuchsia/sso": {"hosts_to_configure_insteadof": list(hosts)},
         }

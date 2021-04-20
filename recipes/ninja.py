@@ -111,7 +111,7 @@ def RunSteps(api):
                 ]
             )
 
-        api.step("configure", [cipd_dir.join("bin", "cmake"),] + options + [src_dir])
+        api.step("configure", [cipd_dir.join("bin", "cmake")] + options + [src_dir])
         api.step("build", [cipd_dir.join("ninja")])
         api.step("test", [cipd_dir.join("ninja"), "test"])
 

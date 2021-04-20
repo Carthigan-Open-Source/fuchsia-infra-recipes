@@ -41,7 +41,7 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
             "labels",
             {
                 "Commit-Queue": {
-                    "recommended": {"email": "roller@fuchsia-service-account.com",}
+                    "recommended": {"email": "roller@fuchsia-service-account.com"}
                 },
             },
         )

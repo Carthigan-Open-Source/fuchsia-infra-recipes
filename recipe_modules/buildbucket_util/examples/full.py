@@ -84,6 +84,6 @@ def GenTests(api):
     yield (
         api.status_check.test("led_job")
         + api.properties(
-            **{"$recipe_engine/led": {"led_run_id": "led/user_example.com/abc123"},}
+            **{"$recipe_engine/led": {"led_run_id": "led/user_example.com/abc123"}}
         )
     )

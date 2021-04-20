@@ -134,5 +134,5 @@ def GenTests(api):
             revision="a" * 40,
         )
         + api.platform.name("linux")
-        + api.properties(clang_toolchain={"type": "isolated", "instance": "abc123",})
+        + api.properties(clang_toolchain={"type": "isolated", "instance": "abc123"})
     )

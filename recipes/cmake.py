@@ -86,9 +86,7 @@ def RunSteps(api):
         ]
 
         if api.platform.is_linux:
-            options.extend(
-                ["-DCMAKE_SYSROOT=%s" % cipd_dir.join("sysroot"),]
-            )
+            options.extend(["-DCMAKE_SYSROOT=%s" % cipd_dir.join("sysroot")])
         elif api.platform.is_mac:
             options.extend(
                 [
@@ -109,7 +107,7 @@ def RunSteps(api):
                 ]
             )
 
-        api.step("configure", [cipd_dir.join("bin", "cmake"),] + options + [src_dir])
+        api.step("configure", [cipd_dir.join("bin", "cmake")] + options + [src_dir])
         api.step("build", [cipd_dir.join("ninja")])
         # TODO: CMake tests are failing, disable them until we figure out why.
         # api.step('test', [cipd_dir.join('ninja'), 'test'])

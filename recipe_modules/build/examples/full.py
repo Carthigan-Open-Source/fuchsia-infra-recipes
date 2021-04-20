@@ -198,7 +198,7 @@ def GenTests(api):
 
     # Test signing a release build_results.
     yield test(
-        "release_with_signature", properties={"release_version": "0.19700101.0.77",},
+        "release_with_signature", properties={"release_version": "0.19700101.0.77"},
     ) + api.step_data(
         "upload build results.run signing script",
         stdout=api.raw_io.output("signature"),

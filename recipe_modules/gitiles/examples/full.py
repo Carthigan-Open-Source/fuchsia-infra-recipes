@@ -20,7 +20,7 @@ def RunSteps(api):
 def GenTests(api):
     yield (
         api.status_check.test("basic")
-        + api.gitiles.log("gitiles log: refs/heads/A", "A",)
+        + api.gitiles.log("gitiles log: refs/heads/A", "A")
         + api.gitiles.log(
             "gitiles log: refs/heads/B",
             "B",

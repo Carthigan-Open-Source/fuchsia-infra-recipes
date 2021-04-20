@@ -432,7 +432,7 @@ def GenTests(api):
         outputs = ["out/path/to/output/file"]
         return download_step_data() + (
             api.testing.task_retry_step_data(
-                [api.swarming.task_result(id=id, name=shard_name, outputs=outputs,),]
+                [api.swarming.task_result(id=id, name=shard_name, outputs=outputs)]
             )
             + api.testing.test_step_data(shard_name=shard_name, failure=failure)
         )
@@ -476,7 +476,7 @@ def GenTests(api):
         return api.spec.spec_loaded_ok(
             step_name="load spec.read spec",
             message=Fuchsia(
-                checkout=Fuchsia.Checkout(manifest="manifest", remote="remote",),
+                checkout=Fuchsia.Checkout(manifest="manifest", remote="remote"),
                 build=Fuchsia.Build(
                     run_tests=run_tests, upload_results=bool(artifact_gcs_bucket),
                 ),
@@ -488,7 +488,7 @@ def GenTests(api):
 
     child_build = api.subbuild.ci_build_message(
         builder="builder-subbuild",
-        input_props={"parent_id": "123123",},
+        input_props={"parent_id": "123123"},
         output_props={
             "checkout_root": "/checkout/root",
             "integration-revision-count": 1,
@@ -512,7 +512,7 @@ def GenTests(api):
 
     skipped_child_build = api.subbuild.try_build_message(
         builder="builder-subbuild",
-        output_props={"skipped_because_unaffected": True, "got_revision": "abcdef",},
+        output_props={"skipped_because_unaffected": True, "got_revision": "abcdef"},
         status="SUCCESS",
     )
 
@@ -741,8 +741,8 @@ def GenTests(api):
                 iteration=1,
             )
             # Expectations for the "process results" steps.
-            + api.testing.test_step_data(shard_name=shard_name, iteration=0,)
-            + api.testing.test_step_data(shard_name=shard_name, iteration=1,)
+            + api.testing.test_step_data(shard_name=shard_name, iteration=0)
+            + api.testing.test_step_data(shard_name=shard_name, iteration=1)
         )
         return test
 
@@ -820,7 +820,7 @@ def GenTests(api):
     )
 
     yield (
-        test("build_infra_failure", status="infra_failure",)
+        test("build_infra_failure", status="infra_failure")
         + api.subbuild.child_build_steps(builds=[infra_failure_child_build])
         + spec_data(artifact_gcs_bucket="gcs-bucket")
     )

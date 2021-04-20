@@ -60,8 +60,8 @@ def build_server_image(api, domain, project, cmd, dockerfile, image_stamp, dry_r
     server_url = api.url.join(domain, project, cmd)
     api.docker.build(
         dockerfile=dockerfile,
-        tags=[server_url, server_url + ":" + image_stamp,],
-        build_args=["app=%s" % cmd, "cmd=%s" % cmd.replace("-", "_"),],
+        tags=[server_url, server_url + ":" + image_stamp],
+        build_args=["app=%s" % cmd, "cmd=%s" % cmd.replace("-", "_")],
     )
     if not dry_run:
         api.docker("push", server_url, step_name="push %s" % server_url)
@@ -126,7 +126,7 @@ def RunSteps(
             )
         # Generate service_descriptor.pb
         with api.context(
-            cwd=goma_server_dir.join("proto"), env={"GOPATH": str(go_path_dir),}
+            cwd=goma_server_dir.join("proto"), env={"GOPATH": str(go_path_dir)}
         ):
             api.step(
                 "generate service_descriptor.pb",
@@ -179,7 +179,7 @@ def RunSteps(
         with api.context(cwd=go_path_dir):
             api.docker.build(
                 dockerfile=go_path_dir.join("Dockerfile.server-base"),
-                tags=["goma-server-base",],
+                tags=["goma-server-base"],
             )
             for cmd in [
                 "auth-server",

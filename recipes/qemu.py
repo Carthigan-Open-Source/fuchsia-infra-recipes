@@ -102,12 +102,10 @@ def configure(
     target = PLATFORM_TO_TRIPLE[platform]
     variables = environment(api, cipd_dir, platform, host, cflags, cxxflags, ldflags)
     if platform != host:
-        flags.extend(
-            ["--build=%s" % PLATFORM_TO_TRIPLE[host], "--host=%s" % target,]
-        )
+        flags.extend(["--build=%s" % PLATFORM_TO_TRIPLE[host], "--host=%s" % target])
     return api.step(
         step_name,
-        [src_dir.join("configure"),]
+        [src_dir.join("configure")]
         + flags
         + ["%s=%s" % (k, v) for k, v in variables.iteritems()],
     )
@@ -151,7 +149,7 @@ def automake(api, name, cipd_dir, pkg_dir, platform, host):
     api.file.ensure_directory(name, build_dir)
 
     with api.context(cwd=build_dir):
-        configure(api, cipd_dir, src_dir, platform, host, ["--prefix=%s" % pkg_dir,])
+        configure(api, cipd_dir, src_dir, platform, host, ["--prefix=%s" % pkg_dir])
         api.step("build", ["make", "-j%d" % api.goma.jobs])
         api.step("install", ["make", "install"])
 
@@ -211,7 +209,7 @@ def build_zlib(api, cipd_dir, pkg_dir, platform, host):
 
     variables = environment(api, cipd_dir, platform, host, cflags=("-fPIC",))
     with api.context(cwd=build_dir, env=variables):
-        api.step("configure", [src_dir.join("configure"), "--prefix=", "--static",])
+        api.step("configure", [src_dir.join("configure"), "--prefix=", "--static"])
         api.step("build", ["make", "-j%d" % api.goma.jobs])
         api.step("install", ["make", "install", "DESTDIR=%s" % pkg_dir])
 
@@ -401,9 +399,9 @@ glib_cv_uscore=no
                 "--with-pcre=internal",
             ]
             + extra_args,
-            cflags=("-I%s" % pkg_dir.join("include"),),
-            cxxflags=("-I%s" % pkg_dir.join("include"),),
-            ldflags=("-L%s" % pkg_dir.join("lib"),),
+            cflags=["-I%s" % pkg_dir.join("include")],
+            cxxflags=["-I%s" % pkg_dir.join("include")],
+            ldflags=["-L%s" % pkg_dir.join("lib")],
         )
         api.step("build", ["make", "-j%d" % api.goma.jobs])
         api.step("install", ["make", "install", "DESTDIR=%s" % pkg_dir])
@@ -708,7 +706,7 @@ def GenTests(api):
             api.status_check.test(platform)
             + api.platform.name(platform)
             + api.git.get_remote_branch_head("git ls-remote", revision)
-            + api.properties(platform=platform + "-amd64",)
+            + api.properties(platform=platform + "-amd64")
             + api.step_data("qemu.version", api.raw_io.stream_output(version))
             + api.post_process(StatusSuccess)
         )
@@ -716,7 +714,7 @@ def GenTests(api):
             api.status_check.test(platform + "_new")
             + api.platform.name(platform)
             + api.git.get_remote_branch_head("git ls-remote", revision)
-            + api.properties(platform=platform + "-amd64",)
+            + api.properties(platform=platform + "-amd64")
             + api.step_data("qemu.version", api.raw_io.stream_output(version))
             + api.step_data(
                 "qemu.cipd.cipd search fuchsia/third_party/qemu/"
@@ -731,7 +729,7 @@ def GenTests(api):
         api.status_check.test("linux_arm64")
         + api.platform.name("linux")
         + api.git.get_remote_branch_head("git ls-remote", revision)
-        + api.properties(platform="linux-arm64",)
+        + api.properties(platform="linux-arm64")
         + api.step_data("qemu.version", api.raw_io.stream_output(version))
         + api.post_process(StatusSuccess)
     )

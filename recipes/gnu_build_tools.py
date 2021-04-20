@@ -141,11 +141,9 @@ def RunSteps(api):
 
     # NOTE: packages are ordered in the order of dependencies.
     packages = [
+        Package(name="make", version="4.3", options=["--disable-dependency-tracking"]),
         Package(
-            name="make", version="4.3", options=["--disable-dependency-tracking",],
-        ),
-        Package(
-            name="m4", version="1.4.18", options=["--disable-dependency-tracking",],
+            name="m4", version="1.4.18", options=["--disable-dependency-tracking"],
         ),
         Package(
             name="autoconf",
@@ -157,7 +155,7 @@ def RunSteps(api):
             version="1.16.2",
             patches=[api.resource("0001-Make-automake-relocatable.patch")],
         ),
-        Package(name="help2man", version="1.47.16",),
+        Package(name="help2man", version="1.47.16"),
         Package(
             name="libtool",
             version="2.4.6",

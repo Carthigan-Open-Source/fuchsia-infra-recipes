@@ -62,7 +62,7 @@ class SubbuildTestApi(recipe_test_api.RecipeTestApi):
             )
         mock_schedule_data = self.m.buildbucket.simulated_schedule_output(
             step_name="%s.schedule" % launch_step,
-            batch_response=builds_service_pb2.BatchResponse(responses=responses,),
+            batch_response=builds_service_pb2.BatchResponse(responses=responses),
         )
 
         mock_collect_data = self.m.buildbucket.simulated_collect_output(

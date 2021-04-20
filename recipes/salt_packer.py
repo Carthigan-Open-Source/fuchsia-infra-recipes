@@ -179,7 +179,7 @@ def GenTests(api):
     repo = "https://fuchsia.googlesource.com/infra/salt"
     yield (
         api.test("ci_failure")
-        + api.buildbucket.ci_build(git_repo=repo,)
+        + api.buildbucket.ci_build(git_repo=repo)
         + api.properties(repo=repo, dry_run=False)
         + api.step_data(
             "load packer template",
@@ -223,7 +223,7 @@ def GenTests(api):
 
     yield (
         api.test("try_success")
-        + api.buildbucket.try_build(project="infra/salt", git_repo=repo,)
+        + api.buildbucket.try_build(project="infra/salt", git_repo=repo)
         + api.build_input_resolver.set_gerrit_branch()
         + api.properties(repo=repo, dry_run=True)
         + api.step_data(

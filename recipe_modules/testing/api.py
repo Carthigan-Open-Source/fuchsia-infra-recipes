@@ -305,7 +305,7 @@ class FuchsiaTestResults(object):
                 "extract snapshot", path=snapshot_zip, directory=snapshot_dir
             )
             cmd = (
-                [triage_tool,]
+                [triage_tool]
                 + ["--config=%s" % f for f in triage_sources]
                 + ["--data", snapshot_dir]
             )

@@ -328,7 +328,7 @@ def RunSteps(
             api.python(
                 "preprocess %s" % toolchain,
                 script=api.resource("preprocess_%s.py" % toolchain),
-                args=[toolchain_dir, dest_dir,]
+                args=[toolchain_dir, dest_dir]
                 + ["--platform=%s" % platform for platform in preprocess_platforms],
             )
             toolchain_dir = dest_dir

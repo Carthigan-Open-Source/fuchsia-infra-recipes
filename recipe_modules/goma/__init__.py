@@ -40,6 +40,6 @@ PROPERTIES = {
             # Whether or not to use http2 proxy.
             use_http2=Single(bool),
         ),
-        default={"server": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",},
+        default={"server": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog"},
     ),
 }

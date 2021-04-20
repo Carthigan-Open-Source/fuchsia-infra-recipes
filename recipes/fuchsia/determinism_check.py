@@ -117,24 +117,24 @@ def GenTests(api):
         + spec_data()
         + api.step_data(
             "build 1.reading blobs",
-            api.file.read_json([{"source_path": "/foo/bar", "merkle": "hash",}]),
+            api.file.read_json([{"source_path": "/foo/bar", "merkle": "hash"}]),
         )
         + api.step_data(
             "build 2.reading blobs",
-            api.file.read_json([{"source_path": "/foo/bar", "merkle": "hash",}]),
+            api.file.read_json([{"source_path": "/foo/bar", "merkle": "hash"}]),
         )
         + api.properties(**properties)
     )
 
     # Test case where builds generate different numbers of blobs.
     yield (
-        api.checkout.test("different_number_of_blobs", tryjob=False, status="failure",)
+        api.checkout.test("different_number_of_blobs", tryjob=False, status="failure")
         + api.build.test("test", create_shards=False, status="failure")
         + spec_data()
         + api.step_data("build 1.reading blobs", api.file.read_json([]))
         + api.step_data(
             "build 2.reading blobs",
-            api.file.read_json([{"source_path": "/foo/bar", "merkle": "hash",}]),
+            api.file.read_json([{"source_path": "/foo/bar", "merkle": "hash"}]),
         )
         + api.properties(**properties)
     )
@@ -146,11 +146,11 @@ def GenTests(api):
         + spec_data()
         + api.step_data(
             "build 1.reading blobs",
-            api.file.read_json([{"source_path": "/foo/bar", "merkle": "hash",}]),
+            api.file.read_json([{"source_path": "/foo/bar", "merkle": "hash"}]),
         )
         + api.step_data(
             "build 2.reading blobs",
-            api.file.read_json([{"source_path": "/foo/bar", "merkle": "hash2",}]),
+            api.file.read_json([{"source_path": "/foo/bar", "merkle": "hash2"}]),
         )
         + api.properties(**properties)
     )

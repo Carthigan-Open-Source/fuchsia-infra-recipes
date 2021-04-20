@@ -81,10 +81,8 @@ def RunSteps(api):
         # We can bootstrap everything needed to invoke soong through the 'soong_ui'
         # bash script.
         soong_ui_script = src_dir.join("build", "soong", "soong_ui.bash")
-        android_host_os = {"linux": "linux", "mac": "darwin",}[api.platform.name]
-        android_host_arch = {"intel": {64: "x86",}}[api.platform.arch][
-            api.platform.bits
-        ]
+        android_host_os = {"linux": "linux", "mac": "darwin"}[api.platform.name]
+        android_host_arch = {"intel": {64: "x86"}}[api.platform.arch][api.platform.bits]
         android_host_platform = "%s-%s" % (android_host_os, android_host_arch)
         out_bin_dir = out_dir.join("host", android_host_platform, "bin")
         fastboot = out_bin_dir.join("fastboot")

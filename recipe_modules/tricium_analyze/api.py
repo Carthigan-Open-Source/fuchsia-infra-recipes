@@ -256,7 +256,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         with self._diff_format("FidlFormat", filename):
             with self.m.step.nest("fidl-format"):
                 fidl_format_path = self._build_results.tool("fidl-format")
-                self.m.step("run", [fidl_format_path, "-i", filename,])
+                self.m.step("run", [fidl_format_path, "-i", filename])
 
     def _CmlFormat(self, filename):
         assert self.checkout
@@ -264,7 +264,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             with self.m.step.nest("cmc"):
                 cmc_path = self._build_results.tool("cmc")
                 self.m.step(
-                    "run", [cmc_path, "format", "--cml", "--in-place", filename,],
+                    "run", [cmc_path, "format", "--cml", "--in-place", filename],
                 )
 
     def _GoFmt(self, filename):
@@ -358,7 +358,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             fidl_lint_path = self._build_results.tool("fidl-lint")
             results = self.m.step(
                 "run",
-                [fidl_lint_path, "--format=json", filename,],
+                [fidl_lint_path, "--format=json", filename],
                 ok_ret=(0, 1),
                 stdout=self.m.json.output(),
             ).stdout
@@ -581,7 +581,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             with self.m.step.nest("json5"):
                 formatjson5_path = self._build_results.tool("formatjson5")
                 self.m.step(
-                    "run", [formatjson5_path, "--replace", filename,],
+                    "run", [formatjson5_path, "--replace", filename],
                 )
 
     def _MdLint(self, filename):

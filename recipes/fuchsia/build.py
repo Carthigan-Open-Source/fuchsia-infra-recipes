@@ -756,9 +756,7 @@ def GenTests(api):
     yield test
 
     test_on_gce_props = properties.copy()
-    test_on_gce_props.update(
-        {"experimental.test_on_gce": True,}
-    )
+    test_on_gce_props.update({"experimental.test_on_gce": True})
     yield (
         api.checkout.test("test_on_gce", tryjob=False, source_info=source_info)
         + api.build.test("test_on_gce")
@@ -812,9 +810,7 @@ def GenTests(api):
     )
 
     incremental_props = properties.copy()
-    incremental_props.update(
-        {"experimental.incremental_build": True,}
-    )
+    incremental_props.update({"experimental.incremental_build": True})
     yield (
         api.checkout.test("incremental_build", tryjob=False, source_info=source_info)
         + api.build.test("incremental_build")

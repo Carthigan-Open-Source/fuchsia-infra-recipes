@@ -159,9 +159,7 @@ def generate_env(args):
         "x86_64-unknown-linux-gnu": args.linux_amd64_sysroot,
     }
     if args.darwin_sysroot:
-        target_sysroots.update(
-            {"x86_64-apple-darwin": args.darwin_sysroot,}
-        )
+        target_sysroots.update({"x86_64-apple-darwin": args.darwin_sysroot})
 
     # Configure non-Fuchsia targets.
     for target in args.targets.split(","):
@@ -174,7 +172,7 @@ def generate_env(args):
         env["CC_%s" % triple_lower] = path.join(args.clang_prefix, "bin", "clang")
         env["CXX_%s" % triple_lower] = path.join(args.clang_prefix, "bin", "clang++")
         env["CFLAGS_%s" % triple_lower] = " ".join(
-            ["--target=" + target, "--sysroot=" + sysroot,]
+            ["--target=" + target, "--sysroot=" + sysroot]
             # TODO(https://fxbug.dev/69260): Find a longer-term solution.
             + (["-mno-outline-atomics"] if "aarch64" in target else [])
         )
@@ -190,7 +188,7 @@ def generate_env(args):
             args.clang_prefix, "bin", "llvm-ar"
         )
         env["CARGO_TARGET_%s_RUSTFLAGS" % triple_upper] = " ".join(
-            ["-C link-arg=--target=%s" % target, "-C link-arg=--sysroot=%s" % sysroot,]
+            ["-C link-arg=--target=%s" % target, "-C link-arg=--sysroot=%s" % sysroot]
             + (["-C link-arg=-fuse-ld=lld"] if "apple" not in target else [])
         )
 

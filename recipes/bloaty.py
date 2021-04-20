@@ -99,7 +99,7 @@ def cmake(api, cipd_dir, src_dir, platform, step_name="cmake"):
 
 
 def RunSteps(api, repository, revision, platform):
-    api.build_input_resolver.resolve(default_project_url=BLOATY_REPO,)
+    api.build_input_resolver.resolve(default_project_url=BLOATY_REPO)
 
     api.goma.ensure()
 

@@ -119,7 +119,7 @@ def multiplier_unittests(api):
             TestModifier("testsharder_tests", "", 5, 0),
         ],
         # No total_runs or os
-        "Multiply: testsharder_tests": [TestModifier("testsharder_tests", "", 0, 0),],
+        "Multiply: testsharder_tests": [TestModifier("testsharder_tests", "", 0, 0)],
         # Non-letter characters in name
         "Multiply: fuchsia-pkg://fuchsia.com/tests/foo-test": [
             TestModifier("fuchsia-pkg://fuchsia.com/tests/foo-test", "", 0, 0),

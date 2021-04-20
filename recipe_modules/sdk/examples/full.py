@@ -81,7 +81,7 @@ def GenTests(api):
     yield api.status_check.test("has_cache_sdk") + api.override_step_data(
         "ensure image.check image cache content",
         api.file.listdir(
-            ["buildargs.gn", "qemu-kernel.kernel", "storage-full.blk", "zircon-a.zbi",]
+            ["buildargs.gn", "qemu-kernel.kernel", "storage-full.blk", "zircon-a.zbi"]
         ),
     ) + api.path.exists(
         api.path["cache"].join(
@@ -112,7 +112,7 @@ def GenTests(api):
     ) + api.override_step_data(
         "ensure image.check image cache content",
         api.file.listdir(
-            ["buildargs.gn", "qemu-kernel.kernel", "storage-full.blk", "zircon-a.zbi",]
+            ["buildargs.gn", "qemu-kernel.kernel", "storage-full.blk", "zircon-a.zbi"]
         ),
     ) + api.path.exists(
         api.path["cache"].join(
@@ -131,7 +131,7 @@ def GenTests(api):
     ) + api.override_step_data(
         "ensure image.check image cache content",
         api.file.listdir(
-            ["buildargs.gn", "qemu-kernel.kernel", "storage-full.blk", "zircon-a.zbi",]
+            ["buildargs.gn", "qemu-kernel.kernel", "storage-full.blk", "zircon-a.zbi"]
         ),
     ) + api.path.exists(
         api.path["cache"].join(

@@ -87,7 +87,7 @@ def RunSteps(api, props):
     api.python(
         "copy files",
         api.resource("copy_files.py"),
-        args=[ffmpeg_dir, pkg_dir.join("pkg", "ffmpeg", "include"),] + SOURCE_PATTERNS,
+        args=[ffmpeg_dir, pkg_dir.join("pkg", "ffmpeg", "include")] + SOURCE_PATTERNS,
     )
     docs_dir = pkg_dir.join("pkg", "ffmpeg", "docs")
     api.file.ensure_directory("create docs dir", docs_dir)

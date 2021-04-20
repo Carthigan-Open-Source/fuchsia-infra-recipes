@@ -67,8 +67,8 @@ def GenTests(api):
         + api.buildbucket.simulated_collect_output(
             [
                 build(build_id=123456789012345678, status="SUCCESS"),
-                build(build_id=987654321098765432, status="FAILURE",),
-                build(build_id=112233445566778899, status="FAILURE",),
+                build(build_id=987654321098765432, status="FAILURE"),
+                build(build_id=112233445566778899, status="FAILURE"),
                 build(build_id=199887766554433221, status="SCHEDULED"),
             ]
         )

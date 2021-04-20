@@ -33,7 +33,7 @@ PROPERTIES = {
         help="Type of tasks to create. Options: "
         '"test", "internal_failure", "raising", "led", "triggered".',
     ),
-    "max_attempts": Property(kind=int, default=2, help="Overall max attempts.",),
+    "max_attempts": Property(kind=int, default=2, help="Overall max attempts."),
     "last_task_max_attempts": Property(
         kind=int,
         default=None,
@@ -255,7 +255,7 @@ def GenTests(api):  # pylint: disable=invalid-name
             iteration=0,
         )
         + test_api.collect_data(
-            [test_api.passed_task("flake", 201), test_api.failed_task("fail", 301),],
+            [test_api.passed_task("flake", 201), test_api.failed_task("fail", 301)],
             iteration=1,
         )
         +
@@ -270,9 +270,9 @@ def GenTests(api):  # pylint: disable=invalid-name
             iteration=2,
         )
         + test_api.collect_data([], iteration=3)
-        + test_api.collect_data([test_api.passed_task("pass_long", 400),], iteration=4)
-        + test_api.collect_data([test_api.failed_task("flake_long", 500),], iteration=5)
-        + test_api.collect_data([test_api.failed_task("fail_long", 600),], iteration=6)
+        + test_api.collect_data([test_api.passed_task("pass_long", 400)], iteration=4)
+        + test_api.collect_data([test_api.failed_task("flake_long", 500)], iteration=5)
+        + test_api.collect_data([test_api.failed_task("fail_long", 600)], iteration=6)
     )
 
     yield (
@@ -457,6 +457,6 @@ def GenTests(api):  # pylint: disable=invalid-name
             iteration=0,
         )
         + test_api.collect_data(
-            [test_api.failed_task("abort_early_task", 701),], iteration=1,
+            [test_api.failed_task("abort_early_task", 701)], iteration=1,
         )
     )

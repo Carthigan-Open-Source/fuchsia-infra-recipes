@@ -499,7 +499,7 @@ def GenTests(api):
             labels_to_wait_on=("Verified",),
         )
         + api.auto_roller.success(
-            labels={"Verified": {"approved": {}}, "Commit-Queue": {},}
+            labels={"Verified": {"approved": {}}, "Commit-Queue": {}}
         )
     )
 
@@ -516,7 +516,7 @@ def GenTests(api):
         )
         + api.buildbucket.ci_build()
         + api.auto_roller.failure(
-            labels={"Verified": {"rejected": {}}, "Commit-Queue": {},}
+            labels={"Verified": {"rejected": {}}, "Commit-Queue": {}}
         )
     )
 

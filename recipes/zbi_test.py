@@ -446,7 +446,7 @@ def GenTests(api):
                 "commit_dist": 0,
             },
         )
-        + api.properties(**{"$fuchsia/autocorrelator": {"ci_bucket": "ci",}})
+        + api.properties(**{"$fuchsia/autocorrelator": {"ci_bucket": "ci"}})
     )
 
     yield test("flake", zbi_test, ["not success", zbi_test["success_string"]])

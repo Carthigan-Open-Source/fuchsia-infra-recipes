@@ -747,5 +747,5 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
         if failed:
             raise self.m.step.StepFailure(
                 "%s failed: %s"
-                % (pluralize("task", failed), ", ".join(x.name for x in failed),)
+                % (pluralize("task", failed), ", ".join(x.name for x in failed))
             )

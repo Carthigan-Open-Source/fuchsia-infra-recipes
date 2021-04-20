@@ -48,7 +48,7 @@ def RunSteps(api):
             "Cache-Control": "no-cache",
         },
         unauthenticated_url=True,
-        options={"parallel_composite_upload_threshold": "50M",},
+        options={"parallel_composite_upload_threshold": "50M"},
         multithreaded=True,
         gzip_exts=["html"],
     )

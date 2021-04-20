@@ -83,6 +83,6 @@ def GenTests(api):
         + api.step_data("trigger tests", api.swarming.trigger(["task1"], initial_id=0))
         + api.step_data(
             "collect",
-            api.swarming.collect([api.swarming.task_result(id="0", name="task1"),]),
+            api.swarming.collect([api.swarming.task_result(id="0", name="task1")]),
         )
     )

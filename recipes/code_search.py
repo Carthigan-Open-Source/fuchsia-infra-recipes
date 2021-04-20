@@ -19,7 +19,7 @@ DEPS = [
 
 PROPERTIES = {
     "manifest": Property(kind=str, help="Jiri manifest to use.", default="flower"),
-    "remote": Property(kind=str, help="Remote manifest repository.",),
+    "remote": Property(kind=str, help="Remote manifest repository."),
     "super_manifest_project": Property(
         kind=str, help="Super manifest project to update.",
     ),

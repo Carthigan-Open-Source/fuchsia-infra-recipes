@@ -98,7 +98,7 @@ def RunSteps(
                             # //prebuilt/third_party is laid out).
                             64: "x64",
                         },
-                        "arm": {32: "armv6", 64: "arm64",},
+                        "arm": {32: "armv6", 64: "arm64"},
                     }[api.platform.arch][api.platform.bits],
                 )
                 # Only these tools are being downloaded from CIPD, so directly set the

@@ -45,13 +45,13 @@ def RunSteps(api, url, ref):
         # The gclient root is breakpad/.
         api.step(
             "gclient config",
-            ["gclient", "config", "--name=src", "--unmanaged", "-v", url,],
+            ["gclient", "config", "--name=src", "--unmanaged", "-v", url],
         )
 
         # This first sync seems redundant, but is necessary on a clean tree,
         # otherwise the root git repo won't yet have been pulled, so there won't be
         # anything for git to pin.
-        api.step("gclient sync", ["gclient", "sync",])
+        api.step("gclient sync", ["gclient", "sync"])
 
         # The code is pulled by gclient sync inside breakpad/src, which is then
         # pinned to the specified revision.
@@ -63,7 +63,7 @@ def RunSteps(api, url, ref):
             # specified by DEPS in the root git repo.
             step = api.step(
                 "gclient sync",
-                ["gclient", "sync", "-v", "--output-json", api.json.output(),],
+                ["gclient", "sync", "-v", "--output-json", api.json.output()],
             )
             step.presentation.properties["got_revision"] = revision
 
@@ -76,13 +76,13 @@ def RunSteps(api, url, ref):
         with api.context(cwd=src_dir):
             api.step("configure", ["./configure"])
             # make targets must be relative paths.
-            api.step("build", ["make", api.path.join(*dump_syms_relpath),])
+            api.step("build", ["make", api.path.join(*dump_syms_relpath)])
 
     # Create a cipd package definition and then register the package.
     api.upload.cipd_package(
         "fuchsia/tools/breakpad/${platform}",
         build_dir,
-        [api.upload.FilePath(dump_syms_file),],
+        [api.upload.FilePath(dump_syms_file)],
         {"git_revision": revision},
         repository=url,
     )

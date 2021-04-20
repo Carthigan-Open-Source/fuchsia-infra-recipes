@@ -23,31 +23,21 @@ class GomaTestApi(recipe_test_api.RecipeTestApi):
         ret = self.test(None)
         ret.properties = {"$fuchsia/goma": {}}
         if goma_dir:
-            ret.properties["$fuchsia/goma"].update(
-                {"goma_dir": goma_dir,}
-            )
+            ret.properties["$fuchsia/goma"].update({"goma_dir": goma_dir})
         if jobs:
-            ret.properties["$fuchsia/goma"].update(
-                {"jobs": jobs,}
-            )
+            ret.properties["$fuchsia/goma"].update({"jobs": jobs})
         if deps_cache:
-            ret.properties["$fuchsia/goma"].update(
-                {"deps_cache": deps_cache,}
-            )
+            ret.properties["$fuchsia/goma"].update({"deps_cache": deps_cache})
         if local_output_cache:
             ret.properties["$fuchsia/goma"].update(
-                {"local_output_cache": local_output_cache,}
+                {"local_output_cache": local_output_cache}
             )
         if server:
-            ret.properties["$fuchsia/goma"].update(
-                {"server": server,}
-            )
+            ret.properties["$fuchsia/goma"].update({"server": server})
         if enable_arbitrary_toolchains:
             ret.properties["$fuchsia/goma"].update(
-                {"enable_arbitrary_toolchains": enable_arbitrary_toolchains,}
+                {"enable_arbitrary_toolchains": enable_arbitrary_toolchains}
             )
         if use_http2:
-            ret.properties["$fuchsia/goma"].update(
-                {"use_http2": use_http2,}
-            )
+            ret.properties["$fuchsia/goma"].update({"use_http2": use_http2})
         return ret

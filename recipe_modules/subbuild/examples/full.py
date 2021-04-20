@@ -47,25 +47,25 @@ def GenTests(api):
     ci_subbuild1 = api.subbuild.ci_build_message(
         build_id=8945511751514863184,
         builder="builder-subbuild1",
-        output_props={"test_orchestration_inputs_hash": "abc",},
+        output_props={"test_orchestration_inputs_hash": "abc"},
         status="SUCCESS",
     )
     ci_subbuild2 = api.subbuild.ci_build_message(
         build_id=8945511751514863185,
         builder="builder-subbuild2",
-        output_props={"test_orchestration_inputs_hash": "abc",},
+        output_props={"test_orchestration_inputs_hash": "abc"},
         status="SUCCESS",
     )
     try_subbuild1 = api.subbuild.try_build_message(
         build_id=8945511751514863186,
         builder="builder-subbuild1",
-        output_props={"test_orchestration_inputs_hash": "abc",},
+        output_props={"test_orchestration_inputs_hash": "abc"},
         status="SUCCESS",
     )
     try_subbuild2 = api.subbuild.try_build_message(
         build_id=8945511751514863187,
         builder="builder-subbuild2",
-        output_props={"test_orchestration_inputs_hash": "abc",},
+        output_props={"test_orchestration_inputs_hash": "abc"},
         status="SUCCESS",
     )
     subbuild_missing_property = api.subbuild.try_build_message(

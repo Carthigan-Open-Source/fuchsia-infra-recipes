@@ -269,7 +269,7 @@ def RunSteps(
     )
 
     with api.context(
-        env={"CLOUDSDK_COMPUTE_REGION": region, "CLOUDSDK_CONTAINER_CLUSTER": cluster,}
+        env={"CLOUDSDK_COMPUTE_REGION": region, "CLOUDSDK_CONTAINER_CLUSTER": cluster}
     ):
         api.kubectl(
             "apply",

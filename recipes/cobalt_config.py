@@ -161,7 +161,7 @@ def GenTests(api):
     )
     yield (
         api.status_check.test("cq_try_not_cobalt_config")
-        + api.buildbucket.try_build(git_repo="https://fuchsia.googlesource.com/cobalt",)
+        + api.buildbucket.try_build(git_repo="https://fuchsia.googlesource.com/cobalt")
         + api.properties(
             remote="https://fuchsia.googlesource.com/manifest",
             manifest="config.manifest",

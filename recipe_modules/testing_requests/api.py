@@ -240,9 +240,7 @@ class TaskRequester(object):
                 ensure_file.add_package(
                     "fuchsia/infra/gcsproxy/${platform}", GCSPROXY_CIPD_REVISION
                 )
-                cmd.extend(
-                    ["./gcsproxy", "-port", gcsproxy_port,]
-                )
+                cmd.extend(["./gcsproxy", "-port", gcsproxy_port])
             if not is_emu_type and not is_gce_type:
                 # catalyst is needed for testing on physical hardware.
                 ensure_file.add_package(
@@ -269,9 +267,7 @@ class TaskRequester(object):
                 outputs.append(SERIAL_LOG_NAME)
 
             if self._pave:
-                cmd.extend(
-                    ["-syslog", SYSLOG_NAME,]
-                )
+                cmd.extend(["-syslog", SYSLOG_NAME])
                 # Testing on GCE does not yet support ephemerality.
                 if not is_gce_type:
                     cmd.extend(

@@ -287,7 +287,7 @@ def GenTests(api):
         "single_attempt",
         status="failure",
         clear_default_steps=True,
-        properties={"per_test_timeout_secs": 1,},
+        properties={"per_test_timeout_secs": 1},
         steps=[
             api.testsharder.execute(
                 "load test shards",
@@ -335,7 +335,7 @@ def GenTests(api):
                 ],
             ),
             test_task_data("Linux"),
-            api.testing.test_step_data(shard_name="Linux", tests=multiplied_tests,),
+            api.testing.test_step_data(shard_name="Linux", tests=multiplied_tests),
         ],
     )
 
@@ -372,7 +372,7 @@ def GenTests(api):
         "rerun",
         expect_failure=True,
         clear_default_steps=True,
-        properties={"rerun_budget_secs": 100,},
+        properties={"rerun_budget_secs": 100},
         steps=[
             api.testsharder.execute(
                 "load test shards",
