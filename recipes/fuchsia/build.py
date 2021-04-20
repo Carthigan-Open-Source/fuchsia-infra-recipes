@@ -115,7 +115,7 @@ def RunSteps(
     # Load test multipliers before building so we can fail fast if the message is
     # malformed, which avoids wasting a build.
     multipliers = []
-    if bb_input.gerrit_changes:
+    if bb_input.gerrit_changes and not collect_coverage:
         with api.step.nest("test multipliers") as presentation:
             multipliers = read_multipliers(api, bb_input, checkout)
             presentation.logs["multipliers"] = api.json.dumps(
