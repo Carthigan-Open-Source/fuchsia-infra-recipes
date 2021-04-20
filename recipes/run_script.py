@@ -33,11 +33,15 @@ def RunSteps(api, props):
             if props.remote.startswith("sso://"):
                 api.sso.configure_insteadof(props.remote)
             api.repo.checkout_from_build_input(
-                props.remote, path=checkout_dir, fallback_ref=props.fallback_ref,
+                props.remote,
+                path=checkout_dir,
+                fallback_ref=props.fallback_ref,
             )
         else:
             api.git.checkout_from_build_input(
-                repo=props.remote, path=checkout_dir, fallback_ref=props.fallback_ref,
+                repo=props.remote,
+                path=checkout_dir,
+                fallback_ref=props.fallback_ref,
             )
 
     with api.context(cwd=checkout_dir):
@@ -75,7 +79,9 @@ def RunSteps(api, props):
                 tags = {"git_revision": bb_input.gitiles_commit.id}
             for cipd_yaml_path in cipd_yaml_paths:
                 api.cipd.create_from_yaml(
-                    checkout_dir.join(cipd_yaml_path), refs=["latest"], tags=tags,
+                    checkout_dir.join(cipd_yaml_path),
+                    refs=["latest"],
+                    tags=tags,
                 )
 
 

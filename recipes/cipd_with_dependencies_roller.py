@@ -147,7 +147,10 @@ def generate_message(builder_name, packages, old_version, version, build_id, dry
         )
     else:
         message_title = COMMIT_MESSAGE_TITLE.format(
-            prepend="", type="roll", type_descr="Roll", roller=roller_string,
+            prepend="",
+            type="roll",
+            type_descr="Roll",
+            roller=roller_string,
         )
 
     message_body = COMMIT_MESSAGE.format(

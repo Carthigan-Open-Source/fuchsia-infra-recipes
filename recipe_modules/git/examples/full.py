@@ -248,11 +248,15 @@ def GenTests(api):
         cache=True
     ) + api.step_data("cache.git fetch", retcode=1)
     yield api.status_check.test("snap") + api.properties(
-        snap_ref="5n4p", branch="snap_branch",
+        snap_ref="5n4p",
+        branch="snap_branch",
     )
     yield api.status_check.test("snap_path") + api.properties(
-        snap_ref="5n4p", branch="snap_branch", snap_path="snap_workdir",
+        snap_ref="5n4p",
+        branch="snap_branch",
+        snap_path="snap_workdir",
     )
     yield api.status_check.test("snap_to_same_ref") + api.properties(
-        snap_ref="deadbeef", branch="snap_branch",
+        snap_ref="deadbeef",
+        branch="snap_branch",
     )

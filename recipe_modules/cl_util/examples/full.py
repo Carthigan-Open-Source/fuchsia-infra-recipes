@@ -72,14 +72,18 @@ def GenTests(api):
     )
     tryjob_msgs = [
         api.buildbucket.try_build_message(
-            project="fuchsia", bucket="try", builder="bar.x64-debug",
+            project="fuchsia",
+            bucket="try",
+            builder="bar.x64-debug",
         ),
     ]
     trigger_tryjobs_test_data = api.cl_util.trigger_tryjobs(
-        "trigger tryjobs", tryjob_msgs=tryjob_msgs,
+        "trigger tryjobs",
+        tryjob_msgs=tryjob_msgs,
     )
     collect_explicit_tryjobs_test_data = api.cl_util.collect_tryjobs(
-        "collect explicit tryjobs", tryjob_msgs=tryjob_msgs,
+        "collect explicit tryjobs",
+        tryjob_msgs=tryjob_msgs,
     )
     yield api.status_check.test(
         "successful_cq"

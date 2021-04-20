@@ -99,11 +99,13 @@ def build_zlib(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest)
             + ["-DAMD64=ON", src_dir],
         )
         api.step(
-            "build", [cipd_dir.join("ninja"), "-j%d" % ninja_jobs],
+            "build",
+            [cipd_dir.join("ninja"), "-j%d" % ninja_jobs],
         )
         with api.context(env={"DESTDIR": destdir}):
             api.step(
-                "install", [cipd_dir.join("ninja"), "install"],
+                "install",
+                [cipd_dir.join("ninja"), "install"],
             )
 
 
@@ -145,10 +147,12 @@ def build_libxml2(api, options, arguments, destdir, ninja_jobs, cipd_dir, manife
             + [src_dir],
         )
         api.step(
-            "build", [cipd_dir.join("ninja"), "-j%d" % ninja_jobs],
+            "build",
+            [cipd_dir.join("ninja"), "-j%d" % ninja_jobs],
         )
         api.step(
-            "install", [cipd_dir.join("ninja"), "install"],
+            "install",
+            [cipd_dir.join("ninja"), "install"],
         )
 
 
@@ -700,7 +704,8 @@ def RunSteps(
                     + [option.format(**arguments) for option in runtimes_options],
                 )
                 api.step(
-                    "build", [cipd_dir.join("ninja"), "-C", runtimes_build_dir],
+                    "build",
+                    [cipd_dir.join("ninja"), "-C", runtimes_build_dir],
                 )
                 for lib in ["libc++.a", "libc++experimental.a"]:
                     api.step(

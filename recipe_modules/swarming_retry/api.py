@@ -385,7 +385,8 @@ class TriggeredTask(Task):
         metadata = metadata[0]
 
         return self._api.swarming_retry.Attempt(
-            task_ui_link=metadata.task_ui_link, task_id=metadata.id,
+            task_ui_link=metadata.task_ui_link,
+            task_id=metadata.id,
         )
 
 

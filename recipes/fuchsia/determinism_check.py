@@ -32,7 +32,8 @@ PROPERTIES = {
 
 def RunSteps(api, spec_remote):
     spec, _ = api.fuchsia.setup_with_spec(
-        spec_remote, api.buildbucket.build_input.gitiles_commit.id,
+        spec_remote,
+        api.buildbucket.build_input.gitiles_commit.id,
     )
 
     with api.step.nest("build 1"):
@@ -101,7 +102,8 @@ def GenTests(api):
                 remote="https://fuchsia.googlesource.com/manifest",
             ),
             build=Fuchsia.Build(
-                fint_params_path="specs/core.fint.textproto", run_tests=False,
+                fint_params_path="specs/core.fint.textproto",
+                run_tests=False,
             ),
         )
         return api.spec.spec_loaded_ok(step_name="load spec.read spec", message=spec)

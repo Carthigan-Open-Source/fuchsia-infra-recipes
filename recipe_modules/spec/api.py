@@ -75,7 +75,11 @@ class SpecApi(recipe_api.RecipeApi):
             raise self.ParseError(e)
 
     def get_spec_revision(
-        self, spec_remote, Type, spec_dir=DEFAULT_SPEC_DIR, spec_revision=None,
+        self,
+        spec_remote,
+        Type,
+        spec_dir=DEFAULT_SPEC_DIR,
+        spec_revision=None,
     ):
         """Loads a spec message from the given Buildbucket build input.
 

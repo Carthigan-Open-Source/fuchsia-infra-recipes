@@ -394,7 +394,9 @@ class JiriApi(recipe_api.RecipeApi):
         # Generate test data
         if test_data is None:
             test_data = self.test_api.example_edit(
-                imports=test_imports, projects=test_projects, packages=test_packages,
+                imports=test_imports,
+                projects=test_projects,
+                packages=test_packages,
             )
 
         step = self(

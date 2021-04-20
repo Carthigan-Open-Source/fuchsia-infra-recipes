@@ -38,7 +38,9 @@ PROPERTIES = {
 def RunSteps(api, remote, manifest, check_licenses_configs, fint_params_path):
     checkout_root = api.path["start_dir"].join("fuchsia")
     checkout = api.checkout.fuchsia_with_options(
-        path=checkout_root, manifest=manifest, remote=remote,
+        path=checkout_root,
+        manifest=manifest,
+        remote=remote,
     )
 
     try:
@@ -55,10 +57,15 @@ def RunSteps(api, remote, manifest, check_licenses_configs, fint_params_path):
         if api.buildbucket_util.is_tryjob:
             with api.step.nest("check for correlated failures") as parent_step:
                 api.autocorrelator.check_try(
-                    "check try", exc, exc.reason,
+                    "check try",
+                    exc,
+                    exc.reason,
                 )
                 api.autocorrelator.check_ci(
-                    "check ci", checkout.integration_revision, exc, exc.reason,
+                    "check ci",
+                    checkout.integration_revision,
+                    exc,
+                    exc.reason,
                 )
                 api.autocorrelator.set_properties(parent_step)
         raise type(exc)(api.autocorrelator.compose_summary(exc.reason))
@@ -265,7 +272,10 @@ def GenTests(api):
 
     yield (
         api.checkout.test(
-            "failed_gn_format", tryjob=True, status="failure", source_info=source_info,
+            "failed_gn_format",
+            tryjob=True,
+            status="failure",
+            source_info=source_info,
         )
         + api.buildbucket.try_build(git_repo="https://fuchsia.googlesource.com/fuchsia")
         + api.step_data(

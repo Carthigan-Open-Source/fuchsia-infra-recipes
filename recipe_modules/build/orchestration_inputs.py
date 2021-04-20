@@ -128,7 +128,8 @@ class _TestOrchestrationInputs(object):
 
             task_requests_json = (
                 api.file.read_json(
-                    "load task requests", download_dir.join(TASK_REQUESTS_JSON),
+                    "load task requests",
+                    download_dir.join(TASK_REQUESTS_JSON),
                 )
                 or []
             )
@@ -166,7 +167,8 @@ class _TestOrchestrationInputs(object):
             )
             triage_sources_json = (
                 api.file.read_json(
-                    "load triage sources", download_dir.join(TRIAGE_SOURCES_JSON),
+                    "load triage sources",
+                    download_dir.join(TRIAGE_SOURCES_JSON),
                 )
                 or []
             )
@@ -214,7 +216,8 @@ class _TestOrchestrationInputs(object):
             )
         for path in self.triage_sources:
             symlink_tree.register_link(
-                linkname=root.join(path), target=self.triage_sources_root.join(path),
+                linkname=root.join(path),
+                target=self.triage_sources_root.join(path),
             )
 
         temp_dir = self._api.path.mkdtemp("test-orchestration-inputs")

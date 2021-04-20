@@ -413,7 +413,8 @@ class AutoRollerApi(recipe_api.RecipeApi):
         dependencies already being up to date.
         """
         return result.RawResult(
-            summary_markdown="Nothing to roll.", status=common.SUCCESS,
+            summary_markdown="Nothing to roll.",
+            status=common.SUCCESS,
         )
 
     def _repo_has_uncommitted_files(self, repo_dir, check_untracked):
@@ -467,7 +468,11 @@ class AutoRollerApi(recipe_api.RecipeApi):
             self.m.git.add(**add_kwargs)
 
             change_id, dupe_details = self._find_usable_change_id(
-                gerrit_host, gerrit_project, create_unique_id, dry_run, upstream_ref,
+                gerrit_host,
+                gerrit_project,
+                create_unique_id,
+                dry_run,
+                upstream_ref,
             )
 
             if dupe_details:
@@ -506,7 +511,8 @@ class AutoRollerApi(recipe_api.RecipeApi):
                     "commit"
                 ]["message"]
                 self.m.git.commit(
-                    message=old_commit_message, author_override=author_override,
+                    message=old_commit_message,
+                    author_override=author_override,
                 )
                 self._push(upstream_ref, notify_option=notify_option, cc=cc)
 
@@ -551,7 +557,12 @@ class AutoRollerApi(recipe_api.RecipeApi):
             return change
 
     def _find_usable_change_id(
-        self, gerrit_host, gerrit_project, create_unique_id, dry_run, upstream_ref,
+        self,
+        gerrit_host,
+        gerrit_project,
+        create_unique_id,
+        dry_run,
+        upstream_ref,
     ):
         """Finds a Change-Id for the CL that Gerrit will allow.
 
@@ -891,7 +902,11 @@ class AutoRollerApi(recipe_api.RecipeApi):
         return CQResult.TIMEOUT
 
     def _ensure_abandoned(
-        self, change, reason="", notify_option=None, clear_commit_queue=True,
+        self,
+        change,
+        reason="",
+        notify_option=None,
+        clear_commit_queue=True,
     ):
         if not reason:
             reason = FAILURE_REASONS[change.cq_result]

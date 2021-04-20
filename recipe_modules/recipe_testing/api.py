@@ -187,7 +187,9 @@ class RecipeTestingApi(recipe_api.RecipeApi):
     def _create_led_build(self, orig_build, selftest_cl):
         builder = orig_build.builder
         builder_lookup_name = "{project}/{bucket}:{builder}".format(
-            project=builder.project, bucket=builder.bucket, builder=builder.builder,
+            project=builder.project,
+            bucket=builder.bucket,
+            builder=builder.builder,
         )
         # Using `led get-builder` instead of `led get-build` ensures that we
         # won't use an outdated version of the builder (e.g. with deprecated

@@ -29,7 +29,9 @@ PROPERTIES = {
         default="https://fuchsia.googlesource.com/sandbox/fuchsia",
     ),
     "default_branch": Property(
-        kind=str, help="Default remote branch name.", default="master",
+        kind=str,
+        help="Default remote branch name.",
+        default="master",
     ),
 }
 
@@ -39,7 +41,9 @@ LOCAL_BRANCH_NAME = "latest"
 
 def RunSteps(api, manifest, remote, super_manifest_project, default_branch):
     api.checkout.fuchsia_with_options(
-        manifest=manifest, path=api.path["start_dir"], remote=remote,
+        manifest=manifest,
+        path=api.path["start_dir"],
+        remote=remote,
     )
 
     with api.context(cwd=api.path["start_dir"]):

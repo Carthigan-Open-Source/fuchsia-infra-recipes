@@ -47,13 +47,19 @@ PROPERTIES = {
         help="Whether to force-submit the change, bypassing CQ",
     ),
     "no_tryjobs": Property(
-        kind=bool, default=False, help="Whether CQ should skip running tryjobs",
+        kind=bool,
+        default=False,
+        help="Whether CQ should skip running tryjobs",
     ),
     "labels_to_set": Property(
-        kind=Dict(), default=None, help="Extra labels to set on push.",  # str->int
+        kind=Dict(),
+        default=None,
+        help="Extra labels to set on push.",  # str->int
     ),
     "labels_to_wait_on": Property(
-        kind=List(str), default=None, help="Extra labels to wait on before submitting.",
+        kind=List(str),
+        default=None,
+        help="Extra labels to wait on before submitting.",
     ),
 }
 

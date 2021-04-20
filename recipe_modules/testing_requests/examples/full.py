@@ -124,7 +124,8 @@ def RunSteps(
         targets_serial=True,
         zircon_args=zircon_args,
         gce_mediator=Fuchsia.Test.GCEMediator(
-            endpoint="gcem-endpoint", cloud_project="gcem-cloud-project",
+            endpoint="gcem-endpoint",
+            cloud_project="gcem-cloud-project",
         ),
     )
 

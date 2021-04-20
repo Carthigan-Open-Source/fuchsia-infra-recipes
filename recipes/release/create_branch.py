@@ -54,7 +54,9 @@ def RunSteps(api, props):
         # Assert branch does not yet exist remotely.
         https_remote = api.sso.sso_to_https(props.remote)
         if api.git.get_remote_branch_head(
-            step_name="get remote branch", url=https_remote, branch=props.target_branch,
+            step_name="get remote branch",
+            url=https_remote,
+            branch=props.target_branch,
         ):
             api.python.failing_step(
                 "target branch already exists",
@@ -85,7 +87,8 @@ def RunSteps(api, props):
         # release version with the current date.
         if not release_version:
             release_version = api.release.get_initial_release_version(
-                date=api.time.utcnow().date().strftime("%Y%m%d"), repo_path=tmpdir,
+                date=api.time.utcnow().date().strftime("%Y%m%d"),
+                repo_path=tmpdir,
             )
 
         # Assert release version does not yet exist remotely.
@@ -118,7 +121,9 @@ def RunSteps(api, props):
 
         # Create empty commit to mark the creation of the branch.
         api.git.commit(
-            step_name="create release commit", message=create_message, allow_empty=True,
+            step_name="create release commit",
+            message=create_message,
+            allow_empty=True,
         )
         api.git.tag(step_name="tag release", name=str(release_version))
         release_revision = api.git.get_hash()
@@ -152,19 +157,25 @@ def GenTests(api):
         "check inputs.get remote branch", empty_output
     )
     revision_has_no_release_history = api.release.ref_to_release_version(
-        "", nesting="resolve release version", retcode=1,
+        "",
+        nesting="resolve release version",
+        retcode=1,
     )
     source_version = api.release.ref_to_release_version(
-        "releases/0.20200102.0.1", nesting="resolve release version",
+        "releases/0.20200102.0.1",
+        nesting="resolve release version",
     )
     version_does_not_exist = api.step_data(
         "resolve release version.get remote tag", empty_output
     )
     revision_is_release_version = api.release.ref_to_release_version(
-        "releases/0.20200101.0.1", nesting="create release branch",
+        "releases/0.20200101.0.1",
+        nesting="create release branch",
     )
     no_matching_version = api.release.ref_to_release_version(
-        "", nesting="create release branch", retcode=1,
+        "",
+        nesting="create release branch",
+        retcode=1,
     )
 
     yield (

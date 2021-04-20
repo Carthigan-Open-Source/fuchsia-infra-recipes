@@ -180,7 +180,9 @@ class CLUtilApi(recipe_api.RecipeApi):
                     project, bucket, builder_name = builder.split("/")
                     predicate = builds_service_pb2.BuildPredicate(
                         builder=builder_pb2.BuilderID(
-                            project=project, bucket=bucket, builder=builder_name,
+                            project=project,
+                            bucket=bucket,
+                            builder=builder_name,
                         ),
                         gerrit_changes=[
                             common_pb2.GerritChange(
@@ -195,11 +197,14 @@ class CLUtilApi(recipe_api.RecipeApi):
                 build_ids = [
                     b.id
                     for b in self.m.buildbucket.search(
-                        step_name="search", predicate=predicates,
+                        step_name="search",
+                        predicate=predicates,
                     )
                 ]
             builds = self.m.buildbucket.collect_builds(
-                step_name="collect", build_ids=build_ids, timeout=timeout_secs,
+                step_name="collect",
+                build_ids=build_ids,
+                timeout=timeout_secs,
             )
             try:
                 self.m.display_util.display_builds(

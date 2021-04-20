@@ -13,7 +13,10 @@ from RECIPE_MODULES.fuchsia.auto_roller.api import (
 
 class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
     def _check_done_step_data(
-        self, output, name="check for completion.check if done ({})", iteration=0,
+        self,
+        output,
+        name="check for completion.check if done ({})",
+        iteration=0,
     ):
         output.setdefault("current_revision", "abc123")
         name = name.format(iteration)

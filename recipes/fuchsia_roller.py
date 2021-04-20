@@ -103,7 +103,8 @@ def write_commit_message(
                     )
             commit_lines.append(
                 "{commit} {subject}".format(
-                    commit=commit_label, subject=commit["message"].splitlines()[0],
+                    commit=commit_label,
+                    subject=commit["message"].splitlines()[0],
                 )
             )
 
@@ -114,14 +115,19 @@ def write_commit_message(
         message_lines = commit["message"].splitlines()
         message_lines = sanitize_lines(message_lines)
         header = SINGLE_COMMIT_HEADER.format(
-            project=import_from, original_header=message_lines[0],
+            project=import_from,
+            original_header=message_lines[0],
         )
         body = SINGLE_COMMIT_BODY.format(
-            original_body="\n".join(message_lines[1:]), original_revision=commit["id"],
+            original_body="\n".join(message_lines[1:]),
+            original_revision=commit["id"],
         )
     else:
         header = COMMIT_HEADER.format(
-            project=import_from, old=old_rev[:7], new=new_rev[:7], count=len(log),
+            project=import_from,
+            old=old_rev[:7],
+            new=new_rev[:7],
+            count=len(log),
         )
         body = "\n" + "\n".join(commit_lines)
 

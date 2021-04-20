@@ -283,7 +283,9 @@ def RunSteps(api, props):
     sdk_id = api.buildbucket_util.id
     checkout_root = api.path["start_dir"].join("fuchsia")
     checkout = api.checkout.fuchsia_with_options(
-        path=checkout_root, manifest=props.manifest, remote=props.remote,
+        path=checkout_root,
+        manifest=props.manifest,
+        remote=props.remote,
     )
 
     integration_repo = checkout_root.join("integration")
@@ -405,7 +407,8 @@ def RunSteps(api, props):
     with api.step.nest("test sdk"):
         # Generate tool_path.json to access bazel tool.
         gn_results = api.build.gen(
-            checkout=checkout, fint_params_path=props.fint_params_path,
+            checkout=checkout,
+            fint_params_path=props.fint_params_path,
         )
         bazel_path = gn_results.tool("bazel")
         bazel_user_root_path = api.path["cleanup"].join("bazel")
@@ -576,7 +579,9 @@ def upload_core(
     with api.step.nest("extract " + sdk_name):
         api.file.ensure_directory("create sdk dir", sdk_dir)
         api.tar.extract(
-            step_name="unpack sdk archive", path=archive_path, directory=sdk_dir,
+            step_name="unpack sdk archive",
+            path=archive_path,
+            directory=sdk_dir,
         )
     with api.step.nest("upload " + sdk_name):
         api.gsutil.upload(
@@ -657,7 +662,8 @@ def GenTests(api):
     topaz_local_ci = (
         topaz_properties
         + api.buildbucket.ci_build(
-            git_repo="https://fuchsia.googlesource.com/topaz", revision=revision,
+            git_repo="https://fuchsia.googlesource.com/topaz",
+            revision=revision,
         )
         + api.properties(revision=revision)
     )
@@ -800,7 +806,8 @@ def GenTests(api):
         {"branch": "refs/heads/master", "update_ref": "latest"},
     ]
     release_versions = api.step_data(
-        "get release versions on h3ll0", api.raw_io.stream_output("\n".join(tags)),
+        "get release versions on h3ll0",
+        api.raw_io.stream_output("\n".join(tags)),
     )
     no_release_versions = api.step_data(
         "get release versions on h3ll0", api.raw_io.stream_output("")
@@ -875,7 +882,9 @@ def GenTests(api):
     )
     tryjob_msgs = [
         api.buildbucket.try_build_message(
-            project="chromium", bucket="try", builder="fuchsia_x64",
+            project="chromium",
+            bucket="try",
+            builder="fuchsia_x64",
         ),
     ]
     yield (

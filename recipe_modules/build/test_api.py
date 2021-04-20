@@ -52,7 +52,8 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
             ret += self.m.buildbucket.try_build(project="fuchsia", git_repo=git_repo)
             if affected_tests_no_work is not None:
                 ret += self.step_data(
-                    "find affected tests", self.m.json.output(affected_tests_no_work),
+                    "find affected tests",
+                    self.m.json.output(affected_tests_no_work),
                 )
         else:
             ret += self.m.buildbucket.ci_build(project="fuchsia", git_repo=git_repo)

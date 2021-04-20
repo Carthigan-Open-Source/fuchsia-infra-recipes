@@ -21,7 +21,8 @@ DEPS = [
 
 PROPERTIES = {
     "gcs_bucket": Property(
-        kind=str, help="GCS bucket for uploading extracted kzip for kythe indexing",
+        kind=str,
+        help="GCS bucket for uploading extracted kzip for kythe indexing",
     ),
     "manifest": Property(kind=str, help="Jiri manifest to use"),
     "remote": Property(kind=str, help="Remote manifest repository"),
@@ -35,7 +36,9 @@ def RunSteps(api, gcs_bucket, manifest, remote, fint_params_path):
     # Get a clean checkout of fuchsia.git
     fuchsia_dir = api.path["start_dir"].join("fuchsia")
     checkout = api.checkout.fuchsia_with_options(
-        path=fuchsia_dir, manifest=manifest, remote=remote,
+        path=fuchsia_dir,
+        manifest=manifest,
+        remote=remote,
     )
 
     # Build so we have all the generated files.

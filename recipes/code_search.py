@@ -21,7 +21,8 @@ PROPERTIES = {
     "manifest": Property(kind=str, help="Jiri manifest to use.", default="flower"),
     "remote": Property(kind=str, help="Remote manifest repository."),
     "super_manifest_project": Property(
-        kind=str, help="Super manifest project to update.",
+        kind=str,
+        help="Super manifest project to update.",
     ),
     "dry_run": Property(kind=bool, help="Don't push changes.", default=False),
 }

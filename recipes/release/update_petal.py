@@ -71,7 +71,8 @@ def RunSteps(api, props):
             )
         if not props.bug:
             api.python.failing_step(
-                "missing bug input", "`bug` must be specified",
+                "missing bug input",
+                "`bug` must be specified",
             )
         if not api.release.validate_branch(props.target_branch):
             api.python.failing_step(
@@ -98,7 +99,8 @@ def RunSteps(api, props):
             path=checkout_root,
             build_input=build_pb2.Build.Input(
                 gitiles_commit=common_pb2.GitilesCommit(
-                    id=branch_revision, project=props.project,
+                    id=branch_revision,
+                    project=props.project,
                 ),
             ),
             project=props.project,
@@ -113,7 +115,8 @@ def RunSteps(api, props):
     with api.step.nest("resolve release version"):
         # Attempt to increment candidate version.
         release_version = api.release.get_next_candidate_version(
-            ref=branch_revision, repo_path=integration_root,
+            ref=branch_revision,
+            repo_path=integration_root,
         )
         if api.git.get_remote_tag(url=https_remote, tag=str(release_version)):
             api.python.failing_step(
@@ -132,7 +135,8 @@ def RunSteps(api, props):
             target_manifest = props.target_manifest
             if not target_manifest:
                 project_info = api.jiri.project(
-                    projects=[props.target_project], list_remote=True,
+                    projects=[props.target_project],
+                    list_remote=True,
                 ).json.output
                 if not project_info:
                     api.python.failing_step(
@@ -185,7 +189,9 @@ def RunSteps(api, props):
                 manifest = fields[0]
                 lock = fields[1]
                 api.jiri.resolve(
-                    local_manifest=True, output=lock, manifests=[manifest],
+                    local_manifest=True,
+                    output=lock,
+                    manifests=[manifest],
                 )
 
     # Commit and push integration.
@@ -206,7 +212,8 @@ def RunSteps(api, props):
             )
         with api.context(infra_steps=True):
             api.git.commit(
-                message=commit_message, all_tracked=True,
+                message=commit_message,
+                all_tracked=True,
             )
             release_revision = api.git.get_hash()
             api.git.tag(str(release_version), step_name="tag release")
@@ -249,7 +256,8 @@ def GenTests(api):
         "check inputs.get target branch HEAD", empty_output
     )
     branch_version = api.release.ref_to_release_version(
-        "releases/0.20200101.0.1", nesting="resolve release version",
+        "releases/0.20200101.0.1",
+        nesting="resolve release version",
     )
     version_does_not_exist = api.step_data(
         "resolve release version.get remote tag", empty_output
@@ -268,7 +276,8 @@ def GenTests(api):
         ),
     )
     modified_files = api.step_data(
-        "update integration.check for changes", api.raw_io.stream_output("foo/bar"),
+        "update integration.check for changes",
+        api.raw_io.stream_output("foo/bar"),
     )
     no_modified_files = api.step_data(
         "update integration.check for changes", empty_output

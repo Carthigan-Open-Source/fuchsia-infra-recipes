@@ -74,7 +74,8 @@ def GenTests(api):  # pylint: disable=invalid-name
         api.status_check.test("recipe_proto")
         + api.commit_queue.test_data(project)
         + test.affected_recipes_data(
-            affected_recipes=[], changed_files=["recipe_proto/infra/fuchsia.proto"],
+            affected_recipes=[],
+            changed_files=["recipe_proto/infra/fuchsia.proto"],
         )
     )
 
@@ -147,7 +148,10 @@ def GenTests(api):  # pylint: disable=invalid-name
             using_led=False,
         )
         + test.build_data(
-            "fuchsia/try/fuchsia-arm64-debug", "fuchsia", fake_id=200, using_led=False,
+            "fuchsia/try/fuchsia-arm64-debug",
+            "fuchsia",
+            fake_id=200,
+            using_led=False,
         )
         + test.existing_green_tryjobs(["fuchsia/try/fuchsia-arm64-release"])
         + api.properties(use_buildbucket=True)

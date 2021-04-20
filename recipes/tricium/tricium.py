@@ -202,7 +202,8 @@ index e684c1e..a76a10e 100644
 
     def properties(cipd_packages=(), **kwargs):
         defaults = dict(
-            manifest="flower", remote="https://fuchsia.googlesource.com/integration",
+            manifest="flower",
+            remote="https://fuchsia.googlesource.com/integration",
         )
         # Using CIPD packages implies that we don't need to do a build, and
         # vice versa.

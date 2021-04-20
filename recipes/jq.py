@@ -67,7 +67,8 @@ def RunSteps(api, props):
         env={"M4": cipd_dir.join("bin", "m4")},
     ):
         api.step(
-            "autoreconf", ["autoreconf", "--verbose", "--install", "--force"],
+            "autoreconf",
+            ["autoreconf", "--verbose", "--install", "--force"],
         )
 
         configure_flags = ["--sysroot=%s" % sysroot(api, cipd_dir), "-O3"]
@@ -109,7 +110,8 @@ def RunSteps(api, props):
         api.step("make", ["make", "-j%d" % api.platform.cpu_count])
         api.step("make check", ["make", "check"])
         api.step(
-            "make install", ["make", "install", "DESTDIR=%s" % install_dir],
+            "make install",
+            ["make", "install", "DESTDIR=%s" % install_dir],
         )
 
     if props.dry_run:

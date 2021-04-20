@@ -264,7 +264,8 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             with self.m.step.nest("cmc"):
                 cmc_path = self._build_results.tool("cmc")
                 self.m.step(
-                    "run", [cmc_path, "format", "--cml", "--in-place", filename],
+                    "run",
+                    [cmc_path, "format", "--cml", "--in-place", filename],
                 )
 
     def _GoFmt(self, filename):
@@ -581,7 +582,8 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             with self.m.step.nest("json5"):
                 formatjson5_path = self._build_results.tool("formatjson5")
                 self.m.step(
-                    "run", [formatjson5_path, "--replace", filename],
+                    "run",
+                    [formatjson5_path, "--replace", filename],
                 )
 
     def _MdLint(self, filename):
@@ -802,7 +804,9 @@ newlineoutput""",
                 == {}
             ):
                 self.m.tricium.add_comment(
-                    "Format/CommitTag", MISSING_COMMIT_TAG_MESSAGE, "",
+                    "Format/CommitTag",
+                    MISSING_COMMIT_TAG_MESSAGE,
+                    "",
                 )
 
     @memoize

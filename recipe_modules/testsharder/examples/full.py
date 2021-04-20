@@ -179,7 +179,9 @@ def GenTests(api):
                 service_account="myacct@example.iam.gserviceaccount.com",
             ),
             api.testsharder.shard(
-                name="Linux", tests=["test2"], dimensions=dict(os="Linux"),
+                name="Linux",
+                tests=["test2"],
+                dimensions=dict(os="Linux"),
             ),
             api.testsharder.shard(
                 name="NUC-netboot",
@@ -207,7 +209,9 @@ def GenTests(api):
         if no_tests:
             shards.append(
                 api.testsharder.shard(
-                    name="QEMU-2", tests=[], dimensions=dict(device_type="QEMU"),
+                    name="QEMU-2",
+                    tests=[],
+                    dimensions=dict(device_type="QEMU"),
                 )
             )
         return api.testsharder.execute(

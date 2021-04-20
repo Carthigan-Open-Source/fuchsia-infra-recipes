@@ -30,7 +30,9 @@ PROPERTIES = {
         default=False,
     ),
     "include_includable_only": Property(
-        kind=bool, help="Include includable_only tryjobs", default=True,
+        kind=bool,
+        help="Include includable_only tryjobs",
+        default=True,
     ),
     "include_public": Property(kind=bool, help="Include public tryjobs", default=True),
     "include_private": Property(

@@ -67,7 +67,8 @@ class CheckoutTestApi(recipe_test_api.RecipeTestApi):
 
         if source_info is not None:
             ret += self.step_data(
-                "checkout.source-info", self.m.json.output(source_info),
+                "checkout.source-info",
+                self.m.json.output(source_info),
             )
 
         return ret

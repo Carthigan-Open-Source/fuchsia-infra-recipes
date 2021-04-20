@@ -94,7 +94,8 @@ class PatchFile(object):
                         "Original:  %(original)s\nDuplicate: %(duplicate)s."
                     )
                     % dict(
-                        original=str(validated[patch_key]), duplicate=str(patch_input),
+                        original=str(validated[patch_key]),
+                        duplicate=str(patch_input),
                     )
                 )
 

@@ -48,7 +48,8 @@ def RunSteps(api):
     )
 
     api.gerrit.submit(
-        "submit", change_id,
+        "submit",
+        change_id,
     )
 
     api.gerrit.abandon("abandon", change_id, message="bad CL", notify="ALL")
@@ -72,11 +73,13 @@ def GenTests(api):
     yield api.status_check.test("basic", status="failure") + api.step_data(
         "restore", retcode=1  # Cover exception handling.
     ) + api.buildbucket.try_build(
-        project="manifest", git_repo="https://fuchsia.googlesource.com/manifest",
+        project="manifest",
+        git_repo="https://fuchsia.googlesource.com/manifest",
     ) + api.step_data(
         "get details", retcode=1
     )
 
     yield api.status_check.test("ci") + api.buildbucket.ci_build(
-        project="manifest", git_repo="https://fuchsia.googlesource.com/manifest",
+        project="manifest",
+        git_repo="https://fuchsia.googlesource.com/manifest",
     )

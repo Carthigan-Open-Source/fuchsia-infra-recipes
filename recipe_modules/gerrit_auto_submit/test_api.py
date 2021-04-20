@@ -61,5 +61,6 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
 
     def rebase_test_data(self, success=True):
         return self.step_data(
-            "get eligible.get details for 3965.rebase", retcode=0 if success else 1,
+            "get eligible.get details for 3965.rebase",
+            retcode=0 if success else 1,
         )

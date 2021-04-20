@@ -71,7 +71,10 @@ class RecipeTestingTestApi(recipe_test_api.RecipeTestApi):
         build.infra.swarming.task_id = str(fake_id)
         job.buildbucket.bbagent_args.build.CopyFrom(build)
         result += self.m.led.mock_get_builder(
-            job, project=project, bucket=bucket, builder=name,
+            job,
+            project=project,
+            bucket=bucket,
+            builder=name,
         )
 
         if recipe != "recipes" and not cl_cached:
@@ -116,7 +119,8 @@ class RecipeTestingTestApi(recipe_test_api.RecipeTestApi):
                 "recipe_modules/foo/test_api.py",
             ]
         res += self.m.git.get_changed_files(
-            "get_affected_recipes.git diff-tree", changed_files,
+            "get_affected_recipes.git diff-tree",
+            changed_files,
         )
 
         output = {
@@ -144,11 +148,14 @@ class RecipeTestingTestApi(recipe_test_api.RecipeTestApi):
             search_results.append(
                 build_pb2.Build(
                     builder=builder_pb2.BuilderID(
-                        project=project, bucket=bucket, builder=builder,
+                        project=project,
+                        bucket=bucket,
+                        builder=builder,
                     ),
                     create_time=timestamp_pb2.Timestamp(seconds=1527292217),
                 )
             )
         return self.m.buildbucket.simulated_search_results(
-            search_results, step_name="get builders.get green tryjobs",
+            search_results,
+            step_name="get builders.get green tryjobs",
         )

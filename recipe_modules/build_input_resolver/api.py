@@ -93,7 +93,10 @@ class BuildInputResolverApi(recipe_api.RecipeApi):
         # shouldn't be an issue.
         ref = "refs/heads/%s" % details["branch"]
         return common_pb2.GitilesCommit(
-            project=change.project, host=host, ref=ref, id=self._resolve_ref(url, ref),
+            project=change.project,
+            host=host,
+            ref=ref,
+            id=self._resolve_ref(url, ref),
         )
 
     def _resolve_gitiles_commit(self):
@@ -111,7 +114,10 @@ class BuildInputResolverApi(recipe_api.RecipeApi):
         url = "https://{}/{}".format(commit.host, commit.project)
         revision = self._resolve_ref(url, ref)
         return common_pb2.GitilesCommit(
-            host=commit.host, project=commit.project, ref=ref, id=revision,
+            host=commit.host,
+            project=commit.project,
+            ref=ref,
+            id=revision,
         )
 
     def _resolve_default(self, project_url):

@@ -44,7 +44,13 @@ class GitilesApi(recipe_api.RecipeApi):
         return self(step_name, cmd, **kwargs).json.output
 
     def fetch(
-        self, host, project, path, ref="master", step_name=None, timeout_secs=None,
+        self,
+        host,
+        project,
+        path,
+        ref="master",
+        step_name=None,
+        timeout_secs=None,
     ):
         """Fetches raw file content from a Gitiles repository.
 
@@ -66,6 +72,8 @@ class GitilesApi(recipe_api.RecipeApi):
 
         step_name = step_name or "fetch"
         step_result = self.m.url.get_text(
-            url=url, step_name=step_name, timeout=timeout_secs,
+            url=url,
+            step_name=step_name,
+            timeout=timeout_secs,
         )
         return base64.b64decode(step_result.output)

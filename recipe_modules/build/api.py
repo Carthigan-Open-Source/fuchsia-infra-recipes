@@ -1203,13 +1203,10 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 # Perfetto needs an unauthenticated URL.
                 # TODO(fxbug.dev/66249): Perfetto cannot load non-public traces.
                 # Consider hiding this link in such cases.
-                step.presentation.links["perfetto_ui"] = (
-                    "https://ui.perfetto.dev/#!?url=%s"
-                    % (
-                        self.m.gsutil.unauthenticated_url(
-                            step.presentation.links[filename]
-                        )
-                    )
+                step.presentation.links[
+                    "perfetto_ui"
+                ] = "https://ui.perfetto.dev/#!?url=%s" % (
+                    self.m.gsutil.unauthenticated_url(step.presentation.links[filename])
                 )
                 # This is shown as a workaround to hint users on how to load
                 # non-public traces.

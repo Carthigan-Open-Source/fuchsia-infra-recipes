@@ -108,11 +108,13 @@ def RunSteps(
         pass
 
     build_results.upload_tracing_data(
-        gcs_bucket=artifact_gcs_bucket, namespace="namespace",
+        gcs_bucket=artifact_gcs_bucket,
+        namespace="namespace",
     )
     if gcs_bucket:
         build_results.upload(
-            gcs_bucket=gcs_bucket, is_release_version=bool(release_version),
+            gcs_bucket=gcs_bucket,
+            is_release_version=bool(release_version),
         )
 
     # Run the testsharder to collect test specifications and shard them.
@@ -139,8 +141,10 @@ def RunSteps(
             True,
             timeout_secs=0,
         )
-        test_orchestration_inputs = api.build.test_orchestration_inputs_from_build_results(
-            build_results, task_requests, include_generated_sources=True
+        test_orchestration_inputs = (
+            api.build.test_orchestration_inputs_from_build_results(
+                build_results, task_requests, include_generated_sources=True
+            )
         )
         test_orchestration_inputs.isolate()
         api.build.download_test_orchestration_inputs("")
@@ -159,11 +163,16 @@ def GenTests(api):
     yield test("default")
 
     yield test(
-        "default_cq", tryjob=True, with_multipliers=True, affected_tests_no_work=False,
+        "default_cq",
+        tryjob=True,
+        with_multipliers=True,
+        affected_tests_no_work=False,
     )
 
     yield test(
-        "skip_if_unaffected", tryjob=True, create_shards=False,
+        "skip_if_unaffected",
+        tryjob=True,
+        create_shards=False,
     ) + api.build.fint_set_artifacts(skip_build=True)
 
     yield test(
@@ -193,12 +202,14 @@ def GenTests(api):
     yield test("mac", properties={}) + api.platform.name("mac")
 
     yield test(
-        "release_with_version", properties={"release_version": "0.19700101.0.77"},
+        "release_with_version",
+        properties={"release_version": "0.19700101.0.77"},
     )
 
     # Test signing a release build_results.
     yield test(
-        "release_with_signature", properties={"release_version": "0.19700101.0.77"},
+        "release_with_signature",
+        properties={"release_version": "0.19700101.0.77"},
     ) + api.step_data(
         "upload build results.run signing script",
         stdout=api.raw_io.output("signature"),
@@ -236,7 +247,8 @@ def GenTests(api):
         api.file.read_json(["config.triage", "other/config.triage"]),
     )
     yield test(
-        "extract_artifacts", properties={"extract_artifacts": True},
+        "extract_artifacts",
+        properties={"extract_artifacts": True},
     ) + download_orchestration_inputs
 
     yield (
@@ -256,7 +268,8 @@ def GenTests(api):
 
     # Test case for skipping blobstats uploading if the blobstats script fails.
     yield test(
-        "blobstats_fails", properties={"gcs_bucket": "###fuchsia-build###"},
+        "blobstats_fails",
+        properties={"gcs_bucket": "###fuchsia-build###"},
     ) + api.step_data("upload build results.blobstats", retcode=255)
 
     yield test(

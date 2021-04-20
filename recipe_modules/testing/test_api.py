@@ -193,7 +193,11 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
         return steps
 
     def _output_dir_contents(
-        self, failure=False, tefmocheck_failure=False, tests=(), run_count_per_test=1,
+        self,
+        failure=False,
+        tefmocheck_failure=False,
+        tests=(),
+        run_count_per_test=1,
     ):
         """Returns mock data for the test results directory.
 

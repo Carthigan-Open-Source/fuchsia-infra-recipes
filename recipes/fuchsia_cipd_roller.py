@@ -113,7 +113,9 @@ PROPERTIES = {
         help=("A list of test multipliers to pass into the roll CL MULTIPLY footer."),
     ),
     "cl_notify_option": Property(
-        kind=str, default=None, help="Notify option when pushing roll CL.",
+        kind=str,
+        default=None,
+        help="Notify option when pushing roll CL.",
     ),
 }
 
@@ -427,7 +429,10 @@ def generate_message(
         )
     else:
         message_title = COMMIT_MESSAGE_TITLE.format(
-            prepend="", type="roll", type_descr="Roll", roller=roller_string,
+            prepend="",
+            type="roll",
+            type_descr="Roll",
+            roller=roller_string,
         )
 
     message_body = COMMIT_MESSAGE.format(
@@ -536,7 +541,9 @@ def RunSteps(
             manifest = fields[0]
             lock = fields[1]
             api.jiri.resolve(
-                local_manifest=True, output=lock, manifests=[manifest],
+                local_manifest=True,
+                output=lock,
+                manifests=[manifest],
             )
 
     packages_with_urls = append_urls(sorted(all_packages), old_version, version)
@@ -565,7 +572,9 @@ def RunSteps(
             for manifest, packages in unresolved_packages_by_manifest.iteritems():
                 for package in packages:
                     package_def = api.jiri.read_manifest_element(
-                        manifest=manifest, element_type="package", element_name=package,
+                        manifest=manifest,
+                        element_type="package",
+                        element_name=package,
                     )
                     attributes = package_def.get("attributes", "").split(",")
                     if debug_symbol_attribute in attributes:

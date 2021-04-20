@@ -226,7 +226,9 @@ def GenTests(api):
             remote="sso://fuchsia/integration",
         )
         + api.release.ref_to_release_version(
-            "", nesting="resolve release version", retcode=1,
+            "",
+            nesting="resolve release version",
+            retcode=1,
         )
     )
     yield (
@@ -240,7 +242,8 @@ def GenTests(api):
             remote="sso://fuchsia/integration",
         )
         + api.release.ref_to_release_version(
-            "releases/1.20210101.0.1", nesting="resolve release version",
+            "releases/1.20210101.0.1",
+            nesting="resolve release version",
         )
         + api.step_data(
             "propose release for product 1.20210101.0.1 to channel",
@@ -274,7 +277,8 @@ def GenTests(api):
             release_version="1.20210101.0.1",
         )
         + api.step_data(
-            "propose release for product 1.20210101.0.1 to old-channel", retcode=1,
+            "propose release for product 1.20210101.0.1 to old-channel",
+            retcode=1,
         )
         + api.step_data(
             "propose release for product 1.20210101.0.1 to new-channel",

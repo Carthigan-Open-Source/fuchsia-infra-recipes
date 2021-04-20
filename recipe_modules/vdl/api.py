@@ -171,7 +171,8 @@ class VDLApi(recipe_api.RecipeApi):
 
         def add(src, name_rel_to_root):
             symlink_tree.register_link(
-                target=src, linkname=symlink_tree.root.join(name_rel_to_root),
+                target=src,
+                linkname=symlink_tree.root.join(name_rel_to_root),
             )
 
         def add_vdl_files():

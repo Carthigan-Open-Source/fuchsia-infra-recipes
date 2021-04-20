@@ -74,7 +74,9 @@ PROPERTIES = {
         default=False,
     ),
     "affected_tests_only": Property(
-        kind=bool, help="Whether to only run affected tests.", default=False,
+        kind=bool,
+        help="Whether to only run affected tests.",
+        default=False,
     ),
     "collect_coverage": Property(
         kind=bool,
@@ -163,10 +165,16 @@ def RunSteps(
         if api.buildbucket_util.is_tryjob:
             with api.step.nest("check for correlated failures") as parent_step:
                 api.autocorrelator.check_try(
-                    "check try", exc, exc.reason, ignore_skipped_build=True,
+                    "check try",
+                    exc,
+                    exc.reason,
+                    ignore_skipped_build=True,
                 )
                 api.autocorrelator.check_ci(
-                    "check ci", checkout.integration_revision, exc, exc.reason,
+                    "check ci",
+                    checkout.integration_revision,
+                    exc,
+                    exc.reason,
                 )
                 api.autocorrelator.set_properties(parent_step)
         raise type(exc)(api.autocorrelator.compose_summary(exc.reason))
@@ -285,7 +293,8 @@ def postprocess_build(
             presentation.properties["affected_tests_no_work"] = no_work
         if no_work and not api.recipe_testing.enabled:
             build_results.upload_tracing_data(
-                gcs_bucket=spec.artifact_gcs_bucket, namespace=upload_namespace,
+                gcs_bucket=spec.artifact_gcs_bucket,
+                namespace=upload_namespace,
             )
             if spec.build.upload_results:
                 assert spec.gcs_bucket
@@ -305,7 +314,9 @@ def postprocess_build(
         # TODO(fxbug.dev/50301): Remove this file I/O and affected_test_modifiers().
         # It should be handled by testsharder.
         affected_tests = api.file.read_text(
-            "read affected tests", affected_tests_file, test_data="test1\ntest2\n",
+            "read affected tests",
+            affected_tests_file,
+            test_data="test1\ntest2\n",
         ).splitlines()
         if (
             not spec.test.affected_tests_multiply_threshold
@@ -325,12 +336,15 @@ def postprocess_build(
             # Add a default modifier to set max attempts for any other tests.
             modifiers.append(
                 api.testsharder.TestModifier(
-                    name="*", total_runs=-1, max_attempts=max_attempts_per_test,
+                    name="*",
+                    total_runs=-1,
+                    max_attempts=max_attempts_per_test,
                 )
             )
 
     build_results.upload_tracing_data(
-        gcs_bucket=spec.artifact_gcs_bucket, namespace=upload_namespace,
+        gcs_bucket=spec.artifact_gcs_bucket,
+        namespace=upload_namespace,
     )
     if spec.build.upload_results:
         assert spec.gcs_bucket
@@ -634,7 +648,9 @@ def GenTests(api):
     # to the Catapult performance dashboard.
     yield (
         api.checkout.test(
-            "catapult_dashboard_upload_enabled", tryjob=False, source_info=source_info,
+            "catapult_dashboard_upload_enabled",
+            tryjob=False,
+            source_info=source_info,
         )
         + api.build.test("default")
         + spec_data(

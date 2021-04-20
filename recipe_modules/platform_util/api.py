@@ -44,9 +44,9 @@ class Platform(object):
     @property
     def os(self):
         """Returns the target os name which will be in:
-          * windows
-          * mac
-          * linux
+        * windows
+        * mac
+        * linux
         """
         return self._os
 

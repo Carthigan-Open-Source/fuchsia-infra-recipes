@@ -110,7 +110,8 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             contents = ["No CLs to submit."]
 
         return result.RawResult(
-            summary_markdown="  \n".join(contents), status=common_pb2.SUCCESS,
+            summary_markdown="  \n".join(contents),
+            status=common_pb2.SUCCESS,
         )
 
     def filter_state(self, now, state):

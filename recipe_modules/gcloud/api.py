@@ -20,7 +20,9 @@ class GCloudApi(recipe_api.RecipeApi):
     @cached_property
     def _gcloud_executable(self):
         gcloud_path = self.m.cipd.ensure_tool(
-            "infra/gcloud/${platform}", GCLOUD_VERSION, executable_path="lib/gcloud.py",
+            "infra/gcloud/${platform}",
+            GCLOUD_VERSION,
+            executable_path="lib/gcloud.py",
         )
         return gcloud_path
 
@@ -52,6 +54,8 @@ class GCloudApi(recipe_api.RecipeApi):
         )
         self.m.file.remove("remove gcloud wrapper", gcloud_path)
         self.m.file.copy(
-            "copy patched gcloud", self.resource("gcloud"), gcloud_path,
+            "copy patched gcloud",
+            self.resource("gcloud"),
+            gcloud_path,
         )
         self.gcloud_patched = True

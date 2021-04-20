@@ -44,7 +44,10 @@ class GCEApi(recipe_api.RecipeApi):
             },
         ]
         self.m.file.write_json(
-            "write gce config", output_path, config, indent=2,
+            "write gce config",
+            output_path,
+            config,
+            indent=2,
         )
 
     def create_image(
@@ -70,7 +73,8 @@ class GCEApi(recipe_api.RecipeApi):
                                 created the disk image.
         """
         gcem_cli_path = self.m.cipd.ensure_tool(
-            GCEM_CLIENT_CIPD_PATH, GCEM_CLIENT_CIPD_REVISION,
+            GCEM_CLIENT_CIPD_PATH,
+            GCEM_CLIENT_CIPD_REVISION,
         )
 
         # The GCS path is initialized as an empty string. If it is not found, the

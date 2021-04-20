@@ -49,11 +49,14 @@ def RunSteps(api):
     # Truncation should happen here due to overlarge raw text and small max line
     # length.
     api.buildbucket_util.summary_message(
-        "INFO: useful information\n" * 1000, "(message truncated)", max_line_length=5,
+        "INFO: useful information\n" * 1000,
+        "(message truncated)",
+        max_line_length=5,
     )
     # No truncation should happen here.
     api.buildbucket_util.summary_message(
-        "INFO: useful information\n" * 10, "(message truncated)",
+        "INFO: useful information\n" * 10,
+        "(message truncated)",
     )
 
     # Truncation should happen here, but the split must not be in the middle of

@@ -63,8 +63,7 @@ def diff(expected, actual):
 
 def GenTests(api):
     def should_resolve_to(expected_resolved_commit):
-        """Asserts that a test's build input is resolved to the given GitilesCommit.
-        """
+        """Asserts that a test's build input is resolved to the given GitilesCommit."""
         return api.properties(expected_resolved_commit=expected_resolved_commit)
 
     yield (

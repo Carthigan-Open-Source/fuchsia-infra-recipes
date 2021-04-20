@@ -182,7 +182,10 @@ def RunSteps(api, props):
                         ignore_skipped_tests=True,
                     )
                     api.autocorrelator.check_ci(
-                        "check ci", got_revision, exc, exc.reason,
+                        "check ci",
+                        got_revision,
+                        exc,
+                        exc.reason,
                     )
                     api.autocorrelator.set_properties(parent_step)
             raise type(exc)(api.autocorrelator.compose_summary(exc.reason))
@@ -190,7 +193,10 @@ def RunSteps(api, props):
         if props.perfcompare:
             with api.step.nest("test without CL"):
                 results_without_cl = run_test_steps(
-                    api, orchestration_inputs_without_cl, spec, runs_per_shard,
+                    api,
+                    orchestration_inputs_without_cl,
+                    spec,
+                    runs_per_shard,
                 )
         else:
             results_without_cl = None
@@ -438,14 +444,17 @@ def GenTests(api):
         )
 
     def external_tests_step_data(success=True):
-        return api.fxt.launch(
-            "run external tests.launch",
-            test_data={
-                "request_id": "test-id",
-                "workspace": "test-ws",
-                "change_num": 12345,
-            },
-        ) + api.fxt.monitor("run external tests.monitor", success=success)
+        return (
+            api.fxt.launch(
+                "run external tests.launch",
+                test_data={
+                    "request_id": "test-id",
+                    "workspace": "test-ws",
+                    "change_num": 12345,
+                },
+            )
+            + api.fxt.monitor("run external tests.monitor", success=success)
+        )
 
     def spec_data(
         run_tests=True,
@@ -470,7 +479,8 @@ def GenTests(api):
         external_tests_spec = None
         if run_external_tests:
             external_tests_spec = Fuchsia.ExternalTests(
-                system_image="core-x64", tap_projects=["fuchsia.tests"],
+                system_image="core-x64",
+                tap_projects=["fuchsia.tests"],
             )
 
         return api.spec.spec_loaded_ok(
@@ -478,7 +488,8 @@ def GenTests(api):
             message=Fuchsia(
                 checkout=Fuchsia.Checkout(manifest="manifest", remote="remote"),
                 build=Fuchsia.Build(
-                    run_tests=run_tests, upload_results=bool(artifact_gcs_bucket),
+                    run_tests=run_tests,
+                    upload_results=bool(artifact_gcs_bucket),
                 ),
                 test=test_spec,
                 external_tests=external_tests_spec,
@@ -702,7 +713,9 @@ def GenTests(api):
                 iteration=1,
             )
             + api.testing.test_step_data(
-                shard_name="affected:Shard1", failure=True, iteration=1,
+                shard_name="affected:Shard1",
+                failure=True,
+                iteration=1,
             )
             # Shard2 is not collected because the affected shards completed and
             # failed.
@@ -865,7 +878,9 @@ def GenTests(api):
         test("successful_external_tests")
         + api.subbuild.child_build_steps(builds=[child_build])
         + spec_data(
-            artifact_gcs_bucket="gcs-bucket", run_tests=False, run_external_tests=True,
+            artifact_gcs_bucket="gcs-bucket",
+            run_tests=False,
+            run_external_tests=True,
         )
         + external_tests_step_data()
     )
@@ -873,7 +888,9 @@ def GenTests(api):
     yield (
         test("failed_external_tests", status="failure")
         + spec_data(
-            artifact_gcs_bucket="gcs-bucket", run_tests=False, run_external_tests=True,
+            artifact_gcs_bucket="gcs-bucket",
+            run_tests=False,
+            run_external_tests=True,
         )
         + api.subbuild.child_build_steps(builds=[child_build])
         + external_tests_step_data(success=False)

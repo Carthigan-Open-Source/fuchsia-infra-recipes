@@ -85,7 +85,10 @@ def RunSteps(api, repo, dry_run):
             build["source_image"] = image
 
     api.file.write_json(
-        name="update packer template", dest=template_path, data=template, indent=2,
+        name="update packer template",
+        dest=template_path,
+        data=template,
+        indent=2,
     )
 
     env = {

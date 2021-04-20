@@ -68,7 +68,8 @@ def RunSteps(api, props):
 
     if not props.rules:  # pragma: no cover
         return RawResult(
-            summary_markdown="no rules to check", status=common_pb2.SUCCESS,
+            summary_markdown="no rules to check",
+            status=common_pb2.SUCCESS,
         )
 
     with api.context(infra_steps=True):
@@ -186,7 +187,8 @@ class ReasonConcurrentFailures(TreeClosureReason):
         Failing builders:
 
         """.format(
-            failures=len(self._failed_builds_by_builder), repo_head_url=repo_head_url,
+            failures=len(self._failed_builds_by_builder),
+            repo_head_url=repo_head_url,
         )
         lines = textwrap.dedent(description).splitlines()
         for builder, latest_build in self._failed_builds_by_builder.items():
@@ -311,7 +313,8 @@ def get_tree_closure_reason(api, console, rules, summary_regexp_ignore):
 
             if rule_matched:
                 return ReasonConsecutiveFailures(
-                    builder=builder_name, failed_builds=builds_to_check,
+                    builder=builder_name,
+                    failed_builds=builds_to_check,
                 )
 
     for rule in concurrent_failures_rules:
@@ -343,7 +346,9 @@ def last_n_builds(api, console_builder, n):
     _, project, bucket = full_bucket.split(".", 2)
     predicate = builds_service_pb2.BuildPredicate(
         builder=builder_pb2.BuilderID(
-            builder=builder_name, bucket=bucket, project=project,
+            builder=builder_name,
+            bucket=bucket,
+            project=project,
         ),
         status=common_pb2.ENDED_MASK,  # Include only completed builds.
     )
@@ -553,7 +558,8 @@ def GenTests(api):
                 )
                 search_results.append(build)
             res += api.buildbucket.simulated_search_results(
-                search_results, step_name="check console health.%s" % builder,
+                search_results,
+                step_name="check console health.%s" % builder,
             )
 
         if should_close_tree:

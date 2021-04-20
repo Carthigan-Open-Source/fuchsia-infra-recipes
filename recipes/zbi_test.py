@@ -73,7 +73,8 @@ def prebuilt_path(api, checkout_root, *path):
     path = list(path)
     path.append(
         "{os}-{arch}".format(
-            os=api.platform.name, arch={"intel": "x64"}[api.platform.arch],
+            os=api.platform.name,
+            arch={"intel": "x64"}[api.platform.arch],
         )
     )
     return checkout_root.join("prebuilt", *path)
@@ -233,7 +234,8 @@ def RunSteps(api, props):
     bb_input = api.buildbucket.build.input
 
     build_results = api.build.with_options(
-        checkout=checkout, fint_params_path=props.fint_params_path,
+        checkout=checkout,
+        fint_params_path=props.fint_params_path,
     )
 
     if not build_results:
@@ -319,7 +321,10 @@ def RunSteps(api, props):
                     ignore_skipped_tests=True,
                 )
                 api.autocorrelator.check_ci(
-                    "check ci", checkout.integration_revision, exc, exc.reason,
+                    "check ci",
+                    checkout.integration_revision,
+                    exc,
+                    exc.reason,
                 )
                 api.autocorrelator.set_properties(parent_step)
         raise type(exc)(api.autocorrelator.compose_summary(exc.reason))
@@ -374,7 +379,8 @@ def GenTests(api):
             }
         )
         test += api.step_data(
-            "prepare tests.read zbi test manifest", api.file.read_json([zbi_test]),
+            "prepare tests.read zbi test manifest",
+            api.file.read_json([zbi_test]),
         )
 
         def get_task_data(task_name, task_id, output):

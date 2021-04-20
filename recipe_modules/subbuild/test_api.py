@@ -66,12 +66,15 @@ class SubbuildTestApi(recipe_test_api.RecipeTestApi):
         )
 
         mock_collect_data = self.m.buildbucket.simulated_collect_output(
-            step_name="%s.collect" % collect_step, builds=builds,
+            step_name="%s.collect" % collect_step,
+            builds=builds,
         )
         return mock_schedule_data + mock_collect_data
 
     def child_led_steps(
-        self, builds, collect_step="build",
+        self,
+        builds,
+        collect_step="build",
     ):
         """Generates step data to schedule and collect from child builds.
 

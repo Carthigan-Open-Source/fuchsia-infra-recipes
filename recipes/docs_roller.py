@@ -39,7 +39,9 @@ def RunSteps(api, manifest, remote, fint_params_paths):
     gndoc_path = api.cipd.ensure_tool("fuchsia/tools/gndoc/${platform}", "latest")
 
     checkout = api.checkout.fuchsia_with_options(
-        path=api.path["start_dir"], manifest=manifest, remote=remote,
+        path=api.path["start_dir"],
+        manifest=manifest,
+        remote=remote,
     )
     docs_dir = checkout.root_dir.join("docs", "gen")
 

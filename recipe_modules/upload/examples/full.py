@@ -17,10 +17,14 @@ from recipe_engine.recipe_api import Property
 
 PROPERTIES = {
     "upload_to_catapult": Property(
-        kind=bool, help="Whether to upload perf data to catapult", default=False,
+        kind=bool,
+        help="Whether to upload perf data to catapult",
+        default=False,
     ),
     "parent_build_id": Property(
-        kind=int, help="Buildbucket ID of this build's parent build", default=None,
+        kind=int,
+        help="Buildbucket ID of this build's parent build",
+        default=None,
     ),
     "rsync": Property(
         kind=bool,
@@ -34,7 +38,10 @@ def RunSteps(api, upload_to_catapult, parent_build_id, rsync):
     gcs_bucket = "bucket"
     file_path = api.path["cleanup"].join("file-to-upload.txt")
     api.upload.file_to_gcs(
-        source=file_path, bucket=gcs_bucket, subpath="dest", namespace=parent_build_id,
+        source=file_path,
+        bucket=gcs_bucket,
+        subpath="dest",
+        namespace=parent_build_id,
     )
 
     dir_path = api.path["cleanup"].join("dir-to-upload")

@@ -39,10 +39,12 @@ class CLUtilTestApi(recipe_test_api.RecipeTestApi):
                 )
                 tryjob_msgs.append(msg)
             search_results = self.m.buildbucket.simulated_search_results(
-                tryjob_msgs, step_name="%s.search" % step_name,
+                tryjob_msgs,
+                step_name="%s.search" % step_name,
             )
         collect_data = self.m.buildbucket.simulated_collect_output(
-            tryjob_msgs, step_name="%s.collect" % step_name,
+            tryjob_msgs,
+            step_name="%s.collect" % step_name,
         )
         if builders:
             return search_results + collect_data

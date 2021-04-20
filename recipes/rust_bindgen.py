@@ -46,7 +46,8 @@ def RunSteps(api, dry_run):
 
         with api.step.nest("checkout"):
             revision = api.git.checkout_from_build_input(
-                repo=BINDGEN_REPO_URL, path=src_dir,
+                repo=BINDGEN_REPO_URL,
+                path=src_dir,
             )
 
     install_dir = api.path["start_dir"].join("install")

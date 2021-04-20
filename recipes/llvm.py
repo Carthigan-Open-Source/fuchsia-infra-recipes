@@ -78,10 +78,14 @@ PROPERTIES = {
     "revision": Property(kind=str, help="Revision", default=None),
     "platform": Property(kind=str, help="CIPD platform for the target", default=None),
     "version": Property(
-        kind=str, help="CIPD version of the toolchain package", default="integration",
+        kind=str,
+        help="CIPD version of the toolchain package",
+        default="integration",
     ),
     "components": Property(
-        kind=list, help="LLVM components to distribute", default=DEFAULT_COMPONENTS,
+        kind=list,
+        help="LLVM components to distribute",
+        default=DEFAULT_COMPONENTS,
     ),
 }
 

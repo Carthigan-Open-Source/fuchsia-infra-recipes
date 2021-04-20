@@ -23,10 +23,13 @@ PROPERTIES = {
         default="https://fuchsia.googlesource.com/integration",
     ),
     "packages": Property(
-        kind=List(basestring), help="List of CIPD packages to set <ref> on.",
+        kind=List(basestring),
+        help="List of CIPD packages to set <ref> on.",
     ),
     "ref": Property(
-        kind=str, help="Ref to set on the CIPD packages.", default="integration",
+        kind=str,
+        help="Ref to set on the CIPD packages.",
+        default="integration",
     ),
 }
 
@@ -37,7 +40,9 @@ def RunSteps(api, manifest, remote, packages, ref):
     # may be possible to do it by running int + import + using remote
     # manifests.
     api.checkout.fuchsia_with_options(
-        manifest=manifest, path=api.path["start_dir"], remote=remote,
+        manifest=manifest,
+        path=api.path["start_dir"],
+        remote=remote,
     )
 
     package_data = api.jiri.package(packages).json.output

@@ -86,7 +86,8 @@ def _expect_exception(api, exception_type):
 def GenTests(api):
     def example_build():
         return api.buildbucket.ci_build(
-            git_repo="https://fuchsia.googlesource.com/project", revision="deadbeef1",
+            git_repo="https://fuchsia.googlesource.com/project",
+            revision="deadbeef1",
         )
 
     yield (

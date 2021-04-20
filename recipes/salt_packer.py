@@ -123,7 +123,8 @@ def RunSteps(api, repo, dry_run):
         )
 
         template = api.file.read_json(
-            name="load packer template", source=template_path,
+            name="load packer template",
+            source=template_path,
         )
 
         builds = []

@@ -215,7 +215,8 @@ def gen_dartdoc(api, out_dir, docs_dir, cipd_dir, output_name, dry_run):
         reference_docs_dart_dir = reference_docs_dir.join(output_name, "dart")
         # Clear the prior dart docs and move results in.
         api.file.rmtree(
-            name="clear reference-docs/out/dart", source=reference_docs_dart_dir,
+            name="clear reference-docs/out/dart",
+            source=reference_docs_dart_dir,
         )
         api.file.move(
             name="move docs to reference-docs/out/dart",
@@ -425,7 +426,9 @@ def RunSteps(api, dry_run, generators, manifest, output_name, remote, fint_param
     checkout_root = api.path["start_dir"]
     with api.step.nest("checkout fuchsia"):
         checkout = api.checkout.fuchsia_with_options(
-            path=checkout_root, manifest=manifest, remote=remote,
+            path=checkout_root,
+            manifest=manifest,
+            remote=remote,
         )
 
     build_results = api.build.with_options(

@@ -122,7 +122,9 @@ def update_crashpad_deps(api, crashpad_revision, manifest):
         # Checkout the Crashpad revision that we are rolling to in order to view
         # its sub-dependencies which are defined in the Crashpad repo's DEPS file
         api.git.checkout(
-            url=CRASHPAD_REMOTE, path=crashpad_dir, ref=crashpad_revision,
+            url=CRASHPAD_REMOTE,
+            path=crashpad_dir,
+            ref=crashpad_revision,
         )
         mini_chromium_revision = extract_revision_from_deps(
             api, crashpad_deps_path, "mini_chromium"
@@ -167,7 +169,9 @@ def update_manifest_project(api, manifest, project_name, revision, updated_deps)
       The project's remote property.
     """
     remote = api.jiri.read_manifest_element(
-        manifest=manifest, element_type="project", element_name=project_name,
+        manifest=manifest,
+        element_type="project",
+        element_name=project_name,
     ).get("remote")
     changes = api.jiri.edit_manifest(
         manifest=manifest,
@@ -194,7 +198,8 @@ def update_manifest_project(api, manifest, project_name, revision, updated_deps)
         commits="\n".join(
             [
                 "{commit} {subject}".format(
-                    commit=commit["id"][:7], subject=commit["message"].splitlines()[0],
+                    commit=commit["id"][:7],
+                    subject=commit["message"].splitlines()[0],
                 )
                 for commit in log
             ]

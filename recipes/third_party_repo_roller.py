@@ -156,19 +156,26 @@ def RunSteps(api, props):
 
 
 def write_commit_message(
-    log, import_from, old_rev, new_rev,
+    log,
+    import_from,
+    old_rev,
+    new_rev,
 ):
     commit_lines = []
     for commit in log:
         commit_label = commit["id"][:7]
         commit_lines.append(
             "{commit} {subject}".format(
-                commit=commit_label, subject=commit["message"].splitlines()[0],
+                commit=commit_label,
+                subject=commit["message"].splitlines()[0],
             )
         )
 
     header = COMMIT_HEADER.format(
-        project=import_from, old=old_rev[:7], new=new_rev[:7], count=len(log),
+        project=import_from,
+        old=old_rev[:7],
+        new=new_rev[:7],
+        count=len(log),
     )
     body = "\n" + "\n".join(commit_lines)
 

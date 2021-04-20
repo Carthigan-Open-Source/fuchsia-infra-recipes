@@ -50,7 +50,8 @@ def RunSteps(api):
             ],
         )
         api.step(
-            "repo sync", [repo_path, "sync", "-j%d" % api.platform.cpu_count],
+            "repo sync",
+            [repo_path, "sync", "-j%d" % api.platform.cpu_count],
         )
 
     if api.platform.is_mac:

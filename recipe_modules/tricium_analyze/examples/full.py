@@ -292,7 +292,8 @@ go: extracting golang.org/x/text v0.3.2
             "check commit tags.get change details", api.json.output(valid_commit_tag)
         )
         + api.step_data(
-            "analyze path/to/file.cpp.clang-tidy.clang-tidy-diff.py", retcode=1,
+            "analyze path/to/file.cpp.clang-tidy.clang-tidy-diff.py",
+            retcode=1,
         )
     )
 

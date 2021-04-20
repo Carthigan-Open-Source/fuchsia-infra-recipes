@@ -85,17 +85,23 @@ def RunSteps(api, override):
 
     # Read a project from the manifest.
     api.jiri.read_manifest_element(
-        manifest="minimal", element_type="project", element_name="test/project",
+        manifest="minimal",
+        element_type="project",
+        element_name="test/project",
     )
 
     # Read an import from the manifest.
     api.jiri.read_manifest_element(
-        manifest="minimal", element_type="import", element_name="test/import",
+        manifest="minimal",
+        element_type="import",
+        element_name="test/import",
     )
 
     # Read a package from the manifest.
     api.jiri.read_manifest_element(
-        manifest="minimal", element_type="package", element_name="test/package",
+        manifest="minimal",
+        element_type="package",
+        element_name="test/package",
     )
 
     # Run hooks separately.

@@ -23,7 +23,8 @@ PROPERTIES = InputProps
 def RunSteps(api, props):
     if not props.recipe_bootstrap_enabled:
         api.python.failing_step(
-            "checks failed", "recipe_bootstrap didn't forward the expected properties",
+            "checks failed",
+            "recipe_bootstrap didn't forward the expected properties",
         )
 
     step = api.step("recipe_bootstrap passed all checks", None)

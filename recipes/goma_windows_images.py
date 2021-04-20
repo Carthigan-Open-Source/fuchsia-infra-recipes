@@ -38,7 +38,10 @@ def generate_time_stamp(api):
 
 
 def RunSteps(
-    api, domain, project, root,
+    api,
+    domain,
+    project,
+    root,
 ):
     timestamp = generate_time_stamp(api)
     api.docker("pull", WINDOWS_IMAGE, step_name="pull public windows image")

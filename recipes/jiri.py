@@ -41,7 +41,10 @@ def RunSteps(api, project, manifest, remote):
 
     with api.context(infra_steps=True):
         api.checkout.with_options(
-            path=start_dir, manifest=manifest, remote=remote, project=project,
+            path=start_dir,
+            manifest=manifest,
+            remote=remote,
+            project=project,
         )
         revision = api.checkout.project(project)["revision"]
 

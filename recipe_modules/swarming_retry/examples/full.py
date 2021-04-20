@@ -22,10 +22,14 @@ DEPS = [
 
 PROPERTIES = {
     "full": Property(
-        kind=bool, default=False, help="Whether to run six tasks or just one.",
+        kind=bool,
+        default=False,
+        help="Whether to run six tasks or just one.",
     ),
     "run_count": Property(
-        kind=int, default=1, help="Number of successful runs we want for each task.",
+        kind=int,
+        default=1,
+        help="Number of successful runs we want for each task.",
     ),
     "task_type": Property(
         kind=str,
@@ -204,7 +208,10 @@ def RunSteps(
     if abort_early:
         tasks.append(
             _create_task(
-                api=api, name="abort_early_task", initial_task_id=700, abort_early=True,
+                api=api,
+                name="abort_early_task",
+                initial_task_id=700,
+                abort_early=True,
             )
         )
 
@@ -457,6 +464,7 @@ def GenTests(api):  # pylint: disable=invalid-name
             iteration=0,
         )
         + test_api.collect_data(
-            [test_api.failed_task("abort_early_task", 701)], iteration=1,
+            [test_api.failed_task("abort_early_task", 701)],
+            iteration=1,
         )
     )

@@ -115,7 +115,9 @@ class ReleaseApi(recipe_api.RecipeApi):
           int: Major number.
         """
         contents = self.m.file.read_text(
-            "get major number", repo_path.join("MILESTONE"), test_data="0\n",
+            "get major number",
+            repo_path.join("MILESTONE"),
+            test_data="0\n",
         )
         return int(contents.strip("\n"))
 
@@ -244,7 +246,8 @@ class ReleaseApi(recipe_api.RecipeApi):
         """
         with self.m.step.nest("lookup builds") as presentation:
             buildset = self._BUILDSET_TEMPLATE.format(
-                stripped_https_remote=remote.replace("https://", ""), revision=revision,
+                stripped_https_remote=remote.replace("https://", ""),
+                revision=revision,
             )
             for builder in builders:
                 build_id = self.m.buildsetlookup(

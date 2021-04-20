@@ -25,7 +25,12 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
         self.findings = []
 
     def check_ci(
-        self, step_name, base_commit, exception, summary_markdown, score_threshold=0.95,
+        self,
+        step_name,
+        base_commit,
+        exception,
+        summary_markdown,
+        score_threshold=0.95,
     ):
         """Compare summary markdown similarity to a CI-like builder. Record a
         finding if it meets the score threshold.

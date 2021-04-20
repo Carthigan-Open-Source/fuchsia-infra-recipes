@@ -111,7 +111,8 @@ def RunSteps(api, repository, revision, dry_run):
                 ],
             )
             api.step(
-                "gclient sync", ["gclient", "sync"],
+                "gclient sync",
+                ["gclient", "sync"],
             )
 
             with api.context(cwd=goma_src_path):

@@ -85,7 +85,8 @@ def GenTests(api):
         ),
     )
     mock_collect_data = api.buildbucket.simulated_collect_output(
-        step_name="schedule builders.collect", builds=[test_build],
+        step_name="schedule builders.collect",
+        builds=[test_build],
     )
 
     yield (
@@ -111,7 +112,8 @@ def GenTests(api):
         ),
     )
     mock_collect_data_mismatch = api.buildbucket.simulated_collect_output(
-        step_name="schedule builders.collect", builds=[test_build, test_build_mismatch],
+        step_name="schedule builders.collect",
+        builds=[test_build, test_build_mismatch],
     )
 
     yield (
@@ -131,7 +133,8 @@ def GenTests(api):
         ),
     )
     mock_collect_data_no_output = api.buildbucket.simulated_collect_output(
-        step_name="schedule builders.collect", builds=[test_build_no_output],
+        step_name="schedule builders.collect",
+        builds=[test_build_no_output],
     )
 
     no_output_properties = api.properties(
@@ -165,7 +168,8 @@ def GenTests(api):
         ),
     )
     mock_failure_collect_data = api.buildbucket.simulated_collect_output(
-        step_name="schedule builders.collect", builds=[test_build_failure],
+        step_name="schedule builders.collect",
+        builds=[test_build_failure],
     )
 
     yield (

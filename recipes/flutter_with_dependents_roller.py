@@ -150,7 +150,9 @@ PROPERTIES = {
         ),
     ),
     "debug_symbol_gcs_buckets": Property(
-        kind=List(str), default=(), help="GCS buckets to upload debug symbols to",
+        kind=List(str),
+        default=(),
+        help="GCS buckets to upload debug symbols to",
     ),
 }
 

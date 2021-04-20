@@ -44,7 +44,9 @@ class FuchsiaApi(recipe_api.RecipeApi):
         with self.m.step.nest("load spec") as presentation:
             try:
                 spec, spec_revision = self.m.spec.get_spec_revision(
-                    spec_remote=spec_remote, Type=Fuchsia, spec_revision=spec_revision,
+                    spec_remote=spec_remote,
+                    Type=Fuchsia,
+                    spec_revision=spec_revision,
                 )
             except self.m.spec.ParseError as e:
                 raise self.m.step.StepFailure("failed to parse spec: %s" % str(e))

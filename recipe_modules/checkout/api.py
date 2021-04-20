@@ -233,7 +233,9 @@ class CheckoutApi(recipe_api.RecipeApi):
             project = "/".join(buildset_parts[1:-2])
             revision = buildset_parts[-1]
             self._gitiles_commit = common_pb2.GitilesCommit(
-                host=host, project=project, id=revision,
+                host=host,
+                project=project,
+                id=revision,
             )
 
     def CheckoutResults(self, *args, **kwargs):
@@ -771,7 +773,8 @@ class CheckoutApi(recipe_api.RecipeApi):
         """Get release version corresponding to HEAD."""
         with self.m.step.nest("resolve release version") as presentation:
             release_version = self.m.release.ref_to_release_version(
-                ref="HEAD", repo_path=path.join("integration"),
+                ref="HEAD",
+                repo_path=path.join("integration"),
             )
             release_version_str = str(release_version).replace("releases/", "")
             # Fuchsia's buildmon service depends on this property being set.

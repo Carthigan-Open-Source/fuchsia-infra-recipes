@@ -74,7 +74,9 @@ PROPERTIES = {
         default=None,
     ),
     "affected_tests_only": Property(
-        kind=bool, help="Whether to only run affected tests", default=False,
+        kind=bool,
+        help="Whether to only run affected tests",
+        default=False,
     ),
 }
 
@@ -328,7 +330,11 @@ def process_coverage(
         upload_incremental(api, test_coverage, build_dir)
     elif absolute_coverage_args and not _is_cts_coverage(api):
         upload_absolute(
-            api, test_coverage, absolute_coverage_args, build_dir, gitiles_commit,
+            api,
+            test_coverage,
+            absolute_coverage_args,
+            build_dir,
+            gitiles_commit,
         )
 
     # Upload the coverage report to our own bucket.
@@ -425,7 +431,11 @@ def builders_by_filetype(api, builders_to_filetypes, launch_all):
 
 
 def RunSteps(
-    api, spec_remote, coverage_builders, absolute_coverage_args, affected_tests_only,
+    api,
+    spec_remote,
+    coverage_builders,
+    absolute_coverage_args,
+    affected_tests_only,
 ):
     with api.step.nest("get builders to launch") as pres:
         # For CTS coverage, we don't care about the changed files and always
@@ -452,7 +462,8 @@ def RunSteps(
     if _is_cts_coverage(api):
         # Need to run api.build.gen() to generate profile source list.
         gn_results = api.build.gen(
-            checkout=checkout, fint_params_path=spec.build.fint_params_path,
+            checkout=checkout,
+            fint_params_path=spec.build.fint_params_path,
         )
         profile_source_list = api.file.read_json(
             "read profile source list",
@@ -531,7 +542,9 @@ def RunSteps(
             continue
         # All tasks should have been completed, so there's no need to have a timeout.
         results = api.swarming.collect(
-            "collect", list(task_ids), output_dir=api.path.mkdtemp("swarming"),
+            "collect",
+            list(task_ids),
+            output_dir=api.path.mkdtemp("swarming"),
         )
         for result in results:
             if not result.success:
@@ -567,7 +580,8 @@ def RunSteps(
                     symbolizer_output_files.append(symbolizer_json_output)
 
                 results_dir = api.testing.extract_test_results(
-                    step_name="extract", task_result=result,
+                    step_name="extract",
+                    task_result=result,
                 )
                 summary_files.append(results_dir.join(api.testing.TEST_SUMMARY_JSON))
 
@@ -638,7 +652,9 @@ def GenTests(api):
             api.swarming.collect(
                 [
                     api.swarming.task_result(
-                        id="610", name="Linux", outputs=["out/path/to/output/file"],
+                        id="610",
+                        name="Linux",
+                        outputs=["out/path/to/output/file"],
                     ),
                     api.swarming.task_result(
                         id="710",
@@ -652,7 +668,9 @@ def GenTests(api):
                         outputs=["out/summary.json", "serial.log"],
                     ),
                     api.swarming.task_result(
-                        id="910", name="QEMU-(3)", outputs=["out/summary.json"],
+                        id="910",
+                        name="QEMU-(3)",
+                        outputs=["out/summary.json"],
                     ),
                 ]
             ),

@@ -157,6 +157,9 @@ def GenTests(api):
             api.status_check.test(platform)
             + api.platform.name(platform)
             + api.buildbucket.ci_build(
-                project="fuchsia", bucket="prod", git_repo=GIT_URL, revision="a" * 40,
+                project="fuchsia",
+                bucket="prod",
+                git_repo=GIT_URL,
+                revision="a" * 40,
             )
         )

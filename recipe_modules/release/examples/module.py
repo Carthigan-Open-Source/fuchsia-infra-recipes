@@ -30,7 +30,9 @@ def RunSteps(api, ref, date):
         release_branches = api.release.get_branches(repo_path=repo_path)
         presentation.properties["release_branches"] = release_branches
         api.release.set_output_properties(
-            presentation, ref, "releases/0.20191019.1.2",
+            presentation,
+            ref,
+            "releases/0.20191019.1.2",
         )
     api.release.get_initial_release_version(date=date, repo_path=repo_path)
     api.release.get_next_release_version(ref=ref, date=date, repo_path=repo_path)

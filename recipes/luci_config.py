@@ -195,7 +195,9 @@ def all_builder_names(api, project_name, bb_config):
         for builder in bucket.swarming.builders:
             yield api.buildbucket_util.full_builder_name(
                 builder_pb2.BuilderID(
-                    project=project_name, bucket=bucket.name, builder=builder.name,
+                    project=project_name,
+                    bucket=bucket.name,
+                    builder=builder.name,
                 )
             )
 

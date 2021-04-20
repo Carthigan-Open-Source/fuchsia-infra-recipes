@@ -54,19 +54,23 @@ def RunSteps(api, props):
     with api.step.nest("check inputs"):
         if not props.changes:
             api.python.failing_step(
-                "missing changes input", "`changes` must be specified",
+                "missing changes input",
+                "`changes` must be specified",
             )
         if not props.target_project:
             api.python.failing_step(
-                "missing target_project input", "`target_project` must be specified",
+                "missing target_project input",
+                "`target_project` must be specified",
             )
         if not props.target_remote:
             api.python.failing_step(
-                "missing target_remote input", "`target_remote` must be specified",
+                "missing target_remote input",
+                "`target_remote` must be specified",
             )
         if not props.bug:
             api.python.failing_step(
-                "missing bug input", "`bug` must be specified",
+                "missing bug input",
+                "`bug` must be specified",
             )
         if not api.release.validate_branch(props.target_branch):
             api.python.failing_step(
@@ -93,7 +97,8 @@ def RunSteps(api, props):
             path=checkout_root,
             build_input=build_pb2.Build.Input(
                 gitiles_commit=common_pb2.GitilesCommit(
-                    id=branch_revision, project=props.project,
+                    id=branch_revision,
+                    project=props.project,
                 ),
             ),
             project=props.project,
@@ -108,7 +113,8 @@ def RunSteps(api, props):
     with api.step.nest("resolve release version"):
         # Attempt to increment candidate version.
         release_version = api.release.get_next_candidate_version(
-            ref=branch_revision, repo_path=integration_root,
+            ref=branch_revision,
+            repo_path=integration_root,
         )
         if api.git.get_remote_tag(url=https_remote, tag=str(release_version)):
             api.python.failing_step(
@@ -120,7 +126,8 @@ def RunSteps(api, props):
 
     with api.step.nest("get project info"), api.context(cwd=integration_root):
         project_list = api.jiri.project(
-            projects=[props.target_project], list_remote=True,
+            projects=[props.target_project],
+            list_remote=True,
         ).json.output
         # Under most circumstances, the project name is unique, so we just use
         # the first and only element in these cases. However, it is possible for
@@ -229,7 +236,8 @@ def RunSteps(api, props):
                     )
                 )
         api.git.push(
-            refs=["HEAD:refs/heads/%s" % props.target_branch], dryrun=props.dryrun,
+            refs=["HEAD:refs/heads/%s" % props.target_branch],
+            dryrun=props.dryrun,
         )
         new_revision = api.git.get_hash()
 
@@ -253,7 +261,8 @@ def RunSteps(api, props):
                 bug=props.bug,
             )
             api.git.commit(
-                message=update_message, all_tracked=True,
+                message=update_message,
+                all_tracked=True,
             )
         with api.context(infra_steps=True):
             release_revision = api.git.get_hash()
@@ -295,7 +304,8 @@ def GenTests(api):
         "check inputs.get target branch HEAD", empty_output
     )
     branch_version = api.release.ref_to_release_version(
-        "releases/0.20200101.0.1", nesting="resolve release version",
+        "releases/0.20200101.0.1",
+        nesting="resolve release version",
     )
     version_does_not_exist = api.step_data(
         "resolve release version.get remote tag", empty_output

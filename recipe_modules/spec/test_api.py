@@ -14,7 +14,8 @@ class TextProtoTestApi(recipe_test_api.RecipeTestApi):
     def spec_parse_error(self, step_name="read spec"):
         """Returns mock step data that simulates a spec file that fails to parse."""
         return self.step_data(
-            step_name, self.m.file.read_raw(content="not a proto message"),
+            step_name,
+            self.m.file.read_raw(content="not a proto message"),
         )
 
     def spec_loaded_ok(self, message, step_name="read spec"):
@@ -24,5 +25,6 @@ class TextProtoTestApi(recipe_test_api.RecipeTestApi):
           message: The spec as a protobuf Message.
         """
         return self.step_data(
-            step_name, self.m.file.read_raw(content=textpb.MessageToString(message)),
+            step_name,
+            self.m.file.read_raw(content=textpb.MessageToString(message)),
         )

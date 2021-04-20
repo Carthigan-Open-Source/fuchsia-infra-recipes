@@ -92,7 +92,8 @@ def build_goma_base_image(api, dockerfile, image, timestamp=None):
         tags.append(image + ":" + timestamp)
     with api.context(cwd=api.path["cleanup"]):
         api.docker.build(
-            dockerfile=api.path["cleanup"].join(dockerfile), tags=tags,
+            dockerfile=api.path["cleanup"].join(dockerfile),
+            tags=tags,
         )
     api.docker("push", image)
 

@@ -114,7 +114,8 @@ def mock_output_build(status=common_pb2.SUCCESS, output_properties=None, **kwarg
 def GenTests(api):
     def properties():
         return api.properties(
-            repo="https://host.googlesource.com/infra", child_builder="child-builder",
+            repo="https://host.googlesource.com/infra",
+            child_builder="child-builder",
         )
 
     yield (api.status_check.test("basic") + api.buildbucket.try_build() + properties())

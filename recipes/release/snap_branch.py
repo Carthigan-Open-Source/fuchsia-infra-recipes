@@ -128,7 +128,8 @@ def RunSteps(api, props):
             path=checkout_root,
             build_input=build_pb2.Build.Input(
                 gitiles_commit=common_pb2.GitilesCommit(
-                    id=revision, project=props.project,
+                    id=revision,
+                    project=props.project,
                 ),
             ),
             project=props.project,
@@ -179,7 +180,9 @@ def RunSteps(api, props):
             # If there are existing candidates on the target revision, then get
             # the next candidate version.
             release_version = api.release.get_next_candidate_version(
-                ref=revision, add_track=props.add_track, repo_path=integration_root,
+                ref=revision,
+                add_track=props.add_track,
+                repo_path=integration_root,
             )
             # Otherwise, get the next release version. This means that the
             # target revision has no release history, and is almost certainly
@@ -208,7 +211,8 @@ def RunSteps(api, props):
         # If the source revision has an associated release version, add it
         # to the commit message.
         source_version = api.release.ref_to_release_version(
-            ref=revision, repo_path=integration_root,
+            ref=revision,
+            repo_path=integration_root,
         )
         if source_version:
             snap_message = "%s (equal to %s)" % (
@@ -217,7 +221,10 @@ def RunSteps(api, props):
             )
         # Checkout branch HEAD to prepare for snap.
         api.git.checkout(
-            url=https_remote, ref=branch_revision, path=integration_root, cache=False,
+            url=https_remote,
+            ref=branch_revision,
+            path=integration_root,
+            cache=False,
         )
         # Snap to target revision.
         api.git.snap_branch(
@@ -297,7 +304,8 @@ def snap_petals(api, target_branch, checkout_root, integration_project):
 
         # Grab petal branch info.
         petals = api.jiri.project(
-            list_remote=True, test_data=PETALS_TEST_DATA_TEMPLATE,
+            list_remote=True,
+            test_data=PETALS_TEST_DATA_TEMPLATE,
         ).json.output
 
     # Maintain list of snapped petal local git directories.
@@ -309,7 +317,8 @@ def snap_petals(api, target_branch, checkout_root, integration_project):
             continue
         petal_remote = api.sso.sso_to_https(petal["remote"])
         petal_branch_revision = api.git.get_remote_branch_head(
-            url=petal_remote, branch=target_branch,
+            url=petal_remote,
+            branch=target_branch,
         )
         if petal_branch_revision:
             petal_path = api.path.abs_to_path(petal["path"])
@@ -356,13 +365,17 @@ def GenTests(api):
     default_branch = "releases/targetbranch"
     empty_output = api.raw_io.stream_output("")
     branch_does_not_exist = api.step_data(
-        "check inputs.get target branch HEAD", empty_output,
+        "check inputs.get target branch HEAD",
+        empty_output,
     )
     revision_has_no_release_history = api.release.ref_to_release_version(
-        "", nesting="resolve release version", retcode=1,
+        "",
+        nesting="resolve release version",
+        retcode=1,
     )
     version_does_not_exist = api.step_data(
-        "resolve release version.get remote tag", empty_output,
+        "resolve release version.get remote tag",
+        empty_output,
     )
     source_version = api.release.ref_to_release_version(
         "releases/0.20200101.0.1",
@@ -384,16 +397,20 @@ def GenTests(api):
         rep=3,
     )
     matching_source_version = api.release.ref_to_release_version(
-        "releases/0.20200101.0.1", nesting="snap integration",
+        "releases/0.20200101.0.1",
+        nesting="snap integration",
     )
     no_matching_source_version = api.release.ref_to_release_version(
-        "", nesting="snap integration", retcode=1,
+        "",
+        nesting="snap integration",
+        retcode=1,
     )
 
     yield (
         api.status_check.test("mutually_exclusive_rev_input", status="failure")
         + api.properties(
-            revision=default_revision, lkg_builders=["project/bucket/builder"],
+            revision=default_revision,
+            lkg_builders=["project/bucket/builder"],
         )
     )
     yield (api.status_check.test("missing_rev_input", status="failure"))
@@ -503,6 +520,7 @@ def GenTests(api):
     yield (
         api.status_check.test("noop_snap", status="failure")
         + api.properties(
-            source_branch="releases/sourcebranch", target_branch=default_branch,
+            source_branch="releases/sourcebranch",
+            target_branch=default_branch,
         )
     )

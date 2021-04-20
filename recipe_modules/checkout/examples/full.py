@@ -72,7 +72,8 @@ def GenTests(api):
         },
     ]
     yield api.checkout.test(
-        "default", source_info=source_info,
+        "default",
+        source_info=source_info,
     )
     yield api.checkout.test(
         "global_integration_tryjob",
@@ -109,7 +110,8 @@ def GenTests(api):
         git_repo="https://fuchsia.googlesource.com/integration",
         git_ref="refs/heads/releases/foo",
     ) + api.release.ref_to_release_version(
-        "releases/0.20190603.0.1", nesting="checkout.resolve release version",
+        "releases/0.20190603.0.1",
+        nesting="checkout.resolve release version",
     )
 
     yield api.checkout.test(
@@ -139,7 +141,9 @@ def GenTests(api):
     )
 
     yield api.checkout.test(
-        "local_integration_ci", tryjob=False, source_info=source_info,
+        "local_integration_ci",
+        tryjob=False,
+        source_info=source_info,
     ) + api.buildbucket.ci_build(git_repo="https://fuchsia.googlesource.com/not-garnet")
 
     yield api.checkout.test(

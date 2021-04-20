@@ -136,7 +136,10 @@ class GomaApi(recipe_api.RecipeApi):
 
     def _upload_goma_stats(self):
         stats = self.m.file.read_json(
-            "read goma_stats.json", self._stats_path, test_data={}, include_log=False,
+            "read goma_stats.json",
+            self._stats_path,
+            test_data={},
+            include_log=False,
         )
         if not (self.m.buildbucket.builder_name and self.m.buildbucket.build.id):
             # Skip the upload if it does not have build input information.

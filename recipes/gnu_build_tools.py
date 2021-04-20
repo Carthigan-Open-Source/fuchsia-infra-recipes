@@ -98,11 +98,13 @@ def build(
             + sorted(["%s=%s" % (k, v) for k, v in variables.iteritems()]),
         )
         api.step(
-            "make", ["make", "-j%d" % api.platform.cpu_count],
+            "make",
+            ["make", "-j%d" % api.platform.cpu_count],
         )
         # TODO: run `make check`
         api.step(
-            "make install", ["make", "install", "DESTDIR=%s" % install_dir],
+            "make install",
+            ["make", "install", "DESTDIR=%s" % install_dir],
         )
 
     if api.buildbucket.builder_id.bucket == "ci":
@@ -143,7 +145,9 @@ def RunSteps(api):
     packages = [
         Package(name="make", version="4.3", options=["--disable-dependency-tracking"]),
         Package(
-            name="m4", version="1.4.18", options=["--disable-dependency-tracking"],
+            name="m4",
+            version="1.4.18",
+            options=["--disable-dependency-tracking"],
         ),
         Package(
             name="autoconf",
@@ -252,8 +256,10 @@ def RunSteps(api):
 
 def GenTests(api):
     yield api.status_check.test("ci") + api.buildbucket.ci_build(
-        project="fuchsia", bucket="ci",
+        project="fuchsia",
+        bucket="ci",
     ) + api.platform.name("linux")
     yield api.status_check.test("prod") + api.buildbucket.ci_build(
-        project="fuchsia", bucket="prod",
+        project="fuchsia",
+        bucket="prod",
     ) + api.platform.name("mac")

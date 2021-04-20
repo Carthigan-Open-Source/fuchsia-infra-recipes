@@ -27,7 +27,9 @@ def RunSteps(api, manifest, remote):
     api.goma.ensure()
     with api.context(infra_steps=True):
         api.checkout.fuchsia_with_options(
-            path=api.path["start_dir"], manifest=manifest, remote=remote,
+            path=api.path["start_dir"],
+            manifest=manifest,
+            remote=remote,
         )
 
     # Start the cobalt build process.
@@ -54,7 +56,8 @@ def GenTests(api):
         api.status_check.test("cq_try")
         + api.buildbucket.try_build(git_repo="https://fuchsia.googlesource.com/cobalt")
         + api.properties(
-            manifest="cobalt", remote="https://fuchsia.googlesource.com/manifest",
+            manifest="cobalt",
+            remote="https://fuchsia.googlesource.com/manifest",
         )
         + api.post_process(StatusSuccess)
     )

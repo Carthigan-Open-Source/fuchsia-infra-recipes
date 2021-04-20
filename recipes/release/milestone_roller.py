@@ -45,7 +45,8 @@ def RunSteps(api, props):
         current_milestone = api.release.get_major_number(repo_path=project_dir)
         if current_milestone == target_milestone:
             api.python.succeeding_step(
-                "nothing to roll", "milestone up-to-date",
+                "nothing to roll",
+                "milestone up-to-date",
             )
             return api.auto_roller.nothing_to_roll()
 
@@ -90,7 +91,8 @@ def GenTests(api):
     ) + api.auto_roller.success() + default_props
 
     yield api.status_check.test("nothing_to_roll") + api.release.get_branches(
-        ["releases/foo", "releases/f1"], nesting="resolve target milestone",
+        ["releases/foo", "releases/f1"],
+        nesting="resolve target milestone",
     ) + api.release.get_major_number(
         2, nesting="resolve target milestone"
     ) + default_props
@@ -98,7 +100,8 @@ def GenTests(api):
     yield api.status_check.test(
         "invalid_milestone_numbers", status="failure"
     ) + api.release.get_branches(
-        ["releases/foo", "releases/f1"], nesting="resolve target milestone",
+        ["releases/foo", "releases/f1"],
+        nesting="resolve target milestone",
     ) + api.release.get_major_number(
         5, nesting="resolve target milestone"
     ) + default_props

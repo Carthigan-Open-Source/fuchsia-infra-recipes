@@ -336,7 +336,8 @@ class TaskRequester(object):
             elif is_gce_type:
                 config = "./gce.json"
                 ensure_file.add_package(
-                    gce_api.GCEM_CLIENT_CIPD_PATH, gce_api.GCEM_CLIENT_CIPD_REVISION,
+                    gce_api.GCEM_CLIENT_CIPD_PATH,
+                    gce_api.GCEM_CLIENT_CIPD_REVISION,
                 )
                 self._api.gce.create_botanist_config(
                     self._gcem_host,

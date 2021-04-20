@@ -105,7 +105,9 @@ def restart(cmd, pidfile):
 
     if pid:
         logging.info(
-            "%s pid file already exists, attempting to kill process %d", pidfile, pid,
+            "%s pid file already exists, attempting to kill process %d",
+            pidfile,
+            pid,
         )
         try:
             os.kill(pid, signal.SIGTERM)
@@ -124,7 +126,9 @@ def main():
         help="What action to take",
     )
     parser.add_argument(
-        "--pidfile", type=str, help="Path to store the daemon's pid",
+        "--pidfile",
+        type=str,
+        help="Path to store the daemon's pid",
     )
     parser.add_argument("cmd", help="Command to daemonize", nargs=argparse.REMAINDER)
     args = parser.parse_args()

@@ -275,7 +275,9 @@ class FuchsiaTestResults(object):
                         "mkdir", self._api.path.dirname(dest)
                     )
                     self._api.file.move(
-                        "mv", self.results_dir.join(output), dest,
+                        "mv",
+                        self.results_dir.join(output),
+                        dest,
                     )
             self._upload_outputs(gcs_bucket)
 
@@ -656,9 +658,11 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                     )
                 )
                 break
-        assert test_results_path, (
-            "test results not found amongst outputs of task %s: %s"
-            % (task_result.name, task_result.outputs)
+        assert (
+            test_results_path
+        ), "test results not found amongst outputs of task %s: %s" % (
+            task_result.name,
+            task_result.outputs,
         )
         self.m.file.move(step_name, source=test_results_path, dest=test_results_dir)
 

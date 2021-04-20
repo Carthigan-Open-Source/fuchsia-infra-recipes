@@ -222,7 +222,8 @@ class UploadApi(recipe_api.RecipeApi):
 
         with self.m.step.nest(step_name) as step:
             self.m.cipd.build_from_pkg(
-                pkg_def=pkg_def, output_package=cipd_pkg_file,
+                pkg_def=pkg_def,
+                output_package=cipd_pkg_file,
             )
 
             assert (
@@ -246,7 +247,10 @@ class UploadApi(recipe_api.RecipeApi):
                 tags.update(extra_tags)
 
             cipd_pin = self.m.cipd.register(
-                package_name=pkg_name, package_path=cipd_pkg_file, refs=refs, tags=tags,
+                package_name=pkg_name,
+                package_path=cipd_pkg_file,
+                refs=refs,
+                tags=tags,
             )
 
             step.presentation.properties.update(cipd_pin._asdict())

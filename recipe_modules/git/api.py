@@ -830,7 +830,8 @@ class GitApi(recipe_api.RecipeApi):
             raise self.m.step.StepFailure(
                 "Expected number of matching tags ({expected_num}) does not match "
                 "actual ({actual_num}).".format(
-                    expected_num=expected_num, actual_num=len(tags),
+                    expected_num=expected_num,
+                    actual_num=len(tags),
                 )
             )
         return tags
@@ -990,7 +991,8 @@ class GitApi(recipe_api.RecipeApi):
                     # Push snapped temporary branch to target branch.
                     self.push(
                         "{tmp_branch}:refs/heads/{branch}".format(
-                            tmp_branch=tmp_branch, branch=branch,
+                            tmp_branch=tmp_branch,
+                            branch=branch,
                         )
                     )
 
