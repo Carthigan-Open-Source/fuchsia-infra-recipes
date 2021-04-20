@@ -1100,7 +1100,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/fuchsia/third_party/kubectl/version%3A1.16.1-00"
+      "[CACHE]/cipd/fuchsia/third_party/kubectl/version%3A1.21.0-00"
     ],
     "infra_step": true,
     "name": "configurate goma GCP backend.process yamls.patch yaml files.install fuchsia/third_party/kubectl.ensure package directory",
@@ -1113,9 +1113,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/fuchsia/third_party/kubectl/version%3A1.16.1-00",
+      "[CACHE]/cipd/fuchsia/third_party/kubectl/version%3A1.21.0-00",
       "-ensure-file",
-      "fuchsia/third_party/kubectl/${platform} version:1.16.1-00",
+      "fuchsia/third_party/kubectl/${platform} version:1.21.0-00",
       "-max-threads",
       "0",
       "-json-output",
@@ -1129,7 +1129,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:1.16.1-0\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:1.21.0-0\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/kubectl/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
@@ -1140,7 +1140,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/third_party/kubectl/version%3A1.16.1-00/kubectl",
+      "[CACHE]/cipd/fuchsia/third_party/kubectl/version%3A1.21.0-00/kubectl",
       "patch",
       "-f",
       "[START_DIR]/config/goma/k8s/rbe-dev/[START_DIR]/config/goma/k8s/rbe-dev/goma/deploy_exec-server.yaml",

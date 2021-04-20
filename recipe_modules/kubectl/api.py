@@ -4,7 +4,7 @@
 
 from recipe_engine import recipe_api
 
-KUBECTL_VERSION = "version:1.16.1-00"
+KUBECTL_VERSION = "version:1.21.0-00"
 
 
 class KubectlApi(recipe_api.RecipeApi):
