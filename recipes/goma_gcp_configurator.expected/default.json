@@ -1058,7 +1058,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "remove",
-      "[CACHE]/cipd/infra/gcloud/version%3A266.0.0.chromium0/gcloud"
+      "[CACHE]/cipd/infra/gcloud/version%3A266.0.0.chromium0/bin/gcloud"
     ],
     "infra_step": true,
     "name": "configurate goma GCP backend.process yamls.patch yaml files.remove gcloud wrapper",
@@ -1075,7 +1075,7 @@
       "/path/to/tmp/json",
       "copy",
       "RECIPE_MODULE[fuchsia::gcloud]/resources/gcloud",
-      "[CACHE]/cipd/infra/gcloud/version%3A266.0.0.chromium0/gcloud"
+      "[CACHE]/cipd/infra/gcloud/version%3A266.0.0.chromium0/bin/gcloud"
     ],
     "infra_step": true,
     "name": "configurate goma GCP backend.process yamls.patch yaml files.copy patched gcloud",
