@@ -335,3 +335,21 @@ class ReleaseApi(recipe_api.RecipeApi):
         """
         m = re.match(r"^releases/f([0-9]+)$", branch)
         return int(m.group(1)) if m else -1
+
+    def set_output_properties(self, presentation, release_revision, release_version):
+        """
+        Set output properties for a release. This may be used for UI purposes
+        following a successful release operation, e.g. snap, cherry-pick.
+
+        Args:
+          presentation (Step): Step to attach properties and links to.
+          release_revision (str): Git revision corresponding to a release version.
+          release_version (ReleaseVersion): Release version.
+        """
+        presentation.properties["release_version"] = str(release_version)
+        presentation.properties["release_revision"] = release_revision
+        presentation.links[
+            "release_version"
+        ] = "http://go/fuchsia-release-version/%s" % str(release_version).replace(
+            "releases/", ""
+        )

@@ -220,8 +220,9 @@ def RunSteps(api, props):
                 atomic=True,
                 dryrun=props.dryrun,
             )
-        presentation.properties["release_version"] = str(release_version)
-        presentation.properties["release_revision"] = release_revision
+        api.release.set_output_properties(
+            presentation, release_revision, release_version
+        )
 
     if not props.dryrun and props.downstream_builders:
         api.release.lookup_builds(
