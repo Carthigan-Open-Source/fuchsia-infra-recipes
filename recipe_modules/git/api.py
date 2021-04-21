@@ -1026,6 +1026,39 @@ class GitApi(recipe_api.RecipeApi):
         args.append(ref)
         self(step_name, *args)
 
+    def get_default_remote_branch(
+        self, url, step_name="git ls-remote --symref HEAD", step_test_data=None
+    ):
+        """Get default remote branch.
+
+        Args:
+          step_name (str): Name of the step.
+          url (str): remote repository URL.
+
+        Returns:
+          str: Full name of ref, often including "refs/heads/".
+        """
+        if not step_test_data:
+            step_test_data = lambda: self.m.raw_io.test_api.stream_output(
+                "ref: refs/heads/master HEAD\nh3ll0 HEAD"
+            )
+        step = self(
+            step_name,
+            "ls-remote",
+            "--symref",
+            url,
+            "HEAD",
+            stdout=self.m.raw_io.output(),
+            step_test_data=step_test_data,
+        )
+        for line in step.stdout.splitlines():
+            line = line.strip()
+            if line.startswith("ref:"):
+                return line.split()[1]
+        raise ValueError(  # pragma: no cover
+            "expected 'ref:' line in {!r}".format(step.stdout)
+        )
+
     def get_remote_branch_head(
         self, url, branch, step_name="git ls-remote", step_test_data=None
     ):

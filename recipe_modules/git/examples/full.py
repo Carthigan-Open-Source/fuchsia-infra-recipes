@@ -99,8 +99,10 @@ def RunSteps(
         except api.step.StepFailure:
             pass
 
-        # Get remote branch head if it exists.
-        api.git.get_remote_branch_head(url=URL, branch="master")
+        # Get default remote branch and branch head.
+        remote_branch = api.git.get_default_remote_branch(url=URL)
+        remote_branch = remote_branch.replace("refs/heads/", "")
+        api.git.get_remote_branch_head(url=URL, branch=remote_branch)
 
         # Get remote tag commit if it exists.
         api.git.get_remote_tag(url=URL, tag="testtag")
