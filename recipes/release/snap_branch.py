@@ -16,6 +16,8 @@ Options
   - Dryrun: Run recipe without modifying anything remotely.
 """
 
+from PB.recipe_engine import result
+
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipes.fuchsia.release.snap_branch import InputProperties
@@ -29,6 +31,7 @@ DEPS = [
     "fuchsia/sso",
     "fuchsia/status_check",
     "recipe_engine/context",
+    "recipe_engine/file",
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/python",
@@ -202,6 +205,23 @@ def RunSteps(api, props):
                 "indicating source revision %s has already moved forward"
                 % (release_version, revision),
             )
+        if props.must_match_milestone:
+            head_checkout = api.path.mkdtemp()
+            with api.step.nest("checkout HEAD"), api.context(infra_steps=True):
+                api.git.checkout(
+                    ref=revision,
+                    url=https_remote,
+                    path=head_checkout,
+                    cache=False,
+                )
+            # If the resolved release version's milestone number is not equal
+            # to the milestone number at HEAD, do nothing.
+            with api.step.nest("check milestone match"):
+                if release_version.major != api.release.get_major_number(head_checkout):
+                    return result.RawResult(
+                        summary_markdown="skipping snap: milestone numbers do not match",
+                        status=common_pb2.SUCCESS,
+                    )
 
     with api.step.nest("snap integration"), api.context(infra_steps=True):
         snap_message = SNAP_MESSAGE.format(
@@ -515,6 +535,24 @@ def GenTests(api):
         + revision_has_no_release_history
         + version_does_not_exist
         + no_matching_source_version
+    )
+
+    yield (
+        api.status_check.test("mismatched_milestones")
+        + api.properties(
+            lkg_builders=["project/bucket/builder"],
+            target_branch=default_branch,
+            project=default_project,
+            manifest=default_manifest,
+            remote=default_remote,
+            must_match_milestone=True,
+        )
+        + revision_has_no_release_history
+        + version_does_not_exist
+        + api.step_data(
+            "resolve release version.check milestone match.get major number",
+            api.file.read_text("1\n"),
+        )
     )
 
     yield (
