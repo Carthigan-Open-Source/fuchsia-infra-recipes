@@ -336,6 +336,21 @@
     ]
   },
   {
+    "cmd": [
+      "git",
+      "ls-remote",
+      "--symref",
+      "https://fuchsia.googlesource.com/fuchsia",
+      "HEAD"
+    ],
+    "cwd": "[START_DIR]/recipe_path",
+    "infra_step": true,
+    "name": "get builders.fuchsia/try/fuchsia-arm64-debug.git ls-remote --symref HEAD",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "get builders.fuchsia/try/fuchsia-arm64-debug.install infra/tools/luci/gitiles",
     "~followup_annotations": [

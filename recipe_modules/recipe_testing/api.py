@@ -245,9 +245,8 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         """
         gitiles_host = gerrit_host.replace("-review", "")
         remote = "https://%s/%s" % (gitiles_host, project)
-        log = self.m.gitiles.log(
-            remote, "refs/heads/master", limit=10, step_name="log %s" % project
-        )
+        ref = self.m.git.get_default_remote_branch(remote)
+        log = self.m.gitiles.log(remote, ref, limit=10, step_name="log %s" % project)
 
         for log_entry in log:
             commit_hash = log_entry["id"]
