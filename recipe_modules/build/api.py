@@ -194,13 +194,11 @@ class _FuchsiaBuildResults(object):
         no_work = False
         affected_tests_file = self._api.path.mkstemp("affected_tests")
         changed_files = self.checkout.changed_files()
-        # In CI runs we won't have changed files to analyze and this is expected.
-        if not changed_files:
-            return affected_tests_file, no_work
-
-        # The affected tests analysis is not valid for changes to integration.
-        # In particular for both infra configs and jiri manifests.
-        if self._api.buildbucket.build.input.gerrit_changes[0].project == "integration":
+        # In CI runs we won't have changed files to analyze and this is
+        # expected. Likewise, affected tests analysis is not valid for changes
+        # to integration. In particular for both infra configs and jiri
+        # manifests.
+        if not changed_files or self.checkout.contains_integration_patch:
             return affected_tests_file, no_work
 
         result = self._api.python(
@@ -805,10 +803,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         # no changed_files -> CI, which we always want to test. The analysis is
         # not valid for changes to integration. In particular for both infra
         # configs and jiri manifests.
-        if (
-            not changed_files
-            or self.m.buildbucket.build.input.gerrit_changes[0].project == "integration"
-        ):
+        if not changed_files or checkout.contains_integration_patch:
             return False
 
         return gn_results.skip_build
