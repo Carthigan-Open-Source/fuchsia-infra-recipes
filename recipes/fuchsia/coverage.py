@@ -458,7 +458,7 @@ def RunSteps(
 
     checkout = api.checkout.from_spec(spec.checkout)
 
-    instrumentation_files = checkout.changed_files(api.buildbucket.build.input)
+    instrumentation_files = checkout.changed_files()
     if _is_cts_coverage(api):
         # Need to run api.build.gen() to generate profile source list.
         gn_results = api.build.gen(

@@ -246,7 +246,7 @@ def RunSteps(api, props):
     zedboot_imgs = build_results.zedboot_images
     qemu_kernels = build_results.zbi_test_qemu_kernel_images
 
-    _, no_work = build_results.calculate_affected_tests(bb_input)
+    _, no_work = build_results.calculate_affected_tests()
     with api.step.nest("record affected_tests_no_work") as presentation:
         presentation.properties["affected_tests_no_work"] = no_work
     if no_work and not api.recipe_testing.enabled:

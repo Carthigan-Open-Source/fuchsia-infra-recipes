@@ -84,7 +84,7 @@ def RunSteps(
         assert not api.recipe_testing.enabled
         return
 
-    build_results.calculate_affected_tests(api.buildbucket.build.input)
+    build_results.calculate_affected_tests()
 
     build_results.filtered_compdb(["third_party"])
     # Second run should reuse file created by the first run.

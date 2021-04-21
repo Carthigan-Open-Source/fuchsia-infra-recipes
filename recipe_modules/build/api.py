@@ -189,18 +189,18 @@ class _FuchsiaBuildResults(object):
                 raise self._api.step.StepFailure("binary size checks failed")
 
     # TODO(olivernewman): Move affected test calculation into `fint build`.
-    def calculate_affected_tests(self, bb_input):
+    def calculate_affected_tests(self):
         """Returns (path of affected tests, whether all testing can be skipped)."""
         no_work = False
         affected_tests_file = self._api.path.mkstemp("affected_tests")
-        changed_files = self.checkout.changed_files(bb_input)
+        changed_files = self.checkout.changed_files()
         # In CI runs we won't have changed files to analyze and this is expected.
         if not changed_files:
             return affected_tests_file, no_work
 
         # The affected tests analysis is not valid for changes to integration.
         # In particular for both infra configs and jiri manifests.
-        if bb_input.gerrit_changes[0].project == "integration":
+        if self._api.buildbucket.build.input.gerrit_changes[0].project == "integration":
             return affected_tests_file, no_work
 
         result = self._api.python(
@@ -543,8 +543,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         Returns:
             A FuchsiaBuildResults, representing the build.
         """
-        bb_input = self.m.buildbucket.build.input
-
         if incremental:
             cache_ctx = lambda: self.m.cache.guard("incremental")
         else:
@@ -571,7 +569,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             )
 
             if (
-                self.can_skip_build(bb_input, checkout, gn_results)
+                self.can_skip_build(checkout, gn_results)
                 and not self.m.recipe_testing.enabled
             ):
                 return None
@@ -796,18 +794,21 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             fint_build_artifacts=fint_build_artifacts,
         )
 
-    def can_skip_build(self, bb_input, checkout, gn_results):
+    def can_skip_build(self, checkout, gn_results):
         """Returns whether or not we can safely skip building (and testing).
 
-        Will return True iff bb_input indicates that we are testing a single
-        gerrit change in CQ, and the build graph indicates that change cannot
-        affect the build.
+        Will return True iff the Buildbucket input indicates that we are testing
+        a single gerrit change in CQ, and the build graph indicates that change
+        cannot affect the build.
         """
-        changed_files = checkout.changed_files(bb_input)
+        changed_files = checkout.changed_files()
         # no changed_files -> CI, which we always want to test. The analysis is
         # not valid for changes to integration. In particular for both infra
         # configs and jiri manifests.
-        if not changed_files or bb_input.gerrit_changes[0].project == "integration":
+        if (
+            not changed_files
+            or self.m.buildbucket.build.input.gerrit_changes[0].project == "integration"
+        ):
             return False
 
         return gn_results.skip_build
@@ -843,7 +844,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 context_pb2.Context.ChangedFile(
                     path=self.m.path.relpath(path, checkout.root_dir)
                 )
-                for path in checkout.changed_files(self.m.buildbucket.build.input) or []
+                for path in checkout.changed_files()
             ],
             cache_dir=str(self.m.path["cache"]),
             release_version=checkout.release_version,

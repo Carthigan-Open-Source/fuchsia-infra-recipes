@@ -288,7 +288,7 @@ def postprocess_build(
     affected_tests_max_attempts = 0
 
     if spec.build.run_tests and not without_cl:
-        affected_tests_file, no_work = build_results.calculate_affected_tests(bb_input)
+        affected_tests_file, no_work = build_results.calculate_affected_tests()
         with api.step.nest("record affected_tests_no_work") as presentation:
             presentation.properties["affected_tests_no_work"] = no_work
         if no_work and not api.recipe_testing.enabled:

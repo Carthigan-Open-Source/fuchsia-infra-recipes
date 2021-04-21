@@ -114,7 +114,6 @@ def check_gn_formatting(api, checkout, gn_tool):
         # On try jobs, only check the modified files. On CI, check them all.
         if api.buildbucket_util.is_tryjob:
             files = checkout.changed_files(
-                api.buildbucket.build.input,
                 test_data=["bar/BUILD.gn", "foo.cc", "third_party/foo/BUILD.gn"],
                 deleted=False,
             )

@@ -123,36 +123,28 @@ class _CheckoutResults(object):
             if not self._api.platform.is_mac:
                 self._upload_source_manifest(gcs_bucket, namespace=namespace)
 
-    def changed_files(
-        self, buildbucket_input, test_data=("foo.cc", "bar.cc"), **kwargs
-    ):
+    def changed_files(self, test_data=("foo.cc", "bar.cc"), **kwargs):
         """Returns a list of absolute paths that were changed.
 
         Checks the git repo specified in buildbucket_input.gerrit_changes[0].
 
         Args:
-            buildbucket_input (build_pb2.Input): The buildbucket input from
-                which to retrieve CL info.
-            test_data (seq of str): Mock list of changed files.
+            test_data (seq(str)): Mock list of changed files.
             **kwargs (dict): Passed through to `api.git.get_changed_files()`.
 
         Returns:
-            Empty list if buildbucket_input.gerrit_changes is empty.
-            list of paths otherwise.
+            Empty list if input gerrit_changes is empty or if the build is
+            triggered by a change to a repo that's not included in the
+            checkout. List of Paths otherwise.
         """
-        if not buildbucket_input.gerrit_changes:
+        bb_input = self._api.buildbucket.build.input
+        if not bb_input.gerrit_changes:
             return []
 
-        change = buildbucket_input.gerrit_changes[0]
-        cache_key = (
-            change.host,
-            change.project,
-            change.change,
-            change.patchset,
-            kwargs,
-        )
+        cache_key = tuple(kwargs.items())
         if not self._changed_files_cache or cache_key != self._changed_files_cache[0]:
             with self._api.step.nest("get changed files"):
+                change = bb_input.gerrit_changes[0]
                 project = change.project
                 with self._api.context(cwd=self._root_dir):
                     project_test_data = [
