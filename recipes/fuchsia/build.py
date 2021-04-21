@@ -806,7 +806,7 @@ def GenTests(api):
             "failed_build_cq", tryjob=True, source_info=source_info, status="failure"
         )
         + api.build.test("failed_build", create_shards=False, status="failure")
-        + api.step_data("build.ninja.fuchsia", retcode=1)
+        + api.step_data("build.ninja", retcode=1)
         + spec_data(gcs_bucket="fuchsia-infra", run_tests=False)
         + api.buildbucket.try_build()
         + api.autocorrelator.check_try(

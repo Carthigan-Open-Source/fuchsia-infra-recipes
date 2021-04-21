@@ -712,20 +712,13 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         context = copy.deepcopy(gn_results._fint_context)
         context.skip_ninja_noop_check = allow_dirty
 
-        # TODO(olivernewman): Simplify the step naming. The nested
-        # "ninja.fuchsia" step name is a vestige of the days before build
-        # unification when there were separate fuchsia and zircon build
-        # systems. Now that there's only one ninja invocation, we can rename
-        # this step to just "ninja" or even "fint build", but Buildbucket SQL
-        # queries that rely on the "ninja.fuchsia" name will need to be updated
-        # first.
-        with goma_context(), self.m.step.nest("ninja"):
+        with goma_context():
             fint_build_step = self._run_fint(
-                "fuchsia",
-                "build",
-                gn_results._fint_path,
-                gn_results._fint_params_path,
-                context,
+                step_name="ninja",
+                command="build",
+                fint_path=gn_results._fint_path,
+                static_path=gn_results._fint_params_path,
+                context=context,
                 timeout=90 * 60,
             )
 

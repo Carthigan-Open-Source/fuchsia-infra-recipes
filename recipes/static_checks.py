@@ -253,7 +253,7 @@ def GenTests(api):
             "failed_build", tryjob=True, status="failure", source_info=source_info
         )
         + api.buildbucket.try_build(git_repo="https://fuchsia.googlesource.com/fuchsia")
-        + api.step_data("build.ninja.fuchsia", retcode=1)
+        + api.step_data("build.ninja", retcode=1)
         + autocorrelator_test_data()
         + props(**autocorrelator_props)
     )

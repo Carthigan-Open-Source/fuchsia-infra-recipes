@@ -229,13 +229,13 @@ def GenTests(api):
 
     yield (
         test("fint_build_failure", create_shards=False, status="failure")
-        + api.step_data("build.ninja.fuchsia", retcode=1)
+        + api.step_data("build.ninja", retcode=1)
         + api.build.fint_build_artifacts(failure_summary="build failed")
     )
 
     yield (
         test("fint_build_unrecognized_failure", create_shards=False, status="failure")
-        + api.step_data("build.ninja.fuchsia", retcode=1)
+        + api.step_data("build.ninja", retcode=1)
         + api.build.fint_build_artifacts(failure_summary="")
     )
 
@@ -292,7 +292,7 @@ def GenTests(api):
         status="failure",
         properties={"gcs_bucket": "###fuchsia-build###"},
         create_shards=False,
-    ) + api.step_data("build.ninja.fuchsia", retcode=1) + api.step_data(
+    ) + api.step_data("build.ninja", retcode=1) + api.step_data(
         "build.upload fuchsia-buildstats.json to ###fuchsia-build###", retcode=1
     )
 
