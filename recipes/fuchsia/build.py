@@ -377,7 +377,7 @@ def postprocess_build(
 
     # Must be set before testing_requests.task_requests() is called.
     api.artifacts.gcs_bucket = spec.artifact_gcs_bucket
-    api.artifacts.uuid = upload_namespace
+    api.artifacts.namespace = upload_namespace
 
     # If the user didn't specifically request multipliers, testsharder
     # may still have produced them. In that case don't report anything.

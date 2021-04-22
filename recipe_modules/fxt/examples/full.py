@@ -14,7 +14,7 @@ def RunSteps(api):
         resp = api.fxt.launch(
             "launch tests",
             bucket="foo-bucket",
-            uuid="123456",
+            namespace="123456",
             name="test-name",
             projects=["test-project1", "test-project2"],
             sdk_mode=True,

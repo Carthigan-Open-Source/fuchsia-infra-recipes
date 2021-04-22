@@ -16,14 +16,21 @@ class FxtApi(recipe_api.RecipeApi):
         self.use_staging_host = False
 
     def launch(
-        self, step_name, bucket, uuid, name, projects, sdk_mode=False, presentation=None
+        self,
+        step_name,
+        bucket,
+        namespace,
+        name,
+        projects,
+        sdk_mode=False,
+        presentation=None,
     ):
         """Launch tests in external infrastructure.
 
         Args:
           step_name (str): Name of the step.
           bucket (str): GCS bucket containing Fuchsia build artifacts.
-          uuid (str): Unique identifier for a build.
+          namespace (str): Unique identifier for a build.
           name (str): Name to register in external infrastructure.
           projects (seq(str)): Projects to trigger.
           sdk_mode (bool): Enable SDK testing mode.
@@ -41,7 +48,7 @@ class FxtApi(recipe_api.RecipeApi):
             "-gcs-bucket",
             bucket,
             "-uuid",
-            uuid,
+            namespace,
             "-name",
             name,
             "-json-output",

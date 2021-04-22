@@ -254,7 +254,7 @@ def RunSteps(api, props):
 
     if props.artifact_gcs_bucket:
         api.artifacts.gcs_bucket = props.artifact_gcs_bucket
-        api.artifacts.uuid = api.buildbucket_util.id
+        api.artifacts.namespace = api.buildbucket_util.id
         api.artifacts.upload("upload artifacts", build_results)
 
     task_requester = api.testing_requests.get_task_requester(

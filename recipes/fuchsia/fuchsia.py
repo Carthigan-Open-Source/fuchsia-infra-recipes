@@ -91,7 +91,7 @@ def RunSteps(api, props):
     # Configure context of uploaded artifacts for test task construction and to
     # get link to build artifacts.
     api.artifacts.gcs_bucket = spec.artifact_gcs_bucket
-    api.artifacts.uuid = orchestrator_id
+    api.artifacts.namespace = orchestrator_id
 
     with api.step.nest("build") as presentation:
         child_build = run_build_steps(
@@ -130,17 +130,17 @@ def RunSteps(api, props):
 
         # Present the link to the build artifacts uploaded by the child build.
         if api.artifacts.gcs_bucket:
-            # If child_build_id is provided, the uuid used for the artifacts URL
-            # must be retrieved from the `parent_id` input property of the child
-            # build.
+            # If child_build_id is provided, the namespace used for the
+            # artifacts URL must be retrieved from the `parent_id` input
+            # property of the child build.
             if child_build_id:
-                api.artifacts.uuid = json_format.MessageToDict(
+                api.artifacts.namespace = json_format.MessageToDict(
                     child_build.input.properties
                 ).get("parent_id")
             presentation.links["build_artifacts"] = api.artifacts.cloud_storage_url()
-            # Reset the artifacts uuid to the current orchestrator id if changed
-            # above.
-            api.artifacts.uuid = orchestrator_id
+            # Reset the artifacts namespace to the current orchestrator id if
+            # changed above.
+            api.artifacts.namespace = orchestrator_id
 
         if spec.build.run_tests:
             (
@@ -332,7 +332,7 @@ def run_external_test_steps(api, presentation, spec):
     resp = api.fxt.launch(
         step_name="launch",
         bucket=api.artifacts.gcs_bucket,
-        uuid=api.artifacts.uuid,
+        namespace=api.artifacts.namespace,
         name=spec.external_tests.system_image,
         projects=spec.external_tests.tap_projects,
         presentation=presentation,

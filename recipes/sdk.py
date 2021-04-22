@@ -256,13 +256,13 @@ def run_tap_tests(api, presentation, sdk_id, bucket, tap_testing):
     """Dry-run SDK against one or more TAP projects.
 
     The TAP projects must respect custom Fuchsia SDK parameters on a CL, which
-    are specified by the bucket and uuid overrides.
+    are specified by the bucket and namespace overrides.
     """
     api.fxt.use_staging_host = tap_testing.use_staging_host
     resp = api.fxt.launch(
         step_name="launch",
         bucket=bucket,
-        uuid=sdk_id,
+        namespace=sdk_id,
         name=api.buildbucket.builder_name,
         projects=tap_testing.tap_projects,
         sdk_mode=True,

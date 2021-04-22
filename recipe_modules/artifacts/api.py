@@ -3,7 +3,6 @@
 # found in the LICENSE file.
 
 from recipe_engine import recipe_api
-from RECIPE_MODULES.fuchsia.testing_requests import api as testing_requests_api
 
 # The path to the private key used to sign release builds. Only set on release
 # builders.
@@ -19,7 +18,7 @@ class ArtifactsApi(recipe_api.RecipeApi):
         self.gcs_bucket = None
         # A unique identifier (str) giving a namespace in the GCS bucket under
         # which a package repository may be uploaded.
-        self.uuid = None
+        self.namespace = None
 
     def _base_url(self, host=None):
         assert self.gcs_bucket
@@ -38,8 +37,8 @@ class ArtifactsApi(recipe_api.RecipeApi):
           host (str or None): The hosting address of the build artifacts; if
             unprovided, the default GCS URL will be constructed.
         """
-        assert self.uuid
-        return "%s/builds/%s" % (self._base_url(host), self.uuid)
+        assert self.namespace
+        return "%s/builds/%s" % (self._base_url(host), self.namespace)
 
     def package_repo_url(self, host=None):
         """Returns the URL (str) of an uploaded package repository.
@@ -93,14 +92,14 @@ class ArtifactsApi(recipe_api.RecipeApi):
             signatures to the uploaded files.
           timeout_secs (int): A timeout for the step in seconds.
         """
-        assert self.gcs_bucket and self.uuid
+        assert self.gcs_bucket and self.namespace
         cmd = [
             build.tool("artifactory"),
             "up",
             "-bucket",
             self.gcs_bucket,
             "-uuid",
-            self.uuid,
+            self.namespace,
         ]
         if upload_host_tests:
             cmd.append("-upload-host-tests")

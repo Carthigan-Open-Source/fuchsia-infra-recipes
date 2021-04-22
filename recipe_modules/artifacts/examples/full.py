@@ -25,7 +25,7 @@ def RunSteps(api):
     )
 
     api.artifacts.gcs_bucket = "fuchsia-artifacts"
-    api.artifacts.uuid = api.buildbucket_util.id
+    api.artifacts.namespace = api.buildbucket_util.id
     api.artifacts.upload(
         "upload artifacts", build_results, upload_host_tests=True, sign_artifacts=True
     )
