@@ -526,7 +526,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A15"
+      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A16"
     ],
     "infra_step": true,
     "name": "run external tests.install fuchsia_internal/infra/fxt.ensure package directory",
@@ -539,9 +539,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A15",
+      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A16",
       "-ensure-file",
-      "fuchsia_internal/infra/fxt/${platform} version:15",
+      "fuchsia_internal/infra/fxt/${platform} version:16",
       "-max-threads",
       "0",
       "-json-output",
@@ -555,7 +555,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:15------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:16------\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia_internal/infra/fxt/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
@@ -566,11 +566,11 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A15/fxt",
+      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A16/fxt",
       "launch",
       "-gcs-bucket",
       "gcs-bucket",
-      "-uuid",
+      "-namespace",
       "8945511751514863184",
       "-name",
       "core-x64",
@@ -593,7 +593,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A15/fxt",
+      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A16/fxt",
       "monitor",
       "-request-id",
       "test-id"
@@ -605,7 +605,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A15/fxt",
+      "[CACHE]/cipd/fuchsia_internal/infra/fxt/version%3A16/fxt",
       "cleanup",
       "-workspace",
       "test-ws"

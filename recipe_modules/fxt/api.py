@@ -5,7 +5,7 @@
 from recipe_engine import recipe_api
 
 FXT_PATH = "fuchsia_internal/infra/fxt/${platform}"
-FXT_VERSION = "version:15"
+FXT_VERSION = "version:16"
 
 
 class FxtApi(recipe_api.RecipeApi):
@@ -47,7 +47,7 @@ class FxtApi(recipe_api.RecipeApi):
             "launch",
             "-gcs-bucket",
             bucket,
-            "-uuid",
+            "-namespace",
             namespace,
             "-name",
             name,
