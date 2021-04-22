@@ -169,7 +169,7 @@ def make_runtimes_spec(clang_version):
         runtime_dir = "clang/{version}/lib/{target}".format(
             version=clang_version, target=target_triple
         )
-        cxx_lib_dir = "{target}/c++".format(target=target_triple)
+        stdlib_dir = "{target}".format(target=target_triple)
         for mode_ldflags in [[], ["-static-libstdc++"]]:
             for mode_cxxabi_cflags, mode_cxxabi_multilibs in [
                 ([], []),
@@ -190,9 +190,9 @@ def make_runtimes_spec(clang_version):
                         {"dist": runtime_dir + "/" + soname} for soname in mode_runtimes
                     ]
                     if not mode_ldflags:
-                        cxx_lib = [
+                        stdlib = [
                             {
-                                "dist": cxx_lib_dir + "/" + mode_multilib + soname,
+                                "dist": stdlib_dir + "/" + mode_multilib + soname,
                                 "name": soname.split(".")[0],
                             }
                             for soname in [
@@ -201,7 +201,7 @@ def make_runtimes_spec(clang_version):
                                 "libunwind.so.1",
                             ]
                         ]
-                        runtime.extend(cxx_lib)
+                        runtime.extend(stdlib)
 
                     runtimes.append(
                         {
