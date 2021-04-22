@@ -1931,7 +1931,7 @@
       "up",
       "-bucket",
       "fuchsia-infra-artifacts",
-      "-uuid",
+      "-namespace",
       "not-a-number",
       "-upload-host-tests",
       "[START_DIR]/fuchsia/out/not-default"

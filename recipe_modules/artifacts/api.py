@@ -98,7 +98,7 @@ class ArtifactsApi(recipe_api.RecipeApi):
             "up",
             "-bucket",
             self.gcs_bucket,
-            "-uuid",
+            "-namespace",
             self.namespace,
         ]
         if upload_host_tests:

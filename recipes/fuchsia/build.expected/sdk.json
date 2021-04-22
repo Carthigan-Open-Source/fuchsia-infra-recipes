@@ -1386,7 +1386,7 @@
       "up",
       "-bucket",
       "fuchsia-infra-artifacts",
-      "-uuid",
+      "-namespace",
       "8945511751514863184",
       "[START_DIR]/fuchsia/out/not-default"
     ],

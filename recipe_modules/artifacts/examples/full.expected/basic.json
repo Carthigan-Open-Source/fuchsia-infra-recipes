@@ -942,7 +942,7 @@
       "up",
       "-bucket",
       "fuchsia-artifacts",
-      "-uuid",
+      "-namespace",
       "8945511751514863184",
       "-upload-host-tests",
       "-pkey",
