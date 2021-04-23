@@ -28,4 +28,18 @@ message InputProperties {
 
   // Set tags on CIPD package(s) based on repo snapshot.
   bool set_repo_tags = 7;
+
+  // Whether to attempt a roll after the script updates the checkout.
+  bool attempt_roll = 8;
+
+  // Properties for roll attempt.
+  RollProperties roll_props = 9;
+
+  message RollProperties {
+    // Whether to commit untracked files.
+    bool commit_untracked_files = 1;
+
+    // Whether to dryrun the roll.
+    bool dry_run = 2;
+  }
 }

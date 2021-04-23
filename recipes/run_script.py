@@ -3,9 +3,13 @@
 # found in the LICENSE file.
 """Recipe for running a specified script from a given repo."""
 
+from urlparse import urlparse
+
 from PB.recipes.fuchsia.run_script import InputProperties
 
 DEPS = [
+    "fuchsia/auto_roller",
+    "fuchsia/gerrit",
     "fuchsia/git",
     "fuchsia/repo",
     "fuchsia/sso",
@@ -62,6 +66,18 @@ def RunSteps(api, props):
             api.python(step_name, props.script, script_args, venv=True)
         else:
             api.step(step_name, [props.script] + script_args)
+
+        if props.attempt_roll:
+            change = api.auto_roller.attempt_roll(
+                api.gerrit.host_from_remote_url(props.remote),
+                gerrit_project=urlparse(props.remote).path.lstrip("/"),
+                repo_dir=checkout_dir,
+                commit_message='Run "%s"' % props.script,
+                commit_untracked=props.roll_props.commit_untracked_files,
+                dry_run=props.roll_props.dry_run,
+            )
+            return api.auto_roller.raw_result(change)
+
         if props.upload_to_cipd:
             upload_to_cipd(
                 api,
@@ -156,4 +172,10 @@ def GenTests(api):
     yield (
         api.status_check.test("no_buildbucket_input")
         + api.properties(script="run-tests.sh", remote=remote)
+    )
+
+    yield (
+        api.status_check.test("attempt_roll")
+        + api.properties(script="update.sh", remote=remote, attempt_roll=True)
+        + api.auto_roller.success()
     )
