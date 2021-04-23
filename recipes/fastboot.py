@@ -20,10 +20,10 @@ DEPS = [
 ]
 
 ANDROID_SOURCE_REPO = "https://android.googlesource.com/platform/manifest"
-ANDROID_SOURCE_BRANCH = "platform-tools-29.0.4"
+ANDROID_SOURCE_BRANCH = "platform-tools-31.0.2"
 FASTBOOT_CIPD_PKG = "fuchsia/third_party/fastboot/${platform}"
 REPO_CIPD_PKG = "fuchsia/third_party/repo"
-REPO_CIPD_VERSION = "version:1.13.2"
+REPO_CIPD_VERSION = "version:2.8"
 
 # The source file that checks whether the host filesystem is case-sensitive,
 # a fails if not, along with the pattern that matches the invocation of that

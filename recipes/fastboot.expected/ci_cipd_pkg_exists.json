@@ -13,7 +13,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/fuchsia/third_party/repo/version%3A1.13.2"
+      "[CACHE]/cipd/fuchsia/third_party/repo/version%3A2.8"
     ],
     "infra_step": true,
     "name": "install fuchsia/third_party/repo.ensure package directory",
@@ -26,9 +26,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/fuchsia/third_party/repo/version%3A1.13.2",
+      "[CACHE]/cipd/fuchsia/third_party/repo/version%3A2.8",
       "-ensure-file",
-      "fuchsia/third_party/repo version:1.13.2",
+      "fuchsia/third_party/repo version:2.8",
       "-max-threads",
       "0",
       "-json-output",
@@ -42,7 +42,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:1.13.2--\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:2.8-----\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/repo\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
@@ -68,19 +68,19 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/third_party/repo/version%3A1.13.2/repo",
+      "[CACHE]/cipd/fuchsia/third_party/repo/version%3A2.8/repo",
       "init",
       "-u",
       "https://android.googlesource.com/platform/manifest",
       "-b",
-      "platform-tools-29.0.4"
+      "platform-tools-31.0.2"
     ],
     "cwd": "[START_DIR]/android/src",
     "name": "repo init"
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/third_party/repo/version%3A1.13.2/repo",
+      "[CACHE]/cipd/fuchsia/third_party/repo/version%3A2.8/repo",
       "sync",
       "-j8"
     ],
