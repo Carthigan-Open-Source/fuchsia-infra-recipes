@@ -119,7 +119,9 @@ PROPERTIES = {
     ),
 }
 
-COMMIT_MESSAGE_TITLE = """{prepend}[{type}] {type_descr} {roller} CIPD packages:"""
+COMMIT_MESSAGE_TITLE = (
+    """{prepend}[{type}] {type_descr} {roller} packages to {version}"""
+)
 
 COMMIT_MESSAGE_DO_NOT_SUBMIT = "DO NOT SUBMIT "
 
@@ -426,6 +428,7 @@ def generate_message(
             type="dryrun",
             type_descr="Dry run",
             roller=roller_string,
+            version=version,
         )
     else:
         message_title = COMMIT_MESSAGE_TITLE.format(
@@ -433,6 +436,7 @@ def generate_message(
             type="roll",
             type_descr="Roll",
             roller=roller_string,
+            version=version,
         )
 
     message_body = COMMIT_MESSAGE.format(
