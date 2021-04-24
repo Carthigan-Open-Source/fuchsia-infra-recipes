@@ -16,6 +16,17 @@ CIPD_VERSION = "git_revision:b828f4609581fdaa8469855eb8966d22e8ae28c1"
 class GerritApi(recipe_api.RecipeApi):
     """Module for querying a Gerrit host through the Gerrit API."""
 
+    def _normalize_host(self, host):
+        """Remove most elements if present, then add them back."""
+        host = host.rstrip("/")
+        if host.startswith("https://"):
+            host = host[len("https://") :]
+        if host.endswith(".googlesource.com"):
+            host = host[0 : -len(".googlesource.com")]
+        if host.endswith("-review"):
+            host = host[0 : -len("-review")]
+        return "{}-review.googlesource.com".format(host)
+
     def __call__(
         self,
         name,
@@ -42,14 +53,7 @@ class GerritApi(recipe_api.RecipeApi):
         if not host:
             assert self.host
             host = self.host
-
-        # "https://" is being added to the host so reject calls where it's
-        # already passed in.
-        assert not host.startswith("https://")
-        # Gerrit requires a reference to the "-review" form of the hostname.
-        assert "-review" in host
-        # Use the fully-qualified domain name, not just the first part.
-        assert "." in host
+        host = self._normalize_host(host)
 
         cmd = [
             self._gerrit_path,

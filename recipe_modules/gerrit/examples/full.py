@@ -25,6 +25,7 @@ def RunSteps(api):
     api.gerrit.change_details(
         "get details",
         change_id,
+        host="fuchsia",
         query_params=["CURRENT_REVISION", "DOWNLOAD_COMMANDS"],
         max_attempts=3,
     )
@@ -40,6 +41,7 @@ def RunSteps(api):
     api.gerrit.set_review(
         "-1",
         change_id,
+        host="fuchsia-review",
         labels={"Code-Review": -1},
         message="set review",
         reviewers=["test@example.com"],
@@ -50,9 +52,16 @@ def RunSteps(api):
     api.gerrit.submit(
         "submit",
         change_id,
+        host="https://fuchsia.googlesource.com",
     )
 
-    api.gerrit.abandon("abandon", change_id, message="bad CL", notify="ALL")
+    api.gerrit.abandon(
+        "abandon",
+        change_id,
+        host="https://fuchsia-review.googlesource.com",
+        message="bad CL",
+        notify="ALL",
+    )
 
     api.gerrit.restore_change("restore", change_id, message="retry")
 
