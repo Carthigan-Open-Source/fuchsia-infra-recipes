@@ -20,6 +20,10 @@ class ArtifactsApi(recipe_api.RecipeApi):
         # which a package repository may be uploaded.
         self.namespace = None
 
+    def _build_path(self):
+        assert self.namespace
+        return "builds/%s" % self.namespace
+
     def _base_url(self, host=None):
         assert self.gcs_bucket
         if host:
@@ -38,7 +42,7 @@ class ArtifactsApi(recipe_api.RecipeApi):
             unprovided, the default GCS URL will be constructed.
         """
         assert self.namespace
-        return "%s/builds/%s" % (self._base_url(host), self.namespace)
+        return "%s/%s" % (self._base_url(host), self._build_path())
 
     def package_repo_url(self, host=None):
         """Returns the URL (str) of an uploaded package repository.
@@ -109,3 +113,20 @@ class ArtifactsApi(recipe_api.RecipeApi):
         cmd.append(build.build_dir)
         step = self.m.step(step_name, cmd, timeout=timeout_secs)
         step.presentation.links["build_artifacts"] = self.cloud_storage_url()
+
+    def download(self, step_name, src, dest, from_root=False):
+        """Downloads the specified artifact.
+
+        Args:
+          step_name (str): The name of the step.
+          src (str): The path of the artifact to download.
+          dest (Path): The path to download the artifact to.
+          from_root (bool): If true, the `src` will be taken to be relative to
+            the GCS bucket (for shared artifacts like blobs and debug binaries),
+            else it will be relative to the builds/UUID subdirectory.
+        """
+        self.m.gsutil.download(
+            self.gcs_bucket,
+            src if from_root else "%s/%s" % (self._build_path(), src),
+            dest,
+        )

@@ -29,6 +29,9 @@ def RunSteps(api):
     api.artifacts.upload(
         "upload artifacts", build_results, upload_host_tests=True, sign_artifacts=True
     )
+    api.artifacts.download(
+        "download artifact", "src", api.path["start_dir"].join("dest")
+    )
     api.artifacts.debug_symbol_url()
     api.artifacts.package_repo_url()
     api.artifacts.package_repo_url(host="127.0.0.1")

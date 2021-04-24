@@ -210,6 +210,8 @@ def process_coverage(
     build_dir,
     absolute_coverage_args,
     instrumentation_files=[],
+    build_ids_to_labels={},
+    malformed_tests_allowlist=[],
 ):
     output_dir = api.path["cleanup"].join("coverage")
     # llvm-cov does not properly handle `../..` in filepaths, so in the html
@@ -380,6 +382,30 @@ def process_coverage(
         )
         coverage_report_step.presentation.links[COVERAGE_REPORT_NAME] = link
 
+    with api.step.nest("check malformed binaries"):
+        malformed = api.file.read_text(
+            "read malformed binaries",
+            temp_dir.join("malformed_binaries.txt"),
+        ).splitlines()
+        malformed_test_labels = {
+            # The labels are in the form of //path/to/target($toolchain). Strip
+            # the toolchain to match the labels in the allowlist.
+            build_ids_to_labels.get(str(m), "").rsplit("(", 1)[0]
+            for m in malformed
+        }
+        unexpected_valid_tests = []
+        for test in malformed_tests_allowlist:
+            if test in malformed_test_labels:
+                malformed_test_labels.remove(test)
+                break
+            unexpected_valid_tests.append(test)
+
+        if malformed_test_labels or unexpected_valid_tests:
+            raise api.step.StepFailure(
+                "unexpected malformed tests: %s\nunexpected valid tests: %s"
+                % (str(malformed_test_labels), str(unexpected_valid_tests))
+            )
+
 
 def builders_by_filetype(api, builders_to_filetypes, launch_all):
     if not api.buildbucket_util.is_tryjob or launch_all:
@@ -446,6 +472,13 @@ def RunSteps(
             pres.step_text = "no builders collect coverage for the changed files"
             return
 
+    # TODO(fxbug.dev/75085): Update/remove list once issues are fixed.
+    malformed_tests_allowlist = []
+    if any("coverage-rust" in name for name in builder_names):
+        malformed_tests_allowlist.extend(
+            ["//src/sys/appmgr/integration_tests/logs:log_tests_bin"]
+        )
+
     spec, spec_revision = api.fuchsia.setup_with_spec(spec_remote)
 
     build_ids = _get_builds(
@@ -483,6 +516,7 @@ def RunSteps(
     exception_type = api.step.InfraFailure
     testing_skipped = True
     failed_builds_summaries = []
+    build_ids_to_labels = {}
     for build in builds:
         skipped_because_unaffected = _get_output_property(
             build, "skipped_because_unaffected"
@@ -506,9 +540,10 @@ def RunSteps(
             failed_builds_summaries.append(build.summary_markdown)
             continue
         base_dir = _get_output_property(build, api.checkout.ROOT_DIR_PROPERTY)
-        orchestration_inputs = api.build.download_test_orchestration_inputs(
-            orchestration_inputs_hash
-        )
+        if not orchestration_inputs:
+            orchestration_inputs = api.build.download_test_orchestration_inputs(
+                orchestration_inputs_hash
+            )
         # Collect generated sources from all builds.
         if api.path.exists(orchestration_inputs.generated_sources_root):
             api.python(
@@ -521,6 +556,24 @@ def RunSteps(
                     checkout.root_dir,
                 ],
             )
+        # Collect build-ids.json for all builds.
+        build_ids_file = api.path.mkstemp()
+        api.artifacts.gcs_bucket = _get_output_property(build, "artifact_gcs_bucket")
+        api.artifacts.namespace = build.id
+        api.artifacts.download(
+            "get build-ids.json",
+            "build-ids.json",
+            build_ids_file,
+        )
+        build_ids_json = api.file.read_json(
+            "read build-ids.json",
+            build_ids_file,
+            test_data={
+                "malformed_id": "//src/sys/appmgr/integration_tests/logs:log_tests_bin",
+                "valid_id": "//expected/valid/test",
+            },
+        )
+        build_ids_to_labels.update(build_ids_json)
 
     if testing_skipped:
         return
@@ -608,6 +661,8 @@ def RunSteps(
             build_dir=build_dir,
             absolute_coverage_args=absolute_coverage_args,
             instrumentation_files=instrumentation_files,
+            build_ids_to_labels=build_ids_to_labels,
+            malformed_tests_allowlist=malformed_tests_allowlist,
         )
 
 
@@ -627,23 +682,12 @@ def GenTests(api):
         return api.spec.spec_loaded_ok(step_name="load spec.read spec", message=spec)
 
     task_request_jsonish = api.testing.task_request_jsonish()
-    download_step_data = (
-        api.testing.task_requests_step_data(
-            [task_request_jsonish],
-            "download test orchestration inputs.load task requests",
-        )
-        + api.step_data(
-            "download test orchestration inputs.load triage sources",
-            api.file.read_json(["triage/config.triage", "other/triage/config.triage"]),
-        )
-        + api.testing.task_requests_step_data(
-            [task_request_jsonish],
-            "download test orchestration inputs (2).load task requests",
-        )
-        + api.step_data(
-            "download test orchestration inputs (2).load triage sources",
-            api.file.read_json(["triage/config.triage", "other/triage/config.triage"]),
-        )
+    download_step_data = api.testing.task_requests_step_data(
+        [task_request_jsonish],
+        "download test orchestration inputs.load task requests",
+    ) + api.step_data(
+        "download test orchestration inputs.load triage sources",
+        api.file.read_json(["triage/config.triage", "other/triage/config.triage"]),
     )
 
     collect_steps = (
@@ -677,12 +721,21 @@ def GenTests(api):
         )
         + download_step_data
     )
+
     spec_remote = "https://fuchsia.googlesource.com/integration"
     properties = {
         "spec_remote": spec_remote,
         "coverage_builders": {
             "coverage-builder": [".cc"],
             "coverage-builder2": [".h", ".c"],
+        },
+        "absolute_coverage_args": {"host": "fuchsia", "project": "fuchsia"},
+    }
+    properties_with_malformed_tests = {
+        "spec_remote": spec_remote,
+        "coverage_builders": {
+            "coverage-builder": [".cc"],
+            "coverage-rust-builder": [".rs"],
         },
         "absolute_coverage_args": {"host": "fuchsia", "project": "fuchsia"},
     }
@@ -750,12 +803,16 @@ def GenTests(api):
     yield (
         api.checkout.test("default", tryjob=False)
         + spec_data()
-        + api.properties(**properties)
+        + api.properties(**properties_with_malformed_tests)
         + collect_steps
         + api.subbuild.child_build_steps(
             builds=[coverage_build, coverage_build_without_tasks],
             launch_step="launch builders",
             collect_step="collect builds",
+        )
+        + api.step_data(
+            "check malformed binaries.read malformed binaries",
+            api.file.read_text("malformed_id"),
         )
     )
 
@@ -848,4 +905,20 @@ def GenTests(api):
             patch_set=9,
         )
         + api.properties(**properties)
+    )
+
+    yield (
+        api.checkout.test("unexpected_malformed_tests", tryjob=False, status="failure")
+        + spec_data()
+        + api.properties(**properties_with_malformed_tests)
+        + collect_steps
+        + api.subbuild.child_build_steps(
+            builds=[coverage_build, coverage_build_without_tasks],
+            launch_step="launch builders",
+            collect_step="collect builds",
+        )
+        + api.step_data(
+            "check malformed binaries.read malformed binaries",
+            api.file.read_text("valid_id"),
+        )
     )

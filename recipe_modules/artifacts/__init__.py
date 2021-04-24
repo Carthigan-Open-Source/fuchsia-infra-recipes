@@ -4,5 +4,6 @@
 # found in the LICENSE file.
 
 DEPS = [
+    "fuchsia/gsutil",
     "recipe_engine/step",
 ]
