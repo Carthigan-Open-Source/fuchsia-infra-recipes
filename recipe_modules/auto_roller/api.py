@@ -370,7 +370,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
         return change
 
-    def raw_result(self, change, success_text=None):
+    def raw_result(self, change=None, success_text=None):
         """Return a RawResult object containing a Gerrit link.
 
         If the change failed, will raise a user-friendly exception with a link
