@@ -572,7 +572,12 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             ):
                 return None
 
-            return self._build(checkout=checkout, gn_results=gn_results, **kwargs)
+            return self._build(
+                checkout=checkout,
+                gn_results=gn_results,
+                presentation=presentation,
+                **kwargs
+            )
 
     def gen(
         self,
@@ -680,6 +685,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         self,
         checkout,
         gn_results,
+        presentation,
         allow_dirty=False,
         gcs_bucket=None,
         stats_gcs_bucket=None,
@@ -693,6 +699,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         Args:
             checkout (CheckoutResult): The Fuchsia checkout result.
             gn_results (_GNResults): GN gen results.
+            presentation (StepPresentation): Presentation to attach important
+                logs to.
             allow_dirty (bool): Skip the ninja no op check.
             gcs_bucket (str or None): A GCS bucket to upload crash reports
                 to.
@@ -735,13 +743,21 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 built_images=[{"name": "foo", "type": "blk", "path": "foo.img"}],
             ),
         )
+
+        if fint_build_artifacts.log_files:
+            with self.m.step.nest("read fint log files"):
+                for name, path in fint_build_artifacts.log_files.items():
+                    presentation.logs[name] = self.m.file.read_text(
+                        "read %s" % self.m.path.basename(path), path, include_log=False
+                    ).splitlines()
+
         # Only emit the ninja duration once even if we build multiple times.
         # The builders for which we care about tracking the Ninja duration all
         # only build once. For builders like perfcompare that build twice,
         # the second build is incremental, so it is very fast and its duration
         # is less meaningful than the original build's duration.
         if not self._emitted_ninja_duration:
-            self.m.step.active_result.presentation.properties[
+            presentation.properties[
                 "ninja_duration_seconds"
             ] = fint_build_artifacts.ninja_duration_seconds
             self._emitted_ninja_duration = True

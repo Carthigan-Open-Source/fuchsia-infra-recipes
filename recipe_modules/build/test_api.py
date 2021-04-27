@@ -109,6 +109,7 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
                 {"name": "zircon-a", "type": "zbi", "path": "fuchsia.zbi"}
             ],
             "ninja_duration_seconds": 15 * 60,
+            "log_files": {"some_cmd_stdout": "/tmp/stdout.txt"},
         }
         final_kwargs.update(kwargs)
         proto = fint_build_artifacts_pb2.BuildArtifacts()

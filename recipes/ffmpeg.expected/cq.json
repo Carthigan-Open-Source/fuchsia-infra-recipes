@@ -429,7 +429,9 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@fint_params@field: \"value\"@@@",
       "@@@STEP_LOG_END@fint_params@@@",
-      "@@@SET_BUILD_PROPERTY@fint_params@\"field: \\\"value\\\"\"@@@"
+      "@@@STEP_LOG_END@some_cmd_stdout@@@",
+      "@@@SET_BUILD_PROPERTY@fint_params@\"field: \\\"value\\\"\"@@@",
+      "@@@SET_BUILD_PROPERTY@ninja_duration_seconds@900@@@"
     ]
   },
   {
@@ -938,8 +940,35 @@
       "@@@STEP_LOG_LINE@build_artifacts.json@ninja_graph_path: \"/tmp/ninja_graph.dot\"@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@ninja_compdb_path: \"/tmp/ninja_compdb.json\"@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@ninja_duration_seconds: 900@@@",
-      "@@@STEP_LOG_END@build_artifacts.json@@@",
-      "@@@SET_BUILD_PROPERTY@ninja_duration_seconds@900@@@"
+      "@@@STEP_LOG_LINE@build_artifacts.json@log_files {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  key: \"some_cmd_stdout\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  value: \"/tmp/stdout.txt\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@}@@@",
+      "@@@STEP_LOG_END@build_artifacts.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "arm64.build.read fint log files",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "/tmp/stdout.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "arm64.build.read fint log files.read stdout.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1100,6 +1129,7 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@fint_params@field: \"value\"@@@",
       "@@@STEP_LOG_END@fint_params@@@",
+      "@@@STEP_LOG_END@some_cmd_stdout@@@",
       "@@@SET_BUILD_PROPERTY@fint_params@\"field: \\\"value\\\"\"@@@"
     ]
   },
@@ -1486,7 +1516,35 @@
       "@@@STEP_LOG_LINE@build_artifacts.json@ninja_graph_path: \"/tmp/ninja_graph.dot\"@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@ninja_compdb_path: \"/tmp/ninja_compdb.json\"@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@ninja_duration_seconds: 900@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@log_files {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  key: \"some_cmd_stdout\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  value: \"/tmp/stdout.txt\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@}@@@",
       "@@@STEP_LOG_END@build_artifacts.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "x64.build.read fint log files",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "/tmp/stdout.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "x64.build.read fint log files.read stdout.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
