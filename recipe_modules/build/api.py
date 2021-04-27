@@ -663,6 +663,10 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 else:
                     msg = "Unrecognized fint set failure, see stdout for details"
                 raise self.m.step.StepFailure(msg)
+            elif artifacts.failure_summary:
+                raise self.m.step.StepFailure(
+                    "`fint set` emitted a failure summary but had a retcode of zero"
+                )
 
             return self.gn_results(
                 build_dir,
@@ -770,6 +774,10 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 )
 
             raise self.m.step.StepFailure(msg)
+        elif fint_build_artifacts.failure_summary:
+            raise self.m.step.StepFailure(
+                "`fint build` emitted a failure summary but had a retcode of zero"
+            )
 
         # Recursively convert to a dict so that we don't have to deal with
         # proto Struct objects, which have some annoying properties like

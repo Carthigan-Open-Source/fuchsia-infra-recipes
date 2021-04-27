@@ -228,6 +228,13 @@ def GenTests(api):
     )
 
     yield (
+        test(
+            "fint_set_unexpected_failure_summary", create_shards=False, status="failure"
+        )
+        + api.build.fint_set_artifacts(failure_summary="something failed")
+    )
+
+    yield (
         test("fint_build_failure", create_shards=False, status="failure")
         + api.step_data("build.ninja", retcode=1)
         + api.build.fint_build_artifacts(failure_summary="build failed")
@@ -237,6 +244,15 @@ def GenTests(api):
         test("fint_build_unrecognized_failure", create_shards=False, status="failure")
         + api.step_data("build.ninja", retcode=1)
         + api.build.fint_build_artifacts(failure_summary="")
+    )
+
+    yield (
+        test(
+            "fint_build_unexpected_failure_summary",
+            create_shards=False,
+            status="failure",
+        )
+        + api.build.fint_build_artifacts(failure_summary="something failed")
     )
 
     download_orchestration_inputs = api.testing_requests.task_requests_step_data(
