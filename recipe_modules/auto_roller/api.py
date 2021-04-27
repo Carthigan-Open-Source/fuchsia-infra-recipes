@@ -299,7 +299,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         # specified labels (which will trigger CQ if the Commit-Queue label is
         # set).
         change = self._create_gerrit_change(
-            gerrit_host=gerrit_host,
+            gerrit_host=self.m.gerrit.normalize_host(gerrit_host),
             gerrit_project=gerrit_project,
             repo_dir=repo_dir,
             commit_message=commit_message,

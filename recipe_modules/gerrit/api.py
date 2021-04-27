@@ -16,7 +16,7 @@ CIPD_VERSION = "git_revision:b828f4609581fdaa8469855eb8966d22e8ae28c1"
 class GerritApi(recipe_api.RecipeApi):
     """Module for querying a Gerrit host through the Gerrit API."""
 
-    def _normalize_host(self, host):
+    def normalize_host(self, host):
         """Remove most elements if present, then add them back."""
         host = host.rstrip("/")
         if host.startswith("https://"):
@@ -53,7 +53,7 @@ class GerritApi(recipe_api.RecipeApi):
         if not host:
             assert self.host
             host = self.host
-        host = self._normalize_host(host)
+        host = self.normalize_host(host)
 
         cmd = [
             self._gerrit_path,
