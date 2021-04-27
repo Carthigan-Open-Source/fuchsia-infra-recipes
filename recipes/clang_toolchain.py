@@ -524,7 +524,10 @@ def RunSteps(
         if api.platform.name == "linux":
             if do_2stage:
                 options.extend(
-                    ["-D{BOOTSTRAP_}CMAKE_SYSROOT={target_sysroot}"]
+                    [
+                        "-D{BOOTSTRAP_}CMAKE_SYSROOT={target_sysroot}",
+                        "-D{BOOTSTRAP_}LLVM_DEFAULT_TARGET_TRIPLE={target_triple}",
+                    ]
                     + [
                         # BOOTSTRAP_ prefixed flags are passed to the second stage compiler.
                         "-D{BOOTSTRAP_}CMAKE_%s_LINKER_FLAGS=-static-libstdc++" % mode
