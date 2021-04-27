@@ -158,8 +158,8 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/checkout/projectA",
-    "name": "repo snapshot.get projectA HEAD",
+    "cwd": "[START_DIR]/checkout/project/a",
+    "name": "repo snapshot.get project/a HEAD",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -170,8 +170,8 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/checkout/projectB",
-    "name": "repo snapshot.get projectB HEAD",
+    "cwd": "[START_DIR]/checkout/project/b",
+    "name": "repo snapshot.get project/b HEAD",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -187,9 +187,9 @@
       "-ref",
       "latest",
       "-tag",
-      "projectA:foo",
+      "project_a:foo",
       "-tag",
-      "projectB:foo",
+      "project_b:foo",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -217,9 +217,9 @@
       "-ref",
       "latest",
       "-tag",
-      "projectA:foo",
+      "project_a:foo",
       "-tag",
-      "projectB:foo",
+      "project_b:foo",
       "-json-output",
       "/path/to/tmp/json"
     ],

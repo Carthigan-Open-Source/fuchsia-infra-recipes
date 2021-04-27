@@ -105,7 +105,15 @@ def upload_to_cipd(api, checkout_dir, cipd_yaml_manifest, set_repo_tags=False):
         .split("\n")
     )
     if set_repo_tags:
-        tags = api.repo.snapshot("repo snapshot", path=checkout_dir)
+        tags = {
+            # Replace any slash characters in a project's name, as they are not
+            # allowed in CIPD tag keys.
+            project.replace("/", "_"): revision
+            for project, revision in api.repo.snapshot(
+                "repo snapshot", path=checkout_dir
+            ).iteritems()
+        }
+
     else:
         tags = {"git_revision": api.buildbucket.build.input.gitiles_commit.id}
     for cipd_yaml_path in cipd_yaml_paths:
@@ -136,7 +144,7 @@ def GenTests(api):
             set_repo_tags=True,
         )
         + api.buildbucket.ci_build(git_repo=remote)
-        + api.repo.snapshot("repo snapshot", ["projectA", "projectB"])
+        + api.repo.snapshot("repo snapshot", ["project/a", "project/b"])
     )
 
     yield (
