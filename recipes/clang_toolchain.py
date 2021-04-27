@@ -48,14 +48,6 @@ PLATFORM_TO_TRIPLE = {
 }
 PLATFORMS = PLATFORM_TO_TRIPLE.keys()
 
-# TODO(fxbug.dev/27210): remove this and switch to normalized triples.
-TRIPLE_TO_NORMALIZED_TRIPLE = {
-    "x86_64-linux-gnu": "x86_64-unknown-linux-gnu",
-    "aarch64-linux-gnu": "aarch64-unknown-linux-gnu",
-    "x86_64-apple-darwin": "x86_64-apple-darwin",
-    "x86_64-pc-windows-msvc": "x86_64-pc-windows-msvc",
-}
-
 LIBXML2_GIT = "https://fuchsia.googlesource.com/third_party/libxml2"
 ZLIB_GIT = "https://fuchsia.googlesource.com/third_party/zlib"
 
@@ -164,8 +156,8 @@ def make_runtimes_spec(clang_version):
     # TODO(fxbug.dev/27110): Ideally this would be done by the cmake build itself.
     runtimes = []
     for arch in TARGET_TO_ARCH.itervalues():
-        target_triple = "{arch}-unknown-fuchsia".format(arch=arch)
-        target = [target_triple, "{arch}-fuchsia".format(arch=arch)]
+        target_triple = "{arch}-fuchsia".format(arch=arch)
+        target = [target_triple, "{arch}-unknown-fuchsia".format(arch=arch)]
         runtime_dir = "clang/{version}/lib/{target}".format(
             version=clang_version, target=target_triple
         )
@@ -348,7 +340,7 @@ def RunSteps(
             assert False, "unsupported platform"
 
         arguments = {
-            "target_triple": TRIPLE_TO_NORMALIZED_TRIPLE[target_triple],
+            "target_triple": target_triple,
             "host_triple": host_triple,
             "target_sysroot": target_sysroot,
             "host_sysroot": host_sysroot,
@@ -606,10 +598,10 @@ def RunSteps(
 
         options.extend(
             [
-                "-D{STAGE2_}LINUX_aarch64-unknown-linux-gnu_SYSROOT={linux_sysroot}",
-                "-D{STAGE2_}LINUX_armv7-unknown-linux-gnueabihf_SYSROOT={linux_sysroot}",
-                "-D{STAGE2_}LINUX_i386-unknown-linux-gnu_SYSROOT={linux_sysroot}",
-                "-D{STAGE2_}LINUX_x86_64-unknown-linux-gnu_SYSROOT={linux_sysroot}",
+                "-D{STAGE2_}LINUX_aarch64-linux-gnu_SYSROOT={linux_sysroot}",
+                "-D{STAGE2_}LINUX_armv7-linux-gnueabihf_SYSROOT={linux_sysroot}",
+                "-D{STAGE2_}LINUX_i386-linux-gnu_SYSROOT={linux_sysroot}",
+                "-D{STAGE2_}LINUX_x86_64-linux-gnu_SYSROOT={linux_sysroot}",
                 "-D{STAGE2_}FUCHSIA_SDK={fuchsia_sdk}",
             ]
         )
@@ -652,7 +644,7 @@ def RunSteps(
             projects = ["clang", "lld", "llvm", "polly"]
             # TODO(leonardchan): run host runtime tests for mac and arm.
             if host_triple == "x86_64-linux-gnu" and not do_2stage:
-                projects += ["runtimes-x86_64-unknown-linux-gnu"]
+                projects += ["runtimes-" + host_triple]
             api.step(
                 "test",
                 [cipd_dir.join("ninja"), "-j%d" % api.goma.jobs]
