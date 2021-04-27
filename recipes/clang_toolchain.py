@@ -599,7 +599,7 @@ def RunSteps(
         options.extend(
             [
                 "-D{STAGE2_}LINUX_aarch64-linux-gnu_SYSROOT={linux_sysroot}",
-                "-D{STAGE2_}LINUX_armv7-linux-gnueabihf_SYSROOT={linux_sysroot}",
+                "-D{STAGE2_}LINUX_arm-linux-gnueabihf_SYSROOT={linux_sysroot}",
                 "-D{STAGE2_}LINUX_i386-linux-gnu_SYSROOT={linux_sysroot}",
                 "-D{STAGE2_}LINUX_x86_64-linux-gnu_SYSROOT={linux_sysroot}",
                 "-D{STAGE2_}FUCHSIA_SDK={fuchsia_sdk}",
