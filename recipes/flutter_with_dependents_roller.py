@@ -156,7 +156,7 @@ PROPERTIES = {
     ),
 }
 
-COMMIT_MESSAGE = """[roll] Roll {roller} packages and projects:
+COMMIT_MESSAGE = """[roll] Roll {roller} packages and projects
 
 {packages}
 
@@ -332,8 +332,9 @@ def RunSteps(
             )
 
     roller_name = api.buildbucket.builder_name
-    if roller_name.endswith("-roller"):
-        roller_name = api.buildbucket.builder_name[:7]
+    suffix = "-roller"
+    if roller_name.endswith(suffix):
+        roller_name = api.buildbucket.builder_name[: -len(suffix)]
     message = COMMIT_MESSAGE.format(
         roller=roller_name,
         packages="\n\n".join(package_msgs),
