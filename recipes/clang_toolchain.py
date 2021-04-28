@@ -525,8 +525,8 @@ def RunSteps(
             if do_2stage:
                 options.extend(
                     [
+                        "-DLLVM_DEFAULT_TARGET_TRIPLE={target_triple}",
                         "-D{BOOTSTRAP_}CMAKE_SYSROOT={target_sysroot}",
-                        "-D{BOOTSTRAP_}LLVM_DEFAULT_TARGET_TRIPLE={target_triple}",
                     ]
                     + [
                         # BOOTSTRAP_ prefixed flags are passed to the second stage compiler.
