@@ -158,7 +158,11 @@ class SubbuildApi(recipe_api.RecipeApi):
         bb_tags = {"skip-retry-in-gerrit": "subbuild"}
         if hide_in_gerrit:
             bb_tags["hide-in-gerrit"] = "subbuild"
-        tags = self.m.buildbucket.tags(**bb_tags)
+        parent_tags = {t.key: t.value for t in self.m.buildbucket.build.tags}
+        # If the parent build is under the list of "experimental" tryjobs in
+        # Gerrit, then we want subbuilds to show up there as well.
+        if parent_tags.get("cq_experimental") == "true":
+            bb_tags["cq_experimental"] = "true"
         for builder_name in builder_names:
             reqs.append(
                 self.m.buildbucket.schedule_request(
@@ -166,7 +170,7 @@ class SubbuildApi(recipe_api.RecipeApi):
                     properties=properties,
                     swarming_parent_run_id=swarming_parent_run_id,
                     priority=None,  # Leave unset to avoid overriding priority from configs.
-                    tags=tags,
+                    tags=self.m.buildbucket.tags(**bb_tags),
                 )
             )
         scheduled_builds = self.m.buildbucket.schedule(reqs, step_name="schedule")
