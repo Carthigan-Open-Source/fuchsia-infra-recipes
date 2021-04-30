@@ -4,6 +4,7 @@
 
 DEPS = [
     "recipe_engine/buildbucket",
+    "recipe_engine/cq",
     "recipe_engine/file",
     "recipe_engine/json",
     "recipe_engine/led",

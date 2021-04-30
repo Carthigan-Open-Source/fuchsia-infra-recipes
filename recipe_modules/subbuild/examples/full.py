@@ -12,6 +12,7 @@ DEPS = [
     "fuchsia/status_check",
     "fuchsia/subbuild",
     "recipe_engine/buildbucket",
+    "recipe_engine/cq",
     "recipe_engine/properties",
     "recipe_engine/step",
 ]
@@ -107,6 +108,8 @@ def GenTests(api):
 
     yield (
         test("missing_property", status="infra_failure")
+        # Test handling of experimental builds.
+        + api.cq(run_mode=api.cq.FULL_RUN, experimental=True)
         + properties()
         + api.subbuild.child_build_steps(
             builds=[subbuild_missing_property],
