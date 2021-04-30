@@ -168,11 +168,6 @@ def RunSteps(api, props):
                     found_package_names.add(package["name"])
                     found_packages.append(package)
             for package_name in props.packages:
-                # TODO(fxbug.dev/65809): This is a temporary exemption as debug
-                # symbols may sometimes be expectedly missing from some stable
-                # manifests. See bug for reasoning.
-                if not props.latest_packages and "debug-symbols" in package_name:
-                    continue
                 if package_name not in found_package_names:
                     api.python.failing_step(
                         "invalid package input",
@@ -244,7 +239,6 @@ def GenTests(api):
     default_target_project = "test-project"
     default_version = "version:abc"
     default_packages = ["fuchsia/foo/linux-amd64", "fuchsia/foo/linux-arm64"]
-    debug_symbol_packages = ["fuchsia/foo/debug-symbols-amd64"]
     default_bug = "123456"
     default_lockfiles = ["foo/bar=baz.lock"]
     default_project = "integration"
@@ -425,7 +419,7 @@ def GenTests(api):
     yield (
         api.status_check.test("update_packages")
         + api.properties(
-            packages=default_packages + debug_symbol_packages,
+            packages=default_packages,
             version=default_version,
             lockfiles=default_lockfiles,
             bug=default_bug,
@@ -442,7 +436,7 @@ def GenTests(api):
     yield (
         api.status_check.test("no_changes_to_apply", status="failure")
         + api.properties(
-            packages=default_packages + debug_symbol_packages,
+            packages=default_packages,
             version=default_version,
             lockfiles=default_lockfiles,
             bug=default_bug,
