@@ -428,7 +428,7 @@
   },
   {
     "cmd": [],
-    "name": "linux-amd64.install infra/gsutil",
+    "name": "linux-amd64.install infra/3pp/tools/gsutil",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -443,7 +443,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/infra/gsutil/version%3A4.41"
+      "[CACHE]/cipd/infra/3pp/tools/gsutil/version%3A4.60"
     ],
     "cwd": "[START_DIR]/go/src/fuchsia.googlesource.com/jiri",
     "env": {
@@ -456,7 +456,7 @@
       ]
     },
     "infra_step": true,
-    "name": "linux-amd64.install infra/gsutil.ensure package directory",
+    "name": "linux-amd64.install infra/3pp/tools/gsutil.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -466,9 +466,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/infra/gsutil/version%3A4.41",
+      "[CACHE]/cipd/infra/3pp/tools/gsutil/version%3A4.60",
       "-ensure-file",
-      "infra/gsutil version:4.41",
+      "infra/3pp/tools/gsutil version:4.60",
       "-max-threads",
       "0",
       "-json-output",
@@ -485,15 +485,15 @@
       ]
     },
     "infra_step": true,
-    "name": "linux-amd64.install infra/gsutil.ensure_installed",
+    "name": "linux-amd64.install infra/3pp/tools/gsutil.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:4.41----\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/gsutil\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:4.60----\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/gsutil\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -507,7 +507,9 @@
       "-vpython-spec",
       "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
       "-u",
-      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
+      "[CACHE]/cipd/infra/3pp/tools/gsutil/version%3A4.60/gsutil",
+      "-h",
+      "Custom-Time:2012-05-14T12:53:23.000000Z",
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
@@ -542,7 +544,7 @@
       "-o",
       "[CLEANUP]/jiri_tmp_1/jiri",
       "-ldflags",
-      "-X \"fuchsia.googlesource.com/jiri/version.GitCommit=c22471f4e3f842ae18dd9adec82ed9eb78ed1127\" -X \"fuchsia.googlesource.com/jiri/version.BuildTime=2012-05-14T12:53:23\"",
+      "-X \"fuchsia.googlesource.com/jiri/version.GitCommit=c22471f4e3f842ae18dd9adec82ed9eb78ed1127\" -X \"fuchsia.googlesource.com/jiri/version.BuildTime=2012-05-14T12:53:24.500000\"",
       "./cmd/jiri"
     ],
     "cwd": "[START_DIR]/go/src/fuchsia.googlesource.com/jiri",
@@ -678,7 +680,9 @@
       "-vpython-spec",
       "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
       "-u",
-      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
+      "[CACHE]/cipd/infra/3pp/tools/gsutil/version%3A4.60/gsutil",
+      "-h",
+      "Custom-Time:2012-05-14T12:53:26.000000Z",
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
@@ -713,7 +717,7 @@
       "-o",
       "[CLEANUP]/jiri_tmp_1/jiri",
       "-ldflags",
-      "-X \"fuchsia.googlesource.com/jiri/version.GitCommit=c22471f4e3f842ae18dd9adec82ed9eb78ed1127\" -X \"fuchsia.googlesource.com/jiri/version.BuildTime=2012-05-14T12:53:24.500000\"",
+      "-X \"fuchsia.googlesource.com/jiri/version.GitCommit=c22471f4e3f842ae18dd9adec82ed9eb78ed1127\" -X \"fuchsia.googlesource.com/jiri/version.BuildTime=2012-05-14T12:53:27.500000\"",
       "./cmd/jiri"
     ],
     "cwd": "[START_DIR]/go/src/fuchsia.googlesource.com/jiri",
@@ -849,7 +853,9 @@
       "-vpython-spec",
       "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
       "-u",
-      "[CACHE]/cipd/infra/gsutil/version%3A4.41/gsutil",
+      "[CACHE]/cipd/infra/3pp/tools/gsutil/version%3A4.60/gsutil",
+      "-h",
+      "Custom-Time:2012-05-14T12:53:29.000000Z",
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",

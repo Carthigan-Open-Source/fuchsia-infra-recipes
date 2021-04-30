@@ -4,7 +4,7 @@
 
 from recipe_engine import recipe_api
 
-GSUTIL_CIPD_VERSION = "version:4.41"
+GSUTIL_CIPD_VERSION = "version:4.60"
 
 
 class GSUtilApi(recipe_api.RecipeApi):
@@ -41,7 +41,7 @@ class GSUtilApi(recipe_api.RecipeApi):
 
     @property
     def _gsutil_tool(self):
-        return self.m.cipd.ensure_tool("infra/gsutil", GSUTIL_CIPD_VERSION)
+        return self.m.cipd.ensure_tool("infra/3pp/tools/gsutil", GSUTIL_CIPD_VERSION)
 
     @recipe_api.non_step
     def normalize(self, url):
@@ -95,6 +95,7 @@ class GSUtilApi(recipe_api.RecipeApi):
             "Content-Language",
             "Content-MD5",
             "Content-Type",
+            "Custom-Time",
         ):
             return name
 
@@ -110,6 +111,12 @@ class GSUtilApi(recipe_api.RecipeApi):
             "https://storage.cloud.google.com/", "https://storage.googleapis.com/"
         )
 
+    def _add_custom_time(self, metadata):
+        if not metadata:
+            metadata = {}
+        metadata["Custom-Time"] = self.m.time.utcnow().strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+        return metadata
+
     def upload(
         self,
         bucket,
@@ -122,6 +129,7 @@ class GSUtilApi(recipe_api.RecipeApi):
         gzip_exts=(),
         **kwargs
     ):
+        kwargs["metadata"] = self._add_custom_time(kwargs.pop("metadata", {}))
         args = ["cp"]
         if recursive:
             args.append("-r")
@@ -149,6 +157,7 @@ class GSUtilApi(recipe_api.RecipeApi):
         gzip_exts=(),
         **kwargs
     ):
+        kwargs["metadata"] = self._add_custom_time(kwargs.pop("metadata", {}))
         args = ["rsync"]
         if recursive:
             args.append("-r")
