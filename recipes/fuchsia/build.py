@@ -37,7 +37,6 @@ DEPS = [
     "recipe_engine/file",
     "recipe_engine/isolated",
     "recipe_engine/json",
-    "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/python",
     "recipe_engine/raw_io",
@@ -466,12 +465,6 @@ def postprocess_build(
         step_result = api.step("logging orchestration_inputs_hash", cmd=None)
         dest_property = api.build.test_orchestration_inputs_property_name(without_cl)
         step_result.presentation.properties[dest_property] = orchestration_inputs_hash
-        # The checkout root is needed for the coverage recipe to remap file
-        # paths for source files from this checkout to the checkout created in
-        # the coverage recipe where we call covargs.
-        step_result.presentation.properties[
-            api.checkout.ROOT_DIR_PROPERTY
-        ] = api.path.abspath(checkout.root_dir)
 
     if spec.artifact_gcs_bucket:
         api.artifacts.upload(

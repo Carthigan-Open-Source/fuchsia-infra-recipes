@@ -156,9 +156,6 @@ def RunSteps(api, props):
             presentation.properties[
                 api.build.TEST_ORCHESTRATION_INPUTS_HASH_PROPERTY
             ] = orchestration_inputs_hash
-            presentation.properties[api.checkout.ROOT_DIR_PROPERTY] = child_props[
-                api.checkout.ROOT_DIR_PROPERTY
-            ]
             # Copy to our own properties so the results uploader in google3 can find
             # it without knowing about the child.
             rev_count_prop = api.checkout.REVISION_COUNT_PROPERTY
@@ -501,7 +498,6 @@ def GenTests(api):
         builder="builder-subbuild",
         input_props={"parent_id": "123123"},
         output_props={
-            "checkout_root": "/checkout/root",
             "integration-revision-count": 1,
             "test_orchestration_inputs_hash": "abc",
             "fint_params": 'field: "value"',
@@ -512,7 +508,6 @@ def GenTests(api):
     failed_child_build = api.subbuild.ci_build_message(
         builder="builder-subbuild",
         output_props={
-            "checkout_root": "/checkout/root",
             "integration-revision-count": 1,
             "test_orchestration_inputs_hash": "abc",
             "got_revision": "abcdef",
@@ -530,7 +525,6 @@ def GenTests(api):
     failed_try_child_build = api.subbuild.try_build_message(
         builder="builder-subbuild",
         output_props={
-            "checkout_root": "/checkout/root",
             "integration-revision-count": 1,
             "test_orchestration_inputs_hash": "abc",
             "got_revision": "abcdef",
@@ -541,7 +535,6 @@ def GenTests(api):
     infra_failure_child_build = api.subbuild.ci_build_message(
         builder="builder-subbuild",
         output_props={
-            "checkout_root": "/checkout/root",
             "integration-revision-count": 1,
             "test_orchestration_inputs_hash": "abc",
             "got_revision": "abcdef",
@@ -795,7 +788,6 @@ def GenTests(api):
                 api.subbuild.ci_build_message(
                     builder="builder-subbuild",
                     output_props={
-                        "checkout_root": "/checkout/root",
                         "integration-revision-count": 1,
                         "test_orchestration_inputs_hash": "abc",
                         "test_orchestration_inputs_hash_without_cl": "efg",

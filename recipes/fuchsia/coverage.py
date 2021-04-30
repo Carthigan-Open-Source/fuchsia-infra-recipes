@@ -516,7 +516,6 @@ def RunSteps(
     # Get orchestration_inputs from any build. The artifacts used from here
     # are host tools that should be the same across all builders.
     orchestration_inputs = None
-    base_dir = api.path.abspath(checkout.root_dir)
     exception_type = api.step.InfraFailure
     testing_skipped = True
     failed_builds_summaries = []
@@ -543,7 +542,6 @@ def RunSteps(
                 exception_type = api.step.StepFailure
             failed_builds_summaries.append(build.summary_markdown)
             continue
-        base_dir = _get_output_property(build, api.checkout.ROOT_DIR_PROPERTY)
         if not orchestration_inputs:
             orchestration_inputs = api.build.download_test_orchestration_inputs(
                 orchestration_inputs_hash
@@ -760,7 +758,6 @@ def GenTests(api):
         output_props={
             "test-swarming-task-ids": ["610", "710", "810", "910"],
             "test_orchestration_inputs_hash": "abc",
-            "checkout_root": "/checkout/root",
         },
         status="SUCCESS",
     )
@@ -769,21 +766,18 @@ def GenTests(api):
         builder="coverage-builder2",
         output_props={
             "test_orchestration_inputs_hash": "abc",
-            "checkout_root": "/some/other/checkout/root",
         },
         status="SUCCESS",
     )
     coverage_build_with_infra_failure = api.subbuild.ci_build_message(
         build_id=8945511751514863186,
         builder="coverage-builder3",
-        output_props={"checkout_root": "/some/other/checkout/root"},
         status="INFRA_FAILURE",
     )
     coverage_build_with_infra_failure.summary_markdown = "raised infra failure"
     coverage_build_with_failure = api.subbuild.ci_build_message(
         build_id=8945511751514863187,
         builder="coverage-builder4",
-        output_props={"checkout_root": "/some/other/checkout/root"},
         status="FAILURE",
     )
     coverage_build_with_failure.summary_markdown = "failed to build fuchsia"
@@ -793,7 +787,6 @@ def GenTests(api):
         output_props={
             "affected_tests_no_work": True,
             "test_orchestration_inputs_hash": "abc",
-            "checkout_root": "/some/other/checkout/root",
         },
         status="SUCCESS",
     )

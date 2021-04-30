@@ -16,10 +16,6 @@ from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 # can stuff our results into systems that expect Piper changelist numbers.
 REVISION_COUNT_PROPERTY = "integration-revision-count"
 
-# Set as an output property to be used in the coverage recipe to remap source
-# file paths to a new checkout.
-ROOT_DIR_PROPERTY = "checkout_root"
-
 # By default, skip patching GerritChanges which map to these projects. They are
 # not valid projects to patch into standard Fuchsia checkouts.
 SKIP_PATCH_PROJECTS = ("infra/recipes",)
@@ -203,7 +199,6 @@ class CheckoutApi(recipe_api.RecipeApi):
     builds."""
 
     REVISION_COUNT_PROPERTY = REVISION_COUNT_PROPERTY
-    ROOT_DIR_PROPERTY = ROOT_DIR_PROPERTY
 
     # An invalid patch file represents a user error not an infra
     # failure. A user should correct their change.
