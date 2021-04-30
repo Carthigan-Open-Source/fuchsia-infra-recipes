@@ -20,7 +20,7 @@ It collects the test results from all the coverage builders and generates a
 coverage report based on the coverage data.
 """
 
-from recipe_engine.config import Dict
+from recipe_engine.config import Dict, List
 from recipe_engine.recipe_api import Property
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
@@ -122,10 +122,6 @@ def _get_builds(api, builder_names, spec_revision=None, affected_tests_only=Fals
             builders_to_launch,
             presentation,
             extra_properties=properties,
-            # The coverage recipe doesn't care about whether the coverage
-            # builders it launched pass all their tests or not, so it will pass
-            # even if the subbuilds fail. So we need to show the subbuilds in
-            # Gerrit in order to inform CL authors of test failures.
             hide_in_gerrit=False,
         )
     return [build.build_id for build in builds.values()]

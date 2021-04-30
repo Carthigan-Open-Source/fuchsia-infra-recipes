@@ -7,7 +7,6 @@ from recipe_engine.config import List
 from PB.recipe_modules.recipe_engine.led.properties import (
     InputProperties as LedInputProperties,
 )
-from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 
 DEPS = [
     "fuchsia/status_check",
@@ -108,9 +107,6 @@ def GenTests(api):
 
     yield (
         test("missing_property", status="infra_failure")
-        + api.buildbucket.try_build(
-            tags=[common_pb2.StringPair(key="cq_experimental", value="true")]
-        )
         + properties()
         + api.subbuild.child_build_steps(
             builds=[subbuild_missing_property],
