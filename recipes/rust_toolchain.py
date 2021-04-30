@@ -43,10 +43,13 @@ PROPERTIES = {
     "package": Property(
         kind=Enum(*PACKAGES), help="Which package to build", default="rust"
     ),
+    "builders": Property(
+        kind=dict, help="Mapping from platform name to list of builders to trigger"
+    ),
 }
 
 
-def RunSteps(api, repository, branch, revision, package):
+def RunSteps(api, repository, branch, revision, package, builders):
     use_goma = (
         not api.platform.arch == "arm" and api.platform.bits == 64
     ) and not api.platform.is_win
@@ -226,15 +229,6 @@ def RunSteps(api, repository, branch, revision, package):
             extra_tags={"version": version},
         )
 
-        builders = {
-            "linux-amd64": (
-                "rust_toolchain.fuchsia-arm64-debug",
-                "rust_toolchain.fuchsia-arm64-release",
-                "rust_toolchain.fuchsia-x64-debug",
-                "rust_toolchain.fuchsia-x64-release",
-            ),
-            "mac-amd64": ("rust_toolchain.fuchsia-host-mac",),
-        }
         if package == "rust" and host_platform in builders:
             # Do a full integration build. This will use the just-built toolchain
             # to build all of Fuchsia to check whether there are any regressions.
@@ -249,6 +243,10 @@ def RunSteps(api, repository, branch, revision, package):
 
 def GenTests(api):
     revision = "75b05681239cb309a23fcb4f8864f177e5aa62da"
+    builders = {
+        "linux-amd64": ["linux-x64-builder"],
+        "mac-amd64": ["mac-x64-builder"],
+    }
     for platform in ("linux", "mac"):
         for package in ("rust", "rust_tools"):
             for arch in ("intel", "arm") if platform == "linux" else ("intel",):
@@ -256,7 +254,7 @@ def GenTests(api):
                     api.status_check.test("%s_%s_%s" % (package, arch, platform))
                     + api.platform.name(platform)
                     + api.platform.arch(arch)
-                    + api.properties(package=package)
+                    + api.properties(package=package, builders=builders)
                     + api.git.get_remote_branch_head("git ls-remote", revision)
                     + api.step_data("generate runtime spec", stdout=api.json.output([]))
                 )
@@ -264,7 +262,7 @@ def GenTests(api):
                     api.status_check.test("%s_%s_%s_new" % (package, arch, platform))
                     + api.platform.name(platform)
                     + api.platform.arch(arch)
-                    + api.properties(package=package)
+                    + api.properties(package=package, builders=builders)
                     + api.git.get_remote_branch_head("git ls-remote", revision)
                     + api.step_data("generate runtime spec", stdout=api.json.output([]))
                     + api.step_data(

@@ -67,6 +67,9 @@ PROPERTIES = {
     ),
     "enable_lld": Property(kind=bool, help="Enable LLD linker", default=None),
     "enable_assertions": Property(kind=bool, help="Enable assertions", default=None),
+    "builders": Property(
+        kind=dict, help="Mapping from platform name to list of builders to trigger"
+    ),
 }
 
 
@@ -216,6 +219,7 @@ def RunSteps(
     enable_lto,
     enable_lld,
     enable_assertions,
+    builders,
 ):
     use_goma = (
         not api.platform.arch == "arm" and api.platform.bits == 64
@@ -790,19 +794,15 @@ def RunSteps(
                 repository,
                 revision,
                 isolated,
-                builders={
-                    "linux-amd64": (
-                        "clang_toolchain.fuchsia-arm64-debug",
-                        "clang_toolchain.fuchsia-arm64-release",
-                        "clang_toolchain.fuchsia-x64-debug",
-                        "clang_toolchain.fuchsia-x64-release",
-                    ),
-                    "mac-amd64": ("clang_toolchain.fuchsia-host-mac",),
-                }[target_platform],
+                builders=builders[target_platform],
             )
 
 
 def GenTests(api):
+    builders = {
+        "linux-amd64": ["linux-x64-builder"],
+        "mac-amd64": ["mac-x64-builder"],
+    }
     for os in ("linux", "mac"):
         yield (
             api.status_check.test("ci_%s_x64" % os)
@@ -813,7 +813,7 @@ def GenTests(api):
                 revision="a" * 40,
             )
             + api.platform.name(os)
-            + api.properties(platform=os + "-amd64")
+            + api.properties(platform=os + "-amd64", builders=builders)
         )
 
         yield (
@@ -825,7 +825,7 @@ def GenTests(api):
                 revision="a" * 40,
             )
             + api.platform.name(os)
-            + api.properties(platform=os + "-amd64")
+            + api.properties(platform=os + "-amd64", builders=builders)
             + api.git.get_remote_branch_head("git ls-remote", "b" * 40)
         )
 
@@ -838,7 +838,7 @@ def GenTests(api):
             revision="a" * 40,
         )
         + api.platform.name("win")
-        + api.properties(platform="windows-amd64")
+        + api.properties(platform="windows-amd64", builders=builders)
     )
 
     yield (
@@ -852,7 +852,7 @@ def GenTests(api):
         + api.platform.name("linux")
         + api.platform.arch("arm")
         + api.platform.bits(64)
-        + api.properties(platform="linux-arm64")
+        + api.properties(platform="linux-arm64", builders=builders)
     )
 
     yield (
@@ -864,5 +864,5 @@ def GenTests(api):
             revision="a" * 40,
         )
         + api.platform.name("mac")
-        + api.properties(platform="mac-amd64", enable_lld=True)
+        + api.properties(platform="mac-amd64", enable_lld=True, builders=builders)
     )
