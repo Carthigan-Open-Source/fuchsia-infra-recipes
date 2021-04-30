@@ -650,7 +650,7 @@ def GenTests(api):
             gcs_bucket="fuchsia-infra",
             run_tests=True,
             catapult_dashboard_master="example.fuchsia.global.ci",
-            catapult_dashboard_bot="example-fuchsia-x64-nuc",
+            catapult_dashboard_bot="example-core.x64-nuc",
         )
         + api.properties(**properties)
     )

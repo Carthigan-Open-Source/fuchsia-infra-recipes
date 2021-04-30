@@ -87,13 +87,13 @@ DEFAULT_COMMIT_QUEUE_CFGS = {
 
         tryjob: {
           builders: {
-            name: "fuchsia/try/fuchsia-arm64-debug"
+            name: "fuchsia/try/core.arm64-debug"
             location_regexp: ".*"
             location_regexp_exclude: ".+/[+]/.*\\.md"
             location_regexp_exclude: ".+/[+].*/docs/.+"
           }
           builders: {
-            name: "fuchsia/try/fuchsia-x64-debug"
+            name: "fuchsia/try/core.x64-debug"
             location_regexp: ".*"
             location_regexp_exclude: ".+/[+]/.*\\.md"
             location_regexp_exclude: ".+/[+].*/docs/.+"
@@ -161,13 +161,13 @@ DEFAULT_COMMIT_QUEUE_CFGS = {
 
         tryjob: {
           builders: {
-            name: "fuchsia/try/fuchsia-arm64-debug"
+            name: "fuchsia/try/core.arm64-debug"
             location_regexp: ".*"
             location_regexp_exclude: ".+/[+]/.*\\.md"
             location_regexp_exclude: ".+/[+].*/docs/.+"
           }
           builders: {
-            name: "fuchsia/try/fuchsia-x64-debug"
+            name: "fuchsia/try/core.x64-debug"
             location_regexp: ".*"
             location_regexp_exclude: ".+/[+]/.*\\.md"
             location_regexp_exclude: ".+/[+].*/docs/.+"
@@ -203,7 +203,7 @@ DEFAULT_COMMIT_QUEUE_CFGS = {
 
         tryjob: {
           builders: {
-            name: "fuchsia/try/fuchsia-arm64-debug"
+            name: "fuchsia/try/core.arm64-debug"
             includable_only: true
           }
         }

@@ -174,10 +174,10 @@ def GenTests(api):  # pylint: disable=invalid-name
     yield (
         test("cq_try")
         + api.recipe_testing.build_data(
-            "fuchsia/try/fuchsia-x64-debug", "fuchsia", skip=True
+            "fuchsia/try/core.x64-debug", "fuchsia", skip=True
         )
         + api.recipe_testing.build_data(
-            "fuchsia/try/fuchsia-arm64-debug", "fuchsia", skip=True
+            "fuchsia/try/core.arm64-debug", "fuchsia", skip=True
         )
         + api.recipe_testing.build_data(
             "fuchsia/try/cobalt-x64-linux", "cobalt", skip=True

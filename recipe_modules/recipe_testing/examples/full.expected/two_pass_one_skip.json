@@ -63,8 +63,8 @@
     "name": "all tryjobs",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@tryjobs@fuchsia/try/cobalt-x64-linux@@@",
-      "@@@STEP_LOG_LINE@tryjobs@fuchsia/try/fuchsia-arm64-debug@@@",
-      "@@@STEP_LOG_LINE@tryjobs@fuchsia/try/fuchsia-x64-debug@@@",
+      "@@@STEP_LOG_LINE@tryjobs@fuchsia/try/core.arm64-debug@@@",
+      "@@@STEP_LOG_LINE@tryjobs@fuchsia/try/core.x64-debug@@@",
       "@@@STEP_LOG_END@tryjobs@@@"
     ]
   },
@@ -199,7 +199,7 @@
   },
   {
     "cmd": [],
-    "name": "get builders.fuchsia/try/fuchsia-arm64-debug",
+    "name": "get builders.fuchsia/try/core.arm64-debug",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_SUMMARY_TEXT@SELECTED@@@",
@@ -220,14 +220,14 @@
       "-fields",
       "builder,create_time,created_by,critical,end_time,id,input,number,output,start_time,status,update_time",
       "-predicate",
-      "{\"builder\": {\"bucket\": \"try\", \"builder\": \"fuchsia-arm64-debug\", \"project\": \"fuchsia\"}, \"status\": \"SUCCESS\"}"
+      "{\"builder\": {\"bucket\": \"try\", \"builder\": \"core.arm64-debug\", \"project\": \"fuchsia\"}, \"status\": \"SUCCESS\"}"
     ],
     "cwd": "[START_DIR]/recipe_path",
     "infra_step": true,
-    "name": "get builders.fuchsia/try/fuchsia-arm64-debug.buildbucket.search",
+    "name": "get builders.fuchsia/try/core.arm64-debug.buildbucket.search",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text@{\"status\": \"SUCCESS\", \"input\": {\"properties\": {\"recipe\": \"fuchsia\"}, \"gerritChanges\": [{\"project\": \"fuchsia\", \"host\": \"fuchsia-review.googlesource.com\"}]}, \"builder\": {\"project\": \"fuchsia\", \"builder\": \"fuchsia/try/fuchsia-arm64-debug\", \"bucket\": \"try\"}, \"endTime\": \"2012-05-13T12:53:20Z\", \"id\": \"200\"}@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@{\"status\": \"SUCCESS\", \"input\": {\"properties\": {\"recipe\": \"fuchsia\"}, \"gerritChanges\": [{\"project\": \"fuchsia\", \"host\": \"fuchsia-review.googlesource.com\"}]}, \"builder\": {\"project\": \"fuchsia\", \"builder\": \"fuchsia/try/core.arm64-debug\", \"bucket\": \"try\"}, \"endTime\": \"2012-05-13T12:53:20Z\", \"id\": \"200\"}@@@",
       "@@@STEP_LOG_END@raw_io.output_text@@@",
       "@@@STEP_LINK@200@https://cr-buildbucket.appspot.com/build/200@@@"
     ]
@@ -236,11 +236,11 @@
     "cmd": [
       "led",
       "get-builder",
-      "fuchsia/try:fuchsia/try/fuchsia-arm64-debug"
+      "fuchsia/try:fuchsia/try/core.arm64-debug"
     ],
     "cwd": "[START_DIR]/recipe_path",
     "infra_step": true,
-    "name": "get builders.fuchsia/try/fuchsia-arm64-debug.led get-builder",
+    "name": "get builders.fuchsia/try/core.arm64-debug.led get-builder",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@proto.output@{@@@",
@@ -249,7 +249,7 @@
       "@@@STEP_LOG_LINE@proto.output@      \"build\": {@@@",
       "@@@STEP_LOG_LINE@proto.output@        \"builder\": {@@@",
       "@@@STEP_LOG_LINE@proto.output@          \"bucket\": \"try\", @@@",
-      "@@@STEP_LOG_LINE@proto.output@          \"builder\": \"fuchsia/try/fuchsia-arm64-debug\", @@@",
+      "@@@STEP_LOG_LINE@proto.output@          \"builder\": \"fuchsia/try/core.arm64-debug\", @@@",
       "@@@STEP_LOG_LINE@proto.output@          \"project\": \"fuchsia\"@@@",
       "@@@STEP_LOG_LINE@proto.output@        }, @@@",
       "@@@STEP_LOG_LINE@proto.output@        \"create_time\": \"2018-05-25T23:50:17Z\", @@@",
@@ -287,12 +287,12 @@
       "led",
       "edit",
       "-name",
-      "recipes-cq:fuchsia/try/fuchsia-arm64-debug"
+      "recipes-cq:fuchsia/try/core.arm64-debug"
     ],
     "cwd": "[START_DIR]/recipe_path",
     "infra_step": true,
-    "name": "get builders.fuchsia/try/fuchsia-arm64-debug.led edit",
-    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"fuchsia/try/fuchsia-arm64-debug\", \n\"project\": \"fuchsia\"\n}, \n\"create_time\": \"2018-05-25T23:50:17Z\", \n\"created_by\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \n\"id\": \"8945511751514863184\", \n\"infra\": {\n\"resultdb\": {\n\"invocation\": \"invocations/build:8945511751514863184\"\n}, \n\"swarming\": {\n\"priority\": 34490, \n\"task_id\": \"200\"\n}\n}, \n\"input\": {\n\"gitiles_commit\": {\n\"host\": \"chromium.googlesource.com\", \n\"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \n\"project\": \"fuchsia\", \n\"ref\": \"refs/heads/master\"\n}, \n\"properties\": {\n\"recipe\": \"fuchsia\"\n}\n}\n}\n}\n}\n}",
+    "name": "get builders.fuchsia/try/core.arm64-debug.led edit",
+    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"fuchsia/try/core.arm64-debug\", \n\"project\": \"fuchsia\"\n}, \n\"create_time\": \"2018-05-25T23:50:17Z\", \n\"created_by\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \n\"id\": \"8945511751514863184\", \n\"infra\": {\n\"resultdb\": {\n\"invocation\": \"invocations/build:8945511751514863184\"\n}, \n\"swarming\": {\n\"priority\": 34490, \n\"task_id\": \"200\"\n}\n}, \n\"input\": {\n\"gitiles_commit\": {\n\"host\": \"chromium.googlesource.com\", \n\"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \n\"project\": \"fuchsia\", \n\"ref\": \"refs/heads/master\"\n}, \n\"properties\": {\n\"recipe\": \"fuchsia\"\n}\n}\n}\n}\n}\n}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@proto.output@{@@@",
@@ -301,7 +301,7 @@
       "@@@STEP_LOG_LINE@proto.output@      \"build\": {@@@",
       "@@@STEP_LOG_LINE@proto.output@        \"builder\": {@@@",
       "@@@STEP_LOG_LINE@proto.output@          \"bucket\": \"try\", @@@",
-      "@@@STEP_LOG_LINE@proto.output@          \"builder\": \"fuchsia/try/fuchsia-arm64-debug\", @@@",
+      "@@@STEP_LOG_LINE@proto.output@          \"builder\": \"fuchsia/try/core.arm64-debug\", @@@",
       "@@@STEP_LOG_LINE@proto.output@          \"project\": \"fuchsia\"@@@",
       "@@@STEP_LOG_LINE@proto.output@        }, @@@",
       "@@@STEP_LOG_LINE@proto.output@        \"create_time\": \"2018-05-25T23:50:17Z\", @@@",
@@ -329,7 +329,7 @@
       "@@@STEP_LOG_LINE@proto.output@        }@@@",
       "@@@STEP_LOG_LINE@proto.output@      }@@@",
       "@@@STEP_LOG_LINE@proto.output@    }, @@@",
-      "@@@STEP_LOG_LINE@proto.output@    \"name\": \"recipes-cq:fuchsia/try/fuchsia-arm64-debug\"@@@",
+      "@@@STEP_LOG_LINE@proto.output@    \"name\": \"recipes-cq:fuchsia/try/core.arm64-debug\"@@@",
       "@@@STEP_LOG_LINE@proto.output@  }@@@",
       "@@@STEP_LOG_LINE@proto.output@}@@@",
       "@@@STEP_LOG_END@proto.output@@@"
@@ -345,14 +345,14 @@
     ],
     "cwd": "[START_DIR]/recipe_path",
     "infra_step": true,
-    "name": "get builders.fuchsia/try/fuchsia-arm64-debug.git ls-remote --symref HEAD",
+    "name": "get builders.fuchsia/try/core.arm64-debug.git ls-remote --symref HEAD",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "get builders.fuchsia/try/fuchsia-arm64-debug.install infra/tools/luci/gitiles",
+    "name": "get builders.fuchsia/try/core.arm64-debug.install infra/tools/luci/gitiles",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -371,7 +371,7 @@
     ],
     "cwd": "[START_DIR]/recipe_path",
     "infra_step": true,
-    "name": "get builders.fuchsia/try/fuchsia-arm64-debug.install infra/tools/luci/gitiles.ensure package directory",
+    "name": "get builders.fuchsia/try/core.arm64-debug.install infra/tools/luci/gitiles.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -391,7 +391,7 @@
     ],
     "cwd": "[START_DIR]/recipe_path",
     "infra_step": true,
-    "name": "get builders.fuchsia/try/fuchsia-arm64-debug.install infra/tools/luci/gitiles.ensure_installed",
+    "name": "get builders.fuchsia/try/core.arm64-debug.install infra/tools/luci/gitiles.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -420,7 +420,7 @@
     ],
     "cwd": "[START_DIR]/recipe_path",
     "infra_step": true,
-    "name": "get builders.fuchsia/try/fuchsia-arm64-debug.log fuchsia",
+    "name": "get builders.fuchsia/try/core.arm64-debug.log fuchsia",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
@@ -458,7 +458,7 @@
   },
   {
     "cmd": [],
-    "name": "get builders.fuchsia/try/fuchsia-arm64-debug.install infra/tools/luci/gerrit",
+    "name": "get builders.fuchsia/try/core.arm64-debug.install infra/tools/luci/gerrit",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -477,7 +477,7 @@
     ],
     "cwd": "[START_DIR]/recipe_path",
     "infra_step": true,
-    "name": "get builders.fuchsia/try/fuchsia-arm64-debug.install infra/tools/luci/gerrit.ensure package directory",
+    "name": "get builders.fuchsia/try/core.arm64-debug.install infra/tools/luci/gerrit.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -497,7 +497,7 @@
     ],
     "cwd": "[START_DIR]/recipe_path",
     "infra_step": true,
-    "name": "get builders.fuchsia/try/fuchsia-arm64-debug.install infra/tools/luci/gerrit.ensure_installed",
+    "name": "get builders.fuchsia/try/core.arm64-debug.install infra/tools/luci/gerrit.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -526,7 +526,7 @@
     ],
     "cwd": "[START_DIR]/recipe_path",
     "infra_step": true,
-    "name": "get builders.fuchsia/try/fuchsia-arm64-debug.latest change details for fuchsia",
+    "name": "get builders.fuchsia/try/core.arm64-debug.latest change details for fuchsia",
     "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -559,8 +559,8 @@
     ],
     "cwd": "[START_DIR]/recipe_path",
     "infra_step": true,
-    "name": "get builders.fuchsia/try/fuchsia-arm64-debug.led edit-cr-cl",
-    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"fuchsia/try/fuchsia-arm64-debug\", \n\"project\": \"fuchsia\"\n}, \n\"create_time\": \"2018-05-25T23:50:17Z\", \n\"created_by\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \n\"id\": \"8945511751514863184\", \n\"infra\": {\n\"resultdb\": {\n\"invocation\": \"invocations/build:8945511751514863184\"\n}, \n\"swarming\": {\n\"priority\": 34490, \n\"task_id\": \"200\"\n}\n}, \n\"input\": {\n\"gitiles_commit\": {\n\"host\": \"chromium.googlesource.com\", \n\"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \n\"project\": \"fuchsia\", \n\"ref\": \"refs/heads/master\"\n}, \n\"properties\": {\n\"recipe\": \"fuchsia\"\n}\n}\n}\n}, \n\"name\": \"recipes-cq:fuchsia/try/fuchsia-arm64-debug\"\n}\n}",
+    "name": "get builders.fuchsia/try/core.arm64-debug.led edit-cr-cl",
+    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"fuchsia/try/core.arm64-debug\", \n\"project\": \"fuchsia\"\n}, \n\"create_time\": \"2018-05-25T23:50:17Z\", \n\"created_by\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \n\"id\": \"8945511751514863184\", \n\"infra\": {\n\"resultdb\": {\n\"invocation\": \"invocations/build:8945511751514863184\"\n}, \n\"swarming\": {\n\"priority\": 34490, \n\"task_id\": \"200\"\n}\n}, \n\"input\": {\n\"gitiles_commit\": {\n\"host\": \"chromium.googlesource.com\", \n\"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \n\"project\": \"fuchsia\", \n\"ref\": \"refs/heads/master\"\n}, \n\"properties\": {\n\"recipe\": \"fuchsia\"\n}\n}\n}\n}, \n\"name\": \"recipes-cq:fuchsia/try/core.arm64-debug\"\n}\n}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@proto.output@{@@@",
@@ -569,7 +569,7 @@
       "@@@STEP_LOG_LINE@proto.output@      \"build\": {@@@",
       "@@@STEP_LOG_LINE@proto.output@        \"builder\": {@@@",
       "@@@STEP_LOG_LINE@proto.output@          \"bucket\": \"try\", @@@",
-      "@@@STEP_LOG_LINE@proto.output@          \"builder\": \"fuchsia/try/fuchsia-arm64-debug\", @@@",
+      "@@@STEP_LOG_LINE@proto.output@          \"builder\": \"fuchsia/try/core.arm64-debug\", @@@",
       "@@@STEP_LOG_LINE@proto.output@          \"project\": \"fuchsia\"@@@",
       "@@@STEP_LOG_LINE@proto.output@        }, @@@",
       "@@@STEP_LOG_LINE@proto.output@        \"create_time\": \"2018-05-25T23:50:17Z\", @@@",
@@ -605,7 +605,7 @@
       "@@@STEP_LOG_LINE@proto.output@        }@@@",
       "@@@STEP_LOG_LINE@proto.output@      }@@@",
       "@@@STEP_LOG_LINE@proto.output@    }, @@@",
-      "@@@STEP_LOG_LINE@proto.output@    \"name\": \"recipes-cq:fuchsia/try/fuchsia-arm64-debug\"@@@",
+      "@@@STEP_LOG_LINE@proto.output@    \"name\": \"recipes-cq:fuchsia/try/core.arm64-debug\"@@@",
       "@@@STEP_LOG_LINE@proto.output@  }@@@",
       "@@@STEP_LOG_LINE@proto.output@}@@@",
       "@@@STEP_LOG_END@proto.output@@@"
@@ -620,8 +620,8 @@
     ],
     "cwd": "[START_DIR]/recipe_path",
     "infra_step": true,
-    "name": "get builders.fuchsia/try/fuchsia-arm64-debug.led edit (2)",
-    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"fuchsia/try/fuchsia-arm64-debug\", \n\"project\": \"fuchsia\"\n}, \n\"create_time\": \"2018-05-25T23:50:17Z\", \n\"created_by\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \n\"id\": \"8945511751514863184\", \n\"infra\": {\n\"resultdb\": {\n\"invocation\": \"invocations/build:8945511751514863184\"\n}, \n\"swarming\": {\n\"priority\": 34490, \n\"task_id\": \"200\"\n}\n}, \n\"input\": {\n\"gerrit_changes\": [\n{\n\"change\": \"12345\", \n\"host\": \"fuchsia-review.googlesource.com\", \n\"patchset\": \"6\", \n\"project\": \"fuchsia\"\n}\n], \n\"gitiles_commit\": {\n\"host\": \"chromium.googlesource.com\", \n\"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \n\"project\": \"fuchsia\", \n\"ref\": \"refs/heads/master\"\n}, \n\"properties\": {\n\"recipe\": \"fuchsia\"\n}\n}\n}\n}, \n\"name\": \"recipes-cq:fuchsia/try/fuchsia-arm64-debug\"\n}\n}",
+    "name": "get builders.fuchsia/try/core.arm64-debug.led edit (2)",
+    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"fuchsia/try/core.arm64-debug\", \n\"project\": \"fuchsia\"\n}, \n\"create_time\": \"2018-05-25T23:50:17Z\", \n\"created_by\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \n\"id\": \"8945511751514863184\", \n\"infra\": {\n\"resultdb\": {\n\"invocation\": \"invocations/build:8945511751514863184\"\n}, \n\"swarming\": {\n\"priority\": 34490, \n\"task_id\": \"200\"\n}\n}, \n\"input\": {\n\"gerrit_changes\": [\n{\n\"change\": \"12345\", \n\"host\": \"fuchsia-review.googlesource.com\", \n\"patchset\": \"6\", \n\"project\": \"fuchsia\"\n}\n], \n\"gitiles_commit\": {\n\"host\": \"chromium.googlesource.com\", \n\"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \n\"project\": \"fuchsia\", \n\"ref\": \"refs/heads/master\"\n}, \n\"properties\": {\n\"recipe\": \"fuchsia\"\n}\n}\n}\n}, \n\"name\": \"recipes-cq:fuchsia/try/core.arm64-debug\"\n}\n}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@proto.output@{@@@",
@@ -630,7 +630,7 @@
       "@@@STEP_LOG_LINE@proto.output@      \"build\": {@@@",
       "@@@STEP_LOG_LINE@proto.output@        \"builder\": {@@@",
       "@@@STEP_LOG_LINE@proto.output@          \"bucket\": \"try\", @@@",
-      "@@@STEP_LOG_LINE@proto.output@          \"builder\": \"fuchsia/try/fuchsia-arm64-debug\", @@@",
+      "@@@STEP_LOG_LINE@proto.output@          \"builder\": \"fuchsia/try/core.arm64-debug\", @@@",
       "@@@STEP_LOG_LINE@proto.output@          \"project\": \"fuchsia\"@@@",
       "@@@STEP_LOG_LINE@proto.output@        }, @@@",
       "@@@STEP_LOG_LINE@proto.output@        \"create_time\": \"2018-05-25T23:50:17Z\", @@@",
@@ -669,7 +669,7 @@
       "@@@STEP_LOG_LINE@proto.output@        }@@@",
       "@@@STEP_LOG_LINE@proto.output@      }@@@",
       "@@@STEP_LOG_LINE@proto.output@    }, @@@",
-      "@@@STEP_LOG_LINE@proto.output@    \"name\": \"recipes-cq:fuchsia/try/fuchsia-arm64-debug\"@@@",
+      "@@@STEP_LOG_LINE@proto.output@    \"name\": \"recipes-cq:fuchsia/try/core.arm64-debug\"@@@",
       "@@@STEP_LOG_LINE@proto.output@  }@@@",
       "@@@STEP_LOG_LINE@proto.output@}@@@",
       "@@@STEP_LOG_END@proto.output@@@"
@@ -682,8 +682,8 @@
     ],
     "cwd": "[START_DIR]/recipe_path",
     "infra_step": true,
-    "name": "get builders.fuchsia/try/fuchsia-arm64-debug.led edit-recipe-bundle",
-    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"fuchsia/try/fuchsia-arm64-debug\", \n\"project\": \"fuchsia\"\n}, \n\"create_time\": \"2018-05-25T23:50:17Z\", \n\"created_by\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \n\"id\": \"8945511751514863184\", \n\"infra\": {\n\"resultdb\": {\n\"invocation\": \"invocations/build:8945511751514863184\"\n}, \n\"swarming\": {\n\"priority\": 34490, \n\"task_id\": \"200\"\n}\n}, \n\"input\": {\n\"gerrit_changes\": [\n{\n\"change\": \"12345\", \n\"host\": \"fuchsia-review.googlesource.com\", \n\"patchset\": \"6\", \n\"project\": \"fuchsia\"\n}\n], \n\"gitiles_commit\": {\n\"host\": \"chromium.googlesource.com\", \n\"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \n\"project\": \"fuchsia\", \n\"ref\": \"refs/heads/master\"\n}, \n\"properties\": {\n\"$fuchsia/recipe_testing\": {\n\"enabled\": true\n}, \n\"recipe\": \"fuchsia\"\n}\n}\n}\n}, \n\"name\": \"recipes-cq:fuchsia/try/fuchsia-arm64-debug\"\n}\n}",
+    "name": "get builders.fuchsia/try/core.arm64-debug.led edit-recipe-bundle",
+    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"fuchsia/try/core.arm64-debug\", \n\"project\": \"fuchsia\"\n}, \n\"create_time\": \"2018-05-25T23:50:17Z\", \n\"created_by\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \n\"id\": \"8945511751514863184\", \n\"infra\": {\n\"resultdb\": {\n\"invocation\": \"invocations/build:8945511751514863184\"\n}, \n\"swarming\": {\n\"priority\": 34490, \n\"task_id\": \"200\"\n}\n}, \n\"input\": {\n\"gerrit_changes\": [\n{\n\"change\": \"12345\", \n\"host\": \"fuchsia-review.googlesource.com\", \n\"patchset\": \"6\", \n\"project\": \"fuchsia\"\n}\n], \n\"gitiles_commit\": {\n\"host\": \"chromium.googlesource.com\", \n\"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \n\"project\": \"fuchsia\", \n\"ref\": \"refs/heads/master\"\n}, \n\"properties\": {\n\"$fuchsia/recipe_testing\": {\n\"enabled\": true\n}, \n\"recipe\": \"fuchsia\"\n}\n}\n}\n}, \n\"name\": \"recipes-cq:fuchsia/try/core.arm64-debug\"\n}\n}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@proto.output@{@@@",
@@ -692,7 +692,7 @@
       "@@@STEP_LOG_LINE@proto.output@      \"build\": {@@@",
       "@@@STEP_LOG_LINE@proto.output@        \"builder\": {@@@",
       "@@@STEP_LOG_LINE@proto.output@          \"bucket\": \"try\", @@@",
-      "@@@STEP_LOG_LINE@proto.output@          \"builder\": \"fuchsia/try/fuchsia-arm64-debug\", @@@",
+      "@@@STEP_LOG_LINE@proto.output@          \"builder\": \"fuchsia/try/core.arm64-debug\", @@@",
       "@@@STEP_LOG_LINE@proto.output@          \"project\": \"fuchsia\"@@@",
       "@@@STEP_LOG_LINE@proto.output@        }, @@@",
       "@@@STEP_LOG_LINE@proto.output@        \"create_time\": \"2018-05-25T23:50:17Z\", @@@",
@@ -731,7 +731,7 @@
       "@@@STEP_LOG_LINE@proto.output@        }@@@",
       "@@@STEP_LOG_LINE@proto.output@      }@@@",
       "@@@STEP_LOG_LINE@proto.output@    }, @@@",
-      "@@@STEP_LOG_LINE@proto.output@    \"name\": \"recipes-cq:fuchsia/try/fuchsia-arm64-debug\"@@@",
+      "@@@STEP_LOG_LINE@proto.output@    \"name\": \"recipes-cq:fuchsia/try/core.arm64-debug\"@@@",
       "@@@STEP_LOG_LINE@proto.output@  }, @@@",
       "@@@STEP_LOG_LINE@proto.output@  \"cas_user_payload\": {@@@",
       "@@@STEP_LOG_LINE@proto.output@    \"digest\": {@@@",
@@ -745,7 +745,7 @@
   },
   {
     "cmd": [],
-    "name": "get builders.fuchsia/try/fuchsia-x64-debug",
+    "name": "get builders.fuchsia/try/core.x64-debug",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_SUMMARY_TEXT@SELECTED@@@",
@@ -766,14 +766,14 @@
       "-fields",
       "builder,create_time,created_by,critical,end_time,id,input,number,output,start_time,status,update_time",
       "-predicate",
-      "{\"builder\": {\"bucket\": \"try\", \"builder\": \"fuchsia-x64-debug\", \"project\": \"fuchsia\"}, \"status\": \"SUCCESS\"}"
+      "{\"builder\": {\"bucket\": \"try\", \"builder\": \"core.x64-debug\", \"project\": \"fuchsia\"}, \"status\": \"SUCCESS\"}"
     ],
     "cwd": "[START_DIR]/recipe_path",
     "infra_step": true,
-    "name": "get builders.fuchsia/try/fuchsia-x64-debug.buildbucket.search",
+    "name": "get builders.fuchsia/try/core.x64-debug.buildbucket.search",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text@{\"status\": \"SUCCESS\", \"input\": {\"properties\": {\"recipe\": \"fuchsia\"}, \"gerritChanges\": [{\"project\": \"fuchsia\", \"host\": \"fuchsia-review.googlesource.com\"}]}, \"builder\": {\"project\": \"fuchsia\", \"builder\": \"fuchsia/try/fuchsia-x64-debug\", \"bucket\": \"try\"}, \"endTime\": \"2012-05-13T12:53:20Z\", \"id\": \"100\"}@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@{\"status\": \"SUCCESS\", \"input\": {\"properties\": {\"recipe\": \"fuchsia\"}, \"gerritChanges\": [{\"project\": \"fuchsia\", \"host\": \"fuchsia-review.googlesource.com\"}]}, \"builder\": {\"project\": \"fuchsia\", \"builder\": \"fuchsia/try/core.x64-debug\", \"bucket\": \"try\"}, \"endTime\": \"2012-05-13T12:53:20Z\", \"id\": \"100\"}@@@",
       "@@@STEP_LOG_END@raw_io.output_text@@@",
       "@@@STEP_LINK@100@https://cr-buildbucket.appspot.com/build/100@@@"
     ]
@@ -782,11 +782,11 @@
     "cmd": [
       "led",
       "get-builder",
-      "fuchsia/try:fuchsia/try/fuchsia-x64-debug"
+      "fuchsia/try:fuchsia/try/core.x64-debug"
     ],
     "cwd": "[START_DIR]/recipe_path",
     "infra_step": true,
-    "name": "get builders.fuchsia/try/fuchsia-x64-debug.led get-builder",
+    "name": "get builders.fuchsia/try/core.x64-debug.led get-builder",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@proto.output@{@@@",
@@ -795,7 +795,7 @@
       "@@@STEP_LOG_LINE@proto.output@      \"build\": {@@@",
       "@@@STEP_LOG_LINE@proto.output@        \"builder\": {@@@",
       "@@@STEP_LOG_LINE@proto.output@          \"bucket\": \"try\", @@@",
-      "@@@STEP_LOG_LINE@proto.output@          \"builder\": \"fuchsia/try/fuchsia-x64-debug\", @@@",
+      "@@@STEP_LOG_LINE@proto.output@          \"builder\": \"fuchsia/try/core.x64-debug\", @@@",
       "@@@STEP_LOG_LINE@proto.output@          \"project\": \"fuchsia\"@@@",
       "@@@STEP_LOG_LINE@proto.output@        }, @@@",
       "@@@STEP_LOG_LINE@proto.output@        \"create_time\": \"2018-05-25T23:50:17Z\", @@@",
@@ -833,12 +833,12 @@
       "led",
       "edit",
       "-name",
-      "recipes-cq:fuchsia/try/fuchsia-x64-debug"
+      "recipes-cq:fuchsia/try/core.x64-debug"
     ],
     "cwd": "[START_DIR]/recipe_path",
     "infra_step": true,
-    "name": "get builders.fuchsia/try/fuchsia-x64-debug.led edit",
-    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"fuchsia/try/fuchsia-x64-debug\", \n\"project\": \"fuchsia\"\n}, \n\"create_time\": \"2018-05-25T23:50:17Z\", \n\"created_by\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \n\"id\": \"8945511751514863184\", \n\"infra\": {\n\"resultdb\": {\n\"invocation\": \"invocations/build:8945511751514863184\"\n}, \n\"swarming\": {\n\"priority\": 34490, \n\"task_id\": \"100\"\n}\n}, \n\"input\": {\n\"gitiles_commit\": {\n\"host\": \"chromium.googlesource.com\", \n\"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \n\"project\": \"fuchsia\", \n\"ref\": \"refs/heads/master\"\n}, \n\"properties\": {\n\"recipe\": \"fuchsia\"\n}\n}\n}\n}\n}\n}",
+    "name": "get builders.fuchsia/try/core.x64-debug.led edit",
+    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"fuchsia/try/core.x64-debug\", \n\"project\": \"fuchsia\"\n}, \n\"create_time\": \"2018-05-25T23:50:17Z\", \n\"created_by\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \n\"id\": \"8945511751514863184\", \n\"infra\": {\n\"resultdb\": {\n\"invocation\": \"invocations/build:8945511751514863184\"\n}, \n\"swarming\": {\n\"priority\": 34490, \n\"task_id\": \"100\"\n}\n}, \n\"input\": {\n\"gitiles_commit\": {\n\"host\": \"chromium.googlesource.com\", \n\"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \n\"project\": \"fuchsia\", \n\"ref\": \"refs/heads/master\"\n}, \n\"properties\": {\n\"recipe\": \"fuchsia\"\n}\n}\n}\n}\n}\n}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@proto.output@{@@@",
@@ -847,7 +847,7 @@
       "@@@STEP_LOG_LINE@proto.output@      \"build\": {@@@",
       "@@@STEP_LOG_LINE@proto.output@        \"builder\": {@@@",
       "@@@STEP_LOG_LINE@proto.output@          \"bucket\": \"try\", @@@",
-      "@@@STEP_LOG_LINE@proto.output@          \"builder\": \"fuchsia/try/fuchsia-x64-debug\", @@@",
+      "@@@STEP_LOG_LINE@proto.output@          \"builder\": \"fuchsia/try/core.x64-debug\", @@@",
       "@@@STEP_LOG_LINE@proto.output@          \"project\": \"fuchsia\"@@@",
       "@@@STEP_LOG_LINE@proto.output@        }, @@@",
       "@@@STEP_LOG_LINE@proto.output@        \"create_time\": \"2018-05-25T23:50:17Z\", @@@",
@@ -875,7 +875,7 @@
       "@@@STEP_LOG_LINE@proto.output@        }@@@",
       "@@@STEP_LOG_LINE@proto.output@      }@@@",
       "@@@STEP_LOG_LINE@proto.output@    }, @@@",
-      "@@@STEP_LOG_LINE@proto.output@    \"name\": \"recipes-cq:fuchsia/try/fuchsia-x64-debug\"@@@",
+      "@@@STEP_LOG_LINE@proto.output@    \"name\": \"recipes-cq:fuchsia/try/core.x64-debug\"@@@",
       "@@@STEP_LOG_LINE@proto.output@  }@@@",
       "@@@STEP_LOG_LINE@proto.output@}@@@",
       "@@@STEP_LOG_END@proto.output@@@"
@@ -889,8 +889,8 @@
     ],
     "cwd": "[START_DIR]/recipe_path",
     "infra_step": true,
-    "name": "get builders.fuchsia/try/fuchsia-x64-debug.led edit-cr-cl",
-    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"fuchsia/try/fuchsia-x64-debug\", \n\"project\": \"fuchsia\"\n}, \n\"create_time\": \"2018-05-25T23:50:17Z\", \n\"created_by\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \n\"id\": \"8945511751514863184\", \n\"infra\": {\n\"resultdb\": {\n\"invocation\": \"invocations/build:8945511751514863184\"\n}, \n\"swarming\": {\n\"priority\": 34490, \n\"task_id\": \"100\"\n}\n}, \n\"input\": {\n\"gitiles_commit\": {\n\"host\": \"chromium.googlesource.com\", \n\"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \n\"project\": \"fuchsia\", \n\"ref\": \"refs/heads/master\"\n}, \n\"properties\": {\n\"recipe\": \"fuchsia\"\n}\n}\n}\n}, \n\"name\": \"recipes-cq:fuchsia/try/fuchsia-x64-debug\"\n}\n}",
+    "name": "get builders.fuchsia/try/core.x64-debug.led edit-cr-cl",
+    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"fuchsia/try/core.x64-debug\", \n\"project\": \"fuchsia\"\n}, \n\"create_time\": \"2018-05-25T23:50:17Z\", \n\"created_by\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \n\"id\": \"8945511751514863184\", \n\"infra\": {\n\"resultdb\": {\n\"invocation\": \"invocations/build:8945511751514863184\"\n}, \n\"swarming\": {\n\"priority\": 34490, \n\"task_id\": \"100\"\n}\n}, \n\"input\": {\n\"gitiles_commit\": {\n\"host\": \"chromium.googlesource.com\", \n\"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \n\"project\": \"fuchsia\", \n\"ref\": \"refs/heads/master\"\n}, \n\"properties\": {\n\"recipe\": \"fuchsia\"\n}\n}\n}\n}, \n\"name\": \"recipes-cq:fuchsia/try/core.x64-debug\"\n}\n}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@proto.output@{@@@",
@@ -899,7 +899,7 @@
       "@@@STEP_LOG_LINE@proto.output@      \"build\": {@@@",
       "@@@STEP_LOG_LINE@proto.output@        \"builder\": {@@@",
       "@@@STEP_LOG_LINE@proto.output@          \"bucket\": \"try\", @@@",
-      "@@@STEP_LOG_LINE@proto.output@          \"builder\": \"fuchsia/try/fuchsia-x64-debug\", @@@",
+      "@@@STEP_LOG_LINE@proto.output@          \"builder\": \"fuchsia/try/core.x64-debug\", @@@",
       "@@@STEP_LOG_LINE@proto.output@          \"project\": \"fuchsia\"@@@",
       "@@@STEP_LOG_LINE@proto.output@        }, @@@",
       "@@@STEP_LOG_LINE@proto.output@        \"create_time\": \"2018-05-25T23:50:17Z\", @@@",
@@ -935,7 +935,7 @@
       "@@@STEP_LOG_LINE@proto.output@        }@@@",
       "@@@STEP_LOG_LINE@proto.output@      }@@@",
       "@@@STEP_LOG_LINE@proto.output@    }, @@@",
-      "@@@STEP_LOG_LINE@proto.output@    \"name\": \"recipes-cq:fuchsia/try/fuchsia-x64-debug\"@@@",
+      "@@@STEP_LOG_LINE@proto.output@    \"name\": \"recipes-cq:fuchsia/try/core.x64-debug\"@@@",
       "@@@STEP_LOG_LINE@proto.output@  }@@@",
       "@@@STEP_LOG_LINE@proto.output@}@@@",
       "@@@STEP_LOG_END@proto.output@@@"
@@ -950,8 +950,8 @@
     ],
     "cwd": "[START_DIR]/recipe_path",
     "infra_step": true,
-    "name": "get builders.fuchsia/try/fuchsia-x64-debug.led edit (2)",
-    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"fuchsia/try/fuchsia-x64-debug\", \n\"project\": \"fuchsia\"\n}, \n\"create_time\": \"2018-05-25T23:50:17Z\", \n\"created_by\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \n\"id\": \"8945511751514863184\", \n\"infra\": {\n\"resultdb\": {\n\"invocation\": \"invocations/build:8945511751514863184\"\n}, \n\"swarming\": {\n\"priority\": 34490, \n\"task_id\": \"100\"\n}\n}, \n\"input\": {\n\"gerrit_changes\": [\n{\n\"change\": \"12345\", \n\"host\": \"fuchsia-review.googlesource.com\", \n\"patchset\": \"6\", \n\"project\": \"fuchsia\"\n}\n], \n\"gitiles_commit\": {\n\"host\": \"chromium.googlesource.com\", \n\"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \n\"project\": \"fuchsia\", \n\"ref\": \"refs/heads/master\"\n}, \n\"properties\": {\n\"recipe\": \"fuchsia\"\n}\n}\n}\n}, \n\"name\": \"recipes-cq:fuchsia/try/fuchsia-x64-debug\"\n}\n}",
+    "name": "get builders.fuchsia/try/core.x64-debug.led edit (2)",
+    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"fuchsia/try/core.x64-debug\", \n\"project\": \"fuchsia\"\n}, \n\"create_time\": \"2018-05-25T23:50:17Z\", \n\"created_by\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \n\"id\": \"8945511751514863184\", \n\"infra\": {\n\"resultdb\": {\n\"invocation\": \"invocations/build:8945511751514863184\"\n}, \n\"swarming\": {\n\"priority\": 34490, \n\"task_id\": \"100\"\n}\n}, \n\"input\": {\n\"gerrit_changes\": [\n{\n\"change\": \"12345\", \n\"host\": \"fuchsia-review.googlesource.com\", \n\"patchset\": \"6\", \n\"project\": \"fuchsia\"\n}\n], \n\"gitiles_commit\": {\n\"host\": \"chromium.googlesource.com\", \n\"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \n\"project\": \"fuchsia\", \n\"ref\": \"refs/heads/master\"\n}, \n\"properties\": {\n\"recipe\": \"fuchsia\"\n}\n}\n}\n}, \n\"name\": \"recipes-cq:fuchsia/try/core.x64-debug\"\n}\n}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@proto.output@{@@@",
@@ -960,7 +960,7 @@
       "@@@STEP_LOG_LINE@proto.output@      \"build\": {@@@",
       "@@@STEP_LOG_LINE@proto.output@        \"builder\": {@@@",
       "@@@STEP_LOG_LINE@proto.output@          \"bucket\": \"try\", @@@",
-      "@@@STEP_LOG_LINE@proto.output@          \"builder\": \"fuchsia/try/fuchsia-x64-debug\", @@@",
+      "@@@STEP_LOG_LINE@proto.output@          \"builder\": \"fuchsia/try/core.x64-debug\", @@@",
       "@@@STEP_LOG_LINE@proto.output@          \"project\": \"fuchsia\"@@@",
       "@@@STEP_LOG_LINE@proto.output@        }, @@@",
       "@@@STEP_LOG_LINE@proto.output@        \"create_time\": \"2018-05-25T23:50:17Z\", @@@",
@@ -999,7 +999,7 @@
       "@@@STEP_LOG_LINE@proto.output@        }@@@",
       "@@@STEP_LOG_LINE@proto.output@      }@@@",
       "@@@STEP_LOG_LINE@proto.output@    }, @@@",
-      "@@@STEP_LOG_LINE@proto.output@    \"name\": \"recipes-cq:fuchsia/try/fuchsia-x64-debug\"@@@",
+      "@@@STEP_LOG_LINE@proto.output@    \"name\": \"recipes-cq:fuchsia/try/core.x64-debug\"@@@",
       "@@@STEP_LOG_LINE@proto.output@  }@@@",
       "@@@STEP_LOG_LINE@proto.output@}@@@",
       "@@@STEP_LOG_END@proto.output@@@"
@@ -1012,8 +1012,8 @@
     ],
     "cwd": "[START_DIR]/recipe_path",
     "infra_step": true,
-    "name": "get builders.fuchsia/try/fuchsia-x64-debug.led edit-recipe-bundle",
-    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"fuchsia/try/fuchsia-x64-debug\", \n\"project\": \"fuchsia\"\n}, \n\"create_time\": \"2018-05-25T23:50:17Z\", \n\"created_by\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \n\"id\": \"8945511751514863184\", \n\"infra\": {\n\"resultdb\": {\n\"invocation\": \"invocations/build:8945511751514863184\"\n}, \n\"swarming\": {\n\"priority\": 34490, \n\"task_id\": \"100\"\n}\n}, \n\"input\": {\n\"gerrit_changes\": [\n{\n\"change\": \"12345\", \n\"host\": \"fuchsia-review.googlesource.com\", \n\"patchset\": \"6\", \n\"project\": \"fuchsia\"\n}\n], \n\"gitiles_commit\": {\n\"host\": \"chromium.googlesource.com\", \n\"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \n\"project\": \"fuchsia\", \n\"ref\": \"refs/heads/master\"\n}, \n\"properties\": {\n\"$fuchsia/recipe_testing\": {\n\"enabled\": true\n}, \n\"recipe\": \"fuchsia\"\n}\n}\n}\n}, \n\"name\": \"recipes-cq:fuchsia/try/fuchsia-x64-debug\"\n}\n}",
+    "name": "get builders.fuchsia/try/core.x64-debug.led edit-recipe-bundle",
+    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"fuchsia/try/core.x64-debug\", \n\"project\": \"fuchsia\"\n}, \n\"create_time\": \"2018-05-25T23:50:17Z\", \n\"created_by\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \n\"id\": \"8945511751514863184\", \n\"infra\": {\n\"resultdb\": {\n\"invocation\": \"invocations/build:8945511751514863184\"\n}, \n\"swarming\": {\n\"priority\": 34490, \n\"task_id\": \"100\"\n}\n}, \n\"input\": {\n\"gerrit_changes\": [\n{\n\"change\": \"12345\", \n\"host\": \"fuchsia-review.googlesource.com\", \n\"patchset\": \"6\", \n\"project\": \"fuchsia\"\n}\n], \n\"gitiles_commit\": {\n\"host\": \"chromium.googlesource.com\", \n\"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \n\"project\": \"fuchsia\", \n\"ref\": \"refs/heads/master\"\n}, \n\"properties\": {\n\"$fuchsia/recipe_testing\": {\n\"enabled\": true\n}, \n\"recipe\": \"fuchsia\"\n}\n}\n}\n}, \n\"name\": \"recipes-cq:fuchsia/try/core.x64-debug\"\n}\n}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@proto.output@{@@@",
@@ -1022,7 +1022,7 @@
       "@@@STEP_LOG_LINE@proto.output@      \"build\": {@@@",
       "@@@STEP_LOG_LINE@proto.output@        \"builder\": {@@@",
       "@@@STEP_LOG_LINE@proto.output@          \"bucket\": \"try\", @@@",
-      "@@@STEP_LOG_LINE@proto.output@          \"builder\": \"fuchsia/try/fuchsia-x64-debug\", @@@",
+      "@@@STEP_LOG_LINE@proto.output@          \"builder\": \"fuchsia/try/core.x64-debug\", @@@",
       "@@@STEP_LOG_LINE@proto.output@          \"project\": \"fuchsia\"@@@",
       "@@@STEP_LOG_LINE@proto.output@        }, @@@",
       "@@@STEP_LOG_LINE@proto.output@        \"create_time\": \"2018-05-25T23:50:17Z\", @@@",
@@ -1061,7 +1061,7 @@
       "@@@STEP_LOG_LINE@proto.output@        }@@@",
       "@@@STEP_LOG_LINE@proto.output@      }@@@",
       "@@@STEP_LOG_LINE@proto.output@    }, @@@",
-      "@@@STEP_LOG_LINE@proto.output@    \"name\": \"recipes-cq:fuchsia/try/fuchsia-x64-debug\"@@@",
+      "@@@STEP_LOG_LINE@proto.output@    \"name\": \"recipes-cq:fuchsia/try/core.x64-debug\"@@@",
       "@@@STEP_LOG_LINE@proto.output@  }, @@@",
       "@@@STEP_LOG_LINE@proto.output@  \"cas_user_payload\": {@@@",
       "@@@STEP_LOG_LINE@proto.output@    \"digest\": {@@@",
@@ -1094,7 +1094,7 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.launch.fuchsia/try/fuchsia-arm64-debug (attempt 0)",
+    "name": "launch/collect.0.launch.fuchsia/try/core.arm64-debug (attempt 0)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LINK@Swarming task@https://ci.chromium.org/swarming/task/200?server=chromium-swarm.appspot.com@@@"
@@ -1107,8 +1107,8 @@
       "-modernize"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.launch.fuchsia/try/fuchsia-arm64-debug (attempt 0).led launch",
-    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"fuchsia/try/fuchsia-arm64-debug\", \n\"project\": \"fuchsia\"\n}, \n\"create_time\": \"2018-05-25T23:50:17Z\", \n\"created_by\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \n\"id\": \"8945511751514863184\", \n\"infra\": {\n\"resultdb\": {\n\"invocation\": \"invocations/build:8945511751514863184\"\n}, \n\"swarming\": {\n\"priority\": 34490, \n\"task_id\": \"200\"\n}\n}, \n\"input\": {\n\"gerrit_changes\": [\n{\n\"change\": \"12345\", \n\"host\": \"fuchsia-review.googlesource.com\", \n\"patchset\": \"6\", \n\"project\": \"fuchsia\"\n}\n], \n\"gitiles_commit\": {\n\"host\": \"chromium.googlesource.com\", \n\"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \n\"project\": \"fuchsia\", \n\"ref\": \"refs/heads/master\"\n}, \n\"properties\": {\n\"$fuchsia/recipe_testing\": {\n\"enabled\": true\n}, \n\"recipe\": \"fuchsia\"\n}\n}\n}\n}, \n\"name\": \"recipes-cq:fuchsia/try/fuchsia-arm64-debug\"\n}, \n\"cas_user_payload\": {\n\"digest\": {\n\"hash\": \"9095eb4fe66a5a67626c5af808e1298598a94bfc48e07c7232161b1128bac0be\", \n\"size_bytes\": \"1337\"\n}\n}\n}",
+    "name": "launch/collect.0.launch.fuchsia/try/core.arm64-debug (attempt 0).led launch",
+    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"fuchsia/try/core.arm64-debug\", \n\"project\": \"fuchsia\"\n}, \n\"create_time\": \"2018-05-25T23:50:17Z\", \n\"created_by\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \n\"id\": \"8945511751514863184\", \n\"infra\": {\n\"resultdb\": {\n\"invocation\": \"invocations/build:8945511751514863184\"\n}, \n\"swarming\": {\n\"priority\": 34490, \n\"task_id\": \"200\"\n}\n}, \n\"input\": {\n\"gerrit_changes\": [\n{\n\"change\": \"12345\", \n\"host\": \"fuchsia-review.googlesource.com\", \n\"patchset\": \"6\", \n\"project\": \"fuchsia\"\n}\n], \n\"gitiles_commit\": {\n\"host\": \"chromium.googlesource.com\", \n\"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \n\"project\": \"fuchsia\", \n\"ref\": \"refs/heads/master\"\n}, \n\"properties\": {\n\"$fuchsia/recipe_testing\": {\n\"enabled\": true\n}, \n\"recipe\": \"fuchsia\"\n}\n}\n}\n}, \n\"name\": \"recipes-cq:fuchsia/try/core.arm64-debug\"\n}, \n\"cas_user_payload\": {\n\"digest\": {\n\"hash\": \"9095eb4fe66a5a67626c5af808e1298598a94bfc48e07c7232161b1128bac0be\", \n\"size_bytes\": \"1337\"\n}\n}\n}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1123,7 +1123,7 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.launch.fuchsia/try/fuchsia-x64-debug (attempt 0)",
+    "name": "launch/collect.0.launch.fuchsia/try/core.x64-debug (attempt 0)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LINK@Swarming task@https://ci.chromium.org/swarming/task/100?server=chromium-swarm.appspot.com@@@"
@@ -1136,8 +1136,8 @@
       "-modernize"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.launch.fuchsia/try/fuchsia-x64-debug (attempt 0).led launch",
-    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"fuchsia/try/fuchsia-x64-debug\", \n\"project\": \"fuchsia\"\n}, \n\"create_time\": \"2018-05-25T23:50:17Z\", \n\"created_by\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \n\"id\": \"8945511751514863184\", \n\"infra\": {\n\"resultdb\": {\n\"invocation\": \"invocations/build:8945511751514863184\"\n}, \n\"swarming\": {\n\"priority\": 34490, \n\"task_id\": \"100\"\n}\n}, \n\"input\": {\n\"gerrit_changes\": [\n{\n\"change\": \"12345\", \n\"host\": \"fuchsia-review.googlesource.com\", \n\"patchset\": \"6\", \n\"project\": \"fuchsia\"\n}\n], \n\"gitiles_commit\": {\n\"host\": \"chromium.googlesource.com\", \n\"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \n\"project\": \"fuchsia\", \n\"ref\": \"refs/heads/master\"\n}, \n\"properties\": {\n\"$fuchsia/recipe_testing\": {\n\"enabled\": true\n}, \n\"recipe\": \"fuchsia\"\n}\n}\n}\n}, \n\"name\": \"recipes-cq:fuchsia/try/fuchsia-x64-debug\"\n}, \n\"cas_user_payload\": {\n\"digest\": {\n\"hash\": \"9095eb4fe66a5a67626c5af808e1298598a94bfc48e07c7232161b1128bac0be\", \n\"size_bytes\": \"1337\"\n}\n}\n}",
+    "name": "launch/collect.0.launch.fuchsia/try/core.x64-debug (attempt 0).led launch",
+    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"fuchsia/try/core.x64-debug\", \n\"project\": \"fuchsia\"\n}, \n\"create_time\": \"2018-05-25T23:50:17Z\", \n\"created_by\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \n\"id\": \"8945511751514863184\", \n\"infra\": {\n\"resultdb\": {\n\"invocation\": \"invocations/build:8945511751514863184\"\n}, \n\"swarming\": {\n\"priority\": 34490, \n\"task_id\": \"100\"\n}\n}, \n\"input\": {\n\"gerrit_changes\": [\n{\n\"change\": \"12345\", \n\"host\": \"fuchsia-review.googlesource.com\", \n\"patchset\": \"6\", \n\"project\": \"fuchsia\"\n}\n], \n\"gitiles_commit\": {\n\"host\": \"chromium.googlesource.com\", \n\"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \n\"project\": \"fuchsia\", \n\"ref\": \"refs/heads/master\"\n}, \n\"properties\": {\n\"$fuchsia/recipe_testing\": {\n\"enabled\": true\n}, \n\"recipe\": \"fuchsia\"\n}\n}\n}\n}, \n\"name\": \"recipes-cq:fuchsia/try/core.x64-debug\"\n}, \n\"cas_user_payload\": {\n\"digest\": {\n\"hash\": \"9095eb4fe66a5a67626c5af808e1298598a94bfc48e07c7232161b1128bac0be\", \n\"size_bytes\": \"1337\"\n}\n}\n}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1232,7 +1232,7 @@
       "@@@STEP_LOG_LINE@json.output@      \"bot_id\": \"vm-123\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"duration\": 62.35, @@@",
       "@@@STEP_LOG_LINE@json.output@      \"exit_code\": 0, @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"name\": \"recipes-cq:fuchsia/try/fuchsia-x64-debug\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"recipes-cq:fuchsia/try/core.x64-debug\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"outputs_ref\": {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"isolated\": \"abc123\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"isolatedserver\": \"https://isolateserver.appspot.com\", @@@",
@@ -1249,7 +1249,7 @@
       "@@@STEP_LOG_LINE@json.output@      \"bot_id\": \"vm-123\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"duration\": 62.35, @@@",
       "@@@STEP_LOG_LINE@json.output@      \"exit_code\": 0, @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"name\": \"recipes-cq:fuchsia/try/fuchsia-arm64-debug\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"recipes-cq:fuchsia/try/core.arm64-debug\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"outputs_ref\": {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"isolated\": \"abc123\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"isolatedserver\": \"https://isolateserver.appspot.com\", @@@",
@@ -1261,12 +1261,12 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LOG_LINE@task stdout+stderr: recipes-cq:fuchsia&#x2f;try&#x2f;fuchsia-arm64-debug@hello world!@@@",
-      "@@@STEP_LOG_END@task stdout+stderr: recipes-cq:fuchsia&#x2f;try&#x2f;fuchsia-arm64-debug@@@",
-      "@@@STEP_LOG_LINE@task stdout+stderr: recipes-cq:fuchsia&#x2f;try&#x2f;fuchsia-x64-debug@hello world!@@@",
-      "@@@STEP_LOG_END@task stdout+stderr: recipes-cq:fuchsia&#x2f;try&#x2f;fuchsia-x64-debug@@@",
-      "@@@STEP_LINK@task isolated outputs: recipes-cq:fuchsia/try/fuchsia-arm64-debug@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@",
-      "@@@STEP_LINK@task isolated outputs: recipes-cq:fuchsia/try/fuchsia-x64-debug@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
+      "@@@STEP_LOG_LINE@task stdout+stderr: recipes-cq:fuchsia&#x2f;try&#x2f;core.arm64-debug@hello world!@@@",
+      "@@@STEP_LOG_END@task stdout+stderr: recipes-cq:fuchsia&#x2f;try&#x2f;core.arm64-debug@@@",
+      "@@@STEP_LOG_LINE@task stdout+stderr: recipes-cq:fuchsia&#x2f;try&#x2f;core.x64-debug@hello world!@@@",
+      "@@@STEP_LOG_END@task stdout+stderr: recipes-cq:fuchsia&#x2f;try&#x2f;core.x64-debug@@@",
+      "@@@STEP_LINK@task isolated outputs: recipes-cq:fuchsia/try/core.arm64-debug@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@",
+      "@@@STEP_LINK@task isolated outputs: recipes-cq:fuchsia/try/core.x64-debug@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
     ]
   },
   {
@@ -1278,14 +1278,14 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.process results.recipes-cq:fuchsia/try/fuchsia-arm64-debug",
+    "name": "launch/collect.0.process results.recipes-cq:fuchsia/try/core.arm64-debug",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.process results.recipes-cq:fuchsia/try/fuchsia-x64-debug",
+    "name": "launch/collect.0.process results.recipes-cq:fuchsia/try/core.x64-debug",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1295,8 +1295,8 @@
     "name": "launch/collect.0.passed tasks",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@fuchsia/try/fuchsia-arm64-debug (attempt 0)@https://ci.chromium.org/swarming/task/200?server=chromium-swarm.appspot.com@@@",
-      "@@@STEP_LINK@fuchsia/try/fuchsia-x64-debug (attempt 0)@https://ci.chromium.org/swarming/task/100?server=chromium-swarm.appspot.com@@@"
+      "@@@STEP_LINK@fuchsia/try/core.arm64-debug (attempt 0)@https://ci.chromium.org/swarming/task/200?server=chromium-swarm.appspot.com@@@",
+      "@@@STEP_LINK@fuchsia/try/core.x64-debug (attempt 0)@https://ci.chromium.org/swarming/task/100?server=chromium-swarm.appspot.com@@@"
     ]
   },
   {
@@ -1308,7 +1308,7 @@
   },
   {
     "cmd": [],
-    "name": "passes.fuchsia/try/fuchsia-arm64-debug",
+    "name": "passes.fuchsia/try/core.arm64-debug",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@attempt 0 (pass)@https://ci.chromium.org/swarming/task/200?server=chromium-swarm.appspot.com@@@"
@@ -1316,7 +1316,7 @@
   },
   {
     "cmd": [],
-    "name": "passes.fuchsia/try/fuchsia-x64-debug",
+    "name": "passes.fuchsia/try/core.x64-debug",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@attempt 0 (pass)@https://ci.chromium.org/swarming/task/100?server=chromium-swarm.appspot.com@@@"

@@ -72,10 +72,10 @@ def RunSteps(api):
         gitiles_revision="65577e6e78b89123aeea2699fa67ac5a09318207",
         isolated="527ffd078a64dfa3f93909ba9f8dd8d71617897a",
         builders=[
-            "flang_toolchain.fuchsia-arm64-debug",
-            "flang_toolchain.fuchsia-arm64-release",
-            "flang_toolchain.fuchsia-x64-debug",
-            "flang_toolchain.fuchsia-x64-release",
+            "flang_toolchain.core.arm64-debug",
+            "flang_toolchain.core.arm64-release",
+            "flang_toolchain.core.x64-debug",
+            "flang_toolchain.core.x64-release",
         ],
     )
 

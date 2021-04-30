@@ -181,25 +181,25 @@ def assert_raises(expected_exception, func):
 
 def unit_tests(api):
     assert api.testing_requests.get_catapult_dashboard_env_vars(
-        "example.fuchsia.global.ci", "example-fuchsia-x64-nuc", "refs/heads/master"
+        "example.fuchsia.global.ci", "example-core.x64-nuc", "refs/heads/master"
     ) == {
         "CATAPULT_DASHBOARD_MASTER": "example.fuchsia.global.ci",
-        "CATAPULT_DASHBOARD_BOT": "example-fuchsia-x64-nuc",
+        "CATAPULT_DASHBOARD_BOT": "example-core.x64-nuc",
     }
 
     assert api.testing_requests.get_catapult_dashboard_env_vars(
         "example.fuchsia.global.ci",
-        "example-fuchsia-x64-nuc",
+        "example-core.x64-nuc",
         "refs/heads/releases/releasefoo",
     ) == {
         "CATAPULT_DASHBOARD_MASTER": "example.fuchsia.global.ci.releasefoo",
-        "CATAPULT_DASHBOARD_BOT": "example-fuchsia-x64-nuc",
+        "CATAPULT_DASHBOARD_BOT": "example-core.x64-nuc",
     }
 
     assert (
         api.testing_requests.get_catapult_dashboard_env_vars(
             "example.fuchsia.global.ci",
-            "example-fuchsia-x64-nuc",
+            "example-core.x64-nuc",
             "refs/heads/otherbranch",
         )
         == {}
@@ -237,7 +237,7 @@ def unit_tests(api):
     assert_raises(
         ValueError,
         lambda: api.testing_requests.get_catapult_dashboard_env_vars(
-            "", "fuchsia-x64-nuc", "refs/heads/master"
+            "", "core.x64-nuc", "refs/heads/master"
         ),
     )
 
