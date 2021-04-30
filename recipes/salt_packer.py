@@ -12,6 +12,7 @@ import re
 DEPS = [
     "fuchsia/build_input_resolver",
     "fuchsia/git",
+    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -179,7 +180,7 @@ def GenTests(api):
 
     repo = "https://fuchsia.googlesource.com/infra/salt"
     yield (
-        api.test("ci_failure")
+        api.status_check.test("ci_failure", status="failure")
         + api.buildbucket.ci_build(git_repo=repo)
         + api.properties(repo=repo, dry_run=False)
         + api.step_data(
@@ -195,7 +196,7 @@ def GenTests(api):
     )
 
     yield (
-        api.test("ci_success")
+        api.status_check.test("ci_success")
         + api.buildbucket.ci_build(git_repo=repo)
         + api.properties(repo=repo, dry_run=False)
         + api.step_data(
@@ -206,7 +207,7 @@ def GenTests(api):
     )
 
     yield (
-        api.test("try_failure")
+        api.status_check.test("try_failure", status="failure")
         + api.buildbucket.try_build(project="infra/salt", git_repo=repo)
         + api.build_input_resolver.set_gerrit_branch()
         + api.properties(repo=repo, dry_run=True)
@@ -223,7 +224,7 @@ def GenTests(api):
     )
 
     yield (
-        api.test("try_success")
+        api.status_check.test("try_success")
         + api.buildbucket.try_build(project="infra/salt", git_repo=repo)
         + api.build_input_resolver.set_gerrit_branch()
         + api.properties(repo=repo, dry_run=True)

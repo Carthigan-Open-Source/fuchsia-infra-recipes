@@ -13,6 +13,7 @@ DEPS = [
     "fuchsia/gcloud",
     "fuchsia/gerrit",
     "fuchsia/git",
+    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -72,7 +73,7 @@ def RunSteps(api, repo, dry_run):
                 "--format=json",
                 ok_ret="any",
                 stdout=api.json.output(),
-                step_name="Get latest image for {}".format(k),
+                step_name="get latest image for {}".format(k),
             )
             if result.retcode != 0 or "name" not in result.stdout:
                 raise api.step.StepFailure("Unable to find image for {}".format(k))
@@ -123,7 +124,7 @@ def RunSteps(api, repo, dry_run):
 
 def GenTests(api):
     yield (
-        api.test("update")
+        api.status_check.test("update")
         + api.buildbucket.ci_build(
             git_repo="https://fuchsia.googlesource.com/infra/salt"
         )
@@ -146,7 +147,7 @@ def GenTests(api):
             ),
         )
         + api.step_data(
-            "Get latest image for foo/bar",
+            "get latest image for foo/bar",
             stdout=api.json.output({"name": "new"}),
             retcode=0,
         )
@@ -154,7 +155,7 @@ def GenTests(api):
     )
 
     yield (
-        api.test("get latest failure")
+        api.status_check.test("get_latest_failure", status="failure")
         + api.buildbucket.ci_build(
             git_repo="https://fuchsia.googlesource.com/infra/salt"
         )
@@ -177,6 +178,6 @@ def GenTests(api):
             ),
         )
         + api.step_data(
-            "Get latest image for foo/bar", stdout=api.json.output({}), retcode=1
+            "get latest image for foo/bar", stdout=api.json.output({}), retcode=1
         )
     )

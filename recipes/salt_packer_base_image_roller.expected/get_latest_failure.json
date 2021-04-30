@@ -416,7 +416,7 @@
       "--project=foo",
       "--format=json"
     ],
-    "name": "Get latest image for foo/bar",
+    "name": "get latest image for foo/bar",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{}@@@",
       "@@@STEP_LOG_END@json.output@@@"
