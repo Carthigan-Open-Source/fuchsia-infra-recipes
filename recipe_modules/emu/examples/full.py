@@ -46,6 +46,10 @@ def RunSteps(api):
     build_results.set_metadata.variants.append("asan")
     api.emu.get_memory_for_variant(build_results)
 
+    build_results.set_metadata.variants.append("coverage-rust")
+    build_results.set_metadata.target_arch = "x64"
+    api.emu.get_memory_for_variant(build_results)
+
 
 def GenTests(api):
     yield api.emu.test("default")

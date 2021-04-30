@@ -31,6 +31,14 @@ class EmuApi(recipe_api.RecipeApi):
 
     def get_memory_for_variant(self, build_results):
         variants = ("asan", "asan-ubsan", "coverage", "coverage-rust", "profile")
+        # TODO(fxbug.dev/74006): This test requires more memory. Remove when
+        # there's a more proper solution (tracked by fxbug.dev/75686). Only x64
+        # supports 16GB. The max amount of memory supported on arm64 is 8GB.
+        if (
+            "coverage-rust" in build_results.set_metadata.variants
+            and build_results.set_metadata.target_arch == "x64"
+        ):
+            return 16384
         if [v for v in variants if v in build_results.set_metadata.variants]:
             return 8192
         return 4096
