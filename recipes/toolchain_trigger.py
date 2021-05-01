@@ -3,8 +3,6 @@
 # found in the LICENSE file.
 """Recipe for triggering toolchain buildbucket builds."""
 
-from itertools import chain
-
 from PB.go.chromium.org.luci.buildbucket.proto import (
     builds_service as builds_service_pb2,
 )
@@ -48,7 +46,13 @@ def RunSteps(api, props):
                 bucket=props.bucket,
                 swarming_parent_run_id=api.swarming.task_id,
             )
-            for builder in chain(props.builders, props.nonblocking_builders)
+            for builder in props.builders
+        ] + [
+            api.buildbucket.schedule_request(
+                builder,
+                bucket=props.bucket,
+            )
+            for builder in props.nonblocking_builders
         ],
         step_name="schedule builds",
     )
