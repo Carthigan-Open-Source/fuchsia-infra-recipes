@@ -179,6 +179,20 @@
   },
   {
     "cmd": [
+      "git",
+      "ls-remote",
+      "--heads",
+      "https://fuchsia.googlesource.com/manifest",
+      "master"
+    ],
+    "infra_step": true,
+    "name": "checkout.resolve HEAD",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
       "import",
       "-vv",
@@ -186,8 +200,8 @@
       "-j=8",
       "-name",
       "jiri",
-      "-remote-branch",
-      "master",
+      "-revision",
+      "h3ll0",
       "jiri",
       "https://fuchsia.googlesource.com/manifest"
     ],

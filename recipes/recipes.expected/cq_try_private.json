@@ -223,13 +223,27 @@
   },
   {
     "cmd": [
+      "git",
+      "ls-remote",
+      "--heads",
+      "https://fuchsia.googlesource.com/infra/recipes",
+      "master"
+    ],
+    "infra_step": true,
+    "name": "checkout.resolve HEAD",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
       "import",
       "-vv",
       "-time",
       "-j=8",
-      "-remote-branch",
-      "master",
+      "-revision",
+      "h3ll0",
       "manifest/minimal",
       "https://fuchsia.googlesource.com/infra/recipes"
     ],

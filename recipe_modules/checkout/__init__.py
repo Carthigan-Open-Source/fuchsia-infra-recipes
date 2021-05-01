@@ -8,6 +8,7 @@ DEPS = [
     "fuchsia/git",
     "fuchsia/jiri",
     "fuchsia/release",
+    "fuchsia/sso",
     "fuchsia/status_check",
     "fuchsia/upload",
     "recipe_engine/buildbucket",

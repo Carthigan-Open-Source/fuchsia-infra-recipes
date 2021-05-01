@@ -441,8 +441,11 @@ class CheckoutApi(recipe_api.RecipeApi):
                 # extremely rare in practice because since we rarely make
                 # changes that simultaneously affect infra and non-infra parts
                 # of integration like jiri manifests.
-                revision="HEAD",
-                remote_branch=change_details["branch"],
+                revision=self.m.git.get_remote_branch_head(
+                    url=self.m.sso.sso_to_https(remote),
+                    branch=change_details["branch"],
+                    step_name="resolve HEAD",
+                ),
             )
 
             self.m.jiri.update(
