@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for triggering toolchain buildbucket builds."""
 
+from itertools import chain
+
 from PB.go.chromium.org.luci.buildbucket.proto import (
     builds_service as builds_service_pb2,
 )
@@ -39,19 +41,25 @@ def retrieve_revision(api, results):
 
 def RunSteps(api, props):
     # Trigger the builders.
-    build_results = api.buildbucket.run(
+    builds = api.buildbucket.schedule(
         [
             api.buildbucket.schedule_request(
                 builder,
                 bucket=props.bucket,
                 swarming_parent_run_id=api.swarming.task_id,
             )
-            for builder in props.builders
+            for builder in chain(props.builders, props.nonblocking_builders)
         ],
-        collect_interval=props.interval,
-        timeout=props.timeout,
-        step_name="schedule builders",
+        step_name="schedule builds",
     )
+    build_ids = [b.id for b in builds if b.builder.builder in props.builders]
+    build_dict = api.buildbucket.collect_builds(
+        build_ids,
+        interval=props.interval,
+        timeout=props.timeout,
+        step_name="collect builds",
+    )
+    build_results = [build_dict[id] for id in build_ids]
     api.display_util.display_builds(
         step_name="display builds", builds=build_results, raise_on_failure=True
     )
@@ -72,20 +80,30 @@ def RunSteps(api, props):
 def GenTests(api):
     default_properties = api.properties(
         builders=["clang-linux-x64", "clang-mac-x64"],
+        nonblocking_builders=["clang-windows-x64"],
         triggers=["clang-trigger"],
         enforce_output=True,
     )
 
-    test_build = api.buildbucket.ci_build_message(status="SUCCESS")
+    test_build = api.buildbucket.ci_build_message(
+        status="SUCCESS", builder="clang-linux-x64"
+    )
     test_build.output.properties["git_revision"] = "a" * 40
     mock_schedule_data = api.buildbucket.simulated_schedule_output(
-        step_name="schedule builders.schedule",
+        step_name="schedule builds",
         batch_response=builds_service_pb2.BatchResponse(
-            responses=[dict(schedule_build=dict(id=test_build.id))],
+            responses=[
+                dict(
+                    schedule_build=dict(
+                        id=test_build.id,
+                        builder=dict(builder=test_build.builder.builder),
+                    )
+                )
+            ],
         ),
     )
     mock_collect_data = api.buildbucket.simulated_collect_output(
-        step_name="schedule builders.collect",
+        step_name="collect builds",
         builds=[test_build],
     )
 
@@ -96,23 +114,33 @@ def GenTests(api):
             git_repo="https://fuchsia.googlesource.com/example",
             revision="a" * 40,
         )
-    ) + default_properties + mock_collect_data + mock_schedule_data
+    ) + default_properties + mock_schedule_data + mock_collect_data
 
     test_build_mismatch = api.buildbucket.ci_build_message(
-        build_id=test_build.id + 1, status="SUCCESS"
+        build_id=test_build.id + 1, status="SUCCESS", builder="clang-linux-x64"
     )
     test_build_mismatch.output.properties["git_revision"] = "b" * 40
     mock_schedule_data_mismatch = api.buildbucket.simulated_schedule_output(
-        step_name="schedule builders.schedule",
+        step_name="schedule builds",
         batch_response=builds_service_pb2.BatchResponse(
             responses=[
-                dict(schedule_build=dict(id=test_build.id)),
-                dict(schedule_build=dict(id=test_build_mismatch.id)),
+                dict(
+                    schedule_build=dict(
+                        id=test_build.id,
+                        builder=dict(builder=test_build.builder.builder),
+                    )
+                ),
+                dict(
+                    schedule_build=dict(
+                        id=test_build_mismatch.id,
+                        builder=dict(builder=test_build_mismatch.builder.builder),
+                    )
+                ),
             ],
         ),
     )
     mock_collect_data_mismatch = api.buildbucket.simulated_collect_output(
-        step_name="schedule builders.collect",
+        step_name="collect builds",
         builds=[test_build, test_build_mismatch],
     )
 
@@ -125,15 +153,24 @@ def GenTests(api):
         )
     ) + default_properties + mock_schedule_data_mismatch + mock_collect_data_mismatch
 
-    test_build_no_output = api.buildbucket.ci_build_message(status="SUCCESS")
+    test_build_no_output = api.buildbucket.ci_build_message(
+        status="SUCCESS", builder="clang-linux-x64"
+    )
     mock_schedule_data_no_output = api.buildbucket.simulated_schedule_output(
-        step_name="schedule builders.schedule",
+        step_name="schedule builds",
         batch_response=builds_service_pb2.BatchResponse(
-            responses=[dict(schedule_build=dict(id=test_build_no_output.id))],
+            responses=[
+                dict(
+                    schedule_build=dict(
+                        id=test_build_no_output.id,
+                        builder=dict(builder=test_build.builder.builder),
+                    )
+                )
+            ],
         ),
     )
     mock_collect_data_no_output = api.buildbucket.simulated_collect_output(
-        step_name="schedule builders.collect",
+        step_name="collect builds",
         builds=[test_build_no_output],
     )
 
@@ -160,15 +197,24 @@ def GenTests(api):
         )
     ) + default_properties + mock_schedule_data_no_output + mock_collect_data_no_output
 
-    test_build_failure = api.buildbucket.ci_build_message(status="FAILURE")
+    test_build_failure = api.buildbucket.ci_build_message(
+        status="FAILURE", builder="clang-linux-x64"
+    )
     mock_failure_schedule_data = api.buildbucket.simulated_schedule_output(
-        step_name="schedule builders.schedule",
+        step_name="schedule builds",
         batch_response=builds_service_pb2.BatchResponse(
-            responses=[dict(schedule_build=dict(id=test_build_failure.id))],
+            responses=[
+                dict(
+                    schedule_build=dict(
+                        id=test_build_failure.id,
+                        builder=dict(builder=test_build_failure.builder.builder),
+                    )
+                )
+            ],
         ),
     )
     mock_failure_collect_data = api.buildbucket.simulated_collect_output(
-        step_name="schedule builders.collect",
+        step_name="collect builds",
         builds=[test_build_failure],
     )
 
