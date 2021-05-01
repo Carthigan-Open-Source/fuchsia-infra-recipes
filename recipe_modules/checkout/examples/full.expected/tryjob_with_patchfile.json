@@ -266,6 +266,8 @@
       "-project",
       "garnet",
       "-rebase=true",
+      "-rebase-branch",
+      "master",
       "refs/changes/00/100/7"
     ],
     "cwd": "[START_DIR]/fuchsia",
@@ -343,6 +345,8 @@
       "-project",
       "not_garnet",
       "-rebase=true",
+      "-rebase-branch",
+      "master",
       "refs/changes/cc/aabbcc/1"
     ],
     "cwd": "[START_DIR]/fuchsia",

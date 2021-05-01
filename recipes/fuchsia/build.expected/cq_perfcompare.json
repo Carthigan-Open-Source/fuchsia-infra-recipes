@@ -639,6 +639,8 @@
       "-project",
       "third_party/example_repo",
       "-rebase=true",
+      "-rebase-branch",
+      "master",
       "refs/changes/00/100/7"
     ],
     "cwd": "[START_DIR]/fuchsia",

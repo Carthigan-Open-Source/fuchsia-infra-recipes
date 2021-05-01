@@ -5,7 +5,7 @@
 from recipe_engine import recipe_api
 
 # Pinned jiri version.
-JIRI_VERSION = "git_revision:5e2f9c4a837531c2d5108d899999b945a716a0e4"
+JIRI_VERSION = "git_revision:f882f08c8ba13576b4583bb453023a1883b65b0e"
 
 
 class JiriApi(recipe_api.RecipeApi):
@@ -397,6 +397,7 @@ class JiriApi(recipe_api.RecipeApi):
         delete=False,
         force=False,
         rebase=False,
+        rebase_branch="",
         rebase_revision="",
         cherrypick=False,
     ):
@@ -408,7 +409,9 @@ class JiriApi(recipe_api.RecipeApi):
           project (str): The gerrit project (repo) from which to retrieve the ref.
           delete (bool): Delete the existing branch if already exists.
           force (bool): Use -force when deleting the existing branch.
-          rebase (bool): Rebase the patch on top of rebase_revision after downloading it.
+          rebase (bool): Rebase the patch on top of rebase_branch or
+            rebase_revision after downloading it.
+          rebase_branch (str): The branch on which to rebase.
           rebase_revision (str): The revision on which to rebase.
           cherrypick (bool): Cherrypick instead of check out.
 
@@ -429,6 +432,8 @@ class JiriApi(recipe_api.RecipeApi):
             cmd.extend(["-force=true"])
         if rebase:  # pragma: no cover
             cmd.extend(["-rebase=true"])
+        if rebase_branch:  # pragma: no cover
+            cmd.extend(["-rebase-branch", rebase_branch])
         if rebase_revision:  # pragma: no cover
             cmd.extend(["-rebase-revision", rebase_revision])
         if cherrypick:  # pragma: no cover
