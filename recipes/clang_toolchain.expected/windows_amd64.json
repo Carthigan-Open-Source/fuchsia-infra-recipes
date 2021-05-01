@@ -66,24 +66,6 @@
       "-isolate-server",
       "https://example.isolateserver.appspot.com",
       "-isolated",
-      "7b23533856ac8a1a2fec614e71df22cc065c7448",
-      "-output-dir",
-      "[START_DIR]\\cipd\\msys"
-    ],
-    "infra_step": true,
-    "name": "ensure_packages.msys",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CACHE]\\cipd\\infra\\tools\\luci\\isolated\\isolated_module_pin\\isolated",
-      "download",
-      "-verbose",
-      "-isolate-server",
-      "https://example.isolateserver.appspot.com",
-      "-isolated",
       "fd47a7ec0e608bfc7d08714fdb3ef48585cec60d",
       "-output-dir",
       "[START_DIR]\\cipd"
@@ -636,7 +618,7 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]\\cipd\\msys",
+        "C:\\Program Files\\Git\\usr\\bin",
         "[CACHE]\\windows_sdk\\win_sdk\\bin\\x64"
       ]
     },
@@ -657,7 +639,7 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]\\cipd\\msys",
+        "C:\\Program Files\\Git\\usr\\bin",
         "[CACHE]\\windows_sdk\\win_sdk\\bin\\x64"
       ]
     },
@@ -681,7 +663,7 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]\\cipd\\msys",
+        "C:\\Program Files\\Git\\usr\\bin",
         "[CACHE]\\windows_sdk\\win_sdk\\bin\\x64"
       ]
     },
@@ -702,7 +684,7 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]\\cipd\\msys",
+        "C:\\Program Files\\Git\\usr\\bin",
         "[CACHE]\\windows_sdk\\win_sdk\\bin\\x64"
       ]
     },

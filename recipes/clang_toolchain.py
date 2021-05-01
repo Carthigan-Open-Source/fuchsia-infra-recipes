@@ -270,11 +270,6 @@ def RunSteps(
                 pkgs.add_package("infra/ninja/${platform}", "version:1.9.0")
                 # TODO(phosek): Switch to CIPD package once we have it.
                 api.isolated.download(
-                    "msys",
-                    isolated_hash="7b23533856ac8a1a2fec614e71df22cc065c7448",
-                    output_dir=cipd_dir.join("msys"),
-                )
-                api.isolated.download(
                     "clang",
                     isolated_hash="fd47a7ec0e608bfc7d08714fdb3ef48585cec60d",
                     output_dir=cipd_dir,
@@ -613,7 +608,8 @@ def RunSteps(
         )
 
         if api.platform.is_win:
-            env_prefixes = {"PATH": [cipd_dir.join("msys")]}
+            # TODO(fxbug.dev/75901): Remove this once we roll new Windows image.
+            env_prefixes = {"PATH": ["C:\\Program Files\\Git\\usr\\bin"]}
         else:
             env_prefixes = {}
 

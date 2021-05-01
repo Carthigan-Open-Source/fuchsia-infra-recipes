@@ -65,6 +65,7 @@ import json
 import jsonschema
 import os
 import re
+import shutil
 import subprocess
 import sys
 
@@ -121,7 +122,10 @@ def strip_and_populate_build_id(build_id_path, runtime, debug_file, objcopy):
     if os.path.exists(build_id_path):
         print("%s exists, linking %s" % (build_id_path, runtime), file=sys.stderr)
         os.remove(runtime)
-        os.link(build_id_path, runtime)
+        try:
+            os.link(build_id_path, runtime)
+        except AttributeError:
+            shutil.copyfile(build_id_path, runtime)
         return
     try:
         # TODO(tmandry): try/except can be replaced with exist_ok=True once we
@@ -133,7 +137,10 @@ def strip_and_populate_build_id(build_id_path, runtime, debug_file, objcopy):
             raise
     subprocess.check_call([objcopy, "--strip-all", runtime, build_id_path])
     os.rename(runtime, debug_file)
-    os.link(build_id_path, runtime)
+    try:
+        os.link(build_id_path, runtime)
+    except AttributeError:
+        shutil.copyfile(build_id_path, runtime)
 
 
 def finalize_entry(dirname, build_id_repo, readelf, dump_syms, objcopy, entry):
