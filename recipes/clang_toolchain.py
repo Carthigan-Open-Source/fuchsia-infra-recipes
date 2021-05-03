@@ -667,8 +667,11 @@ def RunSteps(
             )
             # Run the tests.
             projects = ["clang", "lld", "llvm", "polly"]
-            # TODO(leonardchan): run host runtime tests for mac and arm.
-            if host_triple == "x86_64-unknown-linux-gnu" and not do_2stage:
+            # TODO(leonardchan): run host runtime tests for mac.
+            if (
+                host_triple in ["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu"]
+                and not do_2stage
+            ):
                 projects += ["runtimes-" + host_triple]
             api.step(
                 "test",
