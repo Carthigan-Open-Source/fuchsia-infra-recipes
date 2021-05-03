@@ -567,7 +567,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"params\": {\"o\": [\"CURRENT_COMMIT\", \"CURRENT_REVISION\", \"MESSAGES\"], \"q\": \"change:I0a287a25cea4ce65cfe74dcd8b95122ffeead079 repo:integration branch:main\"}}",
+      "{\"params\": {\"o\": [\"CURRENT_COMMIT\", \"CURRENT_REVISION\", \"MESSAGES\"], \"q\": \"change:integration~main~I0a287a25cea4ce65cfe74dcd8b95122ffeead079\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -585,7 +585,7 @@
       "@@@STEP_LOG_LINE@json.input@      \"CURRENT_REVISION\", @@@",
       "@@@STEP_LOG_LINE@json.input@      \"MESSAGES\"@@@",
       "@@@STEP_LOG_LINE@json.input@    ], @@@",
-      "@@@STEP_LOG_LINE@json.input@    \"q\": \"change:I0a287a25cea4ce65cfe74dcd8b95122ffeead079 repo:integration branch:main\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"q\": \"change:integration~main~I0a287a25cea4ce65cfe74dcd8b95122ffeead079\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@"
@@ -617,7 +617,7 @@
     "name": "git push",
     "timeout": 180,
     "~followup_annotations": [
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/I0a287a25cea4ce65cfe74dcd8b95122ffeead079@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/integration~main~I0a287a25cea4ce65cfe74dcd8b95122ffeead079@@@"
     ]
   },
   {

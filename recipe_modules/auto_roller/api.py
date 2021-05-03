@@ -58,6 +58,7 @@ FAILURE_REASONS = {
 @attr.s
 class GerritChange(object):
     _api = attr.ib()
+    # Full ID of the change, e.g. "fuchsia~main~Iabcd..."
     id = attr.ib(type=str)
     project = attr.ib(type=str)
     upstream_ref = attr.ib(type=str)
@@ -67,28 +68,16 @@ class GerritChange(object):
     _last_seen_status = attr.ib(type=str, default="")
     _revision = attr.ib(type=str, default="", init=False)
 
-    def __attrs_post_init__(self):
-        # pylint: disable=attribute-defined-outside-init
-        self._full_id = "~".join((self.project, self.upstream_ref, self.id))
-        self._url = "https://%s/q/%s" % (self.host, self.id)
-        # pylint: enable=attribute-defined-outside-init
-
-    @property
-    def full_id(self):
-        """Represents the full (unique) change ID for this change and is necessary for
-        any Gerrit API calls."""
-        return self._full_id
-
     @property
     def url(self):
         """A link to the CL in the Gerrit UI.
 
-        The URL is actually a link to a search query for the change ID.
-        If it's the only commit with that change ID (highly likely) then
-        it will open it automatically. Unfortunately querying for the
-        full ID doesn't automatically open the CL, so we avoid using it.
+        The URL is actually a link to a search query for the change ID, but if
+        there's only one change returned by the query then Gerrit redirects to
+        that change, and this query will always return one or zero changes
+        because it uses a full unique change ID.
         """
-        return self._url
+        return "https://%s/q/%s" % (self.host, self.id)
 
     @property
     def last_seen_status(self):
@@ -143,7 +132,7 @@ class GerritChange(object):
         """
         step = self._api.gerrit.change_details(
             step_name,
-            self.full_id,
+            self.id,
             host=self.host,
             query_params=["CURRENT_REVISION"],
             max_attempts=3,
@@ -342,7 +331,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
         if not change.success and cc_on_failure:
             self.m.gerrit.set_review(
-                "cc", change.full_id, ccs=cc_on_failure, host=change.host
+                "cc", change.id, ccs=cc_on_failure, host=change.host
             )
 
         # Interpret the result and finish.
@@ -521,7 +510,8 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 "Cq-Cl-Tag: roller-builder:%s" % self.m.buildbucket.builder_name,
                 "Cq-Cl-Tag: roller-bid:%s" % self.m.buildbucket_util.id,
                 "CQ-Do-Not-Cancel-Tryjobs: true",
-                "Change-Id: %s" % change_id,
+                # Convert from a full change ID back to a partial change ID.
+                "Change-Id: %s" % change_id.split("~")[-1],
             ]
             if no_tryjobs:
                 extra_footers.append("No-Try: true")
@@ -590,23 +580,21 @@ class AutoRollerApi(recipe_api.RecipeApi):
         ]
         for i in range(len(possible_extra_hash_inputs) + 1):
             with self.m.step.nest("calculate Change-Id") as presentation:
-                change_id = self._calculate_change_id(
+                partial_change_id = self._calculate_change_id(
                     create_unique_id,
                     dry_run,
                     extra_hash_inputs=possible_extra_hash_inputs[:i],
                 )
-                presentation.step_text = change_id
+                presentation.step_text = partial_change_id
+                change_id = self._full_change_id(
+                    gerrit_project, upstream_ref, partial_change_id
+                )
 
             # Check to see if there's an existing identical roll CL that the roller
             # abandoned (probably because it failed in CQ).
             change_query_step = self.m.gerrit.change_query(
                 "check for identical roll",
-                (
-                    # Gerrit requires that change IDs be unique among all CLs
-                    # for this project and branch.
-                    "change:%s repo:%s branch:%s"
-                    % (change_id, gerrit_project, upstream_ref)
-                ),
+                "change:%s" % change_id,
                 query_params=["CURRENT_COMMIT", "CURRENT_REVISION", "MESSAGES"],
                 host=gerrit_host,
                 # The Gerrit API returns null if no changes are found.
@@ -752,6 +740,14 @@ class AutoRollerApi(recipe_api.RecipeApi):
         )
 
         return "I%s" % hash_step.stdout.strip()
+
+    def _full_change_id(self, project, upstream_ref, change_id):
+        """Returns the full (unique) change ID for a change.
+
+        Each Gerrit host only enforces change ID uniqueness per (repo, upstream_ref)
+        combination, so a full change ID is required to uniquely identify a change.
+        """
+        return "~".join([project, upstream_ref, change_id])
 
     def _push(self, upstream_ref, labels=None, notify_option=None, cc=None):
         labels = labels or {}
@@ -918,7 +914,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
             # away if and when it's restored by a subsequent roll attempt.
             self.m.gerrit.set_review(
                 "remove Commit-Queue label",
-                change.full_id,
+                change.id,
                 labels={"Commit-Queue": 0},
                 host=change.host,
             )
@@ -931,7 +927,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
             message = reason[0].upper() + reason[1:].rstrip(".") + "."
             step = self.m.gerrit.abandon(
                 "abandon roll",
-                change.full_id,
+                change.id,
                 message=message,
                 host=change.host,
                 notify=notify_option,
@@ -944,9 +940,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
     def _force_submit(self, change):
         def submit_func():
-            self.m.gerrit.submit(
-                "force-submit change", change.full_id, host=change.host
-            )
+            self.m.gerrit.submit("force-submit change", change.id, host=change.host)
 
         # Retry submission in case Gerrit backend replication delays cause 404s.
         self.m.utils.retry(submit_func, max_attempts=5)

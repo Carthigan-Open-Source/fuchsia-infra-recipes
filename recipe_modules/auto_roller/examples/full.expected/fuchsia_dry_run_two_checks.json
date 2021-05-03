@@ -422,7 +422,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"params\": {\"o\": [\"CURRENT_COMMIT\", \"CURRENT_REVISION\", \"MESSAGES\"], \"q\": \"change:Idcafe3609bd1c8c808cc0005865453850afdf06e repo:integration branch:main\"}}",
+      "{\"params\": {\"o\": [\"CURRENT_COMMIT\", \"CURRENT_REVISION\", \"MESSAGES\"], \"q\": \"change:integration~main~Idcafe3609bd1c8c808cc0005865453850afdf06e\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -440,7 +440,7 @@
       "@@@STEP_LOG_LINE@json.input@      \"CURRENT_REVISION\", @@@",
       "@@@STEP_LOG_LINE@json.input@      \"MESSAGES\"@@@",
       "@@@STEP_LOG_LINE@json.input@    ], @@@",
-      "@@@STEP_LOG_LINE@json.input@    \"q\": \"change:Idcafe3609bd1c8c808cc0005865453850afdf06e repo:integration branch:main\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"q\": \"change:integration~main~Idcafe3609bd1c8c808cc0005865453850afdf06e\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@"
@@ -472,7 +472,7 @@
     "name": "git push",
     "timeout": 180,
     "~followup_annotations": [
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/Idcafe3609bd1c8c808cc0005865453850afdf06e@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/integration~main~Idcafe3609bd1c8c808cc0005865453850afdf06e@@@"
     ]
   },
   {
@@ -595,7 +595,7 @@
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/Idcafe3609bd1c8c808cc0005865453850afdf06e@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/integration~main~Idcafe3609bd1c8c808cc0005865453850afdf06e@@@"
     ]
   },
   {

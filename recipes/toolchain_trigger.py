@@ -47,7 +47,8 @@ def RunSteps(api, props):
                 swarming_parent_run_id=api.swarming.task_id,
             )
             for builder in props.builders
-        ] + [
+        ]
+        + [
             api.buildbucket.schedule_request(
                 builder,
                 bucket=props.bucket,
