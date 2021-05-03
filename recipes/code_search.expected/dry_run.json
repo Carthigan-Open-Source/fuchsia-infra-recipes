@@ -591,7 +591,7 @@
       "push",
       "--dry-run",
       "origin",
-      "HEAD:master"
+      "HEAD:main"
     ],
     "cwd": "[START_DIR]/super",
     "name": "git push"
