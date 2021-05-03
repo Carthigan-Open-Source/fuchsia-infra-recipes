@@ -969,6 +969,7 @@
   {
     "cmd": [
       "[START_DIR]/cipd/bin/cmake",
+      "-DCMAKE_BUILD_TYPE=Release",
       "-GNinja",
       "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd/ninja",
       "-DCMAKE_INSTALL_PREFIX=",
@@ -980,8 +981,9 @@
       "-DCMAKE_ASM_COMPILER_LAUNCHER=[CACHE]/goma/client/gomacc",
       "-DCMAKE_LIPO=[START_DIR]/cipd/bin/llvm-lipo",
       "-DCMAKE_SYSROOT=/some/xcode/path",
-      "-DCMAKE_C_FLAGS=-O3 -fPIC --target=x86_64-apple-darwin",
-      "-DCMAKE_CXX_FLAGS=-O3 -fPIC --target=x86_64-apple-darwin",
+      "-DCMAKE_C_FLAGS=--target=x86_64-apple-darwin",
+      "-DCMAKE_CXX_FLAGS=--target=x86_64-apple-darwin",
+      "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
       "-DAMD64=ON",
       "[START_DIR]/zlib/src"
     ],
@@ -1465,6 +1467,7 @@
   {
     "cmd": [
       "[START_DIR]/cipd/bin/cmake",
+      "-DCMAKE_BUILD_TYPE=Release",
       "-GNinja",
       "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd/ninja",
       "-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang",
@@ -1475,10 +1478,12 @@
       "-DCMAKE_ASM_COMPILER_LAUNCHER=[CACHE]/goma/client/gomacc",
       "-DCMAKE_LIPO=[START_DIR]/cipd/bin/llvm-lipo",
       "-DCMAKE_SYSROOT=/some/xcode/path",
-      "-DCMAKE_C_FLAGS=-O3 -fPIC --target=x86_64-apple-darwin",
-      "-DCMAKE_CXX_FLAGS=-O3 -fPIC --target=x86_64-apple-darwin",
+      "-DCMAKE_C_FLAGS=--target=x86_64-apple-darwin",
+      "-DCMAKE_CXX_FLAGS=--target=x86_64-apple-darwin",
+      "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
       "-DCMAKE_INSTALL_PREFIX=[START_DIR]/staging/libxml2_install",
       "-DBUILD_SHARED_LIBS=OFF",
+      "-DLIBXML2_WITH_ICONV=OFF",
       "-DLIBXML2_WITH_ICU=OFF",
       "-DLIBXML2_WITH_LZMA=OFF",
       "-DLIBXML2_WITH_PYTHON=OFF",
@@ -1662,6 +1667,29 @@
     "name": "clang.configure",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/staging/llvm_build/CMakeFiles/CMakeError.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/staging/llvm_build",
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "infra_step": true,
+    "name": "clang.read CMakeError.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@CMakeError.log@@@"
     ]
   },
   {

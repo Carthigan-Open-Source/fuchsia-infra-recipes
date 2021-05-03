@@ -90,8 +90,10 @@ def build_zlib(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest)
         api.step(
             "configure",
             [cipd_dir.join("bin", "cmake")]
+            + ["-DCMAKE_BUILD_TYPE=Release"]
             + [slashes(api, option.format(**arguments)) for option in options]
-            + ["-DAMD64=ON", src_dir],
+            + (["-DAMD64=ON"] if not api.platform.is_win else [])
+            + [src_dir],
         )
         api.step(
             "build",
@@ -128,9 +130,11 @@ def build_libxml2(api, options, arguments, destdir, ninja_jobs, cipd_dir, manife
         api.step(
             "configure",
             [cipd_dir.join("bin", "cmake")]
+            + ["-DCMAKE_BUILD_TYPE=Release"]
             + [slashes(api, option.format(**arguments)) for option in options]
             + [
                 "-DBUILD_SHARED_LIBS=OFF",
+                "-DLIBXML2_WITH_ICONV=OFF",
                 "-DLIBXML2_WITH_ICU=OFF",
                 "-DLIBXML2_WITH_LZMA=OFF",
                 "-DLIBXML2_WITH_PYTHON=OFF",
@@ -433,42 +437,50 @@ def RunSteps(
 
         options.extend(["-DCMAKE_SYSROOT={target_sysroot}"])
 
-        if not api.platform.is_win:
-            # TODO(phosek): Build these even for Windows.
-            with api.step.nest("zlib"):
-                zlib_install_dir = staging_dir.join("zlib_install")
-                api.file.ensure_directory("create zlib_install_dir", zlib_install_dir)
-                build_zlib(
-                    api,
-                    options
-                    + [
-                        "-DCMAKE_%s_FLAGS=-O3 -fPIC --target=%s" % (lang, target_triple)
-                        for lang in ["C", "CXX"]
-                    ],
-                    arguments,
-                    zlib_install_dir,
-                    ninja_jobs,
-                    cipd_dir,
-                    manifest,
-                )
-            with api.step.nest("libxml2"):
-                libxml2_install_dir = staging_dir.join("libxml2_install")
-                api.file.ensure_directory(
-                    "create libxml2_install_dir", libxml2_install_dir
-                )
-                build_libxml2(
-                    api,
-                    options
-                    + [
-                        "-DCMAKE_%s_FLAGS=-O3 -fPIC --target=%s" % (lang, target_triple)
-                        for lang in ["C", "CXX"]
-                    ],
-                    arguments,
-                    libxml2_install_dir,
-                    ninja_jobs,
-                    cipd_dir,
-                    manifest,
-                )
+        with api.step.nest("zlib"):
+            zlib_install_dir = staging_dir.join("zlib_install")
+            api.file.ensure_directory("create zlib_install_dir", zlib_install_dir)
+            build_zlib(
+                api,
+                options
+                + [
+                    # TODO: once we upgrade to CMake 3.20, we can use
+                    # CMAKE_{C,CXX}_COMPILER_TARGET
+                    "-DCMAKE_%s_FLAGS=--target=%s" % (lang, target_triple)
+                    for lang in ["C", "CXX"]
+                ]
+                + [
+                    # TODO: once we no longer build libLTO, we can drop this
+                    "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
+                ],
+                arguments,
+                zlib_install_dir,
+                ninja_jobs,
+                cipd_dir,
+                manifest,
+            )
+        with api.step.nest("libxml2"):
+            libxml2_install_dir = staging_dir.join("libxml2_install")
+            api.file.ensure_directory("create libxml2_install_dir", libxml2_install_dir)
+            build_libxml2(
+                api,
+                options
+                + [
+                    # TODO: once we upgrade to CMake 3.20, we can use
+                    # CMAKE_{C,CXX}_COMPILER_TARGET
+                    "-DCMAKE_%s_FLAGS=--target=%s" % (lang, target_triple)
+                    for lang in ["C", "CXX"]
+                ]
+                + [
+                    # TODO: once we no longer build libLTO, we can drop this
+                    "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
+                ],
+                arguments,
+                libxml2_install_dir,
+                ninja_jobs,
+                cipd_dir,
+                manifest,
+            )
 
         json_manifest = json_format.MessageToJson(
             manifest, preserving_proto_field_name=True
@@ -495,30 +507,37 @@ def RunSteps(
         llvm_projects = ["clang", "clang-tools-extra", "lld", "llvm", "polly"]
         llvm_runtimes = ["compiler-rt", "libcxx", "libcxxabi", "libunwind"]
 
-        if not api.platform.is_win:
+        options.extend(
+            [
+                "-D{BOOTSTRAP_}ZLIB_INCLUDE_DIR=%s" % zlib_install_dir.join("include"),
+                "-D{BOOTSTRAP_}ZLIB_LIBRARY=%s"
+                % zlib_install_dir.join(
+                    "lib", "zlibstatic.lib" if api.platform.is_win else "libz.a"
+                ),
+                "-D{BOOTSTRAP_}LIBXML2_INCLUDE_DIR=%s"
+                % libxml2_install_dir.join("include", "libxml2"),
+                "-D{BOOTSTRAP_}LIBXML2_LIBRARY=%s"
+                % libxml2_install_dir.join(
+                    "lib", "libxml2s.lib" if api.platform.is_win else "libxml2.a"
+                ),
+            ]
+        )
+        if do_2stage:
             options.extend(
                 [
-                    "-D{BOOTSTRAP_}ZLIB_INCLUDE_DIR=%s"
-                    % zlib_install_dir.join("include"),
-                    "-D{BOOTSTRAP_}ZLIB_LIBRARY=%s"
-                    % zlib_install_dir.join("lib", "libz.a"),
-                    "-D{BOOTSTRAP_}LIBXML2_INCLUDE_DIR=%s"
+                    "-DZLIB_INCLUDE_DIR=%s" % zlib_install_dir.join("include"),
+                    "-DZLIB_LIBRARY=%s"
+                    % zlib_install_dir.join(
+                        "lib", "zlibstatic.lib" if api.platform.is_win else "libz.a"
+                    ),
+                    "-DLIBXML2_INCLUDE_DIR=%s"
                     % libxml2_install_dir.join("include", "libxml2"),
-                    "-D{BOOTSTRAP_}LIBXML2_LIBRARY=%s"
-                    % libxml2_install_dir.join("lib", "libxml2.a"),
+                    "-DLIBXML2_LIBRARY=%s"
+                    % libxml2_install_dir.join(
+                        "lib", "libxml2s.lib" if api.platform.is_win else "libxml2.a"
+                    ),
                 ]
             )
-            if do_2stage:
-                options.extend(
-                    [
-                        "-DZLIB_INCLUDE_DIR=%s" % zlib_install_dir.join("include"),
-                        "-DZLIB_LIBRARY=%s" % zlib_install_dir.join("lib", "libz.a"),
-                        "-DLIBXML2_INCLUDE_DIR=%s"
-                        % libxml2_install_dir.join("include", "libxml2"),
-                        "-DLIBXML2_LIBRARY=%s"
-                        % libxml2_install_dir.join("lib", "libxml2.a"),
-                    ]
-                )
 
         if api.platform.name == "linux":
             if do_2stage:
@@ -631,6 +650,10 @@ def RunSteps(
                     llvm_dir.join("llvm"),
                 ],
             )
+            api.file.read_text(
+                "read CMakeError.log", build_dir.join("CMakeFiles", "CMakeError.log")
+            )
+
             # Build the full (two-stage) distribution.
             api.step(
                 "build",
@@ -750,25 +773,17 @@ def RunSteps(
             llvm_dir.join(project, "LICENSE.TXT")
             for project in llvm_projects + llvm_runtimes
         ]
-        + (
-            [
-                "--extract",
-                llvm_dir.join("polly", "lib", "External", "isl", "LICENSE"),
-                "-",
-            ]
-            + (
-                [
-                    "--extract",
-                    api.path["start_dir"].join("libxml2", "src", "Copyright"),
-                    "-",
-                    "--extract",
-                    api.path["start_dir"].join("zlib", "src", "zlib.h"),
-                    "4-22",
-                ]
-                if not api.platform.is_win
-                else []
-            )
-        ),
+        + [
+            "--extract",
+            llvm_dir.join("polly", "lib", "External", "isl", "LICENSE"),
+            "-",
+            "--extract",
+            api.path["start_dir"].join("libxml2", "src", "Copyright"),
+            "-",
+            "--extract",
+            api.path["start_dir"].join("zlib", "src", "zlib.h"),
+            "4-22",
+        ],
         stdout=api.raw_io.output(leak_to=pkg_dir.join("LICENSE")),
     )
 
