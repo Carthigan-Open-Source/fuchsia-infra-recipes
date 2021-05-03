@@ -8,6 +8,10 @@ from recipe_engine import recipe_api
 # builders.
 RELEASE_PKEY_PATH = "/etc/release_keys/release_key.pem"
 
+# The retcode that artifactory emits if a transient GCS error occurs.
+# Keep in sync with https://fuchsia.googlesource.com/fuchsia/+/HEAD/tools/artifactory/cmd/up.go
+TRANSIENT_ERROR_RETCODE = 3
+
 
 class ArtifactsApi(recipe_api.RecipeApi):
     """API for interacting with build and test artifacts."""
@@ -79,7 +83,7 @@ class ArtifactsApi(recipe_api.RecipeApi):
     def upload(
         self,
         step_name,
-        build,
+        build_results,
         upload_host_tests=False,
         sign_artifacts=False,
         timeout_secs=45 * 60,
@@ -90,7 +94,7 @@ class ArtifactsApi(recipe_api.RecipeApi):
 
         Args:
           step_name (str): The name of the step.
-          build (api.build.FuchsiaBuildResults): the results of a build.
+          build_results (api.build.FuchsiaBuildResults): The results of a build.
           upload_host_tests (bool): Whether or not to upload host tests.
           sign_artifacts (bool): Whether to sign the artifacts and attach the
             signatures to the uploaded files.
@@ -98,7 +102,7 @@ class ArtifactsApi(recipe_api.RecipeApi):
         """
         assert self.gcs_bucket and self.namespace
         cmd = [
-            build.tool("artifactory"),
+            build_results.tool("artifactory"),
             "up",
             "-bucket",
             self.gcs_bucket,
@@ -110,8 +114,22 @@ class ArtifactsApi(recipe_api.RecipeApi):
         if sign_artifacts:
             cmd.extend(["-pkey", RELEASE_PKEY_PATH])
 
-        cmd.append(build.build_dir)
-        step = self.m.step(step_name, cmd, timeout=timeout_secs)
+        cmd.append(build_results.build_dir)
+        try:
+            step = self.m.step(step_name, cmd, timeout=timeout_secs)
+        except self.m.step.StepFailure as e:
+            if e.exc_result.retcode == TRANSIENT_ERROR_RETCODE:
+                raise self.m.step.InfraFailure(
+                    "Transient GCS error during artifact upload. See '%s' stdout for details."
+                    % step_name
+                )
+            elif e.exc_result.had_timeout:
+                raise self.m.step.InfraFailure(
+                    "Artifact upload timed out after %d minutes." % (timeout_secs / 60)
+                )
+            else:
+                raise e
+
         step.presentation.links["build_artifacts"] = self.cloud_storage_url()
 
     def download(self, step_name, src, dest, from_root=False):

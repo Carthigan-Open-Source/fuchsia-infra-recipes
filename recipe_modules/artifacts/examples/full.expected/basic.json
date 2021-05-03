@@ -979,7 +979,7 @@
       "[START_DIR]/out/not-default"
     ],
     "name": "upload artifacts",
-    "timeout": 2700,
+    "timeout": 1800,
     "~followup_annotations": [
       "@@@STEP_LINK@build_artifacts@http://console.cloud.google.com/storage/browser/fuchsia-artifacts/builds/8945511751514863184@@@"
     ]

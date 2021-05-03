@@ -2,6 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can
 # found in the LICENSE file.
 
+from RECIPE_MODULES.fuchsia.artifacts.api import TRANSIENT_ERROR_RETCODE
+
 DEPS = [
     "fuchsia/artifacts",
     "fuchsia/build",
@@ -11,6 +13,8 @@ DEPS = [
     "recipe_engine/buildbucket",
     "recipe_engine/path",
 ]
+
+UPLOAD_TIMEOUT = 30 * 60
 
 
 def RunSteps(api):
@@ -27,7 +31,11 @@ def RunSteps(api):
     api.artifacts.gcs_bucket = "fuchsia-artifacts"
     api.artifacts.namespace = api.buildbucket_util.id
     api.artifacts.upload(
-        "upload artifacts", build_results, upload_host_tests=True, sign_artifacts=True
+        "upload artifacts",
+        build_results,
+        upload_host_tests=True,
+        sign_artifacts=True,
+        timeout_secs=UPLOAD_TIMEOUT,
     )
     api.artifacts.download(
         "download artifact", "src", api.path["start_dir"].join("dest")
@@ -43,3 +51,15 @@ def RunSteps(api):
 
 def GenTests(api):
     yield api.status_check.test("basic") + api.buildbucket.try_build()
+    yield (
+        api.status_check.test("transient_failure", status="infra_failure")
+        + api.step_data("upload artifacts", retcode=TRANSIENT_ERROR_RETCODE)
+    )
+    yield (
+        api.status_check.test("non_transient_failure", status="failure")
+        + api.step_data("upload artifacts", retcode=1)
+    )
+    yield (
+        api.status_check.test("timeout", status="infra_failure")
+        + api.step_data("upload artifacts", times_out_after=UPLOAD_TIMEOUT + 1)
+    )
