@@ -20,11 +20,16 @@ SEPARATOR = """
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument(
-        "--include", nargs="+", metavar="FILE", help="include an entire license file"
+        "--include",
+        nargs="*",
+        default=[],
+        metavar="FILE",
+        help="include an entire license file",
     )
     parser.add_argument(
         "--extract",
-        nargs="+",
+        nargs="*",
+        default=[],
         action="append",
         metavar="FILE LINES",
         help="extract the license from a file",

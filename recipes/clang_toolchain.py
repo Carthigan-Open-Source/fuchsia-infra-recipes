@@ -755,15 +755,19 @@ def RunSteps(
                 "--extract",
                 llvm_dir.join("polly", "lib", "External", "isl", "LICENSE"),
                 "-",
-                "--extract",
-                api.path["start_dir"].join("libxml2", "src", "Copyright"),
-                "-",
-                "--extract",
-                api.path["start_dir"].join("zlib", "src", "zlib.h"),
-                "4-22",
             ]
-            if not api.platform.is_win
-            else []
+            + (
+                [
+                    "--extract",
+                    api.path["start_dir"].join("libxml2", "src", "Copyright"),
+                    "-",
+                    "--extract",
+                    api.path["start_dir"].join("zlib", "src", "zlib.h"),
+                    "4-22",
+                ]
+                if not api.platform.is_win
+                else []
+            )
         ),
         stdout=api.raw_io.output(leak_to=pkg_dir.join("LICENSE")),
     )

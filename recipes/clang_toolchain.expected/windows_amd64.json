@@ -757,7 +757,10 @@
       "[START_DIR]\\llvm-project\\compiler-rt\\LICENSE.TXT",
       "[START_DIR]\\llvm-project\\libcxx\\LICENSE.TXT",
       "[START_DIR]\\llvm-project\\libcxxabi\\LICENSE.TXT",
-      "[START_DIR]\\llvm-project\\libunwind\\LICENSE.TXT"
+      "[START_DIR]\\llvm-project\\libunwind\\LICENSE.TXT",
+      "--extract",
+      "[START_DIR]\\llvm-project\\polly\\lib\\External\\isl\\LICENSE",
+      "-"
     ],
     "name": "generate license"
   },
