@@ -422,7 +422,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"params\": {\"o\": [\"CURRENT_COMMIT\", \"CURRENT_REVISION\", \"MESSAGES\"], \"q\": \"change:Idcafe3609bd1c8c808cc0005865453850afdf06e repo:integration branch:master\"}}",
+      "{\"params\": {\"o\": [\"CURRENT_COMMIT\", \"CURRENT_REVISION\", \"MESSAGES\"], \"q\": \"change:Idcafe3609bd1c8c808cc0005865453850afdf06e repo:integration branch:main\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -440,7 +440,7 @@
       "@@@STEP_LOG_LINE@json.input@      \"CURRENT_REVISION\", @@@",
       "@@@STEP_LOG_LINE@json.input@      \"MESSAGES\"@@@",
       "@@@STEP_LOG_LINE@json.input@    ], @@@",
-      "@@@STEP_LOG_LINE@json.input@    \"q\": \"change:Idcafe3609bd1c8c808cc0005865453850afdf06e repo:integration branch:master\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"q\": \"change:Idcafe3609bd1c8c808cc0005865453850afdf06e repo:integration branch:main\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@"
@@ -465,7 +465,7 @@
       "--push-option",
       "nokeycheck",
       "origin",
-      "HEAD:refs/for/master%l=Commit-Queue+1,notify=ALL,cc=noreply@example.com"
+      "HEAD:refs/for/main%l=Commit-Queue+1,notify=ALL,cc=noreply@example.com"
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
@@ -489,7 +489,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"integration~master~Idcafe3609bd1c8c808cc0005865453850afdf06e\", \"params\": {\"o\": [\"CURRENT_REVISION\"]}}",
+      "{\"change_id\": \"integration~main~Idcafe3609bd1c8c808cc0005865453850afdf06e\", \"params\": {\"o\": [\"CURRENT_REVISION\"]}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -514,7 +514,7 @@
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"integration~master~Idcafe3609bd1c8c808cc0005865453850afdf06e\", @@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"integration~main~Idcafe3609bd1c8c808cc0005865453850afdf06e\", @@@",
       "@@@STEP_LOG_LINE@json.input@  \"params\": {@@@",
       "@@@STEP_LOG_LINE@json.input@    \"o\": [@@@",
       "@@@STEP_LOG_LINE@json.input@      \"CURRENT_REVISION\"@@@",

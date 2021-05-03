@@ -422,7 +422,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"params\": {\"o\": [\"CURRENT_COMMIT\", \"CURRENT_REVISION\", \"MESSAGES\"], \"q\": \"change:Ib92a62842ab6b0cc6777dcd33fb1c8532c7396ad repo:integration branch:master\"}}",
+      "{\"params\": {\"o\": [\"CURRENT_COMMIT\", \"CURRENT_REVISION\", \"MESSAGES\"], \"q\": \"change:Ib92a62842ab6b0cc6777dcd33fb1c8532c7396ad repo:integration branch:main\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -454,7 +454,7 @@
       "@@@STEP_LOG_LINE@json.input@      \"CURRENT_REVISION\", @@@",
       "@@@STEP_LOG_LINE@json.input@      \"MESSAGES\"@@@",
       "@@@STEP_LOG_LINE@json.input@    ], @@@",
-      "@@@STEP_LOG_LINE@json.input@    \"q\": \"change:Ib92a62842ab6b0cc6777dcd33fb1c8532c7396ad repo:integration branch:master\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"q\": \"change:Ib92a62842ab6b0cc6777dcd33fb1c8532c7396ad repo:integration branch:main\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
@@ -516,7 +516,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"params\": {\"o\": [\"CURRENT_COMMIT\", \"CURRENT_REVISION\", \"MESSAGES\"], \"q\": \"change:Ic42e2adc21e51877c21ce043876310f40a23ba91 repo:integration branch:master\"}}",
+      "{\"params\": {\"o\": [\"CURRENT_COMMIT\", \"CURRENT_REVISION\", \"MESSAGES\"], \"q\": \"change:Ic42e2adc21e51877c21ce043876310f40a23ba91 repo:integration branch:main\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -534,7 +534,7 @@
       "@@@STEP_LOG_LINE@json.input@      \"CURRENT_REVISION\", @@@",
       "@@@STEP_LOG_LINE@json.input@      \"MESSAGES\"@@@",
       "@@@STEP_LOG_LINE@json.input@    ], @@@",
-      "@@@STEP_LOG_LINE@json.input@    \"q\": \"change:Ic42e2adc21e51877c21ce043876310f40a23ba91 repo:integration branch:master\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"q\": \"change:Ic42e2adc21e51877c21ce043876310f40a23ba91 repo:integration branch:main\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@"
@@ -559,7 +559,7 @@
       "--push-option",
       "nokeycheck",
       "origin",
-      "HEAD:refs/for/master%l=Commit-Queue+2,l=Code-Review+2,notify=ALL,cc=noreply@example.com"
+      "HEAD:refs/for/main%l=Commit-Queue+2,l=Code-Review+2,notify=ALL,cc=noreply@example.com"
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
@@ -580,7 +580,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"integration~master~Ic42e2adc21e51877c21ce043876310f40a23ba91\", \"params\": {\"o\": [\"CURRENT_REVISION\"]}}",
+      "{\"change_id\": \"integration~main~Ic42e2adc21e51877c21ce043876310f40a23ba91\", \"params\": {\"o\": [\"CURRENT_REVISION\"]}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -600,7 +600,7 @@
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"integration~master~Ic42e2adc21e51877c21ce043876310f40a23ba91\", @@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"integration~main~Ic42e2adc21e51877c21ce043876310f40a23ba91\", @@@",
       "@@@STEP_LOG_LINE@json.input@  \"params\": {@@@",
       "@@@STEP_LOG_LINE@json.input@    \"o\": [@@@",
       "@@@STEP_LOG_LINE@json.input@      \"CURRENT_REVISION\"@@@",

@@ -422,7 +422,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"params\": {\"o\": [\"CURRENT_COMMIT\", \"CURRENT_REVISION\", \"MESSAGES\"], \"q\": \"change:I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8 repo:integration branch:master\"}}",
+      "{\"params\": {\"o\": [\"CURRENT_COMMIT\", \"CURRENT_REVISION\", \"MESSAGES\"], \"q\": \"change:I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8 repo:integration branch:main\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -440,7 +440,7 @@
       "@@@STEP_LOG_LINE@json.input@      \"CURRENT_REVISION\", @@@",
       "@@@STEP_LOG_LINE@json.input@      \"MESSAGES\"@@@",
       "@@@STEP_LOG_LINE@json.input@    ], @@@",
-      "@@@STEP_LOG_LINE@json.input@    \"q\": \"change:I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8 repo:integration branch:master\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"q\": \"change:I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8 repo:integration branch:main\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@"
@@ -465,7 +465,7 @@
       "--push-option",
       "nokeycheck",
       "origin",
-      "HEAD:refs/for/master%l=Commit-Queue+1,notify=ALL,cc=noreply@example.com"
+      "HEAD:refs/for/main%l=Commit-Queue+1,notify=ALL,cc=noreply@example.com"
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
@@ -486,7 +486,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"integration~master~I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8\", \"params\": {\"o\": [\"CURRENT_REVISION\"]}}",
+      "{\"change_id\": \"integration~main~I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8\", \"params\": {\"o\": [\"CURRENT_REVISION\"]}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -517,7 +517,7 @@
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"integration~master~I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8\", @@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"integration~main~I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8\", @@@",
       "@@@STEP_LOG_LINE@json.input@  \"params\": {@@@",
       "@@@STEP_LOG_LINE@json.input@    \"o\": [@@@",
       "@@@STEP_LOG_LINE@json.input@      \"CURRENT_REVISION\"@@@",
@@ -534,7 +534,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"integration~master~I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8\", \"input\": {\"reviewers\": [{\"reviewer\": \"onfailure@example.com\", \"state\": \"CC\"}]}, \"revision_id\": \"current\"}",
+      "{\"change_id\": \"integration~main~I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8\", \"input\": {\"reviewers\": [{\"reviewer\": \"onfailure@example.com\", \"state\": \"CC\"}]}, \"revision_id\": \"current\"}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -545,7 +545,7 @@
       "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
       "@@@STEP_LOG_END@json.output (exception)@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"integration~master~I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8\", @@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"integration~main~I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8\", @@@",
       "@@@STEP_LOG_LINE@json.input@  \"input\": {@@@",
       "@@@STEP_LOG_LINE@json.input@    \"reviewers\": [@@@",
       "@@@STEP_LOG_LINE@json.input@      {@@@",
@@ -566,7 +566,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"integration~master~I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8\", \"input\": {\"message\": \"Dry run failed.\", \"notify\": \"ALL\"}}",
+      "{\"change_id\": \"integration~main~I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8\", \"input\": {\"message\": \"Dry run failed.\", \"notify\": \"ALL\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -578,7 +578,7 @@
       "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
       "@@@STEP_LOG_END@json.output (exception)@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"integration~master~I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8\", @@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"integration~main~I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8\", @@@",
       "@@@STEP_LOG_LINE@json.input@  \"input\": {@@@",
       "@@@STEP_LOG_LINE@json.input@    \"message\": \"Dry run failed.\", @@@",
       "@@@STEP_LOG_LINE@json.input@    \"notify\": \"ALL\"@@@",

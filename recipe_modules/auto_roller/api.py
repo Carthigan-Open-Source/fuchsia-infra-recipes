@@ -11,7 +11,7 @@ from PB.recipe_engine import result
 from PB.go.chromium.org.luci.buildbucket.proto import common
 from recipe_engine import recipe_api
 
-UPSTREAM_REF = "master"
+UPSTREAM_REF = "main"
 
 # The name of the link to the Gerrit change created for a roll. This is
 # displayed in the CQ failure error message to help others understand where to
