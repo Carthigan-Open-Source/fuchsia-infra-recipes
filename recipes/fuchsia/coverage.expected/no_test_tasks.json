@@ -1034,7 +1034,7 @@
       "[CLEANUP]/tmp_tmp_1"
     ],
     "infra_step": true,
-    "name": "gsutil cp"
+    "name": "get build-ids.json"
   },
   {
     "cmd": [

@@ -147,4 +147,5 @@ class ArtifactsApi(recipe_api.RecipeApi):
             self.gcs_bucket,
             src if from_root else "%s/%s" % (self._build_path(), src),
             dest,
+            name=step_name,
         )

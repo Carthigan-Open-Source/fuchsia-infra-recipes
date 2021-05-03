@@ -2009,7 +2009,7 @@
       "[CLEANUP]/tmp_tmp_1"
     ],
     "infra_step": true,
-    "name": "gsutil cp"
+    "name": "get build-ids.json"
   },
   {
     "cmd": [
@@ -2058,7 +2058,7 @@
       "[CLEANUP]/tmp_tmp_2"
     ],
     "infra_step": true,
-    "name": "gsutil cp (2)"
+    "name": "get build-ids.json (2)"
   },
   {
     "cmd": [

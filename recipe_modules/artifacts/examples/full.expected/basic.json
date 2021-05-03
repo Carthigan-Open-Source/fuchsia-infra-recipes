@@ -1050,7 +1050,7 @@
       "[START_DIR]/dest"
     ],
     "infra_step": true,
-    "name": "gsutil cp"
+    "name": "download artifact"
   },
   {
     "name": "$result"
