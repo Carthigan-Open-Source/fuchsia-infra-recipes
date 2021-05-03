@@ -16,15 +16,14 @@ the appropriate components.
 from recipe_engine.recipe_api import Property
 
 DEPS = [
+    "fuchsia/bigquery",
     "fuchsia/checkout",
     "fuchsia/gsutil",
     "fuchsia/status_check",
-    "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/path",
     "recipe_engine/properties",
-    "recipe_engine/raw_io",
     "recipe_engine/step",
 ]
 
@@ -81,23 +80,11 @@ def RunSteps(api, manifest, remote, owners_gcs_bucket, owners_gcs_path, dry_run)
 
     workdir = api.path.mkdtemp("workdir")
     test_manifest_path = workdir.join("test_manifest.json")
-
-    bq_path = api.cipd.ensure_tool(
-        "fuchsia/infra/bigquery/${platform}",
-        "git_revision:315f9e290334a63cd265c67000069b82323d732f",
-    )
-    api.step(
+    api.bigquery.project = BIGQUERY_PROJECT
+    api.bigquery.query(
         "query test names",
-        [
-            bq_path,
-            "query",
-            "-project",
-            BIGQUERY_PROJECT,
-            "-input",
-            api.raw_io.input(TEST_NAMES_QUERY),
-            "-json-output",
-            test_manifest_path,
-        ],
+        TEST_NAMES_QUERY,
+        test_manifest_path,
     )
     if dry_run:
         api.file.read_text("log test_manifest.json", test_manifest_path)
