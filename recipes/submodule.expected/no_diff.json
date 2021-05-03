@@ -458,7 +458,7 @@
       "fetch",
       "--tags",
       "origin",
-      "master"
+      "main"
     ],
     "cwd": "[START_DIR]/super",
     "name": "git fetch"
