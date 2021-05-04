@@ -635,7 +635,7 @@
     "name": "upload artifacts",
     "timeout": 1800,
     "~followup_annotations": [
-      "@@@STEP_FAILURE@@@"
+      "@@@STEP_EXCEPTION@@@"
     ]
   },
   {
