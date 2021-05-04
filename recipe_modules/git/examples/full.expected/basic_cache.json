@@ -214,7 +214,7 @@
       "fetch",
       "--tags",
       "origin",
-      "master",
+      "main",
       "--recurse-submodules"
     ],
     "cwd": "[START_DIR]/fuchsia",
@@ -498,7 +498,7 @@
       "fetch",
       "--tags",
       "origin",
-      "master",
+      "main",
       "--recurse-submodules"
     ],
     "cwd": "[START_DIR]/fuchsia",
@@ -681,7 +681,7 @@
     "cmd": [
       "git",
       "rebase",
-      "origin/master"
+      "origin/main"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "git rebase"
@@ -739,7 +739,7 @@
       "ls-remote",
       "--heads",
       "https://fuchsia.googlesource.com/fuchsia",
-      "master"
+      "main"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "git ls-remote"
@@ -995,7 +995,7 @@
       "push",
       "--dry-run",
       "origin",
-      "HEAD:refs/for/master"
+      "HEAD:refs/for/main"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "git push"
@@ -1007,7 +1007,7 @@
       "--push-option",
       "nokeycheck",
       "origin",
-      "HEAD:refs/for/master"
+      "HEAD:refs/for/main"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "git push (2)"
@@ -1018,7 +1018,7 @@
       "push",
       "--atomic",
       "origin",
-      "HEAD:refs/heads/master",
+      "HEAD:refs/heads/main",
       "refs/tags/foo"
     ],
     "cwd": "[START_DIR]/fuchsia",

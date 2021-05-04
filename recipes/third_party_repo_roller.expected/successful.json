@@ -622,11 +622,11 @@
       "git",
       "push",
       "origin",
-      "123abd:master"
+      "123abd:main"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
-    "name": "fast forward master"
+    "name": "fast forward main"
   },
   {
     "name": "$result"

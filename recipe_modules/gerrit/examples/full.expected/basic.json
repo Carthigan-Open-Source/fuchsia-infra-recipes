@@ -58,7 +58,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"input\": {\"branch\": \"master\", \"project\": \"fuchsia/config\", \"subject\": \"hello\", \"topic\": \"some-topic\"}}",
+      "{\"input\": {\"branch\": \"main\", \"project\": \"fuchsia/config\", \"subject\": \"hello\", \"topic\": \"some-topic\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -71,7 +71,7 @@
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
       "@@@STEP_LOG_LINE@json.input@  \"input\": {@@@",
-      "@@@STEP_LOG_LINE@json.input@    \"branch\": \"master\", @@@",
+      "@@@STEP_LOG_LINE@json.input@    \"branch\": \"main\", @@@",
       "@@@STEP_LOG_LINE@json.input@    \"project\": \"fuchsia/config\", @@@",
       "@@@STEP_LOG_LINE@json.input@    \"subject\": \"hello\", @@@",
       "@@@STEP_LOG_LINE@json.input@    \"topic\": \"some-topic\"@@@",

@@ -9,7 +9,7 @@ SEMANTIC_VERSION looks like ${MAJOR}.${MINOR}.${PATCH}. See https://semver.org/.
 Then updates the jiri manifest `import_in` in repo `project` with the revision of
 the greatest semantic version.
 
-Then updates the master branch of `import_from` to that same revision.
+Then updates the main branch of `import_from` to that same revision.
 
 The dry_run property allows testing the auto-roller end-to-end. This is
 useful because now we can have an auto-roller in staging, and we can block
@@ -142,13 +142,13 @@ def RunSteps(api, props):
 
         roll_result = api.auto_roller.raw_result(change)
 
-        # For clarity we update the master branch the same revision
+        # For clarity we update the main branch the same revision
         # that is pinned in the jiri manifest.
         import_from_dir = api.path.abs_to_path(import_from_project["path"])
         with api.context(cwd=import_from_dir):
             api.git.push(
-                "%s:master" % new_rev,
-                step_name="fast forward master",
+                "%s:main" % new_rev,
+                step_name="fast forward main",
                 dryrun=props.dry_run,
             )
 
@@ -268,9 +268,9 @@ def GenTests(api):
     # a roll.
     yield (api.status_check.test("noop") + properties() + ls_remote(TEST_DATA_OLD_REV))
 
-    # If the currently pinned revision and the master revision are not equal,
+    # If the currently pinned revision and the main revision are not equal,
     # but the gitiles log between them is empty, that probably means that the
-    # currently pinned revision is actually *ahead* of master, according to
+    # currently pinned revision is actually *ahead* of main, according to
     # `gitiles log`. This sometimes happens, possibly due to GoB
     # synchronization issues, and we should fail instead of rolling backwards.
     yield (

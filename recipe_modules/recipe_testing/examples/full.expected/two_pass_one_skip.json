@@ -416,7 +416,7 @@
       "-limit",
       "10",
       "https://fuchsia.googlesource.com/fuchsia",
-      "refs/heads/master"
+      "refs/heads/main"
     ],
     "cwd": "[START_DIR]/recipe_path",
     "infra_step": true,

@@ -15,7 +15,7 @@ def RunSteps(api):
         "create change",
         "fuchsia/config",
         "hello",
-        "master",
+        "main",
         host=api.gerrit.host_from_remote_url("sso://fuchsia/manifest"),
         topic="some-topic",
         test_data=api.json.test_api.output({"id": "some id"}),

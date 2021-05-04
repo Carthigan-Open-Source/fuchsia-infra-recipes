@@ -38,7 +38,7 @@ PROPERTIES = {
         default="go.chromium.org/goma/server",
     ),
     "revision": Property(
-        kind=str, help="git revision/branch of goma server repository", default="master"
+        kind=str, help="git revision/branch of goma server repository", default="main"
     ),
     "domain": Property(
         kind=str, help="domain name of container registry", default="gcr.io"

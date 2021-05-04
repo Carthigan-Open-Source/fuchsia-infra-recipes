@@ -424,7 +424,7 @@ def get_head_url(api, console):
         # For simplicity, we assume that the console only tracks one ref and that
         # the ref is an exact match rather than a regexp (although it might
         # still have the "regexp:" prefix, since the default is
-        # "regexp:refs/heads/master").
+        # "regexp:refs/heads/main").
         ref = console.refs[0]
         prefix = "regexp:"
         if ref.startswith(prefix):
@@ -539,7 +539,7 @@ def GenTests(api):
                     id=console_name,
                     name="global integration ci",
                     repo_url="https://fuchsia.googlesource.com/integration",
-                    refs=["regexp:refs/heads/master"],
+                    refs=["regexp:refs/heads/main"],
                     builders=console_builders,
                 )
             ]

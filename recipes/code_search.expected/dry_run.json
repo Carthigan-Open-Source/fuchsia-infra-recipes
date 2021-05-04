@@ -473,7 +473,7 @@
       "fetch",
       "--tags",
       "origin",
-      "master"
+      "main"
     ],
     "cwd": "[START_DIR]/super",
     "name": "checkout super manifest project.git fetch",

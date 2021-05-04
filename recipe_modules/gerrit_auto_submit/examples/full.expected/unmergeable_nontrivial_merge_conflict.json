@@ -119,11 +119,11 @@
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"_number\": 3965, @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"branch\": \"master\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"branch\": \"main\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"change_id\": \"I8473b95934b5732ac55d26311a706c9c2bde9939\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"created\": \"2013-02-01 09:59:32.126000000\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"current_revision\": \"27cc4558b5a3d3387dd11ee2df7a117e7e581822\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"id\": \"myProject~master~I8473b95934b5732ac55d26311a706c9c2bde9939\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"id\": \"myProject~main~I8473b95934b5732ac55d26311a706c9c2bde9939\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"owner\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"name\": \"John Doe\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }, @@@",
@@ -161,7 +161,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"myProject~master~I8473b95934b5732ac55d26311a706c9c2bde9939\", \"params\": {\"o\": [\"NON_VISIBLE_CHANGES\"]}}",
+      "{\"change_id\": \"myProject~main~I8473b95934b5732ac55d26311a706c9c2bde9939\", \"params\": {\"o\": [\"NON_VISIBLE_CHANGES\"]}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -175,7 +175,7 @@
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"myProject~master~I8473b95934b5732ac55d26311a706c9c2bde9939\", @@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"myProject~main~I8473b95934b5732ac55d26311a706c9c2bde9939\", @@@",
       "@@@STEP_LOG_LINE@json.input@  \"params\": {@@@",
       "@@@STEP_LOG_LINE@json.input@    \"o\": [@@@",
       "@@@STEP_LOG_LINE@json.input@      \"NON_VISIBLE_CHANGES\"@@@",
@@ -192,7 +192,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"myProject~master~I8473b95934b5732ac55d26311a706c9c2bde9939\", \"revision_id\": \"current\"}",
+      "{\"change_id\": \"myProject~main~I8473b95934b5732ac55d26311a706c9c2bde9939\", \"revision_id\": \"current\"}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -205,7 +205,7 @@
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"myProject~master~I8473b95934b5732ac55d26311a706c9c2bde9939\", @@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"myProject~main~I8473b95934b5732ac55d26311a706c9c2bde9939\", @@@",
       "@@@STEP_LOG_LINE@json.input@  \"revision_id\": \"current\"@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@"
@@ -218,7 +218,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"myProject~master~I8473b95934b5732ac55d26311a706c9c2bde9939\"}",
+      "{\"change_id\": \"myProject~main~I8473b95934b5732ac55d26311a706c9c2bde9939\"}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -230,7 +230,7 @@
       "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
       "@@@STEP_LOG_END@json.output (exception)@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"myProject~master~I8473b95934b5732ac55d26311a706c9c2bde9939\"@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"myProject~main~I8473b95934b5732ac55d26311a706c9c2bde9939\"@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@"
     ]

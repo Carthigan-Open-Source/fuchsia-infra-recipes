@@ -396,11 +396,11 @@ def update_3p_packages(
     commit_msg = "[roll] Update third-party dart packages\n"
     packages_root = checkout_root.join("third_party", "dart-pkg", "pub")
     with api.context(cwd=packages_root):
-        # Make sure third_party/dart-pkg is at origin/master before running the
+        # Make sure third_party/dart-pkg is at origin/main before running the
         # update script to catch any manual commits that extend past the revision at
         # integration's HEAD.
         api.git("git fetch", "fetch", "origin")
-        api.git("git checkout", "checkout", "origin/master")
+        api.git("git checkout", "checkout", "origin/main")
         flutter_flags = (
             ["--flutter-revision", flutter_revision] if flutter_revision else []
         )

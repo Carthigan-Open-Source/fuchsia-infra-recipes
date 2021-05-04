@@ -21,7 +21,7 @@ without `vpython` and `cipd`, and using these recommended jiri manifests will
 ensure that you have these tools.
 
 You can use the
-[fuchsia infra Jiri manifest](https://fuchsia.googlesource.com/manifest/+/master/infra)
+[fuchsia infra Jiri manifest](https://fuchsia.googlesource.com/manifest/+/main/infra)
 or the
 [internal version (Googlers-only)](http://go/fxi-cookbook#infra-checkout).
 Once that manifest is imported in your local jiri manifest, `jiri update` should

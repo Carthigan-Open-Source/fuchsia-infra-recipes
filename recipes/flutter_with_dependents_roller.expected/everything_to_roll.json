@@ -368,7 +368,7 @@
     "cmd": [
       "git",
       "checkout",
-      "origin/master"
+      "origin/main"
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
     "name": "third-party dart packages.git checkout",

@@ -49,7 +49,7 @@
       "fetch",
       "--tags",
       "origin",
-      "master"
+      "main"
     ],
     "cwd": "[START_DIR]/config",
     "name": "git fetch"
@@ -1327,7 +1327,7 @@
       "git",
       "push",
       "origin",
-      "HEAD:refs/for/master"
+      "HEAD:refs/for/main"
     ],
     "cwd": "[START_DIR]/config",
     "name": "git push",

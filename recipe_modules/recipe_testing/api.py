@@ -240,7 +240,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         Returns:
           A tuple of
           * The integer change number for the CL corresponding to the commit at
-            the tip of the master branch.
+            the tip of the main branch.
           * The last patchset of that CL.
         """
         gitiles_host = gerrit_host.replace("-review", "")

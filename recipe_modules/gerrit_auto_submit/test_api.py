@@ -19,9 +19,9 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
             self.m.json.output(
                 [
                     {
-                        "id": "myProject~master~I8473b95934b5732ac55d26311a706c9c2bde9939",
+                        "id": "myProject~main~I8473b95934b5732ac55d26311a706c9c2bde9939",
                         "project": "myProject",
-                        "branch": "master",
+                        "branch": "main",
                         "change_id": "I8473b95934b5732ac55d26311a706c9c2bde9939",
                         "subject": 'Revert "Implementing Feature X"',
                         "status": "NEW",
@@ -43,7 +43,7 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
                 {
                     "changes": [
                         {
-                            "id": "myProject~master~I8473b95934b5732ac55d26311a706c9c2bde994%d"
+                            "id": "myProject~main~I8473b95934b5732ac55d26311a706c9c2bde994%d"
                             % n,
                         }
                         for n in range(other_change_count)

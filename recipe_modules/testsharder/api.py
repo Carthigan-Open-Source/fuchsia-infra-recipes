@@ -7,7 +7,7 @@ test specifications and groups them into shards.
 The tool assigns a unique name to each produced shard.
 
 Testsharder tool:
-https://fuchsia.googlesource.com/fuchsia/+/refs/heads/master/tools/integration/testsharder/cmd/
+https://fuchsia.googlesource.com/fuchsia/+/refs/heads/main/tools/integration/testsharder/cmd/
 """
 
 import re
@@ -112,7 +112,7 @@ class Shard(object):
         """Returns a JSON-compatible dict representing the Shard.
 
         The format follows the format os testsharder.Shard found here:
-        https://fuchsia.googlesource.com/fuchsia/+/master/tools/integration/testsharder/shard.go
+        https://fuchsia.googlesource.com/fuchsia/+/main/tools/integration/testsharder/shard.go
         """
         ret = {
             "name": self.name,
@@ -212,7 +212,7 @@ class TestsharderApi(recipe_api.RecipeApi):
           mode (str or None): mode in which the testsharder may run (e.g.,
             normal or restricted); if None, the default normal mode will
             be used.
-            See https://fuchsia.googlesource.com/fuchsia/+/master/tools/integration/testsharder/mode.go
+            See https://fuchsia.googlesource.com/fuchsia/+/main/tools/integration/testsharder/mode.go
             for more details
           modifiers (list(TestModifier)): the test modifiers specifying
             tests to run multiple times or to label as affected tests; if

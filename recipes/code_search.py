@@ -50,7 +50,7 @@ def RunSteps(api, manifest, remote, super_manifest_project, dry_run):
 
     generate_script_path = super_manifest_project_path.join(GENERATE_SCRIPT)
     with api.context(cwd=super_manifest_project_path):
-        # See https://fuchsia.googlesource.com/jiri/+/master/cmd/jiri/generate-gitmodules.go
+        # See https://fuchsia.googlesource.com/jiri/+/main/cmd/jiri/generate-gitmodules.go
         # for details.
         api.jiri(
             "generate-gitmodules",

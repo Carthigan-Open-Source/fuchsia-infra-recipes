@@ -185,15 +185,6 @@ def upload_absolute(
         "--insert_path_prefix=%s" % build_dir,
     ]
 
-    # The absolute coverage service expects commit_id=refs/heads/master for
-    # the latest, or `HEAD`, version of code coverage (regardless of the
-    # actual ref), so we upload a copy for both this particular hardcoded
-    # commit id and the real commit id.
-    api.step(
-        "upload to absolute coverage service for HEAD",
-        cmd + ["--commit_id=refs/heads/master"],
-        ok_ret="any",
-    )
     api.step(
         "upload to absolute coverage service for %s" % gitiles_commit.id,
         cmd + ["--commit_id=%s" % gitiles_commit.id],
@@ -423,7 +414,7 @@ def builders_by_filetype(api, builders_to_filetypes, launch_all):
         query_params=["ALL_REVISIONS", "ALL_FILES"],
         test_data=api.json.test_api.output(
             {
-                "branch": "master",
+                "branch": "main",
                 "revisions": {
                     "d4e5f6": {
                         "_number": 3,

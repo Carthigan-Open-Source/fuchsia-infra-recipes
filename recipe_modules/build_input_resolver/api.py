@@ -7,7 +7,7 @@ from urlparse import urlparse
 from recipe_engine import recipe_api
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 
-_DEFAULT_REF = "refs/heads/master"
+_DEFAULT_REF = "refs/heads/main"
 
 
 class BuildInputResolverApi(recipe_api.RecipeApi):
@@ -34,7 +34,7 @@ class BuildInputResolverApi(recipe_api.RecipeApi):
     revision is resolved to the HEAD commit. Otherwise it is unchanged.
 
     If the original build input contained no changes, the Gitiles commit is
-    resolved to the HEAD commit in `default_project_url` refs/heads/master.
+    resolved to the HEAD commit in `default_project_url` refs/heads/main.
 
     # Usage
 
@@ -85,7 +85,7 @@ class BuildInputResolverApi(recipe_api.RecipeApi):
             change_id=str(change.change),
             host=change.host,
             max_attempts=5,
-            test_data=self.m.json.test_api.output({"branch": "master"}),
+            test_data=self.m.json.test_api.output({"branch": "main"}),
         ).json.output
         host = change.host.replace("-review.googlesource", ".googlesource")
         url = "https://{}/{}".format(host, change.project)

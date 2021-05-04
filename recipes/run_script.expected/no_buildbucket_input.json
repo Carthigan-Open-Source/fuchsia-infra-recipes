@@ -241,7 +241,7 @@
       "fetch",
       "--tags",
       "origin",
-      "master"
+      "main"
     ],
     "cwd": "[START_DIR]/checkout",
     "infra_step": true,

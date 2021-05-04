@@ -45,7 +45,7 @@ def RunSteps(api, override):
         "https://fuchsia.googlesource.com",
         name="manifest",
         revision="c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
-        remote_branch="master",
+        remote_branch="main",
         overwrite=True,
     )
 

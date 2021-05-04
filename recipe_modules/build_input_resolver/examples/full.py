@@ -80,18 +80,18 @@ def GenTests(api):
             common_pb2.GitilesCommit(
                 host="fuchsia.googlesource.com",
                 project="fuchsia",
-                ref="refs/heads/master",
+                ref="refs/heads/main",
                 id="deadbeef",
             ),
         )
     )
 
     yield (
-        api.status_check.test("non_master_gerrit_change")
+        api.status_check.test("non_main_gerrit_change")
         + api.git.get_remote_branch_head(
             "resolve base commit.git ls-remote", "deadbeef"
         )
-        + api.build_input_resolver.set_gerrit_branch("non-master-branch")
+        + api.build_input_resolver.set_gerrit_branch("non-main-branch")
         + api.buildbucket.try_build(
             git_repo="https://fuchsia-review.googlesource.com/fuchsia",
             change_number=456789,
@@ -101,7 +101,7 @@ def GenTests(api):
             common_pb2.GitilesCommit(
                 host="fuchsia.googlesource.com",
                 project="fuchsia",
-                ref="refs/heads/non-master-branch",
+                ref="refs/heads/non-main-branch",
                 id="deadbeef",
             ),
         )
@@ -128,6 +128,7 @@ def GenTests(api):
         api.status_check.test("single_unresolved_gitiles_commit")
         + api.buildbucket.ci_build(
             git_repo="https://fuchsia.googlesource.com/fuchsia",
+            git_ref="refs/heads/main",
             # Unresolved "HEAD" should be resolved to a specific commit hash.
             revision="HEAD",
         )
@@ -136,7 +137,7 @@ def GenTests(api):
             common_pb2.GitilesCommit(
                 host="fuchsia.googlesource.com",
                 project="fuchsia",
-                ref="refs/heads/master",
+                ref="refs/heads/main",
                 id="abcdefg",
             ),
         )
@@ -150,7 +151,7 @@ def GenTests(api):
             common_pb2.GitilesCommit(
                 host="fuchsia.googlesource.com",
                 project="fuchsia",
-                ref="refs/heads/master",
+                ref="refs/heads/main",
                 id="abcdefg",
             ),
         )

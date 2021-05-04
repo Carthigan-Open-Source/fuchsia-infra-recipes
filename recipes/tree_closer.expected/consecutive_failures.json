@@ -198,7 +198,7 @@
       "-limit",
       "1",
       "https://fuchsia.googlesource.com/integration",
-      "refs/heads/master"
+      "refs/heads/main"
     ],
     "infra_step": true,
     "name": "get latest revision of integration.log",

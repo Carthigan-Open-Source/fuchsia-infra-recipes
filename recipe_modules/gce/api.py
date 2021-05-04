@@ -24,7 +24,7 @@ class GCEApi(recipe_api.RecipeApi):
     ):
         """Creates the config used by GCE targets in botanist.
 
-        See https://cs.opensource.google/fuchsia/fuchsia/+/master:tools/botanist/target/gce.go;l=146
+        See https://cs.opensource.google/fuchsia/fuchsia/+/main:tools/botanist/target/gce.go;l=146
         for the schema used.
 
         Args:
@@ -85,7 +85,7 @@ class GCEApi(recipe_api.RecipeApi):
             if image["name"] == "uefi-disk":
                 # The filename here must match the canonical GCE image name used
                 # in artifactory here:
-                # https://cs.opensource.google/fuchsia/fuchsia/+/master:tools/artifactory/images.go;l=22
+                # https://cs.opensource.google/fuchsia/fuchsia/+/main:tools/artifactory/images.go;l=22
                 gcs_path = (
                     "https://storage.googleapis.com/%s/builds/%s/images/%s/disk.tar.gz"
                     % (gcs_bucket, namespace, self.m.path.dirname(image["path"]))

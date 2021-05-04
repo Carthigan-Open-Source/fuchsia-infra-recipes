@@ -274,7 +274,7 @@
       "fetch",
       "--tags",
       "origin",
-      "master"
+      "main"
     ],
     "cwd": "[START_DIR]/bindgen",
     "infra_step": true,

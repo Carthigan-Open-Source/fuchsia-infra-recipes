@@ -261,7 +261,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::url]/resources/pycurl.py",
       "--url",
-      "https://host.com/project/+/master/OWNERS?format=TEXT",
+      "https://host.com/project/+/main/OWNERS?format=TEXT",
       "--status-json",
       "/path/to/tmp/json",
       "--outfile",

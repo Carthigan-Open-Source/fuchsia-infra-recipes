@@ -44,7 +44,7 @@ class SpecApi(recipe_api.RecipeApi):
         spec_revision = self.m.git.checkout(
             url=spec_remote,
             path=spec_checkout_path,
-            ref=spec_revision or "refs/heads/master",
+            ref=spec_revision or "refs/heads/main",
             submodules=False,
         )
         if build.input.gerrit_changes:

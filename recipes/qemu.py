@@ -36,7 +36,7 @@ PROPERTIES = {
         help="Git repository URL",
         default="https://fuchsia.googlesource.com/third_party/qemu",
     ),
-    "branch": Property(kind=str, help="Git branch", default="refs/heads/master"),
+    "branch": Property(kind=str, help="Git branch", default="refs/heads/main"),
     "revision": Property(kind=str, help="Revision", default=None),
     "platform": Property(kind=str, help="CIPD platform for the target", default=None),
     "prod": Property(kind=bool, help="Whether to do production build", default=True),

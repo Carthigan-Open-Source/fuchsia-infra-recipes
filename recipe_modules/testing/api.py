@@ -20,7 +20,7 @@ TEST_SUMMARY_JSON = "summary.json"
 TEST_TASK_OUTPUT_FILE = "infra_and_test_std_and_klog.txt"
 
 # Flag names from
-# https://fuchsia.googlesource.com/fuchsia/+/master/tools/testing/tefmocheck/cmd/main.go
+# https://fuchsia.googlesource.com/fuchsia/+/main/tools/testing/tefmocheck/cmd/main.go
 LOG_NAME_TO_TEFMOCHECK_FLAG = {
     TEST_TASK_OUTPUT_FILE: "-swarming-output",
     testing_requests_api.SERIAL_LOG_NAME: "-serial-log",

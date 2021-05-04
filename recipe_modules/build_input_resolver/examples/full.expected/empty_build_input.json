@@ -9,7 +9,7 @@
       "ls-remote",
       "--heads",
       "https://fuchsia.googlesource.com/fuchsia",
-      "refs/heads/master"
+      "refs/heads/main"
     ],
     "infra_step": true,
     "name": "resolve base commit.git ls-remote",

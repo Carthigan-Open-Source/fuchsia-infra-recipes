@@ -75,7 +75,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"branch\": \"master\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"branch\": \"main\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
@@ -90,7 +90,7 @@
       "ls-remote",
       "--heads",
       "https://chromium.googlesource.com/project",
-      "refs/heads/master"
+      "refs/heads/main"
     ],
     "infra_step": true,
     "name": "resolve base commit.git ls-remote",
@@ -193,7 +193,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"branch\": \"master\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"branch\": \"main\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"revisions\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"a1b2c3\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"_number\": 7, @@@",
@@ -227,7 +227,7 @@
       "ls-remote",
       "--heads",
       "https://fuchsia.googlesource.com/integration",
-      "master"
+      "main"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
@@ -328,7 +328,7 @@
       "-force=true",
       "-rebase=true",
       "-rebase-branch",
-      "master",
+      "main",
       "refs/changes/00/100/7"
     ],
     "cwd": "[START_DIR]/fuchsia",
@@ -492,7 +492,7 @@
     ],
     "infra_step": true,
     "name": "launch SDK subbuilds.schedule",
-    "stdin": "{\"requests\": [{\"scheduleBuild\": {\"builder\": {\"bucket\": \"try\", \"builder\": \"builder-arm64-build_only\", \"project\": \"project\"}, \"experimental\": \"NO\", \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", \"gerritChanges\": [{\"change\": \"123456\", \"host\": \"chromium-review.googlesource.com\", \"patchset\": \"7\", \"project\": \"project\"}], \"gitilesCommit\": {\"host\": \"chromium.googlesource.com\", \"id\": \"h3ll0\", \"project\": \"project\", \"ref\": \"refs/heads/master\"}, \"properties\": {\"cipd_root\": \"fuchsia\", \"fint_params_path\": \"specs/sdk.fint.textproto\", \"gcs_bucket\": \"fuchsia\", \"is_release_version\": false, \"manifest\": \"fuchsia/topaz/topaz\", \"parent_id\": \"8945511751514863184\", \"project\": \"integration\", \"remote\": \"https://fuchsia.googlesource.com/integration\", \"sdk_name\": \"core\", \"subbuild_collect_timeout_secs\": 3600}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-000000001337\", \"tags\": [{\"key\": \"cq_experimental\", \"value\": \"false\"}, {\"key\": \"hide-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"skip-retry-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"user_agent\", \"value\": \"recipe\"}]}}, {\"scheduleBuild\": {\"builder\": {\"bucket\": \"try\", \"builder\": \"builder-x64-build_only\", \"project\": \"project\"}, \"experimental\": \"NO\", \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", \"gerritChanges\": [{\"change\": \"123456\", \"host\": \"chromium-review.googlesource.com\", \"patchset\": \"7\", \"project\": \"project\"}], \"gitilesCommit\": {\"host\": \"chromium.googlesource.com\", \"id\": \"h3ll0\", \"project\": \"project\", \"ref\": \"refs/heads/master\"}, \"properties\": {\"cipd_root\": \"fuchsia\", \"fint_params_path\": \"specs/sdk.fint.textproto\", \"gcs_bucket\": \"fuchsia\", \"is_release_version\": false, \"manifest\": \"fuchsia/topaz/topaz\", \"parent_id\": \"8945511751514863184\", \"project\": \"integration\", \"remote\": \"https://fuchsia.googlesource.com/integration\", \"sdk_name\": \"core\", \"subbuild_collect_timeout_secs\": 3600}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-00000000133a\", \"tags\": [{\"key\": \"cq_experimental\", \"value\": \"false\"}, {\"key\": \"hide-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"skip-retry-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"user_agent\", \"value\": \"recipe\"}]}}]}",
+    "stdin": "{\"requests\": [{\"scheduleBuild\": {\"builder\": {\"bucket\": \"try\", \"builder\": \"builder-arm64-build_only\", \"project\": \"project\"}, \"experimental\": \"NO\", \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", \"gerritChanges\": [{\"change\": \"123456\", \"host\": \"chromium-review.googlesource.com\", \"patchset\": \"7\", \"project\": \"project\"}], \"gitilesCommit\": {\"host\": \"chromium.googlesource.com\", \"id\": \"h3ll0\", \"project\": \"project\", \"ref\": \"refs/heads/main\"}, \"properties\": {\"cipd_root\": \"fuchsia\", \"fint_params_path\": \"specs/sdk.fint.textproto\", \"gcs_bucket\": \"fuchsia\", \"is_release_version\": false, \"manifest\": \"fuchsia/topaz/topaz\", \"parent_id\": \"8945511751514863184\", \"project\": \"integration\", \"remote\": \"https://fuchsia.googlesource.com/integration\", \"sdk_name\": \"core\", \"subbuild_collect_timeout_secs\": 3600}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-000000001337\", \"tags\": [{\"key\": \"cq_experimental\", \"value\": \"false\"}, {\"key\": \"hide-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"skip-retry-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"user_agent\", \"value\": \"recipe\"}]}}, {\"scheduleBuild\": {\"builder\": {\"bucket\": \"try\", \"builder\": \"builder-x64-build_only\", \"project\": \"project\"}, \"experimental\": \"NO\", \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", \"gerritChanges\": [{\"change\": \"123456\", \"host\": \"chromium-review.googlesource.com\", \"patchset\": \"7\", \"project\": \"project\"}], \"gitilesCommit\": {\"host\": \"chromium.googlesource.com\", \"id\": \"h3ll0\", \"project\": \"project\", \"ref\": \"refs/heads/main\"}, \"properties\": {\"cipd_root\": \"fuchsia\", \"fint_params_path\": \"specs/sdk.fint.textproto\", \"gcs_bucket\": \"fuchsia\", \"is_release_version\": false, \"manifest\": \"fuchsia/topaz/topaz\", \"parent_id\": \"8945511751514863184\", \"project\": \"integration\", \"remote\": \"https://fuchsia.googlesource.com/integration\", \"sdk_name\": \"core\", \"subbuild_collect_timeout_secs\": 3600}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-00000000133a\", \"tags\": [{\"key\": \"cq_experimental\", \"value\": \"false\"}, {\"key\": \"hide-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"skip-retry-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"user_agent\", \"value\": \"recipe\"}]}}]}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -543,7 +543,7 @@
       "@@@STEP_LOG_LINE@request@          \"host\": \"chromium.googlesource.com\", @@@",
       "@@@STEP_LOG_LINE@request@          \"id\": \"h3ll0\", @@@",
       "@@@STEP_LOG_LINE@request@          \"project\": \"project\", @@@",
-      "@@@STEP_LOG_LINE@request@          \"ref\": \"refs/heads/master\"@@@",
+      "@@@STEP_LOG_LINE@request@          \"ref\": \"refs/heads/main\"@@@",
       "@@@STEP_LOG_LINE@request@        }, @@@",
       "@@@STEP_LOG_LINE@request@        \"properties\": {@@@",
       "@@@STEP_LOG_LINE@request@          \"cipd_root\": \"fuchsia\", @@@",
@@ -599,7 +599,7 @@
       "@@@STEP_LOG_LINE@request@          \"host\": \"chromium.googlesource.com\", @@@",
       "@@@STEP_LOG_LINE@request@          \"id\": \"h3ll0\", @@@",
       "@@@STEP_LOG_LINE@request@          \"project\": \"project\", @@@",
-      "@@@STEP_LOG_LINE@request@          \"ref\": \"refs/heads/master\"@@@",
+      "@@@STEP_LOG_LINE@request@          \"ref\": \"refs/heads/main\"@@@",
       "@@@STEP_LOG_LINE@request@        }, @@@",
       "@@@STEP_LOG_LINE@request@        \"properties\": {@@@",
       "@@@STEP_LOG_LINE@request@          \"cipd_root\": \"fuchsia\", @@@",

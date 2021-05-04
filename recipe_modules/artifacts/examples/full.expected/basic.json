@@ -149,7 +149,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"branch\": \"master\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"branch\": \"main\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"revisions\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"a1b2c3\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"_number\": 7, @@@",
@@ -183,7 +183,7 @@
       "ls-remote",
       "--heads",
       "https://fuchsia.googlesource.com/manifest",
-      "master"
+      "main"
     ],
     "infra_step": true,
     "name": "checkout.resolve HEAD",
@@ -279,7 +279,7 @@
       "-force=true",
       "-rebase=true",
       "-rebase-branch",
-      "master",
+      "main",
       "refs/changes/00/100/7"
     ],
     "name": "checkout.jiri patch",

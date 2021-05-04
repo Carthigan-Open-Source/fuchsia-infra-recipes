@@ -301,7 +301,7 @@
       "fetch",
       "--tags",
       "origin",
-      "master"
+      "main"
     ],
     "cwd": "[START_DIR]/api-docs-resources",
     "name": "checkout api docs.git fetch",
@@ -1625,7 +1625,7 @@
       "fetch",
       "--tags",
       "origin",
-      "master"
+      "main"
     ],
     "cwd": "[START_DIR]/reference-docs",
     "name": "dartdoc.checkout reference-docs.git fetch",
@@ -1833,7 +1833,7 @@
       "git",
       "push",
       "origin",
-      "HEAD:master"
+      "HEAD:main"
     ],
     "cwd": "[START_DIR]/reference-docs",
     "name": "dartdoc.git push",
@@ -2117,7 +2117,7 @@
       "fetch",
       "--tags",
       "origin",
-      "master"
+      "main"
     ],
     "cwd": "[START_DIR]/reference-docs",
     "name": "fidldoc.checkout reference-docs.git fetch",
@@ -2274,7 +2274,7 @@
       "git",
       "push",
       "origin",
-      "HEAD:master"
+      "HEAD:main"
     ],
     "cwd": "[START_DIR]/reference-docs",
     "name": "fidldoc.git push",

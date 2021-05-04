@@ -293,7 +293,7 @@ class GitApi(recipe_api.RecipeApi):
                     )
 
             if not ref:
-                fetch_ref = "master"
+                fetch_ref = "main"
                 checkout_ref = "FETCH_HEAD"
             elif self._GIT_HASH_RE.match(ref):
                 fetch_ref = ""
@@ -425,7 +425,7 @@ class GitApi(recipe_api.RecipeApi):
         return self.checkout(url, path=path, ref=commit.id, **kwargs)
 
     def checkout_cl(
-        self, cl, path, rebase_merges=False, onto="refs/heads/master", **kwargs
+        self, cl, path, rebase_merges=False, onto="refs/heads/main", **kwargs
     ):
         """Checkout a CL and rebase it onto ref.
 
@@ -1040,7 +1040,7 @@ class GitApi(recipe_api.RecipeApi):
         """
         if not step_test_data:
             step_test_data = lambda: self.m.raw_io.test_api.stream_output(
-                "ref: refs/heads/master HEAD\nh3ll0 HEAD"
+                "ref: refs/heads/main HEAD\nh3ll0 HEAD"
             )
         step = self(
             step_name,

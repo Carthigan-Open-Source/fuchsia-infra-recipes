@@ -233,7 +233,7 @@
       "fetch",
       "--tags",
       "origin",
-      "master"
+      "main"
     ],
     "cwd": "[START_DIR]/edk2",
     "name": "checkout edk2.git fetch",

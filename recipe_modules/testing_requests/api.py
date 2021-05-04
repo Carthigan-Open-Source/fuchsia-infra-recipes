@@ -698,7 +698,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         if commit_ref.startswith(prefix):
             branch_name = commit_ref[len(prefix) :]
             master_name += "." + branch_name
-        elif commit_ref != "refs/heads/master":
+        elif commit_ref != "refs/heads/main":
             # Unrecognized Git branch/tag name.  Disable uploading to Catapult
             # by not setting the env vars.
             return {}

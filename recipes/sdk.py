@@ -803,7 +803,7 @@ def GenTests(api):
     ]
     describe = api.release.ref_to_release_version("releases/0.20191018.0.1")
     ref_settings = [
-        {"branch": "refs/heads/master", "update_ref": "latest"},
+        {"branch": "refs/heads/main", "update_ref": "latest"},
     ]
     release_versions = api.step_data(
         "get release versions on h3ll0",

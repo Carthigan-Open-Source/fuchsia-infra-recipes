@@ -249,7 +249,7 @@
       "fetch",
       "--tags",
       "origin",
-      "master"
+      "main"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
     "name": "load spec.git fetch",

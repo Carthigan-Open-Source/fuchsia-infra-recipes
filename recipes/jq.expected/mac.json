@@ -294,7 +294,7 @@
       "fetch",
       "--tags",
       "origin",
-      "master",
+      "main",
       "--recurse-submodules"
     ],
     "cwd": "[START_DIR]/jq",

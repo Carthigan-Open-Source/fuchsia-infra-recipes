@@ -253,7 +253,7 @@
       "fetch",
       "--tags",
       "origin",
-      "master"
+      "main"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
     "name": "load spec.git fetch",
@@ -1669,22 +1669,6 @@
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
-  },
-  {
-    "cmd": [
-      "[CACHE]/cipd/fuchsia/coverage/upload-absolute-amd64/absolute_coverage_google3_cl%3A346843315/llvm_cloud_uploader",
-      "--absolute_coverage_service_env=prod",
-      "--host=fuchsia",
-      "--project=fuchsia",
-      "--ref=refs/heads/master",
-      "--uploader_name=builder",
-      "--uploader_id=8945511751514863184",
-      "--llvm_json_file=[CLEANUP]/covargs_tmp_1/coverage.json",
-      "--insert_path_prefix=out/not-default",
-      "--commit_id=refs/heads/master"
-    ],
-    "cwd": "[START_DIR]/fuchsia/out/not-default",
-    "name": "upload to absolute coverage service for HEAD"
   },
   {
     "cmd": [

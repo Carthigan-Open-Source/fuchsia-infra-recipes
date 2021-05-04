@@ -87,7 +87,7 @@ def RunSteps(
         api.git.branch(step_name="git branch remotes", contains="foo", remotes=True)
 
         # You can use api.git.rebase to rebase the current branch onto another one
-        api.git.rebase("origin/master")
+        api.git.rebase("origin/main")
 
         # You can use api.git.describe to describe a commit by its tag(s).
         api.git.describe(commit="foo", tags=True, contains=True)
@@ -187,13 +187,13 @@ def RunSteps(
         api.git.apply(patch=patch_file)
 
         # Dryrun a push.
-        api.git.push("HEAD:refs/for/master", dryrun=True)
+        api.git.push("HEAD:refs/for/main", dryrun=True)
 
         # Push it for review with an option
-        api.git.push("HEAD:refs/for/master", options=["nokeycheck"])
+        api.git.push("HEAD:refs/for/main", options=["nokeycheck"])
 
         # Atomically push multiple refs.
-        api.git.push(["HEAD:refs/heads/master", "refs/tags/foo"], atomic=True)
+        api.git.push(["HEAD:refs/heads/main", "refs/tags/foo"], atomic=True)
 
         api.git.config_remove_section(section="feature.experimental")
 

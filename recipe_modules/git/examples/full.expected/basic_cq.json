@@ -1,7 +1,7 @@
 [
   {
     "cmd": [],
-    "name": "fetch refs/heads/master"
+    "name": "fetch refs/heads/main"
   },
   {
     "cmd": [
@@ -16,7 +16,7 @@
       "[START_DIR]/fuchsia"
     ],
     "infra_step": true,
-    "name": "fetch refs/heads/master.makedirs",
+    "name": "fetch refs/heads/main.makedirs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -27,7 +27,7 @@
       "init"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "fetch refs/heads/master.git init",
+    "name": "fetch refs/heads/main.git init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -41,7 +41,7 @@
       "https://fuchsia.googlesource.com/fuchsia"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "fetch refs/heads/master.git remote",
+    "name": "fetch refs/heads/main.git remote",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -54,7 +54,7 @@
       "https"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "fetch refs/heads/master.set fetch.uriprotocols",
+    "name": "fetch refs/heads/main.set fetch.uriprotocols",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -65,11 +65,11 @@
       "fetch",
       "--tags",
       "origin",
-      "master",
+      "main",
       "--recurse-submodules"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "fetch refs/heads/master.git fetch",
+    "name": "fetch refs/heads/main.git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -82,7 +82,7 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "fetch refs/heads/master.git checkout",
+    "name": "fetch refs/heads/main.git checkout",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -94,7 +94,7 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "fetch refs/heads/master.git rev-parse",
+    "name": "fetch refs/heads/main.git rev-parse",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -108,14 +108,14 @@
       "-x"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "fetch refs/heads/master.git clean",
+    "name": "fetch refs/heads/main.git clean",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "fetch refs/heads/master.submodule",
+    "name": "fetch refs/heads/main.submodule",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -127,7 +127,7 @@
       "sync"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "fetch refs/heads/master.submodule.git submodule sync",
+    "name": "fetch refs/heads/main.submodule.git submodule sync",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -142,7 +142,7 @@
       "--force"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "fetch refs/heads/master.submodule.git submodule update",
+    "name": "fetch refs/heads/main.submodule.git submodule update",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -323,7 +323,7 @@
       "fetch",
       "--tags",
       "origin",
-      "master",
+      "main",
       "--recurse-submodules"
     ],
     "cwd": "[START_DIR]/fuchsia",
@@ -506,7 +506,7 @@
     "cmd": [
       "git",
       "rebase",
-      "origin/master"
+      "origin/main"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "git rebase (2)"
@@ -564,7 +564,7 @@
       "ls-remote",
       "--heads",
       "https://fuchsia.googlesource.com/fuchsia",
-      "master"
+      "main"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "git ls-remote"
@@ -820,7 +820,7 @@
       "push",
       "--dry-run",
       "origin",
-      "HEAD:refs/for/master"
+      "HEAD:refs/for/main"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "git push"
@@ -832,7 +832,7 @@
       "--push-option",
       "nokeycheck",
       "origin",
-      "HEAD:refs/for/master"
+      "HEAD:refs/for/main"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "git push (2)"
@@ -843,7 +843,7 @@
       "push",
       "--atomic",
       "origin",
-      "HEAD:refs/heads/master",
+      "HEAD:refs/heads/main",
       "refs/tags/foo"
     ],
     "cwd": "[START_DIR]/fuchsia",

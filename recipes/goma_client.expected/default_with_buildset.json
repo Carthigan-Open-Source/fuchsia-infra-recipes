@@ -241,7 +241,7 @@
       "fetch",
       "--tags",
       "origin",
-      "master"
+      "main"
     ],
     "cwd": "[START_DIR]/depot_tools",
     "infra_step": true,
@@ -390,7 +390,7 @@
     "cmd": [
       "git",
       "checkout",
-      "master"
+      "main"
     ],
     "cwd": "[START_DIR]/goma/client",
     "env_prefixes": {

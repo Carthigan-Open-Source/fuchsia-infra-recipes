@@ -214,7 +214,7 @@
       "fetch",
       "--tags",
       "origin",
-      "master"
+      "main"
     ],
     "cwd": "[START_DIR]/integration",
     "name": "git fetch"

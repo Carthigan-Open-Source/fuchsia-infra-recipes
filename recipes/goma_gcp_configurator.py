@@ -573,7 +573,7 @@ def RunSteps(
             "diff", ["git", "diff", "HEAD^"], stdout=api.raw_io.output()
         )
         diff_step.presentation.logs["diff"] = diff_step.stdout.splitlines()
-        push_step = api.git.push("HEAD:refs/for/master", ok_ret="any")
+        push_step = api.git.push("HEAD:refs/for/main", ok_ret="any")
         if push_step.retcode != 0:
             # Maybe caused by change ID collision.
             push_step.presentation.step_summary_text = "rejected by gerrit"

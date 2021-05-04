@@ -69,7 +69,7 @@ class ToolchainApi(recipe_api.RecipeApi):
         gitiles_revision,
         isolated,
         builders,
-        gitiles_ref="refs/heads/master",
+        gitiles_ref="refs/heads/main",
         git_repository_info=None,
         git_revision_info=None,
         fuchsia_host="fuchsia.googlesource.com",
@@ -86,7 +86,7 @@ class ToolchainApi(recipe_api.RecipeApi):
             isolated (str): Hash of the isolated upload of the toolchain build.
             builders ([str]): List of builders to schedule.
         Optional args:
-            gitiles_ref (str): Git ref of the toolchain. Default "refs/heads/master".
+            gitiles_ref (str): Git ref of the toolchain. Default "refs/heads/main".
             git_repository_info (str): String to publish under the
                 git_repository property of the build. For informational
                 purposes. Defaults to gitiles_repository.

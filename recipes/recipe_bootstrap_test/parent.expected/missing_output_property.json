@@ -241,7 +241,7 @@
       "fetch",
       "--tags",
       "origin",
-      "master"
+      "main"
     ],
     "cwd": "[START_DIR]/infra",
     "infra_step": true,

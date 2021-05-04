@@ -245,7 +245,7 @@ def gen_dartdoc(api, out_dir, docs_dir, cipd_dir, output_name, dry_run):
         ).retcode:
             api.git.commit(DARTDOC_COMMIT_MESSAGE)
             if not dry_run:
-                api.git.push(refs=["HEAD:master"])
+                api.git.push(refs=["HEAD:main"])
 
 
 def gen_rustdoc(api, docs_dir, build_dir):
@@ -370,7 +370,7 @@ def gen_fidldoc(api, build_dir, output_name, dry_run):
         ).retcode:
             api.git.commit(FIDLDOC_COMMIT_MESSAGE)
             if not dry_run:
-                api.git.push(refs=["HEAD:master"])
+                api.git.push(refs=["HEAD:main"])
 
 
 def gen_clang_doc(api, docs_dir, build_dir, build_results):

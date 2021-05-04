@@ -81,7 +81,7 @@ def RunSteps(api, repository, revision, dry_run):
         ):
             revision = gitiles_commit.id
         else:
-            revision = "master"
+            revision = "main"
 
     # Fetch gclient.
     with api.step.nest("fetch gclient"):

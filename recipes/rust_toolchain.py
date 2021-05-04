@@ -38,7 +38,7 @@ PROPERTIES = {
         help="Git repository URL",
         default="https://fuchsia.googlesource.com/third_party/rust",
     ),
-    "branch": Property(kind=str, help="Git branch", default="refs/heads/master"),
+    "branch": Property(kind=str, help="Git branch", default="refs/heads/main"),
     "revision": Property(kind=str, help="Revision", default=None),
     "package": Property(
         kind=Enum(*PACKAGES), help="Which package to build", default="rust"

@@ -17,7 +17,7 @@ class JiriApi(recipe_api.RecipeApi):
     # issue.
     class NoSuchProjectError(recipe_api.StepFailure):
         # Keep in sync with
-        # https://fuchsia.googlesource.com/jiri/+/master/cmd/jiri/patch.go
+        # https://fuchsia.googlesource.com/jiri/+/main/cmd/jiri/patch.go
         EXIT_CODE = 23
 
     # A failure to rebase is closer to user error than an infra failure.
@@ -25,7 +25,7 @@ class JiriApi(recipe_api.RecipeApi):
     # retrying the patch. The infrastructure is working properly.
     class RebaseError(recipe_api.StepFailure):
         # Keep in sync with
-        # https://fuchsia.googlesource.com/jiri/+/master/cmd/jiri/patch.go
+        # https://fuchsia.googlesource.com/jiri/+/main/cmd/jiri/patch.go
         EXIT_CODE = 24
 
     # A failure in `cipd verify-ensure-file` indicates a missing or
@@ -124,9 +124,9 @@ class JiriApi(recipe_api.RecipeApi):
                 "relativePath": "zircon",
                 "remote": "https://fuchsia.googlesource.com/zircon",
                 "revision": "af8fd6138748bc11d31a5bde3303cdc19c7e04e9",
-                "current_branch": "master",
+                "current_branch": "main",
                 "branches": [
-                  "master"
+                  "main"
                 ]
               }
               ...
@@ -647,7 +647,7 @@ class JiriApi(recipe_api.RecipeApi):
 
         Any of the elements's fields may be specified in the template.
 
-        See https://fuchsia.googlesource.com/jiri/+/master/project/project.go for a
+        See https://fuchsia.googlesource.com/jiri/+/main/project/project.go for a
         list of all of the elements' fields.
 
         Example Usage:

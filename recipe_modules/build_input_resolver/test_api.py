@@ -6,7 +6,7 @@ from recipe_engine import recipe_test_api
 
 
 class BuildInputResolverTestApi(recipe_test_api.RecipeTestApi):
-    def set_gerrit_branch(self, branch="master"):
+    def set_gerrit_branch(self, branch="main"):
         return self.step_data(
             "resolve base commit.get gerrit details",
             self.m.json.output({"branch": branch}),

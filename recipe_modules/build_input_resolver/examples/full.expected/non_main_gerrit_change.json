@@ -75,7 +75,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"branch\": \"non-master-branch\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"branch\": \"non-main-branch\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
@@ -90,7 +90,7 @@
       "ls-remote",
       "--heads",
       "https://fuchsia.googlesource.com/fuchsia",
-      "refs/heads/non-master-branch"
+      "refs/heads/non-main-branch"
     ],
     "infra_step": true,
     "name": "resolve base commit.git ls-remote",

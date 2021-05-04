@@ -242,7 +242,7 @@
       "fetch",
       "--tags",
       "origin",
-      "master"
+      "main"
     ],
     "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
     "name": "git fetch"

@@ -16,4 +16,4 @@ cp ${LUCI}/cv/api/config/v2/cq.proto go.chromium.org/luci/cq/api/config/v2
 ```
 
 As a general note, only add the ones that are not already in recipes-py at
-https://chromium.googlesource.com/infra/luci/recipes-py.git/+/master/recipe_proto/
+https://chromium.googlesource.com/infra/luci/recipes-py.git/+/main/recipe_proto/

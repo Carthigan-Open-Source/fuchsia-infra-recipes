@@ -75,7 +75,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"branch\": \"master\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"branch\": \"main\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
@@ -90,7 +90,7 @@
       "ls-remote",
       "--heads",
       "https://fuchsia.googlesource.com/third_party/bloaty",
-      "refs/heads/master"
+      "refs/heads/main"
     ],
     "infra_step": true,
     "name": "resolve base commit.git ls-remote",
@@ -138,7 +138,7 @@
   },
   {
     "cmd": [],
-    "name": "checkout.fetch refs/heads/master",
+    "name": "checkout.fetch refs/heads/main",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -156,7 +156,7 @@
       "[START_DIR]/bloaty_src"
     ],
     "infra_step": true,
-    "name": "checkout.fetch refs/heads/master.makedirs",
+    "name": "checkout.fetch refs/heads/main.makedirs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -168,7 +168,7 @@
     ],
     "cwd": "[START_DIR]/bloaty_src",
     "infra_step": true,
-    "name": "checkout.fetch refs/heads/master.git init",
+    "name": "checkout.fetch refs/heads/main.git init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -183,7 +183,7 @@
     ],
     "cwd": "[START_DIR]/bloaty_src",
     "infra_step": true,
-    "name": "checkout.fetch refs/heads/master.git remote",
+    "name": "checkout.fetch refs/heads/main.git remote",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -197,14 +197,14 @@
     ],
     "cwd": "[START_DIR]/bloaty_src",
     "infra_step": true,
-    "name": "checkout.fetch refs/heads/master.set fetch.uriprotocols",
+    "name": "checkout.fetch refs/heads/main.set fetch.uriprotocols",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "checkout.fetch refs/heads/master.cache",
+    "name": "checkout.fetch refs/heads/main.cache",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -222,7 +222,7 @@
     ],
     "cwd": "[START_DIR]/bloaty_src",
     "infra_step": true,
-    "name": "checkout.fetch refs/heads/master.cache.write guard file",
+    "name": "checkout.fetch refs/heads/main.cache.write guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_END@.GUARD_FILE@@@"
@@ -242,7 +242,7 @@
     ],
     "cwd": "[START_DIR]/bloaty_src",
     "infra_step": true,
-    "name": "checkout.fetch refs/heads/master.cache.makedirs",
+    "name": "checkout.fetch refs/heads/main.cache.makedirs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -255,7 +255,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-bloaty",
     "infra_step": true,
-    "name": "checkout.fetch refs/heads/master.cache.git init",
+    "name": "checkout.fetch refs/heads/main.cache.git init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -269,7 +269,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-bloaty",
     "infra_step": true,
-    "name": "checkout.fetch refs/heads/master.cache.remote set-url",
+    "name": "checkout.fetch refs/heads/main.cache.remote set-url",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -283,7 +283,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-bloaty",
     "infra_step": true,
-    "name": "checkout.fetch refs/heads/master.cache.set fetch.uriprotocols",
+    "name": "checkout.fetch refs/heads/main.cache.set fetch.uriprotocols",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -299,7 +299,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-bloaty",
     "infra_step": true,
-    "name": "checkout.fetch refs/heads/master.cache.replace fetch configs",
+    "name": "checkout.fetch refs/heads/main.cache.replace fetch configs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -314,7 +314,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-bloaty",
     "infra_step": true,
-    "name": "checkout.fetch refs/heads/master.cache.git fetch",
+    "name": "checkout.fetch refs/heads/main.cache.git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -333,7 +333,7 @@
     ],
     "cwd": "[START_DIR]/bloaty_src",
     "infra_step": true,
-    "name": "checkout.fetch refs/heads/master.cache.makedirs object/info",
+    "name": "checkout.fetch refs/heads/main.cache.makedirs object/info",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -351,7 +351,7 @@
     ],
     "cwd": "[START_DIR]/bloaty_src",
     "infra_step": true,
-    "name": "checkout.fetch refs/heads/master.cache.alternates",
+    "name": "checkout.fetch refs/heads/main.cache.alternates",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-third_party-bloaty/objects@@@",
@@ -370,7 +370,7 @@
     ],
     "cwd": "[START_DIR]/bloaty_src",
     "infra_step": true,
-    "name": "checkout.fetch refs/heads/master.cache.remove guard file",
+    "name": "checkout.fetch refs/heads/main.cache.remove guard file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -381,11 +381,11 @@
       "fetch",
       "--tags",
       "origin",
-      "master"
+      "main"
     ],
     "cwd": "[START_DIR]/bloaty_src",
     "infra_step": true,
-    "name": "checkout.fetch refs/heads/master.git fetch",
+    "name": "checkout.fetch refs/heads/main.git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -399,7 +399,7 @@
     ],
     "cwd": "[START_DIR]/bloaty_src",
     "infra_step": true,
-    "name": "checkout.fetch refs/heads/master.git checkout",
+    "name": "checkout.fetch refs/heads/main.git checkout",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -412,7 +412,7 @@
     ],
     "cwd": "[START_DIR]/bloaty_src",
     "infra_step": true,
-    "name": "checkout.fetch refs/heads/master.git rev-parse",
+    "name": "checkout.fetch refs/heads/main.git rev-parse",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -427,14 +427,14 @@
     ],
     "cwd": "[START_DIR]/bloaty_src",
     "infra_step": true,
-    "name": "checkout.fetch refs/heads/master.git clean",
+    "name": "checkout.fetch refs/heads/main.git clean",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "checkout.fetch refs/heads/master.submodule",
+    "name": "checkout.fetch refs/heads/main.submodule",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -447,7 +447,7 @@
     ],
     "cwd": "[START_DIR]/bloaty_src",
     "infra_step": true,
-    "name": "checkout.fetch refs/heads/master.submodule.git submodule sync",
+    "name": "checkout.fetch refs/heads/main.submodule.git submodule sync",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -461,7 +461,7 @@
     ],
     "cwd": "[START_DIR]/bloaty_src",
     "infra_step": true,
-    "name": "checkout.fetch refs/heads/master.submodule.git submodule update",
+    "name": "checkout.fetch refs/heads/main.submodule.git submodule update",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]

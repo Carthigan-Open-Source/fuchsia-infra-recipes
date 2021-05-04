@@ -48,7 +48,7 @@ class GitilesApi(recipe_api.RecipeApi):
         host,
         project,
         path,
-        ref="master",
+        ref="main",
         step_name=None,
         timeout_secs=None,
     ):

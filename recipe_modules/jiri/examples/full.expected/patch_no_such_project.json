@@ -96,7 +96,7 @@
       "manifest",
       "-overwrite=true",
       "-remote-branch",
-      "master",
+      "main",
       "minimal",
       "https://fuchsia.googlesource.com"
     ],

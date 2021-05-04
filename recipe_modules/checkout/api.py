@@ -676,7 +676,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         # top of. So we simply log the last few commits here. (It's not
         # sufficient to log just the parent commit, because checking out a CL
         # at the top of a stack of open CLs will also check out and rebase all
-        # the parent CLs on top of master).
+        # the parent CLs on top of main).
         project_dir = self.project(patch_project)["path"]
         self.m.git.log(directory=project_dir, depth=10)
 
@@ -734,7 +734,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             query_params=["ALL_REVISIONS"],
             test_data=self.m.json.test_api.output(
                 {
-                    "branch": "master",
+                    "branch": "main",
                     "revisions": {
                         "d4e5f6": {"_number": 3, "ref": "refs/changes/00/100/3"},
                         "a1b2c3": {"_number": 7, "ref": "refs/changes/00/100/7"},

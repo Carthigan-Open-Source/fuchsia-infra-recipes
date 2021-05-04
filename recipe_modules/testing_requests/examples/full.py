@@ -181,7 +181,7 @@ def assert_raises(expected_exception, func):
 
 def unit_tests(api):
     assert api.testing_requests.get_catapult_dashboard_env_vars(
-        "example.fuchsia.global.ci", "example-core.x64-nuc", "refs/heads/master"
+        "example.fuchsia.global.ci", "example-core.x64-nuc", "refs/heads/main"
     ) == {
         "CATAPULT_DASHBOARD_MASTER": "example.fuchsia.global.ci",
         "CATAPULT_DASHBOARD_BOT": "example-core.x64-nuc",
@@ -208,9 +208,7 @@ def unit_tests(api):
     # If Catapult upload names are not specified in the infra spec, the env
     # vars should not get set.
     assert (
-        api.testing_requests.get_catapult_dashboard_env_vars(
-            "", "", "refs/heads/master"
-        )
+        api.testing_requests.get_catapult_dashboard_env_vars("", "", "refs/heads/main")
         == {}
     )
     assert (
@@ -231,13 +229,13 @@ def unit_tests(api):
     assert_raises(
         ValueError,
         lambda: api.testing_requests.get_catapult_dashboard_env_vars(
-            "global.ci", "", "refs/heads/master"
+            "global.ci", "", "refs/heads/main"
         ),
     )
     assert_raises(
         ValueError,
         lambda: api.testing_requests.get_catapult_dashboard_env_vars(
-            "", "core.x64-nuc", "refs/heads/master"
+            "", "core.x64-nuc", "refs/heads/main"
         ),
     )
 
