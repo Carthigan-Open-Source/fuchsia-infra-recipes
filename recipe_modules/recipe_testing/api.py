@@ -194,12 +194,11 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         # Using `led get-builder` instead of `led get-build` ensures that we
         # won't use an outdated version of the builder (e.g. with deprecated
         # dimensions).
-        led_data = self.m.led("get-builder", builder_lookup_name)
-
-        # led reduces the priority of tasks by 10 from their values in
-        # buildbucket which we do not want.
-        # TODO(crbug.com/1138533) Add an option to led to handle this.
-        led_data.result.buildbucket.bbagent_args.build.infra.swarming.priority -= 10
+        # By default the priority is increased by 10 (resulting in a "lower"
+        # priority), but we want it to stay the same.
+        led_data = self.m.led(
+            "get-builder", "-adjust-priority", "0", builder_lookup_name
+        )
 
         led_data = led_data.then("edit", "-name", led_task_name(builder.builder))
         build = Build(api=self.m, name=builder.builder, led_data=led_data)
