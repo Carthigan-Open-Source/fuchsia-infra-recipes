@@ -404,11 +404,12 @@ def RunSteps(api, props):
         ],
     )
 
-    with api.step.nest("test sdk"):
+    with api.step.nest("test sdk") as presentation:
         # Generate tool_path.json to access bazel tool.
         gn_results = api.build.gen(
             checkout=checkout,
             fint_params_path=props.fint_params_path,
+            presentation=presentation,
         )
         bazel_path = gn_results.tool("bazel")
         bazel_user_root_path = api.path["cleanup"].join("bazel")

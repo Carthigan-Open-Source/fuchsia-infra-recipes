@@ -49,8 +49,10 @@ def RunSteps(api, manifest, remote, fint_params_paths):
 
     # Generate a GN args JSON file for each build target.
     for target_arch, fint_params_path in fint_params_paths.items():
-        with api.step.nest(target_arch):
-            gn_results = api.build.gen(checkout, fint_params_path)
+        with api.step.nest(target_arch) as presentation:
+            gn_results = api.build.gen(
+                checkout, fint_params_path, presentation=presentation
+            )
             gn_args_file = gn_args_json(
                 "gn args --list", api, gn_results, gn_results.build_dir
             )

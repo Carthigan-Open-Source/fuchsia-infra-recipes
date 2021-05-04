@@ -57,6 +57,9 @@ RELEASE_PUBKEY_FILENAME = "publickey.pem"
 # directory.
 GN_COMPDB_FILENAME = "compile_commands.json"
 
+# Name of the log containing the build failure summary.
+FAILURE_SUMMARY_LOG = "failure summary"
+
 
 class NoSuchTool(Exception):
     def __init__(self, name, cpu, os):
@@ -564,6 +567,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 sdk_id=sdk_id,
                 incremental=incremental,
                 collect_coverage=collect_coverage,
+                presentation=presentation,
             )
 
             if (
@@ -586,6 +590,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         sdk_id=None,
         incremental=False,
         collect_coverage=False,
+        presentation=None,
     ):
         """Sets up and calls `gn gen`.
 
@@ -596,6 +601,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             sdk_id (str): The current SDK ID
             incremental (bool): Whether or not to perform an incremental build.
             collect_coverage (bool): Whether to build for collecting coverage.
+            presentation (StepPresentation): Step to attach logs to.
 
         Returns:
             A _GNResults object.
@@ -658,12 +664,19 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 ),
             )
 
+            # Log the full failure summary so the entire text is visible even if
+            # it's truncated in the summary markdown.
+            if artifacts.failure_summary and presentation:
+                presentation.logs[
+                    FAILURE_SUMMARY_LOG
+                ] = artifacts.failure_summary.splitlines()
+
             if step.retcode:
                 if artifacts.failure_summary:
                     msg = self.m.buildbucket_util.summary_message(
                         artifacts.failure_summary,
-                        "(failure summary truncated, see `gn gen` stdout for full "
-                        "failure details)",
+                        "(failure summary truncated, see the '%s' log for "
+                        "full failure details)" % FAILURE_SUMMARY_LOG,
                     )
                 else:
                     msg = "Unrecognized fint set failure, see stdout for details"
@@ -744,6 +757,13 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             ),
         )
 
+        # Log the full failure summary so the entire text is visible even if
+        # it's truncated in the summary markdown.
+        if fint_build_artifacts.failure_summary:
+            presentation.logs[
+                FAILURE_SUMMARY_LOG
+            ] = fint_build_artifacts.failure_summary.splitlines()
+
         if fint_build_artifacts.log_files:
             with self.m.step.nest("read fint log files"):
                 for name, path in fint_build_artifacts.log_files.items():
@@ -776,8 +796,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             if fint_build_artifacts.failure_summary:
                 msg = self.m.buildbucket_util.summary_message(
                     fint_build_artifacts.failure_summary,
-                    "(failure summary truncated, see ninja stdout for full "
-                    "failure details)",
+                    "(failure summary truncated, see the '%s' log for "
+                    "full failure details)" % FAILURE_SUMMARY_LOG,
                 )
             else:
                 msg = "Unrecognized fint build failure, see stdout for details"

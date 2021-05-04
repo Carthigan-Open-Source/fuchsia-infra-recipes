@@ -5,6 +5,8 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@fint_params@field: \"value\"@@@",
       "@@@STEP_LOG_END@fint_params@@@",
+      "@@@STEP_LOG_LINE@failure summary@build failed@@@",
+      "@@@STEP_LOG_END@failure summary@@@",
       "@@@STEP_LOG_END@some_cmd_stdout@@@",
       "@@@SET_BUILD_PROPERTY@fint_params@\"field: \\\"value\\\"\"@@@",
       "@@@SET_BUILD_PROPERTY@ninja_duration_seconds@900@@@",

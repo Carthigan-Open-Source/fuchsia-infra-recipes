@@ -120,7 +120,7 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
         dots = "…"
         truncated_line = False
         failure_lines = []
-        for line in raw_text.split("\n"):
+        for line in raw_text.rstrip().split("\n"):
             if len(line) > max_line_length:
                 line = unicode_truncate(line, max_line_length - len(dots)) + dots
                 truncated_line = True
