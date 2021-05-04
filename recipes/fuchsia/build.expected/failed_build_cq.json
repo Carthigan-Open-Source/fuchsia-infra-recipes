@@ -1151,6 +1151,24 @@
     ]
   },
   {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/out/not-default/tests.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "build.read tests.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@tests.json@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "build.setup goma",
     "~followup_annotations": [

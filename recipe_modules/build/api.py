@@ -570,6 +570,11 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 presentation=presentation,
             )
 
+            # Upload tests.json to Logdog so it's available to aid in debugging.
+            self.m.file.read_text(
+                "read tests.json", gn_results.build_dir.join("tests.json")
+            )
+
             if (
                 self.can_skip_build(checkout, gn_results)
                 and not self.m.recipe_testing.enabled
