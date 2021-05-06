@@ -137,7 +137,7 @@ class GerritApi(recipe_api.RecipeApi):
             specifying whom to send notifications to.
           **kwargs: Passed through to __call__().
         """
-        input_json = {"change_id": change_id}
+        input_json = {"change_id": str(change_id)}
         if message:
             input_json["input"] = {"message": message}
         if notify:
@@ -204,7 +204,7 @@ class GerritApi(recipe_api.RecipeApi):
           **kwargs: Passed through to __call__().
         """
         input_json = {
-            "change_id": change_id,
+            "change_id": str(change_id),
             "revision_id": revision,
             "input": {},
         }
@@ -237,7 +237,10 @@ class GerritApi(recipe_api.RecipeApi):
           **kwargs: Passed through to __call__().
         """
         return self(
-            name=name, subcmd="submit", input_json={"change_id": change_id}, **kwargs
+            name=name,
+            subcmd="submit",
+            input_json={"change_id": str(change_id)},
+            **kwargs
         )
 
     def rebase(self, name, change_id, **kwargs):
@@ -252,7 +255,10 @@ class GerritApi(recipe_api.RecipeApi):
             **kwargs: Passed through to __call__().
         """
         return self(
-            name=name, subcmd="rebase", input_json={"change_id": change_id}, **kwargs
+            name=name,
+            subcmd="rebase",
+            input_json={"change_id": str(change_id)},
+            **kwargs
         )
 
     def change_details(self, name, change_id, query_params=None, **kwargs):
@@ -268,7 +274,7 @@ class GerritApi(recipe_api.RecipeApi):
           **kwargs: Passed through to __call__().
         """
         query_params = query_params or []
-        input_json = {"change_id": change_id}
+        input_json = {"change_id": str(change_id)}
         if query_params:
             input_json["params"] = {"o": query_params}
         return self(name=name, subcmd="change-detail", input_json=input_json, **kwargs)
@@ -286,7 +292,7 @@ class GerritApi(recipe_api.RecipeApi):
             the change.
           **kwargs: Passed through to __call__().
         """
-        input_json = {"change_id": change_id}
+        input_json = {"change_id": str(change_id)}
         if message:
             input_json["input"] = {"message": message}
         return self(name=name, subcmd="restore", input_json=input_json, **kwargs)
@@ -331,7 +337,7 @@ class GerritApi(recipe_api.RecipeApi):
         return self(
             name=name,
             subcmd="get-mergeable",
-            input_json={"change_id": change_id, "revision_id": revision_id},
+            input_json={"change_id": str(change_id), "revision_id": revision_id},
             **kwargs
         )
 
@@ -348,7 +354,7 @@ class GerritApi(recipe_api.RecipeApi):
             https://gerrit-review.googlesource.com/Documentation/rest-api-changes.html#query-options
           **kwargs: Passed through to __call__().
         """
-        input_json = {"change_id": change_id}
+        input_json = {"change_id": str(change_id)}
         if query_params:
             input_json["params"] = {"o": query_params}
         return self(
@@ -373,7 +379,7 @@ class GerritApi(recipe_api.RecipeApi):
         Returns:
           A `StepData` with the results in its `json.output`.
         """
-        input_json = {"change_id": change_id}
+        input_json = {"change_id": str(change_id)}
         return self(
             name=name, subcmd="list-change-comments", input_json=input_json, **kwargs
         )
