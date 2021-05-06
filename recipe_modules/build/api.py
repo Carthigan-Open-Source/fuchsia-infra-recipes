@@ -909,7 +909,16 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         self.m.step("bootstrap fint", [bootstrap_path, "-o", fint_path])
         return fint_path
 
-    def _run_fint(self, step_name, command, fint_path, static_path, context, **kwargs):
+    def _run_fint(
+        self,
+        step_name,
+        command,
+        fint_path,
+        static_path,
+        context,
+        timeout=None,
+        **kwargs
+    ):
         context_textproto = self.m.proto.encode(context, "TEXTPB")
         step = self.m.step(
             step_name,
@@ -922,12 +931,20 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 self.m.raw_io.input(context_textproto),
             ],
             ok_ret="any",
+            timeout=timeout,
             **kwargs
         )
-        if step.retcode:
+        if step.retcode or step.exc_result.had_timeout:
             step.presentation.status = self.m.step.FAILURE
         step.presentation.step_text = "run by `fint %s`" % command
         step.presentation.logs["context.textproto"] = context_textproto
+        if step.exc_result.had_timeout:
+            timeout_string = "%d seconds" % timeout
+            if timeout > 60:
+                timeout_string = "%d minutes" % (timeout / 60)
+            raise self.m.step.StepFailure(
+                "`%s` timed out after %s." % (step_name, timeout_string)
+            )
         return step
 
     def _upload_crash_report(self, build_dir, gcs_bucket, build_id):

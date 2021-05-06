@@ -241,6 +241,11 @@ def GenTests(api):
     )
 
     yield (
+        test("fint_build_timeout", create_shards=False, status="failure")
+        + api.step_data("build.ninja", times_out_after=5 * 60 * 60)
+    )
+
+    yield (
         test("fint_build_unrecognized_failure", create_shards=False, status="failure")
         + api.step_data("build.ninja", retcode=1)
         + api.build.fint_build_artifacts(failure_summary="")
