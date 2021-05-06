@@ -72,6 +72,7 @@ def RunSteps(api, props):
         short_version = release_version.replace("releases/", "")
 
     successful_channels = []
+    unsuccessful_channels = []
     for channel_info in props.channels:
         publish_tool = api.cipd.ensure_tool(
             str(props.publish_cipd_tool), str(props.publish_cipd_version)
@@ -103,6 +104,7 @@ def RunSteps(api, props):
         step.presentation.logs["stdout"] = step.stdout
         if step.retcode:
             step.presentation.status = api.step.EXCEPTION
+            unsuccessful_channels.append(channel_info)
         else:
             step.presentation.links["proposal"] = step.stdout.strip("\n")
             successful_channels.append(channel_info)
@@ -121,9 +123,6 @@ def RunSteps(api, props):
                 short_version,
             )
 
-    unsuccessful_channels = set((info.channel for info in props.channels)) - set(
-        (info.channel for info in successful_channels)
-    )
     if unsuccessful_channels:
         api.python.infra_failing_step(
             "failed to publish to %s"
