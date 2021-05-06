@@ -8,11 +8,28 @@ to delete the builder and the spec file in the same CL. Instead we first change 
 builder to use this recipe, then delete the spec file and builder.
 """
 
+from PB.recipe_engine import result as result_pb2
+from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 
-def RunSteps(api):
+from PB.recipes.fuchsia.no_op import InputProps
+
+DEPS = [
+    "fuchsia/status_check",
+    "recipe_engine/properties",
+]
+
+PROPERTIES = InputProps
+
+
+def RunSteps(api, props):
     del api
+    return result_pb2.RawResult(
+        summary_markdown=props.summary_markdown, status=common_pb2.SUCCESS
+    )
 
 
 def GenTests(api):
-    del api
-    raise StopIteration()
+    yield (
+        api.status_check.test("basic")
+        + api.properties(InputProps(summary_markdown="This is a no-op"))
+    )
