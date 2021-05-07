@@ -675,7 +675,8 @@
       "@@@STEP_LOG_LINE@json.input@    ]@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
-      "@@@STEP_LOG_END@json.input@@@"
+      "@@@STEP_LOG_END@json.input@@@",
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/integration~main~I464f38a6b900c626b90b200809bd909de7e2eb08@@@"
     ]
   },
   {

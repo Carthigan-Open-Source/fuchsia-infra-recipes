@@ -93,6 +93,12 @@ class GerritApi(recipe_api.RecipeApi):
                     "json.input"
                 ] = self.m.json.dumps(input_json, indent=2).splitlines()
 
+                # If this call operates on a single change id, link to it.
+                if "change_id" in input_json:
+                    self.m.step.active_result.presentation.links[
+                        "gerrit link"
+                    ] = "https://{}/q/{}".format(host, input_json["change_id"])
+
     def host_from_remote_url(self, remote):
         """Given a git remote URL, returns the Gerrit host."""
         parsed_remote = urlparse.urlparse(remote)
