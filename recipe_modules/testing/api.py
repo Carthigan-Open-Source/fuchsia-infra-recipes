@@ -9,23 +9,11 @@ from recipe_engine import recipe_api
 from recipe_engine.config_types import Path
 
 from RECIPE_MODULES.fuchsia.swarming_retry import api as swarming_retry_api
-from RECIPE_MODULES.fuchsia.testing_requests import api as testing_requests_api
 from RECIPE_MODULES.fuchsia.utils import cached_property, nice_duration, pluralize
 
 # Name of the file produced by a testing task that contains results and outputs
 # of the tests that were run.
 TEST_SUMMARY_JSON = "summary.json"
-
-# What to name the file that contains the swarming task output.
-TEST_TASK_OUTPUT_FILE = "infra_and_test_std_and_klog.txt"
-
-# Flag names from
-# https://fuchsia.googlesource.com/fuchsia/+/main/tools/testing/tefmocheck/cmd/main.go
-LOG_NAME_TO_TEFMOCHECK_FLAG = {
-    TEST_TASK_OUTPUT_FILE: "-swarming-output",
-    testing_requests_api.SERIAL_LOG_NAME: "-serial-log",
-    testing_requests_api.SYSLOG_NAME: "-syslog",
-}
 
 
 @attr.s
@@ -257,13 +245,15 @@ class FuchsiaTestResults(object):
                     base_variant=resultdb_base_variant,
                     tags=resultdb_tags,
                 )
-            snapshot_zip = self.results_dir.join(testing_requests_api.SNAPSHOT_NAME)
+            snapshot_zip = self.results_dir.join(
+                self._api.testing_requests.SNAPSHOT_NAME
+            )
             self._api.path.mock_add_paths(snapshot_zip)
             if self._api.path.exists(snapshot_zip):
                 self._api.file.move(
                     "move snapshot to output dir",
                     snapshot_zip,
-                    self.task_output_dir.join(testing_requests_api.SNAPSHOT_NAME),
+                    self.task_output_dir.join(self._api.testing_requests.SNAPSHOT_NAME),
                 )
 
             # If an output was important enough to present (meaning it's in _outputs),
@@ -297,7 +287,7 @@ class FuchsiaTestResults(object):
         )
 
     def run_triage(self, triage_tool, triage_sources):
-        snapshot_zip = self.results_dir.join(testing_requests_api.SNAPSHOT_NAME)
+        snapshot_zip = self.results_dir.join(self._api.testing_requests.SNAPSHOT_NAME)
         self._api.path.mock_add_paths(snapshot_zip)
         if not self._api.path.exists(snapshot_zip):  # pragma: no cover
             return
@@ -404,14 +394,16 @@ class Task(swarming_retry_api.TriggeredTask):
 
         to_process = [
             _LogToProcess(
-                name=TEST_TASK_OUTPUT_FILE,
-                path=result.output_dir.join(TEST_TASK_OUTPUT_FILE),
+                name=self._api.testing_requests.TEST_TASK_OUTPUT_FILE,
+                path=result.output_dir.join(
+                    self._api.testing_requests.TEST_TASK_OUTPUT_FILE
+                ),
                 data=result.output,
             )
         ]
         for log_name in (
-            testing_requests_api.SYSLOG_NAME,
-            testing_requests_api.SERIAL_LOG_NAME,
+            self._api.testing_requests.SYSLOG_NAME,
+            self._api.testing_requests.SERIAL_LOG_NAME,
         ):
             if log_name in result.outputs:
                 to_process.append(
@@ -427,7 +419,13 @@ class Task(swarming_retry_api.TriggeredTask):
                 )
 
         for log in to_process:
-            tefmocheck_flag_name = LOG_NAME_TO_TEFMOCHECK_FLAG.get(log.name)
+            # Flag names from
+            # https://fuchsia.googlesource.com/fuchsia/+/main/tools/testing/tefmocheck/cmd/main.go
+            tefmocheck_flag_name = {
+                self._api.testing_requests.TEST_TASK_OUTPUT_FILE: "-swarming-output",
+                self._api.testing_requests.SERIAL_LOG_NAME: "-serial-log",
+                self._api.testing_requests.SYSLOG_NAME: "-syslog",
+            }.get(log.name)
             if tefmocheck_flag_name:
                 tefmocheck_cmd.extend((tefmocheck_flag_name, log.path))
             # Symbolize and overwrite so that tefmocheck and logdog see the
@@ -461,12 +459,12 @@ class Task(swarming_retry_api.TriggeredTask):
         # We look for artifacts from test_results_dir to upload to ResultDB.
         self._api.file.copy(
             "copy %s" % log_name,
-            result.output_dir.join(TEST_TASK_OUTPUT_FILE),
-            test_results_dir.join(TEST_TASK_OUTPUT_FILE),
+            result.output_dir.join(self._api.testing_requests.TEST_TASK_OUTPUT_FILE),
+            test_results_dir.join(self._api.testing_requests.TEST_TASK_OUTPUT_FILE),
         )
         for log_name in (
-            testing_requests_api.SYSLOG_NAME,
-            testing_requests_api.SERIAL_LOG_NAME,
+            self._api.testing_requests.SYSLOG_NAME,
+            self._api.testing_requests.SERIAL_LOG_NAME,
         ):
             if log_name in result.outputs:
                 self._api.file.copy(

@@ -25,10 +25,7 @@ _PRIVATE_KEY_PATH = "private_key"
 CATALYST_CIPD_REVISION = "git_revision:d0f1c217a82b83a5566b8a66427a8c80a75c0293"
 GCSPROXY_CIPD_REVISION = "git_revision:0cc1113899f4b755d22fe878723270fb24e65af7"
 
-SERIAL_LOG_NAME = "serial_log.txt"
-SYSLOG_NAME = "syslog.txt"
 SERIAL_NAME = "serial.log"
-SNAPSHOT_NAME = "snapshot.zip"
 
 
 @attr.s
@@ -93,7 +90,7 @@ class TaskRequester(object):
             "-out-dir",
             self._api.testing_requests.TEST_RESULTS_DIR_NAME,
             "-snapshot-output",
-            SNAPSHOT_NAME,
+            self._api.testing_requests.SNAPSHOT_NAME,
         ]
         if self._use_runtests:
             cmd.append("-use-runtests")
@@ -263,11 +260,11 @@ class TaskRequester(object):
 
             # In the emulator case, serial is redirected to stdio.
             if not is_emu_type:
-                cmd.extend(["-serial-log", SERIAL_LOG_NAME])
-                outputs.append(SERIAL_LOG_NAME)
+                cmd.extend(["-serial-log", self._api.testing_requests.SERIAL_LOG_NAME])
+                outputs.append(self._api.testing_requests.SERIAL_LOG_NAME)
 
             if self._pave:
-                cmd.extend(["-syslog", SYSLOG_NAME])
+                cmd.extend(["-syslog", self._api.testing_requests.SYSLOG_NAME])
                 # Testing on GCE does not yet support ephemerality.
                 if not is_gce_type:
                     cmd.extend(
@@ -278,7 +275,7 @@ class TaskRequester(object):
                             self._api.artifacts.package_blob_url(host=gcsproxy_host),
                         ]
                     )
-                outputs.append(SYSLOG_NAME)
+                outputs.append(self._api.testing_requests.SYSLOG_NAME)
 
                 if is_emu_type:
                     cmd.extend(["-ssh", _PRIVATE_KEY_PATH])
@@ -403,7 +400,14 @@ class TaskRequester(object):
 class TestingRequestsApi(recipe_api.RecipeApi):
     """APIs for constructing Swarming task requests to test Fuchsia."""
 
-    SERIAL_LOG_NAME = SERIAL_LOG_NAME
+    SNAPSHOT_NAME = "snapshot.zip"
+    SERIAL_LOG_NAME = "serial_log.txt"
+    SYSLOG_NAME = "syslog.txt"
+    # What to name the file that contains the swarming task output. Not used
+    # directly by this recipe module, but it is used by most clients of this
+    # recipe module so it makes sense to define it here.
+    TEST_TASK_OUTPUT_FILE = "infra_and_test_std_and_klog.txt"
+
     TEST_RESULTS_DIR_NAME = "out"
 
     # The name of the tag to set on every task request that contains the name
