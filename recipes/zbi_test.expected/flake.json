@@ -2074,7 +2074,7 @@
       "[START_DIR]/fuchsia/prebuilt/third_party/clang/linux-x64/lib/debug/.build-id"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.zbi-test-arm64 - AEMU.zbi-test-arm64 - AEMU.symbolize logs",
+    "name": "launch/collect.0.process results.zbi-test-arm64 - AEMU.zbi-test-arm64 - AEMU.symbolize infra_and_test_std_and_klog.txt",
     "stdin": "not success",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@"
@@ -2103,7 +2103,7 @@
       "[START_DIR]/fuchsia/prebuilt/third_party/clang/linux-x64/lib/debug/.build-id"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.zbi-test-arm64 - DEVICE_TYPE.zbi-test-arm64 - DEVICE_TYPE.symbolize logs",
+    "name": "launch/collect.0.process results.zbi-test-arm64 - DEVICE_TYPE.zbi-test-arm64 - DEVICE_TYPE.symbolize infra_and_test_std_and_klog.txt",
     "stdin": "not success",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@"
@@ -2132,7 +2132,7 @@
       "[START_DIR]/fuchsia/prebuilt/third_party/clang/linux-x64/lib/debug/.build-id"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.zbi-test-arm64 - QEMU.zbi-test-arm64 - QEMU.symbolize logs",
+    "name": "launch/collect.0.process results.zbi-test-arm64 - QEMU.zbi-test-arm64 - QEMU.symbolize infra_and_test_std_and_klog.txt",
     "stdin": "not success",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@"
@@ -2848,7 +2848,9 @@
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"124\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"purple monkey dishwasher\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"outputs\": [], @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"serial_log.txt\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"bot_id\": \"vm-123\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"duration\": 62.35, @@@",
@@ -2865,7 +2867,9 @@
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  \"126\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"purple monkey dishwasher\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"outputs\": [], @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"serial_log.txt\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"bot_id\": \"vm-123\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"duration\": 62.35, @@@",
@@ -2882,7 +2886,9 @@
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  \"128\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"purple monkey dishwasher\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"outputs\": [], @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"serial_log.txt\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"bot_id\": \"vm-123\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"duration\": 62.35, @@@",
@@ -2940,8 +2946,40 @@
       "[START_DIR]/fuchsia/prebuilt/third_party/clang/linux-x64/lib/debug/.build-id"
     ],
     "infra_step": true,
-    "name": "launch/collect.1.process results.zbi-test-arm64 - AEMU.zbi-test-arm64 - AEMU.symbolize logs",
+    "name": "launch/collect.1.process results.zbi-test-arm64 - AEMU.zbi-test-arm64 - AEMU.symbolize infra_and_test_std_and_klog.txt",
     "stdin": "purple monkey dishwasher",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/swarming_tmp_1/126/serial_log.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.1.process results.zbi-test-arm64 - AEMU.zbi-test-arm64 - AEMU.read serial_log.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/symbolizer",
+      "--build-id-dir",
+      "[START_DIR]/fuchsia/out/not-default/.build-id",
+      "--build-id-dir",
+      "[START_DIR]/fuchsia/prebuilt/third_party/clang/linux-x64/lib/debug/.build-id"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.1.process results.zbi-test-arm64 - AEMU.zbi-test-arm64 - AEMU.symbolize serial_log.txt",
+    "stdin": "[00004.791] 00000.01025> CPU  1: 01:00:02:02:02:02",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@"
     ]
@@ -2969,8 +3007,40 @@
       "[START_DIR]/fuchsia/prebuilt/third_party/clang/linux-x64/lib/debug/.build-id"
     ],
     "infra_step": true,
-    "name": "launch/collect.1.process results.zbi-test-arm64 - DEVICE_TYPE.zbi-test-arm64 - DEVICE_TYPE.symbolize logs",
+    "name": "launch/collect.1.process results.zbi-test-arm64 - DEVICE_TYPE.zbi-test-arm64 - DEVICE_TYPE.symbolize infra_and_test_std_and_klog.txt",
     "stdin": "purple monkey dishwasher",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/swarming_tmp_1/128/serial_log.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.1.process results.zbi-test-arm64 - DEVICE_TYPE.zbi-test-arm64 - DEVICE_TYPE.read serial_log.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/symbolizer",
+      "--build-id-dir",
+      "[START_DIR]/fuchsia/out/not-default/.build-id",
+      "--build-id-dir",
+      "[START_DIR]/fuchsia/prebuilt/third_party/clang/linux-x64/lib/debug/.build-id"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.1.process results.zbi-test-arm64 - DEVICE_TYPE.zbi-test-arm64 - DEVICE_TYPE.symbolize serial_log.txt",
+    "stdin": "[00004.791] 00000.01025> CPU  1: 01:00:02:02:02:02",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@"
     ]
@@ -2998,8 +3068,40 @@
       "[START_DIR]/fuchsia/prebuilt/third_party/clang/linux-x64/lib/debug/.build-id"
     ],
     "infra_step": true,
-    "name": "launch/collect.1.process results.zbi-test-arm64 - QEMU.zbi-test-arm64 - QEMU.symbolize logs",
+    "name": "launch/collect.1.process results.zbi-test-arm64 - QEMU.zbi-test-arm64 - QEMU.symbolize infra_and_test_std_and_klog.txt",
     "stdin": "purple monkey dishwasher",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/swarming_tmp_1/124/serial_log.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.1.process results.zbi-test-arm64 - QEMU.zbi-test-arm64 - QEMU.read serial_log.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/symbolizer",
+      "--build-id-dir",
+      "[START_DIR]/fuchsia/out/not-default/.build-id",
+      "--build-id-dir",
+      "[START_DIR]/fuchsia/prebuilt/third_party/clang/linux-x64/lib/debug/.build-id"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.1.process results.zbi-test-arm64 - QEMU.zbi-test-arm64 - QEMU.symbolize serial_log.txt",
+    "stdin": "[00004.791] 00000.01025> CPU  1: 01:00:02:02:02:02",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@"
     ]
@@ -3033,8 +3135,8 @@
     "name": "passes.zbi-test-arm64 - QEMU.attempt 0 (fail)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@symbolized log@not success@@@",
-      "@@@STEP_LOG_END@symbolized log@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@not success@@@",
+      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LINK@task UI@https://example.swarmingserver.appspot.com/task?id=123@@@"
     ]
   },
@@ -3043,8 +3145,10 @@
     "name": "passes.zbi-test-arm64 - QEMU.attempt 1 (pass)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@symbolized log@purple monkey dishwasher@@@",
-      "@@@STEP_LOG_END@symbolized log@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@purple monkey dishwasher@@@",
+      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
+      "@@@STEP_LOG_LINE@serial_log.txt@[00004.791] 00000.01025> CPU  1: 01:00:02:02:02:02@@@",
+      "@@@STEP_LOG_END@serial_log.txt@@@",
       "@@@STEP_LINK@task UI@https://example.swarmingserver.appspot.com/task?id=124@@@"
     ]
   },
@@ -3060,8 +3164,8 @@
     "name": "passes.zbi-test-arm64 - AEMU.attempt 0 (fail)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@symbolized log@not success@@@",
-      "@@@STEP_LOG_END@symbolized log@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@not success@@@",
+      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LINK@task UI@https://example.swarmingserver.appspot.com/task?id=125@@@"
     ]
   },
@@ -3070,8 +3174,10 @@
     "name": "passes.zbi-test-arm64 - AEMU.attempt 1 (pass)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@symbolized log@purple monkey dishwasher@@@",
-      "@@@STEP_LOG_END@symbolized log@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@purple monkey dishwasher@@@",
+      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
+      "@@@STEP_LOG_LINE@serial_log.txt@[00004.791] 00000.01025> CPU  1: 01:00:02:02:02:02@@@",
+      "@@@STEP_LOG_END@serial_log.txt@@@",
       "@@@STEP_LINK@task UI@https://example.swarmingserver.appspot.com/task?id=126@@@"
     ]
   },
@@ -3087,8 +3193,8 @@
     "name": "passes.zbi-test-arm64 - DEVICE_TYPE.attempt 0 (fail)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@symbolized log@not success@@@",
-      "@@@STEP_LOG_END@symbolized log@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@not success@@@",
+      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LINK@task UI@https://example.swarmingserver.appspot.com/task?id=127@@@"
     ]
   },
@@ -3097,8 +3203,10 @@
     "name": "passes.zbi-test-arm64 - DEVICE_TYPE.attempt 1 (pass)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@symbolized log@purple monkey dishwasher@@@",
-      "@@@STEP_LOG_END@symbolized log@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@purple monkey dishwasher@@@",
+      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
+      "@@@STEP_LOG_LINE@serial_log.txt@[00004.791] 00000.01025> CPU  1: 01:00:02:02:02:02@@@",
+      "@@@STEP_LOG_END@serial_log.txt@@@",
       "@@@STEP_LINK@task UI@https://example.swarmingserver.appspot.com/task?id=128@@@"
     ]
   },
@@ -3121,8 +3229,8 @@
     "name": "flakes.zbi-test-arm64 - QEMU.attempt 0 (fail)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@symbolized log@not success@@@",
-      "@@@STEP_LOG_END@symbolized log@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@not success@@@",
+      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LINK@task UI@https://example.swarmingserver.appspot.com/task?id=123@@@"
     ]
   },
@@ -3131,8 +3239,10 @@
     "name": "flakes.zbi-test-arm64 - QEMU.attempt 1 (pass)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@symbolized log@purple monkey dishwasher@@@",
-      "@@@STEP_LOG_END@symbolized log@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@purple monkey dishwasher@@@",
+      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
+      "@@@STEP_LOG_LINE@serial_log.txt@[00004.791] 00000.01025> CPU  1: 01:00:02:02:02:02@@@",
+      "@@@STEP_LOG_END@serial_log.txt@@@",
       "@@@STEP_LINK@task UI@https://example.swarmingserver.appspot.com/task?id=124@@@"
     ]
   },
@@ -3148,8 +3258,8 @@
     "name": "flakes.zbi-test-arm64 - AEMU.attempt 0 (fail)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@symbolized log@not success@@@",
-      "@@@STEP_LOG_END@symbolized log@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@not success@@@",
+      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LINK@task UI@https://example.swarmingserver.appspot.com/task?id=125@@@"
     ]
   },
@@ -3158,8 +3268,10 @@
     "name": "flakes.zbi-test-arm64 - AEMU.attempt 1 (pass)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@symbolized log@purple monkey dishwasher@@@",
-      "@@@STEP_LOG_END@symbolized log@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@purple monkey dishwasher@@@",
+      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
+      "@@@STEP_LOG_LINE@serial_log.txt@[00004.791] 00000.01025> CPU  1: 01:00:02:02:02:02@@@",
+      "@@@STEP_LOG_END@serial_log.txt@@@",
       "@@@STEP_LINK@task UI@https://example.swarmingserver.appspot.com/task?id=126@@@"
     ]
   },
@@ -3175,8 +3287,8 @@
     "name": "flakes.zbi-test-arm64 - DEVICE_TYPE.attempt 0 (fail)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@symbolized log@not success@@@",
-      "@@@STEP_LOG_END@symbolized log@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@not success@@@",
+      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LINK@task UI@https://example.swarmingserver.appspot.com/task?id=127@@@"
     ]
   },
@@ -3185,8 +3297,10 @@
     "name": "flakes.zbi-test-arm64 - DEVICE_TYPE.attempt 1 (pass)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@symbolized log@purple monkey dishwasher@@@",
-      "@@@STEP_LOG_END@symbolized log@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@purple monkey dishwasher@@@",
+      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
+      "@@@STEP_LOG_LINE@serial_log.txt@[00004.791] 00000.01025> CPU  1: 01:00:02:02:02:02@@@",
+      "@@@STEP_LOG_END@serial_log.txt@@@",
       "@@@STEP_LINK@task UI@https://example.swarmingserver.appspot.com/task?id=128@@@"
     ]
   },
