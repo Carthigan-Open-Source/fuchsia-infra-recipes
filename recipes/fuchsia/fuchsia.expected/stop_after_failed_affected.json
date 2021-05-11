@@ -1163,7 +1163,7 @@
       "[CLEANUP]/500_tmp_2/test_results/infra_and_test_std_and_klog.txt"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.affected:Shard1.copy serial_log.txt",
+    "name": "launch/collect.0.process results.affected:Shard1.copy infra_and_test_std_and_klog.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1561,7 +1561,7 @@
       "[CLEANUP]/501_tmp_2/test_results/infra_and_test_std_and_klog.txt"
     ],
     "infra_step": true,
-    "name": "launch/collect.1.process results.affected:Shard1.copy serial_log.txt",
+    "name": "launch/collect.1.process results.affected:Shard1.copy infra_and_test_std_and_klog.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]

@@ -28,7 +28,6 @@ from PB.infra.fuchsia import Fuchsia
 from PB.recipe_modules.recipe_engine.led.properties import (
     InputProperties as LedInputProperties,
 )
-from RECIPE_MODULES.fuchsia.testing_requests import api as testing_requests_api
 
 DEPS = [
     "fuchsia/artifacts",
@@ -43,6 +42,7 @@ DEPS = [
     "fuchsia/subbuild",
     "fuchsia/symbolize",
     "fuchsia/testing",
+    "fuchsia/testing_requests",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -599,14 +599,15 @@ def RunSteps(
                 if api.testing.task_targets_fuchsia(result):
                     # TODO(crbug.com/1124935): We use the serial_log instead of the task
                     # output because the task output gets truncated.
-                    if testing_requests_api.SERIAL_NAME not in result.outputs:
+                    if api.testing_requests.SERIAL_LOG_NAME not in result.outputs:
                         presentation.step_text = (
-                            "%s not found; skipping" % testing_requests_api.SERIAL_NAME
+                            "%s not found; skipping"
+                            % api.testing_requests.SERIAL_LOG_NAME
                         )
                         continue
                     logfile_data = api.file.read_text(
-                        "read %s" % testing_requests_api.SERIAL_NAME,
-                        result.outputs[testing_requests_api.SERIAL_NAME],
+                        "read %s" % api.testing_requests.SERIAL_LOG_NAME,
+                        result.outputs[api.testing_requests.SERIAL_LOG_NAME],
                         test_data="log contents",
                     )
                     symbolizer_json_output = api.path["cleanup"].join(
@@ -702,7 +703,7 @@ def GenTests(api):
                     api.swarming.task_result(
                         id="810",
                         name="QEMU-(2)",
-                        outputs=["out/summary.json", "serial.log"],
+                        outputs=["out/summary.json", "serial_log.txt"],
                     ),
                     api.swarming.task_result(
                         id="910",

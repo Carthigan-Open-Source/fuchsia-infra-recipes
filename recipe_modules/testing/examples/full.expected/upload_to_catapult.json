@@ -726,7 +726,7 @@
       "[CLEANUP]/0_tmp_2/test_results/infra_and_test_std_and_klog.txt"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.Linux.copy serial_log.txt",
+    "name": "launch/collect.0.process results.Linux.copy infra_and_test_std_and_klog.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -760,7 +760,7 @@
       "[CLEANUP]/0_tmp_2/test_results/serial_log.txt"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.Linux.copy serial_log.txt (2)",
+    "name": "launch/collect.0.process results.Linux.copy serial_log.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]

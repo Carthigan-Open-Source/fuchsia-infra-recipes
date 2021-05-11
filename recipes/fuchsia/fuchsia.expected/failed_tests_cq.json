@@ -1146,7 +1146,7 @@
       "[CLEANUP]/610_tmp_2/test_results/infra_and_test_std_and_klog.txt"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.QEMU.copy serial_log.txt",
+    "name": "launch/collect.0.process results.QEMU.copy infra_and_test_std_and_klog.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]

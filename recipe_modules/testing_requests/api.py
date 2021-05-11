@@ -25,8 +25,6 @@ _PRIVATE_KEY_PATH = "private_key"
 CATALYST_CIPD_REVISION = "git_revision:d0f1c217a82b83a5566b8a66427a8c80a75c0293"
 GCSPROXY_CIPD_REVISION = "git_revision:0cc1113899f4b755d22fe878723270fb24e65af7"
 
-SERIAL_NAME = "serial.log"
-
 
 @attr.s
 class TaskRequester(object):
@@ -231,6 +229,10 @@ class TaskRequester(object):
             dimensions["cores"] = "8"
 
         if shard.targets_fuchsia:
+            # EMU and non-EMU tasks all use the same serial log name so add it
+            # to the expected outputs for all tasks that target Fuchsia.
+            outputs.append(self._api.testing_requests.SERIAL_LOG_NAME)
+
             if "bringup" not in build_results.set_metadata.product and is_emu_type:
                 # TODO(fxbug.dev/40840): As mentioned above, once this bug is resolved.
                 # we should run gcsproxy regardless of is_emu_type.
@@ -261,7 +263,6 @@ class TaskRequester(object):
             # In the emulator case, serial is redirected to stdio.
             if not is_emu_type:
                 cmd.extend(["-serial-log", self._api.testing_requests.SERIAL_LOG_NAME])
-                outputs.append(self._api.testing_requests.SERIAL_LOG_NAME)
 
             if self._pave:
                 cmd.extend(["-syslog", self._api.testing_requests.SYSLOG_NAME])
@@ -306,10 +307,9 @@ class TaskRequester(object):
                         # Used to dynamically extend fvm.blk to fit downloaded test
                         # packages.
                         "fvm_tool": "fvm" if self._pave else "",
-                        "logfile": SERIAL_NAME,
+                        "logfile": self._api.testing_requests.SERIAL_LOG_NAME,
                     }
                 ]
-                outputs.append(SERIAL_NAME)
 
                 if shard.device_type == "AEMU":
                     self._api.emu.add_aemu_to_ensure_file(

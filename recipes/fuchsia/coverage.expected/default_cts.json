@@ -1443,7 +1443,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      \"out/summary.json\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"serial.log\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"serial_log.txt\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"bot_id\": \"vm-123\", @@@",
@@ -1548,15 +1548,15 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_1/810/serial.log",
+      "[CLEANUP]/swarming_tmp_1/810/serial_log.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "process result for QEMU-(2).read serial.log",
+    "name": "process result for QEMU-(2).read serial_log.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@serial.log@log contents@@@",
-      "@@@STEP_LOG_END@serial.log@@@"
+      "@@@STEP_LOG_LINE@serial_log.txt@log contents@@@",
+      "@@@STEP_LOG_END@serial_log.txt@@@"
     ]
   },
   {
@@ -1614,7 +1614,7 @@
     "cmd": [],
     "name": "process result for QEMU-(3)",
     "~followup_annotations": [
-      "@@@STEP_TEXT@serial.log not found; skipping@@@"
+      "@@@STEP_TEXT@serial_log.txt not found; skipping@@@"
     ]
   },
   {

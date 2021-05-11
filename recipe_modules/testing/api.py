@@ -458,7 +458,7 @@ class Task(swarming_retry_api.TriggeredTask):
         # Copy syslog.txt, serial.test and infra_and_test_std_and_klog.txt to test_results_dir.
         # We look for artifacts from test_results_dir to upload to ResultDB.
         self._api.file.copy(
-            "copy %s" % log_name,
+            "copy %s" % self._api.testing_requests.TEST_TASK_OUTPUT_FILE,
             result.output_dir.join(self._api.testing_requests.TEST_TASK_OUTPUT_FILE),
             test_results_dir.join(self._api.testing_requests.TEST_TASK_OUTPUT_FILE),
         )

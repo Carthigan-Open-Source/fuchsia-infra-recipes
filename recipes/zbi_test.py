@@ -196,36 +196,35 @@ class Task(swarming_retry_api.TriggeredTask):
             clang_dir.join("lib", "debug", ".build-id"),
         )
 
-        with self._api.step.nest(result.name):
-            attempt.logs[
-                self._api.testing_requests.TEST_TASK_OUTPUT_FILE
-            ] = self._api.symbolize(
+        attempt.logs[
+            self._api.testing_requests.TEST_TASK_OUTPUT_FILE
+        ] = self._api.symbolize(
+            symbolizer_tool=symbolizer_tool,
+            build_id_dirs=build_id_dirs,
+            data=result.output,
+            name="symbolize %s" % self._api.testing_requests.TEST_TASK_OUTPUT_FILE,
+        )
+
+        serial_log_name = self._api.testing_requests.SERIAL_LOG_NAME
+        if serial_log_name in result.outputs:
+            serial_log_contents = self._api.file.read_text(
+                "read %s" % serial_log_name,
+                result.outputs[serial_log_name],
+                include_log=False,
+                test_data="[00004.791] 00000.01025> CPU  1: 01:00:02:02:02:02",
+            )
+            attempt.logs[serial_log_name] = self._api.symbolize(
                 symbolizer_tool=symbolizer_tool,
                 build_id_dirs=build_id_dirs,
-                data=result.output,
-                name="symbolize %s" % self._api.testing_requests.TEST_TASK_OUTPUT_FILE,
+                data=serial_log_contents,
+                name="symbolize %s" % serial_log_name,
             )
 
-            serial_log_name = self._api.testing_requests.SERIAL_LOG_NAME
-            if serial_log_name in result.outputs:
-                serial_log_contents = self._api.file.read_text(
-                    "read %s" % serial_log_name,
-                    result.outputs[serial_log_name],
-                    include_log=False,
-                    test_data="[00004.791] 00000.01025> CPU  1: 01:00:02:02:02:02",
-                )
-                attempt.logs[serial_log_name] = self._api.symbolize(
-                    symbolizer_tool=symbolizer_tool,
-                    build_id_dirs=build_id_dirs,
-                    data=serial_log_contents,
-                    name="symbolize %s" % serial_log_name,
-                )
-
-            # A kernel panic may be present in the logs even if the task timed
-            # out, so check for that first.
-            special_failure = match_special_failure(result.output, test_output=True)
-            if special_failure is not None:
-                attempt.failure_reason = special_failure
+        # A kernel panic may be present in the logs even if the task timed
+        # out, so check for that first.
+        special_failure = match_special_failure(result.output, test_output=True)
+        if special_failure is not None:
+            attempt.failure_reason = special_failure
 
     def present_attempt(self, task_step, attempt, **kwargs):
         del task_step, kwargs  # Unused.

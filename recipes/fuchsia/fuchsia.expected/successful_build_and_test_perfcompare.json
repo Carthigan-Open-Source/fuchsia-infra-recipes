@@ -1290,7 +1290,7 @@
       "[CLEANUP]/9900100_tmp_2/test_results/infra_and_test_std_and_klog.txt"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.QEMU.copy serial_log.txt",
+    "name": "launch/collect.0.process results.QEMU.copy infra_and_test_std_and_klog.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1596,7 +1596,7 @@
       "[CLEANUP]/9900101_tmp_2/test_results/infra_and_test_std_and_klog.txt"
     ],
     "infra_step": true,
-    "name": "launch/collect.1.process results.QEMU.copy serial_log.txt",
+    "name": "launch/collect.1.process results.QEMU.copy infra_and_test_std_and_klog.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -2490,7 +2490,7 @@
       "[CLEANUP]/9900200_tmp_2/test_results/infra_and_test_std_and_klog.txt"
     ],
     "infra_step": true,
-    "name": "test without CL.launch/collect.0.process results.QEMU.copy serial_log.txt",
+    "name": "test without CL.launch/collect.0.process results.QEMU.copy infra_and_test_std_and_klog.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@"
     ]
@@ -2741,7 +2741,7 @@
       "[CLEANUP]/9900201_tmp_2/test_results/infra_and_test_std_and_klog.txt"
     ],
     "infra_step": true,
-    "name": "test without CL.launch/collect.1.process results.QEMU.copy serial_log.txt",
+    "name": "test without CL.launch/collect.1.process results.QEMU.copy infra_and_test_std_and_klog.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@"
     ]
