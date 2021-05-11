@@ -3,10 +3,10 @@
 # found in the LICENSE file.
 """Recipe for building GCC toolchain."""
 
-from recipe_engine.recipe_api import StepFailure
-
 import pipes
 import re
+
+from PB.recipes.fuchsia.gcc_toolchain import InputProps
 
 DEPS = [
     "fuchsia/git",
@@ -23,9 +23,12 @@ DEPS = [
     "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/platform",
+    "recipe_engine/properties",
     "recipe_engine/raw_io",
     "recipe_engine/step",
 ]
+
+PROPERTIES = InputProps
 
 BINUTILS_GIT = "https://gnu.googlesource.com/binutils-gdb"
 BINUTILS_REF = "refs/heads/master"
@@ -39,7 +42,7 @@ GCC_REF = "refs/heads/releases/gcc-11"
 RECIPE_SALT = ""
 
 
-def RunSteps(api):
+def RunSteps(api, props):
     use_goma = api.platform.arch != "arm"
     # TODO(mcgrathr): temporarily disable goma while working on some bugs
     use_goma = False
@@ -280,7 +283,7 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
                                 ]
                                 + common_args,
                             )
-                        except StepFailure as error:
+                        except api.step.StepFailure as error:
                             log = api.file.read_text(
                                 "config.log", binutils_build_dir.join("config.log")
                             ).splitlines()
@@ -291,7 +294,7 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
                             raise error
                         try:
                             binutils_make_step("build", "all", compile_jobs)
-                        except StepFailure as error:
+                        except api.step.StepFailure as error:
                             logs = {
                                 l[0]: api.file.read_text(
                                     "/".join(l), binutils_build_dir.join(*l)
@@ -311,7 +314,7 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
                             binutils_make_step(
                                 "test", "check", api.platform.cpu_count, ["-k"]
                             )
-                        except StepFailure as error:
+                        except api.step.StepFailure as error:
                             logs = {
                                 l[0]: api.file.read_text(
                                     "/".join(l), binutils_build_dir.join(*l)
@@ -473,15 +476,7 @@ exec %s %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
             isolated,
             git_repository_info=cipd_git_repository,
             git_revision_info=cipd_git_revision,
-            builders=[
-                "gcc_toolchain.%s" % bot
-                for bot in [
-                    "bringup.arm64-gcc",
-                    "bringup.x64-gcc",
-                    "zbi_tests-arm64-gcc",
-                    "zbi_tests-x64-gcc",
-                ]
-            ],
+            builders=props.builders,
         )
 
 
@@ -512,6 +507,7 @@ def GenTests(api):
                     + api.platform.name(platform)
                     + api.platform.arch(arch)
                     + api.platform.bits(64)
+                    + api.properties(InputProps(builders=["foo-arm64", "foo-x64"]))
                 )
                 # pylint: disable=cell-var-from-loop
                 if (
