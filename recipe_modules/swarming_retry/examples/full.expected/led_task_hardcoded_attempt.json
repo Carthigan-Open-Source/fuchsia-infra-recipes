@@ -32,7 +32,7 @@
       "@@@STEP_LOG_LINE@proto.output@            \"host\": \"chromium.googlesource.com\", @@@",
       "@@@STEP_LOG_LINE@proto.output@            \"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", @@@",
       "@@@STEP_LOG_LINE@proto.output@            \"project\": \"project\", @@@",
-      "@@@STEP_LOG_LINE@proto.output@            \"ref\": \"refs/heads/master\"@@@",
+      "@@@STEP_LOG_LINE@proto.output@            \"ref\": \"refs/heads/main\"@@@",
       "@@@STEP_LOG_LINE@proto.output@          }@@@",
       "@@@STEP_LOG_LINE@proto.output@        }@@@",
       "@@@STEP_LOG_LINE@proto.output@      }@@@",
@@ -77,7 +77,7 @@
     ],
     "infra_step": true,
     "name": "launch/collect.0.launch.task (attempt 0).led launch",
-    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"bucket\", \n\"builder\": \"builder\", \n\"project\": \"project\"\n}, \n\"create_time\": \"2018-05-25T23:50:17Z\", \n\"created_by\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \n\"id\": \"8945511751514863184\", \n\"infra\": {\n\"resultdb\": {\n\"invocation\": \"invocations/build:8945511751514863184\"\n}, \n\"swarming\": {\n\"priority\": 100, \n\"task_id\": \"100\"\n}\n}, \n\"input\": {\n\"gitiles_commit\": {\n\"host\": \"chromium.googlesource.com\", \n\"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \n\"project\": \"project\", \n\"ref\": \"refs/heads/master\"\n}\n}\n}\n}\n}\n}",
+    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"bucket\", \n\"builder\": \"builder\", \n\"project\": \"project\"\n}, \n\"create_time\": \"2018-05-25T23:50:17Z\", \n\"created_by\": \"user:luci-scheduler@appspot.gserviceaccount.com\", \n\"id\": \"8945511751514863184\", \n\"infra\": {\n\"resultdb\": {\n\"invocation\": \"invocations/build:8945511751514863184\"\n}, \n\"swarming\": {\n\"priority\": 100, \n\"task_id\": \"100\"\n}\n}, \n\"input\": {\n\"gitiles_commit\": {\n\"host\": \"chromium.googlesource.com\", \n\"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \n\"project\": \"project\", \n\"ref\": \"refs/heads/main\"\n}\n}\n}\n}\n}\n}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
