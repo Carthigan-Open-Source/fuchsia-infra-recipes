@@ -166,7 +166,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/fuchsia/infra/publish/version%3A1"
+      "[CACHE]/cipd/fuchsia/infra/publish/git_revision%3A450b49ecccae93592ecce125063a7eebd8e565bf"
     ],
     "infra_step": true,
     "name": "install fuchsia/infra/publish.ensure package directory",
@@ -179,9 +179,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/fuchsia/infra/publish/version%3A1",
+      "[CACHE]/cipd/fuchsia/infra/publish/git_revision%3A450b49ecccae93592ecce125063a7eebd8e565bf",
       "-ensure-file",
-      "fuchsia/infra/publish version:1",
+      "fuchsia/infra/publish git_revision:450b49ecccae93592ecce125063a7eebd8e565bf",
       "-max-threads",
       "0",
       "-json-output",
@@ -195,7 +195,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:1-------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:450\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/publish\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
@@ -206,39 +206,46 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/infra/publish/version%3A1/publish",
+      "[CACHE]/cipd/fuchsia/infra/publish/git_revision%3A450b49ecccae93592ecce125063a7eebd8e565bf/publish",
       "release",
       "-product-shortname",
       "product",
       "-version",
       "1.20210101.0.1",
       "-channel",
-      "old-channel"
+      "old-channel",
+      "-json-output",
+      "/path/to/tmp/json"
     ],
     "infra_step": true,
     "name": "propose release for product 1.20210101.0.1 to old-channel",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@stdout@@@@",
-      "@@@STEP_LOG_END@stdout@@@",
+      "@@@STEP_LOG_END@json.output (invalid)@@@",
+      "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
+      "@@@STEP_LOG_END@json.output (exception)@@@",
       "@@@STEP_EXCEPTION@@@"
     ]
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/infra/publish/version%3A1/publish",
+      "[CACHE]/cipd/fuchsia/infra/publish/git_revision%3A450b49ecccae93592ecce125063a7eebd8e565bf/publish",
       "release",
       "-product-shortname",
       "product",
       "-version",
       "1.20210101.0.1",
       "-channel",
-      "new-channel"
+      "new-channel",
+      "-json-output",
+      "/path/to/tmp/json"
     ],
     "infra_step": true,
     "name": "propose release for product 1.20210101.0.1 to new-channel",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@stdout@http://releases/proposal@@@",
-      "@@@STEP_LOG_END@stdout@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"proposal\": \"http://releases/proposal\"@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LINK@proposal@http://releases/proposal@@@"
     ]
   },

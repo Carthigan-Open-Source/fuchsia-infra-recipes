@@ -15,6 +15,7 @@ DEPS = [
     "fuchsia/status_check",
     "recipe_engine/cipd",
     "recipe_engine/context",
+    "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/python",
@@ -23,14 +24,15 @@ DEPS = [
 ]
 
 PROPERTIES = InputProperties
+PUBLISH_VERSION = "git_revision:450b49ecccae93592ecce125063a7eebd8e565bf"
 
 
 def RunSteps(api, props):
     with api.step.nest("check inputs"):
-        if not props.publish_cipd_tool or not props.publish_cipd_version:
+        if not props.publish_cipd_tool:
             api.python.failing_step(
-                "missing CIPD package input(s)",
-                "`publish_cipd_tool` and `publish_cipd_version` are required",
+                "missing CIPD package input",
+                "`publish_cipd_tool` is required",
             )
         if (props.release_version and props.target_branch) or (
             not props.release_version and not props.target_branch
@@ -75,7 +77,8 @@ def RunSteps(api, props):
     unsuccessful_channels = []
     for channel_info in props.channels:
         publish_tool = api.cipd.ensure_tool(
-            str(props.publish_cipd_tool), str(props.publish_cipd_version)
+            str(props.publish_cipd_tool),
+            PUBLISH_VERSION,
         )
         cmd = [
             publish_tool,
@@ -86,6 +89,8 @@ def RunSteps(api, props):
             short_version,
             "-channel",
             channel_info.channel,
+            "-json-output",
+            api.json.output(),
         ]
         if props.publish_host:
             cmd += ["-host", props.publish_host]
@@ -98,15 +103,13 @@ def RunSteps(api, props):
             % (channel_info.product_shortname, short_version, channel_info.channel),
             cmd,
             infra_step=True,
-            stdout=api.raw_io.output(),
             ok_ret=(0, 1),
         )
-        step.presentation.logs["stdout"] = step.stdout
         if step.retcode:
             step.presentation.status = api.step.EXCEPTION
             unsuccessful_channels.append(channel_info)
         else:
-            step.presentation.links["proposal"] = step.stdout.strip("\n")
+            step.presentation.links["proposal"] = step.json.output["proposal"]
             successful_channels.append(channel_info)
 
     # TODO(fxbug.dev/72426): Remove this behavior once go/fday no longer depends
@@ -246,7 +249,7 @@ def GenTests(api):
         )
         + api.step_data(
             "propose release for product 1.20210101.0.1 to channel",
-            api.raw_io.stream_output("http://releases/proposal"),
+            api.json.output({"proposal": "http://releases/proposal"}),
         )
     )
     yield (
@@ -261,7 +264,7 @@ def GenTests(api):
         )
         + api.step_data(
             "propose release for product 1.20210101.0.1 to channel",
-            api.raw_io.stream_output("http://releases/proposal"),
+            api.json.output({"proposal": "http://releases/proposal"}),
         )
     )
     yield (
@@ -281,7 +284,7 @@ def GenTests(api):
         )
         + api.step_data(
             "propose release for product 1.20210101.0.1 to new-channel",
-            api.raw_io.stream_output("http://releases/proposal"),
+            api.json.output({"proposal": "http://releases/proposal"}),
         )
         + api.step_data(
             "update channel branches.product-new-channel.get channel branch HEAD",
