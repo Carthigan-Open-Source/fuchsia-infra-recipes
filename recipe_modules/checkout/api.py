@@ -16,6 +16,10 @@ from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 # can stuff our results into systems that expect Piper changelist numbers.
 REVISION_COUNT_PROPERTY = "integration-revision-count"
 
+# Set as an output property and consumed by the
+# go/cq-incremental-builder-monitor_dev dashboard.
+CHECKOUT_FAILED_PROPERTY = "checkout_failed"
+
 # By default, skip patching GerritChanges which map to these projects. They are
 # not valid projects to patch into standard Fuchsia checkouts.
 SKIP_PATCH_PROJECTS = ("infra/recipes",)
@@ -183,9 +187,13 @@ def _nest(func):
     @functools.wraps(func)
     def wrapper(self, *args, **kwargs):
         if not self._nested:
-            with self.m.step.nest("checkout"):
+            with self.m.step.nest("checkout") as pres:
                 self._nested = True
-                ret = func(self, *args, **kwargs)
+                try:
+                    ret = func(self, *args, **kwargs)
+                except:
+                    pres.properties[CHECKOUT_FAILED_PROPERTY] = True
+                    raise
                 self._nested = False
                 return ret
         else:

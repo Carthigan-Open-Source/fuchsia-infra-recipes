@@ -60,6 +60,10 @@ GN_COMPDB_FILENAME = "compile_commands.json"
 # Name of the log containing the build failure summary.
 FAILURE_SUMMARY_LOG = "failure summary"
 
+# Set as an output property and consumed by the
+# go/cq-incremental-builder-monitor_dev dashboard.
+BUILD_FAILED_PROPERTY = "build_failed"
+
 
 class NoSuchTool(Exception):
     def __init__(self, name, cpu, os):
@@ -936,6 +940,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         )
         if step.retcode or step.exc_result.had_timeout:
             step.presentation.status = self.m.step.FAILURE
+            step.presentation.properties[BUILD_FAILED_PROPERTY] = True
         step.presentation.step_text = "run by `fint %s`" % command
         step.presentation.logs["context.textproto"] = context_textproto
         if step.exc_result.had_timeout:

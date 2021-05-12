@@ -1232,6 +1232,7 @@
       "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@goma_job_count: 80@@@",
       "@@@STEP_LOG_END@context.textproto@@@",
+      "@@@SET_BUILD_PROPERTY@build_failed@true@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
