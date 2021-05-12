@@ -142,6 +142,15 @@ def GenTests(api):
         + api.spec.spec_loaded_ok(TestProtoMessage, step_name="read spec (2)")
     )
     yield (
+        api.status_check.test("non_spec_repo_non_main_branch")
+        + api.buildbucket.ci_build(
+            git_repo="https://fuchsia.googlesource.com/project",
+            git_ref="some-other-branch",
+        )
+        + api.spec.spec_loaded_ok(TestProtoMessage)
+        + api.spec.spec_loaded_ok(TestProtoMessage, step_name="read spec (2)")
+    )
+    yield (
         api.status_check.test("cq")
         + api.buildbucket.try_build(git_repo="https://fuchsia.googlesource.com/fuchsia")
         + api.spec.spec_loaded_ok(TestProtoMessage)

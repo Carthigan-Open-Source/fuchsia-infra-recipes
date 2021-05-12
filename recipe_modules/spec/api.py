@@ -35,16 +35,23 @@ class SpecApi(recipe_api.RecipeApi):
                 build.input.gitiles_commit.project,
             )
             if commit_remote == spec_remote:
-                # the spec_revision will be ignored in this case and the
+                # The spec_revision will be ignored in this case and the
                 # revision of the gitiles_commit associated with the build
                 # will be used instead. This is just for consistency to
                 # return the correct spec revision being used.
                 spec_revision = build.input.gitiles_commit.id
+            else:
+                # If the commit is associated with a repo other than the one
+                # that contains the specs, then we still want to check out the
+                # spec repo at the same ref because we'll go on to do the
+                # primary checkout at this ref and we want to get the spec at
+                # the same revision as the primary checkout.
+                spec_revision = build.input.gitiles_commit.ref or "refs/heads/main"
 
         spec_revision = self.m.git.checkout(
             url=spec_remote,
             path=spec_checkout_path,
-            ref=spec_revision or "refs/heads/master",
+            ref=spec_revision,
             submodules=False,
         )
         if build.input.gerrit_changes:
