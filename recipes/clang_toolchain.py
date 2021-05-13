@@ -67,6 +67,7 @@ PROPERTIES = {
     ),
     "enable_lld": Property(kind=bool, help="Enable LLD linker", default=None),
     "enable_assertions": Property(kind=bool, help="Enable assertions", default=None),
+    "enable_tensorflow": Property(kind=bool, help="Enable TensorFlow", default=None),
     "builders": Property(
         kind=dict, help="Mapping from platform name to list of builders to trigger"
     ),
@@ -223,6 +224,7 @@ def RunSteps(
     enable_lto,
     enable_lld,
     enable_assertions,
+    enable_tensorflow,
     builders,
 ):
     use_goma = (
@@ -245,6 +247,8 @@ def RunSteps(
     if enable_assertions is None:
         if not do_2stage:
             enable_assertions = True
+    if enable_tensorflow is None:
+        enable_tensorflow = platform in ["linux-arm64"]
 
     gitiles_commit = api.buildbucket.build_input.gitiles_commit
     if gitiles_commit.host and gitiles_commit.project and gitiles_commit.id:
@@ -564,6 +568,7 @@ def RunSteps(
                         for mode in ["SHARED", "MODULE", "EXE"]
                     ]
                 )
+
             if host_triple != target_triple:  # pragma: no cover
                 options.extend(
                     [
@@ -602,6 +607,16 @@ def RunSteps(
 
         # STAGE2_ prefixed flags are passed to the second stage by the first stage build.
 
+        options.extend(
+            [
+                "-D{STAGE2_}LINUX_aarch64-unknown-linux-gnu_SYSROOT={linux_sysroot}",
+                "-D{STAGE2_}LINUX_armv7-unknown-linux-gnueabihf_SYSROOT={linux_sysroot}",
+                "-D{STAGE2_}LINUX_i386-unknown-linux-gnu_SYSROOT={linux_sysroot}",
+                "-D{STAGE2_}LINUX_x86_64-unknown-linux-gnu_SYSROOT={linux_sysroot}",
+                "-D{STAGE2_}FUCHSIA_SDK={fuchsia_sdk}",
+            ]
+        )
+
         if enable_lto is not None:
             options.extend(["-D{STAGE2_}LLVM_ENABLE_LTO=%s" % str(enable_lto).title()])
 
@@ -616,15 +631,19 @@ def RunSteps(
                 ]
             )
 
-        options.extend(
-            [
-                "-D{STAGE2_}LINUX_aarch64-unknown-linux-gnu_SYSROOT={linux_sysroot}",
-                "-D{STAGE2_}LINUX_armv7-unknown-linux-gnueabihf_SYSROOT={linux_sysroot}",
-                "-D{STAGE2_}LINUX_i386-unknown-linux-gnu_SYSROOT={linux_sysroot}",
-                "-D{STAGE2_}LINUX_x86_64-unknown-linux-gnu_SYSROOT={linux_sysroot}",
-                "-D{STAGE2_}FUCHSIA_SDK={fuchsia_sdk}",
-            ]
-        )
+        if enable_tensorflow:
+            venv_dir = api.path["start_dir"].join("tensorflow-venv")
+            tensorflow_path = api.python(
+                "get tensorflow",
+                api.resource("get_tensorflow.py"),
+                args=["-vpython-root", venv_dir],
+                stdout=api.raw_io.output(name="tensorflow-path", add_output_log=True),
+                step_test_data=lambda: api.raw_io.test_api.stream_output(
+                    "%s"
+                    % venv_dir.join("lib", "python3.8", "site-packages", "tensorflow")
+                ),
+            ).stdout.strip()
+            options.extend(["-D{STAGE2_}TENSORFLOW_AOT_PATH=%s" % tensorflow_path])
 
         if api.platform.is_win:
             # TODO(fxbug.dev/75901): Remove this once we roll new Windows image.
@@ -843,7 +862,9 @@ def GenTests(api):
                 revision="a" * 40,
             )
             + api.platform.name(os)
-            + api.properties(platform=os + "-amd64", builders=builders)
+            + api.properties(
+                platform=os + "-amd64", enable_tensorflow=True, builders=builders
+            )
             + api.git.get_remote_branch_head("git ls-remote", "b" * 40)
         )
 
