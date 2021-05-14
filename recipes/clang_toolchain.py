@@ -248,7 +248,7 @@ def RunSteps(
         if not do_2stage:
             enable_assertions = True
     if enable_tensorflow is None:
-        enable_tensorflow = platform in ["linux-arm64"]
+        enable_tensorflow = platform not in ["linux-arm64"]
 
     gitiles_commit = api.buildbucket.build_input.gitiles_commit
     if gitiles_commit.host and gitiles_commit.project and gitiles_commit.id:
@@ -862,9 +862,7 @@ def GenTests(api):
                 revision="a" * 40,
             )
             + api.platform.name(os)
-            + api.properties(
-                platform=os + "-amd64", enable_tensorflow=True, builders=builders
-            )
+            + api.properties(platform=os + "-amd64", builders=builders)
             + api.git.get_remote_branch_head("git ls-remote", "b" * 40)
         )
 
