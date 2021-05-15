@@ -143,7 +143,9 @@ def RunSteps(api, repository, branch, revision, package, builders):
             ]
             + (["--goma-dir", api.goma.goma_dir] if use_goma else [])
             + (["--extra-tools-only"] if package == "rust_tools" else []),
-            stdout=api.raw_io.output(leak_to=build_dir.join(config_file)),
+            stdout=api.raw_io.output(
+                leak_to=build_dir.join(config_file), add_output_log=True
+            ),
         )
 
         env_data = api.python(
@@ -168,7 +170,12 @@ def RunSteps(api, repository, branch, revision, package, builders):
             + (["--darwin-sysroot", host_sysroot] if api.platform.is_mac else []),
             stdout=api.raw_io.output(name="environment", add_output_log=True),
             step_test_data=lambda: api.raw_io.test_api.stream_output(
-                "RUST_BACKTRACE=1"
+                "\n".join(
+                    [
+                        "CARGO_TARGET_AARCH64_FUCHSIA_RUSTFLAGS=-Lnative=sdk/arch/arm64/sysroot/lib -C panic=abort",
+                        "CARGO_TARGET_X86_64_FUCHSIA_RUSTFLAGS=-Lnative=sdk/arch/x64/sysroot/lib -C panic=abort",
+                    ]
+                )
             ),
         )
         env = {}
@@ -183,6 +190,41 @@ def RunSteps(api, repository, branch, revision, package, builders):
                 rust_dir.join("x.py"),
                 args=["install", "--config", config_file],
             )
+
+            if package == "rust":
+                # Run tests. For now we only run compile-only "ui" tests on
+                # fuchsia targets.
+                for target in ["aarch64-fuchsia", "x86_64-fuchsia"]:
+                    target_env = "CARGO_TARGET_{}_RUSTFLAGS".format(
+                        target.upper().replace("-", "_")
+                    )
+                    target_flags = env[target_env].split(" ")
+                    target_flags.append("-Zpanic-abort-tests")
+                    test_args = [
+                        arg
+                        for flag in target_flags
+                        for arg in ["--target-rustcflags", flag]
+                    ]
+                    test_args.append("--target-panic=abort")
+                    try:
+                        api.python(
+                            "rust test {}".format(target),
+                            rust_dir.join("x.py"),
+                            args=[
+                                "test",
+                                "src/test/ui",
+                                "--config",
+                                config_file,
+                                "--stage=2",
+                                "--target={}".format(target),
+                                "--run=never",
+                                "--test-args",
+                                " ".join(test_args),
+                            ],
+                        )
+                    except api.step.StepFailure:
+                        # Don't fail the entire build if tests fail, for now.
+                        pass
 
     runtime_result = api.python(
         "generate runtime spec",
@@ -272,3 +314,13 @@ def GenTests(api):
                         api.json.output({"result": []}),
                     )
                 )
+    yield (
+        api.status_check.test("failing_tests")
+        + api.platform.name("linux")
+        + api.platform.arch("intel")
+        + api.properties(package="rust", builders=builders)
+        + api.git.get_remote_branch_head("git ls-remote", revision)
+        + api.step_data("generate runtime spec", stdout=api.json.output([]))
+        + api.step_data("generate runtime spec", stdout=api.json.output([]))
+        + api.step_data("rust test x86_64-fuchsia", retcode=1)
+    )
