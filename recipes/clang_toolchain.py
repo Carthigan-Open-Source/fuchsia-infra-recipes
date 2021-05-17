@@ -248,7 +248,7 @@ def RunSteps(
         if not do_2stage:
             enable_assertions = True
     if enable_tensorflow is None:
-        enable_tensorflow = platform not in ["linux-arm64", "mac-amd64"]
+        enable_tensorflow = platform in ["linux-amd64"]
 
     gitiles_commit = api.buildbucket.build_input.gitiles_commit
     if gitiles_commit.host and gitiles_commit.project and gitiles_commit.id:

@@ -1800,28 +1800,6 @@
     "name": "create llvm build dir"
   },
   {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE[fuchsia::clang_toolchain].resources\\get_tensorflow.py",
-      "-vpython-root",
-      "[START_DIR]\\tensorflow-venv"
-    ],
-    "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[CACHE]\\windows_sdk\\win_sdk\\bin\\x64"
-      ]
-    },
-    "name": "get tensorflow",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@raw_io.output[tensorflow-path]@[START_DIR]\\tensorflow-venv\\lib\\python3.8\\site-packages\\tensorflow@@@",
-      "@@@STEP_LOG_END@raw_io.output[tensorflow-path]@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "clang"
   },
@@ -1854,7 +1832,6 @@
       "-DFUCHSIA_SDK=[START_DIR]/cipd/sdk",
       "-DLLVM_ENABLE_LTO=False",
       "-DLLVM_ENABLE_ASSERTIONS=True",
-      "-DTENSORFLOW_AOT_PATH=[START_DIR]/tensorflow-venv/lib/python3.8/site-packages/tensorflow",
       "-C",
       "[START_DIR]\\llvm-project\\clang\\cmake\\caches\\Fuchsia-stage2.cmake",
       "[START_DIR]\\llvm-project\\llvm"
