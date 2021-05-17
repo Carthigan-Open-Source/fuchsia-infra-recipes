@@ -136,8 +136,6 @@ def RunSteps(api, props):
                 test_data=api.json.test_api.output({}),
                 max_attempts=max_attempts,
             )
-            cl_link = "https://%s/c/%s" % (gerrit_host, change_number)
-            api.step.active_result.presentation.links["gerrit link"] = cl_link
 
 
 def GenTests(api):

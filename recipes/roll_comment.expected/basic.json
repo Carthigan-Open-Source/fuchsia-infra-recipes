@@ -366,7 +366,7 @@
       "@@@STEP_LOG_LINE@json.input@  \"revision_id\": \"current\"@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://foo-review.googlesource.com/c/12345@@@"
+      "@@@STEP_LINK@gerrit link@https://foo-review.googlesource.com/q/12345@@@"
     ]
   },
   {
@@ -394,7 +394,7 @@
       "@@@STEP_LOG_LINE@json.input@  \"revision_id\": \"current\"@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://foo-review.googlesource.com/c/12345@@@"
+      "@@@STEP_LINK@gerrit link@https://foo-review.googlesource.com/q/12345@@@"
     ]
   },
   {
@@ -422,7 +422,7 @@
       "@@@STEP_LOG_LINE@json.input@  \"revision_id\": \"current\"@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://foo-review.googlesource.com/c/12345@@@"
+      "@@@STEP_LINK@gerrit link@https://foo-review.googlesource.com/q/12345@@@"
     ]
   },
   {
@@ -450,7 +450,7 @@
       "@@@STEP_LOG_LINE@json.input@  \"revision_id\": \"current\"@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://foo-review.googlesource.com/c/12345@@@"
+      "@@@STEP_LINK@gerrit link@https://foo-review.googlesource.com/q/12345@@@"
     ]
   },
   {
@@ -478,7 +478,7 @@
       "@@@STEP_LOG_LINE@json.input@  \"revision_id\": \"current\"@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://foo-review.googlesource.com/c/12345@@@"
+      "@@@STEP_LINK@gerrit link@https://foo-review.googlesource.com/q/12345@@@"
     ]
   },
   {
@@ -506,7 +506,7 @@
       "@@@STEP_LOG_LINE@json.input@  \"revision_id\": \"current\"@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://foo-review.googlesource.com/c/12345@@@"
+      "@@@STEP_LINK@gerrit link@https://foo-review.googlesource.com/q/12345@@@"
     ]
   },
   {
