@@ -2,7 +2,11 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+from google.protobuf import json_format as jsonpb
+
 from recipe_engine import recipe_api
+
+from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 
 
 class ToolchainApi(recipe_api.RecipeApi):
@@ -124,8 +128,15 @@ class ToolchainApi(recipe_api.RecipeApi):
                         "type": "isolated",
                         "instance": isolated,
                     },
-                    "checkout.buildset": "commit/gitiles/%s/%s/+/%s"
-                    % (fuchsia_host, fuchsia_project, fuchsia_rev),
+                    "$fuchsia/checkout": {
+                        "gitiles_commit": jsonpb.MessageToDict(
+                            common_pb2.GitilesCommit(
+                                host=fuchsia_host,
+                                project=fuchsia_project,
+                                id=fuchsia_rev,
+                            )
+                        )
+                    },
                 },
                 tags={
                     "buildset": "commit/gitiles/%s/+/%s"

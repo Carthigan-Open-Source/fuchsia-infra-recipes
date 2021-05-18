@@ -2,6 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+from PB.recipe_modules.fuchsia.checkout import properties
+
 DEPS = [
     "fuchsia/cache",
     "fuchsia/experimental",
@@ -24,13 +26,4 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-from recipe_engine.recipe_api import Property
-
-PROPERTIES = {
-    "checkout.buildset": Property(
-        help="gitiles commit to checkout. This will replace the gitiles_commit in buildbucket.build.input.",
-        param_name="buildset",
-        kind=str,
-        default=None,
-    ),
-}
+PROPERTIES = properties.InputProperties

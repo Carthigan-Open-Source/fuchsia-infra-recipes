@@ -2,11 +2,12 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-from google.protobuf import json_format
+from google.protobuf import json_format as jsonpb
 
 from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
+from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.infra.fuchsia import Fuchsia
 
 DEPS = [
@@ -234,7 +235,13 @@ def GenTests(api):
         "use_gitiles_commit_from_properties",
         tryjob=False,
         properties={
-            "checkout.buildset": "commit/gitiles/fuchsia.googlesource.com/foo/+/deadbeef",
+            "$fuchsia/checkout": {
+                "gitiles_commit": jsonpb.MessageToDict(
+                    common_pb2.GitilesCommit(
+                        host="fuchsia.googlesource.com", project="foo", id="deadbeef"
+                    )
+                )
+            },
         },
         source_info=source_info,
     )
@@ -243,7 +250,6 @@ def GenTests(api):
         "incremental_build_checkout",
         tryjob=False,
         properties={
-            "checkout.buildset": "commit/gitiles/fuchsia.googlesource.com/foo/+/deadbeef",
             "experimental.incremental_build": True,
         },
         source_info=source_info,

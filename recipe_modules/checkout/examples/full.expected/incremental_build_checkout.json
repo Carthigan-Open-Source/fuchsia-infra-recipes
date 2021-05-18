@@ -125,9 +125,9 @@
       "-time",
       "-j=8",
       "-revision",
-      "deadbeef",
-      "foo",
-      "https://fuchsia.googlesource.com/foo"
+      "2d72510e447ab60a9728aeea2362d8be2cbd7789",
+      "fuchsia",
+      "https://fuchsia.googlesource.com/fuchsia"
     ],
     "cwd": "[CACHE]/incremental",
     "infra_step": true,

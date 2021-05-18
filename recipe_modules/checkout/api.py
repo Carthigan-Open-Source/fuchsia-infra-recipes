@@ -214,27 +214,13 @@ class CheckoutApi(recipe_api.RecipeApi):
     class PatchFileValidationError(recipe_api.StepFailure):
         pass
 
-    def __init__(self, buildset, *args, **kwargs):
+    def __init__(self, props, *args, **kwargs):
         super(CheckoutApi, self).__init__(*args, **kwargs)
         self._nested = False
         self._gitiles_commit = None
-        # If buildset != None, it will be of the format
-        # commit/gitiles/host/project/+/revision.
-        # If provided, it will override the gitiles_commit from the build input used
-        # in the checkout. This would happen in the case that the build input commit
-        # is tracking a different repo than the one we want to checkout (as in the
-        # fuchsia builds launched by the toolchain recipes).
-        if buildset:
-            buildset = buildset.replace("commit/gitiles/", "")
-            buildset_parts = buildset.split("/")
-            host = buildset_parts[0]
-            project = "/".join(buildset_parts[1:-2])
-            revision = buildset_parts[-1]
-            self._gitiles_commit = common_pb2.GitilesCommit(
-                host=host,
-                project=project,
-                id=revision,
-            )
+
+        if props.gitiles_commit.host:
+            self._gitiles_commit = props.gitiles_commit
 
     def CheckoutResults(self, *args, **kwargs):
         """Return a CheckoutResults object.
