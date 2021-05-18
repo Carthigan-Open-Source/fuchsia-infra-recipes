@@ -3,12 +3,13 @@
 # found in the LICENSE file.
 
 import functools
-
-from recipe_engine import recipe_api
 from urlparse import urlparse
 
-from . import patch
+from recipe_engine import recipe_api
+
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+
+from . import patch
 
 # Set as an output property and consumed by other recipes code and the results
 # uploader code in google3.

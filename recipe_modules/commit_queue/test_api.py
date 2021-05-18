@@ -210,6 +210,18 @@ DEFAULT_COMMIT_QUEUE_CFGS = {
       }
     }
     """,
+    "mode_allowlist": """
+    config_groups: {
+      verifiers: {
+        tryjob: {
+          builders: {
+            name: "fuchsia/tricium/tricium"
+            mode_allowlist: "ANALYZER_RUN"
+          }
+        }
+      }
+    }
+    """,
     "empty": """
     submit_options: {
       max_burst: 4

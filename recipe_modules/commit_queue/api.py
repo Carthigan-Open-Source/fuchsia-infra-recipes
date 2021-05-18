@@ -22,6 +22,7 @@ class CommitQueueApi(recipe_api.RecipeApi):
         include_includable_only=False,
         include_public=True,
         include_private=False,
+        include_mode_allowlisted=False,
         config_name=None,
     ):
         cfg = self._load(project, config_name=config_name)
@@ -46,6 +47,12 @@ class CommitQueueApi(recipe_api.RecipeApi):
                     if not include_experimental and builder.experiment_percentage:
                         continue
                     if not include_includable_only and builder.includable_only:
+                        continue
+                    # Tricium analyzers are in a different bucket from other
+                    # tryjobs, so we can't support launching them from the
+                    # recipe_testing module until it supports launching builds
+                    # in other buckets.
+                    if not include_mode_allowlisted and builder.mode_allowlist:
                         continue
 
                     builders.add(builder.name)

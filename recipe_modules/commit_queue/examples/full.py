@@ -52,3 +52,10 @@ def GenTests(api):
         + api.commit_queue.test_data(project, "includable_only")
         + api.post_process(StatusSuccess)
     )
+
+    yield (
+        api.status_check.test("mode_allowlist")
+        + api.buildbucket.try_build(project=project)
+        + api.commit_queue.test_data(project, "mode_allowlist")
+        + api.post_process(StatusSuccess)
+    )
