@@ -132,7 +132,7 @@
       "remote",
       "add",
       "origin",
-      "https://fuchsia.googlesource.com/third_party/llvm-project"
+      "https://llvm.googlesource.com/llvm-project"
     ],
     "cwd": "[START_DIR]/llvm-project",
     "infra_step": true,
@@ -182,7 +182,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project"
+      "[CACHE]/git/llvm.googlesource.com-llvm--project"
     ],
     "cwd": "[START_DIR]/llvm-project",
     "infra_step": true,
@@ -197,7 +197,7 @@
       "init",
       "--bare"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project",
+    "cwd": "[CACHE]/git/llvm.googlesource.com-llvm--project",
     "infra_step": true,
     "name": "cache.git init",
     "~followup_annotations": [
@@ -209,9 +209,9 @@
       "git",
       "config",
       "remote.origin.url",
-      "https://fuchsia.googlesource.com/third_party/llvm-project"
+      "https://llvm.googlesource.com/llvm-project"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project",
+    "cwd": "[CACHE]/git/llvm.googlesource.com-llvm--project",
     "infra_step": true,
     "name": "cache.remote set-url",
     "~followup_annotations": [
@@ -225,7 +225,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project",
+    "cwd": "[CACHE]/git/llvm.googlesource.com-llvm--project",
     "infra_step": true,
     "name": "cache.set fetch.uriprotocols",
     "~followup_annotations": [
@@ -241,7 +241,7 @@
       "+refs/heads/*:refs/heads/*",
       "\\+refs/heads/\\*:.*"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project",
+    "cwd": "[CACHE]/git/llvm.googlesource.com-llvm--project",
     "infra_step": true,
     "name": "cache.replace fetch configs",
     "~followup_annotations": [
@@ -256,7 +256,7 @@
       "--tags",
       "origin"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project",
+    "cwd": "[CACHE]/git/llvm.googlesource.com-llvm--project",
     "infra_step": true,
     "name": "cache.git fetch",
     "~followup_annotations": [
@@ -290,7 +290,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project/objects\n",
+      "[CACHE]/git/llvm.googlesource.com-llvm--project/objects\n",
       "[START_DIR]/llvm-project/.git/objects/info/alternates"
     ],
     "cwd": "[START_DIR]/llvm-project",
@@ -298,7 +298,7 @@
     "name": "cache.alternates",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project/objects@@@",
+      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/llvm.googlesource.com-llvm--project/objects@@@",
       "@@@STEP_LOG_END@alternates@@@"
     ]
   },
@@ -324,7 +324,8 @@
       "git",
       "fetch",
       "--tags",
-      "origin"
+      "origin",
+      "main"
     ],
     "cwd": "[START_DIR]/llvm-project",
     "infra_step": true,
@@ -335,7 +336,7 @@
       "git",
       "checkout",
       "-f",
-      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/llvm-project",
     "infra_step": true,
@@ -1538,7 +1539,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\n  \"directories\": {\n    \"[START_DIR]/cipd/linux\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/sysroot/linux\": {\n          \"instance_id\": \"resolved-instance_id-of-tp7-Zyo4pv2SVEoK\"\n        }\n      }, \n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    }, \n    \"[START_DIR]/cipd/sdk\": {\n      \"cipd_package\": {\n        \"fuchsia/sdk/core/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      }, \n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    }, \n    \"[START_DIR]/libxml2/src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/libxml2\", \n        \"revision\": \"deadbeef\"\n      }\n    }, \n    \"[START_DIR]/zlib/src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/zlib\", \n        \"revision\": \"deadbeef\"\n      }\n    }, \n    \"[START_DIR]/llvm-project\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/llvm-project\", \n        \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\n      }\n    }, \n    \"[START_DIR]/cipd\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/clang/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        }, \n        \"fuchsia/third_party/cmake/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-git_revision:fab\"\n        }, \n        \"fuchsia/third_party/ninja/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-git_revision:0cc\"\n        }\n      }, \n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    }\n  }\n}",
+      "{\n  \"directories\": {\n    \"[START_DIR]/cipd/linux\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/sysroot/linux\": {\n          \"instance_id\": \"resolved-instance_id-of-tp7-Zyo4pv2SVEoK\"\n        }\n      }, \n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    }, \n    \"[START_DIR]/cipd/sdk\": {\n      \"cipd_package\": {\n        \"fuchsia/sdk/core/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      }, \n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    }, \n    \"[START_DIR]/libxml2/src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/libxml2\", \n        \"revision\": \"deadbeef\"\n      }\n    }, \n    \"[START_DIR]/zlib/src\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/zlib\", \n        \"revision\": \"deadbeef\"\n      }\n    }, \n    \"[START_DIR]/llvm-project\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://llvm.googlesource.com/llvm-project\", \n        \"revision\": \"deadbeef\"\n      }\n    }, \n    \"[START_DIR]/cipd\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/clang/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        }, \n        \"fuchsia/third_party/cmake/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-git_revision:fab\"\n        }, \n        \"fuchsia/third_party/ninja/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-git_revision:0cc\"\n        }\n      }, \n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    }\n  }\n}",
       "[START_DIR]/staging/llvm_install/source_manifest.json"
     ],
     "env": {
@@ -1580,8 +1581,8 @@
       "@@@STEP_LOG_LINE@source_manifest.json@    }, @@@",
       "@@@STEP_LOG_LINE@source_manifest.json@    \"[START_DIR]/llvm-project\": {@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@      \"git_checkout\": {@@@",
-      "@@@STEP_LOG_LINE@source_manifest.json@        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/llvm-project\", @@@",
-      "@@@STEP_LOG_LINE@source_manifest.json@        \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        \"repo_url\": \"https://llvm.googlesource.com/llvm-project\", @@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        \"revision\": \"deadbeef\"@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@      }@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@    }, @@@",
       "@@@STEP_LOG_LINE@source_manifest.json@    \"[START_DIR]/cipd\": {@@@",
@@ -2254,11 +2255,11 @@
       "search",
       "fuchsia/third_party/clang/mac-amd64",
       "-tag",
-      "git_revision:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "git_revision:deadbeef",
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd.cipd search fuchsia/third_party/clang/mac-amd64 git_revision:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "name": "cipd.cipd search fuchsia/third_party/clang/mac-amd64 git_revision:deadbeef",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -2299,7 +2300,7 @@
     ],
     "infra_step": true,
     "name": "luci-scheduler.EmitTriggers",
-    "stdin": "{\"batches\": [{\"jobs\": [{\"job\": \"mac-x64-builder\", \"project\": \"fuchsia\"}], \"trigger\": {\"buildbucket\": {\"properties\": {\"$fuchsia/checkout\": {\"gitiles_commit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\", \"project\": \"integration\"}}, \"build.clang_toolchain\": {\"instance\": \"[dummy hash]\", \"type\": \"isolated\"}, \"clang_toolchain\": {\"git_repository\": \"https://fuchsia.googlesource.com/third_party/llvm-project\", \"git_revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}, \"tags\": [\"buildset:commit/gitiles/fuchsia.googlesource.com/third_party/llvm-project/+/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"gitiles_ref:refs/heads/main\", \"parent_buildername:builder\", \"user_agent:recipe\"]}, \"id\": \"6a0a73b0-070b-492b-9135-9f26a2a00001\", \"title\": \"builder/0\"}}], \"timestamp\": 1337000004500000}",
+    "stdin": "{\"batches\": [{\"jobs\": [{\"job\": \"mac-x64-builder\", \"project\": \"fuchsia\"}], \"trigger\": {\"buildbucket\": {\"properties\": {\"$fuchsia/checkout\": {\"gitiles_commit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\", \"project\": \"integration\"}}, \"build.clang_toolchain\": {\"instance\": \"[dummy hash]\", \"type\": \"isolated\"}, \"clang_toolchain\": {\"git_repository\": \"https://llvm.googlesource.com/llvm-project\", \"git_revision\": \"deadbeef\"}}, \"tags\": [\"buildset:commit/gitiles/llvm.googlesource.com/llvm-project/+/deadbeef\", \"gitiles_ref:refs/heads/main\", \"parent_buildername:builder\", \"user_agent:recipe\"]}, \"id\": \"6a0a73b0-070b-492b-9135-9f26a2a00001\", \"title\": \"builder/0\"}}], \"timestamp\": 1337000004500000}",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@input@{@@@",
       "@@@STEP_LOG_LINE@input@    \"batches\": [@@@",
@@ -2325,12 +2326,12 @@
       "@@@STEP_LOG_LINE@input@                            \"type\": \"isolated\"@@@",
       "@@@STEP_LOG_LINE@input@                        }, @@@",
       "@@@STEP_LOG_LINE@input@                        \"clang_toolchain\": {@@@",
-      "@@@STEP_LOG_LINE@input@                            \"git_repository\": \"https://fuchsia.googlesource.com/third_party/llvm-project\", @@@",
-      "@@@STEP_LOG_LINE@input@                            \"git_revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"@@@",
+      "@@@STEP_LOG_LINE@input@                            \"git_repository\": \"https://llvm.googlesource.com/llvm-project\", @@@",
+      "@@@STEP_LOG_LINE@input@                            \"git_revision\": \"deadbeef\"@@@",
       "@@@STEP_LOG_LINE@input@                        }@@@",
       "@@@STEP_LOG_LINE@input@                    }, @@@",
       "@@@STEP_LOG_LINE@input@                    \"tags\": [@@@",
-      "@@@STEP_LOG_LINE@input@                        \"buildset:commit/gitiles/fuchsia.googlesource.com/third_party/llvm-project/+/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", @@@",
+      "@@@STEP_LOG_LINE@input@                        \"buildset:commit/gitiles/llvm.googlesource.com/llvm-project/+/deadbeef\", @@@",
       "@@@STEP_LOG_LINE@input@                        \"gitiles_ref:refs/heads/main\", @@@",
       "@@@STEP_LOG_LINE@input@                        \"parent_buildername:builder\", @@@",
       "@@@STEP_LOG_LINE@input@                        \"user_agent:recipe\"@@@",

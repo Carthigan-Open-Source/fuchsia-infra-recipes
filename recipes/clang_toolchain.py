@@ -250,11 +250,6 @@ def RunSteps(
     if enable_tensorflow is None:
         enable_tensorflow = platform in ["linux-amd64"]
 
-    gitiles_commit = api.buildbucket.build_input.gitiles_commit
-    if gitiles_commit.host and gitiles_commit.project and gitiles_commit.id:
-        repository = "https://%s/%s" % (gitiles_commit.host, gitiles_commit.project)
-        revision = gitiles_commit.id
-
     host_platform = api.cipd_platform.name
     target_platform = platform or host_platform
 
@@ -314,11 +309,10 @@ def RunSteps(
 
     with api.context(infra_steps=True):
         llvm_dir = api.path["start_dir"].join("llvm-project")
-        revision = api.git.checkout(
-            repository,
+        revision = api.git.checkout_from_build_input(
             path=llvm_dir,
-            ref=revision,
-            step_test_data=lambda: api.raw_io.test_api.stream_output(revision),
+            repo=repository,
+            fallback_ref=revision,
         )
         git_checkout = manifest.directories[str(llvm_dir)].git_checkout
         git_checkout.repo_url = repository
