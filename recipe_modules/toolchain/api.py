@@ -144,6 +144,6 @@ class ToolchainApi(recipe_api.RecipeApi):
                     "gitiles_ref": gitiles_ref,
                 },
             ),
-            project="fuchsia",
+            project=self.m.buildbucket.build.builder.project,
             jobs=builders,
         )

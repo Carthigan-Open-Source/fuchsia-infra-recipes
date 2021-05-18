@@ -77,7 +77,7 @@ def RunSteps(api, props):
     # Trigger next stage builders
     api.scheduler.emit_trigger(
         api.scheduler.BuildbucketTrigger(properties=properties),
-        project="fuchsia",
+        project=api.buildbucket.build.builder.project,
         jobs=props.triggers,
     )
 
