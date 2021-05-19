@@ -270,6 +270,9 @@ def process_coverage(
     for instrumentation_file in instrumentation_files:
         cmd.extend(["-src-file", instrumentation_file])
 
+    if _is_cts_coverage(api):
+        cmd.append("-skip-functions=false")
+
     try:
         api.step("covargs", cmd)
     finally:
