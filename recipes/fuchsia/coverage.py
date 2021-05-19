@@ -392,7 +392,9 @@ def process_coverage(
             for m in malformed
         }
         unexpected_valid_tests = []
-        for test in malformed_tests_allowlist:
+        # There are currently no tests in the malformed_tests_allowlist, so the
+        # following block won't be covered.
+        for test in malformed_tests_allowlist:  # pragma: nocover
             if test in malformed_test_labels:
                 malformed_test_labels.remove(test)
                 break
@@ -472,10 +474,6 @@ def RunSteps(
 
     # TODO(fxbug.dev/75085): Update/remove list once issues are fixed.
     malformed_tests_allowlist = []
-    if any("coverage-rust" in name for name in builder_names):
-        malformed_tests_allowlist.extend(
-            ["//src/sys/appmgr/integration_tests/logs:log_tests_bin"]
-        )
 
     spec, spec_revision = api.fuchsia.setup_with_spec(spec_remote)
 
@@ -801,10 +799,6 @@ def GenTests(api):
             builds=[coverage_build, coverage_build_without_tasks],
             launch_step="launch builders",
             collect_step="collect builds",
-        )
-        + api.step_data(
-            "check malformed binaries.read malformed binaries",
-            api.file.read_text("malformed_id"),
         )
     )
 

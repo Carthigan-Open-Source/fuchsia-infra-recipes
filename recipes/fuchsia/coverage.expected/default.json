@@ -1759,7 +1759,6 @@
     "name": "check malformed binaries.read malformed binaries",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@malformed_binaries.txt@malformed_id@@@",
       "@@@STEP_LOG_END@malformed_binaries.txt@@@"
     ]
   },
