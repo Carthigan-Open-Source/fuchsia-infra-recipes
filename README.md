@@ -39,7 +39,7 @@ repository with git:
 git clone https://fuchsia.googlesource.com/infra/recipes
 ```
 
-Thnn it will be up to you to ensure that `vpython` and `cipd` are available
+Then it will be up to you to ensure that `vpython` and `cipd` are available
 in your PATH.
 
 ## Code formatting
