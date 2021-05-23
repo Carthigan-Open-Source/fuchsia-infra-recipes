@@ -8,31 +8,92 @@ Query for patchsets that failed exclusively on tryjobs from a specified LUCI
 project, and attach the data to a Monorail bug for further human review.
 """
 
+from datetime import timedelta
+
+from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
+
 from PB.recipes.fuchsia.sapling import InputProperties
 
 DEPS = [
     "fuchsia/bigquery",
+    "fuchsia/buildbucket_util",
+    "fuchsia/lkg",
     "fuchsia/status_check",
+    "recipe_engine/buildbucket",
     "recipe_engine/path",
+    "recipe_engine/step",
+    "recipe_engine/time",
 ]
 
 PROPERTIES = InputProperties
 
-# TODO(fxbug.dev/75664): Insert original Sapling query here and parametrize it
-# by date and LUCI project.
-SAPLING_QUERY = ""
+# TODO(fxbug.dev/75664): Embed these parameters into the original Sapling query.
+SAPLING_QUERY = """
+{start_time}
+{end_time}
+{luci_project}
+"""
 
 
 def RunSteps(api, props):
+    # Determine start and end times to pass into Sapling query.
+    query_start_time = get_query_start_time(api)
+    query_end_time = api.time.utcnow().strftime("%Y-%m-%d %H:%M:%S")
+
     query_output = api.path["start_dir"].join("sapling.json")
     api.bigquery.project = "fuchsia-infra"
     api.bigquery.query(
         "run sapling query",
-        SAPLING_QUERY,
+        SAPLING_QUERY.format(
+            start_time=query_start_time,
+            end_time=query_end_time,
+            luci_project=props.luci_project,
+        ),
         query_output,
     )
+
+    # Set query start and end time properties so a future build can consume
+    # them.
+    presentation = api.step.active_result.presentation
+    presentation.properties["query_start_time"] = query_start_time
+    presentation.properties["query_end_time"] = query_end_time
+
     # TODO(fxbug.dev/75664): Move query data to Monorail bug.
 
 
+def get_query_start_time(api):
+    """Determine the Sapling query start time, which is the query end time of
+    the last successful build. Essentially, this lets us pick up exactly where
+    we last left off.
+
+    If there is no successful build in history, or its `query_end_time` property
+    is not set, return the current time minus one day.
+
+    Returns:
+        str: string representation of the query start time in UTC.
+    """
+    start_time = None
+    try:
+        build_id = api.lkg.build(
+            "get lkg build",
+            builder=api.buildbucket_util.full_builder_name(),
+            test_data="889900",
+        )
+        build = api.buildbucket.get(
+            int(build_id),
+            fields=["output"],
+        )
+        start_time = dict(build.output.properties).get("query_end_time")
+    # We will hit this case if this is the first time this build has ever run,
+    # or if the builder has never succeeded before. Fallback on the default
+    # query start time, which is calculated below.
+    except api.step.StepFailure:
+        pass
+    return start_time or (api.time.utcnow() - timedelta(days=1)).strftime(
+        "%Y-%m-%d %H:%M:%S"
+    )
+
+
 def GenTests(api):
-    yield api.status_check.test("basic")
+    yield api.status_check.test("lkg")
+    yield api.status_check.test("no_lkg") + api.step_data("get lkg build", retcode=1)
