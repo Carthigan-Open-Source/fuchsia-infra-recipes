@@ -130,6 +130,7 @@ class GitApi(recipe_api.RecipeApi):
         tags=False,
         recurse_submodules=False,
         depth=None,
+        step_name="git fetch",
         **kwargs
     ):
         """Fetch a ref.
@@ -154,7 +155,7 @@ class GitApi(recipe_api.RecipeApi):
             args.append("--recurse-submodules")
         if depth:
             args.extend(["--depth", depth])
-        return self("git fetch", *args, **kwargs)
+        return self(step_name, *args, **kwargs)
 
     def remote_add(self, remote, url, **kwargs):
         """Add a remote.
