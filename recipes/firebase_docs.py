@@ -272,6 +272,11 @@ def gen_rustdoc(api, docs_dir, build_dir):
         if "crate_root" not in info:
             continue
 
+        # don't build docs for wasm targets, it's a very small proportion of our crates and
+        # they break sometimes
+        if "//build/toolchain:unknown_wasm32" in target:
+            continue
+
         # TODO(tmandry): Find a way that doesn't involve duplicating this logic.
         hsh = hashlib.sha1(target[2:]).hexdigest()
         cargo_toml_path = build_dir.join("cargo", hsh, "Cargo.toml")
@@ -487,6 +492,10 @@ def GenTests(api):
                 json_content={
                     "targets": {
                         "//topaz/target:lib": {
+                            "type": "rust_library",
+                            "crate_root": "src/lib.rs",
+                        },
+                        "//topaz/target:lib(//build/toolchain:unknown_wasm32)": {
                             "type": "rust_library",
                             "crate_root": "src/lib.rs",
                         },
