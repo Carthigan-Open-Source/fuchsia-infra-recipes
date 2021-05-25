@@ -274,7 +274,7 @@ def gen_rustdoc(api, docs_dir, build_dir):
 
         # don't build docs for wasm targets, it's a very small proportion of our crates and
         # they break sometimes
-        if "//build/toolchain:unknown_wasm32" in target:
+        if "(//build/toolchain:unknown_wasm32)" in target:
             continue
 
         # TODO(tmandry): Find a way that doesn't involve duplicating this logic.
