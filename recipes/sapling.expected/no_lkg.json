@@ -133,6 +133,28 @@
     ]
   },
   {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/sapling.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "read rows",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@sapling.json@[@@@",
+      "@@@STEP_LOG_LINE@sapling.json@  {@@@",
+      "@@@STEP_LOG_LINE@sapling.json@    \"patchset\": \"https://fuchsia-review.googlesource.com/c/123456/1\"@@@",
+      "@@@STEP_LOG_LINE@sapling.json@  }@@@",
+      "@@@STEP_LOG_LINE@sapling.json@]@@@",
+      "@@@STEP_LOG_END@sapling.json@@@"
+    ]
+  },
+  {
     "name": "$result"
   }
 ]

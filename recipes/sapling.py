@@ -20,6 +20,7 @@ DEPS = [
     "fuchsia/lkg",
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
+    "recipe_engine/file",
     "recipe_engine/path",
     "recipe_engine/step",
     "recipe_engine/time",
@@ -58,7 +59,17 @@ def RunSteps(api, props):
     presentation.properties["query_start_time"] = query_start_time
     presentation.properties["query_end_time"] = query_end_time
 
-    # TODO(fxbug.dev/75664): Move query data to Monorail bug.
+    rows = api.file.read_json(
+        "read rows",
+        query_output,
+        test_data=[
+            {
+                "patchset": "https://fuchsia-review.googlesource.com/c/123456/1",
+            },
+        ],
+    )
+    for row in rows:
+        file_monorail_bug(api, row)
 
 
 def get_query_start_time(api):
@@ -92,6 +103,17 @@ def get_query_start_time(api):
     return start_time or (api.time.utcnow() - timedelta(days=1)).strftime(
         "%Y-%m-%d %H:%M:%S"
     )
+
+
+def file_monorail_bug(api, row):
+    """File a new Monorail bug for a Sapling query row.
+
+    Args:
+        row (dict): Dict representation of a row which conforms to the Sapling
+          query schema.
+    """
+    # TODO(fxbug.dev/75664): Implement after a Monorail recipe module exists.
+    pass
 
 
 def GenTests(api):
