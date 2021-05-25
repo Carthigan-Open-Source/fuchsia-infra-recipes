@@ -18,6 +18,7 @@ DEPS = [
     "fuchsia/bigquery",
     "fuchsia/buildbucket_util",
     "fuchsia/lkg",
+    "fuchsia/monorail",
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/file",
@@ -68,8 +69,9 @@ def RunSteps(api, props):
             },
         ],
     )
-    for row in rows:
-        file_monorail_bug(api, row)
+    with api.step.nest("file bugs"):
+        for row in rows:
+            file_monorail_bug(api, row)
 
 
 def get_query_start_time(api):
@@ -112,8 +114,18 @@ def file_monorail_bug(api, row):
         row (dict): Dict representation of a row which conforms to the Sapling
           query schema.
     """
-    # TODO(fxbug.dev/75664): Implement after a Monorail recipe module exists.
-    pass
+    api.monorail.file_bug(
+        "file bug",
+        # TODO: Insert the patchset's commit message title here so the bug's
+        # title is memorable and (mostly) unique.
+        "placeholder title",
+        # TODO: Create a template for the bug's description.
+        row["patchset"],
+        # TODO: Add appropriate components and labels, once they are agreed
+        # upon.
+        components=(),
+        labels=(),
+    )
 
 
 def GenTests(api):

@@ -155,6 +155,84 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "file bugs"
+  },
+  {
+    "cmd": [],
+    "name": "file bugs.install fuchsia/infra/monorail",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/fuchsia/infra/monorail/git_revision%3A8e034134591263b070e92593035f234088f4373c"
+    ],
+    "infra_step": true,
+    "name": "file bugs.install fuchsia/infra/monorail.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CACHE]/cipd/fuchsia/infra/monorail/git_revision%3A8e034134591263b070e92593035f234088f4373c",
+      "-ensure-file",
+      "fuchsia/infra/monorail/${platform} git_revision:8e034134591263b070e92593035f234088f4373c",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "file bugs.install fuchsia/infra/monorail.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:8e0\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/monorail/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/infra/monorail/git_revision%3A8e034134591263b070e92593035f234088f4373c/monorail",
+      "new-issue",
+      "-summary",
+      "placeholder title",
+      "-description",
+      "https://fuchsia-review.googlesource.com/c/123456/1"
+    ],
+    "name": "file bugs.file bug",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"id\": 605@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@monorail link@https://fxbug.dev/605@@@"
+    ]
+  },
+  {
     "name": "$result"
   }
 ]
