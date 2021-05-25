@@ -28,10 +28,10 @@ from PB.recipes.fuchsia.tree_closer import InputProperties
 DEPS = [
     "fuchsia/gitiles",
     "fuchsia/luci_config",
+    "fuchsia/monorail",
     "fuchsia/status_check",
     "fuchsia/tree_status",
     "recipe_engine/buildbucket",
-    "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/json",
     "recipe_engine/properties",
@@ -51,9 +51,6 @@ TREE_STATUS_DATE_FORMAT = "%Y-%m-%d %H:%M:%S.%f"
 # If a builder's latest build has this property set to true, the builder will
 # not be considered when deciding whether to close the tree.
 IGNORE_BUILDER_PROPERTY = "_tree_closer_ignore"
-
-MONORAIL_CIPD_PACKAGE = "fuchsia/infra/monorail/${platform}"
-MONORAIL_CIPD_VERSION = "git_revision:8e034134591263b070e92593035f234088f4373c"
 
 
 def RunSteps(api, props):
@@ -364,29 +361,13 @@ def last_n_builds(api, console_builder, n):
 def file_bug(api, console, closure_reason, bug_components, bug_labels):
     """Every tree closure needs a tracking bug linked from the tree status."""
     repo_head_url = get_head_url(api, console)
-    monorail_path = api.cipd.ensure_tool(MONORAIL_CIPD_PACKAGE, MONORAIL_CIPD_VERSION)
-    args = [
-        monorail_path,
-        "new-issue",
-        "-summary",
-        closure_reason.bug_title(),
-        "-description",
-        closure_reason.bug_description(repo_head_url),
-    ]
-    for component in bug_components:
-        args.extend(["-component", component])
-    for label in bug_labels:
-        args.extend(["-label", label])
-    step = api.step(
+    return api.monorail.file_bug(
         "create monorail bug",
-        args,
-        stdout=api.json.output(),
-        step_test_data=lambda: api.json.test_api.output_stream({"id": 605}),
+        closure_reason.bug_title(),
+        closure_reason.bug_description(repo_head_url),
+        components=bug_components,
+        labels=bug_labels,
     )
-    bug_id = step.stdout["id"]
-    bug_link = "https://fxbug.dev/%d" % bug_id
-    step.presentation.links["monorail link"] = bug_link
-    return bug_link
 
 
 def can_close_tree(api, tree_hostname, grace_period):
