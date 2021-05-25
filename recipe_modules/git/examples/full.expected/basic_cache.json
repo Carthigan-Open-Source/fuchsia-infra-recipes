@@ -568,6 +568,15 @@
   {
     "cmd": [
       "git",
+      "fetch",
+      "https://fuchsia.googlesource.com/fuchsia.git",
+      "--no-recurse-submodules"
+    ],
+    "name": "git fetch (3)"
+  },
+  {
+    "cmd": [
+      "git",
       "rev-parse",
       "HEAD"
     ],

@@ -128,7 +128,7 @@ class GitApi(recipe_api.RecipeApi):
         refspec=None,
         prune=False,
         tags=False,
-        recurse_submodules=False,
+        recurse_submodules=None,
         depth=None,
         step_name="git fetch",
         **kwargs
@@ -140,7 +140,9 @@ class GitApi(recipe_api.RecipeApi):
           refspec (str): Refspec to fetch.
           prune (bool): Whether to prune stale refs.
           tags (bool): Whether to fetch tags.
-          recurse_submodules (bool): Whether to recurse submodules.
+          recurse_submodules (bool|str|None): Whether to recurse submodules.
+              Default in Git is "on-demand" unless git config is different.
+              None means pass no options into git to use the default.
           depth (int or None): History fetch depth. If None, do a full fetch.
         """
         args = ["fetch"]
@@ -151,8 +153,18 @@ class GitApi(recipe_api.RecipeApi):
         args.append(repository)
         if refspec:
             args.append(refspec)
-        if recurse_submodules:
+
+        # The default value for recurse-submodules is usually "on-demand"
+        # (unless set otherwise in git config). If not specified by the caller
+        # don't pass any --recurse-submodules argument.
+        assert recurse_submodules in (True, False, None, "on-demand")
+        if recurse_submodules == True:
             args.append("--recurse-submodules")
+        elif recurse_submodules == False:
+            args.append("--no-recurse-submodules")
+        elif recurse_submodules == "on-demand":
+            args.append("--recurse-submodules=on-demand")  # pragma: no cover
+
         if depth:
             args.extend(["--depth", depth])
         return self(step_name, *args, **kwargs)
@@ -309,7 +321,7 @@ class GitApi(recipe_api.RecipeApi):
                 remote or "origin",
                 fetch_ref,
                 tags=True,
-                recurse_submodules=recursive,
+                recurse_submodules=recursive or None,
                 depth=depth,
                 **kwargs
             )
