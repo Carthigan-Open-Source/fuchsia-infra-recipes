@@ -1,0 +1,339 @@
+[
+  {
+    "cmd": [],
+    "name": "check inputs"
+  },
+  {
+    "cmd": [
+      "git",
+      "ls-remote",
+      "--heads",
+      "https://fuchsia.googlesource.com/integration",
+      "releases/targetbranch"
+    ],
+    "name": "check inputs.get target branch HEAD",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "checkout base revision"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]"
+    ],
+    "infra_step": true,
+    "name": "checkout base revision.makedirs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "init"
+    ],
+    "infra_step": true,
+    "name": "checkout base revision.git init",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "remote",
+      "add",
+      "origin",
+      "https://fuchsia.googlesource.com/integration"
+    ],
+    "infra_step": true,
+    "name": "checkout base revision.git remote",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "infra_step": true,
+    "name": "checkout base revision.set fetch.uriprotocols",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "fetch",
+      "--tags",
+      "origin",
+      "h3ll0"
+    ],
+    "infra_step": true,
+    "name": "checkout base revision.git fetch",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "checkout",
+      "-f",
+      "FETCH_HEAD"
+    ],
+    "infra_step": true,
+    "name": "checkout base revision.git checkout",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "infra_step": true,
+    "name": "checkout base revision.git rev-parse",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "clean",
+      "-f",
+      "-d",
+      "-x"
+    ],
+    "infra_step": true,
+    "name": "checkout base revision.git clean",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "checkout base revision.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "submodule",
+      "sync"
+    ],
+    "infra_step": true,
+    "name": "checkout base revision.submodule.git submodule sync",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "submodule",
+      "update",
+      "--init"
+    ],
+    "infra_step": true,
+    "name": "checkout base revision.submodule.git submodule update",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "resolve release version"
+  },
+  {
+    "cmd": [
+      "git",
+      "describe",
+      "--tags",
+      "--exact-match",
+      "h3ll0"
+    ],
+    "name": "resolve release version.ref to release version",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "ls-remote",
+      "--tags",
+      "https://fuchsia.googlesource.com/integration",
+      "releases/0.20200102.0.2"
+    ],
+    "name": "resolve release version.get remote tag",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "create release version",
+    "~followup_annotations": [
+      "@@@STEP_LINK@release_version@http://go/fuchsia-release-version/0.20200102.0.2@@@",
+      "@@@SET_BUILD_PROPERTY@release_revision@\"deadbeef\"@@@",
+      "@@@SET_BUILD_PROPERTY@release_version@\"releases/0.20200102.0.2\"@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "commit",
+      "-m",
+      "[release] Increment release version to 0.20200102.0.2\n\nBug: 123456",
+      "--allow-empty"
+    ],
+    "name": "create release version.create empty commit",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "tag",
+      "releases/0.20200102.0.2"
+    ],
+    "name": "create release version.tag release",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "push",
+      "--atomic",
+      "origin",
+      "HEAD:refs/heads/releases/targetbranch",
+      "refs/tags/releases/0.20200102.0.2"
+    ],
+    "name": "create release version.push release",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "name": "create release version.git rev-parse",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "lookup builds",
+    "~followup_annotations": [
+      "@@@STEP_LINK@a/b/c@https://cr-buildbucket.appspot.com/build/0@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "lookup builds.install fuchsia/infra/buildsetlookup",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/fuchsia/infra/buildsetlookup/git_revision%3A6d396fabbcf4777d512466990d247bdde55c3e46"
+    ],
+    "infra_step": true,
+    "name": "lookup builds.install fuchsia/infra/buildsetlookup.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CACHE]/cipd/fuchsia/infra/buildsetlookup/git_revision%3A6d396fabbcf4777d512466990d247bdde55c3e46",
+      "-ensure-file",
+      "fuchsia/infra/buildsetlookup/${platform} git_revision:6d396fabbcf4777d512466990d247bdde55c3e46",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "lookup builds.install fuchsia/infra/buildsetlookup.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:6d3\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/buildsetlookup/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "lookup builds.lookup a/b/c",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/fuchsia/infra/buildsetlookup/git_revision%3A6d396fabbcf4777d512466990d247bdde55c3e46/buildsetlookup",
+      "-builder-id",
+      "a/b/c",
+      "-build-set",
+      "commit/gitiles/fuchsia.googlesource.com/integration/+/deadbeef",
+      "-build-status",
+      "0"
+    ],
+    "name": "lookup builds.lookup a/b/c.attempt 0",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "name": "$result"
+  }
+]
