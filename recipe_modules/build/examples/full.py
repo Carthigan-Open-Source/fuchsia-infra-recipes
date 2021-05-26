@@ -296,15 +296,20 @@ def GenTests(api):
     yield test(
         "custom_toolchains",
         properties={
-            "build.clang_toolchain": {
-                "type": "cipd",
-                "instance": api.cipd.make_resolved_version(None),
-            },
-            "build.gcc_toolchain": {
-                "type": "cipd",
-                "instance": api.cipd.make_resolved_version(None),
-            },
-            "build.rust_toolchain": {"type": "isolated", "instance": "abc123"},
+            "$fuchsia/build": {
+                "clang_toolchain": {
+                    "source": "cipd",
+                    "version": api.cipd.make_resolved_version(None),
+                },
+                "gcc_toolchain": {
+                    "source": "cipd",
+                    "version": api.cipd.make_resolved_version(None),
+                },
+                "rust_toolchain": {
+                    "source": "isolated",
+                    "version": "abc123",
+                },
+            }
         },
     ) + api.build.fint_set_artifacts(use_goma=False)
 

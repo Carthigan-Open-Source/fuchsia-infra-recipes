@@ -124,9 +124,8 @@ class ToolchainApi(recipe_api.RecipeApi):
                         "git_repository": git_repository_info,
                         "git_revision": git_revision_info,
                     },
-                    "build.{}".format(toolchain_name): {
-                        "type": "isolated",
-                        "instance": isolated,
+                    "$fuchsia/build": {
+                        toolchain_name: {"source": "isolated", "version": isolated}
                     },
                     "$fuchsia/checkout": {
                         "gitiles_commit": jsonpb.MessageToDict(

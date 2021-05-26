@@ -2,6 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+from PB.recipe_modules.fuchsia.build import properties
+
 DEPS = [
     "fuchsia/bqupload",
     "fuchsia/buildbucket_util",
@@ -32,26 +34,4 @@ DEPS = [
     "recipe_engine/swarming",
 ]
 
-from recipe_engine.recipe_api import Property
-from recipe_engine.config import ConfigGroup, Enum, Single
-
-PROPERTIES = {
-    "build.clang_toolchain": Property(
-        help="clang toolchain used to build fuchsia",
-        param_name="clang_toolchain",
-        kind=ConfigGroup(type=Enum("cipd", "isolated"), instance=Single(str)),
-        default={},
-    ),
-    "build.gcc_toolchain": Property(
-        help="gcc toolchain used to build fuchsia",
-        param_name="gcc_toolchain",
-        kind=ConfigGroup(type=Enum("cipd", "isolated"), instance=Single(str)),
-        default={},
-    ),
-    "build.rust_toolchain": Property(
-        help="rustc toolchain used to build fuchsia",
-        param_name="rust_toolchain",
-        kind=ConfigGroup(type=Enum("cipd", "isolated"), instance=Single(str)),
-        default={},
-    ),
-}
+PROPERTIES = properties.InputProperties

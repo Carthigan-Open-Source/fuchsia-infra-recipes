@@ -490,16 +490,16 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     TEST_ORCHESTRATION_INPUTS_HASH_PROPERTY = _TestOrchestrationInputs.HASH_PROPERTY
     NoSuchTool = NoSuchTool
 
-    def __init__(self, clang_toolchain, gcc_toolchain, rust_toolchain, *args, **kwargs):
+    def __init__(self, props, *args, **kwargs):
         super(FuchsiaBuildApi, self).__init__(*args, **kwargs)
-        self._clang_toolchain = clang_toolchain
-        self._gcc_toolchain = gcc_toolchain
-        self._rust_toolchain = rust_toolchain
+        self._clang_toolchain = props.clang_toolchain
+        self._gcc_toolchain = props.gcc_toolchain
+        self._rust_toolchain = props.rust_toolchain
         self._emitted_ninja_duration = False
 
     @cached_property
     def _clang_toolchain_dir(self):
-        if self._clang_toolchain:
+        if self._clang_toolchain.version:
             return self._download_toolchain(
                 "clang", self._clang_toolchain, "third_party/clang"
             )
@@ -507,7 +507,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
     @cached_property
     def _gcc_toolchain_dir(self):
-        if self._gcc_toolchain:
+        if self._gcc_toolchain.version:
             return self._download_toolchain(
                 "gcc", self._gcc_toolchain, "third_party/gcc"
             )
@@ -515,7 +515,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
     @cached_property
     def _rust_toolchain_dir(self):
-        if self._rust_toolchain:
+        if self._rust_toolchain.version:
             return self._download_toolchain(
                 "rust", self._rust_toolchain, "third_party/rust"
             )
@@ -1023,15 +1023,13 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             namespace=build_id,
         )
 
-    def _download_toolchain(self, name, toolchain_info, cipd_package):
+    def _download_toolchain(self, name, toolchain, cipd_package):
         """Downloads a prebuilt toolchain from isolate or CIPD.
 
         Args:
             name (str): Name of the toolchain (e.g. "clang").
-            toolchain_info (dict): Information about where to download the
-                toolchain from. Should contain a "type" field equal to "cipd"
-                or "isolated", and an "instance" field specifying the
-                isolated hash or CIPD package version.
+            toolchain (CustomToolchain): Information about where to
+                download the toolchain from.
             cipd_package (str): The name of the CIPD package to download if
                 toolchain_info["type"] is "cipd".
 
@@ -1039,20 +1037,24 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         toolchain was downloaded.
         """
         with self.m.step.nest("%s_toolchain" % name), self.m.context(infra_steps=True):
-            instance = toolchain_info["instance"]
-            typ = toolchain_info["type"]
             root_dir = self.m.path.mkdtemp(name)
 
-            if typ == "cipd":
+            if toolchain.source == "cipd":
                 pkgs = self.m.cipd.EnsureFile()
-                pkgs.add_package("fuchsia/%s/${platform}" % cipd_package, instance)
+                pkgs.add_package(
+                    "fuchsia/%s/${platform}" % cipd_package, str(toolchain.version)
+                )
                 self.m.cipd.ensure(root_dir, pkgs)
-            elif typ == "isolated":
+            elif toolchain.source == "isolated":
                 self.m.isolated.download(
-                    "download", isolated_hash=instance, output_dir=root_dir
+                    "download",
+                    isolated_hash=str(toolchain.version),
+                    output_dir=root_dir,
                 )
             else:  # pragma: no cover
-                raise KeyError('%s_toolchain type "%s" not recognized' % (name, typ))
+                raise KeyError(
+                    '%s_toolchain source "%s" not recognized' % (name, toolchain.source)
+                )
 
             return root_dir
 
