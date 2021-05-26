@@ -6,7 +6,7 @@ syntax = "proto3";
 
 package recipes.fuchsia.zbi_test;
 
-message InputProps {
+message InputProperties {
   // Jiri manifest to use.
   string manifest = 1;
 

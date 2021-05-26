@@ -4,7 +4,7 @@
 """Recipe for triggering buildbucket builds."""
 
 
-from PB.recipes.fuchsia.buildbucket_trigger import InputProps
+from PB.recipes.fuchsia.buildbucket_trigger import InputProperties
 
 DEPS = [
     "fuchsia/status_check",
@@ -13,7 +13,7 @@ DEPS = [
     "recipe_engine/swarming",
 ]
 
-PROPERTIES = InputProps
+PROPERTIES = InputProperties
 
 
 def RunSteps(api, props):

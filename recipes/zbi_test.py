@@ -8,7 +8,7 @@ import re
 
 from RECIPE_MODULES.fuchsia.swarming_retry import api as swarming_retry_api
 
-from PB.recipes.fuchsia.zbi_test import InputProps
+from PB.recipes.fuchsia.zbi_test import InputProperties
 
 DEPS = [
     "fuchsia/artifacts",
@@ -32,7 +32,7 @@ DEPS = [
     "recipe_engine/swarming",
 ]
 
-PROPERTIES = InputProps
+PROPERTIES = InputProperties
 
 # How long to wait (in seconds) before forcibly terminating the test swarming
 # task if there's no output being produced.

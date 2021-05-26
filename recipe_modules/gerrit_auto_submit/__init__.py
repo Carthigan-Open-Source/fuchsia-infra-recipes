@@ -2,7 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-from PB.recipe_modules.fuchsia.gerrit_auto_submit import properties
+from PB.recipe_modules.fuchsia.gerrit_auto_submit.properties import InputProperties
 
 DEPS = [
     "fuchsia/builder_state",
@@ -14,4 +14,4 @@ DEPS = [
     "recipe_engine/url",
 ]
 
-PROPERTIES = properties.InputProperties
+PROPERTIES = InputProperties

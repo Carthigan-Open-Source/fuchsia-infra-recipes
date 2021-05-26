@@ -9,7 +9,7 @@ runs it on Cobalt's `config` repo.
 
 from urlparse import urlparse
 
-from PB.recipes.fuchsia.cobalt_config import CobaltConfig
+from PB.recipes.fuchsia.cobalt_config import InputProperties
 
 DEPS = [
     "fuchsia/build",
@@ -26,7 +26,7 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-PROPERTIES = CobaltConfig
+PROPERTIES = InputProperties
 
 
 def RunSteps(api, props):

@@ -8,7 +8,7 @@ Expected to be invoked locally as a luciexe sub-build by the parent.py
 recipe. See parent.py for details.
 """
 
-from PB.recipes.fuchsia.recipe_bootstrap_test.child import InputProps
+from PB.recipes.fuchsia.recipe_bootstrap_test.child import InputProperties
 
 DEPS = [
     "fuchsia/status_check",
@@ -17,7 +17,7 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-PROPERTIES = InputProps
+PROPERTIES = InputProperties
 
 
 def RunSteps(api, props):

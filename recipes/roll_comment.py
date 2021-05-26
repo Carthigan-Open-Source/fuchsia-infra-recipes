@@ -6,7 +6,7 @@ from urlparse import urlparse
 
 from recipe_engine import post_process
 
-from PB.recipes.fuchsia.roll_comment import InputProps
+from PB.recipes.fuchsia.roll_comment import InputProperties
 
 DEPS = [
     "fuchsia/gerrit",
@@ -19,7 +19,7 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-PROPERTIES = InputProps
+PROPERTIES = InputProperties
 
 # The value of this footer should be an https git repo URL.
 ROLLED_REPO_FOOTER = "Rolled-Repo"

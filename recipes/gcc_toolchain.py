@@ -6,7 +6,7 @@
 import pipes
 import re
 
-from PB.recipes.fuchsia.gcc_toolchain import InputProps
+from PB.recipes.fuchsia.gcc_toolchain import InputProperties
 
 DEPS = [
     "fuchsia/git",
@@ -28,7 +28,7 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-PROPERTIES = InputProps
+PROPERTIES = InputProperties
 
 BINUTILS_GIT = "https://gnu.googlesource.com/binutils-gdb"
 BINUTILS_REF = "refs/heads/master"
@@ -507,7 +507,7 @@ def GenTests(api):
                     + api.platform.name(platform)
                     + api.platform.arch(arch)
                     + api.platform.bits(64)
-                    + api.properties(InputProps(builders=["foo-arm64", "foo-x64"]))
+                    + api.properties(InputProperties(builders=["foo-arm64", "foo-x64"]))
                 )
                 # pylint: disable=cell-var-from-loop
                 if (

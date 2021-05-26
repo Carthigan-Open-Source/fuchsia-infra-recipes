@@ -6,7 +6,7 @@ syntax = "proto3";
 
 package recipes.fuchsia.cobalt_config;
 
-message CobaltConfig {
+message InputProperties {
   // URL to remote repo containing Jiri manifest.
   string remote = 1;
 

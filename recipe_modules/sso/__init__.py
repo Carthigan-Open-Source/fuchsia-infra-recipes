@@ -2,11 +2,11 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-from PB.recipe_modules.fuchsia.sso import properties
+from PB.recipe_modules.fuchsia.sso.properties import InputProperties
 
 DEPS = [
     "fuchsia/git",
     "recipe_engine/step",
 ]
 
-PROPERTIES = properties.InputProperties
+PROPERTIES = InputProperties

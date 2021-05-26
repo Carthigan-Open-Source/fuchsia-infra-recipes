@@ -2,7 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-from PB.recipe_modules.fuchsia.build import properties
+from PB.recipe_modules.fuchsia.build.properties import InputProperties
 
 DEPS = [
     "fuchsia/bqupload",
@@ -34,4 +34,4 @@ DEPS = [
     "recipe_engine/swarming",
 ]
 
-PROPERTIES = properties.InputProperties
+PROPERTIES = InputProperties

@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 """Recipe for building and publishing CIPD prebuilts."""
 
-from PB.recipes.fuchsia.prebuilt_host_tool import InputProps
+from PB.recipes.fuchsia.prebuilt_host_tool import InputProperties
 
 DEPS = [
     "fuchsia/build",
@@ -17,7 +17,7 @@ DEPS = [
     "recipe_engine/properties",
 ]
 
-PROPERTIES = InputProps
+PROPERTIES = InputProperties
 
 
 def RunSteps(api, props):
@@ -69,12 +69,12 @@ def upload_to_gcs(api, tool, path):
 def GenTests(api):
     def test(name, tryjob=False):
         repo = "https://fuchsia.googlesource.com/integration"
-        properties = InputProps(
+        properties = InputProperties(
             manifest="flower",
             remote=repo,
             tools=[
-                InputProps.Tool(name="foo", cipd_package="tools/foo/${platform}"),
-                InputProps.Tool(
+                InputProperties.Tool(name="foo", cipd_package="tools/foo/${platform}"),
+                InputProperties.Tool(
                     name="bar",
                     cipd_package="tools/bar/${platform}",
                     gcs_bucket="bkt",

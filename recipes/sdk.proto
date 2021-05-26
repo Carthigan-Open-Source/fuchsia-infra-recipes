@@ -7,7 +7,7 @@ syntax = "proto3";
 package recipes.fuchsia.sdk;
 
 // Sdk fully describes how to execute an SDK CI/CQ task.
-message Sdk {
+message InputProperties {
   // Manifest to checkout.
   string manifest = 1;
 

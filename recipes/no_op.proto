@@ -6,7 +6,7 @@ syntax = "proto3";
 
 package recipes.fuchsia.no_op;
 
-message InputProps {
+message InputProperties {
   // Text to emit in the build summary.
   string summary_markdown = 1;
 }

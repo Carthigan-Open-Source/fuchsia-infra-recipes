@@ -6,7 +6,7 @@ syntax = "proto3";
 
 package recipes.fuchsia.jq;
 
-message InputProps {
+message InputProperties {
   // If set, don't publish jq to CIPD after building.
   bool dry_run = 1;
 }

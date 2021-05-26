@@ -6,7 +6,7 @@ syntax = "proto3";
 
 package recipes.fuchsia.fuchsia.rerun;
 
-message InputProps {
+message InputProperties {
   // The bucket for source_builder.
   string source_bucket = 1;
 

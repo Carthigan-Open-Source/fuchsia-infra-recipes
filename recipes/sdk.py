@@ -66,7 +66,7 @@ If TAP tests were triggered, wait on TAP to complete and report success or fail.
 
 from PB.go.chromium.org.luci.common.proto.gerrit import gerrit as gerrit_pb2
 
-from PB.recipes.fuchsia.sdk import Sdk
+from PB.recipes.fuchsia.sdk import InputProperties
 
 DEPS = [
     "fuchsia/build",
@@ -106,7 +106,7 @@ ISOLATED_OUTPUT_KEY = "isolated_output_hash"
 
 TARGETS = ["arm64", "x64"]
 
-PROPERTIES = Sdk
+PROPERTIES = InputProperties
 
 
 def fetch_sdk_artifacts(api, checkout_root, builds):
@@ -841,7 +841,9 @@ def GenTests(api):
         )
         + api.fxt.monitor("run tap tests.monitor", success=True)
         + api.properties(
-            tap_testing=Sdk.TapTesting(tap_projects=["foo"], use_staging_host=False),
+            tap_testing=InputProperties.TapTesting(
+                tap_projects=["foo"], use_staging_host=False
+            ),
         )
     )
     yield (api.status_check.test("local_cq") + topaz_local_cq + cq_subbuilds)
@@ -868,7 +870,7 @@ def GenTests(api):
         )
         + api.properties(
             ref_settings=ref_settings,
-            external_testing=Sdk.ExternalTesting(
+            external_testing=InputProperties.ExternalTesting(
                 gerrit_host="chromium-review.googlesource.com",
                 gerrit_project="chromium/src",
                 bucket_filepath="build/fuchsia/sdk-bucket.txt",
@@ -908,7 +910,7 @@ def GenTests(api):
         )
         + api.properties(
             ref_settings=ref_settings,
-            external_testing=Sdk.ExternalTesting(
+            external_testing=InputProperties.ExternalTesting(
                 gerrit_host="chromium-review.googlesource.com",
                 gerrit_project="chromium/src",
                 bucket_filepath="build/fuchsia/sdk-bucket.txt",

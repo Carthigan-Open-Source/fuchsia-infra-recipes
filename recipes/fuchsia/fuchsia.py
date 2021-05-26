@@ -41,7 +41,7 @@ from PB.recipe_engine.result import RawResult
 from PB.recipe_modules.recipe_engine.led.properties import (
     InputProperties as LedInputProperties,
 )
-from PB.recipes.fuchsia.fuchsia.fuchsia import InputProps
+from PB.recipes.fuchsia.fuchsia.fuchsia import InputProperties
 
 DEPS = [
     "fuchsia/artifacts",
@@ -68,7 +68,7 @@ DEPS = [
     "recipe_engine/swarming",
 ]
 
-PROPERTIES = InputProps
+PROPERTIES = InputProperties
 
 
 def RunSteps(api, props):

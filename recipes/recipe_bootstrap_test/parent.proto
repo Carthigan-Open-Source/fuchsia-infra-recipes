@@ -6,7 +6,7 @@ syntax = "proto3";
 
 package recipes.fuchsia.recipe_bootstrap_test.parent;
 
-message InputProps {
+message InputProperties {
     // The repository containing the recipe_bootstrap tool.
     string repo = 1;
 

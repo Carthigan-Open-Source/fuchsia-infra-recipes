@@ -21,7 +21,7 @@ itself, and the two invoke luciexe executables slightly differently (most
 notably, the recipe engine sets the --output flag).
 """
 
-from PB.recipes.fuchsia.recipe_bootstrap_test.parent import InputProps
+from PB.recipes.fuchsia.recipe_bootstrap_test.parent import InputProperties
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 
@@ -38,7 +38,7 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-PROPERTIES = InputProps
+PROPERTIES = InputProperties
 
 
 def RunSteps(api, props):

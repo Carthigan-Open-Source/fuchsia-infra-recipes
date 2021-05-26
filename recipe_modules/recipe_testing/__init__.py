@@ -25,6 +25,6 @@ DEPS = [
     "recipe_engine/time",
 ]
 
-from PB.recipe_modules.fuchsia.recipe_testing import properties
+from PB.recipe_modules.fuchsia.recipe_testing.properties import InputProperties
 
-PROPERTIES = properties.InputProperties
+PROPERTIES = InputProperties

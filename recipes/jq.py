@@ -4,7 +4,7 @@
 
 """Recipe for building and uploading jq to CIPD."""
 
-from PB.recipes.fuchsia.jq import InputProps
+from PB.recipes.fuchsia.jq import InputProperties
 
 DEPS = [
     "fuchsia/cipd_platform",
@@ -20,7 +20,7 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-PROPERTIES = InputProps
+PROPERTIES = InputProperties
 
 JQ_REPO_URL = "https://fuchsia.googlesource.com/third_party/github.com/stedolan/jq"
 

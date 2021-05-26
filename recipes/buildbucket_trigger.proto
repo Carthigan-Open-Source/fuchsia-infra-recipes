@@ -6,7 +6,7 @@ syntax = "proto3";
 
 package recipes.fuchsia.buildbucket_trigger;
 
-message InputProps {
+message InputProperties {
   // List of builders to trigger.
   repeated string builders = 1;
 

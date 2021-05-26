@@ -6,7 +6,7 @@ syntax = "proto3";
 
 package recipes.fuchsia.toolchain_trigger;
 
-message InputProps {
+message InputProperties {
   // List of toolchain builders to trigger.
   repeated string builders = 1;
 

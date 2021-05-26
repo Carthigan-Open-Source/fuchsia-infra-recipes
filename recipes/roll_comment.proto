@@ -6,7 +6,7 @@ syntax = "proto3";
 
 package recipes.fuchsia.roll_comment;
 
-message InputProps {
+message InputProperties {
   // Max attempts to retry the comment.
   int32 max_attempts = 1;
 }

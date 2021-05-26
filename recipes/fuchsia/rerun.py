@@ -14,7 +14,7 @@ Outline:
 """
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
-from PB.recipes.fuchsia.fuchsia.rerun import InputProps
+from PB.recipes.fuchsia.fuchsia.rerun import InputProperties
 
 DEPS = [
     "fuchsia/buildbucket_util",
@@ -24,7 +24,7 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-PROPERTIES = InputProps
+PROPERTIES = InputProperties
 
 
 def RunSteps(api, props):

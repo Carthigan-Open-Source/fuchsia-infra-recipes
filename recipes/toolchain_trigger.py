@@ -6,7 +6,7 @@
 from PB.go.chromium.org.luci.buildbucket.proto import (
     builds_service as builds_service_pb2,
 )
-from PB.recipes.fuchsia.toolchain_trigger import InputProps
+from PB.recipes.fuchsia.toolchain_trigger import InputProperties
 
 DEPS = [
     "fuchsia/display_util",
@@ -18,7 +18,7 @@ DEPS = [
     "recipe_engine/swarming",
 ]
 
-PROPERTIES = InputProps
+PROPERTIES = InputProperties
 
 
 def retrieve_revision(api, results):

@@ -6,7 +6,7 @@ syntax = "proto3";
 
 package recipes.fuchsia.fuchsia.fuchsia;
 
-message InputProps {
+message InputProperties {
   // The buildbucket ID of the child build. If set, will use this build instead
   // of launching a new one.
   string child_build_id = 1;

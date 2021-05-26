@@ -11,14 +11,14 @@ builder to use this recipe, then delete the spec file and builder.
 from PB.recipe_engine import result as result_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 
-from PB.recipes.fuchsia.no_op import InputProps
+from PB.recipes.fuchsia.no_op import InputProperties
 
 DEPS = [
     "fuchsia/status_check",
     "recipe_engine/properties",
 ]
 
-PROPERTIES = InputProps
+PROPERTIES = InputProperties
 
 
 def RunSteps(api, props):
@@ -31,5 +31,5 @@ def RunSteps(api, props):
 def GenTests(api):
     yield (
         api.status_check.test("basic")
-        + api.properties(InputProps(summary_markdown="This is a no-op"))
+        + api.properties(InputProperties(summary_markdown="This is a no-op"))
     )
