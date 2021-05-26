@@ -841,9 +841,16 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "record failed_test_names",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@failed_test_names@[]@@@"
+    ]
+  },
+  {
     "failure": {
       "failure": {},
-      "humanReason": "failed to retrieve test results for 1 task: fuchsia-0000"
+      "humanReason": "failed to process test results for 1 task: fuchsia-0000"
     },
     "name": "$result"
   }

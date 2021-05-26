@@ -751,11 +751,12 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         return tasks
 
     def raise_failures(self, tasks):
+        failed_tasks = []
         failed_tests = []
         failed_tests_no_tefmo = []
-        tasks_without_results = []
         for task in tasks:
             if task.failed:
+                failed_tasks.append(task.name)
                 # Report the test failures from the last failed attempt.
                 attempt = task.get_failed_attempts()[-1]
                 if attempt.test_results:
@@ -767,17 +768,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                         for t in attempt.test_results.failed_tests
                         if not t.get("is_testing_failure_mode")
                     )
-                else:
-                    tasks_without_results.append(task.name)
-
-        if tasks_without_results:
-            raise self.m.step.StepFailure(
-                "failed to retrieve test results for %s: %s"
-                % (
-                    pluralize("task", tasks_without_results),
-                    ", ".join(sorted(tasks_without_results)),
-                )
-            )
 
         # Expose these so tools can be used to re-run these failed tests.
         with self.m.step.nest("record failed_test_names") as presentation:
@@ -786,6 +776,14 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             )
 
         if not failed_tests:
+            if failed_tasks:
+                raise self.m.step.StepFailure(
+                    "failed to process test results for %s: %s"
+                    % (
+                        pluralize("task", failed_tasks),
+                        ", ".join(sorted(failed_tasks)),
+                    )
+                )
             return
 
         def _test_description(test, failure_count):
