@@ -12,7 +12,6 @@ Inputs
 
 Options
   - Revert: Revert instead of cherry-picking.
-  - Strategy-theirs: Cherry-pick with --strategy-option=theirs.
   - Prepare-branch: Short-circuit after ensuring project's branch exists.
   - Dryrun: Run recipe without modifying anything remotely.
 """
@@ -205,16 +204,11 @@ def RunSteps(api, props):
                 base_revision = api.git.get_hash()
                 # Ensure revision is fetched.
                 api.git.fetch("origin", refspec=change_info.revision)
-                strategy_option = "theirs" if props.strategy_theirs else None
                 try:
                     if props.revert_mode:
-                        api.git.revert(
-                            change_info.revision, strategy_option=strategy_option
-                        )
+                        api.git.revert(change_info.revision)
                     else:
-                        api.git.cherry_pick(
-                            change_info.revision, strategy_option=strategy_option
-                        )
+                        api.git.cherry_pick(change_info.revision)
                 # On failure, raise a helpful exception.
                 except api.step.StepFailure:
                     api.python.failing_step(

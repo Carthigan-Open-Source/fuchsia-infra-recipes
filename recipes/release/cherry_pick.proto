@@ -35,8 +35,7 @@ message InputProperties {
   // Whether to apply revert(s) instead of cherry-pick(s).
   bool revert_mode = 5;
 
-  // Cherry-pick with --strategy=theirs.
-  bool strategy_theirs = 6;
+  reserved 6;
 
   // Branch preparation mode: whether to short-circuit after ensuring
   // `target_project` branch exists.
