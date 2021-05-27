@@ -143,7 +143,11 @@ def RunSteps(
 
     # In perfcompare mode, we want each test to run a predictable number
     # of times, regardless of the files being changed.
-    use_affected_tests = not perfcompare
+    # In coverage mode, we want to collect all possible coverage from all tests
+    # so we don't want to abort early if an affected test task fails.
+    use_affected_tests = not perfcompare and (
+        affected_tests_only or not collect_coverage
+    )
 
     try:
         run_build_steps(
