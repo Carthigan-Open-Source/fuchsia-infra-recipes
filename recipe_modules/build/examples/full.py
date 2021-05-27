@@ -340,3 +340,11 @@ def GenTests(api):
         "clean_build_incremental_builder",
         properties={"incremental": False, "experimental.incremental_build": True},
     )
+
+    # This is just to cover the codepath for handling disparities
+    # between the build graph analysis of fint and affected_tests.py.
+    # TODO(fxbug.dev/75371): Delete this test case.
+    yield (
+        test("fint_build_not_affected", tryjob=True)
+        + api.build.fint_build_artifacts(build_not_affected=True)
+    )
