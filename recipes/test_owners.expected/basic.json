@@ -226,6 +226,39 @@
     "name": "find owners"
   },
   {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/workdir_tmp_1/test_owners.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "read test_owners.json",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@test_owners.json@[@@@",
+      "@@@STEP_LOG_LINE@test_owners.json@  {@@@",
+      "@@@STEP_LOG_LINE@test_owners.json@    \"owners\": [@@@",
+      "@@@STEP_LOG_LINE@test_owners.json@      \"x@gmail.com\",@@@",
+      "@@@STEP_LOG_LINE@test_owners.json@      \"y@gmail.com\"@@@",
+      "@@@STEP_LOG_LINE@test_owners.json@    ],@@@",
+      "@@@STEP_LOG_LINE@test_owners.json@    \"test_name\": \"test1\"@@@",
+      "@@@STEP_LOG_LINE@test_owners.json@  },@@@",
+      "@@@STEP_LOG_LINE@test_owners.json@  {@@@",
+      "@@@STEP_LOG_LINE@test_owners.json@    \"owners\": [@@@",
+      "@@@STEP_LOG_LINE@test_owners.json@      \"x@gmail.com\",@@@",
+      "@@@STEP_LOG_LINE@test_owners.json@      \"z@gmail.com\"@@@",
+      "@@@STEP_LOG_LINE@test_owners.json@    ],@@@",
+      "@@@STEP_LOG_LINE@test_owners.json@    \"test_name\": \"test2\"@@@",
+      "@@@STEP_LOG_LINE@test_owners.json@  }@@@",
+      "@@@STEP_LOG_LINE@test_owners.json@]@@@",
+      "@@@STEP_LOG_END@test_owners.json@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "install infra/3pp/tools/gsutil"
   },
@@ -285,7 +318,7 @@
       "-u",
       "[CACHE]/cipd/infra/3pp/tools/gsutil/version%3A4.60/gsutil",
       "-h",
-      "Custom-Time:2012-05-14T12:53:21.500000Z",
+      "Custom-Time:2012-05-14T12:53:23.000000Z",
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
@@ -293,10 +326,70 @@
       "gs://owners/test_owners.json"
     ],
     "infra_step": true,
-    "name": "upload test owners",
+    "name": "upload to GCS",
     "~followup_annotations": [
       "@@@STEP_LINK@gsutil.upload@https://storage.cloud.google.com/owners/test_owners.json@@@"
     ]
+  },
+  {
+    "cmd": [],
+    "name": "install infra/tools/bqupload"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/infra/tools/bqupload/git_revision%3Ad85fe78f303c3e969f815121e17c8b08868039ef"
+    ],
+    "infra_step": true,
+    "name": "install infra/tools/bqupload.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CACHE]/cipd/infra/tools/bqupload/git_revision%3Ad85fe78f303c3e969f815121e17c8b08868039ef",
+      "-ensure-file",
+      "infra/tools/bqupload/${platform} git_revision:d85fe78f303c3e969f815121e17c8b08868039ef",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "install infra/tools/bqupload.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:d85\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/bqupload/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/infra/tools/bqupload/git_revision%3Ad85fe78f303c3e969f815121e17c8b08868039ef/bqupload",
+      "fuchsia-infra.test_owners.test_owners",
+      "[{\"date_created\": \"2012-05-14\", \"owner\": \"x@gmail.com\", \"test_name\": \"test1\"}, {\"date_created\": \"2012-05-14\", \"owner\": \"y@gmail.com\", \"test_name\": \"test1\"}, {\"date_created\": \"2012-05-14\", \"owner\": \"x@gmail.com\", \"test_name\": \"test2\"}, {\"date_created\": \"2012-05-14\", \"owner\": \"z@gmail.com\", \"test_name\": \"test2\"}]"
+    ],
+    "name": "upload to bigquery"
   },
   {
     "name": "$result"

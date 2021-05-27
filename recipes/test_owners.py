@@ -17,14 +17,17 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
     "fuchsia/bigquery",
+    "fuchsia/bqupload",
     "fuchsia/checkout",
     "fuchsia/gsutil",
     "fuchsia/status_check",
     "recipe_engine/context",
     "recipe_engine/file",
+    "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/step",
+    "recipe_engine/time",
 ]
 
 PROPERTIES = {
@@ -96,14 +99,44 @@ def RunSteps(api, manifest, remote, owners_gcs_bucket, owners_gcs_path, dry_run)
             [api.resource("find_owners.py"), test_manifest_path, owners_path],
         )
 
-    if dry_run:
-        api.file.read_text("log test_owners.json", owners_path)
-    else:
+    tests = api.file.read_json(
+        "read test_owners.json",
+        owners_path,
+        test_data=[
+            {
+                "test_name": "test1",
+                "owners": ["x@gmail.com", "y@gmail.com"],
+            },
+            {
+                "test_name": "test2",
+                "owners": ["x@gmail.com", "z@gmail.com"],
+            },
+        ],
+    )
+
+    date = str(api.time.utcnow().date())  # E.g. "2021-05-27".
+    bq_rows = []
+    # The BQ table has a slightly different schema from that of
+    # test_owners.json; it has one row per (test, owner) pair.
+    for test in tests:
+        for owner in test.pop("owners"):
+            row = {"owner": owner, "date_created": date}
+            row.update(test)
+            bq_rows.append(row)
+
+    if not dry_run:
         api.gsutil.upload(
-            name="upload test owners",
+            name="upload to GCS",
             src=owners_path,
             bucket=owners_gcs_bucket,
             dst=owners_gcs_path,
+        )
+        api.bqupload.insert(
+            "upload to bigquery",
+            project="fuchsia-infra",
+            dataset="test_owners",
+            table="test_owners",
+            data_file=api.json.input(bq_rows),
         )
 
 

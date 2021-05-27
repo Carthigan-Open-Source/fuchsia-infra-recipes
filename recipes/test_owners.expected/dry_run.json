@@ -254,8 +254,24 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "log test_owners.json",
+    "name": "read test_owners.json",
     "~followup_annotations": [
+      "@@@STEP_LOG_LINE@test_owners.json@[@@@",
+      "@@@STEP_LOG_LINE@test_owners.json@  {@@@",
+      "@@@STEP_LOG_LINE@test_owners.json@    \"owners\": [@@@",
+      "@@@STEP_LOG_LINE@test_owners.json@      \"x@gmail.com\",@@@",
+      "@@@STEP_LOG_LINE@test_owners.json@      \"y@gmail.com\"@@@",
+      "@@@STEP_LOG_LINE@test_owners.json@    ],@@@",
+      "@@@STEP_LOG_LINE@test_owners.json@    \"test_name\": \"test1\"@@@",
+      "@@@STEP_LOG_LINE@test_owners.json@  },@@@",
+      "@@@STEP_LOG_LINE@test_owners.json@  {@@@",
+      "@@@STEP_LOG_LINE@test_owners.json@    \"owners\": [@@@",
+      "@@@STEP_LOG_LINE@test_owners.json@      \"x@gmail.com\",@@@",
+      "@@@STEP_LOG_LINE@test_owners.json@      \"z@gmail.com\"@@@",
+      "@@@STEP_LOG_LINE@test_owners.json@    ],@@@",
+      "@@@STEP_LOG_LINE@test_owners.json@    \"test_name\": \"test2\"@@@",
+      "@@@STEP_LOG_LINE@test_owners.json@  }@@@",
+      "@@@STEP_LOG_LINE@test_owners.json@]@@@",
       "@@@STEP_LOG_END@test_owners.json@@@"
     ]
   },
