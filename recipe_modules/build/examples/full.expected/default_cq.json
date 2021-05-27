@@ -658,18 +658,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "wrong affected tests from fint",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@diff@--- affected_tests.py@@@",
-      "@@@STEP_LOG_LINE@diff@+++ fint affected tests@@@",
-      "@@@STEP_LOG_LINE@diff@@@ -1,2 +0,0 @@@@@",
-      "@@@STEP_LOG_LINE@diff@-test1@@@",
-      "@@@STEP_LOG_LINE@diff@-test2@@@",
-      "@@@STEP_LOG_END@diff@@@"
-    ]
-  },
-  {
     "cmd": [
       "vpython",
       "-u",

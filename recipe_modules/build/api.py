@@ -10,8 +10,8 @@
 # pylint: disable=no-member, not-an-iterable, not-context-manager
 # pylint: disable=unsubscriptable-object
 
+import contextlib
 import copy
-import difflib
 
 import attr
 from google.protobuf import json_format as jsonpb
@@ -195,17 +195,18 @@ class _FuchsiaBuildResults(object):
                 presentation.logs["size_checker JSON output"] = sizes_json
                 raise self._api.step.StepFailure("binary size checks failed")
 
-    # TODO(fxbug.dev/75371): Move affected test calculation into `fint build`.
+    # TODO(olivernewman): Move affected test calculation into `fint build`.
     def calculate_affected_tests(self):
-        """Returns (list of affected tests, whether all testing can be skipped)."""
+        """Returns (path of affected tests, whether all testing can be skipped)."""
         no_work = False
+        affected_tests_file = self._api.path.mkstemp("affected_tests")
         changed_files = self.checkout.changed_files()
         # In CI runs we won't have changed files to analyze and this is
         # expected. Likewise, affected tests analysis is not valid for changes
         # to integration. In particular for both infra configs and jiri
         # manifests.
         if not changed_files or self.checkout.contains_integration_patch:
-            return [], no_work
+            return affected_tests_file, no_work
 
         result = self._api.python(
             "find affected tests",
@@ -228,7 +229,7 @@ class _FuchsiaBuildResults(object):
                 "--no-work-status",
                 self._api.json.output(),
             ],
-            stdout=self._api.raw_io.output(),
+            stdout=self._api.raw_io.output(leak_to=affected_tests_file),
             step_test_data=lambda: (
                 self._api.json.test_api.output(False)
                 + self._api.raw_io.test_api.stream_output("test1\ntest2\n")
@@ -239,30 +240,7 @@ class _FuchsiaBuildResults(object):
         no_work = result.json.output
         result.presentation.logs["no work"] = self._api.json.dumps(no_work)
 
-        affected_tests = result.stdout.splitlines()
-        fint_affected_tests = self.fint_build_artifacts.affected_tests
-
-        # TODO(fxbug.dev/75371): Delete these checks and affected_tests.py once
-        # we have confidence that affected_tests.py and fint always produce the
-        # same results.
-        if affected_tests != fint_affected_tests:
-            step = self._api.step("wrong affected tests from fint", None)
-            step.presentation.logs["diff"] = list(
-                difflib.unified_diff(
-                    affected_tests,
-                    fint_affected_tests,
-                    fromfile="affected_tests.py",
-                    tofile="fint affected tests",
-                )
-            )
-        if no_work != self.fint_build_artifacts.build_not_affected:
-            step = self._api.step("wrong no work from fint", None)
-            step.presentation.step_text = "wanted %r, got %r" % (
-                no_work,
-                self.fint_build_artifacts.build_not_affected,
-            )
-
-        return affected_tests, no_work
+        return affected_tests_file, no_work
 
     def upload(self, gcs_bucket, is_release_version=False, namespace=None):
         """Uploads artifacts from the build to Google Cloud Storage.

@@ -189,7 +189,7 @@ class TestsharderApi(recipe_api.RecipeApi):
         output_file=None,
         tags=(),
         use_affected_tests=False,
-        affected_tests=None,
+        affected_tests_file=None,
         affected_tests_multiply_threshold=0,
         affected_tests_max_attempts=0,
         affected_only=False,
@@ -220,7 +220,7 @@ class TestsharderApi(recipe_api.RecipeApi):
           output_file (Path): optional file path to leak output to.
           tags (list(str)): tags on which to filter test specs.
           use_affected_tests (bool): whether or not to pass affected tests flags to testsharder.
-          affected_tests (list(str)): names of affected tests.
+          affected_tests_file (Path): path to file containing affected tests.
           affected_tests_multiply_threshold (int): if there are <= this many affected
             tests, they'll be considered for multiplication.
           affected_tests_max_attempts (int): max attempts for affected tests which are
@@ -263,7 +263,7 @@ class TestsharderApi(recipe_api.RecipeApi):
         if use_affected_tests:
             cmd += [
                 "-affected-tests",
-                self.m.raw_io.input("\n".join(affected_tests) + "\n"),
+                affected_tests_file,
                 "-affected-tests-max-attempts",
                 affected_tests_max_attempts,
                 "-affected-tests-multiply-threshold",

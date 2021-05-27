@@ -25,7 +25,7 @@
       "-mode",
       "restricted",
       "-affected-tests",
-      "foo\nbar\n",
+      "[START_DIR]/affected_tests.txt",
       "-affected-tests-max-attempts",
       "1",
       "-affected-tests-multiply-threshold",
