@@ -10,6 +10,16 @@ import subprocess
 
 NO_WORK_TEMPLATE = "ninja: Entering directory `%s'\nninja: no work to do."
 
+# The following tests should never be considered affected. These tests use a
+# system image as data, so they appear affected by a broad range of changes, but
+# they're almost never actually sensitive to said changes.
+# https://fxbug.dev/67305 tracks generating this list automatically.
+NEVER_AFFECTED_TEST_LABELS = (
+    "//src/connectivity/overnet/tests/serial:overnet_serial_tests",
+    "//src/recovery/simulator:recovery_simulator_boot_test",
+    "//src/recovery/simulator:recovery_simulator_serial_test",
+)
+
 
 def main():
     parser = argparse.ArgumentParser(
@@ -49,20 +59,21 @@ def main():
     stamp_to_test_names = collections.defaultdict(set)
     path_to_test_name = {}
     for entry in tests:
+        label_no_toolchain = entry["test"]["label"].split("(")[0]
+        # Ignore any tests that should never be considered affected.
+        if label_no_toolchain in NEVER_AFFECTED_TEST_LABELS:
+            continue
+
         # For host tests, we search for the executable path.
         path = entry["test"].get("path")
         if path:
             path_to_test_name[path] = entry["test"]["name"]
             continue
         # For Fuchsia tests we derive the stamp path from the GN label.
-        label = entry["test"]["label"]
-        # Remove leading "//" and toolchain part
-        # "//my/gn:path(//build/toolchain:host_x64)" -> "my/gn:path"
-        no_toolchain = label[2:].partition("(")[0]
-        # Convert label to stamp path
-        # "my/gn:path" -> "obj/my/gn/path.stamp"
-        # "foo/bar:bar" -> "obj/foo/bar.stamp"
-        directory, _, name = no_toolchain.partition(":")
+        # Remove leading "//" and convert label to stamp path
+        # "//my/gn:path" -> "obj/my/gn/path.stamp"
+        # "//foo/bar:bar" -> "obj/foo/bar.stamp"
+        directory, name = label_no_toolchain.lstrip("/").split(":", 1)
         if not name:
             # "foo/bar" -> "foo/bar"
             stamp = directory
@@ -127,18 +138,6 @@ def main():
                 test_name = path_to_test_name.get(action_part)
                 if test_name:
                     affected_tests.add(test_name)
-
-    # The following tests should never be considered affected
-    never_affected = (
-        # These tests use a system image as data, so they appear affected by a
-        # broad range of changes, but they're almost never actually sensitive
-        # to said changes. fxbug.dev/67305 tracks generating this list automatically.
-        "overnet_serial_tests",
-        "recovery_simulator_boot_test",
-        "recovery_simulator_serial_test",
-    )
-    for name in never_affected:
-        affected_tests.discard(name)
 
     for test in sorted(affected_tests):
         print(test)
