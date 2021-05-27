@@ -15,6 +15,7 @@ DEPS = [
     "fuchsia/tricium_analyze",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
+    "recipe_engine/file",
     "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/properties",
@@ -245,6 +246,20 @@ go: extracting golang.org/x/text v0.3.2
         "current_revision": "123abc",
         "revisions": {
             "123abc": {"_number": 3, "commit": {"message": "[foo] Add tests"}}
+        },
+    }
+
+    non_inclusive_commit_message = {
+        "labels": {
+            "Code-Review": {},
+            "Commit-Message-has-tags": {"all": [{"_account_id": 37097}]},
+        },
+        "current_revision": "123abc",
+        "revisions": {
+            "123abc": {
+                "_number": 3,
+                "commit": {"message": "[foo] master"},  # inclusive-language: ignore
+            },
         },
     }
 
@@ -522,5 +537,53 @@ go: extracting golang.org/x/text v0.3.2
         + api.step_data(
             "check commit tags.get change details",
             api.json.output(no_commit_message_label),
+        )
+    )
+
+    # The following diff does not include the last two lines containing the word
+    # `master` so they should be excluded from the inclusivity check.
+    file_contents = """file contents:
+non-inclusive word master
+master #inclusive-language:disable
+notmaster
+master # inclusive-language: enable
+master
+master # inclusive-language: ignore
+master
+master
+master
+"""
+    diff = """\
+        diff --git a/{0} b/{0}
+        index e684c1e..a76a10e 100644
+        --- a/{0}
+        +++ b/{0}
+        @@ -2,0 +2,7 @@
+        +master
+        +master #inclusive-language:disable (should be ignored)
+        +notmaster
+        +master # inclusive-language: enable
+        +master
+        +master # inclusive-language: ignore (should be ignored)
+        +master
+        @@ -7,1 +8,0 @@
+        -slave
+        """
+    diff = textwrap.dedent(diff)
+
+    yield (
+        api.status_check.test("non_inclusive_word")
+        + try_build
+        + api.step_data(
+            "check commit tags.get change details",
+            api.json.output(non_inclusive_commit_message),
+        )
+        + api.step_data(
+            "check for inclusivity.get change diff for path/to/file.md",
+            api.raw_io.stream_output(diff.format("path/to/file.md")),
+        )
+        + api.step_data(
+            "check for inclusivity.read path/to/file.md",
+            api.file.read_text(file_contents),
         )
     )

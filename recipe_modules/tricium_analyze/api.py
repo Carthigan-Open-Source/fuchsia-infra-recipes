@@ -27,6 +27,34 @@ Run the following to format:
 
 MISSING_COMMIT_TAG_MESSAGE = 'The change description should start with a commit tag like "[tag] Change Description".'
 
+# Skip the inclusivity check on a whole section. Please do not change the order of these lines.
+INCLUSIVE_DISABLE_RE = re.compile(r"inclusive-language:\s*disable")
+INCLUSIVE_ENABLE_RE = re.compile(r"inclusive-language:\s*enable")
+
+INCLUSIVE_IGNORE_RE = re.compile(r"inclusive-language:\s*ignore")
+
+# The list of non-inclusive words and their suggested replacements should match
+# https://fuchsia.dev/fuchsia-src/contribute/respectful_code?hl=en#what_are_examples_of_terminology_to_be_avoided
+# inclusive-language: disable
+INCLUSIVE_WORD_REPLACEMENTS = {
+    "master": ["primary", "controller", "leader", "host"],
+    "slave": [
+        "replica",
+        "subordinate",
+        "secondary",
+        "follower",
+        "device",
+        "peripheral",
+    ],
+    "whitelist": ["allowlist", "exception list", "inclusion list"],
+    "blacklist": ["denylist", "blocklist", "exclusion list"],
+    "insane": ["unexpected", "catastrophic", "incoherent"],
+    "sane": ["expected", "appropriate", "sensible", "valid"],
+    "crazy": ["unexpected", "catastrophic", "incoherent"],
+    "redline": ["priority line", "limit", "soft limit"],
+}
+# inclusive-language: enable
+
 
 def _analyzer_name(analyzer_func):
     """Return a normalized name for the analyzer function."""
@@ -115,6 +143,10 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             )
 
         with self.m.step.defer_results():
+            with self.m.step.nest("check for inclusivity"):
+                self._check_for_inclusivity("", contents=self._commit_message())
+                for filename in filenames:
+                    self._check_for_inclusivity(filename)
             if enabled_luci_analyzers:
                 with self.m.step.nest("run luci analyzers"):
                     self._run_luci_analyzers(
@@ -131,6 +163,78 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                     for analyzer_func in analyzers:
                         analyzer_func(filename)
             self.m.tricium.write_comments()
+
+    def _check_for_inclusivity(self, filename, contents=""):
+        if not contents:
+            contents = self.m.file.read_text(
+                "read %s" % filename,
+                self.m.context.cwd.join(filename),
+                include_log=False,
+            )
+            change_diff = self.m.git(
+                "get change diff for %s" % filename,
+                "diff-tree",
+                "--no-commit-id",
+                "--diff-filter=d",
+                "-U0",
+                "HEAD",
+                "--",
+                filename,
+                stdout=self.m.raw_io.output(),
+            ).stdout
+            change_line_ranges = self._get_ranges_from_diff(
+                change_diff, include_before=False, include_after=True
+            )
+        else:
+            change_line_ranges = [Range(1, len(contents.splitlines()) + 1)]
+        content_lines = contents.splitlines()
+        enabled = True
+        line_indices_per_word = {}
+        for i, line in enumerate(content_lines):
+            if not enabled:
+                if not INCLUSIVE_ENABLE_RE.search(line):
+                    continue
+                enabled = True
+            if INCLUSIVE_DISABLE_RE.search(line):
+                enabled = False
+                continue
+            if INCLUSIVE_IGNORE_RE.search(line):
+                continue
+
+            # The line indices used by tricium and in change_diff start with 1, so
+            # add 1 to get the 1-based index.
+            line_index = i + 1
+            for word in INCLUSIVE_WORD_REPLACEMENTS:
+                word_regex = re.compile(r"\b%s\b" % word)
+                line_indices = line_indices_per_word.get(word, [])
+                if word_regex.search(line):
+                    for r in change_line_ranges:
+                        if line_index >= r.start and line_index < r.end:
+                            line_indices.append(line_index)
+                            break
+                line_indices_per_word[word] = line_indices
+
+        for word, replacements in INCLUSIVE_WORD_REPLACEMENTS.iteritems():
+            line_indices = line_indices_per_word.get(word, [])
+            # If a non-inclusive word appears too many times in a file, combine
+            # all occurrences into one comment to avoid overwhelming Tricium
+            # with too many comments.
+            if len(line_indices) > 3:
+                self.m.tricium.add_comment(
+                    "Inclusivity",
+                    "Please avoid '%s' found on lines %s. Suggested replacements: %s.\n\nSee https://fuchsia.dev/fuchsia-src/contribute/respectful_code"
+                    % (word, str(line_indices), str(replacements)),
+                    filename,
+                )
+            else:
+                for i in line_indices:
+                    self.m.tricium.add_comment(
+                        "Inclusivity",
+                        "Please avoid '%s'. Suggested replacements: %s.\n\nSee https://fuchsia.dev/fuchsia-src/contribute/respectful_code"
+                        % (word, str(replacements)),
+                        filename,
+                        start_line=i,
+                    )
 
     def _run_luci_analyzers(self, enabled_luci_analyzers, checkout_dir, filenames):
         all_analyzers = self.m.tricium.analyzers.by_name()

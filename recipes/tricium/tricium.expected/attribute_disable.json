@@ -1127,6 +1127,45 @@
   },
   {
     "cmd": [],
+    "name": "check for inclusivity"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/path/to/topaz/hello.go",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/path/to/topaz",
+    "infra_step": true,
+    "name": "check for inclusivity.read hello.go",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "diff-tree",
+      "--no-commit-id",
+      "--diff-filter=d",
+      "-U0",
+      "HEAD",
+      "--",
+      "hello.go"
+    ],
+    "cwd": "[START_DIR]/path/to/topaz",
+    "name": "check for inclusivity.get change diff for hello.go",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "write results",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@tricium@\"{}\"@@@"
