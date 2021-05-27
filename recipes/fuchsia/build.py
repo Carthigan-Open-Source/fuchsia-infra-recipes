@@ -34,7 +34,6 @@ DEPS = [
     "fuchsia/testsharder",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
-    "recipe_engine/file",
     "recipe_engine/isolated",
     "recipe_engine/json",
     "recipe_engine/properties",
@@ -283,11 +282,11 @@ def postprocess_build(
 
     # For simplicity we pass them into testsharder.execute() even if use_affected_tests
     # is False; initialize them here so we can do that.
-    affected_tests_file = None
+    affected_tests = []
     affected_tests_max_attempts = 0
 
     if spec.build.run_tests and not without_cl:
-        affected_tests_file, no_work = build_results.calculate_affected_tests()
+        affected_tests, no_work = build_results.calculate_affected_tests()
         with api.step.nest("record affected_tests_no_work") as presentation:
             presentation.properties["affected_tests_no_work"] = no_work
         if no_work and not api.recipe_testing.enabled:
@@ -310,13 +309,6 @@ def postprocess_build(
             )
         affected_tests_max_attempts = max_attempts_per_test
         # Add modifiers to specify that these tests are affected.
-        # TODO(fxbug.dev/50301): Remove this file I/O and affected_test_modifiers().
-        # It should be handled by testsharder.
-        affected_tests = api.file.read_text(
-            "read affected tests",
-            affected_tests_file,
-            test_data="test1\ntest2\n",
-        ).splitlines()
         if (
             not spec.test.affected_tests_multiply_threshold
             and use_affected_tests
@@ -421,7 +413,7 @@ def postprocess_build(
             # TODO(fxbug.dev/50301): Remove "and" once rolled out.
             use_affected_tests=use_affected_tests
             and spec.test.affected_tests_multiply_threshold,
-            affected_tests_file=affected_tests_file,
+            affected_tests=affected_tests,
             affected_tests_multiply_threshold=spec.test.affected_tests_multiply_threshold,
             affected_tests_max_attempts=affected_tests_max_attempts,
             affected_only=affected_tests_only and affected_tests,

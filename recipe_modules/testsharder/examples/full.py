@@ -42,7 +42,7 @@ def RunSteps(api, multiplied_tests):
         output_file=api.path["start_dir"].join("leak_output_here"),
         tags=("one-tag", "two-tag", "red-tag", "blue-tag"),
         use_affected_tests=True,
-        affected_tests_file=api.path["start_dir"].join("affected_tests.txt"),
+        affected_tests=["foo", "bar"],
         affected_tests_multiply_threshold=1,
         affected_tests_max_attempts=1,
         affected_only=True,

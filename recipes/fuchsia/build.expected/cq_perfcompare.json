@@ -1675,28 +1675,21 @@
   },
   {
     "cmd": [],
-    "name": "record affected_tests_no_work",
+    "name": "wrong affected tests from fint",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@affected_tests_no_work@false@@@"
+      "@@@STEP_LOG_LINE@diff@--- affected_tests.py@@@",
+      "@@@STEP_LOG_LINE@diff@+++ fint affected tests@@@",
+      "@@@STEP_LOG_LINE@diff@@@ -1,2 +0,0 @@@@@",
+      "@@@STEP_LOG_LINE@diff@-test1@@@",
+      "@@@STEP_LOG_LINE@diff@-test2@@@",
+      "@@@STEP_LOG_END@diff@@@"
     ]
   },
   {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/affected_tests_tmp_1",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "read affected tests",
+    "cmd": [],
+    "name": "record affected_tests_no_work",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@affected_tests_tmp_1@test1@@@",
-      "@@@STEP_LOG_LINE@affected_tests_tmp_1@test2@@@",
-      "@@@STEP_LOG_END@affected_tests_tmp_1@@@"
+      "@@@SET_BUILD_PROPERTY@affected_tests_no_work@false@@@"
     ]
   },
   {
