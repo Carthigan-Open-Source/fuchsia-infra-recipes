@@ -8,7 +8,7 @@ Query for patchsets that failed exclusively on tryjobs from a specified LUCI
 project, and attach the data to a Monorail bug for further human review.
 """
 
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 
@@ -29,6 +29,9 @@ DEPS = [
 
 PROPERTIES = InputProperties
 
+# The datetime string format to pass around queries and properties.
+DATETIME_FMT = "%Y-%m-%d %H:%M:%S"
+
 # TODO(fxbug.dev/75664): Embed these parameters into the original Sapling query.
 SAPLING_QUERY = """
 {start_time}
@@ -40,7 +43,7 @@ SAPLING_QUERY = """
 def RunSteps(api, props):
     # Determine start and end times to pass into Sapling query.
     query_start_time = get_query_start_time(api)
-    query_end_time = api.time.utcnow().strftime("%Y-%m-%d %H:%M:%S")
+    query_end_time = api.time.utcnow().strftime(DATETIME_FMT)
 
     query_output = api.path["start_dir"].join("sapling.json")
     api.bigquery.project = "fuchsia-infra"
@@ -102,9 +105,15 @@ def get_query_start_time(api):
     # query start time, which is calculated below.
     except api.step.StepFailure:
         pass
-    return start_time or (api.time.utcnow() - timedelta(days=1)).strftime(
-        "%Y-%m-%d %H:%M:%S"
+
+    start_time = start_time or (api.time.utcnow() - timedelta(days=1)).strftime(
+        DATETIME_FMT
     )
+    # Ensure that the start time matches the expected format.
+    assert start_time == datetime.strptime(start_time, DATETIME_FMT).strftime(
+        DATETIME_FMT
+    )
+    return start_time
 
 
 def file_monorail_bug(api, row):
