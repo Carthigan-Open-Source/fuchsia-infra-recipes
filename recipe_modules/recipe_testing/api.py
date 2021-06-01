@@ -160,7 +160,10 @@ class RecipeTestingApi(recipe_api.RecipeApi):
 
             parent_step.logs["affected recipes"] = affected_recipes
 
-            return affected_recipes
+            # Skip running recipes in the `recipes/contrib` directory, because
+            # they are generally lower-priority and not worth running by default
+            # in recipes CQ.
+            return {r for r in affected_recipes if not r.startswith("contrib/")}
 
     def _get_last_green_build(self, builder):
         """Returns the build proto for a builder's most recent successful build.
@@ -391,7 +394,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         affected_builders = []
         recipes_is_affected = False
 
-        with self.m.step.nest("get builders") as nest, self.m.context(infra_steps=True):
+        with self.m.step.nest("get builders"), self.m.context(infra_steps=True):
             green_tryjobs = self._get_green_tryjobs()
             builders = [b for b in builders if b not in green_tryjobs]
             for builder in builders:

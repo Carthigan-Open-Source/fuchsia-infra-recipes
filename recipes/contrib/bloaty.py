@@ -44,6 +44,52 @@ PLATFORM_TO_TRIPLE = {
 PLATFORMS = PLATFORM_TO_TRIPLE.keys()
 
 
+def RunSteps(api, repository, revision, platform):
+    api.build_input_resolver.resolve(default_project_url=BLOATY_REPO)
+
+    api.goma.ensure()
+
+    target_platform = platform or api.cipd_platform.name
+
+    src_dir = api.path["start_dir"].join("bloaty_src")
+    with api.step.nest("checkout"), api.context(infra_steps=True):
+        revision = api.git.checkout_from_build_input(
+            src_dir, repo=BLOATY_REPO, rebase_merges=True
+        )
+
+    build_dir = api.path["start_dir"].join("bloaty_build")
+    api.file.ensure_directory("ensure build dir", build_dir)
+
+    cipd_dir = api.path["start_dir"].join("cipd")
+    with api.step.nest("ensure_packages"), api.context(infra_steps=True):
+        pkgs = api.cipd.EnsureFile()
+        pkgs.add_package("infra/cmake/${platform}", "version:3.9.2")
+        pkgs.add_package("infra/ninja/${platform}", "version:1.8.2")
+        pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
+        pkgs.add_package("fuchsia/rust/${platform}", "latest")
+        if target_platform.startswith("linux"):
+            pkgs.add_package(
+                "fuchsia/sysroot/%s" % target_platform, "latest", "sysroot"
+            )
+        api.cipd.ensure(cipd_dir, pkgs)
+
+    with api.goma.build_with_goma():
+        env = {"RUSTC": cipd_dir.join("bin", "rustc")}
+        with api.macos_sdk(), api.context(cwd=build_dir, env=env):
+            cmake(api, cipd_dir, src_dir, target_platform)
+            api.step("build", [cipd_dir.join("ninja"), "-j%d" % api.goma.jobs])
+            api.step("test", [cipd_dir.join("ninja"), "test"])
+
+    if not api.buildbucket_util.is_tryjob:
+        api.upload.cipd_package(
+            pkg_name="fuchsia/third_party/bloaty/" + target_platform,
+            pkg_root=build_dir,
+            pkg_paths=[api.upload.FilePath(build_dir.join("bloaty"))],
+            search_tag={"git_revision": revision},
+            repository=repository,
+        )
+
+
 def platform_sysroot(api, cipd_dir, platform):
     if platform.startswith("linux"):
         return cipd_dir.join("sysroot")
@@ -96,52 +142,6 @@ def cmake(api, cipd_dir, src_dir, platform, step_name="cmake"):
         + list(options)
         + [src_dir],
     )
-
-
-def RunSteps(api, repository, revision, platform):
-    api.build_input_resolver.resolve(default_project_url=BLOATY_REPO)
-
-    api.goma.ensure()
-
-    target_platform = platform or api.cipd_platform.name
-
-    src_dir = api.path["start_dir"].join("bloaty_src")
-    with api.step.nest("checkout"), api.context(infra_steps=True):
-        revision = api.git.checkout_from_build_input(
-            src_dir, repo=BLOATY_REPO, rebase_merges=True
-        )
-
-    build_dir = api.path["start_dir"].join("bloaty_build")
-    api.file.ensure_directory("ensure build dir", build_dir)
-
-    cipd_dir = api.path["start_dir"].join("cipd")
-    with api.step.nest("ensure_packages"), api.context(infra_steps=True):
-        pkgs = api.cipd.EnsureFile()
-        pkgs.add_package("infra/cmake/${platform}", "version:3.9.2")
-        pkgs.add_package("infra/ninja/${platform}", "version:1.8.2")
-        pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
-        pkgs.add_package("fuchsia/rust/${platform}", "latest")
-        if target_platform.startswith("linux"):
-            pkgs.add_package(
-                "fuchsia/sysroot/%s" % target_platform, "latest", "sysroot"
-            )
-        api.cipd.ensure(cipd_dir, pkgs)
-
-    with api.goma.build_with_goma():
-        env = {"RUSTC": cipd_dir.join("bin", "rustc")}
-        with api.macos_sdk(), api.context(cwd=build_dir, env=env):
-            cmake(api, cipd_dir, src_dir, target_platform)
-            api.step("build", [cipd_dir.join("ninja"), "-j%d" % api.goma.jobs])
-            api.step("test", [cipd_dir.join("ninja"), "test"])
-
-    if not api.buildbucket_util.is_tryjob:
-        api.upload.cipd_package(
-            pkg_name="fuchsia/third_party/bloaty/" + target_platform,
-            pkg_root=build_dir,
-            pkg_paths=[api.upload.FilePath(build_dir.join("bloaty"))],
-            search_tag={"git_revision": revision},
-            repository=repository,
-        )
 
 
 def GenTests(api):
