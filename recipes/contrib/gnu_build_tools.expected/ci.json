@@ -1,0 +1,2154 @@
+[
+  {
+    "cmd": [],
+    "name": "ensure packages"
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd",
+      "-ensure-file",
+      "fuchsia/third_party/clang/${platform} integration\n@Subdir sysroot\nfuchsia/third_party/sysroot/linux git_revision:c912d089c3d46d8982fdef76a50514cca79b6132",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure packages.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-integration-----\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/clang/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ], @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"sysroot\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:c91\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/sysroot/linux\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "make"
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/make/source",
+      "-ensure-file",
+      "fuchsia/third_party/source/make version:4.3",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "infra_step": true,
+    "name": "make.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:4.3-----\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/source/make\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/make/build"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "infra_step": true,
+    "name": "make.create build dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/make/source/configure",
+      "--prefix=",
+      "--disable-silent-rules",
+      "--disable-dependency-tracking",
+      "AR=[START_DIR]/cipd/bin/llvm-ar",
+      "CC=[START_DIR]/cipd/bin/clang",
+      "CFLAGS=--sysroot=[START_DIR]/cipd/sysroot -O3 -flto",
+      "CPPFLAGS=--sysroot=[START_DIR]/cipd/sysroot -O3 -flto",
+      "CXX=[START_DIR]/cipd/bin/clang++",
+      "CXXFLAGS=--sysroot=[START_DIR]/cipd/sysroot -O3 -flto",
+      "LDFLAGS=--sysroot=[START_DIR]/cipd/sysroot -O3 -flto",
+      "NM=[START_DIR]/cipd/bin/llvm-nm",
+      "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
+      "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
+      "STRIP=[START_DIR]/cipd/bin/llvm-strip"
+    ],
+    "cwd": "[START_DIR]/make/build",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "name": "make.configure",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "make",
+      "-j8"
+    ],
+    "cwd": "[START_DIR]/make/build",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "name": "make.make",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "make",
+      "install",
+      "DESTDIR=[START_DIR]/make/install"
+    ],
+    "cwd": "[START_DIR]/make/build",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "name": "make.make install",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "make.isolated",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@isolated@\"[dummy hash]\"@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "make.isolated.install infra/tools/luci/isolated",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "infra_step": true,
+    "name": "make.isolated.install infra/tools/luci/isolated.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin",
+      "-ensure-file",
+      "infra/tools/luci/isolated/${platform} isolated_module_pin",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "infra_step": true,
+    "name": "make.isolated.install infra/tools/luci/isolated.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-isolated_module_\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/isolated/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin/isolated",
+      "archive",
+      "-verbose",
+      "-isolate-server",
+      "https://example.isolateserver.appspot.com",
+      "-namespace",
+      "default-gzip",
+      "-dump-hash",
+      "/path/to/tmp/",
+      "-dirs",
+      "[START_DIR]/make/install:."
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "infra_step": true,
+    "name": "make.isolated.isolate",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "m4"
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/m4/source",
+      "-ensure-file",
+      "fuchsia/third_party/source/m4 version:1.4.18",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "m4.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:1.4.18--\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/source/m4\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/m4/build"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "m4.create build dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/m4/source/configure",
+      "--prefix=",
+      "--disable-silent-rules",
+      "--disable-dependency-tracking",
+      "AR=[START_DIR]/cipd/bin/llvm-ar",
+      "CC=[START_DIR]/cipd/bin/clang",
+      "CFLAGS=--sysroot=[START_DIR]/cipd/sysroot -O3 -flto",
+      "CPPFLAGS=--sysroot=[START_DIR]/cipd/sysroot -O3 -flto",
+      "CXX=[START_DIR]/cipd/bin/clang++",
+      "CXXFLAGS=--sysroot=[START_DIR]/cipd/sysroot -O3 -flto",
+      "LDFLAGS=--sysroot=[START_DIR]/cipd/sysroot -O3 -flto",
+      "NM=[START_DIR]/cipd/bin/llvm-nm",
+      "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
+      "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
+      "STRIP=[START_DIR]/cipd/bin/llvm-strip"
+    ],
+    "cwd": "[START_DIR]/m4/build",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin"
+      ]
+    },
+    "name": "m4.configure",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "make",
+      "-j8"
+    ],
+    "cwd": "[START_DIR]/m4/build",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin"
+      ]
+    },
+    "name": "m4.make",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "make",
+      "install",
+      "DESTDIR=[START_DIR]/m4/install"
+    ],
+    "cwd": "[START_DIR]/m4/build",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin"
+      ]
+    },
+    "name": "m4.make install",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "m4.isolated",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@isolated@\"[dummy hash]\"@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin/isolated",
+      "archive",
+      "-verbose",
+      "-isolate-server",
+      "https://example.isolateserver.appspot.com",
+      "-namespace",
+      "default-gzip",
+      "-dump-hash",
+      "/path/to/tmp/",
+      "-dirs",
+      "[START_DIR]/m4/install:."
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "m4.isolated.isolate",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "autoconf"
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/autoconf/source",
+      "-ensure-file",
+      "fuchsia/third_party/source/autoconf version:2.69",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "autoconf.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:2.69----\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/source/autoconf\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/autoconf/build"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "autoconf.create build dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "patch",
+      "-d",
+      "[START_DIR]/autoconf/source",
+      "-i",
+      "RECIPE[fuchsia::contrib/gnu_build_tools].resources/0001-Make-autoconf-relocatable.patch",
+      "-p1"
+    ],
+    "cwd": "[START_DIR]/autoconf/build",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin"
+      ]
+    },
+    "name": "autoconf.apply 0001-Make-autoconf-relocatable.patch",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/autoconf/source/configure",
+      "--prefix=",
+      "--disable-silent-rules",
+      "AR=[START_DIR]/cipd/bin/llvm-ar",
+      "CC=[START_DIR]/cipd/bin/clang",
+      "CFLAGS=--sysroot=[START_DIR]/cipd/sysroot -O3 -flto",
+      "CPPFLAGS=--sysroot=[START_DIR]/cipd/sysroot -O3 -flto",
+      "CXX=[START_DIR]/cipd/bin/clang++",
+      "CXXFLAGS=--sysroot=[START_DIR]/cipd/sysroot -O3 -flto",
+      "LDFLAGS=--sysroot=[START_DIR]/cipd/sysroot -O3 -flto",
+      "NM=[START_DIR]/cipd/bin/llvm-nm",
+      "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
+      "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
+      "STRIP=[START_DIR]/cipd/bin/llvm-strip"
+    ],
+    "cwd": "[START_DIR]/autoconf/build",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin"
+      ]
+    },
+    "name": "autoconf.configure",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "make",
+      "-j8"
+    ],
+    "cwd": "[START_DIR]/autoconf/build",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin"
+      ]
+    },
+    "name": "autoconf.make",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "make",
+      "install",
+      "DESTDIR=[START_DIR]/autoconf/install"
+    ],
+    "cwd": "[START_DIR]/autoconf/build",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin"
+      ]
+    },
+    "name": "autoconf.make install",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "autoconf.isolated",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@isolated@\"[dummy hash]\"@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin/isolated",
+      "archive",
+      "-verbose",
+      "-isolate-server",
+      "https://example.isolateserver.appspot.com",
+      "-namespace",
+      "default-gzip",
+      "-dump-hash",
+      "/path/to/tmp/",
+      "-dirs",
+      "[START_DIR]/autoconf/install:."
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "autoconf.isolated.isolate",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "automake"
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/automake/source",
+      "-ensure-file",
+      "fuchsia/third_party/source/automake version:1.16.2",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "automake.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:1.16.2--\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/source/automake\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/automake/build"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "automake.create build dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "patch",
+      "-d",
+      "[START_DIR]/automake/source",
+      "-i",
+      "RECIPE[fuchsia::contrib/gnu_build_tools].resources/0001-Make-automake-relocatable.patch",
+      "-p1"
+    ],
+    "cwd": "[START_DIR]/automake/build",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin"
+      ]
+    },
+    "name": "automake.apply 0001-Make-automake-relocatable.patch",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/automake/source/configure",
+      "--prefix=",
+      "--disable-silent-rules",
+      "AR=[START_DIR]/cipd/bin/llvm-ar",
+      "CC=[START_DIR]/cipd/bin/clang",
+      "CFLAGS=--sysroot=[START_DIR]/cipd/sysroot -O3 -flto",
+      "CPPFLAGS=--sysroot=[START_DIR]/cipd/sysroot -O3 -flto",
+      "CXX=[START_DIR]/cipd/bin/clang++",
+      "CXXFLAGS=--sysroot=[START_DIR]/cipd/sysroot -O3 -flto",
+      "LDFLAGS=--sysroot=[START_DIR]/cipd/sysroot -O3 -flto",
+      "NM=[START_DIR]/cipd/bin/llvm-nm",
+      "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
+      "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
+      "STRIP=[START_DIR]/cipd/bin/llvm-strip"
+    ],
+    "cwd": "[START_DIR]/automake/build",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin"
+      ]
+    },
+    "name": "automake.configure",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "make",
+      "-j8"
+    ],
+    "cwd": "[START_DIR]/automake/build",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin"
+      ]
+    },
+    "name": "automake.make",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "make",
+      "install",
+      "DESTDIR=[START_DIR]/automake/install"
+    ],
+    "cwd": "[START_DIR]/automake/build",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin"
+      ]
+    },
+    "name": "automake.make install",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "automake.isolated",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@isolated@\"[dummy hash]\"@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin/isolated",
+      "archive",
+      "-verbose",
+      "-isolate-server",
+      "https://example.isolateserver.appspot.com",
+      "-namespace",
+      "default-gzip",
+      "-dump-hash",
+      "/path/to/tmp/",
+      "-dirs",
+      "[START_DIR]/automake/install:."
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "automake.isolated.isolate",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "help2man"
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/help2man/source",
+      "-ensure-file",
+      "fuchsia/third_party/source/help2man version:1.47.16",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin",
+        "[START_DIR]/automake/install/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "help2man.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:1.47.16-\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/source/help2man\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/help2man/build"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin",
+        "[START_DIR]/automake/install/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "help2man.create build dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/help2man/source/configure",
+      "--prefix=",
+      "--disable-silent-rules",
+      "AR=[START_DIR]/cipd/bin/llvm-ar",
+      "CC=[START_DIR]/cipd/bin/clang",
+      "CFLAGS=--sysroot=[START_DIR]/cipd/sysroot -O3 -flto",
+      "CPPFLAGS=--sysroot=[START_DIR]/cipd/sysroot -O3 -flto",
+      "CXX=[START_DIR]/cipd/bin/clang++",
+      "CXXFLAGS=--sysroot=[START_DIR]/cipd/sysroot -O3 -flto",
+      "LDFLAGS=--sysroot=[START_DIR]/cipd/sysroot -O3 -flto",
+      "NM=[START_DIR]/cipd/bin/llvm-nm",
+      "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
+      "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
+      "STRIP=[START_DIR]/cipd/bin/llvm-strip"
+    ],
+    "cwd": "[START_DIR]/help2man/build",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin",
+        "[START_DIR]/automake/install/bin"
+      ]
+    },
+    "name": "help2man.configure",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "make",
+      "-j8"
+    ],
+    "cwd": "[START_DIR]/help2man/build",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin",
+        "[START_DIR]/automake/install/bin"
+      ]
+    },
+    "name": "help2man.make",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "make",
+      "install",
+      "DESTDIR=[START_DIR]/help2man/install"
+    ],
+    "cwd": "[START_DIR]/help2man/build",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin",
+        "[START_DIR]/automake/install/bin"
+      ]
+    },
+    "name": "help2man.make install",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "help2man.isolated",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@isolated@\"[dummy hash]\"@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin/isolated",
+      "archive",
+      "-verbose",
+      "-isolate-server",
+      "https://example.isolateserver.appspot.com",
+      "-namespace",
+      "default-gzip",
+      "-dump-hash",
+      "/path/to/tmp/",
+      "-dirs",
+      "[START_DIR]/help2man/install:."
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin",
+        "[START_DIR]/automake/install/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "help2man.isolated.isolate",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "libtool"
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/libtool/source",
+      "-ensure-file",
+      "fuchsia/third_party/source/libtool version:2.4.6",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig:[START_DIR]/help2man/install/lib/pkgconfig:[START_DIR]/help2man/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin",
+        "[START_DIR]/automake/install/bin",
+        "[START_DIR]/help2man/install/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "libtool.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:2.4.6---\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/source/libtool\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/libtool/build"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig:[START_DIR]/help2man/install/lib/pkgconfig:[START_DIR]/help2man/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin",
+        "[START_DIR]/automake/install/bin",
+        "[START_DIR]/help2man/install/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "libtool.create build dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "patch",
+      "-d",
+      "[START_DIR]/libtool/source",
+      "-i",
+      "RECIPE[fuchsia::contrib/gnu_build_tools].resources/0001-Make-libtool-relocatable.patch",
+      "-p1"
+    ],
+    "cwd": "[START_DIR]/libtool/build",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig:[START_DIR]/help2man/install/lib/pkgconfig:[START_DIR]/help2man/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin",
+        "[START_DIR]/automake/install/bin",
+        "[START_DIR]/help2man/install/bin"
+      ]
+    },
+    "name": "libtool.apply 0001-Make-libtool-relocatable.patch",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/libtool/source/configure",
+      "--prefix=",
+      "--disable-silent-rules",
+      "--disable-dependency-tracking",
+      "--disable-shared",
+      "--enable-ltdl-install",
+      "--enable-static",
+      "AR=[START_DIR]/cipd/bin/llvm-ar",
+      "CC=[START_DIR]/cipd/bin/clang",
+      "CFLAGS=--sysroot=[START_DIR]/cipd/sysroot -O3 -flto",
+      "CPPFLAGS=--sysroot=[START_DIR]/cipd/sysroot -O3 -flto",
+      "CXX=[START_DIR]/cipd/bin/clang++",
+      "CXXFLAGS=--sysroot=[START_DIR]/cipd/sysroot -O3 -flto",
+      "LDFLAGS=--sysroot=[START_DIR]/cipd/sysroot -O3 -flto",
+      "NM=[START_DIR]/cipd/bin/llvm-nm",
+      "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
+      "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
+      "STRIP=[START_DIR]/cipd/bin/llvm-strip"
+    ],
+    "cwd": "[START_DIR]/libtool/build",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig:[START_DIR]/help2man/install/lib/pkgconfig:[START_DIR]/help2man/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin",
+        "[START_DIR]/automake/install/bin",
+        "[START_DIR]/help2man/install/bin"
+      ]
+    },
+    "name": "libtool.configure",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "make",
+      "-j8"
+    ],
+    "cwd": "[START_DIR]/libtool/build",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig:[START_DIR]/help2man/install/lib/pkgconfig:[START_DIR]/help2man/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin",
+        "[START_DIR]/automake/install/bin",
+        "[START_DIR]/help2man/install/bin"
+      ]
+    },
+    "name": "libtool.make",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "make",
+      "install",
+      "DESTDIR=[START_DIR]/libtool/install"
+    ],
+    "cwd": "[START_DIR]/libtool/build",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig:[START_DIR]/help2man/install/lib/pkgconfig:[START_DIR]/help2man/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin",
+        "[START_DIR]/automake/install/bin",
+        "[START_DIR]/help2man/install/bin"
+      ]
+    },
+    "name": "libtool.make install",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "libtool.isolated",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@isolated@\"[dummy hash]\"@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin/isolated",
+      "archive",
+      "-verbose",
+      "-isolate-server",
+      "https://example.isolateserver.appspot.com",
+      "-namespace",
+      "default-gzip",
+      "-dump-hash",
+      "/path/to/tmp/",
+      "-dirs",
+      "[START_DIR]/libtool/install:."
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig:[START_DIR]/help2man/install/lib/pkgconfig:[START_DIR]/help2man/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin",
+        "[START_DIR]/automake/install/bin",
+        "[START_DIR]/help2man/install/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "libtool.isolated.isolate",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "pkg-config"
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/pkg-config/source",
+      "-ensure-file",
+      "fuchsia/third_party/source/pkg-config version:0.29.2",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig:[START_DIR]/help2man/install/lib/pkgconfig:[START_DIR]/help2man/install/share/pkgconfig:[START_DIR]/libtool/install/lib/pkgconfig:[START_DIR]/libtool/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin",
+        "[START_DIR]/automake/install/bin",
+        "[START_DIR]/help2man/install/bin",
+        "[START_DIR]/libtool/install/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "pkg-config.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:0.29.2--\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/source/pkg-config\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/pkg-config/build"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig:[START_DIR]/help2man/install/lib/pkgconfig:[START_DIR]/help2man/install/share/pkgconfig:[START_DIR]/libtool/install/lib/pkgconfig:[START_DIR]/libtool/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin",
+        "[START_DIR]/automake/install/bin",
+        "[START_DIR]/help2man/install/bin",
+        "[START_DIR]/libtool/install/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "pkg-config.create build dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/pkg-config/source/configure",
+      "--prefix=",
+      "--disable-silent-rules",
+      "--disable-debug",
+      "--disable-host-tool",
+      "--disable-shared",
+      "--enable-static",
+      "--with-internal-glib",
+      "--with-pc-path=",
+      "--with-system-include-path=",
+      "--with-system-library-path=",
+      "AR=[START_DIR]/cipd/bin/llvm-ar",
+      "CC=[START_DIR]/cipd/bin/clang",
+      "CFLAGS=--sysroot=[START_DIR]/cipd/sysroot -O3 -flto",
+      "CPPFLAGS=--sysroot=[START_DIR]/cipd/sysroot -O3 -flto",
+      "CXX=[START_DIR]/cipd/bin/clang++",
+      "CXXFLAGS=--sysroot=[START_DIR]/cipd/sysroot -O3 -flto",
+      "LDFLAGS=--sysroot=[START_DIR]/cipd/sysroot -O3 -flto",
+      "NM=[START_DIR]/cipd/bin/llvm-nm",
+      "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
+      "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
+      "STRIP=[START_DIR]/cipd/bin/llvm-strip"
+    ],
+    "cwd": "[START_DIR]/pkg-config/build",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig:[START_DIR]/help2man/install/lib/pkgconfig:[START_DIR]/help2man/install/share/pkgconfig:[START_DIR]/libtool/install/lib/pkgconfig:[START_DIR]/libtool/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin",
+        "[START_DIR]/automake/install/bin",
+        "[START_DIR]/help2man/install/bin",
+        "[START_DIR]/libtool/install/bin"
+      ]
+    },
+    "name": "pkg-config.configure",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "make",
+      "-j8"
+    ],
+    "cwd": "[START_DIR]/pkg-config/build",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig:[START_DIR]/help2man/install/lib/pkgconfig:[START_DIR]/help2man/install/share/pkgconfig:[START_DIR]/libtool/install/lib/pkgconfig:[START_DIR]/libtool/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin",
+        "[START_DIR]/automake/install/bin",
+        "[START_DIR]/help2man/install/bin",
+        "[START_DIR]/libtool/install/bin"
+      ]
+    },
+    "name": "pkg-config.make",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "make",
+      "install",
+      "DESTDIR=[START_DIR]/pkg-config/install"
+    ],
+    "cwd": "[START_DIR]/pkg-config/build",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig:[START_DIR]/help2man/install/lib/pkgconfig:[START_DIR]/help2man/install/share/pkgconfig:[START_DIR]/libtool/install/lib/pkgconfig:[START_DIR]/libtool/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin",
+        "[START_DIR]/automake/install/bin",
+        "[START_DIR]/help2man/install/bin",
+        "[START_DIR]/libtool/install/bin"
+      ]
+    },
+    "name": "pkg-config.make install",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "pkg-config.isolated",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@isolated@\"[dummy hash]\"@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin/isolated",
+      "archive",
+      "-verbose",
+      "-isolate-server",
+      "https://example.isolateserver.appspot.com",
+      "-namespace",
+      "default-gzip",
+      "-dump-hash",
+      "/path/to/tmp/",
+      "-dirs",
+      "[START_DIR]/pkg-config/install:."
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig:[START_DIR]/help2man/install/lib/pkgconfig:[START_DIR]/help2man/install/share/pkgconfig:[START_DIR]/libtool/install/lib/pkgconfig:[START_DIR]/libtool/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin",
+        "[START_DIR]/automake/install/bin",
+        "[START_DIR]/help2man/install/bin",
+        "[START_DIR]/libtool/install/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "pkg-config.isolated.isolate",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "bison"
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/bison/source",
+      "-ensure-file",
+      "fuchsia/third_party/source/bison version:3.7",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig:[START_DIR]/help2man/install/lib/pkgconfig:[START_DIR]/help2man/install/share/pkgconfig:[START_DIR]/libtool/install/lib/pkgconfig:[START_DIR]/libtool/install/share/pkgconfig:[START_DIR]/pkg-config/install/lib/pkgconfig:[START_DIR]/pkg-config/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin",
+        "[START_DIR]/automake/install/bin",
+        "[START_DIR]/help2man/install/bin",
+        "[START_DIR]/libtool/install/bin",
+        "[START_DIR]/pkg-config/install/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "bison.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:3.7-----\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/source/bison\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/bison/build"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig:[START_DIR]/help2man/install/lib/pkgconfig:[START_DIR]/help2man/install/share/pkgconfig:[START_DIR]/libtool/install/lib/pkgconfig:[START_DIR]/libtool/install/share/pkgconfig:[START_DIR]/pkg-config/install/lib/pkgconfig:[START_DIR]/pkg-config/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin",
+        "[START_DIR]/automake/install/bin",
+        "[START_DIR]/help2man/install/bin",
+        "[START_DIR]/libtool/install/bin",
+        "[START_DIR]/pkg-config/install/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "bison.create build dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/bison/source/configure",
+      "--prefix=",
+      "--disable-silent-rules",
+      "--disable-dependency-tracking",
+      "--enable-relocatable",
+      "--disable-rpath",
+      "--disable-nls",
+      "AR=[START_DIR]/cipd/bin/llvm-ar",
+      "CC=[START_DIR]/cipd/bin/clang",
+      "CFLAGS=--sysroot=[START_DIR]/cipd/sysroot -O3 -flto",
+      "CPPFLAGS=--sysroot=[START_DIR]/cipd/sysroot -O3 -flto",
+      "CXX=[START_DIR]/cipd/bin/clang++",
+      "CXXFLAGS=--sysroot=[START_DIR]/cipd/sysroot -O3 -flto",
+      "LDFLAGS=--sysroot=[START_DIR]/cipd/sysroot -O3 -flto",
+      "NM=[START_DIR]/cipd/bin/llvm-nm",
+      "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
+      "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
+      "STRIP=[START_DIR]/cipd/bin/llvm-strip"
+    ],
+    "cwd": "[START_DIR]/bison/build",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig:[START_DIR]/help2man/install/lib/pkgconfig:[START_DIR]/help2man/install/share/pkgconfig:[START_DIR]/libtool/install/lib/pkgconfig:[START_DIR]/libtool/install/share/pkgconfig:[START_DIR]/pkg-config/install/lib/pkgconfig:[START_DIR]/pkg-config/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin",
+        "[START_DIR]/automake/install/bin",
+        "[START_DIR]/help2man/install/bin",
+        "[START_DIR]/libtool/install/bin",
+        "[START_DIR]/pkg-config/install/bin"
+      ]
+    },
+    "name": "bison.configure",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "make",
+      "-j8"
+    ],
+    "cwd": "[START_DIR]/bison/build",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig:[START_DIR]/help2man/install/lib/pkgconfig:[START_DIR]/help2man/install/share/pkgconfig:[START_DIR]/libtool/install/lib/pkgconfig:[START_DIR]/libtool/install/share/pkgconfig:[START_DIR]/pkg-config/install/lib/pkgconfig:[START_DIR]/pkg-config/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin",
+        "[START_DIR]/automake/install/bin",
+        "[START_DIR]/help2man/install/bin",
+        "[START_DIR]/libtool/install/bin",
+        "[START_DIR]/pkg-config/install/bin"
+      ]
+    },
+    "name": "bison.make",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "make",
+      "install",
+      "DESTDIR=[START_DIR]/bison/install"
+    ],
+    "cwd": "[START_DIR]/bison/build",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig:[START_DIR]/help2man/install/lib/pkgconfig:[START_DIR]/help2man/install/share/pkgconfig:[START_DIR]/libtool/install/lib/pkgconfig:[START_DIR]/libtool/install/share/pkgconfig:[START_DIR]/pkg-config/install/lib/pkgconfig:[START_DIR]/pkg-config/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin",
+        "[START_DIR]/automake/install/bin",
+        "[START_DIR]/help2man/install/bin",
+        "[START_DIR]/libtool/install/bin",
+        "[START_DIR]/pkg-config/install/bin"
+      ]
+    },
+    "name": "bison.make install",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "bison.isolated",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@isolated@\"[dummy hash]\"@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin/isolated",
+      "archive",
+      "-verbose",
+      "-isolate-server",
+      "https://example.isolateserver.appspot.com",
+      "-namespace",
+      "default-gzip",
+      "-dump-hash",
+      "/path/to/tmp/",
+      "-dirs",
+      "[START_DIR]/bison/install:."
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig:[START_DIR]/help2man/install/lib/pkgconfig:[START_DIR]/help2man/install/share/pkgconfig:[START_DIR]/libtool/install/lib/pkgconfig:[START_DIR]/libtool/install/share/pkgconfig:[START_DIR]/pkg-config/install/lib/pkgconfig:[START_DIR]/pkg-config/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin",
+        "[START_DIR]/automake/install/bin",
+        "[START_DIR]/help2man/install/bin",
+        "[START_DIR]/libtool/install/bin",
+        "[START_DIR]/pkg-config/install/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "bison.isolated.isolate",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "flex"
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/flex/source",
+      "-ensure-file",
+      "fuchsia/third_party/source/flex version:2.6.4",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig:[START_DIR]/help2man/install/lib/pkgconfig:[START_DIR]/help2man/install/share/pkgconfig:[START_DIR]/libtool/install/lib/pkgconfig:[START_DIR]/libtool/install/share/pkgconfig:[START_DIR]/pkg-config/install/lib/pkgconfig:[START_DIR]/pkg-config/install/share/pkgconfig:[START_DIR]/bison/install/lib/pkgconfig:[START_DIR]/bison/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin",
+        "[START_DIR]/automake/install/bin",
+        "[START_DIR]/help2man/install/bin",
+        "[START_DIR]/libtool/install/bin",
+        "[START_DIR]/pkg-config/install/bin",
+        "[START_DIR]/bison/install/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "flex.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:2.6.4---\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/source/flex\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/flex/build"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig:[START_DIR]/help2man/install/lib/pkgconfig:[START_DIR]/help2man/install/share/pkgconfig:[START_DIR]/libtool/install/lib/pkgconfig:[START_DIR]/libtool/install/share/pkgconfig:[START_DIR]/pkg-config/install/lib/pkgconfig:[START_DIR]/pkg-config/install/share/pkgconfig:[START_DIR]/bison/install/lib/pkgconfig:[START_DIR]/bison/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin",
+        "[START_DIR]/automake/install/bin",
+        "[START_DIR]/help2man/install/bin",
+        "[START_DIR]/libtool/install/bin",
+        "[START_DIR]/pkg-config/install/bin",
+        "[START_DIR]/bison/install/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "flex.create build dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/flex/source/configure",
+      "--prefix=",
+      "--disable-silent-rules",
+      "--disable-dependency-tracking",
+      "--disable-shared",
+      "--disable-bootstrap",
+      "--disable-rpath",
+      "--disable-nls",
+      "AR=[START_DIR]/cipd/bin/llvm-ar",
+      "CC=[START_DIR]/cipd/bin/clang",
+      "CFLAGS=--sysroot=[START_DIR]/cipd/sysroot -O3 -flto",
+      "CPPFLAGS=--sysroot=[START_DIR]/cipd/sysroot -O3 -flto",
+      "CXX=[START_DIR]/cipd/bin/clang++",
+      "CXXFLAGS=--sysroot=[START_DIR]/cipd/sysroot -O3 -flto",
+      "LDFLAGS=--sysroot=[START_DIR]/cipd/sysroot -O3 -flto",
+      "NM=[START_DIR]/cipd/bin/llvm-nm",
+      "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
+      "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
+      "STRIP=[START_DIR]/cipd/bin/llvm-strip"
+    ],
+    "cwd": "[START_DIR]/flex/build",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig:[START_DIR]/help2man/install/lib/pkgconfig:[START_DIR]/help2man/install/share/pkgconfig:[START_DIR]/libtool/install/lib/pkgconfig:[START_DIR]/libtool/install/share/pkgconfig:[START_DIR]/pkg-config/install/lib/pkgconfig:[START_DIR]/pkg-config/install/share/pkgconfig:[START_DIR]/bison/install/lib/pkgconfig:[START_DIR]/bison/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin",
+        "[START_DIR]/automake/install/bin",
+        "[START_DIR]/help2man/install/bin",
+        "[START_DIR]/libtool/install/bin",
+        "[START_DIR]/pkg-config/install/bin",
+        "[START_DIR]/bison/install/bin"
+      ]
+    },
+    "name": "flex.configure",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "make",
+      "-j8"
+    ],
+    "cwd": "[START_DIR]/flex/build",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig:[START_DIR]/help2man/install/lib/pkgconfig:[START_DIR]/help2man/install/share/pkgconfig:[START_DIR]/libtool/install/lib/pkgconfig:[START_DIR]/libtool/install/share/pkgconfig:[START_DIR]/pkg-config/install/lib/pkgconfig:[START_DIR]/pkg-config/install/share/pkgconfig:[START_DIR]/bison/install/lib/pkgconfig:[START_DIR]/bison/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin",
+        "[START_DIR]/automake/install/bin",
+        "[START_DIR]/help2man/install/bin",
+        "[START_DIR]/libtool/install/bin",
+        "[START_DIR]/pkg-config/install/bin",
+        "[START_DIR]/bison/install/bin"
+      ]
+    },
+    "name": "flex.make",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "make",
+      "install",
+      "DESTDIR=[START_DIR]/flex/install"
+    ],
+    "cwd": "[START_DIR]/flex/build",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig:[START_DIR]/help2man/install/lib/pkgconfig:[START_DIR]/help2man/install/share/pkgconfig:[START_DIR]/libtool/install/lib/pkgconfig:[START_DIR]/libtool/install/share/pkgconfig:[START_DIR]/pkg-config/install/lib/pkgconfig:[START_DIR]/pkg-config/install/share/pkgconfig:[START_DIR]/bison/install/lib/pkgconfig:[START_DIR]/bison/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin",
+        "[START_DIR]/automake/install/bin",
+        "[START_DIR]/help2man/install/bin",
+        "[START_DIR]/libtool/install/bin",
+        "[START_DIR]/pkg-config/install/bin",
+        "[START_DIR]/bison/install/bin"
+      ]
+    },
+    "name": "flex.make install",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "flex.isolated",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@isolated@\"[dummy hash]\"@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin/isolated",
+      "archive",
+      "-verbose",
+      "-isolate-server",
+      "https://example.isolateserver.appspot.com",
+      "-namespace",
+      "default-gzip",
+      "-dump-hash",
+      "/path/to/tmp/",
+      "-dirs",
+      "[START_DIR]/flex/install:."
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/make/install/lib/pkgconfig:[START_DIR]/make/install/share/pkgconfig:[START_DIR]/m4/install/lib/pkgconfig:[START_DIR]/m4/install/share/pkgconfig:[START_DIR]/autoconf/install/lib/pkgconfig:[START_DIR]/autoconf/install/share/pkgconfig:[START_DIR]/automake/install/lib/pkgconfig:[START_DIR]/automake/install/share/pkgconfig:[START_DIR]/help2man/install/lib/pkgconfig:[START_DIR]/help2man/install/share/pkgconfig:[START_DIR]/libtool/install/lib/pkgconfig:[START_DIR]/libtool/install/share/pkgconfig:[START_DIR]/pkg-config/install/lib/pkgconfig:[START_DIR]/pkg-config/install/share/pkgconfig:[START_DIR]/bison/install/lib/pkgconfig:[START_DIR]/bison/install/share/pkgconfig",
+      "PKG_CONFIG_PATH": "",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/cipd/sysroot"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/make/install/bin",
+        "[START_DIR]/m4/install/bin",
+        "[START_DIR]/autoconf/install/bin",
+        "[START_DIR]/automake/install/bin",
+        "[START_DIR]/help2man/install/bin",
+        "[START_DIR]/libtool/install/bin",
+        "[START_DIR]/pkg-config/install/bin",
+        "[START_DIR]/bison/install/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "flex.isolated.isolate",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
+    ]
+  },
+  {
+    "name": "$result"
+  }
+]

@@ -1,0 +1,630 @@
+[
+  {
+    "cmd": [],
+    "name": "checkout sources"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]\\cmake"
+    ],
+    "infra_step": true,
+    "name": "checkout sources.makedirs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "init"
+    ],
+    "cwd": "[START_DIR]\\cmake",
+    "infra_step": true,
+    "name": "checkout sources.git init",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "remote",
+      "add",
+      "origin",
+      "https://fuchsia.googlesource.com/third_party/github.com/Kitware/CMake"
+    ],
+    "cwd": "[START_DIR]\\cmake",
+    "infra_step": true,
+    "name": "checkout sources.git remote",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[START_DIR]\\cmake",
+    "infra_step": true,
+    "name": "checkout sources.set fetch.uriprotocols",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "checkout sources.cache",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "",
+      "[CACHE]\\git\\.GUARD_FILE"
+    ],
+    "cwd": "[START_DIR]\\cmake",
+    "infra_step": true,
+    "name": "checkout sources.cache.write guard file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@.GUARD_FILE@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]\\git\\fuchsia.googlesource.com-third_party-github.com-Kitware-CMake"
+    ],
+    "cwd": "[START_DIR]\\cmake",
+    "infra_step": true,
+    "name": "checkout sources.cache.makedirs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "init",
+      "--bare"
+    ],
+    "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-github.com-Kitware-CMake",
+    "infra_step": true,
+    "name": "checkout sources.cache.git init",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "remote.origin.url",
+      "https://fuchsia.googlesource.com/third_party/github.com/Kitware/CMake"
+    ],
+    "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-github.com-Kitware-CMake",
+    "infra_step": true,
+    "name": "checkout sources.cache.remote set-url",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "fetch.uriprotocols",
+      "https"
+    ],
+    "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-github.com-Kitware-CMake",
+    "infra_step": true,
+    "name": "checkout sources.cache.set fetch.uriprotocols",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "--replace-all",
+      "remote.origin.fetch",
+      "+refs/heads/*:refs/heads/*",
+      "\\+refs/heads/\\*:.*"
+    ],
+    "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-github.com-Kitware-CMake",
+    "infra_step": true,
+    "name": "checkout sources.cache.replace fetch configs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "fetch",
+      "--prune",
+      "--tags",
+      "origin"
+    ],
+    "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-github.com-Kitware-CMake",
+    "infra_step": true,
+    "name": "checkout sources.cache.git fetch",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]\\cmake\\.git\\objects\\info"
+    ],
+    "cwd": "[START_DIR]\\cmake",
+    "infra_step": true,
+    "name": "checkout sources.cache.makedirs object/info",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CACHE]\\git\\fuchsia.googlesource.com-third_party-github.com-Kitware-CMake\\objects\n",
+      "[START_DIR]\\cmake\\.git\\objects\\info\\alternates"
+    ],
+    "cwd": "[START_DIR]\\cmake",
+    "infra_step": true,
+    "name": "checkout sources.cache.alternates",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@alternates@[CACHE]\\git\\fuchsia.googlesource.com-third_party-github.com-Kitware-CMake\\objects@@@",
+      "@@@STEP_LOG_END@alternates@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[CACHE]\\git\\.GUARD_FILE"
+    ],
+    "cwd": "[START_DIR]\\cmake",
+    "infra_step": true,
+    "name": "checkout sources.cache.remove guard file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "fetch",
+      "--tags",
+      "origin"
+    ],
+    "cwd": "[START_DIR]\\cmake",
+    "infra_step": true,
+    "name": "checkout sources.git fetch",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "checkout",
+      "-f",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ],
+    "cwd": "[START_DIR]\\cmake",
+    "infra_step": true,
+    "name": "checkout sources.git checkout",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "[START_DIR]\\cmake",
+    "infra_step": true,
+    "name": "checkout sources.git rev-parse",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "clean",
+      "-f",
+      "-d",
+      "-x"
+    ],
+    "cwd": "[START_DIR]\\cmake",
+    "infra_step": true,
+    "name": "checkout sources.git clean",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "checkout sources.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "submodule",
+      "sync"
+    ],
+    "cwd": "[START_DIR]\\cmake",
+    "infra_step": true,
+    "name": "checkout sources.submodule.git submodule sync",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "submodule",
+      "update",
+      "--init"
+    ],
+    "cwd": "[START_DIR]\\cmake",
+    "infra_step": true,
+    "name": "checkout sources.submodule.git submodule update",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure packages"
+  },
+  {
+    "cmd": [
+      "cipd.bat",
+      "ensure",
+      "-root",
+      "[START_DIR]\\cipd",
+      "-ensure-file",
+      "fuchsia/third_party/clang/${platform} integration\ninfra/3pp/tools/cmake/${platform} version:3.13.5\ninfra/3pp/tools/ninja/${platform} version:1.9.0",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure packages.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-integration-----\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/clang/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:3.13.5--\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/cmake/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:1.9.0---\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/ninja/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CLEANUP]\\cmake_tmp_1\\cmake_build_dir"
+    ],
+    "infra_step": true,
+    "name": "create build dir"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CLEANUP]\\cmake_tmp_1\\cmake"
+    ],
+    "infra_step": true,
+    "name": "create pkg dir"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "{\n  \"directories\": {\n    \"[START_DIR]\\\\cmake\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/github.com/Kitware/CMake\", \n        \"revision\": \"deadbeef\"\n      }\n    }, \n    \"[START_DIR]\\\\cipd\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/clang/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-integration-----\"\n        }, \n        \"infra/3pp/tools/cmake/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-version:3.13.5--\"\n        }, \n        \"infra/3pp/tools/ninja/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-version:1.9.0---\"\n        }\n      }, \n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    }\n  }\n}",
+      "[CLEANUP]\\cmake_tmp_1\\cmake\\source_manifest.json"
+    ],
+    "infra_step": true,
+    "name": "source manifest",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@source_manifest.json@{@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@  \"directories\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@    \"[START_DIR]\\\\cmake\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@      \"git_checkout\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/github.com/Kitware/CMake\", @@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        \"revision\": \"deadbeef\"@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@      }@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@    }, @@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@    \"[START_DIR]\\\\cipd\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@      \"cipd_package\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        \"fuchsia/third_party/clang/resolved-platform\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@          \"instance_id\": \"resolved-instance_id-of-integration-----\"@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        }, @@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        \"infra/3pp/tools/cmake/resolved-platform\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@          \"instance_id\": \"resolved-instance_id-of-version:3.13.5--\"@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        }, @@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        \"infra/3pp/tools/ninja/resolved-platform\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@          \"instance_id\": \"resolved-instance_id-of-version:1.9.0---\"@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        }@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@      }, @@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@    }@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@  }@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@}@@@",
+      "@@@STEP_LOG_END@source_manifest.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]\\cipd\\bin\\cmake",
+      "-GNinja",
+      "-DCMAKE_C_COMPILER=[START_DIR]\\cipd\\bin\\clang",
+      "-DCMAKE_CXX_COMPILER=[START_DIR]\\cipd\\bin\\clang++",
+      "-DCMAKE_ASM_COMPILER=[START_DIR]\\cipd\\bin\\clang",
+      "-DCMAKE_MAKE_PROGRAM=[START_DIR]\\cipd\\ninja",
+      "-DCMAKE_BUILD_TYPE=Release",
+      "-DCMAKE_INSTALL_PREFIX=",
+      "-DCMAKE_USE_OPENSSL=OFF",
+      "-DCMake_BUILD_LTO=ON",
+      "-DBUILD_CursesDialog=OFF",
+      "[START_DIR]\\cmake"
+    ],
+    "cwd": "[CLEANUP]\\cmake_tmp_1\\cmake_build_dir",
+    "name": "configure"
+  },
+  {
+    "cmd": [
+      "[START_DIR]\\cipd\\ninja"
+    ],
+    "cwd": "[CLEANUP]\\cmake_tmp_1\\cmake_build_dir",
+    "name": "build"
+  },
+  {
+    "cmd": [
+      "[START_DIR]\\cipd\\ninja",
+      "install/strip"
+    ],
+    "cwd": "[CLEANUP]\\cmake_tmp_1\\cmake_build_dir",
+    "env": {
+      "DESTDIR": "[CLEANUP]\\cmake_tmp_1\\cmake"
+    },
+    "name": "install"
+  },
+  {
+    "cmd": [
+      "[CLEANUP]\\cmake_tmp_1\\cmake_build_dir\\bin\\cmake",
+      "--version"
+    ],
+    "name": "cmake version"
+  },
+  {
+    "cmd": [],
+    "name": "isolated",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@isolated@\"[dummy hash]\"@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "isolated.install infra/tools/luci/isolated",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]\\cipd\\infra\\tools\\luci\\isolated\\isolated_module_pin"
+    ],
+    "infra_step": true,
+    "name": "isolated.install infra/tools/luci/isolated.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd.bat",
+      "ensure",
+      "-root",
+      "[CACHE]\\cipd\\infra\\tools\\luci\\isolated\\isolated_module_pin",
+      "-ensure-file",
+      "infra/tools/luci/isolated/${platform} isolated_module_pin",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "isolated.install infra/tools/luci/isolated.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-isolated_module_\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/isolated/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]\\cipd\\infra\\tools\\luci\\isolated\\isolated_module_pin\\isolated",
+      "archive",
+      "-verbose",
+      "-isolate-server",
+      "https://example.isolateserver.appspot.com",
+      "-namespace",
+      "default-gzip",
+      "-dump-hash",
+      "/path/to/tmp/",
+      "-dirs",
+      "[CLEANUP]\\cmake_tmp_1\\cmake:."
+    ],
+    "infra_step": true,
+    "name": "isolated.isolate",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "cipd"
+  },
+  {
+    "cmd": [
+      "cipd.bat",
+      "pkg-build",
+      "-pkg-def",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/cmake.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/cmake/${platform}\", \"root\": \"[CLEANUP]\\\\cmake_tmp_1\\\\cmake\"}",
+      "-out",
+      "[CLEANUP]\\cmake.cipd",
+      "-hash-algo",
+      "sha256",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "cipd.build fuchsia/third_party/cmake/${platform}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/cmake/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd.bat",
+      "search",
+      "fuchsia/third_party/cmake/${platform}",
+      "-tag",
+      "git_revision:deadbeef",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "cipd.cipd search fuchsia/third_party/cmake/${platform} git_revision:deadbeef",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"package\": \"fuchsia/third_party/cmake/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  ]@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "cipd.package is up-to-date",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "name": "$result"
+  }
+]
