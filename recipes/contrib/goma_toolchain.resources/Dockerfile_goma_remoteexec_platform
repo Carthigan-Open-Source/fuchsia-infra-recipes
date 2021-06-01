@@ -1,0 +1,8 @@
+FROM debian:buster-slim
+ENV DEBIAN_FRONTEND noninteractive
+
+RUN rm -f /etc/apt/apt.conf.d/docker-gzip-indexes && \
+  apt-get -y update && \
+  apt-get -y upgrade && \
+  apt-get install -f -y build-essential python docker.io && \
+  rm -rf /var/lib/apt/lists/*

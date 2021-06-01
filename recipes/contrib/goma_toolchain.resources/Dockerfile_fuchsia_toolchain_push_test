@@ -1,0 +1,9 @@
+FROM toolchain/runtime
+
+COPY ./cmd_tester ./cmd_server /opt/goma/bin/
+COPY ./descriptors /var/tmp/goma/descriptors
+COPY ./goma/fileblob /var/cache/goma
+COPY ./goma/sha256/* /var/cache/goma/cmdstorage/
+
+WORKDIR /var/tmp/goma
+ENTRYPOINT ["/opt/goma/bin/cmd_tester", "--cmd_server_path=/opt/goma/bin/cmd_server"]

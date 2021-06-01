@@ -1,0 +1,36 @@
+installs <
+  key: "gcc"
+  prefix: "linux-x64"
+  path: "bin/aarch64-elf-gcc"
+  for_selector <
+    target: "aarch64-elf"
+    binary_hash_from: "mac-x64/bin/aarch64-elf-gcc"
+  >
+>
+installs <
+  key: "g++"
+  prefix: "linux-x64"
+  path: "bin/aarch64-elf-g++"
+  for_selector <
+    target: "aarch64-elf"
+    binary_hash_from: "mac-x64/bin/aarch64-elf-g++"
+  >
+>
+installs <
+  key: "gcc"
+  prefix: "linux-x64"
+  path: "bin/x86_64-elf-gcc"
+  for_selector <
+    target: "x86_64-elf"
+    binary_hash_from: "mac-x64/bin/x86_64-elf-gcc"
+  >
+>
+installs <
+  key: "g++"
+  prefix: "linux-x64"
+  path: "bin/x86_64-elf-g++"
+  for_selector <
+    target: "x86_64-elf"
+    binary_hash_from: "mac-x64/bin/x86_64-elf-g++"
+  >
+>

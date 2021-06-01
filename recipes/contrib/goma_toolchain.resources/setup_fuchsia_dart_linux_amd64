@@ -1,0 +1,13 @@
+installs <
+  key: "dartanalyzer"
+  prefix: "linux-x64"
+  path: "bin/dartanalyzer"
+  files: "bin/",
+  files: "lib/",
+  files: "revision"
+  files: "version"
+  for_selector <
+    target: "x86_64-unknown-linux-gnu"
+    binary_hash_from: "linux-x64/bin/dartanalyzer"
+  >
+>
