@@ -32,11 +32,98 @@ PROPERTIES = InputProperties
 # The datetime string format to pass around queries and properties.
 DATETIME_FMT = "%Y-%m-%d %H:%M:%S"
 
-# TODO(fxbug.dev/75664): Embed these parameters into the original Sapling query.
 SAPLING_QUERY = """
-{start_time}
-{end_time}
-{luci_project}
+WITH
+  eq_patchset_attempts AS (
+    SELECT
+      -- equivalent_cl_group_key is a UUID for a group of patchsets which are
+      -- "equivalent", e.g. PS1 and PS2 will share an equivalent_cl_group_key if
+      -- PS2 is a trivial rebase. It is a consistent value across multiple CQ
+      -- attempts.
+      -- We use this to uniquely identify a group of "equivalent" patchsets
+      -- rather than treating every patchset as unique.
+      equivalent_cl_group_key,
+      cl.change,
+      cl.patchset,
+      cl.host,
+      bb.id,
+      start_time,
+      status,
+      COUNTIF(status = 'SUCCESS')
+        OVER (PARTITION BY equivalent_cl_group_key) AS cq_success,
+    FROM
+      `commit-queue.fuchsia.attempts`,
+      UNNEST(gerrit_changes) AS cl,
+      UNNEST(builds) AS bb
+    WHERE
+      cl.project = "fuchsia"
+      -- Get all attempts that were either SUCCESS or FAILURE. We'll use this
+      -- later to filter out flakes.
+      AND status IN ("SUCCESS", "FAILURE")
+  ),
+  patchset_info AS (
+    SELECT
+      cl.change,
+      MAX(cl.patchset) AS max_patchset,
+      MIN(cl.patchset) AS min_patchset,
+    FROM `commit-queue.fuchsia.attempts`, UNNEST(gerrit_changes) AS cl
+    WHERE cl.project = "fuchsia"
+    GROUP BY(cl.change)
+  ),
+  all_details AS (
+    SELECT
+      equivalent_cl_group_key,
+      MAX(change) AS change,
+      MAX(patchset) AS patchset,
+      MAX(host) AS host,
+      -- This will be "fuchsia" if there's even one "fuchsia" builder.
+      MIN(build_info.builder.project)
+        AS project,
+      EXTRACT(DATE FROM MIN(try.start_time)) as start_date,
+      ARRAY_AGG(build_info.builder.builder) AS failed_builders,
+      ARRAY_AGG(build_info.id) AS bbids,
+    FROM `cr-buildbucket.fuchsia.builds` as build_info
+    JOIN eq_patchset_attempts as try
+      ON try.id = build_info.id
+    WHERE build_info.status = "FAILURE" AND cq_success = 0
+    GROUP BY equivalent_cl_group_key
+  )
+
+-- If all equivalent patchsets failed with different builders i.e. a series of
+-- different flakes caused a failure, this query may output some flakes.
+-- Empirically however, this does not seem to be very frequent.
+SELECT
+  equivalent_cl_group_key,
+  'https://' || host || '/c/' || ad.change || '/' || ad.patchset
+    AS patchset,
+  CASE
+    WHEN ad.patchset > 1
+      THEN
+        'https://' || host || '/c/' || ad.change || '/'
+        || CAST(ad.patchset - 1 AS string) || '..' || ad.patchset
+    ELSE NULL
+    END
+    AS prev_patchset,
+  CASE
+    WHEN ad.patchset < pi.max_patchset
+      THEN
+        'https://' || host || '/c/' || ad.change || '/' || ad.patchset || '..'
+        || CAST(ad.patchset + 1 AS string)
+    ELSE NULL
+    END
+    AS next_patchset,
+  ARRAY(SELECT DISTINCT * FROM UNNEST(failed_builders)) AS failed_builders,
+  ARRAY(
+    SELECT DISTINCT 'https://ci.chromium.org/b/' || bbid || ' '
+    FROM UNNEST(bbids) AS bbid
+  ) AS build_links,
+FROM all_details AS ad
+JOIN patchset_info AS pi
+  ON ad.change = pi.change
+WHERE
+  start_date >= DATETIME '{start_time}'
+  AND start_date <= DATETIME '{end_time}'
+  AND project != "fuchsia";
 """
 
 
@@ -52,7 +139,6 @@ def RunSteps(api, props):
         SAPLING_QUERY.format(
             start_time=query_start_time,
             end_time=query_end_time,
-            luci_project=props.luci_project,
         ),
         query_output,
     )
@@ -68,7 +154,14 @@ def RunSteps(api, props):
         query_output,
         test_data=[
             {
-                "patchset": "https://fuchsia-review.googlesource.com/c/123456/1",
+                "patchset": "https://fuchsia-review.googlesource.com/c/123456/2",
+                "prev_patchset": "https://fuchsia-review.googlesource.com/c/123456/1..2",
+                "next_patchset": "https://fuchsia-review.googlesource.com/c/123456/2..3",
+                "failed_builders": ["foo.x64", "foo.arm64"],
+                "build_links": [
+                    "https://ci.chromium.org/b/123",
+                    "https://ci.chromium.org/b/456",
+                ],
             },
         ],
     )

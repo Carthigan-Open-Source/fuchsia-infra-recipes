@@ -7,7 +7,5 @@ syntax = "proto3";
 package recipes.fuchsia.sapling;
 
 message InputProperties {
-  // LUCI project to check for exclusive tryjob failures.
-  // Should not be "fuchsia".
-  string luci_project = 1;
+  reserved 1;
 }
