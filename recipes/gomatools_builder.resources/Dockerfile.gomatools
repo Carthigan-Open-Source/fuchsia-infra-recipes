@@ -1,2 +1,0 @@
-FROM ubuntu:16.04
-COPY bin/cmd_tester bin/goma_grpc_client bin/goma_replay bin/setup_cmd bin/tlscert /opt/goma/bin/
