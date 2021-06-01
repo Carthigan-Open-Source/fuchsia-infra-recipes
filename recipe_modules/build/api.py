@@ -1189,7 +1189,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             project=BIGQUERY_PROJECT,
             dataset=BIGQUERY_ARTIFACTS_DATASET,
             table="builds_beta",
-            data_file=self.m.json.input(builds_entry),
+            rows=[builds_entry],
         )
 
     def _upload_binary_sizes(self, build_results):
@@ -1211,7 +1211,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             "gitiles_commit_id": self.m.buildbucket.gitiles_commit.id,
             "gitiles_commit_project": self.m.buildbucket.gitiles_commit.project,
         }
-        size_data = []
+        rows = []
         for component, item in build_results._binary_sizes[0].items():
             # The size_checker output includes additional meta-data for
             # binary sizes beyond just the size/budget values themselves. Some
@@ -1224,16 +1224,14 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 row = metadata.copy()
                 row["component"] = component
                 row["size"] = item
-                size_data.append(row)
-
-        bq_formatted_str = "\n".join(self.m.json.dumps(d) for d in size_data)
+                rows.append(row)
 
         self.m.bqupload.insert(
             step_name="upload size_checker output",
             project=BIGQUERY_PROJECT,
             dataset=BIGQUERY_ARTIFACTS_DATASET,
             table="binary_sizes",
-            data_file=self.m.raw_io.input(bq_formatted_str),
+            rows=rows,
         )
 
     def _upload_blobstats_output(self, build_results, gcs_bucket, build_id):

@@ -387,7 +387,7 @@
     "cmd": [
       "[CACHE]/cipd/infra/tools/bqupload/git_revision%3Ad85fe78f303c3e969f815121e17c8b08868039ef/bqupload",
       "fuchsia-infra.test_owners.test_owners",
-      "[{\"date_created\": \"2012-05-14\", \"owner\": \"x@gmail.com\", \"test_name\": \"test1\"}, {\"date_created\": \"2012-05-14\", \"owner\": \"y@gmail.com\", \"test_name\": \"test1\"}, {\"date_created\": \"2012-05-14\", \"owner\": \"x@gmail.com\", \"test_name\": \"test2\"}, {\"date_created\": \"2012-05-14\", \"owner\": \"z@gmail.com\", \"test_name\": \"test2\"}]"
+      "{\"date_created\": \"2012-05-14\", \"owner\": \"x@gmail.com\", \"test_name\": \"test1\"}\n{\"date_created\": \"2012-05-14\", \"owner\": \"y@gmail.com\", \"test_name\": \"test1\"}\n{\"date_created\": \"2012-05-14\", \"owner\": \"x@gmail.com\", \"test_name\": \"test2\"}\n{\"date_created\": \"2012-05-14\", \"owner\": \"z@gmail.com\", \"test_name\": \"test2\"}"
     ],
     "name": "upload to bigquery"
   },

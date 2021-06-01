@@ -1,12 +1,5 @@
 [
   {
-    "cmd": [
-      "cat",
-      "{\"Name\": \"Name\", \"Value\": 1}"
-    ],
-    "name": "write json to file"
-  },
-  {
     "cmd": [],
     "name": "install infra/tools/bqupload"
   },
@@ -62,17 +55,9 @@
     "cmd": [
       "[CACHE]/cipd/infra/tools/bqupload/git_revision%3Ad85fe78f303c3e969f815121e17c8b08868039ef/bqupload",
       "gcloud_project.dataset.table",
-      "[TMP_BASE]/data.json"
+      "{\"Name\": \"Name\", \"Value\": 1}\n{\"Name\": \"Other Name\", \"Value\": 2}"
     ],
     "name": "bqupload insert"
-  },
-  {
-    "cmd": [
-      "[CACHE]/cipd/infra/tools/bqupload/git_revision%3Ad85fe78f303c3e969f815121e17c8b08868039ef/bqupload",
-      "gcloud_project.dataset.table",
-      "[TMP_BASE]/data.json"
-    ],
-    "name": "bqupload insert (2)"
   },
   {
     "name": "$result"

@@ -23,7 +23,6 @@ DEPS = [
     "fuchsia/status_check",
     "recipe_engine/context",
     "recipe_engine/file",
-    "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/step",
@@ -136,7 +135,7 @@ def RunSteps(api, manifest, remote, owners_gcs_bucket, owners_gcs_path, dry_run)
             project="fuchsia-infra",
             dataset="test_owners",
             table="test_owners",
-            data_file=api.json.input(bq_rows),
+            rows=bq_rows,
         )
 
 

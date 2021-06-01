@@ -159,8 +159,8 @@ class GomaApi(recipe_api.RecipeApi):
             project="fuchsia-infra",
             dataset="artifacts",
             table="builds_beta_goma",
-            data_file=self.m.json.input(stats),
-            ignore_failure=True,
+            rows=[stats],
+            ok_ret="all",
         )
 
     def start(self, **kwargs):
