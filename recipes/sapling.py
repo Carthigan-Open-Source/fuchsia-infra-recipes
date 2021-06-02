@@ -93,13 +93,13 @@ WITH
 -- different flakes caused a failure, this query may output some flakes.
 -- Empirically however, this does not seem to be very frequent.
 SELECT
-  equivalent_cl_group_key,
-  'https://' || host || '/c/' || ad.change || '/' || ad.patchset
+  ad.change AS change,
+  'https://fxrev.dev/c/' || ad.change || '/' || ad.patchset
     AS patchset,
   CASE
     WHEN ad.patchset > 1
       THEN
-        'https://' || host || '/c/' || ad.change || '/'
+        'https://fxrev.dev/c/' || ad.change || '/'
         || CAST(ad.patchset - 1 AS string) || '..' || ad.patchset
     ELSE NULL
     END
@@ -107,7 +107,7 @@ SELECT
   CASE
     WHEN ad.patchset < pi.max_patchset
       THEN
-        'https://' || host || '/c/' || ad.change || '/' || ad.patchset || '..'
+        'https://fxrev.dev/c/' || ad.change || '/' || ad.patchset || '..'
         || CAST(ad.patchset + 1 AS string)
     ELSE NULL
     END
@@ -124,6 +124,21 @@ WHERE
   start_date >= DATETIME '{start_time}'
   AND start_date <= DATETIME '{end_time}'
   AND project != "fuchsia";
+"""
+
+BUG_DESCRIPTION = """
+This bug was filed by http://go/tq-sapling-bug-pipeline.
+
+We've identified that {patchset} ran through CQ and failed exclusively on
+internal tryjobs. This indicates a gap in platform test coverage that is
+currently covered only by out-of-platform tests.
+
+Failed builds:
+{build_info}
+
+{patchset_info}
+
+More context: http://go/tq-sapling
 """
 
 
@@ -154,9 +169,10 @@ def RunSteps(api, props):
         query_output,
         test_data=[
             {
-                "patchset": "https://fuchsia-review.googlesource.com/c/123456/2",
-                "prev_patchset": "https://fuchsia-review.googlesource.com/c/123456/1..2",
-                "next_patchset": "https://fuchsia-review.googlesource.com/c/123456/2..3",
+                "change": 123456,
+                "patchset": "https://fxrev.dev/c/123456/2",
+                "prev_patchset": "https://fxrev.dev/c/123456/1..2",
+                "next_patchset": "https://fxrev.dev/c/123456/2..3",
                 "failed_builders": ["foo.x64", "foo.arm64"],
                 "build_links": [
                     "https://ci.chromium.org/b/123",
@@ -218,16 +234,44 @@ def file_monorail_bug(api, row):
     """
     api.monorail.file_bug(
         "file bug",
-        # TODO: Insert the patchset's commit message title here so the bug's
-        # title is memorable and (mostly) unique.
-        "placeholder title",
-        # TODO: Create a template for the bug's description.
-        row["patchset"],
-        # TODO: Add appropriate components and labels, once they are agreed
-        # upon.
-        components=(),
-        labels=(),
+        "[sapling] Internal-only failures found in %s" % row["patchset"],
+        BUG_DESCRIPTION.format(
+            patchset=row["patchset"],
+            build_info=build_info(row),
+            patchset_info=patchset_info(row),
+        ),
+        components=[
+            "EngProd>Sapling",
+            # These bugs contain internal links that are only viewable by
+            # Googlers.
+            "Restrict-View-Google",
+        ],
+        labels=[
+            "sapling-untriaged",
+            # Attach a label with the change number to aid bug deduplication
+            # across patchsets.
+            "sapling-%d" % row["change"],
+        ],
     )
+
+
+def build_info(row):
+    """Return build info for a Sapling query row."""
+    build_info = [
+        "%s: %s" % (builder, link)
+        for builder, link in zip(row["failed_builders"], row["build_links"])
+    ]
+    return "\n".join(build_info)
+
+
+def patchset_info(row):
+    """Return available patchset link(s) for a Sapling query row."""
+    patchset_info = ["Patchset: %s" % row["patchset"]]
+    if row["prev_patchset"]:
+        patchset_info.append("Previous patchset: %s" % row["prev_patchset"])
+    if row["next_patchset"]:
+        patchset_info.append("Next patchset: %s" % row["next_patchset"])
+    return "\n".join(patchset_info)
 
 
 def GenTests(api):
