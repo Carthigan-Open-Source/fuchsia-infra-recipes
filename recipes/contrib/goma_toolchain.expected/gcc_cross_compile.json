@@ -49,7 +49,7 @@
       "-root",
       "[CLEANUP]/goma",
       "-ensure-file",
-      "fuchsia_internal/third_party/goma/server/gomatools/linux-amd64 git_revision:22684ee9174606073a2604e1d58fbf03ba3ad564",
+      "fuchsia_internal/third_party/goma/server/gomatools/linux-amd64 git_revision:c75592e9e1ee38f90275ca7bb101c5a7c9a5bfbc",
       "-max-threads",
       "0",
       "-json-output",
@@ -62,7 +62,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:226\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:c75\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia_internal/third_party/goma/server/gomatools/linux-amd64\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
@@ -82,8 +82,8 @@
       "RECIPE[fuchsia::contrib/goma_toolchain].resources/preprocess_gcc.py",
       "[CLEANUP]/toolchain",
       "[CLEANUP]/toolchain_copy",
-      "--platform=mac-amd64",
-      "--platform=linux-amd64"
+      "--platform=linux-amd64",
+      "--platform=mac-amd64"
     ],
     "name": "preprocess toolchain.preprocess gcc",
     "~followup_annotations": [
@@ -96,8 +96,8 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::archive]/resources/archive.py"
     ],
-    "name": "preprocess toolchain.pack toolchain package for mac-amd64",
-    "stdin": "{\"archive_type\": \"tgz\", \"entries\": [{\"path\": \"[CLEANUP]/toolchain_copy/mac-amd64\", \"type\": \"dir\"}], \"output\": \"[CLEANUP]/goma/gcc-mac-amd64.tgz\", \"root\": \"[CLEANUP]/toolchain_copy/mac-amd64\"}",
+    "name": "preprocess toolchain.pack toolchain package for linux-amd64",
+    "stdin": "{\"archive_type\": \"tgz\", \"entries\": [{\"path\": \"[CLEANUP]/toolchain_copy/linux-amd64\", \"type\": \"dir\"}], \"output\": \"[CLEANUP]/goma/gcc-linux-amd64.tgz\", \"root\": \"[CLEANUP]/toolchain_copy/linux-amd64\"}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -108,8 +108,8 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::archive]/resources/archive.py"
     ],
-    "name": "preprocess toolchain.pack toolchain package for linux-amd64",
-    "stdin": "{\"archive_type\": \"tgz\", \"entries\": [{\"path\": \"[CLEANUP]/toolchain_copy/linux-amd64\", \"type\": \"dir\"}], \"output\": \"[CLEANUP]/goma/gcc-linux-amd64.tgz\", \"root\": \"[CLEANUP]/toolchain_copy/linux-amd64\"}",
+    "name": "preprocess toolchain.pack toolchain package for mac-amd64",
+    "stdin": "{\"archive_type\": \"tgz\", \"entries\": [{\"path\": \"[CLEANUP]/toolchain_copy/mac-amd64\", \"type\": \"dir\"}], \"output\": \"[CLEANUP]/goma/gcc-mac-amd64.tgz\", \"root\": \"[CLEANUP]/toolchain_copy/mac-amd64\"}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

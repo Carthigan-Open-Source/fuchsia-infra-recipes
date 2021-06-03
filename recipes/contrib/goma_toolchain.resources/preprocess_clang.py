@@ -15,14 +15,20 @@ import sys
 import shutil
 
 
-def preprocess_clang(src_dir, dst_dir):
+def preprocess_clang(src_dir, dst_dir, platform):
     # remove unnecessary clang libs from toolchain images.
     bin_root = os.path.join(dst_dir, "bin")
     os.makedirs(bin_root)
     # read link target of 'clang'
-    src_clang = os.path.join(
-        src_dir, "bin", os.readlink(os.path.join(src_dir, "bin", "clang"))
-    )
+
+    src_clang = ""
+    if "windows" not in platform:
+        src_clang = os.path.join(
+            src_dir, "bin", os.readlink(os.path.join(src_dir, "bin", "clang"))
+        )
+    else:
+        src_clang = os.path.join(src_dir, "bin", "clang.exe")
+
     dst_clang = os.path.join(bin_root, os.path.basename(src_clang))
     shutil.copy2(src_clang, dst_clang)
 
@@ -30,9 +36,13 @@ def preprocess_clang(src_dir, dst_dir):
     try:
         os.chdir(bin_root)
         clang = os.path.basename(src_clang)
-        os.symlink(clang, "clang")
-        os.symlink(clang, "clang++")
-        os.symlink(clang, "clang-cl")
+        if "windows" not in platform:
+            os.symlink(clang, "clang")
+            os.symlink(clang, "clang++")
+            os.symlink(clang, "clang-cl")
+        else:
+            os.symlink(clang, "clang++.exe")
+            os.symlink(clang, "clang-cl.exe")
     finally:
         os.chdir(cwd)
     shutil.copytree(os.path.join(src_dir, "include"), os.path.join(dst_dir, "include"))
@@ -47,7 +57,7 @@ def main():
     args = parser.parse_args()
     for platform in args.platform:
         preprocess_clang(
-            os.path.join(args.src, platform), os.path.join(args.dst, platform)
+            os.path.join(args.src, platform), os.path.join(args.dst, platform), platform
         )
 
 

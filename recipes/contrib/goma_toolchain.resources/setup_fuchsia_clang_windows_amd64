@@ -1,0 +1,37 @@
+installs <
+  key: "clang-cl"
+  prefix: "linux-x64"
+  # clang-cl is symlink to clang.
+  path: "bin/clang"
+  for_selector <
+    target: "x86_64-pc-windows-msvc"
+    binary_hash_from: "windows-x64/bin/clang-cl.exe"
+  >
+  clang_need_target: true
+  windows_cross: true
+>
+installs <
+  key: "clang-cl"
+  prefix: "linux-x64"
+  # clang-cl is symlink to clang.
+  path: "bin/clang"
+  for_selector <
+    # i686-windows-msvc for -m32 compile
+    target: "i686-windows-msvc"
+    binary_hash_from: "windows-x64/bin/clang-cl.exe"
+  >
+  clang_need_target: true
+  windows_cross: true
+>
+installs <
+  key: "clang-cl"
+  prefix: "linux-x64"
+  # clang-cl is symlink to clang.
+  path: "bin/clang"
+  for_selector <
+    target: "arm64-windows-msvc"
+    binary_hash_from: "windows-x64/bin/clang-cl.exe"
+  >
+  clang_need_target: true
+  windows_cross: true
+>

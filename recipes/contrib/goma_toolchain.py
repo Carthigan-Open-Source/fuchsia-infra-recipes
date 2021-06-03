@@ -59,7 +59,7 @@ PROPERTIES = {
     ),
 }
 
-GOMATOOLS_VERSION = "git_revision:22684ee9174606073a2604e1d58fbf03ba3ad564"
+GOMATOOLS_VERSION = "git_revision:c75592e9e1ee38f90275ca7bb101c5a7c9a5bfbc"
 
 # "A tag name must be valid ASCII and may contain lowercase and uppercase
 # letters, digits, underscores, periods and dashes."  So sayeth
@@ -304,12 +304,12 @@ def RunSteps(
             version = str("git_revision:" + gitiles_commit.id)
     preprocess_platforms = platforms[:]
     if (
-        "mac-amd64" in preprocess_platforms
-        and "linux-amd64" not in preprocess_platforms
-    ):
+        "mac-amd64" in preprocess_platforms or "windows-amd64" in preprocess_platforms
+    ) and "linux-amd64" not in preprocess_platforms:
         # To cross compile mac target on goma linux workers, both mac and linux
         # toolchains are required.
         preprocess_platforms.append("linux-amd64")
+    preprocess_platforms.sort()
     pkgs = api.cipd.EnsureFile()
     for platform in preprocess_platforms:
         pkgs.add_package(api.url.join(package, platform), version, platform)
