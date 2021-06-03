@@ -7,7 +7,8 @@
 """
 
 from PB.infra.fuchsia import Fuchsia
-from recipe_engine.recipe_api import Property
+
+from PB.recipes.fuchsia.fuchsia.determinism_check import InputProperties
 
 DEPS = [
     "fuchsia/build",
@@ -21,36 +22,38 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-PROPERTIES = {
-    "spec_remote": Property(
-        kind=str,
-        help="URL of the specs git repository",
-        default="https://fuchsia.googlesource.com/integration",
-    ),
-}
+PROPERTIES = InputProperties
 
 
-def RunSteps(api, spec_remote):
-    spec, _ = api.fuchsia.setup_with_spec(
-        spec_remote,
-        api.buildbucket.build_input.gitiles_commit.id,
-    )
+def RunSteps(api, props):
+    # TODO(fxbug.dev/77879): Delete once we no longer use specs with this
+    # recipe.
+    if props.spec_remote:
+        spec, _ = api.fuchsia.setup_with_spec(
+            props.spec_remote,
+            api.buildbucket.build_input.gitiles_commit.id,
+        )
+        props.manifest = spec.checkout.manifest
+        props.remote = spec.checkout.remote
+        props.fint_params_path = spec.build.fint_params_path
 
     with api.step.nest("build 1"):
-        b1_blobs = run_build(api, spec)
+        b1_blobs = run_build(api, props)
 
     with api.step.nest("build 2"):
-        b2_blobs = run_build(api, spec)
+        b2_blobs = run_build(api, props)
 
     with api.step.nest("compare blobs"):
         compare_blobs(api, b1_blobs, b2_blobs)
 
 
-def run_build(api, spec):
+def run_build(api, props):
     """Performs a single build of fuchsia and retrieves blobs.json."""
-    checkout = api.checkout.from_spec(spec.checkout, path=api.path.mkdtemp())
+    checkout = api.checkout.fuchsia_with_options(
+        manifest=props.manifest, remote=props.remote, path=api.path.mkdtemp()
+    )
     build_results = api.build.with_options(
-        checkout, fint_params_path=spec.build.fint_params_path
+        checkout, fint_params_path=props.fint_params_path
     )
 
     blobs_path = api.path.join(build_results.build_dir, "blobs.json")
