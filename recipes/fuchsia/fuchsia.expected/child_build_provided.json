@@ -65,7 +65,7 @@
       "remote",
       "add",
       "origin",
-      "http://fuchsia.googlesource.com/integration"
+      "https://fuchsia.googlesource.com/integration"
     ],
     "cwd": "[CLEANUP]/spec_workspace",
     "name": "load spec.git remote",
@@ -148,7 +148,7 @@
       "git",
       "config",
       "remote.origin.url",
-      "http://fuchsia.googlesource.com/integration"
+      "https://fuchsia.googlesource.com/integration"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
     "name": "load spec.cache.remote set-url",

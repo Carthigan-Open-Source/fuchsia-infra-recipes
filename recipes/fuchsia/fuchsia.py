@@ -72,7 +72,6 @@ PROPERTIES = InputProperties
 
 
 def RunSteps(api, props):
-    spec_remote = props.spec_remote or "http://fuchsia.googlesource.com/integration"
     boots_per_revision = props.boots_per_revision or 5
     # At some stage BuildBucket stores properties as google.protobuf.Value,
     # which converts all numbers (including ints) to floats, which is
@@ -80,7 +79,7 @@ def RunSteps(api, props):
     # internally.
     child_build_id = int(props.child_build_id) if props.child_build_id else None
 
-    spec, spec_revision = api.fuchsia.setup_with_spec(spec_remote)
+    spec, spec_revision = api.fuchsia.setup_with_spec(props.spec_remote)
 
     orchestrator_id = api.buildbucket_util.id
     if not spec.build.run_tests and not spec.external_tests.tap_projects:
@@ -553,6 +552,9 @@ def GenTests(api):
         else:
             bb_build = api.buildbucket.ci_build(**bb_kwargs)
         ret += bb_build
+        ret += api.properties(
+            spec_remote="https://fuchsia.googlesource.com/integration"
+        )
         return ret
 
     yield (

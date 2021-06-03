@@ -63,7 +63,7 @@
       "[CACHE]/cipd/infra/tools/luci/gerrit/pinned-gerrit-version/gerrit",
       "change-detail",
       "-host",
-      "https://chromium-review.googlesource.com",
+      "https://fuchsia-review.googlesource.com",
       "-input",
       "{\"change_id\": \"123456\"}",
       "-output",
@@ -82,7 +82,7 @@
       "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"123456\"@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://chromium-review.googlesource.com/q/123456@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/123456@@@"
     ]
   },
   {
@@ -90,7 +90,7 @@
       "git",
       "ls-remote",
       "--heads",
-      "https://chromium.googlesource.com/project",
+      "https://fuchsia.googlesource.com/fuchsia",
       "refs/heads/main"
     ],
     "infra_step": true,
@@ -415,7 +415,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/spec_workspace/infra/config/generated/project/specs/try/builder.textproto",
+      "[CLEANUP]/spec_workspace/infra/config/generated/fuchsia/specs/try/builder.textproto",
       "/path/to/tmp/"
     ],
     "infra_step": true,
