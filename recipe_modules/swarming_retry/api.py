@@ -423,7 +423,7 @@ class LedTask(Task):
             host=host,
             task_id=task_id,
             # Use Milo since this task is running a recipe.
-            task_ui_link="https://ci.chromium.org/swarming/task/%s?server=%s"
+            task_ui_link="https://luci-milo.appspot.org/swarming/task/%s?server=%s"
             % (task_id, host),
         )
 
