@@ -2,11 +2,14 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+from __future__ import print_function
+
 import argparse
 import collections
 import json
 import os
 import subprocess
+import sys
 
 NO_WORK_TEMPLATE = "ninja: Entering directory `%s'\nninja: no work to do."
 
@@ -94,15 +97,17 @@ def main():
                 if os.path.splitext(src)[1] in ignore_extensions:
                     ignored.append(src)
                 else:
+                    print("Touch: %s" % src, file=sys.stderr)
                     os.utime(src, None)
 
-        # Build Fuchsia
-        ninja_output = subprocess.check_output(
-            [args.ninja, "-C", args.fuchsia_out_dir, "-d", "explain", "-n", "-v"]
-            + (args.fuchsia_targets or []),
-            stderr=subprocess.STDOUT,
-        ).decode("UTF-8")
-
+        # Do a dry-run Fuchsia build.
+        cmd = [args.ninja, "-C", args.fuchsia_out_dir, "-d", "explain", "-n", "-v"] + (
+            args.fuchsia_targets or []
+        )
+        print("Running: %r" % cmd, file=sys.stderr)
+        ninja_output = subprocess.check_output(cmd, stderr=subprocess.STDOUT).decode(
+            "UTF-8"
+        )
         return ninja_output, ignored
 
     # Our Ninja graph is set up in such a way that touching any GN files
