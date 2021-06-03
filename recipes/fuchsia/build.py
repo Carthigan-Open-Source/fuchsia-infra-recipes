@@ -3,10 +3,11 @@
 # found in the LICENSE file.
 """Recipe for building Fuchsia and isolating build artifacts."""
 
+from recipe_engine import post_process
+
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.infra.fuchsia import Fuchsia
-from recipe_engine import post_process
-from recipe_engine.recipe_api import Property
+from PB.recipes.fuchsia.fuchsia.build import InputProperties
 
 # These represent the location of the isolated hash in the output of this
 # recipe when building SDK archives. Must be kept in sync with sdk.py.
@@ -43,62 +44,18 @@ DEPS = [
     "recipe_engine/swarming",
 ]
 
-PROPERTIES = {
-    "parent_id": Property(
-        # This is a string because led IDs are not integers.
-        kind=str,
-        help="Parent build's buildbucket or led id",
-        default=None,
-    ),
-    "spec_remote": Property(
-        kind=str,
-        help="URL of the specs git repository",
-        default="https://fuchsia.googlesource.com/integration",
-    ),
-    "spec_revision": Property(
-        kind=str, help="The revision of spec_remote to fetch", default=None
-    ),
-    "perfcompare": Property(
-        kind=bool,
-        help=(
-            'Enable perfcompare mode: Build the "without CL" revision, '
-            'not just the "with CL" revision.'
-        ),
-        default=False,
-    ),
-    "comment_led": Property(
-        kind=bool,
-        help="Whether to add comments for multipliers on led tasks.",
-        default=False,
-    ),
-    "affected_tests_only": Property(
-        kind=bool,
-        help="Whether to only run affected tests.",
-        default=False,
-    ),
-    "collect_coverage": Property(
-        kind=bool,
-        help="Whether to build for the purposes of collecting coverage.",
-        default=False,
-    ),
-}
+PROPERTIES = InputProperties
 
 
-def RunSteps(
-    api,
-    parent_id,
-    spec_remote,
-    spec_revision,
-    perfcompare,
-    comment_led,
-    affected_tests_only,
-    collect_coverage,
-):
-    spec, spec_revision = api.fuchsia.setup_with_spec(spec_remote, spec_revision)
+def RunSteps(api, props):
+    spec_remote = (
+        str(props.spec_remote) or "https://fuchsia.googlesource.com/integration"
+    )
+    spec, _ = api.fuchsia.setup_with_spec(spec_remote, str(props.spec_revision))
 
     bb_input = api.buildbucket.build.input
 
-    if spec.build.run_tests and not parent_id:
+    if spec.build.run_tests and not props.parent_id:
         raise api.python.infra_failing_step(
             "no parent_id", "subbuilds can only be triggered by parent builds"
         )
@@ -113,7 +70,7 @@ def RunSteps(
     # Load test multipliers before building so we can fail fast if the message is
     # malformed, which avoids wasting a build.
     multipliers = []
-    if bb_input.gerrit_changes and not collect_coverage:
+    if bb_input.gerrit_changes and not props.collect_coverage:
         with api.step.nest("test multipliers") as presentation:
             multipliers = read_multipliers(api, bb_input, checkout)
             presentation.logs["multipliers"] = api.json.dumps(
@@ -122,16 +79,16 @@ def RunSteps(
 
     # Give SDK subbuilds their own namespaces for upload, so they do not clobber
     # in the case of multiple subbuilds.
-    if not parent_id or spec.build.sdk_subbuild:
+    if not props.parent_id or spec.build.sdk_subbuild:
         upload_namespace = api.buildbucket_util.id
     else:
-        upload_namespace = parent_id
+        upload_namespace = props.parent_id
 
     if spec.artifact_gcs_bucket:
         checkout.upload_results(spec.artifact_gcs_bucket, namespace=upload_namespace)
 
     repo_path = None
-    if perfcompare:
+    if props.perfcompare:
         # Do input checks to catch problems before doing the build.
         assert (
             bb_input.gerrit_changes
@@ -144,24 +101,24 @@ def RunSteps(
     # of times, regardless of the files being changed.
     # In coverage mode, we want to collect all possible coverage from all tests
     # so we don't want to abort early if an affected test task fails.
-    use_affected_tests = not perfcompare and (
-        affected_tests_only or not collect_coverage
+    use_affected_tests = not props.perfcompare and (
+        props.affected_tests_only or not props.collect_coverage
     )
 
     try:
         run_build_steps(
             api,
             spec,
-            parent_id,
+            props.parent_id,
             upload_namespace,
             checkout,
             bb_input,
             multipliers,
             without_cl=False,
-            comment_led=comment_led,
+            comment_led=props.comment_led,
             use_affected_tests=use_affected_tests,
-            affected_tests_only=affected_tests_only,
-            collect_coverage=collect_coverage,
+            affected_tests_only=props.affected_tests_only,
+            collect_coverage=props.collect_coverage,
         )
     except api.step.StepFailure as exc:
         if api.buildbucket_util.is_tryjob:
@@ -181,7 +138,7 @@ def RunSteps(
                 api.autocorrelator.set_properties(parent_step)
         raise type(exc)(api.autocorrelator.compose_summary(exc.reason))
 
-    if perfcompare:
+    if props.perfcompare:
         with api.step.nest("build without CL"):
             # Unapply the topmost Git commit that was applied from Gerrit.  If
             # the CQ is testing a stack of multiple CLs from Gerrit, the other
@@ -196,16 +153,16 @@ def RunSteps(
             run_build_steps(
                 api,
                 spec,
-                parent_id,
+                props.parent_id,
                 upload_namespace,
                 checkout,
                 bb_input,
                 multipliers,
                 without_cl=True,
-                comment_led=comment_led,
+                comment_led=props.comment_led,
                 use_affected_tests=use_affected_tests,
-                affected_tests_only=affected_tests_only,
-                collect_coverage=collect_coverage,
+                affected_tests_only=props.affected_tests_only,
+                collect_coverage=props.collect_coverage,
             )
 
     if api.experimental.incremental_build:

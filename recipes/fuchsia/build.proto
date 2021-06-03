@@ -1,0 +1,33 @@
+// Copyright 2021 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.fuchsia.build;
+
+message InputProperties {
+  // Parent build's buildbucket or led id. This needs to be a string because led
+  // IDs are not integers.
+  string parent_id = 1;
+
+  // URL of the specs git repository.
+  string spec_remote = 2;
+
+  // The revision of spec_remote to fetch.
+  string spec_revision = 3;
+
+  // Enable perfcompare mode: Compare performance between the "without CL" and
+  // "with CL" revisions. This involves building and testing both of those
+  // revisions.
+  bool perfcompare = 4;
+
+  // Whether to add comments for multipliers on led tasks.
+  bool comment_led = 5;
+
+  // Whether to only run affected tests.
+  bool affected_tests_only = 6;
+
+  // Whether to build for the purpose of collecting coverage.
+  bool collect_coverage = 7;
+}
