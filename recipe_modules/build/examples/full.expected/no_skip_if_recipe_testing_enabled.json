@@ -617,6 +617,102 @@
   },
   {
     "cmd": [
+      "[START_DIR]/out/not-default/linux_x64/buildstats",
+      "--ninjalog",
+      "/tmp/ninja_log.txt",
+      "--compdb",
+      "/tmp/ninja_compdb.json",
+      "--graph",
+      "/tmp/ninja_graph.dot",
+      "--output",
+      "[CLEANUP]/buildstats_tmp_1/fuchsia-buildstats.json"
+    ],
+    "cwd": "[START_DIR]/out/not-default",
+    "name": "build.fuchsia buildstats",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.install infra/3pp/tools/gsutil",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/infra/3pp/tools/gsutil/version%3A4.60"
+    ],
+    "infra_step": true,
+    "name": "build.install infra/3pp/tools/gsutil.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CACHE]/cipd/infra/3pp/tools/gsutil/version%3A4.60",
+      "-ensure-file",
+      "infra/3pp/tools/gsutil version:4.60",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "build.install infra/3pp/tools/gsutil.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:4.60----\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/gsutil\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[CACHE]/cipd/infra/3pp/tools/gsutil/version%3A4.60/gsutil",
+      "-h",
+      "Custom-Time:2012-05-14T12:53:24.500000Z",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "-n",
+      "[CLEANUP]/buildstats_tmp_1/fuchsia-buildstats.json",
+      "gs://###fuchsia-build###/builds/namespace/fuchsia-buildstats.json"
+    ],
+    "infra_step": true,
+    "name": "build.upload fuchsia-buildstats.json to ###fuchsia-build###",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@fuchsia-buildstats.json@https://storage.cloud.google.com/###fuchsia-build###/builds/namespace/fuchsia-buildstats.json@@@"
+    ]
+  },
+  {
+    "cmd": [
       "python",
       "-u",
       "RECIPE_MODULE[fuchsia::build]/resources/affected_tests.py",
@@ -784,61 +880,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "upload traces.install infra/3pp/tools/gsutil",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[CACHE]/cipd/infra/3pp/tools/gsutil/version%3A4.60"
-    ],
-    "infra_step": true,
-    "name": "upload traces.install infra/3pp/tools/gsutil.ensure package directory",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[CACHE]/cipd/infra/3pp/tools/gsutil/version%3A4.60",
-      "-ensure-file",
-      "infra/3pp/tools/gsutil version:4.60",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "name": "upload traces.install infra/3pp/tools/gsutil.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:4.60----\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/gsutil\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
     "cmd": [
       "vpython",
       "-vpython-spec",
@@ -846,7 +887,7 @@
       "-u",
       "[CACHE]/cipd/infra/3pp/tools/gsutil/version%3A4.60/gsutil",
       "-h",
-      "Custom-Time:2012-05-14T12:53:24.500000Z",
+      "Custom-Time:2012-05-14T12:53:26.000000Z",
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
@@ -870,7 +911,7 @@
       "-u",
       "[CACHE]/cipd/infra/3pp/tools/gsutil/version%3A4.60/gsutil",
       "-h",
-      "Custom-Time:2012-05-14T12:53:26.000000Z",
+      "Custom-Time:2012-05-14T12:53:27.500000Z",
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
@@ -884,6 +925,80 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@fuchsia_ninja_trace.json@https://storage.cloud.google.com/artifact_gcs_bucket/builds/namespace/fuchsia_ninja_trace.json@@@",
       "@@@STEP_LINK@perfetto_ui@https://ui.perfetto.dev/#!?url=https://storage.googleapis.com/artifact_gcs_bucket/builds/namespace/fuchsia_ninja_trace.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "upload build results"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[CACHE]/cipd/infra/3pp/tools/gsutil/version%3A4.60/gsutil",
+      "-h",
+      "Custom-Time:2012-05-14T12:53:29.000000Z",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "-n",
+      "[START_DIR]/out/not-default/build-archive.tgz",
+      "gs://###fuchsia-build###/builds/8945511751514863184/build-archive.tgz"
+    ],
+    "infra_step": true,
+    "name": "upload build results.upload build-archive.tgz to ###fuchsia-build###",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@build-archive.tgz@https://storage.cloud.google.com/###fuchsia-build###/builds/8945511751514863184/build-archive.tgz@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/infra/tools/bqupload/git_revision%3Ad85fe78f303c3e969f815121e17c8b08868039ef/bqupload",
+      "fuchsia-infra.artifacts.binary_sizes",
+      "{\"build_create_time_seconds\": 1527292217, \"build_id\": \"8945511751514863184\", \"builder_name\": \"builder\", \"component\": \"component\", \"gitiles_commit_host\": \"\", \"gitiles_commit_id\": \"\", \"gitiles_commit_project\": \"\", \"size\": 1}"
+    ],
+    "name": "upload build results.upload size_checker output",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/not-default/linux_x64/blobstats",
+      "--output=[CLEANUP]/blobstats"
+    ],
+    "cwd": "[START_DIR]/out/not-default",
+    "name": "upload build results.blobstats",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[CACHE]/cipd/infra/3pp/tools/gsutil/version%3A4.60/gsutil",
+      "-h",
+      "Custom-Time:2012-05-14T12:53:30.500000Z",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "-m",
+      "cp",
+      "-r",
+      "-n",
+      "[CLEANUP]/blobstats",
+      "gs://###fuchsia-build###/builds/8945511751514863184/blobstats"
+    ],
+    "infra_step": true,
+    "name": "upload build results.upload blobstats to ###fuchsia-build###",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@blobstats@https://storage.cloud.google.com/###fuchsia-build###/builds/8945511751514863184/blobstats@@@"
     ]
   },
   {

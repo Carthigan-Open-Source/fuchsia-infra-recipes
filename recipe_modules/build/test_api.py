@@ -16,12 +16,8 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
         self,
         name,
         tryjob=False,
-        properties=None,
-        create_shards=True,
-        with_multipliers=False,
         status="success",
         git_repo="https://fuchsia.googlesource.com/fuchsia",
-        affected_tests_no_work=None,
     ):
         """Returns a test case appropriate for yielding from GenTests().
 
@@ -29,72 +25,52 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
 
         Args:
           name: Test name.
-          packages (sequence[str]): A sequence of packages to pass to GN to build
-          properties (dict): A dict of properties to override for this test.
-          create_shards (bool): Whether to create test shards.
-          with_multipliers (bool): Whether to create multiplier shards. If true,
-            create_shards must also be true; otherwise, it will be ignored.
           status (str): One of 'success' (default), 'failure', or
             'infra_failure'. The result of the test case will be required to
             match this.
-        git_repo (str): Repo URL to set in the BuildBucket input.
+          git_repo (str): Repo URL to set in the BuildBucket input.
 
         Returns:
           TestData object.
         """
-        properties = dict(properties or {})
-
         # Assemble the return value.
         ret = self.m.status_check.test(name, status=status)
 
         # Add buildbucket properties
         if tryjob:
             ret += self.m.buildbucket.try_build(project="fuchsia", git_repo=git_repo)
-            if affected_tests_no_work is not None:
-                ret += self.step_data(
-                    "find affected tests",
-                    self.m.json.output(affected_tests_no_work),
-                )
         else:
             ret += self.m.buildbucket.ci_build(project="fuchsia", git_repo=git_repo)
 
-        ret += self.m.properties(**properties)
-
-        if create_shards:
-            shards = [
-                self.m.testsharder.shard(
-                    name="Vim2",
-                    tests=["test"],
-                    dimensions=dict(device_type="Khadas Vim2 Max"),
-                ),
-            ]
-            if with_multipliers:
-                shards.append(
-                    self.m.testsharder.shard(
-                        name="multiplied:Vim2-test",
-                        tests=["test"] * 2,
-                        dimensions=dict(device_type="Khadas Vim2 Max"),
-                    ),
-                )
-            ret += self.create_shards_step_data(shards=shards)
         return ret
 
     def mock_triage_sources_manifest(self):
         """Returns a mock triage_sources.json file."""
         return ["../../config.triage", "../../other/config.triage"]
 
-    def create_shards_step_data(self, shards):
+    def create_shards(self, with_multipliers=False):
         """Returns mock step data for test shards.
 
         This should be used by any test which expects to shard tests.
 
         Args:
-          shards (seq[api.testsharder.Shard]): A set of example shards which should
-            be used as step data for the result of invoking the testsharder.
-
-        Returns:
-          RecipeTestApi.step_data for the extract_results step.
+            with_multipliers (bool): Whether to create multiplier shards.
         """
+        shards = [
+            self.m.testsharder.shard(
+                name="Vim2",
+                tests=["test"],
+                dimensions=dict(device_type="Khadas Vim2 Max"),
+            ),
+        ]
+        if with_multipliers:
+            shards.append(
+                self.m.testsharder.shard(
+                    name="multiplied:Vim2-test",
+                    tests=["test"] * 2,
+                    dimensions=dict(device_type="Khadas Vim2 Max"),
+                ),
+            )
         return self.m.testsharder.execute(step_name="create test shards", shards=shards)
 
     def fint_build_artifacts_proto(self, **kwargs):

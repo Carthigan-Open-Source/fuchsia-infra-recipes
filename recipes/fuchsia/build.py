@@ -580,11 +580,13 @@ def GenTests(api):
         test("default", tryjob=False)
         + spec_data(gcs_bucket="fuchsia-infra", run_tests=True)
         + api.build.fint_set_artifacts(metadata=dict(variants=["profile"]))
+        + api.build.create_shards()
     )
 
     yield (
         test("non_numeric_parent_id", tryjob=False, parent_id="not-a-number")
         + spec_data(gcs_bucket="fuchsia-infra", run_tests=True)
+        + api.build.create_shards()
     )
 
     yield (
@@ -592,8 +594,6 @@ def GenTests(api):
             "subbuild_no_parent_id",
             status="infra_failure",
             parent_id="",
-            # Recipe should fail before it gets to the sharding and source-info steps.
-            create_shards=False,
             source_info=None,
         )
         + spec_data(run_tests=True)
@@ -609,12 +609,14 @@ def GenTests(api):
             catapult_dashboard_master="example.fuchsia.global.ci",
             catapult_dashboard_bot="example-core.x64-nuc",
         )
+        + api.build.create_shards()
     )
 
     yield (
         test("default_cq", tryjob=True)
         + spec_data(gcs_bucket="fuchsia-infra", run_tests=True, max_attempts_per_test=5)
         + api.buildbucket.try_build()
+        + api.build.create_shards()
     )
 
     # Test that max_attempts_per_test is ignored if no affected tests are
@@ -637,26 +639,23 @@ def GenTests(api):
             git_repo="https://fuchsia.googlesource.com/fuchsia",
         )
         + api.step_data("find affected tests", api.raw_io.stream_output(""))
+        + api.build.create_shards()
     )
 
     yield (
-        test("skip_if_unaffected", tryjob=True, create_shards=False)
+        test("skip_if_unaffected", tryjob=True)
         + spec_data(gcs_bucket="fuchsia-infra")
         + api.build.fint_set_artifacts(skip_build=True)
     )
 
     yield (
-        test(
-            "affected_tests_no_work",
-            tryjob=True,
-            create_shards=False,
-            affected_tests_no_work=True,
-        )
+        test("affected_tests_no_work", tryjob=True)
         + spec_data(gcs_bucket="fuchsia-infra")
+        + api.step_data("find affected tests", api.json.output(True))
     )
 
     yield (
-        test("default_multipliers", tryjob=True, with_multipliers=True)
+        test("default_multipliers", tryjob=True)
         + spec_data(run_tests=True)
         + api.buildbucket.try_build(
             # Values chosen to match source_info so that we trigger the test
@@ -664,6 +663,7 @@ def GenTests(api):
             project="integration",
             git_repo=default_spec_remote,
         )
+        + api.build.create_shards(with_multipliers=True)
         + api.step_data(
             "test multipliers.get commit msg",
             api.raw_io.stream_output("Foo\n\nMultiply: foo_tests: 123"),
@@ -673,7 +673,7 @@ def GenTests(api):
     )
 
     yield (
-        test("sdk", tryjob=False, create_shards=False, parent_id="sdk-id")
+        test("sdk", tryjob=False, parent_id="sdk-id")
         + spec_data(run_tests=False, sdk_subbuild=True)
         + api.build.fint_build_artifacts(
             built_targets=[
@@ -692,6 +692,7 @@ def GenTests(api):
             git_repo="https://fuchsia.googlesource.com/third_party/example_repo"
         )
         + api.properties(perfcompare=True)
+        + api.build.create_shards()
     )
     cq_perfcompare_test.step_data[
         "build without CL.create test shards"
@@ -718,10 +719,11 @@ def GenTests(api):
             )
         )
         + api.properties(**{"experimental.test_on_gce": True})
+        + api.build.create_shards()
     )
 
     yield (
-        test("failed_build_cq", tryjob=True, status="failure", create_shards=False)
+        test("failed_build_cq", tryjob=True, status="failure")
         + api.step_data("build.ninja", retcode=1)
         + spec_data(gcs_bucket="fuchsia-infra", run_tests=False)
         + api.buildbucket.try_build()
@@ -753,4 +755,5 @@ def GenTests(api):
                 "experimental.incremental_build": True,
             }
         )
+        + api.build.create_shards()
     )
