@@ -9,6 +9,7 @@ from recipe_engine.recipe_api import Property
 DEPS = [
     "fuchsia/artifacts",
     "fuchsia/build",
+    "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "fuchsia/recipe_testing",
     "fuchsia/testing_requests",
@@ -154,21 +155,21 @@ def RunSteps(
 
 
 def GenTests(api):
-    yield api.build.test("default") + api.build.create_shards()
+    yield api.buildbucket_util.test("default") + api.build.create_shards()
 
     yield (
-        api.build.test("default_cq", tryjob=True)
+        api.buildbucket_util.test("default_cq", tryjob=True)
         + api.build.create_shards(with_multipliers=True)
         + api.step_data("find affected tests", api.json.output(False))
     )
 
     yield (
-        api.build.test("skip_if_unaffected", tryjob=True)
+        api.buildbucket_util.test("skip_if_unaffected", tryjob=True)
         + api.build.fint_set_artifacts(skip_build=True)
     )
 
     yield (
-        api.build.test(
+        api.buildbucket_util.test(
             "no_skip_for_integration_change",
             tryjob=True,
             git_repo="https://fuchsia.googlesource.com/integration",
@@ -178,7 +179,7 @@ def GenTests(api):
     )
 
     yield (
-        api.build.test("no_skip_if_recipe_testing_enabled", tryjob=True)
+        api.buildbucket_util.test("no_skip_if_recipe_testing_enabled", tryjob=True)
         + api.properties(**{"$fuchsia/recipe_testing": {"enabled": True}})
         + api.build.fint_set_artifacts(skip_build=True)
         + api.build.create_shards()
@@ -187,7 +188,7 @@ def GenTests(api):
     yield (
         # A subbuild should use the duration file corresponding to its parent
         # builder.
-        api.build.test("subbuild")
+        api.buildbucket_util.test("subbuild")
         + api.buildbucket.ci_build(
             project="fuchsia",
             git_repo="https://fuchsia.googlesource.com/fuchsia",
@@ -196,17 +197,21 @@ def GenTests(api):
         + api.build.create_shards()
     )
 
-    yield (api.build.test("mac") + api.platform.name("mac") + api.build.create_shards())
+    yield (
+        api.buildbucket_util.test("mac")
+        + api.platform.name("mac")
+        + api.build.create_shards()
+    )
 
     yield (
-        api.build.test("release_with_version")
+        api.buildbucket_util.test("release_with_version")
         + api.properties(release_version="0.19700101.0.77")
         + api.build.create_shards()
     )
 
     # Test signing a release build_results.
     yield (
-        api.build.test("release_with_signature")
+        api.buildbucket_util.test("release_with_signature")
         + api.properties(release_version="0.19700101.0.77")
         + api.step_data(
             "upload build results.run signing script",
@@ -216,46 +221,50 @@ def GenTests(api):
     )
 
     yield (
-        api.build.test("fint_set_failure", status="failure")
+        api.buildbucket_util.test("fint_set_failure", status="failure")
         + api.step_data("build.gn gen", retcode=1)
         + api.build.fint_set_artifacts(failure_summary="gen failed")
     )
 
     yield (
-        api.build.test("fint_set_unrecognized_failure", status="failure")
+        api.buildbucket_util.test("fint_set_unrecognized_failure", status="failure")
         + api.step_data("build.gn gen", retcode=1)
         + api.build.fint_set_artifacts(failure_summary="")
     )
 
     yield (
-        api.build.test("fint_set_unexpected_failure_summary", status="failure")
+        api.buildbucket_util.test(
+            "fint_set_unexpected_failure_summary", status="failure"
+        )
         + api.build.fint_set_artifacts(failure_summary="something failed")
     )
 
     yield (
-        api.build.test("fint_build_failure", status="failure")
+        api.buildbucket_util.test("fint_build_failure", status="failure")
         + api.step_data("build.ninja", retcode=1)
         + api.build.fint_build_artifacts(failure_summary="build failed")
     )
 
     yield (
-        api.build.test("fint_build_timeout", status="failure")
+        api.buildbucket_util.test("fint_build_timeout", status="failure")
         + api.step_data("build.ninja", times_out_after=5 * 60 * 60)
     )
 
     yield (
-        api.build.test("fint_build_unrecognized_failure", status="failure")
+        api.buildbucket_util.test("fint_build_unrecognized_failure", status="failure")
         + api.step_data("build.ninja", retcode=1)
         + api.build.fint_build_artifacts(failure_summary="")
     )
 
     yield (
-        api.build.test("fint_build_unexpected_failure_summary", status="failure")
+        api.buildbucket_util.test(
+            "fint_build_unexpected_failure_summary", status="failure"
+        )
         + api.build.fint_build_artifacts(failure_summary="something failed")
     )
 
     yield (
-        api.build.test("extract_artifacts")
+        api.buildbucket_util.test("extract_artifacts")
         + api.properties(extract_artifacts=True)
         + api.testing_requests.task_requests_step_data(
             [api.swarming.example_task_request_jsonish()],
@@ -269,7 +278,7 @@ def GenTests(api):
     )
 
     yield (
-        api.build.test("storage_sparse_too_large")
+        api.buildbucket_util.test("storage_sparse_too_large")
         + api.path.exists(
             api.path["start_dir"].join("out", "not-default", "filesystem_sizes.json")
         )
@@ -279,7 +288,7 @@ def GenTests(api):
 
     # Test case for generating build traces and bloaty analysis
     yield (
-        api.build.test("upload_build_metrics")
+        api.buildbucket_util.test("upload_build_metrics")
         + api.path.exists(
             api.path["start_dir"].join(
                 "out", "not-default", "obj", "build", "images", "system.snapshot"
@@ -290,13 +299,13 @@ def GenTests(api):
 
     # Test case for skipping blobstats uploading if the blobstats script fails.
     yield (
-        api.build.test("blobstats_fails")
+        api.buildbucket_util.test("blobstats_fails")
         + api.step_data("upload build results.blobstats", retcode=255)
         + api.build.create_shards()
     )
 
     yield (
-        api.build.test("custom_toolchains")
+        api.buildbucket_util.test("custom_toolchains")
         + api.properties(
             **{
                 "$fuchsia/build": {
@@ -320,7 +329,7 @@ def GenTests(api):
     )
 
     yield (
-        api.build.test(
+        api.buildbucket_util.test(
             "clang_crash_in_fuchsia_and_buildstats_failure", status="failure"
         )
         + api.step_data("build.ninja", retcode=1)
@@ -330,7 +339,7 @@ def GenTests(api):
     )
 
     yield (
-        api.build.test("upload_buildstats_failure")
+        api.buildbucket_util.test("upload_buildstats_failure")
         + api.step_data(
             "build.upload fuchsia-buildstats.json to ###fuchsia-build###", retcode=1
         )
@@ -339,7 +348,7 @@ def GenTests(api):
 
     # Test incremental build.
     yield (
-        api.build.test("incremental_build")
+        api.buildbucket_util.test("incremental_build")
         + api.properties(
             **{"incremental": True, "experimental.incremental_build": True}
         )
@@ -348,7 +357,7 @@ def GenTests(api):
 
     # Test clean build on builder with incremental builds enabled.
     yield (
-        api.build.test("clean_build_incremental_builder")
+        api.buildbucket_util.test("clean_build_incremental_builder")
         + api.properties(
             **{"incremental": False, "experimental.incremental_build": True}
         )
@@ -359,7 +368,7 @@ def GenTests(api):
     # between the build graph analysis of fint and affected_tests.py.
     # TODO(fxbug.dev/75371): Delete this test case.
     yield (
-        api.build.test("fint_build_not_affected", tryjob=True)
+        api.buildbucket_util.test("fint_build_not_affected", tryjob=True)
         + api.build.fint_build_artifacts(build_not_affected=True)
         + api.build.create_shards()
     )

@@ -8,7 +8,6 @@ from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 
 DEPS = [
     "fuchsia/buildbucket_util",
-    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/properties",
     "recipe_engine/step",
@@ -79,13 +78,12 @@ def RunSteps(api):
 
 def GenTests(api):
     yield (
-        api.status_check.test("basic_tryjob")
-        + api.buildbucket.build(api.buildbucket.ci_build_message(bucket="try"))
+        api.buildbucket_util.test("basic_tryjob", tryjob=True)
         + api.buildbucket.simulated_search_results([api.buildbucket.ci_build_message()])
     )
 
     yield (
-        api.status_check.test("led_job")
+        api.buildbucket_util.test("led_job")
         + api.properties(
             **{"$recipe_engine/led": {"led_run_id": "led/user_example.com/abc123"}}
         )

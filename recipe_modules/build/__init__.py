@@ -14,7 +14,6 @@ DEPS = [
     "fuchsia/macos_sdk",
     "fuchsia/nullcontext",
     "fuchsia/recipe_testing",
-    "fuchsia/status_check",
     "fuchsia/tar",
     "fuchsia/testsharder",
     "fuchsia/upload",

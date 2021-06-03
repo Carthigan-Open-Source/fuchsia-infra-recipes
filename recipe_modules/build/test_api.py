@@ -12,38 +12,6 @@ from PB.go.fuchsia.dev.fuchsia.tools.integration.fint.proto import (
 
 
 class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
-    def test(
-        self,
-        name,
-        tryjob=False,
-        status="success",
-        git_repo="https://fuchsia.googlesource.com/fuchsia",
-    ):
-        """Returns a test case appropriate for yielding from GenTests().
-
-        Provides default property values for the common cases.
-
-        Args:
-          name: Test name.
-          status (str): One of 'success' (default), 'failure', or
-            'infra_failure'. The result of the test case will be required to
-            match this.
-          git_repo (str): Repo URL to set in the BuildBucket input.
-
-        Returns:
-          TestData object.
-        """
-        # Assemble the return value.
-        ret = self.m.status_check.test(name, status=status)
-
-        # Add buildbucket properties
-        if tryjob:
-            ret += self.m.buildbucket.try_build(project="fuchsia", git_repo=git_repo)
-        else:
-            ret += self.m.buildbucket.ci_build(project="fuchsia", git_repo=git_repo)
-
-        return ret
-
     def mock_triage_sources_manifest(self):
         """Returns a mock triage_sources.json file."""
         return ["../../config.triage", "../../other/config.triage"]

@@ -569,7 +569,7 @@ def GenTests(api):
         source_info=mock_source_info,
         **kwargs
     ):
-        ret = api.build.test(
+        ret = api.buildbucket_util.test(
             name, tryjob=tryjob, status=status, **kwargs
         ) + api.properties(spec_remote=default_spec_remote, parent_id=parent_id)
         if source_info:
