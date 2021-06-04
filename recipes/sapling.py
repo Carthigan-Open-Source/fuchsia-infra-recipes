@@ -10,6 +10,8 @@ project, and attach the data to a Monorail bug for further human review.
 
 from datetime import datetime, timedelta
 
+from PB.recipe_engine import result
+from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 
 from PB.recipes.fuchsia.sapling import InputProperties
@@ -181,7 +183,12 @@ def RunSteps(api, props):
             },
         ],
     )
-    with api.step.nest("file bugs"):
+    if not rows:
+        return result.RawResult(
+            summary_markdown="No new Sapling bugs to file",
+            status=common_pb2.SUCCESS,
+        )
+    with api.step.nest("file bugs") as presentation:
         for row in rows:
             file_monorail_bug(api, row)
 
@@ -233,7 +240,7 @@ def file_monorail_bug(api, row):
           query schema.
     """
     api.monorail.file_bug(
-        "file bug",
+        "file bug for %s" % row["patchset"],
         "[sapling] Internal-only failures found in %s" % row["patchset"],
         BUG_DESCRIPTION.format(
             patchset=row["patchset"],
@@ -275,3 +282,6 @@ def patchset_info(row):
 def GenTests(api):
     yield api.status_check.test("lkg")
     yield api.status_check.test("no_lkg") + api.step_data("get lkg build", retcode=1)
+    yield api.status_check.test("no_results") + api.step_data(
+        "read rows", api.file.read_json(None)
+    )

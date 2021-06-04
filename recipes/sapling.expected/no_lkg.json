@@ -334,7 +334,7 @@
       "-label",
       "sapling-123456"
     ],
-    "name": "file bugs.file bug",
+    "name": "file bugs.file bug for https://fxrev.dev/c/123456/2",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
