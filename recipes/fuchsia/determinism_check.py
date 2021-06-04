@@ -6,17 +6,12 @@
                           output to validate the build is deterministic.
 """
 
-from PB.infra.fuchsia import Fuchsia
-
 from PB.recipes.fuchsia.fuchsia.determinism_check import InputProperties
 
 DEPS = [
     "fuchsia/build",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
-    "fuchsia/fuchsia",
-    "fuchsia/spec",
-    "recipe_engine/buildbucket",
     "recipe_engine/file",
     "recipe_engine/path",
     "recipe_engine/properties",
@@ -27,17 +22,6 @@ PROPERTIES = InputProperties
 
 
 def RunSteps(api, props):
-    # TODO(fxbug.dev/77879): Delete once we no longer use specs with this
-    # recipe.
-    if props.spec_remote:
-        spec, _ = api.fuchsia.setup_with_spec(
-            props.spec_remote,
-            api.buildbucket.build_input.gitiles_commit.id,
-        )
-        props.manifest = spec.checkout.manifest
-        props.remote = spec.checkout.remote
-        props.fint_params_path = spec.build.fint_params_path
-
     with api.step.nest("build 1"):
         b1_blobs = run_build(api, props)
 
@@ -89,7 +73,7 @@ def compare_blobs(api, b1_blobs, b2_blobs):
                 "b2_merkle": b2_merkle,
             }
 
-    if len(diffs) > 0:
+    if diffs:
         diffs_path = api.path.join(api.path.mkdtemp(), "diffs.json")
         api.file.write_json("write diffs.json", diffs_path, diffs)
         raise api.step.StepFailure(
@@ -98,28 +82,16 @@ def compare_blobs(api, b1_blobs, b2_blobs):
 
 
 def GenTests(api):
-    def spec_data():
-        spec = Fuchsia(
-            checkout=Fuchsia.Checkout(
-                manifest="minimal",
-                project="integration",
-                remote="https://fuchsia.googlesource.com/manifest",
-            ),
-            build=Fuchsia.Build(
-                fint_params_path="specs/core.fint.textproto",
-                run_tests=False,
-            ),
-        )
-        return api.spec.spec_loaded_ok(step_name="load spec.read spec", message=spec)
-
     properties = {
-        "spec_remote": "https://fuchsia.googlesource.com/integration",
+        "manifest": "minimal",
+        "project": "integration",
+        "remote": "https://fuchsia.googlesource.com/manifest",
+        "fint_params_path": "specs/core.fint.textproto",
     }
 
     # Test case for deterministic builds.
     yield (
         api.buildbucket_util.test("deterministic_build", tryjob=False)
-        + spec_data()
         + api.step_data(
             "build 1.reading blobs",
             api.file.read_json([{"source_path": "/foo/bar", "merkle": "hash"}]),
@@ -136,7 +108,6 @@ def GenTests(api):
         api.buildbucket_util.test(
             "different_number_of_blobs", tryjob=False, status="failure"
         )
-        + spec_data()
         + api.step_data("build 1.reading blobs", api.file.read_json([]))
         + api.step_data(
             "build 2.reading blobs",
@@ -148,7 +119,6 @@ def GenTests(api):
     # Test case where build artifacts differ.
     yield (
         api.buildbucket_util.test("different_hashes", tryjob=False, status="failure")
-        + spec_data()
         + api.step_data(
             "build 1.reading blobs",
             api.file.read_json([{"source_path": "/foo/bar", "merkle": "hash"}]),

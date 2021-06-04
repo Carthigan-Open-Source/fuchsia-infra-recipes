@@ -15,7 +15,4 @@ message InputProperties {
 
   // Path in the checkout to a fint parameter file.
   string fint_params_path = 3;
-
-  // TODO(fxbug.dev/77879): Delete once we no longer use specs with this recipe.
-  string spec_remote = 4;
 }
