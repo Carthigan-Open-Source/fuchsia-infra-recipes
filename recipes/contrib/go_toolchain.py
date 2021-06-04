@@ -7,7 +7,6 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
     "fuchsia/buildbucket_util",
-    "fuchsia/checkout",
     "fuchsia/cipd_platform",
     "fuchsia/git",
     "fuchsia/go",
@@ -17,6 +16,7 @@ DEPS = [
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/path",
+    "recipe_engine/properties",
     "recipe_engine/step",
 ]
 
@@ -105,17 +105,17 @@ def RunSteps(api, platform):
 
 
 def GenTests(api):
-    def props():
-        return {
-            "platform": "linux-amd64",
-            "checkout.project": "integration",
-            "checkout.manifest": "third_party/go",
-            "checkout.remote": "https://fuchsia.googlesource.com/third_party/go",
-        }
+    properties = {
+        "platform": "linux-amd64",
+        "checkout.project": "integration",
+        "checkout.manifest": "third_party/go",
+        "checkout.remote": "https://fuchsia.googlesource.com/third_party/go",
+    }
 
-    yield api.checkout.test("cq", properties=props(), tryjob=True)
+    yield (api.buildbucket_util.test("cq", tryjob=True) + api.properties(**properties))
     yield (
-        api.checkout.test("ci", properties=props(), tryjob=False)
+        api.buildbucket_util.test("ci", tryjob=False)
+        + api.properties(**properties)
         + api.step_data(
             "cipd.cipd search fuchsia/go/linux-amd64 git_revision:deadbeef",
             api.cipd.example_search("fuchsia/go/linux-amd64", []),

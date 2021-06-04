@@ -10,13 +10,7 @@ class BuildbucketUtilTestApi(recipe_test_api.RecipeTestApi):
     # Exposed for use in examples
     MAX_SUMMARY_SIZE = BuildbucketUtilApi.MAX_SUMMARY_SIZE
 
-    def test(
-        self,
-        name,
-        tryjob=False,
-        status="success",
-        git_repo="https://fuchsia.googlesource.com/fuchsia",
-    ):
+    def test(self, name, tryjob=False, status="success", repo="fuchsia", **kwargs):
         """Returns a test case appropriate for yielding from GenTests().
 
         Overrides the default mock build input provided by the recipe engine
@@ -28,13 +22,17 @@ class BuildbucketUtilTestApi(recipe_test_api.RecipeTestApi):
             tryjob (bool): Whether the mocked Buildbucket input should contain
                 gerrit_changes.
             status (str): Passed through to `api.status_check.test()`.
-            git_repo (str): Repo URL to set in the BuildBucket input.
+            repo (str): Name of the git repo URL to set in the BuildBucket
+                input.
         """
         ret = self.m.status_check.test(name, status=status)
 
+        kwargs.setdefault("git_repo", "https://fuchsia.googlesource.com/" + repo)
+        # "project" here refers to LUCI project, not git/jiri project.
+        kwargs.setdefault("project", "fuchsia")
         if tryjob:
-            ret += self.m.buildbucket.try_build(project="fuchsia", git_repo=git_repo)
+            ret += self.m.buildbucket.try_build(**kwargs)
         else:
-            ret += self.m.buildbucket.ci_build(project="fuchsia", git_repo=git_repo)
+            ret += self.m.buildbucket.ci_build(**kwargs)
 
         return ret

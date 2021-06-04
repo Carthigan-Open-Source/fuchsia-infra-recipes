@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 
 DEPS = [
-    "fuchsia/checkout",
+    "fuchsia/buildbucket_util",
     "fuchsia/repo",
     "recipe_engine/path",
 ]
@@ -25,7 +25,5 @@ def GenTests(api):
         step_name="get snapshot",
         projects=["foo/bar", "bar/baz"],
     )
-    yield api.checkout.test("cq", tryjob=True) + snapshot_data
-    yield api.checkout.test(
-        "ci", tryjob=False, properties={"project": "manifest"}
-    ) + snapshot_data
+    yield api.buildbucket_util.test("cq", tryjob=True) + snapshot_data
+    yield api.buildbucket_util.test("ci", tryjob=False, repo="manifest") + snapshot_data

@@ -347,11 +347,9 @@ def RunSteps(api, props):
 
 def GenTests(api):
     def test(name, zbi_test=None, output=(), tryjob=False, status="success"):
-        test = api.checkout.test(
-            name,
-            tryjob=tryjob,
-            status=status,
-            source_info=[
+        test = api.buildbucket_util.test(name, tryjob=tryjob, status=status)
+        test += api.checkout.source_info(
+            [
                 {
                     "name": "integration",
                     "remote": "https://fuchsia.googlesource.com/integration",
@@ -364,7 +362,7 @@ def GenTests(api):
                     "revision": "a491082dc1b632bbcd60ba3618d20b503c2de738",
                     "relativePath": ".",
                 },
-            ],
+            ]
         )
         test += api.properties(
             manifest="manifest",

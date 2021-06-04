@@ -172,7 +172,7 @@ def GenTests(api):
         api.buildbucket_util.test(
             "no_skip_for_integration_change",
             tryjob=True,
-            git_repo="https://fuchsia.googlesource.com/integration",
+            repo="integration",
         )
         + api.build.fint_set_artifacts(skip_build=True)
         + api.build.create_shards()
@@ -188,11 +188,8 @@ def GenTests(api):
     yield (
         # A subbuild should use the duration file corresponding to its parent
         # builder.
-        api.buildbucket_util.test("subbuild")
-        + api.buildbucket.ci_build(
-            project="fuchsia",
-            git_repo="https://fuchsia.googlesource.com/fuchsia",
-            builder="builder-subbuild",
+        api.buildbucket_util.test(
+            "subbuild", repo="fuchsia", builder="builder-subbuild"
         )
         + api.build.create_shards()
     )

@@ -4,7 +4,7 @@
 
 DEPS = [
     "fuchsia/autocorrelator",
-    "fuchsia/checkout",
+    "fuchsia/buildbucket_util",
     "recipe_engine/properties",
     "recipe_engine/step",
 ]
@@ -53,7 +53,7 @@ def GenTests(api):
         {"build_id": "987", "score": 0.96, "is_green": False},
         {"build_id": "654", "score": 0.99, "is_green": False},
     ]
-    yield api.checkout.test(
+    yield api.buildbucket_util.test(
         "basic", tryjob=True, status="failure"
     ) + api.autocorrelator.check_ci(
         "check ci", test_data=check_ci_test_data
@@ -65,7 +65,7 @@ def GenTests(api):
         **{"$fuchsia/autocorrelator": {"ci_bucket": "ci", "ci_builder": "foo.x64"}}
     )
 
-    yield api.checkout.test(
+    yield api.buildbucket_util.test(
         "skip_ci", tryjob=True, status="failure"
     ) + api.autocorrelator.check_try(
         "check try", test_data=check_try_test_data
@@ -73,7 +73,7 @@ def GenTests(api):
         "check try with implicit inputs", test_data=check_try_test_data
     )
 
-    yield api.checkout.test(
+    yield api.buildbucket_util.test(
         "no_findings", tryjob=True, status="failure"
     ) + api.autocorrelator.check_ci(
         "check ci", test_data=None

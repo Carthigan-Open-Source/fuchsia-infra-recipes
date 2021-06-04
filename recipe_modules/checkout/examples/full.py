@@ -11,12 +11,13 @@ from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.infra.fuchsia import Fuchsia
 
 DEPS = [
+    "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "fuchsia/jiri",
     "fuchsia/release",
-    "recipe_engine/buildbucket",
     "recipe_engine/file",
     "recipe_engine/json",
+    "recipe_engine/properties",
 ]
 
 PROPERTIES = {
@@ -73,200 +74,235 @@ def GenTests(api):
             "relativePath": "integration",
         },
     ]
-    yield api.checkout.test(
-        "default",
-        source_info=source_info,
-    )
-    yield api.checkout.test(
-        "global_integration_tryjob",
-        properties=dict(project="integration"),
-        source_info=source_info,
-    )
-    yield api.checkout.test(
-        "global_integration_tryjob_bad_cipd_change",
-        status="failure",
-        properties=dict(project="integration"),
-    ) + api.step_data(
-        "checkout.jiri run-hooks",
-        retcode=api.jiri.EnsureFileVerificationError.EXIT_CODE,
+
+    yield (
+        api.buildbucket_util.test("default", tryjob=True)
+        + api.checkout.source_info(source_info)
     )
 
-    yield api.checkout.test(
-        "global_integration_ci",
-        properties=dict(project="integration"),
-        source_info=source_info,
-    ) + api.buildbucket.ci_build(
-        git_repo="https://fuchsia.googlesource.com/integration"
+    yield (
+        api.buildbucket_util.test(
+            "global_integration_tryjob", tryjob=True, repo="integration"
+        )
+        + api.checkout.source_info(source_info)
     )
 
-    yield api.checkout.test(
-        "global_integration_release_ci",
-        tryjob=False,
-        properties=dict(
-            project="integration",
+    yield (
+        api.buildbucket_util.test(
+            "global_integration_tryjob_bad_cipd_change",
+            tryjob=True,
+            status="failure",
+            repo="integration",
+        )
+        + api.step_data(
+            "checkout.jiri run-hooks",
+            retcode=api.jiri.EnsureFileVerificationError.EXIT_CODE,
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test("global_integration_ci", repo="integration")
+        + api.checkout.source_info(source_info)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "global_integration_release_ci",
+            tryjob=False,
+            repo="integration",
+            git_ref="refs/heads/releases/foo",
+        )
+        + api.properties(
             is_release_version=True,
             attributes=["attr1", "attr2"],
-        ),
-        source_info=source_info,
-    ) + api.buildbucket.ci_build(
-        git_repo="https://fuchsia.googlesource.com/integration",
-        git_ref="refs/heads/releases/foo",
-    ) + api.release.ref_to_release_version(
-        "releases/0.20190603.0.1",
-        nesting="checkout.resolve release version",
+        )
+        + api.checkout.source_info(source_info)
+        + api.release.ref_to_release_version(
+            "releases/0.20190603.0.1",
+            nesting="checkout.resolve release version",
+        )
     )
 
-    yield api.checkout.test(
-        "local_integration_tryjob",
-        properties=dict(project="garnet"),
-        source_info=source_info,
+    yield (
+        api.buildbucket_util.test(
+            "local_integration_tryjob", tryjob=True, repo="garnet"
+        )
+        + api.checkout.source_info(source_info)
     )
 
-    yield api.checkout.test(
-        "local_integration_tryjob_patch_failure",
-        status="failure",
-        properties=dict(project="garnet"),
-    ) + api.step_data("checkout.jiri patch", retcode=1)
-
-    yield api.checkout.test(
-        "local_integration_tryjob_patch_rebase_failure",
-        status="failure",
-        properties=dict(project="garnet"),
-    ) + api.step_data("checkout.jiri patch", retcode=api.jiri.RebaseError.EXIT_CODE)
-
-    yield api.checkout.test(
-        "local_integration_tryjob_patch_no_such_project",
-        status="failure",
-        properties=dict(project="garnet"),
-    ) + api.step_data(
-        "checkout.jiri patch", retcode=api.jiri.NoSuchProjectError.EXIT_CODE
+    yield (
+        api.buildbucket_util.test(
+            "local_integration_tryjob_patch_failure",
+            tryjob=True,
+            repo="garnet",
+            status="failure",
+        )
+        + api.step_data("checkout.jiri patch", retcode=1)
     )
 
-    yield api.checkout.test(
-        "local_integration_ci",
-        tryjob=False,
-        source_info=source_info,
-    ) + api.buildbucket.ci_build(git_repo="https://fuchsia.googlesource.com/not-garnet")
+    yield (
+        api.buildbucket_util.test(
+            "local_integration_tryjob_patch_rebase_failure",
+            tryjob=True,
+            repo="garnet",
+            status="failure",
+        )
+        + api.step_data("checkout.jiri patch", retcode=api.jiri.RebaseError.EXIT_CODE)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "local_integration_tryjob_patch_no_such_project",
+            tryjob=True,
+            repo="garnet",
+            status="failure",
+        )
+        + api.step_data(
+            "checkout.jiri patch", retcode=api.jiri.NoSuchProjectError.EXIT_CODE
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "local_integration_ci", tryjob=False, repo="not-garnet"
+        )
+        + api.checkout.source_info(source_info)
+    )
 
     # By default, `api.file.read_text()` will return an empty string rather than
     # failing when run in recipe unit-testing mode. So make sure that we cover
     # the production code path, in which `read_text()` will raise an exception
     # rather than returning an empty string.
-    yield api.checkout.test(
-        "missing_patchfile",
-        properties=dict(project="fuchsia"),
-        source_info=source_info,
-    ) + api.step_data("checkout.read patches.json", api.file.errno("ENOENT"))
-
-    yield api.checkout.test(
-        "tryjob_with_patchfile",
-        properties=dict(project="garnet"),
-        source_info=source_info,
-    ) + api.checkout.patchfile(
-        [
-            {
-                "ref": "refs/changes/cc/aabbcc/1",
-                "host": "example-review.googlesource.com",
-                "project": "not_garnet",
-            }
-        ]
+    yield (
+        api.buildbucket_util.test("missing_patchfile", tryjob=True)
+        + api.checkout.source_info(source_info)
+        + api.step_data("checkout.read patches.json", api.file.errno("ENOENT"))
     )
 
-    yield api.checkout.test(
-        "fail_to_patch_over_gerrit_change",
-        status="failure",
-        properties=dict(project="garnet"),
-    ) + api.checkout.patchfile(
-        [
-            {
-                "ref": "refs/changes/cc/aabbcc/1",
-                "host": "fuchsia-review.googlesource.com",
-                "project": "garnet",
-            }
-        ],
+    yield (
+        api.buildbucket_util.test("tryjob_with_patchfile", tryjob=True, repo="garnet")
+        + api.checkout.source_info(source_info)
+        + api.checkout.patchfile(
+            [
+                {
+                    "ref": "refs/changes/cc/aabbcc/1",
+                    "host": "example-review.googlesource.com",
+                    "project": "not_garnet",
+                }
+            ]
+        )
     )
 
-    yield api.checkout.test(
-        "fail_to_patch_same_project_many_times",
-        status="failure",
-        properties=dict(project="garnet"),
-    ) + api.checkout.patchfile(
-        [
-            {
-                "ref": "refs/changes/cc/aabbcc/1",
-                "host": "fuchsia-review.googlesource.com",
-                "project": "zircon",
-            },
-            {
-                "ref": "refs/changes/ff/ddeeff/2",
-                "host": "fuchsia-review.googlesource.com",
-                "project": "zircon",
-            },
-        ],
+    yield (
+        api.buildbucket_util.test(
+            "fail_to_patch_over_gerrit_change",
+            tryjob=True,
+            repo="garnet",
+            status="failure",
+        )
+        + api.checkout.patchfile(
+            [
+                {
+                    "ref": "refs/changes/cc/aabbcc/1",
+                    "host": "fuchsia-review.googlesource.com",
+                    "project": "garnet",
+                }
+            ]
+        )
     )
 
-    yield api.checkout.test(
-        "when_patchfile_host_has_protocol",
-        properties=dict(project="garnet"),
-        source_info=source_info,
-    ) + api.checkout.patchfile(
-        [
-            {
-                "ref": "refs/changes/cc/aabbcc/1",
-                "host": "https://fuchsia-review.googlesource.com",
-                "project": "zircon",
-            }
-        ],
+    yield (
+        api.buildbucket_util.test(
+            "fail_to_patch_same_project_many_times",
+            tryjob=True,
+            repo="garnet",
+            status="failure",
+        )
+        + api.checkout.patchfile(
+            [
+                {
+                    "ref": "refs/changes/cc/aabbcc/1",
+                    "host": "fuchsia-review.googlesource.com",
+                    "project": "zircon",
+                },
+                {
+                    "ref": "refs/changes/ff/ddeeff/2",
+                    "host": "fuchsia-review.googlesource.com",
+                    "project": "zircon",
+                },
+            ]
+        )
     )
 
-    yield api.checkout.test(
-        "should_ignore_patches_for_non_dependant_projects",
-        properties=dict(project="zircon"),
-        source_info=source_info,
-    ) + api.checkout.patchfile(
-        [
-            {
-                "ref": "refs/changes/cc/aabbcc/1",
-                "host": "https://fuchsia-review.googlesource.com",
-                "project": "topaz",
-            }
-        ],
-    ) + api.step_data(
-        "checkout.jiri project", api.json.output([])
+    yield (
+        api.buildbucket_util.test(
+            "when_patchfile_host_has_protocol", tryjob=True, repo="garnet"
+        )
+        + api.checkout.source_info(source_info)
+        + api.checkout.patchfile(
+            [
+                {
+                    "ref": "refs/changes/cc/aabbcc/1",
+                    "host": "https://fuchsia-review.googlesource.com",
+                    "project": "zircon",
+                }
+            ]
+        )
     )
 
-    yield api.checkout.test(
-        "should_ignore_recipe_changes",
-        properties=dict(project="infra/recipes"),
-        source_info=source_info,
-    ) + api.step_data("get changed files.jiri project", api.json.output([]))
+    yield (
+        api.buildbucket_util.test(
+            "should_ignore_patches_for_non_dependant_projects",
+            tryjob=True,
+            repo="zircon",
+        )
+        + api.checkout.source_info(source_info)
+        + api.checkout.patchfile(
+            [
+                {
+                    "ref": "refs/changes/cc/aabbcc/1",
+                    "host": "https://fuchsia-review.googlesource.com",
+                    "project": "topaz",
+                }
+            ]
+        )
+        + api.step_data("checkout.jiri project", api.json.output([]))
+    )
 
-    yield api.checkout.test(
-        "sso_manifest_remote",
-        properties=dict(remote="sso://manifest-host/manifest"),
-        source_info=source_info,
-    ) + api.buildbucket.ci_build(git_repo="https://fuchsia.googlesource.com/not-garnet")
+    yield (
+        api.buildbucket_util.test(
+            "should_ignore_recipe_changes", tryjob=True, repo="infra/recipes"
+        )
+        + api.checkout.source_info(source_info)
+        + api.step_data("get changed files.jiri project", api.json.output([]))
+    )
 
-    yield api.checkout.test(
-        "use_gitiles_commit_from_properties",
-        tryjob=False,
-        properties={
-            "$fuchsia/checkout": {
-                "gitiles_commit": jsonpb.MessageToDict(
-                    common_pb2.GitilesCommit(
-                        host="fuchsia.googlesource.com", project="foo", id="deadbeef"
+    yield (
+        api.buildbucket_util.test("sso_manifest_remote", repo="not-garnet")
+        + api.properties(remote="sso://manifest-host/manifest")
+        + api.checkout.source_info(source_info)
+    )
+
+    yield (
+        api.buildbucket_util.test("use_gitiles_commit_from_properties", tryjob=False)
+        + api.properties(
+            **{
+                "$fuchsia/checkout": {
+                    "gitiles_commit": jsonpb.MessageToDict(
+                        common_pb2.GitilesCommit(
+                            host="fuchsia.googlesource.com",
+                            project="foo",
+                            id="deadbeef",
+                        )
                     )
-                )
-            },
-        },
-        source_info=source_info,
+                }
+            }
+        )
+        + api.checkout.source_info(source_info)
     )
 
-    yield api.checkout.test(
-        "incremental_build_checkout",
-        tryjob=False,
-        properties={
-            "experimental.incremental_build": True,
-        },
-        source_info=source_info,
+    yield (
+        api.buildbucket_util.test("incremental_build_checkout", tryjob=False)
+        + api.properties(**{"experimental.incremental_build": True})
+        + api.checkout.source_info(source_info)
     )

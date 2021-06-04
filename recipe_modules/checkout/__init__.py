@@ -13,7 +13,6 @@ DEPS = [
     "fuchsia/nullcontext",
     "fuchsia/release",
     "fuchsia/sso",
-    "fuchsia/status_check",
     "fuchsia/upload",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
@@ -21,7 +20,6 @@ DEPS = [
     "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/platform",
-    "recipe_engine/properties",
     "recipe_engine/raw_io",
     "recipe_engine/step",
 ]

@@ -573,7 +573,7 @@ def GenTests(api):
             name, tryjob=tryjob, status=status, **kwargs
         ) + api.properties(spec_remote=default_spec_remote, parent_id=parent_id)
         if source_info:
-            ret += api.step_data("checkout.source-info", api.json.output(source_info))
+            ret += api.checkout.source_info(source_info)
         return ret
 
     yield (

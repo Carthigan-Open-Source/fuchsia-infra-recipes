@@ -12,6 +12,7 @@ from PB.recipes.fuchsia.fuchsia.determinism_check import InputProperties
 
 DEPS = [
     "fuchsia/build",
+    "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "fuchsia/fuchsia",
     "fuchsia/spec",
@@ -117,7 +118,7 @@ def GenTests(api):
 
     # Test case for deterministic builds.
     yield (
-        api.checkout.test("deterministic_build", tryjob=False)
+        api.buildbucket_util.test("deterministic_build", tryjob=False)
         + spec_data()
         + api.step_data(
             "build 1.reading blobs",
@@ -132,7 +133,9 @@ def GenTests(api):
 
     # Test case where builds generate different numbers of blobs.
     yield (
-        api.checkout.test("different_number_of_blobs", tryjob=False, status="failure")
+        api.buildbucket_util.test(
+            "different_number_of_blobs", tryjob=False, status="failure"
+        )
         + spec_data()
         + api.step_data("build 1.reading blobs", api.file.read_json([]))
         + api.step_data(
@@ -144,7 +147,7 @@ def GenTests(api):
 
     # Test case where build artifacts differ.
     yield (
-        api.checkout.test("different_hashes", tryjob=False, status="failure")
+        api.buildbucket_util.test("different_hashes", tryjob=False, status="failure")
         + spec_data()
         + api.step_data(
             "build 1.reading blobs",

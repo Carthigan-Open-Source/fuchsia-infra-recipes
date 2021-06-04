@@ -15,7 +15,6 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "fuchsia/git",
-    "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/path",
     "recipe_engine/properties",
@@ -219,15 +218,11 @@ def GenTests(api):
         )
 
     yield (
-        api.checkout.test("default_ci", tryjob=False)
-        + api.buildbucket.ci_build(git_repo="https://fuchsia.googlesource.com/fuchsia")
+        api.buildbucket_util.test("default_ci", tryjob=False)
         + props(check_licenses_configs=["config1.json", "config2.json"])
     )
-    yield (
-        api.checkout.test("default_cq", tryjob=True)
-        + api.buildbucket.try_build(git_repo="https://fuchsia.googlesource.com/fuchsia")
-        + props()
-    )
+
+    yield api.buildbucket_util.test("default_cq", tryjob=True) + props()
 
     autocorrelator_props = {
         "$fuchsia/autocorrelator": {"ci_bucket": "ci", "ci_builder": "builder"}
@@ -248,20 +243,16 @@ def GenTests(api):
         )
 
     yield (
-        api.checkout.test(
-            "failed_build", tryjob=True, status="failure", source_info=source_info
-        )
-        + api.buildbucket.try_build(git_repo="https://fuchsia.googlesource.com/fuchsia")
+        api.buildbucket_util.test("failed_build", tryjob=True, status="failure")
+        + api.checkout.source_info(source_info)
         + api.step_data("build.ninja", retcode=1)
         + autocorrelator_test_data()
         + props(**autocorrelator_props)
     )
 
     yield (
-        api.checkout.test(
-            "failed_doc_check", tryjob=True, status="failure", source_info=source_info
-        )
-        + api.buildbucket.try_build(git_repo="https://fuchsia.googlesource.com/fuchsia")
+        api.buildbucket_util.test("failed_doc_check", tryjob=True, status="failure")
+        + api.checkout.source_info(source_info)
         + api.step_data(
             "doc check", api.raw_io.stream_output("Found 2 errors."), retcode=1
         )
@@ -270,13 +261,8 @@ def GenTests(api):
     )
 
     yield (
-        api.checkout.test(
-            "failed_gn_format",
-            tryjob=True,
-            status="failure",
-            source_info=source_info,
-        )
-        + api.buildbucket.try_build(git_repo="https://fuchsia.googlesource.com/fuchsia")
+        api.buildbucket_util.test("failed_gn_format", tryjob=True, status="failure")
+        + api.checkout.source_info(source_info)
         + api.step_data(
             "gn format.gn format --dry-run",
             api.raw_io.stream_output("foo/BUILD.gn\nbar/BUILD.gn\n"),
@@ -287,13 +273,10 @@ def GenTests(api):
     )
 
     yield (
-        api.checkout.test(
-            "failed_licenses_check",
-            tryjob=True,
-            status="failure",
-            source_info=source_info,
+        api.buildbucket_util.test(
+            "failed_licenses_check", tryjob=True, status="failure"
         )
-        + api.buildbucket.try_build(git_repo="https://fuchsia.googlesource.com/fuchsia")
+        + api.checkout.source_info(source_info)
         + api.step_data(
             "check licenses",
             stderr=api.raw_io.output("Encountered prohibited license types."),

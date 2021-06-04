@@ -791,7 +791,7 @@ def GenTests(api):
     )
 
     yield (
-        api.checkout.test("default", tryjob=False)
+        api.buildbucket_util.test("default", tryjob=False)
         + spec_data()
         + api.properties(**properties_with_malformed_tests)
         + collect_steps
@@ -803,9 +803,10 @@ def GenTests(api):
     )
 
     yield (
-        api.checkout.test("default_cts", tryjob=False)
+        api.buildbucket_util.test(
+            "default_cts", tryjob=False, builder="fuchsia-cts-coverage"
+        )
         + spec_data(is_cts=True)
-        + api.buildbucket.ci_build(builder="fuchsia-cts-coverage")
         + api.properties(**properties)
         + collect_steps
         + api.subbuild.child_build_steps(
@@ -816,7 +817,7 @@ def GenTests(api):
     )
 
     yield (
-        api.checkout.test("default_led", tryjob=True)
+        api.buildbucket_util.test("default_led", tryjob=True)
         + spec_data()
         + api.properties(**led_properties)
         + collect_steps
@@ -827,7 +828,7 @@ def GenTests(api):
     )
 
     yield (
-        api.checkout.test("no_test_tasks", tryjob=False, status="failure")
+        api.buildbucket_util.test("no_test_tasks", tryjob=False, status="failure")
         + spec_data()
         + api.properties(**properties)
         + api.subbuild.child_build_steps(
@@ -838,7 +839,9 @@ def GenTests(api):
     )
 
     yield (
-        api.checkout.test("no_orchestration_inputs", tryjob=False, status="failure")
+        api.buildbucket_util.test(
+            "no_orchestration_inputs", tryjob=False, status="failure"
+        )
         + spec_data()
         + api.properties(**properties)
         + api.subbuild.child_build_steps(
@@ -849,13 +852,7 @@ def GenTests(api):
     )
 
     yield (
-        api.checkout.test("skipped_testing", tryjob=True)
-        + api.buildbucket.try_build(
-            project="fuchsia",
-            git_repo="https://fuchsia.googlesource.com/fuchsia",
-            bucket=properties.get("bucket", "try"),
-            patch_set=3,
-        )
+        api.buildbucket_util.test("skipped_testing", tryjob=True, patch_set=3)
         + spec_data()
         + api.properties(**properties)
         + api.subbuild.child_build_steps(
@@ -866,13 +863,7 @@ def GenTests(api):
     )
 
     yield (
-        api.checkout.test("skipped_build", tryjob=True)
-        + api.buildbucket.try_build(
-            project="fuchsia",
-            git_repo="https://fuchsia.googlesource.com/fuchsia",
-            bucket=properties.get("bucket", "try"),
-            patch_set=7,
-        )
+        api.buildbucket_util.test("skipped_build", tryjob=True, patch_set=7)
         + spec_data()
         + api.properties(**properties)
         + api.subbuild.child_build_steps(
@@ -883,18 +874,14 @@ def GenTests(api):
     )
 
     yield (
-        api.checkout.test("unsupported_changed_files", tryjob=True)
-        + api.buildbucket.try_build(
-            project="fuchsia",
-            git_repo="https://fuchsia.googlesource.com/fuchsia",
-            bucket=properties.get("bucket", "try"),
-            patch_set=9,
-        )
+        api.buildbucket_util.test("unsupported_changed_files", tryjob=True, patch_set=9)
         + api.properties(**properties)
     )
 
     yield (
-        api.checkout.test("unexpected_malformed_tests", tryjob=False, status="failure")
+        api.buildbucket_util.test(
+            "unexpected_malformed_tests", tryjob=False, status="failure"
+        )
         + spec_data()
         + api.properties(**properties_with_malformed_tests)
         + collect_steps
