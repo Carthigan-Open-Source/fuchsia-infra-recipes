@@ -81,11 +81,11 @@ WITH
       -- This will be "fuchsia" if there's even one "fuchsia" builder.
       MIN(build_info.builder.project)
         AS project,
-      EXTRACT(DATE FROM MIN(try.start_time)) as start_date,
+      EXTRACT(DATETIME FROM MIN(try.start_time)) AS start_time,
       ARRAY_AGG(build_info.builder.builder) AS failed_builders,
       ARRAY_AGG(build_info.id) AS bbids,
-    FROM `cr-buildbucket.fuchsia.builds` as build_info
-    JOIN eq_patchset_attempts as try
+    FROM `cr-buildbucket.fuchsia.builds` AS build_info
+    JOIN eq_patchset_attempts AS try
       ON try.id = build_info.id
     WHERE build_info.status = "FAILURE" AND cq_success = 0
     GROUP BY equivalent_cl_group_key
@@ -123,8 +123,8 @@ FROM all_details AS ad
 JOIN patchset_info AS pi
   ON ad.change = pi.change
 WHERE
-  start_date >= DATETIME '{start_time}'
-  AND start_date <= DATETIME '{end_time}'
+  start_time >= DATETIME '{start_time}'
+  AND start_time <= DATETIME '{end_time}'
   AND project != "fuchsia";
 """
 
