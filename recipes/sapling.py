@@ -240,13 +240,11 @@ def file_monorail_bug(api, row):
             build_info=build_info(row),
             patchset_info=patchset_info(row),
         ),
-        components=[
-            "EngProd>Sapling",
+        components=["EngProd>Sapling"],
+        labels=[
             # These bugs contain internal links that are only viewable by
             # Googlers.
             "Restrict-View-Google",
-        ],
-        labels=[
             "sapling-untriaged",
             # Attach a label with the change number to aid bug deduplication
             # across patchsets.

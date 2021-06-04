@@ -360,7 +360,7 @@
       "\nThis bug was filed by http://go/tq-sapling-bug-pipeline.\n\nWe've identified that https://fxrev.dev/c/123456/2 ran through CQ and failed exclusively on\ninternal tryjobs. This indicates a gap in platform test coverage that is\ncurrently covered only by out-of-platform tests.\n\nFailed builds:\nfoo.x64: https://ci.chromium.org/b/123\nfoo.arm64: https://ci.chromium.org/b/456\n\nPatchset: https://fxrev.dev/c/123456/2\nPrevious patchset: https://fxrev.dev/c/123456/1..2\nNext patchset: https://fxrev.dev/c/123456/2..3\n\nMore context: http://go/tq-sapling\n",
       "-component",
       "EngProd>Sapling",
-      "-component",
+      "-label",
       "Restrict-View-Google",
       "-label",
       "sapling-untriaged",
