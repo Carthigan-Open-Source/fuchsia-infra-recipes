@@ -14,6 +14,7 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
     "fuchsia/build_input_resolver",
+    "fuchsia/buildbucket_util",
     "fuchsia/git",
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
@@ -67,14 +68,14 @@ def GenTests(api):
         return api.properties(expected_resolved_commit=expected_resolved_commit)
 
     yield (
-        api.status_check.test("single_gerrit_change")
-        + api.git.get_remote_branch_head(
-            "resolve base commit.git ls-remote", "deadbeef"
-        )
-        + api.buildbucket.try_build(
-            git_repo="https://fuchsia-review.googlesource.com/fuchsia",
+        api.buildbucket_util.test(
+            "single_gerrit_change",
+            tryjob=True,
             change_number=456789,
             patch_set=1,
+        )
+        + api.git.get_remote_branch_head(
+            "resolve base commit.git ls-remote", "deadbeef"
         )
         + should_resolve_to(
             common_pb2.GitilesCommit(
@@ -87,16 +88,13 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("non_main_gerrit_change")
+        api.buildbucket_util.test(
+            "non_main_gerrit_change", tryjob=True, change_number=456789, patch_set=1
+        )
         + api.git.get_remote_branch_head(
             "resolve base commit.git ls-remote", "deadbeef"
         )
         + api.build_input_resolver.set_gerrit_branch("non-main-branch")
-        + api.buildbucket.try_build(
-            git_repo="https://fuchsia-review.googlesource.com/fuchsia",
-            change_number=456789,
-            patch_set=1,
-        )
         + should_resolve_to(
             common_pb2.GitilesCommit(
                 host="fuchsia.googlesource.com",
@@ -108,9 +106,8 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("single_resolved_gitiles_commit")
-        + api.buildbucket.ci_build(
-            git_repo="https://fuchsia.googlesource.com/fuchsia",
+        api.buildbucket_util.test(
+            "single_resolved_gitiles_commit",
             revision="deadbeef",
             git_ref="refs/heads/feature",
         )
@@ -125,10 +122,8 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("single_unresolved_gitiles_commit")
-        + api.buildbucket.ci_build(
-            git_repo="https://fuchsia.googlesource.com/fuchsia",
-            git_ref="refs/heads/main",
+        api.buildbucket_util.test(
+            "single_unresolved_gitiles_commit",
             # Unresolved "HEAD" should be resolved to a specific commit hash.
             revision="HEAD",
         )

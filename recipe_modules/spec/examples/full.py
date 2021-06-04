@@ -8,9 +8,8 @@ from recipe_engine.config import Enum
 from recipe_engine.recipe_api import Property
 
 DEPS = [
+    "fuchsia/buildbucket_util",
     "fuchsia/spec",
-    "fuchsia/status_check",
-    "recipe_engine/buildbucket",
     "recipe_engine/file",
     "recipe_engine/properties",
     "recipe_engine/raw_io",
@@ -84,82 +83,67 @@ def _expect_exception(api, exception_type):
 
 
 def GenTests(api):
-    def example_build():
-        return api.buildbucket.ci_build(
-            git_repo="https://fuchsia.googlesource.com/project",
-            revision="deadbeef1",
-        )
-
     yield (
-        api.status_check.test("spec_file_not_found")
+        api.buildbucket_util.test("spec_file_not_found", repo="project")
         + api.properties(expected_result="not_found")
-        + example_build()
         + api.spec.spec_not_found()
     )
+
     yield (
-        api.status_check.test("fatal_error", status="infra_failure")
-        + example_build()
+        api.buildbucket_util.test("fatal_error", repo="project", status="infra_failure")
         + api.step_data("read spec", retcode=1)
     )
+
     yield (
-        api.status_check.test("spec_file_is_empty")
+        api.buildbucket_util.test("spec_file_is_empty", repo="project")
         + api.properties(expected_result="parse_error")
-        + example_build()
         + api.spec.spec_loaded_ok(ExampleSpec())
     )
+
     yield (
-        api.status_check.test("parse_error")
+        api.buildbucket_util.test("parse_error", repo="project")
         + api.properties(expected_result="parse_error")
-        + example_build()
         + api.spec.spec_parse_error()
     )
+
     yield (
-        api.status_check.test("spec_file_is_ok")
-        + example_build()
+        api.buildbucket_util.test("spec_file_is_ok", repo="project")
         + api.spec.spec_loaded_ok(TestProtoMessage)
         + api.spec.spec_loaded_ok(TestProtoMessage, step_name="read spec (2)")
     )
+
     yield (
-        api.status_check.test("subbuild")
-        + api.buildbucket.ci_build(
-            builder="foo-subbuild",
-            git_repo="https://fuchsia.googlesource.com/project",
-            revision="deadbeef1",
-        )
+        api.buildbucket_util.test("subbuild", builder="foo-subbuild", repo="project")
         + api.spec.spec_loaded_ok(TestProtoMessage)
         + api.spec.spec_loaded_ok(TestProtoMessage, step_name="read spec (2)")
     )
+
     # use gitiles_commit.id if project is same as spec_remote
     yield (
-        api.status_check.test("spec_remote_change")
-        + api.buildbucket.ci_build(
-            builder="foo-subbuild",
-            git_repo="https://fuchsia.googlesource.com/fuchsia",
-            revision="deadbeef2",
+        api.buildbucket_util.test(
+            "spec_remote_change", builder="foo-subbuild", revision="deadbeef2"
         )
         + api.properties(expected_revision="deadbeef2")
         + api.step_data("git rev-parse", stdout=api.raw_io.output("deadbeef2"))
         + api.spec.spec_loaded_ok(TestProtoMessage)
         + api.spec.spec_loaded_ok(TestProtoMessage, step_name="read spec (2)")
     )
+
     yield (
-        api.status_check.test("non_spec_repo_non_main_branch")
-        + api.buildbucket.ci_build(
-            git_repo="https://fuchsia.googlesource.com/project",
-            git_ref="some-other-branch",
+        api.buildbucket_util.test(
+            "non_spec_repo_non_main_branch", repo="project", git_ref="some-other-branch"
         )
-        + api.spec.spec_loaded_ok(TestProtoMessage)
-        + api.spec.spec_loaded_ok(TestProtoMessage, step_name="read spec (2)")
-    )
-    yield (
-        api.status_check.test("cq")
-        + api.buildbucket.try_build(git_repo="https://fuchsia.googlesource.com/fuchsia")
         + api.spec.spec_loaded_ok(TestProtoMessage)
         + api.spec.spec_loaded_ok(TestProtoMessage, step_name="read spec (2)")
     )
 
     yield (
-        api.status_check.test("cq_rebase_failure", status="failure")
-        + api.buildbucket.try_build(git_repo="https://fuchsia.googlesource.com/fuchsia")
+        api.buildbucket_util.test("cq", tryjob=True)
+        + api.spec.spec_loaded_ok(TestProtoMessage)
+        + api.spec.spec_loaded_ok(TestProtoMessage, step_name="read spec (2)")
+    )
+
+    yield (
+        api.buildbucket_util.test("cq_rebase_failure", tryjob=True, status="failure")
         + api.step_data("git rebase", retcode=1)
     )

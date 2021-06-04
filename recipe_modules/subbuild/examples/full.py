@@ -9,9 +9,8 @@ from PB.recipe_modules.recipe_engine.led.properties import (
 )
 
 DEPS = [
-    "fuchsia/status_check",
+    "fuchsia/buildbucket_util",
     "fuchsia/subbuild",
-    "recipe_engine/buildbucket",
     "recipe_engine/cq",
     "recipe_engine/properties",
     "recipe_engine/step",
@@ -76,18 +75,6 @@ def GenTests(api):
         status="SUCCESS",
     )
 
-    def test(name, tryjob=False, **kwargs):
-        ret = api.status_check.test(name, **kwargs)
-        bb_kwargs = dict(
-            project="fuchsia", git_repo="https://fuchsia.googlesource.com/fuchsia"
-        )
-        if tryjob:
-            bb_build = api.buildbucket.try_build(**bb_kwargs)
-        else:
-            bb_build = api.buildbucket.ci_build(**bb_kwargs)
-        ret += bb_build
-        return ret
-
     def properties(**kwargs):
         props = dict(
             builder_names=["builder-subbuild1", "builder-subbuild2"],
@@ -97,7 +84,7 @@ def GenTests(api):
         return api.properties(**props)
 
     yield (
-        test("launch_builds_ci")
+        api.buildbucket_util.test("launch_builds_ci")
         + properties()
         + api.subbuild.child_build_steps(
             builds=[ci_subbuild1, ci_subbuild2],
@@ -107,7 +94,7 @@ def GenTests(api):
     )
 
     yield (
-        test("missing_property", status="infra_failure")
+        api.buildbucket_util.test("missing_property", status="infra_failure")
         # Test handling of experimental builds.
         + api.cq(run_mode=api.cq.FULL_RUN, experimental=True)
         + properties()
@@ -119,7 +106,7 @@ def GenTests(api):
     )
 
     yield (
-        test("launch_builds_with_led_ci")
+        api.buildbucket_util.test("launch_builds_with_led_ci")
         + properties(
             **{
                 "$recipe_engine/led": LedInputProperties(
@@ -139,7 +126,7 @@ def GenTests(api):
     )
 
     yield (
-        test("launch_builds_with_led_cq", tryjob=True)
+        api.buildbucket_util.test("launch_builds_with_led_cq", tryjob=True)
         + properties(
             **{
                 "$recipe_engine/led": LedInputProperties(

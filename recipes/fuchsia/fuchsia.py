@@ -53,7 +53,6 @@ DEPS = [
     "fuchsia/fxt",
     "fuchsia/recipe_testing",
     "fuchsia/spec",
-    "fuchsia/status_check",
     "fuchsia/subbuild",
     "fuchsia/swarming_retry",
     "fuchsia/testing",
@@ -542,20 +541,10 @@ def GenTests(api):
     )
     infra_failure_child_build.summary_markdown = "checkout timed out\nafter 30m"
 
-    def test(name, tryjob=False, **kwargs):
-        ret = api.status_check.test(name, **kwargs)
-        bb_kwargs = dict(
-            project="fuchsia", git_repo="https://fuchsia.googlesource.com/fuchsia"
-        )
-        if tryjob:
-            bb_build = api.buildbucket.try_build(**bb_kwargs)
-        else:
-            bb_build = api.buildbucket.ci_build(**bb_kwargs)
-        ret += bb_build
-        ret += api.properties(
+    def test(name, **kwargs):
+        return api.buildbucket_util.test(name, **kwargs) + api.properties(
             spec_remote="https://fuchsia.googlesource.com/integration"
         )
-        return ret
 
     yield (
         test("successful_build_and_test")

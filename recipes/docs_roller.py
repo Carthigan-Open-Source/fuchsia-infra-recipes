@@ -13,11 +13,10 @@ COMMIT_MESSAGE = """\
 DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/build",
+    "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "fuchsia/gerrit",
     "fuchsia/jiri",
-    "fuchsia/status_check",
-    "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/json",
     "recipe_engine/path",
@@ -109,8 +108,7 @@ def gndoc(api, gndoc_path, args_files, out_file):
 
 def GenTests(api):
     yield (
-        api.status_check.test("basic")
-        + api.buildbucket.ci_build(git_repo="https://fuchsia.googlesource.com/fuchsia")
+        api.buildbucket_util.test("basic")
         + api.properties(
             manifest="fuchsia",
             remote="https://fuchsia.googlesource.com/fuchsia",

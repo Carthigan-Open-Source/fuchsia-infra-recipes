@@ -8,8 +8,8 @@ from recipe_engine.recipe_api import Property
 DEPS = [
     "fuchsia/build",
     "fuchsia/build_input_resolver",
+    "fuchsia/buildbucket_util",
     "fuchsia/checkout",
-    "fuchsia/status_check",
     "fuchsia/upload",
     "recipe_engine/buildbucket",
     "recipe_engine/path",
@@ -65,8 +65,7 @@ def RunSteps(api, manifest, remote, fint_params_path):
 
 def GenTests(api):
     yield (
-        api.status_check.test("basic")
-        + api.buildbucket.ci_build(git_repo="https://fuchsia.googlesource.com/fuchsia")
+        api.buildbucket_util.test("basic")
         + api.properties(
             manifest="minimal",
             remote="https://fuchsia.googlesource.com/fuchsia",

@@ -615,7 +615,6 @@ def GenTests(api):
     yield (
         test("default_cq", tryjob=True)
         + spec_data(gcs_bucket="fuchsia-infra", run_tests=True, max_attempts_per_test=5)
-        + api.buildbucket.try_build()
         + api.build.create_shards()
     )
 
@@ -631,12 +630,6 @@ def GenTests(api):
             max_attempts_per_test=5,
             # This will cause default within-task attempts to be 1.
             retry_task_on_test_failure=True,
-        )
-        + api.buildbucket.try_build(
-            # Values chosen to match source_info so that we trigger the test
-            # multipliers code path.
-            project="fuchsia",
-            git_repo="https://fuchsia.googlesource.com/fuchsia",
         )
         + api.step_data("find affected tests", api.raw_io.stream_output(""))
         + api.build.create_shards()
@@ -655,14 +648,15 @@ def GenTests(api):
     )
 
     yield (
-        test("default_multipliers", tryjob=True)
-        + spec_data(run_tests=True)
-        + api.buildbucket.try_build(
+        test(
+            "default_multipliers",
+            tryjob=True,
             # Values chosen to match source_info so that we trigger the test
             # multipliers code path.
             project="integration",
             git_repo=default_spec_remote,
         )
+        + spec_data(run_tests=True)
         + api.build.create_shards(with_multipliers=True)
         + api.step_data(
             "test multipliers.get commit msg",
@@ -684,13 +678,14 @@ def GenTests(api):
     )
 
     cq_perfcompare_test = (
-        test("cq_perfcompare", tryjob=True)
-        + spec_data(gcs_bucket="fuchsia-infra", run_tests=True, max_attempts_per_test=5)
-        + api.buildbucket.try_build(
-            # Use an example repo that is different from integration.git
-            # (which is still used for spec files).
-            git_repo="https://fuchsia.googlesource.com/third_party/example_repo"
+        test(
+            "cq_perfcompare",
+            tryjob=True,
+            # Use an example repo that is different from integration.git (which
+            # is still used for spec files).
+            repo="third_party/example_repo",
         )
+        + spec_data(gcs_bucket="fuchsia-infra", run_tests=True, max_attempts_per_test=5)
         + api.properties(perfcompare=True)
         + api.build.create_shards()
     )
@@ -726,7 +721,6 @@ def GenTests(api):
         test("failed_build_cq", tryjob=True, status="failure")
         + api.step_data("build.ninja", retcode=1)
         + spec_data(gcs_bucket="fuchsia-infra", run_tests=False)
-        + api.buildbucket.try_build()
         + api.autocorrelator.check_try(
             "check for correlated failures.check try",
             test_data=[{"build_id": "456", "score": 0.98, "is_green": False}],

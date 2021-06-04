@@ -18,7 +18,6 @@ from PB.recipes.fuchsia.fuchsia.rerun import InputProperties
 
 DEPS = [
     "fuchsia/buildbucket_util",
-    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/properties",
     "recipe_engine/step",
@@ -61,24 +60,21 @@ def RunSteps(api, props):
 
 
 def GenTests(api):
-    properties = api.properties(
-        source_bucket="source-bucket",
-        source_builder="source-builder-flaky",
-        target_builder="source-builder-flaky-some-suffix",
-    )
+    properties = {
+        "source_bucket": "source-bucket",
+        "source_builder": "source-builder-flaky",
+        "target_builder": "source-builder-flaky-some-suffix",
+    }
 
     yield (
-        api.status_check.test("no_search_results", status="infra_failure")
-        + properties
-        + api.buildbucket.ci_build()
+        api.buildbucket_util.test("no_search_results", status="infra_failure")
+        + api.properties(**properties)
     )
 
     source_build = api.buildbucket.ci_build_message()
     source_build.output.properties["child_build_id"] = 123
     yield (
-        api.status_check.test("success")
-        + properties
-        + api.properties(num_builds=2)
+        api.buildbucket_util.test("success", bucket="rerun")
+        + api.properties(num_builds=2, **properties)
         + api.buildbucket.simulated_search_results([source_build])
-        + api.buildbucket.ci_build(bucket="rerun")
     )

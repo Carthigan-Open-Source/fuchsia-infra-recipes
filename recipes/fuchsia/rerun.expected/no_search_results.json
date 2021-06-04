@@ -12,7 +12,7 @@
       "-fields",
       "builder,create_time,created_by,critical,end_time,id,input,number,output,start_time,status,update_time",
       "-predicate",
-      "{\"builder\": {\"bucket\": \"source-bucket\", \"builder\": \"source-builder-flaky\", \"project\": \"project\"}, \"status\": \"ENDED_MASK\"}"
+      "{\"builder\": {\"bucket\": \"source-bucket\", \"builder\": \"source-builder-flaky\", \"project\": \"fuchsia\"}, \"status\": \"ENDED_MASK\"}"
     ],
     "infra_step": true,
     "name": "buildbucket.search",
@@ -22,7 +22,7 @@
   },
   {
     "failure": {
-      "humanReason": "Failed to find source_build for builder project/source-bucket/source-builder-flaky"
+      "humanReason": "Failed to find source_build for builder fuchsia/source-bucket/source-builder-flaky"
     },
     "name": "$result"
   }

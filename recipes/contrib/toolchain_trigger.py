@@ -9,8 +9,8 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
 from PB.recipes.fuchsia.contrib.toolchain_trigger import InputProperties
 
 DEPS = [
+    "fuchsia/buildbucket_util",
     "fuchsia/display_util",
-    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/properties",
     "recipe_engine/scheduler",
@@ -113,12 +113,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("default")
-        + api.buildbucket.ci_build(
-            bucket="ci",
-            git_repo="https://fuchsia.googlesource.com/example",
-            revision="a" * 40,
-        )
+        api.buildbucket_util.test("default", repo="example", revision="a" * 40)
     ) + default_properties + mock_schedule_data + mock_collect_data
 
     test_build_mismatch = api.buildbucket.ci_build_message(
@@ -150,11 +145,8 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("mismatch", status="failure")
-        + api.buildbucket.ci_build(
-            bucket="ci",
-            git_repo="https://fuchsia.googlesource.com/example",
-            revision="a" * 40,
+        api.buildbucket_util.test(
+            "mismatch", repo="example", revision="a" * 40, status="failure"
         )
     ) + default_properties + mock_schedule_data_mismatch + mock_collect_data_mismatch
 
@@ -185,20 +177,15 @@ def GenTests(api):
         enforce_output=False,
     )
     yield (
-        api.status_check.test("no_output")
-        + api.buildbucket.ci_build(
-            bucket="ci",
-            git_repo="https://fuchsia.googlesource.com/example",
-            revision="a" * 40,
-        )
+        api.buildbucket_util.test("no_output", repo="example", revision="a" * 40)
     ) + no_output_properties + mock_schedule_data_no_output + mock_collect_data_no_output
 
     yield (
-        api.status_check.test("no_output_with_enforce", status="failure")
-        + api.buildbucket.ci_build(
-            bucket="ci",
-            git_repo="https://fuchsia.googlesource.com/example",
+        api.buildbucket_util.test(
+            "no_output_with_enforce",
+            repo="example",
             revision="a" * 40,
+            status="failure",
         )
     ) + default_properties + mock_schedule_data_no_output + mock_collect_data_no_output
 
@@ -224,10 +211,7 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("default_fail", status="failure")
-        + api.buildbucket.ci_build(
-            bucket="ci",
-            git_repo="https://fuchsia.googlesource.com/example",
-            revision="a" * 40,
+        api.buildbucket_util.test(
+            "default_fail", repo="example", revision="a" * 40, status="failure"
         )
     ) + default_properties + mock_failure_schedule_data + mock_failure_collect_data

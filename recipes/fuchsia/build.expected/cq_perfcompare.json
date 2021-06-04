@@ -419,7 +419,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/spec_workspace/infra/config/generated/project/specs/try/builder.textproto",
+      "[CLEANUP]/spec_workspace/infra/config/generated/fuchsia/specs/try/builder.textproto",
       "/path/to/tmp/"
     ],
     "infra_step": true,

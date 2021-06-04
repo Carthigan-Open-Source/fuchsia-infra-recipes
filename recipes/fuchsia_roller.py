@@ -10,6 +10,7 @@ from PB.recipes.fuchsia.fuchsia_roller import InputProperties
 
 DEPS = [
     "fuchsia/auto_roller",
+    "fuchsia/buildbucket_util",
     "fuchsia/gerrit",
     "fuchsia/git",
     "fuchsia/gitiles",
@@ -316,12 +317,9 @@ def GenTests(api):
         props.update(**kwargs)
         return api.properties(**props)
 
-    def bb_input(revision=DEFAULT_NEW_REV):
-        return api.buildbucket.ci_build(
-            git_repo="https://fuchsia.googlesource.com/fuchsia",
-            revision=revision,
-            git_ref="refs/heads/main",
-        )
+    def test(name, **kwargs):
+        kwargs.setdefault("revision", DEFAULT_NEW_REV)
+        return api.buildbucket_util.test(name, **kwargs)
 
     def read_manifest_element(output):
         return api.jiri.read_manifest_element(
@@ -335,9 +333,8 @@ def GenTests(api):
 
     # If available, we should always roll to the commit that triggered this build.
     yield (
-        api.status_check.test("resolve_revision_from_bb_input")
+        test("resolve_revision_from_bb_input")
         + properties()
-        + bb_input()
         + read_manifest_element(
             {
                 "remote": "https://fuchsia.googlesource.com/fuchsia",
@@ -367,16 +364,14 @@ def GenTests(api):
 
     # Test when the project to roll from is missing a 'remote' manifest attribute.
     yield (
-        api.status_check.test("missing_manifest_project_remote", status="failure")
+        test("missing_manifest_project_remote", status="failure")
         + properties()
-        + bb_input()
         + read_manifest_element({"revision": "123abc"})
     )
 
     yield (
-        api.status_check.test("successful_project_roll")
+        test("successful_project_roll")
         + properties(roll_type="project")
-        + bb_input()
         + read_manifest_element(
             {
                 "remote": "https://fuchsia.googlesource.com/fuchsia",
@@ -389,9 +384,8 @@ def GenTests(api):
 
     # Test a successful single-commit roll.
     yield (
-        api.status_check.test("single_commit")
+        test("single_commit")
         + properties(commit_divider="BEGIN_FOOTER")
-        + bb_input()
         + read_manifest_element(
             {
                 "remote": "https://fuchsia.googlesource.com/fuchsia",
@@ -425,9 +419,8 @@ def GenTests(api):
 
     # Test a successful roll of fuchsia into integration.
     yield (
-        api.status_check.test("roll_from_non_https_remote")
+        test("roll_from_non_https_remote")
         + properties()
-        + bb_input()
         + read_manifest_element(
             {
                 "remote": "sso://fuchsia/fuchsia",
@@ -443,9 +436,8 @@ def GenTests(api):
     # to the target revision). The recipe should exit early without attempting
     # a roll.
     yield (
-        api.status_check.test("fuchsia_noop")
+        test("fuchsia_noop", revision=DEFAULT_NEW_REV)
         + properties()
-        + bb_input(revision=DEFAULT_NEW_REV)
         + read_manifest_element(
             {
                 "remote": "https://fuchsia.googlesource.com/fuchsia",
@@ -458,9 +450,8 @@ def GenTests(api):
     # substitute in mock data for the first check that the CQ dry-run completed
     # by unsetting the CQ label to indicate that the CQ dry-run finished.
     yield (
-        api.status_check.test("fuchsia_dry_run")
+        test("fuchsia_dry_run")
         + properties(dry_run=True)
-        + bb_input()
         + read_manifest_element(
             {
                 "remote": "https://fuchsia.googlesource.com/fuchsia",
@@ -477,9 +468,8 @@ def GenTests(api):
     # sometimes happens, possibly due to GoB synchronization issues, and we
     # should fail instead of rolling backwards.
     yield (
-        api.status_check.test("backwards_roll", status="infra_failure")
+        test("backwards_roll", revision="oldhash", status="infra_failure")
         + properties()
-        + bb_input(revision="oldhash")
         + read_manifest_element(
             {
                 "remote": "https://fuchsia.googlesource.com/fuchsia",

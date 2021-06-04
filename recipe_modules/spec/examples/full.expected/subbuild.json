@@ -257,7 +257,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/spec_workspace/specs/project/specs/ci/foo.textproto",
+      "[CLEANUP]/spec_workspace/specs/fuchsia/specs/ci/foo.textproto",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -523,7 +523,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/spec_workspace/specs/project/specs/ci/foo.textproto",
+      "[CLEANUP]/spec_workspace/specs/fuchsia/specs/ci/foo.textproto",
       "/path/to/tmp/"
     ],
     "infra_step": true,

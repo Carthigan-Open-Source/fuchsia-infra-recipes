@@ -26,9 +26,9 @@ from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 
 DEPS = [
+    "fuchsia/buildbucket_util",
     "fuchsia/git",
     "fuchsia/go",
-    "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/path",
@@ -118,11 +118,10 @@ def GenTests(api):
             child_builder="child-builder",
         )
 
-    yield (api.status_check.test("basic") + api.buildbucket.try_build() + properties())
+    yield api.buildbucket_util.test("basic", tryjob=True) + properties()
 
     yield (
-        api.status_check.test("subbuild_fails", status="failure")
-        + api.buildbucket.try_build()
+        api.buildbucket_util.test("subbuild_fails", tryjob=True, status="failure")
         + properties()
         + api.step_data(
             "recipe_bootstrap",
@@ -131,8 +130,9 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("subbuild_infra_fails", status="infra_failure")
-        + api.buildbucket.try_build()
+        api.buildbucket_util.test(
+            "subbuild_infra_fails", tryjob=True, status="infra_failure"
+        )
         + properties()
         + api.step_data(
             "recipe_bootstrap",
@@ -145,8 +145,9 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("missing_output_property", status="failure")
-        + api.buildbucket.try_build()
+        api.buildbucket_util.test(
+            "missing_output_property", tryjob=True, status="failure"
+        )
         + properties()
         + api.step_data(
             "recipe_bootstrap",
@@ -155,8 +156,9 @@ def GenTests(api):
     )
 
     yield (
-        api.status_check.test("recipe_bootstrap_broken", status="failure")
-        + api.buildbucket.try_build()
+        api.buildbucket_util.test(
+            "recipe_bootstrap_broken", tryjob=True, status="failure"
+        )
         + properties()
         # The retcode of a luciexe is ignored, what causes an exception is when
         # the luciexe doesn't produce an output build (or the output build is
