@@ -290,6 +290,26 @@
   },
   {
     "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/third_party/ffmpeg/patches.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "checkout.read patches.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@no patch file found@@@",
+      "@@@STEP_LOG_LINE@patches.json@\"\"@@@",
+      "@@@STEP_LOG_END@patches.json@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
       "project",
       "-vv",

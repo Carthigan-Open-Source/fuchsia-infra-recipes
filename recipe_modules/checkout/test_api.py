@@ -11,7 +11,6 @@ class CheckoutTestApi(recipe_test_api.RecipeTestApi):
         name,
         tryjob=True,
         properties=None,
-        patchfile=None,
         status="success",
         source_info=None,
     ):
@@ -53,18 +52,6 @@ class CheckoutTestApi(recipe_test_api.RecipeTestApi):
                 bucket=properties.get("bucket", "ci"),
             )
 
-        # Add test patchfile if specified.
-        if patchfile is not None:
-            patchfile_path = self.m.path["start_dir"].join(
-                "fuchsia", project, "patches.json"
-            )
-            ret += self.m.path.exists(patchfile_path)
-            # TODO(tonglisayhi): Figure out a way to inject this step_data with
-            # whatever nesting this step is
-            ret += self.step_data(
-                "checkout.read patches-json", self.m.file.read_json(patchfile)
-            )
-
         if source_info is not None:
             ret += self.step_data(
                 "checkout.source-info",
@@ -72,3 +59,7 @@ class CheckoutTestApi(recipe_test_api.RecipeTestApi):
             )
 
         return ret
+
+    def patchfile(self, data):
+        """Mock a patches.json file."""
+        return self.step_data("checkout.read patches.json", self.m.file.read_json(data))

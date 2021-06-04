@@ -307,7 +307,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
-    "name": "checkout.read patches-json",
+    "name": "checkout.read patches.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@patches.json@[@@@",

@@ -15,6 +15,7 @@ DEPS = [
     "fuchsia/jiri",
     "fuchsia/release",
     "recipe_engine/buildbucket",
+    "recipe_engine/file",
     "recipe_engine/json",
 ]
 
@@ -147,24 +148,36 @@ def GenTests(api):
         source_info=source_info,
     ) + api.buildbucket.ci_build(git_repo="https://fuchsia.googlesource.com/not-garnet")
 
+    # By default, `api.file.read_text()` will return an empty string rather than
+    # failing when run in recipe unit-testing mode. So make sure that we cover
+    # the production code path, in which `read_text()` will raise an exception
+    # rather than returning an empty string.
+    yield api.checkout.test(
+        "missing_patchfile",
+        properties=dict(project="fuchsia"),
+        source_info=source_info,
+    ) + api.step_data("checkout.read patches.json", api.file.errno("ENOENT"))
+
     yield api.checkout.test(
         "tryjob_with_patchfile",
         properties=dict(project="garnet"),
         source_info=source_info,
-        patchfile=[
+    ) + api.checkout.patchfile(
+        [
             {
                 "ref": "refs/changes/cc/aabbcc/1",
                 "host": "example-review.googlesource.com",
                 "project": "not_garnet",
             }
-        ],
+        ]
     )
 
     yield api.checkout.test(
         "fail_to_patch_over_gerrit_change",
         status="failure",
         properties=dict(project="garnet"),
-        patchfile=[
+    ) + api.checkout.patchfile(
+        [
             {
                 "ref": "refs/changes/cc/aabbcc/1",
                 "host": "fuchsia-review.googlesource.com",
@@ -177,7 +190,8 @@ def GenTests(api):
         "fail_to_patch_same_project_many_times",
         status="failure",
         properties=dict(project="garnet"),
-        patchfile=[
+    ) + api.checkout.patchfile(
+        [
             {
                 "ref": "refs/changes/cc/aabbcc/1",
                 "host": "fuchsia-review.googlesource.com",
@@ -195,7 +209,8 @@ def GenTests(api):
         "when_patchfile_host_has_protocol",
         properties=dict(project="garnet"),
         source_info=source_info,
-        patchfile=[
+    ) + api.checkout.patchfile(
+        [
             {
                 "ref": "refs/changes/cc/aabbcc/1",
                 "host": "https://fuchsia-review.googlesource.com",
@@ -208,16 +223,17 @@ def GenTests(api):
         "should_ignore_patches_for_non_dependant_projects",
         properties=dict(project="zircon"),
         source_info=source_info,
-        patchfile=[
+    ) + api.checkout.patchfile(
+        [
             {
                 "ref": "refs/changes/cc/aabbcc/1",
                 "host": "https://fuchsia-review.googlesource.com",
                 "project": "topaz",
-                # TODO(tonglisayhi): Figure out a way to inject this step_data with
-                # whatever nesting this step is
             }
         ],
-    ) + api.step_data("checkout.jiri project", api.json.output([]))
+    ) + api.step_data(
+        "checkout.jiri project", api.json.output([])
+    )
 
     yield api.checkout.test(
         "should_ignore_recipe_changes",

@@ -677,15 +677,28 @@ class CheckoutApi(recipe_api.RecipeApi):
 
     def _apply_patchfile(self, path, gerrit_change, rebase_branch):
         """Parses and applies the PatchFile for the given gerrit change."""
-        # Verify patches.json exists.
         # TODO: This is a fragile assumption that relies on integration.git
         # being checked out at //integration. Find a better way to derive path
         # to patches.json.
         patchfile_path = path.join(gerrit_change.project, "patches.json")
-        if not self.m.path.exists(patchfile_path):
+        try:
+            # Note that in recipe unit testing mode, `read_json` returns None
+            # string if the file has not been mocked, rather than raising an
+            # exception.
+            contents = self.m.file.read_json("read patches.json", patchfile_path)
+        except self.m.file.Error as e:
+            if e.errno_name != "ENOENT":  # pragma: no cover
+                raise
+            self.m.step.active_result.presentation.status = self.m.step.SUCCESS
+            contents = None
+
+        # The change doesn't include a patch file, so no need to do any
+        # patching.
+        if not contents:
+            self.m.step.active_result.presentation.step_text = "no patch file found"
             return
 
-        patch_file = self._parse_patchfile(patchfile_path)
+        patch_file = patch.PatchFile.from_json(contents)
 
         # Ensure patchfile is valid.
         validation_err = patch_file.validate(gerrit_change)
@@ -747,11 +760,6 @@ class CheckoutApi(recipe_api.RecipeApi):
         ]
         assert len(current_patchsets) == 1
         return current_patchsets[0]
-
-    def _parse_patchfile(self, patchfile_path):
-        """Parses a PatchFile from the given path."""
-        js = self.m.file.read_json("read patches-json", patchfile_path)
-        return patch.PatchFile.from_json(js)
 
     def _get_release_version(self, path):
         """Get release version corresponding to HEAD."""
