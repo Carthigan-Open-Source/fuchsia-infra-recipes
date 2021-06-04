@@ -214,7 +214,32 @@
       "-json-output",
       "[CLEANUP]/workdir_tmp_1/test_manifest.json"
     ],
-    "name": "query test names"
+    "name": "query test names",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@query@@@@",
+      "@@@STEP_LOG_LINE@query@SELECT DISTINCT@@@",
+      "@@@STEP_LOG_LINE@query@  test_id AS test_name,@@@",
+      "@@@STEP_LOG_LINE@query@  SPLIT(tags.value, ':')[OFFSET(0)] AS gn_label@@@",
+      "@@@STEP_LOG_LINE@query@FROM@@@",
+      "@@@STEP_LOG_LINE@query@  `fuchsia-infra.resultdb.try`,@@@",
+      "@@@STEP_LOG_LINE@query@  UNNEST(tags) AS tags@@@",
+      "@@@STEP_LOG_LINE@query@WHERE@@@",
+      "@@@STEP_LOG_LINE@query@  partition_time >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 7 day)@@@",
+      "@@@STEP_LOG_LINE@query@  AND tags.key = 'gn_label'@@@",
+      "@@@STEP_LOG_LINE@query@  AND tags.value != ''@@@",
+      "@@@STEP_LOG_LINE@query@UNION DISTINCT@@@",
+      "@@@STEP_LOG_LINE@query@SELECT DISTINCT@@@",
+      "@@@STEP_LOG_LINE@query@  test_id AS test_name,@@@",
+      "@@@STEP_LOG_LINE@query@  SPLIT(tags.value, ':')[OFFSET(0)] AS gn_label@@@",
+      "@@@STEP_LOG_LINE@query@FROM@@@",
+      "@@@STEP_LOG_LINE@query@  `fuchsia-infra.resultdb.ci`,@@@",
+      "@@@STEP_LOG_LINE@query@  UNNEST(tags) AS tags@@@",
+      "@@@STEP_LOG_LINE@query@WHERE@@@",
+      "@@@STEP_LOG_LINE@query@  partition_time >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 7 day)@@@",
+      "@@@STEP_LOG_LINE@query@  AND tags.key = 'gn_label'@@@",
+      "@@@STEP_LOG_LINE@query@  AND tags.value != ''@@@",
+      "@@@STEP_LOG_END@query@@@"
+    ]
   },
   {
     "cmd": [

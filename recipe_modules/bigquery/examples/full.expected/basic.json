@@ -62,7 +62,11 @@
       "-json-output",
       "[START_DIR]/out.json"
     ],
-    "name": "run query"
+    "name": "run query",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@query@SELECT id FROM table@@@",
+      "@@@STEP_LOG_END@query@@@"
+    ]
   },
   {
     "name": "$result"

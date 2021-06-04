@@ -36,7 +36,9 @@ class BigQueryApi(recipe_api.RecipeApi):
             "-json-output",
             json_output,
         ]
-        return self(step_name, args)
+        step = self(step_name, args)
+        step.presentation.logs["query"] = sql
+        return step
 
     @property
     def _bigquery_tool(self):
