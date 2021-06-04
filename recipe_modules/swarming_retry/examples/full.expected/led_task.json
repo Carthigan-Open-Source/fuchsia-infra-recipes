@@ -66,7 +66,7 @@
     "name": "launch/collect.0.launch.task (attempt 0)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LINK@Swarming task@https://luci-milo.appspot.org/swarming/task/100?server=chromium-swarm.appspot.com@@@"
+      "@@@STEP_LINK@Swarming task@https://luci-milo.appspot.com/swarming/task/100?server=chromium-swarm.appspot.com@@@"
     ]
   },
   {
@@ -207,7 +207,7 @@
     "name": "launch/collect.0.failed tasks",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@task (attempt 0)@https://luci-milo.appspot.org/swarming/task/100?server=chromium-swarm.appspot.com@@@"
+      "@@@STEP_LINK@task (attempt 0)@https://luci-milo.appspot.com/swarming/task/100?server=chromium-swarm.appspot.com@@@"
     ]
   },
   {
@@ -230,7 +230,7 @@
     "name": "launch/collect.1.launch.task (attempt 1)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LINK@Swarming task@https://luci-milo.appspot.org/swarming/task/101?server=chromium-swarm.appspot.com@@@"
+      "@@@STEP_LINK@Swarming task@https://luci-milo.appspot.com/swarming/task/101?server=chromium-swarm.appspot.com@@@"
     ]
   },
   {
@@ -324,7 +324,7 @@
     "name": "launch/collect.1.passed tasks",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@task (attempt 1)@https://luci-milo.appspot.org/swarming/task/101?server=chromium-swarm.appspot.com@@@"
+      "@@@STEP_LINK@task (attempt 1)@https://luci-milo.appspot.com/swarming/task/101?server=chromium-swarm.appspot.com@@@"
     ]
   },
   {
@@ -339,8 +339,8 @@
     "name": "passes.task",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@attempt 0 (fail)@https://luci-milo.appspot.org/swarming/task/100?server=chromium-swarm.appspot.com@@@",
-      "@@@STEP_LINK@attempt 1 (pass)@https://luci-milo.appspot.org/swarming/task/101?server=chromium-swarm.appspot.com@@@"
+      "@@@STEP_LINK@attempt 0 (fail)@https://luci-milo.appspot.com/swarming/task/100?server=chromium-swarm.appspot.com@@@",
+      "@@@STEP_LINK@attempt 1 (pass)@https://luci-milo.appspot.com/swarming/task/101?server=chromium-swarm.appspot.com@@@"
     ]
   },
   {
@@ -355,8 +355,8 @@
     "name": "flakes.task",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@attempt 0 (fail)@https://luci-milo.appspot.org/swarming/task/100?server=chromium-swarm.appspot.com@@@",
-      "@@@STEP_LINK@attempt 1 (pass)@https://luci-milo.appspot.org/swarming/task/101?server=chromium-swarm.appspot.com@@@"
+      "@@@STEP_LINK@attempt 0 (fail)@https://luci-milo.appspot.com/swarming/task/100?server=chromium-swarm.appspot.com@@@",
+      "@@@STEP_LINK@attempt 1 (pass)@https://luci-milo.appspot.com/swarming/task/101?server=chromium-swarm.appspot.com@@@"
     ]
   },
   {
