@@ -369,6 +369,40 @@
   },
   {
     "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "rmtree",
+      "[CLEANUP]/goma/goma/cmdstorage"
+    ],
+    "cwd": "[CLEANUP]/goma",
+    "infra_step": true,
+    "name": "build toolchain image for mac-amd64.copy goma docker configurations.push toolchain to goma.remove descriptors directory if it already exists",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "rmtree",
+      "[CLEANUP]/goma/goma/sha256"
+    ],
+    "cwd": "[CLEANUP]/goma",
+    "infra_step": true,
+    "name": "build toolchain image for mac-amd64.copy goma docker configurations.push toolchain to goma.remove sha256 directory if it already exists",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
       "docker",
       "pull",
       "gcr.io/goma-fuchsia/fuchsia_linux/gcc-3e7b85061947bdc7c7465743ba90734566860821_b5624945ea67525c0ba4ffec7a9d3f9366bf9071_5-mac-amd64:latest"

@@ -183,6 +183,14 @@ def push_toolchain_to_goma(
         # e.g. URI = gcr.io/goma-fuchsia/fuchsia_linux/clang-0a5975a5bcd59cb07efdc86b47498fbb7c095ab:latest
         if stamp is None:
             stamp = generate_time_stamp(api)  # pragma: no cover
+        api.file.rmtree(
+            "remove descriptors directory if it already exists",
+            goma_temp_dir.join("goma", "cmdstorage"),
+        )
+        api.file.rmtree(
+            "remove sha256 directory if it already exists",
+            goma_temp_dir.join("goma", "sha256"),
+        )
         # extract-goma-files
         with api.docker.create(container_tag + ":" + container_version) as temp_copy:
             api.docker.copy(
