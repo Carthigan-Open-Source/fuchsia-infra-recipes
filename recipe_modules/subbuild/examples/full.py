@@ -78,7 +78,11 @@ def GenTests(api):
     def properties(**kwargs):
         props = dict(
             builder_names=["builder-subbuild1", "builder-subbuild2"],
-            extra_properties={"parent_id": "parentid"},
+            extra_properties={
+                "parent_id": "parentid",
+                # This should be passed through from the parent to the subbuild.
+                "integration_base_revision": "abc123",
+            },
         )
         props.update(**kwargs)
         return api.properties(**props)

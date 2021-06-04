@@ -8,6 +8,29 @@ from google.protobuf import json_format
 from recipe_engine import recipe_api
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 
+# We implicitly rely on a select few properties being passed through
+# from the parent build to the subbuild.
+# NOTE: Only dynamically computed properties should be passed through
+# automatically. Any static properties (i.e. properties that don't change
+# between builds) should be configured explicitly on the subbuild's builder
+# rather than implicitly passing them through.
+PASS_THROUGH_PROPERTIES = {
+    # Used by toolchain recipes to pass custom toolchain info.
+    "$fuchsia/build",
+    # Used by toolchain recipes to pass commit info.
+    "$fuchsia/checkout",
+    # If a parent build is running under recipe testing, then the
+    # subbuild is as well, and it should be made aware of that.
+    "$fuchsia/recipe_testing",
+    # Needed for subbuilds to determine how the parent was invoked in CQ
+    # (e.g. whether it's a dry run or full run).
+    "$recipe_engine/cq",
+    # Set by recipe_bootstrap. A subbuild should inherit the same
+    # integration base revision as its parent so the two builds use the same
+    # version of recipes and properties.
+    "integration_base_revision",
+}
+
 
 @attr.s
 class SubbuildResult(object):
@@ -22,14 +45,10 @@ class SubbuildResult(object):
 class SubbuildApi(recipe_api.RecipeApi):
     """API for launching subbuilds and collecting the results."""
 
-    def __init__(self, *args, **kwargs):
-        super(SubbuildApi, self).__init__(*args, **kwargs)
-
     def launch(
         self,
         builder_names,
         presentation,
-        pass_parent_properties=True,
         extra_properties=None,
         set_swarming_parent_run_id=True,
         hide_in_gerrit=True,
@@ -42,8 +61,6 @@ class SubbuildApi(recipe_api.RecipeApi):
         Args:
           builder_names (list(str)): The names of the builders to launch.
           presentation (StepPresentation): The presentation to add logs to.
-          pass_parent_properties (bool): Whether to pass parent properties to
-            subbuilds.
           extra_properties (dict): The extra set of properties to launch the
             builders with. These will override the parent properties that will be
             passed to the children by default.
@@ -55,33 +72,11 @@ class SubbuildApi(recipe_api.RecipeApi):
           launched_builds (dict): The launched_builds is a map from builder name
           to the corresponding SubbuildResult.
         """
-        parent_properties = self.m.properties.thaw() if pass_parent_properties else {}
-        # These are reserved by kitchen and swarming. See
-        # https://chromium.googlesource.com/infra/infra/+/2c2389a00fcdb93d90a628f941814f2abd34428e/go/src/infra/tools/kitchen/cook.go#266
-        # and https://chromium.googlesource.com/infra/infra/+/7fcd559afa7a866a5ad039019e6ef6a91922e09c/appengine/cr-buildbucket/validation.py#36.
-        # We also should not override the 'recipe' of the child builder.
-        # TODO(fxb/49577): Move to properties recipe_module.
-        reject_keys = {
-            "$recipe_engine/path",
-            "$recipe_engine/step",
-            "bot_id",
-            "path_config",
-            "buildbucket",
-            "$recipe_engine/buildbucket",
-            "buildername",
-            "branch",
-            "repository",
-            "$recipe_engine/runtime",
-            "recipe",
-            # Subbuilds should use their server-defined autocorrelator settings
-            # rather than inheriting the parent, since the autocorrelator tool
-            # is sensitive to exact builder names.
-            "$fuchsia/autocorrelator",
-        }
+        parent_properties = self.m.properties.thaw()
         properties = {
             key: val
             for key, val in parent_properties.items()
-            if key and key not in reject_keys
+            if key and key in PASS_THROUGH_PROPERTIES
         }
         if extra_properties:
             properties.update(extra_properties)

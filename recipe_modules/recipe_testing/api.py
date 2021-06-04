@@ -427,9 +427,6 @@ class RecipeTestingApi(recipe_api.RecipeApi):
                 # Present tryjobs in Gerrit since they are effectively
                 # top-level builds.
                 hide_in_gerrit=False,
-                # Again, since these are effectively top-level builds, they
-                # should not inherit any properties of the parent.
-                pass_parent_properties=False,
             )
         with self.m.step.nest("collect builds") as presentation:
             results = self.m.subbuild.collect(

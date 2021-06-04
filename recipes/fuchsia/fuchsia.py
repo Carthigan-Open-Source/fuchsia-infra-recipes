@@ -93,7 +93,17 @@ def RunSteps(api, props):
 
     with api.step.nest("build") as presentation:
         child_build = run_build_steps(
-            api, presentation, child_build_id, spec_revision, orchestrator_id
+            api,
+            presentation,
+            child_build_id,
+            child_input_properties={
+                "parent_id": orchestrator_id,
+                "spec_revision": spec_revision,
+                # Set by the coverage.py recipe to be passed through to build.py.
+                "affected_tests_only": props.affected_tests_only,
+                # Set by the coverage.py recipe to be passed through to build.py.
+                "collect_coverage": props.collect_coverage,
+            },
         )
         child_props = json_format.MessageToDict(child_build.output.properties)
         if child_props.get(api.build.FINT_PARAMS_PROPERTY):
@@ -204,7 +214,12 @@ def RunSteps(api, props):
             run_external_test_steps(api, presentation, spec)
 
 
-def run_build_steps(api, presentation, child_build_id, spec_revision, orchestrator_id):
+def run_build_steps(
+    api,
+    presentation,
+    child_build_id,
+    child_input_properties,
+):
     builder_name = "{}-subbuild".format(api.buildbucket.build.builder.builder)
     if child_build_id:
         # Text is meant to avoid confusion.
@@ -213,12 +228,8 @@ def run_build_steps(api, presentation, child_build_id, spec_revision, orchestrat
         build_url = "https://ci.chromium.org/b/%d" % child_build_id
         presentation.links[builder_name] = build_url
     else:
-        properties = {
-            "spec_revision": spec_revision,
-            "parent_id": orchestrator_id,
-        }
         builds = api.subbuild.launch(
-            [builder_name], presentation, extra_properties=properties
+            [builder_name], presentation, extra_properties=child_input_properties
         )
         build_id = builds[builder_name].build_id
         build_url = builds[builder_name].url

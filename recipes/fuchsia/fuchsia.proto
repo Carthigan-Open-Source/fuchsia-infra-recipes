@@ -27,4 +27,10 @@ message InputProperties {
   // that a test case can pass a smaller number in order to make the test
   // expectations simpler.
   int32 boots_per_revision = 4;
+
+  // Whether to only run affected tests.
+  bool affected_tests_only = 5;
+
+  // Whether to build for the purpose of collecting coverage.
+  bool collect_coverage = 6;
 }
