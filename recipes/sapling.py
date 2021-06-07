@@ -87,7 +87,10 @@ WITH
     FROM `cr-buildbucket.fuchsia.builds` AS build_info
     JOIN eq_patchset_attempts AS try
       ON try.id = build_info.id
-    WHERE build_info.status = "FAILURE" AND cq_success = 0
+    WHERE build_info.status = "FAILURE"
+      -- Exclude any experimental tryjobs.
+      AND JSON_EXTRACT(build_info.input.properties, "$['$recipe_engine/cq'].experimental") IS NULL
+      AND cq_success = 0
     GROUP BY equivalent_cl_group_key
   )
 
