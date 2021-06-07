@@ -58,10 +58,32 @@ DEPS = [
 ]
 
 PROPERTIES = {
+    "manifest": Property(
+        kind=str,
+        help="Jiri manifest to use",
+        default=None,
+    ),
+    "remote": Property(
+        kind=str,
+        help="Remote manifest repository",
+        default=None,
+    ),
+    "fint_params_path": Property(
+        kind=str,
+        help="Path to a fint params file",
+        default=None,
+    ),
+    "artifact_gcs_bucket": Property(
+        kind=str,
+        help="GCS bucket to upload build artifacts to",
+        default=None,
+    ),
+    # TODO(fxbug.dev/77879): Delete once we no longer use specs with this
+    # recipe, and make `manifest` and `remote` required.
     "spec_remote": Property(
         kind=str,
         help="URL of the specs git repository",
-        default="https://fuchsia.googlesource.com/integration",
+        default=None,
     ),
     "coverage_builders": Property(
         kind=Dict(),
@@ -106,7 +128,7 @@ def _get_output_property(build, property_name):
     return property_value
 
 
-def _get_builds(api, builder_names, spec_revision=None, affected_tests_only=False):
+def _get_builds(api, builder_names, spec_revision, affected_tests_only=False):
     # TODO(fxb/9847): Instead of launching all builds, get existing builds
     # corresponding to same gerrit_change or gitiles_commit.
     builders_to_launch = list(builder_names)
@@ -458,10 +480,14 @@ def builders_by_filetype(api, builders_to_filetypes, launch_all):
 
 def RunSteps(
     api,
+    manifest,
+    remote,
+    fint_params_path,
     spec_remote,
     coverage_builders,
     absolute_coverage_args,
     affected_tests_only,
+    artifact_gcs_bucket,
 ):
     with api.step.nest("get builders to launch") as pres:
         # For CTS coverage, we don't care about the changed files and always
@@ -475,24 +501,35 @@ def RunSteps(
     # TODO(fxbug.dev/75085): Update/remove list once issues are fixed.
     malformed_tests_allowlist = []
 
-    spec, spec_revision = api.fuchsia.setup_with_spec(spec_remote)
+    # TODO(fxbug.dev/77879): Delete once we no longer use specs with this
+    # recipe.
+    spec_revision = None
+    if spec_remote:
+        spec, spec_revision = api.fuchsia.setup_with_spec(spec_remote)
+        manifest = spec.checkout.manifest
+        remote = spec.checkout.remote
+        fint_params_path = spec.build.fint_params_path
+        artifact_gcs_bucket = spec.artifact_gcs_bucket
+        del spec
+    else:  # pragma: no cover
+        api.fuchsia.setup()
 
     build_ids = _get_builds(
         api,
         builder_names,
-        spec_revision=spec_revision,
+        spec_revision,
         affected_tests_only=affected_tests_only,
     )
     assert build_ids, "failed to get builds"
 
-    checkout = api.checkout.from_spec(spec.checkout)
+    checkout = api.checkout.fuchsia_with_options(manifest=manifest, remote=remote)
 
     instrumentation_files = checkout.changed_files()
     if _is_cts_coverage(api):
         # Need to run api.build.gen() to generate profile source list.
         gn_results = api.build.gen(
             checkout=checkout,
-            fint_params_path=spec.build.fint_params_path,
+            fint_params_path=fint_params_path,
         )
         profile_source_list = api.file.read_json(
             "read profile source list",
@@ -580,7 +617,7 @@ def RunSteps(
         )
 
     # Configure context of uploaded artifacts to get debug_symbol url.
-    api.artifacts.gcs_bucket = spec.artifact_gcs_bucket
+    api.artifacts.gcs_bucket = artifact_gcs_bucket
     summary_files = []
     symbolizer_output_files = []
     for build in builds:
@@ -652,7 +689,7 @@ def RunSteps(
             debug_symbol_url=api.artifacts.debug_symbol_url(),
             llvm_profdata=orchestration_inputs.llvm_profdata,
             llvm_cov=orchestration_inputs.llvm_cov,
-            gcs_bucket=spec.artifact_gcs_bucket,
+            gcs_bucket=artifact_gcs_bucket,
             build_dir=build_dir,
             absolute_coverage_args=absolute_coverage_args,
             instrumentation_files=instrumentation_files,

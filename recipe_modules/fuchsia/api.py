@@ -11,6 +11,12 @@ from PB.infra.fuchsia import Fuchsia
 class FuchsiaApi(recipe_api.RecipeApi):
     """APIs for checking out, building, and testing Fuchsia."""
 
+    def setup(self):
+        """Resolve the build input to always contain a Gitiles commit."""
+        self.m.build_input_resolver.resolve(
+            default_project_url="https://fuchsia.googlesource.com/fuchsia"
+        )
+
     def setup_with_spec(self, spec_remote, spec_revision=None):
         """Runs the steps required before checking out Fuchsia code from a spec.
 
@@ -19,10 +25,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
 
         Returns the spec and spec_revision.
         """
-        # Resolve the build input to always contain a Gitiles commit.
-        self.m.build_input_resolver.resolve(
-            default_project_url="https://fuchsia.googlesource.com/fuchsia"
-        )
+        self.setup()
         bb_input = self.m.buildbucket.build_input
         commit_remote = "https://%s/%s" % (
             bb_input.gitiles_commit.host,
