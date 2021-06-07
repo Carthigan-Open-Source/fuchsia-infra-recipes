@@ -162,316 +162,6 @@
   },
   {
     "cmd": [],
-    "name": "load spec",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@textproto@checkout {@@@",
-      "@@@STEP_LOG_LINE@textproto@  manifest: \"minimal\"@@@",
-      "@@@STEP_LOG_LINE@textproto@  project: \"integration\"@@@",
-      "@@@STEP_LOG_LINE@textproto@  remote: \"https://fuchsia.googlesource.com/manifest\"@@@",
-      "@@@STEP_LOG_LINE@textproto@}@@@",
-      "@@@STEP_LOG_LINE@textproto@artifact_gcs_bucket: \"fuchsia-infra-artifacts\"@@@",
-      "@@@STEP_LOG_LINE@textproto@@@@",
-      "@@@STEP_LOG_END@textproto@@@",
-      "@@@SET_BUILD_PROPERTY@artifact_gcs_bucket@\"fuchsia-infra-artifacts\"@@@",
-      "@@@SET_BUILD_PROPERTY@gcs_bucket@\"\"@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[CLEANUP]/spec_workspace"
-    ],
-    "infra_step": true,
-    "name": "load spec.makedirs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "init"
-    ],
-    "cwd": "[CLEANUP]/spec_workspace",
-    "name": "load spec.git init",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "remote",
-      "add",
-      "origin",
-      "https://fuchsia.googlesource.com/integration"
-    ],
-    "cwd": "[CLEANUP]/spec_workspace",
-    "name": "load spec.git remote",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "config",
-      "fetch.uriprotocols",
-      "https"
-    ],
-    "cwd": "[CLEANUP]/spec_workspace",
-    "name": "load spec.set fetch.uriprotocols",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "load spec.cache",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "",
-      "[CACHE]/git/.GUARD_FILE"
-    ],
-    "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
-    "name": "load spec.cache.write guard file",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_END@.GUARD_FILE@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[CACHE]/git/fuchsia.googlesource.com-integration"
-    ],
-    "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
-    "name": "load spec.cache.makedirs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "init",
-      "--bare"
-    ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
-    "name": "load spec.cache.git init",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "config",
-      "remote.origin.url",
-      "https://fuchsia.googlesource.com/integration"
-    ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
-    "name": "load spec.cache.remote set-url",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "config",
-      "fetch.uriprotocols",
-      "https"
-    ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
-    "name": "load spec.cache.set fetch.uriprotocols",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "config",
-      "--replace-all",
-      "remote.origin.fetch",
-      "+refs/heads/*:refs/heads/*",
-      "\\+refs/heads/\\*:.*"
-    ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
-    "name": "load spec.cache.replace fetch configs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "fetch",
-      "--prune",
-      "--tags",
-      "origin"
-    ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-integration",
-    "name": "load spec.cache.git fetch",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[CLEANUP]/spec_workspace/.git/objects/info"
-    ],
-    "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
-    "name": "load spec.cache.makedirs object/info",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CACHE]/git/fuchsia.googlesource.com-integration/objects\n",
-      "[CLEANUP]/spec_workspace/.git/objects/info/alternates"
-    ],
-    "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
-    "name": "load spec.cache.alternates",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-integration/objects@@@",
-      "@@@STEP_LOG_END@alternates@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "remove",
-      "[CACHE]/git/.GUARD_FILE"
-    ],
-    "cwd": "[CLEANUP]/spec_workspace",
-    "infra_step": true,
-    "name": "load spec.cache.remove guard file",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "fetch",
-      "--tags",
-      "origin",
-      "main"
-    ],
-    "cwd": "[CLEANUP]/spec_workspace",
-    "name": "load spec.git fetch",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "checkout",
-      "-f",
-      "FETCH_HEAD"
-    ],
-    "cwd": "[CLEANUP]/spec_workspace",
-    "name": "load spec.git checkout",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "rev-parse",
-      "HEAD"
-    ],
-    "cwd": "[CLEANUP]/spec_workspace",
-    "name": "load spec.git rev-parse",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "clean",
-      "-f",
-      "-d",
-      "-x"
-    ],
-    "cwd": "[CLEANUP]/spec_workspace",
-    "name": "load spec.git clean",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/spec_workspace/infra/config/generated/fuchsia/specs/try/builder.textproto",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "load spec.read spec",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "launch builders",
     "~followup_annotations": [
       "@@@STEP_LINK@coverage-builder@https://ci.chromium.org/swarming/task/fake-task-id?server=chromium-swarm.appspot.com@@@",
@@ -510,9 +200,7 @@
       "-p",
       "collect_coverage=true",
       "-p",
-      "affected_tests_only=false",
-      "-p",
-      "spec_revision=\"deadbeef\""
+      "affected_tests_only=false"
     ],
     "name": "launch builders.led edit",
     "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"coverage-builder\", \n\"project\": \"fuchsia\"\n}, \n\"infra\": {\n\"swarming\": {\n\"priority\": -10\n}\n}\n}\n}\n}\n}",
@@ -535,8 +223,7 @@
       "@@@STEP_LOG_LINE@proto.output@        \"input\": {@@@",
       "@@@STEP_LOG_LINE@proto.output@          \"properties\": {@@@",
       "@@@STEP_LOG_LINE@proto.output@            \"affected_tests_only\": false, @@@",
-      "@@@STEP_LOG_LINE@proto.output@            \"collect_coverage\": true, @@@",
-      "@@@STEP_LOG_LINE@proto.output@            \"spec_revision\": \"deadbeef\"@@@",
+      "@@@STEP_LOG_LINE@proto.output@            \"collect_coverage\": true@@@",
       "@@@STEP_LOG_LINE@proto.output@          }@@@",
       "@@@STEP_LOG_LINE@proto.output@        }@@@",
       "@@@STEP_LOG_LINE@proto.output@      }@@@",
@@ -553,7 +240,7 @@
       "https://fuchsia-review.googlesource.com/c/fuchsia/+/123456"
     ],
     "name": "launch builders.led edit-cr-cl",
-    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"coverage-builder\", \n\"project\": \"fuchsia\"\n}, \n\"infra\": {\n\"swarming\": {\n\"priority\": -10\n}\n}, \n\"input\": {\n\"properties\": {\n\"affected_tests_only\": false, \n\"collect_coverage\": true, \n\"spec_revision\": \"deadbeef\"\n}\n}\n}\n}\n}\n}",
+    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"coverage-builder\", \n\"project\": \"fuchsia\"\n}, \n\"infra\": {\n\"swarming\": {\n\"priority\": -10\n}\n}, \n\"input\": {\n\"properties\": {\n\"affected_tests_only\": false, \n\"collect_coverage\": true\n}\n}\n}\n}\n}\n}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@proto.output@{@@@",
@@ -581,62 +268,11 @@
       "@@@STEP_LOG_LINE@proto.output@          ], @@@",
       "@@@STEP_LOG_LINE@proto.output@          \"properties\": {@@@",
       "@@@STEP_LOG_LINE@proto.output@            \"affected_tests_only\": false, @@@",
-      "@@@STEP_LOG_LINE@proto.output@            \"collect_coverage\": true, @@@",
-      "@@@STEP_LOG_LINE@proto.output@            \"spec_revision\": \"deadbeef\"@@@",
+      "@@@STEP_LOG_LINE@proto.output@            \"collect_coverage\": true@@@",
       "@@@STEP_LOG_LINE@proto.output@          }@@@",
       "@@@STEP_LOG_LINE@proto.output@        }@@@",
       "@@@STEP_LOG_LINE@proto.output@      }@@@",
       "@@@STEP_LOG_LINE@proto.output@    }@@@",
-      "@@@STEP_LOG_LINE@proto.output@  }@@@",
-      "@@@STEP_LOG_LINE@proto.output@}@@@",
-      "@@@STEP_LOG_END@proto.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "led",
-      "edit",
-      "-rbh",
-      "abc123"
-    ],
-    "name": "launch builders.led edit (2)",
-    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"coverage-builder\", \n\"project\": \"fuchsia\"\n}, \n\"infra\": {\n\"swarming\": {\n\"priority\": -10\n}\n}, \n\"input\": {\n\"gerrit_changes\": [\n{\n\"change\": \"123456\", \n\"host\": \"fuchsia-review.googlesource.com\", \n\"patchset\": \"1337\", \n\"project\": \"fuchsia\"\n}\n], \n\"properties\": {\n\"affected_tests_only\": false, \n\"collect_coverage\": true, \n\"spec_revision\": \"deadbeef\"\n}\n}\n}\n}\n}\n}",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@proto.output@{@@@",
-      "@@@STEP_LOG_LINE@proto.output@  \"buildbucket\": {@@@",
-      "@@@STEP_LOG_LINE@proto.output@    \"bbagent_args\": {@@@",
-      "@@@STEP_LOG_LINE@proto.output@      \"build\": {@@@",
-      "@@@STEP_LOG_LINE@proto.output@        \"builder\": {@@@",
-      "@@@STEP_LOG_LINE@proto.output@          \"bucket\": \"try\", @@@",
-      "@@@STEP_LOG_LINE@proto.output@          \"builder\": \"coverage-builder\", @@@",
-      "@@@STEP_LOG_LINE@proto.output@          \"project\": \"fuchsia\"@@@",
-      "@@@STEP_LOG_LINE@proto.output@        }, @@@",
-      "@@@STEP_LOG_LINE@proto.output@        \"infra\": {@@@",
-      "@@@STEP_LOG_LINE@proto.output@          \"swarming\": {@@@",
-      "@@@STEP_LOG_LINE@proto.output@            \"priority\": -10@@@",
-      "@@@STEP_LOG_LINE@proto.output@          }@@@",
-      "@@@STEP_LOG_LINE@proto.output@        }, @@@",
-      "@@@STEP_LOG_LINE@proto.output@        \"input\": {@@@",
-      "@@@STEP_LOG_LINE@proto.output@          \"gerrit_changes\": [@@@",
-      "@@@STEP_LOG_LINE@proto.output@            {@@@",
-      "@@@STEP_LOG_LINE@proto.output@              \"change\": \"123456\", @@@",
-      "@@@STEP_LOG_LINE@proto.output@              \"host\": \"fuchsia-review.googlesource.com\", @@@",
-      "@@@STEP_LOG_LINE@proto.output@              \"patchset\": \"1337\", @@@",
-      "@@@STEP_LOG_LINE@proto.output@              \"project\": \"fuchsia\"@@@",
-      "@@@STEP_LOG_LINE@proto.output@            }@@@",
-      "@@@STEP_LOG_LINE@proto.output@          ], @@@",
-      "@@@STEP_LOG_LINE@proto.output@          \"properties\": {@@@",
-      "@@@STEP_LOG_LINE@proto.output@            \"affected_tests_only\": false, @@@",
-      "@@@STEP_LOG_LINE@proto.output@            \"collect_coverage\": true, @@@",
-      "@@@STEP_LOG_LINE@proto.output@            \"spec_revision\": \"deadbeef\"@@@",
-      "@@@STEP_LOG_LINE@proto.output@          }@@@",
-      "@@@STEP_LOG_LINE@proto.output@        }@@@",
-      "@@@STEP_LOG_LINE@proto.output@      }@@@",
-      "@@@STEP_LOG_LINE@proto.output@    }@@@",
-      "@@@STEP_LOG_LINE@proto.output@  }, @@@",
-      "@@@STEP_LOG_LINE@proto.output@  \"user_payload\": {@@@",
-      "@@@STEP_LOG_LINE@proto.output@    \"digest\": \"abc123\"@@@",
       "@@@STEP_LOG_LINE@proto.output@  }@@@",
       "@@@STEP_LOG_LINE@proto.output@}@@@",
       "@@@STEP_LOG_END@proto.output@@@"
@@ -649,7 +285,7 @@
       "-modernize"
     ],
     "name": "launch builders.led launch",
-    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"coverage-builder\", \n\"project\": \"fuchsia\"\n}, \n\"infra\": {\n\"swarming\": {\n\"priority\": -10\n}\n}, \n\"input\": {\n\"gerrit_changes\": [\n{\n\"change\": \"123456\", \n\"host\": \"fuchsia-review.googlesource.com\", \n\"patchset\": \"1337\", \n\"project\": \"fuchsia\"\n}\n], \n\"properties\": {\n\"affected_tests_only\": false, \n\"collect_coverage\": true, \n\"spec_revision\": \"deadbeef\"\n}\n}\n}\n}\n}, \n\"user_payload\": {\n\"digest\": \"abc123\"\n}\n}",
+    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"coverage-builder\", \n\"project\": \"fuchsia\"\n}, \n\"infra\": {\n\"swarming\": {\n\"priority\": -10\n}\n}, \n\"input\": {\n\"gerrit_changes\": [\n{\n\"change\": \"123456\", \n\"host\": \"fuchsia-review.googlesource.com\", \n\"patchset\": \"1337\", \n\"project\": \"fuchsia\"\n}\n], \n\"properties\": {\n\"affected_tests_only\": false, \n\"collect_coverage\": true\n}\n}\n}\n}\n}\n}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -694,11 +330,9 @@
       "-p",
       "collect_coverage=true",
       "-p",
-      "affected_tests_only=false",
-      "-p",
-      "spec_revision=\"deadbeef\""
+      "affected_tests_only=false"
     ],
-    "name": "launch builders.led edit (3)",
+    "name": "launch builders.led edit (2)",
     "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"coverage-builder2\", \n\"project\": \"fuchsia\"\n}, \n\"infra\": {\n\"swarming\": {\n\"priority\": -10\n}\n}\n}\n}\n}\n}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -719,8 +353,7 @@
       "@@@STEP_LOG_LINE@proto.output@        \"input\": {@@@",
       "@@@STEP_LOG_LINE@proto.output@          \"properties\": {@@@",
       "@@@STEP_LOG_LINE@proto.output@            \"affected_tests_only\": false, @@@",
-      "@@@STEP_LOG_LINE@proto.output@            \"collect_coverage\": true, @@@",
-      "@@@STEP_LOG_LINE@proto.output@            \"spec_revision\": \"deadbeef\"@@@",
+      "@@@STEP_LOG_LINE@proto.output@            \"collect_coverage\": true@@@",
       "@@@STEP_LOG_LINE@proto.output@          }@@@",
       "@@@STEP_LOG_LINE@proto.output@        }@@@",
       "@@@STEP_LOG_LINE@proto.output@      }@@@",
@@ -737,7 +370,7 @@
       "https://fuchsia-review.googlesource.com/c/fuchsia/+/123456"
     ],
     "name": "launch builders.led edit-cr-cl (2)",
-    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"coverage-builder2\", \n\"project\": \"fuchsia\"\n}, \n\"infra\": {\n\"swarming\": {\n\"priority\": -10\n}\n}, \n\"input\": {\n\"properties\": {\n\"affected_tests_only\": false, \n\"collect_coverage\": true, \n\"spec_revision\": \"deadbeef\"\n}\n}\n}\n}\n}\n}",
+    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"coverage-builder2\", \n\"project\": \"fuchsia\"\n}, \n\"infra\": {\n\"swarming\": {\n\"priority\": -10\n}\n}, \n\"input\": {\n\"properties\": {\n\"affected_tests_only\": false, \n\"collect_coverage\": true\n}\n}\n}\n}\n}\n}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@proto.output@{@@@",
@@ -765,62 +398,11 @@
       "@@@STEP_LOG_LINE@proto.output@          ], @@@",
       "@@@STEP_LOG_LINE@proto.output@          \"properties\": {@@@",
       "@@@STEP_LOG_LINE@proto.output@            \"affected_tests_only\": false, @@@",
-      "@@@STEP_LOG_LINE@proto.output@            \"collect_coverage\": true, @@@",
-      "@@@STEP_LOG_LINE@proto.output@            \"spec_revision\": \"deadbeef\"@@@",
+      "@@@STEP_LOG_LINE@proto.output@            \"collect_coverage\": true@@@",
       "@@@STEP_LOG_LINE@proto.output@          }@@@",
       "@@@STEP_LOG_LINE@proto.output@        }@@@",
       "@@@STEP_LOG_LINE@proto.output@      }@@@",
       "@@@STEP_LOG_LINE@proto.output@    }@@@",
-      "@@@STEP_LOG_LINE@proto.output@  }@@@",
-      "@@@STEP_LOG_LINE@proto.output@}@@@",
-      "@@@STEP_LOG_END@proto.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "led",
-      "edit",
-      "-rbh",
-      "abc123"
-    ],
-    "name": "launch builders.led edit (4)",
-    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"coverage-builder2\", \n\"project\": \"fuchsia\"\n}, \n\"infra\": {\n\"swarming\": {\n\"priority\": -10\n}\n}, \n\"input\": {\n\"gerrit_changes\": [\n{\n\"change\": \"123456\", \n\"host\": \"fuchsia-review.googlesource.com\", \n\"patchset\": \"1337\", \n\"project\": \"fuchsia\"\n}\n], \n\"properties\": {\n\"affected_tests_only\": false, \n\"collect_coverage\": true, \n\"spec_revision\": \"deadbeef\"\n}\n}\n}\n}\n}\n}",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@proto.output@{@@@",
-      "@@@STEP_LOG_LINE@proto.output@  \"buildbucket\": {@@@",
-      "@@@STEP_LOG_LINE@proto.output@    \"bbagent_args\": {@@@",
-      "@@@STEP_LOG_LINE@proto.output@      \"build\": {@@@",
-      "@@@STEP_LOG_LINE@proto.output@        \"builder\": {@@@",
-      "@@@STEP_LOG_LINE@proto.output@          \"bucket\": \"try\", @@@",
-      "@@@STEP_LOG_LINE@proto.output@          \"builder\": \"coverage-builder2\", @@@",
-      "@@@STEP_LOG_LINE@proto.output@          \"project\": \"fuchsia\"@@@",
-      "@@@STEP_LOG_LINE@proto.output@        }, @@@",
-      "@@@STEP_LOG_LINE@proto.output@        \"infra\": {@@@",
-      "@@@STEP_LOG_LINE@proto.output@          \"swarming\": {@@@",
-      "@@@STEP_LOG_LINE@proto.output@            \"priority\": -10@@@",
-      "@@@STEP_LOG_LINE@proto.output@          }@@@",
-      "@@@STEP_LOG_LINE@proto.output@        }, @@@",
-      "@@@STEP_LOG_LINE@proto.output@        \"input\": {@@@",
-      "@@@STEP_LOG_LINE@proto.output@          \"gerrit_changes\": [@@@",
-      "@@@STEP_LOG_LINE@proto.output@            {@@@",
-      "@@@STEP_LOG_LINE@proto.output@              \"change\": \"123456\", @@@",
-      "@@@STEP_LOG_LINE@proto.output@              \"host\": \"fuchsia-review.googlesource.com\", @@@",
-      "@@@STEP_LOG_LINE@proto.output@              \"patchset\": \"1337\", @@@",
-      "@@@STEP_LOG_LINE@proto.output@              \"project\": \"fuchsia\"@@@",
-      "@@@STEP_LOG_LINE@proto.output@            }@@@",
-      "@@@STEP_LOG_LINE@proto.output@          ], @@@",
-      "@@@STEP_LOG_LINE@proto.output@          \"properties\": {@@@",
-      "@@@STEP_LOG_LINE@proto.output@            \"affected_tests_only\": false, @@@",
-      "@@@STEP_LOG_LINE@proto.output@            \"collect_coverage\": true, @@@",
-      "@@@STEP_LOG_LINE@proto.output@            \"spec_revision\": \"deadbeef\"@@@",
-      "@@@STEP_LOG_LINE@proto.output@          }@@@",
-      "@@@STEP_LOG_LINE@proto.output@        }@@@",
-      "@@@STEP_LOG_LINE@proto.output@      }@@@",
-      "@@@STEP_LOG_LINE@proto.output@    }@@@",
-      "@@@STEP_LOG_LINE@proto.output@  }, @@@",
-      "@@@STEP_LOG_LINE@proto.output@  \"user_payload\": {@@@",
-      "@@@STEP_LOG_LINE@proto.output@    \"digest\": \"abc123\"@@@",
       "@@@STEP_LOG_LINE@proto.output@  }@@@",
       "@@@STEP_LOG_LINE@proto.output@}@@@",
       "@@@STEP_LOG_END@proto.output@@@"
@@ -833,7 +415,7 @@
       "-modernize"
     ],
     "name": "launch builders.led launch (2)",
-    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"coverage-builder2\", \n\"project\": \"fuchsia\"\n}, \n\"infra\": {\n\"swarming\": {\n\"priority\": -10\n}\n}, \n\"input\": {\n\"gerrit_changes\": [\n{\n\"change\": \"123456\", \n\"host\": \"fuchsia-review.googlesource.com\", \n\"patchset\": \"1337\", \n\"project\": \"fuchsia\"\n}\n], \n\"properties\": {\n\"affected_tests_only\": false, \n\"collect_coverage\": true, \n\"spec_revision\": \"deadbeef\"\n}\n}\n}\n}\n}, \n\"user_payload\": {\n\"digest\": \"abc123\"\n}\n}",
+    "stdin": "{\n\"buildbucket\": {\n\"bbagent_args\": {\n\"build\": {\n\"builder\": {\n\"bucket\": \"try\", \n\"builder\": \"coverage-builder2\", \n\"project\": \"fuchsia\"\n}, \n\"infra\": {\n\"swarming\": {\n\"priority\": -10\n}\n}, \n\"input\": {\n\"gerrit_changes\": [\n{\n\"change\": \"123456\", \n\"host\": \"fuchsia-review.googlesource.com\", \n\"patchset\": \"1337\", \n\"project\": \"fuchsia\"\n}\n], \n\"properties\": {\n\"affected_tests_only\": false, \n\"collect_coverage\": true\n}\n}\n}\n}\n}\n}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
