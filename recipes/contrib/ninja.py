@@ -8,6 +8,7 @@ from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
 from google.protobuf import json_format
 
 DEPS = [
+    "fuchsia/archive",
     "fuchsia/git",
     "fuchsia/macos_sdk",
     "fuchsia/status_check",
@@ -137,7 +138,9 @@ def RunSteps(api):
     ninja_version = step_result.stdout.strip()
 
     # Upload the installation to isolate.
-    api.upload.upload_isolated(build_dir, [api.upload.FilePath(ninja)])
+    api.archive.upload(
+        build_dir, [api.upload.FilePath(ninja)], output_property="isolated"
+    )
 
     if api.buildbucket.builder_id.bucket == "prod":
         # Upload the installation to CIPD for production builds.

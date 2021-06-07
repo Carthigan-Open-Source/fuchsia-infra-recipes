@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 
 DEPS = [
+    "fuchsia/archive",
     "fuchsia/artifacts",
     "fuchsia/emu",
     "fuchsia/experimental",
@@ -12,7 +13,6 @@ DEPS = [
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/file",
-    "recipe_engine/isolated",
     "recipe_engine/path",
     "recipe_engine/step",
     "recipe_engine/swarming",

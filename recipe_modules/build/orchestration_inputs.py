@@ -120,8 +120,8 @@ class _TestOrchestrationInputs(object):
 
         with api.step.nest("download test orchestration inputs"):
             download_dir = api.path.mkdtemp("test-orchestration-inputs")
-            api.isolated.download(
-                "download test orchestration inputs",
+            api.archive.download(
+                step_name="download test orchestration inputs",
                 isolated_hash=isolated_hash,
                 output_dir=download_dir,
             )
@@ -198,9 +198,7 @@ class _TestOrchestrationInputs(object):
             symlink_tree = self._api.file.symlink_tree(root)
             self._symlink(symlink_tree, root)
             symlink_tree.create_links("create links")
-            isolated = self._api.isolated.isolated(root)
-            isolated.add_dir(root)
-            return isolated.archive("isolate")
+            return self._api.archive.upload(root)
 
     def _symlink(self, symlink_tree, root):
         """Adds TestOrchestrationInputs to a SymlinkTree.

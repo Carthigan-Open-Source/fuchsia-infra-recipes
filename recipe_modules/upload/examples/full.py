@@ -57,7 +57,6 @@ def RunSteps(api, upload_to_catapult, parent_build_id, rsync):
         api.upload.DirectoryPath(dir_path),
         api.upload.FilePath(dir_path.join("my_file")),
     ]
-    api.upload.upload_isolated(dir_path, upload_paths)
 
     pkg_name = "fuchsia/foo/${platform}"
     api.upload.cipd_package(

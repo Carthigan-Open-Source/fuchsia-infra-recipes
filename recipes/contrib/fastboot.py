@@ -4,6 +4,7 @@
 """Recipe for building and publishing fastboot to CIPD."""
 
 DEPS = [
+    "fuchsia/archive",
     "fuchsia/buildbucket_util",
     "fuchsia/git",
     "fuchsia/macos_sdk",
@@ -91,7 +92,9 @@ def RunSteps(api):
 
     upload_paths = [api.upload.FilePath(fastboot)]
     if api.buildbucket_util.is_tryjob:
-        api.upload.upload_isolated(out_bin_dir, upload_paths=upload_paths)
+        api.archive.upload(
+            out_bin_dir, upload_paths=upload_paths, output_property="isolated"
+        )
     else:
         api.upload.cipd_package(
             FASTBOOT_CIPD_PKG,

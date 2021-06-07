@@ -9,6 +9,7 @@ from recipe_engine.recipe_api import Property
 import re
 
 DEPS = [
+    "fuchsia/archive",
     "fuchsia/buildbucket_util",
     "fuchsia/cipd_platform",
     "fuchsia/git",
@@ -246,7 +247,7 @@ def RunSteps(api, repository, branch, revision, package, builders):
         ),
     )
 
-    isolated = api.upload.upload_isolated(pkg_dir)
+    isolated = api.archive.upload(pkg_dir, output_property="isolated")
 
     # package rust
     step_result = api.step(

@@ -44,6 +44,7 @@ from PB.recipe_modules.recipe_engine.led.properties import (
 from PB.recipes.fuchsia.fuchsia.fuchsia import InputProperties
 
 DEPS = [
+    "fuchsia/archive",
     "fuchsia/artifacts",
     "fuchsia/autocorrelator",
     "fuchsia/build",
@@ -162,7 +163,7 @@ def RunSteps(api, props):
 
             # Copy to output properties so the coverage recipe can access it.
             presentation.properties[
-                api.build.TEST_ORCHESTRATION_INPUTS_HASH_PROPERTY
+                api.build.test_orchestration_inputs_property_name(False)
             ] = orchestration_inputs_hash
             # Copy to our own properties so the results uploader in google3 can find
             # it without knowing about the child.
@@ -400,9 +401,7 @@ def display_performance_results(
         # easily downloaded for further analysis.  The cost of this should be
         # low because Isolate uses share-by-hash (it is content-addressed) and
         # the individual files already came from Isolate.
-        isolated = api.isolated.isolated(dir_to_upload)
-        isolated.add_dir(dir_to_upload)
-        dataset_hash = isolated.archive("isolate")
+        dataset_hash = api.archive.upload(dir_to_upload)
         presentation.properties[property_name] = dataset_hash
         # Consumers also need to know *which* isolate server the dataset is
         # stored on.

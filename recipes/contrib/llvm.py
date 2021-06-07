@@ -8,6 +8,7 @@ from recipe_engine.recipe_api import Property
 import re
 
 DEPS = [
+    "fuchsia/archive",
     "fuchsia/cipd_platform",
     "fuchsia/git",
     "fuchsia/goma",
@@ -19,7 +20,6 @@ DEPS = [
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
-    "recipe_engine/isolated",
     "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/platform",
@@ -302,9 +302,7 @@ def RunSteps(api, repository, revision, platform, version, components):
 
     api.file.copy("copy license file", llvm_dir.join("llvm", "LICENSE.TXT"), pkg_dir)
 
-    isolated = api.isolated.isolated(pkg_dir)
-    isolated.add_dir(pkg_dir)
-    isolated.archive("isolate")
+    api.archive.upload(pkg_dir)
 
     api.upload.cipd_package(
         "fuchsia/third_party/llvm/%s" % platform,

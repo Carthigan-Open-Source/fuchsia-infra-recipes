@@ -7,6 +7,7 @@
 from PB.recipes.fuchsia.contrib.jq import InputProperties
 
 DEPS = [
+    "fuchsia/archive",
     "fuchsia/cipd_platform",
     "fuchsia/git",
     "fuchsia/status_check",
@@ -115,7 +116,7 @@ def RunSteps(api, props):
         )
 
     if props.dry_run:
-        api.upload.upload_isolated(install_dir)
+        api.archive.upload(install_dir, output_property="isolated")
     else:
         api.upload.cipd_package(
             "fuchsia/third_party/jq/%s" % api.cipd_platform.name,

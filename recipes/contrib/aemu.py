@@ -6,6 +6,7 @@
 from recipe_engine.recipe_api import Property
 
 DEPS = [
+    "fuchsia/archive",
     "fuchsia/cipd_platform",
     "fuchsia/git",
     "fuchsia/macos_sdk",
@@ -105,7 +106,7 @@ def RunSteps(api, platform):
         "copy LICENSES/", qemu_dir.join("LICENSES"), pkg_dir.join("LICENSES")
     )
 
-    api.upload.upload_isolated(pkg_dir)
+    api.archive.upload(pkg_dir, output_property="isolated")
 
     if is_prod:
         api.upload.cipd_package(

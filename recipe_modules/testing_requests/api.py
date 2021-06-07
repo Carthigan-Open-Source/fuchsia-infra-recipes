@@ -650,9 +650,9 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             )
 
         isolate_tree.create_links("create tree of build artifacts")
-        isolated = self.m.isolated.isolated(isolate_tree.root)
-        isolated.add_dir(isolate_tree.root)
-        return isolated.archive("isolate build artifacts")
+        return self.m.archive.upload(
+            isolate_tree.root, step_name="isolate build artifacts"
+        )
 
     def _zbi_path(self, build_results, pave=True):
         zbi = None

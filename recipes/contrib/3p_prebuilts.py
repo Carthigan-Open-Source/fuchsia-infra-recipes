@@ -19,6 +19,7 @@
 from recipe_engine.recipe_api import Property
 
 DEPS = [
+    "fuchsia/archive",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "fuchsia/jiri",
@@ -28,7 +29,6 @@ DEPS = [
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
-    "recipe_engine/isolated",
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/step",
@@ -100,9 +100,7 @@ def RunSteps(
 
     with api.step.nest(cipd_pkg_name):
         if api.buildbucket_util.is_tryjob:
-            isolated = api.isolated.isolated(output_dir)
-            isolated.add_dir(output_dir)
-            isolated.archive("isolate prebuilts")
+            api.archive.upload(output_dir, step_name="isolate prebuilts")
         else:
             api.upload.cipd_package(
                 pkg_name=cipd_pkg_name,

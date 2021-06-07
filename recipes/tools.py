@@ -6,6 +6,7 @@
 from recipe_engine.recipe_api import Property
 
 DEPS = [
+    "fuchsia/archive",
     "fuchsia/checkout",
     "fuchsia/go",
     "fuchsia/jiri",
@@ -140,7 +141,7 @@ def RunSteps(api, project, manifest, remote, output_name_map, extra_arch_map, pu
                                 repository=remote,
                             )
                         else:
-                            api.upload.upload_isolated(staging_dir)
+                            api.archive.upload(staging_dir, output_property="isolated")
 
 
 def GenTests(api):

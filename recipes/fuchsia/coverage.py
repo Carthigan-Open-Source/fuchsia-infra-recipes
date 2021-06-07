@@ -29,6 +29,7 @@ from PB.recipe_modules.recipe_engine.led.properties import (
 )
 
 DEPS = [
+    "fuchsia/archive",
     "fuchsia/artifacts",
     "fuchsia/build",
     "fuchsia/buildbucket_util",
@@ -45,7 +46,6 @@ DEPS = [
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
-    "recipe_engine/isolated",
     "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/platform",
@@ -281,10 +281,7 @@ def process_coverage(
     finally:
         # TODO(phosek): remove this flag when debugging phase is over.
         result = api.step.active_result
-        isolated = api.isolated.isolated(temp_dir)
-        isolated.add_dir(temp_dir)
-        isolated_hash = isolated.archive("isolate")
-        result.presentation.properties["isolated"] = isolated_hash
+        api.archive.upload(temp_dir)
 
     # Upload the coverage report to the Chromium coverage service.
     gitiles_commit = api.buildbucket.build.input.gitiles_commit
@@ -530,7 +527,7 @@ def RunSteps(
             continue
         testing_skipped = False
         orchestration_inputs_hash = _get_output_property(
-            build, api.build.TEST_ORCHESTRATION_INPUTS_HASH_PROPERTY
+            build, api.build.test_orchestration_inputs_property_name(False)
         )
         if not orchestration_inputs_hash:
             # Only return an InfraFailure if all failures are infra failures.

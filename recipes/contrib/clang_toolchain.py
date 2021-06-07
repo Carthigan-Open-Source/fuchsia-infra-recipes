@@ -12,6 +12,7 @@ from google.protobuf import json_format
 import re
 
 DEPS = [
+    "fuchsia/archive",
     "fuchsia/cipd_platform",
     "fuchsia/git",
     "fuchsia/goma",
@@ -25,7 +26,6 @@ DEPS = [
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
-    "recipe_engine/isolated",
     "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/properties",
@@ -272,8 +272,8 @@ def RunSteps(
                 pkgs.add_package("infra/cmake/${platform}", "version:3.16.1")
                 pkgs.add_package("infra/ninja/${platform}", "version:1.9.0")
                 # TODO(phosek): Switch to CIPD package once we have it.
-                api.isolated.download(
-                    "clang",
+                api.archive.download(
+                    step_name="clang",
                     isolated_hash="fd47a7ec0e608bfc7d08714fdb3ef48585cec60d",
                     output_dir=cipd_dir,
                 )
@@ -803,7 +803,7 @@ def RunSteps(
         stdout=api.raw_io.output(leak_to=pkg_dir.join("LICENSE")),
     )
 
-    isolated = api.upload.upload_isolated(pkg_dir)
+    isolated = api.archive.upload(pkg_dir, output_property="isolated")
 
     if api.buildbucket.builder_id.bucket == "prod":
         # The published package has the same name for every platform.

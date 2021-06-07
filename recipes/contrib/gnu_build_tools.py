@@ -8,6 +8,7 @@ from collections import namedtuple
 
 
 DEPS = [
+    "fuchsia/archive",
     "fuchsia/cipd_platform",
     "fuchsia/macos_sdk",
     "fuchsia/status_check",
@@ -108,7 +109,7 @@ def build(
         )
 
     if api.buildbucket.builder_id.bucket == "ci":
-        api.upload.upload_isolated(install_dir)
+        api.archive.upload(install_dir, output_property="isolated")
     if api.buildbucket.builder_id.bucket == "prod":
         api.upload.cipd_package(
             "fuchsia/third_party/%s/%s" % (name, api.cipd_platform.name),

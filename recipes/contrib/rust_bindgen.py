@@ -7,6 +7,7 @@
 from recipe_engine.recipe_api import Property
 
 DEPS = [
+    "fuchsia/archive",
     "fuchsia/git",
     "fuchsia/macos_sdk",
     "fuchsia/status_check",
@@ -63,7 +64,7 @@ def RunSteps(api, dry_run):
         )
 
     if dry_run:
-        api.upload.upload_isolated(install_dir)
+        api.archive.upload(install_dir, output_property="isolated")
     else:
         api.upload.cipd_package(
             "fuchsia/third_party/rust_bindgen/${platform}",

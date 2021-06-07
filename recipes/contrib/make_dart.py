@@ -10,12 +10,12 @@ general usage.
 from recipe_engine.recipe_api import Property
 
 DEPS = [
+    "fuchsia/archive",
     "fuchsia/checkout",
     "fuchsia/macos_sdk",
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
-    "recipe_engine/isolated",
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/step",
@@ -57,9 +57,7 @@ def RunSteps(api, project, manifest, remote, build_dir):
             if e2e_test_results.retcode != 0:
                 failure = True
                 e2e_test_results.presentation.status = api.step.FAILURE
-            isolated = api.isolated.isolated(test_outdir)
-            isolated.add_dir(test_outdir)
-            isolated.archive("archive test artifacts")
+            api.archive.upload(test_outdir, step_name="archive test artifacts")
             if failure:
                 raise api.step.StepFailure("e2e tests failed")
 

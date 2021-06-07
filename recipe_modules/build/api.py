@@ -1068,8 +1068,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 )
                 self.m.cipd.ensure(root_dir, pkgs)
             elif toolchain.source == "isolated":
-                self.m.isolated.download(
-                    "download",
+                self.m.archive.download(
+                    step_name="download",
                     isolated_hash=str(toolchain.version),
                     output_dir=root_dir,
                 )
