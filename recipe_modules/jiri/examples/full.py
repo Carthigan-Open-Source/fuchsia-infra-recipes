@@ -51,8 +51,8 @@ def RunSteps(api, override):
 
     if override:
         api.jiri.override(
-            project="garnet",
-            remote="https://fuchsia.googlesource.com/garnet",
+            project="fuchsia",
+            remote="https://fuchsia.googlesource.com/fuchsia",
             new_revision="abcd1234",
         )
 

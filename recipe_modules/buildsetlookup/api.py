@@ -11,9 +11,6 @@ BUILDSETLOOKUP_VERSION = "git_revision:6d396fabbcf4777d512466990d247bdde55c3e46"
 class BuildSetLookupApi(recipe_api.RecipeApi):
     """APIs for retrieving the build ID for a given buildset and builder ID."""
 
-    def __init__(self, *args, **kwargs):
-        super(BuildSetLookupApi, self).__init__(*args, **kwargs)
-
     def __call__(
         self,
         step_name,
@@ -30,7 +27,7 @@ class BuildSetLookupApi(recipe_api.RecipeApi):
           step_name (str): The name of the step produced.
           builder (str): A fully-qualified buildbucket v2 builder ID,
             consisting of <project>/<project-namespaced bucket>/<builder name>. For example:
-            'fuchsia/ci/garnet-x64-release-qemu_kvm'.
+            'fuchsia/ci/core.x64-release'.
           buildset (str): A fully-qualified buildbucket V2 buildset tag,
             consisting of commit/gitiles/<host>/<repo>/+/<commit ID>.  For example:
             'commit/gitiles/fuchsia.googlesource.com/topaz/+/e3127e0bd6d57da7a5959ee70eb0a396590e6d53'.

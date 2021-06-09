@@ -107,8 +107,8 @@
       "-j=8",
       "-revision",
       "2d72510e447ab60a9728aeea2362d8be2cbd7789",
-      "not-garnet",
-      "sso://fuchsia/not-garnet"
+      "not-fuchsia",
+      "sso://fuchsia/not-fuchsia"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,

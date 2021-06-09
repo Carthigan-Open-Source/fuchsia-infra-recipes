@@ -10,7 +10,7 @@ import collections
 # Properties:
 #   ref (str): The gerrit change ref (e.g refs/changes/aa/aabbcc/n)
 #   host (str): The code review host (e.g. fuchsia-review.googlesource.com)
-#   project (str): The patch project (e.g. garnet)
+#   project (str): The patch project (e.g. fuchsia)
 #
 # Usage:
 #   These inputs are typically specified within a patchfile at the root of a project's

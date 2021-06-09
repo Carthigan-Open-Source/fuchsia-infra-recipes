@@ -24,7 +24,7 @@ PROPERTIES = {
     "project": Property(
         kind=str,
         help="The name of that jiri should assign to the project",
-        default="garnet",
+        default="integration",
     ),
     "remote": Property(
         kind=str,
@@ -125,7 +125,7 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test(
-            "local_integration_tryjob", tryjob=True, repo="garnet"
+            "local_integration_tryjob", tryjob=True, repo="fuchsia"
         )
         + api.checkout.source_info(source_info)
     )
@@ -134,7 +134,7 @@ def GenTests(api):
         api.buildbucket_util.test(
             "local_integration_tryjob_patch_failure",
             tryjob=True,
-            repo="garnet",
+            repo="fuchsia",
             status="failure",
         )
         + api.step_data("checkout.jiri patch", retcode=1)
@@ -144,7 +144,7 @@ def GenTests(api):
         api.buildbucket_util.test(
             "local_integration_tryjob_patch_rebase_failure",
             tryjob=True,
-            repo="garnet",
+            repo="fuchsia",
             status="failure",
         )
         + api.step_data("checkout.jiri patch", retcode=api.jiri.RebaseError.EXIT_CODE)
@@ -154,7 +154,7 @@ def GenTests(api):
         api.buildbucket_util.test(
             "local_integration_tryjob_patch_no_such_project",
             tryjob=True,
-            repo="garnet",
+            repo="fuchsia",
             status="failure",
         )
         + api.step_data(
@@ -164,7 +164,7 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test(
-            "local_integration_ci", tryjob=False, repo="not-garnet"
+            "local_integration_ci", tryjob=False, repo="not-fuchsia"
         )
         + api.checkout.source_info(source_info)
     )
@@ -180,14 +180,14 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("tryjob_with_patchfile", tryjob=True, repo="garnet")
+        api.buildbucket_util.test("tryjob_with_patchfile", tryjob=True, repo="fuchsia")
         + api.checkout.source_info(source_info)
         + api.checkout.patchfile(
             [
                 {
                     "ref": "refs/changes/cc/aabbcc/1",
                     "host": "example-review.googlesource.com",
-                    "project": "not_garnet",
+                    "project": "not_fuchsia",
                 }
             ]
         )
@@ -197,7 +197,7 @@ def GenTests(api):
         api.buildbucket_util.test(
             "fail_to_patch_over_gerrit_change",
             tryjob=True,
-            repo="garnet",
+            repo="fuchsia",
             status="failure",
         )
         + api.checkout.patchfile(
@@ -205,7 +205,7 @@ def GenTests(api):
                 {
                     "ref": "refs/changes/cc/aabbcc/1",
                     "host": "fuchsia-review.googlesource.com",
-                    "project": "garnet",
+                    "project": "fuchsia",
                 }
             ]
         )
@@ -215,7 +215,7 @@ def GenTests(api):
         api.buildbucket_util.test(
             "fail_to_patch_same_project_many_times",
             tryjob=True,
-            repo="garnet",
+            repo="fuchsia",
             status="failure",
         )
         + api.checkout.patchfile(
@@ -236,7 +236,7 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test(
-            "when_patchfile_host_has_protocol", tryjob=True, repo="garnet"
+            "when_patchfile_host_has_protocol", tryjob=True, repo="fuchsia"
         )
         + api.checkout.source_info(source_info)
         + api.checkout.patchfile(
@@ -244,7 +244,7 @@ def GenTests(api):
                 {
                     "ref": "refs/changes/cc/aabbcc/1",
                     "host": "https://fuchsia-review.googlesource.com",
-                    "project": "zircon",
+                    "project": "foo",
                 }
             ]
         )
@@ -254,7 +254,7 @@ def GenTests(api):
         api.buildbucket_util.test(
             "should_ignore_patches_for_non_dependant_projects",
             tryjob=True,
-            repo="zircon",
+            repo="fuchsia",
         )
         + api.checkout.source_info(source_info)
         + api.checkout.patchfile(
@@ -278,7 +278,7 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("sso_manifest_remote", repo="not-garnet")
+        api.buildbucket_util.test("sso_manifest_remote", repo="not-fuchsia")
         + api.properties(remote="sso://manifest-host/manifest")
         + api.checkout.source_info(source_info)
     )

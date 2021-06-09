@@ -139,7 +139,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"garnet~123456\", \"params\": {\"o\": [\"ALL_REVISIONS\"]}}",
+      "{\"change_id\": \"fuchsia~123456\", \"params\": {\"o\": [\"ALL_REVISIONS\"]}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -167,7 +167,7 @@
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"garnet~123456\", @@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"fuchsia~123456\", @@@",
       "@@@STEP_LOG_LINE@json.input@  \"params\": {@@@",
       "@@@STEP_LOG_LINE@json.input@    \"o\": [@@@",
       "@@@STEP_LOG_LINE@json.input@      \"ALL_REVISIONS\"@@@",
@@ -175,7 +175,7 @@
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/garnet~123456@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/fuchsia~123456@@@"
     ]
   },
   {
@@ -280,7 +280,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-project",
-      "garnet",
+      "fuchsia",
       "-delete=true",
       "-force=true",
       "-rebase=true",
@@ -302,7 +302,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/fuchsia/garnet/patches.json",
+      "[START_DIR]/fuchsia/fuchsia/patches.json",
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/fuchsia",
@@ -312,7 +312,7 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@patches.json@[@@@",
       "@@@STEP_LOG_LINE@patches.json@  {@@@",
-      "@@@STEP_LOG_LINE@patches.json@    \"project\": \"zircon\",@@@",
+      "@@@STEP_LOG_LINE@patches.json@    \"project\": \"foo\",@@@",
       "@@@STEP_LOG_LINE@patches.json@    \"host\": \"https://fuchsia-review.googlesource.com\",@@@",
       "@@@STEP_LOG_LINE@patches.json@    \"ref\": \"refs/changes/cc/aabbcc/1\"@@@",
       "@@@STEP_LOG_LINE@patches.json@  }@@@",
@@ -329,7 +329,7 @@
       "-j=8",
       "-json-output",
       "/path/to/tmp/json",
-      "zircon"
+      "foo"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "checkout.jiri project",
@@ -341,10 +341,10 @@
       "@@@STEP_LOG_LINE@json.output@      \"(HEAD detached at c22471f)\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"zircon\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"path/to/zircon\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"zircon\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/zircon\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"foo\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"path/to/foo\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"foo\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/foo\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
@@ -361,7 +361,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-project",
-      "zircon",
+      "foo",
       "-delete=true",
       "-force=true",
       "-rebase=true",
@@ -384,7 +384,7 @@
       "-j=8",
       "-json-output",
       "/path/to/tmp/json",
-      "garnet"
+      "fuchsia"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "checkout.jiri project (2)",
@@ -396,10 +396,10 @@
       "@@@STEP_LOG_LINE@json.output@      \"(HEAD detached at c22471f)\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"garnet\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"path/to/garnet\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"garnet\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/garnet\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"path/to/fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/fuchsia\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
@@ -410,7 +410,7 @@
     "cmd": [
       "git",
       "-C",
-      "path/to/garnet",
+      "path/to/fuchsia",
       "log",
       "-n",
       "10"
@@ -533,7 +533,7 @@
       "-j=8",
       "-json-output",
       "/path/to/tmp/json",
-      "garnet"
+      "fuchsia"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "get changed files.jiri project",
@@ -541,8 +541,8 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"garnet\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia/garnet\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia/fuchsia\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -558,7 +558,7 @@
       "-z",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/fuchsia/garnet",
+    "cwd": "[START_DIR]/fuchsia/fuchsia",
     "name": "get changed files.git diff-tree",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",

@@ -111,8 +111,8 @@
       "-j=8",
       "-revision",
       "abcd1234",
-      "garnet",
-      "https://fuchsia.googlesource.com/garnet"
+      "fuchsia",
+      "https://fuchsia.googlesource.com/fuchsia"
     ],
     "name": "jiri override"
   },
