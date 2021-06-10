@@ -59,7 +59,7 @@ def RunSteps(api, props):
         )
     )
     subbuild.input.properties.update(
-        {"recipe": "recipe_bootstrap_test/child", "recipe_bootstrap_enabled": True}
+        {"enable_property_versioning": True, "recipe_bootstrap_enabled": True}
     )
 
     # Log the input build.proto for debugging purposes.
