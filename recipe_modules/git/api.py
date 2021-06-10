@@ -919,6 +919,7 @@ class GitApi(recipe_api.RecipeApi):
         step_name="git diff-tree",
         commit="HEAD",
         deleted=True,
+        ignore_submodules=False,
         test_data=("foo/bar/baz", "foo/baz"),
         **kwargs
     ):
@@ -928,6 +929,9 @@ class GitApi(recipe_api.RecipeApi):
             step_name (str): Name of the step.
             commit (str): Git ref to get the files for.
             deleted (bool): Whether to include deleted files.
+            ignore_submodules (bool): Whether to include submodule paths. If
+                True, the list may contain paths to submodule directories, but
+                not paths to changed files within submodules.
             test_data (seq of str): Mock list of changed files.
             **kwargs (dict): Passed through to __call__().
         """
@@ -942,6 +946,8 @@ class GitApi(recipe_api.RecipeApi):
         ]
         if not deleted:
             args.append("--diff-filter=d")
+        if ignore_submodules:
+            args.append("--ignore-submodules=all")
         args.append(commit)
 
         step = self(

@@ -65,7 +65,6 @@ def RunSteps(
         cache=cache,
         depth=depth,
     )
-    api.buildbucket.build.input
     api.git.checkout_from_build_input(rebase_merges=True, repo=URL, **checkout_kwargs)
     api.git.checkout(URL + ".git", ref=revision, **checkout_kwargs)
     api.git.fetch(URL + ".git", revision, recurse_submodules=False)
@@ -78,7 +77,9 @@ def RunSteps(
         api.git.get_timestamp()
         api.git.get_commit_message()
         api.git.get_commit_message(oneline=True)
-        api.git.get_changed_files(test_data=["foo.bar", "bar.foo"], deleted=False)
+        api.git.get_changed_files(
+            test_data=["foo.bar", "bar.foo"], deleted=False, ignore_submodules=True
+        )
 
         # You can invoke arbitrary command on api.git.
         api.git("git status", "status", config={"foo": "bar"})

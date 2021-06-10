@@ -115,7 +115,16 @@ def RunSteps(
     api.tricium_analyze.check_commit_message()
 
     with api.context(cwd=project_dir):
-        paths = api.git.get_changed_files("get changed files", deleted=False)
+        paths = api.git.get_changed_files(
+            "get changed files",
+            deleted=False,
+            # If we include submodules then the output will include the
+            # directory paths of those submodules, but tricium_analyze operates
+            # on files, not directories. If we ever want to analyze changes to
+            # files within submodules, we can instead do a submodule-aware diff
+            # to get the paths to changed files within the submodule.
+            ignore_submodules=True,
+        )
         with api.step.nest("filter tricium-disabled files"):
             paths = filter_by_git_attrs(api, paths)
 

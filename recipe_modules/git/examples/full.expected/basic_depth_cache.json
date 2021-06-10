@@ -653,6 +653,7 @@
       "-r",
       "-z",
       "--diff-filter=d",
+      "--ignore-submodules=all",
       "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia",
