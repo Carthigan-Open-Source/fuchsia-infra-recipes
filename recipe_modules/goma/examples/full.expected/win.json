@@ -72,15 +72,6 @@
     ]
   },
   {
-    "cmd": [
-      "gn",
-      "gen",
-      "out/Release",
-      "--args=use_goma=true goma_dir=[CACHE]\\goma\\client"
-    ],
-    "name": "gn"
-  },
-  {
     "cmd": [],
     "name": "setup goma"
   },
@@ -120,17 +111,6 @@
       "GOMA_USE_LOCAL": "False"
     },
     "name": "echo goma jobs"
-  },
-  {
-    "cmd": [
-      "echo",
-      "80"
-    ],
-    "env": {
-      "GOMA_TMP_DIR": "[CLEANUP]\\goma",
-      "GOMA_USE_LOCAL": "False"
-    },
-    "name": "echo goma jobs second"
   },
   {
     "cmd": [],

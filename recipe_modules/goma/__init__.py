@@ -2,6 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+from PB.recipe_modules.fuchsia.goma.properties import InputProperties
+
 DEPS = [
     "fuchsia/bqupload",
     "fuchsia/daemonizer",
@@ -17,29 +19,4 @@ DEPS = [
     "recipe_engine/time",
 ]
 
-from recipe_engine.recipe_api import Property
-from recipe_engine.config import ConfigGroup, Single
-
-PROPERTIES = {
-    "$fuchsia/goma": Property(
-        help="Properties specifically for the goma module",
-        param_name="goma_properties",
-        kind=ConfigGroup(
-            # Path to goma directory.
-            goma_dir=Single(str),
-            # Remote goma server.
-            server=Single(str),
-            # How many jobs to run in parallel.
-            jobs=Single(int),
-            # Whether or not to use arbitrary toolchain support.
-            enable_arbitrary_toolchains=Single(bool),
-            # Whether or not to use deps cache.
-            deps_cache=Single(bool),
-            # Whether or not to use local cache.
-            local_output_cache=Single(bool),
-            # Whether or not to use http2 proxy.
-            use_http2=Single(bool),
-        ),
-        default={"server": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog"},
-    ),
-}
+PROPERTIES = InputProperties

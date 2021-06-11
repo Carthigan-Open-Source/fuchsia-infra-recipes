@@ -72,15 +72,6 @@
     ]
   },
   {
-    "cmd": [
-      "gn",
-      "gen",
-      "out/Release",
-      "--args=use_goma=true goma_dir=[CACHE]/goma/client"
-    ],
-    "name": "gn"
-  },
-  {
     "cmd": [],
     "name": "setup goma",
     "~followup_annotations": [

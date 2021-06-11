@@ -10,30 +10,28 @@ from recipe_engine import recipe_api
 class GomaApi(recipe_api.RecipeApi):
     """GomaApi contains helper functions for using goma."""
 
-    def __init__(self, goma_properties, *args, **kwargs):
+    def __init__(self, props, *args, **kwargs):
         super(GomaApi, self).__init__(*args, **kwargs)
+
+        self._is_local = bool(props.goma_dir)
+        self._enable_arbitrary_toolchains = props.enable_arbitrary_toolchains
+        self._goma_dir = props.goma_dir
+        self._goma_log_dir = None
+        self._jobs = props.jobs
+        self._server = (
+            props.server or "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog"
+        )
+        self._use_http2 = props.use_http2
 
         self._goma_context = None
 
         self._goma_started = False
 
         self._goma_ctl_env = {}
-        self._is_local = "goma_dir" in goma_properties
-        self._enable_arbitrary_toolchains = goma_properties.get(
-            "enable_arbitrary_toolchains", False
-        )
-        self._goma_dir = goma_properties.get("goma_dir", None)
-        self._goma_log_dir = None
-        self._jobs = goma_properties.get("jobs", None)
-        self._server = goma_properties.get("server", None)
-        self._use_http2 = goma_properties.get("use_http2", False)
         self._http2_proxy_port = 8199
         self._http2_proxy_pid_file = None
         self._recommended_jobs = None
         self._jsonstatus = None
-
-        self._deps_cache = goma_properties.get("deps_cache", True)
-        self._local_output_cache = goma_properties.get("local_output_cache", True)
 
     @property
     def json_path(self):
@@ -182,13 +180,11 @@ class GomaApi(recipe_api.RecipeApi):
             self._goma_ctl_env["GLOG_log_dir"] = self._goma_log_dir
 
             self._goma_ctl_env["GOMA_CACHE_DIR"] = self.m.path["cache"].join("goma")
-            if self._deps_cache:
-                self._goma_ctl_env["GOMA_DEPS_CACHE_FILE"] = "goma_deps_cache"
-            if self._local_output_cache:
-                self._goma_ctl_env["GOMA_LOCAL_OUTPUT_CACHE_DIR"] = self.m.path[
-                    "cache"
-                ].join("goma", "localoutputcache")
-                self._goma_ctl_env["GOMA_STORE_LOCAL_RUN_OUTPUT"] = True
+            self._goma_ctl_env["GOMA_DEPS_CACHE_FILE"] = "goma_deps_cache"
+            self._goma_ctl_env["GOMA_LOCAL_OUTPUT_CACHE_DIR"] = self.m.path[
+                "cache"
+            ].join("goma", "localoutputcache")
+            self._goma_ctl_env["GOMA_STORE_LOCAL_RUN_OUTPUT"] = True
 
             if self._use_http2:
                 self._http2_proxy_pid_file = self.m.path["tmp_base"].join(
