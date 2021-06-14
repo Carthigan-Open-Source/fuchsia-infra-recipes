@@ -497,12 +497,11 @@ class _GNResults(object):
     @cached_property
     def zbi_tests(self):
         """Returns the ZBI tests from the Fuchsia build directory."""
-        zbi_tests = self._api.file.read_json(
+        return self._api.file.read_json(
             "read zbi test manifest",
             self.build_dir.join("zbi_tests.json"),
             test_data=[],
         )
-        return {zbi_test["name"]: zbi_test for zbi_test in zbi_tests}
 
 
 class FuchsiaBuildApi(recipe_api.RecipeApi):

@@ -701,7 +701,6 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
         Args:
           tasks (seq[Task]): tasks to examine
         """
-
         # TODO(mohrr) add hooks to include task-specific data beyond pass/fail.
         passed_tasks = [x for x in tasks if x.success]
         # Some tasks may be incomplete if the launch_and_collect loop exited

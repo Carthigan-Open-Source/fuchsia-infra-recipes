@@ -292,7 +292,8 @@ def RunSteps(api, props):
 
     tasks = []
     with api.step.nest("prepare tests"):
-        for name, zbi_test in build_results.gn_results.zbi_tests.iteritems():
+        for zbi_test in build_results.gn_results.zbi_tests:
+            name = zbi_test["name"]
             if zbi_test.get("disabled", False):
                 continue  # pragma: no cover
             allowed = set(props.allowed_device_types)
@@ -318,6 +319,9 @@ def RunSteps(api, props):
                             device_type=device_type,
                         )
                     )
+
+    # Sort tasks by (test) name so they appear in a predictable order in the UI.
+    tasks.sort(key=lambda t: t.name)
 
     try:
         api.swarming_retry.run_and_present_tasks(
