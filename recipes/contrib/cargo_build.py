@@ -2,7 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-"""Recipe for building and uploading bindgen to CIPD."""
+"""Recipe for building and uploading a cargo project's main binary to CIPD."""
 
 from recipe_engine.recipe_api import Property
 
@@ -22,23 +22,28 @@ DEPS = [
 ]
 
 PROPERTIES = {
+    "remote": Property(kind=str, help="URL of the git remote to clone and build."),
+    "bin_name": Property(
+        kind=str, help="The name of the binary produced by `cargo build --release`."
+    ),
+    "cipd_package": Property(
+        kind=str, help="The name of the CIPD package to upload the binary to."
+    ),
     "dry_run": Property(
         kind=bool, help="Whether this is being executed for a dry run or a real build."
     ),
 }
 
-BINDGEN_REPO_URL = (
-    "https://fuchsia.googlesource.com/third_party/github.com/rust-lang/rust-bindgen"
-)
-
+# we need clang for some package's buildscripts
 CLANG_PKG = ("fuchsia/third_party/clang/${platform}", "integration")
 # TODO(fxbug.dev/73442) use `integration` instead of `latest` for the rust package
 RUST_PKG = ("fuchsia/third_party/rust/${platform}", "latest")
 
 
-def RunSteps(api, dry_run):
+def RunSteps(api, remote, bin_name, cipd_package, dry_run):
+    dir_name = remote.split("/")[-1]
+    src_dir = api.path["start_dir"].join(dir_name)
     cipd_dir = api.path["start_dir"].join("cipd")
-    src_dir = api.path["start_dir"].join("bindgen")
     with api.context(infra_steps=True):
         pkgs = api.cipd.EnsureFile()
         for pkg in [CLANG_PKG, RUST_PKG]:
@@ -47,7 +52,7 @@ def RunSteps(api, dry_run):
 
         with api.step.nest("checkout"):
             revision = api.git.checkout_from_build_input(
-                repo=BINDGEN_REPO_URL,
+                repo=remote,
                 path=src_dir,
             )
 
@@ -59,15 +64,15 @@ def RunSteps(api, dry_run):
         api.file.ensure_directory("ensure the install directory exists", install_dir)
         api.file.move(
             "move binary to install directory",
-            src_dir.join("target/release/bindgen"),
-            install_dir.join("bindgen"),
+            src_dir.join("target/release/" + bin_name),
+            install_dir.join(bin_name),
         )
 
     if dry_run:
         api.archive.upload(install_dir, output_property="isolated")
     else:
         api.upload.cipd_package(
-            "fuchsia/third_party/rust_bindgen/${platform}",
+            cipd_package,
             install_dir,
             [api.upload.DirectoryPath(install_dir)],
             {"git_revision": revision},
@@ -75,9 +80,20 @@ def RunSteps(api, dry_run):
 
 
 def GenTests(api):
+    test_remote = (
+        "https://fuchsia.googlesource.com/third_party/github.com/rust-lang/rust-bindgen"
+    )
+    test_bin = "bindgen"
+    test_cipd = "fuchsia/third_party/rust_bindgen/${platform}"
     yield api.status_check.test("ci") + api.platform.name("linux") + api.properties(
-        dry_run=True
+        remote=test_remote,
+        bin_name=test_bin,
+        cipd_package=test_cipd,
+        dry_run=True,
     )
     yield api.status_check.test("prod") + api.platform.name("mac") + api.properties(
-        dry_run=False
+        remote=test_remote,
+        bin_name=test_bin,
+        cipd_package=test_cipd,
+        dry_run=False,
     )

@@ -46,7 +46,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/bindgen"
+      "[START_DIR]/rust-bindgen"
     ],
     "infra_step": true,
     "name": "checkout.makedirs",
@@ -59,7 +59,7 @@
       "git",
       "init"
     ],
-    "cwd": "[START_DIR]/bindgen",
+    "cwd": "[START_DIR]/rust-bindgen",
     "infra_step": true,
     "name": "checkout.git init",
     "~followup_annotations": [
@@ -74,7 +74,7 @@
       "origin",
       "https://fuchsia.googlesource.com/third_party/github.com/rust-lang/rust-bindgen"
     ],
-    "cwd": "[START_DIR]/bindgen",
+    "cwd": "[START_DIR]/rust-bindgen",
     "infra_step": true,
     "name": "checkout.git remote",
     "~followup_annotations": [
@@ -88,7 +88,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[START_DIR]/bindgen",
+    "cwd": "[START_DIR]/rust-bindgen",
     "infra_step": true,
     "name": "checkout.set fetch.uriprotocols",
     "~followup_annotations": [
@@ -113,7 +113,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/bindgen",
+    "cwd": "[START_DIR]/rust-bindgen",
     "infra_step": true,
     "name": "checkout.cache.write guard file",
     "~followup_annotations": [
@@ -133,7 +133,7 @@
       "0777",
       "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-rust--lang-rust--bindgen"
     ],
-    "cwd": "[START_DIR]/bindgen",
+    "cwd": "[START_DIR]/rust-bindgen",
     "infra_step": true,
     "name": "checkout.cache.makedirs",
     "~followup_annotations": [
@@ -222,9 +222,9 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/bindgen/.git/objects/info"
+      "[START_DIR]/rust-bindgen/.git/objects/info"
     ],
-    "cwd": "[START_DIR]/bindgen",
+    "cwd": "[START_DIR]/rust-bindgen",
     "infra_step": true,
     "name": "checkout.cache.makedirs object/info",
     "~followup_annotations": [
@@ -240,9 +240,9 @@
       "/path/to/tmp/json",
       "copy",
       "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-rust--lang-rust--bindgen/objects\n",
-      "[START_DIR]/bindgen/.git/objects/info/alternates"
+      "[START_DIR]/rust-bindgen/.git/objects/info/alternates"
     ],
-    "cwd": "[START_DIR]/bindgen",
+    "cwd": "[START_DIR]/rust-bindgen",
     "infra_step": true,
     "name": "checkout.cache.alternates",
     "~followup_annotations": [
@@ -261,7 +261,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/bindgen",
+    "cwd": "[START_DIR]/rust-bindgen",
     "infra_step": true,
     "name": "checkout.cache.remove guard file",
     "~followup_annotations": [
@@ -276,7 +276,7 @@
       "origin",
       "main"
     ],
-    "cwd": "[START_DIR]/bindgen",
+    "cwd": "[START_DIR]/rust-bindgen",
     "infra_step": true,
     "name": "checkout.git fetch",
     "~followup_annotations": [
@@ -290,7 +290,7 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[START_DIR]/bindgen",
+    "cwd": "[START_DIR]/rust-bindgen",
     "infra_step": true,
     "name": "checkout.git checkout",
     "~followup_annotations": [
@@ -303,7 +303,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/bindgen",
+    "cwd": "[START_DIR]/rust-bindgen",
     "infra_step": true,
     "name": "checkout.git rev-parse",
     "~followup_annotations": [
@@ -318,7 +318,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[START_DIR]/bindgen",
+    "cwd": "[START_DIR]/rust-bindgen",
     "infra_step": true,
     "name": "checkout.git clean",
     "~followup_annotations": [
@@ -338,7 +338,7 @@
       "submodule",
       "sync"
     ],
-    "cwd": "[START_DIR]/bindgen",
+    "cwd": "[START_DIR]/rust-bindgen",
     "infra_step": true,
     "name": "checkout.submodule.git submodule sync",
     "~followup_annotations": [
@@ -352,7 +352,7 @@
       "update",
       "--init"
     ],
-    "cwd": "[START_DIR]/bindgen",
+    "cwd": "[START_DIR]/rust-bindgen",
     "infra_step": true,
     "name": "checkout.submodule.git submodule update",
     "~followup_annotations": [
@@ -364,104 +364,12 @@
     "name": "build"
   },
   {
-    "cmd": [],
-    "name": "build.ensure XCode 12b5025f",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "build.ensure XCode 12b5025f.install infra/tools/mac_toolchain",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[CACHE]/cipd/infra/tools/mac_toolchain/git_revision%3Ae9b1fe29fe21a1cd36428c43ea2aba244bd31280"
-    ],
-    "infra_step": true,
-    "name": "build.ensure XCode 12b5025f.install infra/tools/mac_toolchain.ensure package directory",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[CACHE]/cipd/infra/tools/mac_toolchain/git_revision%3Ae9b1fe29fe21a1cd36428c43ea2aba244bd31280",
-      "-ensure-file",
-      "infra/tools/mac_toolchain/${platform} git_revision:e9b1fe29fe21a1cd36428c43ea2aba244bd31280",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "name": "build.ensure XCode 12b5025f.install infra/tools/mac_toolchain.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:e9b\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/mac_toolchain/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CACHE]/cipd/infra/tools/mac_toolchain/git_revision%3Ae9b1fe29fe21a1cd36428c43ea2aba244bd31280/mac_toolchain",
-      "install",
-      "-kind",
-      "mac",
-      "-xcode-version",
-      "12b5025f",
-      "-output-dir",
-      "[CACHE]/macos_sdk/XCode.app"
-    ],
-    "infra_step": true,
-    "name": "build.ensure XCode 12b5025f.install XCode 12b5025f",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "sudo",
-      "xcode-select",
-      "--switch",
-      "[CACHE]/macos_sdk/XCode.app"
-    ],
-    "infra_step": true,
-    "name": "build.ensure XCode 12b5025f.select XCode 12b5025f",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
     "cmd": [
       "cargo",
       "build",
       "--release"
     ],
-    "cwd": "[START_DIR]/bindgen",
+    "cwd": "[START_DIR]/rust-bindgen",
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -484,7 +392,7 @@
       "0777",
       "[START_DIR]/install"
     ],
-    "cwd": "[START_DIR]/bindgen",
+    "cwd": "[START_DIR]/rust-bindgen",
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -504,10 +412,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[START_DIR]/bindgen/target/release/bindgen",
+      "[START_DIR]/rust-bindgen/target/release/bindgen",
       "[START_DIR]/install/bindgen"
     ],
-    "cwd": "[START_DIR]/bindgen",
+    "cwd": "[START_DIR]/rust-bindgen",
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/cipd/bin"
@@ -520,41 +428,62 @@
     ]
   },
   {
-    "cmd": [
-      "sudo",
-      "xcode-select",
-      "--reset"
-    ],
-    "infra_step": true,
-    "name": "build.reset XCode",
+    "cmd": [],
+    "name": "isolated",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@isolated@\"[dummy hash]\"@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "isolated.install infra/tools/luci/isolated",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
-    "cmd": [],
-    "name": "cipd"
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin"
+    ],
+    "infra_step": true,
+    "name": "isolated.install infra/tools/luci/isolated.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
   },
   {
     "cmd": [
       "cipd",
-      "pkg-build",
-      "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/rust_bindgen.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/rust_bindgen/${platform}\", \"root\": \"[START_DIR]/install\"}",
-      "-out",
-      "[CLEANUP]/rust_bindgen.cipd",
-      "-hash-algo",
-      "sha256",
+      "ensure",
+      "-root",
+      "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin",
+      "-ensure-file",
+      "infra/tools/luci/isolated/${platform} isolated_module_pin",
+      "-max-threads",
+      "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd.build fuchsia/third_party/rust_bindgen/${platform}",
+    "infra_step": true,
+    "name": "isolated.install infra/tools/luci/isolated.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/rust_bindgen/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-isolated_module_\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/isolated/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -562,33 +491,23 @@
   },
   {
     "cmd": [
-      "cipd",
-      "search",
-      "fuchsia/third_party/rust_bindgen/${platform}",
-      "-tag",
-      "git_revision:deadbeef",
-      "-json-output",
-      "/path/to/tmp/json"
+      "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin/isolated",
+      "archive",
+      "-verbose",
+      "-isolate-server",
+      "https://example.isolateserver.appspot.com",
+      "-namespace",
+      "default-gzip",
+      "-dump-hash",
+      "/path/to/tmp/",
+      "-dirs",
+      "[START_DIR]/install:."
     ],
-    "name": "cipd.cipd search fuchsia/third_party/rust_bindgen/${platform} git_revision:deadbeef",
+    "infra_step": true,
+    "name": "isolated.isolate",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@    {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"package\": \"fuchsia/third_party/rust_bindgen/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  ]@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "cipd.package is up-to-date",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
     ]
   },
   {
