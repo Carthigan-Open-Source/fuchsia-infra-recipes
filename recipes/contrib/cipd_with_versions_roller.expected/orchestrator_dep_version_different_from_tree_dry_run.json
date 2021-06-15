@@ -830,7 +830,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"third_party/dart-pkg~main~I3551f14d756bcad4cb3622b69771006bd8ae2504\", \"input\": {\"message\": \"CQ failed.\"}}",
+      "{\"change_id\": \"third_party/dart-pkg~main~I3551f14d756bcad4cb3622b69771006bd8ae2504\", \"input\": {\"message\": \"CQ failed. To retry this roll go to https://luci-scheduler.appspot.com/jobs/project/flutter-dependents-roller.\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -846,7 +846,7 @@
       "@@@STEP_LOG_LINE@json.input@{@@@",
       "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"third_party/dart-pkg~main~I3551f14d756bcad4cb3622b69771006bd8ae2504\", @@@",
       "@@@STEP_LOG_LINE@json.input@  \"input\": {@@@",
-      "@@@STEP_LOG_LINE@json.input@    \"message\": \"CQ failed.\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"message\": \"CQ failed. To retry this roll go to https://luci-scheduler.appspot.com/jobs/project/flutter-dependents-roller.\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",

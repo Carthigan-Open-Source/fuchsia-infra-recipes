@@ -104,14 +104,17 @@ class GerritChange(object):
         """
         return self.cq_result in (CQResult.SUCCESS, CQResult.SKIPPED)
 
+    @property
+    def retrigger_link(self):
+        """Link to retrigger the roll."""
+        return "https://luci-scheduler.appspot.com/jobs/{}/{}".format(
+            self._api.buildbucket.build.builder.project,
+            self._api.buildbucket.build.builder.builder,
+        )
+
     def raise_if_failed(self):
         """Raise an informative StepFailure if CQ failed."""
         if not self.success:
-            retrigger = "https://luci-scheduler.appspot.com/jobs/{}/{}".format(
-                self._api.buildbucket.build.builder.project,
-                self._api.buildbucket.build.builder.builder,
-            )
-
             msg = (
                 "Failed to roll changes: {reason}.\n\n"
                 "[{link_name}]({url})\n\n"
@@ -120,7 +123,7 @@ class GerritChange(object):
                 reason=FAILURE_REASONS[self.cq_result],
                 link_name=GERRIT_LINK_NAME,
                 url=self.url,
-                retrigger=retrigger,
+                retrigger=self.retrigger_link,
             )
             raise recipe_api.StepFailure(msg)
 
@@ -348,6 +351,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 change,
                 notify_option=cl_notify_option,
                 clear_commit_queue=clear_commit_queue,
+                retrigger_link=True,
             )
         elif change.last_seen_status and change.last_seen_status != "MERGED":
             # For Gerrit hosts that do not use CQ, the roller itself must
@@ -903,6 +907,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         reason="",
         notify_option=None,
         clear_commit_queue=True,
+        retrigger_link=False,
     ):
         if not reason:
             reason = FAILURE_REASONS[change.cq_result]
@@ -925,6 +930,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
             # Capitalize the first letter and add a period for stylistic
             # consistency with comments added by CQ and by Gerrit itself.
             message = reason[0].upper() + reason[1:].rstrip(".") + "."
+            if retrigger_link:
+                message += " To retry this roll go to {}.".format(change.retrigger_link)
+
             step = self.m.gerrit.abandon(
                 "abandon roll",
                 change.id,

@@ -625,7 +625,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"integration~main~Ib92a62842ab6b0cc6777dcd33fb1c8532c7396ad\", \"input\": {\"message\": \"Auto-roller timeout.\", \"notify\": \"ALL\"}}",
+      "{\"change_id\": \"integration~main~Ib92a62842ab6b0cc6777dcd33fb1c8532c7396ad\", \"input\": {\"message\": \"Auto-roller timeout. To retry this roll go to https://luci-scheduler.appspot.com/jobs//.\", \"notify\": \"ALL\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -639,7 +639,7 @@
       "@@@STEP_LOG_LINE@json.input@{@@@",
       "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"integration~main~Ib92a62842ab6b0cc6777dcd33fb1c8532c7396ad\", @@@",
       "@@@STEP_LOG_LINE@json.input@  \"input\": {@@@",
-      "@@@STEP_LOG_LINE@json.input@    \"message\": \"Auto-roller timeout.\", @@@",
+      "@@@STEP_LOG_LINE@json.input@    \"message\": \"Auto-roller timeout. To retry this roll go to https://luci-scheduler.appspot.com/jobs//.\", @@@",
       "@@@STEP_LOG_LINE@json.input@    \"notify\": \"ALL\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
