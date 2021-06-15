@@ -19,6 +19,8 @@ PASS_THROUGH_PROPERTIES = {
     "$fuchsia/build",
     # Used by toolchain recipes to pass commit info.
     "$fuchsia/checkout",
+    # recipe_bootstrap may pass some properties to subbuilds via this field.
+    "$fuchsia/recipe_bootstrap",
     # If a parent build is running under recipe testing, then the
     # subbuild is as well, and it should be made aware of that.
     "$fuchsia/recipe_testing",
