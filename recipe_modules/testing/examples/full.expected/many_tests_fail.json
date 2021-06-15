@@ -124,9 +124,27 @@
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CLEANUP]/isolate_tmp_1/out/not-default"
+    ],
+    "infra_step": true,
+    "name": "shard fuchsia-0000.ensure relative cwd",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
       "copy",
       "[\n  {\n    \"name\": \"test00\"\n  }, \n  {\n    \"name\": \"test01\"\n  }, \n  {\n    \"name\": \"test02\"\n  }, \n  {\n    \"name\": \"test03\"\n  }, \n  {\n    \"name\": \"test04\"\n  }, \n  {\n    \"name\": \"test05\"\n  }, \n  {\n    \"name\": \"test06\"\n  }, \n  {\n    \"name\": \"test07\"\n  }, \n  {\n    \"name\": \"test08\"\n  }, \n  {\n    \"name\": \"test09\"\n  }, \n  {\n    \"name\": \"test10\"\n  }, \n  {\n    \"name\": \"test11\"\n  }, \n  {\n    \"name\": \"test12\"\n  }, \n  {\n    \"name\": \"test13\"\n  }, \n  {\n    \"name\": \"test14\"\n  }, \n  {\n    \"name\": \"test15\"\n  }, \n  {\n    \"name\": \"test16\"\n  }, \n  {\n    \"name\": \"test17\"\n  }, \n  {\n    \"name\": \"test18\"\n  }, \n  {\n    \"name\": \"test19\"\n  }, \n  {\n    \"name\": \"test00\"\n  }\n]",
-      "[CLEANUP]/isolate_tmp_1/tests.json"
+      "[CLEANUP]/isolate_tmp_1/out/not-default/tests.json"
     ],
     "infra_step": true,
     "name": "shard fuchsia-0000.write test manifest",
@@ -206,7 +224,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[START_DIR]/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_1/bootserver_new\"], \"[START_DIR]/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_1/botanist\"], \"[START_DIR]/out/not-default/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_1/llvm-symbolizer\"], \"[START_DIR]/out/not-default/linux_x64/testrunner\": [\"[CLEANUP]/isolate_tmp_1/testrunner\"]}"
+      "{\"[START_DIR]/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/bootserver_new\"], \"[START_DIR]/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/botanist\"], \"[START_DIR]/out/not-default/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/llvm-symbolizer\"], \"[START_DIR]/out/not-default/linux_x64/testrunner\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/testrunner\"]}"
     ],
     "infra_step": true,
     "name": "shard fuchsia-0000.create tree of build artifacts",
@@ -400,7 +418,7 @@
       "-server",
       "https://example.swarmingserver.appspot.com",
       "-json-input",
-      "{\"requests\": [{\"name\": \"fuchsia-0000\", \"priority\": \"200\", \"service_account\": \"default_service_account\", \"tags\": [\"buildbucket_bucket:ci\", \"buildbucket_builder:builder\", \"role:tester\", \"task_name:fuchsia-0000\", \"test_environment_name:fuchsia-\"], \"task_slices\": [{\"expiration_secs\": \"0\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"infra/tools/luci-auth/${platform}\", \"path\": \".\", \"version\": \"latest\"}, {\"package_name\": \"fuchsia/infra/catalyst/${platform}\", \"path\": \".\", \"version\": \"git_revision:d0f1c217a82b83a5566b8a66427a8c80a75c0293\"}]}, \"command\": [\"./luci-auth\", \"context\", \"--\", \"./catalyst\", \"./botanist\", \"-level\", \"trace\", \"run\", \"-images\", \"gs://fuchsia-artifacts/builds/8945511751514863184/images/images.json\", \"-timeout\", \"0s\", \"-serial-log\", \"serial_log.txt\", \"-syslog\", \"syslog.txt\", \"-repo\", \"http://$GCS_PROXY_HOST/fuchsia-artifacts/builds/8945511751514863184/packages/repository\", \"-blobs\", \"http://$GCS_PROXY_HOST/fuchsia-artifacts/blobs\", \"-config\", \"/etc/botanist/config.json\", \"./testrunner\", \"-level\", \"debug\", \"-out-dir\", \"out\", \"-snapshot-output\", \"snapshot.zip\", \"tests.json\"], \"containment\": {\"containment_type\": \"NONE\", \"limit_processes\": \"0\", \"limit_total_committed_memory\": \"0\", \"lower_priority\": false}, \"dimensions\": [{\"key\": \"os\", \"value\": \"fuchsia\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"env\": [{\"key\": \"ASAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"BOOTSERVER_PATH\", \"value\": \"./bootserver_new\"}, {\"key\": \"BUILDBUCKET_BUCKET\", \"value\": \"ci\"}, {\"key\": \"BUILDBUCKET_ID\", \"value\": \"8945511751514863184\"}, {\"key\": \"BUILDER_NAME\", \"value\": \"builder\"}, {\"key\": \"BUILD_CREATE_TIME\", \"value\": \"1527292217\"}, {\"key\": \"FUCHSIA_TEST_OUTDIR\", \"value\": \"${ISOLATED_OUTDIR}\"}, {\"key\": \"IMAGE_MANIFEST_PATH\", \"value\": \"gs://fuchsia-artifacts/builds/8945511751514863184/images/images.json\"}, {\"key\": \"INPUT_COMMIT_HOST\", \"value\": \"fuchsia.googlesource.com\"}, {\"key\": \"INPUT_COMMIT_PROJECT\", \"value\": \"fuchsia\"}, {\"key\": \"INPUT_COMMIT_REF\", \"value\": \"refs/heads/main\"}, {\"key\": \"LSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"SWARMING_BOT_FILE\", \"value\": \"${SWARMING_BOT_FILE}\"}, {\"key\": \"UBSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}], \"env_prefixes\": [], \"execution_timeout_secs\": \"0\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"0\", \"outputs\": [\"serial_log.txt\", \"syslog.txt\", \"out\"], \"relative_cwd\": \"\"}, \"wait_for_capacity\": false}]}]}",
+      "{\"requests\": [{\"name\": \"fuchsia-0000\", \"priority\": \"200\", \"service_account\": \"default_service_account\", \"tags\": [\"buildbucket_bucket:ci\", \"buildbucket_builder:builder\", \"role:tester\", \"task_name:fuchsia-0000\", \"test_environment_name:fuchsia-\"], \"task_slices\": [{\"expiration_secs\": \"0\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"infra/tools/luci-auth/${platform}\", \"path\": \"out/not-default\", \"version\": \"latest\"}, {\"package_name\": \"fuchsia/infra/catalyst/${platform}\", \"path\": \"out/not-default\", \"version\": \"git_revision:d0f1c217a82b83a5566b8a66427a8c80a75c0293\"}]}, \"command\": [\"./luci-auth\", \"context\", \"--\", \"./catalyst\", \"./botanist\", \"-level\", \"trace\", \"run\", \"-images\", \"gs://fuchsia-artifacts/builds/8945511751514863184/images/images.json\", \"-timeout\", \"0s\", \"-serial-log\", \"../../serial_log.txt\", \"-syslog\", \"../../syslog.txt\", \"-repo\", \"http://$GCS_PROXY_HOST/fuchsia-artifacts/builds/8945511751514863184/packages/repository\", \"-blobs\", \"http://$GCS_PROXY_HOST/fuchsia-artifacts/blobs\", \"-config\", \"/etc/botanist/config.json\", \"./testrunner\", \"-level\", \"debug\", \"-out-dir\", \"out\", \"-snapshot-output\", \"snapshot.zip\", \"tests.json\"], \"containment\": {\"containment_type\": \"NONE\", \"limit_processes\": \"0\", \"limit_total_committed_memory\": \"0\", \"lower_priority\": false}, \"dimensions\": [{\"key\": \"os\", \"value\": \"fuchsia\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"env\": [{\"key\": \"ASAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"BOOTSERVER_PATH\", \"value\": \"./bootserver_new\"}, {\"key\": \"BUILDBUCKET_BUCKET\", \"value\": \"ci\"}, {\"key\": \"BUILDBUCKET_ID\", \"value\": \"8945511751514863184\"}, {\"key\": \"BUILDER_NAME\", \"value\": \"builder\"}, {\"key\": \"BUILD_CREATE_TIME\", \"value\": \"1527292217\"}, {\"key\": \"FUCHSIA_TEST_OUTDIR\", \"value\": \"${ISOLATED_OUTDIR}\"}, {\"key\": \"IMAGE_MANIFEST_PATH\", \"value\": \"gs://fuchsia-artifacts/builds/8945511751514863184/images/images.json\"}, {\"key\": \"INPUT_COMMIT_HOST\", \"value\": \"fuchsia.googlesource.com\"}, {\"key\": \"INPUT_COMMIT_PROJECT\", \"value\": \"fuchsia\"}, {\"key\": \"INPUT_COMMIT_REF\", \"value\": \"refs/heads/main\"}, {\"key\": \"LSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"SWARMING_BOT_FILE\", \"value\": \"${SWARMING_BOT_FILE}\"}, {\"key\": \"UBSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}], \"env_prefixes\": [], \"execution_timeout_secs\": \"0\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"0\", \"outputs\": [\"serial_log.txt\", \"syslog.txt\"], \"relative_cwd\": \"out/not-default\"}, \"wait_for_capacity\": false}]}]}",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -445,12 +463,12 @@
       "@@@STEP_LOG_LINE@json.input@              \"packages\": [@@@",
       "@@@STEP_LOG_LINE@json.input@                {@@@",
       "@@@STEP_LOG_LINE@json.input@                  \"package_name\": \"infra/tools/luci-auth/${platform}\", @@@",
-      "@@@STEP_LOG_LINE@json.input@                  \"path\": \".\", @@@",
+      "@@@STEP_LOG_LINE@json.input@                  \"path\": \"out/not-default\", @@@",
       "@@@STEP_LOG_LINE@json.input@                  \"version\": \"latest\"@@@",
       "@@@STEP_LOG_LINE@json.input@                }, @@@",
       "@@@STEP_LOG_LINE@json.input@                {@@@",
       "@@@STEP_LOG_LINE@json.input@                  \"package_name\": \"fuchsia/infra/catalyst/${platform}\", @@@",
-      "@@@STEP_LOG_LINE@json.input@                  \"path\": \".\", @@@",
+      "@@@STEP_LOG_LINE@json.input@                  \"path\": \"out/not-default\", @@@",
       "@@@STEP_LOG_LINE@json.input@                  \"version\": \"git_revision:d0f1c217a82b83a5566b8a66427a8c80a75c0293\"@@@",
       "@@@STEP_LOG_LINE@json.input@                }@@@",
       "@@@STEP_LOG_LINE@json.input@              ]@@@",
@@ -469,9 +487,9 @@
       "@@@STEP_LOG_LINE@json.input@              \"-timeout\", @@@",
       "@@@STEP_LOG_LINE@json.input@              \"0s\", @@@",
       "@@@STEP_LOG_LINE@json.input@              \"-serial-log\", @@@",
-      "@@@STEP_LOG_LINE@json.input@              \"serial_log.txt\", @@@",
+      "@@@STEP_LOG_LINE@json.input@              \"../../serial_log.txt\", @@@",
       "@@@STEP_LOG_LINE@json.input@              \"-syslog\", @@@",
-      "@@@STEP_LOG_LINE@json.input@              \"syslog.txt\", @@@",
+      "@@@STEP_LOG_LINE@json.input@              \"../../syslog.txt\", @@@",
       "@@@STEP_LOG_LINE@json.input@              \"-repo\", @@@",
       "@@@STEP_LOG_LINE@json.input@              \"http://$GCS_PROXY_HOST/fuchsia-artifacts/builds/8945511751514863184/packages/repository\", @@@",
       "@@@STEP_LOG_LINE@json.input@              \"-blobs\", @@@",
@@ -573,10 +591,9 @@
       "@@@STEP_LOG_LINE@json.input@            \"io_timeout_secs\": \"0\", @@@",
       "@@@STEP_LOG_LINE@json.input@            \"outputs\": [@@@",
       "@@@STEP_LOG_LINE@json.input@              \"serial_log.txt\", @@@",
-      "@@@STEP_LOG_LINE@json.input@              \"syslog.txt\", @@@",
-      "@@@STEP_LOG_LINE@json.input@              \"out\"@@@",
+      "@@@STEP_LOG_LINE@json.input@              \"syslog.txt\"@@@",
       "@@@STEP_LOG_LINE@json.input@            ], @@@",
-      "@@@STEP_LOG_LINE@json.input@            \"relative_cwd\": \"\"@@@",
+      "@@@STEP_LOG_LINE@json.input@            \"relative_cwd\": \"out/not-default\"@@@",
       "@@@STEP_LOG_LINE@json.input@          }, @@@",
       "@@@STEP_LOG_LINE@json.input@          \"wait_for_capacity\": false@@@",
       "@@@STEP_LOG_LINE@json.input@        }@@@",

@@ -143,14 +143,20 @@ class Task(swarming_retry_api.TriggeredTask):
         images.extend(zedboot_images)
 
         isolate_tree = api.file.symlink_tree(root=api.path.mkdtemp("isolate"))
+        relative_cwd = api.path.relpath(
+            self._gn_results.build_dir, self._checkout.root_dir
+        )
+        api.file.ensure_directory(
+            "ensure relative cwd", isolate_tree.root.join(relative_cwd)
+        )
         for img in images:
             isolate_tree.register_link(
                 target=self._gn_results.build_dir.join(img["path"]),
-                linkname=isolate_tree.root.join(img["path"]),
+                linkname=isolate_tree.root.join(relative_cwd, img["path"]),
             )
 
         build_results.images = images
-        image_manifest_path = isolate_tree.root.join(IMAGES_JSON)
+        image_manifest_path = isolate_tree.root.join(relative_cwd, IMAGES_JSON)
         api.file.write_json(
             "write image manifest", image_manifest_path, images, indent=2
         )
@@ -181,6 +187,7 @@ class Task(swarming_retry_api.TriggeredTask):
             ["seriallistener"],
             IMAGES_JSON,
             BOTANIST_LOG_LEVEL,
+            relative_cwd,
         )
 
     def process_result(self, attempt):

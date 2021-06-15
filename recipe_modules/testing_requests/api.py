@@ -72,11 +72,22 @@ class TaskRequester(object):
         isolate_tree = self._api.file.symlink_tree(
             root=self._api.path.mkdtemp("isolate")
         )
+        # Some artifacts are within the checkout root directory but not in the
+        # build directory. Thus we need to map the isolate tree root to the
+        # checkout root directory instead. However, since the paths in the test
+        # manifest are relative to the build directory, we use the relative
+        # build directory as the relative cwd of the swarming task.
+        relative_cwd = self._api.path.relpath(
+            build_results.build_dir, build_results.checkout.root_dir
+        )
+        self._api.file.ensure_directory(
+            "ensure relative cwd", isolate_tree.root.join(relative_cwd)
+        )
 
         test_manifest = "tests.json"
         self._api.file.write_json(
             "write test manifest",
-            isolate_tree.root.join(test_manifest),
+            isolate_tree.root.join(relative_cwd, test_manifest),
             shard.tests,
             indent=2,
         )
@@ -86,6 +97,12 @@ class TaskRequester(object):
             "-level",
             "debug",
             "-out-dir",
+            # testrunner writes the out-dir directly to the isolated outputs
+            # dir, so no need to add it to the expected outputs. In fact, the
+            # out-dir name is the same as a subdirectory of the isolated inputs
+            # which gets mapped to the swarming task root directory, so adding
+            # this out-dir to the expected outputs will cause the directory from
+            # the root directory to get symlinked into the outputs as well.
             self._api.testing_requests.TEST_RESULTS_DIR_NAME,
             "-snapshot-output",
             self._api.testing_requests.SNAPSHOT_NAME,
@@ -96,7 +113,6 @@ class TaskRequester(object):
             cmd.extend(["-per-test-timeout", "%ds" % self._per_test_timeout_secs])
         cmd.append(test_manifest)
 
-        outputs = [self._api.testing_requests.TEST_RESULTS_DIR_NAME]
         isolate_tools = ["testrunner"]
         is_emu_type = self._api.emu.is_emulator_type(shard.device_type)
         test_bot_cpu = build_results.set_metadata.target_arch if is_emu_type else "x64"
@@ -111,7 +127,7 @@ class TaskRequester(object):
         if is_emu_type and self._pave:
             isolate_tree.register_link(
                 target=build_results.private_key,
-                linkname=isolate_tree.root.join(_PRIVATE_KEY_PATH),
+                linkname=isolate_tree.root.join(relative_cwd, _PRIVATE_KEY_PATH),
             )
             # Used to dynamically extend fvm.blk, which is relevant only to emu.
             isolate_tools.append("fvm")
@@ -124,7 +140,7 @@ class TaskRequester(object):
             isolate_tools,
             image_manifest,
             BOTANIST_LOG_LEVEL,
-            outputs,
+            relative_cwd,
         )
 
     def request(
@@ -136,6 +152,7 @@ class TaskRequester(object):
         isolate_tools,
         image_manifest,
         log_level,
+        relative_cwd,
         subcmd_outputs=[],
     ):
         """Returns a swarming.TaskRequest for the specified shard.
@@ -156,6 +173,8 @@ class TaskRequester(object):
           image_manifest (str): The image manifest path or URL to pass to the
             botanist command.
           log_level (str): Passed to the botanist command.
+          relative_cwd (str): The directory relative to the isolate tree root
+            from where to run the swarming task command.
           subcmd_outputs (list(str)): The expected outputs of the subcmd, added
             to the expected outputs of the task.
         """
@@ -199,7 +218,9 @@ class TaskRequester(object):
         if service_account:
             # TODO(fxbug.dev/37142): Find a way to use the version that LUCI is
             # currently using, instead of 'latest'.
-            ensure_file.add_package("infra/tools/luci-auth/${platform}", "latest")
+            ensure_file.add_package(
+                "infra/tools/luci-auth/${platform}", "latest", subdir=relative_cwd
+            )
             cmd.extend(["./luci-auth", "context", "--"])
 
         if is_emu_type:
@@ -232,18 +253,29 @@ class TaskRequester(object):
             # EMU and non-EMU tasks all use the same serial log name so add it
             # to the expected outputs for all tasks that target Fuchsia.
             outputs.append(self._api.testing_requests.SERIAL_LOG_NAME)
+            # We expect the serial log to be in the swarming task root
+            # directory, but the botanist command is run within relative_cwd, so
+            # the path provided to botanist should be relative to the
+            # relative_cwd.
+            serial_log_path = self._api.path.relpath(
+                self._api.testing_requests.SERIAL_LOG_NAME, relative_cwd
+            )
 
             if "bringup" not in build_results.set_metadata.product and is_emu_type:
                 # TODO(fxbug.dev/40840): As mentioned above, once this bug is resolved.
                 # we should run gcsproxy regardless of is_emu_type.
                 ensure_file.add_package(
-                    "fuchsia/infra/gcsproxy/${platform}", GCSPROXY_CIPD_REVISION
+                    "fuchsia/infra/gcsproxy/${platform}",
+                    GCSPROXY_CIPD_REVISION,
+                    subdir=relative_cwd,
                 )
                 cmd.extend(["./gcsproxy", "-port", gcsproxy_port])
             if not is_emu_type and not is_gce_type:
                 # catalyst is needed for testing on physical hardware.
                 ensure_file.add_package(
-                    "fuchsia/infra/catalyst/${platform}", CATALYST_CIPD_REVISION
+                    "fuchsia/infra/catalyst/${platform}",
+                    CATALYST_CIPD_REVISION,
+                    subdir=relative_cwd,
                 )
                 cmd.append("./catalyst")
 
@@ -262,10 +294,20 @@ class TaskRequester(object):
 
             # In the emulator case, serial is redirected to stdio.
             if not is_emu_type:
-                cmd.extend(["-serial-log", self._api.testing_requests.SERIAL_LOG_NAME])
+                cmd.extend(["-serial-log", serial_log_path])
 
             if self._pave:
-                cmd.extend(["-syslog", self._api.testing_requests.SYSLOG_NAME])
+                # We expect the syslog to be in the swarming task root
+                # directory, but the path provided to botanist should be
+                # relative to the relative_cwd.
+                cmd.extend(
+                    [
+                        "-syslog",
+                        self._api.path.relpath(
+                            self._api.testing_requests.SYSLOG_NAME, relative_cwd
+                        ),
+                    ]
+                )
                 # Testing on GCE does not yet support ephemerality.
                 if not is_gce_type:
                     cmd.extend(
@@ -307,7 +349,7 @@ class TaskRequester(object):
                         # Used to dynamically extend fvm.blk to fit downloaded test
                         # packages.
                         "fvm_tool": "fvm" if self._pave else "",
-                        "logfile": self._api.testing_requests.SERIAL_LOG_NAME,
+                        "logfile": serial_log_path,
                     }
                 ]
 
@@ -315,18 +357,18 @@ class TaskRequester(object):
                     self._api.emu.add_aemu_to_ensure_file(
                         ensure_file,
                         checkout=build_results.checkout.root_dir,
-                        subdir="aemu/bin",
+                        subdir=self._api.path.join(relative_cwd, "aemu/bin"),
                     )
                 elif shard.device_type == "QEMU":
                     self._api.emu.add_qemu_to_ensure_file(
                         ensure_file,
                         checkout=build_results.checkout.root_dir,
-                        subdir="qemu",
+                        subdir=self._api.path.join(relative_cwd, "qemu"),
                     )
 
                 self._api.file.write_json(
                     "write qemu config",
-                    isolate_tree.root.join("qemu.json"),
+                    isolate_tree.root.join(relative_cwd, "qemu.json"),
                     qemu_config,
                     indent=2,
                 )
@@ -335,12 +377,13 @@ class TaskRequester(object):
                 ensure_file.add_package(
                     gce_api.GCEM_CLIENT_CIPD_PATH,
                     gce_api.GCEM_CLIENT_CIPD_REVISION,
+                    subdir=relative_cwd,
                 )
                 self._api.gce.create_botanist_config(
                     self._gcem_host,
                     self._gcem_cloud_project,
                     self._api.buildbucket.build.infra.swarming.parent_run_id,
-                    isolate_tree.root.join("gce.json"),
+                    isolate_tree.root.join(relative_cwd, "gce.json"),
                 )
             cmd.extend(["-config", config])
 
@@ -350,6 +393,7 @@ class TaskRequester(object):
 
         isolated_hash = self._api.testing_requests._isolate_build_artifacts(
             isolate_tree,
+            relative_cwd,
             build_results,
             shard=shard,
             test_bot_cpu=test_bot_cpu,
@@ -376,6 +420,7 @@ class TaskRequester(object):
             request[0]
             .with_command(cmd)
             .with_isolated(isolated_hash)
+            .with_relative_cwd(relative_cwd)
             .with_dimensions(**dimensions)
             .with_expiration_secs(self._swarming_expiration_timeout_secs)
             .with_io_timeout_secs(self._swarming_io_timeout_secs)
@@ -607,6 +652,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
     def _isolate_build_artifacts(
         self,
         isolate_tree,
+        relative_cwd,
         build_results,
         shard=None,
         test_bot_cpu="x64",
@@ -622,6 +668,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         Args:
           isolate_tree (api.file.SymlinkTree): A tree into which artifacts may be
             linked.
+          relative_cwd (str): The directory relative to the isolate tree root
+            from where the swarming task command will be run.
           build_results (FuchsiaBuildResults): The result of a fuchsia build.
           shard (api.testsharder.Shard or None): A test shard.
           test_bot_cpu (str or None): The host cpu of the bot running the test task.
@@ -637,7 +685,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 # directory to the tree.
                 isolate_tree.register_link(
                     target=build_results.build_dir.join(dep),
-                    linkname=isolate_tree.root.join(dep),
+                    linkname=isolate_tree.root.join(relative_cwd, dep),
                 )
 
         # TODO(fxb/38517): s/bootserver_new/bootserver.
@@ -646,7 +694,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         for tool_name in tools:
             tool = build_results.tool(tool_name, cpu=test_bot_cpu)
             isolate_tree.register_link(
-                target=tool, linkname=isolate_tree.root.join(tool_name)
+                target=tool, linkname=isolate_tree.root.join(relative_cwd, tool_name)
             )
 
         isolate_tree.create_links("create tree of build artifacts")
