@@ -13,6 +13,7 @@ DEPS = [
     "fuchsia/jiri",
     "fuchsia/release",
     "fuchsia/status_check",
+    "recipe_engine/file",
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/python",
@@ -61,6 +62,27 @@ def RunSteps(api, props):
             )
 
     api.release.write_major_number(target_milestone, repo_path=project_dir)
+
+    if props.milestone_branches_path:
+        configured_branches = api.file.read_json(
+            "read milestone branch config",
+            project_dir.join(props.milestone_branches_path),
+            test_data=["f1"],
+        )
+        # If the milestone branch config file doesn't already contain the
+        # current milestone branch, append it to the file.
+        current_milestone_branch = "f%d" % current_milestone
+        if current_milestone_branch not in configured_branches:
+            api.file.write_json(
+                "write milestone branch config",
+                project_dir.join(props.milestone_branches_path),
+                configured_branches + ["f%d" % current_milestone],
+            )
+            api.step(
+                "generate configs",
+                [project_dir.join(props.config_generator_path)],
+            )
+
     change = api.auto_roller.attempt_roll(
         api.gerrit.host_from_remote_url(props.remote),
         gerrit_project=props.project,
@@ -80,6 +102,8 @@ def GenTests(api):
         project="integration",
         manifest="minimal",
         remote="https://fuchsia.googlesource.com/integration",
+        milestone_branches_path="config/milestone_branches.json",
+        config_generator_path="config/generator.sh",
     )
     yield api.status_check.test("no_branches", status="failure") + default_props
 

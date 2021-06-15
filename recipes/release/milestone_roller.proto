@@ -25,4 +25,9 @@ message InputProperties {
   // Whether to make roll Change-Ids unique to the build.
   bool create_unique_change_id = 6;
 
+  // Path to JSON file enumerating milestone branches.
+  string milestone_branches_path = 7;
+
+  // Path to script which generates configurations.
+  string config_generator_path = 8;
 }

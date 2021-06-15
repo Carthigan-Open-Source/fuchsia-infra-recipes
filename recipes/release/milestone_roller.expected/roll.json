@@ -197,6 +197,50 @@
   },
   {
     "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/integration/config/milestone_branches.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "read milestone branch config",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@milestone_branches.json@[@@@",
+      "@@@STEP_LOG_LINE@milestone_branches.json@  \"f1\"@@@",
+      "@@@STEP_LOG_LINE@milestone_branches.json@]@@@",
+      "@@@STEP_LOG_END@milestone_branches.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[\"f1\", \"f2\"]",
+      "[START_DIR]/integration/config/milestone_branches.json"
+    ],
+    "infra_step": true,
+    "name": "write milestone branch config",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@milestone_branches.json@[\"f1\", \"f2\"]@@@",
+      "@@@STEP_LOG_END@milestone_branches.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/integration/config/generator.sh"
+    ],
+    "name": "generate configs"
+  },
+  {
+    "cmd": [
       "git",
       "ls-files",
       "--modified",
