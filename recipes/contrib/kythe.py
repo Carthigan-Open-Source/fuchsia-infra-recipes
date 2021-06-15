@@ -3,7 +3,6 @@
 # found in the LICENSE file.
 """Recipe for extracting and uploading a kzip for Fuchsia."""
 
-from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
 DEPS = [

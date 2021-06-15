@@ -111,6 +111,89 @@ YAML_TEMPLATE_TEST_DATA = """# Copyright 2020 Google Inc. All Rights Reserved.
           periodSeconds: 5"""
 
 
+def RunSteps(
+    api,
+    repository,
+    config_root,
+    toolchain_project,
+    cluster_project,
+    cluster,
+    tag,
+    dry_run,
+):
+    timestamp = generate_time_stamp(api)
+    # checkout
+    infra_config_dir = api.path["start_dir"].join("config")
+    goma_config_dir = infra_config_dir.join(config_root)
+    # for recipe tests, add mock files.
+    api.path.mock_add_paths(goma_config_dir.join("gke", "rbe-dev", "cluster.yaml"))
+    api.path.mock_add_paths(goma_config_dir.join("gke-res", "rbe-dev", "storage.yaml"))
+
+    api.git.checkout(
+        url=repository, path=infra_config_dir, submodules=False, cache=False
+    )
+    with api.step.nest("configurate goma GCP backend"):
+        api.path.mock_add_paths(goma_config_dir.join("gke", cluster, "cluster.yaml"))
+        config_cluster(
+            api,
+            goma_config_dir,
+            cluster_project,
+            toolchain_project,
+            cluster,
+            tag,
+            timestamp,
+        )
+
+    # Push changes to infra/config.
+    with api.context(cwd=infra_config_dir):
+        # Calculate the Change ID for Gerrit.
+        api.git.add(add_all=True, intent_to_add=True)
+        diff_step = api.git(
+            "git diff",
+            "diff",
+            stdout=api.raw_io.output(),
+            step_test_data=lambda: api.raw_io.test_api.stream_output("a diff"),
+        )
+        hash_step = api.git.hash_object(
+            diff_step.stdout,
+            step_test_data=lambda: api.raw_io.test_api.stream_output("abc123"),
+        )
+        change_id = "I%s" % hash_step.stdout.strip()
+        message = (
+            COMMIT_MESSAGE.format(
+                project=cluster_project,
+                cluster=cluster,
+                tag=tag,
+            )
+            + ("\nChange-Id: %s\n" % change_id)
+        )
+        api.git.commit(
+            message=message,
+            all_files=True,
+        )
+        diff_step = api.step(
+            "diff", ["git", "diff", "HEAD^"], stdout=api.raw_io.output()
+        )
+        diff_step.presentation.logs["diff"] = diff_step.stdout.splitlines()
+        push_step = api.git.push("HEAD:refs/for/main", ok_ret="any")
+        if push_step.retcode != 0:
+            # Maybe caused by change ID collision.
+            push_step.presentation.step_summary_text = "rejected by gerrit"
+            push_step.presentation.step_text = "\nChange is identical to a previous CL"
+            return
+        gerrit_host = api.gerrit.host_from_remote_url(repository)
+        if dry_run:
+            api.gerrit.abandon(
+                "abandon the change", change_id, message="dry run", host=gerrit_host
+            )
+        else:
+            labels = {"Code-Review": 2}
+            api.gerrit.set_review(
+                "submit to commit queue", change_id, labels=labels, host=gerrit_host
+            )
+            api.gerrit.submit(name="submit", change_id=change_id, host=gerrit_host)
+
+
 def generate_time_stamp(api):
     return "{:%Y%m%d_%H%M%S}".format(api.time.utcnow())
 
@@ -507,89 +590,6 @@ def config_cluster(
             k8s_config_root.join("goma", "configmap-memorystore.yaml"),
             gen_configmap_memorystore(api, config_dir, cluster_project, cluster),
         )
-
-
-def RunSteps(
-    api,
-    repository,
-    config_root,
-    toolchain_project,
-    cluster_project,
-    cluster,
-    tag,
-    dry_run,
-):
-    timestamp = generate_time_stamp(api)
-    # checkout
-    infra_config_dir = api.path["start_dir"].join("config")
-    goma_config_dir = infra_config_dir.join(config_root)
-    # for recipe tests, add mock files.
-    api.path.mock_add_paths(goma_config_dir.join("gke", "rbe-dev", "cluster.yaml"))
-    api.path.mock_add_paths(goma_config_dir.join("gke-res", "rbe-dev", "storage.yaml"))
-
-    api.git.checkout(
-        url=repository, path=infra_config_dir, submodules=False, cache=False
-    )
-    with api.step.nest("configurate goma GCP backend"):
-        api.path.mock_add_paths(goma_config_dir.join("gke", cluster, "cluster.yaml"))
-        config_cluster(
-            api,
-            goma_config_dir,
-            cluster_project,
-            toolchain_project,
-            cluster,
-            tag,
-            timestamp,
-        )
-
-    # Push changes to infra/config.
-    with api.context(cwd=infra_config_dir):
-        # Calculate the Change ID for Gerrit.
-        api.git.add(add_all=True, intent_to_add=True)
-        diff_step = api.git(
-            "git diff",
-            "diff",
-            stdout=api.raw_io.output(),
-            step_test_data=lambda: api.raw_io.test_api.stream_output("a diff"),
-        )
-        hash_step = api.git.hash_object(
-            diff_step.stdout,
-            step_test_data=lambda: api.raw_io.test_api.stream_output("abc123"),
-        )
-        change_id = "I%s" % hash_step.stdout.strip()
-        message = (
-            COMMIT_MESSAGE.format(
-                project=cluster_project,
-                cluster=cluster,
-                tag=tag,
-            )
-            + ("\nChange-Id: %s\n" % change_id)
-        )
-        api.git.commit(
-            message=message,
-            all_files=True,
-        )
-        diff_step = api.step(
-            "diff", ["git", "diff", "HEAD^"], stdout=api.raw_io.output()
-        )
-        diff_step.presentation.logs["diff"] = diff_step.stdout.splitlines()
-        push_step = api.git.push("HEAD:refs/for/main", ok_ret="any")
-        if push_step.retcode != 0:
-            # Maybe caused by change ID collision.
-            push_step.presentation.step_summary_text = "rejected by gerrit"
-            push_step.presentation.step_text = "\nChange is identical to a previous CL"
-            return
-        gerrit_host = api.gerrit.host_from_remote_url(repository)
-        if dry_run:
-            api.gerrit.abandon(
-                "abandon the change", change_id, message="dry run", host=gerrit_host
-            )
-        else:
-            labels = {"Code-Review": 2}
-            api.gerrit.set_review(
-                "submit to commit queue", change_id, labels=labels, host=gerrit_host
-            )
-            api.gerrit.submit(name="submit", change_id=change_id, host=gerrit_host)
 
 
 def GenTests(api):

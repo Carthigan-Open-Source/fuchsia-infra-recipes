@@ -68,6 +68,48 @@ TEST_DEPS_DATA_TEMPLATE = """\
 """
 
 
+def RunSteps(api, manifest, remote, project, revision, import_in, lockfiles):
+    with api.context(infra_steps=True):
+        api.jiri.init(use_lock_file=True)
+        api.jiri.import_manifest(manifest, remote, project)
+        api.jiri.update(run_hooks=False)
+
+    manifest_repo = api.path["start_dir"].join(*project.split("/"))
+    manifest_path = manifest_repo.join(*import_in.split("/"))
+
+    if not revision:
+        revision = api.git.get_remote_branch_head(CRASHPAD_REMOTE, "refs/heads/master")
+
+    updated_deps = update_crashpad_deps(api, revision, manifest_path)
+
+    if not updated_deps:
+        api.step("manifest up-to-date; nothing to roll", None)
+        return api.auto_roller.nothing_to_roll()
+
+    # Update lockfiles
+    with api.context(cwd=manifest_repo):
+        for lock_entry in lockfiles:
+            fields = lock_entry.split("=")
+            manifest = fields[0]
+            lock = fields[1]
+            api.jiri.resolve(local_manifest=True, output=lock, manifests=[manifest])
+
+    # Land the changes
+    commit_message = COMMIT_MESSAGE.format(
+        deps=", ".join(updated_deps.keys()),
+        logs="\n".join(updated_deps.itervalues()),
+        builder=api.buildbucket.builder_name,
+        build_id=api.buildbucket_util.id,
+    )
+    change = api.auto_roller.attempt_roll(
+        api.gerrit.host_from_remote_url(remote),
+        gerrit_project=project,
+        repo_dir=manifest_repo,
+        commit_message=commit_message,
+    )
+    return api.auto_roller.raw_result(change)
+
+
 def extract_revision_from_deps(api, deps_path, dep_name):
     """Extracts the dependency version from Crashpad's DEPS file.
 
@@ -209,48 +251,6 @@ def update_manifest_project(api, manifest, project_name, revision, updated_deps)
     # Add dependency update entry
     updated_deps[project_name] = formatted_log
     return remote
-
-
-def RunSteps(api, manifest, remote, project, revision, import_in, lockfiles):
-    with api.context(infra_steps=True):
-        api.jiri.init(use_lock_file=True)
-        api.jiri.import_manifest(manifest, remote, project)
-        api.jiri.update(run_hooks=False)
-
-    manifest_repo = api.path["start_dir"].join(*project.split("/"))
-    manifest_path = manifest_repo.join(*import_in.split("/"))
-
-    if not revision:
-        revision = api.git.get_remote_branch_head(CRASHPAD_REMOTE, "refs/heads/master")
-
-    updated_deps = update_crashpad_deps(api, revision, manifest_path)
-
-    if not updated_deps:
-        api.step("manifest up-to-date; nothing to roll", None)
-        return api.auto_roller.nothing_to_roll()
-
-    # Update lockfiles
-    with api.context(cwd=manifest_repo):
-        for lock_entry in lockfiles:
-            fields = lock_entry.split("=")
-            manifest = fields[0]
-            lock = fields[1]
-            api.jiri.resolve(local_manifest=True, output=lock, manifests=[manifest])
-
-    # Land the changes
-    commit_message = COMMIT_MESSAGE.format(
-        deps=", ".join(updated_deps.keys()),
-        logs="\n".join(updated_deps.itervalues()),
-        builder=api.buildbucket.builder_name,
-        build_id=api.buildbucket_util.id,
-    )
-    change = api.auto_roller.attempt_roll(
-        api.gerrit.host_from_remote_url(remote),
-        gerrit_project=project,
-        repo_dir=manifest_repo,
-        commit_message=commit_message,
-    )
-    return api.auto_roller.raw_result(change)
 
 
 def GenTests(api):

@@ -67,6 +67,85 @@ GOMATOOLS_VERSION = "git_revision:c75592e9e1ee38f90275ca7bb101c5a7c9a5bfbc"
 DOCKER_TAG_DISALLOWED_RE = re.compile(r"[^-._a-zA-Z0-9]")
 
 
+def RunSteps(
+    api,
+    package,
+    version,
+    toolchain,
+    platforms,
+    domain,
+    project,
+    root,
+    update_goma_base_images,
+):
+    if not version:
+        gitiles_commit = api.buildbucket.build_input.gitiles_commit
+        if gitiles_commit.host and gitiles_commit.project and gitiles_commit.id:
+            version = str("git_revision:" + gitiles_commit.id)
+    preprocess_platforms = platforms[:]
+    if (
+        "mac-amd64" in preprocess_platforms or "windows-amd64" in preprocess_platforms
+    ) and "linux-amd64" not in preprocess_platforms:
+        # To cross compile mac target on goma linux workers, both mac and linux
+        # toolchains are required.
+        preprocess_platforms.append("linux-amd64")
+    preprocess_platforms.sort()
+    pkgs = api.cipd.EnsureFile()
+    for platform in preprocess_platforms:
+        pkgs.add_package(api.url.join(package, platform), version, platform)
+    toolchain_dir = api.path["cleanup"].join("toolchain")
+    with api.step.nest("ensure toolchain"):
+        api.cipd.ensure(toolchain_dir, pkgs)
+
+    timestamp = generate_time_stamp(api)
+    if version.startswith("git_revision:"):
+        version = version[len("git_revision:") :]
+
+    goma_temp_dir = api.path["cleanup"].join("goma")
+    ensure_gomatools(api, goma_temp_dir)
+    with api.step.nest("preprocess toolchain"):
+        if toolchain in ("clang", "gcc"):
+            dest_dir = api.path["cleanup"].join("toolchain_copy")
+            api.python(
+                "preprocess %s" % toolchain,
+                script=api.resource("preprocess_%s.py" % toolchain),
+                args=[toolchain_dir, dest_dir]
+                + ["--platform=%s" % platform for platform in preprocess_platforms],
+            )
+            toolchain_dir = dest_dir
+        for platform in preprocess_platforms:
+            api.archive.package(toolchain_dir.join(platform)).archive(
+                "pack toolchain package for %s" % platform,
+                goma_temp_dir.join("{}-{}.tgz".format(toolchain, platform)),
+            )
+
+    ensure_goma_base_images(
+        api, domain, project, root, timestamp, update_goma_base_images
+    )
+    api.docker(
+        "pull", api.url.join(domain, project, root, "base"), step_name="pull base"
+    )
+    api.docker(
+        "tag", api.url.join(domain, project, root, "base"), "base", step_name="tag base"
+    )
+    try:
+        for platform in platforms:
+            with api.step.nest("build toolchain image for %s" % platform):
+                build_and_push_goma_toolchain(
+                    api,
+                    toolchain,
+                    version,
+                    domain,
+                    project,
+                    root,
+                    platform,
+                    goma_temp_dir,
+                    timestamp,
+                )
+    finally:
+        api.docker.cleanup()
+
+
 def ensure_gomatools(api, gomatools_dir):
     with api.step.nest("ensure gomatools"):
         pkgs = api.cipd.EnsureFile()
@@ -293,85 +372,6 @@ def build_and_push_goma_toolchain(
                 container_tag,
                 stamp=timestamp,
             )
-
-
-def RunSteps(
-    api,
-    package,
-    version,
-    toolchain,
-    platforms,
-    domain,
-    project,
-    root,
-    update_goma_base_images,
-):
-    if not version:
-        gitiles_commit = api.buildbucket.build_input.gitiles_commit
-        if gitiles_commit.host and gitiles_commit.project and gitiles_commit.id:
-            version = str("git_revision:" + gitiles_commit.id)
-    preprocess_platforms = platforms[:]
-    if (
-        "mac-amd64" in preprocess_platforms or "windows-amd64" in preprocess_platforms
-    ) and "linux-amd64" not in preprocess_platforms:
-        # To cross compile mac target on goma linux workers, both mac and linux
-        # toolchains are required.
-        preprocess_platforms.append("linux-amd64")
-    preprocess_platforms.sort()
-    pkgs = api.cipd.EnsureFile()
-    for platform in preprocess_platforms:
-        pkgs.add_package(api.url.join(package, platform), version, platform)
-    toolchain_dir = api.path["cleanup"].join("toolchain")
-    with api.step.nest("ensure toolchain"):
-        api.cipd.ensure(toolchain_dir, pkgs)
-
-    timestamp = generate_time_stamp(api)
-    if version.startswith("git_revision:"):
-        version = version[len("git_revision:") :]
-
-    goma_temp_dir = api.path["cleanup"].join("goma")
-    ensure_gomatools(api, goma_temp_dir)
-    with api.step.nest("preprocess toolchain"):
-        if toolchain in ("clang", "gcc"):
-            dest_dir = api.path["cleanup"].join("toolchain_copy")
-            api.python(
-                "preprocess %s" % toolchain,
-                script=api.resource("preprocess_%s.py" % toolchain),
-                args=[toolchain_dir, dest_dir]
-                + ["--platform=%s" % platform for platform in preprocess_platforms],
-            )
-            toolchain_dir = dest_dir
-        for platform in preprocess_platforms:
-            api.archive.package(toolchain_dir.join(platform)).archive(
-                "pack toolchain package for %s" % platform,
-                goma_temp_dir.join("{}-{}.tgz".format(toolchain, platform)),
-            )
-
-    ensure_goma_base_images(
-        api, domain, project, root, timestamp, update_goma_base_images
-    )
-    api.docker(
-        "pull", api.url.join(domain, project, root, "base"), step_name="pull base"
-    )
-    api.docker(
-        "tag", api.url.join(domain, project, root, "base"), "base", step_name="tag base"
-    )
-    try:
-        for platform in platforms:
-            with api.step.nest("build toolchain image for %s" % platform):
-                build_and_push_goma_toolchain(
-                    api,
-                    toolchain,
-                    version,
-                    domain,
-                    project,
-                    root,
-                    platform,
-                    goma_temp_dir,
-                    timestamp,
-                )
-    finally:
-        api.docker.cleanup()
 
 
 def GenTests(api):

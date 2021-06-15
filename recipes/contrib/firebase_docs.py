@@ -63,6 +63,72 @@ DARTDOC_COMMIT_MESSAGE = "[dartdoc] Updating dart reference docs"
 FIDLDOC_COMMIT_MESSAGE = "[fidldoc] Updating fidl reference docs"
 
 
+def RunSteps(api, dry_run, generators, manifest, output_name, remote, fint_params_path):
+    cipd_dir = api.path["start_dir"].join("cipd")
+    node_modules_dir = cipd_dir.join("node_modules")
+    with api.step.nest("ensure_packages"):
+        with api.context(infra_steps=True):
+            pkgs = api.cipd.EnsureFile()
+            pkgs.add_package("infra/nodejs/nodejs/${platform}", "latest")
+            if "dartdoc" in generators:
+                pkgs.add_package("dart/dart-sdk/${platform}", "dev")
+            api.cipd.ensure(cipd_dir, pkgs)
+
+            # firebase-tools expects to live in the node_modules subdir of where nodejs is installed.
+            pkgs = api.cipd.EnsureFile()
+            pkgs.add_package("infra/npm/firebase-tools", "latest")
+            api.cipd.ensure(node_modules_dir, pkgs)
+
+    resources_dir = api.path["start_dir"].join("api-docs-resources")
+    with api.step.nest("checkout api docs"):
+        api.git.checkout(API_DOCS_RESOURCES_REPOSITORY, path=resources_dir)
+
+    checkout_root = api.path["start_dir"]
+    with api.step.nest("checkout fuchsia"):
+        checkout = api.checkout.fuchsia_with_options(
+            path=checkout_root,
+            manifest=manifest,
+            remote=remote,
+        )
+
+    build_results = api.build.with_options(
+        checkout=checkout, fint_params_path=fint_params_path
+    )
+
+    out_dir = api.path["start_dir"].join("docs_out")
+    docs_dir = api.path["start_dir"].join("firebase")
+
+    api.file.rmtree("remove old docs", docs_dir)
+    api.file.copytree("copy resources", resources_dir, docs_dir)
+
+    if "clangdoc" in generators:
+        with api.step.nest("clangdoc"):
+            gen_clang_doc(api, docs_dir, api.path["start_dir"], build_results)
+    if "dartdoc" in generators:
+        with api.step.nest("dartdoc"):
+            gen_dartdoc(api, out_dir, docs_dir, cipd_dir, output_name, dry_run)
+    if "fidldoc" in generators:
+        with api.step.nest("fidldoc"):
+            gen_fidldoc(api, build_results.build_dir, output_name, dry_run)
+    if "rustdoc" in generators:
+        with api.step.nest("rustdoc"):
+            gen_rustdoc(api, docs_dir, build_results.build_dir)
+
+    # Only deploy if running the default 'all' one, to avoid deploying partial docs to firebase.
+    if not dry_run and output_name == "all":
+        with api.context(cwd=docs_dir, env={"PATH": cipd_dir.join("bin")}):
+            api.step(
+                "firebase deploy",
+                [
+                    node_modules_dir.join(".bin", "firebase"),
+                    "deploy",
+                    "--only",
+                    "hosting",
+                    "--debug",
+                ],
+            )
+
+
 def gen_dartdoc(api, out_dir, docs_dir, cipd_dir, output_name, dry_run):
     """Generate dartdoc output.
 
@@ -406,72 +472,6 @@ def gen_clang_doc(api, docs_dir, build_dir, build_results):
                 compile_commands,
             ],
         )
-
-
-def RunSteps(api, dry_run, generators, manifest, output_name, remote, fint_params_path):
-    cipd_dir = api.path["start_dir"].join("cipd")
-    node_modules_dir = cipd_dir.join("node_modules")
-    with api.step.nest("ensure_packages"):
-        with api.context(infra_steps=True):
-            pkgs = api.cipd.EnsureFile()
-            pkgs.add_package("infra/nodejs/nodejs/${platform}", "latest")
-            if "dartdoc" in generators:
-                pkgs.add_package("dart/dart-sdk/${platform}", "dev")
-            api.cipd.ensure(cipd_dir, pkgs)
-
-            # firebase-tools expects to live in the node_modules subdir of where nodejs is installed.
-            pkgs = api.cipd.EnsureFile()
-            pkgs.add_package("infra/npm/firebase-tools", "latest")
-            api.cipd.ensure(node_modules_dir, pkgs)
-
-    resources_dir = api.path["start_dir"].join("api-docs-resources")
-    with api.step.nest("checkout api docs"):
-        api.git.checkout(API_DOCS_RESOURCES_REPOSITORY, path=resources_dir)
-
-    checkout_root = api.path["start_dir"]
-    with api.step.nest("checkout fuchsia"):
-        checkout = api.checkout.fuchsia_with_options(
-            path=checkout_root,
-            manifest=manifest,
-            remote=remote,
-        )
-
-    build_results = api.build.with_options(
-        checkout=checkout, fint_params_path=fint_params_path
-    )
-
-    out_dir = api.path["start_dir"].join("docs_out")
-    docs_dir = api.path["start_dir"].join("firebase")
-
-    api.file.rmtree("remove old docs", docs_dir)
-    api.file.copytree("copy resources", resources_dir, docs_dir)
-
-    if "clangdoc" in generators:
-        with api.step.nest("clangdoc"):
-            gen_clang_doc(api, docs_dir, api.path["start_dir"], build_results)
-    if "dartdoc" in generators:
-        with api.step.nest("dartdoc"):
-            gen_dartdoc(api, out_dir, docs_dir, cipd_dir, output_name, dry_run)
-    if "fidldoc" in generators:
-        with api.step.nest("fidldoc"):
-            gen_fidldoc(api, build_results.build_dir, output_name, dry_run)
-    if "rustdoc" in generators:
-        with api.step.nest("rustdoc"):
-            gen_rustdoc(api, docs_dir, build_results.build_dir)
-
-    # Only deploy if running the default 'all' one, to avoid deploying partial docs to firebase.
-    if not dry_run and output_name == "all":
-        with api.context(cwd=docs_dir, env={"PATH": cipd_dir.join("bin")}):
-            api.step(
-                "firebase deploy",
-                [
-                    node_modules_dir.join(".bin", "firebase"),
-                    "deploy",
-                    "--only",
-                    "hosting",
-                    "--debug",
-                ],
-            )
 
 
 def GenTests(api):

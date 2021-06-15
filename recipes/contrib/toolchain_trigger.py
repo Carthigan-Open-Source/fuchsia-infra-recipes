@@ -21,22 +21,6 @@ DEPS = [
 PROPERTIES = InputProperties
 
 
-def retrieve_revision(api, results):
-    revision = None
-    for result in results:
-        output = result.output.properties
-        if "git_revision" not in output:
-            raise api.step.StepFailure("revision not found in build")
-        output_revision = output["git_revision"]
-        if revision is None:
-            revision = output_revision
-        elif revision != output_revision:
-            raise api.step.StepFailure(
-                "revisions not unified: %s:%s" % (revision, output_revision)
-            )
-    return revision
-
-
 def RunSteps(api, props):
     # Trigger the builders.
     builds = api.buildbucket.schedule(
@@ -80,6 +64,22 @@ def RunSteps(api, props):
         project=api.buildbucket.build.builder.project,
         jobs=props.triggers,
     )
+
+
+def retrieve_revision(api, results):
+    revision = None
+    for result in results:
+        output = result.output.properties
+        if "git_revision" not in output:
+            raise api.step.StepFailure("revision not found in build")
+        output_revision = output["git_revision"]
+        if revision is None:
+            revision = output_revision
+        elif revision != output_revision:
+            raise api.step.StepFailure(
+                "revisions not unified: %s:%s" % (revision, output_revision)
+            )
+    return revision
 
 
 def GenTests(api):

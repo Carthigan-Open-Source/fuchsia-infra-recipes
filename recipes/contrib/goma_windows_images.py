@@ -33,10 +33,6 @@ PROPERTIES = {
 WINDOWS_IMAGE = "mcr.microsoft.com/windows/nanoserver:1809"
 
 
-def generate_time_stamp(api):
-    return "{:%Y%m%d_%H%M%S}".format(api.time.utcnow())
-
-
 def RunSteps(
     api,
     domain,
@@ -67,6 +63,10 @@ def RunSteps(
         recursive=False,
         multithreaded=True,
     )
+
+
+def generate_time_stamp(api):
+    return "{:%Y%m%d_%H%M%S}".format(api.time.utcnow())
 
 
 def GenTests(api):

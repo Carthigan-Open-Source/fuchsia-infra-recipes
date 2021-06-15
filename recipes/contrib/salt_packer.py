@@ -31,55 +31,6 @@ PROPERTIES = {
 }
 
 
-def _do_packer_builder(api, build, revision, dry_run, template_path):
-    with api.step.nest(build):
-        result = api.step(
-            "packer build",
-            [
-                "packer",
-                "build",
-                "-var",
-                "revision={}".format(revision),
-                "-var",
-                "dry_run={}".format(str(dry_run).lower()),
-                "-var",
-                "use_internal_ip=true",
-                "-only={}".format(build),
-                template_path,
-            ],
-            stdout=api.raw_io.output(),
-            ok_ret="any",
-            # By default recipe_engine assigns a `cost` of 500 mCPU per step,
-            # this limits our parallelism to 2*NUM_CORES but these steps are
-            # simply waiting 99% of the time we can run far more in parallel.
-            cost=None,
-        )
-        output = result.stdout
-        result.presentation.logs["output"] = output.splitlines()
-
-        if result.retcode != 0:
-            if dry_run:
-                for line in output.splitlines():
-                    if "DRYRUN SUCCEEDED" in line:
-                        result.presentation.step_text = "DRYRUN SUCCEEDED"
-                        return True
-                result.presentation.step_text = "DRYRUN FAILED"
-                result.presentation.status = api.step.FAILURE
-            result.presentation.status = api.step.FAILURE
-        else:
-            return True
-        if result.presentation.status == api.step.FAILURE:
-            failures_regex = re.compile(
-                "(\s*ID:\s(.*?\n).*?Result:\sFalse\n.*?Changes:.*?)\n\s*{}:\s-{{10}}".format(
-                    build
-                ),
-                re.DOTALL | re.MULTILINE,
-            )
-            for f in re.findall(failures_regex, output):
-                result.presentation.logs[f[1]] = f[0].splitlines()
-            return False
-
-
 def RunSteps(api, repo, dry_run):
     # Resolve the build input to always contain a Gitiles commit.
     api.build_input_resolver.resolve(default_project_url=repo)
@@ -145,6 +96,55 @@ def RunSteps(api, repo, dry_run):
 
         if any([not build.result() for build in builds]):
             raise api.step.StepFailure("BUILDS FAILED")
+
+
+def _do_packer_builder(api, build, revision, dry_run, template_path):
+    with api.step.nest(build):
+        result = api.step(
+            "packer build",
+            [
+                "packer",
+                "build",
+                "-var",
+                "revision={}".format(revision),
+                "-var",
+                "dry_run={}".format(str(dry_run).lower()),
+                "-var",
+                "use_internal_ip=true",
+                "-only={}".format(build),
+                template_path,
+            ],
+            stdout=api.raw_io.output(),
+            ok_ret="any",
+            # By default recipe_engine assigns a `cost` of 500 mCPU per step,
+            # this limits our parallelism to 2*NUM_CORES but these steps are
+            # simply waiting 99% of the time we can run far more in parallel.
+            cost=None,
+        )
+        output = result.stdout
+        result.presentation.logs["output"] = output.splitlines()
+
+        if result.retcode != 0:
+            if dry_run:
+                for line in output.splitlines():
+                    if "DRYRUN SUCCEEDED" in line:
+                        result.presentation.step_text = "DRYRUN SUCCEEDED"
+                        return True
+                result.presentation.step_text = "DRYRUN FAILED"
+                result.presentation.status = api.step.FAILURE
+            result.presentation.status = api.step.FAILURE
+        else:
+            return True
+        if result.presentation.status == api.step.FAILURE:
+            failures_regex = re.compile(
+                "(\s*ID:\s(.*?\n).*?Result:\sFalse\n.*?Changes:.*?)\n\s*{}:\s-{{10}}".format(
+                    build
+                ),
+                re.DOTALL | re.MULTILINE,
+            )
+            for f in re.findall(failures_regex, output):
+                result.presentation.logs[f[1]] = f[0].splitlines()
+            return False
 
 
 def GenTests(api):

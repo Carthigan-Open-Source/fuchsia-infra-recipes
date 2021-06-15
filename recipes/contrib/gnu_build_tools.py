@@ -24,103 +24,6 @@ DEPS = [
 ]
 
 
-def sysroot(api, cipd_dir):
-    if api.platform.is_linux:
-        return cipd_dir.join("sysroot")
-    elif api.platform.is_mac:  # pragma: no cover
-        # TODO(fxbug.dev/3043): Eventually use our own hermetic sysroot as for Linux.
-        step_result = api.step(
-            "xcrun",
-            ["xcrun", "--sdk", "macosx", "--show-sdk-path"],
-            stdout=api.raw_io.output(name="sdk-path", add_output_log=True),
-            step_test_data=lambda: api.raw_io.test_api.stream_output(
-                "/some/xcode/path"
-            ),
-        )
-        return step_result.stdout.strip()
-    raise api.step.StepFailure("unsupported platform")  # pragma: no cover
-
-
-def build(
-    api,
-    name,
-    version,
-    cipd_dir,
-    patches=(),
-    options=(),
-    cflags=(),
-    cxxflags=(),
-    ldflags=(),
-):
-    work_dir = api.path["start_dir"].join(name)
-
-    with api.context(infra_steps=True):
-        src_dir = work_dir.join("source")
-        pkgs = api.cipd.EnsureFile()
-        pkgs.add_package("fuchsia/third_party/source/%s" % name, "version:%s" % version)
-        api.cipd.ensure(src_dir, pkgs)
-
-    build_dir = work_dir.join("build")
-    install_dir = work_dir.join("install")
-
-    api.file.ensure_directory("create build dir", build_dir)
-    with api.context(cwd=build_dir):
-        flags = ["--sysroot=%s" % sysroot(api, cipd_dir), "-O3"]
-        if not api.platform.is_mac:
-            # TODO: LTO is currently failing on macOS
-            flags.append("-flto")
-        variables = {
-            "CC": cipd_dir.join("bin", "clang"),
-            "CXX": cipd_dir.join("bin", "clang++"),
-            "CFLAGS": " ".join(flags + list(cflags)),
-            "CPPFLAGS": " ".join(flags + list(cflags)),
-            "CXXFLAGS": " ".join(flags + list(cxxflags)),
-            "LDFLAGS": " ".join(flags + list(ldflags)),
-        }
-        if api.platform.is_linux:
-            variables.update(
-                {
-                    "AR": cipd_dir.join("bin", "llvm-ar"),
-                    "RANLIB": cipd_dir.join("bin", "llvm-ranlib"),
-                    "NM": cipd_dir.join("bin", "llvm-nm"),
-                    "STRIP": cipd_dir.join("bin", "llvm-strip"),
-                    "OBJCOPY": cipd_dir.join("bin", "llvm-objcopy"),
-                }
-            )
-        for patch in patches:
-            api.step(
-                "apply %s" % api.path.basename(patch),
-                ["patch", "-d", src_dir, "-i", patch, "-p1"],
-            )
-        api.step(
-            "configure",
-            [src_dir.join("configure"), "--prefix=", "--disable-silent-rules"]
-            + list(options)
-            + sorted(["%s=%s" % (k, v) for k, v in variables.iteritems()]),
-        )
-        api.step(
-            "make",
-            ["make", "-j%d" % api.platform.cpu_count],
-        )
-        # TODO: run `make check`
-        api.step(
-            "make install",
-            ["make", "install", "DESTDIR=%s" % install_dir],
-        )
-
-    if api.buildbucket.builder_id.bucket == "ci":
-        api.archive.upload(install_dir, output_property="isolated")
-    if api.buildbucket.builder_id.bucket == "prod":
-        api.upload.cipd_package(
-            "fuchsia/third_party/%s/%s" % (name, api.cipd_platform.name),
-            install_dir,
-            [api.upload.DirectoryPath(install_dir)],
-            {"version": version},
-        )
-
-    return install_dir
-
-
 def RunSteps(api):
     with api.step.nest("ensure packages"):
         with api.context(infra_steps=True):
@@ -253,6 +156,103 @@ def RunSteps(api):
                     package.ldflags,
                 )
                 pkg_dirs.append(install_dir)
+
+
+def sysroot(api, cipd_dir):
+    if api.platform.is_linux:
+        return cipd_dir.join("sysroot")
+    elif api.platform.is_mac:  # pragma: no cover
+        # TODO(fxbug.dev/3043): Eventually use our own hermetic sysroot as for Linux.
+        step_result = api.step(
+            "xcrun",
+            ["xcrun", "--sdk", "macosx", "--show-sdk-path"],
+            stdout=api.raw_io.output(name="sdk-path", add_output_log=True),
+            step_test_data=lambda: api.raw_io.test_api.stream_output(
+                "/some/xcode/path"
+            ),
+        )
+        return step_result.stdout.strip()
+    raise api.step.StepFailure("unsupported platform")  # pragma: no cover
+
+
+def build(
+    api,
+    name,
+    version,
+    cipd_dir,
+    patches=(),
+    options=(),
+    cflags=(),
+    cxxflags=(),
+    ldflags=(),
+):
+    work_dir = api.path["start_dir"].join(name)
+
+    with api.context(infra_steps=True):
+        src_dir = work_dir.join("source")
+        pkgs = api.cipd.EnsureFile()
+        pkgs.add_package("fuchsia/third_party/source/%s" % name, "version:%s" % version)
+        api.cipd.ensure(src_dir, pkgs)
+
+    build_dir = work_dir.join("build")
+    install_dir = work_dir.join("install")
+
+    api.file.ensure_directory("create build dir", build_dir)
+    with api.context(cwd=build_dir):
+        flags = ["--sysroot=%s" % sysroot(api, cipd_dir), "-O3"]
+        if not api.platform.is_mac:
+            # TODO: LTO is currently failing on macOS
+            flags.append("-flto")
+        variables = {
+            "CC": cipd_dir.join("bin", "clang"),
+            "CXX": cipd_dir.join("bin", "clang++"),
+            "CFLAGS": " ".join(flags + list(cflags)),
+            "CPPFLAGS": " ".join(flags + list(cflags)),
+            "CXXFLAGS": " ".join(flags + list(cxxflags)),
+            "LDFLAGS": " ".join(flags + list(ldflags)),
+        }
+        if api.platform.is_linux:
+            variables.update(
+                {
+                    "AR": cipd_dir.join("bin", "llvm-ar"),
+                    "RANLIB": cipd_dir.join("bin", "llvm-ranlib"),
+                    "NM": cipd_dir.join("bin", "llvm-nm"),
+                    "STRIP": cipd_dir.join("bin", "llvm-strip"),
+                    "OBJCOPY": cipd_dir.join("bin", "llvm-objcopy"),
+                }
+            )
+        for patch in patches:
+            api.step(
+                "apply %s" % api.path.basename(patch),
+                ["patch", "-d", src_dir, "-i", patch, "-p1"],
+            )
+        api.step(
+            "configure",
+            [src_dir.join("configure"), "--prefix=", "--disable-silent-rules"]
+            + list(options)
+            + sorted(["%s=%s" % (k, v) for k, v in variables.iteritems()]),
+        )
+        api.step(
+            "make",
+            ["make", "-j%d" % api.platform.cpu_count],
+        )
+        # TODO: run `make check`
+        api.step(
+            "make install",
+            ["make", "install", "DESTDIR=%s" % install_dir],
+        )
+
+    if api.buildbucket.builder_id.bucket == "ci":
+        api.archive.upload(install_dir, output_property="isolated")
+    if api.buildbucket.builder_id.bucket == "prod":
+        api.upload.cipd_package(
+            "fuchsia/third_party/%s/%s" % (name, api.cipd_platform.name),
+            install_dir,
+            [api.upload.DirectoryPath(install_dir)],
+            {"version": version},
+        )
+
+    return install_dir
 
 
 def GenTests(api):

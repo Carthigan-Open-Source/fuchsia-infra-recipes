@@ -56,22 +56,6 @@ PROPERTIES = {
 PROTOC_VERSION = "protobuf_version:v3.8.0"
 
 
-def build_server_image(api, domain, project, cmd, dockerfile, image_stamp, dry_run):
-    server_url = api.url.join(domain, project, cmd)
-    api.docker.build(
-        dockerfile=dockerfile,
-        tags=[server_url, server_url + ":" + image_stamp],
-        build_args=["app=%s" % cmd, "cmd=%s" % cmd.replace("-", "_")],
-    )
-    if not dry_run:
-        api.docker("push", server_url, step_name="push %s" % server_url)
-        api.docker(
-            "push",
-            server_url + ":" + image_stamp,
-            step_name="push " + server_url + ":" + image_stamp,
-        )
-
-
 def RunSteps(
     api, package_prefix, source_root, repository, revision, domain, project, dry_run
 ):
@@ -205,6 +189,22 @@ def RunSteps(
                     image_stamp,
                     dry_run,
                 )
+
+
+def build_server_image(api, domain, project, cmd, dockerfile, image_stamp, dry_run):
+    server_url = api.url.join(domain, project, cmd)
+    api.docker.build(
+        dockerfile=dockerfile,
+        tags=[server_url, server_url + ":" + image_stamp],
+        build_args=["app=%s" % cmd, "cmd=%s" % cmd.replace("-", "_")],
+    )
+    if not dry_run:
+        api.docker("push", server_url, step_name="push %s" % server_url)
+        api.docker(
+            "push",
+            server_url + ":" + image_stamp,
+            step_name="push " + server_url + ":" + image_stamp,
+        )
 
 
 def GenTests(api):

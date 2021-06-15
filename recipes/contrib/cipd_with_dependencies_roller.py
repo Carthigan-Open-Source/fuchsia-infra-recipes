@@ -107,64 +107,6 @@ Test: CQ
 CIPD_URL = "https://chrome-infra-packages.appspot.com/p/{package}/+/{version}"
 
 
-def get_platform_specific_packages(package, output):
-    platform_regex = "(?<=" + package.replace("${platform}", r"\${platform=).*(?=})")
-    if not package.endswith("${platform}"):
-        return [package]
-    pattern = re.compile(platform_regex)
-    match = pattern.search(output)
-    if match:
-        platforms = match.group(0).split(",")
-        return [package.replace("${platform}", platform) for platform in platforms]
-
-
-def append_urls(packages, old_version, new_version):
-    package_line = "{package} old:{old} new:{new}"
-    packages_with_urls = []
-    for package in packages:
-        if "${platform}" in package:
-            packages_with_urls.append(package)
-        else:
-            packages_with_urls.append(
-                package_line.format(
-                    old=CIPD_URL.format(package=package, version=old_version),
-                    new=CIPD_URL.format(package=package, version=new_version),
-                    package=package,
-                )
-            )
-    return packages_with_urls
-
-
-def generate_message(builder_name, packages, old_version, version, build_id, dry_run):
-    roller_string = builder_name.replace("-roller", "").replace("-dryrun", "")
-
-    if dry_run:
-        message_title = COMMIT_MESSAGE_TITLE.format(
-            prepend=COMMIT_MESSAGE_DO_NOT_SUBMIT,
-            type="dryrun",
-            type_descr="Dry run",
-            roller=roller_string,
-        )
-    else:
-        message_title = COMMIT_MESSAGE_TITLE.format(
-            prepend="",
-            type="roll",
-            type_descr="Roll",
-            roller=roller_string,
-        )
-
-    message_body = COMMIT_MESSAGE.format(
-        roller=roller_string,
-        packages=packages,
-        old_version=old_version,
-        version=version,
-        builder=builder_name,
-        build_id=build_id,
-    )
-
-    return "".join([message_title, message_body])
-
-
 def RunSteps(
     api,
     manifests,
@@ -179,7 +121,6 @@ def RunSteps(
     project_dependencies,
     project,
 ):
-    """Run the recipe steps."""
     with api.context(infra_steps=True):
         gerrit_host = api.gerrit.host_from_remote_url(manifests[0]["remote"])
         if owners:
@@ -264,6 +205,64 @@ def RunSteps(
                 dry_run=dry_run,
             )
             return api.auto_roller.raw_result(change)
+
+
+def get_platform_specific_packages(package, output):
+    platform_regex = "(?<=" + package.replace("${platform}", r"\${platform=).*(?=})")
+    if not package.endswith("${platform}"):
+        return [package]
+    pattern = re.compile(platform_regex)
+    match = pattern.search(output)
+    if match:
+        platforms = match.group(0).split(",")
+        return [package.replace("${platform}", platform) for platform in platforms]
+
+
+def append_urls(packages, old_version, new_version):
+    package_line = "{package} old:{old} new:{new}"
+    packages_with_urls = []
+    for package in packages:
+        if "${platform}" in package:
+            packages_with_urls.append(package)
+        else:
+            packages_with_urls.append(
+                package_line.format(
+                    old=CIPD_URL.format(package=package, version=old_version),
+                    new=CIPD_URL.format(package=package, version=new_version),
+                    package=package,
+                )
+            )
+    return packages_with_urls
+
+
+def generate_message(builder_name, packages, old_version, version, build_id, dry_run):
+    roller_string = builder_name.replace("-roller", "").replace("-dryrun", "")
+
+    if dry_run:
+        message_title = COMMIT_MESSAGE_TITLE.format(
+            prepend=COMMIT_MESSAGE_DO_NOT_SUBMIT,
+            type="dryrun",
+            type_descr="Dry run",
+            roller=roller_string,
+        )
+    else:
+        message_title = COMMIT_MESSAGE_TITLE.format(
+            prepend="",
+            type="roll",
+            type_descr="Roll",
+            roller=roller_string,
+        )
+
+    message_body = COMMIT_MESSAGE.format(
+        roller=roller_string,
+        packages=packages,
+        old_version=old_version,
+        version=version,
+        builder=builder_name,
+        build_id=build_id,
+    )
+
+    return "".join([message_title, message_body])
 
 
 def GenTests(api):

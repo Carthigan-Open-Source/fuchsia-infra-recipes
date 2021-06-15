@@ -52,26 +52,6 @@ flags.update({'GOMA_SERVER_HOST': 'clients5.google.com'})
 """
 
 
-def patch_scripts(api, goma_src_path, py_script):
-    # goma_ctl.py has ipc and port number hard coded.
-    # rewrite it with Fuchsia spec values.
-    input_py = goma_src_path.join("client", py_script)
-    api.python(
-        name="rewrite %s " % py_script,
-        script=api.resource("patch_script.py"),
-        args=[
-            "--file",
-            input_py,
-            "--backend",
-            DEFAULT_FUCHSIA_GOMA_BACKEND,
-            "--ipc_socket",
-            DEFAULT_FUCHSIA_GOMA_IPC,
-            "--port",
-            DEFAULT_FUCHSIA_GOMA_PORT,
-        ],
-    )
-
-
 def RunSteps(api, repository, revision, dry_run):
     if not revision:
         gitiles_commit = api.buildbucket.build_input.gitiles_commit
@@ -191,6 +171,26 @@ def RunSteps(api, repository, revision, dry_run):
             {"git_revision": revision},
             repository,
         )
+
+
+def patch_scripts(api, goma_src_path, py_script):
+    # goma_ctl.py has ipc and port number hard coded.
+    # rewrite it with Fuchsia spec values.
+    input_py = goma_src_path.join("client", py_script)
+    api.python(
+        name="rewrite %s " % py_script,
+        script=api.resource("patch_script.py"),
+        args=[
+            "--file",
+            input_py,
+            "--backend",
+            DEFAULT_FUCHSIA_GOMA_BACKEND,
+            "--ipc_socket",
+            DEFAULT_FUCHSIA_GOMA_IPC,
+            "--port",
+            DEFAULT_FUCHSIA_GOMA_PORT,
+        ],
+    )
 
 
 def GenTests(api):

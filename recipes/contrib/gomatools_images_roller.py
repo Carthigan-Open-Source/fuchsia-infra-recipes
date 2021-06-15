@@ -43,10 +43,6 @@ SERVER_IMAGES = [
 UPSTREAM_PROJECT_ID = "cxx-compiler-service"
 
 
-def generate_time_stamp(api):
-    return "{:%Y%m%d_%H%M%S}".format(api.time.utcnow())
-
-
 def RunSteps(api, domain, project, upstream_tag):
     timestamp = generate_time_stamp(api)
     api.gcloud("config", "set", "project", project)
@@ -74,6 +70,10 @@ def RunSteps(api, domain, project, upstream_tag):
             container_tag + ":" + timestamp,
             step_name="push %s with timestamp" % item,
         )
+
+
+def generate_time_stamp(api):
+    return "{:%Y%m%d_%H%M%S}".format(api.time.utcnow())
 
 
 def GenTests(api):

@@ -44,6 +44,144 @@ PROPERTIES = {
 }
 
 
+def RunSteps(api, repository, branch, revision, platform, prod):
+    api.goma.ensure()
+
+    if not revision:
+        revision = api.git.get_remote_branch_head(repository, branch)
+
+    host_platform = api.cipd_platform.name
+    target_platform = platform or host_platform
+
+    with api.step.nest("ensure_packages"):
+        with api.context(infra_steps=True):
+            cipd_dir = api.path["start_dir"].join("cipd")
+            pkgs = api.cipd.EnsureFile()
+            pkgs.add_package("infra/cmake/${platform}", "version:3.9.2")
+            pkgs.add_package("infra/ninja/${platform}", "version:1.8.2")
+            pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
+            if target_platform.startswith("linux"):
+                pkgs.add_package(
+                    "fuchsia/sysroot/linux-amd64",
+                    "git_revision:a96053c799a0f1ad0b7e8ab8199edbfa18adcbb6",
+                    "linux-amd64",
+                )
+                pkgs.add_package(
+                    "fuchsia/sysroot/linux-arm64",
+                    "git_revision:a96053c799a0f1ad0b7e8ab8199edbfa18adcbb6",
+                    "linux-arm64",
+                )
+
+            pkgs.add_package(
+                "fuchsia/third_party/source/m4", "version:1.4.18", "source/m4"
+            )
+            pkgs.add_package(
+                "fuchsia/third_party/source/autoconf", "version:2.69", "source/autoconf"
+            )
+            pkgs.add_package(
+                "fuchsia/third_party/source/automake", "version:1.16", "source/automake"
+            )
+            pkgs.add_package(
+                "fuchsia/third_party/source/libtool", "version:2.4.6", "source/libtool"
+            )
+            pkgs.add_package(
+                "fuchsia/third_party/source/make", "version:4.2.1", "source/make"
+            )
+            pkgs.add_package(
+                "fuchsia/third_party/source/pkg-config",
+                "version:0.29",
+                "source/pkg-config",
+            )
+
+            pkgs.add_package(
+                "fuchsia/third_party/source/ncurses", "version:6.1", "source/ncurses"
+            )
+            pkgs.add_package(
+                "fuchsia/third_party/source/gettext",
+                "version:0.19.8.1",
+                "source/gettext",
+            )
+            pkgs.add_package(
+                "fuchsia/third_party/source/glib", "version:2.58.2", "source/glib"
+            )
+            pkgs.add_package(
+                "fuchsia/third_party/source/libffi", "version:3.3", "source/libffi"
+            )
+            pkgs.add_package(
+                "fuchsia/third_party/source/pixman", "version:0.36.0", "source/pixman"
+            )
+            pkgs.add_package(
+                "fuchsia/third_party/source/sdl", "version:2.0.12", "source/sdl"
+            )
+            pkgs.add_package(
+                "fuchsia/third_party/source/zlib", "version:1.2.11", "source/zlib"
+            )
+
+            api.cipd.ensure(cipd_dir, pkgs)
+
+    pkg_dir = api.path["start_dir"].join("pkgconfig")
+    api.file.ensure_directory("create pkg dir", pkg_dir)
+
+    variables = {
+        "PKG_CONFIG_SYSROOT_DIR": pkg_dir,
+        "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": 1,
+        "PKG_CONFIG_ALLOW_SYSTEM_LIBS": 1,
+        "PKG_CONFIG_LIBDIR": ":".join(
+            [
+                str(pkg_dir.join("share", "pkgconfig")),
+                str(pkg_dir.join("lib", "pkgconfig")),
+            ]
+        ),
+    }
+
+    with api.macos_sdk(), api.context(
+        env=variables, env_prefixes={"PATH": [pkg_dir.join("bin")]}
+    ):
+        with api.step.nest("make"):
+            build_make(api, cipd_dir, pkg_dir, host_platform, host_platform)
+
+        with api.step.nest("m4"):
+            build_m4(api, cipd_dir, pkg_dir, host_platform, host_platform)
+
+        with api.step.nest("autoconf"):
+            build_autoconf(api, cipd_dir, pkg_dir, host_platform, host_platform)
+
+        with api.step.nest("automake"):
+            build_automake(api, cipd_dir, pkg_dir, host_platform, host_platform)
+
+        with api.step.nest("libtool"):
+            build_libtool(api, cipd_dir, pkg_dir, host_platform, host_platform)
+
+        with api.step.nest("pkg-config"):
+            build_pkg_config(api, cipd_dir, pkg_dir, host_platform, host_platform)
+
+        if target_platform.startswith("linux"):
+            with api.step.nest("sdl"):
+                build_sdl(api, cipd_dir, pkg_dir, target_platform, host_platform)
+
+        with api.step.nest("zlib"):
+            build_zlib(api, cipd_dir, pkg_dir, target_platform, host_platform)
+
+        with api.step.nest("pixman"):
+            build_pixman(api, cipd_dir, pkg_dir, target_platform, host_platform)
+
+        with api.step.nest("libffi"):
+            build_libffi(api, cipd_dir, pkg_dir, target_platform, host_platform)
+
+        with api.step.nest("ncurses"):
+            build_ncurses(api, cipd_dir, pkg_dir, target_platform, host_platform)
+
+        if target_platform.startswith("mac"):
+            with api.step.nest("gettext"):
+                build_gettext(api, cipd_dir, pkg_dir, target_platform, host_platform)
+
+        with api.step.nest("glib"):
+            build_glib(api, cipd_dir, pkg_dir, target_platform, host_platform)
+
+        with api.step.nest("qemu"):
+            build_qemu(api, cipd_dir, target_platform, host_platform, revision, prod)
+
+
 def platform_sysroot(api, cipd_dir, platform):
     if platform.startswith("linux"):
         return cipd_dir.join(platform)
@@ -559,144 +697,6 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod):
             {"git_revision": revision},
             repository=repository,
         )
-
-
-def RunSteps(api, repository, branch, revision, platform, prod):
-    api.goma.ensure()
-
-    if not revision:
-        revision = api.git.get_remote_branch_head(repository, branch)
-
-    host_platform = api.cipd_platform.name
-    target_platform = platform or host_platform
-
-    with api.step.nest("ensure_packages"):
-        with api.context(infra_steps=True):
-            cipd_dir = api.path["start_dir"].join("cipd")
-            pkgs = api.cipd.EnsureFile()
-            pkgs.add_package("infra/cmake/${platform}", "version:3.9.2")
-            pkgs.add_package("infra/ninja/${platform}", "version:1.8.2")
-            pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
-            if target_platform.startswith("linux"):
-                pkgs.add_package(
-                    "fuchsia/sysroot/linux-amd64",
-                    "git_revision:a96053c799a0f1ad0b7e8ab8199edbfa18adcbb6",
-                    "linux-amd64",
-                )
-                pkgs.add_package(
-                    "fuchsia/sysroot/linux-arm64",
-                    "git_revision:a96053c799a0f1ad0b7e8ab8199edbfa18adcbb6",
-                    "linux-arm64",
-                )
-
-            pkgs.add_package(
-                "fuchsia/third_party/source/m4", "version:1.4.18", "source/m4"
-            )
-            pkgs.add_package(
-                "fuchsia/third_party/source/autoconf", "version:2.69", "source/autoconf"
-            )
-            pkgs.add_package(
-                "fuchsia/third_party/source/automake", "version:1.16", "source/automake"
-            )
-            pkgs.add_package(
-                "fuchsia/third_party/source/libtool", "version:2.4.6", "source/libtool"
-            )
-            pkgs.add_package(
-                "fuchsia/third_party/source/make", "version:4.2.1", "source/make"
-            )
-            pkgs.add_package(
-                "fuchsia/third_party/source/pkg-config",
-                "version:0.29",
-                "source/pkg-config",
-            )
-
-            pkgs.add_package(
-                "fuchsia/third_party/source/ncurses", "version:6.1", "source/ncurses"
-            )
-            pkgs.add_package(
-                "fuchsia/third_party/source/gettext",
-                "version:0.19.8.1",
-                "source/gettext",
-            )
-            pkgs.add_package(
-                "fuchsia/third_party/source/glib", "version:2.58.2", "source/glib"
-            )
-            pkgs.add_package(
-                "fuchsia/third_party/source/libffi", "version:3.3", "source/libffi"
-            )
-            pkgs.add_package(
-                "fuchsia/third_party/source/pixman", "version:0.36.0", "source/pixman"
-            )
-            pkgs.add_package(
-                "fuchsia/third_party/source/sdl", "version:2.0.12", "source/sdl"
-            )
-            pkgs.add_package(
-                "fuchsia/third_party/source/zlib", "version:1.2.11", "source/zlib"
-            )
-
-            api.cipd.ensure(cipd_dir, pkgs)
-
-    pkg_dir = api.path["start_dir"].join("pkgconfig")
-    api.file.ensure_directory("create pkg dir", pkg_dir)
-
-    variables = {
-        "PKG_CONFIG_SYSROOT_DIR": pkg_dir,
-        "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": 1,
-        "PKG_CONFIG_ALLOW_SYSTEM_LIBS": 1,
-        "PKG_CONFIG_LIBDIR": ":".join(
-            [
-                str(pkg_dir.join("share", "pkgconfig")),
-                str(pkg_dir.join("lib", "pkgconfig")),
-            ]
-        ),
-    }
-
-    with api.macos_sdk(), api.context(
-        env=variables, env_prefixes={"PATH": [pkg_dir.join("bin")]}
-    ):
-        with api.step.nest("make"):
-            build_make(api, cipd_dir, pkg_dir, host_platform, host_platform)
-
-        with api.step.nest("m4"):
-            build_m4(api, cipd_dir, pkg_dir, host_platform, host_platform)
-
-        with api.step.nest("autoconf"):
-            build_autoconf(api, cipd_dir, pkg_dir, host_platform, host_platform)
-
-        with api.step.nest("automake"):
-            build_automake(api, cipd_dir, pkg_dir, host_platform, host_platform)
-
-        with api.step.nest("libtool"):
-            build_libtool(api, cipd_dir, pkg_dir, host_platform, host_platform)
-
-        with api.step.nest("pkg-config"):
-            build_pkg_config(api, cipd_dir, pkg_dir, host_platform, host_platform)
-
-        if target_platform.startswith("linux"):
-            with api.step.nest("sdl"):
-                build_sdl(api, cipd_dir, pkg_dir, target_platform, host_platform)
-
-        with api.step.nest("zlib"):
-            build_zlib(api, cipd_dir, pkg_dir, target_platform, host_platform)
-
-        with api.step.nest("pixman"):
-            build_pixman(api, cipd_dir, pkg_dir, target_platform, host_platform)
-
-        with api.step.nest("libffi"):
-            build_libffi(api, cipd_dir, pkg_dir, target_platform, host_platform)
-
-        with api.step.nest("ncurses"):
-            build_ncurses(api, cipd_dir, pkg_dir, target_platform, host_platform)
-
-        if target_platform.startswith("mac"):
-            with api.step.nest("gettext"):
-                build_gettext(api, cipd_dir, pkg_dir, target_platform, host_platform)
-
-        with api.step.nest("glib"):
-            build_glib(api, cipd_dir, pkg_dir, target_platform, host_platform)
-
-        with api.step.nest("qemu"):
-            build_qemu(api, cipd_dir, target_platform, host_platform, revision, prod)
 
 
 def GenTests(api):
