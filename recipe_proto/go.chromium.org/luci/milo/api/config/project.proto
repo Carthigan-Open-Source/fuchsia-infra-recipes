@@ -4,9 +4,7 @@
 
 syntax = "proto3";
 
-// TODO(olivernewman): This was originally just "milo", but keeping that name
-// causes a collision with the milo.Link message from annotations.proto.
-package milo2;
+package milo;
 
 option go_package = "go.chromium.org/luci/milo/api/config";
 
@@ -54,6 +52,18 @@ message Project {
   // If any specified placeholder cannot be satisfied then the link is
   // not displayed.
   BugTemplate build_bug_template = 5;
+
+  // IgnoredBuilderIds is a list of builder IDs to be ignored by pubsub handler.
+  // Build update events from the builders in this list will be ignored to
+  // improve performance.
+  // This means that updates to these builders will not be reflected in
+  // consoles, the builders page, or the builder groups page.
+  // Builders that post updates frequently (> 1/s) should be added to this list.
+  // ID format: <bucket>/<builder>
+  //
+  // TODO(crbug.com/1099036): deprecate this once a long term solution is
+  // implemented.
+  repeated string ignored_builder_ids = 7;
 }
 
 // BugTemplate defines how to make custom bug links to file Monorail
@@ -100,6 +110,11 @@ message Oncall {
   //   ]
   // }
   string url = 2;
+
+  // ShowPrimarySecondaryLabels specifies whether the oncaller names
+  // should have "(primary)" and "(secondary)" appended to them if there
+  // are more than one.
+  bool show_primary_secondary_labels = 3;
 }
 
 // LinkGroup is a list of links, optionally given a name.
@@ -189,7 +204,7 @@ message Console {
   // monotonically non-decreasing. Gerrit will take care of this if you require
   // each commmit to go through Gerrit by prohibiting "git push" on these refs.
   //
-  // Eg. refs/heads/master, regexp:refs/branch-heads/\d+\.\d+
+  // Eg. refs/heads/main, regexp:refs/branch-heads/\d+\.\d+
   repeated string refs = 14;
 
   // ExcludeRef is a ref, commits from which are ignored even when they are
@@ -201,10 +216,10 @@ message Console {
   // some commits.
   //
   // E.g. the config below allows to track commits from all release branches,
-  // but ignore the commits from the master branch, from which these release
+  // but ignore the commits from the main branch, from which these release
   // branches are branched off:
   //   ref: "regexp:refs/branch-heads/\d+\.\d+"
-  //   exlude_ref: "refs/heads/master"
+  //   exlude_ref: "refs/heads/main"
   string exclude_ref = 13;
 
   // ManifestName the name of the manifest the waterfall looks at.
@@ -257,13 +272,16 @@ message Console {
   // If this is set, ExternalProject must also be set, and no other fields must
   // be set except for Id and Name.
   string external_id = 18;
+
+  // Realm that the console exists under.
+  // See https://chromium.googlesource.com/infra/luci/luci-py/+/HEAD/appengine/auth_service/proto/realms_config.proto
+  string realm = 19;
 }
 
 // Builder is a reference to a Milo builder.
 message Builder {
   // Name is the BuilderID of the builders you wish to display for this column
   // in the console. e.g.
-  //   * "buildbot/chromium.linux/Linux Tests"
   //   * "buildbucket/luci.chromium.try/linux_chromium_rel_ng"
   string name = 1;
 
