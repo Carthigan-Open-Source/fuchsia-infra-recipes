@@ -11,7 +11,6 @@ from PB.recipe_modules.recipe_engine.led.properties import (
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/subbuild",
-    "recipe_engine/cq",
     "recipe_engine/properties",
     "recipe_engine/step",
 ]
@@ -99,8 +98,6 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test("missing_property", status="infra_failure")
-        # Test handling of experimental builds.
-        + api.cq(run_mode=api.cq.FULL_RUN, experimental=True)
         + properties()
         + api.subbuild.child_build_steps(
             builds=[subbuild_missing_property],

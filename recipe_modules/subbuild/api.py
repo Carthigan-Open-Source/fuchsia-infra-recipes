@@ -155,12 +155,6 @@ class SubbuildApi(recipe_api.RecipeApi):
         bb_tags = {"skip-retry-in-gerrit": "subbuild"}
         if hide_in_gerrit:
             bb_tags["hide-in-gerrit"] = "subbuild"
-        # If the parent build is under the list of "experimental" tryjobs in
-        # Gerrit, then we want subbuilds to show up there as well.
-        # TODO(crbug.com/1204512): The buildbucket recipe module should handle
-        # this itself. Delete this logic once the upstream bug is fixed.
-        if self.m.cq.active and self.m.cq.experimental:
-            bb_tags["cq_experimental"] = "true"
         for builder_name in builder_names:
             reqs.append(
                 self.m.buildbucket.schedule_request(
