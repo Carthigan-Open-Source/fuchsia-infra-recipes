@@ -1665,40 +1665,6 @@
   },
   {
     "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/out/not-default/compile_commands.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "analyze path/to/file.cpp.clang-tidy.read compdb",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[{\"command\": \"clang++ foo.cpp\", \"directory\": \"[START_DIR]/out/not-default\", \"file\": \"../../foo.cpp\"}, {\"command\": \"clang++ third_party/foo.cpp\", \"directory\": \"[START_DIR]/out/not-default\", \"file\": \"../../third_party/foo.cpp\"}]",
-      "[CLEANUP]/compile_commands.json"
-    ],
-    "infra_step": true,
-    "name": "analyze path/to/file.cpp.clang-tidy.write filtered compdb",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
       "git",
       "diff",
       "-U0",
@@ -1721,7 +1687,7 @@
       "[START_DIR]/out/not-default/linux_x64/clang-tidy-diff",
       "-p1",
       "-path",
-      "[CLEANUP]/compile_commands.json",
+      "[START_DIR]/out/not-default/compile_commands.json",
       "-export-fixes",
       "[CLEANUP]/clang_tidy_fixes.yaml",
       "-clang-tidy-binary",

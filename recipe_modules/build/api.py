@@ -172,6 +172,10 @@ class _FuchsiaBuildResults(object):
             for f in self.gn_results.triage_sources
         ]
 
+    @property
+    def compdb_path(self):
+        return self.gn_results.compdb_path
+
     def filtered_compdb(self, *args, **kwargs):
         return self.gn_results.filtered_compdb(*args, **kwargs)
 
@@ -418,6 +422,10 @@ class _GNResults(object):
             for source in triage_sources_manifest
         ]
 
+    @property
+    def compdb_path(self):
+        return self.build_dir.join(GN_COMPDB_FILENAME)
+
     def filtered_compdb(self, filters=()):
         """The path to a merged compilation database, filtered via the passed
         filters."""
@@ -468,7 +476,7 @@ class _GNResults(object):
         # Assumes that the current builder is configured to generate compdbs.
         return self._api.file.read_json(
             "read compdb",
-            self.build_dir.join(GN_COMPDB_FILENAME),
+            self.compdb_path,
             test_data=[
                 {
                     "directory": "[START_DIR]/out/not-default",

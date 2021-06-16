@@ -594,8 +594,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         assert self.checkout
 
         with self.m.step.nest("clang-tidy"):
-            compile_commands = self._build_results.filtered_compdb()
-
             clang_tidy = self._build_results.tool("clang-tidy")
             clang_tidy_diff = self._build_results.tool("clang-tidy-diff")
             warnings_file = self.m.path["cleanup"].join("clang_tidy_fixes.yaml")
@@ -615,7 +613,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                 clang_tidy_args = [
                     "-p1",
                     "-path",
-                    compile_commands,
+                    self._build_results.compdb_path,
                     "-export-fixes",
                     warnings_file,
                     "-clang-tidy-binary",
