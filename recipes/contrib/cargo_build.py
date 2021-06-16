@@ -4,6 +4,7 @@
 
 """Recipe for building and uploading a cargo project's main binary to CIPD."""
 
+from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
 DEPS = [
@@ -32,6 +33,11 @@ PROPERTIES = {
     "dry_run": Property(
         kind=bool, help="Whether this is being executed for a dry run or a real build."
     ),
+    "features": Property(
+        kind=List(str),
+        default=(),
+        help="List of cargo features to enable for the build.",
+    ),
 }
 
 # we need clang for some package's buildscripts
@@ -40,7 +46,7 @@ CLANG_PKG = ("fuchsia/third_party/clang/${platform}", "integration")
 RUST_PKG = ("fuchsia/third_party/rust/${platform}", "latest")
 
 
-def RunSteps(api, remote, bin_name, cipd_package, dry_run):
+def RunSteps(api, remote, bin_name, cipd_package, dry_run, features):
     dir_name = remote.split("/")[-1]
     src_dir = api.path["start_dir"].join(dir_name)
     cipd_dir = api.path["start_dir"].join("cipd")
@@ -60,7 +66,11 @@ def RunSteps(api, remote, bin_name, cipd_package, dry_run):
     with api.step.nest("build"), api.macos_sdk(), api.context(
         cwd=src_dir, env_prefixes={"PATH": [cipd_dir.join("bin")]}
     ):
-        api.step("cargo build", ["cargo", "build", "--release"])
+        cargo_args = ["cargo", "build", "--release"]
+        if features:
+            cargo_args += ["--features", ",".join(features)]
+        api.step("cargo build", cargo_args)
+
         api.file.ensure_directory("ensure the install directory exists", install_dir)
         api.file.move(
             "move binary to install directory",
@@ -96,4 +106,5 @@ def GenTests(api):
         bin_name=test_bin,
         cipd_package=test_cipd,
         dry_run=False,
+        features=["bogus-feature-for-testing", "second-fake-feature"],
     )

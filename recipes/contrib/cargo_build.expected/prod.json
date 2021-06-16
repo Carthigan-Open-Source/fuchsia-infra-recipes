@@ -459,7 +459,9 @@
     "cmd": [
       "cargo",
       "build",
-      "--release"
+      "--release",
+      "--features",
+      "bogus-feature-for-testing,second-fake-feature"
     ],
     "cwd": "[START_DIR]/rust-bindgen",
     "env_prefixes": {
