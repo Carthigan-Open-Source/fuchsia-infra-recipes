@@ -37,7 +37,11 @@ def RunSteps(api):
     )
     with api.step.nest("foo") as presentation:
         api.autocorrelator.set_properties(presentation)
-    raise api.step.StepFailure(api.autocorrelator.compose_summary(summary_markdown))
+
+    # Cover the different code paths for different StepFailure subclasses.
+    api.autocorrelator.compose_exception(api.step.InfraFailure(summary_markdown))
+    api.autocorrelator.compose_exception(api.step.StepWarning(summary_markdown))
+    raise api.autocorrelator.compose_exception(api.step.StepFailure(summary_markdown))
 
 
 def GenTests(api):

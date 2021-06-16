@@ -353,7 +353,7 @@ def RunSteps(api, props):
                     exc.reason,
                 )
                 api.autocorrelator.set_properties(parent_step)
-        raise type(exc)(api.autocorrelator.compose_summary(exc.reason))
+        raise api.autocorrelator.compose_exception(exc)
 
 
 def GenTests(api):

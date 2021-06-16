@@ -194,7 +194,7 @@ def RunSteps(api, props):
                         exc.reason,
                     )
                     api.autocorrelator.set_properties(parent_step)
-            raise type(exc)(api.autocorrelator.compose_summary(exc.reason))
+            raise api.autocorrelator.compose_exception(exc)
 
         if props.perfcompare:
             with api.step.nest("test without CL"):

@@ -185,18 +185,23 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
         """Set output properties for current autocorrelator findings."""
         presentation.properties["num_autocorrelator_findings"] = len(self.findings)
 
-    def compose_summary(self, summary_markdown):
-        """Compose a modified summary markdown with the current autocorrelator
+    def compose_exception(self, original_exc):
+        """Compose a modified StepFailure with the current autocorrelator
         findings.
 
         Args:
-            summary_markdown (str): Summary markdown to modify.
+            original_exc (Exception): Exception to modify.
 
         Returns:
-            str: Modified summary markdown including autocorrelator findings.
+            StepFailure: containing the modified summary markdown
+            including autocorrelator findings.
         """
-        if not self.findings:
-            return summary_markdown
+        # If the exception is not a StepFailure then there's no consistent way
+        # to obtain the original summary markdown. Likewise, if there are no
+        # findings then there's no context to add to the exception.
+        if not isinstance(original_exc, self.m.step.StepFailure) or not self.findings:
+            return original_exc
+
         # Construct a summary markdown for current findings.
         autocorrelator_summary = self.m.buildbucket_util.summary_message(
             "\n\n".join(self.findings),
@@ -213,14 +218,20 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
             escape_markdown=False,
         )
         # Stitch together the full summary markdown.
-        return "\n\n".join(
+        summary_markdown = "\n\n".join(
             (
                 AUTOCORRELATOR_HEADER,
                 autocorrelator_summary,
                 AUTOCORRELATOR_FOOTER,
-                summary_markdown,
+                original_exc.reason,
             )
         )
+
+        if isinstance(original_exc, self.m.step.InfraFailure):
+            return self.m.step.InfraFailure(summary_markdown)
+        elif isinstance(original_exc, self.m.step.StepWarning):
+            return self.m.step.StepWarning(summary_markdown)
+        return self.m.step.StepFailure(summary_markdown)
 
     def __call__(self, step_name, args):
         return self.m.step(
