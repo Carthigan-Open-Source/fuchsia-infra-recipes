@@ -554,6 +554,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         self,
         checkout,
         fint_params_path,
+        build_dir=None,
         collect_coverage=False,
         incremental=False,
         sdk_id=None,
@@ -568,6 +569,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             checkout (CheckoutResult): The Fuchsia checkout result.
             fint_params_path (str): The path, relative to the checkout root,
                 of a platform spec textproto to pass to fint.
+            build_dir (Path): The build output directory.
             collect_coverage (bool): Whether to build for collecting
                 coverage.
             incremental (bool): Whether or not to build incrementally.
@@ -597,6 +599,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             gn_results = self.gen(
                 checkout=checkout,
                 fint_params_path=fint_params_path,
+                build_dir=build_dir,
                 sdk_id=sdk_id,
                 incremental=incremental,
                 collect_coverage=collect_coverage,
@@ -625,6 +628,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         self,
         checkout,
         fint_params_path,
+        build_dir=None,
         sdk_id=None,
         incremental=False,
         collect_coverage=False,
@@ -636,6 +640,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             checkout (CheckoutApi.CheckoutResults): The checkout results.
             fint_params_path (str): The path to a build params textproto to
                 pass to fint, relative to the checkout directory.
+            build_dir (Path): The build directory. This defaults to "out/not-default".
+                Note that changing the build dir will invalidate Goma caches so ideally
+                should be only used when Goma is disabled.
             sdk_id (str): The current SDK ID
             incremental (bool): Whether or not to perform an incremental build.
             collect_coverage (bool): Whether to build for collecting coverage.
@@ -646,12 +653,13 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         """
         assert fint_params_path, "fint_params_path must be set"
 
-        # Some parts of the build require the build dir to be two
-        # directories nested underneath the checkout dir.
-        # We choose the path to be intentionally different from
-        # "out/default" because that is what most developers use locally and we
-        # want to prevent the build from relying on those directory names.
-        build_dir = checkout.root_dir.join("out", "not-default")
+        if not build_dir:
+            # Some parts of the build require the build dir to be two
+            # directories nested underneath the checkout dir.
+            # We choose the path to be intentionally different from
+            # "out/default" because that is what most developers use locally and we
+            # want to prevent the build from relying on those directory names.
+            build_dir = checkout.root_dir.join("out", "not-default")
 
         if self.m.experimental.incremental_build and not incremental:
             # If we're not performing an incremental build, but incremental builds
