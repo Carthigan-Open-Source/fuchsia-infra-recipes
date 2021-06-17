@@ -48,9 +48,13 @@ PROPERTIES = InputProperties
 
 
 def RunSteps(api, props):
-    spec, _ = api.fuchsia.setup_with_spec(
-        str(props.spec_remote), str(props.spec_revision)
-    )
+    # TODO(fxbug.dev/77879): Stop accepting checked-in specs and only pass them
+    # via properties.
+    if props.spec_remote:
+        spec, _ = api.fuchsia.setup_with_spec(props.spec_remote, props.spec_revision)
+    else:
+        api.fuchsia.setup()
+        spec = props.spec
 
     bb_input = api.buildbucket.build.input
 
@@ -495,7 +499,7 @@ def report_multipliers(api, shards, gerrit_change, build_url):
 
 
 def GenTests(api):
-    def spec_data(
+    def spec(
         sdk_subbuild=False,
         run_tests=True,
         gcs_bucket=None,
@@ -525,8 +529,7 @@ def GenTests(api):
                 retry_task_on_test_failure=retry_task_on_test_failure,
                 gce_mediator=gce_mediator,
             )
-
-        spec = Fuchsia(
+        return Fuchsia(
             checkout=Fuchsia.Checkout(
                 manifest="minimal",
                 project="integration",
@@ -543,72 +546,89 @@ def GenTests(api):
             gcs_bucket=gcs_bucket,
             artifact_gcs_bucket="fuchsia-infra-artifacts",
         )
-        return api.spec.spec_loaded_ok(step_name="load spec.read spec", message=spec)
 
-    # We rely on the buildbucket test API using this same
-    # ID for ci_build_message and the builds returned by get().
-    default_parent_id = str(api.buildbucket.ci_build_message().id)
-
-    default_spec_remote = "https://fuchsia.googlesource.com/integration"
-
-    mock_source_info = [
-        {
-            "name": "integration",
-            "remote": default_spec_remote,
-            "revision": "a491082dc1b632bbcd60ba3618d20b503c2de738",
-            "relativePath": "integration",
-        },
-        {
-            "name": "fuchsia",
-            "remote": "https://fuchsia.googlesource.com/fuchsia",
-            "revision": "a491082dc1b632bbcd60ba3618d20b503c2de738",
-            "relativePath": ".",
-        },
-    ]
-
-    def test(
-        name,
-        status="success",
-        tryjob=True,
-        parent_id=default_parent_id,
-        source_info=mock_source_info,
+    def properties(
+        sdk_subbuild=False,
+        run_tests=True,
+        gcs_bucket=None,
+        pave=True,
+        catapult_dashboard_master=None,
+        catapult_dashboard_bot=None,
+        max_attempts_per_test=0,
+        retry_task_on_test_failure=False,
+        gce_mediator=None,
+        # We rely on the buildbucket test API using this same
+        # ID for ci_build_message and the builds returned by get().
+        parent_id=str(api.buildbucket.ci_build_message().id),
         **kwargs
     ):
-        ret = api.buildbucket_util.test(
-            name, tryjob=tryjob, status=status, **kwargs
-        ) + api.properties(spec_remote=default_spec_remote, parent_id=parent_id)
+        return api.properties(
+            parent_id=parent_id,
+            spec=spec(
+                sdk_subbuild=sdk_subbuild,
+                run_tests=run_tests,
+                gcs_bucket=gcs_bucket,
+                pave=pave,
+                catapult_dashboard_master=catapult_dashboard_master,
+                catapult_dashboard_bot=catapult_dashboard_bot,
+                max_attempts_per_test=max_attempts_per_test,
+                retry_task_on_test_failure=retry_task_on_test_failure,
+                gce_mediator=gce_mediator,
+            ),
+            **kwargs
+        )
+
+    integration_remote = "https://fuchsia.googlesource.com/integration"
+
+    def test(name, status="success", tryjob=True, source_info=True, **kwargs):
+        ret = api.buildbucket_util.test(name, tryjob=tryjob, status=status, **kwargs)
         if source_info:
-            ret += api.checkout.source_info(source_info)
+            ret += api.checkout.source_info(
+                [
+                    {
+                        "name": "integration",
+                        "remote": integration_remote,
+                        "revision": "a491082dc1b632bbcd60ba3618d20b503c2de738",
+                        "relativePath": "integration",
+                    },
+                    {
+                        "name": "fuchsia",
+                        "remote": "https://fuchsia.googlesource.com/fuchsia",
+                        "revision": "a491082dc1b632bbcd60ba3618d20b503c2de738",
+                        "relativePath": ".",
+                    },
+                ]
+            )
         return ret
 
     yield (
         test("default", tryjob=False)
-        + spec_data(gcs_bucket="fuchsia-infra", run_tests=True)
+        + properties(gcs_bucket="fuchsia-infra", run_tests=True)
         + api.build.fint_set_artifacts(metadata=dict(variants=["profile"]))
         + api.build.create_shards()
     )
 
     yield (
-        test("non_numeric_parent_id", tryjob=False, parent_id="not-a-number")
-        + spec_data(gcs_bucket="fuchsia-infra", run_tests=True)
+        test("non_numeric_parent_id", tryjob=False)
+        # Cover the code path for reading a spec from spec_remote.
+        + properties(spec_remote=integration_remote, parent_id="not-a-number")
+        + api.spec.spec_loaded_ok(
+            step_name="load spec.read spec",
+            message=spec(gcs_bucket="fuchsia-infra", run_tests=True),
+        )
         + api.build.create_shards()
     )
 
     yield (
-        test(
-            "subbuild_no_parent_id",
-            status="infra_failure",
-            parent_id="",
-            source_info=None,
-        )
-        + spec_data(run_tests=True)
+        test("subbuild_no_parent_id", status="infra_failure", source_info=False)
+        + properties(run_tests=True, parent_id="")
     )
 
     # Test the case where the test spec includes fields that enable uploading
     # to the Catapult performance dashboard.
     yield (
         test("catapult_dashboard_upload_enabled", tryjob=False)
-        + spec_data(
+        + properties(
             gcs_bucket="fuchsia-infra",
             run_tests=True,
             catapult_dashboard_master="example.fuchsia.global.ci",
@@ -619,7 +639,9 @@ def GenTests(api):
 
     yield (
         test("default_cq", tryjob=True)
-        + spec_data(gcs_bucket="fuchsia-infra", run_tests=True, max_attempts_per_test=5)
+        + properties(
+            gcs_bucket="fuchsia-infra", run_tests=True, max_attempts_per_test=5
+        )
         + api.build.create_shards()
     )
 
@@ -628,7 +650,7 @@ def GenTests(api):
     # retry_task_on_test_failure is set to True.
     yield (
         test("default_cq_no_affected_retry_task_on_test_failure", tryjob=True)
-        + spec_data(
+        + properties(
             gcs_bucket="fuchsia-infra",
             run_tests=True,
             # This spec field will be ignored if no affected tests are detected.
@@ -642,13 +664,13 @@ def GenTests(api):
 
     yield (
         test("skip_if_unaffected", tryjob=True)
-        + spec_data(gcs_bucket="fuchsia-infra")
+        + properties(gcs_bucket="fuchsia-infra")
         + api.build.fint_set_artifacts(skip_build=True)
     )
 
     yield (
         test("affected_tests_no_work", tryjob=True)
-        + spec_data(gcs_bucket="fuchsia-infra")
+        + properties(gcs_bucket="fuchsia-infra")
         + api.step_data("find affected tests", api.json.output(True))
     )
 
@@ -659,9 +681,9 @@ def GenTests(api):
             # Values chosen to match source_info so that we trigger the test
             # multipliers code path.
             project="integration",
-            git_repo=default_spec_remote,
+            git_repo=integration_remote,
         )
-        + spec_data(run_tests=True)
+        + properties(run_tests=True)
         + api.build.create_shards(with_multipliers=True)
         + api.step_data(
             "test multipliers.get commit msg",
@@ -672,8 +694,8 @@ def GenTests(api):
     )
 
     yield (
-        test("sdk", tryjob=False, parent_id="sdk-id")
-        + spec_data(run_tests=False, sdk_subbuild=True)
+        test("sdk", tryjob=False)
+        + properties(run_tests=False, sdk_subbuild=True, parent_id="sdk-id")
         + api.build.fint_build_artifacts(
             built_targets=[
                 "sdk/archive/core.tar.gz",
@@ -690,8 +712,12 @@ def GenTests(api):
             # is still used for spec files).
             repo="third_party/example_repo",
         )
-        + spec_data(gcs_bucket="fuchsia-infra", run_tests=True, max_attempts_per_test=5)
-        + api.properties(perfcompare=True)
+        + properties(
+            gcs_bucket="fuchsia-infra",
+            run_tests=True,
+            max_attempts_per_test=5,
+            perfcompare=True,
+        )
         + api.build.create_shards()
     )
     cq_perfcompare_test.step_data[
@@ -701,12 +727,13 @@ def GenTests(api):
 
     yield (
         test("test_on_gce", tryjob=False)
-        + spec_data(
+        + properties(
             gcs_bucket="fuchsia-infra",
             run_tests=True,
             gce_mediator=Fuchsia.Test.GCEMediator(
                 endpoint="gcem-endpoint", cloud_project="gcem-cloud-project"
             ),
+            **{"experimental.test_on_gce": True}
         )
         + api.buildbucket.build(
             build_pb2.Build(
@@ -718,14 +745,17 @@ def GenTests(api):
                 )
             )
         )
-        + api.properties(**{"experimental.test_on_gce": True})
         + api.build.create_shards()
     )
 
     yield (
         test("failed_build_cq", tryjob=True, status="failure")
+        + properties(
+            gcs_bucket="fuchsia-infra",
+            run_tests=False,
+            **{"$fuchsia/autocorrelator": {"ci_bucket": "ci", "ci_builder": "builder"}}
+        )
         + api.step_data("build.ninja", retcode=1)
-        + spec_data(gcs_bucket="fuchsia-infra", run_tests=False)
         + api.autocorrelator.check_try(
             "check for correlated failures.check try",
             test_data=[{"build_id": "456", "score": 0.98, "is_green": False}],
@@ -739,20 +769,14 @@ def GenTests(api):
                 "commit_dist": 0,
             },
         )
-        + api.properties(
-            **{
-                "$fuchsia/autocorrelator": {"ci_bucket": "ci", "ci_builder": "builder"},
-            }
-        )
     )
 
     yield (
         test("incremental_build", tryjob=False)
-        + spec_data(gcs_bucket="fuchsia-infra", run_tests=True)
-        + api.properties(
-            **{
-                "experimental.incremental_build": True,
-            }
+        + properties(
+            gcs_bucket="fuchsia-infra",
+            run_tests=True,
+            **{"experimental.incremental_build": True}
         )
         + api.build.create_shards()
     )

@@ -6,6 +6,8 @@ syntax = "proto3";
 
 package recipes.fuchsia.fuchsia.build;
 
+import "infra/fuchsia.proto";
+
 message InputProperties {
   // Parent build's buildbucket or led id. This needs to be a string because led
   // IDs are not integers.
@@ -30,4 +32,13 @@ message InputProperties {
 
   // Whether to build for the purpose of collecting coverage.
   bool collect_coverage = 7;
+
+  // Message containing most properties that are common to most recipes under
+  // recipes/fuchsia/.
+  // TODO(fxbug.dev/77879): Consider merging required spec fields into the top
+  // level of the properties message. There's nothing special about which fields
+  // are nested in `spec` versus in the top-level properties; the spec field is
+  // a vestige from when specs were checked into git rather than passed as
+  // properties.
+  infra.fuchsia.Fuchsia spec = 8;
 }

@@ -74,14 +74,21 @@ PROPERTIES = InputProperties
 
 
 def RunSteps(api, props):
+    # TODO(fxbug.dev/77879): Stop accepting checked-in specs and only pass them
+    # via properties.
+    if props.spec_remote:
+        spec, spec_revision = api.fuchsia.setup_with_spec(props.spec_remote)
+    else:
+        api.fuchsia.setup()
+        spec = props.spec
+        spec_revision = None
+
     boots_per_revision = props.boots_per_revision or 5
     # At some stage BuildBucket stores properties as google.protobuf.Value,
     # which converts all numbers (including ints) to floats, which is
     # lossy, so we have to use a string properties and convert to int
     # internally.
     child_build_id = int(props.child_build_id) if props.child_build_id else None
-
-    spec, spec_revision = api.fuchsia.setup_with_spec(props.spec_remote)
 
     orchestrator_id = api.buildbucket_util.id
     if not spec.build.run_tests and not spec.external_tests.tap_projects:
@@ -95,18 +102,20 @@ def RunSteps(api, props):
     api.artifacts.namespace = orchestrator_id
 
     with api.step.nest("build") as presentation:
+        child_input_properties = {
+            "parent_id": orchestrator_id,
+            # Set by the coverage.py recipe to be passed through to build.py.
+            "affected_tests_only": props.affected_tests_only,
+            # Set by the coverage.py recipe to be passed through to build.py.
+            "collect_coverage": props.collect_coverage,
+        }
+        if spec_revision:
+            child_input_properties["spec_revision"] = spec_revision
         child_build = run_build_steps(
             api,
             presentation,
             child_build_id,
-            child_input_properties={
-                "parent_id": orchestrator_id,
-                "spec_revision": spec_revision,
-                # Set by the coverage.py recipe to be passed through to build.py.
-                "affected_tests_only": props.affected_tests_only,
-                # Set by the coverage.py recipe to be passed through to build.py.
-                "collect_coverage": props.collect_coverage,
-            },
+            child_input_properties,
         )
         child_props = json_format.MessageToDict(child_build.output.properties)
         if child_props.get(api.build.FINT_PARAMS_PROPERTY):
@@ -476,7 +485,7 @@ def GenTests(api):
             + api.fxt.monitor("run external tests.monitor", success=success)
         )
 
-    def spec_data(
+    def spec(
         run_tests=True,
         run_external_tests=False,
         artifact_gcs_bucket=None,
@@ -502,19 +511,34 @@ def GenTests(api):
                 system_image="core-x64",
                 tap_projects=["fuchsia.tests"],
             )
-
-        return api.spec.spec_loaded_ok(
-            step_name="load spec.read spec",
-            message=Fuchsia(
-                checkout=Fuchsia.Checkout(manifest="manifest", remote="remote"),
-                build=Fuchsia.Build(
-                    run_tests=run_tests,
-                    upload_results=bool(artifact_gcs_bucket),
-                ),
-                test=test_spec,
-                external_tests=external_tests_spec,
-                artifact_gcs_bucket=artifact_gcs_bucket,
+        return Fuchsia(
+            checkout=Fuchsia.Checkout(manifest="manifest", remote="remote"),
+            build=Fuchsia.Build(
+                run_tests=run_tests,
+                upload_results=bool(artifact_gcs_bucket),
             ),
+            test=test_spec,
+            external_tests=external_tests_spec,
+            artifact_gcs_bucket=artifact_gcs_bucket,
+        )
+
+    def properties(
+        run_tests=True,
+        run_external_tests=False,
+        artifact_gcs_bucket=None,
+        max_attempts=None,
+        retry_task_on_test_failure=False,
+        **kwargs
+    ):
+        return api.properties(
+            spec=spec(
+                run_tests=run_tests,
+                run_external_tests=run_external_tests,
+                artifact_gcs_bucket=artifact_gcs_bucket,
+                max_attempts=max_attempts,
+                retry_task_on_test_failure=retry_task_on_test_failure,
+            ),
+            **kwargs
         )
 
     child_build = api.subbuild.ci_build_message(
@@ -577,33 +601,33 @@ def GenTests(api):
     )
     infra_failure_child_build.summary_markdown = "checkout timed out\nafter 30m"
 
-    def test(name, **kwargs):
-        return api.buildbucket_util.test(name, **kwargs) + api.properties(
-            spec_remote="https://fuchsia.googlesource.com/integration"
-        )
-
     yield (
-        test("successful_build_and_test")
-        + api.properties(**{"experimental.rbe_cas": True})
+        api.buildbucket_util.test("successful_build_and_test")
+        + properties(artifact_gcs_bucket="gcs-bucket", **{"experimental.rbe_cas": True})
         + api.subbuild.child_build_steps(builds=[child_build_using_cas])
-        + spec_data(artifact_gcs_bucket="gcs-bucket")
         + test_step_data(use_cas=True)
     )
 
     yield (
-        test("skipped_because_unaffected")
+        api.buildbucket_util.test("skipped_because_unaffected")
+        # Cover the code path for reading a spec from integration.git.
+        + properties(spec_remote="https://fuchsia.googlesource.com/integration")
+        + api.spec.spec_loaded_ok(step_name="load spec.read spec", message=spec())
         + api.subbuild.child_build_steps(builds=[skipped_child_build])
-        + spec_data()
     )
 
     # Cover the case where the build succeeds but one or more tests fail.
     yield (
-        test("failed_tests_cq", tryjob=True, status="failure")
+        api.buildbucket_util.test("failed_tests_cq", tryjob=True, status="failure")
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            max_attempts=1,
+            **{"$fuchsia/autocorrelator": {"ci_bucket": "ci", "ci_builder": "builder"}}
+        )
         + api.subbuild.child_build_steps(builds=[child_build])
         # Pass max_attempts=1 because it keeps the test expectations
         # simpler. Otherwise we would have to generate test expectations
         # for a retry of the failed task.
-        + spec_data(artifact_gcs_bucket="gcs-bucket", max_attempts=1)
         + test_step_data(failure=True)
         + api.autocorrelator.check_try(
             "check for correlated failures.check try",
@@ -618,9 +642,6 @@ def GenTests(api):
                 "commit_dist": 0,
             },
         )
-        + api.properties(
-            **{"$fuchsia/autocorrelator": {"ci_bucket": "ci", "ci_builder": "builder"}}
-        )
     )
 
     # Test that if one shard fails after max_attempts, there are no further
@@ -628,15 +649,15 @@ def GenTests(api):
     def test_stopping_after_max_attempts():
         outputs = ["out/path/to/output/file"]
         return (
-            test("stop_after_max_attempts", status="failure")
-            + api.subbuild.child_build_steps(builds=[child_build])
-            + spec_data(
+            api.buildbucket_util.test("stop_after_max_attempts", status="failure")
+            + properties(
                 artifact_gcs_bucket="gcs-bucket",
                 # This will cause Shard2 to want to retry after it fails, but it
                 # won't get to because Shard1 will have already failed the max
                 # attempts.
                 retry_task_on_test_failure=True,
             )
+            + api.subbuild.child_build_steps(builds=[child_build])
             # Expectations for shard task descriptions.
             + api.testing.task_requests_step_data(
                 [
@@ -691,9 +712,9 @@ def GenTests(api):
     def test_stopping_after_failed_affected():
         outputs = ["out/path/to/output/file"]
         return (
-            test("stop_after_failed_affected", status="failure")
+            api.buildbucket_util.test("stop_after_failed_affected", status="failure")
+            + properties(artifact_gcs_bucket="gcs-bucket")
             + api.subbuild.child_build_steps(builds=[child_build])
-            + spec_data(artifact_gcs_bucket="gcs-bucket")
             # Expectations for shard task descriptions.
             + api.testing.task_requests_step_data(
                 [
@@ -810,7 +831,15 @@ def GenTests(api):
         return test
 
     yield (
-        test("successful_build_and_test_perfcompare")
+        api.buildbucket_util.test("successful_build_and_test_perfcompare")
+        # Pass a smaller value for boots_per_revision than the default to
+        # reduce the size of the test expectations output, but use a number
+        # >1 in order to test multiple boots.
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            perfcompare=True,
+            boots_per_revision=2,
+        )
         + api.subbuild.child_build_steps(
             builds=[
                 api.subbuild.ci_build_message(
@@ -825,42 +854,40 @@ def GenTests(api):
                 )
             ]
         )
-        + spec_data(artifact_gcs_bucket="gcs-bucket")
         + test_step_data_perfcompare(task_id_base=9900100)
         + test_step_data_perfcompare_without_cl(task_id_base=9900200)
-        # Pass a smaller value for boots_per_revision than the default to
-        # reduce the size of the test expectations output, but use a number
-        # >1 in order to test multiple boots.
-        + api.properties(perfcompare=True, boots_per_revision=2)
     )
 
     yield (
-        test("child_build_provided")
+        api.buildbucket_util.test("child_build_provided")
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            child_build_id=str(child_build.id),
+        )
         + api.buildbucket.simulated_get(child_build, step_name="build.buildbucket.get")
-        + spec_data(artifact_gcs_bucket="gcs-bucket")
         + test_step_data()
-        + api.properties(child_build_id=str(child_build.id))
     )
 
     yield (
-        test("build_only_failed", status="infra_failure") + spec_data(run_tests=False)
+        api.buildbucket_util.test("build_only_failed", status="infra_failure")
+        + properties(run_tests=False)
     )
 
     yield (
-        test("build_failed", status="failure")
-        + spec_data(artifact_gcs_bucket="gcs-bucket")
+        api.buildbucket_util.test("build_failed", status="failure")
+        + properties(artifact_gcs_bucket="gcs-bucket")
         + api.subbuild.child_build_steps(builds=[failed_child_build])
     )
 
     yield (
-        test("build_infra_failure", status="infra_failure")
+        api.buildbucket_util.test("build_infra_failure", status="infra_failure")
+        + properties(artifact_gcs_bucket="gcs-bucket")
         + api.subbuild.child_build_steps(builds=[infra_failure_child_build])
-        + spec_data(artifact_gcs_bucket="gcs-bucket")
     )
 
     yield (
-        test("build_with_led", status="failure")
-        + api.properties(
+        api.buildbucket_util.test("build_with_led", status="failure")
+        + properties(
             **{
                 "$recipe_engine/led": LedInputProperties(
                     led_run_id="led/user_example.com/abc123",
@@ -873,12 +900,13 @@ def GenTests(api):
             }
         )
         + api.subbuild.child_led_steps(builds=[failed_child_build])
-        + spec_data()
     )
 
     yield (
-        test("build_with_led_tryjob", tryjob=True, status="failure")
-        + api.properties(
+        api.buildbucket_util.test(
+            "build_with_led_tryjob", tryjob=True, status="failure"
+        )
+        + properties(
             **{
                 "$recipe_engine/led": LedInputProperties(
                     led_run_id="led/user_example.com/abc123",
@@ -891,23 +919,22 @@ def GenTests(api):
             }
         )
         + api.subbuild.child_led_steps(builds=[failed_try_child_build])
-        + spec_data()
     )
 
     yield (
-        test("successful_external_tests")
-        + api.subbuild.child_build_steps(builds=[child_build])
-        + spec_data(
+        api.buildbucket_util.test("successful_external_tests")
+        + properties(
             artifact_gcs_bucket="gcs-bucket",
             run_tests=False,
             run_external_tests=True,
         )
+        + api.subbuild.child_build_steps(builds=[child_build])
         + external_tests_step_data()
     )
 
     yield (
-        test("failed_external_tests", status="failure")
-        + spec_data(
+        api.buildbucket_util.test("failed_external_tests", status="failure")
+        + properties(
             artifact_gcs_bucket="gcs-bucket",
             run_tests=False,
             run_external_tests=True,
