@@ -43,20 +43,29 @@ def main(argv):
     )
     output_lines = output.strip().split(b"\n")
     build_id = None
+    use_cas = False
     for ol in output_lines:
         try:
             build_dict = json.loads(ol)
         except json.decoder.JSONDecodeError:
             continue
-        if build_dict["output"]["properties"].get("test_orchestration_inputs_hash"):
+        output_properties = build_dict["output"]["properties"]
+        if output_properties.get("test_orchestration_inputs_hash"):
+            build_id = build_dict["id"]
+            break
+        elif output_properties.get("test_orchestration_inputs_digest"):
+            use_cas = True
             build_id = build_dict["id"]
             break
     if not build_id:
         sys.exit(
-            f"Unable to find a recent build of {subbuilder} that with property "
-            "test_orchestration_inputs_hash"
+            f"Unable to find a recent build of {subbuilder} with property "
+            "test_orchestration_inputs_hash or test_orchestration_inputs_digest"
         )
-    print(f'led edit -p child_build_id=\\"{build_id}\\"')
+    led_edit_cmd = f'led edit -p child_build_id=\\"{build_id}\\"'
+    if use_cas:
+        led_edit_cmd += " -p experimental.rbe_cas=true"
+    print(led_edit_cmd)
 
 
 if __name__ == "__main__":
