@@ -17,7 +17,6 @@ DEPS = [
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/file",
-    "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/properties",
@@ -87,19 +86,19 @@ def RunSteps(
         assert not api.recipe_testing.enabled
         return
 
-    build_results.calculate_affected_tests()
-
-    build_results.compdb_path
     build_results.filtered_compdb(["third_party"])
     # Second run should reuse file created by the first run.
     build_results.filtered_compdb(["third_party"])
 
     # These statements are just for test coverage, so don't lint them.
     # pylint: disable=pointless-statement
+    build_results.compdb_path
     build_results.generated_sources
     build_results.gn_results.zbi_tests
     build_results.authorized_key
     build_results.private_key
+    build_results.affected_tests
+    build_results.no_work
     try:
         build_results.tool("does-not-exist", mock_for_tests=False)
     except api.build.NoSuchTool:
@@ -161,7 +160,6 @@ def GenTests(api):
     yield (
         api.buildbucket_util.test("default_cq", tryjob=True)
         + api.build.create_shards(with_multipliers=True)
-        + api.step_data("find affected tests", api.json.output(False))
     )
 
     yield (
@@ -359,14 +357,5 @@ def GenTests(api):
         + api.properties(
             **{"incremental": False, "experimental.incremental_build": True}
         )
-        + api.build.create_shards()
-    )
-
-    # This is just to cover the codepath for handling disparities
-    # between the build graph analysis of fint and affected_tests.py.
-    # TODO(fxbug.dev/75371): Delete this test case.
-    yield (
-        api.buildbucket_util.test("fint_build_not_affected", tryjob=True)
-        + api.build.fint_build_artifacts(build_not_affected=True)
         + api.build.create_shards()
     )

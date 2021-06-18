@@ -113,6 +113,20 @@ class _FuchsiaBuildResults(object):
         return self.gn_results.fint_set_artifacts.metadata
 
     @property
+    def affected_tests(self):
+        """Returns a list of names of tests affected by the current gerrit change."""
+        if self._api.build.can_exit_early_if_unaffected(self.checkout):
+            return self.fint_build_artifacts.affected_tests
+        return []
+
+    @property
+    def no_work(self):
+        """Returns whether all testing can be skipped."""
+        if self._api.build.can_exit_early_if_unaffected(self.checkout):
+            return self.fint_build_artifacts.build_not_affected
+        return False
+
+    @property
     def authorized_key(self):
         return self.checkout.root_dir.join(CHECKOUT_AUTHORIZED_KEY)
 
@@ -198,75 +212,6 @@ class _FuchsiaBuildResults(object):
             if self._size_check_failed:
                 presentation.logs["size_checker JSON output"] = sizes_json
                 raise self._api.step.StepFailure("binary size checks failed")
-
-    # TODO(fxbug.dev/75371): Move affected test calculation into `fint build`.
-    def calculate_affected_tests(self):
-        """Returns (list of affected tests, whether all testing can be skipped)."""
-        no_work = False
-        changed_files = self.checkout.changed_files()
-        # In CI runs we won't have changed files to analyze and this is
-        # expected. Likewise, affected tests analysis is not valid for changes
-        # to integration. In particular for both infra configs and jiri
-        # manifests.
-        if not changed_files or self.checkout.contains_integration_patch:
-            return [], no_work
-
-        result = self._api.python(
-            "find affected tests",
-            self._api.build.resource("affected_tests.py"),
-            ["--changed-srcs"]
-            + changed_files
-            + [
-                "--tests-json",
-                self.build_dir.join("tests.json"),
-                "--ninja",
-                self.tool("ninja"),
-            ]
-            + ["--fuchsia_targets"]
-            + sorted(self.ninja_targets)
-            + [
-                "--fuchsia-out-dir",
-                self.build_dir,
-                "--ninja-out",
-                self._api.raw_io.output(),
-                "--no-work-status",
-                self._api.json.output(),
-            ],
-            stdout=self._api.raw_io.output(),
-            step_test_data=lambda: (
-                self._api.json.test_api.output(False)
-                + self._api.raw_io.test_api.stream_output("test1\ntest2\n")
-            ),
-        )
-        result.presentation.logs["affected_tests.txt"] = result.stdout
-        result.presentation.logs["ninja dry run output"] = result.raw_io.output
-        no_work = result.json.output
-        result.presentation.logs["no work"] = self._api.json.dumps(no_work)
-
-        affected_tests = result.stdout.splitlines()
-        fint_affected_tests = self.fint_build_artifacts.affected_tests
-
-        # TODO(fxbug.dev/75371): Delete these checks and affected_tests.py once
-        # we have confidence that affected_tests.py and fint always produce the
-        # same results.
-        if affected_tests != fint_affected_tests:
-            step = self._api.step("wrong affected tests from fint", None)
-            step.presentation.logs["diff"] = list(
-                difflib.unified_diff(
-                    affected_tests,
-                    fint_affected_tests,
-                    fromfile="affected_tests.py",
-                    tofile="fint affected tests",
-                )
-            )
-        if no_work != self.fint_build_artifacts.build_not_affected:
-            step = self._api.step("wrong no work from fint", None)
-            step.presentation.step_text = "wanted %r, got %r" % (
-                no_work,
-                self.fint_build_artifacts.build_not_affected,
-            )
-
-        return affected_tests, no_work
 
     def upload(self, gcs_bucket, is_release_version=False, namespace=None):
         """Uploads artifacts from the build to Google Cloud Storage.
@@ -610,10 +555,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 "read tests.json", gn_results.build_dir.join("tests.json")
             )
 
-            if (
-                self.can_skip_build(checkout, gn_results)
-                and not self.m.recipe_testing.enabled
-            ):
+            if self.can_exit_early_if_unaffected(checkout) and gn_results.skip_build:
                 return None
 
             return self._build(
@@ -797,6 +739,11 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             fint_build_artifacts_pb2.BuildArtifacts,
             "JSONPB",
             test_proto=self.test_api.fint_build_artifacts_proto(
+                # This isn't super realistic because tests sometimes aren't
+                # included in the build graph, in which case there would never
+                # be any affected tests even in CQ with changed files. But it's
+                # simplest if we just configure the mock affected tests here.
+                affected_tests=["test1", "test2"] if checkout.changed_files() else [],
                 built_targets=["target1", "target2"],
                 built_images=[{"name": "foo", "type": "blk", "path": "foo.img"}],
             ),
@@ -881,21 +828,22 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             fint_build_artifacts=fint_build_artifacts,
         )
 
-    def can_skip_build(self, checkout, gn_results):
-        """Returns whether or not we can safely skip building (and testing).
-
-        Will return True iff the Buildbucket input indicates that we are testing
-        a single gerrit change in CQ, and the build graph indicates that change
-        cannot affect the build.
-        """
-        changed_files = checkout.changed_files()
-        # no changed_files -> CI, which we always want to test. The analysis is
-        # not valid for changes to integration. In particular for both infra
-        # configs and jiri manifests.
-        if not changed_files or checkout.contains_integration_patch:
-            return False
-
-        return gn_results.skip_build
+    def can_exit_early_if_unaffected(self, checkout):
+        """Returns whether or not we can safely skip building (and testing)."""
+        return (
+            # No changed_files -> CI, which we always want to test. fint should
+            # also take this into account and never indicate that testing can be
+            # skipped if there are no changed files, but we add an extra check
+            # here to be safe.
+            checkout.changed_files()
+            # Changes to integration, in particular for both infra configs and
+            # jiri manifests, can affect any stage of the build but generally
+            # won't cause changes to the build graph.
+            and not checkout.contains_integration_patch
+            # Recipe changes can also impact all stages of a build, but recipes
+            # aren't included in the build graph.
+            and not self.m.recipe_testing.enabled
+        )
 
     def gn_results(self, *args, **kwargs):
         return _GNResults(self.m, *args, **kwargs)

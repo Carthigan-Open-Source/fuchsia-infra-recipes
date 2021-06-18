@@ -595,6 +595,8 @@
       "@@@STEP_LOG_LINE@build_artifacts.json@  key: \"some_cmd_stdout\"@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@  value: \"/tmp/stdout.txt\"@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@}@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@affected_tests: \"test1\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@affected_tests: \"test2\"@@@",
       "@@@STEP_LOG_END@build_artifacts.json@@@"
     ]
   },
@@ -716,53 +718,6 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@fuchsia-buildstats.json@https://storage.cloud.google.com/###fuchsia-build###/builds/namespace/fuchsia-buildstats.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[fuchsia::build]/resources/affected_tests.py",
-      "--changed-srcs",
-      "[START_DIR]/fuchsia/foo.cc",
-      "[START_DIR]/fuchsia/bar.cc",
-      "--tests-json",
-      "[START_DIR]/out/not-default/tests.json",
-      "--ninja",
-      "[START_DIR]/out/not-default/linux_x64/ninja",
-      "--fuchsia_targets",
-      "target1",
-      "target2",
-      "--fuchsia-out-dir",
-      "[START_DIR]/out/not-default",
-      "--ninja-out",
-      "/path/to/tmp/",
-      "--no-work-status",
-      "/path/to/tmp/json"
-    ],
-    "name": "find affected tests",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@json.output@false@@@",
-      "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LOG_LINE@affected_tests.txt@test1@@@",
-      "@@@STEP_LOG_LINE@affected_tests.txt@test2@@@",
-      "@@@STEP_LOG_END@affected_tests.txt@@@",
-      "@@@STEP_LOG_LINE@ninja dry run output@@@@",
-      "@@@STEP_LOG_END@ninja dry run output@@@",
-      "@@@STEP_LOG_LINE@no work@false@@@",
-      "@@@STEP_LOG_END@no work@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "wrong affected tests from fint",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@diff@--- affected_tests.py@@@",
-      "@@@STEP_LOG_LINE@diff@+++ fint affected tests@@@",
-      "@@@STEP_LOG_LINE@diff@@@ -1,2 +0,0 @@@@@",
-      "@@@STEP_LOG_LINE@diff@-test1@@@",
-      "@@@STEP_LOG_LINE@diff@-test2@@@",
-      "@@@STEP_LOG_END@diff@@@"
     ]
   },
   {

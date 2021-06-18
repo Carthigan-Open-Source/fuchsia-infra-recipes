@@ -1118,6 +1118,8 @@
       "@@@STEP_LOG_LINE@build_artifacts.json@  key: \"some_cmd_stdout\"@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@  value: \"/tmp/stdout.txt\"@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@}@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@affected_tests: \"test1\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@affected_tests: \"test2\"@@@",
       "@@@STEP_LOG_END@build_artifacts.json@@@"
     ]
   },

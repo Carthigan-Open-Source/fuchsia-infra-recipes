@@ -18,14 +18,12 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "fuchsia/emu",
-    "fuchsia/recipe_testing",
     "fuchsia/swarming_retry",
     "fuchsia/symbolize",
     "fuchsia/testing_requests",
     "fuchsia/testsharder",
     "recipe_engine/buildbucket",
     "recipe_engine/file",
-    "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/properties",
@@ -269,10 +267,9 @@ def RunSteps(api, props):
     zedboot_imgs = build_results.zedboot_images
     qemu_kernels = build_results.zbi_test_qemu_kernel_images
 
-    _, no_work = build_results.calculate_affected_tests()
     with api.step.nest("record affected_tests_no_work") as presentation:
-        presentation.properties["affected_tests_no_work"] = no_work
-    if no_work and not api.recipe_testing.enabled:
+        presentation.properties["affected_tests_no_work"] = build_results.no_work
+    if build_results.no_work:
         return
 
     if props.artifact_gcs_bucket:
@@ -495,7 +492,7 @@ def GenTests(api):
         test("affected_tests_no_work", tryjob=True)
         + api.properties(fint_params_path="specs/zbi_test-x64.textproto")
         + api.build.fint_set_artifacts(skip_build=False)
-        + api.step_data("find affected tests", api.json.output(True))
+        + api.build.fint_build_artifacts(build_not_affected=True)
     )
 
     yield (

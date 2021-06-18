@@ -27,7 +27,6 @@ DEPS = [
     "fuchsia/gerrit",
     "fuchsia/git",
     "fuchsia/jiri",
-    "fuchsia/recipe_testing",
     "fuchsia/spec",
     "fuchsia/sso",
     "fuchsia/swarming_retry",
@@ -250,10 +249,10 @@ def postprocess_build(
     affected_tests_max_attempts = 0
 
     if spec.build.run_tests and not without_cl:
-        affected_tests, no_work = build_results.calculate_affected_tests()
+        affected_tests = build_results.affected_tests
         with api.step.nest("record affected_tests_no_work") as presentation:
-            presentation.properties["affected_tests_no_work"] = no_work
-        if no_work and not api.recipe_testing.enabled:
+            presentation.properties["affected_tests_no_work"] = build_results.no_work
+        if build_results.no_work:
             build_results.upload_tracing_data(
                 gcs_bucket=spec.artifact_gcs_bucket,
                 namespace=upload_namespace,
@@ -658,7 +657,7 @@ def GenTests(api):
             # This will cause default within-task attempts to be 1.
             retry_task_on_test_failure=True,
         )
-        + api.step_data("find affected tests", api.raw_io.stream_output(""))
+        + api.build.fint_build_artifacts(affected_tests=[])
         + api.build.create_shards()
     )
 
@@ -671,7 +670,7 @@ def GenTests(api):
     yield (
         test("affected_tests_no_work", tryjob=True)
         + properties(gcs_bucket="fuchsia-infra")
-        + api.step_data("find affected tests", api.json.output(True))
+        + api.build.fint_build_artifacts(build_not_affected=True)
     )
 
     yield (

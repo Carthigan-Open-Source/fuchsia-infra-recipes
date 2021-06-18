@@ -1051,51 +1051,6 @@
     ]
   },
   {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[fuchsia::build]/resources/affected_tests.py",
-      "--changed-srcs",
-      "[START_DIR]/fuchsia/fuchsia/foo.cc",
-      "[START_DIR]/fuchsia/fuchsia/bar.cc",
-      "--tests-json",
-      "[START_DIR]/fuchsia/out/not-default/tests.json",
-      "--ninja",
-      "[START_DIR]/fuchsia/out/not-default/linux_x64/ninja",
-      "--fuchsia_targets",
-      "--fuchsia-out-dir",
-      "[START_DIR]/fuchsia/out/not-default",
-      "--ninja-out",
-      "/path/to/tmp/",
-      "--no-work-status",
-      "/path/to/tmp/json"
-    ],
-    "name": "find affected tests",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@json.output@false@@@",
-      "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LOG_LINE@affected_tests.txt@test1@@@",
-      "@@@STEP_LOG_LINE@affected_tests.txt@test2@@@",
-      "@@@STEP_LOG_END@affected_tests.txt@@@",
-      "@@@STEP_LOG_LINE@ninja dry run output@@@@",
-      "@@@STEP_LOG_END@ninja dry run output@@@",
-      "@@@STEP_LOG_LINE@no work@false@@@",
-      "@@@STEP_LOG_END@no work@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "wrong affected tests from fint",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@diff@--- affected_tests.py@@@",
-      "@@@STEP_LOG_LINE@diff@+++ fint affected tests@@@",
-      "@@@STEP_LOG_LINE@diff@@@ -1,2 +0,0 @@@@@",
-      "@@@STEP_LOG_LINE@diff@-test1@@@",
-      "@@@STEP_LOG_LINE@diff@-test2@@@",
-      "@@@STEP_LOG_END@diff@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "record affected_tests_no_work",
     "~followup_annotations": [
