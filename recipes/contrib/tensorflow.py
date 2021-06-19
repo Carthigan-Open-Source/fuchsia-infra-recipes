@@ -21,7 +21,7 @@ PROPERTIES = {"version": Property(kind=str, help="version", default="2.5.0")}
 PLATFORMS_TO_TARGETS = {
     "linux-amd64": "linux-x86_64",
     "mac-amd64": "darwin-x86_64",
-    "windows-amd64": "windows-x64_64",
+    "windows-amd64": "windows-x86_64",
 }
 PLATFORMS = PLATFORMS_TO_TARGETS.keys()
 

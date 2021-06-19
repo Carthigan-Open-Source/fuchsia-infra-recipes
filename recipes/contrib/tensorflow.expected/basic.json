@@ -116,7 +116,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::url]/resources/pycurl.py",
       "--url",
-      "https://storage.googleapis.com/tensorflow/libtensorflow/libtensorflow-cpu-windows-x64_64-2.5.0.zip",
+      "https://storage.googleapis.com/tensorflow/libtensorflow/libtensorflow-cpu-windows-x86_64-2.5.0.zip",
       "--status-json",
       "/path/to/tmp/json",
       "--outfile",
