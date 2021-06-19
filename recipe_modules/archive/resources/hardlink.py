@@ -50,7 +50,7 @@ def main(args):
             # permission issues, so this script just copies the files instead of
             # hardlinking them.
             if os.path.isdir(target):
-                shutil.copytree(target, linkname)
+                shutil.copytree(target, linkname, symlinks=True)
             else:
                 shutil.copy(target, linkname)
 
