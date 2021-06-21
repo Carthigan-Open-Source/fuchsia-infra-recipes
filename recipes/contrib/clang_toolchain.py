@@ -242,7 +242,7 @@ def RunSteps(
     if do_2stage is None:
         do_2stage = api.buildbucket.builder_id.bucket == "prod"
     if enable_lto is None:
-        if not do_2stage or api.platform.name == "win":
+        if not do_2stage:
             enable_lto = False
     if enable_assertions is None:
         if not do_2stage:
