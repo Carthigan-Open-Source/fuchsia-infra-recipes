@@ -825,6 +825,10 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 if "approved" not in details["labels"][label]:
                     return None
 
+        # If there's no "Commit-Queue" label don't attempt to wait on CQ to
+        # complete. (Presumably there's a non-CQ presubmit system that was
+        # handled through labels_to_wait_on above, and if we got here that
+        # non-CQ presubmit system has passed.)
         if "Commit-Queue" not in details["labels"]:
             return CQResult.SUCCESS
 
@@ -881,7 +885,16 @@ class AutoRollerApi(recipe_api.RecipeApi):
         """
         # Wait 30 seconds before polling for the first time to guard against Gerrit
         # minor replication delays.
-        self.m.time.sleep(30)
+        wait_time = 30
+
+        # If waiting on additional labels it's possible they've been set to +1
+        # or -1 based on a previous run and reinvoking won't immediately clear
+        # them. In that case we need to give the non-CQ presubmits time to clear
+        # existing votes when starting jobs.
+        if labels_to_wait_on:
+            wait_time = 5 * 60
+
+        self.m.time.sleep(wait_time)
 
         with self.m.step.nest("check for completion"):
             num_iterations = int(self._poll_timeout_secs / self._poll_interval_secs)
