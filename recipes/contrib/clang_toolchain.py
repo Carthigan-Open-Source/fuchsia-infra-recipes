@@ -247,8 +247,6 @@ def RunSteps(
     if enable_assertions is None:
         if not do_2stage:
             enable_assertions = True
-    if enable_tensorflow is None:
-        enable_tensorflow = platform in ["linux-amd64"]
 
     host_platform = api.cipd_platform.name
     target_platform = platform or host_platform
@@ -883,7 +881,9 @@ def GenTests(api):
         + api.platform.name("linux")
         + api.platform.arch("arm")
         + api.platform.bits(64)
-        + api.properties(platform="linux-arm64", builders=builders)
+        + api.properties(
+            platform="linux-arm64", enable_tensorflow=True, builders=builders
+        )
     )
 
     yield (
