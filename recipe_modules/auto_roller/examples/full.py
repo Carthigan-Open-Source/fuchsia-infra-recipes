@@ -504,6 +504,7 @@ def GenTests(api):
             labels_to_set={"Trigger": 1},
             labels_to_wait_on=("Verified",),
         )
+        + api.buildbucket.ci_build()
         + api.auto_roller.success(
             labels={"Verified": {"approved": {}}, "Commit-Queue": {}}
         )
