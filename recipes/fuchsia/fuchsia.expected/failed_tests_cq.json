@@ -770,6 +770,7 @@
     "infra_step": true,
     "name": "launch/collect.0.process results.QEMU.symbolize infra_and_test_std_and_klog.txt",
     "stdin": "hello world!",
+    "timeout": 1800,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]

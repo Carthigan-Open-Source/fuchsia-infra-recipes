@@ -2356,6 +2356,7 @@
     "infra_step": true,
     "name": "launch/collect.0.process results.zbi-test-arm64 - AEMU.symbolize infra_and_test_std_and_klog.txt",
     "stdin": "not success",
+    "timeout": 1800,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -2378,6 +2379,7 @@
     "infra_step": true,
     "name": "launch/collect.0.process results.zbi-test-arm64 - DEVICE_TYPE.symbolize infra_and_test_std_and_klog.txt",
     "stdin": "not success",
+    "timeout": 1800,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -2400,6 +2402,7 @@
     "infra_step": true,
     "name": "launch/collect.0.process results.zbi-test-arm64 - QEMU.symbolize infra_and_test_std_and_klog.txt",
     "stdin": "not success",
+    "timeout": 1800,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -3165,6 +3168,7 @@
     "infra_step": true,
     "name": "launch/collect.1.process results.zbi-test-arm64 - AEMU.symbolize infra_and_test_std_and_klog.txt",
     "stdin": "not success",
+    "timeout": 1800,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -3187,6 +3191,7 @@
     "infra_step": true,
     "name": "launch/collect.1.process results.zbi-test-arm64 - DEVICE_TYPE.symbolize infra_and_test_std_and_klog.txt",
     "stdin": "not success",
+    "timeout": 1800,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -3209,6 +3214,7 @@
     "infra_step": true,
     "name": "launch/collect.1.process results.zbi-test-arm64 - QEMU.symbolize infra_and_test_std_and_klog.txt",
     "stdin": "not success",
+    "timeout": 1800,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]

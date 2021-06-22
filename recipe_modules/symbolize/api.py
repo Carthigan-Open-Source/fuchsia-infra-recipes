@@ -64,6 +64,10 @@ class SymbolizeApi(recipe_api.RecipeApi):
                 stdout=self.m.raw_io.output(leak_to=symbolizer_output),
                 step_test_data=lambda: self.m.raw_io.test_api.stream_output(data),
                 infra_step=True,
+                # Very lenient timeout, just to ensure that we get a step
+                # failure and can obtain logs in case the symbolizer encounters
+                # a hang.
+                timeout=30 * 60,
             ).stdout
         except self.m.step.StepFailure:
             step = self.m.step.active_result

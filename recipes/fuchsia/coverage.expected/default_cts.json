@@ -1229,6 +1229,7 @@
     "infra_step": true,
     "name": "process result for QEMU-(2).symbolize logs",
     "stdin": "log contents",
+    "timeout": 1800,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
