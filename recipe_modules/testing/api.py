@@ -408,17 +408,21 @@ class Task(swarming_retry_api.TriggeredTask):
             self._api.testing_requests.SERIAL_LOG_NAME,
         ):
             if log_name in result.outputs:
-                to_process.append(
-                    _LogToProcess(
-                        name=log_name,
-                        path=result.outputs[log_name],
-                        data=self._api.file.read_text(
-                            "read %s" % log_name,
-                            result.outputs[log_name],
-                            test_data="extra log contents",
-                        ),
+                log_path = result.outputs[log_name]
+                # TODO(crbug.com/1222835): Remove this check when bug is fixed.
+                self._api.path.mock_add_paths(log_path)
+                if self._api.path.isfile(log_path):
+                    to_process.append(
+                        _LogToProcess(
+                            name=log_name,
+                            path=log_path,
+                            data=self._api.file.read_text(
+                                "read %s" % log_name,
+                                log_path,
+                                test_data="extra log contents",
+                            ),
+                        )
                     )
-                )
 
         for log in to_process:
             # Flag names from
@@ -468,7 +472,10 @@ class Task(swarming_retry_api.TriggeredTask):
             self._api.testing_requests.SYSLOG_NAME,
             self._api.testing_requests.SERIAL_LOG_NAME,
         ):
-            if log_name in result.outputs:
+            # TODO(crbug.com/1222835): Remove the isfile check when bug is fixed.
+            if log_name in result.outputs and self._api.path.isfile(
+                result.outputs[log_name]
+            ):
                 self._api.file.copy(
                     "copy %s" % log_name,
                     result.outputs[log_name],

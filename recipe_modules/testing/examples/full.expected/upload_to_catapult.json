@@ -683,40 +683,6 @@
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
-      "copy",
-      "extra log contents",
-      "[CLEANUP]/swarming_tmp_1/0/syslog.txt"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.process results.Linux.write syslog.txt",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "extra log contents",
-      "[CLEANUP]/swarming_tmp_1/0/serial_log.txt"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.process results.Linux.write serial_log.txt",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
       "move",
       "[CLEANUP]/swarming_tmp_1/0/out",
       "[CLEANUP]/0_tmp_2/test_results"
