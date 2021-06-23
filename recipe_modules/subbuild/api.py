@@ -31,6 +31,8 @@ PASS_THROUGH_PROPERTIES = {
     # integration base revision as its parent so the two builds use the same
     # version of recipes and properties.
     "integration_base_revision",
+    # TODO(fxbug.dev/62939): Remove when experiment is complete.
+    "experimental.rbe_cas",
 }
 
 
