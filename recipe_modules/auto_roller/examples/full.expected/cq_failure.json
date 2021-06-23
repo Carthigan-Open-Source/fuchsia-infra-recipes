@@ -498,11 +498,9 @@
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"current_revision\": \"abc123\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"labels\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"Commit-Queue\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"approved\": {}@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"Commit-Queue\": {}@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"status\": \"ABANDONED\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"status\": \"NEW\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
@@ -551,9 +549,31 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "CL manually abandoned",
+    "cmd": [
+      "[CACHE]/cipd/infra/tools/luci/gerrit/pinned-gerrit-version/gerrit",
+      "change-abandon",
+      "-host",
+      "https://fuchsia-review.googlesource.com",
+      "-input",
+      "{\"change_id\": \"integration~main~I28135185e8ac8c69d0b894c4be54ddbb0ea69d5c\", \"input\": {\"message\": \"CQ failed. To retry this roll go to https://luci-scheduler.appspot.com/jobs/fuchsia/builder.\", \"notify\": \"ALL\"}}",
+      "-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "abandon roll",
+    "timeout": 600,
     "~followup_annotations": [
+      "@@@STEP_TEXT@CQ failed@@@",
+      "@@@STEP_LOG_END@json.output (invalid)@@@",
+      "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
+      "@@@STEP_LOG_END@json.output (exception)@@@",
+      "@@@STEP_LOG_LINE@json.input@{@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"integration~main~I28135185e8ac8c69d0b894c4be54ddbb0ea69d5c\", @@@",
+      "@@@STEP_LOG_LINE@json.input@  \"input\": {@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"message\": \"CQ failed. To retry this roll go to https://luci-scheduler.appspot.com/jobs/fuchsia/builder.\", @@@",
+      "@@@STEP_LOG_LINE@json.input@    \"notify\": \"ALL\"@@@",
+      "@@@STEP_LOG_LINE@json.input@  }@@@",
+      "@@@STEP_LOG_LINE@json.input@}@@@",
+      "@@@STEP_LOG_END@json.input@@@",
       "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/integration~main~I28135185e8ac8c69d0b894c4be54ddbb0ea69d5c@@@",
       "@@@STEP_FAILURE@@@"
     ]
@@ -561,7 +581,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "Failed to roll changes: CL manually abandoned.\n\n[gerrit link](https://fuchsia-review.googlesource.com/q/integration~main~I28135185e8ac8c69d0b894c4be54ddbb0ea69d5c)\n\n[Retrigger](https://luci-scheduler.appspot.com/jobs/project/builder)"
+      "humanReason": "Failed to roll changes: CQ failed.\n\n[gerrit link](https://fuchsia-review.googlesource.com/q/integration~main~I28135185e8ac8c69d0b894c4be54ddbb0ea69d5c)\n\n[Retrigger](https://luci-scheduler.appspot.com/jobs/fuchsia/builder)"
     },
     "name": "$result"
   }

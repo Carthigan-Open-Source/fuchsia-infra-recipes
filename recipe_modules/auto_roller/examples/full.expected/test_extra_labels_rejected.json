@@ -582,7 +582,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"integration~main~I28135185e8ac8c69d0b894c4be54ddbb0ea69d5c\", \"input\": {\"message\": \"CQ failed. To retry this roll go to https://luci-scheduler.appspot.com/jobs/project/builder.\", \"notify\": \"ALL\"}}",
+      "{\"change_id\": \"integration~main~I28135185e8ac8c69d0b894c4be54ddbb0ea69d5c\", \"input\": {\"message\": \"CQ failed. To retry this roll go to https://luci-scheduler.appspot.com/jobs/fuchsia/builder.\", \"notify\": \"ALL\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -596,7 +596,7 @@
       "@@@STEP_LOG_LINE@json.input@{@@@",
       "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"integration~main~I28135185e8ac8c69d0b894c4be54ddbb0ea69d5c\", @@@",
       "@@@STEP_LOG_LINE@json.input@  \"input\": {@@@",
-      "@@@STEP_LOG_LINE@json.input@    \"message\": \"CQ failed. To retry this roll go to https://luci-scheduler.appspot.com/jobs/project/builder.\", @@@",
+      "@@@STEP_LOG_LINE@json.input@    \"message\": \"CQ failed. To retry this roll go to https://luci-scheduler.appspot.com/jobs/fuchsia/builder.\", @@@",
       "@@@STEP_LOG_LINE@json.input@    \"notify\": \"ALL\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
@@ -608,7 +608,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "Failed to roll changes: CQ failed.\n\n[gerrit link](https://fuchsia-review.googlesource.com/q/integration~main~I28135185e8ac8c69d0b894c4be54ddbb0ea69d5c)\n\n[Retrigger](https://luci-scheduler.appspot.com/jobs/project/builder)"
+      "humanReason": "Failed to roll changes: CQ failed.\n\n[gerrit link](https://fuchsia-review.googlesource.com/q/integration~main~I28135185e8ac8c69d0b894c4be54ddbb0ea69d5c)\n\n[Retrigger](https://luci-scheduler.appspot.com/jobs/fuchsia/builder)"
     },
     "name": "$result"
   }

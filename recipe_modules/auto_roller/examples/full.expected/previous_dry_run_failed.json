@@ -317,7 +317,7 @@
     "cmd": [],
     "name": "calculate Change-Id",
     "~followup_annotations": [
-      "@@@STEP_TEXT@Idcafe3609bd1c8c808cc0005865453850afdf06e@@@"
+      "@@@STEP_TEXT@I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8@@@"
     ]
   },
   {
@@ -352,7 +352,7 @@
     "cmd": [
       "git",
       "hash-object",
-      "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n########dry-run####"
+      "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n####builder####dry-run####"
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
@@ -422,7 +422,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"params\": {\"o\": [\"CURRENT_COMMIT\", \"CURRENT_REVISION\", \"MESSAGES\"], \"q\": \"change:integration~main~Idcafe3609bd1c8c808cc0005865453850afdf06e\"}}",
+      "{\"params\": {\"o\": [\"CURRENT_COMMIT\", \"CURRENT_REVISION\", \"MESSAGES\"], \"q\": \"change:integration~main~I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -456,7 +456,7 @@
       "@@@STEP_LOG_LINE@json.input@      \"CURRENT_REVISION\", @@@",
       "@@@STEP_LOG_LINE@json.input@      \"MESSAGES\"@@@",
       "@@@STEP_LOG_LINE@json.input@    ], @@@",
-      "@@@STEP_LOG_LINE@json.input@    \"q\": \"change:integration~main~Idcafe3609bd1c8c808cc0005865453850afdf06e\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"q\": \"change:integration~main~I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
@@ -478,7 +478,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"integration~main~Idcafe3609bd1c8c808cc0005865453850afdf06e\", \"input\": {\"reviewers\": [{\"reviewer\": \"onfailure@example.com\", \"state\": \"CC\"}]}, \"revision_id\": \"current\"}",
+      "{\"change_id\": \"integration~main~I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8\", \"input\": {\"reviewers\": [{\"reviewer\": \"onfailure@example.com\", \"state\": \"CC\"}]}, \"revision_id\": \"current\"}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -489,7 +489,7 @@
       "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
       "@@@STEP_LOG_END@json.output (exception)@@@",
       "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"integration~main~Idcafe3609bd1c8c808cc0005865453850afdf06e\", @@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"integration~main~I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8\", @@@",
       "@@@STEP_LOG_LINE@json.input@  \"input\": {@@@",
       "@@@STEP_LOG_LINE@json.input@    \"reviewers\": [@@@",
       "@@@STEP_LOG_LINE@json.input@      {@@@",
@@ -501,21 +501,21 @@
       "@@@STEP_LOG_LINE@json.input@  \"revision_id\": \"current\"@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/integration~main~Idcafe3609bd1c8c808cc0005865453850afdf06e@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/integration~main~I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8@@@"
     ]
   },
   {
     "cmd": [],
     "name": "dry run failed",
     "~followup_annotations": [
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/integration~main~Idcafe3609bd1c8c808cc0005865453850afdf06e@@@",
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/integration~main~I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
   {
     "failure": {
       "failure": {},
-      "humanReason": "Failed to roll changes: CQ failed.\n\n[gerrit link](https://fuchsia-review.googlesource.com/q/integration~main~Idcafe3609bd1c8c808cc0005865453850afdf06e)\n\n[Retrigger](https://luci-scheduler.appspot.com/jobs//)"
+      "humanReason": "Failed to roll changes: CQ failed.\n\n[gerrit link](https://fuchsia-review.googlesource.com/q/integration~main~I27ec3e6a65adbbeb0f5d0b74ef7036a069efcfe8)\n\n[Retrigger](https://luci-scheduler.appspot.com/jobs/fuchsia/builder)"
     },
     "name": "$result"
   }
