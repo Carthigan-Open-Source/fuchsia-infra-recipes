@@ -14,7 +14,6 @@ import re
 DEPS = [
     "fuchsia/archive",
     "fuchsia/cipd_platform",
-    "fuchsia/experimental",
     "fuchsia/git",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
@@ -267,19 +266,11 @@ def RunSteps(
                 pkgs.add_package("fuchsia/sdk/core/linux-amd64", "latest", "sdk")
             else:
                 pkgs.add_package("fuchsia/sdk/core/${platform}", "latest", "sdk")
+            pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
             if api.platform.name == "win":
                 pkgs.add_package("infra/cmake/${platform}", "version:3.16.1")
                 pkgs.add_package("infra/ninja/${platform}", "version:1.9.0")
-                # TODO(phosek): Switch to CIPD package once we have it.
-                api.archive.download(
-                    step_name="clang",
-                    isolated_hash="97111b0c9a8f354425f78456e348a009bc476ea1b3a78fd3dbc34a05c736be0c/317"
-                    if api.experimental.rbe_cas
-                    else "fd47a7ec0e608bfc7d08714fdb3ef48585cec60d",
-                    output_dir=cipd_dir,
-                )
             else:
-                pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
                 pkgs.add_package(
                     "fuchsia/third_party/cmake/${platform}",
                     "git_revision:fab301bb9d6d7d1c92db077fcd4789c0eb03203f",
