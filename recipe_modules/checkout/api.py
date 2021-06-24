@@ -7,8 +7,6 @@ from urlparse import urlparse
 
 from recipe_engine import recipe_api
 
-from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
-
 from . import patch
 
 # Set as an output property and consumed by other recipes code and the results
@@ -561,47 +559,48 @@ class CheckoutApi(recipe_api.RecipeApi):
     ):
         """Populates a Jiri checkout from a remote manifest and Gitiles commit.
 
+        If the commit project is the same as the manifest project, we'll just
+        check out the manifest repository at the commit's revision.
+
+        Otherwise, if there's a triggering commit we'll check out the manifest
+        repository at HEAD and then check out the commit project at the commit
+        revision, ignoring the currently pinned revision in the manifest.
+
         Args:
             path (Path): The Fuchsia checkout root.
-            manifest (str): Relative path to the manifest in the remote repository.
-            remote (str): URL to the remote repository.
+            manifest (str): Relative path to the manifest in the remote
+                repository.
+            remote (str): URL to the remote repository containing the manifest.
             commit (GitilesCommit): Commit information derived from
                 build.input.gitiles_commit.
-            project (str): The name that jiri should assign to the project.
+            project (str): The name that jiri should assign to the project
+                containing the manifest.
             run_hooks (bool): Whether or not to run the hooks.
             fetch_packages (bool): Whether or not to fetch CIPD packages.
             timeout_secs (int): A timeout for jiri update in seconds.
         """
-        revision = "HEAD"
-        override = False
-
-        if commit:
-            revision = commit.id
-            # If the commit project != manifest project, then we get the manifest at
-            # HEAD and override only the commit's project.
-            override = commit.project != project
+        is_manifest_commit = commit and commit.project == project
 
         with self.m.context(cwd=path):
-            if override:
-                self.m.jiri.import_manifest(
-                    manifest,
-                    remote,
-                    name=project,
-                    revision="HEAD",
-                    overwrite=self.m.experimental.incremental_build,
-                )
-
-                # In order to identify a project to override, jiri keys on
-                # both the project name and the remote source repository (not to be
-                # confused with `remote`, the manifest repository).
-                # Doing this correctly would require finding the commit's remote in the
-                # transitive imports of the jiri manifest. But those transitive imports
-                # aren't available until we run "jiri update", and doing that twice is
-                # slow, so we rely on:
+            self.m.jiri.import_manifest(
+                manifest,
+                remote,
+                name=project,
+                revision=commit.id if is_manifest_commit else "HEAD",
+                overwrite=self.m.experimental.incremental_build,
+            )
+            if commit and not is_manifest_commit:
+                # In order to identify a project to override, jiri keys on both
+                # the project name and the remote source repository (not to be
+                # confused with `remote`, the manifest repository).  Doing this
+                # correctly would require finding the commit's remote in the
+                # transitive imports of the jiri manifest. But those transitive
+                # imports aren't available until we run "jiri update", and doing
+                # that twice is slow, so we rely on:
                 # 1. The convention that the name of the jiri project
                 #    is the same as commit.project.
-                # 2. The hope that the URL scheme of the commit remote is the same as that
-                #    of the manifest remote.
+                # 2. The hope that the URL scheme of the commit remote is the
+                #    same as that of the manifest remote.
                 manifest_remote_url = urlparse(remote)
                 host = commit.host
                 # When using sso we only specify the lowest subdomain, by convention.
@@ -615,15 +614,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                 self.m.jiri.override(
                     project=commit.project,  # See 1. above
                     remote=commit_remote,
-                    new_revision=revision,
-                )
-            else:
-                self.m.jiri.import_manifest(
-                    manifest,
-                    remote,
-                    name=project,
-                    revision=revision,
-                    overwrite=self.m.experimental.incremental_build,
+                    new_revision=commit.id,
                 )
 
             self.m.jiri.update(
