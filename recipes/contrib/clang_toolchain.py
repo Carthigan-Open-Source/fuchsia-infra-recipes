@@ -14,6 +14,7 @@ import re
 DEPS = [
     "fuchsia/archive",
     "fuchsia/cipd_platform",
+    "fuchsia/experimental",
     "fuchsia/git",
     "fuchsia/goma",
     "fuchsia/macos_sdk",
@@ -272,7 +273,9 @@ def RunSteps(
                 # TODO(phosek): Switch to CIPD package once we have it.
                 api.archive.download(
                     step_name="clang",
-                    isolated_hash="fd47a7ec0e608bfc7d08714fdb3ef48585cec60d",
+                    isolated_hash="97111b0c9a8f354425f78456e348a009bc476ea1b3a78fd3dbc34a05c736be0c/317"
+                    if api.experimental.rbe_cas
+                    else "fd47a7ec0e608bfc7d08714fdb3ef48585cec60d",
                     output_dir=cipd_dir,
                 )
             else:
