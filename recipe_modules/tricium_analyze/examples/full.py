@@ -441,7 +441,7 @@ go: extracting golang.org/x/text v0.3.2
     )
 
     yield (
-        api.status_check.test("dartfmt")
+        api.status_check.test("dart_format")
         + try_build
         + api.properties(enabled_analyzers=["DartFmt"])
         + api.step_data(

@@ -412,9 +412,9 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
 
     def _DartFmt(self, filename):
         with self._diff_format("DartFmt", filename):
-            with self.m.step.nest("dartfmt"):
+            with self.m.step.nest("dart format"):
                 self.m.step(
-                    "run", [self._build_results.tool("dartfmt"), "-w", filename]
+                    "run", [self._build_results.tool("dart"), "format", filename]
                 )
 
     def _ClangFormat(self, filename):

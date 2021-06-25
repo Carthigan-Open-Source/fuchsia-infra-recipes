@@ -1674,18 +1674,18 @@
   },
   {
     "cmd": [],
-    "name": "analyze path/to/file.dart.dartfmt",
+    "name": "analyze path/to/file.dart.dart format",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/dartfmt",
-      "-w",
+      "[START_DIR]/out/not-default/linux_x64/dart",
+      "format",
       "path/to/file.dart"
     ],
-    "name": "analyze path/to/file.dart.dartfmt.run",
+    "name": "analyze path/to/file.dart.dart format.run",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
