@@ -15,7 +15,7 @@ DEPS = [
     "recipe_engine/url",
 ]
 
-PROPERTIES = {"version": Property(kind=str, help="version", default="2.5.0")}
+PROPERTIES = {"version": Property(kind=str, help="version", default="1.15.0")}
 
 # These target spellings are used by libtensorflow.
 PLATFORMS_TO_TARGETS = {
