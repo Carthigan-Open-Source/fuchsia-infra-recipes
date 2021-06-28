@@ -5,7 +5,7 @@
 from recipe_engine import recipe_test_api
 
 from RECIPE_MODULES.fuchsia.auto_roller.api import (
-    CQ_DRY_RUN_MESSAGE_TAG,
+    CQ_MESSAGE_TAGS,
     FAILED_DRY_RUN_MESSAGE,
     PASSED_DRY_RUN_MESSAGE,
 )
@@ -54,7 +54,7 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
             "messages": [
                 {
                     "message": "Dry run: CQ is trying the patch",
-                    "tag": CQ_DRY_RUN_MESSAGE_TAG,
+                    "tag": CQ_MESSAGE_TAGS[0],
                 },
             ],
         }
@@ -68,9 +68,9 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
             "messages": [
                 {
                     "message": "Dry run: CQ is trying the patch",
-                    "tag": CQ_DRY_RUN_MESSAGE_TAG,
+                    "tag": CQ_MESSAGE_TAGS[0],
                 },
-                {"message": FAILED_DRY_RUN_MESSAGE, "tag": CQ_DRY_RUN_MESSAGE_TAG},
+                {"message": FAILED_DRY_RUN_MESSAGE, "tag": CQ_MESSAGE_TAGS[0]},
                 {
                     # This is to test that the roller ignores comments that aren't
                     # from CQ.
@@ -88,9 +88,9 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
             "messages": [
                 {
                     "message": "Dry run: CQ is trying the patch",
-                    "tag": CQ_DRY_RUN_MESSAGE_TAG,
+                    "tag": CQ_MESSAGE_TAGS[0],
                 },
-                {"message": PASSED_DRY_RUN_MESSAGE, "tag": CQ_DRY_RUN_MESSAGE_TAG},
+                {"message": PASSED_DRY_RUN_MESSAGE, "tag": CQ_MESSAGE_TAGS[0]},
             ],
         }
         return self._check_done_step_data(output, *args, **kwargs)
