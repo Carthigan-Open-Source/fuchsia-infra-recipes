@@ -424,6 +424,7 @@ def RunSteps(api, props):
                     "--bazel",
                     bazel_path,
                 ],
+                timeout=60 * 60,
             )
     with api.step.nest("generate gn sdk"):
         # Generate a GN workspace along with its tests.
@@ -448,7 +449,7 @@ def RunSteps(api, props):
             ],
         )
     with api.step.nest("test gn sdk"):
-        api.python("run gn tests", test_workspace_dir.join("run.py"))
+        api.python("run gn tests", test_workspace_dir.join("run.py"), timeout=60 * 60)
 
     if image_builds:
         with api.step.nest("collect image subbuilds") as presentation:

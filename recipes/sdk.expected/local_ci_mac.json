@@ -974,6 +974,7 @@
       "[START_DIR]/fuchsia/out/not-default/mac_x64/bazel"
     ],
     "name": "test sdk.run bazel tests",
+    "timeout": 3600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1024,6 +1025,7 @@
       "[CLEANUP]/tests/run.py"
     ],
     "name": "test gn sdk.run gn tests",
+    "timeout": 3600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
