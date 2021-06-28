@@ -72,9 +72,7 @@ class TaskRequester(object):
         # that works for all artifacts, (b) being able to create files in that
         # directory without fear of collision, and (c) not having to isolate
         # extraneous files.
-        isolate_tree = self._api.file.symlink_tree(
-            root=self._api.path.mkdtemp("isolate")
-        )
+        isolate_tree = self._api.archive.tree(root=self._api.path.mkdtemp("isolate"))
 
         test_manifest = "tests.json"
         self._api.file.write_json(
@@ -398,11 +396,13 @@ class TaskRequester(object):
         )
         if service_account:
             request = request.with_service_account(service_account)
+        if self._api.experimental.rbe_cas:
+            request_slice = request[0].with_cas_input_root(isolated_hash)
+        else:
+            request_slice = request[0].with_isolated(isolated_hash)
         return request.with_slice(
             0,
-            request[0]
-            .with_command(cmd)
-            .with_isolated(isolated_hash)
+            request_slice.with_command(cmd)
             .with_dimensions(**dimensions)
             .with_expiration_secs(self._swarming_expiration_timeout_secs)
             .with_io_timeout_secs(self._swarming_io_timeout_secs)
@@ -642,8 +642,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
           extra_tools (list(str)): A list of extra tools to isolate.
 
         Returns:
-          The isolated hash that may be used to reference and download the
-          artifacts.
+          The isolated hash or cas digest that may be used to reference and
+          download the artifacts.
         """
         is_emu_type = shard and self.m.emu.is_emulator_type(shard.device_type)
 
@@ -666,9 +666,15 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             )
 
         isolate_tree.create_links("create tree of build artifacts")
-        isolated = self.m.isolated.isolated(isolate_tree.root)
-        isolated.add_dir(isolate_tree.root)
-        return isolated.archive("isolate build artifacts")
+        hash_or_digest = self.m.archive.upload(
+            isolate_tree.root,
+            step_name="isolate build artifacts",
+        )
+        if self.m.experimental.rbe_cas:
+            # When using CAS, files are copied into the isolate_tree instead of
+            # linked, so remove the tree after uploading it to save disk space.
+            self.m.file.rmtree("remove isolate tree", isolate_tree.root)
+        return hash_or_digest
 
     def _zbi_key(self, build_results, pave=True):
         zbi_key = "zbi/zircon-a"

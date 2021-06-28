@@ -339,7 +339,8 @@ def GenTests(api):
         api.file.read_json(["config.triage", "other/config.triage"]),
     )
     yield api.build.test(
-        "extract_artifacts", properties={"extract_artifacts": True,},
+        "extract_artifacts",
+        properties={"extract_artifacts": True, "experimental.rbe_cas": True},
     ) + download_orchestration_inputs
 
     yield api.build.test(

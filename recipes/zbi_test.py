@@ -14,6 +14,7 @@ from RECIPE_MODULES.fuchsia.swarming_retry import api as swarming_retry_api
 from RECIPE_MODULES.fuchsia.testing import api as testing_api
 
 DEPS = [
+    "fuchsia/archive",
     "fuchsia/build",
     "fuchsia/checkout",
     "fuchsia/emu",
@@ -169,7 +170,7 @@ class Task(swarming_retry_api.TriggeredTask):
             zbi_test["type"] = "zbi"
         images.extend(zedboot_images)
 
-        isolate_tree = api.file.symlink_tree(root=api.path.mkdtemp("isolate"))
+        isolate_tree = api.archive.tree(root=api.path.mkdtemp("isolate"))
         for img in images:
             isolate_tree.register_link(
                 target=self._gn_results.build_dir.join(img["path"]),

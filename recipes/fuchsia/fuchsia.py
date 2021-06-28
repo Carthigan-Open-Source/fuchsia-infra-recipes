@@ -44,10 +44,12 @@ from PB.recipe_modules.recipe_engine.led.properties import (
 from PB.recipes.fuchsia.fuchsia.fuchsia import InputProps
 
 DEPS = [
+    "fuchsia/archive",
     "fuchsia/artifacts",
     "fuchsia/build",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
+    "fuchsia/experimental",
     "fuchsia/fuchsia",
     "fuchsia/fxt",
     "fuchsia/recipe_testing",
@@ -57,6 +59,7 @@ DEPS = [
     "fuchsia/swarming_retry",
     "fuchsia/testing",
     "recipe_engine/buildbucket",
+    "recipe_engine/cas",
     "recipe_engine/file",
     "recipe_engine/isolated",
     "recipe_engine/led",
@@ -149,7 +152,7 @@ def RunSteps(api, props):
 
             # Copy to output properties so the coverage recipe can access it.
             presentation.properties[
-                api.build.TEST_ORCHESTRATION_INPUTS_HASH_PROPERTY
+                api.build.test_orchestration_inputs_property_name(False)
             ] = orchestration_inputs_hash
             presentation.properties[api.checkout.ROOT_DIR_PROPERTY] = child_props[
                 api.checkout.ROOT_DIR_PROPERTY
@@ -346,12 +349,18 @@ def display_performance_results(
     if results_without_cl:
         dir_to_upload = dest_dir
         dirs_to_display = [without_cl_dir, with_cl_dir]
-        property_name = "perfcompare_dataset_hash"
+        property_name = (
+            "perfcompare_dataset_digest"
+            if api.experimental.rbe_cas
+            else "perfcompare_dataset_hash"
+        )
         display_step_name = "compare perf test results without and with CL"
     else:
         dir_to_upload = with_cl_dir
         dirs_to_display = [with_cl_dir]
-        property_name = "perf_dataset_hash"
+        property_name = (
+            "perf_dataset_digest" if api.experimental.rbe_cas else "perf_dataset_hash"
+        )
         display_step_name = "summary of perf test results"
 
     with api.step.nest("aggregate task outputs into single directory") as presentation:
@@ -365,10 +374,14 @@ def display_performance_results(
         # easily downloaded for further analysis.  The cost of this should be
         # low because Isolate uses share-by-hash (it is content-addressed) and
         # the individual files already came from Isolate.
-        isolated = api.isolated.isolated(dir_to_upload)
-        isolated.add_dir(dir_to_upload)
-        dataset_hash = isolated.archive("isolate")
+        dataset_hash = api.archive.upload(dir_to_upload)
         presentation.properties[property_name] = dataset_hash
+        # Consumers also need to know *which* isolate server the dataset is
+        # stored on.
+        if api.experimental.rbe_cas:
+            presentation.properties["cas_instance"] = api.cas.instance
+        else:
+            presentation.properties["isolate_server"] = api.isolated.isolate_server
 
     api.python(
         display_step_name,
@@ -401,12 +414,16 @@ def GenTests(api):
             api.file.read_json(["triage/config.triage", "other/triage/config.triage"]),
         )
 
-    def test_step_data(id="610", failure=False):
+    def test_step_data(id="610", failure=False, use_cas=False):
         shard_name = "QEMU"
         outputs = ["out/path/to/output/file"]
         return download_step_data() + (
             api.testing.task_retry_step_data(
-                [api.swarming.task_result(id=id, name=shard_name, outputs=outputs,),]
+                [
+                    api.swarming.task_result(
+                        id=id, name=shard_name, outputs=outputs, use_cas=use_cas
+                    )
+                ]
             )
             + api.testing.test_step_data(shard_name=shard_name, failure=failure)
         )
@@ -479,6 +496,17 @@ def GenTests(api):
         },
         status="SUCCESS",
     )
+    child_build_using_cas = api.subbuild.ci_build_message(
+        builder="builder-subbuild",
+        input_props={"parent_id": "123123"},
+        output_props={
+            "checkout_root": "/checkout/root",
+            "integration-revision-count": 1,
+            "test_orchestration_inputs_digest": "abc",
+            "fint_params": 'field: "value"',
+        },
+        status="SUCCESS",
+    )
     failed_child_build = api.subbuild.ci_build_message(
         builder="builder-subbuild",
         output_props={
@@ -531,9 +559,10 @@ def GenTests(api):
 
     yield (
         test("successful_build_and_test")
-        + api.subbuild.child_build_steps(builds=[child_build])
+        + api.properties(**{"experimental.rbe_cas": True})
+        + api.subbuild.child_build_steps(builds=[child_build_using_cas])
         + spec_data(gcs_bucket="gcs-bucket", variants=["profile"])
-        + test_step_data()
+        + test_step_data(use_cas=True)
     )
 
     yield (

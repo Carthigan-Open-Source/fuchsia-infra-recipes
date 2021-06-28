@@ -179,13 +179,14 @@ def GenTests(api):
 
     def test_task_data(*shard_names, **kwargs):  # pylint: disable=invalid-name
         iteration = kwargs.pop("iteration", 0)
+        use_cas = kwargs.pop("use_cas", False)
         assert not kwargs
         results = []
         step_data = api.step_data(None)
         for idx, name in enumerate(shard_names):
             results.append(
                 api.swarming.task_result(
-                    id=str(idx), name=name, outputs=test_task_outputs
+                    id=str(idx), name=name, outputs=test_task_outputs, use_cas=use_cas
                 )
             )
             step_data += api.testing.test_step_data(shard_name=name)
@@ -350,7 +351,7 @@ def GenTests(api):
     yield test(
         "upload_to_catapult",
         clear_default_steps=True,
-        properties={"upload_to_catapult": True},
+        properties={"upload_to_catapult": True, "experimental.rbe_cas": True},
         steps=[
             api.testsharder.execute(
                 "load test shards",
@@ -363,7 +364,7 @@ def GenTests(api):
                     ),
                 ],
             ),
-            test_task_data("Linux"),
+            test_task_data("Linux", use_cas=True),
             api.testing.test_step_data(
                 shard_name="Linux",
                 tests_json=[{"test": t.render_to_jsonish()} for t in multiplied_tests],

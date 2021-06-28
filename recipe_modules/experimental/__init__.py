@@ -29,4 +29,10 @@ PROPERTIES = {
         kind=bool,
         default=False,
     ),
+    "experimental.rbe_cas": Property(
+        help="Enables using RBE-CAS instead of Isolate",
+        param_name="rbe_cas",
+        kind=bool,
+        default=False,
+    ),
 }

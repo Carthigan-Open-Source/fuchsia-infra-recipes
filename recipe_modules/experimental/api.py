@@ -28,6 +28,7 @@ class ExperimentalApi(recipe_api.RecipeApi):
         partial_checkout,
         test_on_gce,
         incremental_build,
+        rbe_cas,
         *args,
         **kwargs
     ):
@@ -36,6 +37,7 @@ class ExperimentalApi(recipe_api.RecipeApi):
         self._partial_checkout = partial_checkout
         self._test_on_gce = test_on_gce
         self._incremental_build = incremental_build
+        self._rbe_cas = rbe_cas
 
     # fxbug.dev/9714
     @property
@@ -56,3 +58,8 @@ class ExperimentalApi(recipe_api.RecipeApi):
     @property
     def incremental_build(self):
         return self._incremental_build
+
+    # fxbug.dev/62939
+    @property
+    def rbe_cas(self):
+        return self._rbe_cas

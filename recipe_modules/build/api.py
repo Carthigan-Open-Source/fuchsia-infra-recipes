@@ -551,7 +551,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     """APIs for building Fuchsia."""
 
     FINT_PARAMS_PROPERTY = "fint_params"
-    TEST_ORCHESTRATION_INPUTS_HASH_PROPERTY = _TestOrchestrationInputs.HASH_PROPERTY
     NoSuchTool = NoSuchTool
 
     def __init__(self, clang_toolchain, gcc_toolchain, rust_toolchain, *args, **kwargs):
@@ -573,12 +572,19 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     def test_orchestration_inputs_from_build_results(self, *args, **kwargs):
         return _TestOrchestrationInputs.from_build_results(self.m, *args, **kwargs)
 
-    @staticmethod
-    def test_orchestration_inputs_property_name(without_cl):
+    def test_orchestration_inputs_property_name(self, without_cl):
         if without_cl:
-            return _TestOrchestrationInputs.HASH_PROPERTY_WITHOUT_CL
+            return (
+                _TestOrchestrationInputs.DIGEST_PROPERTY_WITHOUT_CL
+                if self.m.experimental.rbe_cas
+                else _TestOrchestrationInputs.HASH_PROPERTY_WITHOUT_CL
+            )
         else:
-            return _TestOrchestrationInputs.HASH_PROPERTY
+            return (
+                _TestOrchestrationInputs.DIGEST_PROPERTY
+                if self.m.experimental.rbe_cas
+                else _TestOrchestrationInputs.HASH_PROPERTY
+            )
 
     @cached_property
     def _clang_toolchain_dir(self):
@@ -1566,8 +1572,10 @@ Changed Files: ['//src/modular/bin/sessionmgr/sessionmgr_impl.rs']
                 pkgs.add_package("fuchsia/%s/${platform}" % cipd_package, instance)
                 self.m.cipd.ensure(root_dir, pkgs)
             elif typ == "isolated":
-                self.m.isolated.download(
-                    "download", isolated_hash=instance, output_dir=root_dir
+                self.m.archive.download(
+                    step_name="download",
+                    isolated_hash=instance,
+                    output_dir=root_dir,
                 )
             else:  # pragma: no cover
                 raise KeyError('%s_toolchain type "%s" not recognized' % (name, typ))

@@ -137,7 +137,7 @@ def GenTests(api):
             common_pb2.GitilesCommit(
                 host="fuchsia.googlesource.com",
                 project="fuchsia",
-                ref="refs/heads/master",
+                ref="refs/heads/main",
                 id="abcdefg",
             ),
         )

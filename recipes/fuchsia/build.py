@@ -14,6 +14,7 @@ ISOLATE_STEP_NAME = "isolate artifacts"
 ISOLATED_OUTPUT_KEY = "isolated_output_hash"
 
 DEPS = [
+    "fuchsia/archive",
     "fuchsia/artifacts",
     "fuchsia/build",
     "fuchsia/buildbucket_util",
@@ -29,10 +30,10 @@ DEPS = [
     "fuchsia/swarming_retry",
     "fuchsia/testing_requests",
     "fuchsia/testsharder",
+    "fuchsia/upload",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/file",
-    "recipe_engine/isolated",
     "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/properties",
@@ -343,17 +344,21 @@ def postprocess_build(
     # In SDK subbuild mode, isolate SDK archive and ninja targets.
     if spec.build.sdk_subbuild:
         sdk_archive_path = build_results.build_dir.join("sdk", "archive")
-        isolated = api.isolated.isolated(sdk_archive_path)
+        upload_paths = []
         sdk_ninja_targets = [
             target
             for target in spec.build.ninja_targets
             if target.startswith("sdk/archive")
         ]
         for ninja_target in sdk_ninja_targets:
-            isolated.add_file(
-                path=build_results.build_dir.join(*ninja_target.split("/"))
+            upload_paths.append(
+                api.upload.FilePath(
+                    build_results.build_dir.join(*ninja_target.split("/"))
+                )
             )
-        sdk_archive_isolated_hash = isolated.archive(ISOLATE_STEP_NAME)
+        sdk_archive_isolated_hash = api.archive.upload(
+            sdk_archive_path, upload_paths, step_name=ISOLATE_STEP_NAME
+        )
         api.step.active_result.presentation.properties[
             ISOLATED_OUTPUT_KEY
         ] = sdk_archive_isolated_hash

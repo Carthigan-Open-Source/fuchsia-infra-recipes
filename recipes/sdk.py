@@ -69,6 +69,7 @@ from PB.go.chromium.org.luci.common.proto.gerrit import gerrit as gerrit_pb2
 from PB.recipes.fuchsia.sdk import Sdk
 
 DEPS = [
+    "fuchsia/archive",
     "fuchsia/build",
     "fuchsia/build_input_resolver",
     "fuchsia/buildbucket_util",
@@ -89,7 +90,6 @@ DEPS = [
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/file",
-    "recipe_engine/isolated",
     "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/platform",
@@ -120,7 +120,7 @@ def fetch_sdk_artifacts(api, checkout_root, builds):
                 )
                 output_dir = isolated_output_path.join(build_id)
                 api.file.ensure_directory("makedirs", dest=output_dir)
-                api.isolated.download(
+                api.archive.download(
                     step_name="download %s archive" % build_id,
                     isolated_hash=isolated_output,
                     output_dir=output_dir,

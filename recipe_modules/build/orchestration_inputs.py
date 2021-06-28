@@ -71,9 +71,18 @@ class _TestOrchestrationInputs(object):
     triage = tool_attrib(tool="triage", linux_x64=True)
 
     # Constant shared between recipes that produce and consume.
+    # Property that holds the cas digest of the test orchestration inputs.
+    DIGEST_PROPERTY = "test_orchestration_inputs_digest"
+
+    # Same as DIGEST_PROPERTY, but this is used for the "without CL" build of
+    # Fuchsia (the build without the CL under test being applied) when
+    # perfcompare mode is enabled.
+    DIGEST_PROPERTY_WITHOUT_CL = "test_orchestration_inputs_digest_without_cl"
+
+    # TODO(fxbug.dev/62939): Remove when migration is complete.
+    # Constant shared between recipes that produce and consume.
     # Property that holds the isolate hash of the test orchestration inputs.
     HASH_PROPERTY = "test_orchestration_inputs_hash"
-
     # Same as HASH_PROPERTY, but this is used for the "without CL" build of
     # Fuchsia (the build without the CL under test being applied) when
     # perfcompare mode is enabled.
@@ -115,8 +124,8 @@ class _TestOrchestrationInputs(object):
 
         with api.step.nest("download test orchestration inputs"):
             download_dir = api.path.mkdtemp("test-orchestration-inputs")
-            api.isolated.download(
-                "download test orchestration inputs",
+            api.archive.download(
+                step_name="download test orchestration inputs",
                 isolated_hash=isolated_hash,
                 output_dir=download_dir,
             )
@@ -171,16 +180,20 @@ class _TestOrchestrationInputs(object):
         """Uploads to isolate.
 
         Returns:
-          (str) Isolated hash.
+          (str) Isolated hash or cas digest.
         """
         with self._api.step.nest("isolate test orchestration inputs"):
             root = self._api.path.mkdtemp("test_orchestration_inputs")
-            symlink_tree = self._api.file.symlink_tree(root)
+            symlink_tree = self._api.archive.tree(root)
             self._symlink(symlink_tree, root)
             symlink_tree.create_links("create links")
-            isolated = self._api.isolated.isolated(root)
-            isolated.add_dir(root)
-            return isolated.archive("isolate")
+            hash_or_digest = self._api.archive.upload(root)
+            if self._api.experimental.rbe_cas:
+                # When using CAS, files are copied into the tree instead of
+                # linked, so remove the tree after uploading it to save disk
+                # space.
+                self._api.file.rmtree("remove archive tree", root)
+            return hash_or_digest
 
     def _symlink(self, symlink_tree, root):
         """Adds TestOrchestrationInputs to a SymlinkTree.
