@@ -433,6 +433,24 @@
     "name": "checkout"
   },
   {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/fuchsia"
+    ],
+    "infra_step": true,
+    "name": "checkout.ensure checkout dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "checkout.install fuchsia/tools/jiri",
     "~followup_annotations": [
@@ -451,6 +469,7 @@
       "0777",
       "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.install fuchsia/tools/jiri.ensure package directory",
     "~followup_annotations": [
@@ -470,6 +489,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.install fuchsia/tools/jiri.ensure_installed",
     "~followup_annotations": [
@@ -500,6 +520,7 @@
       "[CACHE]/git",
       "[START_DIR]/fuchsia"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.jiri init",
     "~followup_annotations": [
@@ -517,6 +538,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.get change details",
     "timeout": 600,

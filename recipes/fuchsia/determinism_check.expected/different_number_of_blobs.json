@@ -11,6 +11,24 @@
     ]
   },
   {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CLEANUP]/tmp_tmp_1"
+    ],
+    "infra_step": true,
+    "name": "build 1.checkout.ensure checkout dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "build 1.checkout.install fuchsia/tools/jiri",
     "~followup_annotations": [
@@ -29,6 +47,7 @@
       "0777",
       "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version"
     ],
+    "cwd": "[CLEANUP]/tmp_tmp_1",
     "infra_step": true,
     "name": "build 1.checkout.install fuchsia/tools/jiri.ensure package directory",
     "~followup_annotations": [
@@ -48,6 +67,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[CLEANUP]/tmp_tmp_1",
     "infra_step": true,
     "name": "build 1.checkout.install fuchsia/tools/jiri.ensure_installed",
     "~followup_annotations": [
@@ -78,6 +98,7 @@
       "[CACHE]/git",
       "[CLEANUP]/tmp_tmp_1"
     ],
+    "cwd": "[CLEANUP]/tmp_tmp_1",
     "infra_step": true,
     "name": "build 1.checkout.jiri init",
     "~followup_annotations": [
@@ -810,6 +831,24 @@
   },
   {
     "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CLEANUP]/tmp_tmp_2"
+    ],
+    "infra_step": true,
+    "name": "build 2.checkout.ensure checkout dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
       "init",
       "-vv",
@@ -821,6 +860,7 @@
       "[CACHE]/git",
       "[CLEANUP]/tmp_tmp_2"
     ],
+    "cwd": "[CLEANUP]/tmp_tmp_2",
     "infra_step": true,
     "name": "build 2.checkout.jiri init",
     "~followup_annotations": [

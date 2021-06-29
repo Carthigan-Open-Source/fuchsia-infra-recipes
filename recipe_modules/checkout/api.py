@@ -323,7 +323,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         )
 
     @_nest
-    def with_options(self, *args, **kwargs):
+    def with_options(self, path, *args, **kwargs):
         """Wrapper to avoid deeply nesting the function body.
 
         Only context manager-related logic should go in this function. All
@@ -331,8 +331,9 @@ class CheckoutApi(recipe_api.RecipeApi):
 
         Args: see _with_options().
         """
-        with self.m.context(infra_steps=True):
-            return self._with_options(*args, **kwargs)
+        self.m.file.ensure_directory("ensure checkout dir", path)
+        with self.m.context(infra_steps=True, cwd=path):
+            return self._with_options(path, *args, **kwargs)
 
     def _with_options(
         self,
