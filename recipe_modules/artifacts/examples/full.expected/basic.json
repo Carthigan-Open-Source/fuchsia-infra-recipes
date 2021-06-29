@@ -187,7 +187,7 @@
       "main"
     ],
     "infra_step": true,
-    "name": "checkout.resolve HEAD",
+    "name": "checkout.resolve head of 'main' branch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

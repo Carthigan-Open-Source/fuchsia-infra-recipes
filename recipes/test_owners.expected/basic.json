@@ -79,13 +79,28 @@
   },
   {
     "cmd": [
+      "git",
+      "ls-remote",
+      "--heads",
+      "https://fuchsia.googlesource.com/integration",
+      "main"
+    ],
+    "cwd": "[START_DIR]/checkout",
+    "infra_step": true,
+    "name": "checkout.resolve head of 'main' branch",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
       "import",
       "-vv",
       "-time",
       "-j=8",
       "-revision",
-      "HEAD",
+      "h3ll0",
       "fuchsia/flower",
       "https://fuchsia.googlesource.com/integration"
     ],

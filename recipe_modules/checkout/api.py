@@ -466,8 +466,9 @@ class CheckoutApi(recipe_api.RecipeApi):
         Args:
             path (Path): The Fuchsia checkout root.
             manifest (str): Relative path to the manifest in the remote repository.
-            remote (str): URL to the remote repository.
-            project (str): The name that jiri should assign to the project.
+            remote (str): URL to the remote repository containing the manifest.
+            project (str): The name that jiri should assign to the project
+                containing the manifest.
             patch_project (str): The name of the jiri project to patch if different
                 from the gerrit_change project.
             run_hooks (bool): Whether or not to run the hooks.
@@ -478,7 +479,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             skip_patch_projects (seq(str)): Do not attempt to patch these
                 projects.
         """
-        is_integration_patch = project == gerrit_change.project
+        is_manifest_patch = project == gerrit_change.project
 
         # Fetch the project and update.
         change_details = self._get_change_details(gerrit_change)
@@ -504,10 +505,8 @@ class CheckoutApi(recipe_api.RecipeApi):
                 # extremely rare in practice because since we rarely make
                 # changes that simultaneously affect infra and non-infra parts
                 # of integration like jiri manifests.
-                revision=self.m.git.get_remote_branch_head(
-                    url=self.m.sso.sso_to_https(remote),
-                    branch=change_details["branch"],
-                    step_name="resolve HEAD",
+                revision=self._resolve_branch_head(
+                    remote, branch=change_details["branch"]
                 ),
             )
 
@@ -535,7 +534,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                         patch_project,
                         gerrit_change,
                         change_details,
-                        is_integration_patch,
+                        is_manifest_patch,
                         timeout_secs,
                     )
 
@@ -582,17 +581,21 @@ class CheckoutApi(recipe_api.RecipeApi):
         is_manifest_commit = commit and commit.project == project
 
         with self.m.context(cwd=path):
+            if is_manifest_commit:
+                manifest_revision = commit.id
+            else:
+                manifest_revision = self._resolve_branch_head(remote, branch="main")
             self.m.jiri.import_manifest(
                 manifest,
                 remote,
                 name=project,
-                revision=commit.id if is_manifest_commit else "HEAD",
+                revision=manifest_revision,
                 overwrite=self.m.experimental.incremental_build,
             )
             if commit and not is_manifest_commit:
                 # In order to identify a project to override, jiri keys on both
                 # the project name and the remote source repository (not to be
-                # confused with `remote`, the manifest repository).  Doing this
+                # confused with `remote`, the manifest repository). Doing this
                 # correctly would require finding the commit's remote in the
                 # transitive imports of the jiri manifest. But those transitive
                 # imports aren't available until we run "jiri update", and doing
@@ -626,6 +629,19 @@ class CheckoutApi(recipe_api.RecipeApi):
             if run_hooks:
                 self.m.jiri.run_hooks(fetch_packages=fetch_packages)
 
+    def _resolve_branch_head(self, remote, branch):
+        """Return the hash of the commit currently at the tip of a branch.
+
+        Args:
+            remote (str): The URL of the repository containing the branch.
+            branch (str): Name of the branch to resolve (e.g. "main").
+        """
+        return self.m.git.get_remote_branch_head(
+            url=self.m.sso.sso_to_https(remote),
+            branch=branch,
+            step_name="resolve head of %r branch" % branch,
+        )
+
     def _apply_patch(
         self,
         path,
@@ -633,7 +649,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         patch_project,
         gerrit_change,
         change_details,
-        is_integration_patch,
+        is_manifest_patch,
         timeout_secs,
     ):
         rebase_branch = change_details["branch"]
@@ -648,7 +664,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         # Handle patches.json, if present.
         self._apply_patchfile(path, gerrit_change, rebase_branch)
 
-        if is_integration_patch:
+        if is_manifest_patch:
             self.m.jiri.update(
                 gc=True,
                 rebase_tracked=True,

@@ -113,6 +113,20 @@
   },
   {
     "cmd": [
+      "git",
+      "ls-remote",
+      "--heads",
+      "https://fuchsia.googlesource.com/manifest",
+      "main"
+    ],
+    "infra_step": true,
+    "name": "checkout.resolve head of 'main' branch",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
       "import",
       "-vv",
@@ -121,7 +135,7 @@
       "-name",
       "integration",
       "-revision",
-      "HEAD",
+      "h3ll0",
       "config.manifest",
       "https://fuchsia.googlesource.com/manifest"
     ],

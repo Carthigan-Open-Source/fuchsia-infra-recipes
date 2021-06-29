@@ -467,6 +467,20 @@
   },
   {
     "cmd": [
+      "git",
+      "ls-remote",
+      "--heads",
+      "https://fuchsia.googlesource.com/integration",
+      "main"
+    ],
+    "infra_step": true,
+    "name": "checkout fuchsia.checkout.resolve head of 'main' branch",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
       "import",
       "-vv",
@@ -475,7 +489,7 @@
       "-name",
       "integration",
       "-revision",
-      "HEAD",
+      "h3ll0",
       "topaz/topaz",
       "https://fuchsia.googlesource.com/integration"
     ],
