@@ -262,7 +262,7 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test("extract_artifacts")
-        + api.properties(extract_artifacts=True)
+        + api.properties(**{"extract_artifacts": True, "experimental.rbe_cas": True})
         + api.testing_requests.task_requests_step_data(
             [api.swarming.example_task_request_jsonish()],
             "download test orchestration inputs.load task requests",

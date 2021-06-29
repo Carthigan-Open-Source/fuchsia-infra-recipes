@@ -1,5 +1,16 @@
 [
   {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
+      "--link-json",
+      "{\"[CLEANUP]/tmp_tmp_1\": [\"[CLEANUP]/dir-to-upload/temp\"]}"
+    ],
+    "infra_step": true,
+    "name": "create links"
+  },
+  {
     "cmd": [],
     "name": "install infra/tools/luci/isolated"
   },
@@ -62,8 +73,6 @@
       "default-gzip",
       "-dump-hash",
       "/path/to/tmp/",
-      "-files",
-      "[CLEANUP]/dir-to-upload:my_file",
       "-dirs",
       "[CLEANUP]/dir-to-upload:."
     ],

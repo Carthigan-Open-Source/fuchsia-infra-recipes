@@ -509,7 +509,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     """APIs for building Fuchsia."""
 
     FINT_PARAMS_PROPERTY = "fint_params"
-    TEST_ORCHESTRATION_INPUTS_HASH_PROPERTY = _TestOrchestrationInputs.HASH_PROPERTY
     NoSuchTool = NoSuchTool
 
     def __init__(self, props, *args, **kwargs):
@@ -897,9 +896,17 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
     def test_orchestration_inputs_property_name(self, without_cl):
         if without_cl:
-            return _TestOrchestrationInputs.HASH_PROPERTY_WITHOUT_CL
+            return (
+                _TestOrchestrationInputs.DIGEST_PROPERTY_WITHOUT_CL
+                if self.m.experimental.rbe_cas
+                else _TestOrchestrationInputs.HASH_PROPERTY_WITHOUT_CL
+            )
         else:
-            return _TestOrchestrationInputs.HASH_PROPERTY
+            return (
+                _TestOrchestrationInputs.DIGEST_PROPERTY
+                if self.m.experimental.rbe_cas
+                else _TestOrchestrationInputs.HASH_PROPERTY
+            )
 
     @memoize
     def _fint_context(self, checkout, build_dir, sdk_id, collect_coverage, incremental):
