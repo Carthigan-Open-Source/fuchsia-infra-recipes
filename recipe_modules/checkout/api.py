@@ -312,7 +312,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             release_version = release_branch = None
             if is_release_version:
                 release_version = self._get_release_version(path)
-                release_branch = self._get_release_branch(path)
+                release_branch = self._get_release_branch()
 
         return self.CheckoutResults(
             root_dir=path,
@@ -764,11 +764,12 @@ class CheckoutApi(recipe_api.RecipeApi):
             presentation.properties["release_version"] = release_version_str
         return release_version_str
 
-    def _get_release_branch(self, path):
+    def _get_release_branch(self):
         with self.m.step.nest("resolve release branch") as presentation:
             ref = self.m.buildbucket.build.input.gitiles_commit.ref.replace(
                 "refs/heads/", ""
             )
-            if self.m.release.validate_branch(ref):
-                presentation.properties["release_branch"] = ref
-                return ref
+            if not self.m.release.validate_branch(ref):
+                return None
+            presentation.properties["release_branch"] = ref
+            return ref

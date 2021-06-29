@@ -125,6 +125,21 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test(
+            "global_integration_release_ci_invalid_branch",
+            tryjob=False,
+            repo="integration",
+            git_ref="refs/heads/NOT-A-RELEASE-BRANCH",
+        )
+        + api.properties(is_release_version=True)
+        + api.checkout.source_info(source_info)
+        + api.release.ref_to_release_version(
+            "releases/0.20190603.0.1",
+            nesting="checkout.resolve release version",
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test(
             "local_integration_tryjob", tryjob=True, repo="fuchsia"
         )
         + api.checkout.source_info(source_info)
