@@ -83,13 +83,7 @@ def RunSteps(api, dry_run, generators, manifest, output_name, remote, fint_param
     with api.step.nest("checkout api docs"):
         api.git.checkout(API_DOCS_RESOURCES_REPOSITORY, path=resources_dir)
 
-    checkout_root = api.path["start_dir"]
-    with api.step.nest("checkout fuchsia"):
-        checkout = api.checkout.fuchsia_with_options(
-            path=checkout_root,
-            manifest=manifest,
-            remote=remote,
-        )
+    checkout = api.checkout.fuchsia_with_options(manifest=manifest, remote=remote)
 
     build_results = api.build.with_options(
         checkout=checkout, fint_params_path=fint_params_path

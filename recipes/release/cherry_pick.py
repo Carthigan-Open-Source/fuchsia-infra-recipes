@@ -34,7 +34,6 @@ DEPS = [
     "fuchsia/status_check",
     "recipe_engine/context",
     "recipe_engine/json",
-    "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/python",
     "recipe_engine/raw_io",
@@ -90,24 +89,21 @@ def RunSteps(api, props):
             )
 
     # Checkout at branch revision.
-    with api.step.nest("checkout fuchsia"), api.context(infra_steps=True):
-        checkout_root = api.path["start_dir"].join("fuchsia")
-        checkout = api.checkout.fuchsia_with_options(
-            path=checkout_root,
-            build_input=build_pb2.Build.Input(
-                gitiles_commit=common_pb2.GitilesCommit(
-                    id=branch_revision,
-                    project=props.project,
-                ),
+    checkout = api.checkout.fuchsia_with_options(
+        build_input=build_pb2.Build.Input(
+            gitiles_commit=common_pb2.GitilesCommit(
+                id=branch_revision,
+                project=props.project,
             ),
-            project=props.project,
-            manifest=props.manifest,
-            remote=props.remote,
-            # Skip for faster checkout.
-            fetch_packages=False,
-            run_hooks=False,
-        )
-        integration_root = checkout_root.join(props.project)
+        ),
+        project=props.project,
+        manifest=props.manifest,
+        remote=props.remote,
+        # Skip for faster checkout.
+        fetch_packages=False,
+        run_hooks=False,
+    )
+    integration_root = checkout.root_dir.join(props.project)
 
     with api.step.nest("resolve release version"):
         # Attempt to increment candidate version.
@@ -172,7 +168,7 @@ def RunSteps(api, props):
     git_subcmd = "revert" if props.revert_mode else "cherry-pick"
     with api.step.nest(
         "apply %s" % pluralize(git_subcmd, len(props.changes))
-    ), api.context(cwd=checkout_root.join(project_info["path"])):
+    ), api.context(cwd=checkout.root_dir.join(project_info["path"])):
         commit_msgs = []
         # If the project branch doesn't already exist, initialize it. This
         # ensures that even if the cherry-pick has a merge conflict, the

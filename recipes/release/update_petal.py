@@ -29,7 +29,6 @@ DEPS = [
     "fuchsia/sso",
     "fuchsia/status_check",
     "recipe_engine/context",
-    "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/python",
     "recipe_engine/raw_io",
@@ -93,24 +92,21 @@ def RunSteps(api, props):
             )
 
     # Checkout at branch revision.
-    with api.step.nest("checkout fuchsia"), api.context(infra_steps=True):
-        checkout_root = api.path["start_dir"].join("fuchsia")
-        api.checkout.fuchsia_with_options(
-            path=checkout_root,
-            build_input=build_pb2.Build.Input(
-                gitiles_commit=common_pb2.GitilesCommit(
-                    id=branch_revision,
-                    project=props.project,
-                ),
+    checkout = api.checkout.fuchsia_with_options(
+        build_input=build_pb2.Build.Input(
+            gitiles_commit=common_pb2.GitilesCommit(
+                id=branch_revision,
+                project=props.project,
             ),
-            project=props.project,
-            manifest=props.manifest,
-            remote=props.remote,
-            # Skip for faster checkout.
-            fetch_packages=False,
-            run_hooks=False,
-        )
-        integration_root = checkout_root.join(props.project)
+        ),
+        project=props.project,
+        manifest=props.manifest,
+        remote=props.remote,
+        # Skip for faster checkout.
+        fetch_packages=False,
+        run_hooks=False,
+    )
+    integration_root = checkout.root_dir.join(props.project)
 
     with api.step.nest("resolve release version"):
         # Attempt to increment candidate version.

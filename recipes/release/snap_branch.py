@@ -125,27 +125,24 @@ def RunSteps(api, props):
                 % (revision, props.target_branch),
             )
 
-    with api.step.nest("checkout fuchsia"), api.context(infra_steps=True):
-        checkout_root = api.path["start_dir"].join("fuchsia")
-        checkout = api.checkout.fuchsia_with_options(
-            path=checkout_root,
-            build_input=build_pb2.Build.Input(
-                gitiles_commit=common_pb2.GitilesCommit(
-                    id=revision,
-                    project=props.project,
-                ),
+    checkout = api.checkout.fuchsia_with_options(
+        build_input=build_pb2.Build.Input(
+            gitiles_commit=common_pb2.GitilesCommit(
+                id=revision,
+                project=props.project,
             ),
-            project=props.project,
-            manifest=props.manifest,
-            remote=props.remote,
-            # Skip for faster checkout.
-            fetch_packages=False,
-            run_hooks=False,
-        )
-        integration_root = checkout_root.join(props.project)
-        with api.context(cwd=integration_root):
-            # Ensure tags are up-to-date.
-            api.git.fetch("origin", tags=True, refspec=props.target_branch)
+        ),
+        project=props.project,
+        manifest=props.manifest,
+        remote=props.remote,
+        # Skip for faster checkout.
+        fetch_packages=False,
+        run_hooks=False,
+    )
+    integration_root = checkout.root_dir.join(props.project)
+    with api.context(cwd=integration_root, infra_steps=True):
+        # Ensure tags are up-to-date.
+        api.git.fetch("origin", tags=True, refspec=props.target_branch)
 
     with api.step.nest("resolve release version"):
         if props.rollback:
@@ -261,7 +258,7 @@ def RunSteps(api, props):
         petal_paths = snap_petals(
             api=api,
             target_branch=props.target_branch,
-            checkout_root=checkout_root,
+            checkout_root=checkout.root_dir,
             integration_project=props.project,
         )
         for petal_path in petal_paths:
