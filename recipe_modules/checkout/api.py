@@ -332,6 +332,10 @@ class CheckoutApi(recipe_api.RecipeApi):
 
         Args: see _with_options().
         """
+        # TODO(olivernewman): Stop explicitly ensuring jiri and gerrit once
+        # refactoring is complete.
+        self.m.gerrit._gerrit_path  # pylint: disable=pointless-statement
+        self.m.jiri.jiri  # pylint: disable=pointless-statement
         self.m.file.ensure_directory("ensure checkout dir", path)
         with self.m.context(infra_steps=True, cwd=path):
             return self._with_options(path, *args, **kwargs)
@@ -428,22 +432,6 @@ class CheckoutApi(recipe_api.RecipeApi):
                 fetch_packages=fetch_packages,
                 timeout_secs=timeout_secs,
             )
-
-    def project(self, project_name, checkout_root=None, **kwargs):
-        """Returns metadata for a project in the checkout.
-
-        Raises NoSuchProjectError if the project is not among the repos in
-        the checkout.
-        """
-        if not checkout_root:
-            checkout_root = self.m.context.cwd
-        with self.m.context(cwd=checkout_root):
-            output = self.m.jiri.project(projects=[project_name], **kwargs).json.output
-        if not output:
-            raise self.m.jiri.NoSuchProjectError(
-                "project %r is not present in the checkout" % project_name
-            )
-        return output[0]
 
     def _from_patchset(
         self,
@@ -638,6 +626,22 @@ class CheckoutApi(recipe_api.RecipeApi):
                 "base_manifest_revision": manifest_revision,
                 "patches": [],
             }
+
+    def project(self, project_name, checkout_root=None, **kwargs):
+        """Returns metadata for a project in the checkout.
+
+        Raises NoSuchProjectError if the project is not among the repos in
+        the checkout.
+        """
+        if not checkout_root:
+            checkout_root = self.m.context.cwd
+        with self.m.context(cwd=checkout_root):
+            output = self.m.jiri.project(projects=[project_name], **kwargs).json.output
+        if not output:
+            raise self.m.jiri.NoSuchProjectError(
+                "project %r is not present in the checkout" % project_name
+            )
+        return output[0]
 
     def _resolve_branch_head(self, remote, branch):
         """Return the hash of the commit currently at the tip of a branch.
