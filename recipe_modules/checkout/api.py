@@ -625,7 +625,7 @@ class CheckoutApi(recipe_api.RecipeApi):
 
             self.m.jiri.update(
                 run_hooks=False,
-                fetch_packages=fetch_packages,
+                fetch_packages=False,
                 timeout=timeout_secs,
                 gc=self.m.experimental.incremental_build,
             )

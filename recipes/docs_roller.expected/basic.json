@@ -229,7 +229,8 @@
       "-j=8",
       "-autoupdate=false",
       "-attempts=1",
-      "-run-hooks=false"
+      "-run-hooks=false",
+      "-fetch-packages=false"
     ],
     "infra_step": true,
     "name": "checkout.jiri update",

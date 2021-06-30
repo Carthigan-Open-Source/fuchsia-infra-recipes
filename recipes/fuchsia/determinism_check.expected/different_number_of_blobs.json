@@ -189,7 +189,8 @@
       "-j=8",
       "-autoupdate=false",
       "-attempts=1",
-      "-run-hooks=false"
+      "-run-hooks=false",
+      "-fetch-packages=false"
     ],
     "cwd": "[CLEANUP]/tmp_tmp_1",
     "infra_step": true,
@@ -952,7 +953,8 @@
       "-j=8",
       "-autoupdate=false",
       "-attempts=1",
-      "-run-hooks=false"
+      "-run-hooks=false",
+      "-fetch-packages=false"
     ],
     "cwd": "[CLEANUP]/tmp_tmp_2",
     "infra_step": true,

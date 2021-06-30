@@ -204,7 +204,8 @@
       "-autoupdate=false",
       "-attempts=1",
       "-gc=true",
-      "-run-hooks=false"
+      "-run-hooks=false",
+      "-fetch-packages=false"
     ],
     "cwd": "[CACHE]/incremental",
     "infra_step": true,
