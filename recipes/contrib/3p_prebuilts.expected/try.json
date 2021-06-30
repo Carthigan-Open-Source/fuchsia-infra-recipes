@@ -411,23 +411,6 @@
   {
     "cmd": [
       "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
-      "fetch-packages",
-      "-vv",
-      "-time",
-      "-j=8",
-      "-attempts=3",
-      "-local-manifest=true"
-    ],
-    "cwd": "[START_DIR]/3p_prebuilts",
-    "infra_step": true,
-    "name": "checkout.jiri fetch-packages",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
       "project",
       "-vv",
       "-time",

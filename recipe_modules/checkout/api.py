@@ -540,8 +540,6 @@ class CheckoutApi(recipe_api.RecipeApi):
                 self.m.jiri.run_hooks(
                     local_manifest=True, fetch_packages=fetch_packages
                 )
-                if fetch_packages:
-                    self.m.jiri.fetch_packages(local_manifest=True)
 
             self._presentation.properties[self.CHECKOUT_INFO_PROPERTY] = {
                 "manifest_remote": remote,
