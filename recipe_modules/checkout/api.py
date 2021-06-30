@@ -349,16 +349,17 @@ class CheckoutApi(recipe_api.RecipeApi):
         attributes=(),
         build_input=None,
         run_hooks=True,
+        # TODO(olivernewman): In practice, run_hooks and fetch_packages should
+        # always have the same value. Delete one of the two to ensure this is
+        # always the case.
         fetch_packages=True,
         skip_patch_projects=SKIP_PATCH_PROJECTS,
         timeout_secs=None,
     ):
         """Initializes and populates a jiri checkout from a remote manifest.
 
-        Emits a source info for the build.
-
-        If a gitiles_commit was provided through the buildset property, this
-        will set the buildbucket.build.input's gitiles_commit to the
+        If a gitiles_commit was provided through the "gitiles_commit" property,
+        this will set the buildbucket.build.input's gitiles_commit to the
         gitiles_commit from the property.
 
         Args:
@@ -386,87 +387,30 @@ class CheckoutApi(recipe_api.RecipeApi):
             # properties.
             build_input.gitiles_commit.CopyFrom(self._gitiles_commit)
 
+        # The revision of the manifest repository to import. We'll do any
+        # patches and overrides on top of the checkout determined by this
+        # version of the manifest repository.
+        base_manifest_revision = None
+
+        commit = None
+        gerrit_change = None
+        skip_partial = []
+        patches = []  # Details of projects to patch (used in CQ).
+        overrides = []  # Details of projects to override (used in local CI).
         if build_input.gerrit_changes:
+            assert (
+                len(build_input.gerrit_changes) == 1
+            ), "build input contains more than one gerrit_change"
             gerrit_change = build_input.gerrit_changes[0]
-            rest = build_input.gerrit_changes[1:]
-            assert rest == [], "build information contains more than one patchset"
+            skip_partial.append(
+                "https://%s/%s"
+                % (gerrit_change.host.replace("-review", ""), gerrit_change.project)
+            )
             self.m.jiri.init(
-                directory=path,
-                attributes=attributes,
-                skip_partial=[
-                    "https://%s/%s"
-                    % (
-                        gerrit_change.host.replace("-review", ""),
-                        gerrit_change.project,
-                    )
-                ],
-            )
-            self._from_patchset(
-                path=path,
-                manifest=manifest,
-                remote=remote,
-                project=project,
-                run_hooks=run_hooks,
-                fetch_packages=fetch_packages,
-                timeout_secs=timeout_secs,
-                gerrit_change=gerrit_change,
-                skip_patch_projects=skip_patch_projects,
-            )
-        else:
-            self.m.jiri.init(directory=path, attributes=attributes)
-            commit = None
-            if build_input and build_input.gitiles_commit.id:
-                commit = build_input.gitiles_commit
-
-            if self._gitiles_commit:
-                # Use gitiles_commit from properties instead of build input.
-                commit = self._gitiles_commit
-
-            self._from_commit(
-                path=path,
-                manifest=manifest,
-                remote=remote,
-                commit=commit,
-                project=project,
-                run_hooks=run_hooks,
-                fetch_packages=fetch_packages,
-                timeout_secs=timeout_secs,
+                directory=path, attributes=attributes, skip_partial=skip_partial
             )
 
-    def _from_patchset(
-        self,
-        path,
-        manifest,
-        remote,
-        project,
-        run_hooks,
-        fetch_packages,
-        timeout_secs,
-        gerrit_change,
-        skip_patch_projects=SKIP_PATCH_PROJECTS,
-    ):
-        """Initializes and populates a Jiri checkout from a remote manifest and Gerrit
-        change.
-
-        Args:
-            path (Path): The Fuchsia checkout root.
-            manifest (str): Relative path to the manifest in the remote repository.
-            remote (str): URL to the remote repository containing the manifest.
-            project (str): The name that jiri should assign to the project
-                containing the manifest.
-            run_hooks (bool): Whether or not to run the hooks.
-            fetch_packages (bool): Whether or not to fetch CIPD packages.
-            timeout_secs (int): A timeout for jiri update in seconds.
-            gerrit_change (GerritChange): Change information derived from
-                build.input.gerrit_change.
-            skip_patch_projects (seq(str)): Do not attempt to patch these
-                projects.
-        """
-        is_manifest_patch = project == gerrit_change.project
-
-        # Fetch the project and update.
-        change_details = self._get_change_details(gerrit_change)
-        with self.m.context(cwd=path):
+            change_details = self._get_change_details(gerrit_change)
             # Always re-resolve HEAD rather than using the base commit resolved
             # by build_input_resolver, even for integration patches, because we
             # want to wait as late as possible to choose a base commit for the
@@ -484,106 +428,22 @@ class CheckoutApi(recipe_api.RecipeApi):
             base_manifest_revision = self._resolve_branch_head(
                 remote, branch=change_details["branch"]
             )
-            self.m.jiri.import_manifest(
-                manifest,
-                remote,
-                overwrite=self.m.experimental.incremental_build,
-                name=project,
-                revision=base_manifest_revision,
-            )
 
-            self.m.jiri.update(
-                run_hooks=False,
-                fetch_packages=False,
-                timeout=timeout_secs,
-                gc=self.m.experimental.incremental_build,
-            )
-
-            # Patch the current Gerrit change.
             current_revision = self._get_current_revision(gerrit_change, change_details)
-            patch_ref = current_revision["ref"]
-
-            patch_project = gerrit_change.project
-
-            patches = []
-            if patch_project not in skip_patch_projects:
-                patches.append({"project": patch_project, "ref": patch_ref})
-
-            # Failures in pulling down patches and rebasing are likely not
-            # infra-related. If we got here, we're already able to talk to Gerrit
-            # successfully, so any errors are likely merge conflicts.
-            with self.m.context(infra_steps=False):
-                if patch_project not in skip_patch_projects:
-                    self._apply_patch(
-                        path,
-                        patch_ref,
-                        patch_project,
-                        gerrit_change,
-                        change_details,
-                        is_manifest_patch,
-                        timeout_secs,
-                    )
-
-            if run_hooks:
-                self.m.jiri.run_hooks(
-                    local_manifest=True, fetch_packages=fetch_packages
+            if gerrit_change.project not in skip_patch_projects:
+                patches.append(
+                    {"project": gerrit_change.project, "ref": current_revision["ref"]}
                 )
-
-            self._presentation.properties[self.CHECKOUT_INFO_PROPERTY] = {
-                "manifest_remote": remote,
-                "manifest": manifest,
-                "base_manifest_revision": base_manifest_revision,
-                "patches": patches,
-            }
-
-    def _from_commit(
-        self,
-        path,
-        manifest,
-        remote,
-        commit,
-        project,
-        run_hooks,
-        fetch_packages,
-        timeout_secs,
-    ):
-        """Populates a Jiri checkout from a remote manifest and Gitiles commit.
-
-        If the commit project is the same as the manifest project, we'll just
-        check out the manifest repository at the commit's revision.
-
-        Otherwise, if there's a triggering commit we'll check out the manifest
-        repository at HEAD and then check out the commit project at the commit
-        revision, ignoring the currently pinned revision in the manifest.
-
-        Args:
-            path (Path): The Fuchsia checkout root.
-            manifest (str): Relative path to the manifest in the remote
-                repository.
-            remote (str): URL to the remote repository containing the manifest.
-            commit (GitilesCommit): Commit information derived from
-                build.input.gitiles_commit.
-            project (str): The name that jiri should assign to the project
-                containing the manifest.
-            run_hooks (bool): Whether or not to run the hooks.
-            fetch_packages (bool): Whether or not to fetch CIPD packages.
-            timeout_secs (int): A timeout for jiri update in seconds.
-        """
-        is_manifest_commit = commit and commit.project == project
-
-        with self.m.context(cwd=path):
+            # TODO(olivernewman): Also load patches.json into the "patches" list
+            # so we can expose all patches in the checkout info output property.
+        elif build_input.gitiles_commit.id:
+            self.m.jiri.init(directory=path, attributes=attributes)
+            commit = build_input.gitiles_commit
+            is_manifest_commit = commit.project == project
             if is_manifest_commit:
-                manifest_revision = commit.id
+                base_manifest_revision = commit.id
             else:
-                manifest_revision = self._resolve_branch_head(remote, branch="main")
-            self.m.jiri.import_manifest(
-                manifest,
-                remote,
-                name=project,
-                revision=manifest_revision,
-                overwrite=self.m.experimental.incremental_build,
-            )
-            if commit and not is_manifest_commit:
+                base_manifest_revision = self._resolve_branch_head(remote, "main")
                 # In order to identify a project to override, jiri keys on both
                 # the project name and the remote source repository (not to be
                 # confused with `remote`, the manifest repository). Doing this
@@ -600,32 +460,95 @@ class CheckoutApi(recipe_api.RecipeApi):
                 # When using sso we only specify the lowest subdomain, by convention.
                 if manifest_remote_url.scheme == "sso":
                     host = host.split(".")[0]
-                commit_remote = "%s://%s/%s" % (
-                    manifest_remote_url.scheme,
-                    host,
-                    commit.project,
+                commit_remote = "{}://{}/{}".format(
+                    manifest_remote_url.scheme, host, commit.project
                 )
-                self.m.jiri.override(
-                    project=commit.project,  # See 1. above
-                    remote=commit_remote,
-                    new_revision=commit.id,
+                overrides.append(
+                    {
+                        "project": commit.project,  # See 1. above
+                        "remote": commit_remote,
+                        "new_revision": commit.id,
+                    }
+                )
+        else:
+            self.m.jiri.init(directory=path, attributes=attributes)
+            # If we have neither a triggering commit nor a triggering Gerrit
+            # change, just checkout the manifest repository at HEAD.
+            base_manifest_revision = self._resolve_branch_head(remote, "main")
+
+        # TODO(olivernewman): Dedupe `jiri init` calls and call it just once
+        # here.
+        self.m.jiri.import_manifest(
+            manifest,
+            remote,
+            name=project,
+            revision=base_manifest_revision,
+            overwrite=self.m.experimental.incremental_build,
+        )
+
+        for override in overrides:
+            self.m.jiri.override(**override)
+
+        # We must clone all projects prior to applying any patches. But we need
+        # not run hooks or fetch packages until after all patches are applied,
+        # since applying a patch to the manifest repository could update the
+        # versions of the packages we need to fetch.
+        self.m.jiri.update(
+            run_hooks=False,
+            fetch_packages=False,
+            timeout=timeout_secs,
+            gc=self.m.experimental.incremental_build,
+        )
+
+        for p in patches:
+            is_manifest_patch = project == p["project"]
+            # Failures in pulling down patches and rebasing are likely not
+            # infra-related. If we got here, we're already able to talk to Gerrit
+            # successfully, so any errors are likely merge conflicts.
+            with self.m.context(infra_steps=False):
+                self._apply_patch(
+                    path,
+                    p["ref"],
+                    p["project"],
+                    gerrit_change,
+                    change_details,
+                    is_manifest_patch,
+                    timeout_secs,
                 )
 
-            self.m.jiri.update(
-                run_hooks=False,
-                fetch_packages=False,
-                timeout=timeout_secs,
-                gc=self.m.experimental.incremental_build,
+        # Run hooks (and fetch CIPD packages) separately to get timing
+        # information. We want to run hooks only *after* any gerrit changes
+        # have been patched in. If we ran hooks *before* patching in a change to
+        # the manifest repository, then we'd need to run hooks again afterward
+        # to honor the contents of the patch, and might end up overwriting old
+        # versions of CIPD packages that were downloaded by the running hooks
+        # before patching. So it's more efficient to only run hooks once at the
+        # very end.
+        if run_hooks:
+            self.m.jiri.run_hooks(
+                # We must use the local manifest from integration.git rather
+                # than the contents of .jiri_manifest in cases where we might
+                # have patched in a change to the manifest repository. The only
+                # time we *cannot* use the local manifest is when there are
+                # overrides, in which case .jiri_manifest will be the only
+                # correct source of truth.
+                local_manifest=bool(gerrit_change),
+                fetch_packages=fetch_packages,
             )
-            if run_hooks:
-                self.m.jiri.run_hooks(fetch_packages=fetch_packages)
 
-            self._presentation.properties[self.CHECKOUT_INFO_PROPERTY] = {
-                "manifest_remote": remote,
-                "manifest": manifest,
-                "base_manifest_revision": manifest_revision,
-                "patches": [],
-            }
+        # This information is consumed by `fx sync-to` to reproduce infra
+        # checkouts locally.
+        # TODO(olivernewman): Also expose overrides, and patches specified by
+        # patches.json. Neither overrides (used only in local CI) nor
+        # patches.json (used only in occasional manual experimental builds) is
+        # used very frequently, but they're necessary to include here for
+        # complete correctness.
+        self._presentation.properties[self.CHECKOUT_INFO_PROPERTY] = {
+            "manifest_remote": remote,
+            "manifest": manifest,
+            "base_manifest_revision": base_manifest_revision,
+            "patches": patches,
+        }
 
     def project(self, project_name, checkout_root=None, **kwargs):
         """Returns metadata for a project in the checkout.

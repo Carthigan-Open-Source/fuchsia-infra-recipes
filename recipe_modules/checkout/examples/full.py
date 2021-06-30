@@ -15,6 +15,7 @@ DEPS = [
     "fuchsia/checkout",
     "fuchsia/jiri",
     "fuchsia/release",
+    "fuchsia/status_check",
     "recipe_engine/file",
     "recipe_engine/json",
     "recipe_engine/properties",
@@ -319,5 +320,11 @@ def GenTests(api):
     yield (
         api.buildbucket_util.test("incremental_build_checkout", tryjob=False)
         + api.properties(**{"experimental.incremental_build": True})
+        + api.checkout.source_info(source_info)
+    )
+
+    # No gerrit_changes or gitiles_commit.
+    yield (
+        api.status_check.test("empty_build_input")
         + api.checkout.source_info(source_info)
     )
