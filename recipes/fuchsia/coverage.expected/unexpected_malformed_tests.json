@@ -1230,7 +1230,7 @@
       "-json-output",
       "[CLEANUP]/covargs_tmp_1/covargs-output.json",
       "-output-dir",
-      "[CLEANUP]/coverage",
+      "[CLEANUP]/coverage/coverage/coverage/coverage/coverage",
       "-llvm-profdata",
       "[CLEANUP]/test-orchestration-inputs_tmp_1/llvm_profdata",
       "-llvm-cov",
@@ -1247,8 +1247,6 @@
       "../..,[START_DIR]/fuchsia",
       "-base",
       "[START_DIR]/fuchsia",
-      "-compilation-dir",
-      "[START_DIR]/fuchsia/out/not-default",
       "-summary",
       "[CLEANUP]/610_tmp_1/test_results/summary.json",
       "-summary",
@@ -1390,6 +1388,21 @@
   {
     "cmd": [
       "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/coverage/coverage/coverage/coverage/coverage/style.css",
+      "[CLEANUP]/coverage"
+    ],
+    "cwd": "[START_DIR]/fuchsia/out/not-default",
+    "infra_step": true,
+    "name": "copy style.css"
+  },
+  {
+    "cmd": [
+      "vpython",
       "-vpython-spec",
       "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
       "-u",
@@ -1422,7 +1435,7 @@
     "cmd": [],
     "name": "coverage report",
     "~followup_annotations": [
-      "@@@STEP_LINK@index.html@https://storage.googleapis.com/fuchsia-infra-artifacts/builds/8945511751514863184/coverage/index.html@@@"
+      "@@@STEP_LINK@index.html@https://storage.googleapis.com/fuchsia-infra-artifacts/builds/8945511751514863184/coverage/coverage/coverage/coverage/coverage/index.html@@@"
     ]
   },
   {
