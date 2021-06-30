@@ -52,6 +52,11 @@ class CQResult(enum.Enum):
     # The CL bypassed CQ.
     SKIPPED = 5
 
+    # The CQ result cannot be determined because the CQ label was removed but
+    # the CQ Bot result comment was not posted. This applies to dry run mode
+    # only.
+    MISSING_COMMENT = 6
+
 
 FAILURE_REASONS = {
     CQResult.FAILURE: "CQ failed",
@@ -334,7 +339,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
         # If we already have a CQ result for this change (e.g. because we found
         # a previous dry run attempt) then don't bother rerunning CQ.
-        if not change.cq_result:
+        if not change.cq_result or change.cq_result == CQResult.MISSING_COMMENT:
             change.cq_result = self._wait_for_cq(change, dry_run, labels_to_wait_on)
 
         if not change.success and cc_on_failure:
@@ -879,9 +884,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
             # dry run result.
             break
 
-        raise self.m.step.InfraFailure(
-            "CQ removed the CQ+1 vote but didn't post a message with the dry run result"
-        )
+        # If we're here, the CQ label was removed but CQ Bot didn't comment the
+        # status yet.
+        return CQResult.MISSING_COMMENT
 
     def _wait_for_cq(self, change_id, dry_run, labels_to_wait_on):
         """Polls gerrit to see if CQ was successful.
@@ -903,10 +908,22 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
         with self.m.step.nest("check for completion"):
             num_iterations = int(self._poll_timeout_secs / self._poll_interval_secs)
+            # Include one-time tolerance for the indeterminate CQ result where
+            # we are waiting for the CQ result comment to be posted.
+            wait_for_comment = True
             for i in range(num_iterations + 1):
                 # Check the status of the CL.
                 status = self._is_cq_complete(i, change_id, dry_run, labels_to_wait_on)
-                if status:
+                if status == CQResult.MISSING_COMMENT:
+                    # Unset the flag so that we no longer tolerate a missing CQ
+                    # result comment.
+                    if wait_for_comment:
+                        wait_for_comment = False
+                    else:
+                        raise self.m.step.InfraFailure(
+                            "CQ removed the CQ+1 vote but didn't post a message with the dry run result"
+                        )
+                elif status:
                     return status
 
                 # If none of the terminal conditions above were reached (that is, there were

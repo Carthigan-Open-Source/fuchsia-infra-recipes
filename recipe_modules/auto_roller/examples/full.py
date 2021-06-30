@@ -160,7 +160,7 @@ def GenTests(api):
     )
 
     # If CQ removes the CQ+1 vote but doesn't post a comment with the dry run
-    # status, it should cause an infra failure.
+    # status within the next check, it should cause an infra failure.
     yield (
         test("dry_run_no_comment", status="infra_failure")
         + api.properties(dry_run=True)
@@ -181,6 +181,49 @@ def GenTests(api):
                 }
             ),
         )
+        + api.step_data(
+            "check for completion.check if done (1)",
+            api.json.output(
+                {
+                    "_number": 456,
+                    "current_revision": "abc",
+                    "status": "NEW",
+                    "labels": {"Commit-Queue": {}},
+                    "messages": [
+                        {
+                            "message": "CQ is trying the patch",
+                            "tag": CQ_MESSAGE_TAGS[0],
+                        },
+                    ],
+                }
+            ),
+        )
+    )
+
+    # If CQ removes the CQ+1 vote but doesn't post a comment with the dry run
+    # status, it should attempt another check, and succeed if the comment is
+    # posted.
+    yield (
+        test("dry_run_slow_comment")
+        + api.properties(dry_run=True)
+        + api.step_data(
+            "check for completion.check if done (0)",
+            api.json.output(
+                {
+                    "_number": 456,
+                    "current_revision": "abc",
+                    "status": "NEW",
+                    "labels": {"Commit-Queue": {}},
+                    "messages": [
+                        {
+                            "message": "CQ is trying the patch",
+                            "tag": CQ_MESSAGE_TAGS[0],
+                        },
+                    ],
+                }
+            ),
+        )
+        + api.auto_roller.dry_run_success(iteration=1)
     )
 
     yield (
