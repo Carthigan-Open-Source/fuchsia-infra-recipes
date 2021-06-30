@@ -393,13 +393,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "checkout fuchsia.checkout.install infra/tools/luci/gerrit",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
     "cmd": [
       "vpython",
       "-u",
@@ -409,42 +402,26 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/infra/tools/luci/gerrit/pinned-gerrit-version"
+      "[START_DIR]"
     ],
     "infra_step": true,
-    "name": "checkout fuchsia.checkout.install infra/tools/luci/gerrit.ensure package directory",
+    "name": "checkout fuchsia.checkout.ensure checkout dir",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[CACHE]/cipd/infra/tools/luci/gerrit/pinned-gerrit-version",
-      "-ensure-file",
-      "infra/tools/luci/gerrit/${platform} pinned-gerrit-version",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
+      "git",
+      "ls-remote",
+      "--heads",
+      "https://fuchsia.googlesource.com/integration",
+      "main"
     ],
     "infra_step": true,
-    "name": "checkout fuchsia.checkout.install infra/tools/luci/gerrit.ensure_installed",
+    "name": "checkout fuchsia.checkout.resolve head of 'main' branch",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-pinned-gerrit-ve\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/gerrit/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -504,24 +481,6 @@
   },
   {
     "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[START_DIR]"
-    ],
-    "infra_step": true,
-    "name": "checkout fuchsia.checkout.ensure checkout dir",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
       "init",
       "-vv",
@@ -535,20 +494,6 @@
     ],
     "infra_step": true,
     "name": "checkout fuchsia.checkout.jiri init",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "ls-remote",
-      "--heads",
-      "https://fuchsia.googlesource.com/integration",
-      "main"
-    ],
-    "infra_step": true,
-    "name": "checkout fuchsia.checkout.resolve head of 'main' branch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

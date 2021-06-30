@@ -332,10 +332,6 @@ class CheckoutApi(recipe_api.RecipeApi):
 
         Args: see _with_options().
         """
-        # TODO(olivernewman): Stop explicitly ensuring jiri and gerrit once
-        # refactoring is complete.
-        self.m.gerrit._gerrit_path  # pylint: disable=pointless-statement
-        self.m.jiri.jiri  # pylint: disable=pointless-statement
         self.m.file.ensure_directory("ensure checkout dir", path)
         with self.m.context(infra_steps=True, cwd=path):
             return self._with_options(path, *args, **kwargs)
@@ -406,9 +402,6 @@ class CheckoutApi(recipe_api.RecipeApi):
                 "https://%s/%s"
                 % (gerrit_change.host.replace("-review", ""), gerrit_change.project)
             )
-            self.m.jiri.init(
-                directory=path, attributes=attributes, skip_partial=skip_partial
-            )
 
             change_details = self._get_change_details(gerrit_change)
             # Always re-resolve HEAD rather than using the base commit resolved
@@ -437,7 +430,6 @@ class CheckoutApi(recipe_api.RecipeApi):
             # TODO(olivernewman): Also load patches.json into the "patches" list
             # so we can expose all patches in the checkout info output property.
         elif build_input.gitiles_commit.id:
-            self.m.jiri.init(directory=path, attributes=attributes)
             commit = build_input.gitiles_commit
             is_manifest_commit = commit.project == project
             if is_manifest_commit:
@@ -471,13 +463,13 @@ class CheckoutApi(recipe_api.RecipeApi):
                     }
                 )
         else:
-            self.m.jiri.init(directory=path, attributes=attributes)
             # If we have neither a triggering commit nor a triggering Gerrit
             # change, just checkout the manifest repository at HEAD.
             base_manifest_revision = self._resolve_branch_head(remote, "main")
 
-        # TODO(olivernewman): Dedupe `jiri init` calls and call it just once
-        # here.
+        self.m.jiri.init(
+            directory=path, attributes=attributes, skip_partial=skip_partial
+        )
         self.m.jiri.import_manifest(
             manifest,
             remote,
