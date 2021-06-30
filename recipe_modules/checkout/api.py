@@ -425,10 +425,16 @@ class CheckoutApi(recipe_api.RecipeApi):
             current_revision = self._get_current_revision(gerrit_change, change_details)
             if gerrit_change.project not in skip_patch_projects:
                 patches.append(
-                    {"project": gerrit_change.project, "ref": current_revision["ref"]}
+                    {
+                        "host": "https://%s" % gerrit_change.host,
+                        "project": gerrit_change.project,
+                        "ref": current_revision["ref"],
+                    }
                 )
             # TODO(olivernewman): Also load patches.json into the "patches" list
-            # so we can expose all patches in the checkout info output property.
+            # (which must happen after patching in the gerrit change so we have
+            # patches.json locally) so we can expose all patches in the checkout
+            # info output property.
         elif build_input.gitiles_commit.id:
             commit = build_input.gitiles_commit
             is_manifest_commit = commit.project == project
