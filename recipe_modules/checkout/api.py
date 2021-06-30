@@ -341,7 +341,6 @@ class CheckoutApi(recipe_api.RecipeApi):
         manifest,
         remote,
         project=None,
-        patch_project=None,
         attributes=(),
         build_input=None,
         run_hooks=True,
@@ -362,8 +361,6 @@ class CheckoutApi(recipe_api.RecipeApi):
             manifest (str): Relative path to the manifest in the remote repository.
             remote (str): URL to the remote repository.
             project (str): The name that jiri should assign to the project.
-            patch_project (str): The name of the jiri project to patch if different
-                from the gerrit_change project.
             attributes (seq(str)): A list of jiri manifest attributes; projects or
                 packages with matching attributes - otherwise regarded as optional -
                 will be downloaded.
@@ -395,7 +392,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                     "https://%s/%s"
                     % (
                         gerrit_change.host.replace("-review", ""),
-                        patch_project or gerrit_change.project,
+                        gerrit_change.project,
                     )
                 ],
             )
@@ -404,7 +401,6 @@ class CheckoutApi(recipe_api.RecipeApi):
                 manifest=manifest,
                 remote=remote,
                 project=project,
-                patch_project=patch_project,
                 run_hooks=run_hooks,
                 fetch_packages=fetch_packages,
                 timeout_secs=timeout_secs,
@@ -454,7 +450,6 @@ class CheckoutApi(recipe_api.RecipeApi):
         manifest,
         remote,
         project,
-        patch_project,
         run_hooks,
         fetch_packages,
         timeout_secs,
@@ -470,8 +465,6 @@ class CheckoutApi(recipe_api.RecipeApi):
             remote (str): URL to the remote repository containing the manifest.
             project (str): The name that jiri should assign to the project
                 containing the manifest.
-            patch_project (str): The name of the jiri project to patch if different
-                from the gerrit_change project.
             run_hooks (bool): Whether or not to run the hooks.
             fetch_packages (bool): Whether or not to fetch CIPD packages.
             timeout_secs (int): A timeout for jiri update in seconds.
@@ -522,7 +515,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             current_revision = self._get_current_revision(gerrit_change, change_details)
             patch_ref = current_revision["ref"]
 
-            patch_project = patch_project or gerrit_change.project
+            patch_project = gerrit_change.project
 
             # Failures in pulling down patches and rebasing are likely not
             # infra-related. If we got here, we're already able to talk to Gerrit
