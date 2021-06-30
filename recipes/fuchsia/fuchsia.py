@@ -126,6 +126,10 @@ def RunSteps(api, props):
         got_revision = child_props.get("got_revision")
         presentation.properties["got_revision"] = got_revision
 
+        checkout_info = child_props.get(api.checkout.CHECKOUT_INFO_PROPERTY)
+        if checkout_info:
+            presentation.properties[api.checkout.CHECKOUT_INFO_PROPERTY] = checkout_info
+
         if spec.build.run_tests or spec.external_tests.tap_projects:
             skipped_because_unaffected = bool(
                 child_props.get("skipped_because_unaffected")
@@ -549,6 +553,7 @@ def GenTests(api):
             "test_orchestration_inputs_hash": "abc",
             "fint_params": 'field: "value"',
             "got_revision": "abcdef",
+            "checkout_info": {"manifest": "foo"},
         },
         status="SUCCESS",
     )

@@ -1,7 +1,10 @@
 [
   {
     "cmd": [],
-    "name": "checkout"
+    "name": "checkout",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@checkout_info@{\"base_manifest_revision\": \"h3ll0\", \"manifest\": \"third_party/prebuilts\", \"manifest_remote\": \"https://fuchsia.googlesource.com/manifest\", \"patches\": [{\"project\": \"project\", \"ref\": \"refs/changes/00/100/7\"}]}@@@"
+    ]
   },
   {
     "cmd": [

@@ -185,15 +185,15 @@ def _nest(func):
 
     @functools.wraps(func)
     def wrapper(self, *args, **kwargs):
-        if not self._nested:
+        if not self._presentation:
             with self.m.step.nest("checkout") as pres:
-                self._nested = True
+                self._presentation = pres
                 try:
                     ret = func(self, *args, **kwargs)
                 except:
                     pres.properties[CHECKOUT_FAILED_PROPERTY] = True
                     raise
-                self._nested = False
+                self._presentation = None
                 return ret
         else:
             return func(self, *args, **kwargs)
@@ -206,6 +206,7 @@ class CheckoutApi(recipe_api.RecipeApi):
     builds."""
 
     REVISION_COUNT_PROPERTY = REVISION_COUNT_PROPERTY
+    CHECKOUT_INFO_PROPERTY = "checkout_info"
 
     # An invalid patch file represents a user error not an infra
     # failure. A user should correct their change.
@@ -214,7 +215,7 @@ class CheckoutApi(recipe_api.RecipeApi):
 
     def __init__(self, props, *args, **kwargs):
         super(CheckoutApi, self).__init__(*args, **kwargs)
-        self._nested = False
+        self._presentation = None
         self._gitiles_commit = None
 
         if props.gitiles_commit.host:
@@ -478,30 +479,29 @@ class CheckoutApi(recipe_api.RecipeApi):
         # Fetch the project and update.
         change_details = self._get_change_details(gerrit_change)
         with self.m.context(cwd=path):
+            # Always re-resolve HEAD rather than using the base commit resolved
+            # by build_input_resolver, even for integration patches, because we
+            # want to wait as late as possible to choose a base commit for the
+            # checkout. This will make it more likely that we'll catch merge
+            # conflicts and other types of collisions between changes.
+            #
+            # The most notable risk of doing this is that the spec might come
+            # from a different version of the integration repo than the version
+            # included in this checkout, which could cause issues if the spec is
+            # not forwards-compatible with newer versions of the integration
+            # repo (e.g. it references a jiri project that is deleted from the
+            # manifests). However, this is extremely rare in practice because
+            # since we rarely make changes that simultaneously affect infra and
+            # non-infra parts of integration like jiri manifests.
+            base_manifest_revision = self._resolve_branch_head(
+                remote, branch=change_details["branch"]
+            )
             self.m.jiri.import_manifest(
                 manifest,
                 remote,
                 overwrite=self.m.experimental.incremental_build,
                 name=project,
-                # Always re-resolve HEAD rather than using the base commit
-                # resolved by build_input_resolver, even for integration
-                # patches, because we want to wait as late as possible to
-                # choose a base commit for the checkout. This will make it more
-                # likely that we'll catch merge conflicts and other types of
-                # collisions between changes.
-                #
-                # The most notable risk of doing this is that the spec might
-                # come from a different version of the integration repo than
-                # the version included in this checkout, which could cause
-                # issues if the spec is not forwards-compatible with newer
-                # versions of the integration repo (e.g. it references a jiri
-                # project that is deleted from the manifests). However, this is
-                # extremely rare in practice because since we rarely make
-                # changes that simultaneously affect infra and non-infra parts
-                # of integration like jiri manifests.
-                revision=self._resolve_branch_head(
-                    remote, branch=change_details["branch"]
-                ),
+                revision=base_manifest_revision,
             )
 
             self.m.jiri.update(
@@ -516,6 +516,10 @@ class CheckoutApi(recipe_api.RecipeApi):
             patch_ref = current_revision["ref"]
 
             patch_project = gerrit_change.project
+
+            patches = []
+            if patch_project not in skip_patch_projects:
+                patches.append({"project": patch_project, "ref": patch_ref})
 
             # Failures in pulling down patches and rebasing are likely not
             # infra-related. If we got here, we're already able to talk to Gerrit
@@ -538,6 +542,13 @@ class CheckoutApi(recipe_api.RecipeApi):
                 )
                 if fetch_packages:
                     self.m.jiri.fetch_packages(local_manifest=True)
+
+            self._presentation.properties[self.CHECKOUT_INFO_PROPERTY] = {
+                "manifest_remote": remote,
+                "manifest": manifest,
+                "base_manifest_revision": base_manifest_revision,
+                "patches": patches,
+            }
 
     def _from_commit(
         self,
@@ -622,6 +633,13 @@ class CheckoutApi(recipe_api.RecipeApi):
             )
             if run_hooks:
                 self.m.jiri.run_hooks(fetch_packages=fetch_packages)
+
+            self._presentation.properties[self.CHECKOUT_INFO_PROPERTY] = {
+                "manifest_remote": remote,
+                "manifest": manifest,
+                "base_manifest_revision": manifest_revision,
+                "patches": [],
+            }
 
     def _resolve_branch_head(self, remote, branch):
         """Return the hash of the commit currently at the tip of a branch.

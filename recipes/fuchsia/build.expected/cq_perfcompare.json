@@ -101,7 +101,10 @@
   },
   {
     "cmd": [],
-    "name": "checkout"
+    "name": "checkout",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@checkout_info@{\"base_manifest_revision\": \"h3ll0\", \"manifest\": \"minimal\", \"manifest_remote\": \"https://fuchsia.googlesource.com/manifest\", \"patches\": [{\"project\": \"third_party/example_repo\", \"ref\": \"refs/changes/00/100/7\"}]}@@@"
+    ]
   },
   {
     "cmd": [
