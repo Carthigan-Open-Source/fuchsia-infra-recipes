@@ -344,10 +344,6 @@ class CheckoutApi(recipe_api.RecipeApi):
         project=None,
         attributes=(),
         build_input=None,
-        run_hooks=True,
-        # TODO(olivernewman): In practice, run_hooks and fetch_packages should
-        # always have the same value. Delete one of the two to ensure this is
-        # always the case.
         fetch_packages=True,
         skip_patch_projects=SKIP_PATCH_PROJECTS,
         timeout_secs=None,
@@ -368,8 +364,12 @@ class CheckoutApi(recipe_api.RecipeApi):
                 will be downloaded.
             build_input (buildbucket.build_pb2.Build.Input): The input to a buildbucket
                 build.
-            run_hooks (bool): Whether or not to run the hooks.
-            fetch_packages (bool): Whether or not to fetch CIPD packages.
+            fetch_packages (bool): Whether or not to fetch CIPD packages (and
+                run jiri hooks). Running hooks could theoretically be a separate
+                parameter but in practice there are no use cases for fetching
+                packages without running hooks. And when we want to disable
+                both, we generally care more about disabling fetching packages
+                since it normally takes the longest time.
             skip_patch_projects (seq(str)): Do not attempt to patch these
                 projects.
             timeout_secs (int): A timeout for jiri update in seconds.
@@ -514,15 +514,15 @@ class CheckoutApi(recipe_api.RecipeApi):
                     timeout_secs,
                 )
 
-        # Run hooks (and fetch CIPD packages) separately to get timing
-        # information. We want to run hooks only *after* any gerrit changes
-        # have been patched in. If we ran hooks *before* patching in a change to
-        # the manifest repository, then we'd need to run hooks again afterward
-        # to honor the contents of the patch, and might end up overwriting old
-        # versions of CIPD packages that were downloaded by the running hooks
-        # before patching. So it's more efficient to only run hooks once at the
+        # Run hooks and fetch CIPD packages separately from `jiri update` to get
+        # timing information. We want to fetch packages only *after* any gerrit
+        # changes have been patched in. If we fetched packages *before* patching
+        # in a change to the manifest repository, then we'd need to run hooks
+        # again afterward to honor the contents of the patch, and might end up
+        # overwriting old versions of CIPD packages that were downloaded prior
+        # to patching. So it's more efficient to only fetch packages once at the
         # very end.
-        if run_hooks:
+        if fetch_packages:
             self.m.jiri.run_hooks(
                 # We must use the local manifest from integration.git rather
                 # than the contents of .jiri_manifest in cases where we might
@@ -531,7 +531,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                 # overrides, in which case .jiri_manifest will be the only
                 # correct source of truth.
                 local_manifest=bool(gerrit_change),
-                fetch_packages=fetch_packages,
+                fetch_packages=True,
             )
 
         # This information is consumed by `fx sync-to` to reproduce infra

@@ -137,7 +137,6 @@ def RunSteps(api, props):
         remote=props.remote,
         # Skip for faster checkout.
         fetch_packages=False,
-        run_hooks=False,
     )
     integration_root = checkout.root_dir.join(props.project)
     with api.context(cwd=integration_root, infra_steps=True):
