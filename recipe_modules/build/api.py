@@ -466,33 +466,48 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     def __init__(self, props, *args, **kwargs):
         super(FuchsiaBuildApi, self).__init__(*args, **kwargs)
         self._clang_toolchain = props.clang_toolchain
+        self._clang_toolchain_dir = ""
         self._gcc_toolchain = props.gcc_toolchain
+        self._gcc_toolchain_dir = ""
         self._rust_toolchain = props.rust_toolchain
+        self._rust_toolchain_dir = ""
         self._emitted_ninja_duration = False
 
-    @cached_property
-    def _clang_toolchain_dir(self):
-        if self._clang_toolchain.version:
-            return self._download_toolchain(
+    @property
+    def clang_toolchain_dir(self):
+        if not self._clang_toolchain_dir and self._clang_toolchain.version:
+            self._clang_toolchain_dir = self._download_toolchain(
                 "clang", self._clang_toolchain, "third_party/clang"
             )
-        return ""
+        return self._clang_toolchain_dir
 
-    @cached_property
-    def _gcc_toolchain_dir(self):
-        if self._gcc_toolchain.version:
-            return self._download_toolchain(
+    @clang_toolchain_dir.setter
+    def clang_toolchain_dir(self, value):
+        self._clang_toolchain_dir = value
+
+    @property
+    def gcc_toolchain_dir(self):
+        if not self._gcc_toolchain_dir and self._gcc_toolchain.version:
+            self._gcc_toolchain_dir = self._download_toolchain(
                 "gcc", self._gcc_toolchain, "third_party/gcc"
             )
-        return ""
+        return self._gcc_toolchain_dir
 
-    @cached_property
-    def _rust_toolchain_dir(self):
-        if self._rust_toolchain.version:
-            return self._download_toolchain(
+    @gcc_toolchain_dir.setter
+    def gcc_toolchain_dir(self, value):
+        self._gcc_toolchain_dir = value
+
+    @property
+    def rust_toolchain_dir(self):
+        if not self._rust_toolchain_dir and self._rust_toolchain.version:
+            self._rust_toolchain_dir = self._download_toolchain(
                 "rust", self._rust_toolchain, "third_party/rust"
             )
-        return ""
+        return self._rust_toolchain_dir
+
+    @rust_toolchain_dir.setter
+    def rust_toolchain_dir(self, value):
+        self._rust_toolchain_dir = value
 
     def with_options(
         self,
@@ -890,9 +905,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             ],
             cache_dir=str(self.m.path["cache"]),
             release_version=checkout.release_version,
-            clang_toolchain_dir=str(self._clang_toolchain_dir),
-            gcc_toolchain_dir=str(self._gcc_toolchain_dir),
-            rust_toolchain_dir=str(self._rust_toolchain_dir),
+            clang_toolchain_dir=str(self.clang_toolchain_dir),
+            gcc_toolchain_dir=str(self.gcc_toolchain_dir),
+            rust_toolchain_dir=str(self.rust_toolchain_dir),
             collect_coverage=collect_coverage,
             goma_job_count=self.m.goma.jobs,
         )
