@@ -203,6 +203,7 @@ def run_build_steps(
         incremental=api.experimental.incremental_build,
         sdk_id=sdk_id,
         stats_gcs_bucket=spec.build.stats_gcs_bucket,
+        timeout_secs=spec.build.timeout_secs or 90 * 60,
         upload_namespace=upload_namespace,
     )
 
@@ -508,6 +509,7 @@ def GenTests(api):
         max_attempts_per_test=0,
         retry_task_on_test_failure=False,
         gce_mediator=None,
+        build_timeout_secs=0,
     ):
         test_spec = None
         if run_tests:
@@ -539,6 +541,7 @@ def GenTests(api):
                 sdk_subbuild=sdk_subbuild,
                 upload_results=bool(gcs_bucket),
                 stats_gcs_bucket=gcs_bucket,
+                timeout_secs=build_timeout_secs,
                 fint_params_path="specs/core.fint.textproto",
             ),
             test=test_spec,
@@ -556,6 +559,7 @@ def GenTests(api):
         max_attempts_per_test=0,
         retry_task_on_test_failure=False,
         gce_mediator=None,
+        build_timeout_secs=0,
         # We rely on the buildbucket test API using this same
         # ID for ci_build_message and the builds returned by get().
         parent_id=str(api.buildbucket.ci_build_message().id),
@@ -573,6 +577,7 @@ def GenTests(api):
                 max_attempts_per_test=max_attempts_per_test,
                 retry_task_on_test_failure=retry_task_on_test_failure,
                 gce_mediator=gce_mediator,
+                build_timeout_secs=build_timeout_secs,
             ),
             **kwargs
         )
@@ -639,7 +644,10 @@ def GenTests(api):
     yield (
         test("default_cq", tryjob=True)
         + properties(
-            gcs_bucket="fuchsia-infra", run_tests=True, max_attempts_per_test=5
+            gcs_bucket="fuchsia-infra",
+            run_tests=True,
+            max_attempts_per_test=5,
+            build_timeout_secs=120 * 60,
         )
         + api.build.create_shards()
     )

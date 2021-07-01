@@ -690,6 +690,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         gcs_bucket=None,
         stats_gcs_bucket=None,
         upload_namespace=None,
+        timeout_secs=90 * 60,
     ):
         """Runs `fint build`.
 
@@ -705,6 +706,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             gcs_bucket (str or None): A GCS bucket to upload crash reports
                 to.
             stats_gcs_bucket (str): GCS bucket name to upload build stats to.
+            timeout_secs (str): The timeout for running `fint build`.
             upload_namespace (str): The namespace within the build stats GCS
                 bucket to upload to.
 
@@ -727,7 +729,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 fint_path=gn_results._fint_path,
                 static_path=gn_results._fint_params_path,
                 context=context,
-                timeout=90 * 60,
+                timeout=timeout_secs,
             )
 
         # Artifacts should be produced even if some `fint build` steps failed,

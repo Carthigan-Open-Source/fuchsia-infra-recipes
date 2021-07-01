@@ -102,6 +102,9 @@ message Fuchsia {
 
     // The GCS bucket to upload build stats to.
     string stats_gcs_bucket = 7;
+
+    // How long to wait until timing out `fint build`.
+    int32 timeout_secs = 8;
   }
 
   // Describes how to test Fuchsia.
