@@ -461,6 +461,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     """APIs for building Fuchsia."""
 
     FINT_PARAMS_PROPERTY = "fint_params"
+    FINT_PARAMS_PATH_PROPERTY = "fint_params_path"
     NoSuchTool = NoSuchTool
 
     def __init__(self, props, *args, **kwargs):
@@ -554,6 +555,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             # logged by the orchestrator build if we're running in subbuild
             # mode.
             presentation.properties[self.FINT_PARAMS_PROPERTY] = fint_params
+            # Write the fint params path to output properties so `fx repro`
+            # knows which file to use.
+            presentation.properties[self.FINT_PARAMS_PATH_PROPERTY] = fint_params_path
 
             gn_results = self.gen(
                 checkout=checkout,

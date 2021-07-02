@@ -126,9 +126,12 @@ def RunSteps(api, props):
         got_revision = child_props.get("got_revision")
         presentation.properties["got_revision"] = got_revision
 
-        checkout_info = child_props.get(api.checkout.CHECKOUT_INFO_PROPERTY)
-        if checkout_info:
-            presentation.properties[api.checkout.CHECKOUT_INFO_PROPERTY] = checkout_info
+        for prop in (
+            api.checkout.CHECKOUT_INFO_PROPERTY,
+            api.build.FINT_PARAMS_PATH_PROPERTY,
+        ):
+            if prop in child_props:
+                presentation.properties[prop] = child_props[prop]
 
         if spec.build.run_tests or spec.external_tests.tap_projects:
             skipped_because_unaffected = bool(

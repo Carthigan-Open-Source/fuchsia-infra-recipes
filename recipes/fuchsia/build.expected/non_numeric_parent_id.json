@@ -802,6 +802,7 @@
       "@@@STEP_LOG_END@fint_params@@@",
       "@@@STEP_LOG_END@some_cmd_stdout@@@",
       "@@@SET_BUILD_PROPERTY@fint_params@\"field: \\\"value\\\"\"@@@",
+      "@@@SET_BUILD_PROPERTY@fint_params_path@\"specs/core.fint.textproto\"@@@",
       "@@@SET_BUILD_PROPERTY@ninja_duration_seconds@900@@@"
     ]
   },

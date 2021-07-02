@@ -8,6 +8,7 @@
       "@@@STEP_LOG_LINE@failure summary@gen failed@@@",
       "@@@STEP_LOG_END@failure summary@@@",
       "@@@SET_BUILD_PROPERTY@fint_params@\"field: \\\"value\\\"\"@@@",
+      "@@@SET_BUILD_PROPERTY@fint_params_path@\"infra/specs/fint-params.textproto\"@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
