@@ -563,7 +563,7 @@
       "-static",
       "[START_DIR]/fuchsia/specs/kythe.textproto",
       "-context",
-      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nchanged_files {\n  path: \"foo.cc\"\n}\nchanged_files {\n  path: \"bar.cc\"\n}\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n"
+      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nchanged_files {\n  path: \"foo.cc\"\n}\nchanged_files {\n  path: \"bar.cc\"\n}\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "build.gn gen",
@@ -571,7 +571,7 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@run by `fint set`@@@",
       "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]/fuchsia\"@@@",
-      "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/fuchsia/out/not-default\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/fuchsia/out/default\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@changed_files {@@@",
       "@@@STEP_LOG_LINE@context.textproto@  path: \"foo.cc\"@@@",
@@ -620,7 +620,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/fuchsia/out/not-default/tool_paths.json",
+      "[START_DIR]/fuchsia/out/default/tool_paths.json",
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/fuchsia",
@@ -647,7 +647,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/fuchsia/out/not-default/tests.json",
+      "[START_DIR]/fuchsia/out/default/tests.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -668,14 +668,14 @@
     "cmd": [
       "python",
       "-u",
-      "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_ctl.py",
+      "[START_DIR]/fuchsia/out/default/linux_x64/goma_ctl.py",
       "restart"
     ],
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_stats.json",
+      "GOMA_DUMP_STATS_FILE": "[START_DIR]/fuchsia/out/default/linux_x64/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
@@ -696,7 +696,7 @@
       "-static",
       "[START_DIR]/fuchsia/specs/kythe.textproto",
       "-context",
-      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nchanged_files {\n  path: \"foo.cc\"\n}\nchanged_files {\n  path: \"bar.cc\"\n}\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n"
+      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nchanged_files {\n  path: \"foo.cc\"\n}\nchanged_files {\n  path: \"bar.cc\"\n}\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -708,7 +708,7 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@run by `fint build`@@@",
       "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]/fuchsia\"@@@",
-      "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/fuchsia/out/not-default\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/fuchsia/out/default\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@changed_files {@@@",
       "@@@STEP_LOG_LINE@context.textproto@  path: \"foo.cc\"@@@",
@@ -732,15 +732,15 @@
     "cmd": [
       "python",
       "-u",
-      "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_ctl.py",
+      "[START_DIR]/fuchsia/out/default/linux_x64/goma_ctl.py",
       "jsonstatus",
-      "[START_DIR]/fuchsia/out/not-default/linux_x64/jsonstatus"
+      "[START_DIR]/fuchsia/out/default/linux_x64/jsonstatus"
     ],
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_stats.json",
+      "GOMA_DUMP_STATS_FILE": "[START_DIR]/fuchsia/out/default/linux_x64/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
@@ -768,14 +768,14 @@
     "cmd": [
       "python",
       "-u",
-      "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_ctl.py",
+      "[START_DIR]/fuchsia/out/default/linux_x64/goma_ctl.py",
       "stat"
     ],
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_stats.json",
+      "GOMA_DUMP_STATS_FILE": "[START_DIR]/fuchsia/out/default/linux_x64/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
@@ -792,14 +792,14 @@
     "cmd": [
       "python",
       "-u",
-      "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_ctl.py",
+      "[START_DIR]/fuchsia/out/default/linux_x64/goma_ctl.py",
       "stop"
     ],
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_stats.json",
+      "GOMA_DUMP_STATS_FILE": "[START_DIR]/fuchsia/out/default/linux_x64/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
@@ -843,7 +843,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_stats.json",
+      "[START_DIR]/fuchsia/out/default/linux_x64/goma_stats.json",
       "/path/to/tmp/"
     ],
     "env": {
@@ -1045,7 +1045,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/fuchsia/out/not-default/compile_commands.json",
+      "[START_DIR]/fuchsia/out/default/compile_commands.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -1159,7 +1159,7 @@
       "-path",
       "[CLEANUP]/compile_commands.json"
     ],
-    "cwd": "[START_DIR]/fuchsia/out/not-default",
+    "cwd": "[START_DIR]/fuchsia/out/default",
     "env": {
       "KYTHE_CORPUS": "fuchsia.googlesource.com/fuchsia",
       "KYTHE_OUTPUT_DIRECTORY": "[START_DIR]/kythe-output",
@@ -1172,15 +1172,15 @@
     "cmd": [
       "[START_DIR]/kythe/extractors/fuchsia_rust_extractor",
       "--basedir",
-      "[START_DIR]/fuchsia/out/not-default",
+      "[START_DIR]/fuchsia/out/default",
       "--inputdir",
-      "[START_DIR]/fuchsia/out/not-default/save-analysis-temp",
+      "[START_DIR]/fuchsia/out/default/save-analysis-temp",
       "--output",
       "[START_DIR]/kythe-output",
       "--revisions",
       "unknown"
     ],
-    "cwd": "[START_DIR]/fuchsia/out/not-default",
+    "cwd": "[START_DIR]/fuchsia/out/default",
     "env": {
       "KYTHE_CORPUS": "fuchsia.googlesource.com/fuchsia",
       "KYTHE_OUTPUT_DIRECTORY": "[START_DIR]/kythe-output",
