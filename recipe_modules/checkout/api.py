@@ -253,7 +253,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         path=None,
         project="integration",
         is_release_version=False,
-        timeout_secs=45 * 60,
+        timeout_secs=30 * 60,
         **kwargs
     ):
         """Uses Jiri to check out a Fuchsia project.
@@ -270,8 +270,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             project (str): The name that jiri should assign to the project.
             is_release_version (bool): Whether the checkout is a release
                 version.
-            timeout_secs (int): How long to wait for the checkout to complete
-                before failing.
+            timeout_secs (int): A timeout to assign to each Jiri operation.
             **kwargs (dict): Passed through to with_options().
 
         Returns:
@@ -372,7 +371,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                 since it normally takes the longest time.
             skip_patch_projects (seq(str)): Do not attempt to patch these
                 projects.
-            timeout_secs (int): A timeout for jiri update in seconds.
+            timeout_secs (int): A timeout to assign to each Jiri operation.
         """
         assert manifest, "'manifest' must be set"
         assert remote, "'remote' must be set"
@@ -532,6 +531,8 @@ class CheckoutApi(recipe_api.RecipeApi):
                 # correct source of truth.
                 local_manifest=bool(gerrit_change),
                 fetch_packages=True,
+                # Jiri sets the fetch-packages timeout to 5x the hook timeout.
+                hook_timeout_secs=timeout_secs / 5 if timeout_secs else None,
             )
 
         # This information is consumed by `fx sync-to` to reproduce infra

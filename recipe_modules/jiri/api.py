@@ -255,11 +255,21 @@ class JiriApi(recipe_api.RecipeApi):
         with self.m.cache.guard(cache="git"):
             return self(*cmd, **kwargs)
 
-    def run_hooks(self, local_manifest=False, fetch_packages=True, attempts=3):
+    def run_hooks(
+        self,
+        local_manifest=False,
+        fetch_packages=True,
+        hook_timeout_secs=None,
+        attempts=3,
+    ):
         cmd = [
             "run-hooks",
             "-attempts=%d" % attempts,
         ]
+        # Note: when fetching packages, Jiri sets the timeout to 5x the hook
+        # timeout. The flag expects a value in minutes.
+        if hook_timeout_secs:
+            cmd.append("-hook-timeout=%d" % (hook_timeout_secs / 60))
         if local_manifest:
             cmd.append("-local-manifest=true")
         if not fetch_packages:

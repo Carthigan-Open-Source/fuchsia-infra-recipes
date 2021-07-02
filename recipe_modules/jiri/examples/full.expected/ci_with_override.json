@@ -357,6 +357,7 @@
       "-time",
       "-j=8",
       "-attempts=3",
+      "-hook-timeout=1",
       "-local-manifest=true",
       "-fetch-packages=false"
     ],
