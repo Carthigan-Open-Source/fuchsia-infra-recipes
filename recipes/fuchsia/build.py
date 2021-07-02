@@ -47,6 +47,12 @@ PROPERTIES = InputProperties
 
 
 def RunSteps(api, props):
+    if props.parent_id:
+        # Present a link to make it easier to navigate to the parent's build
+        # results page.
+        with api.step.nest("parent build") as presentation:
+            presentation.links[props.parent_id] = parent_build_url(api, props.parent_id)
+
     # TODO(fxbug.dev/77879): Stop accepting checked-in specs and only pass them
     # via properties.
     if props.spec_remote:
@@ -352,7 +358,6 @@ def postprocess_build(
             # to populate it with the same commit that `build_input_resolver`
             # resolved for the subbuild.
             buildbucket_build.input.gitiles_commit.CopyFrom(bb_input.gitiles_commit)
-            build_url = "https://ci.chromium.org/b/%s" % buildbucket_build.id
         else:
             # When the parent was launched by led, it's not possible to retrieve
             # the parent build, so we fall back to using our own build.
@@ -362,12 +367,10 @@ def postprocess_build(
             # for now this is OK since none of those tests run in recipes CQ,
             # which uses led to test recipes changes.
             buildbucket_build = api.buildbucket.build
-            build_url = "https://ci.chromium.org/swarming/task/%s?server=%s" % (
-                api.swarming.task_id,
-                api.buildbucket.build.infra.swarming.hostname,
-            )
             if not comment_led:
                 should_report_multipliers = False
+
+        build_url = parent_build_url(api, parent_id)
 
         shards = api.testsharder.execute(
             "create test shards",
@@ -446,6 +449,15 @@ def postprocess_build(
                 spec.artifact_gcs_bucket,
                 upload_namespace,
             )
+
+
+def parent_build_url(api, parent_id):
+    if parent_id.isdigit():
+        return "https://ci.chromium.org/b/%s" % parent_id
+    return "https://ci.chromium.org/swarming/task/%s?server=%s" % (
+        api.swarming.task_id,
+        api.buildbucket.build.infra.swarming.hostname,
+    )
 
 
 def read_multipliers(api, bb_input, checkout):

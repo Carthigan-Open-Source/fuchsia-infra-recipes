@@ -1,6 +1,13 @@
 [
   {
     "cmd": [],
+    "name": "parent build",
+    "~followup_annotations": [
+      "@@@STEP_LINK@8945511751514863184@https://ci.chromium.org/b/8945511751514863184@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "resolve base commit"
   },
   {

@@ -1,6 +1,13 @@
 [
   {
     "cmd": [],
+    "name": "parent build",
+    "~followup_annotations": [
+      "@@@STEP_LINK@not-a-number@https://ci.chromium.org/swarming/task/fake-task-id?server=@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "resolve base commit"
   },
   {
