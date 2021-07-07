@@ -1,0 +1,207 @@
+[
+  {
+    "cmd": [],
+    "name": "setup remote execution",
+    "~followup_annotations": [
+      "@@@STEP_EXCEPTION@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CLEANUP]/rbe/bootstrap",
+      "--re_proxy=[CLEANUP]/rbe/reproxy"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_instance": "",
+      "RBE_log_dir": "[CLEANUP]/rbe/logs",
+      "RBE_output_dir": "[CLEANUP]/rbe/output",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe/proxy/logs",
+      "RBE_server_address": "[CLEANUP]/rbe/proxy/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "name": "setup remote execution.start reproxy",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_EXCEPTION@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "teardown remote execution"
+  },
+  {
+    "cmd": [
+      "[CLEANUP]/rbe/bootstrap",
+      "--shutdown"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_instance": "",
+      "RBE_log_dir": "[CLEANUP]/rbe/logs",
+      "RBE_output_dir": "[CLEANUP]/rbe/output",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe/proxy/logs",
+      "RBE_server_address": "[CLEANUP]/rbe/proxy/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution.stop reproxy",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe/proxy/logs/reproxy.WARNING",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_instance": "",
+      "RBE_log_dir": "[CLEANUP]/rbe/logs",
+      "RBE_output_dir": "[CLEANUP]/rbe/output",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe/proxy/logs",
+      "RBE_server_address": "[CLEANUP]/rbe/proxy/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution.read reproxy.WARNING",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@reproxy.WARNING@test log@@@",
+      "@@@STEP_LOG_END@reproxy.WARNING@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe/output/rbe_metrics.txt",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_instance": "",
+      "RBE_log_dir": "[CLEANUP]/rbe/logs",
+      "RBE_output_dir": "[CLEANUP]/rbe/output",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe/proxy/logs",
+      "RBE_server_address": "[CLEANUP]/rbe/proxy/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution.read rbe_metrics.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@rbe_metrics.txt@test log@@@",
+      "@@@STEP_LOG_END@rbe_metrics.txt@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe/logs/reproxy.WARNING",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_instance": "",
+      "RBE_log_dir": "[CLEANUP]/rbe/logs",
+      "RBE_output_dir": "[CLEANUP]/rbe/output",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe/proxy/logs",
+      "RBE_server_address": "[CLEANUP]/rbe/proxy/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution.read rewrapper.WARNING",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@reproxy.WARNING@test log@@@",
+      "@@@STEP_LOG_END@reproxy.WARNING@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe/logs/bootstrap.WARNING",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_instance": "",
+      "RBE_log_dir": "[CLEANUP]/rbe/logs",
+      "RBE_output_dir": "[CLEANUP]/rbe/output",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe/proxy/logs",
+      "RBE_server_address": "[CLEANUP]/rbe/proxy/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution.read bootstrap.WARNING",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@bootstrap.WARNING@test log@@@",
+      "@@@STEP_LOG_END@bootstrap.WARNING@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe/proxy/logs/rreproxy_outerr.log",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_instance": "",
+      "RBE_log_dir": "[CLEANUP]/rbe/logs",
+      "RBE_output_dir": "[CLEANUP]/rbe/output",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe/proxy/logs",
+      "RBE_server_address": "[CLEANUP]/rbe/proxy/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution.read reproxy_outerr.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@rreproxy_outerr.log@test log@@@",
+      "@@@STEP_LOG_END@rreproxy_outerr.log@@@"
+    ]
+  },
+  {
+    "failure": {
+      "humanReason": "Infra Failure: Step('setup remote execution.start reproxy') (retcode: 1)"
+    },
+    "name": "$result"
+  }
+]
