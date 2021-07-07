@@ -1008,7 +1008,7 @@
     "cmd": [
       "python",
       "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
+      "RECIPE_MODULE[fuchsia::archive]/resources/hardlink.py",
       "--link-json",
       "{\"[START_DIR]/fuchsia/out/not-default/linux_arm64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/bootserver_new\"], \"[START_DIR]/fuchsia/out/not-default/linux_arm64/botanist\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/botanist\"], \"[START_DIR]/fuchsia/out/not-default/linux_arm64/seriallistener\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/seriallistener\"], \"[START_DIR]/fuchsia/out/not-default/zbi-test-arm64.bin\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/zbi-test-arm64.bin\"], \"[START_DIR]/fuchsia/out/not-default/zbi-test-arm64.zbi\": [\"[CLEANUP]/isolate_tmp_1/out/not-default/zbi-test-arm64.zbi\"]}"
     ],
@@ -1019,8 +1019,27 @@
     ]
   },
   {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[recipe_engine::cas]/resources/infra.sha1",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "prepare tests.zbi-test-arm64 - QEMU.read infra revision",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@infra.sha1@git_revision:mock_infra_git_revision@@@",
+      "@@@STEP_LOG_END@infra.sha1@@@"
+    ]
+  },
+  {
     "cmd": [],
-    "name": "prepare tests.zbi-test-arm64 - QEMU.install infra/tools/luci/isolated",
+    "name": "prepare tests.zbi-test-arm64 - QEMU.install infra/tools/luci/cas",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1035,10 +1054,10 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin"
+      "[CACHE]/cipd/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision"
     ],
     "infra_step": true,
-    "name": "prepare tests.zbi-test-arm64 - QEMU.install infra/tools/luci/isolated.ensure package directory",
+    "name": "prepare tests.zbi-test-arm64 - QEMU.install infra/tools/luci/cas.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1048,24 +1067,24 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin",
+      "[CACHE]/cipd/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision",
       "-ensure-file",
-      "infra/tools/luci/isolated/${platform} isolated_module_pin",
+      "infra/tools/luci/cas/${platform} git_revision:mock_infra_git_revision",
       "-max-threads",
       "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "prepare tests.zbi-test-arm64 - QEMU.install infra/tools/luci/isolated.ensure_installed",
+    "name": "prepare tests.zbi-test-arm64 - QEMU.install infra/tools/luci/cas.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-isolated_module_\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/isolated/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:moc\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/cas/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -1075,23 +1094,36 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin/isolated",
+      "[CACHE]/cipd/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision/cas",
       "archive",
-      "-verbose",
-      "-isolate-server",
-      "https://example.isolateserver.appspot.com",
-      "-namespace",
-      "default-gzip",
-      "-dump-hash",
+      "-cas-instance",
+      "projects/example-cas-server/instances/default_instance",
+      "-dump-digest",
       "/path/to/tmp/",
-      "-dirs",
+      "-paths",
       "[CLEANUP]/isolate_tmp_1:."
     ],
     "infra_step": true,
     "name": "prepare tests.zbi-test-arm64 - QEMU.isolate build artifacts",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
+      "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "rmtree",
+      "[CLEANUP]/isolate_tmp_1"
+    ],
+    "infra_step": true,
+    "name": "prepare tests.zbi-test-arm64 - QEMU.remove isolate tree",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1218,7 +1250,7 @@
     "cmd": [
       "python",
       "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
+      "RECIPE_MODULE[fuchsia::archive]/resources/hardlink.py",
       "--link-json",
       "{\"[START_DIR]/fuchsia/out/not-default/linux_arm64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_2/out/not-default/bootserver_new\"], \"[START_DIR]/fuchsia/out/not-default/linux_arm64/botanist\": [\"[CLEANUP]/isolate_tmp_2/out/not-default/botanist\"], \"[START_DIR]/fuchsia/out/not-default/linux_arm64/seriallistener\": [\"[CLEANUP]/isolate_tmp_2/out/not-default/seriallistener\"], \"[START_DIR]/fuchsia/out/not-default/zbi-test-arm64.bin\": [\"[CLEANUP]/isolate_tmp_2/out/not-default/zbi-test-arm64.bin\"], \"[START_DIR]/fuchsia/out/not-default/zbi-test-arm64.zbi\": [\"[CLEANUP]/isolate_tmp_2/out/not-default/zbi-test-arm64.zbi\"]}"
     ],
@@ -1230,23 +1262,36 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin/isolated",
+      "[CACHE]/cipd/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision/cas",
       "archive",
-      "-verbose",
-      "-isolate-server",
-      "https://example.isolateserver.appspot.com",
-      "-namespace",
-      "default-gzip",
-      "-dump-hash",
+      "-cas-instance",
+      "projects/example-cas-server/instances/default_instance",
+      "-dump-digest",
       "/path/to/tmp/",
-      "-dirs",
+      "-paths",
       "[CLEANUP]/isolate_tmp_2:."
     ],
     "infra_step": true,
     "name": "prepare tests.zbi-test-arm64 - AEMU.isolate build artifacts",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
+      "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "rmtree",
+      "[CLEANUP]/isolate_tmp_2"
+    ],
+    "infra_step": true,
+    "name": "prepare tests.zbi-test-arm64 - AEMU.remove isolate tree",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1312,7 +1357,7 @@
     "cmd": [
       "python",
       "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
+      "RECIPE_MODULE[fuchsia::archive]/resources/hardlink.py",
       "--link-json",
       "{\"[START_DIR]/fuchsia/out/not-default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_3/out/not-default/bootserver_new\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_3/out/not-default/botanist\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/seriallistener\": [\"[CLEANUP]/isolate_tmp_3/out/not-default/seriallistener\"], \"[START_DIR]/fuchsia/out/not-default/zbi-test-arm64.zbi\": [\"[CLEANUP]/isolate_tmp_3/out/not-default/zbi-test-arm64.zbi\"]}"
     ],
@@ -1324,23 +1369,36 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin/isolated",
+      "[CACHE]/cipd/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision/cas",
       "archive",
-      "-verbose",
-      "-isolate-server",
-      "https://example.isolateserver.appspot.com",
-      "-namespace",
-      "default-gzip",
-      "-dump-hash",
+      "-cas-instance",
+      "projects/example-cas-server/instances/default_instance",
+      "-dump-digest",
       "/path/to/tmp/",
-      "-dirs",
+      "-paths",
       "[CLEANUP]/isolate_tmp_3:."
     ],
     "infra_step": true,
     "name": "prepare tests.zbi-test-arm64 - DEVICE_TYPE.isolate build artifacts",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
+      "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "rmtree",
+      "[CLEANUP]/isolate_tmp_3"
+    ],
+    "infra_step": true,
+    "name": "prepare tests.zbi-test-arm64 - DEVICE_TYPE.remove isolate tree",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1432,7 +1490,7 @@
       "-server",
       "https://example.swarmingserver.appspot.com",
       "-json-input",
-      "{\"requests\": [{\"name\": \"zbi-test-arm64 - AEMU\", \"priority\": \"200\", \"service_account\": \"\", \"tags\": [\"board:arm64\", \"build_type:debug\", \"buildbucket_bucket:ci\", \"buildbucket_builder:builder\", \"product:products/bringup.gni\", \"role:tester\", \"task_name:zbi-test-arm64 - AEMU\", \"test_environment_name:AEMU-arm64\", \"variants:clang\"], \"task_slices\": [{\"expiration_secs\": \"18000\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/third_party/aemu/${platform}\", \"path\": \"out/not-default/aemu/bin\", \"version\": \"git_revision:0f3fc5584ab59ed7d53db93f5bd89d61f8fee337\"}]}, \"command\": [\"./botanist\", \"-level\", \"debug\", \"run\", \"-images\", \"images.json\", \"-timeout\", \"600s\", \"-netboot\", \"-config\", \"./qemu.json\", \"./seriallistener\", \"-timeout\", \"60s\", \"-stdout=False\", \"-success-str\", \"purple monkey dishwasher\"], \"containment\": {\"containment_type\": \"NONE\", \"limit_processes\": \"0\", \"limit_total_committed_memory\": \"0\", \"lower_priority\": false}, \"dimensions\": [{\"key\": \"cpu\", \"value\": \"arm64\"}, {\"key\": \"kvm\", \"value\": \"1\"}, {\"key\": \"os\", \"value\": \"Debian\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"env\": [{\"key\": \"ASAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"BOOTSERVER_PATH\", \"value\": \"./bootserver_new\"}, {\"key\": \"BUILDBUCKET_BUCKET\", \"value\": \"ci\"}, {\"key\": \"BUILDBUCKET_ID\", \"value\": \"8945511751514863184\"}, {\"key\": \"BUILDER_NAME\", \"value\": \"builder\"}, {\"key\": \"BUILD_CREATE_TIME\", \"value\": \"1527292217\"}, {\"key\": \"BUILD_PRODUCT\", \"value\": \"products/bringup.gni\"}, {\"key\": \"BUILD_TARGET\", \"value\": \"arm64\"}, {\"key\": \"BUILD_TYPE\", \"value\": \"debug\"}, {\"key\": \"FUCHSIA_DEVICE_TYPE\", \"value\": \"AEMU\"}, {\"key\": \"FUCHSIA_TEST_OUTDIR\", \"value\": \"${ISOLATED_OUTDIR}\"}, {\"key\": \"IMAGE_MANIFEST_PATH\", \"value\": \"images.json\"}, {\"key\": \"INPUT_COMMIT_HOST\", \"value\": \"fuchsia.googlesource.com\"}, {\"key\": \"INPUT_COMMIT_PROJECT\", \"value\": \"fuchsia\"}, {\"key\": \"INPUT_COMMIT_REF\", \"value\": \"refs/heads/main\"}, {\"key\": \"LSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"SWARMING_BOT_FILE\", \"value\": \"${SWARMING_BOT_FILE}\"}, {\"key\": \"UBSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}], \"env_prefixes\": [], \"execution_timeout_secs\": \"600\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"180\", \"outputs\": [\"serial_log.txt\"], \"relative_cwd\": \"out/not-default\"}, \"wait_for_capacity\": false}]}]}",
+      "{\"requests\": [{\"name\": \"zbi-test-arm64 - AEMU\", \"priority\": \"200\", \"service_account\": \"\", \"tags\": [\"board:arm64\", \"build_type:debug\", \"buildbucket_bucket:ci\", \"buildbucket_builder:builder\", \"product:products/bringup.gni\", \"role:tester\", \"task_name:zbi-test-arm64 - AEMU\", \"test_environment_name:AEMU-arm64\", \"variants:clang\"], \"task_slices\": [{\"expiration_secs\": \"18000\", \"properties\": {\"cas_input_root\": {\"cas_instance\": \"projects/example-cas-server/instances/default_instance\", \"digest\": {\"hash\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", \"size_bytes\": \"0\"}}, \"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/third_party/aemu/${platform}\", \"path\": \"out/not-default/aemu/bin\", \"version\": \"git_revision:0f3fc5584ab59ed7d53db93f5bd89d61f8fee337\"}]}, \"command\": [\"./botanist\", \"-level\", \"debug\", \"run\", \"-images\", \"images.json\", \"-timeout\", \"600s\", \"-netboot\", \"-config\", \"./qemu.json\", \"./seriallistener\", \"-timeout\", \"60s\", \"-stdout=False\", \"-success-str\", \"purple monkey dishwasher\"], \"containment\": {\"containment_type\": \"NONE\", \"limit_processes\": \"0\", \"limit_total_committed_memory\": \"0\", \"lower_priority\": false}, \"dimensions\": [{\"key\": \"cpu\", \"value\": \"arm64\"}, {\"key\": \"kvm\", \"value\": \"1\"}, {\"key\": \"os\", \"value\": \"Debian\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"env\": [{\"key\": \"ASAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"BOOTSERVER_PATH\", \"value\": \"./bootserver_new\"}, {\"key\": \"BUILDBUCKET_BUCKET\", \"value\": \"ci\"}, {\"key\": \"BUILDBUCKET_ID\", \"value\": \"8945511751514863184\"}, {\"key\": \"BUILDER_NAME\", \"value\": \"builder\"}, {\"key\": \"BUILD_CREATE_TIME\", \"value\": \"1527292217\"}, {\"key\": \"BUILD_PRODUCT\", \"value\": \"products/bringup.gni\"}, {\"key\": \"BUILD_TARGET\", \"value\": \"arm64\"}, {\"key\": \"BUILD_TYPE\", \"value\": \"debug\"}, {\"key\": \"FUCHSIA_DEVICE_TYPE\", \"value\": \"AEMU\"}, {\"key\": \"FUCHSIA_TEST_OUTDIR\", \"value\": \"${ISOLATED_OUTDIR}\"}, {\"key\": \"IMAGE_MANIFEST_PATH\", \"value\": \"images.json\"}, {\"key\": \"INPUT_COMMIT_HOST\", \"value\": \"fuchsia.googlesource.com\"}, {\"key\": \"INPUT_COMMIT_PROJECT\", \"value\": \"fuchsia\"}, {\"key\": \"INPUT_COMMIT_REF\", \"value\": \"refs/heads/main\"}, {\"key\": \"LSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"SWARMING_BOT_FILE\", \"value\": \"${SWARMING_BOT_FILE}\"}, {\"key\": \"UBSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}], \"env_prefixes\": [], \"execution_timeout_secs\": \"600\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"io_timeout_secs\": \"180\", \"outputs\": [\"serial_log.txt\"], \"relative_cwd\": \"out/not-default\"}, \"wait_for_capacity\": false}]}]}",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -1477,6 +1535,13 @@
       "@@@STEP_LOG_LINE@json.input@        {@@@",
       "@@@STEP_LOG_LINE@json.input@          \"expiration_secs\": \"18000\", @@@",
       "@@@STEP_LOG_LINE@json.input@          \"properties\": {@@@",
+      "@@@STEP_LOG_LINE@json.input@            \"cas_input_root\": {@@@",
+      "@@@STEP_LOG_LINE@json.input@              \"cas_instance\": \"projects/example-cas-server/instances/default_instance\", @@@",
+      "@@@STEP_LOG_LINE@json.input@              \"digest\": {@@@",
+      "@@@STEP_LOG_LINE@json.input@                \"hash\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", @@@",
+      "@@@STEP_LOG_LINE@json.input@                \"size_bytes\": \"0\"@@@",
+      "@@@STEP_LOG_LINE@json.input@              }@@@",
+      "@@@STEP_LOG_LINE@json.input@            }, @@@",
       "@@@STEP_LOG_LINE@json.input@            \"cipd_input\": {@@@",
       "@@@STEP_LOG_LINE@json.input@              \"packages\": [@@@",
       "@@@STEP_LOG_LINE@json.input@                {@@@",
@@ -1607,11 +1672,6 @@
       "@@@STEP_LOG_LINE@json.input@            \"execution_timeout_secs\": \"600\", @@@",
       "@@@STEP_LOG_LINE@json.input@            \"grace_period_secs\": \"30\", @@@",
       "@@@STEP_LOG_LINE@json.input@            \"idempotent\": false, @@@",
-      "@@@STEP_LOG_LINE@json.input@            \"inputs_ref\": {@@@",
-      "@@@STEP_LOG_LINE@json.input@              \"isolated\": \"[dummy hash]\", @@@",
-      "@@@STEP_LOG_LINE@json.input@              \"isolatedserver\": \"https://example.isolateserver.appspot.com\", @@@",
-      "@@@STEP_LOG_LINE@json.input@              \"namespace\": \"default-gzip\"@@@",
-      "@@@STEP_LOG_LINE@json.input@            }, @@@",
       "@@@STEP_LOG_LINE@json.input@            \"io_timeout_secs\": \"180\", @@@",
       "@@@STEP_LOG_LINE@json.input@            \"outputs\": [@@@",
       "@@@STEP_LOG_LINE@json.input@              \"serial_log.txt\"@@@",
@@ -1643,7 +1703,7 @@
       "-server",
       "https://example.swarmingserver.appspot.com",
       "-json-input",
-      "{\"requests\": [{\"name\": \"zbi-test-arm64 - DEVICE_TYPE\", \"priority\": \"200\", \"service_account\": \"\", \"tags\": [\"board:arm64\", \"build_type:debug\", \"buildbucket_bucket:ci\", \"buildbucket_builder:builder\", \"product:products/bringup.gni\", \"role:tester\", \"task_name:zbi-test-arm64 - DEVICE_TYPE\", \"test_environment_name:DEVICE_TYPE-arm64\", \"variants:clang\"], \"task_slices\": [{\"expiration_secs\": \"18000\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/infra/catalyst/${platform}\", \"path\": \"out/not-default\", \"version\": \"git_revision:d0f1c217a82b83a5566b8a66427a8c80a75c0293\"}]}, \"command\": [\"./catalyst\", \"./botanist\", \"-level\", \"debug\", \"run\", \"-images\", \"images.json\", \"-timeout\", \"600s\", \"-serial-log\", \"../../serial_log.txt\", \"-netboot\", \"-config\", \"/etc/botanist/config.json\", \"./seriallistener\", \"-timeout\", \"60s\", \"-stdout=True\", \"-success-str\", \"purple monkey dishwasher\"], \"containment\": {\"containment_type\": \"NONE\", \"limit_processes\": \"0\", \"limit_total_committed_memory\": \"0\", \"lower_priority\": false}, \"dimensions\": [{\"key\": \"device_type\", \"value\": \"DEVICE_TYPE\"}, {\"key\": \"kvm\", \"value\": \"1\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}, {\"key\": \"serial\", \"value\": \"1\"}], \"env\": [{\"key\": \"ASAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"BOOTSERVER_PATH\", \"value\": \"./bootserver_new\"}, {\"key\": \"BUILDBUCKET_BUCKET\", \"value\": \"ci\"}, {\"key\": \"BUILDBUCKET_ID\", \"value\": \"8945511751514863184\"}, {\"key\": \"BUILDER_NAME\", \"value\": \"builder\"}, {\"key\": \"BUILD_CREATE_TIME\", \"value\": \"1527292217\"}, {\"key\": \"BUILD_PRODUCT\", \"value\": \"products/bringup.gni\"}, {\"key\": \"BUILD_TARGET\", \"value\": \"arm64\"}, {\"key\": \"BUILD_TYPE\", \"value\": \"debug\"}, {\"key\": \"FUCHSIA_DEVICE_TYPE\", \"value\": \"DEVICE_TYPE\"}, {\"key\": \"FUCHSIA_TEST_OUTDIR\", \"value\": \"${ISOLATED_OUTDIR}\"}, {\"key\": \"IMAGE_MANIFEST_PATH\", \"value\": \"images.json\"}, {\"key\": \"INPUT_COMMIT_HOST\", \"value\": \"fuchsia.googlesource.com\"}, {\"key\": \"INPUT_COMMIT_PROJECT\", \"value\": \"fuchsia\"}, {\"key\": \"INPUT_COMMIT_REF\", \"value\": \"refs/heads/main\"}, {\"key\": \"LSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"SWARMING_BOT_FILE\", \"value\": \"${SWARMING_BOT_FILE}\"}, {\"key\": \"UBSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}], \"env_prefixes\": [], \"execution_timeout_secs\": \"600\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"180\", \"outputs\": [\"serial_log.txt\"], \"relative_cwd\": \"out/not-default\"}, \"wait_for_capacity\": false}]}]}",
+      "{\"requests\": [{\"name\": \"zbi-test-arm64 - DEVICE_TYPE\", \"priority\": \"200\", \"service_account\": \"\", \"tags\": [\"board:arm64\", \"build_type:debug\", \"buildbucket_bucket:ci\", \"buildbucket_builder:builder\", \"product:products/bringup.gni\", \"role:tester\", \"task_name:zbi-test-arm64 - DEVICE_TYPE\", \"test_environment_name:DEVICE_TYPE-arm64\", \"variants:clang\"], \"task_slices\": [{\"expiration_secs\": \"18000\", \"properties\": {\"cas_input_root\": {\"cas_instance\": \"projects/example-cas-server/instances/default_instance\", \"digest\": {\"hash\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", \"size_bytes\": \"0\"}}, \"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/infra/catalyst/${platform}\", \"path\": \"out/not-default\", \"version\": \"git_revision:d0f1c217a82b83a5566b8a66427a8c80a75c0293\"}]}, \"command\": [\"./catalyst\", \"./botanist\", \"-level\", \"debug\", \"run\", \"-images\", \"images.json\", \"-timeout\", \"600s\", \"-serial-log\", \"../../serial_log.txt\", \"-netboot\", \"-config\", \"/etc/botanist/config.json\", \"./seriallistener\", \"-timeout\", \"60s\", \"-stdout=True\", \"-success-str\", \"purple monkey dishwasher\"], \"containment\": {\"containment_type\": \"NONE\", \"limit_processes\": \"0\", \"limit_total_committed_memory\": \"0\", \"lower_priority\": false}, \"dimensions\": [{\"key\": \"device_type\", \"value\": \"DEVICE_TYPE\"}, {\"key\": \"kvm\", \"value\": \"1\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}, {\"key\": \"serial\", \"value\": \"1\"}], \"env\": [{\"key\": \"ASAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"BOOTSERVER_PATH\", \"value\": \"./bootserver_new\"}, {\"key\": \"BUILDBUCKET_BUCKET\", \"value\": \"ci\"}, {\"key\": \"BUILDBUCKET_ID\", \"value\": \"8945511751514863184\"}, {\"key\": \"BUILDER_NAME\", \"value\": \"builder\"}, {\"key\": \"BUILD_CREATE_TIME\", \"value\": \"1527292217\"}, {\"key\": \"BUILD_PRODUCT\", \"value\": \"products/bringup.gni\"}, {\"key\": \"BUILD_TARGET\", \"value\": \"arm64\"}, {\"key\": \"BUILD_TYPE\", \"value\": \"debug\"}, {\"key\": \"FUCHSIA_DEVICE_TYPE\", \"value\": \"DEVICE_TYPE\"}, {\"key\": \"FUCHSIA_TEST_OUTDIR\", \"value\": \"${ISOLATED_OUTDIR}\"}, {\"key\": \"IMAGE_MANIFEST_PATH\", \"value\": \"images.json\"}, {\"key\": \"INPUT_COMMIT_HOST\", \"value\": \"fuchsia.googlesource.com\"}, {\"key\": \"INPUT_COMMIT_PROJECT\", \"value\": \"fuchsia\"}, {\"key\": \"INPUT_COMMIT_REF\", \"value\": \"refs/heads/main\"}, {\"key\": \"LSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"SWARMING_BOT_FILE\", \"value\": \"${SWARMING_BOT_FILE}\"}, {\"key\": \"UBSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}], \"env_prefixes\": [], \"execution_timeout_secs\": \"600\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"io_timeout_secs\": \"180\", \"outputs\": [\"serial_log.txt\"], \"relative_cwd\": \"out/not-default\"}, \"wait_for_capacity\": false}]}]}",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -1688,6 +1748,13 @@
       "@@@STEP_LOG_LINE@json.input@        {@@@",
       "@@@STEP_LOG_LINE@json.input@          \"expiration_secs\": \"18000\", @@@",
       "@@@STEP_LOG_LINE@json.input@          \"properties\": {@@@",
+      "@@@STEP_LOG_LINE@json.input@            \"cas_input_root\": {@@@",
+      "@@@STEP_LOG_LINE@json.input@              \"cas_instance\": \"projects/example-cas-server/instances/default_instance\", @@@",
+      "@@@STEP_LOG_LINE@json.input@              \"digest\": {@@@",
+      "@@@STEP_LOG_LINE@json.input@                \"hash\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", @@@",
+      "@@@STEP_LOG_LINE@json.input@                \"size_bytes\": \"0\"@@@",
+      "@@@STEP_LOG_LINE@json.input@              }@@@",
+      "@@@STEP_LOG_LINE@json.input@            }, @@@",
       "@@@STEP_LOG_LINE@json.input@            \"cipd_input\": {@@@",
       "@@@STEP_LOG_LINE@json.input@              \"packages\": [@@@",
       "@@@STEP_LOG_LINE@json.input@                {@@@",
@@ -1821,11 +1888,6 @@
       "@@@STEP_LOG_LINE@json.input@            \"execution_timeout_secs\": \"600\", @@@",
       "@@@STEP_LOG_LINE@json.input@            \"grace_period_secs\": \"30\", @@@",
       "@@@STEP_LOG_LINE@json.input@            \"idempotent\": false, @@@",
-      "@@@STEP_LOG_LINE@json.input@            \"inputs_ref\": {@@@",
-      "@@@STEP_LOG_LINE@json.input@              \"isolated\": \"[dummy hash]\", @@@",
-      "@@@STEP_LOG_LINE@json.input@              \"isolatedserver\": \"https://example.isolateserver.appspot.com\", @@@",
-      "@@@STEP_LOG_LINE@json.input@              \"namespace\": \"default-gzip\"@@@",
-      "@@@STEP_LOG_LINE@json.input@            }, @@@",
       "@@@STEP_LOG_LINE@json.input@            \"io_timeout_secs\": \"180\", @@@",
       "@@@STEP_LOG_LINE@json.input@            \"outputs\": [@@@",
       "@@@STEP_LOG_LINE@json.input@              \"serial_log.txt\"@@@",
@@ -1857,7 +1919,7 @@
       "-server",
       "https://example.swarmingserver.appspot.com",
       "-json-input",
-      "{\"requests\": [{\"name\": \"zbi-test-arm64 - QEMU\", \"priority\": \"200\", \"service_account\": \"\", \"tags\": [\"board:arm64\", \"build_type:debug\", \"buildbucket_bucket:ci\", \"buildbucket_builder:builder\", \"product:products/bringup.gni\", \"role:tester\", \"task_name:zbi-test-arm64 - QEMU\", \"test_environment_name:QEMU-arm64\", \"variants:clang\"], \"task_slices\": [{\"expiration_secs\": \"18000\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/third_party/qemu/${platform}\", \"path\": \"out/not-default/qemu\", \"version\": \"git_revision:0f3fc5584ab59ed7d53db93f5bd89d61f8fee337\"}]}, \"command\": [\"./botanist\", \"-level\", \"debug\", \"run\", \"-images\", \"images.json\", \"-timeout\", \"600s\", \"-netboot\", \"-config\", \"./qemu.json\", \"./seriallistener\", \"-timeout\", \"60s\", \"-stdout=False\", \"-success-str\", \"purple monkey dishwasher\"], \"containment\": {\"containment_type\": \"NONE\", \"limit_processes\": \"0\", \"limit_total_committed_memory\": \"0\", \"lower_priority\": false}, \"dimensions\": [{\"key\": \"cpu\", \"value\": \"arm64\"}, {\"key\": \"kvm\", \"value\": \"1\"}, {\"key\": \"os\", \"value\": \"Debian\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"env\": [{\"key\": \"ASAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"BOOTSERVER_PATH\", \"value\": \"./bootserver_new\"}, {\"key\": \"BUILDBUCKET_BUCKET\", \"value\": \"ci\"}, {\"key\": \"BUILDBUCKET_ID\", \"value\": \"8945511751514863184\"}, {\"key\": \"BUILDER_NAME\", \"value\": \"builder\"}, {\"key\": \"BUILD_CREATE_TIME\", \"value\": \"1527292217\"}, {\"key\": \"BUILD_PRODUCT\", \"value\": \"products/bringup.gni\"}, {\"key\": \"BUILD_TARGET\", \"value\": \"arm64\"}, {\"key\": \"BUILD_TYPE\", \"value\": \"debug\"}, {\"key\": \"FUCHSIA_DEVICE_TYPE\", \"value\": \"QEMU\"}, {\"key\": \"FUCHSIA_TEST_OUTDIR\", \"value\": \"${ISOLATED_OUTDIR}\"}, {\"key\": \"IMAGE_MANIFEST_PATH\", \"value\": \"images.json\"}, {\"key\": \"INPUT_COMMIT_HOST\", \"value\": \"fuchsia.googlesource.com\"}, {\"key\": \"INPUT_COMMIT_PROJECT\", \"value\": \"fuchsia\"}, {\"key\": \"INPUT_COMMIT_REF\", \"value\": \"refs/heads/main\"}, {\"key\": \"LSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"SWARMING_BOT_FILE\", \"value\": \"${SWARMING_BOT_FILE}\"}, {\"key\": \"UBSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}], \"env_prefixes\": [], \"execution_timeout_secs\": \"600\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"180\", \"outputs\": [\"serial_log.txt\"], \"relative_cwd\": \"out/not-default\"}, \"wait_for_capacity\": false}]}]}",
+      "{\"requests\": [{\"name\": \"zbi-test-arm64 - QEMU\", \"priority\": \"200\", \"service_account\": \"\", \"tags\": [\"board:arm64\", \"build_type:debug\", \"buildbucket_bucket:ci\", \"buildbucket_builder:builder\", \"product:products/bringup.gni\", \"role:tester\", \"task_name:zbi-test-arm64 - QEMU\", \"test_environment_name:QEMU-arm64\", \"variants:clang\"], \"task_slices\": [{\"expiration_secs\": \"18000\", \"properties\": {\"cas_input_root\": {\"cas_instance\": \"projects/example-cas-server/instances/default_instance\", \"digest\": {\"hash\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", \"size_bytes\": \"0\"}}, \"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/third_party/qemu/${platform}\", \"path\": \"out/not-default/qemu\", \"version\": \"git_revision:0f3fc5584ab59ed7d53db93f5bd89d61f8fee337\"}]}, \"command\": [\"./botanist\", \"-level\", \"debug\", \"run\", \"-images\", \"images.json\", \"-timeout\", \"600s\", \"-netboot\", \"-config\", \"./qemu.json\", \"./seriallistener\", \"-timeout\", \"60s\", \"-stdout=False\", \"-success-str\", \"purple monkey dishwasher\"], \"containment\": {\"containment_type\": \"NONE\", \"limit_processes\": \"0\", \"limit_total_committed_memory\": \"0\", \"lower_priority\": false}, \"dimensions\": [{\"key\": \"cpu\", \"value\": \"arm64\"}, {\"key\": \"kvm\", \"value\": \"1\"}, {\"key\": \"os\", \"value\": \"Debian\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"env\": [{\"key\": \"ASAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"BOOTSERVER_PATH\", \"value\": \"./bootserver_new\"}, {\"key\": \"BUILDBUCKET_BUCKET\", \"value\": \"ci\"}, {\"key\": \"BUILDBUCKET_ID\", \"value\": \"8945511751514863184\"}, {\"key\": \"BUILDER_NAME\", \"value\": \"builder\"}, {\"key\": \"BUILD_CREATE_TIME\", \"value\": \"1527292217\"}, {\"key\": \"BUILD_PRODUCT\", \"value\": \"products/bringup.gni\"}, {\"key\": \"BUILD_TARGET\", \"value\": \"arm64\"}, {\"key\": \"BUILD_TYPE\", \"value\": \"debug\"}, {\"key\": \"FUCHSIA_DEVICE_TYPE\", \"value\": \"QEMU\"}, {\"key\": \"FUCHSIA_TEST_OUTDIR\", \"value\": \"${ISOLATED_OUTDIR}\"}, {\"key\": \"IMAGE_MANIFEST_PATH\", \"value\": \"images.json\"}, {\"key\": \"INPUT_COMMIT_HOST\", \"value\": \"fuchsia.googlesource.com\"}, {\"key\": \"INPUT_COMMIT_PROJECT\", \"value\": \"fuchsia\"}, {\"key\": \"INPUT_COMMIT_REF\", \"value\": \"refs/heads/main\"}, {\"key\": \"LSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"SWARMING_BOT_FILE\", \"value\": \"${SWARMING_BOT_FILE}\"}, {\"key\": \"UBSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}], \"env_prefixes\": [], \"execution_timeout_secs\": \"600\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"io_timeout_secs\": \"180\", \"outputs\": [\"serial_log.txt\"], \"relative_cwd\": \"out/not-default\"}, \"wait_for_capacity\": false}]}]}",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -1902,6 +1964,13 @@
       "@@@STEP_LOG_LINE@json.input@        {@@@",
       "@@@STEP_LOG_LINE@json.input@          \"expiration_secs\": \"18000\", @@@",
       "@@@STEP_LOG_LINE@json.input@          \"properties\": {@@@",
+      "@@@STEP_LOG_LINE@json.input@            \"cas_input_root\": {@@@",
+      "@@@STEP_LOG_LINE@json.input@              \"cas_instance\": \"projects/example-cas-server/instances/default_instance\", @@@",
+      "@@@STEP_LOG_LINE@json.input@              \"digest\": {@@@",
+      "@@@STEP_LOG_LINE@json.input@                \"hash\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", @@@",
+      "@@@STEP_LOG_LINE@json.input@                \"size_bytes\": \"0\"@@@",
+      "@@@STEP_LOG_LINE@json.input@              }@@@",
+      "@@@STEP_LOG_LINE@json.input@            }, @@@",
       "@@@STEP_LOG_LINE@json.input@            \"cipd_input\": {@@@",
       "@@@STEP_LOG_LINE@json.input@              \"packages\": [@@@",
       "@@@STEP_LOG_LINE@json.input@                {@@@",
@@ -2032,11 +2101,6 @@
       "@@@STEP_LOG_LINE@json.input@            \"execution_timeout_secs\": \"600\", @@@",
       "@@@STEP_LOG_LINE@json.input@            \"grace_period_secs\": \"30\", @@@",
       "@@@STEP_LOG_LINE@json.input@            \"idempotent\": false, @@@",
-      "@@@STEP_LOG_LINE@json.input@            \"inputs_ref\": {@@@",
-      "@@@STEP_LOG_LINE@json.input@              \"isolated\": \"[dummy hash]\", @@@",
-      "@@@STEP_LOG_LINE@json.input@              \"isolatedserver\": \"https://example.isolateserver.appspot.com\", @@@",
-      "@@@STEP_LOG_LINE@json.input@              \"namespace\": \"default-gzip\"@@@",
-      "@@@STEP_LOG_LINE@json.input@            }, @@@",
       "@@@STEP_LOG_LINE@json.input@            \"io_timeout_secs\": \"180\", @@@",
       "@@@STEP_LOG_LINE@json.input@            \"outputs\": [@@@",
       "@@@STEP_LOG_LINE@json.input@              \"serial_log.txt\"@@@",
@@ -2264,7 +2328,7 @@
       "-server",
       "https://example.swarmingserver.appspot.com",
       "-json-input",
-      "{\"requests\": [{\"name\": \"zbi-test-arm64 - AEMU\", \"priority\": \"199\", \"service_account\": \"\", \"tags\": [\"board:arm64\", \"build_type:debug\", \"buildbucket_bucket:ci\", \"buildbucket_builder:builder\", \"product:products/bringup.gni\", \"role:tester\", \"task_name:zbi-test-arm64 - AEMU\", \"test_environment_name:AEMU-arm64\", \"variants:clang\"], \"task_slices\": [{\"expiration_secs\": \"18000\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/third_party/aemu/${platform}\", \"path\": \"out/not-default/aemu/bin\", \"version\": \"git_revision:0f3fc5584ab59ed7d53db93f5bd89d61f8fee337\"}]}, \"command\": [\"./botanist\", \"-level\", \"debug\", \"run\", \"-images\", \"images.json\", \"-timeout\", \"600s\", \"-netboot\", \"-config\", \"./qemu.json\", \"./seriallistener\", \"-timeout\", \"60s\", \"-stdout=False\", \"-success-str\", \"purple monkey dishwasher\"], \"containment\": {\"containment_type\": \"NONE\", \"limit_processes\": \"0\", \"limit_total_committed_memory\": \"0\", \"lower_priority\": false}, \"dimensions\": [{\"key\": \"cpu\", \"value\": \"arm64\"}, {\"key\": \"kvm\", \"value\": \"1\"}, {\"key\": \"os\", \"value\": \"Debian\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"env\": [{\"key\": \"ASAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"BOOTSERVER_PATH\", \"value\": \"./bootserver_new\"}, {\"key\": \"BUILDBUCKET_BUCKET\", \"value\": \"ci\"}, {\"key\": \"BUILDBUCKET_ID\", \"value\": \"8945511751514863184\"}, {\"key\": \"BUILDER_NAME\", \"value\": \"builder\"}, {\"key\": \"BUILD_CREATE_TIME\", \"value\": \"1527292217\"}, {\"key\": \"BUILD_PRODUCT\", \"value\": \"products/bringup.gni\"}, {\"key\": \"BUILD_TARGET\", \"value\": \"arm64\"}, {\"key\": \"BUILD_TYPE\", \"value\": \"debug\"}, {\"key\": \"FUCHSIA_DEVICE_TYPE\", \"value\": \"AEMU\"}, {\"key\": \"FUCHSIA_TEST_OUTDIR\", \"value\": \"${ISOLATED_OUTDIR}\"}, {\"key\": \"IMAGE_MANIFEST_PATH\", \"value\": \"images.json\"}, {\"key\": \"INPUT_COMMIT_HOST\", \"value\": \"fuchsia.googlesource.com\"}, {\"key\": \"INPUT_COMMIT_PROJECT\", \"value\": \"fuchsia\"}, {\"key\": \"INPUT_COMMIT_REF\", \"value\": \"refs/heads/main\"}, {\"key\": \"LSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"SWARMING_BOT_FILE\", \"value\": \"${SWARMING_BOT_FILE}\"}, {\"key\": \"UBSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}], \"env_prefixes\": [], \"execution_timeout_secs\": \"600\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"180\", \"outputs\": [\"serial_log.txt\"], \"relative_cwd\": \"out/not-default\"}, \"wait_for_capacity\": false}]}]}",
+      "{\"requests\": [{\"name\": \"zbi-test-arm64 - AEMU\", \"priority\": \"199\", \"service_account\": \"\", \"tags\": [\"board:arm64\", \"build_type:debug\", \"buildbucket_bucket:ci\", \"buildbucket_builder:builder\", \"product:products/bringup.gni\", \"role:tester\", \"task_name:zbi-test-arm64 - AEMU\", \"test_environment_name:AEMU-arm64\", \"variants:clang\"], \"task_slices\": [{\"expiration_secs\": \"18000\", \"properties\": {\"cas_input_root\": {\"cas_instance\": \"projects/example-cas-server/instances/default_instance\", \"digest\": {\"hash\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", \"size_bytes\": \"0\"}}, \"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/third_party/aemu/${platform}\", \"path\": \"out/not-default/aemu/bin\", \"version\": \"git_revision:0f3fc5584ab59ed7d53db93f5bd89d61f8fee337\"}]}, \"command\": [\"./botanist\", \"-level\", \"debug\", \"run\", \"-images\", \"images.json\", \"-timeout\", \"600s\", \"-netboot\", \"-config\", \"./qemu.json\", \"./seriallistener\", \"-timeout\", \"60s\", \"-stdout=False\", \"-success-str\", \"purple monkey dishwasher\"], \"containment\": {\"containment_type\": \"NONE\", \"limit_processes\": \"0\", \"limit_total_committed_memory\": \"0\", \"lower_priority\": false}, \"dimensions\": [{\"key\": \"cpu\", \"value\": \"arm64\"}, {\"key\": \"kvm\", \"value\": \"1\"}, {\"key\": \"os\", \"value\": \"Debian\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"env\": [{\"key\": \"ASAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"BOOTSERVER_PATH\", \"value\": \"./bootserver_new\"}, {\"key\": \"BUILDBUCKET_BUCKET\", \"value\": \"ci\"}, {\"key\": \"BUILDBUCKET_ID\", \"value\": \"8945511751514863184\"}, {\"key\": \"BUILDER_NAME\", \"value\": \"builder\"}, {\"key\": \"BUILD_CREATE_TIME\", \"value\": \"1527292217\"}, {\"key\": \"BUILD_PRODUCT\", \"value\": \"products/bringup.gni\"}, {\"key\": \"BUILD_TARGET\", \"value\": \"arm64\"}, {\"key\": \"BUILD_TYPE\", \"value\": \"debug\"}, {\"key\": \"FUCHSIA_DEVICE_TYPE\", \"value\": \"AEMU\"}, {\"key\": \"FUCHSIA_TEST_OUTDIR\", \"value\": \"${ISOLATED_OUTDIR}\"}, {\"key\": \"IMAGE_MANIFEST_PATH\", \"value\": \"images.json\"}, {\"key\": \"INPUT_COMMIT_HOST\", \"value\": \"fuchsia.googlesource.com\"}, {\"key\": \"INPUT_COMMIT_PROJECT\", \"value\": \"fuchsia\"}, {\"key\": \"INPUT_COMMIT_REF\", \"value\": \"refs/heads/main\"}, {\"key\": \"LSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"SWARMING_BOT_FILE\", \"value\": \"${SWARMING_BOT_FILE}\"}, {\"key\": \"UBSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}], \"env_prefixes\": [], \"execution_timeout_secs\": \"600\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"io_timeout_secs\": \"180\", \"outputs\": [\"serial_log.txt\"], \"relative_cwd\": \"out/not-default\"}, \"wait_for_capacity\": false}]}]}",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -2309,6 +2373,13 @@
       "@@@STEP_LOG_LINE@json.input@        {@@@",
       "@@@STEP_LOG_LINE@json.input@          \"expiration_secs\": \"18000\", @@@",
       "@@@STEP_LOG_LINE@json.input@          \"properties\": {@@@",
+      "@@@STEP_LOG_LINE@json.input@            \"cas_input_root\": {@@@",
+      "@@@STEP_LOG_LINE@json.input@              \"cas_instance\": \"projects/example-cas-server/instances/default_instance\", @@@",
+      "@@@STEP_LOG_LINE@json.input@              \"digest\": {@@@",
+      "@@@STEP_LOG_LINE@json.input@                \"hash\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", @@@",
+      "@@@STEP_LOG_LINE@json.input@                \"size_bytes\": \"0\"@@@",
+      "@@@STEP_LOG_LINE@json.input@              }@@@",
+      "@@@STEP_LOG_LINE@json.input@            }, @@@",
       "@@@STEP_LOG_LINE@json.input@            \"cipd_input\": {@@@",
       "@@@STEP_LOG_LINE@json.input@              \"packages\": [@@@",
       "@@@STEP_LOG_LINE@json.input@                {@@@",
@@ -2439,11 +2510,6 @@
       "@@@STEP_LOG_LINE@json.input@            \"execution_timeout_secs\": \"600\", @@@",
       "@@@STEP_LOG_LINE@json.input@            \"grace_period_secs\": \"30\", @@@",
       "@@@STEP_LOG_LINE@json.input@            \"idempotent\": false, @@@",
-      "@@@STEP_LOG_LINE@json.input@            \"inputs_ref\": {@@@",
-      "@@@STEP_LOG_LINE@json.input@              \"isolated\": \"[dummy hash]\", @@@",
-      "@@@STEP_LOG_LINE@json.input@              \"isolatedserver\": \"https://example.isolateserver.appspot.com\", @@@",
-      "@@@STEP_LOG_LINE@json.input@              \"namespace\": \"default-gzip\"@@@",
-      "@@@STEP_LOG_LINE@json.input@            }, @@@",
       "@@@STEP_LOG_LINE@json.input@            \"io_timeout_secs\": \"180\", @@@",
       "@@@STEP_LOG_LINE@json.input@            \"outputs\": [@@@",
       "@@@STEP_LOG_LINE@json.input@              \"serial_log.txt\"@@@",
@@ -2483,7 +2549,7 @@
       "-server",
       "https://example.swarmingserver.appspot.com",
       "-json-input",
-      "{\"requests\": [{\"name\": \"zbi-test-arm64 - DEVICE_TYPE\", \"priority\": \"199\", \"service_account\": \"\", \"tags\": [\"board:arm64\", \"build_type:debug\", \"buildbucket_bucket:ci\", \"buildbucket_builder:builder\", \"product:products/bringup.gni\", \"role:tester\", \"task_name:zbi-test-arm64 - DEVICE_TYPE\", \"test_environment_name:DEVICE_TYPE-arm64\", \"variants:clang\"], \"task_slices\": [{\"expiration_secs\": \"18000\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/infra/catalyst/${platform}\", \"path\": \"out/not-default\", \"version\": \"git_revision:d0f1c217a82b83a5566b8a66427a8c80a75c0293\"}]}, \"command\": [\"./catalyst\", \"./botanist\", \"-level\", \"debug\", \"run\", \"-images\", \"images.json\", \"-timeout\", \"600s\", \"-serial-log\", \"../../serial_log.txt\", \"-netboot\", \"-config\", \"/etc/botanist/config.json\", \"./seriallistener\", \"-timeout\", \"60s\", \"-stdout=True\", \"-success-str\", \"purple monkey dishwasher\"], \"containment\": {\"containment_type\": \"NONE\", \"limit_processes\": \"0\", \"limit_total_committed_memory\": \"0\", \"lower_priority\": false}, \"dimensions\": [{\"key\": \"device_type\", \"value\": \"DEVICE_TYPE\"}, {\"key\": \"kvm\", \"value\": \"1\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}, {\"key\": \"serial\", \"value\": \"1\"}], \"env\": [{\"key\": \"ASAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"BOOTSERVER_PATH\", \"value\": \"./bootserver_new\"}, {\"key\": \"BUILDBUCKET_BUCKET\", \"value\": \"ci\"}, {\"key\": \"BUILDBUCKET_ID\", \"value\": \"8945511751514863184\"}, {\"key\": \"BUILDER_NAME\", \"value\": \"builder\"}, {\"key\": \"BUILD_CREATE_TIME\", \"value\": \"1527292217\"}, {\"key\": \"BUILD_PRODUCT\", \"value\": \"products/bringup.gni\"}, {\"key\": \"BUILD_TARGET\", \"value\": \"arm64\"}, {\"key\": \"BUILD_TYPE\", \"value\": \"debug\"}, {\"key\": \"FUCHSIA_DEVICE_TYPE\", \"value\": \"DEVICE_TYPE\"}, {\"key\": \"FUCHSIA_TEST_OUTDIR\", \"value\": \"${ISOLATED_OUTDIR}\"}, {\"key\": \"IMAGE_MANIFEST_PATH\", \"value\": \"images.json\"}, {\"key\": \"INPUT_COMMIT_HOST\", \"value\": \"fuchsia.googlesource.com\"}, {\"key\": \"INPUT_COMMIT_PROJECT\", \"value\": \"fuchsia\"}, {\"key\": \"INPUT_COMMIT_REF\", \"value\": \"refs/heads/main\"}, {\"key\": \"LSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"SWARMING_BOT_FILE\", \"value\": \"${SWARMING_BOT_FILE}\"}, {\"key\": \"UBSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}], \"env_prefixes\": [], \"execution_timeout_secs\": \"600\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"180\", \"outputs\": [\"serial_log.txt\"], \"relative_cwd\": \"out/not-default\"}, \"wait_for_capacity\": false}]}]}",
+      "{\"requests\": [{\"name\": \"zbi-test-arm64 - DEVICE_TYPE\", \"priority\": \"199\", \"service_account\": \"\", \"tags\": [\"board:arm64\", \"build_type:debug\", \"buildbucket_bucket:ci\", \"buildbucket_builder:builder\", \"product:products/bringup.gni\", \"role:tester\", \"task_name:zbi-test-arm64 - DEVICE_TYPE\", \"test_environment_name:DEVICE_TYPE-arm64\", \"variants:clang\"], \"task_slices\": [{\"expiration_secs\": \"18000\", \"properties\": {\"cas_input_root\": {\"cas_instance\": \"projects/example-cas-server/instances/default_instance\", \"digest\": {\"hash\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", \"size_bytes\": \"0\"}}, \"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/infra/catalyst/${platform}\", \"path\": \"out/not-default\", \"version\": \"git_revision:d0f1c217a82b83a5566b8a66427a8c80a75c0293\"}]}, \"command\": [\"./catalyst\", \"./botanist\", \"-level\", \"debug\", \"run\", \"-images\", \"images.json\", \"-timeout\", \"600s\", \"-serial-log\", \"../../serial_log.txt\", \"-netboot\", \"-config\", \"/etc/botanist/config.json\", \"./seriallistener\", \"-timeout\", \"60s\", \"-stdout=True\", \"-success-str\", \"purple monkey dishwasher\"], \"containment\": {\"containment_type\": \"NONE\", \"limit_processes\": \"0\", \"limit_total_committed_memory\": \"0\", \"lower_priority\": false}, \"dimensions\": [{\"key\": \"device_type\", \"value\": \"DEVICE_TYPE\"}, {\"key\": \"kvm\", \"value\": \"1\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}, {\"key\": \"serial\", \"value\": \"1\"}], \"env\": [{\"key\": \"ASAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"BOOTSERVER_PATH\", \"value\": \"./bootserver_new\"}, {\"key\": \"BUILDBUCKET_BUCKET\", \"value\": \"ci\"}, {\"key\": \"BUILDBUCKET_ID\", \"value\": \"8945511751514863184\"}, {\"key\": \"BUILDER_NAME\", \"value\": \"builder\"}, {\"key\": \"BUILD_CREATE_TIME\", \"value\": \"1527292217\"}, {\"key\": \"BUILD_PRODUCT\", \"value\": \"products/bringup.gni\"}, {\"key\": \"BUILD_TARGET\", \"value\": \"arm64\"}, {\"key\": \"BUILD_TYPE\", \"value\": \"debug\"}, {\"key\": \"FUCHSIA_DEVICE_TYPE\", \"value\": \"DEVICE_TYPE\"}, {\"key\": \"FUCHSIA_TEST_OUTDIR\", \"value\": \"${ISOLATED_OUTDIR}\"}, {\"key\": \"IMAGE_MANIFEST_PATH\", \"value\": \"images.json\"}, {\"key\": \"INPUT_COMMIT_HOST\", \"value\": \"fuchsia.googlesource.com\"}, {\"key\": \"INPUT_COMMIT_PROJECT\", \"value\": \"fuchsia\"}, {\"key\": \"INPUT_COMMIT_REF\", \"value\": \"refs/heads/main\"}, {\"key\": \"LSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"SWARMING_BOT_FILE\", \"value\": \"${SWARMING_BOT_FILE}\"}, {\"key\": \"UBSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}], \"env_prefixes\": [], \"execution_timeout_secs\": \"600\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"io_timeout_secs\": \"180\", \"outputs\": [\"serial_log.txt\"], \"relative_cwd\": \"out/not-default\"}, \"wait_for_capacity\": false}]}]}",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -2528,6 +2594,13 @@
       "@@@STEP_LOG_LINE@json.input@        {@@@",
       "@@@STEP_LOG_LINE@json.input@          \"expiration_secs\": \"18000\", @@@",
       "@@@STEP_LOG_LINE@json.input@          \"properties\": {@@@",
+      "@@@STEP_LOG_LINE@json.input@            \"cas_input_root\": {@@@",
+      "@@@STEP_LOG_LINE@json.input@              \"cas_instance\": \"projects/example-cas-server/instances/default_instance\", @@@",
+      "@@@STEP_LOG_LINE@json.input@              \"digest\": {@@@",
+      "@@@STEP_LOG_LINE@json.input@                \"hash\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", @@@",
+      "@@@STEP_LOG_LINE@json.input@                \"size_bytes\": \"0\"@@@",
+      "@@@STEP_LOG_LINE@json.input@              }@@@",
+      "@@@STEP_LOG_LINE@json.input@            }, @@@",
       "@@@STEP_LOG_LINE@json.input@            \"cipd_input\": {@@@",
       "@@@STEP_LOG_LINE@json.input@              \"packages\": [@@@",
       "@@@STEP_LOG_LINE@json.input@                {@@@",
@@ -2661,11 +2734,6 @@
       "@@@STEP_LOG_LINE@json.input@            \"execution_timeout_secs\": \"600\", @@@",
       "@@@STEP_LOG_LINE@json.input@            \"grace_period_secs\": \"30\", @@@",
       "@@@STEP_LOG_LINE@json.input@            \"idempotent\": false, @@@",
-      "@@@STEP_LOG_LINE@json.input@            \"inputs_ref\": {@@@",
-      "@@@STEP_LOG_LINE@json.input@              \"isolated\": \"[dummy hash]\", @@@",
-      "@@@STEP_LOG_LINE@json.input@              \"isolatedserver\": \"https://example.isolateserver.appspot.com\", @@@",
-      "@@@STEP_LOG_LINE@json.input@              \"namespace\": \"default-gzip\"@@@",
-      "@@@STEP_LOG_LINE@json.input@            }, @@@",
       "@@@STEP_LOG_LINE@json.input@            \"io_timeout_secs\": \"180\", @@@",
       "@@@STEP_LOG_LINE@json.input@            \"outputs\": [@@@",
       "@@@STEP_LOG_LINE@json.input@              \"serial_log.txt\"@@@",
@@ -2705,7 +2773,7 @@
       "-server",
       "https://example.swarmingserver.appspot.com",
       "-json-input",
-      "{\"requests\": [{\"name\": \"zbi-test-arm64 - QEMU\", \"priority\": \"199\", \"service_account\": \"\", \"tags\": [\"board:arm64\", \"build_type:debug\", \"buildbucket_bucket:ci\", \"buildbucket_builder:builder\", \"product:products/bringup.gni\", \"role:tester\", \"task_name:zbi-test-arm64 - QEMU\", \"test_environment_name:QEMU-arm64\", \"variants:clang\"], \"task_slices\": [{\"expiration_secs\": \"18000\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/third_party/qemu/${platform}\", \"path\": \"out/not-default/qemu\", \"version\": \"git_revision:0f3fc5584ab59ed7d53db93f5bd89d61f8fee337\"}]}, \"command\": [\"./botanist\", \"-level\", \"debug\", \"run\", \"-images\", \"images.json\", \"-timeout\", \"600s\", \"-netboot\", \"-config\", \"./qemu.json\", \"./seriallistener\", \"-timeout\", \"60s\", \"-stdout=False\", \"-success-str\", \"purple monkey dishwasher\"], \"containment\": {\"containment_type\": \"NONE\", \"limit_processes\": \"0\", \"limit_total_committed_memory\": \"0\", \"lower_priority\": false}, \"dimensions\": [{\"key\": \"cpu\", \"value\": \"arm64\"}, {\"key\": \"kvm\", \"value\": \"1\"}, {\"key\": \"os\", \"value\": \"Debian\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"env\": [{\"key\": \"ASAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"BOOTSERVER_PATH\", \"value\": \"./bootserver_new\"}, {\"key\": \"BUILDBUCKET_BUCKET\", \"value\": \"ci\"}, {\"key\": \"BUILDBUCKET_ID\", \"value\": \"8945511751514863184\"}, {\"key\": \"BUILDER_NAME\", \"value\": \"builder\"}, {\"key\": \"BUILD_CREATE_TIME\", \"value\": \"1527292217\"}, {\"key\": \"BUILD_PRODUCT\", \"value\": \"products/bringup.gni\"}, {\"key\": \"BUILD_TARGET\", \"value\": \"arm64\"}, {\"key\": \"BUILD_TYPE\", \"value\": \"debug\"}, {\"key\": \"FUCHSIA_DEVICE_TYPE\", \"value\": \"QEMU\"}, {\"key\": \"FUCHSIA_TEST_OUTDIR\", \"value\": \"${ISOLATED_OUTDIR}\"}, {\"key\": \"IMAGE_MANIFEST_PATH\", \"value\": \"images.json\"}, {\"key\": \"INPUT_COMMIT_HOST\", \"value\": \"fuchsia.googlesource.com\"}, {\"key\": \"INPUT_COMMIT_PROJECT\", \"value\": \"fuchsia\"}, {\"key\": \"INPUT_COMMIT_REF\", \"value\": \"refs/heads/main\"}, {\"key\": \"LSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"SWARMING_BOT_FILE\", \"value\": \"${SWARMING_BOT_FILE}\"}, {\"key\": \"UBSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}], \"env_prefixes\": [], \"execution_timeout_secs\": \"600\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"180\", \"outputs\": [\"serial_log.txt\"], \"relative_cwd\": \"out/not-default\"}, \"wait_for_capacity\": false}]}]}",
+      "{\"requests\": [{\"name\": \"zbi-test-arm64 - QEMU\", \"priority\": \"199\", \"service_account\": \"\", \"tags\": [\"board:arm64\", \"build_type:debug\", \"buildbucket_bucket:ci\", \"buildbucket_builder:builder\", \"product:products/bringup.gni\", \"role:tester\", \"task_name:zbi-test-arm64 - QEMU\", \"test_environment_name:QEMU-arm64\", \"variants:clang\"], \"task_slices\": [{\"expiration_secs\": \"18000\", \"properties\": {\"cas_input_root\": {\"cas_instance\": \"projects/example-cas-server/instances/default_instance\", \"digest\": {\"hash\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", \"size_bytes\": \"0\"}}, \"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/third_party/qemu/${platform}\", \"path\": \"out/not-default/qemu\", \"version\": \"git_revision:0f3fc5584ab59ed7d53db93f5bd89d61f8fee337\"}]}, \"command\": [\"./botanist\", \"-level\", \"debug\", \"run\", \"-images\", \"images.json\", \"-timeout\", \"600s\", \"-netboot\", \"-config\", \"./qemu.json\", \"./seriallistener\", \"-timeout\", \"60s\", \"-stdout=False\", \"-success-str\", \"purple monkey dishwasher\"], \"containment\": {\"containment_type\": \"NONE\", \"limit_processes\": \"0\", \"limit_total_committed_memory\": \"0\", \"lower_priority\": false}, \"dimensions\": [{\"key\": \"cpu\", \"value\": \"arm64\"}, {\"key\": \"kvm\", \"value\": \"1\"}, {\"key\": \"os\", \"value\": \"Debian\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"env\": [{\"key\": \"ASAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"BOOTSERVER_PATH\", \"value\": \"./bootserver_new\"}, {\"key\": \"BUILDBUCKET_BUCKET\", \"value\": \"ci\"}, {\"key\": \"BUILDBUCKET_ID\", \"value\": \"8945511751514863184\"}, {\"key\": \"BUILDER_NAME\", \"value\": \"builder\"}, {\"key\": \"BUILD_CREATE_TIME\", \"value\": \"1527292217\"}, {\"key\": \"BUILD_PRODUCT\", \"value\": \"products/bringup.gni\"}, {\"key\": \"BUILD_TARGET\", \"value\": \"arm64\"}, {\"key\": \"BUILD_TYPE\", \"value\": \"debug\"}, {\"key\": \"FUCHSIA_DEVICE_TYPE\", \"value\": \"QEMU\"}, {\"key\": \"FUCHSIA_TEST_OUTDIR\", \"value\": \"${ISOLATED_OUTDIR}\"}, {\"key\": \"IMAGE_MANIFEST_PATH\", \"value\": \"images.json\"}, {\"key\": \"INPUT_COMMIT_HOST\", \"value\": \"fuchsia.googlesource.com\"}, {\"key\": \"INPUT_COMMIT_PROJECT\", \"value\": \"fuchsia\"}, {\"key\": \"INPUT_COMMIT_REF\", \"value\": \"refs/heads/main\"}, {\"key\": \"LSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"SWARMING_BOT_FILE\", \"value\": \"${SWARMING_BOT_FILE}\"}, {\"key\": \"UBSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}], \"env_prefixes\": [], \"execution_timeout_secs\": \"600\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"io_timeout_secs\": \"180\", \"outputs\": [\"serial_log.txt\"], \"relative_cwd\": \"out/not-default\"}, \"wait_for_capacity\": false}]}]}",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -2750,6 +2818,13 @@
       "@@@STEP_LOG_LINE@json.input@        {@@@",
       "@@@STEP_LOG_LINE@json.input@          \"expiration_secs\": \"18000\", @@@",
       "@@@STEP_LOG_LINE@json.input@          \"properties\": {@@@",
+      "@@@STEP_LOG_LINE@json.input@            \"cas_input_root\": {@@@",
+      "@@@STEP_LOG_LINE@json.input@              \"cas_instance\": \"projects/example-cas-server/instances/default_instance\", @@@",
+      "@@@STEP_LOG_LINE@json.input@              \"digest\": {@@@",
+      "@@@STEP_LOG_LINE@json.input@                \"hash\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", @@@",
+      "@@@STEP_LOG_LINE@json.input@                \"size_bytes\": \"0\"@@@",
+      "@@@STEP_LOG_LINE@json.input@              }@@@",
+      "@@@STEP_LOG_LINE@json.input@            }, @@@",
       "@@@STEP_LOG_LINE@json.input@            \"cipd_input\": {@@@",
       "@@@STEP_LOG_LINE@json.input@              \"packages\": [@@@",
       "@@@STEP_LOG_LINE@json.input@                {@@@",
@@ -2880,11 +2955,6 @@
       "@@@STEP_LOG_LINE@json.input@            \"execution_timeout_secs\": \"600\", @@@",
       "@@@STEP_LOG_LINE@json.input@            \"grace_period_secs\": \"30\", @@@",
       "@@@STEP_LOG_LINE@json.input@            \"idempotent\": false, @@@",
-      "@@@STEP_LOG_LINE@json.input@            \"inputs_ref\": {@@@",
-      "@@@STEP_LOG_LINE@json.input@              \"isolated\": \"[dummy hash]\", @@@",
-      "@@@STEP_LOG_LINE@json.input@              \"isolatedserver\": \"https://example.isolateserver.appspot.com\", @@@",
-      "@@@STEP_LOG_LINE@json.input@              \"namespace\": \"default-gzip\"@@@",
-      "@@@STEP_LOG_LINE@json.input@            }, @@@",
       "@@@STEP_LOG_LINE@json.input@            \"io_timeout_secs\": \"180\", @@@",
       "@@@STEP_LOG_LINE@json.input@            \"outputs\": [@@@",
       "@@@STEP_LOG_LINE@json.input@              \"serial_log.txt\"@@@",

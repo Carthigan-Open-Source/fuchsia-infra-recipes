@@ -370,7 +370,7 @@ class Task(swarming_retry_api.TriggeredTask):
 
         if self._api.experimental.rbe_cas and result.cas_outputs:
             attempt.task_outputs_link = result.cas_outputs.url
-        elif result.isolated_outputs:
+        elif result.isolated_outputs:  # pragma: no cover
             attempt.task_outputs_link = result.isolated_outputs.url
 
         @attr.s

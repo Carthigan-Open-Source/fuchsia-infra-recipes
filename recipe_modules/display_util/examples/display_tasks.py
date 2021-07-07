@@ -22,7 +22,7 @@ def RunSteps(api):
         request[0]
         .with_command(["./run_tests.sh", "image_name", "packages_name"])
         .with_dimensions(pool="luci.flutter.tests")
-        .with_isolated("isolated_hash")
+        .with_cas_input_root("cas_hash/123")
         .with_expiration_secs(3600)
         .with_io_timeout_secs(3600)
         .with_execution_timeout_secs(3600)
@@ -46,6 +46,9 @@ def RunSteps(api):
 
 
 def GenTests(api):
+    def swarming_task_result(**kwargs):
+        return api.swarming.task_result(use_cas=True, **kwargs)
+
     yield (
         api.status_check.test("test_infra_failure", status="infra_failure")
         + api.step_data(
@@ -55,10 +58,10 @@ def GenTests(api):
             "collect",
             api.swarming.collect(
                 [
-                    api.swarming.task_result(
+                    swarming_task_result(
                         id="0", name="task1", state=api.swarming.TaskState.KILLED
                     ),
-                    api.swarming.task_result(id="1", name="task2", failure=True),
+                    swarming_task_result(id="1", name="task2", failure=True),
                 ]
             ),
         )
@@ -72,8 +75,8 @@ def GenTests(api):
             "collect",
             api.swarming.collect(
                 [
-                    api.swarming.task_result(id="0", name="task1"),
-                    api.swarming.task_result(id="1", name="task2", failure=True),
+                    swarming_task_result(id="0", name="task1"),
+                    swarming_task_result(id="1", name="task2", failure=True),
                 ]
             ),
         )
@@ -83,6 +86,6 @@ def GenTests(api):
         + api.step_data("trigger tests", api.swarming.trigger(["task1"], initial_id=0))
         + api.step_data(
             "collect",
-            api.swarming.collect([api.swarming.task_result(id="0", name="task1")]),
+            api.swarming.collect([swarming_task_result(id="0", name="task1")]),
         )
     )

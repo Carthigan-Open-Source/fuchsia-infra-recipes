@@ -18,7 +18,7 @@ class ArchiveTree(object):
         # Symlinks don't work with cas, so only use a symlink_tree if using isolate.
         if api.experimental.rbe_cas:
             self._tree = api.archive.hardlink_tree(root)
-        else:
+        else:  # pragma: no cover
             self._tree = api.file.symlink_tree(root)
 
     @property
@@ -72,25 +72,26 @@ class ArchiveApi(recipe_api.RecipeApi):
                 step_name,
                 output_property,
             )
-        isolated = self.m.isolated.isolated(staging_dir)
-        upload_paths = upload_paths or [self.m.upload.DirectoryPath(staging_dir)]
-        for path in upload_paths:
-            path.add_to_package(isolated)
+        else:  # pragma: no cover
+            isolated = self.m.isolated.isolated(staging_dir)
+            upload_paths = upload_paths or [self.m.upload.DirectoryPath(staging_dir)]
+            for path in upload_paths:
+                path.add_to_package(isolated)
 
-        if not output_property:
-            return isolated.archive(step_name or "isolate")
-        with self.m.step.nest(step_name or "isolated") as step:
-            isolated_hash = isolated.archive("isolate")
+            if not output_property:
+                return isolated.archive(step_name or "isolate")
+            with self.m.step.nest(step_name or "isolated") as step:
+                isolated_hash = isolated.archive("isolate")
 
-            step.presentation.properties[output_property] = isolated_hash
+                step.presentation.properties[output_property] = isolated_hash
 
-            return isolated_hash
+                return isolated_hash
 
     def download(self, isolated_hash, output_dir, step_name=None):
         """Downloads the archive with the isolated_hash into output_dir."""
         if self.m.experimental.rbe_cas:
             self.download_cas(isolated_hash, output_dir, step_name)
-        else:
+        else:  # pragma: no cover
             self.m.isolated.download(
                 step_name or "download",
                 isolated_hash=isolated_hash,

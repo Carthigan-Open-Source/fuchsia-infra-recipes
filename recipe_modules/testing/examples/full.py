@@ -165,17 +165,17 @@ def GenTests(api):
         "benchmark.catapult_json",
     ]
 
+    def swarming_task_result(**kwargs):
+        return api.swarming.task_result(use_cas=True, **kwargs)
+
     def test_task_data(*shard_names, **kwargs):  # pylint: disable=invalid-name
         iteration = kwargs.pop("iteration", 0)
-        use_cas = kwargs.pop("use_cas", False)
         assert not kwargs
         results = []
         step_data = api.step_data(None)
         for idx, name in enumerate(shard_names):
             results.append(
-                api.swarming.task_result(
-                    id=str(idx), name=name, outputs=test_task_outputs, use_cas=use_cas
-                )
+                swarming_task_result(id=str(idx), name=name, outputs=test_task_outputs)
             )
             step_data += api.testing.test_step_data(shard_name=name)
         step_data += api.testing.task_retry_step_data(results, iteration=iteration)
@@ -220,23 +220,23 @@ def GenTests(api):
             ),
             api.testing.task_retry_step_data(
                 [
-                    api.swarming.task_result(
+                    swarming_task_result(
                         id="610",
                         name="fuchsia-0000",
                         outputs=test_task_outputs,
                     ),
-                    api.swarming.task_result(
+                    swarming_task_result(
                         id="710",
                         name="fuchsia-0001",
                         outputs=test_task_outputs,
                     ),
-                    api.swarming.task_result(
+                    swarming_task_result(
                         id="810",
                         name="fuchsia-0002",
                         state=api.swarming.TaskState.TIMED_OUT,
                         outputs=["serial.txt", "syslog.txt"],
                     ),
-                    api.swarming.task_result(
+                    swarming_task_result(
                         id="910",
                         name="fuchsia-0003",
                         outputs=test_task_outputs,
@@ -246,18 +246,18 @@ def GenTests(api):
             ),
             api.testing.task_retry_step_data(
                 [
-                    api.swarming.task_result(
+                    swarming_task_result(
                         id="711",
                         name="fuchsia-0001",
                         outputs=test_task_outputs,
                     ),
-                    api.swarming.task_result(
+                    swarming_task_result(
                         id="811",
                         name="fuchsia-0002",
                         failure=True,
                         outputs=["serial.txt", "syslog.txt"],
                     ),
-                    api.swarming.task_result(
+                    swarming_task_result(
                         id="911",
                         name="fuchsia-0003",
                         outputs=test_task_outputs,
@@ -312,7 +312,7 @@ def GenTests(api):
             ),
             api.testing.task_retry_step_data(
                 [
-                    api.swarming.task_result(
+                    swarming_task_result(
                         id="610",
                         name="multiplied:fuchsia-0000",
                         outputs=test_task_outputs,
@@ -345,7 +345,7 @@ def GenTests(api):
                     ),
                 ],
             ),
-            test_task_data("Linux", use_cas=True),
+            test_task_data("Linux"),
             api.testing.test_step_data(shard_name="Linux", tests=multiplied_tests),
         ],
     )
@@ -366,7 +366,7 @@ def GenTests(api):
             ),
             api.testing.task_retry_step_data(
                 [
-                    api.swarming.task_result(
+                    swarming_task_result(
                         id="611",
                         name="fuchsia-0000",
                         outputs=test_task_outputs,
@@ -399,7 +399,7 @@ def GenTests(api):
             ),
             api.testing.task_retry_step_data(
                 [
-                    api.swarming.task_result(
+                    swarming_task_result(
                         id="611",
                         name="fuchsia-0000",
                         outputs=test_task_outputs,
@@ -438,7 +438,7 @@ def GenTests(api):
             ),
             api.testing.task_retry_step_data(
                 [
-                    api.swarming.task_result(
+                    swarming_task_result(
                         id="611", name="fuchsia-0000", outputs=test_task_outputs
                     ),
                 ],
@@ -483,22 +483,22 @@ def GenTests(api):
             # launch all tasks.
             api.testing.task_retry_step_data(
                 [
-                    api.swarming.task_result(
+                    swarming_task_result(
                         id="610",
                         name="affected:fuchsia-0000",
                         outputs=test_task_outputs,
                     ),
-                    api.swarming.task_result(
+                    swarming_task_result(
                         id="710",
                         name="fuchsia-0001",
                         outputs=test_task_outputs,
                     ),
-                    api.swarming.task_result(
+                    swarming_task_result(
                         id="810",
                         name="affected:fuchsia-0002",
                         outputs=test_task_outputs,
                     ),
-                    api.swarming.task_result(
+                    swarming_task_result(
                         id="910",
                         name="fuchsia-0003",
                         outputs=test_task_outputs,
@@ -510,7 +510,7 @@ def GenTests(api):
             # fuchsia-0001 fails with a task failure.
             api.testing.task_retry_step_data(
                 [
-                    api.swarming.task_result(
+                    swarming_task_result(
                         id="710",
                         name="fuchsia-0001",
                         outputs=test_task_outputs,
@@ -523,7 +523,7 @@ def GenTests(api):
             # relaunch failed tasks.
             api.testing.task_retry_step_data(
                 [
-                    api.swarming.task_result(
+                    swarming_task_result(
                         id="711",
                         name="fuchsia-0001",
                         outputs=test_task_outputs,
@@ -535,12 +535,12 @@ def GenTests(api):
             # affected:fuchsia-0000 fails and fuchsia-0003 passes.
             api.testing.task_retry_step_data(
                 [
-                    api.swarming.task_result(
+                    swarming_task_result(
                         id="610",
                         name="affected:fuchsia-0000",
                         outputs=test_task_outputs,
                     ),
-                    api.swarming.task_result(
+                    swarming_task_result(
                         id="910",
                         name="fuchsia-0003",
                         outputs=test_task_outputs,
@@ -556,7 +556,7 @@ def GenTests(api):
             # attempts.
             api.testing.task_retry_step_data(
                 [
-                    api.swarming.task_result(
+                    swarming_task_result(
                         id="810",
                         name="affected:fuchsia-0002",
                         outputs=test_task_outputs,

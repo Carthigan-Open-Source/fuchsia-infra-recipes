@@ -431,7 +431,7 @@ def display_performance_results(
         # stored on.
         if api.experimental.rbe_cas:
             presentation.properties["cas_instance"] = api.cas.instance
-        else:
+        else:  # pragma: no cover
             presentation.properties["isolate_server"] = api.isolated.isolate_server
 
     api.python(
@@ -465,16 +465,15 @@ def GenTests(api):
             api.file.read_json(["triage/config.triage", "other/triage/config.triage"]),
         )
 
-    def test_step_data(id="610", failure=False, use_cas=False):
+    def swarming_task_result(**kwargs):
+        return api.swarming.task_result(use_cas=True, **kwargs)
+
+    def test_step_data(id="610", failure=False):
         shard_name = "QEMU"
         outputs = ["out/path/to/output/file"]
         return download_step_data() + (
             api.testing.task_retry_step_data(
-                [
-                    api.swarming.task_result(
-                        id=id, name=shard_name, outputs=outputs, use_cas=use_cas
-                    )
-                ]
+                [swarming_task_result(id=id, name=shard_name, outputs=outputs)]
             )
             + api.testing.test_step_data(shard_name=shard_name, failure=failure)
         )
@@ -553,21 +552,10 @@ def GenTests(api):
         input_props={"parent_id": "123123"},
         output_props={
             "integration-revision-count": 1,
-            "test_orchestration_inputs_hash": "abc",
-            "fint_params": 'field: "value"',
-            "got_revision": "abcdef",
-            "checkout_info": {"manifest": "foo"},
-        },
-        status="SUCCESS",
-    )
-    child_build_using_cas = api.subbuild.ci_build_message(
-        builder="builder-subbuild",
-        input_props={"parent_id": "123123"},
-        output_props={
-            "integration-revision-count": 1,
             "test_orchestration_inputs_digest": "abc",
             "fint_params": 'field: "value"',
             "got_revision": "abcdef",
+            "checkout_info": {"manifest": "foo"},
         },
         status="SUCCESS",
     )
@@ -575,7 +563,7 @@ def GenTests(api):
         builder="builder-subbuild",
         output_props={
             "integration-revision-count": 1,
-            "test_orchestration_inputs_hash": "abc",
+            "test_orchestration_inputs_digest": "abc",
             "got_revision": "abcdef",
         },
         status="FAILURE",
@@ -592,7 +580,7 @@ def GenTests(api):
         builder="builder-subbuild",
         output_props={
             "integration-revision-count": 1,
-            "test_orchestration_inputs_hash": "abc",
+            "test_orchestration_inputs_digest": "abc",
             "got_revision": "abcdef",
         },
         status="FAILURE",
@@ -602,7 +590,7 @@ def GenTests(api):
         builder="builder-subbuild",
         output_props={
             "integration-revision-count": 1,
-            "test_orchestration_inputs_hash": "abc",
+            "test_orchestration_inputs_digest": "abc",
             "got_revision": "abcdef",
         },
         status="INFRA_FAILURE",
@@ -611,9 +599,11 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test("successful_build_and_test")
-        + properties(artifact_gcs_bucket="gcs-bucket", **{"experimental.rbe_cas": True})
-        + api.subbuild.child_build_steps(builds=[child_build_using_cas])
-        + test_step_data(use_cas=True)
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+        )
+        + api.subbuild.child_build_steps(builds=[child_build])
+        + test_step_data()
     )
 
     yield (
@@ -687,7 +677,7 @@ def GenTests(api):
             # status.)
             + api.swarming_retry.collect_data(
                 [
-                    api.swarming.task_result(
+                    swarming_task_result(
                         id="500", name="Shard1", outputs=outputs, failure=True
                     )
                 ],
@@ -699,7 +689,7 @@ def GenTests(api):
             + api.swarming_retry.trigger_data("Shard1", "501", attempt=1, iteration=1)
             + api.swarming_retry.collect_data(
                 [
-                    api.swarming.task_result(
+                    swarming_task_result(
                         id="501", name="Shard1", outputs=outputs, failure=True
                     )
                 ],
@@ -709,7 +699,7 @@ def GenTests(api):
             # reached its max_attempts limit.  (The Swarming task returns a
             # success status but there are Fuchsia test failures.)
             + api.swarming_retry.collect_data(
-                [api.swarming.task_result(id="600", name="Shard2", outputs=outputs)],
+                [swarming_task_result(id="600", name="Shard2", outputs=outputs)],
                 iteration=2,
             )
             + api.testing.test_step_data(shard_name="Shard2", failure=True, iteration=2)
@@ -744,7 +734,7 @@ def GenTests(api):
             # status.)
             + api.swarming_retry.collect_data(
                 [
-                    api.swarming.task_result(
+                    swarming_task_result(
                         id="500", name="affected:Shard1", outputs=outputs, failure=True
                     )
                 ],
@@ -756,7 +746,7 @@ def GenTests(api):
             )
             + api.swarming_retry.collect_data(
                 [
-                    api.swarming.task_result(
+                    swarming_task_result(
                         id="501", name="affected:Shard1", outputs=outputs
                     )
                 ],
@@ -788,19 +778,11 @@ def GenTests(api):
             # Expectations for the Swarming "collect" steps.  The two tasks
             # complete in different invocations of "collect".
             + api.swarming_retry.collect_data(
-                [
-                    api.swarming.task_result(
-                        id=task_id1, name=shard_name, outputs=outputs
-                    )
-                ],
+                [swarming_task_result(id=task_id1, name=shard_name, outputs=outputs)],
                 iteration=0,
             )
             + api.swarming_retry.collect_data(
-                [
-                    api.swarming.task_result(
-                        id=task_id2, name=shard_name, outputs=outputs
-                    )
-                ],
+                [swarming_task_result(id=task_id2, name=shard_name, outputs=outputs)],
                 iteration=1,
             )
             # Expectations for the "process results" steps.
@@ -854,8 +836,8 @@ def GenTests(api):
                     builder="builder-subbuild",
                     output_props={
                         "integration-revision-count": 1,
-                        "test_orchestration_inputs_hash": "abc",
-                        "test_orchestration_inputs_hash_without_cl": "efg",
+                        "test_orchestration_inputs_digest": "abc",
+                        "test_orchestration_inputs_digest_without_cl": "efg",
                         "got_revision": "abcdef",
                     },
                     status="SUCCESS",
@@ -899,11 +881,6 @@ def GenTests(api):
             **{
                 "$recipe_engine/led": LedInputProperties(
                     led_run_id="led/user_example.com/abc123",
-                    isolated_input=LedInputProperties.IsolatedInput(
-                        hash="abc123",
-                        namespace="default-gzip",
-                        server="isolateserver.appspot.com",
-                    ),
                 ),
             }
         )
@@ -918,11 +895,6 @@ def GenTests(api):
             **{
                 "$recipe_engine/led": LedInputProperties(
                     led_run_id="led/user_example.com/abc123",
-                    isolated_input=LedInputProperties.IsolatedInput(
-                        hash="abc123",
-                        namespace="default-gzip",
-                        server="isolateserver.appspot.com",
-                    ),
                 ),
             }
         )

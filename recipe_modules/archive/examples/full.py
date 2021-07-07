@@ -7,7 +7,6 @@ DEPS = [
     "fuchsia/status_check",
     "fuchsia/upload",
     "recipe_engine/path",
-    "recipe_engine/properties",
 ]
 
 
@@ -28,7 +27,3 @@ def RunSteps(api):
 
 def GenTests(api):
     yield api.status_check.test("basic")
-
-    yield api.status_check.test("use_rbe_cas") + api.properties(
-        **{"experimental.rbe_cas": True}
-    )

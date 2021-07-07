@@ -585,15 +585,39 @@
   },
   {
     "cmd": [],
-    "name": "go.fuchsia.dev/tools/cmd/gndoc.linux-amd64.isolated",
+    "name": "go.fuchsia.dev/tools/cmd/gndoc.linux-amd64.cas",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@SET_BUILD_PROPERTY@isolated@\"[dummy hash]\"@@@"
+      "@@@SET_BUILD_PROPERTY@isolated@\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[recipe_engine::cas]/resources/infra.sha1",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/path/to/tools",
+    "env": {
+      "GOARCH": "amd64",
+      "GOOS": "linux"
+    },
+    "infra_step": true,
+    "name": "go.fuchsia.dev/tools/cmd/gndoc.linux-amd64.cas.read infra revision",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@infra.sha1@git_revision:mock_infra_git_revision@@@",
+      "@@@STEP_LOG_END@infra.sha1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "go.fuchsia.dev/tools/cmd/gndoc.linux-amd64.isolated.install infra/tools/luci/isolated",
+    "name": "go.fuchsia.dev/tools/cmd/gndoc.linux-amd64.cas.install infra/tools/luci/cas",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -608,7 +632,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin"
+      "[CACHE]/cipd/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision"
     ],
     "cwd": "[START_DIR]/path/to/tools",
     "env": {
@@ -616,7 +640,7 @@
       "GOOS": "linux"
     },
     "infra_step": true,
-    "name": "go.fuchsia.dev/tools/cmd/gndoc.linux-amd64.isolated.install infra/tools/luci/isolated.ensure package directory",
+    "name": "go.fuchsia.dev/tools/cmd/gndoc.linux-amd64.cas.install infra/tools/luci/cas.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -626,9 +650,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin",
+      "[CACHE]/cipd/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision",
       "-ensure-file",
-      "infra/tools/luci/isolated/${platform} isolated_module_pin",
+      "infra/tools/luci/cas/${platform} git_revision:mock_infra_git_revision",
       "-max-threads",
       "0",
       "-json-output",
@@ -640,15 +664,15 @@
       "GOOS": "linux"
     },
     "infra_step": true,
-    "name": "go.fuchsia.dev/tools/cmd/gndoc.linux-amd64.isolated.install infra/tools/luci/isolated.ensure_installed",
+    "name": "go.fuchsia.dev/tools/cmd/gndoc.linux-amd64.cas.install infra/tools/luci/cas.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-isolated_module_\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/isolated/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:moc\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/cas/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -658,16 +682,13 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin/isolated",
+      "[CACHE]/cipd/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision/cas",
       "archive",
-      "-verbose",
-      "-isolate-server",
-      "https://example.isolateserver.appspot.com",
-      "-namespace",
-      "default-gzip",
-      "-dump-hash",
+      "-cas-instance",
+      "projects/example-cas-server/instances/default_instance",
+      "-dump-digest",
       "/path/to/tmp/",
-      "-dirs",
+      "-paths",
       "[CLEANUP]/staging_tmp_1:."
     ],
     "cwd": "[START_DIR]/path/to/tools",
@@ -676,10 +697,10 @@
       "GOOS": "linux"
     },
     "infra_step": true,
-    "name": "go.fuchsia.dev/tools/cmd/gndoc.linux-amd64.isolated.isolate",
+    "name": "go.fuchsia.dev/tools/cmd/gndoc.linux-amd64.cas.archive",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
+      "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
     ]
   },
   {
@@ -711,24 +732,21 @@
   },
   {
     "cmd": [],
-    "name": "go.fuchsia.dev/tools/cmd/gndoc.linux-arm64.isolated",
+    "name": "go.fuchsia.dev/tools/cmd/gndoc.linux-arm64.cas",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@SET_BUILD_PROPERTY@isolated@\"[dummy hash]\"@@@"
+      "@@@SET_BUILD_PROPERTY@isolated@\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"@@@"
     ]
   },
   {
     "cmd": [
-      "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin/isolated",
+      "[CACHE]/cipd/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision/cas",
       "archive",
-      "-verbose",
-      "-isolate-server",
-      "https://example.isolateserver.appspot.com",
-      "-namespace",
-      "default-gzip",
-      "-dump-hash",
+      "-cas-instance",
+      "projects/example-cas-server/instances/default_instance",
+      "-dump-digest",
       "/path/to/tmp/",
-      "-dirs",
+      "-paths",
       "[CLEANUP]/staging_tmp_1:."
     ],
     "cwd": "[START_DIR]/path/to/tools",
@@ -737,10 +755,10 @@
       "GOOS": "linux"
     },
     "infra_step": true,
-    "name": "go.fuchsia.dev/tools/cmd/gndoc.linux-arm64.isolated.isolate",
+    "name": "go.fuchsia.dev/tools/cmd/gndoc.linux-arm64.cas.archive",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
+      "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
     ]
   },
   {
@@ -772,24 +790,21 @@
   },
   {
     "cmd": [],
-    "name": "go.fuchsia.dev/tools/cmd/gndoc.mac-amd64.isolated",
+    "name": "go.fuchsia.dev/tools/cmd/gndoc.mac-amd64.cas",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@SET_BUILD_PROPERTY@isolated@\"[dummy hash]\"@@@"
+      "@@@SET_BUILD_PROPERTY@isolated@\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"@@@"
     ]
   },
   {
     "cmd": [
-      "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin/isolated",
+      "[CACHE]/cipd/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision/cas",
       "archive",
-      "-verbose",
-      "-isolate-server",
-      "https://example.isolateserver.appspot.com",
-      "-namespace",
-      "default-gzip",
-      "-dump-hash",
+      "-cas-instance",
+      "projects/example-cas-server/instances/default_instance",
+      "-dump-digest",
       "/path/to/tmp/",
-      "-dirs",
+      "-paths",
       "[CLEANUP]/staging_tmp_1:."
     ],
     "cwd": "[START_DIR]/path/to/tools",
@@ -798,10 +813,10 @@
       "GOOS": "darwin"
     },
     "infra_step": true,
-    "name": "go.fuchsia.dev/tools/cmd/gndoc.mac-amd64.isolated.isolate",
+    "name": "go.fuchsia.dev/tools/cmd/gndoc.mac-amd64.cas.archive",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
+      "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
     ]
   },
   {
@@ -837,24 +852,21 @@
   },
   {
     "cmd": [],
-    "name": "go.fuchsia.dev/tools/symbolizer/cmd.linux-amd64.isolated",
+    "name": "go.fuchsia.dev/tools/symbolizer/cmd.linux-amd64.cas",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@SET_BUILD_PROPERTY@isolated@\"[dummy hash]\"@@@"
+      "@@@SET_BUILD_PROPERTY@isolated@\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"@@@"
     ]
   },
   {
     "cmd": [
-      "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin/isolated",
+      "[CACHE]/cipd/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision/cas",
       "archive",
-      "-verbose",
-      "-isolate-server",
-      "https://example.isolateserver.appspot.com",
-      "-namespace",
-      "default-gzip",
-      "-dump-hash",
+      "-cas-instance",
+      "projects/example-cas-server/instances/default_instance",
+      "-dump-digest",
       "/path/to/tmp/",
-      "-dirs",
+      "-paths",
       "[CLEANUP]/staging_tmp_1:."
     ],
     "cwd": "[START_DIR]/path/to/tools",
@@ -863,10 +875,10 @@
       "GOOS": "linux"
     },
     "infra_step": true,
-    "name": "go.fuchsia.dev/tools/symbolizer/cmd.linux-amd64.isolated.isolate",
+    "name": "go.fuchsia.dev/tools/symbolizer/cmd.linux-amd64.cas.archive",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
+      "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
     ]
   },
   {
@@ -898,24 +910,21 @@
   },
   {
     "cmd": [],
-    "name": "go.fuchsia.dev/tools/symbolizer/cmd.linux-arm64.isolated",
+    "name": "go.fuchsia.dev/tools/symbolizer/cmd.linux-arm64.cas",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@SET_BUILD_PROPERTY@isolated@\"[dummy hash]\"@@@"
+      "@@@SET_BUILD_PROPERTY@isolated@\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"@@@"
     ]
   },
   {
     "cmd": [
-      "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin/isolated",
+      "[CACHE]/cipd/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision/cas",
       "archive",
-      "-verbose",
-      "-isolate-server",
-      "https://example.isolateserver.appspot.com",
-      "-namespace",
-      "default-gzip",
-      "-dump-hash",
+      "-cas-instance",
+      "projects/example-cas-server/instances/default_instance",
+      "-dump-digest",
       "/path/to/tmp/",
-      "-dirs",
+      "-paths",
       "[CLEANUP]/staging_tmp_1:."
     ],
     "cwd": "[START_DIR]/path/to/tools",
@@ -924,10 +933,10 @@
       "GOOS": "linux"
     },
     "infra_step": true,
-    "name": "go.fuchsia.dev/tools/symbolizer/cmd.linux-arm64.isolated.isolate",
+    "name": "go.fuchsia.dev/tools/symbolizer/cmd.linux-arm64.cas.archive",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
+      "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
     ]
   },
   {
@@ -959,24 +968,21 @@
   },
   {
     "cmd": [],
-    "name": "go.fuchsia.dev/tools/symbolizer/cmd.mac-amd64.isolated",
+    "name": "go.fuchsia.dev/tools/symbolizer/cmd.mac-amd64.cas",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@SET_BUILD_PROPERTY@isolated@\"[dummy hash]\"@@@"
+      "@@@SET_BUILD_PROPERTY@isolated@\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"@@@"
     ]
   },
   {
     "cmd": [
-      "[CACHE]/cipd/infra/tools/luci/isolated/isolated_module_pin/isolated",
+      "[CACHE]/cipd/infra/tools/luci/cas/git_revision%3Amock_infra_git_revision/cas",
       "archive",
-      "-verbose",
-      "-isolate-server",
-      "https://example.isolateserver.appspot.com",
-      "-namespace",
-      "default-gzip",
-      "-dump-hash",
+      "-cas-instance",
+      "projects/example-cas-server/instances/default_instance",
+      "-dump-digest",
       "/path/to/tmp/",
-      "-dirs",
+      "-paths",
       "[CLEANUP]/staging_tmp_1:."
     ],
     "cwd": "[START_DIR]/path/to/tools",
@@ -985,10 +991,10 @@
       "GOOS": "darwin"
     },
     "infra_step": true,
-    "name": "go.fuchsia.dev/tools/symbolizer/cmd.mac-amd64.isolated.isolate",
+    "name": "go.fuchsia.dev/tools/symbolizer/cmd.mac-amd64.cas.archive",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
+      "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
     ]
   },
   {

@@ -415,7 +415,7 @@ class TaskRequester(object):
             request = request.with_service_account(service_account)
         if self._api.experimental.rbe_cas:
             request_slice = request[0].with_cas_input_root(isolated_hash)
-        else:
+        else:  # pragma: no cover
             request_slice = request[0].with_isolated(isolated_hash)
         return request.with_slice(
             0,

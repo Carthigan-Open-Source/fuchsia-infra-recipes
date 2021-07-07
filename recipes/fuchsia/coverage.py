@@ -664,28 +664,31 @@ def RunSteps(
 
 
 def GenTests(api):
+    def swarming_task_result(**kwargs):
+        return api.swarming.task_result(use_cas=True, **kwargs)
+
     collect_steps = (
         api.step_data(
             "collect",
             api.swarming.collect(
                 [
-                    api.swarming.task_result(
+                    swarming_task_result(
                         id="610",
                         name="Linux",
                         outputs=["out/path/to/output/file"],
                     ),
-                    api.swarming.task_result(
+                    swarming_task_result(
                         id="710",
                         failure=True,
                         name="QEMU",
                         outputs=["out/path/to/output/file"],
                     ),
-                    api.swarming.task_result(
+                    swarming_task_result(
                         id="810",
                         name="QEMU-(2)",
                         outputs=["out/summary.json", "serial_log.txt"],
                     ),
-                    api.swarming.task_result(
+                    swarming_task_result(
                         id="910",
                         name="QEMU-(3)",
                         outputs=["out/summary.json"],
@@ -736,7 +739,7 @@ def GenTests(api):
         builder="coverage-builder",
         output_props={
             "test-swarming-task-ids": ["610", "710", "810", "910"],
-            "test_orchestration_inputs_hash": "abc",
+            "test_orchestration_inputs_digest": "abc",
         },
         status="SUCCESS",
     )
@@ -744,7 +747,7 @@ def GenTests(api):
         build_id=8945511751514863185,
         builder="coverage-builder2",
         output_props={
-            "test_orchestration_inputs_hash": "abc",
+            "test_orchestration_inputs_digest": "abc",
         },
         status="SUCCESS",
     )
@@ -765,7 +768,7 @@ def GenTests(api):
         builder="coverage-builder5",
         output_props={
             "affected_tests_no_work": True,
-            "test_orchestration_inputs_hash": "abc",
+            "test_orchestration_inputs_digest": "abc",
         },
         status="SUCCESS",
     )

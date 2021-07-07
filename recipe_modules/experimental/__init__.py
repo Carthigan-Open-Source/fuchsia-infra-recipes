@@ -33,6 +33,6 @@ PROPERTIES = {
         help="Enables using RBE-CAS instead of Isolate",
         param_name="rbe_cas",
         kind=bool,
-        default=False,
+        default=True,
     ),
 }

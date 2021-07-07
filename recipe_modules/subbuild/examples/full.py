@@ -112,11 +112,6 @@ def GenTests(api):
             **{
                 "$recipe_engine/led": LedInputProperties(
                     led_run_id="led/user_example.com/abc123",
-                    isolated_input=LedInputProperties.IsolatedInput(
-                        hash="abc123",
-                        namespace="default-gzip",
-                        server="isolateserver.appspot.com",
-                    ),
                 ),
             }
         )
@@ -132,11 +127,6 @@ def GenTests(api):
             **{
                 "$recipe_engine/led": LedInputProperties(
                     led_run_id="led/user_example.com/abc123",
-                    isolated_input=LedInputProperties.IsolatedInput(
-                        hash="abc123",
-                        namespace="default-gzip",
-                        server="isolateserver.appspot.com",
-                    ),
                 ),
             }
         )
