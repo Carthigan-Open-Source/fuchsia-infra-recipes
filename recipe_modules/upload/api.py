@@ -144,7 +144,7 @@ class UploadApi(recipe_api.RecipeApi):
         Requires ResultDB enabled builders.
 
         Args:
-            resultdb_bin_path: Absolute path to resultdb tool in isolate archive.
+            resultdb_bin_path: Absolute path to resultdb tool.
             summary_filepaths: Array containing summary.json file paths.
             outputs_dir: Path to directory that contains test output.
                 This value will be joined with "output_files" field in summary.json

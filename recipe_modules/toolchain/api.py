@@ -71,7 +71,7 @@ class ToolchainApi(recipe_api.RecipeApi):
         toolchain_name,
         gitiles_repository,
         gitiles_revision,
-        isolated,
+        digest,
         builders,
         gitiles_ref="refs/heads/main",
         git_repository_info=None,
@@ -87,7 +87,7 @@ class ToolchainApi(recipe_api.RecipeApi):
                 overriding the toolchain.
             gitiles_repository (str): URL of the gitiles repository for this toolchain.
             gitiles_revision (str): Hash of the toolchain commit in the gitiles repository.
-            isolated (str): Hash of the isolated upload of the toolchain build.
+            digest (str): Digest of the CAS upload of the toolchain build.
             builders ([str]): List of builders to schedule.
         Optional args:
             gitiles_ref (str): Git ref of the toolchain. Default "refs/heads/main".
@@ -125,7 +125,7 @@ class ToolchainApi(recipe_api.RecipeApi):
                         "git_revision": git_revision_info,
                     },
                     "$fuchsia/build": {
-                        toolchain_name: {"source": "isolated", "version": isolated}
+                        toolchain_name: {"source": "isolated", "version": digest}
                     },
                     "$fuchsia/checkout": {
                         "gitiles_commit": jsonpb.MessageToDict(

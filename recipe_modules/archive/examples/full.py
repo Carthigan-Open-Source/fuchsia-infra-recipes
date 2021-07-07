@@ -21,7 +21,7 @@ def RunSteps(api):
         api.upload.FilePath(tree.root.join("my_file")),
     ]
     api.archive.upload(tree.root)
-    api.archive.upload(tree.root, upload_paths, output_property="isolated")
+    api.archive.upload(tree.root, upload_paths, output_property="digest")
     api.archive.download("", api.path["cleanup"].join("output_dir"))
 
 

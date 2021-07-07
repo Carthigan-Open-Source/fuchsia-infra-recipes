@@ -137,7 +137,7 @@ def RunSteps(api):
     )
     ninja_version = step_result.stdout.strip()
 
-    # Upload the installation to isolate.
+    # Upload the installation to CAS.
     api.archive.upload(
         build_dir, [api.upload.FilePath(ninja)], output_property="isolated"
     )

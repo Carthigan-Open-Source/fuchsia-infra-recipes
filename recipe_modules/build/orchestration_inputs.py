@@ -10,29 +10,29 @@ from PB.go.fuchsia.dev.fuchsia.tools.integration.fint.proto import (
     set_artifacts as fint_set_artifacts_pb2,
 )
 
-# The path to the generated sources dir within an isolate archive.
+# The path to the generated sources dir within a CAS archive.
 GENERATED_SOURCES_DIR = "generated_sources"
-# The path to the serialized task requests an isolate archive.
+# The path to the serialized task requests a CAS archive.
 TASK_REQUESTS_JSON = "task_requests.json"
 
 FINT_SET_METADATA_JSON = "fint_set_metadata.json"
 TRIAGE_SOURCES_JSON = "triage_sources.json"
 
 
-def tool_attrib(tool, linux_x64=False, isolate_path=None, **kwargs):
+def tool_attrib(tool, linux_x64=False, archive_path=None, **kwargs):
     """Declare a tool to include in the test orchestration inputs.
 
     Args:
         tool (str): Will be passed to build_results.tool() to get the path to
-            the tool when uploading to isolate.
+            the tool when uploading to CAS.
         linux_x64 (bool): Whether the tool is only run by the orchestrator
             builder, which always runs on a Linux x64 bot.
-        isolate_path (str): The relative path to the tool in an Isolate
+        archive_path (str): The relative path to the tool in a CAS
             archive. Defaults to the value of `tool`.
         **kwargs (dict): Passed through to attr.ib().
     """
-    if not isolate_path:
-        isolate_path = tool
+    if not archive_path:
+        archive_path = tool
 
     tool_kwargs = {"name": tool}
     if linux_x64:
@@ -40,7 +40,7 @@ def tool_attrib(tool, linux_x64=False, isolate_path=None, **kwargs):
         # OS/arch that the subbuild runs on.
         tool_kwargs.update(cpu="x64", os="linux")
 
-    metadata = {"tool_kwargs": tool_kwargs, "isolate_path": isolate_path}
+    metadata = {"tool_kwargs": tool_kwargs, "archive_path": archive_path}
     return attr.ib(metadata=metadata, **kwargs)
 
 
@@ -50,7 +50,7 @@ class _TestOrchestrationInputs(object):
 
     _api = attr.ib()
     # A list of swarming.TaskRequests that the orchestrator should launch.
-    # It will be serialized to a JSON file for transfer via Isolate.
+    # It will be serialized to a JSON file for transfer via CAS.
     task_requests = attr.ib(type=list)
     fint_set_metadata = attr.ib(type=fint_set_artifacts_pb2.SetArtifacts.Metadata)
     # generated_sources should be a list of file paths relative to the
@@ -60,37 +60,28 @@ class _TestOrchestrationInputs(object):
     triage_sources = attr.ib(type=list)
     triage_sources_root = attr.ib(type=Path)
 
-    # Tools that will be copied to the orchestrator via Isolate.
+    # Tools that will be copied to the orchestrator via CAS.
     # These should really all be linux_x64=True, but on Mac builders we don't have
     # access to linux_x64 versions of some of the tools, and we get away with it
     # because the tools aren't actually needed by the orchestrator.
     covargs = tool_attrib(tool="covargs", linux_x64=True)
-    llvm_cov = tool_attrib(tool="llvm-cov", isolate_path="llvm_cov")
-    llvm_profdata = tool_attrib(tool="llvm-profdata", isolate_path="llvm_profdata")
+    llvm_cov = tool_attrib(tool="llvm-cov", archive_path="llvm_cov")
+    llvm_profdata = tool_attrib(tool="llvm-profdata", archive_path="llvm_profdata")
     llvm_symbolizer = tool_attrib(tool="llvm-symbolizer")
     perfcompare = tool_attrib(tool="perfcompare")
-    symbolizer_tool = tool_attrib(tool="symbolizer", isolate_path="symbolizer_tool")
+    symbolizer_tool = tool_attrib(tool="symbolizer", archive_path="symbolizer_tool")
     resultdb = tool_attrib(tool="resultdb", linux_x64=True)
     tefmocheck = tool_attrib(tool="tefmocheck", linux_x64=True)
     triage = tool_attrib(tool="triage", linux_x64=True)
 
     # Constant shared between recipes that produce and consume.
-    # Property that holds the cas digest of the test orchestration inputs.
+    # Property that holds the CAS digest of the test orchestration inputs.
     DIGEST_PROPERTY = "test_orchestration_inputs_digest"
 
     # Same as DIGEST_PROPERTY, but this is used for the "without CL" build of
     # Fuchsia (the build without the CL under test being applied) when
     # perfcompare mode is enabled.
     DIGEST_PROPERTY_WITHOUT_CL = "test_orchestration_inputs_digest_without_cl"
-
-    # TODO(fxbug.dev/62939): Remove when migration is complete.
-    # Constant shared between recipes that produce and consume.
-    # Property that holds the isolate hash of the test orchestration inputs.
-    HASH_PROPERTY = "test_orchestration_inputs_hash"
-    # Same as HASH_PROPERTY, but this is used for the "without CL" build of
-    # Fuchsia (the build without the CL under test being applied) when
-    # perfcompare mode is enabled.
-    HASH_PROPERTY_WITHOUT_CL = "test_orchestration_inputs_hash_without_cl"
 
     @classmethod
     def from_build_results(
@@ -115,12 +106,12 @@ class _TestOrchestrationInputs(object):
         return cls(**kwargs)
 
     @classmethod
-    def download(cls, api, isolated_hash):
-        """Downloads an isolated containing TestOrchestrationInputs.
+    def download(cls, api, digest):
+        """Downloads an archive containing TestOrchestrationInputs.
 
         Args:
             api (RecipeApi): The api to use for downloading the inputs.
-            isolated_hash (string): The isolated hash to fetch.
+            digest (string): The CAS digest to fetch.
 
         Returns:
             A TestOrchestrationInputs object.
@@ -131,7 +122,7 @@ class _TestOrchestrationInputs(object):
             download_dir = api.path.mkdtemp("test-orchestration-inputs")
             api.archive.download(
                 step_name="download test orchestration inputs",
-                isolated_hash=isolated_hash,
+                digest=digest,
                 output_dir=download_dir,
             )
 
@@ -189,31 +180,30 @@ class _TestOrchestrationInputs(object):
             )
 
         for attrib in attr.fields(cls):
-            isolate_path = attrib.metadata.get("isolate_path")
-            if not isolate_path:
+            archive_path = attrib.metadata.get("archive_path")
+            if not archive_path:
                 continue
-            kwargs[attrib.name.lstrip("_")] = download_dir.join(isolate_path)
+            kwargs[attrib.name.lstrip("_")] = download_dir.join(archive_path)
 
         return cls(**kwargs)
 
-    def isolate(self):
-        """Uploads to isolate.
+    def upload(self):
+        """Uploads to CAS.
 
         Returns:
-          (str) Isolated hash or cas digest.
+          (str) CAS digest.
         """
         with self._api.step.nest("isolate test orchestration inputs"):
             root = self._api.path.mkdtemp("test_orchestration_inputs")
             symlink_tree = self._api.archive.tree(root)
             self._symlink(symlink_tree, root)
             symlink_tree.create_links("create links")
-            hash_or_digest = self._api.archive.upload(root)
-            if self._api.experimental.rbe_cas:
-                # When using CAS, files are copied into the tree instead of
-                # linked, so remove the tree after uploading it to save disk
-                # space.
-                self._api.file.rmtree("remove archive tree", root)
-            return hash_or_digest
+            digest = self._api.archive.upload(root)
+            # When using CAS, files are copied into the tree instead of
+            # linked, so remove the tree after uploading it to save disk
+            # space.
+            self._api.file.rmtree("remove archive tree", root)
+            return digest
 
     def _symlink(self, symlink_tree, root):
         """Adds TestOrchestrationInputs to a SymlinkTree.
@@ -269,12 +259,12 @@ class _TestOrchestrationInputs(object):
         )
 
         for attrib in attr.fields(type(self)):
-            isolate_path = attrib.metadata.get("isolate_path")
+            archive_path = attrib.metadata.get("archive_path")
             target_path = getattr(self, attrib.name)
-            if not target_path or not isolate_path:
+            if not target_path or not archive_path:
                 continue
             self._api.path.mock_add_paths(target_path)
             if self._api.path.exists(target_path):
                 symlink_tree.register_link(
-                    linkname=root.join(isolate_path), target=target_path
+                    linkname=root.join(archive_path), target=target_path
                 )

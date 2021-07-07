@@ -29,7 +29,7 @@ PROPERTIES = {
 }
 
 # A directory into which e2e tests may write test artifacts (e.g., screenshots)
-# which may be isolated for later download/inspection.
+# which may be archived for later download/inspection.
 TEST_OUTDIR = "TEST_OUTDIR"
 
 

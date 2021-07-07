@@ -789,7 +789,7 @@ def RunSteps(
         stdout=api.raw_io.output(leak_to=pkg_dir.join("LICENSE")),
     )
 
-    isolated = api.archive.upload(pkg_dir, output_property="isolated")
+    digest = api.archive.upload(pkg_dir, output_property="isolated")
 
     if api.buildbucket.builder_id.bucket == "prod":
         # The published package has the same name for every platform.
@@ -810,7 +810,7 @@ def RunSteps(
                 "clang_toolchain",
                 repository,
                 revision,
-                isolated,
+                digest,
                 builders=builders[target_platform],
             )
 

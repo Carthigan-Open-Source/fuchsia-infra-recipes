@@ -872,25 +872,17 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     def build_results(self, *args, **kwargs):
         return _FuchsiaBuildResults(self.m, *args, **kwargs)
 
-    def download_test_orchestration_inputs(self, isolated_hash):
-        return _TestOrchestrationInputs.download(self.m, isolated_hash)
+    def download_test_orchestration_inputs(self, digest):
+        return _TestOrchestrationInputs.download(self.m, digest)
 
     def test_orchestration_inputs_from_build_results(self, *args, **kwargs):
         return _TestOrchestrationInputs.from_build_results(self.m, *args, **kwargs)
 
     def test_orchestration_inputs_property_name(self, without_cl):
         if without_cl:
-            return (
-                _TestOrchestrationInputs.DIGEST_PROPERTY_WITHOUT_CL
-                if self.m.experimental.rbe_cas
-                else _TestOrchestrationInputs.HASH_PROPERTY_WITHOUT_CL
-            )
+            return _TestOrchestrationInputs.DIGEST_PROPERTY_WITHOUT_CL
         else:
-            return (
-                _TestOrchestrationInputs.DIGEST_PROPERTY
-                if self.m.experimental.rbe_cas
-                else _TestOrchestrationInputs.HASH_PROPERTY
-            )
+            return _TestOrchestrationInputs.DIGEST_PROPERTY
 
     @memoize
     def _fint_context(self, checkout, build_dir, sdk_id, collect_coverage, incremental):
@@ -1037,7 +1029,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         )
 
     def _download_toolchain(self, name, toolchain, cipd_package):
-        """Downloads a prebuilt toolchain from isolate or CIPD.
+        """Downloads a prebuilt toolchain from CAS or CIPD.
 
         Args:
             name (str): Name of the toolchain (e.g. "clang").
@@ -1061,7 +1053,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             elif toolchain.source == "isolated":
                 self.m.archive.download(
                     step_name="download",
-                    isolated_hash=str(toolchain.version),
+                    digest=str(toolchain.version),
                     output_dir=root_dir,
                 )
             else:  # pragma: no cover

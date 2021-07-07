@@ -49,7 +49,7 @@ class Attempt(object):
         return "attempt %d" % self.index
 
     # TODO(mohrr) add hook for pass/fail beyond swarming task level.
-    # In some cases may need to examine isolated output to determine pass/fail.
+    # In some cases may need to examine task outputs to determine pass/fail.
     @property
     def success(self):
         if self.failure_reason:

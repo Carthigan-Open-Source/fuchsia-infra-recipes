@@ -127,7 +127,7 @@ def RunSteps(api):
     assert m, "Cannot determine CMake version"
     cmake_version = m.group(1)
 
-    # Upload the installation to isolate.
+    # Upload the installation to CAS.
     api.archive.upload(pkg_dir, output_property="isolated")
 
     if api.buildbucket.builder_id.bucket == "prod":

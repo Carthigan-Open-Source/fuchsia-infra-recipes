@@ -247,7 +247,7 @@ def RunSteps(api, repository, branch, revision, package, builders):
         ),
     )
 
-    isolated = api.archive.upload(pkg_dir, output_property="isolated")
+    digest = api.archive.upload(pkg_dir, output_property="isolated")
 
     # package rust
     step_result = api.step(
@@ -279,7 +279,7 @@ def RunSteps(api, repository, branch, revision, package, builders):
                 "rust_toolchain",
                 repository,
                 revision,
-                isolated,
+                digest,
                 builders=builders[host_platform],
             )
 

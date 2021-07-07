@@ -100,9 +100,9 @@ DEPS = [
     "recipe_engine/time",
 ]
 
-# This represents the location of the isolated hash in the output of the
-# fuchsia/build.py. Needs to be kept in sync with fuchsia/build.py.
-ISOLATED_OUTPUT_KEY = "isolated_output_hash"
+# This represents the location of the CAS digest for the sdk archives in the
+# output of fuchsia/build.py. Needs to be kept in sync with fuchsia/build.py.
+SDK_ARCHIVE_OUTPUT_KEY = "isolated_output_hash"
 
 TARGETS = ["arm64", "x64"]
 
@@ -111,18 +111,18 @@ PROPERTIES = InputProperties
 
 def fetch_sdk_artifacts(api, checkout_root, builds):
     with api.step.nest("fetch sdk artifacts"):
-        isolated_output_path = checkout_root.join("archives")
+        output_path = checkout_root.join("archives")
         for build_id, build in builds.iteritems():
             build_id = str(build_id)
             with api.step.nest(build_id):
-                isolated_output = api.subbuild.get_property(
-                    build.build_proto, ISOLATED_OUTPUT_KEY
+                digest = api.subbuild.get_property(
+                    build.build_proto, SDK_ARCHIVE_OUTPUT_KEY
                 )
-                output_dir = isolated_output_path.join(build_id)
+                output_dir = output_path.join(build_id)
                 api.file.ensure_directory("makedirs", dest=output_dir)
                 api.archive.download(
                     step_name="download %s archive" % build_id,
-                    isolated_hash=isolated_output,
+                    digest=digest,
                     output_dir=output_dir,
                 )
 
@@ -641,7 +641,7 @@ def upload_core(
 
 def GenTests(api):
     def add_hash_property(build):
-        build.output.properties[ISOLATED_OUTPUT_KEY] = "###HASH###"
+        build.output.properties[SDK_ARCHIVE_OUTPUT_KEY] = "###HASH###"
         return build
 
     revision = api.jiri.example_revision
