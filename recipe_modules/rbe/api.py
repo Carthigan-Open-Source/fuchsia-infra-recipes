@@ -19,11 +19,6 @@ class RbeApi(recipe_api.RecipeApi):
         self._instance = props.instance
         self._started = False
 
-        # Output paths for rewrapper/reproxy/bootstrap.
-        self._log_dir = None
-        self._output_dir = None
-        self._proxy_log_dir = None
-
     @contextmanager
     def __call__(self):
         """Make context wrapping reproxy start/stop.
@@ -36,27 +31,25 @@ class RbeApi(recipe_api.RecipeApi):
         # yield back.
         is_infra_step = self.m.context.infra_step
 
-        with self.m.context(env=self._environment(), infra_steps=True):
+        # Separate invocations of RBE tools should use unique paths to avoid
+        # conflicts between log/metric files.
+        working_dir = self.m.path.mkdtemp(prefix="rbe")
+
+        with self.m.context(env=self._environment(working_dir), infra_steps=True):
             try:
                 self._start()
                 with self.m.context(infra_steps=is_infra_step):
                     yield
             finally:
-                self._stop()
+                self._stop(working_dir)
 
     @property
     def _bootstrap_path(self):
         assert self._rbe_path
         return self._rbe_path.join("bootstrap")
 
-    def _environment(self):
-        _cache_dir = self.m.path["cache"].join("rbe")
-        _working_dir = self.m.path["cleanup"].join("rbe")
-        _proxy_working_dir = _working_dir.join("proxy")
-
-        self._log_dir = _working_dir.join("logs")
-        self._output_dir = _working_dir.join("output")
-        self._proxy_log_dir = _proxy_working_dir.join("logs")
+    def _environment(self, working_dir):
+        cache_dir = self.m.path["cache"].join("rbe")
 
         # Environment. The source of truth for remote execution configuration
         # is the Fuchsia tree (see $FUCHSIA_OUT_DIR/rbe_config.json). These
@@ -68,12 +61,12 @@ class RbeApi(recipe_api.RecipeApi):
             # backends for different environments.
             "RBE_instance": self._instance,
             # Set deps cache path.
-            "RBE_deps_cache_dir": _cache_dir.join("deps"),
+            "RBE_deps_cache_dir": cache_dir.join("deps"),
             # Set local paths within the task working directory.
-            "RBE_log_dir": self._log_dir,
-            "RBE_output_dir": self._output_dir,
-            "RBE_proxy_log_dir": self._proxy_log_dir,
-            "RBE_server_address": _proxy_working_dir.join("reproxy.sock"),
+            "RBE_log_dir": working_dir,
+            "RBE_output_dir": working_dir,
+            "RBE_proxy_log_dir": working_dir,
+            "RBE_server_address": "unix://{}".format(working_dir.join("reproxy.sock")),
             # Use GCE credentials by default. Infrastructure presents an
             # emulated GCE metadata server in all environments for uniformity.
             "RBE_use_application_default_credentials": "False",
@@ -108,7 +101,7 @@ class RbeApi(recipe_api.RecipeApi):
             self.m.step("start reproxy", cmd)
             self._started = True
 
-    def _stop(self):
+    def _stop(self, working_dir):
         """Stop reproxy."""
         with self.m.step.nest("teardown remote execution") as presentation:
             cmd = [self._bootstrap_path, "--shutdown"]
@@ -135,33 +128,27 @@ class RbeApi(recipe_api.RecipeApi):
                 # 6. rewrapper.<INFO|WARNING|ERROR|FATAL> is standard logging
                 # for `rewrapper`. See notes in #1 for more details.
                 #
-                # Log locations:
-                # bootstrap* and rewrapper* logs are saved to the _log_dir
-                # reproxy* logs are saved to the _proxy_log_dir
-                # rbe_metrics.txt is saved to the _output_dir
-                #
                 # We extract the WARNING log messages for each portion of the
                 # local rbe client as well as reproxy stdout/stderr and metrics
                 # from the build by default. If further debugging is required,
                 # you could increase the verbosity of log messages that we
                 # retain in logdog or add the full reproxy_log.txt log file to
                 # the list of outputs.
-                diagnostic_outputs = {
-                    "bootstrap.WARNING": self._log_dir.join("bootstrap.WARNING"),
-                    "rbe_metrics.txt": self._output_dir.join("rbe_metrics.txt"),
-                    "reproxy.WARNING": self._proxy_log_dir.join("reproxy.WARNING"),
-                    "reproxy_outerr.log": self._proxy_log_dir.join(
-                        "rreproxy_outerr.log"
-                    ),
-                    "rewrapper.WARNING": self._log_dir.join("reproxy.WARNING"),
-                }
+                diagnostic_outputs = [
+                    "bootstrap.WARNING",
+                    "rbe_metrics.txt",
+                    "reproxy.WARNING",
+                    "reproxy_outerr.log",
+                    "rewrapper.WARNING",
+                ]
 
-                for basename, path in diagnostic_outputs.iteritems():
+                for output in diagnostic_outputs:
+                    path = working_dir.join(output)
                     # Not all builds use rbe, so it might not exist.
                     self.m.path.mock_add_paths(path)
                     if self.m.path.exists(path):
                         self.m.file.read_text(
-                            "read {}".format(basename),
+                            "read {}".format(output),
                             path,
                             test_data="test log",
                         )
