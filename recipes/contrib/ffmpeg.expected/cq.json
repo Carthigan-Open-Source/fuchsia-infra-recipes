@@ -592,6 +592,7 @@
       "@@@STEP_LOG_LINE@set_artifacts.json@  target_arch: \"x64\"@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@  variants: \"asan\"@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@}@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@enable_rbe: true@@@",
       "@@@STEP_LOG_END@set_artifacts.json@@@"
     ]
   },
@@ -640,6 +641,29 @@
     ]
   },
   {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/out/not-default/rbe_config.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "arm64.build.read rbe_config manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@rbe_config.json@[@@@",
+      "@@@STEP_LOG_LINE@rbe_config.json@  {@@@",
+      "@@@STEP_LOG_LINE@rbe_config.json@    \"path\": \"../../path/to/rbe/config.cfg\"@@@",
+      "@@@STEP_LOG_LINE@rbe_config.json@  }@@@",
+      "@@@STEP_LOG_LINE@rbe_config.json@]@@@",
+      "@@@STEP_LOG_END@rbe_config.json@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "arm64.build.setup goma",
     "~followup_annotations": [
@@ -672,6 +696,37 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "arm64.build.setup remote execution",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/not-default/linux_x64/bootstrap",
+      "--re_proxy=[START_DIR]/out/not-default/linux_x64/reproxy",
+      "--cfg=[START_DIR]/path/to/rbe/config.cfg"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False",
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_instance": "",
+      "RBE_log_dir": "[CLEANUP]/rbe/logs",
+      "RBE_output_dir": "[CLEANUP]/rbe/output",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe/proxy/logs",
+      "RBE_server_address": "[CLEANUP]/rbe/proxy/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "name": "arm64.build.setup remote execution.start reproxy",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
     "cmd": [
       "[CLEANUP]/fint_tmp_1/fint",
       "build",
@@ -682,7 +737,15 @@
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
+      "GOMA_USE_LOCAL": "False",
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_instance": "",
+      "RBE_log_dir": "[CLEANUP]/rbe/logs",
+      "RBE_output_dir": "[CLEANUP]/rbe/output",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe/proxy/logs",
+      "RBE_server_address": "[CLEANUP]/rbe/proxy/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
     },
     "name": "arm64.build.ninja",
     "timeout": 5400,
@@ -701,6 +764,192 @@
       "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@goma_job_count: 80@@@",
       "@@@STEP_LOG_END@context.textproto@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "arm64.build.teardown remote execution",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/not-default/linux_x64/bootstrap",
+      "--shutdown",
+      "--cfg=[START_DIR]/path/to/rbe/config.cfg"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False",
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_instance": "",
+      "RBE_log_dir": "[CLEANUP]/rbe/logs",
+      "RBE_output_dir": "[CLEANUP]/rbe/output",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe/proxy/logs",
+      "RBE_server_address": "[CLEANUP]/rbe/proxy/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "name": "arm64.build.teardown remote execution.stop reproxy",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe/proxy/logs/reproxy.WARNING",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False",
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_instance": "",
+      "RBE_log_dir": "[CLEANUP]/rbe/logs",
+      "RBE_output_dir": "[CLEANUP]/rbe/output",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe/proxy/logs",
+      "RBE_server_address": "[CLEANUP]/rbe/proxy/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "name": "arm64.build.teardown remote execution.read reproxy.WARNING",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@reproxy.WARNING@test log@@@",
+      "@@@STEP_LOG_END@reproxy.WARNING@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe/output/rbe_metrics.txt",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False",
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_instance": "",
+      "RBE_log_dir": "[CLEANUP]/rbe/logs",
+      "RBE_output_dir": "[CLEANUP]/rbe/output",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe/proxy/logs",
+      "RBE_server_address": "[CLEANUP]/rbe/proxy/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "name": "arm64.build.teardown remote execution.read rbe_metrics.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@rbe_metrics.txt@test log@@@",
+      "@@@STEP_LOG_END@rbe_metrics.txt@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe/logs/reproxy.WARNING",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False",
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_instance": "",
+      "RBE_log_dir": "[CLEANUP]/rbe/logs",
+      "RBE_output_dir": "[CLEANUP]/rbe/output",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe/proxy/logs",
+      "RBE_server_address": "[CLEANUP]/rbe/proxy/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "name": "arm64.build.teardown remote execution.read rewrapper.WARNING",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@reproxy.WARNING@test log@@@",
+      "@@@STEP_LOG_END@reproxy.WARNING@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe/logs/bootstrap.WARNING",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False",
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_instance": "",
+      "RBE_log_dir": "[CLEANUP]/rbe/logs",
+      "RBE_output_dir": "[CLEANUP]/rbe/output",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe/proxy/logs",
+      "RBE_server_address": "[CLEANUP]/rbe/proxy/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "name": "arm64.build.teardown remote execution.read bootstrap.WARNING",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@bootstrap.WARNING@test log@@@",
+      "@@@STEP_LOG_END@bootstrap.WARNING@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe/proxy/logs/rreproxy_outerr.log",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False",
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_instance": "",
+      "RBE_log_dir": "[CLEANUP]/rbe/logs",
+      "RBE_output_dir": "[CLEANUP]/rbe/output",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe/proxy/logs",
+      "RBE_server_address": "[CLEANUP]/rbe/proxy/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "name": "arm64.build.teardown remote execution.read reproxy_outerr.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@rreproxy_outerr.log@test log@@@",
+      "@@@STEP_LOG_END@rreproxy_outerr.log@@@"
     ]
   },
   {
@@ -1252,6 +1501,7 @@
       "@@@STEP_LOG_LINE@set_artifacts.json@  target_arch: \"x64\"@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@  variants: \"asan\"@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@}@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@enable_rbe: true@@@",
       "@@@STEP_LOG_END@set_artifacts.json@@@"
     ]
   },
@@ -1300,6 +1550,29 @@
     ]
   },
   {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/out/not-default/rbe_config.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "x64.build.read rbe_config manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@rbe_config.json@[@@@",
+      "@@@STEP_LOG_LINE@rbe_config.json@  {@@@",
+      "@@@STEP_LOG_LINE@rbe_config.json@    \"path\": \"../../path/to/rbe/config.cfg\"@@@",
+      "@@@STEP_LOG_LINE@rbe_config.json@  }@@@",
+      "@@@STEP_LOG_LINE@rbe_config.json@]@@@",
+      "@@@STEP_LOG_END@rbe_config.json@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "x64.build.setup goma",
     "~followup_annotations": [
@@ -1332,6 +1605,37 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "x64.build.setup remote execution",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/not-default/linux_x64/bootstrap",
+      "--re_proxy=[START_DIR]/out/not-default/linux_x64/reproxy",
+      "--cfg=[START_DIR]/path/to/rbe/config.cfg"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False",
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_instance": "",
+      "RBE_log_dir": "[CLEANUP]/rbe/logs",
+      "RBE_output_dir": "[CLEANUP]/rbe/output",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe/proxy/logs",
+      "RBE_server_address": "[CLEANUP]/rbe/proxy/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "name": "x64.build.setup remote execution.start reproxy",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
     "cmd": [
       "[CLEANUP]/fint_tmp_1/fint",
       "build",
@@ -1342,7 +1646,15 @@
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
-      "GOMA_USE_LOCAL": "False"
+      "GOMA_USE_LOCAL": "False",
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_instance": "",
+      "RBE_log_dir": "[CLEANUP]/rbe/logs",
+      "RBE_output_dir": "[CLEANUP]/rbe/output",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe/proxy/logs",
+      "RBE_server_address": "[CLEANUP]/rbe/proxy/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
     },
     "name": "x64.build.ninja",
     "timeout": 5400,
@@ -1361,6 +1673,192 @@
       "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@goma_job_count: 80@@@",
       "@@@STEP_LOG_END@context.textproto@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "x64.build.teardown remote execution",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/not-default/linux_x64/bootstrap",
+      "--shutdown",
+      "--cfg=[START_DIR]/path/to/rbe/config.cfg"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False",
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_instance": "",
+      "RBE_log_dir": "[CLEANUP]/rbe/logs",
+      "RBE_output_dir": "[CLEANUP]/rbe/output",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe/proxy/logs",
+      "RBE_server_address": "[CLEANUP]/rbe/proxy/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "name": "x64.build.teardown remote execution.stop reproxy",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe/proxy/logs/reproxy.WARNING",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False",
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_instance": "",
+      "RBE_log_dir": "[CLEANUP]/rbe/logs",
+      "RBE_output_dir": "[CLEANUP]/rbe/output",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe/proxy/logs",
+      "RBE_server_address": "[CLEANUP]/rbe/proxy/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "name": "x64.build.teardown remote execution.read reproxy.WARNING",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@reproxy.WARNING@test log@@@",
+      "@@@STEP_LOG_END@reproxy.WARNING@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe/output/rbe_metrics.txt",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False",
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_instance": "",
+      "RBE_log_dir": "[CLEANUP]/rbe/logs",
+      "RBE_output_dir": "[CLEANUP]/rbe/output",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe/proxy/logs",
+      "RBE_server_address": "[CLEANUP]/rbe/proxy/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "name": "x64.build.teardown remote execution.read rbe_metrics.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@rbe_metrics.txt@test log@@@",
+      "@@@STEP_LOG_END@rbe_metrics.txt@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe/logs/reproxy.WARNING",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False",
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_instance": "",
+      "RBE_log_dir": "[CLEANUP]/rbe/logs",
+      "RBE_output_dir": "[CLEANUP]/rbe/output",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe/proxy/logs",
+      "RBE_server_address": "[CLEANUP]/rbe/proxy/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "name": "x64.build.teardown remote execution.read rewrapper.WARNING",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@reproxy.WARNING@test log@@@",
+      "@@@STEP_LOG_END@reproxy.WARNING@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe/logs/bootstrap.WARNING",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False",
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_instance": "",
+      "RBE_log_dir": "[CLEANUP]/rbe/logs",
+      "RBE_output_dir": "[CLEANUP]/rbe/output",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe/proxy/logs",
+      "RBE_server_address": "[CLEANUP]/rbe/proxy/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "name": "x64.build.teardown remote execution.read bootstrap.WARNING",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@bootstrap.WARNING@test log@@@",
+      "@@@STEP_LOG_END@bootstrap.WARNING@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe/proxy/logs/rreproxy_outerr.log",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False",
+      "RBE_deps_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_instance": "",
+      "RBE_log_dir": "[CLEANUP]/rbe/logs",
+      "RBE_output_dir": "[CLEANUP]/rbe/output",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe/proxy/logs",
+      "RBE_server_address": "[CLEANUP]/rbe/proxy/reproxy.sock",
+      "RBE_use_application_default_credentials": "False",
+      "RBE_use_gce_credentials": "True"
+    },
+    "infra_step": true,
+    "name": "x64.build.teardown remote execution.read reproxy_outerr.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@rreproxy_outerr.log@test log@@@",
+      "@@@STEP_LOG_END@rreproxy_outerr.log@@@"
     ]
   },
   {

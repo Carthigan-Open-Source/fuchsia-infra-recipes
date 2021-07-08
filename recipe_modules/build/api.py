@@ -34,6 +34,7 @@ FINT_SET_ARTIFACTS = "set_artifacts.json"
 FINT_BUILD_ARTIFACTS = "build_artifacts.json"
 
 # Manifests produced by the build.
+RBE_CONFIG_JSON = "rbe_config.json"
 TOOL_PATHS_JSON = "tool_paths.json"
 TRIAGE_SOURCES_JSON = "triage_sources.json"
 
@@ -367,6 +368,21 @@ class _GNResults(object):
             for source in triage_sources_manifest
         ]
 
+    @cached_property
+    def rbe_config_path(self):
+        """Returns the checkout relative path to the RBE config specified in
+        the Fuchsia source tree."""
+        rbe_config_manifest = self._api.file.read_json(
+            "read rbe_config manifest",
+            self.build_dir.join(RBE_CONFIG_JSON),
+            test_data=[{"path": "../../path/to/rbe/config.cfg"}],
+        )
+        assert len(rbe_config_manifest) == 1
+        rbe_config_path = self._api.path.abs_to_path(
+            self._api.path.realpath(self.build_dir.join(rbe_config_manifest[0]["path"]))
+        )
+        return rbe_config_path
+
     @property
     def compdb_path(self):
         return self.build_dir.join(GN_COMPDB_FILENAME)
@@ -660,6 +676,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                         context.artifact_dir, "mock-gn-trace.json"
                     ),
                     use_goma=True,
+                    enable_rbe=True,
                     metadata=dict(
                         board="boards/x64.gni",
                         optimize="debug",
@@ -738,10 +755,21 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         else:
             goma_context = self.m.nullcontext
 
+        if gn_results.fint_set_artifacts.enable_rbe:
+            self.m.rbe.set_path(
+                self.m.path.abs_to_path(
+                    self.m.path.dirname(gn_results.tool("rewrapper"))
+                )
+            )
+            self.m.rbe.set_config_path(gn_results.rbe_config_path)
+            rbe_context = self.m.rbe
+        else:
+            rbe_context = self.m.nullcontext
+
         context = copy.deepcopy(gn_results._fint_context)
         context.skip_ninja_noop_check = allow_dirty
 
-        with goma_context():
+        with goma_context(), rbe_context():
             fint_build_step = self._run_fint(
                 step_name="ninja",
                 command="build",

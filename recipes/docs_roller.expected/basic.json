@@ -386,6 +386,7 @@
       "@@@STEP_LOG_LINE@set_artifacts.json@  target_arch: \"x64\"@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@  variants: \"asan\"@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@}@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@enable_rbe: true@@@",
       "@@@STEP_LOG_END@set_artifacts.json@@@"
     ]
   },
@@ -477,6 +478,7 @@
       "@@@STEP_LOG_LINE@set_artifacts.json@  target_arch: \"x64\"@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@  variants: \"asan\"@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@}@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@enable_rbe: true@@@",
       "@@@STEP_LOG_END@set_artifacts.json@@@"
     ]
   },
