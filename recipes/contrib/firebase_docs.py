@@ -66,18 +66,17 @@ FIDLDOC_COMMIT_MESSAGE = "[fidldoc] Updating fidl reference docs"
 def RunSteps(api, dry_run, generators, manifest, output_name, remote, fint_params_path):
     cipd_dir = api.path["start_dir"].join("cipd")
     node_modules_dir = cipd_dir.join("node_modules")
-    with api.step.nest("ensure_packages"):
-        with api.context(infra_steps=True):
-            pkgs = api.cipd.EnsureFile()
-            pkgs.add_package("infra/nodejs/nodejs/${platform}", "latest")
-            if "dartdoc" in generators:
-                pkgs.add_package("dart/dart-sdk/${platform}", "dev")
-            api.cipd.ensure(cipd_dir, pkgs)
+    with api.step.nest("ensure_packages"), api.context(infra_steps=True):
+        pkgs = api.cipd.EnsureFile()
+        pkgs.add_package("infra/nodejs/nodejs/${platform}", "latest")
+        if "dartdoc" in generators:
+            pkgs.add_package("dart/dart-sdk/${platform}", "dev")
+        api.cipd.ensure(cipd_dir, pkgs)
 
-            # firebase-tools expects to live in the node_modules subdir of where nodejs is installed.
-            pkgs = api.cipd.EnsureFile()
-            pkgs.add_package("infra/npm/firebase-tools", "latest")
-            api.cipd.ensure(node_modules_dir, pkgs)
+        # firebase-tools expects to live in the node_modules subdir of where nodejs is installed.
+        pkgs = api.cipd.EnsureFile()
+        pkgs.add_package("infra/npm/firebase-tools", "latest")
+        api.cipd.ensure(node_modules_dir, pkgs)
 
     resources_dir = api.path["start_dir"].join("api-docs-resources")
     with api.step.nest("checkout api docs"):
@@ -89,24 +88,34 @@ def RunSteps(api, dry_run, generators, manifest, output_name, remote, fint_param
         checkout=checkout, fint_params_path=fint_params_path
     )
 
-    out_dir = api.path["start_dir"].join("docs_out")
-    docs_dir = api.path["start_dir"].join("firebase")
+    out_dir = checkout.root_dir.join("docs_out")
+    docs_dir = checkout.root_dir.join("firebase")
 
     api.file.rmtree("remove old docs", docs_dir)
     api.file.copytree("copy resources", resources_dir, docs_dir)
 
     if "clangdoc" in generators:
         with api.step.nest("clangdoc"):
-            gen_clang_doc(api, docs_dir, api.path["start_dir"], build_results)
+            gen_clang_doc(api, docs_dir, checkout.root_dir, build_results)
     if "dartdoc" in generators:
         with api.step.nest("dartdoc"):
-            gen_dartdoc(api, out_dir, docs_dir, cipd_dir, output_name, dry_run)
+            gen_dartdoc(
+                api,
+                checkout.root_dir,
+                out_dir,
+                docs_dir,
+                cipd_dir,
+                output_name,
+                dry_run,
+            )
     if "fidldoc" in generators:
         with api.step.nest("fidldoc"):
-            gen_fidldoc(api, build_results.build_dir, output_name, dry_run)
+            gen_fidldoc(
+                api, checkout.root_dir, build_results.build_dir, output_name, dry_run
+            )
     if "rustdoc" in generators:
         with api.step.nest("rustdoc"):
-            gen_rustdoc(api, docs_dir, build_results.build_dir)
+            gen_rustdoc(api, checkout.root_dir, docs_dir, build_results.build_dir)
 
     # Only deploy if running the default 'all' one, to avoid deploying partial docs to firebase.
     if not dry_run and output_name == "all":
@@ -123,7 +132,7 @@ def RunSteps(api, dry_run, generators, manifest, output_name, remote, fint_param
             )
 
 
-def gen_dartdoc(api, out_dir, docs_dir, cipd_dir, output_name, dry_run):
+def gen_dartdoc(api, checkout_root, out_dir, docs_dir, cipd_dir, output_name, dry_run):
     """Generate dartdoc output.
 
     Dartdoc runs on a single package, but has the capability to generate docs for all
@@ -133,13 +142,14 @@ def gen_dartdoc(api, out_dir, docs_dir, cipd_dir, output_name, dry_run):
     documentation for it all.
 
     Args:
-      out_dir (Path) - The output directory for generated files.
-      docs_dir (Path) - The output directory for documentation.
-      cipd_dir (Path) - The cipd directory.
-      output_name (str) - Output name of the directory.
-      dry_run (str) - Run but don't push.
+        checkout_root (Path): Path to a Fuchsia checkout.
+        out_dir (Path): The output directory for generated files.
+        docs_dir (Path): The output directory for documentation.
+        cipd_dir (Path): The cipd directory.
+        output_name (str): Output name of the directory.
+        dry_run (str): Run but don't push.
     """
-    dart_packages_path = api.path["start_dir"].join("sdk", "dart")
+    dart_packages_path = checkout_root.join("sdk", "dart")
     api.path.mock_add_paths(dart_packages_path)
     # If either dartdoc or dart packages path doesn't exist, we didn't checkout the
     # repository of interest and so we won't generate dart docs on this run.
@@ -239,7 +249,7 @@ def gen_dartdoc(api, out_dir, docs_dir, cipd_dir, output_name, dry_run):
 
     # Run dartdoc over this package and generate Markdown for Fuchsia Devsite.
     # Also generate a TOC from the generated index.
-    md_docs_dir = api.path["start_dir"].join("dartdoc_out_md")
+    md_docs_dir = checkout_root.join("dartdoc_out_md")
     with api.context(cwd=out_dir):
         api.step(
             "dartdoc devsite",
@@ -308,7 +318,7 @@ def gen_dartdoc(api, out_dir, docs_dir, cipd_dir, output_name, dry_run):
                 api.git.push(refs=["HEAD:main"])
 
 
-def gen_rustdoc(api, docs_dir, build_dir):
+def gen_rustdoc(api, checkout_root, docs_dir, build_dir):
     """Generate rust output.
 
     The rustdoc script runs on GN targets. We find the Rust GN targets by finding
@@ -347,14 +357,14 @@ def gen_rustdoc(api, docs_dir, build_dir):
         try:
             with api.context(
                 env={
-                    "FUCHSIA_DIR": api.path["start_dir"],
+                    "FUCHSIA_DIR": checkout_root,
                     "FUCHSIA_BUILD_DIR": build_dir,
                 }
             ):
                 api.step(
                     "rustdoc %s" % target,
                     [
-                        api.path["start_dir"].join(
+                        checkout_root.join(
                             "tools", "devshell", "contrib", "lib", "rust", "rustdoc.py"
                         ),
                         cargo_toml_path,
@@ -371,7 +381,7 @@ def gen_rustdoc(api, docs_dir, build_dir):
         "move output to docs",
         [
             "mv",
-            api.path["start_dir"].join("out", "cargo_target", "x86_64-fuchsia", "doc"),
+            checkout_root.join("out", "cargo_target", "x86_64-fuchsia", "doc"),
             docs_dir.join("public", "rust"),
         ],
     )
@@ -379,19 +389,19 @@ def gen_rustdoc(api, docs_dir, build_dir):
     step_result.presentation.logs["skipped"] = skipped
 
 
-def gen_fidldoc(api, build_dir, output_name, dry_run):
+def gen_fidldoc(api, checkout_root, build_dir, output_name, dry_run):
     """Generate fidl output.
 
     The fidldoc tool runs on the all_fidl_json.txt file. Pushes the resulting
     docs to the given docs repository.
 
     Args:
-      docs_dir (Path) - The output directory for documentation (repository).
-      build_dir (Path) - The build directory.
-      output_name (str) - Output name of the directory.
-      dry_run (str) - Run but don't push.
+        docs_dir (Path): The output directory for documentation (repository).
+        build_dir (Path): The build directory.
+        output_name (str): Output name of the directory.
+        dry_run (str): Run but don't push.
     """
-    out_dir = api.path["start_dir"].join("fidldoc_out")
+    out_dir = checkout_root.join("fidldoc_out")
     all_fidl_json_txt = build_dir.join("all_fidl_json.txt")
     all_fidl_json = api.file.read_text(
         "read all_fidl_json.txt", all_fidl_json_txt

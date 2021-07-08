@@ -1435,7 +1435,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "rmtree",
-      "[START_DIR]/firebase"
+      "[START_DIR]/fuchsia/firebase"
     ],
     "infra_step": true,
     "name": "remove old docs"
@@ -1449,7 +1449,7 @@
       "/path/to/tmp/json",
       "copytree",
       "[START_DIR]/api-docs-resources",
-      "[START_DIR]/firebase"
+      "[START_DIR]/fuchsia/firebase"
     ],
     "infra_step": true,
     "name": "copy resources"
@@ -1503,11 +1503,12 @@
     "cmd": [
       "[START_DIR]/fuchsia/out/not-default/linux_x64/clang-doc",
       "--output",
-      "[START_DIR]/firebase/public/cpp",
+      "[START_DIR]/fuchsia/firebase/public/cpp",
       "--public",
       "--format=html",
       "[CLEANUP]/compile_commands.json"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "clangdoc.run clang-doc",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -1527,7 +1528,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/docs_out/lib"
+      "[START_DIR]/fuchsia/docs_out/lib"
     ],
     "infra_step": true,
     "name": "dartdoc.create lib dir",
@@ -1543,15 +1544,15 @@
       "--json-output",
       "/path/to/tmp/json",
       "listdir",
-      "[START_DIR]/sdk/dart"
+      "[START_DIR]/fuchsia/sdk/dart"
     ],
     "infra_step": true,
     "name": "dartdoc.list dart packages",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@listdir@[START_DIR]/sdk/dart/fuchsia@@@",
-      "@@@STEP_LOG_LINE@listdir@[START_DIR]/sdk/dart/other@@@",
-      "@@@STEP_LOG_LINE@listdir@[START_DIR]/sdk/dart/sdk@@@",
+      "@@@STEP_LOG_LINE@listdir@[START_DIR]/fuchsia/sdk/dart/fuchsia@@@",
+      "@@@STEP_LOG_LINE@listdir@[START_DIR]/fuchsia/sdk/dart/other@@@",
+      "@@@STEP_LOG_LINE@listdir@[START_DIR]/fuchsia/sdk/dart/sdk@@@",
       "@@@STEP_LOG_END@listdir@@@"
     ]
   },
@@ -1560,7 +1561,7 @@
       "python",
       "-u",
       "RECIPE[fuchsia::contrib/firebase_docs].resources/parse_yaml.py",
-      "[START_DIR]/sdk/dart/fuchsia/pubspec.yaml"
+      "[START_DIR]/fuchsia/sdk/dart/fuchsia/pubspec.yaml"
     ],
     "name": "dartdoc.load fuchsia pubspec.yaml",
     "~followup_annotations": [
@@ -1579,13 +1580,13 @@
       "--json-output",
       "/path/to/tmp/json",
       "listdir",
-      "[START_DIR]/sdk/dart/fuchsia/lib"
+      "[START_DIR]/fuchsia/sdk/dart/fuchsia/lib"
     ],
     "infra_step": true,
     "name": "dartdoc.list fuchsia packages",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@listdir@[START_DIR]/sdk/dart/fuchsia/lib/fuchsia.dart@@@",
+      "@@@STEP_LOG_LINE@listdir@[START_DIR]/fuchsia/sdk/dart/fuchsia/lib/fuchsia.dart@@@",
       "@@@STEP_LOG_END@listdir@@@"
     ]
   },
@@ -1597,8 +1598,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "name: Fuchsia\nhomepage: https://fuchsia-docs.firebaseapp.com/dart\ndescription: API documentation for fuchsia\ndependencies:\n fuchsia:\n    path: [START_DIR]/sdk/dart/fuchsia/\n",
-      "[START_DIR]/docs_out/pubspec.yaml"
+      "name: Fuchsia\nhomepage: https://fuchsia-docs.firebaseapp.com/dart\ndescription: API documentation for fuchsia\ndependencies:\n fuchsia:\n    path: [START_DIR]/fuchsia/sdk/dart/fuchsia/\n",
+      "[START_DIR]/fuchsia/docs_out/pubspec.yaml"
     ],
     "infra_step": true,
     "name": "dartdoc.write pubspec.yaml",
@@ -1609,7 +1610,7 @@
       "@@@STEP_LOG_LINE@pubspec.yaml@description: API documentation for fuchsia@@@",
       "@@@STEP_LOG_LINE@pubspec.yaml@dependencies:@@@",
       "@@@STEP_LOG_LINE@pubspec.yaml@ fuchsia:@@@",
-      "@@@STEP_LOG_LINE@pubspec.yaml@    path: [START_DIR]/sdk/dart/fuchsia/@@@",
+      "@@@STEP_LOG_LINE@pubspec.yaml@    path: [START_DIR]/fuchsia/sdk/dart/fuchsia/@@@",
       "@@@STEP_LOG_END@pubspec.yaml@@@"
     ]
   },
@@ -1622,7 +1623,7 @@
       "/path/to/tmp/json",
       "copy",
       "library Fuchsia;\nimport 'package:fuchsia/fuchsia.dart';\n",
-      "[START_DIR]/docs_out/lib/lib.dart"
+      "[START_DIR]/fuchsia/docs_out/lib/lib.dart"
     ],
     "infra_step": true,
     "name": "dartdoc.write lib.dart",
@@ -1638,7 +1639,7 @@
       "[START_DIR]/cipd/dart-sdk/bin/pub",
       "get"
     ],
-    "cwd": "[START_DIR]/docs_out",
+    "cwd": "[START_DIR]/fuchsia/docs_out",
     "name": "dartdoc.pub",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -1649,7 +1650,7 @@
       "[START_DIR]/cipd/dart-sdk/bin/dartdoc",
       "--version"
     ],
-    "cwd": "[START_DIR]/docs_out",
+    "cwd": "[START_DIR]/fuchsia/docs_out",
     "name": "dartdoc.dartdoc version",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -1662,9 +1663,9 @@
       "--exclude-packages",
       "Dart,logging",
       "--output",
-      "[START_DIR]/firebase/public/dart"
+      "[START_DIR]/fuchsia/firebase/public/dart"
     ],
-    "cwd": "[START_DIR]/docs_out",
+    "cwd": "[START_DIR]/fuchsia/docs_out",
     "name": "dartdoc.dartdoc",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -1677,11 +1678,11 @@
       "--exclude-packages",
       "Dart,logging",
       "--output",
-      "[START_DIR]/dartdoc_out_md",
+      "[START_DIR]/fuchsia/dartdoc_out_md",
       "--format",
       "md"
     ],
-    "cwd": "[START_DIR]/docs_out",
+    "cwd": "[START_DIR]/fuchsia/docs_out",
     "name": "dartdoc.dartdoc devsite",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -1693,11 +1694,11 @@
       "-u",
       "RECIPE[fuchsia::contrib/firebase_docs].resources/generate_dart_toc.py",
       "--index-file",
-      "[START_DIR]/dartdoc_out_md/index.json",
+      "[START_DIR]/fuchsia/dartdoc_out_md/index.json",
       "--outfile",
-      "[START_DIR]/dartdoc_out_md/_toc.yaml"
+      "[START_DIR]/fuchsia/dartdoc_out_md/_toc.yaml"
     ],
-    "cwd": "[START_DIR]/docs_out",
+    "cwd": "[START_DIR]/fuchsia/docs_out",
     "name": "dartdoc.generate _toc.yaml file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -2044,7 +2045,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[START_DIR]/dartdoc_out_md",
+      "[START_DIR]/fuchsia/dartdoc_out_md",
       "[START_DIR]/reference-docs/all/dart"
     ],
     "cwd": "[START_DIR]/reference-docs",
@@ -2185,7 +2186,7 @@
       "--path",
       "/reference/fidl/",
       "--out",
-      "[START_DIR]/fidldoc_out"
+      "[START_DIR]/fuchsia/fidldoc_out"
     ],
     "cwd": "[START_DIR]/fuchsia/out/not-default",
     "name": "fidldoc.run fidldoc",
@@ -2536,7 +2537,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[START_DIR]/fidldoc_out",
+      "[START_DIR]/fuchsia/fidldoc_out",
       "[START_DIR]/reference-docs/all/fidl"
     ],
     "cwd": "[START_DIR]/reference-docs",
@@ -2645,7 +2646,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/tools/devshell/contrib/lib/rust/rustdoc.py",
+      "[START_DIR]/fuchsia/tools/devshell/contrib/lib/rust/rustdoc.py",
       "[START_DIR]/fuchsia/out/not-default/cargo/7440f0edc7287dad653f07356a851990cd36df25/Cargo.toml",
       "--no-deps",
       "--out-dir",
@@ -2653,7 +2654,7 @@
     ],
     "env": {
       "FUCHSIA_BUILD_DIR": "[START_DIR]/fuchsia/out/not-default",
-      "FUCHSIA_DIR": "[START_DIR]"
+      "FUCHSIA_DIR": "[START_DIR]/fuchsia"
     },
     "name": "rustdoc.rustdoc //topaz/target:lib",
     "~followup_annotations": [
@@ -2662,7 +2663,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/tools/devshell/contrib/lib/rust/rustdoc.py",
+      "[START_DIR]/fuchsia/tools/devshell/contrib/lib/rust/rustdoc.py",
       "[START_DIR]/fuchsia/out/not-default/cargo/153bb5a63ce27b3ef1024f12ca871ab7529a7fe6/Cargo.toml",
       "--no-deps",
       "--out-dir",
@@ -2670,7 +2671,7 @@
     ],
     "env": {
       "FUCHSIA_BUILD_DIR": "[START_DIR]/fuchsia/out/not-default",
-      "FUCHSIA_DIR": "[START_DIR]"
+      "FUCHSIA_DIR": "[START_DIR]/fuchsia"
     },
     "name": "rustdoc.rustdoc //topaz/target:bin",
     "~followup_annotations": [
@@ -2680,8 +2681,8 @@
   {
     "cmd": [
       "mv",
-      "[START_DIR]/out/cargo_target/x86_64-fuchsia/doc",
-      "[START_DIR]/firebase/public/rust"
+      "[START_DIR]/fuchsia/out/cargo_target/x86_64-fuchsia/doc",
+      "[START_DIR]/fuchsia/firebase/public/rust"
     ],
     "name": "rustdoc.move output to docs",
     "~followup_annotations": [
@@ -2698,7 +2699,7 @@
       "hosting",
       "--debug"
     ],
-    "cwd": "[START_DIR]/firebase",
+    "cwd": "[START_DIR]/fuchsia/firebase",
     "env": {
       "PATH": "[START_DIR]/cipd/bin"
     },
