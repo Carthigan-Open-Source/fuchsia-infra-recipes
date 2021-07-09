@@ -2,8 +2,9 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-"""determinism_check.py - Runs two builds side-by-side and compares their
-                          output to validate the build is deterministic.
+"""determinism_check.py - Runs two builds with the same checkout and compares
+                          their output to validate the build produces
+                          deterministic blobs.
 """
 
 from PB.recipes.fuchsia.fuchsia.determinism_check import InputProperties
@@ -22,26 +23,34 @@ PROPERTIES = InputProperties
 
 
 def RunSteps(api, props):
+    checkout = api.checkout.fuchsia_with_options(
+        manifest=props.manifest,
+        remote=props.remote,
+    )
+
     with api.step.nest("build 1"):
-        b1_blobs = run_build(api, props)
+        b1_blobs = run_build(api, checkout, props)
 
     with api.step.nest("build 2"):
-        b2_blobs = run_build(api, props)
+        b2_blobs = run_build(api, checkout, props)
 
     with api.step.nest("compare blobs"):
         compare_blobs(api, b1_blobs, b2_blobs)
 
 
-def run_build(api, props):
+def run_build(api, checkout, props):
     """Performs a single build of fuchsia and retrieves blobs.json."""
-    checkout = api.checkout.fuchsia_with_options(
-        manifest=props.manifest, remote=props.remote, path=api.path.mkdtemp()
-    )
     build_results = api.build.with_options(
         checkout, fint_params_path=props.fint_params_path
     )
 
-    blobs_path = api.path.join(build_results.build_dir, "blobs.json")
+    new_build_dir = api.path.mkdtemp()
+    api.file.move(
+        "move outdir to %s" % new_build_dir, build_results.build_dir, new_build_dir
+    )
+    blobs_path = api.path.join(
+        new_build_dir, api.path.basename(build_results.build_dir), "blobs.json"
+    )
     return api.file.read_json("reading blobs", blobs_path)
 
 
