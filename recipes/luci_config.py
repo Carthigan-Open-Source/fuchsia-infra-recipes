@@ -37,7 +37,15 @@ PROPERTIES = {
         kind=str,
         help=(
             "CIPD ensure file containing the pinned lucicfg tool version, relative to "
-            "the integration repo"
+            "the config project"
+        ),
+    ),
+    "lucicfg_path": Property(
+        kind=str,
+        default="lucicfg",
+        help=(
+            "Relative path of the downloaded lucicfg tool as specified in the "
+            "CIPD ensure file."
         ),
     ),
     "generated_dir": Property(
@@ -69,6 +77,7 @@ def RunSteps(
     remote,
     starlark_paths,
     lucicfg_ensure_file,
+    lucicfg_path,
     generated_dir,
 ):
     assert starlark_paths, "starlark_paths must not be empty"
@@ -82,26 +91,27 @@ def RunSteps(
             project=config_project,
         )
 
-    integration_dir = checkout_root.join(
+    config_dir = checkout_root.join(
         api.checkout.project(config_project, checkout_root)["path"]
     )
 
     lucicfg_dir = api.path.mkdtemp("lucicfg")
     api.cipd.ensure(
-        lucicfg_dir, integration_dir.join(lucicfg_ensure_file), "install lucicfg"
+        lucicfg_dir, config_dir.join(lucicfg_ensure_file), "install lucicfg"
     )
-    lucicfg_path = lucicfg_dir.join("lucicfg")
+    lucicfg_path = lucicfg_dir.join(lucicfg_path)
 
     with api.step.nest("validate"), api.step.defer_results():
         for relative_path in starlark_paths:
-            abs_path = integration_dir.join(relative_path)
+            abs_path = config_dir.join(relative_path)
             api.step(
                 relative_path,
                 [lucicfg_path, "validate", "-strict", "-fail-on-warnings", abs_path],
             )
 
-    with api.step.nest("check for config deployment race conditions"):
-        check_for_deployment_race_conditions(api, integration_dir.join(generated_dir))
+    if generated_dir:
+        with api.step.nest("check for config deployment race conditions"):
+            check_for_deployment_race_conditions(api, config_dir.join(generated_dir))
 
 
 def check_for_deployment_race_conditions(api, generated_dir):
