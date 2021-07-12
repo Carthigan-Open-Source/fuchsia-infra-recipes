@@ -99,6 +99,7 @@ def RunSteps(
     build_results.private_key
     build_results.affected_tests
     build_results.no_work
+    build_results.cts_artifacts
     try:
         build_results.tool("does-not-exist", mock_for_tests=False)
     except api.build.NoSuchTool:
