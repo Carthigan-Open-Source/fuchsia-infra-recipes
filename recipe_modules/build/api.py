@@ -163,7 +163,17 @@ class _FuchsiaBuildResults(object):
     @cached_property
     def cts_artifacts(self):
         """The paths to CTS artifacts relative to the checkout root."""
-        return self.gn_results.cts_artifacts
+        relpaths = self._api.file.read_json(
+            "read cts artifacts manifest",
+            self.build_dir.join(CTS_ARTIFACTS_JSON),
+            test_data=["foo.far", "bar.far"],
+        )
+        return [
+            self._api.path.abs_to_path(
+                self._api.path.realpath(self.checkout.root_dir.join(relpath))
+            )
+            for relpath in relpaths
+        ]
 
     @cached_property
     def generated_sources(self):
@@ -299,23 +309,6 @@ class _GNResults(object):
             self.build_dir.join("generated_sources.json"),
             test_data=["generated_header.h"],
         )
-
-    @cached_property
-    def cts_artifacts(self):
-        """Returns the paths to CTS artifacts defined in the cts_artifacts
-        manifest.
-        """
-        relpaths = self._api.file.read_json(
-            "read cts artifacts manifest",
-            self.build_dir.join(CTS_ARTIFACTS_JSON),
-            test_data=["foo.far", "bar.far"],
-        )
-        return [
-            self._api.path.abs_to_path(
-                self._api.path.realpath(self.build_dir.join(relpath))
-            )
-            for relpath in relpaths
-        ]
 
     def tool(self, name, cpu="x64", os=None, mock_for_tests=True):
         """Returns the path to the specified tool provided from the tool_paths
