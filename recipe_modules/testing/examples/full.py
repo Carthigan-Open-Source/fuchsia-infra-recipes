@@ -20,6 +20,7 @@ DEPS = [
     "fuchsia/testsharder",
     "recipe_engine/buildbucket",
     "recipe_engine/path",
+    "recipe_engine/properties",
     "recipe_engine/swarming",
     "recipe_engine/time",
 ]
@@ -181,396 +182,371 @@ def GenTests(api):
         step_data += api.testing.task_retry_step_data(results, iteration=iteration)
         return step_data
 
-    yield api.testing.test(
-        "test_with_no_shards",
-        clear_default_steps=True,
-        steps=[api.testsharder.execute("load test shards", shards=())],
+    yield api.buildbucket_util.test("test_with_no_shards") + api.testsharder.execute(
+        "load test shards", shards=[]
     )
 
     # fuchsia-0000 passes the first time.
     # fuchsia-0001 has tests that always fail.
     # fuchsia-0002 always times out.
     # fuchsia-0003 has tests that fail the first time but pass the second time.
-    yield api.testing.test(
-        "mixed_failure",
-        status="failure",
-        clear_default_steps=True,
-        properties={
-            "max_attempts": 0,  # 0 means default
+    yield (
+        api.buildbucket_util.test("mixed_failure", status="failure")
+        + api.properties(
+            max_attempts=0,  # 0 means default
             # Here to get coverage for this path without adding another test.
-            "per_test_timeout_secs": 1,
-        },
-        steps=[
-            api.testsharder.execute(
-                "load test shards",
-                shards=[
-                    api.testsharder.shard(
-                        name="fuchsia-0000", dimensions=dict(device_type="QEMU")
-                    ),
-                    api.testsharder.shard(
-                        name="fuchsia-0001", dimensions=dict(device_type="NUC")
-                    ),
-                    api.testsharder.shard(
-                        name="fuchsia-0002", dimensions=dict(device_type="QEMU")
-                    ),
-                    api.testsharder.shard(
-                        name="fuchsia-0003", dimensions=dict(device_type="NUC")
-                    ),
-                ],
-            ),
-            api.testing.task_retry_step_data(
-                [
-                    swarming_task_result(
-                        id="610",
-                        name="fuchsia-0000",
-                        outputs=test_task_outputs,
-                    ),
-                    swarming_task_result(
-                        id="710",
-                        name="fuchsia-0001",
-                        outputs=test_task_outputs,
-                    ),
-                    swarming_task_result(
-                        id="810",
-                        name="fuchsia-0002",
-                        state=api.swarming.TaskState.TIMED_OUT,
-                        outputs=["serial.txt", "syslog.txt"],
-                    ),
-                    swarming_task_result(
-                        id="910",
-                        name="fuchsia-0003",
-                        outputs=test_task_outputs,
-                    ),
-                ],
-                iteration=0,
-            ),
-            api.testing.task_retry_step_data(
-                [
-                    swarming_task_result(
-                        id="711",
-                        name="fuchsia-0001",
-                        outputs=test_task_outputs,
-                    ),
-                    swarming_task_result(
-                        id="811",
-                        name="fuchsia-0002",
-                        failure=True,
-                        outputs=["serial.txt", "syslog.txt"],
-                    ),
-                    swarming_task_result(
-                        id="911",
-                        name="fuchsia-0003",
-                        outputs=test_task_outputs,
-                    ),
-                ],
-                iteration=1,
-            ),
-            api.testing.test_step_data(
-                # Test that multiplied shards (where the same test executable is
-                # run many times) are handled correctly.
-                shard_name="fuchsia-0000",
-                tests=["foo_test (%i)" % (i + 1) for i in range(5)],
-            ),
-            api.testing.test_step_data(
-                shard_name="fuchsia-0001",
-                failure=True,
-                tefmocheck_failure=True,
-                iteration=0,
-            ),
-            api.testing.test_step_data(
-                shard_name="fuchsia-0001",
-                failure=True,
-                tefmocheck_failure=True,
-                iteration=1,
-            ),
-            api.testing.test_step_data(
-                shard_name="fuchsia-0003",
-                failure=True,
-                tefmocheck_failure=True,
-                iteration=0,
-            ),
-            api.testing.test_step_data(shard_name="fuchsia-0003", iteration=1),
-        ],
+            per_test_timeout_secs=1,
+        )
+        + api.testsharder.execute(
+            "load test shards",
+            shards=[
+                api.testsharder.shard(
+                    name="fuchsia-0000", dimensions=dict(device_type="QEMU")
+                ),
+                api.testsharder.shard(
+                    name="fuchsia-0001", dimensions=dict(device_type="NUC")
+                ),
+                api.testsharder.shard(
+                    name="fuchsia-0002", dimensions=dict(device_type="QEMU")
+                ),
+                api.testsharder.shard(
+                    name="fuchsia-0003", dimensions=dict(device_type="NUC")
+                ),
+            ],
+        )
+        + api.testing.task_retry_step_data(
+            [
+                swarming_task_result(
+                    id="610",
+                    name="fuchsia-0000",
+                    outputs=test_task_outputs,
+                ),
+                swarming_task_result(
+                    id="710",
+                    name="fuchsia-0001",
+                    outputs=test_task_outputs,
+                ),
+                swarming_task_result(
+                    id="810",
+                    name="fuchsia-0002",
+                    state=api.swarming.TaskState.TIMED_OUT,
+                    outputs=["serial.txt", "syslog.txt"],
+                ),
+                swarming_task_result(
+                    id="910",
+                    name="fuchsia-0003",
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=0,
+        )
+        + api.testing.task_retry_step_data(
+            [
+                swarming_task_result(
+                    id="711",
+                    name="fuchsia-0001",
+                    outputs=test_task_outputs,
+                ),
+                swarming_task_result(
+                    id="811",
+                    name="fuchsia-0002",
+                    failure=True,
+                    outputs=["serial.txt", "syslog.txt"],
+                ),
+                swarming_task_result(
+                    id="911",
+                    name="fuchsia-0003",
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=1,
+        )
+        + api.testing.test_step_data(
+            # Test that multiplied shards (where the same test executable is
+            # run many times) are handled correctly.
+            shard_name="fuchsia-0000",
+            tests=["foo_test (%i)" % (i + 1) for i in range(5)],
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0001",
+            failure=True,
+            tefmocheck_failure=True,
+            iteration=0,
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0001",
+            failure=True,
+            tefmocheck_failure=True,
+            iteration=1,
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0003",
+            failure=True,
+            tefmocheck_failure=True,
+            iteration=0,
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0003",
+            iteration=1,
+        )
     )
 
     multiplied_tests = ["test0"] * 5
-    yield api.testing.test(
-        "single_attempt",
-        status="failure",
-        clear_default_steps=True,
-        properties={"per_test_timeout_secs": 1},
-        steps=[
-            api.testsharder.execute(
-                "load test shards",
-                shards=[
-                    api.testsharder.shard(
-                        name="multiplied:fuchsia-0000",
-                        tests=multiplied_tests,
-                        dimensions=dict(device_type="QEMU"),
-                    ),
-                ],
-            ),
-            api.testing.task_retry_step_data(
-                [
-                    swarming_task_result(
-                        id="610",
-                        name="multiplied:fuchsia-0000",
-                        outputs=test_task_outputs,
-                    ),
-                ],
-                iteration=0,
-            ),
-            api.testing.test_step_data(
-                shard_name="multiplied:fuchsia-0000",
-                failure=True,
-                iteration=0,
-                tests=multiplied_tests,
-            ),
-        ],
+    yield (
+        api.buildbucket_util.test("single_attempt", status="failure")
+        + api.properties(per_test_timeout_secs=1)
+        + api.testsharder.execute(
+            "load test shards",
+            shards=[
+                api.testsharder.shard(
+                    name="multiplied:fuchsia-0000",
+                    tests=multiplied_tests,
+                    dimensions=dict(device_type="QEMU"),
+                ),
+            ],
+        )
+        + api.testing.task_retry_step_data(
+            [
+                swarming_task_result(
+                    id="610",
+                    name="multiplied:fuchsia-0000",
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=0,
+        )
+        + api.testing.test_step_data(
+            shard_name="multiplied:fuchsia-0000",
+            failure=True,
+            iteration=0,
+            tests=multiplied_tests,
+        )
     )
 
-    yield api.testing.test(
-        "upload_to_catapult",
-        clear_default_steps=True,
-        properties={"upload_to_catapult": True},
-        steps=[
-            api.testsharder.execute(
-                "load test shards",
-                shards=[
-                    api.testsharder.shard(
-                        name="Linux",
-                        tests=multiplied_tests,
-                        # For coverage of non-fuchsia specific code paths.
-                        dimensions=dict(os="linux"),
-                    ),
-                ],
-            ),
-            test_task_data("Linux"),
-            api.testing.test_step_data(shard_name="Linux", tests=multiplied_tests),
-        ],
+    yield (
+        api.buildbucket_util.test("upload_to_catapult")
+        + api.properties(upload_to_catapult=True)
+        + api.testsharder.execute(
+            "load test shards",
+            shards=[
+                api.testsharder.shard(
+                    name="Linux",
+                    tests=multiplied_tests,
+                    # For coverage of non-fuchsia specific code paths.
+                    dimensions=dict(os="linux"),
+                ),
+            ],
+        )
+        + test_task_data("Linux")
+        + api.testing.test_step_data(shard_name="Linux", tests=multiplied_tests)
     )
 
-    yield api.testing.test(
-        "symbolizer_failure",
-        expect_failure=True,
-        clear_default_steps=True,
-        steps=[
-            api.testsharder.execute(
-                "load test shards",
-                shards=[
-                    api.testsharder.shard(
-                        name="fuchsia-0000",
-                        dimensions=dict(device_type="QEMU"),
-                    ),
-                ],
-            ),
-            api.testing.task_retry_step_data(
-                [
-                    swarming_task_result(
-                        id="611",
-                        name="fuchsia-0000",
-                        outputs=test_task_outputs,
-                    ),
-                ],
-                iteration=0,
-            ),
-            api.step_data(
-                "launch/collect.0.process results.fuchsia-0000.symbolize %s"
-                % api.testing_requests.SYSLOG_NAME,
-                retcode=1,
-            ),
-        ],
+    yield (
+        api.buildbucket_util.test("symbolizer_failure", status="failure")
+        + api.testsharder.execute(
+            "load test shards",
+            shards=[
+                api.testsharder.shard(
+                    name="fuchsia-0000",
+                    dimensions=dict(device_type="QEMU"),
+                ),
+            ],
+        )
+        + api.testing.task_retry_step_data(
+            [
+                swarming_task_result(
+                    id="611",
+                    name="fuchsia-0000",
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=0,
+        )
+        + api.step_data(
+            "launch/collect.0.process results.fuchsia-0000.symbolize %s"
+            % api.testing_requests.SYSLOG_NAME,
+            retcode=1,
+        )
     )
 
-    yield api.testing.test(
-        "rerun",
-        expect_failure=True,
-        clear_default_steps=True,
-        properties={"rerun_budget_secs": 100},
-        steps=[
-            api.testsharder.execute(
-                "load test shards",
-                shards=[
-                    api.testsharder.shard(
-                        name="fuchsia-0000",
-                        dimensions=dict(device_type="QEMU"),
-                    ),
-                ],
-            ),
-            api.testing.task_retry_step_data(
-                [
-                    swarming_task_result(
-                        id="611",
-                        name="fuchsia-0000",
-                        outputs=test_task_outputs,
-                    ),
-                ],
-                iteration=0,
-            ),
-            api.testing.test_step_data(
-                shard_name="fuchsia-0000", iteration=0, failure=True
-            ),
-        ],
-    ) + (
+    yield (
+        api.buildbucket_util.test("rerun", status="failure")
+        + api.properties(rerun_budget_secs=100)
+        + api.testsharder.execute(
+            "load test shards",
+            shards=[
+                api.testsharder.shard(
+                    name="fuchsia-0000",
+                    dimensions=dict(device_type="QEMU"),
+                ),
+            ],
+        )
+        + api.testing.task_retry_step_data(
+            [
+                swarming_task_result(
+                    id="611",
+                    name="fuchsia-0000",
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=0,
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000", iteration=0, failure=True
+        )
         # One less than rerun_budget_secs. Should result in the
         # testing task being run exactly once.
-        api.time.step(99)
+        + api.time.step(99)
     )
 
     tests = ["test%02d" % i for i in range(20)]
     # Ensure that we cover the presentation logic for when a single test fails
     # multiple times.
     tests.append(tests[0])
-    yield api.testing.test(
-        "many_tests_fail",
-        expect_failure=True,
-        clear_default_steps=True,
-        steps=[
-            api.testsharder.execute(
-                "load test shards",
-                shards=[
-                    api.testsharder.shard(
-                        name="fuchsia-0000",
-                        tests=tests,
-                        dimensions=dict(os="fuchsia"),
-                    ),
-                ],
-            ),
-            api.testing.task_retry_step_data(
-                [
-                    swarming_task_result(
-                        id="611", name="fuchsia-0000", outputs=test_task_outputs
-                    ),
-                ],
-                iteration=0,
-            ),
-            api.testing.test_step_data(
-                shard_name="fuchsia-0000",
-                tests=tests,
-                iteration=0,
-                failure=True,
-            ),
-        ],
+    yield (
+        api.buildbucket_util.test("many_tests_fail", status="failure")
+        + api.testsharder.execute(
+            "load test shards",
+            shards=[
+                api.testsharder.shard(
+                    name="fuchsia-0000",
+                    tests=tests,
+                    dimensions=dict(os="fuchsia"),
+                ),
+            ],
+        )
+        + api.testing.task_retry_step_data(
+            [
+                swarming_task_result(
+                    id="611", name="fuchsia-0000", outputs=test_task_outputs
+                ),
+            ],
+            iteration=0,
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            tests=tests,
+            iteration=0,
+            failure=True,
+        )
     )
 
-    yield api.testing.test(
-        "failed_affected_tests_aborts_early",
-        status="failure",
-        clear_default_steps=True,
-        properties={"max_attempts": 0},  # 0 means default
-        steps=[
-            api.testsharder.execute(
-                "load test shards",
-                shards=[
-                    api.testsharder.shard(
-                        name="affected:fuchsia-0000",
-                        dimensions=dict(device_type="QEMU"),
-                    ),
-                    api.testsharder.shard(
-                        name="fuchsia-0001",
-                        dimensions=dict(device_type="NUC"),
-                    ),
-                    api.testsharder.shard(
-                        name="affected:fuchsia-0002",
-                        dimensions=dict(device_type="QEMU"),
-                    ),
-                    api.testsharder.shard(
-                        name="fuchsia-0003",
-                        dimensions=dict(device_type="NUC"),
-                    ),
-                ],
-            ),
-            # launch all tasks.
-            api.testing.task_retry_step_data(
-                [
-                    swarming_task_result(
-                        id="610",
-                        name="affected:fuchsia-0000",
-                        outputs=test_task_outputs,
-                    ),
-                    swarming_task_result(
-                        id="710",
-                        name="fuchsia-0001",
-                        outputs=test_task_outputs,
-                    ),
-                    swarming_task_result(
-                        id="810",
-                        name="affected:fuchsia-0002",
-                        outputs=test_task_outputs,
-                    ),
-                    swarming_task_result(
-                        id="910",
-                        name="fuchsia-0003",
-                        outputs=test_task_outputs,
-                    ),
-                ],
-                iteration=0,
-                collect_iteration=-1,
-            ),
-            # fuchsia-0001 fails with a task failure.
-            api.testing.task_retry_step_data(
-                [
-                    swarming_task_result(
-                        id="710",
-                        name="fuchsia-0001",
-                        outputs=test_task_outputs,
-                        failure=True,
-                    ),
-                ],
-                iteration=-1,
-                collect_iteration=0,
-            ),
-            # relaunch failed tasks.
-            api.testing.task_retry_step_data(
-                [
-                    swarming_task_result(
-                        id="711",
-                        name="fuchsia-0001",
-                        outputs=test_task_outputs,
-                    ),
-                ],
-                iteration=1,
-                collect_iteration=-1,
-            ),
-            # affected:fuchsia-0000 fails and fuchsia-0003 passes.
-            api.testing.task_retry_step_data(
-                [
-                    swarming_task_result(
-                        id="610",
-                        name="affected:fuchsia-0000",
-                        outputs=test_task_outputs,
-                    ),
-                    swarming_task_result(
-                        id="910",
-                        name="fuchsia-0003",
-                        outputs=test_task_outputs,
-                    ),
-                ],
-                iteration=-1,
-                collect_iteration=1,
-            ),
-            # affected:fuchsia-0000 failed with a non-tefmocheck failure, so we
-            # don't relaunch.
-            # affected:fuchsia-0002 passes. We stop collecting since all
-            # affected tasks have completed and one failed after the max
-            # attempts.
-            api.testing.task_retry_step_data(
-                [
-                    swarming_task_result(
-                        id="810",
-                        name="affected:fuchsia-0002",
-                        outputs=test_task_outputs,
-                    ),
-                ],
-                iteration=-1,
-                collect_iteration=2,
-            ),
-            api.testing.test_step_data(
-                shard_name="affected:fuchsia-0000", failure=True, iteration=1
-            ),
-            api.testing.test_step_data(shard_name="affected:fuchsia-0002", iteration=2),
-            api.testing.test_step_data(
-                shard_name="fuchsia-0003", iteration=1, run_count_per_test=2
-            ),
-        ],
+    yield (
+        api.buildbucket_util.test(
+            "failed_affected_tests_aborts_early", status="failure"
+        )
+        + api.properties(max_attempts=0)  # 0 means default
+        + api.testsharder.execute(
+            "load test shards",
+            shards=[
+                api.testsharder.shard(
+                    name="affected:fuchsia-0000",
+                    dimensions=dict(device_type="QEMU"),
+                ),
+                api.testsharder.shard(
+                    name="fuchsia-0001",
+                    dimensions=dict(device_type="NUC"),
+                ),
+                api.testsharder.shard(
+                    name="affected:fuchsia-0002",
+                    dimensions=dict(device_type="QEMU"),
+                ),
+                api.testsharder.shard(
+                    name="fuchsia-0003",
+                    dimensions=dict(device_type="NUC"),
+                ),
+            ],
+        )
+        # launch all tasks.
+        + api.testing.task_retry_step_data(
+            [
+                swarming_task_result(
+                    id="610",
+                    name="affected:fuchsia-0000",
+                    outputs=test_task_outputs,
+                ),
+                swarming_task_result(
+                    id="710",
+                    name="fuchsia-0001",
+                    outputs=test_task_outputs,
+                ),
+                swarming_task_result(
+                    id="810",
+                    name="affected:fuchsia-0002",
+                    outputs=test_task_outputs,
+                ),
+                swarming_task_result(
+                    id="910",
+                    name="fuchsia-0003",
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=0,
+            collect_iteration=-1,
+        )
+        # fuchsia-0001 fails with a task failure.
+        + api.testing.task_retry_step_data(
+            [
+                swarming_task_result(
+                    id="710",
+                    name="fuchsia-0001",
+                    outputs=test_task_outputs,
+                    failure=True,
+                ),
+            ],
+            iteration=-1,
+            collect_iteration=0,
+        )
+        # relaunch failed tasks.
+        + api.testing.task_retry_step_data(
+            [
+                swarming_task_result(
+                    id="711",
+                    name="fuchsia-0001",
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=1,
+            collect_iteration=-1,
+        )
+        # affected:fuchsia-0000 fails and fuchsia-0003 passes.
+        + api.testing.task_retry_step_data(
+            [
+                swarming_task_result(
+                    id="610",
+                    name="affected:fuchsia-0000",
+                    outputs=test_task_outputs,
+                ),
+                swarming_task_result(
+                    id="910",
+                    name="fuchsia-0003",
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=-1,
+            collect_iteration=1,
+        )
+        # affected:fuchsia-0000 failed with a non-tefmocheck failure, so we
+        # don't relaunch.
+        # affected:fuchsia-0002 passes. We stop collecting since all
+        # affected tasks have completed and one failed after the max
+        # attempts.
+        + api.testing.task_retry_step_data(
+            [
+                swarming_task_result(
+                    id="810",
+                    name="affected:fuchsia-0002",
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=-1,
+            collect_iteration=2,
+        )
+        + api.testing.test_step_data(
+            shard_name="affected:fuchsia-0000", failure=True, iteration=1
+        )
+        + api.testing.test_step_data(shard_name="affected:fuchsia-0002", iteration=2)
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0003", iteration=1, run_count_per_test=2
+        )
     )
