@@ -281,14 +281,12 @@ def RunSteps(api, props):
     build = api.buildbucket.build
     revision = build.input.gitiles_commit.id
     sdk_id = api.buildbucket_util.id
-    checkout_root = api.path["start_dir"].join("fuchsia")
     checkout = api.checkout.fuchsia_with_options(
-        path=checkout_root,
         manifest=props.manifest,
         remote=props.remote,
     )
 
-    integration_repo = checkout_root.join("integration")
+    integration_repo = checkout.root_dir.join("integration")
     # Resolve the incoming release version and update refs.
     update_refs = []
     if props.is_release_version:

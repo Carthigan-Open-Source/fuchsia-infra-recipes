@@ -68,7 +68,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]"
+      "[START_DIR]/fuchsia"
     ],
     "infra_step": true,
     "name": "checkout.ensure checkout dir",
@@ -84,6 +84,7 @@
       "https://fuchsia.googlesource.com/fuchsia",
       "main"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.resolve head of 'main' branch",
     "~followup_annotations": [
@@ -109,6 +110,7 @@
       "0777",
       "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.install fuchsia/tools/jiri.ensure package directory",
     "~followup_annotations": [
@@ -128,6 +130,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.install fuchsia/tools/jiri.ensure_installed",
     "~followup_annotations": [
@@ -156,8 +159,9 @@
       "-rewrite-sso-to-https=true",
       "-cache",
       "[CACHE]/git",
-      "[START_DIR]"
+      "[START_DIR]/fuchsia"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.jiri init",
     "~followup_annotations": [
@@ -178,6 +182,7 @@
       "fuchsia",
       "https://fuchsia.googlesource.com/fuchsia"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.jiri import",
     "~followup_annotations": [
@@ -196,6 +201,7 @@
       "fuchsia",
       "https://fuchsia.googlesource.com/fuchsia"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.jiri override",
     "~followup_annotations": [
@@ -213,6 +219,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.write guard file",
     "~followup_annotations": [
@@ -232,6 +239,7 @@
       "-run-hooks=false",
       "-fetch-packages=false"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.jiri update",
     "timeout": 1800,
@@ -249,6 +257,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.remove guard file",
     "~followup_annotations": [
@@ -265,8 +274,9 @@
       "-attempts=3",
       "-hook-timeout=6"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "env": {
-      "HOME": "[START_DIR]",
+      "HOME": "[START_DIR]/fuchsia",
       "INFRA_RECIPES": "1"
     },
     "infra_step": true,
@@ -285,6 +295,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.source-info",
     "~followup_annotations": [
@@ -302,6 +313,7 @@
       "-j=8",
       "[CLEANUP]/jiri_snapshot.xml"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.jiri snapshot",
     "~followup_annotations": [
@@ -319,6 +331,7 @@
       "[CLEANUP]/jiri_snapshot.xml",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.read snapshot",
     "~followup_annotations": [
@@ -332,10 +345,11 @@
   },
   {
     "cmd": [
-      "[START_DIR]/tools/integration/bootstrap.sh",
+      "[START_DIR]/fuchsia/tools/integration/bootstrap.sh",
       "-o",
       "[CLEANUP]/fint_tmp_1/fint"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "arm64.bootstrap fint",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -346,16 +360,17 @@
       "[CLEANUP]/fint_tmp_1/fint",
       "set",
       "-static",
-      "[START_DIR]/specs/docs-roller-arm64.fint.textproto",
+      "[START_DIR]/fuchsia/specs/docs-roller-arm64.fint.textproto",
       "-context",
-      "checkout_dir: \"[START_DIR]\"\nbuild_dir: \"[START_DIR]/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n"
+      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "arm64.gn gen",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@run by `fint set`@@@",
-      "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]\"@@@",
-      "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/out/not-default\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]/fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/fuchsia/out/not-default\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@goma_job_count: 80@@@",
@@ -373,6 +388,7 @@
       "[CLEANUP]/fint_artifacts_tmp_1/set_artifacts.json",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "arm64.read fint set artifacts",
     "~followup_annotations": [
@@ -398,9 +414,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/tool_paths.json",
+      "[START_DIR]/fuchsia/out/not-default/tool_paths.json",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "arm64.read tool_paths manifest",
     "~followup_annotations": [
@@ -418,9 +435,9 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/gn",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/gn",
       "args",
-      "[START_DIR]/out/not-default",
+      "[START_DIR]/fuchsia/out/not-default",
       "--list",
       "--json"
     ],
@@ -438,16 +455,17 @@
       "[CLEANUP]/fint_tmp_1/fint",
       "set",
       "-static",
-      "[START_DIR]/specs/docs-roller-x64.fint.textproto",
+      "[START_DIR]/fuchsia/specs/docs-roller-x64.fint.textproto",
       "-context",
-      "checkout_dir: \"[START_DIR]\"\nbuild_dir: \"[START_DIR]/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n"
+      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "x64.gn gen",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@run by `fint set`@@@",
-      "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]\"@@@",
-      "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/out/not-default\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]/fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/fuchsia/out/not-default\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@goma_job_count: 80@@@",
@@ -465,6 +483,7 @@
       "[CLEANUP]/fint_artifacts_tmp_1/set_artifacts.json",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "x64.read fint set artifacts",
     "~followup_annotations": [
@@ -490,9 +509,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/tool_paths.json",
+      "[START_DIR]/fuchsia/out/not-default/tool_paths.json",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "x64.read tool_paths manifest",
     "~followup_annotations": [
@@ -510,9 +530,9 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/gn",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/gn",
       "args",
-      "[START_DIR]/out/not-default",
+      "[START_DIR]/fuchsia/out/not-default",
       "--list",
       "--json"
     ],
@@ -548,7 +568,7 @@
       "-key",
       "target_cpu",
       "-out",
-      "[START_DIR]/docs/gen/build_arguments.md",
+      "[START_DIR]/fuchsia/docs/gen/build_arguments.md",
       "-s",
       "[]",
       "-in",
@@ -569,6 +589,7 @@
       "--deleted",
       "--exclude-standard"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "check for no-op commit",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@hello@@@",
@@ -581,6 +602,7 @@
       "add",
       "--update"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "git add"
   },
@@ -590,6 +612,7 @@
       "rev-parse",
       "HEAD"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "git rev-parse"
   },
@@ -607,6 +630,7 @@
       "--unified=0",
       "--cached"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "calculate Change-Id.git diff",
     "~followup_annotations": [
@@ -633,6 +657,7 @@
       "hash-object",
       "diff --git a/foo.txt b/foo.txt\n--- a/foo.txt\n+++ b/foo.txt\n@@ -16 +16 @@\n-        foo = 5\n+        foo = 6\ndiff --git a/bar.txt b/bar.txt\n--- a/bar.txt\n+++ b/bar.txt\n@@ -5 +5 @@\n-        bar = 0\n+        bar = 1\n####builder########"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "calculate Change-Id.git hash-object",
     "~followup_annotations": [
@@ -655,6 +680,7 @@
       "0777",
       "[CACHE]/cipd/infra/tools/luci/gerrit/pinned-gerrit-version"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "install infra/tools/luci/gerrit.ensure package directory",
     "~followup_annotations": [
@@ -674,6 +700,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "install infra/tools/luci/gerrit.ensure_installed",
     "~followup_annotations": [
@@ -702,6 +729,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "check for identical roll",
     "timeout": 600,
@@ -729,6 +757,7 @@
       "[gndoc] Update GN build arguments documentation\n\n\nRoller-URL: https://ci.chromium.org/b/8945511751514863184\nCq-Cl-Tag: roller-builder:builder\nCq-Cl-Tag: roller-bid:8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: I28135185e8ac8c69d0b894c4be54ddbb0ea69d5c",
       "-a"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "git commit"
   },
@@ -741,6 +770,7 @@
       "origin",
       "HEAD:refs/for/main%l=Commit-Queue+2,l=Code-Review+2"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "git push",
     "timeout": 180,

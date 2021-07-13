@@ -50,7 +50,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]"
+      "[START_DIR]/fuchsia"
     ],
     "infra_step": true,
     "name": "checkout.ensure checkout dir",
@@ -77,6 +77,7 @@
       "0777",
       "[CACHE]/cipd/infra/tools/luci/gerrit/pinned-gerrit-version"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.install infra/tools/luci/gerrit.ensure package directory",
     "~followup_annotations": [
@@ -96,6 +97,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.install infra/tools/luci/gerrit.ensure_installed",
     "~followup_annotations": [
@@ -124,6 +126,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.get change details",
     "timeout": 600,
@@ -167,6 +170,7 @@
       "https://fuchsia.googlesource.com/manifest",
       "main"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.resolve head of 'main' branch",
     "~followup_annotations": [
@@ -192,6 +196,7 @@
       "0777",
       "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.install fuchsia/tools/jiri.ensure package directory",
     "~followup_annotations": [
@@ -211,6 +216,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.install fuchsia/tools/jiri.ensure_installed",
     "~followup_annotations": [
@@ -239,8 +245,9 @@
       "-rewrite-sso-to-https=true",
       "-cache",
       "[CACHE]/git",
-      "[START_DIR]"
+      "[START_DIR]/fuchsia"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.jiri init",
     "~followup_annotations": [
@@ -261,6 +268,7 @@
       "cobalt",
       "https://fuchsia.googlesource.com/manifest"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.jiri import",
     "~followup_annotations": [
@@ -278,6 +286,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.write guard file",
     "~followup_annotations": [
@@ -297,6 +306,7 @@
       "-run-hooks=false",
       "-fetch-packages=false"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.jiri update",
     "timeout": 1800,
@@ -314,6 +324,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.remove guard file",
     "~followup_annotations": [
@@ -338,6 +349,7 @@
       "main",
       "refs/changes/00/100/7"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "checkout.jiri patch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -351,9 +363,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/cobalt/patches.json",
+      "[START_DIR]/fuchsia/cobalt/patches.json",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.read patches.json",
     "~followup_annotations": [
@@ -374,6 +387,7 @@
       "/path/to/tmp/json",
       "cobalt"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "checkout.jiri project",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -402,6 +416,7 @@
       "-n",
       "10"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "checkout.git log",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -418,8 +433,9 @@
       "-hook-timeout=6",
       "-local-manifest=true"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "env": {
-      "HOME": "[START_DIR]",
+      "HOME": "[START_DIR]/fuchsia",
       "INFRA_RECIPES": "1"
     },
     "infra_step": true,
@@ -438,6 +454,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.source-info",
     "~followup_annotations": [
@@ -455,6 +472,7 @@
       "-j=8",
       "[CLEANUP]/jiri_snapshot.xml"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.jiri snapshot",
     "~followup_annotations": [
@@ -472,6 +490,7 @@
       "[CLEANUP]/jiri_snapshot.xml",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.read snapshot",
     "~followup_annotations": [
@@ -484,7 +503,7 @@
       "./cobaltb.py",
       "setup"
     ],
-    "cwd": "[START_DIR]/cobalt",
+    "cwd": "[START_DIR]/fuchsia/cobalt",
     "name": "setup"
   },
   {
@@ -498,7 +517,7 @@
       "[CACHE]/goma/client/goma_ctl.py",
       "restart"
     ],
-    "cwd": "[START_DIR]/cobalt",
+    "cwd": "[START_DIR]/fuchsia/cobalt",
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
@@ -524,7 +543,7 @@
       "--goma_dir",
       "[CACHE]/goma/client"
     ],
-    "cwd": "[START_DIR]/cobalt",
+    "cwd": "[START_DIR]/fuchsia/cobalt",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -543,7 +562,7 @@
       "jsonstatus",
       "[CACHE]/goma/client/jsonstatus"
     ],
-    "cwd": "[START_DIR]/cobalt",
+    "cwd": "[START_DIR]/fuchsia/cobalt",
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
@@ -579,7 +598,7 @@
       "[CACHE]/goma/client/goma_ctl.py",
       "stat"
     ],
-    "cwd": "[START_DIR]/cobalt",
+    "cwd": "[START_DIR]/fuchsia/cobalt",
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
@@ -604,7 +623,7 @@
       "[CACHE]/goma/client/goma_ctl.py",
       "stop"
     ],
-    "cwd": "[START_DIR]/cobalt",
+    "cwd": "[START_DIR]/fuchsia/cobalt",
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
@@ -633,7 +652,7 @@
       "[CLEANUP]/compiler_proxy.WARNING",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/cobalt",
+    "cwd": "[START_DIR]/fuchsia/cobalt",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -657,7 +676,7 @@
       "[CACHE]/goma/client/goma_stats.json",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/cobalt",
+    "cwd": "[START_DIR]/fuchsia/cobalt",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -696,7 +715,7 @@
       "0777",
       "[CACHE]/cipd/infra/tools/bqupload/git_revision%3Ad85fe78f303c3e969f815121e17c8b08868039ef"
     ],
-    "cwd": "[START_DIR]/cobalt",
+    "cwd": "[START_DIR]/fuchsia/cobalt",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -720,7 +739,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/cobalt",
+    "cwd": "[START_DIR]/fuchsia/cobalt",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -748,7 +767,7 @@
       "fuchsia-infra.artifacts.builds_beta_goma",
       "{\"build_info\": {\"build_id\": 8945511751514863184, \"builder\": \"builder\", \"time_stamp\": \"2012-05-14 12:53:21.500000\", \"time_stamp_int\": 1337000003000}}"
     ],
-    "cwd": "[START_DIR]/cobalt",
+    "cwd": "[START_DIR]/fuchsia/cobalt",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -764,7 +783,7 @@
       "lint",
       "--all"
     ],
-    "cwd": "[START_DIR]/cobalt",
+    "cwd": "[START_DIR]/fuchsia/cobalt",
     "name": "lint"
   },
   {
@@ -772,7 +791,7 @@
       "./cobaltb.py",
       "test"
     ],
-    "cwd": "[START_DIR]/cobalt",
+    "cwd": "[START_DIR]/fuchsia/cobalt",
     "name": "test"
   },
   {

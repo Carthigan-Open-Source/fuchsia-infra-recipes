@@ -12,7 +12,6 @@ DEPS = [
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
-    "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/step",
 ]
@@ -26,14 +25,13 @@ PROPERTIES = {
 def RunSteps(api, manifest, remote):
     api.goma.ensure()
     with api.context(infra_steps=True):
-        api.checkout.fuchsia_with_options(
-            path=api.path["start_dir"],
+        checkout = api.checkout.fuchsia_with_options(
             manifest=manifest,
             remote=remote,
         )
 
     # Start the cobalt build process.
-    with api.context(cwd=api.path["start_dir"].join("cobalt")):
+    with api.context(cwd=checkout.root_dir.join("cobalt")):
         api.step("setup", ["./cobaltb.py", "setup"])
         with api.goma.build_with_goma():
             api.step(

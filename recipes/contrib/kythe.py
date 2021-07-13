@@ -13,7 +13,6 @@ DEPS = [
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
-    "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/time",
 ]
@@ -32,10 +31,7 @@ KYTHE_CORPUS = "fuchsia.googlesource.com/fuchsia"
 
 
 def RunSteps(api, gcs_bucket, manifest, remote, fint_params_path):
-    # Get a clean checkout of fuchsia.git
-    fuchsia_dir = api.path["start_dir"].join("fuchsia")
     checkout = api.checkout.fuchsia_with_options(
-        path=fuchsia_dir,
         manifest=manifest,
         remote=remote,
     )
@@ -48,7 +44,7 @@ def RunSteps(api, gcs_bucket, manifest, remote, fint_params_path):
     )
     compdb_path = build_results.filtered_compdb()
 
-    with api.context(cwd=fuchsia_dir):
+    with api.context(cwd=checkout.root_dir):
         revision = checkout.project("fuchsia")["revision"]
         commit_timestamp = int(api.time.time())
         kzip_name_with_revision = "fuchsia_%s_%s+%d.kzip" % (
@@ -66,7 +62,7 @@ def RunSteps(api, gcs_bucket, manifest, remote, fint_params_path):
         final_path = "prod/%s" % kzip_name_with_revision
 
     api.kythe.extract_and_upload(
-        checkout_dir=fuchsia_dir,
+        checkout_dir=checkout.root_dir,
         build_dir=build_results.build_dir,
         compdb_path=compdb_path,
         corpus=KYTHE_CORPUS,

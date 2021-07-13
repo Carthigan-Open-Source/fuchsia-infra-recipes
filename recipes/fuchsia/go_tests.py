@@ -42,7 +42,6 @@ def RunSteps(api, props):
         default_project_url="https://fuchsia.googlesource.com/fuchsia"
     )
     checkout = api.checkout.fuchsia_with_options(
-        path=api.path["start_dir"].join("fuchsia"),
         manifest=props.manifest,
         remote=props.remote,
     )

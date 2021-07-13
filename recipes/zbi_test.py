@@ -249,7 +249,6 @@ def RunSteps(api, props):
     assert props.manifest
     assert props.remote
     checkout = api.checkout.fuchsia_with_options(
-        path=api.path["start_dir"].join("fuchsia"),
         manifest=props.manifest,
         remote=props.remote,
     )

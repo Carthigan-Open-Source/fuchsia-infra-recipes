@@ -35,9 +35,7 @@ PROPERTIES = {
 
 
 def RunSteps(api, remote, manifest, check_licenses_configs, fint_params_path):
-    checkout_root = api.path["start_dir"].join("fuchsia")
     checkout = api.checkout.fuchsia_with_options(
-        path=checkout_root,
         manifest=manifest,
         remote=remote,
     )

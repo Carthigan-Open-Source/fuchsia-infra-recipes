@@ -16,7 +16,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]"
+      "[START_DIR]/fuchsia"
     ],
     "infra_step": true,
     "name": "checkout.ensure checkout dir",
@@ -43,6 +43,7 @@
       "0777",
       "[CACHE]/cipd/infra/tools/luci/gerrit/pinned-gerrit-version"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.install infra/tools/luci/gerrit.ensure package directory",
     "~followup_annotations": [
@@ -62,6 +63,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.install infra/tools/luci/gerrit.ensure_installed",
     "~followup_annotations": [
@@ -90,6 +92,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.get change details",
     "timeout": 600,
@@ -133,6 +136,7 @@
       "https://fuchsia.googlesource.com/integration",
       "main"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.resolve head of 'main' branch",
     "~followup_annotations": [
@@ -158,6 +162,7 @@
       "0777",
       "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.install fuchsia/tools/jiri.ensure package directory",
     "~followup_annotations": [
@@ -177,6 +182,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.install fuchsia/tools/jiri.ensure_installed",
     "~followup_annotations": [
@@ -205,8 +211,9 @@
       "-rewrite-sso-to-https=true",
       "-cache",
       "[CACHE]/git",
-      "[START_DIR]"
+      "[START_DIR]/fuchsia"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.jiri init",
     "~followup_annotations": [
@@ -227,6 +234,7 @@
       "flower",
       "https://fuchsia.googlesource.com/integration"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.jiri import",
     "~followup_annotations": [
@@ -244,6 +252,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.write guard file",
     "~followup_annotations": [
@@ -263,6 +272,7 @@
       "-run-hooks=false",
       "-fetch-packages=false"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.jiri update",
     "timeout": 1800,
@@ -280,6 +290,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.remove guard file",
     "~followup_annotations": [
@@ -304,6 +315,7 @@
       "main",
       "refs/changes/00/100/7"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "checkout.jiri patch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -317,9 +329,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/topaz/patches.json",
+      "[START_DIR]/fuchsia/topaz/patches.json",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.read patches.json",
     "~followup_annotations": [
@@ -340,6 +353,7 @@
       "/path/to/tmp/json",
       "topaz"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "checkout.jiri project",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -368,6 +382,7 @@
       "-n",
       "10"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "checkout.git log",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -384,8 +399,9 @@
       "-hook-timeout=6",
       "-local-manifest=true"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "env": {
-      "HOME": "[START_DIR]",
+      "HOME": "[START_DIR]/fuchsia",
       "INFRA_RECIPES": "1"
     },
     "infra_step": true,
@@ -404,6 +420,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.source-info",
     "~followup_annotations": [
@@ -421,6 +438,7 @@
       "-j=8",
       "[CLEANUP]/jiri_snapshot.xml"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.jiri snapshot",
     "~followup_annotations": [
@@ -438,6 +456,7 @@
       "[CLEANUP]/jiri_snapshot.xml",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.read snapshot",
     "~followup_annotations": [
@@ -454,7 +473,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd",
+      "[START_DIR]/fuchsia/cipd",
       "-ensure-file",
       "@Subdir go\nfuchsia/go/${platform} integration",
       "-max-threads",
@@ -490,6 +509,7 @@
       "/path/to/tmp/json",
       "topaz"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "jiri project",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",
@@ -565,7 +585,7 @@
       "--ignore-submodules=all",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
     "name": "get changed files",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@files@BUILD.gn@@@",
@@ -587,7 +607,7 @@
       "BUILD.gn",
       "hello.go"
     ],
-    "cwd": "[START_DIR]/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
     "name": "filter tricium-disabled files.check git attributes for files 0-2",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -618,10 +638,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/path/to/topaz/BUILD.gn",
+      "[START_DIR]/fuchsia/path/to/topaz/BUILD.gn",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
     "infra_step": true,
     "name": "check for inclusivity.read BUILD.gn",
     "~followup_annotations": [
@@ -639,7 +659,7 @@
       "--",
       "BUILD.gn"
     ],
-    "cwd": "[START_DIR]/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
     "name": "check for inclusivity.get change diff for BUILD.gn",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -653,10 +673,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/path/to/topaz/hello.go",
+      "[START_DIR]/fuchsia/path/to/topaz/hello.go",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
     "infra_step": true,
     "name": "check for inclusivity.read hello.go",
     "~followup_annotations": [
@@ -674,7 +694,7 @@
       "--",
       "hello.go"
     ],
-    "cwd": "[START_DIR]/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
     "name": "check for inclusivity.get change diff for hello.go",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -695,7 +715,7 @@
       "--",
       "hello.go"
     ],
-    "cwd": "[START_DIR]/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
     "name": "analyze hello.go.get change diff",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -712,12 +732,12 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/go/linux-x64/bin/gofmt",
+      "[START_DIR]/fuchsia/cipd/go/linux-x64/bin/gofmt",
       "-w",
       "-s",
       "hello.go"
     ],
-    "cwd": "[START_DIR]/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
     "name": "analyze hello.go.gofmt.run",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -734,7 +754,7 @@
       "--",
       "hello.go"
     ],
-    "cwd": "[START_DIR]/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
     "name": "analyze hello.go.get formatted diff",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -749,7 +769,7 @@
       "--hard",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
     "name": "analyze hello.go.reset",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

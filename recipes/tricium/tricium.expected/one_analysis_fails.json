@@ -16,7 +16,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]"
+      "[START_DIR]/fuchsia"
     ],
     "infra_step": true,
     "name": "checkout.ensure checkout dir",
@@ -43,6 +43,7 @@
       "0777",
       "[CACHE]/cipd/infra/tools/luci/gerrit/pinned-gerrit-version"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.install infra/tools/luci/gerrit.ensure package directory",
     "~followup_annotations": [
@@ -62,6 +63,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.install infra/tools/luci/gerrit.ensure_installed",
     "~followup_annotations": [
@@ -90,6 +92,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.get change details",
     "timeout": 600,
@@ -133,6 +136,7 @@
       "https://fuchsia.googlesource.com/integration",
       "main"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.resolve head of 'main' branch",
     "~followup_annotations": [
@@ -158,6 +162,7 @@
       "0777",
       "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.install fuchsia/tools/jiri.ensure package directory",
     "~followup_annotations": [
@@ -177,6 +182,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.install fuchsia/tools/jiri.ensure_installed",
     "~followup_annotations": [
@@ -205,8 +211,9 @@
       "-rewrite-sso-to-https=true",
       "-cache",
       "[CACHE]/git",
-      "[START_DIR]"
+      "[START_DIR]/fuchsia"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.jiri init",
     "~followup_annotations": [
@@ -227,6 +234,7 @@
       "flower",
       "https://fuchsia.googlesource.com/integration"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.jiri import",
     "~followup_annotations": [
@@ -244,6 +252,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.write guard file",
     "~followup_annotations": [
@@ -263,6 +272,7 @@
       "-run-hooks=false",
       "-fetch-packages=false"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.jiri update",
     "timeout": 1800,
@@ -280,6 +290,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.remove guard file",
     "~followup_annotations": [
@@ -304,6 +315,7 @@
       "main",
       "refs/changes/00/100/7"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "checkout.jiri patch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -317,9 +329,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/topaz/patches.json",
+      "[START_DIR]/fuchsia/topaz/patches.json",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.read patches.json",
     "~followup_annotations": [
@@ -340,6 +353,7 @@
       "/path/to/tmp/json",
       "topaz"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "checkout.jiri project",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -368,6 +382,7 @@
       "-n",
       "10"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "checkout.git log",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -384,8 +399,9 @@
       "-hook-timeout=6",
       "-local-manifest=true"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "env": {
-      "HOME": "[START_DIR]",
+      "HOME": "[START_DIR]/fuchsia",
       "INFRA_RECIPES": "1"
     },
     "infra_step": true,
@@ -404,6 +420,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.source-info",
     "~followup_annotations": [
@@ -421,6 +438,7 @@
       "-j=8",
       "[CLEANUP]/jiri_snapshot.xml"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.jiri snapshot",
     "~followup_annotations": [
@@ -438,6 +456,7 @@
       "[CLEANUP]/jiri_snapshot.xml",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.read snapshot",
     "~followup_annotations": [
@@ -456,6 +475,7 @@
       "/path/to/tmp/json",
       "topaz"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "jiri project",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",
@@ -531,7 +551,7 @@
       "--ignore-submodules=all",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
     "name": "get changed files",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@files@hello.go@@@",
@@ -553,7 +573,7 @@
       "hello.go",
       "BUILD.gn"
     ],
-    "cwd": "[START_DIR]/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
     "name": "filter tricium-disabled files.check git attributes for files 0-2",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -592,10 +612,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/specs/tricium.fint.textproto",
+      "[START_DIR]/fuchsia/specs/tricium.fint.textproto",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
     "infra_step": true,
     "name": "build.read fint params",
     "~followup_annotations": [
@@ -622,13 +642,14 @@
       "/path/to/tmp/json",
       "topaz"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "build.get changed files.jiri project",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"topaz\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/topaz\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia/topaz\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -644,7 +665,7 @@
       "-z",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/topaz",
+    "cwd": "[START_DIR]/fuchsia/topaz",
     "name": "build.get changed files.git diff-tree",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -655,10 +676,11 @@
   },
   {
     "cmd": [
-      "[START_DIR]/tools/integration/bootstrap.sh",
+      "[START_DIR]/fuchsia/tools/integration/bootstrap.sh",
       "-o",
       "[CLEANUP]/fint_tmp_1/fint"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "build.bootstrap fint",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -669,16 +691,17 @@
       "[CLEANUP]/fint_tmp_1/fint",
       "set",
       "-static",
-      "[START_DIR]/specs/tricium.fint.textproto",
+      "[START_DIR]/fuchsia/specs/tricium.fint.textproto",
       "-context",
-      "checkout_dir: \"[START_DIR]\"\nbuild_dir: \"[START_DIR]/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nchanged_files {\n  path: \"topaz/foo.cc\"\n}\nchanged_files {\n  path: \"topaz/bar.cc\"\n}\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n"
+      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nchanged_files {\n  path: \"topaz/foo.cc\"\n}\nchanged_files {\n  path: \"topaz/bar.cc\"\n}\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "build.gn gen",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@run by `fint set`@@@",
-      "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]\"@@@",
-      "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/out/not-default\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]/fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/fuchsia/out/not-default\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@changed_files {@@@",
       "@@@STEP_LOG_LINE@context.textproto@  path: \"topaz/foo.cc\"@@@",
@@ -702,6 +725,7 @@
       "[CLEANUP]/fint_artifacts_tmp_1/set_artifacts.json",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "build.read fint set artifacts",
     "~followup_annotations": [
@@ -727,9 +751,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/tool_paths.json",
+      "[START_DIR]/fuchsia/out/not-default/tool_paths.json",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "build.read tool_paths manifest",
     "~followup_annotations": [
@@ -753,10 +778,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/tests.json",
+      "[START_DIR]/fuchsia/out/not-default/tests.json",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
     "infra_step": true,
     "name": "build.read tests.json",
     "~followup_annotations": [
@@ -772,10 +797,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/rbe_config.json",
+      "[START_DIR]/fuchsia/out/not-default/rbe_config.json",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
     "infra_step": true,
     "name": "build.read rbe_config manifest",
     "~followup_annotations": [
@@ -799,15 +824,15 @@
     "cmd": [
       "python",
       "-u",
-      "[START_DIR]/out/not-default/linux_x64/goma_ctl.py",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_ctl.py",
       "restart"
     ],
-    "cwd": "[START_DIR]/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[START_DIR]/out/not-default/linux_x64/goma_stats.json",
+      "GOMA_DUMP_STATS_FILE": "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
@@ -830,11 +855,11 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/bootstrap",
-      "--re_proxy=[START_DIR]/out/not-default/linux_x64/reproxy",
-      "--cfg=[START_DIR]/path/to/rbe/config.cfg"
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/bootstrap",
+      "--re_proxy=[START_DIR]/fuchsia/out/not-default/linux_x64/reproxy",
+      "--cfg=[START_DIR]/fuchsia/path/to/rbe/config.cfg"
     ],
-    "cwd": "[START_DIR]/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -858,11 +883,11 @@
       "[CLEANUP]/fint_tmp_1/fint",
       "build",
       "-static",
-      "[START_DIR]/specs/tricium.fint.textproto",
+      "[START_DIR]/fuchsia/specs/tricium.fint.textproto",
       "-context",
-      "checkout_dir: \"[START_DIR]\"\nbuild_dir: \"[START_DIR]/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nchanged_files {\n  path: \"topaz/foo.cc\"\n}\nchanged_files {\n  path: \"topaz/bar.cc\"\n}\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n"
+      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nchanged_files {\n  path: \"topaz/foo.cc\"\n}\nchanged_files {\n  path: \"topaz/bar.cc\"\n}\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n"
     ],
-    "cwd": "[START_DIR]/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -880,8 +905,8 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@run by `fint build`@@@",
-      "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]\"@@@",
-      "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/out/not-default\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]/fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/fuchsia/out/not-default\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@changed_files {@@@",
       "@@@STEP_LOG_LINE@context.textproto@  path: \"topaz/foo.cc\"@@@",
@@ -903,11 +928,11 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/bootstrap",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/bootstrap",
       "--shutdown",
-      "--cfg=[START_DIR]/path/to/rbe/config.cfg"
+      "--cfg=[START_DIR]/fuchsia/path/to/rbe/config.cfg"
     ],
-    "cwd": "[START_DIR]/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -937,7 +962,7 @@
       "[CLEANUP]/rbe_tmp_1/bootstrap.WARNING",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -969,7 +994,7 @@
       "[CLEANUP]/rbe_tmp_1/rbe_metrics.txt",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1001,7 +1026,7 @@
       "[CLEANUP]/rbe_tmp_1/reproxy.WARNING",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1033,7 +1058,7 @@
       "[CLEANUP]/rbe_tmp_1/reproxy_outerr.log",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1065,7 +1090,7 @@
       "[CLEANUP]/rbe_tmp_1/rewrapper.WARNING",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False",
@@ -1097,16 +1122,16 @@
     "cmd": [
       "python",
       "-u",
-      "[START_DIR]/out/not-default/linux_x64/goma_ctl.py",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_ctl.py",
       "jsonstatus",
-      "[START_DIR]/out/not-default/linux_x64/jsonstatus"
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/jsonstatus"
     ],
-    "cwd": "[START_DIR]/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[START_DIR]/out/not-default/linux_x64/goma_stats.json",
+      "GOMA_DUMP_STATS_FILE": "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
@@ -1134,15 +1159,15 @@
     "cmd": [
       "python",
       "-u",
-      "[START_DIR]/out/not-default/linux_x64/goma_ctl.py",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_ctl.py",
       "stat"
     ],
-    "cwd": "[START_DIR]/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[START_DIR]/out/not-default/linux_x64/goma_stats.json",
+      "GOMA_DUMP_STATS_FILE": "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
@@ -1159,15 +1184,15 @@
     "cmd": [
       "python",
       "-u",
-      "[START_DIR]/out/not-default/linux_x64/goma_ctl.py",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_ctl.py",
       "stop"
     ],
-    "cwd": "[START_DIR]/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[START_DIR]/out/not-default/linux_x64/goma_stats.json",
+      "GOMA_DUMP_STATS_FILE": "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
@@ -1191,7 +1216,7 @@
       "[CLEANUP]/compiler_proxy.WARNING",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -1212,10 +1237,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/linux_x64/goma_stats.json",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_stats.json",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -1254,7 +1279,7 @@
       "0777",
       "[CACHE]/cipd/infra/tools/bqupload/git_revision%3Ad85fe78f303c3e969f815121e17c8b08868039ef"
     ],
-    "cwd": "[START_DIR]/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -1278,7 +1303,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -1306,7 +1331,7 @@
       "fuchsia-infra.artifacts.builds_beta_goma",
       "{\"build_info\": {\"build_id\": 8945511751514863184, \"builder\": \"builder\", \"time_stamp\": \"2012-05-14 12:53:21.500000\", \"time_stamp_int\": 1337000003000}}"
     ],
-    "cwd": "[START_DIR]/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
       "GOMA_USE_LOCAL": "False"
@@ -1327,7 +1352,7 @@
       "[CLEANUP]/fint_artifacts_tmp_1/build_artifacts.json",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
     "infra_step": true,
     "name": "build.read fint build artifacts",
     "~followup_annotations": [
@@ -1405,7 +1430,7 @@
       "/tmp/stdout.txt",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
     "infra_step": true,
     "name": "build.read fint log files.read stdout.txt",
     "~followup_annotations": [
@@ -1424,10 +1449,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/path/to/topaz/hello.go",
+      "[START_DIR]/fuchsia/path/to/topaz/hello.go",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
     "infra_step": true,
     "name": "check for inclusivity.read hello.go",
     "~followup_annotations": [
@@ -1445,7 +1470,7 @@
       "--",
       "hello.go"
     ],
-    "cwd": "[START_DIR]/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
     "name": "check for inclusivity.get change diff for hello.go",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -1459,10 +1484,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/path/to/topaz/BUILD.gn",
+      "[START_DIR]/fuchsia/path/to/topaz/BUILD.gn",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
     "infra_step": true,
     "name": "check for inclusivity.read BUILD.gn",
     "~followup_annotations": [
@@ -1480,7 +1505,7 @@
       "--",
       "BUILD.gn"
     ],
-    "cwd": "[START_DIR]/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
     "name": "check for inclusivity.get change diff for BUILD.gn",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -1504,7 +1529,7 @@
       "--",
       "hello.go"
     ],
-    "cwd": "[START_DIR]/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
     "name": "analyze hello.go.get change diff",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -1522,12 +1547,12 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/gofmt",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/gofmt",
       "-w",
       "-s",
       "hello.go"
     ],
-    "cwd": "[START_DIR]/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
     "name": "analyze hello.go.gofmt.run",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -1549,7 +1574,7 @@
       "--",
       "BUILD.gn"
     ],
-    "cwd": "[START_DIR]/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
     "name": "analyze BUILD.gn.get change diff",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -1566,11 +1591,11 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/gn",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/gn",
       "format",
       "BUILD.gn"
     ],
-    "cwd": "[START_DIR]/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
     "name": "analyze BUILD.gn.gn format.run",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -1587,7 +1612,7 @@
       "--",
       "BUILD.gn"
     ],
-    "cwd": "[START_DIR]/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
     "name": "analyze BUILD.gn.get formatted diff",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -1602,7 +1627,7 @@
       "--hard",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/path/to/topaz",
+    "cwd": "[START_DIR]/fuchsia/path/to/topaz",
     "name": "analyze BUILD.gn.reset",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

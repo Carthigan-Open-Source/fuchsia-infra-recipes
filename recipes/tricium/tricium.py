@@ -66,9 +66,7 @@ def RunSteps(
     api, manifest, remote, analyses, luci_analyzers, cipd_packages, fint_params_path
 ):
     with api.context(infra_steps=True):
-        checkout_root = api.path["start_dir"]
         checkout = api.checkout.fuchsia_with_options(
-            path=checkout_root,
             manifest=manifest,
             remote=remote,
             # Tricium should always be triggered on CLs that affect projects in
@@ -82,7 +80,7 @@ def RunSteps(
     if cipd_packages:
         with api.step.nest("ensure_packages"):
             with api.context(infra_steps=True):
-                cipd_dir = checkout_root.join("cipd")
+                cipd_dir = checkout.root_dir.join("cipd")
                 pkgs = api.cipd.EnsureFile()
                 for package in cipd_packages:
                     pkgs.add_package(
@@ -110,7 +108,7 @@ def RunSteps(
                 )
                 api.tricium_analyze.yapf = cipd_dir.join("yapf")
 
-    project_dir = checkout_root.join(checkout.project(project_name)["path"])
+    project_dir = checkout.root_dir.join(checkout.project(project_name)["path"])
 
     api.tricium_analyze.check_commit_message()
 
@@ -129,7 +127,7 @@ def RunSteps(
             paths = filter_by_git_attrs(api, paths)
 
         api.tricium_analyze.suggest_fx = api.path.exists(
-            checkout_root.join("scripts", "fx")
+            checkout.root_dir.join("scripts", "fx")
         )
         api.tricium_analyze.checkout = checkout
         api.tricium_analyze(

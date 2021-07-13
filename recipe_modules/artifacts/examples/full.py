@@ -19,7 +19,6 @@ UPLOAD_TIMEOUT = 30 * 60
 
 def RunSteps(api):
     checkout = api.checkout.fuchsia_with_options(
-        path=api.path["start_dir"],
         manifest="minimal",
         remote="https://fuchsia.googlesource.com/manifest",
     )
