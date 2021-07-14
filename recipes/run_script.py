@@ -84,26 +84,58 @@ def RunSteps(api, props):
                 checkout_dir,
                 cipd_yaml_manifest,
                 set_repo_tags=props.set_repo_tags,
+                use_json_cipd_yaml_manifest=props.use_json_cipd_yaml_manifest,
             )
 
 
-def upload_to_cipd(api, checkout_dir, cipd_yaml_manifest, set_repo_tags=False):
+def upload_to_cipd(
+    api,
+    checkout_dir,
+    cipd_yaml_manifest,
+    set_repo_tags=False,
+    use_json_cipd_yaml_manifest=False,
+):
     """Upload package(s) to CIPD from the script-generated CIPD .yaml manifest.
 
     Args:
         cipd_yaml_manifest (Path): Path to CIPD .yaml manifest.
         set_repo_tags (bool): If True, set CIPD tags based on a repo snapshot.
           Otherwise, set CIPD tags based on the input gitiles commit.
+        use_json_cipd_yaml_manifest (bool): If True, read the script-generated
+          CIPD .yaml manifest as JSON.
     """
-    cipd_yaml_paths = (
-        api.file.read_text(
-            "read CIPD yaml manifest",
+    if use_json_cipd_yaml_manifest:
+        # The modern JSON format is an array of objects each describing a path
+        # to a CIPD yaml file and optionally, additional refs and/or tags to
+        # attach.
+        cipd_yaml_metadata = api.file.read_json(
+            "read CIPD yaml manifest JSON",
             cipd_yaml_manifest,
-            test_data="path/to/foo.yaml\npath/to/bar.yaml\n",
+            test_data=[
+                {
+                    "path": "path/to/foo.yaml",
+                },
+                {
+                    "path": "path/to/bar.yaml",
+                    "refs": ["stable"],
+                    "tags": {"git_revision": "abc"},
+                },
+            ],
         )
-        .rstrip()
-        .split("\n")
-    )
+    else:
+        # The deprecated format is a newline-separated file of paths to CIPD
+        # yaml files. It does not support additional refs and/or tags.
+        cipd_yaml_paths = (
+            api.file.read_text(
+                "read CIPD yaml manifest",
+                cipd_yaml_manifest,
+                test_data="path/to/foo.yaml\npath/to/bar.yaml\n",
+            )
+            .rstrip()
+            .split("\n")
+        )
+        # Convert to modern JSON format without refs or tags.
+        cipd_yaml_metadata = [{"path": path} for path in cipd_yaml_paths]
     if set_repo_tags:
         tags = {
             # Replace any slash characters in a project's name, as they are not
@@ -116,11 +148,14 @@ def upload_to_cipd(api, checkout_dir, cipd_yaml_manifest, set_repo_tags=False):
 
     else:
         tags = {"git_revision": api.buildbucket.build.input.gitiles_commit.id}
-    for cipd_yaml_path in cipd_yaml_paths:
+    for metadata in cipd_yaml_metadata:
+        # Attach any additional tags and/or refs specified for each package.
+        final_tags = dict(tags)
+        final_tags.update(metadata.get("tags", {}))
         api.cipd.create_from_yaml(
-            checkout_dir.join(cipd_yaml_path),
-            refs=["latest"],
-            tags=tags,
+            checkout_dir.join(metadata["path"]),
+            refs=["latest"] + metadata.get("refs", []),
+            tags=final_tags,
         )
 
 
@@ -161,6 +196,17 @@ def GenTests(api):
     yield (
         api.status_check.test("ci_upload")
         + api.properties(script="build-pkg.sh", remote=remote, upload_to_cipd=True)
+        + api.buildbucket.ci_build(git_repo=remote)
+    )
+
+    yield (
+        api.status_check.test("use_json_cipd_manifest")
+        + api.properties(
+            script="build-pkg.sh",
+            remote=remote,
+            upload_to_cipd=True,
+            use_json_cipd_yaml_manifest=True,
+        )
         + api.buildbucket.ci_build(git_repo=remote)
     )
 

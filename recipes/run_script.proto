@@ -42,4 +42,8 @@ message InputProperties {
     // Whether to dryrun the roll.
     bool dry_run = 2;
   }
+
+  // Whether to expect JSON-style CIPD .yaml manifest. TODO(atyfto): Remove this
+  // option after transitioning all users to JSON-style.
+  bool use_json_cipd_yaml_manifest = 10;
 }
