@@ -150,9 +150,6 @@ def generate_env(args):
                 "-Lnative=%s" % path.join(args.sdk_dir, "arch", gn_arch, "lib"),
                 "-C panic=abort",
                 "-C force-unwind-tables=yes",
-                # TODO(fxbug.dev/80522): See if adding the following flag
-                # resolves the linker errors on Arm64.
-                "-C default-linker-libraries=yes" if gn_arch == "arm64" else "",
             ]
         )
 
