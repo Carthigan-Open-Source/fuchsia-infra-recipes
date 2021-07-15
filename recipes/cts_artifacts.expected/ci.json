@@ -1076,7 +1076,7 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"file\": \"foo.far\"}, {\"file\": \"bar.far\"}, {\"version_file\": \".versions/cts.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/cts/{platform}\", \"root\": \"[START_DIR]/fuchsia\"}",
+      "{\"data\": [{\"file\": \"foo.far\"}, {\"file\": \"bar.far\"}, {\"version_file\": \".versions/cts.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/cts/{platform}\", \"root\": \"[START_DIR]/fuchsia/out/not-default\"}",
       "-out",
       "[CLEANUP]/cts.cipd",
       "-hash-algo",

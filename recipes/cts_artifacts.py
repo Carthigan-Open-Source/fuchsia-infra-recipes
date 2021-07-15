@@ -35,7 +35,7 @@ def RunSteps(api, props):
     assert revision
     api.upload.cipd_package(
         props.cipd_package,
-        checkout.root_dir,
+        build_results.build_dir,
         [api.upload.FilePath(f) for f in build_results.cts_artifacts],
         {"git_revision": revision},
         repository=props.remote,

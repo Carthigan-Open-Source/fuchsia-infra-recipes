@@ -170,7 +170,7 @@ class _FuchsiaBuildResults(object):
         )
         return [
             self._api.path.abs_to_path(
-                self._api.path.realpath(self.checkout.root_dir.join(relpath))
+                self._api.path.realpath(self.build_dir.join(relpath))
             )
             for relpath in relpaths
         ]
