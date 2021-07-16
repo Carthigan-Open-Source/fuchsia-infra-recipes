@@ -105,6 +105,9 @@ message Fuchsia {
 
     // How long to wait until timing out `fint build`.
     int32 timeout_secs = 8;
+
+    // Whether to perform an incremental build.
+    bool incremental = 9;
   }
 
   // Describes how to test Fuchsia.
