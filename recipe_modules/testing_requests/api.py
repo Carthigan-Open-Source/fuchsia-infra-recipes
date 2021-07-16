@@ -23,7 +23,7 @@ IMAGES_JSON = "images.json"
 _PRIVATE_KEY_PATH = "private_key"
 
 CATALYST_CIPD_REVISION = "git_revision:d0f1c217a82b83a5566b8a66427a8c80a75c0293"
-GCSPROXY_CIPD_REVISION = "git_revision:195beba3a7598da8fc8b9183a66efc87eec16cad"
+GCSPROXY_CIPD_REVISION = "git_revision:8581325a19353aa74d4b71b5f5ecd567af177e71"
 
 
 @attr.s
