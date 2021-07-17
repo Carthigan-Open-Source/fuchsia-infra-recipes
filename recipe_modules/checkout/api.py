@@ -254,6 +254,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         project="integration",
         is_release_version=False,
         timeout_secs=45 * 60,
+        incremental_build=False,
         **kwargs
     ):
         """Uses Jiri to check out a Fuchsia project.
@@ -271,6 +272,8 @@ class CheckoutApi(recipe_api.RecipeApi):
             is_release_version (bool): Whether the checkout is a release
                 version.
             timeout_secs (int): A timeout to assign to each Jiri operation.
+            incremental_build (bool): Whether the checkout is being used for an
+                incremental build.
             **kwargs (dict): Passed through to with_options().
 
         Returns:
@@ -278,13 +281,13 @@ class CheckoutApi(recipe_api.RecipeApi):
         """
         if not path:
             path = self.m.path["start_dir"].join("fuchsia")
-            if self.m.experimental.incremental_build:
+            if incremental_build:
                 path = self.m.path["cache"].join("incremental")
 
         # Incremental builds are specific to the Fuchsia project and are not
         # relevant in the general case of checking out a Jiri project, which is
         # why this logic is in this function and not in with_options().
-        if self.m.experimental.incremental_build:
+        if incremental_build:
             cache_ctx = lambda: self.m.cache.guard("incremental")
         else:
             cache_ctx = self.m.nullcontext
@@ -295,6 +298,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                 remote,
                 project=project,
                 timeout_secs=timeout_secs,
+                incremental_build=incremental_build,
                 **kwargs
             )
 
@@ -346,6 +350,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         fetch_packages=True,
         skip_patch_projects=SKIP_PATCH_PROJECTS,
         timeout_secs=None,
+        incremental_build=False,
     ):
         """Initializes and populates a jiri checkout from a remote manifest.
 
@@ -372,6 +377,8 @@ class CheckoutApi(recipe_api.RecipeApi):
             skip_patch_projects (seq(str)): Do not attempt to patch these
                 projects.
             timeout_secs (int): A timeout to assign to each Jiri operation.
+            incremental_build (bool): Whether or not this checkout will be
+                used for an incremental build.
         """
         assert manifest, "'manifest' must be set"
         assert remote, "'remote' must be set"
@@ -480,7 +487,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             remote,
             name=project,
             revision=base_manifest_revision,
-            overwrite=self.m.experimental.incremental_build,
+            overwrite=incremental_build,
         )
 
         for override in overrides:
@@ -494,7 +501,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             run_hooks=False,
             fetch_packages=False,
             timeout=timeout_secs,
-            gc=self.m.experimental.incremental_build,
+            gc=incremental_build,
         )
 
         for p in patches:

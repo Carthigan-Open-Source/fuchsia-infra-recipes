@@ -45,10 +45,17 @@ PROPERTIES = {
         help="Attributes corresponding to optional packages or projects to checkout",
         default=(),
     ),
+    "incremental_build": Property(
+        kind=bool,
+        help="Whether or not checkout will be used for an incremental build",
+        default=False,
+    ),
 }
 
 
-def RunSteps(api, project, remote, manifest, is_release_version, attributes):
+def RunSteps(
+    api, project, remote, manifest, is_release_version, attributes, incremental_build
+):
     checkout_spec = Fuchsia.Checkout(
         project=project,
         remote=remote,
@@ -56,7 +63,9 @@ def RunSteps(api, project, remote, manifest, is_release_version, attributes):
         is_release_version=is_release_version,
         attributes=attributes,
     )
-    checkout = api.checkout.from_spec(checkout_spec)
+    checkout = api.checkout.from_spec(
+        checkout_spec, incremental_build=incremental_build
+    )
     assert checkout.root_dir
     assert checkout.snapshot_file
     checkout.integration_revision  # pylint: disable=pointless-statement
@@ -319,7 +328,7 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test("incremental_build_checkout", tryjob=False)
-        + api.properties(**{"experimental.incremental_build": True})
+        + api.properties(incremental_build=True)
         + api.checkout.source_info(source_info)
     )
 

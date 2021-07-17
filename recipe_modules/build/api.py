@@ -653,11 +653,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             # want to prevent the build from relying on those directory names.
             build_dir = checkout.root_dir.join("out", "not-default")
 
-        if self.m.experimental.incremental_build and not incremental:
-            # If we're not performing an incremental build, but incremental builds
-            # are enabled, remove the existing build directory.
-            self.m.file.rmtree("remove cached build dir", build_dir)
-
         # with_options() normally handles setting up the macOS SDK, but we need
         # to ensure it's set up here to support recipes that call `gen()`
         # directly.

@@ -6,7 +6,6 @@ from PB.recipe_modules.fuchsia.checkout.properties import InputProperties
 
 DEPS = [
     "fuchsia/cache",
-    "fuchsia/experimental",
     "fuchsia/gerrit",
     "fuchsia/git",
     "fuchsia/jiri",

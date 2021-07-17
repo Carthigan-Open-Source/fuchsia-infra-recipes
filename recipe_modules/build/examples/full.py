@@ -347,16 +347,7 @@ def GenTests(api):
     yield (
         api.buildbucket_util.test("incremental_build")
         + api.properties(
-            **{"incremental": True, "experimental.incremental_build": True}
-        )
-        + api.build.create_shards()
-    )
-
-    # Test clean build on builder with incremental builds enabled.
-    yield (
-        api.buildbucket_util.test("clean_build_incremental_builder")
-        + api.properties(
-            **{"incremental": False, "experimental.incremental_build": True}
+            incremental=True,
         )
         + api.build.create_shards()
     )

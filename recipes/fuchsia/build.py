@@ -68,7 +68,9 @@ def RunSteps(api, props):
             "no parent_id", "subbuilds can only be triggered by parent builds"
         )
 
-    checkout = api.checkout.from_spec(spec.checkout)
+    checkout = api.checkout.from_spec(
+        spec.checkout, incremental_build=spec.build.incremental
+    )
 
     with api.step.nest("got_revision") as presentation:
         # Set got_revision to the baseline integration revision for the binary-size
@@ -173,7 +175,7 @@ def RunSteps(api, props):
                 collect_coverage=props.collect_coverage,
             )
 
-    if api.experimental.incremental_build:
+    if spec.build.incremental:
         with api.context(cwd=checkout.root_dir):
             api.jiri.reset()
 
@@ -206,7 +208,7 @@ def run_build_steps(
         allow_dirty=without_cl,
         collect_coverage=collect_coverage,
         gcs_bucket=spec.gcs_bucket,
-        incremental=api.experimental.incremental_build,
+        incremental=spec.build.incremental,
         sdk_id=sdk_id,
         stats_gcs_bucket=spec.build.stats_gcs_bucket,
         timeout_secs=spec.build.timeout_secs or 90 * 60,
@@ -522,6 +524,7 @@ def GenTests(api):
         retry_task_on_test_failure=False,
         gce_mediator=None,
         build_timeout_secs=0,
+        incremental=False,
     ):
         test_spec = None
         if run_tests:
@@ -555,6 +558,7 @@ def GenTests(api):
                 stats_gcs_bucket=gcs_bucket,
                 timeout_secs=build_timeout_secs,
                 fint_params_path="specs/core.fint.textproto",
+                incremental=incremental,
             ),
             test=test_spec,
             gcs_bucket=gcs_bucket,
@@ -571,6 +575,7 @@ def GenTests(api):
         max_attempts_per_test=0,
         retry_task_on_test_failure=False,
         gce_mediator=None,
+        incremental=False,
         build_timeout_secs=0,
         # We rely on the buildbucket test API using this same
         # ID for ci_build_message and the builds returned by get().
@@ -590,6 +595,7 @@ def GenTests(api):
                 retry_task_on_test_failure=retry_task_on_test_failure,
                 gce_mediator=gce_mediator,
                 build_timeout_secs=build_timeout_secs,
+                incremental=incremental,
             ),
             **kwargs
         )
@@ -795,7 +801,7 @@ def GenTests(api):
         + properties(
             gcs_bucket="fuchsia-infra",
             run_tests=True,
-            **{"experimental.incremental_build": True}
+            incremental=True,
         )
         + api.build.create_shards()
     )
