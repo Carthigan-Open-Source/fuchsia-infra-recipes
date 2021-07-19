@@ -6,6 +6,7 @@ installs <
     target: "aarch64-elf"
     binary_hash_from: "mac-x64/bin/aarch64-elf-gcc"
   >
+  files: "libexec/"
 >
 installs <
   key: "g++"
@@ -15,6 +16,7 @@ installs <
     target: "aarch64-elf"
     binary_hash_from: "mac-x64/bin/aarch64-elf-g++"
   >
+  files: "libexec/"
 >
 installs <
   key: "gcc"
@@ -24,6 +26,7 @@ installs <
     target: "x86_64-elf"
     binary_hash_from: "mac-x64/bin/x86_64-elf-gcc"
   >
+  files: "libexec/"
 >
 installs <
   key: "g++"
@@ -33,4 +36,5 @@ installs <
     target: "x86_64-elf"
     binary_hash_from: "mac-x64/bin/x86_64-elf-g++"
   >
+  files: "libexec/"
 >

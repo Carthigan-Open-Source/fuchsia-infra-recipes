@@ -2,19 +2,23 @@ installs <
   key: "gcc"
   prefix: "linux-x64"
   path: "bin/aarch64-elf-gcc"
+  files: "libexec/"
 >
 installs <
   key: "g++"
   prefix: "linux-x64"
   path: "bin/aarch64-elf-g++"
+  files: "libexec/"
 >
 installs <
   key: "gcc"
   prefix: "linux-x64"
   path: "bin/x86_64-elf-gcc"
+  files: "libexec/"
 >
 installs <
   key: "g++"
   prefix: "linux-x64"
   path: "bin/x86_64-elf-g++"
+  files: "libexec/"
 >
