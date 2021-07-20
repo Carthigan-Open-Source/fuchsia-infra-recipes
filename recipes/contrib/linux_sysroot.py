@@ -33,7 +33,6 @@ def RunSteps(api, manifest, remote, fint_params_path):
     bb_build = api.buildbucket.build
 
     checkout = api.checkout.fuchsia_with_options(
-        path=api.path["start_dir"].join("linux_sysroot"),
         manifest=manifest,
         remote=remote,
     )

@@ -20,7 +20,6 @@ DEPS = [
     "fuchsia/status_check",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
-    "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/raw_io",
     "recipe_engine/step",
@@ -35,24 +34,25 @@ def RunSteps(api, props):
     # Check out the project from the specified manifest.
     with api.context(infra_steps=True):
         checkout = api.checkout.fuchsia_with_options(
-            path=api.path["start_dir"], manifest=props.manifest, remote=props.remote
+            manifest=props.manifest, remote=props.remote
         )
 
-    cobalt_config_projects = api.jiri.project(
-        ["cobalt-registry"],
-        test_data=[
-            {
-                "name": "cobalt-registry",
-                "path": "local/path/to/cobalt-registry",
-                "remote": "https://fuchsia.googlesource.com/cobalt-registry",
-            },
-            {
-                "name": "cobalt-registry",
-                "path": "other/local/path/to/cobalt-registry",
-                "remote": "https://not-fuchsia.googlesource.com/cobalt-registry",
-            },
-        ],
-    ).json.output
+    with api.context(cwd=checkout.root_dir):
+        cobalt_config_projects = api.jiri.project(
+            ["cobalt-registry"],
+            test_data=[
+                {
+                    "name": "cobalt-registry",
+                    "path": "local/path/to/cobalt-registry",
+                    "remote": "https://fuchsia.googlesource.com/cobalt-registry",
+                },
+                {
+                    "name": "cobalt-registry",
+                    "path": "other/local/path/to/cobalt-registry",
+                    "remote": "https://not-fuchsia.googlesource.com/cobalt-registry",
+                },
+            ],
+        ).json.output
 
     # Filter config repos based on input.
     changes = api.buildbucket.build.input.gerrit_changes
@@ -69,11 +69,11 @@ def RunSteps(api, props):
     )
 
     # Root of the cobalt repo as checked out by the manifest.
-    cobalt_src_dir = api.path["start_dir"].join("third_party/cobalt")
+    cobalt_src_dir = checkout.root_dir.join("third_party/cobalt")
 
     for cobalt_config_project in cobalt_config_projects:
         # Root of the config repo as checked out by the manifest.
-        config_src_dir = api.path["start_dir"].join(cobalt_config_project["path"])
+        config_src_dir = checkout.root_dir.join(cobalt_config_project["path"])
 
         config_parser_bin = build_results.tool("config_parser")
         # Run config_parser on the config repo checkout.
@@ -82,7 +82,7 @@ def RunSteps(api, props):
             [
                 config_parser_bin,
                 "--output_file",
-                api.path["start_dir"].join("new_config"),
+                checkout.root_dir.join("new_config"),
                 "--config_dir",
                 config_src_dir,
                 "--allow_empty_output",
@@ -101,7 +101,7 @@ def RunSteps(api, props):
             [
                 config_parser_bin,
                 "--output_file",
-                api.path["start_dir"].join("old_config"),
+                checkout.root_dir.join("old_config"),
                 "--config_dir",
                 config_src_dir,
                 "--allow_empty_output",
@@ -127,9 +127,9 @@ def RunSteps(api, props):
             [
                 build_results.tool("config_change_validator"),
                 "--old_config",
-                api.path["start_dir"].join("old_config"),
+                checkout.root_dir.join("old_config"),
                 "--new_config",
-                api.path["start_dir"].join("new_config"),
+                checkout.root_dir.join("new_config"),
                 "--commit_msg",
                 commit_msg,
             ],

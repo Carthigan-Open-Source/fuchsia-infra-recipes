@@ -48,7 +48,6 @@ def RunSteps(
     fint_params_paths,
 ):
     checkout = api.checkout.fuchsia_with_options(
-        path=api.path["start_dir"].join("fuchsia"),
         manifest=manifest,
         remote=remote,
     )

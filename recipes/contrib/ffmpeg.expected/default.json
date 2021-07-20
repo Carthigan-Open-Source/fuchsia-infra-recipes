@@ -16,7 +16,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]"
+      "[START_DIR]/fuchsia"
     ],
     "infra_step": true,
     "name": "checkout.ensure checkout dir",
@@ -32,6 +32,7 @@
       "https://fuchsia.googlesource.com/integration",
       "main"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.resolve head of 'main' branch",
     "~followup_annotations": [
@@ -57,6 +58,7 @@
       "0777",
       "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.install fuchsia/tools/jiri.ensure package directory",
     "~followup_annotations": [
@@ -76,6 +78,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.install fuchsia/tools/jiri.ensure_installed",
     "~followup_annotations": [
@@ -104,8 +107,9 @@
       "-rewrite-sso-to-https=true",
       "-cache",
       "[CACHE]/git",
-      "[START_DIR]"
+      "[START_DIR]/fuchsia"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.jiri init",
     "~followup_annotations": [
@@ -126,6 +130,7 @@
       "third_party/ffmpeg",
       "https://fuchsia.googlesource.com/integration"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.jiri import",
     "~followup_annotations": [
@@ -144,6 +149,7 @@
       "third_party/ffmpeg",
       "https://fuchsia.googlesource.com/third_party/ffmpeg"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.jiri override",
     "~followup_annotations": [
@@ -161,6 +167,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.write guard file",
     "~followup_annotations": [
@@ -180,6 +187,7 @@
       "-run-hooks=false",
       "-fetch-packages=false"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.jiri update",
     "timeout": 2700,
@@ -197,6 +205,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.remove guard file",
     "~followup_annotations": [
@@ -213,8 +222,9 @@
       "-attempts=3",
       "-hook-timeout=9"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "env": {
-      "HOME": "[START_DIR]",
+      "HOME": "[START_DIR]/fuchsia",
       "INFRA_RECIPES": "1"
     },
     "infra_step": true,
@@ -233,6 +243,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.source-info",
     "~followup_annotations": [
@@ -250,6 +261,7 @@
       "-j=8",
       "[CLEANUP]/jiri_snapshot.xml"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.jiri snapshot",
     "~followup_annotations": [
@@ -267,6 +279,7 @@
       "[CLEANUP]/jiri_snapshot.xml",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.read snapshot",
     "~followup_annotations": [
@@ -299,7 +312,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/specs/ffmpeg-arm64.fint.textproto",
+      "[START_DIR]/fuchsia/specs/ffmpeg-arm64.fint.textproto",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -312,10 +325,11 @@
   },
   {
     "cmd": [
-      "[START_DIR]/tools/integration/bootstrap.sh",
+      "[START_DIR]/fuchsia/tools/integration/bootstrap.sh",
       "-o",
       "[CLEANUP]/fint_tmp_1/fint"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "arm64.build.bootstrap fint",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -326,16 +340,17 @@
       "[CLEANUP]/fint_tmp_1/fint",
       "set",
       "-static",
-      "[START_DIR]/specs/ffmpeg-arm64.fint.textproto",
+      "[START_DIR]/fuchsia/specs/ffmpeg-arm64.fint.textproto",
       "-context",
-      "checkout_dir: \"[START_DIR]\"\nbuild_dir: \"[START_DIR]/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n"
+      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "arm64.build.gn gen",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_TEXT@run by `fint set`@@@",
-      "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]\"@@@",
-      "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/out/not-default\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]/fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/fuchsia/out/not-default\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@goma_job_count: 80@@@",
@@ -353,6 +368,7 @@
       "[CLEANUP]/fint_artifacts_tmp_1/set_artifacts.json",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "arm64.build.read fint set artifacts",
     "~followup_annotations": [
@@ -378,9 +394,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/tool_paths.json",
+      "[START_DIR]/fuchsia/out/not-default/tool_paths.json",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "arm64.build.read tool_paths manifest",
     "~followup_annotations": [
@@ -404,7 +421,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/tests.json",
+      "[START_DIR]/fuchsia/out/not-default/tests.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -422,7 +439,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/rbe_config.json",
+      "[START_DIR]/fuchsia/out/not-default/rbe_config.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -448,14 +465,14 @@
     "cmd": [
       "python",
       "-u",
-      "[START_DIR]/out/not-default/linux_x64/goma_ctl.py",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_ctl.py",
       "restart"
     ],
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[START_DIR]/out/not-default/linux_x64/goma_stats.json",
+      "GOMA_DUMP_STATS_FILE": "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
@@ -478,9 +495,9 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/bootstrap",
-      "--re_proxy=[START_DIR]/out/not-default/linux_x64/reproxy",
-      "--cfg=[START_DIR]/path/to/rbe/config.cfg"
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/bootstrap",
+      "--re_proxy=[START_DIR]/fuchsia/out/not-default/linux_x64/reproxy",
+      "--cfg=[START_DIR]/fuchsia/path/to/rbe/config.cfg"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -505,9 +522,9 @@
       "[CLEANUP]/fint_tmp_1/fint",
       "build",
       "-static",
-      "[START_DIR]/specs/ffmpeg-arm64.fint.textproto",
+      "[START_DIR]/fuchsia/specs/ffmpeg-arm64.fint.textproto",
       "-context",
-      "checkout_dir: \"[START_DIR]\"\nbuild_dir: \"[START_DIR]/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n"
+      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -526,8 +543,8 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_TEXT@run by `fint build`@@@",
-      "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]\"@@@",
-      "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/out/not-default\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]/fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/fuchsia/out/not-default\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@goma_job_count: 80@@@",
@@ -543,9 +560,9 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/bootstrap",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/bootstrap",
       "--shutdown",
-      "--cfg=[START_DIR]/path/to/rbe/config.cfg"
+      "--cfg=[START_DIR]/fuchsia/path/to/rbe/config.cfg"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -731,15 +748,15 @@
     "cmd": [
       "python",
       "-u",
-      "[START_DIR]/out/not-default/linux_x64/goma_ctl.py",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_ctl.py",
       "jsonstatus",
-      "[START_DIR]/out/not-default/linux_x64/jsonstatus"
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/jsonstatus"
     ],
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[START_DIR]/out/not-default/linux_x64/goma_stats.json",
+      "GOMA_DUMP_STATS_FILE": "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
@@ -767,14 +784,14 @@
     "cmd": [
       "python",
       "-u",
-      "[START_DIR]/out/not-default/linux_x64/goma_ctl.py",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_ctl.py",
       "stat"
     ],
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[START_DIR]/out/not-default/linux_x64/goma_stats.json",
+      "GOMA_DUMP_STATS_FILE": "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
@@ -791,14 +808,14 @@
     "cmd": [
       "python",
       "-u",
-      "[START_DIR]/out/not-default/linux_x64/goma_ctl.py",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_ctl.py",
       "stop"
     ],
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[START_DIR]/out/not-default/linux_x64/goma_stats.json",
+      "GOMA_DUMP_STATS_FILE": "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
@@ -842,7 +859,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/linux_x64/goma_stats.json",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_stats.json",
       "/path/to/tmp/"
     ],
     "env": {
@@ -1060,7 +1077,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/arm64-shared/libffmpeg.so",
+      "[START_DIR]/fuchsia/out/not-default/arm64-shared/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/arm64/lib"
     ],
     "infra_step": true,
@@ -1095,7 +1112,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/arm64-shared/lib.unstripped/libffmpeg.so",
+      "[START_DIR]/fuchsia/out/not-default/arm64-shared/lib.unstripped/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/arm64/debug"
     ],
     "infra_step": true,
@@ -1137,7 +1154,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/arm64-asan-shared/libffmpeg.so",
+      "[START_DIR]/fuchsia/out/not-default/arm64-asan-shared/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/arm64/lib/asan"
     ],
     "infra_step": true,
@@ -1172,7 +1189,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/arm64-asan-shared/lib.unstripped/libffmpeg.so",
+      "[START_DIR]/fuchsia/out/not-default/arm64-asan-shared/lib.unstripped/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/arm64/debug/asan"
     ],
     "infra_step": true,
@@ -1205,7 +1222,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/specs/ffmpeg-x64.fint.textproto",
+      "[START_DIR]/fuchsia/specs/ffmpeg-x64.fint.textproto",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -1221,16 +1238,17 @@
       "[CLEANUP]/fint_tmp_1/fint",
       "set",
       "-static",
-      "[START_DIR]/specs/ffmpeg-x64.fint.textproto",
+      "[START_DIR]/fuchsia/specs/ffmpeg-x64.fint.textproto",
       "-context",
-      "checkout_dir: \"[START_DIR]\"\nbuild_dir: \"[START_DIR]/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n"
+      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "x64.build.gn gen",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_TEXT@run by `fint set`@@@",
-      "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]\"@@@",
-      "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/out/not-default\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]/fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/fuchsia/out/not-default\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@goma_job_count: 80@@@",
@@ -1248,6 +1266,7 @@
       "[CLEANUP]/fint_artifacts_tmp_1/set_artifacts.json",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "x64.build.read fint set artifacts",
     "~followup_annotations": [
@@ -1273,9 +1292,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/tool_paths.json",
+      "[START_DIR]/fuchsia/out/not-default/tool_paths.json",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "x64.build.read tool_paths manifest",
     "~followup_annotations": [
@@ -1299,7 +1319,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/tests.json",
+      "[START_DIR]/fuchsia/out/not-default/tests.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -1317,7 +1337,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/rbe_config.json",
+      "[START_DIR]/fuchsia/out/not-default/rbe_config.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -1343,14 +1363,14 @@
     "cmd": [
       "python",
       "-u",
-      "[START_DIR]/out/not-default/linux_x64/goma_ctl.py",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_ctl.py",
       "restart"
     ],
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[START_DIR]/out/not-default/linux_x64/goma_stats.json",
+      "GOMA_DUMP_STATS_FILE": "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
@@ -1373,9 +1393,9 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/bootstrap",
-      "--re_proxy=[START_DIR]/out/not-default/linux_x64/reproxy",
-      "--cfg=[START_DIR]/path/to/rbe/config.cfg"
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/bootstrap",
+      "--re_proxy=[START_DIR]/fuchsia/out/not-default/linux_x64/reproxy",
+      "--cfg=[START_DIR]/fuchsia/path/to/rbe/config.cfg"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -1400,9 +1420,9 @@
       "[CLEANUP]/fint_tmp_1/fint",
       "build",
       "-static",
-      "[START_DIR]/specs/ffmpeg-x64.fint.textproto",
+      "[START_DIR]/fuchsia/specs/ffmpeg-x64.fint.textproto",
       "-context",
-      "checkout_dir: \"[START_DIR]\"\nbuild_dir: \"[START_DIR]/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n"
+      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -1421,8 +1441,8 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_TEXT@run by `fint build`@@@",
-      "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]\"@@@",
-      "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/out/not-default\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]/fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/fuchsia/out/not-default\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@goma_job_count: 80@@@",
@@ -1438,9 +1458,9 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/bootstrap",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/bootstrap",
       "--shutdown",
-      "--cfg=[START_DIR]/path/to/rbe/config.cfg"
+      "--cfg=[START_DIR]/fuchsia/path/to/rbe/config.cfg"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -1626,15 +1646,15 @@
     "cmd": [
       "python",
       "-u",
-      "[START_DIR]/out/not-default/linux_x64/goma_ctl.py",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_ctl.py",
       "jsonstatus",
-      "[START_DIR]/out/not-default/linux_x64/jsonstatus"
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/jsonstatus"
     ],
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[START_DIR]/out/not-default/linux_x64/goma_stats.json",
+      "GOMA_DUMP_STATS_FILE": "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
@@ -1662,14 +1682,14 @@
     "cmd": [
       "python",
       "-u",
-      "[START_DIR]/out/not-default/linux_x64/goma_ctl.py",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_ctl.py",
       "stat"
     ],
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[START_DIR]/out/not-default/linux_x64/goma_stats.json",
+      "GOMA_DUMP_STATS_FILE": "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
@@ -1686,14 +1706,14 @@
     "cmd": [
       "python",
       "-u",
-      "[START_DIR]/out/not-default/linux_x64/goma_ctl.py",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_ctl.py",
       "stop"
     ],
     "env": {
       "GLOG_log_dir": "[CLEANUP]",
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[START_DIR]/out/not-default/linux_x64/goma_stats.json",
+      "GOMA_DUMP_STATS_FILE": "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_MAX_SUM_OUTPUT_SIZE_IN_MB": "256",
       "GOMA_SERVER_HOST": "rbe-prod1.endpoints.fuchsia-infra-goma-prod.cloud.goog",
@@ -1737,7 +1757,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/linux_x64/goma_stats.json",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/goma_stats.json",
       "/path/to/tmp/"
     ],
     "env": {
@@ -1892,7 +1912,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/x64-shared/libffmpeg.so",
+      "[START_DIR]/fuchsia/out/not-default/x64-shared/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/x64/lib"
     ],
     "infra_step": true,
@@ -1927,7 +1947,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/x64-shared/lib.unstripped/libffmpeg.so",
+      "[START_DIR]/fuchsia/out/not-default/x64-shared/lib.unstripped/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/x64/debug"
     ],
     "infra_step": true,
@@ -1969,7 +1989,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/x64-asan-shared/libffmpeg.so",
+      "[START_DIR]/fuchsia/out/not-default/x64-asan-shared/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/x64/lib/asan"
     ],
     "infra_step": true,
@@ -2004,7 +2024,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/not-default/x64-asan-shared/lib.unstripped/libffmpeg.so",
+      "[START_DIR]/fuchsia/out/not-default/x64-asan-shared/lib.unstripped/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/x64/debug/asan"
     ],
     "infra_step": true,
@@ -2018,7 +2038,7 @@
       "python",
       "-u",
       "RECIPE[fuchsia::contrib/ffmpeg].resources/copy_files.py",
-      "[START_DIR]/third_party/ffmpeg",
+      "[START_DIR]/fuchsia/third_party/ffmpeg",
       "[CLEANUP]/ffmpeg_tmp_1/root/pkg/ffmpeg/include",
       "fuchsia/config/**/*",
       "lib*/*.h"
@@ -2048,7 +2068,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/third_party/ffmpeg/LICENSE.md",
+      "[START_DIR]/fuchsia/third_party/ffmpeg/LICENSE.md",
       "[CLEANUP]/ffmpeg_tmp_1/root/pkg/ffmpeg/docs/LICENSE.md"
     ],
     "infra_step": true,
@@ -2065,6 +2085,7 @@
       "/path/to/tmp/json",
       "third_party/ffmpeg"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "jiri project",
     "~followup_annotations": [
