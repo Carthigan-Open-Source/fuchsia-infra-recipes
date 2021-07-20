@@ -577,7 +577,7 @@
       "-static",
       "[CACHE]/incremental/specs/core.fint.textproto",
       "-context",
-      "checkout_dir: \"[CACHE]/incremental\"\nbuild_dir: \"[CACHE]/incremental/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\nincremental: true\n"
+      "checkout_dir: \"[CACHE]/incremental\"\nbuild_dir: \"[CACHE]/incremental/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n"
     ],
     "cwd": "[CACHE]/incremental",
     "name": "build.gn gen",
@@ -589,7 +589,6 @@
       "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@goma_job_count: 80@@@",
-      "@@@STEP_LOG_LINE@context.textproto@incremental: true@@@",
       "@@@STEP_LOG_END@context.textproto@@@"
     ]
   },
@@ -760,7 +759,7 @@
       "-static",
       "[CACHE]/incremental/specs/core.fint.textproto",
       "-context",
-      "checkout_dir: \"[CACHE]/incremental\"\nbuild_dir: \"[CACHE]/incremental/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\nincremental: true\n"
+      "checkout_dir: \"[CACHE]/incremental\"\nbuild_dir: \"[CACHE]/incremental/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n"
     ],
     "env": {
       "GOMA_TMP_DIR": "[CLEANUP]/goma",
@@ -784,7 +783,6 @@
       "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@goma_job_count: 80@@@",
-      "@@@STEP_LOG_LINE@context.textproto@incremental: true@@@",
       "@@@STEP_LOG_END@context.textproto@@@"
     ]
   },

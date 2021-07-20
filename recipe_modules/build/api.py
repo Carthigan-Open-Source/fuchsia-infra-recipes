@@ -596,7 +596,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 fint_params_path=fint_params_path,
                 build_dir=build_dir,
                 sdk_id=sdk_id,
-                incremental=incremental,
                 collect_coverage=collect_coverage,
                 presentation=presentation,
             )
@@ -622,7 +621,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         fint_params_path,
         build_dir=None,
         sdk_id=None,
-        incremental=False,
         collect_coverage=False,
         presentation=None,
     ):
@@ -636,7 +634,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 Note that changing the build dir will invalidate Goma caches so ideally
                 should be only used when Goma is disabled.
             sdk_id (str): The current SDK ID
-            incremental (bool): Whether or not to perform an incremental build.
             collect_coverage (bool): Whether to build for collecting coverage.
             presentation (StepPresentation): Step to attach logs to.
 
@@ -662,7 +659,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 build_dir=build_dir,
                 sdk_id=sdk_id,
                 collect_coverage=collect_coverage,
-                incremental=incremental,
             )
             fint_path = self._fint_path(checkout)
             # We call this step `gn gen` even though it runs `fint set`
@@ -924,13 +920,12 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             return _TestOrchestrationInputs.DIGEST_PROPERTY
 
     @memoize
-    def _fint_context(self, checkout, build_dir, sdk_id, collect_coverage, incremental):
+    def _fint_context(self, checkout, build_dir, sdk_id, collect_coverage):
         """Assembles a fint Context spec."""
         return context_pb2.Context(
             checkout_dir=str(checkout.root_dir),
             build_dir=str(build_dir),
             artifact_dir=str(self.m.path.mkdtemp("fint_artifacts")),
-            incremental=incremental,
             sdk_id=sdk_id or "",
             changed_files=[
                 context_pb2.Context.ChangedFile(
