@@ -90,6 +90,12 @@ WITH
     WHERE build_info.status = "FAILURE"
       -- Exclude any experimental tryjobs.
       AND JSON_EXTRACT(build_info.input.properties, "$['$recipe_engine/cq'].experimental") IS NULL
+      -- Only use tryjobs with no autocorrelator findings. Findings indicate
+      -- false rejection.
+      AND (
+          JSON_EXTRACT(build_info.output.properties, "$.num_autocorrelator_findings") IS NULL
+          OR JSON_EXTRACT(build_info.output.properties, "$.num_autocorrelator_findings") = "0.0"
+      )
       AND cq_success = 0
     GROUP BY equivalent_cl_group_key
   )
