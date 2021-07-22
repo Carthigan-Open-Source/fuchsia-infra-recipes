@@ -188,6 +188,26 @@
   },
   {
     "cmd": [
+      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
+      "runp",
+      "-vv",
+      "-time",
+      "-j=8",
+      "--",
+      "git",
+      "reset",
+      "--hard",
+      "JIRI_HEAD"
+    ],
+    "cwd": "[CACHE]/incremental",
+    "infra_step": true,
+    "name": "checkout.jiri runp",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
       "vpython",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
@@ -2112,22 +2132,6 @@
     "~followup_annotations": [
       "@@@STEP_LINK@build_artifacts@http://console.cloud.google.com/storage/browser/fuchsia-infra-artifacts/builds/8945511751514863184@@@"
     ]
-  },
-  {
-    "cmd": [
-      "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version/jiri",
-      "runp",
-      "-vv",
-      "-time",
-      "-j=8",
-      "--",
-      "git",
-      "reset",
-      "--hard",
-      "JIRI_HEAD"
-    ],
-    "cwd": "[CACHE]/incremental",
-    "name": "jiri runp"
   },
   {
     "name": "$result"

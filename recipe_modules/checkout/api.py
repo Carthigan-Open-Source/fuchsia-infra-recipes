@@ -493,6 +493,12 @@ class CheckoutApi(recipe_api.RecipeApi):
         for override in overrides:
             self.m.jiri.override(**override)
 
+        # Resets the checkout to make sure that nothing remains in the cache
+        # from a previous build.
+        if incremental_build:
+            with self.m.context(cwd=path):
+                self.m.jiri.reset()
+
         # We must clone all projects prior to applying any patches. But we need
         # not run hooks or fetch packages until after all patches are applied,
         # since applying a patch to the manifest repository could update the

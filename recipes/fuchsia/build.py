@@ -26,7 +26,6 @@ DEPS = [
     "fuchsia/gce",
     "fuchsia/gerrit",
     "fuchsia/git",
-    "fuchsia/jiri",
     "fuchsia/spec",
     "fuchsia/sso",
     "fuchsia/swarming_retry",
@@ -174,10 +173,6 @@ def RunSteps(api, props):
                 affected_tests_only=props.affected_tests_only,
                 collect_coverage=props.collect_coverage,
             )
-
-    if spec.build.incremental:
-        with api.context(cwd=checkout.root_dir):
-            api.jiri.reset()
 
 
 def run_build_steps(
