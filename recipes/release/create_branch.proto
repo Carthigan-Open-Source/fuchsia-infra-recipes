@@ -30,4 +30,10 @@ message InputProperties {
 
   // Downstream builders to display links to.
   repeated string downstream_builders = 7;
+
+  // Integration project name.
+  string project = 8;
+
+  // Remote integration manifest name.
+  string manifest = 9;
 }

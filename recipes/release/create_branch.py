@@ -14,17 +14,19 @@ Options
   - Dryrun: Run recipe without modifying anything remotely.
 """
 
+from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
+from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipes.fuchsia.release.create_branch import InputProperties
 
 
 DEPS = [
+    "fuchsia/checkout",
     "fuchsia/git",
     "fuchsia/lkg",
     "fuchsia/release",
     "fuchsia/sso",
     "fuchsia/status_check",
     "recipe_engine/context",
-    "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/python",
     "recipe_engine/raw_io",
@@ -72,23 +74,33 @@ def RunSteps(api, props):
             test_data="lkgrevision",
         )
 
-    tmpdir = api.path.mkdtemp()
-
-    with api.step.nest("checkout base revision"), api.context(infra_steps=True):
-        api.git.checkout(ref=revision, url=https_remote, path=tmpdir, cache=False)
+    checkout = api.checkout.fuchsia_with_options(
+        build_input=build_pb2.Build.Input(
+            gitiles_commit=common_pb2.GitilesCommit(
+                id=revision,
+                project=props.project,
+            ),
+        ),
+        project=props.project,
+        manifest=props.manifest,
+        remote=props.remote,
+        # Skip for faster checkout.
+        fetch_packages=False,
+    )
+    integration_root = checkout.root_dir.join(props.project)
 
     with api.step.nest("resolve release version"):
         # If there are existing candidates on `revision`, get the next candidate
         # version.
         release_version = api.release.get_next_candidate_version(
-            ref=revision, repo_path=tmpdir, add_track=props.add_track
+            ref=revision, repo_path=integration_root, add_track=props.add_track
         )
         # Otherwise, `revision` has no release history yet, so initialize a
         # release version with the current date.
         if not release_version:
             release_version = api.release.get_initial_release_version(
                 date=api.time.utcnow().date().strftime("%Y%m%d"),
-                repo_path=tmpdir,
+                repo_path=integration_root,
             )
 
         # Assert release version does not yet exist remotely.
@@ -100,7 +112,7 @@ def RunSteps(api, props):
                 % (release_version, revision),
             )
 
-    with api.context(cwd=tmpdir), api.step.nest(
+    with api.context(cwd=integration_root), api.step.nest(
         "create release branch"
     ) as presentation:
         # Construct commit message.
@@ -111,7 +123,7 @@ def RunSteps(api, props):
         # If the source revision is a release version, make a note in the commit
         # message.
         source_version = api.release.ref_to_release_version(
-            ref=revision, repo_path=tmpdir
+            ref=revision, repo_path=integration_root
         )
         if source_version:
             create_message = "%s (equal to %s)" % (
@@ -150,6 +162,8 @@ def RunSteps(api, props):
 
 def GenTests(api):
     default_revision = "foo"
+    default_project = "integration"
+    default_manifest = "integration"
     default_remote = "sso://fuchsia/integration"
     default_branch = "releases/newbranch"
     empty_output = api.raw_io.stream_output("")
@@ -199,7 +213,13 @@ def GenTests(api):
 
     yield (
         api.status_check.test("release_version_conflict", status="failure")
-        + api.properties(revision=default_revision, target_branch=default_branch)
+        + api.properties(
+            revision=default_revision,
+            target_branch=default_branch,
+            project=default_project,
+            manifest=default_manifest,
+            remote=default_remote,
+        )
         + branch_does_not_exist
         + revision_has_no_release_history
     )
@@ -209,6 +229,8 @@ def GenTests(api):
         + api.properties(
             revision=default_revision,
             target_branch=default_branch,
+            project=default_project,
+            manifest=default_manifest,
             remote=default_remote,
             downstream_builders=["a/b/c"],
         )
@@ -223,6 +245,8 @@ def GenTests(api):
         + api.properties(
             lkg_builders=["project/bucket/builder"],
             target_branch=default_branch,
+            project=default_project,
+            manifest=default_manifest,
             remote=default_remote,
         )
         + branch_does_not_exist
@@ -236,6 +260,8 @@ def GenTests(api):
         + api.properties(
             revision=default_revision,
             target_branch=default_branch,
+            project=default_project,
+            manifest=default_manifest,
             remote=default_remote,
         )
         + branch_does_not_exist
