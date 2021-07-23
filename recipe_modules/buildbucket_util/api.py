@@ -54,24 +54,29 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
             return common_pb2.FAILURE
         return common_pb2.INFRA_FAILURE
 
-    def last_build(self, project, bucket, builder, fields=None, status=None):
+    def last_build(
+        self, project=None, bucket=None, builder=None, fields=None, status=None
+    ):
         """Returns the build proto for a builder's most recent successful build.
 
         Returns None if no successful builds could be found.
 
         Args:
-          project (str): LUCI project.
-          bucket (str): BuildBucket bucket.
-          builder (str): BuildBucket builder.
+          project (str): LUCI project. If None, defaults to current build's
+              project.
+          bucket (str): BuildBucket bucket. If None, defaults to current build's
+              bucket.
+          builder (str): BuildBucket builder. If None, defaults to current
+              build's builder name.
           fields (seq of str): BuildBucket Build proto message fields to include in
               the result. If None, defaults to api.buildbucket.DEFAULT_FIELDS.
           status (common_pb2.Status enum member): If set, will return the
               last build with this status.
         """
         predicate = builds_service_pb2.BuildPredicate()
-        predicate.builder.project = project
-        predicate.builder.bucket = bucket
-        predicate.builder.builder = builder
+        predicate.builder.project = project or self.m.buildbucket.build.builder.project
+        predicate.builder.bucket = bucket or self.m.buildbucket.build.builder.bucket
+        predicate.builder.builder = builder or self.m.buildbucket.build.builder.builder
         if status is not None:
             predicate.status = status
 

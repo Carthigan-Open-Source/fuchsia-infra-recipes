@@ -112,7 +112,7 @@
       "-fields",
       "builder,create_time,created_by,critical,end_time,id,input,number,output,start_time,status,update_time",
       "-predicate",
-      "{\"builder\": {}, \"status\": \"FAILURE\"}"
+      "{\"builder\": {\"bucket\": \"ci\", \"builder\": \"builder\", \"project\": \"fuchsia\"}, \"status\": \"FAILURE\"}"
     ],
     "infra_step": true,
     "name": "buildbucket.search",

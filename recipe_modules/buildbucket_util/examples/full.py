@@ -25,9 +25,6 @@ def RunSteps(api):
     )
     build = builds.values()[0]
     api.buildbucket_util.last_build(
-        build.builder.project,
-        build.builder.bucket,
-        build.builder.builder,
         status=common_pb2.FAILURE,
     )
 
