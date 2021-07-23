@@ -1598,7 +1598,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "name: Fuchsia\nhomepage: https://fuchsia-docs.firebaseapp.com/dart\ndescription: API documentation for fuchsia\ndependencies:\n fuchsia:\n    path: [START_DIR]/fuchsia/sdk/dart/fuchsia/\n",
+      "name: Fuchsia\nhomepage: https://fuchsia-docs.firebaseapp.com/dart\ndescription: API documentation for fuchsia\nenvironment:\n      sdk: '>=2.10.0 <3.0.0'\ndependencies:\n fuchsia:\n    path: [START_DIR]/fuchsia/sdk/dart/fuchsia/\n",
       "[START_DIR]/fuchsia/docs_out/pubspec.yaml"
     ],
     "infra_step": true,
@@ -1608,6 +1608,8 @@
       "@@@STEP_LOG_LINE@pubspec.yaml@name: Fuchsia@@@",
       "@@@STEP_LOG_LINE@pubspec.yaml@homepage: https://fuchsia-docs.firebaseapp.com/dart@@@",
       "@@@STEP_LOG_LINE@pubspec.yaml@description: API documentation for fuchsia@@@",
+      "@@@STEP_LOG_LINE@pubspec.yaml@environment:@@@",
+      "@@@STEP_LOG_LINE@pubspec.yaml@      sdk: '>=2.10.0 <3.0.0'@@@",
       "@@@STEP_LOG_LINE@pubspec.yaml@dependencies:@@@",
       "@@@STEP_LOG_LINE@pubspec.yaml@ fuchsia:@@@",
       "@@@STEP_LOG_LINE@pubspec.yaml@    path: [START_DIR]/fuchsia/sdk/dart/fuchsia/@@@",
@@ -1660,6 +1662,7 @@
     "cmd": [
       "[START_DIR]/cipd/dart-sdk/bin/dartdoc",
       "--auto-include-dependencies",
+      "--no-enhanced-reference-lookup",
       "--exclude-packages",
       "Dart,logging",
       "--output",
@@ -1675,6 +1678,7 @@
     "cmd": [
       "[START_DIR]/cipd/dart-sdk/bin/dartdoc",
       "--auto-include-dependencies",
+      "--no-enhanced-reference-lookup",
       "--exclude-packages",
       "Dart,logging",
       "--output",

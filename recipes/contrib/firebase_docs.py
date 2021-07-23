@@ -56,6 +56,8 @@ PROPERTIES = {
 DARTDOC_PUBSPEC = """name: Fuchsia
 homepage: https://fuchsia-docs.firebaseapp.com/dart
 description: API documentation for fuchsia
+environment:
+      sdk: '>=2.10.0 <3.0.0'
 dependencies:
 """
 
@@ -234,12 +236,14 @@ def gen_dartdoc(api, checkout_root, out_dir, docs_dir, cipd_dir, output_name, dr
     ]
     # Run dartdoc over this package and generate HTML for firebase hosting.
     # TODO(jdkoren): remove once Fuchsia Devsite has suitable Dart reference docs.
+    # TODO(fxbug.dev/80677): remove --no-enhanced-reference-lookup when fixed
     with api.context(cwd=out_dir):
         api.step(
             "dartdoc",
             [
                 cipd_dir.join("dart-sdk", "bin", "dartdoc"),
                 "--auto-include-dependencies",
+                "--no-enhanced-reference-lookup",
                 "--exclude-packages",
                 ",".join(excluded_packages),
                 "--output",
@@ -249,6 +253,7 @@ def gen_dartdoc(api, checkout_root, out_dir, docs_dir, cipd_dir, output_name, dr
 
     # Run dartdoc over this package and generate Markdown for Fuchsia Devsite.
     # Also generate a TOC from the generated index.
+    # TODO(fxbug.dev/80677): remove --no-enhanced-reference-lookup when fixed
     md_docs_dir = checkout_root.join("dartdoc_out_md")
     with api.context(cwd=out_dir):
         api.step(
@@ -256,6 +261,7 @@ def gen_dartdoc(api, checkout_root, out_dir, docs_dir, cipd_dir, output_name, dr
             [
                 cipd_dir.join("dart-sdk", "bin", "dartdoc"),
                 "--auto-include-dependencies",
+                "--no-enhanced-reference-lookup",
                 "--exclude-packages",
                 ",".join(excluded_packages),
                 "--output",
