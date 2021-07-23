@@ -18,6 +18,7 @@ DEPS = [
     "fuchsia/gerrit",
     "fuchsia/jiri",
     "recipe_engine/cipd",
+    "recipe_engine/context",
     "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/properties",
@@ -51,13 +52,14 @@ def RunSteps(api, manifest, remote, fint_params_paths):
             gn_results = api.build.gen(
                 checkout, fint_params_path, presentation=presentation
             )
-            gn_args_file = gn_args_json(
-                "gn args --list", api, gn_results, gn_results.build_dir
-            )
+            with api.context(cwd=checkout.root_dir):
+                gn_args_file = gn_args_json(
+                    "gn args --list", api, gn_results, gn_results.build_dir
+                )
             # Add targets to final gndoc command
             gn_args_files.append(gn_args_file)
 
-    with api.step.nest("gndoc"):
+    with api.step.nest("gndoc"), api.context(cwd=checkout.root_dir):
         gndoc(
             api, gndoc_path, gn_args_files, out_file=docs_dir.join("build_arguments.md")
         )

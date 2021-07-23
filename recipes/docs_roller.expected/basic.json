@@ -441,6 +441,7 @@
       "--list",
       "--json"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "arm64.gn args --list",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -536,6 +537,7 @@
       "--list",
       "--json"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "x64.gn args --list",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -555,6 +557,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "gndoc.jiri project",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -576,6 +579,7 @@
       "-in",
       "[CLEANUP]/gn-args-json_tmp_2"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "gndoc.gndoc",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
