@@ -10,7 +10,7 @@ from RECIPE_MODULES.fuchsia.utils import cached_property
 
 
 CIPD_PACKAGE = "infra/tools/luci/gerrit/${platform}"
-CIPD_VERSION = "git_revision:b828f4609581fdaa8469855eb8966d22e8ae28c1"
+CIPD_VERSION = "git_revision:2a89f832bd3cc86fef56bc7c9e2b723181ca6fc3"
 
 
 class GerritApi(recipe_api.RecipeApi):
