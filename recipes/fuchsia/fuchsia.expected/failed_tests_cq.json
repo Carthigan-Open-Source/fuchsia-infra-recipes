@@ -1083,6 +1083,7 @@
     "name": "failures.QEMU.attempt 0 (fail).failed: hello",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_SUMMARY_TEXT@//path/to/hello:hello(//toolchain)@@@",
       "@@@STEP_LOG_END@stdio.txt (empty)@@@",
       "@@@STEP_FAILURE@@@"
     ]
@@ -1092,6 +1093,7 @@
     "name": "failures.QEMU.attempt 0 (fail).failed: goodbye",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_SUMMARY_TEXT@//path/to/goodbye:goodbye(//toolchain)@@@",
       "@@@STEP_LOG_END@stdio.txt (empty)@@@",
       "@@@STEP_FAILURE@@@"
     ]

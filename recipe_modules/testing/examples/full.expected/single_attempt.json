@@ -1165,6 +1165,7 @@
     "name": "failures.multiplied:fuchsia-0000.attempt 0 (fail).timed out: test0",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_SUMMARY_TEXT@//path/to/test0:test0(//toolchain)@@@",
       "@@@STEP_LOG_END@stdio.txt (empty)@@@",
       "@@@STEP_FAILURE@@@"
     ]
@@ -1174,6 +1175,7 @@
     "name": "failures.multiplied:fuchsia-0000.attempt 0 (fail).timed out: test0 (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_SUMMARY_TEXT@//path/to/test0:test0(//toolchain)@@@",
       "@@@STEP_LOG_END@stdio.txt (empty)@@@",
       "@@@STEP_FAILURE@@@"
     ]
@@ -1183,6 +1185,7 @@
     "name": "failures.multiplied:fuchsia-0000.attempt 0 (fail).timed out: test0 (3)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_SUMMARY_TEXT@//path/to/test0:test0(//toolchain)@@@",
       "@@@STEP_LOG_END@stdio.txt (empty)@@@",
       "@@@STEP_FAILURE@@@"
     ]
@@ -1192,6 +1195,7 @@
     "name": "failures.multiplied:fuchsia-0000.attempt 0 (fail).timed out: test0 (4)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_SUMMARY_TEXT@//path/to/test0:test0(//toolchain)@@@",
       "@@@STEP_LOG_END@stdio.txt (empty)@@@",
       "@@@STEP_FAILURE@@@"
     ]
@@ -1201,6 +1205,7 @@
     "name": "failures.multiplied:fuchsia-0000.attempt 0 (fail).timed out: test0 (5)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_SUMMARY_TEXT@//path/to/test0:test0(//toolchain)@@@",
       "@@@STEP_LOG_END@stdio.txt (empty)@@@",
       "@@@STEP_FAILURE@@@"
     ]

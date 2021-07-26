@@ -155,6 +155,11 @@ class FuchsiaTestResults(object):
                     if not output.strip():
                         log_name += " (empty)"
                     step.presentation.logs[log_name] = output.splitlines()
+
+                # If present, show the GN label to aid debugging.
+                label = test.get("gn_label")
+                if label:
+                    step.presentation.step_summary_text = label
                 if show_failures_in_red:
                     step.presentation.status = self._api.step.FAILURE
 

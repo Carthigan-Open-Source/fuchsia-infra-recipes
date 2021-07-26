@@ -4722,6 +4722,7 @@
     "name": "passes.fuchsia-0003.attempt 0 (fail).timed out: hello",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_SUMMARY_TEXT@//path/to/hello:hello(//toolchain)@@@",
       "@@@STEP_LOG_END@stdio.txt (empty)@@@"
     ]
   },
@@ -4730,6 +4731,7 @@
     "name": "passes.fuchsia-0003.attempt 0 (fail).timed out: goodbye",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_SUMMARY_TEXT@//path/to/goodbye:goodbye(//toolchain)@@@",
       "@@@STEP_LOG_END@stdio.txt (empty)@@@"
     ]
   },
@@ -4815,6 +4817,7 @@
     "name": "flakes.fuchsia-0003.attempt 0 (fail).timed out: hello",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_SUMMARY_TEXT@//path/to/hello:hello(//toolchain)@@@",
       "@@@STEP_LOG_END@stdio.txt (empty)@@@",
       "@@@STEP_FAILURE@@@"
     ]
@@ -4824,6 +4827,7 @@
     "name": "flakes.fuchsia-0003.attempt 0 (fail).timed out: goodbye",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_SUMMARY_TEXT@//path/to/goodbye:goodbye(//toolchain)@@@",
       "@@@STEP_LOG_END@stdio.txt (empty)@@@",
       "@@@STEP_FAILURE@@@"
     ]
@@ -4912,6 +4916,7 @@
     "name": "failures.fuchsia-0001.attempt 0 (fail).timed out: hello",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_SUMMARY_TEXT@//path/to/hello:hello(//toolchain)@@@",
       "@@@STEP_LOG_END@stdio.txt (empty)@@@",
       "@@@STEP_FAILURE@@@"
     ]
@@ -4921,6 +4926,7 @@
     "name": "failures.fuchsia-0001.attempt 0 (fail).timed out: goodbye",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_SUMMARY_TEXT@//path/to/goodbye:goodbye(//toolchain)@@@",
       "@@@STEP_LOG_END@stdio.txt (empty)@@@",
       "@@@STEP_FAILURE@@@"
     ]
@@ -4962,6 +4968,7 @@
     "name": "failures.fuchsia-0001.attempt 1 (fail).timed out: hello",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_SUMMARY_TEXT@//path/to/hello:hello(//toolchain)@@@",
       "@@@STEP_LOG_END@stdio.txt (empty)@@@",
       "@@@STEP_FAILURE@@@"
     ]
@@ -4971,6 +4978,7 @@
     "name": "failures.fuchsia-0001.attempt 1 (fail).timed out: goodbye",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_SUMMARY_TEXT@//path/to/goodbye:goodbye(//toolchain)@@@",
       "@@@STEP_LOG_END@stdio.txt (empty)@@@",
       "@@@STEP_FAILURE@@@"
     ]
