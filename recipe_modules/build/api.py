@@ -571,12 +571,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         Returns:
             A FuchsiaBuildResults, representing the build.
         """
-        if incremental:
-            cache_ctx = lambda: self.m.cache.guard("incremental")
-        else:
-            cache_ctx = self.m.nullcontext
-
-        with self.m.step.nest("build") as presentation, cache_ctx(), self.m.macos_sdk():
+        with self.m.step.nest("build") as presentation, self.m.macos_sdk():
             fint_params = self.m.file.read_text(
                 "read fint params",
                 checkout.root_dir.join(fint_params_path),
