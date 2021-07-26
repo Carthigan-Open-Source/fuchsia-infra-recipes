@@ -108,14 +108,13 @@ def build_zlib(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest)
 
 
 def build_libxml2(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest):
-    # TODO(leonardchan): The current version of libxml2 will fail during
-    # the configuration step if CMAKE_INSTALL_PREFIX is an empty string. As a
-    # workaround, just explicitly set the prefix to the install directory and do
-    # not set it as an environment variable as we normally do. We should remove
-    # this once this issue is addressed in upstream libxml2.
+    # libxml2 requires CMAKE_INSTALL_PREFIX to be set to a valid path so replace
+    # an empty prefix with the destination directory.
     install_prefix = "-DCMAKE_INSTALL_PREFIX="
-    options.remove(install_prefix)
-    options.append(install_prefix + str(destdir))
+    options = [
+        install_prefix + str(destdir) if option == install_prefix else option
+        for option in options
+    ]
 
     libxml2_dir = api.path["start_dir"].join("libxml2")
     src_dir = libxml2_dir.join("src")
@@ -137,6 +136,7 @@ def build_libxml2(api, options, arguments, destdir, ninja_jobs, cipd_dir, manife
                 "-DLIBXML2_WITH_ICU=OFF",
                 "-DLIBXML2_WITH_LZMA=OFF",
                 "-DLIBXML2_WITH_PYTHON=OFF",
+                "-DLIBXML2_WITH_TESTS=OFF",
                 # TODO(phosek): lld only links libxml2 and not zlib, so when
                 # zlib support in libxml2 is enabled, this fails in the case of
                 # static linking.
@@ -152,6 +152,8 @@ def build_libxml2(api, options, arguments, destdir, ninja_jobs, cipd_dir, manife
             "install",
             [cipd_dir.join("ninja"), "install"],
         )
+
+    return destdir.join("lib", "cmake", "libxml2-2.9.10")
 
 
 # //zircon/public/gn/toolchain/clang.gni:clang_runtime sets the JSON schema.
@@ -419,12 +421,20 @@ def RunSteps(
 
         options.extend(["-DCMAKE_SYSROOT={target_sysroot}"])
 
+        # TODO(phosek): consider moving these to a cache file
+        platform_options = []
+        if api.platform.is_mac:
+            platform_options.extend(["-DCMAKE_OSX_DEPLOYMENT_TARGET=10.13"])
+        if api.platform.is_win:
+            platform_options.extend(["-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded"])
+
         with api.step.nest("zlib"):
             zlib_install_dir = staging_dir.join("zlib_install")
             api.file.ensure_directory("create zlib_install_dir", zlib_install_dir)
             build_zlib(
                 api,
                 options
+                + platform_options
                 + [
                     # TODO: once we upgrade to CMake 3.20, we can use
                     # CMAKE_{C,CXX}_COMPILER_TARGET
@@ -444,9 +454,10 @@ def RunSteps(
         with api.step.nest("libxml2"):
             libxml2_install_dir = staging_dir.join("libxml2_install")
             api.file.ensure_directory("create libxml2_install_dir", libxml2_install_dir)
-            build_libxml2(
+            libxml2_cmake_dir = build_libxml2(
                 api,
                 options
+                + platform_options
                 + [
                     # TODO: once we upgrade to CMake 3.20, we can use
                     # CMAKE_{C,CXX}_COMPILER_TARGET
@@ -454,6 +465,11 @@ def RunSteps(
                     for lang in ["C", "CXX"]
                 ]
                 + [
+                    "-DZLIB_INCLUDE_DIR=%s" % zlib_install_dir.join("include"),
+                    "-DZLIB_LIBRARY=%s"
+                    % zlib_install_dir.join(
+                        "lib", "zlibstatic.lib" if api.platform.is_win else "libz.a"
+                    ),
                     # TODO: once we no longer build libLTO, we can drop this
                     "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
                 ],
@@ -491,33 +507,31 @@ def RunSteps(
 
         options.extend(
             [
+                "-D{BOOTSTRAP_}LLVM_ENABLE_ZLIB=FORCE_ON",
                 "-D{BOOTSTRAP_}ZLIB_INCLUDE_DIR=%s" % zlib_install_dir.join("include"),
                 "-D{BOOTSTRAP_}ZLIB_LIBRARY=%s"
                 % zlib_install_dir.join(
                     "lib", "zlibstatic.lib" if api.platform.is_win else "libz.a"
                 ),
-                "-D{BOOTSTRAP_}LIBXML2_INCLUDE_DIR=%s"
-                % libxml2_install_dir.join("include", "libxml2"),
-                "-D{BOOTSTRAP_}LIBXML2_LIBRARY=%s"
-                % libxml2_install_dir.join(
-                    "lib", "libxml2s.lib" if api.platform.is_win else "libxml2.a"
-                ),
+                "-D{BOOTSTRAP_}LLVM_ENABLE_LIBXML2=FORCE_ON",
+                # Note that the LibXml2 spelling has to match the spelling used in
+                # https://github.com/llvm/llvm-project/blob/cf54424a/llvm/cmake/config-ix.cmake#L144
+                "-D{BOOTSTRAP_}LibXml2_DIR=%s" % libxml2_cmake_dir,
+                "-D{BOOTSTRAP_}CMAKE_FIND_PACKAGE_PREFER_CONFIG=ON",
             ]
         )
         if do_2stage:
             options.extend(
                 [
+                    "-DLLVM_ENABLE_ZLIB=FORCE_ON",
                     "-DZLIB_INCLUDE_DIR=%s" % zlib_install_dir.join("include"),
                     "-DZLIB_LIBRARY=%s"
                     % zlib_install_dir.join(
                         "lib", "zlibstatic.lib" if api.platform.is_win else "libz.a"
                     ),
-                    "-DLIBXML2_INCLUDE_DIR=%s"
-                    % libxml2_install_dir.join("include", "libxml2"),
-                    "-DLIBXML2_LIBRARY=%s"
-                    % libxml2_install_dir.join(
-                        "lib", "libxml2s.lib" if api.platform.is_win else "libxml2.a"
-                    ),
+                    "-DLLVM_ENABLE_LIBXML2=FORCE_ON",
+                    "-DLibXml2_DIR=%s" % libxml2_cmake_dir,
+                    "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG=ON",
                 ]
             )
 
