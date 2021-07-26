@@ -81,7 +81,7 @@ def slashes(api, path):
 def build_zlib(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest):
     zlib_dir = api.path["start_dir"].join("zlib")
     src_dir = zlib_dir.join("src")
-    revision = api.git.checkout(ZLIB_GIT, src_dir, ref="upstream/master")
+    revision = api.git.checkout(ZLIB_GIT, src_dir, ref="refs/tags/v1.2.11")
     git_checkout = manifest.directories[str(src_dir)].git_checkout
     git_checkout.repo_url = ZLIB_GIT
     git_checkout.revision = revision
@@ -119,9 +119,7 @@ def build_libxml2(api, options, arguments, destdir, ninja_jobs, cipd_dir, manife
 
     libxml2_dir = api.path["start_dir"].join("libxml2")
     src_dir = libxml2_dir.join("src")
-    revision = api.git.checkout(
-        LIBXML2_GIT, src_dir, ref="f93ca3e140a371b26366f747a408588c631e0fd1"
-    )
+    revision = api.git.checkout(LIBXML2_GIT, src_dir, ref="refs/tags/v2.9.12")
     git_checkout = manifest.directories[str(src_dir)].git_checkout
     git_checkout.repo_url = LIBXML2_GIT
     git_checkout.revision = revision

@@ -742,7 +742,7 @@
       "fetch",
       "--tags",
       "origin",
-      "upstream/master"
+      "refs/tags/v1.2.11"
     ],
     "cwd": "[START_DIR]/zlib/src",
     "env": {
@@ -1247,7 +1247,8 @@
       "git",
       "fetch",
       "--tags",
-      "origin"
+      "origin",
+      "refs/tags/v2.9.12"
     ],
     "cwd": "[START_DIR]/libxml2/src",
     "env": {
@@ -1264,7 +1265,7 @@
       "git",
       "checkout",
       "-f",
-      "f93ca3e140a371b26366f747a408588c631e0fd1"
+      "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/libxml2/src",
     "env": {
