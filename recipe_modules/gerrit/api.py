@@ -10,7 +10,7 @@ from RECIPE_MODULES.fuchsia.utils import cached_property
 
 
 CIPD_PACKAGE = "infra/tools/luci/gerrit/${platform}"
-CIPD_VERSION = "git_revision:2a89f832bd3cc86fef56bc7c9e2b723181ca6fc3"
+CIPD_VERSION = "git_revision:f8d361aa92ab20d2175a34db28cff6e832bfb1fc"
 
 
 class GerritApi(recipe_api.RecipeApi):
@@ -389,6 +389,21 @@ class GerritApi(recipe_api.RecipeApi):
         return self(
             name=name, subcmd="list-change-comments", input_json=input_json, **kwargs
         )
+
+    def create_branch(self, name, project, ref, revision, **kwargs):
+        """Create a branch.
+
+        Args:
+          name (str): The name of the step.
+          project (str): The name of the project.
+          ref (str): The name of the branch to create.
+          revision (str): The revision that the branch should point to.
+        """
+        input_json = {
+            "project_id": project,
+            "input": {"ref": ref, "revision": revision},
+        }
+        return self(name=name, subcmd="create-branch", input_json=input_json, **kwargs)
 
     def account_query(self, name, query_string, query_params=None, **kwargs):
         """Search for accounts.

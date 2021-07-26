@@ -73,6 +73,8 @@ def RunSteps(api):
         "submitted together", change_id, query_params=["SUBMITTABLE"]
     )
 
+    api.gerrit.create_branch("create branch", "project", "new-branch", "abcdef")
+
     api.gerrit.account_query(
         "accounts", "email:nobody@google.com", query_params=["DETAILS"]
     )

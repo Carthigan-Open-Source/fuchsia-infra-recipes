@@ -363,6 +363,33 @@
   {
     "cmd": [
       "[CACHE]/cipd/infra/tools/luci/gerrit/pinned-gerrit-version/gerrit",
+      "create-branch",
+      "-host",
+      "https://fuchsia-review.googlesource.com",
+      "-input",
+      "{\"input\": {\"ref\": \"new-branch\", \"revision\": \"abcdef\"}, \"project_id\": \"project\"}",
+      "-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "create branch",
+    "timeout": 600,
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@json.output (invalid)@@@",
+      "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
+      "@@@STEP_LOG_END@json.output (exception)@@@",
+      "@@@STEP_LOG_LINE@json.input@{@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"input\": {@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"ref\": \"new-branch\", @@@",
+      "@@@STEP_LOG_LINE@json.input@    \"revision\": \"abcdef\"@@@",
+      "@@@STEP_LOG_LINE@json.input@  }, @@@",
+      "@@@STEP_LOG_LINE@json.input@  \"project_id\": \"project\"@@@",
+      "@@@STEP_LOG_LINE@json.input@}@@@",
+      "@@@STEP_LOG_END@json.input@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/cipd/infra/tools/luci/gerrit/pinned-gerrit-version/gerrit",
       "account-query",
       "-host",
       "https://fuchsia-review.googlesource.com",
