@@ -36,4 +36,7 @@ message InputProperties {
 
   // Remote integration manifest name.
   string manifest = 9;
+
+  // Additional projects in the Jiri checkout to initialize branches for.
+  repeated string projects_to_initialize = 10;
 }

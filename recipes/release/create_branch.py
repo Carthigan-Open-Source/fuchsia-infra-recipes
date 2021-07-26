@@ -21,7 +21,9 @@ from PB.recipes.fuchsia.release.create_branch import InputProperties
 
 DEPS = [
     "fuchsia/checkout",
+    "fuchsia/gerrit",
     "fuchsia/git",
+    "fuchsia/jiri",
     "fuchsia/lkg",
     "fuchsia/release",
     "fuchsia/sso",
@@ -152,12 +154,48 @@ def RunSteps(api, props):
             presentation, release_revision, release_version
         )
 
+    if props.projects_to_initialize:
+        with api.step.nest("initialize project branches"), api.context(
+            cwd=integration_root
+        ):
+            initialize_project_branches(
+                api,
+                props.target_branch,
+                props.projects_to_initialize,
+                props.dryrun,
+            )
+
     if not props.dryrun and props.downstream_builders:
         api.release.lookup_builds(
             builders=props.downstream_builders,
             revision=release_revision,
             remote=https_remote,
         )
+
+
+def initialize_project_branches(api, target_branch, projects, dryrun):
+    """Initialize a branch for each project.
+
+    The base revision for each branch is the revision pinned by its integration
+    manifest.
+    """
+    for project in projects:
+        with api.step.nest(project):
+            project_info = api.jiri.project(
+                projects=[project],
+                list_remote=True,
+            ).json.output[0]
+            gerrit_host = api.jiri.read_manifest_element(
+                project_info["manifest"], "project", project
+            )["gerrithost"]
+            if not dryrun:
+                api.gerrit.create_branch(
+                    name="create branch",
+                    host=gerrit_host,
+                    project=project,
+                    ref=target_branch,
+                    revision=project_info["revision"],
+                )
 
 
 def GenTests(api):
@@ -248,11 +286,35 @@ def GenTests(api):
             project=default_project,
             manifest=default_manifest,
             remote=default_remote,
+            projects_to_initialize=[
+                "test-project",
+            ],
         )
         + branch_does_not_exist
         + revision_has_no_release_history
         + version_does_not_exist
         + no_matching_version
+        + api.step_data(
+            "initialize project branches.test-project.jiri project",
+            api.jiri.project(
+                projects=[
+                    {
+                        "name": "test-project",
+                        "revision": "abcdef",
+                        "manifest": "flower",
+                    }
+                ]
+            ),
+        )
+        + api.jiri.read_manifest_element(
+            "flower",
+            "project",
+            "test-project",
+            test_output={
+                "gerrithost": "https://fuchsia-review.googlesource.com",
+            },
+            nesting="initialize project branches.test-project",
+        )
     )
 
     yield (
