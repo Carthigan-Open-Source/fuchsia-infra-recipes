@@ -24,6 +24,6 @@ PROPERTIES = {
         default="chrome_internal/third_party/sdk/windows",
     ),
     "windows_sdk.cipd_version": Property(
-        param_name="cipd_version", kind=Single(str), default="uploaded:2019-09-06"
+        param_name="cipd_version", kind=Single(str), default="uploaded:2021-04-28"
     ),
 }

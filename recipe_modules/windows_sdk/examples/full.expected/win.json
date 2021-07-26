@@ -6,7 +6,7 @@
       "-root",
       "[CACHE]\\windows_sdk",
       "-ensure-file",
-      "chrome_internal/third_party/sdk/windows uploaded:2019-09-06",
+      "chrome_internal/third_party/sdk/windows uploaded:2021-04-28",
       "-max-threads",
       "0",
       "-json-output",
@@ -19,7 +19,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-uploaded:2019-09\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-uploaded:2021-04\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"chrome_internal/third_party/sdk/windows\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
@@ -36,7 +36,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CACHE]\\windows_sdk\\win_sdk\\bin\\SetEnv.x64.json",
+      "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\SetEnv.x64.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -46,17 +46,15 @@
       "@@@STEP_LOG_LINE@SetEnv.x64.json@  \"env\": {@@@",
       "@@@STEP_LOG_LINE@SetEnv.x64.json@    \"PATH\": [@@@",
       "@@@STEP_LOG_LINE@SetEnv.x64.json@      [@@@",
-      "@@@STEP_LOG_LINE@SetEnv.x64.json@        \"..\",@@@",
-      "@@@STEP_LOG_LINE@SetEnv.x64.json@        \"..\",@@@",
-      "@@@STEP_LOG_LINE@SetEnv.x64.json@        \"win_sdk\",@@@",
+      "@@@STEP_LOG_LINE@SetEnv.x64.json@        \"Windows Kits\",@@@",
+      "@@@STEP_LOG_LINE@SetEnv.x64.json@        \"10\",@@@",
       "@@@STEP_LOG_LINE@SetEnv.x64.json@        \"bin\",@@@",
       "@@@STEP_LOG_LINE@SetEnv.x64.json@        \"x64\"@@@",
       "@@@STEP_LOG_LINE@SetEnv.x64.json@      ]@@@",
       "@@@STEP_LOG_LINE@SetEnv.x64.json@    ],@@@",
       "@@@STEP_LOG_LINE@SetEnv.x64.json@    \"VSINSTALLDIR\": [@@@",
       "@@@STEP_LOG_LINE@SetEnv.x64.json@      [@@@",
-      "@@@STEP_LOG_LINE@SetEnv.x64.json@        \"..\",@@@",
-      "@@@STEP_LOG_LINE@SetEnv.x64.json@        \"..\\\\\"@@@",
+      "@@@STEP_LOG_LINE@SetEnv.x64.json@        \".\\\\\"@@@",
       "@@@STEP_LOG_LINE@SetEnv.x64.json@      ]@@@",
       "@@@STEP_LOG_LINE@SetEnv.x64.json@    ]@@@",
       "@@@STEP_LOG_LINE@SetEnv.x64.json@  }@@@",
@@ -71,11 +69,11 @@
       "out/Release"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
     },
     "env_prefixes": {
       "PATH": [
-        "[CACHE]\\windows_sdk\\win_sdk\\bin\\x64"
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
     "name": "gn"
@@ -87,11 +85,11 @@
       "out/Release"
     ],
     "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk\\.\\"
     },
     "env_prefixes": {
       "PATH": [
-        "[CACHE]\\windows_sdk\\win_sdk\\bin\\x64"
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
       ]
     },
     "name": "ninja"

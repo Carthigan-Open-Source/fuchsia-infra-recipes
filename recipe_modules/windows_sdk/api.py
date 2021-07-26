@@ -90,25 +90,18 @@ class WindowsSDKApi(recipe_api.RecipeApi):
         filename = "SetEnv.%s.json" % {32: "x86", 64: "x64"}[self.m.platform.bits]
         data = self.m.file.read_json(
             "read %s" % filename,
-            sdk_dir.join("win_sdk", "bin", filename),
+            sdk_dir.join("Windows Kits", "10", "bin", filename),
             test_data={
                 "env": {
-                    "PATH": [["..", "..", "win_sdk", "bin", "x64"]],
-                    "VSINSTALLDIR": [["..", "..\\"]],
+                    "PATH": [["Windows Kits", "10", "bin", "x64"]],
+                    "VSINSTALLDIR": [[".\\"]],
                 },
             },
         ).get("env")
         for key in data:
-            # recipes' Path() does not like .., ., \, or /, so this is cumbersome.
-            # What we want to do is:
-            #   [sdk_bin_dir.join(*e) for e in env[k]]
-            # Instead do that badly, and rely (but verify) on the fact that the paths
-            # are all specified relative to win_sdk/bin (i.e. everything starts with
-            # "../../").
             results = []
             for value in data[key]:
-                assert value[0] == ".." and (value[1] == ".." or value[1] == "..\\")
-                results.append("%s" % sdk_dir.join(*value[2:]))
+                results.append("%s" % sdk_dir.join(*value))
 
             # PATH is special-cased because we don't want to overwrite other things
             # like C:\Windows\System32. Others are replacements because prepending
