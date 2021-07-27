@@ -30,8 +30,8 @@
 #   version: "version:1.12"
 # >
 # wheel: <
-#   name: "infra/python/wheels/gast-py2_py3"
-#   version: "version:0.3.3"
+#   name: "infra/python/wheels/gast-py3"
+#   version: "version:0.4.0"
 # >
 # wheel: <
 #   name: "infra/python/wheels/google-auth-oauthlib-py3"
@@ -47,15 +47,19 @@
 # >
 # wheel: <
 #   name: "infra/python/wheels/grpcio/${vpython_platform}"
-#   version: "version:1.32.0"
+#   version: "version:1.34.1"
 # >
 # wheel: <
 #   name: "infra/python/wheels/h5py/${vpython_platform}"
-#   version: "version:2.10.0"
+#   version: "version:3.1.0"
 # >
 # wheel: <
 #   name: "infra/python/wheels/idna-py2_py3"
 #   version: "version:2.10"
+# >
+# wheel: <
+#   name: "infra/python/wheels/keras-nightly-py3"
+#   version: "version:2.5.0.dev2021032900"
 # >
 # wheel: <
 #   name: "infra/python/wheels/keras-preprocessing-py2_py3"
@@ -123,11 +127,11 @@
 # >
 # wheel: <
 #   name: "infra/python/wheels/tensorflow/${vpython_platform}"
-#   version: "version:2.4.1"
+#   version: "version:2.5.0"
 # >
 # wheel: <
 #   name: "infra/python/wheels/tensorflow-estimator-py2_py3"
-#   version: "version:2.4.0"
+#   version: "version:2.5.0"
 # >
 # wheel: <
 #   name: "infra/python/wheels/termcolor-py2_py3"
