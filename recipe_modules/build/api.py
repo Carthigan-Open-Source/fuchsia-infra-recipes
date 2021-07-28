@@ -1273,9 +1273,11 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
     def _upload_tracing_data(self, build_results, gcs_bucket, build_id):
         """Uploads GN and ninja tracing results for this build to GCS."""
-        paths_to_upload = [
-            ("fuchsia_gn_trace.json", build_results.gn_results.gn_trace_path),
-        ]
+        paths_to_upload = []
+        if build_results.gn_results.gn_trace_path:
+            paths_to_upload += [
+                ("fuchsia_gn_trace.json", build_results.gn_results.gn_trace_path),
+            ]
         with self.m.step.nest("extract ninja traces"):
             paths_to_upload += [
                 (
