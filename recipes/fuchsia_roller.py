@@ -294,7 +294,6 @@ def RunSteps(api, props):
             create_unique_id=props.create_unique_change_id,
             dry_run=props.dry_run,
             raise_on_failure=False,
-            bot_commit=props.bot_commit,
         )
 
         return api.auto_roller.raw_result(change)

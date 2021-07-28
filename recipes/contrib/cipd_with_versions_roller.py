@@ -157,11 +157,6 @@ PROPERTIES = {
         default=(),
         help="GCS buckets to upload debug symbols to",
     ),
-    "bot_commit": Property(
-        kind=bool,
-        default=False,
-        help="Set Bot-Commit+1 instead of Code-Review+2",
-    ),
 }
 
 COMMIT_MESSAGE = """[roll] Roll {roller} packages and projects
@@ -186,7 +181,6 @@ def RunSteps(
     dry_run,
     debug_symbol_packages,
     debug_symbol_gcs_buckets,
-    bot_commit,
 ):
     with api.context(infra_steps=True):
         if owners:
@@ -326,7 +320,6 @@ def RunSteps(
                 presentation=presentation,
                 checkout_root=checkout_root,
                 flutter_revision=orchestrator_version_dict["flutter_version"],
-                bot_commit=bot_commit,
             )
             changes = api.jiri.edit_manifest(
                 "integration/fuchsia/topaz/dart",
@@ -364,7 +357,6 @@ def RunSteps(
             repo_dir=project_dir,
             commit_message=message,
             dry_run=dry_run,
-            bot_commit=bot_commit,
         )
         rolled = change and change.success
 
@@ -388,12 +380,7 @@ def RunSteps(
 
 
 def update_3p_packages(
-    api,
-    checkout_root,
-    presentation,
-    flutter_revision=None,
-    dry_run=False,
-    bot_commit=False,
+    api, checkout_root, presentation, flutter_revision=None, dry_run=False
 ):
     """Updates fuchsia's third-party dart packages.
 
@@ -402,7 +389,6 @@ def update_3p_packages(
         checkout_root (Path): Root path to checkouts.
         flutter_revision (Optional): A git hash within the flutter repo.
         dry_run (bool): Whether the roll will be allowed to complete or not.
-        bot_commit (bool): Set Bot-Commit+1 instead of Code-Review+2".
 
     Returns:
         A string with third_party/dart-pkg/pub latest commit hash.
@@ -430,7 +416,6 @@ def update_3p_packages(
             commit_message=commit_msg,
             commit_untracked=True,
             dry_run=dry_run,
-            bot_commit=bot_commit,
         )
         # If we rolled changes, the final hash of the merged CL should
         # correspond to the remote HEAD. Otherwise, we can assume that local

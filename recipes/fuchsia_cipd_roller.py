@@ -117,11 +117,6 @@ PROPERTIES = {
         default=None,
         help="Notify option when pushing roll CL.",
     ),
-    "bot_commit": Property(
-        kind=bool,
-        default=False,
-        help="Set Bot-Commit+1 instead of Code-Review+2",
-    ),
 }
 
 COMMIT_MESSAGE_TITLE = (
@@ -478,7 +473,6 @@ def RunSteps(
     owners,
     test_multipliers,
     cl_notify_option,
-    bot_commit,
 ):
     if owners:
         owners_step = api.step("owners", None)
@@ -609,7 +603,6 @@ def RunSteps(
         create_unique_id=create_unique_change_id,
         dry_run=dry_run,
         force_submit=force_submit,
-        bot_commit=bot_commit,
     )
     rolled = change and change.success
 

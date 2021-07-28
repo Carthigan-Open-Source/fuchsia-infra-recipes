@@ -41,9 +41,6 @@ message InputProperties {
 
     // Whether to dryrun the roll.
     bool dry_run = 2;
-
-    // Set Bot-Commit+1 instead of Code-Review+2.
-    bool bot_commit = 3;
   }
 
   // Whether to expect JSON-style CIPD .yaml manifest. TODO(atyfto): Remove this

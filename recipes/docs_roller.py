@@ -32,15 +32,10 @@ PROPERTIES = {
     "fint_params_paths": Property(
         kind=dict, help="Mapping from target arch to fint parameter file path"
     ),
-    "bot_commit": Property(
-        kind=bool,
-        default=False,
-        help="Set Bot-Commit+1 instead of Code-Review+2",
-    ),
 }
 
 
-def RunSteps(api, manifest, remote, fint_params_paths, bot_commit):
+def RunSteps(api, manifest, remote, fint_params_paths):
     gndoc_path = api.cipd.ensure_tool("fuchsia/tools/gndoc/${platform}", "latest")
 
     checkout = api.checkout.fuchsia_with_options(
@@ -74,7 +69,6 @@ def RunSteps(api, manifest, remote, fint_params_paths, bot_commit):
         gerrit_project="fuchsia",
         repo_dir=checkout.root_dir,
         commit_message=COMMIT_MESSAGE,
-        bot_commit=bot_commit,
     )
 
     return api.auto_roller.raw_result(change)
