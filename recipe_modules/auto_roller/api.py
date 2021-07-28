@@ -188,6 +188,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         labels_to_wait_on=None,
         cc=None,
         cc_on_failure=None,
+        bot_commit=False,
     ):
         """Commit and attempt to submit local edits to a git repo.
 
@@ -272,6 +273,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
             cc (seq(str)): List of emails to CC on the roll CL.
             cc_on_failure (seq(str)): Like cc, but only gets CCd on roll
                 failures.
+            bot_commit (bool): Vote Bot-Commit+1 instead of Code-Review+2.
 
         Returns:
             A GerritChange corresponding to the roll CL created, or None if
@@ -289,7 +291,10 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
         labels = {}
         if not dry_run:
-            labels["Code-Review"] = 2
+            if bot_commit:
+                labels["Bot-Commit"] = 1
+            else:
+                labels["Code-Review"] = 2
         if not force_submit:
             labels["Commit-Queue"] = 1 if dry_run else 2
 

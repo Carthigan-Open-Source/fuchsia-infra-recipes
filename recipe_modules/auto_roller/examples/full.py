@@ -60,6 +60,11 @@ PROPERTIES = {
         default=None,
         help="Extra labels to wait on before submitting.",
     ),
+    "bot_commit": Property(
+        kind=bool,
+        default=False,
+        help="Set Bot-Commit instead of Code-Review",
+    ),
 }
 
 
@@ -74,6 +79,7 @@ def RunSteps(
     no_tryjobs,
     labels_to_set,
     labels_to_wait_on,
+    bot_commit,
 ):
     # Check out the repo.
     api.git.checkout(remote)
@@ -99,6 +105,7 @@ def RunSteps(
         labels_to_wait_on=labels_to_wait_on,
         cc=("noreply@example.com",),
         cc_on_failure=("onfailure@example.com",),
+        bot_commit=bot_commit,
     )
     if change:  # For code coverage.
         change.revision  # pylint: disable=pointless-statement
@@ -141,7 +148,11 @@ def GenTests(api):
 
     yield test("cq_failure", status="failure") + api.auto_roller.failure()
 
-    yield test("abandoned", status="failure") + api.auto_roller.abandoned()
+    yield (
+        test("abandoned", status="failure")
+        + api.properties(bot_commit=True)
+        + api.auto_roller.abandoned()
+    )
 
     yield (
         test("dry_run_success")
