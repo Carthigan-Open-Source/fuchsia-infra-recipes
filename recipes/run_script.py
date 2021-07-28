@@ -75,6 +75,7 @@ def RunSteps(api, props):
                 commit_message='Run "%s"' % props.script,
                 commit_untracked=props.roll_props.commit_untracked_files,
                 dry_run=props.roll_props.dry_run,
+                bot_commit=props.roll_props.bot_commit,
             )
             return api.auto_roller.raw_result(change)
 

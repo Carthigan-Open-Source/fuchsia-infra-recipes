@@ -43,6 +43,11 @@ PROPERTIES = {
         default=[],
         help='The list of lockfiles to update in "${manifest}=${lockfile}" format',
     ),
+    "bot_commit": Property(
+        kind=bool,
+        default=False,
+        help="Set Bot-Commit+1 instead of Code-Review+2",
+    ),
 }
 
 CRASHPAD_PROJECT_NAME = "third_party/crashpad"
@@ -68,7 +73,9 @@ TEST_DEPS_DATA_TEMPLATE = """\
 """
 
 
-def RunSteps(api, manifest, remote, project, revision, import_in, lockfiles):
+def RunSteps(
+    api, manifest, remote, project, revision, import_in, lockfiles, bot_commit
+):
     with api.context(infra_steps=True):
         api.jiri.init(use_lock_file=True)
         api.jiri.import_manifest(manifest, remote, project)
@@ -106,6 +113,7 @@ def RunSteps(api, manifest, remote, project, revision, import_in, lockfiles):
         gerrit_project=project,
         repo_dir=manifest_repo,
         commit_message=commit_message,
+        bot_commit=bot_commit,
     )
     return api.auto_roller.raw_result(change)
 

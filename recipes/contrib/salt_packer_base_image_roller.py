@@ -29,10 +29,15 @@ PROPERTIES = {
     "dry_run": Property(
         kind=bool, help="Exit early instead of committing a change.", default=True
     ),
+    "bot_commit": Property(
+        kind=bool,
+        default=False,
+        help="Set Bot-Commit+1 instead of Code-Review+2",
+    ),
 }
 
 
-def RunSteps(api, repo, dry_run):
+def RunSteps(api, repo, dry_run, bot_commit):
     # Resolve the build input to always contain a Gitiles commit.
     api.build_input_resolver.resolve(default_project_url=repo)
 
@@ -119,6 +124,7 @@ def RunSteps(api, repo, dry_run):
         repo_dir=salt_path,
         commit_message=commit_message,
         dry_run=dry_run,
+        bot_commit=bot_commit,
     )
 
 

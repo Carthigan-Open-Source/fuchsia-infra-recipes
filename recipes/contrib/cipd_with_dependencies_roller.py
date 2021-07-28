@@ -88,6 +88,11 @@ PROPERTIES = {
             "A string with the path to the versions file inside " "the CIPD package."
         ),
     ),
+    "bot_commit": Property(
+        kind=bool,
+        default=False,
+        help="Set Bot-Commit+1 instead of Code-Review+2",
+    ),
 }
 
 COMMIT_MESSAGE_TITLE = """{prepend}[{type}] {type_descr} {roller} CIPD packages:"""
@@ -120,6 +125,7 @@ def RunSteps(
     version_file,
     project_dependencies,
     project,
+    bot_commit,
 ):
     with api.context(infra_steps=True):
         gerrit_host = api.gerrit.host_from_remote_url(manifests[0]["remote"])
@@ -203,6 +209,7 @@ def RunSteps(
                 repo_dir=project_dir,
                 commit_message=message,
                 dry_run=dry_run,
+                bot_commit=bot_commit,
             )
             return api.auto_roller.raw_result(change)
 

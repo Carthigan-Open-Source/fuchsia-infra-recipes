@@ -27,4 +27,7 @@ message InputProperties {
 
   // The owners responsible for watching this roller e.g. username@google.com.
   repeated string owners = 7;
+
+  // Set Bot-Commit+1 instead of Code-Review+2.
+  bool bot_commit = 8;
 }

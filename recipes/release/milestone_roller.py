@@ -93,6 +93,7 @@ def RunSteps(api, props):
         cl_notify_option=props.cl_notify_option,
         create_unique_id=props.create_unique_change_id,
         dry_run=props.dry_run,
+        bot_commit=props.bot_commit,
     )
     return api.auto_roller.raw_result(change)
 
