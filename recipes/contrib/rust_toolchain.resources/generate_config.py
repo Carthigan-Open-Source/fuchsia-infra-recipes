@@ -11,7 +11,7 @@ import platform
 import sys
 
 EXTRA_TOOLS = ["cargo", "rustfmt", "cargo-fmt", "miri"]
-DEFAULT_TOOLS = ["cargo", "clippy", "src", "rust-demangler"]
+DEFAULT_TOOLS = ["cargo", "rustfmt", "cargo-fmt", "clippy", "src", "rust-demangler"]
 
 FUCHSIA_TRIPLE_TO_ARCH = {
     "x86_64-fuchsia": "x64",
