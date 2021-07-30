@@ -31,6 +31,11 @@ PASS_THROUGH_PROPERTIES = {
     # integration base revision as its parent so the two builds use the same
     # version of recipes and properties.
     "integration_base_revision",
+    # Set by `led edit-recipe-bundle -property-only` to point to the uploaded
+    # recipe bundle. It's then up to recipe_bootstrap to download the recipe
+    # bundle and execute it. A led subbuild should use the same recipe bundle
+    # version as its parent.
+    "led_cas_recipe_bundle",
 }
 
 
