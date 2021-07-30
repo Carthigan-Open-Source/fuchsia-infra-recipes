@@ -2,7 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-from urlparse import urlparse
+from future.moves.urllib.parse import urlparse
 
 from recipe_engine import post_process
 

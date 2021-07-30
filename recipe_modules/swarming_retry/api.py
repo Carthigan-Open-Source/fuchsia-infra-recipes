@@ -3,10 +3,10 @@
 # found in the LICENSE file.
 """Launch and retry swarming jobs until they pass or we hit max attempts."""
 
-import itertools
+from future.moves.urllib.parse import urlparse
 import gc
+import itertools
 import traceback
-import urlparse
 
 import attr
 from recipe_engine import recipe_api
@@ -42,7 +42,7 @@ class Attempt(object):
         if not self.task_ui_link:
             self.task_ui_link = "https://%s/task?id=%s" % (self.host, self.task_id)
         elif not self.host:
-            self.host = urlparse.urlparse(self.task_ui_link).netloc
+            self.host = urlparse(self.task_ui_link).netloc
 
     @property
     def name(self):

@@ -19,14 +19,14 @@ class GSUtilApi(recipe_api.RecipeApi):
         # Note that metadata arguments have to be passed before the command.
         metadata = kwargs.pop("metadata", [])
         if metadata:
-            for k, v in sorted(metadata.iteritems(), key=lambda (k, _): k):
+            for k, v in sorted(metadata.items()):
                 field = self._get_metadata_field(k)
                 param = (field) if v is None else ("%s:%s" % (field, v))
                 cmd_prefix.extend(["-h", param])
         options = kwargs.pop("options", {})
         options["software_update_check_period"] = 0
         if options:
-            for k, v in options.iteritems():
+            for k, v in options.items():
                 cmd_prefix.extend(["-o", "GSUtil:%s=%s" % (k, v)])
         if kwargs.pop("multithreaded", False):
             cmd_prefix.extend(["-m"])

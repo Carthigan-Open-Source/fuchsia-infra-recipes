@@ -2,7 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-import urlparse
+from future.moves.urllib.parse import urlparse
 
 from recipe_engine import recipe_api
 
@@ -101,7 +101,7 @@ class GerritApi(recipe_api.RecipeApi):
 
     def host_from_remote_url(self, remote):
         """Given a git remote URL, returns the Gerrit host."""
-        parsed_remote = urlparse.urlparse(remote)
+        parsed_remote = urlparse(remote)
         host = parsed_remote.netloc
         host_parts = host.split(".")
         if parsed_remote.scheme == "sso" and len(host_parts) == 1:

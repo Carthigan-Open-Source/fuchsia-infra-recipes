@@ -5,10 +5,10 @@
 
 import collections
 import datetime
+from future.moves.urllib.parse import urlparse
 import hashlib
 import re
 import textwrap
-import urlparse
 
 import attr
 
@@ -400,7 +400,7 @@ def during_working_hours(api):
 
 def get_head_url(api, console):
     """Returns a URL pointing to HEAD of the repo tracked by the Milo console."""
-    project_name = urlparse.urlparse(console.repo_url).path.lstrip("/")
+    project_name = urlparse(console.repo_url).path.lstrip("/")
     with api.step.nest("get latest revision of %s" % project_name):
         # For simplicity, we assume that the console only tracks one ref and that
         # the ref is an exact match rather than a regexp (although it might

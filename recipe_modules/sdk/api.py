@@ -258,9 +258,9 @@ class SDKApi(recipe_api.RecipeApi):
 
     def _select_arch(self):
         """Maps platform parameters to SDK names."""
-        if self.m.platform.arch is "arm" and self.m.platform.bits is 64:
+        if self.m.platform.arch == "arm" and self.m.platform.bits == 64:
             return "arm64"
-        elif self.m.platform.arch is "intel" and self.m.platform.bits is 64:
+        elif self.m.platform.arch == "intel" and self.m.platform.bits == 64:
             return "x64"
         raise self.m.step.StepFailure(
             "Cannot find supported tools. arch %s, bit %s"

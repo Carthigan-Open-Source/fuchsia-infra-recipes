@@ -4,7 +4,7 @@
 """API for SSO utility functions."""
 
 import re
-import urlparse
+from future.moves.urllib.parse import urlparse
 
 from recipe_engine import recipe_api
 
@@ -45,7 +45,7 @@ class SSOApi(recipe_api.RecipeApi):
         """
         if not sso_url.startswith("sso://"):
             sso_url = "sso://" + sso_url
-        host = urlparse.urlparse(sso_url).netloc
+        host = urlparse(sso_url).netloc
         if not re.search(r"^[-a-z][-a-z.]+[-a-z]$", host):
             raise self.m.step.StepFailure('bad hostname "{}"'.format(host))
         # The argument might be a full path to a repository but it must be
@@ -72,7 +72,7 @@ class SSOApi(recipe_api.RecipeApi):
         self._configured.add(sso)
 
     def _sso_to_https(self, remote):
-        url = urlparse.urlparse(remote)
+        url = urlparse(remote)
         host = url.netloc
         # Sometimes URLs use '.git.corp.google.com' instead of
         # '.googlesource.com', but '.git.corp.google.com' won't work with LUCI.
@@ -81,7 +81,6 @@ class SSOApi(recipe_api.RecipeApi):
         if not host.endswith(".googlesource.com"):
             host += ".googlesource.com"
 
-        sso_host = "sso://{}".format(url.netloc)
         https_host = "https://{}".format(host)
 
         return (https_host, url.path)
