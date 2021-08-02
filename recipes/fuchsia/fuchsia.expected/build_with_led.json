@@ -5,6 +5,30 @@
   },
   {
     "cmd": [],
+    "name": "load spec",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@textproto@checkout {@@@",
+      "@@@STEP_LOG_LINE@textproto@  manifest: \"manifest\"@@@",
+      "@@@STEP_LOG_LINE@textproto@  remote: \"remote\"@@@",
+      "@@@STEP_LOG_LINE@textproto@}@@@",
+      "@@@STEP_LOG_LINE@textproto@build {@@@",
+      "@@@STEP_LOG_LINE@textproto@  run_tests: true@@@",
+      "@@@STEP_LOG_LINE@textproto@}@@@",
+      "@@@STEP_LOG_LINE@textproto@test {@@@",
+      "@@@STEP_LOG_LINE@textproto@  pool: \"fuchsia.tests\"@@@",
+      "@@@STEP_LOG_LINE@textproto@  swarming_expiration_timeout_secs: 600@@@",
+      "@@@STEP_LOG_LINE@textproto@  swarming_io_timeout_secs: 300@@@",
+      "@@@STEP_LOG_LINE@textproto@  timeout_secs: 1800@@@",
+      "@@@STEP_LOG_LINE@textproto@  use_runtests: true@@@",
+      "@@@STEP_LOG_LINE@textproto@}@@@",
+      "@@@STEP_LOG_LINE@textproto@@@@",
+      "@@@STEP_LOG_END@textproto@@@",
+      "@@@SET_BUILD_PROPERTY@artifact_gcs_bucket@\"\"@@@",
+      "@@@SET_BUILD_PROPERTY@gcs_bucket@\"\"@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "build",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@fake-task-id-1-build.proto.json@{@@@",

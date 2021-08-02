@@ -72,14 +72,9 @@ PROPERTIES = InputProperties
 
 
 def RunSteps(api, props):
-    # TODO(fxbug.dev/77879): Stop accepting checked-in specs and only pass them
-    # via properties.
-    if props.spec_remote:
-        spec, spec_revision = api.fuchsia.setup_with_spec(props.spec_remote)
-    else:
-        api.fuchsia.setup()
-        spec = props.spec
-        spec_revision = None
+    spec, spec_revision = api.fuchsia.setup(
+        spec=props.spec, spec_remote=props.spec_remote
+    )
 
     boots_per_revision = props.boots_per_revision or 5
     # At some stage BuildBucket stores properties as google.protobuf.Value,

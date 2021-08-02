@@ -26,7 +26,7 @@ PROPERTIES = {
 
 
 def RunSteps(api, spec_remote, spec_revision):
-    api.fuchsia.setup_with_spec(spec_remote, spec_revision)
+    api.fuchsia.setup(None, spec_remote, spec_revision)
 
 
 def GenTests(api):

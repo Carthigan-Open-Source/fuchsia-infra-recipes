@@ -11,21 +11,39 @@ from PB.infra.fuchsia import Fuchsia
 class FuchsiaApi(recipe_api.RecipeApi):
     """APIs for checking out, building, and testing Fuchsia."""
 
-    def setup(self):
-        """Resolve the build input to always contain a Gitiles commit."""
-        self.m.build_input_resolver.resolve(
-            default_project_url="https://fuchsia.googlesource.com/fuchsia"
-        )
-
-    def setup_with_spec(self, spec_remote, spec_revision=None):
+    def setup(self, spec, spec_remote, spec_revision=None):
         """Runs the steps required before checking out Fuchsia code from a spec.
 
         These steps include resolving the build input gitiles commit and loading
-        the specified spec.
+        the specified spec (if necessary).
 
         Returns the spec and spec_revision.
         """
-        self.setup()
+        self.m.build_input_resolver.resolve(
+            default_project_url="https://fuchsia.googlesource.com/fuchsia"
+        )
+        # TODO(fxbug.dev/77879): Rename this nesting to "input properties" and
+        # present all input properties rather than just the spec.
+        with self.m.step.nest("load spec") as presentation:
+            # TODO(fxbug.dev/77879): Stop accepting checked-in specs and only pass them
+            # via properties.
+            if spec_remote:
+                spec, spec_revision = self._fetch_spec(spec_remote, spec_revision)
+            assert spec
+            presentation.logs["textproto"] = text_format.MessageToString(spec).split(
+                "\n"
+            )
+            # The following tools depend on this property:
+            # * fuchsia.googlesource.com/infra/infra/+/main/cmd/artifacts
+            presentation.properties["gcs_bucket"] = spec.gcs_bucket
+
+            # The following tools depend on this property:
+            # * fuchsia.googlesource.com/infra/infra/+/main/cmd/artifacts
+            # * bisect-tool
+            presentation.properties["artifact_gcs_bucket"] = spec.artifact_gcs_bucket
+        return spec, spec_revision
+
+    def _fetch_spec(self, spec_remote, spec_revision):
         bb_input = self.m.buildbucket.build_input
         commit_remote = "https://%s/%s" % (
             bb_input.gitiles_commit.host,
@@ -44,25 +62,11 @@ class FuchsiaApi(recipe_api.RecipeApi):
             else:
                 bb_input.gitiles_commit.id = spec_revision
 
-        with self.m.step.nest("load spec") as presentation:
-            try:
-                spec, spec_revision = self.m.spec.get_spec_revision(
-                    spec_remote=spec_remote,
-                    Type=Fuchsia,
-                    spec_revision=spec_revision,
-                )
-            except self.m.spec.ParseError as e:
-                raise self.m.step.StepFailure("failed to parse spec: %s" % str(e))
-
-            presentation.logs["textproto"] = text_format.MessageToString(spec).split(
-                "\n"
+        try:
+            return self.m.spec.get_spec_revision(
+                spec_remote=spec_remote,
+                Type=Fuchsia,
+                spec_revision=spec_revision,
             )
-            # The following tools depend on this property:
-            # * fuchsia.googlesource.com/infra/infra/+/main/cmd/artifacts
-            presentation.properties["gcs_bucket"] = spec.gcs_bucket
-
-            # The following tools depend on this property:
-            # * fuchsia.googlesource.com/infra/infra/+/main/cmd/artifacts
-            # * bisect-tool
-            presentation.properties["artifact_gcs_bucket"] = spec.artifact_gcs_bucket
-            return spec, spec_revision
+        except self.m.spec.ParseError as e:
+            raise self.m.step.StepFailure("failed to parse spec: %s" % str(e))

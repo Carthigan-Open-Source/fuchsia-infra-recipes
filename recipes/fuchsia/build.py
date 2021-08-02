@@ -52,13 +52,11 @@ def RunSteps(api, props):
         with api.step.nest("parent build") as presentation:
             presentation.links[props.parent_id] = parent_build_url(api, props.parent_id)
 
-    # TODO(fxbug.dev/77879): Stop accepting checked-in specs and only pass them
-    # via properties.
-    if props.spec_remote:
-        spec, _ = api.fuchsia.setup_with_spec(props.spec_remote, props.spec_revision)
-    else:
-        api.fuchsia.setup()
-        spec = props.spec
+    spec, _ = api.fuchsia.setup(
+        spec=props.spec,
+        spec_remote=props.spec_remote,
+        spec_revision=props.spec_revision,
+    )
 
     bb_input = api.buildbucket.build.input
 

@@ -32,9 +32,9 @@ DEPS = [
     "fuchsia/archive",
     "fuchsia/artifacts",
     "fuchsia/build",
+    "fuchsia/build_input_resolver",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
-    "fuchsia/fuchsia",
     "fuchsia/gerrit",
     "fuchsia/gsutil",
     "fuchsia/recipe_testing",
@@ -478,7 +478,9 @@ def RunSteps(
     # TODO(fxbug.dev/75085): Update/remove list once issues are fixed.
     malformed_tests_allowlist = []
 
-    api.fuchsia.setup()
+    api.build_input_resolver.resolve(
+        default_project_url="https://fuchsia.googlesource.com/fuchsia"
+    )
 
     build_ids = _get_builds(
         api,
