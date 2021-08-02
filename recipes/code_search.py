@@ -24,6 +24,7 @@ GENERATE_SCRIPT = "setup.sh"
 
 def RunSteps(api, props):
     api.checkout.fuchsia_with_options(
+        attributes=props.attributes,
         manifest=props.manifest,
         path=api.path["start_dir"],
         remote=props.remote,
@@ -68,6 +69,7 @@ def GenTests(api):
         return api.properties(
             remote="https://fuchsia.googlesource.com/integration",
             manifest="flower",
+            attributes=["a1", "a2"],
             super_manifest_project="https://fuchsia.googlesource.com/super",
             **kwargs
         )
