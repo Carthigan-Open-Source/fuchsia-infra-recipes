@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 """Recipe for updating the code search super manifest project."""
 
-from recipe_engine.recipe_api import Property
+from PB.recipes.fuchsia.code_search import InputProperties
 
 DEPS = [
     "fuchsia/checkout",
@@ -17,24 +17,16 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-PROPERTIES = {
-    "manifest": Property(kind=str, help="Jiri manifest to use.", default="flower"),
-    "remote": Property(kind=str, help="Remote manifest repository."),
-    "super_manifest_project": Property(
-        kind=str,
-        help="Super manifest project to update.",
-    ),
-    "dry_run": Property(kind=bool, help="Don't push changes.", default=False),
-}
+PROPERTIES = InputProperties
 
 GENERATE_SCRIPT = "setup.sh"
 
 
-def RunSteps(api, manifest, remote, super_manifest_project, dry_run):
+def RunSteps(api, props):
     api.checkout.fuchsia_with_options(
-        manifest=manifest,
+        manifest=props.manifest,
         path=api.path["start_dir"],
-        remote=remote,
+        remote=props.remote,
         fetch_packages=False,
     )
 
@@ -43,7 +35,7 @@ def RunSteps(api, manifest, remote, super_manifest_project, dry_run):
         api.file.ensure_directory("make dirs", super_manifest_project_path)
 
         api.git.checkout(
-            url=super_manifest_project,
+            url=props.super_manifest_project,
             path=super_manifest_project_path,
             submodules=False,
         )
@@ -68,13 +60,14 @@ def RunSteps(api, manifest, remote, super_manifest_project, dry_run):
             ref_base=None, cached=True, exit_code=True, ok_ret="any"
         ).retcode:
             api.git.commit(message="Update submodules based on jiri manifest")
-            api.git.push("HEAD:main", dryrun=dry_run)
+            api.git.push("HEAD:main", dryrun=props.dry_run)
 
 
 def GenTests(api):
     def props(**kwargs):
         return api.properties(
             remote="https://fuchsia.googlesource.com/integration",
+            manifest="flower",
             super_manifest_project="https://fuchsia.googlesource.com/super",
             **kwargs
         )

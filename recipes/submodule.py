@@ -1,9 +1,9 @@
 # Copyright 2020 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
-"""Recipe for updating the submodule super manifest project."""
+"""Recipe for updating the submodule super manifest project used by Code Search."""
 
-from recipe_engine.recipe_api import Property
+from PB.recipes.fuchsia.submodule import InputProperties
 
 DEPS = [
     "fuchsia/checkout",
@@ -13,38 +13,18 @@ DEPS = [
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/path",
+    "recipe_engine/properties",
     "recipe_engine/step",
 ]
 
-PROPERTIES = {
-    "manifest": Property(kind=str, help="Jiri manifest to use.", default="flower"),
-    "remote": Property(
-        kind=str,
-        help="Remote manifest repository.",
-        default="https://fuchsia.googlesource.com/integration",
-    ),
-    "super_manifest_project": Property(
-        kind=str,
-        help="Super manifest project to update.",
-        default="https://fuchsia.googlesource.com/sandbox/fuchsia",
-    ),
-    "default_branch": Property(
-        kind=str,
-        help="Default remote branch name.",
-        default="main",
-    ),
-}
+PROPERTIES = InputProperties
 
 GENERATE_SCRIPT = "setup.sh"
 LOCAL_BRANCH_NAME = "latest"
 
 
-def RunSteps(api, manifest, remote, super_manifest_project, default_branch):
-    api.checkout.fuchsia_with_options(
-        manifest=manifest,
-        path=api.path["start_dir"],
-        remote=remote,
-    )
+def RunSteps(api, props):
+    api.checkout.fuchsia_with_options(manifest=props.manifest, remote=props.remote)
 
     with api.context(cwd=api.path["start_dir"]):
         api.git.raw_checkout(branch=LOCAL_BRANCH_NAME)
@@ -53,8 +33,8 @@ def RunSteps(api, manifest, remote, super_manifest_project, default_branch):
     api.file.ensure_directory("make dirs", super_manifest_project_path)
 
     api.git.checkout(
-        url=super_manifest_project,
-        ref=default_branch,
+        url=props.super_manifest_project,
+        ref=props.default_branch or "main",
         path=super_manifest_project_path,
         submodules=False,
     )
@@ -89,10 +69,24 @@ def RunSteps(api, manifest, remote, super_manifest_project, default_branch):
         ).retcode:
             api.git.commit(message="Update submodules based on jiri manifest")
             api.git.push(
-                "HEAD:%s" % default_branch, options=("nokeycheck", "skip-validation")
+                "HEAD:%s" % props.default_branch,
+                options=["nokeycheck", "skip-validation"],
+                dryrun=props.dry_run,
             )
 
 
 def GenTests(api):
-    yield api.status_check.test("no_diff")
-    yield api.status_check.test("yes_diff") + api.step_data("git diff", retcode=1)
+    def props(**kwargs):
+        return api.properties(
+            remote="fuchsia.googlesource.com/integration",
+            manifest="flower",
+            super_manifest_project="https://fuchsia.googlesource.com/sandbox/fuchsia",
+            **kwargs
+        )
+
+    yield api.status_check.test("no_diff") + props()
+    yield (
+        api.status_check.test("yes_diff")
+        + props()
+        + api.step_data("git diff", retcode=1)
+    )
