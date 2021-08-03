@@ -26,6 +26,7 @@ class SubbuildTestApi(recipe_test_api.RecipeTestApi):
         msg = self.m.buildbucket.ci_build_message(
             builder=builder, project=project, **kwargs
         )
+        msg.infra.swarming.task_id = "abc123"
         msg.input.properties.update(input_props if input_props else {})
         msg.output.properties.update(output_props if output_props else {})
         return msg
@@ -45,6 +46,7 @@ class SubbuildTestApi(recipe_test_api.RecipeTestApi):
         msg = self.m.buildbucket.try_build_message(
             builder=builder, project=project, **kwargs
         )
+        msg.infra.swarming.task_id = "abc123"
         msg.input.properties.update(input_props if input_props else {})
         msg.output.properties.update(output_props if output_props else {})
         return msg

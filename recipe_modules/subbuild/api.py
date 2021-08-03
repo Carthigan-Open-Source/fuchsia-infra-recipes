@@ -7,6 +7,9 @@ from google.protobuf import json_format
 
 from recipe_engine import recipe_api
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
+from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+
+from RECIPE_MODULES.fuchsia.utils import pluralize
 
 # We implicitly rely on a select few properties being passed through
 # from the parent build to the subbuild.
@@ -233,7 +236,9 @@ class SubbuildApi(recipe_api.RecipeApi):
         return builds
 
     def _collect_from_buildbucket(self, build_ids):
-        bb_fields = self.m.buildbucket.DEFAULT_FIELDS.union({"summary_markdown"})
+        bb_fields = self.m.buildbucket.DEFAULT_FIELDS.union(
+            {"infra.swarming.task_id", "summary_markdown"}
+        )
         # As of 2019-11-18, timeout defaults to something too short.
         # We never want this step to time out. We'd rather the whole build time out.
         builds = self.m.buildbucket.collect_builds(
@@ -243,6 +248,39 @@ class SubbuildApi(recipe_api.RecipeApi):
             step_name="collect",
             fields=bb_fields,
         )
+        failed_builds = [b for b in builds.values() if b.status != common_pb2.SUCCESS]
+        if failed_builds:
+            task_ids = [b.infra.swarming.task_id for b in failed_builds]
+            # Make sure task IDs are non-empty.
+            assert all(task_ids), task_ids
+
+            # Wait for the underlying Swarming tasks to complete. The Swarming
+            # task for a Buildbucket build can take significantly longer to
+            # complete than the build itself due to post-processing outside the
+            # scope of the build's recipe (e.g. cache pruning). If the parent
+            # build and its Swarming task both complete before the subbuild's
+            # Swarming task finishes post-processing, then the subbuild's
+            # Swarming task will be killed by Swarming due to the parent being
+            # complete.
+            #
+            # That is actually working as intended. However, it's confusing for
+            # a subbuild to be marked as killed when the recipe actually exited
+            # normally; "killed" usually only happens for CQ builds, when a
+            # build is canceled by CQ because a new patchset of the triggering
+            # CL is uploaded. So it's convenient to have dashboards and queries
+            # ignore "killed" tasks. We use this workaround to ensure that
+            # failed subbuilds with long post-processing steps have time to
+            # complete and exit cleanly with a plain old "COMPLETED (FAILURE)"
+            # status.
+            #
+            # We only do this if the subbuild failed as a latency optimization.
+            # If all subbuilds passed, the parent will go on to do some more
+            # steps using the results of the subbuilds, leaving time for the
+            # subbuilds' tasks to complete asynchronously, so we don't want to
+            # block here while the tasks complete.
+            self.m.swarming.collect(
+                "wait for %s to complete" % pluralize("task", task_ids), task_ids
+            )
         for build_id, build in builds.iteritems():
             builds[build_id] = SubbuildResult(
                 builder=build.builder.builder, build_id=build_id, build_proto=build

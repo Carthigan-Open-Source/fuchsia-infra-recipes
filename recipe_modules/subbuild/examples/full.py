@@ -4,6 +4,7 @@
 
 from recipe_engine.recipe_api import Property
 from recipe_engine.config import List
+from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipe_modules.recipe_engine.led.properties import (
     InputProperties as LedInputProperties,
 )
@@ -37,6 +38,8 @@ def RunSteps(api, builder_names, extra_properties):
             [build.build_id for build in builds.values()], presentation
         )
         for build in builds.itervalues():
+            if build.build_proto.status != common_pb2.SUCCESS:
+                raise api.step.StepFailure("build %s failed" % build.build_id)
             assert api.subbuild.get_property(
                 build.build_proto, "test_orchestration_inputs_hash"
             )
@@ -72,6 +75,11 @@ def GenTests(api):
         builder="builder-subbuild2",
         output_props={},
         status="SUCCESS",
+    )
+    failed_subbuild = api.subbuild.try_build_message(
+        build_id=8945511751514863187,
+        builder="builder-subbuild2",
+        status="FAILURE",
     )
 
     def properties(**kwargs):
@@ -132,6 +140,16 @@ def GenTests(api):
         )
         + api.subbuild.child_led_steps(
             builds=[try_subbuild1, try_subbuild2],
+            collect_step="collect builds",
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test("failed_subbuild", tryjob=True, status="failure")
+        + properties()
+        + api.subbuild.child_build_steps(
+            builds=[failed_subbuild],
+            launch_step="launch builds",
             collect_step="collect builds",
         )
     )
