@@ -517,7 +517,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                 start_line=warning.line,
                 end_line=warning.line,
                 start_char=warning.char,
-                end_char=warning.char,
+                end_char=warning.char+1,
             )
 
     _GoVetWarning = collections.namedtuple("GoVetWarning", "path message line char")
@@ -657,6 +657,9 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                         sline, schar = self._get_line_from_offset(
                             error_filepath, err["DiagnosticMessage"]["FileOffset"]
                         )
+                        end_line, end_char = sline, schar + 1
+                        if (sline, schar) == (0, 0):
+                            end_line, end_char = 0, 0  # file level comment.
 
                         # Add the comment to Tricium.
                         self.m.tricium.add_comment(
@@ -674,8 +677,8 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                             ),
                             start_line=sline,
                             start_char=schar,
-                            end_line=sline,
-                            end_char=schar,
+                            end_line=end_line,
+                            end_char=end_char,
                         )
 
     def _Json5Format(self, filename):
