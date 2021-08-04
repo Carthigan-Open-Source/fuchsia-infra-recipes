@@ -12,7 +12,6 @@ DEPS = [
     "fuchsia/status_check",
     "recipe_engine/context",
     "recipe_engine/file",
-    "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/step",
 ]
@@ -24,14 +23,14 @@ LOCAL_BRANCH_NAME = "latest"
 
 
 def RunSteps(api, props):
-    api.checkout.fuchsia_with_options(
+    checkout = api.checkout.fuchsia_with_options(
         manifest=props.manifest, remote=props.remote, attributes=props.attributes
     )
 
-    with api.context(cwd=api.path["start_dir"]):
+    with api.context(cwd=checkout.root_dir):
         api.git.raw_checkout(branch=LOCAL_BRANCH_NAME)
 
-    super_manifest_project_path = api.path["start_dir"].join("super")
+    super_manifest_project_path = checkout.root_dir.join("super")
     api.file.ensure_directory("make dirs", super_manifest_project_path)
 
     api.git.checkout(
@@ -45,7 +44,7 @@ def RunSteps(api, props):
     with api.context(cwd=super_manifest_project_path):
         # See https://fuchsia.googlesource.com/jiri/+/main/cmd/jiri/generate-gitmodules.go
         # for details.
-        api.git.remote_add("fuchsia", api.path["start_dir"])
+        api.git.remote_add("fuchsia", checkout.root_dir)
         api.git.fetch("fuchsia")
         api.git(
             "git merge",

@@ -275,6 +275,7 @@
       "-b",
       "latest"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "git checkout"
   },
   {
@@ -287,7 +288,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/super"
+      "[START_DIR]/fuchsia/super"
     ],
     "infra_step": true,
     "name": "make dirs"
@@ -302,7 +303,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/super"
+      "[START_DIR]/fuchsia/super"
     ],
     "infra_step": true,
     "name": "makedirs"
@@ -312,7 +313,7 @@
       "git",
       "init"
     ],
-    "cwd": "[START_DIR]/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "name": "git init"
   },
   {
@@ -323,7 +324,7 @@
       "origin",
       "https://fuchsia.googlesource.com/sandbox/fuchsia"
     ],
-    "cwd": "[START_DIR]/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "name": "git remote"
   },
   {
@@ -333,7 +334,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[START_DIR]/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "name": "set fetch.uriprotocols"
   },
   {
@@ -351,7 +352,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "infra_step": true,
     "name": "cache.write guard file",
     "~followup_annotations": [
@@ -371,7 +372,7 @@
       "0777",
       "[CACHE]/git/fuchsia.googlesource.com-sandbox-fuchsia"
     ],
-    "cwd": "[START_DIR]/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "infra_step": true,
     "name": "cache.makedirs",
     "~followup_annotations": [
@@ -455,9 +456,9 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/super/.git/objects/info"
+      "[START_DIR]/fuchsia/super/.git/objects/info"
     ],
-    "cwd": "[START_DIR]/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "infra_step": true,
     "name": "cache.makedirs object/info",
     "~followup_annotations": [
@@ -473,9 +474,9 @@
       "/path/to/tmp/json",
       "copy",
       "[CACHE]/git/fuchsia.googlesource.com-sandbox-fuchsia/objects\n",
-      "[START_DIR]/super/.git/objects/info/alternates"
+      "[START_DIR]/fuchsia/super/.git/objects/info/alternates"
     ],
-    "cwd": "[START_DIR]/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "infra_step": true,
     "name": "cache.alternates",
     "~followup_annotations": [
@@ -494,7 +495,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "infra_step": true,
     "name": "cache.remove guard file",
     "~followup_annotations": [
@@ -509,7 +510,7 @@
       "origin",
       "main"
     ],
-    "cwd": "[START_DIR]/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "name": "git fetch"
   },
   {
@@ -519,7 +520,7 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[START_DIR]/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "name": "git checkout (2)"
   },
   {
@@ -528,7 +529,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "name": "git rev-parse"
   },
   {
@@ -539,7 +540,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[START_DIR]/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "name": "git clean"
   },
   {
@@ -548,9 +549,9 @@
       "remote",
       "add",
       "fuchsia",
-      "[START_DIR]"
+      "[START_DIR]/fuchsia"
     ],
-    "cwd": "[START_DIR]/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "name": "git remote (2)"
   },
   {
@@ -559,7 +560,7 @@
       "fetch",
       "fuchsia"
     ],
-    "cwd": "[START_DIR]/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "name": "git fetch (2)"
   },
   {
@@ -571,7 +572,7 @@
       "--allow-unrelated-histories",
       "fuchsia/latest"
     ],
-    "cwd": "[START_DIR]/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "name": "git merge"
   },
   {
@@ -582,17 +583,17 @@
       "-time",
       "-j=8",
       "--generate-script",
-      "[START_DIR]/super/setup.sh",
+      "[START_DIR]/fuchsia/super/setup.sh",
       ".gitmodules"
     ],
-    "cwd": "[START_DIR]/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "name": "jiri generate-gitmodules"
   },
   {
     "cmd": [
-      "[START_DIR]/super/setup.sh"
+      "[START_DIR]/fuchsia/super/setup.sh"
     ],
-    "cwd": "[START_DIR]/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "name": "run setup.sh"
   },
   {
@@ -603,9 +604,9 @@
       "--json-output",
       "/path/to/tmp/json",
       "remove",
-      "[START_DIR]/super/setup.sh"
+      "[START_DIR]/fuchsia/super/setup.sh"
     ],
-    "cwd": "[START_DIR]/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "infra_step": true,
     "name": "remove setup.sh"
   },
@@ -616,7 +617,7 @@
       "--force",
       ".gitmodules"
     ],
-    "cwd": "[START_DIR]/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "name": "git add"
   },
   {
@@ -626,7 +627,7 @@
       "--cached",
       "--exit-code"
     ],
-    "cwd": "[START_DIR]/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "name": "git diff"
   },
   {
