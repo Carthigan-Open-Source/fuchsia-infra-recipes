@@ -5,7 +5,7 @@
       "-u",
       "[START_DIR]/recipe_path/recipes.py",
       "lint",
-      "--whitelist",
+      "--allowlist",
       "allowed_module"
     ],
     "cwd": "[START_DIR]/recipe_path",

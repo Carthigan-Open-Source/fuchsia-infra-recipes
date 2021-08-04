@@ -455,7 +455,7 @@
       "-u",
       "[START_DIR]/infra/recipes/recipes.py",
       "lint",
-      "--whitelist",
+      "--allowlist",
       "^pipes$"
     ],
     "cwd": "[START_DIR]/infra/recipes",

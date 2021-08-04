@@ -285,7 +285,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         """
         args = ["lint"]
         if allowlist:
-            args.extend(["--whitelist", allowlist])
+            args.extend(["--allowlist", allowlist])
         with self.m.context(cwd=recipes_path):
             self.m.python("lint", self.m.context.cwd.join("recipes.py"), args=args)
 
