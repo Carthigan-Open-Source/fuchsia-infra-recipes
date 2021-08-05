@@ -649,7 +649,7 @@
       "--push-option",
       "skip-validation",
       "origin",
-      "HEAD:"
+      "HEAD:main"
     ],
     "cwd": "[START_DIR]/fuchsia/super",
     "name": "git push"

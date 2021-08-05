@@ -70,7 +70,7 @@ def RunSteps(api, props):
         ).retcode:
             api.git.commit(message="Update submodules based on jiri manifest")
             api.git.push(
-                "HEAD:%s" % props.default_branch,
+                "HEAD:%s" % (props.default_branch or "main"),
                 options=["nokeycheck", "skip-validation"],
                 dryrun=props.dry_run,
             )
