@@ -3,9 +3,8 @@
 # found in the LICENSE file.
 """Recipe that does nothing.
 
-Useful for safely deleting builders that consume spec files, since it's not safe
-to delete the builder and the spec file in the same CL. Instead we first change the
-builder to use this recipe, then delete the spec file and builder.
+Useful for soft-deleting builders but leaving their builder history pages
+visible.
 """
 
 from PB.recipe_engine import result as result_pb2

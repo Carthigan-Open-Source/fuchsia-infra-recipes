@@ -13,25 +13,19 @@ message InputProperties {
   // IDs are not integers.
   string parent_id = 1;
 
-  // URL of the specs git repository.
-  string spec_remote = 2;
-
-  // The revision of spec_remote to fetch.
-  string spec_revision = 3;
-
   // Enable perfcompare mode: Compare performance between the "without CL" and
   // "with CL" revisions. This involves building and testing both of those
   // revisions.
-  bool perfcompare = 4;
+  bool perfcompare = 2;
 
   // Whether to add comments for multipliers on led tasks.
-  bool comment_led = 5;
+  bool comment_led = 3;
 
   // Whether to only run affected tests.
-  bool affected_tests_only = 6;
+  bool affected_tests_only = 4;
 
   // Whether to build for the purpose of collecting coverage.
-  bool collect_coverage = 7;
+  bool collect_coverage = 5;
 
   // Message containing most properties that are common to most recipes under
   // recipes/fuchsia/.
@@ -40,5 +34,5 @@ message InputProperties {
   // are nested in `spec` versus in the top-level properties; the spec field is
   // a vestige from when specs were checked into git rather than passed as
   // properties.
-  infra.fuchsia.Fuchsia spec = 8;
+  infra.fuchsia.Fuchsia spec = 6;
 }

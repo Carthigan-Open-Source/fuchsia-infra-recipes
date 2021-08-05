@@ -4,7 +4,6 @@
 
 DEPS = [
     "fuchsia/build_input_resolver",
-    "fuchsia/spec",
-    "recipe_engine/buildbucket",
+    "recipe_engine/properties",
     "recipe_engine/step",
 ]

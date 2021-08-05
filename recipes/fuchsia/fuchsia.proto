@@ -13,13 +13,10 @@ message InputProperties {
   // of launching a new one.
   string child_build_id = 1;
 
-  // URL of the specs git repository.
-  string spec_remote = 2;
-
   // Enable perfcompare mode: Compare performance between the "without CL" and
   // "with CL" revisions.  This involves building and testing both of those
   // revisions.
-  bool perfcompare = 3;
+  bool perfcompare = 2;
 
   // Number of boots of Fuchsia to run performance tests on, in order to deal
   // with cross-boot variation of performance. Only applies when perfcompare
@@ -28,13 +25,13 @@ message InputProperties {
   // This property is not intended to be set by a config.  It is just here so
   // that a test case can pass a smaller number in order to make the test
   // expectations simpler.
-  int32 boots_per_revision = 4;
+  int32 boots_per_revision = 3;
 
   // Whether to only run affected tests.
-  bool affected_tests_only = 5;
+  bool affected_tests_only = 4;
 
   // Whether to build for the purpose of collecting coverage.
-  bool collect_coverage = 6;
+  bool collect_coverage = 5;
 
   // Message containing most properties that are common to most recipes under
   // recipes/fuchsia/.
@@ -43,5 +40,5 @@ message InputProperties {
   // are nested in `spec` versus in the top-level properties; the spec field is
   // a vestige from when specs were checked into git rather than passed as
   // properties.
-  infra.fuchsia.Fuchsia spec = 7;
+  infra.fuchsia.Fuchsia spec = 6;
 }

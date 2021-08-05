@@ -26,7 +26,6 @@ DEPS = [
     "fuchsia/gce",
     "fuchsia/gerrit",
     "fuchsia/git",
-    "fuchsia/spec",
     "fuchsia/sso",
     "fuchsia/swarming_retry",
     "fuchsia/testing_requests",
@@ -52,11 +51,8 @@ def RunSteps(api, props):
         with api.step.nest("parent build") as presentation:
             presentation.links[props.parent_id] = parent_build_url(api, props.parent_id)
 
-    spec, _ = api.fuchsia.setup(
-        spec=props.spec,
-        spec_remote=props.spec_remote,
-        spec_revision=props.spec_revision,
-    )
+    spec = props.spec
+    api.fuchsia.setup(spec)
 
     bb_input = api.buildbucket.build.input
 
@@ -506,7 +502,7 @@ def report_multipliers(api, shards, gerrit_change, build_url):
 
 
 def GenTests(api):
-    def spec(
+    def properties(
         sdk_subbuild=False,
         run_tests=True,
         gcs_bucket=None,
@@ -516,8 +512,12 @@ def GenTests(api):
         max_attempts_per_test=0,
         retry_task_on_test_failure=False,
         gce_mediator=None,
-        build_timeout_secs=0,
         incremental=False,
+        build_timeout_secs=0,
+        # We rely on the buildbucket test API using this same
+        # ID for ci_build_message and the builds returned by get().
+        parent_id=str(api.buildbucket.ci_build_message().id),
+        **kwargs
     ):
         test_spec = None
         if run_tests:
@@ -538,57 +538,26 @@ def GenTests(api):
                 retry_task_on_test_failure=retry_task_on_test_failure,
                 gce_mediator=gce_mediator,
             )
-        return Fuchsia(
-            checkout=Fuchsia.Checkout(
-                manifest="minimal",
-                project="integration",
-                remote="https://fuchsia.googlesource.com/manifest",
-            ),
-            build=Fuchsia.Build(
-                run_tests=run_tests,
-                sdk_subbuild=sdk_subbuild,
-                upload_results=bool(gcs_bucket),
-                stats_gcs_bucket=gcs_bucket,
-                timeout_secs=build_timeout_secs,
-                fint_params_path="specs/core.fint.textproto",
-                incremental=incremental,
-            ),
-            test=test_spec,
-            gcs_bucket=gcs_bucket,
-            artifact_gcs_bucket="fuchsia-infra-artifacts",
-        )
-
-    def properties(
-        sdk_subbuild=False,
-        run_tests=True,
-        gcs_bucket=None,
-        pave=True,
-        catapult_dashboard_master=None,
-        catapult_dashboard_bot=None,
-        max_attempts_per_test=0,
-        retry_task_on_test_failure=False,
-        gce_mediator=None,
-        incremental=False,
-        build_timeout_secs=0,
-        # We rely on the buildbucket test API using this same
-        # ID for ci_build_message and the builds returned by get().
-        parent_id=str(api.buildbucket.ci_build_message().id),
-        **kwargs
-    ):
         return api.properties(
             parent_id=parent_id,
-            spec=spec(
-                sdk_subbuild=sdk_subbuild,
-                run_tests=run_tests,
+            spec=Fuchsia(
+                checkout=Fuchsia.Checkout(
+                    manifest="minimal",
+                    project="integration",
+                    remote="https://fuchsia.googlesource.com/manifest",
+                ),
+                build=Fuchsia.Build(
+                    run_tests=run_tests,
+                    sdk_subbuild=sdk_subbuild,
+                    upload_results=bool(gcs_bucket),
+                    stats_gcs_bucket=gcs_bucket,
+                    timeout_secs=build_timeout_secs,
+                    fint_params_path="specs/core.fint.textproto",
+                    incremental=incremental,
+                ),
+                test=test_spec,
                 gcs_bucket=gcs_bucket,
-                pave=pave,
-                catapult_dashboard_master=catapult_dashboard_master,
-                catapult_dashboard_bot=catapult_dashboard_bot,
-                max_attempts_per_test=max_attempts_per_test,
-                retry_task_on_test_failure=retry_task_on_test_failure,
-                gce_mediator=gce_mediator,
-                build_timeout_secs=build_timeout_secs,
-                incremental=incremental,
+                artifact_gcs_bucket="fuchsia-infra-artifacts",
             ),
             **kwargs
         )
@@ -625,11 +594,8 @@ def GenTests(api):
 
     yield (
         test("non_numeric_parent_id", tryjob=False)
-        # Cover the code path for reading a spec from spec_remote.
-        + properties(spec_remote=integration_remote, parent_id="not-a-number")
-        + api.spec.spec_loaded_ok(
-            step_name="load spec.read spec",
-            message=spec(gcs_bucket="fuchsia-infra", run_tests=True),
+        + properties(
+            parent_id="not-a-number", gcs_bucket="fuchsia-infra", run_tests=True
         )
         + api.build.create_shards()
     )
@@ -671,7 +637,7 @@ def GenTests(api):
         + properties(
             gcs_bucket="fuchsia-infra",
             run_tests=True,
-            # This spec field will be ignored if no affected tests are detected.
+            # This field will be ignored if no affected tests are detected.
             max_attempts_per_test=5,
             # This will cause default within-task attempts to be 1.
             retry_task_on_test_failure=True,
@@ -726,8 +692,6 @@ def GenTests(api):
         test(
             "cq_perfcompare",
             tryjob=True,
-            # Use an example repo that is different from integration.git (which
-            # is still used for spec files).
             repo="third_party/example_repo",
         )
         + properties(

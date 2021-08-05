@@ -416,11 +416,12 @@ class CheckoutApi(recipe_api.RecipeApi):
             # checkout. This will make it more likely that we'll catch merge
             # conflicts and other types of collisions between changes.
             #
-            # The most notable risk of doing this is that the spec might come
-            # from a different version of the integration repo than the version
-            # included in this checkout, which could cause issues if the spec is
-            # not forwards-compatible with newer versions of the integration
-            # repo (e.g. it references a jiri project that is deleted from the
+            # The most notable risk of doing this is that the properties already
+            # resolved by recipe_bootstrap might come from a different version
+            # of the integration repo than the version included in this
+            # checkout, which could cause issues if the properties are not
+            # forwards-compatible with newer versions of the integration repo
+            # (e.g. it references a jiri project that is deleted from the
             # manifests). However, this is extremely rare in practice because
             # since we rarely make changes that simultaneously affect infra and
             # non-infra parts of integration like jiri manifests.

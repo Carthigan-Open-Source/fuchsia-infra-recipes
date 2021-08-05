@@ -5,14 +5,6 @@
 
 # Execution overview
 
-## Configuration
-
-This recipe uses a protocol buffer message called a spec for most of its
-configuration. The only PROPERTIES are those required to acquire the spec.
-The recipe fetches the spec from the git repo |spec_remote|. It determines
-the correct revision to use from the BuildBucket build input to ensure it
-retrieves the correct config for a pending change vs a committed change.
-
 ## Checkout + Build
 
 This recipe triggers a child build which runs the fuchsia/build recipe.
@@ -53,7 +45,6 @@ DEPS = [
     "fuchsia/fuchsia",
     "fuchsia/fxt",
     "fuchsia/recipe_testing",
-    "fuchsia/spec",
     "fuchsia/subbuild",
     "fuchsia/swarming_retry",
     "fuchsia/testing",
@@ -72,9 +63,8 @@ PROPERTIES = InputProperties
 
 
 def RunSteps(api, props):
-    spec, spec_revision = api.fuchsia.setup(
-        spec=props.spec, spec_remote=props.spec_remote
-    )
+    spec = props.spec
+    api.fuchsia.setup(spec)
 
     boots_per_revision = props.boots_per_revision or 5
     # At some stage BuildBucket stores properties as google.protobuf.Value,
@@ -102,8 +92,6 @@ def RunSteps(api, props):
             # Set by the coverage.py recipe to be passed through to build.py.
             "collect_coverage": props.collect_coverage,
         }
-        if spec_revision:
-            child_input_properties["spec_revision"] = spec_revision
         child_build = run_build_steps(
             api,
             presentation,
@@ -475,12 +463,13 @@ def GenTests(api):
             + api.fxt.monitor("run external tests.monitor", success=success)
         )
 
-    def spec(
+    def properties(
         run_tests=True,
         run_external_tests=False,
         artifact_gcs_bucket=None,
         max_attempts=None,
         retry_task_on_test_failure=False,
+        **kwargs
     ):
         test_spec = None
         if run_tests:
@@ -501,32 +490,16 @@ def GenTests(api):
                 system_image="core-x64",
                 tap_projects=["fuchsia.tests"],
             )
-        return Fuchsia(
-            checkout=Fuchsia.Checkout(manifest="manifest", remote="remote"),
-            build=Fuchsia.Build(
-                run_tests=run_tests,
-                upload_results=bool(artifact_gcs_bucket),
-            ),
-            test=test_spec,
-            external_tests=external_tests_spec,
-            artifact_gcs_bucket=artifact_gcs_bucket,
-        )
-
-    def properties(
-        run_tests=True,
-        run_external_tests=False,
-        artifact_gcs_bucket=None,
-        max_attempts=None,
-        retry_task_on_test_failure=False,
-        **kwargs
-    ):
         return api.properties(
-            spec=spec(
-                run_tests=run_tests,
-                run_external_tests=run_external_tests,
+            spec=Fuchsia(
+                checkout=Fuchsia.Checkout(manifest="manifest", remote="remote"),
+                build=Fuchsia.Build(
+                    run_tests=run_tests,
+                    upload_results=bool(artifact_gcs_bucket),
+                ),
+                test=test_spec,
+                external_tests=external_tests_spec,
                 artifact_gcs_bucket=artifact_gcs_bucket,
-                max_attempts=max_attempts,
-                retry_task_on_test_failure=retry_task_on_test_failure,
             ),
             **kwargs
         )
@@ -590,9 +563,7 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test("skipped_because_unaffected")
-        # Cover the code path for reading a spec from integration.git.
-        + properties(spec_remote="https://fuchsia.googlesource.com/integration")
-        + api.spec.spec_loaded_ok(step_name="load spec.read spec", message=spec())
+        + properties()
         + api.subbuild.child_build_steps(builds=[skipped_child_build])
     )
 
