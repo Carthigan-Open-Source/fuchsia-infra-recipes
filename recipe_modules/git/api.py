@@ -214,6 +214,7 @@ class GitApi(recipe_api.RecipeApi):
         recursive=False,
         submodules=True,
         submodule_force=False,
+        submodule_paths=None,
         remote="origin",
         checkout_file=None,
         cache=True,
@@ -229,6 +230,7 @@ class GitApi(recipe_api.RecipeApi):
           recursive (bool): Whether to recursively fetch submodules.
           submodules (bool): Whether to sync and update submodules.
           submodule_force (bool): Whether to update submodules with --force.
+          submodule_paths (list): List of path(s) to submodule(s).
           remote (str): Name of the remote to use.
           checkout_file (str): Optional path to a single file to checkout.
           cache (bool): Whether to use the reference cache.
@@ -338,7 +340,10 @@ class GitApi(recipe_api.RecipeApi):
                 with self.m.step.nest("submodule"):
                     self.sync_submodule(**kwargs)
                     self.update_submodule(
-                        recursive=recursive, force=submodule_force, **kwargs
+                        recursive=recursive,
+                        force=submodule_force,
+                        paths=submodule_paths,
+                        **kwargs
                     )
             return sha
 
@@ -411,7 +416,12 @@ class GitApi(recipe_api.RecipeApi):
         return self(step_name, "submodule", "sync", **kwargs)
 
     def update_submodule(
-        self, step_name="git submodule update", recursive=False, force=False, **kwargs
+        self,
+        step_name="git submodule update",
+        recursive=False,
+        force=False,
+        paths=None,
+        **kwargs
     ):
         """Update submodule.
 
@@ -419,12 +429,15 @@ class GitApi(recipe_api.RecipeApi):
           step_name (str): Name of the step.
           recursive (bool): Recursively update submodule.
           force (bool): Force-update submodule.
+          submodule_path (str): Path(s) to submodule(s).
         """
         args = ["submodule", "update", "--init"]
         if recursive:
             args.append("--recursive")
         if force:
             args.append("--force")
+        if paths:
+            args.extend(paths)
         return self(step_name, *args, **kwargs)
 
     def checkout_commit(self, commit, path, **kwargs):

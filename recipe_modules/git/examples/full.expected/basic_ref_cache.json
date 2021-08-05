@@ -824,6 +824,30 @@
   {
     "cmd": [
       "git",
+      "submodule",
+      "update",
+      "--init",
+      "a",
+      "b",
+      "c"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "git submodule update"
+  },
+  {
+    "cmd": [
+      "git",
+      "submodule",
+      "update",
+      "--init",
+      "--recursive"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "git submodule update (2)"
+  },
+  {
+    "cmd": [
+      "git",
       "commit",
       "-m",
       "example change 1"
