@@ -24,7 +24,7 @@ LOCAL_BRANCH_NAME = "latest"
 
 def RunSteps(api, props):
     checkout = api.checkout.fuchsia_with_options(
-        manifest=props.manifest, remote=props.remote, attributes=props.attributes
+        manifest=props.manifest, remote=props.remote
     )
 
     with api.context(cwd=checkout.root_dir):

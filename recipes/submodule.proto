@@ -13,16 +13,12 @@ message InputProperties {
   // Remote manifest repository.
   string remote = 2;
 
-  // Jiri checkout attributes. Can be specified in order to include any projects
-  // that aren't included in a default checkout.
-  repeated string attributes = 3;
-
   // Super manifest project to update.
-  string super_manifest_project = 4;
+  string super_manifest_project = 3;
 
   // Branch of the super manifest project to update.
-  string default_branch = 5;
+  string default_branch = 4;
 
   // Don't push changes.
-  bool dry_run = 6;
+  bool dry_run = 5;
 }
