@@ -517,7 +517,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                 start_line=warning.line,
                 end_line=warning.line,
                 start_char=warning.char,
-                end_char=warning.char+1,
+                end_char=warning.char + 1,
             )
 
     _GoVetWarning = collections.namedtuple("GoVetWarning", "path message line char")

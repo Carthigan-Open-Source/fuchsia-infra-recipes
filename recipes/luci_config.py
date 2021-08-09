@@ -221,6 +221,12 @@ def nonexistent_cq_builders(cq_config, all_known_builders):
     nonexistent_builders = set()
     for group in cq_config.config_groups:
         for builder in group.verifiers.tryjob.builders:
+            # Includable-only builders are only run if a special footer is in a
+            # change's commit message. Usage of the footer is rare enough that
+            # we're willing to allow errors in that case, in exchange for making
+            # it easier to add and remove builders from CQ.
+            if builder.includable_only:
+                continue
             if builder.name not in all_known_builders:
                 nonexistent_builders.add(builder.name)
     return sorted(nonexistent_builders)
@@ -238,14 +244,15 @@ def GenTests(api):
 
     nesting = "check for config deployment race conditions"
 
-    def cq_config(builders):
+    def cq_config(builders, includable_only=False):
         return cq_pb2.Config(
             config_groups=[
                 dict(
                     verifiers=dict(
                         tryjob=dict(
                             builders=[
-                                dict(name=builder_name) for builder_name in builders
+                                dict(name=builder_name, includable_only=includable_only)
+                                for builder_name in builders
                             ]
                         )
                     )
@@ -309,5 +316,19 @@ def GenTests(api):
         )
         + api.post_process(
             post_process.ResultReasonRE, re.escape(CQ_BUILDERS_DELETED_MSG)
+        )
+    )
+
+    yield (
+        # It should be considered safe to delete an includable_only builder even
+        # if it's still referenced in commit-queue.cfg.
+        api.status_check.test("deleting_includable_only_builder")
+        + api.buildbucket.try_build(project="fuchsia")
+        + properties
+        + api.luci_config.mock_config(
+            "fuchsia",
+            "commit-queue.cfg",
+            cq_config(["fuchsia/try/core.x64-asan"], includable_only=True),
+            nesting=nesting,
         )
     )
