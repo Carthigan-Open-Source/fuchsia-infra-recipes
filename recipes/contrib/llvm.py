@@ -63,6 +63,7 @@ DEFAULT_COMPONENTS = [
     "LLVMMCDisassembler",
     "LLVMMCParser",
     "LLVMObject",
+    "LLVMProfileData",
     "LLVMRemarks",
     "LLVMSupport",
     "LLVMTextAPI",
