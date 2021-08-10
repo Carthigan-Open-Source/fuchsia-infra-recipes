@@ -166,7 +166,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/cipd/fuchsia/infra/publish/git_revision%3A9ffcf9c6a2e326df913f9c3b2ae5f7b996cc5b85"
+      "[CACHE]/cipd/fuchsia/infra/publish/git_revision%3A87d3aacce21965b6b200505355607930b39f324d"
     ],
     "infra_step": true,
     "name": "install fuchsia/infra/publish.ensure package directory",
@@ -179,9 +179,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[CACHE]/cipd/fuchsia/infra/publish/git_revision%3A9ffcf9c6a2e326df913f9c3b2ae5f7b996cc5b85",
+      "[CACHE]/cipd/fuchsia/infra/publish/git_revision%3A87d3aacce21965b6b200505355607930b39f324d",
       "-ensure-file",
-      "fuchsia/infra/publish git_revision:9ffcf9c6a2e326df913f9c3b2ae5f7b996cc5b85",
+      "fuchsia/infra/publish git_revision:87d3aacce21965b6b200505355607930b39f324d",
       "-max-threads",
       "0",
       "-json-output",
@@ -195,7 +195,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:9ff\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:87d\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/publish\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
@@ -206,7 +206,7 @@
   },
   {
     "cmd": [
-      "[CACHE]/cipd/fuchsia/infra/publish/git_revision%3A9ffcf9c6a2e326df913f9c3b2ae5f7b996cc5b85/publish",
+      "[CACHE]/cipd/fuchsia/infra/publish/git_revision%3A87d3aacce21965b6b200505355607930b39f324d/publish",
       "release",
       "-product-shortname",
       "product",
