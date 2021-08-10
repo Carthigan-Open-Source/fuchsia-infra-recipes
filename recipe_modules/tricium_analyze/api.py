@@ -33,25 +33,98 @@ INCLUSIVE_ENABLE_RE = re.compile(r"inclusive-language:\s*enable")
 
 INCLUSIVE_IGNORE_RE = re.compile(r"inclusive-language:\s*ignore")
 
-# The list of non-inclusive words and their suggested replacements should match
-# https://fuchsia.dev/fuchsia-src/contribute/respectful_code?hl=en#what_are_examples_of_terminology_to_be_avoided
+# This list is the backup copy of the canonical source file:
+# //tools/mdlint/rules/respectful_code_words.json which implements
+# https://fuchsia.dev/fuchsia-src/contribute/respectful_code
+# This version of the file was copied from
+# https://fuchsia.googlesource.com/fuchsia/+/e9939747816166d1b72a255bd9648e99b1da9f71/tools/mdlint/rules/respectful_code_words.json.
 # inclusive-language: disable
 INCLUSIVE_WORD_REPLACEMENTS = {
-    "master": ["primary", "controller", "leader", "host"],
-    "slave": [
-        "replica",
-        "subordinate",
-        "secondary",
-        "follower",
-        "device",
-        "peripheral",
-    ],
-    "whitelist": ["allowlist", "exception list", "inclusion list"],
-    "blacklist": ["denylist", "blocklist", "exclusion list"],
-    "insane": ["unexpected", "catastrophic", "incoherent"],
-    "sane": ["expected", "appropriate", "sensible", "valid"],
+    "blackhat": ["illegal", "unethical"],
+    "blacklist": ["denylist", "blocklist"],
+    "blacklisted": ["denied", "blocked"],
+    "blacklisting": ["denying", "blocking"],
+    "blacklists": ["denylists", "blocklists"],
+    "citizen": ["priority"],
+    "citizens": ["priorities"],
+    "cop": ["build gardener", "build monitor", "supervisor", "primary"],
+    "cops": ["build gardeners", "build monitors", "supervisors", "primaries"],
+    "crazier": ["unexpected", "catastrophic", "incoherent"],
+    "crazies": ["unexpected", "catastrophes", "incoherences"],
+    "craziest": ["unexpected", "catastrophic", "incoherent"],
     "crazy": ["unexpected", "catastrophic", "incoherent"],
-    "redline": ["priority line", "limit", "soft limit"],
+    "cripple": ["slow down"],
+    "crippled": ["slowed down"],
+    "cripples": ["slows down"],
+    "crippling": ["slowing down"],
+    "dummies": ["placeholders", "samples", "copies", "prototypes", "mock-up"],
+    "dummy": ["placeholder", "sample", "copy", "prototype", "mock-up"],
+    "ghetto": ["no suggestion"],
+    "grandfather": [
+        "legacy clause",
+        "exempt",
+        "existing",
+        "holdover",
+        "carryover",
+        "baseline",
+    ],
+    "grandfathered": [
+        "legacy",
+        "exempt",
+        "existing",
+        "holdover",
+        "carryover",
+        "baseline",
+    ],
+    "grandfathering": [
+        "legacy clause",
+        "exempt",
+        "existing",
+        "holdover",
+        "carryover",
+        "baseline",
+    ],
+    "grandfathers": [
+        "legacy clauses",
+        "exempt",
+        "existing",
+        "holdovers",
+        "carryovers",
+        "baselines",
+    ],
+    "guru": ["expert", "teacher"],
+    "hat": ["illegal", "unethical", "ethical"],
+    "insane": ["unexpected", "catastrophic", "incoherent"],
+    "man": ["staff", "attend", "crew"],
+    "man-hour": ["work hour", "person hour"],
+    "man-in-the-middle": ["person-in-the-middle"],
+    "manned": ["staffed", "attended to", "crewed"],
+    "manning": ["staffing", "attending to"],
+    "manpower": ["workforce", "staff"],
+    "master": ["main", "primary"],
+    "masters": ["mains", "primaries"],
+    "native": ["core", "built-in", "machine code", "platform-specific"],
+    "pow": ["meeting", "huddle", "talk", "summit"],
+    "powwow": ["meeting", "huddle", "talk", "summit"],
+    "primitive": ["alpha", "nascent"],
+    "redline": ["priority line", "memory limit", "maximum"],
+    "redlined": ["hit the maximum", "hit the memory limit"],
+    "redlining": ["hitting the maximum", "hitting the memory limit"],
+    "sane": ["valid", "sound", "rational", "sensible"],
+    "sanity": [
+        "check",
+        "quick check",
+        "confidence check",
+        "coherence check",
+        "calibration check",
+    ],
+    "slave": ["secondary", "replica", "subsidiary"],
+    "slaves": ["secondaries", "replicas", "subsidiaries"],
+    "whitehat": ["ethical"],
+    "whitelist": ["allowlist", "safelist", "approvelist"],
+    "whitelisted": ["allowlisted", "safelisted", "approvelisted"],
+    "whitelisting": ["allowlisting", "safelisting", "approvelisting"],
+    "whitelists": ["allowlists", "safelists", "approvelists"],
 }
 # inclusive-language: enable
 
@@ -188,6 +261,24 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         else:
             change_line_ranges = [Range(1, len(contents.splitlines()) + 1)]
         content_lines = contents.splitlines()
+
+        # Ideally, we would read the canonical source for inclusive words:
+        # https://source.corp.google.com/fuchsia/tools/mdlint/rules/respectful_code_words.json
+        # However, that file resides in the Fuchsia repository, and not all
+        # recipes check out that repo. Therefore, we default to the hard-coded
+        # version and use the canonical one if present.
+        inclusive_word_replacements = INCLUSIVE_WORD_REPLACEMENTS
+        inclusive_file = self.checkout.root_dir.join(
+            "tools", "mdlint", "rules", "respectful_code_words.json"
+        )
+        if self.m.path.exists(inclusive_file):
+            inclusive_word_replacements = self.m.file.read_json(
+                name="reading inclusive words file",
+                source=inclusive_file,
+                test_data={"foo": ["bar", "baz"], "master": ["main", "primary"]},
+                include_log=False,
+            )
+
         enabled = True
         line_indices_per_word = {}
         for i, line in enumerate(content_lines):
@@ -204,7 +295,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             # The line indices used by tricium and in change_diff start with 1, so
             # add 1 to get the 1-based index.
             line_index = i + 1
-            for word in INCLUSIVE_WORD_REPLACEMENTS:
+            for word in inclusive_word_replacements:
                 word_regex = re.compile(r"\b%s\b" % word)
                 line_indices = line_indices_per_word.get(word, [])
                 if word_regex.search(line):
@@ -214,7 +305,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                             break
                 line_indices_per_word[word] = line_indices
 
-        for word, replacements in INCLUSIVE_WORD_REPLACEMENTS.iteritems():
+        for word, replacements in inclusive_word_replacements.iteritems():
             line_indices = line_indices_per_word.get(word, [])
             # If a non-inclusive word appears too many times in a file, combine
             # all occurrences into one comment to avoid overwhelming Tricium

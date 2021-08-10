@@ -587,3 +587,25 @@ master
             api.file.read_text(file_contents),
         )
     )
+
+    yield (
+        api.status_check.test("non_inclusive_word_with_inclusive_file")
+        + try_build
+        + api.path.exists(
+            api.path["start_dir"].join(
+                "tools", "mdlint", "rules", "respectful_code_words.json"
+            )
+        )
+        + api.step_data(
+            "check commit tags.get change details",
+            api.json.output(non_inclusive_commit_message),
+        )
+        + api.step_data(
+            "check for inclusivity.get change diff for path/to/file.md",
+            api.raw_io.stream_output(diff.format("path/to/file.md")),
+        )
+        + api.step_data(
+            "check for inclusivity.read path/to/file.md",
+            api.file.read_text(file_contents),
+        )
+    )

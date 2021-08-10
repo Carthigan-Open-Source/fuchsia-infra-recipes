@@ -1910,7 +1910,7 @@
     "cmd": [],
     "name": "write results",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@tricium@\"{\\n\\\"comments\\\": [\\n{\\n\\\"category\\\": \\\"Inclusivity\\\", \\n\\\"message\\\": \\\"Please avoid 'master'. Suggested replacements: ['primary', 'controller', 'leader', 'host'].\\\\n\\\\nSee https://fuchsia.dev/fuchsia-src/contribute/respectful_code\\\", \\n\\\"startLine\\\": 1\\n}, \\n{\\n\\\"category\\\": \\\"Inclusivity\\\", \\n\\\"path\\\": \\\"path/to/file.md\\\", \\n\\\"message\\\": \\\"Please avoid 'master' found on lines [2, 5, 6, 8]. Suggested replacements: ['primary', 'controller', 'leader', 'host'].\\\\n\\\\nSee https://fuchsia.dev/fuchsia-src/contribute/respectful_code\\\"\\n}\\n]\\n}\"@@@"
+      "@@@SET_BUILD_PROPERTY@tricium@\"{\\n\\\"comments\\\": [\\n{\\n\\\"category\\\": \\\"Inclusivity\\\", \\n\\\"message\\\": \\\"Please avoid 'master'. Suggested replacements: ['main', 'primary'].\\\\n\\\\nSee https://fuchsia.dev/fuchsia-src/contribute/respectful_code\\\", \\n\\\"startLine\\\": 1\\n}, \\n{\\n\\\"category\\\": \\\"Inclusivity\\\", \\n\\\"path\\\": \\\"path/to/file.md\\\", \\n\\\"message\\\": \\\"Please avoid 'master' found on lines [2, 5, 6, 8]. Suggested replacements: ['main', 'primary'].\\\\n\\\\nSee https://fuchsia.dev/fuchsia-src/contribute/respectful_code\\\"\\n}\\n]\\n}\"@@@"
     ]
   },
   {
