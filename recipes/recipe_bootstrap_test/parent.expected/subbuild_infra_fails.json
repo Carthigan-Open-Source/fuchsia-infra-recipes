@@ -387,7 +387,6 @@
       "@@@STEP_LOG_LINE@child build.proto@  }, @@@",
       "@@@STEP_LOG_LINE@child build.proto@  \"input\": {@@@",
       "@@@STEP_LOG_LINE@child build.proto@    \"properties\": {@@@",
-      "@@@STEP_LOG_LINE@child build.proto@      \"enable_property_versioning\": true, @@@",
       "@@@STEP_LOG_LINE@child build.proto@      \"recipe_bootstrap_enabled\": true@@@",
       "@@@STEP_LOG_LINE@child build.proto@    }@@@",
       "@@@STEP_LOG_LINE@child build.proto@  }@@@",
@@ -409,7 +408,7 @@
       "TMPDIR": "[CLEANUP]/tmp_tmp_2"
     },
     "name": "recipe_bootstrap",
-    "stdin": "\u0012\u001d\n\u0007fuchsia\u0012\u0003try\u001a\rchild-builder2\u0006\b\ufffd\u00af\ufffd\u0005:\u0006\b\ufffd\u00af\ufffd\u0005`\u0002zD\nB\n \n\u001aenable_property_versioning\u0012\u0002 \u0001\n\u001e\n\u0018recipe_bootstrap_enabled\u0012\u0002 \u0001",
+    "stdin": "\u0012\u001d\n\u0007fuchsia\u0012\u0003try\u001a\rchild-builder2\u0006\b\ufffd\u00af\ufffd\u0005:\u0006\b\ufffd\u00af\ufffd\u0005`\u0002z\"\n \n\u001e\n\u0018recipe_bootstrap_enabled\u0012\u0002 \u0001",
     "~followup_annotations": [
       "@@@STEP_TEXT@checkout failed@@@",
       "@@@STEP_LOG_LINE@step.sub_build@{@@@",

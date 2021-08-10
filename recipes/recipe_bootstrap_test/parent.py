@@ -58,9 +58,7 @@ def RunSteps(api, props):
             project=api.buildbucket.build.builder.project,
         )
     )
-    subbuild.input.properties.update(
-        {"enable_property_versioning": True, "recipe_bootstrap_enabled": True}
-    )
+    subbuild.input.properties["recipe_bootstrap_enabled"] = True
 
     # Log the input build.proto for debugging purposes.
     step = api.step("construct child build.proto", None)
