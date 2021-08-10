@@ -12,7 +12,6 @@ DEPS = [
     "fuchsia/status_check",
     "recipe_engine/context",
     "recipe_engine/file",
-    "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/step",
 ]
@@ -23,15 +22,14 @@ GENERATE_SCRIPT = "setup.sh"
 
 
 def RunSteps(api, props):
-    api.checkout.fuchsia_with_options(
+    checkout = api.checkout.fuchsia_with_options(
         manifest=props.manifest,
-        path=api.path["start_dir"],
         remote=props.remote,
         fetch_packages=False,
     )
 
     with api.step.nest("checkout super manifest project"):
-        super_manifest_project_path = api.path["start_dir"].join("super")
+        super_manifest_project_path = checkout.root_dir.join("super")
         api.file.ensure_directory("make dirs", super_manifest_project_path)
 
         api.git.checkout(

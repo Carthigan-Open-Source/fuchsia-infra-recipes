@@ -16,7 +16,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]"
+      "[START_DIR]/fuchsia"
     ],
     "infra_step": true,
     "name": "checkout.ensure checkout dir",
@@ -32,6 +32,7 @@
       "https://fuchsia.googlesource.com/integration",
       "main"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.resolve head of 'main' branch",
     "~followup_annotations": [
@@ -57,6 +58,7 @@
       "0777",
       "[CACHE]/cipd/fuchsia/tools/jiri/pinned-jiri-version"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.install fuchsia/tools/jiri.ensure package directory",
     "~followup_annotations": [
@@ -76,6 +78,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.install fuchsia/tools/jiri.ensure_installed",
     "~followup_annotations": [
@@ -104,8 +107,9 @@
       "-rewrite-sso-to-https=true",
       "-cache",
       "[CACHE]/git",
-      "[START_DIR]"
+      "[START_DIR]/fuchsia"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.jiri init",
     "~followup_annotations": [
@@ -126,6 +130,7 @@
       "flower",
       "https://fuchsia.googlesource.com/integration"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.jiri import",
     "~followup_annotations": [
@@ -143,6 +148,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.write guard file",
     "~followup_annotations": [
@@ -162,6 +168,7 @@
       "-run-hooks=false",
       "-fetch-packages=false"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.jiri update",
     "timeout": 2700,
@@ -179,6 +186,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.remove guard file",
     "~followup_annotations": [
@@ -195,6 +203,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.source-info",
     "~followup_annotations": [
@@ -212,6 +221,7 @@
       "-j=8",
       "[CLEANUP]/jiri_snapshot.xml"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.jiri snapshot",
     "~followup_annotations": [
@@ -229,6 +239,7 @@
       "[CLEANUP]/jiri_snapshot.xml",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.read snapshot",
     "~followup_annotations": [
@@ -250,7 +261,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/super"
+      "[START_DIR]/fuchsia/super"
     ],
     "infra_step": true,
     "name": "checkout super manifest project.make dirs",
@@ -268,7 +279,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/super"
+      "[START_DIR]/fuchsia/super"
     ],
     "infra_step": true,
     "name": "checkout super manifest project.makedirs",
@@ -281,7 +292,7 @@
       "git",
       "init"
     ],
-    "cwd": "[START_DIR]/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "name": "checkout super manifest project.git init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -295,7 +306,7 @@
       "origin",
       "https://fuchsia.googlesource.com/super"
     ],
-    "cwd": "[START_DIR]/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "name": "checkout super manifest project.git remote",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -308,7 +319,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[START_DIR]/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "name": "checkout super manifest project.set fetch.uriprotocols",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -332,7 +343,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "infra_step": true,
     "name": "checkout super manifest project.cache.write guard file",
     "~followup_annotations": [
@@ -352,7 +363,7 @@
       "0777",
       "[CACHE]/git/fuchsia.googlesource.com-super"
     ],
-    "cwd": "[START_DIR]/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "infra_step": true,
     "name": "checkout super manifest project.cache.makedirs",
     "~followup_annotations": [
@@ -436,9 +447,9 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/super/.git/objects/info"
+      "[START_DIR]/fuchsia/super/.git/objects/info"
     ],
-    "cwd": "[START_DIR]/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "infra_step": true,
     "name": "checkout super manifest project.cache.makedirs object/info",
     "~followup_annotations": [
@@ -454,9 +465,9 @@
       "/path/to/tmp/json",
       "copy",
       "[CACHE]/git/fuchsia.googlesource.com-super/objects\n",
-      "[START_DIR]/super/.git/objects/info/alternates"
+      "[START_DIR]/fuchsia/super/.git/objects/info/alternates"
     ],
-    "cwd": "[START_DIR]/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "infra_step": true,
     "name": "checkout super manifest project.cache.alternates",
     "~followup_annotations": [
@@ -475,7 +486,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "infra_step": true,
     "name": "checkout super manifest project.cache.remove guard file",
     "~followup_annotations": [
@@ -490,7 +501,7 @@
       "origin",
       "main"
     ],
-    "cwd": "[START_DIR]/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "name": "checkout super manifest project.git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -503,7 +514,7 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[START_DIR]/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "name": "checkout super manifest project.git checkout",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -515,7 +526,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "name": "checkout super manifest project.git rev-parse",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -529,7 +540,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[START_DIR]/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "name": "checkout super manifest project.git clean",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -544,17 +555,17 @@
       "-j=8",
       "--redir-root",
       "--generate-script",
-      "[START_DIR]/super/setup.sh",
+      "[START_DIR]/fuchsia/super/setup.sh",
       ".gitmodules"
     ],
-    "cwd": "[START_DIR]/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "name": "jiri generate-gitmodules"
   },
   {
     "cmd": [
-      "[START_DIR]/super/setup.sh"
+      "[START_DIR]/fuchsia/super/setup.sh"
     ],
-    "cwd": "[START_DIR]/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "name": "run setup.sh"
   },
   {
@@ -565,9 +576,9 @@
       "--json-output",
       "/path/to/tmp/json",
       "remove",
-      "[START_DIR]/super/setup.sh"
+      "[START_DIR]/fuchsia/super/setup.sh"
     ],
-    "cwd": "[START_DIR]/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "infra_step": true,
     "name": "remove setup.sh"
   },
@@ -577,7 +588,7 @@
       "add",
       ".gitmodules"
     ],
-    "cwd": "[START_DIR]/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "name": "git add"
   },
   {
@@ -587,7 +598,7 @@
       "--cached",
       "--exit-code"
     ],
-    "cwd": "[START_DIR]/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "name": "git diff"
   },
   {
@@ -597,7 +608,7 @@
       "-m",
       "Update submodules based on jiri manifest"
     ],
-    "cwd": "[START_DIR]/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "name": "git commit"
   },
   {
@@ -608,7 +619,7 @@
       "origin",
       "HEAD:main"
     ],
-    "cwd": "[START_DIR]/super",
+    "cwd": "[START_DIR]/fuchsia/super",
     "name": "git push"
   },
   {
