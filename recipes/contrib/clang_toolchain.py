@@ -552,6 +552,17 @@ def RunSteps(
                         for mode in ["SHARED", "MODULE", "EXE"]
                     ]
                 )
+
+                # TODO(fxbug.dev/81937)
+                # This is a temporary work around to resolve the out of memory issue that
+                # linux-arm64 builders running into, and should be removed when we implement
+                # support for fat LTO in Clang.
+                if api.platform.arch == "arm":
+                    options.extend(
+                        [
+                            "-D{STAGE2_}LLVM_PARALLEL_LINK_JOBS=32",
+                        ]
+                    )
             else:
                 options.extend(
                     [
@@ -874,7 +885,7 @@ def GenTests(api):
         api.status_check.test("linux_arm64")
         + api.buildbucket.ci_build(
             project="fuchsia",
-            bucket="ci",
+            bucket="prod",
             git_repo="https://fuchsia.googlesource.com/third_party/llvm-project",
             revision="a" * 40,
         )

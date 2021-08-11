@@ -1296,25 +1296,34 @@
       "-DCMAKE_READELF=[START_DIR]/cipd/bin/llvm-readelf",
       "-DCMAKE_STRIP=[START_DIR]/cipd/bin/llvm-strip",
       "-DCMAKE_SYSROOT=[START_DIR]/cipd/linux",
+      "-DBOOTSTRAP_LLVM_ENABLE_ZLIB=FORCE_ON",
+      "-DBOOTSTRAP_ZLIB_INCLUDE_DIR=[START_DIR]/staging/zlib_install/include",
+      "-DBOOTSTRAP_ZLIB_LIBRARY=[START_DIR]/staging/zlib_install/lib/libz.a",
+      "-DBOOTSTRAP_LLVM_ENABLE_LIBXML2=FORCE_ON",
+      "-DBOOTSTRAP_LibXml2_DIR=[START_DIR]/staging/libxml2_install/lib/cmake/libxml2-2.9.10",
+      "-DBOOTSTRAP_CMAKE_FIND_PACKAGE_PREFER_CONFIG=ON",
       "-DLLVM_ENABLE_ZLIB=FORCE_ON",
       "-DZLIB_INCLUDE_DIR=[START_DIR]/staging/zlib_install/include",
       "-DZLIB_LIBRARY=[START_DIR]/staging/zlib_install/lib/libz.a",
       "-DLLVM_ENABLE_LIBXML2=FORCE_ON",
       "-DLibXml2_DIR=[START_DIR]/staging/libxml2_install/lib/cmake/libxml2-2.9.10",
       "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG=ON",
+      "-DBOOTSTRAP_CMAKE_SYSROOT=[START_DIR]/cipd/linux",
+      "-DBOOTSTRAP_CMAKE_SHARED_LINKER_FLAGS=-static-libstdc++",
+      "-DBOOTSTRAP_CMAKE_MODULE_LINKER_FLAGS=-static-libstdc++",
+      "-DBOOTSTRAP_CMAKE_EXE_LINKER_FLAGS=-static-libstdc++",
       "-DCMAKE_SHARED_LINKER_FLAGS=-static-libstdc++",
       "-DCMAKE_MODULE_LINKER_FLAGS=-static-libstdc++",
       "-DCMAKE_EXE_LINKER_FLAGS=-static-libstdc++",
-      "-DLINUX_aarch64-unknown-linux-gnu_SYSROOT=[START_DIR]/cipd/linux",
-      "-DLINUX_armv7-unknown-linux-gnueabihf_SYSROOT=[START_DIR]/cipd/linux",
-      "-DLINUX_i386-unknown-linux-gnu_SYSROOT=[START_DIR]/cipd/linux",
-      "-DLINUX_x86_64-unknown-linux-gnu_SYSROOT=[START_DIR]/cipd/linux",
-      "-DFUCHSIA_SDK=[START_DIR]/cipd/sdk",
-      "-DLLVM_ENABLE_LTO=False",
-      "-DLLVM_ENABLE_ASSERTIONS=True",
-      "-DTENSORFLOW_AOT_PATH=[START_DIR]/tensorflow-venv/lib/python3.8/site-packages/tensorflow",
+      "-DSTAGE2_LLVM_PARALLEL_LINK_JOBS=32",
+      "-DSTAGE2_LINUX_aarch64-unknown-linux-gnu_SYSROOT=[START_DIR]/cipd/linux",
+      "-DSTAGE2_LINUX_armv7-unknown-linux-gnueabihf_SYSROOT=[START_DIR]/cipd/linux",
+      "-DSTAGE2_LINUX_i386-unknown-linux-gnu_SYSROOT=[START_DIR]/cipd/linux",
+      "-DSTAGE2_LINUX_x86_64-unknown-linux-gnu_SYSROOT=[START_DIR]/cipd/linux",
+      "-DSTAGE2_FUCHSIA_SDK=[START_DIR]/cipd/sdk",
+      "-DSTAGE2_TENSORFLOW_AOT_PATH=[START_DIR]/tensorflow-venv/lib/python3.8/site-packages/tensorflow",
       "-C",
-      "[START_DIR]/llvm-project/clang/cmake/caches/Fuchsia-stage2.cmake",
+      "[START_DIR]/llvm-project/clang/cmake/caches/Fuchsia.cmake",
       "[START_DIR]/llvm-project/llvm"
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
@@ -1346,7 +1355,7 @@
     "cmd": [
       "[START_DIR]/cipd/ninja",
       "-j8",
-      "distribution"
+      "stage2-distribution"
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "name": "clang.build",
@@ -1358,11 +1367,10 @@
     "cmd": [
       "[START_DIR]/cipd/ninja",
       "-j80",
-      "check-clang",
-      "check-lld",
-      "check-llvm",
-      "check-polly",
-      "check-runtimes-aarch64-unknown-linux-gnu"
+      "stage2-check-clang",
+      "stage2-check-lld",
+      "stage2-check-llvm",
+      "stage2-check-polly"
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "name": "clang.test",
@@ -1373,7 +1381,7 @@
   {
     "cmd": [
       "[START_DIR]/cipd/ninja",
-      "install-distribution"
+      "stage2-install-distribution"
     ],
     "cwd": "[START_DIR]/staging/llvm_build",
     "env": {
@@ -1392,7 +1400,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/staging/llvm_build/tools/clang/include/clang/Basic/Version.inc",
+      "[START_DIR]/staging/llvm_build/tools/clang/stage2-bins/tools/clang/include/clang/Basic/Version.inc",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -1548,6 +1556,66 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "cipd"
+  },
+  {
+    "cmd": [
+      "cipd",
+      "pkg-build",
+      "-pkg-def",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/clang.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/clang/linux-arm64\", \"root\": \"[START_DIR]/staging/llvm_install\"}",
+      "-out",
+      "[CLEANUP]/clang.cipd",
+      "-hash-algo",
+      "sha256",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "cipd.build fuchsia/third_party/clang/linux-arm64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/clang/linux-arm64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "search",
+      "fuchsia/third_party/clang/linux-arm64",
+      "-tag",
+      "git_revision:deadbeef",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "cipd.cipd search fuchsia/third_party/clang/linux-arm64 git_revision:deadbeef",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"package\": \"fuchsia/third_party/clang/linux-arm64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  ]@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "cipd.package is up-to-date",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
