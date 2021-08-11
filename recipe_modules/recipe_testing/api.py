@@ -300,7 +300,6 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         self,
         recipes_path,
         selftest_cl,
-        include_includable_only=False,
         include_public=True,
         include_private=False,
         use_buildbucket=False,
@@ -313,7 +312,6 @@ class RecipeTestingApi(recipe_api.RecipeApi):
           recipes_path (Path): Path to recipes repo checkout.
           selftest_cl (str): The CL to use to test a recursive recipe testing
             invocation.
-          include_includable_only (bool): Include includable_only tryjobs.
           include_public (bool): Include public tryjobs.
           include_private (bool): Include private tryjobs.
           use_buildbucket (bool): Whether to use Buildbucket for tryjobs
@@ -339,7 +337,6 @@ class RecipeTestingApi(recipe_api.RecipeApi):
             builders.extend(
                 self.m.commit_queue.all_tryjobs(
                     project=project,
-                    include_includable_only=include_includable_only,
                     include_public=include_public,
                     include_private=include_private,
                     config_name=cq_config_name,

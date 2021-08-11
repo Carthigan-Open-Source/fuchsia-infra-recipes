@@ -29,11 +29,6 @@ PROPERTIES = {
         help="Launch tryjobs through Buildbucket API instead of led",
         default=False,
     ),
-    "include_includable_only": Property(
-        kind=bool,
-        help="Include includable_only tryjobs",
-        default=True,
-    ),
     "include_public": Property(kind=bool, help="Include public tryjobs", default=True),
     "include_private": Property(
         kind=bool, help="Include private tryjobs", default=False
@@ -77,7 +72,6 @@ def RunSteps(
     remote,
     unittest_only,
     use_buildbucket,
-    include_includable_only,
     include_public,
     include_private,
     commit_queue_project,
@@ -116,7 +110,6 @@ def RunSteps(
         api.recipe_testing.run_tests(
             recipes_path,
             SELFTEST_CL,
-            include_includable_only=include_includable_only,
             include_public=include_public,
             include_private=include_private,
             use_buildbucket=use_buildbucket,
