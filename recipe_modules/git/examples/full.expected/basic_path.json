@@ -606,7 +606,7 @@
       "ghjklm"
     ],
     "cwd": "[START_DIR]/foo",
-    "name": "check ancestor"
+    "name": "is ancestor"
   },
   {
     "cmd": [
@@ -617,7 +617,7 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/foo",
-    "name": "check ancestor (2)"
+    "name": "is ancestor (2)"
   },
   {
     "cmd": [

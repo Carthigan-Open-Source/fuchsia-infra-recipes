@@ -160,10 +160,10 @@ def RunSteps(
         )
 
         # check if commit_1 is ancestor of commit_2
-        api.git.check_ancestor(commit_1="abcdef", commit_2="ghjklm")
+        api.git.is_ancestor(commit_1="abcdef", commit_2="ghjklm")
 
         # Check if commit_1 is ancestor of the current HEAD.
-        api.git.check_ancestor(commit_1="abcdef")
+        api.git.is_ancestor(commit_1="abcdef")
 
         # Tag the commit.
         api.git.tag("v1.0.0")

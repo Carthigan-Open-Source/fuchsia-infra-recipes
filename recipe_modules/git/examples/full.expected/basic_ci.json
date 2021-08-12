@@ -605,7 +605,7 @@
       "ghjklm"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "check ancestor"
+    "name": "is ancestor"
   },
   {
     "cmd": [
@@ -616,7 +616,7 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "check ancestor (2)"
+    "name": "is ancestor (2)"
   },
   {
     "cmd": [

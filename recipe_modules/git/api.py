@@ -1045,9 +1045,7 @@ class GitApi(recipe_api.RecipeApi):
             args += ["--message", message]
         self(step_name, *args)
 
-    def check_ancestor(
-        self, step_name="check ancestor", commit_1="HEAD", commit_2="HEAD"
-    ):
+    def is_ancestor(self, step_name="is ancestor", commit_1="HEAD", commit_2="HEAD"):
         """Check if commit_1 is an ancestor of commit_2.
 
         Args:
@@ -1055,11 +1053,14 @@ class GitApi(recipe_api.RecipeApi):
           commit_1 (str): A commit that should be an ancestor of commit_2.
           commit_2 (str): A commit we are checking ancestor against.
 
+        Returns:
+          bool: True if commit_1 is ancestor of commit_2, otherwise False.
+
         Raises:
-          StepFailure: commit_1 is not an ancestor of commit_2.
+          StepFailure: git command returns exit code >=2.
         """
         args = ["merge-base", "--is-ancestor", commit_1, commit_2]
-        return self(step_name, *args)
+        return self(step_name, *args, ok_ret=(0, 1)).retcode == 0
 
     def reset(self, ref, step_name="git reset", hard=False):
         """Reset current HEAD to specified ref.
