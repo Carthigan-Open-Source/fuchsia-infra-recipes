@@ -97,6 +97,10 @@ WITH
           OR JSON_EXTRACT(build_info.output.properties, "$.num_autocorrelator_findings") = "0.0"
       )
       AND cq_success = 0
+      -- Exclude any tryjobs which have size check failures. Size check failures
+      -- are a known issue that we don't need to continue to triage. See
+      -- fxbug.dev/81426 for more context.
+      AND build_info.summary_markdown != "binary size checks failed"
     GROUP BY equivalent_cl_group_key
   )
 
