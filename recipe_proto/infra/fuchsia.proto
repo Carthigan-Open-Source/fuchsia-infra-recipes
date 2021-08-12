@@ -207,6 +207,8 @@ message Fuchsia {
       string endpoint = 1;
       // Cloud project to create Fuchsia VMs in.
       string cloud_project = 2;
+      // TODO(https://fxbug.dev/82640): Move this to test specs.
+      string machine_shape = 3;
     }
     GCEMediator gce_mediator = 23;
   }
