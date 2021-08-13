@@ -1288,7 +1288,7 @@
   },
   {
     "cmd": [
-      "[CLEANUP]/test-orchestration-inputs_tmp_1/symbolizer_tool",
+      "[CLEANUP]/test-orchestration-inputs_tmp_1/symbolizer",
       "--symbol-server",
       "gs://fuchsia-infra-artifacts/debug",
       "--symbol-cache",
@@ -1370,9 +1370,9 @@
       "-output-dir",
       "[CLEANUP]/coverage/coverage/coverage/coverage/coverage",
       "-llvm-profdata",
-      "[CLEANUP]/test-orchestration-inputs_tmp_1/llvm_profdata",
+      "[CLEANUP]/test-orchestration-inputs_tmp_1/llvm-profdata",
       "-llvm-cov",
-      "[CLEANUP]/test-orchestration-inputs_tmp_1/llvm_cov",
+      "[CLEANUP]/test-orchestration-inputs_tmp_1/llvm-cov",
       "-symbol-server",
       "gs://fuchsia-infra-artifacts/debug",
       "-symbol-cache",

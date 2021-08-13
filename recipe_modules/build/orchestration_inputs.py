@@ -19,7 +19,7 @@ FINT_SET_METADATA_JSON = "fint_set_metadata.json"
 TRIAGE_SOURCES_JSON = "triage_sources.json"
 
 
-def tool_attrib(tool, linux_x64=False, archive_path=None, **kwargs):
+def tool_attrib(tool, linux_x64=False, **kwargs):
     """Declare a tool to include in the test orchestration inputs.
 
     Args:
@@ -27,20 +27,15 @@ def tool_attrib(tool, linux_x64=False, archive_path=None, **kwargs):
             the tool when uploading to CAS.
         linux_x64 (bool): Whether the tool is only run by the orchestrator
             builder, which always runs on a Linux x64 bot.
-        archive_path (str): The relative path to the tool in a CAS
-            archive. Defaults to the value of `tool`.
         **kwargs (dict): Passed through to attr.ib().
     """
-    if not archive_path:
-        archive_path = tool
-
     tool_kwargs = {"name": tool}
     if linux_x64:
         # Orchestrator builders always run on x64 Linux, regardless of the
         # OS/arch that the subbuild runs on.
         tool_kwargs.update(cpu="x64", os="linux")
 
-    metadata = {"tool_kwargs": tool_kwargs, "archive_path": archive_path}
+    metadata = {"tool_kwargs": tool_kwargs}
     return attr.ib(metadata=metadata, **kwargs)
 
 
@@ -65,11 +60,11 @@ class _TestOrchestrationInputs(object):
     # access to linux_x64 versions of some of the tools, and we get away with it
     # because the tools aren't actually needed by the orchestrator.
     covargs = tool_attrib(tool="covargs", linux_x64=True)
-    llvm_cov = tool_attrib(tool="llvm-cov", archive_path="llvm_cov")
-    llvm_profdata = tool_attrib(tool="llvm-profdata", archive_path="llvm_profdata")
+    llvm_cov = tool_attrib(tool="llvm-cov")
+    llvm_profdata = tool_attrib(tool="llvm-profdata")
     llvm_symbolizer = tool_attrib(tool="llvm-symbolizer")
     perfcompare = tool_attrib(tool="perfcompare")
-    symbolizer_tool = tool_attrib(tool="symbolizer", archive_path="symbolizer_tool")
+    symbolizer_tool = tool_attrib(tool="symbolizer")
     resultdb = tool_attrib(tool="resultdb", linux_x64=True)
     tefmocheck = tool_attrib(tool="tefmocheck", linux_x64=True)
     triage = tool_attrib(tool="triage", linux_x64=True)
@@ -180,10 +175,10 @@ class _TestOrchestrationInputs(object):
             )
 
         for attrib in attr.fields(cls):
-            archive_path = attrib.metadata.get("archive_path")
-            if not archive_path:
+            tool_kwargs = attrib.metadata.get("tool_kwargs")
+            if not tool_kwargs:
                 continue
-            kwargs[attrib.name.lstrip("_")] = download_dir.join(archive_path)
+            kwargs[attrib.name.lstrip("_")] = download_dir.join(tool_kwargs["name"])
 
         return cls(**kwargs)
 
@@ -259,12 +254,12 @@ class _TestOrchestrationInputs(object):
         )
 
         for attrib in attr.fields(type(self)):
-            archive_path = attrib.metadata.get("archive_path")
+            tool_kwargs = attrib.metadata.get("tool_kwargs")
             target_path = getattr(self, attrib.name)
-            if not target_path or not archive_path:
+            if not target_path or not tool_kwargs:
                 continue
             self._api.path.mock_add_paths(target_path)
             if self._api.path.exists(target_path):
                 symlink_tree.register_link(
-                    linkname=root.join(archive_path), target=target_path
+                    linkname=root.join(tool_kwargs["name"]), target=target_path
                 )

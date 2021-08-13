@@ -639,7 +639,7 @@
   },
   {
     "cmd": [
-      "[CLEANUP]/test-orchestration-inputs_tmp_1/symbolizer_tool",
+      "[CLEANUP]/test-orchestration-inputs_tmp_1/symbolizer",
       "--symbol-server",
       "gs://gcs-bucket/debug",
       "--symbol-cache",
