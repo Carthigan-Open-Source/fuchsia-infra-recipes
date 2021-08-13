@@ -20,7 +20,12 @@ class GCEApi(recipe_api.RecipeApi):
         return swarming_host
 
     def create_botanist_config(
-        self, gcem_host, gcem_cloud_project, swarming_task_id, output_path
+        self,
+        gcem_host,
+        gcem_cloud_project,
+        gcem_machine_shape,
+        swarming_task_id,
+        output_path,
     ):
         """Creates the config used by GCE targets in botanist.
 
@@ -30,6 +35,7 @@ class GCEApi(recipe_api.RecipeApi):
         Args:
             gcem_host (string): the GCE Mediator endpoint to use.
             gcem_cloud_project (string): the cloud project to create the image in.
+            gcem_machine_shape (string): the machine shape of the VM to create.
             swarming_task_id (string): the orchestrator's swarming task.
             output_path (path): the file to output the config to.
         """
@@ -40,7 +46,7 @@ class GCEApi(recipe_api.RecipeApi):
                 "build_id": swarming_task_id,
                 "cloud_project": gcem_cloud_project,
                 "swarming_server": self._swarming_host(),
-                "machine_shape": "n2-standard-4",
+                "machine_shape": gcem_machine_shape,
             },
         ]
         self.m.file.write_json(

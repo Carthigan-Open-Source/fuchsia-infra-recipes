@@ -24,7 +24,11 @@ def RunSteps(api):
 
     output_path = api.path.mkdtemp().join("gce.json")
     api.gce.create_botanist_config(
-        "http://gce-endpoint", "cloud-project", "50a0cbcff444d810", output_path
+        "http://gce-endpoint",
+        "cloud-project",
+        "n2-standard-4",
+        "50a0cbcff444d810",
+        output_path,
     )
 
 

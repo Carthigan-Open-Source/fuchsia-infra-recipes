@@ -126,6 +126,7 @@ def RunSteps(
         gce_mediator=Fuchsia.Test.GCEMediator(
             endpoint="gcem-endpoint",
             cloud_project="gcem-cloud-project",
+            machine_shape="n2-standard-4",
         ),
     )
 
@@ -163,6 +164,7 @@ def RunSteps(
         zircon_args=test_spec.zircon_args,
         gcem_host=test_spec.gce_mediator.endpoint,
         gcem_cloud_project=test_spec.gce_mediator.cloud_project,
+        gcem_machine_shape=test_spec.gce_mediator.machine_shape,
     )
 
     task_requests_data = [r.to_jsonish() for r in task_requests]

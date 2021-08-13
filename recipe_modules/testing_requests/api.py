@@ -48,6 +48,7 @@ class TaskRequester(object):
     _zircon_args = attr.ib(type=list)
     _gcem_cloud_project = attr.ib(type=str, default=None)
     _gcem_host = attr.ib(type=str, default=None)
+    _gcem_machine_shape = attr.ib(type=str, default=None)
 
     def testrunner_request(self, shard, build_results):
         """Returns a swarming.TaskRequest that uses `testrunner` to run tests.
@@ -380,6 +381,7 @@ class TaskRequester(object):
                 self._api.gce.create_botanist_config(
                     self._gcem_host,
                     self._gcem_cloud_project,
+                    self._gcem_machine_shape,
                     self._api.buildbucket.build.infra.swarming.parent_run_id,
                     task_input_tree.root.join(relative_cwd, "gce.json"),
                 )
@@ -478,6 +480,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         zircon_args=(),
         gcem_host=None,
         gcem_cloud_project=None,
+        gcem_machine_shape=None,
     ):
         """Returns a swarming.TaskRequest for each shard in build_artifact.shards.
 
@@ -507,6 +510,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
           zircon_args (list(str)): Kernel command-line arguments to pass on boot.
           gcem_host (str): The endpoint the GCE Mediator can be found at.
           gcem_cloud_project (str): The cloud project the Mediator should create VMs in.
+          gcem_machine_shape (str): The machine shape the Mediator should create.
         """
         # Embed the authorized key into the appropriate ZBI. This enabled us to SSH
         # into QEMU, in which case we are unable to supply the key at pave-time (as
@@ -543,6 +547,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             zircon_args=zircon_args,
             gcem_host=gcem_host,
             gcem_cloud_project=gcem_cloud_project,
+            gcem_machine_shape=gcem_machine_shape,
         )
         task_requests = []
         for s in shards:

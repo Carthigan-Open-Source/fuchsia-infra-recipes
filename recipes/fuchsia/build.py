@@ -405,6 +405,7 @@ def postprocess_build(
             zircon_args=spec.test.zircon_args,
             gcem_host=spec.test.gce_mediator.endpoint,
             gcem_cloud_project=spec.test.gce_mediator.cloud_project,
+            gcem_machine_shape=spec.test.gce_mediator.machine_shape,
         )
 
         orchestration_inputs = api.build.test_orchestration_inputs_from_build_results(
