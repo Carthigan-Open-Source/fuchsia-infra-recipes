@@ -560,7 +560,7 @@ def RunSteps(
                 if api.platform.arch == "arm":
                     options.extend(
                         [
-                            "-D{STAGE2_}LLVM_PARALLEL_LINK_JOBS=32",
+                            "-D{STAGE2_}LLVM_PARALLEL_LINK_JOBS=8",
                         ]
                     )
             else:
