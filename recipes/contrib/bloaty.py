@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 """Recipe for building Bloaty."""
 
-from recipe_engine.recipe_api import Property
+from PB.recipes.fuchsia.contrib.bloaty import InputProperties
 
 DEPS = [
     "fuchsia/build_input_resolver",
@@ -25,36 +25,25 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-PROPERTIES = {
-    "repository": Property(
-        kind=str,
-        help="Git repository URL",
-        default="https://fuchsia.googlesource.com/third_party/bloaty",
-    ),
-    "revision": Property(kind=str, help="Revision", default=None),
-    "platform": Property(kind=str, help="CIPD target platform", default=None),
-}
+PROPERTIES = InputProperties
 
-BLOATY_REPO = "https://fuchsia.googlesource.com/third_party/bloaty"
 PLATFORM_TO_TRIPLE = {
     "linux-amd64": "x86_64-linux-gnu",
     "linux-arm64": "aarch64-linux-gnu",
     "mac-amd64": "x86_64-apple-darwin",
 }
-PLATFORMS = PLATFORM_TO_TRIPLE.keys()
 
 
-def RunSteps(api, repository, revision, platform):
-    api.build_input_resolver.resolve(default_project_url=BLOATY_REPO)
-
+def RunSteps(api, props):
+    repo = props.repository or "https://fuchsia.googlesource.com/third_party/bloaty"
+    api.build_input_resolver.resolve(default_project_url=repo)
     api.goma.ensure()
+    target_platform = str(props.platform) or api.cipd_platform.name
 
-    target_platform = platform or api.cipd_platform.name
-
-    src_dir = api.path["start_dir"].join("bloaty_src")
+    checkout_root = api.path["start_dir"].join("bloaty_src")
     with api.step.nest("checkout"), api.context(infra_steps=True):
         revision = api.git.checkout_from_build_input(
-            src_dir, repo=BLOATY_REPO, rebase_merges=True
+            checkout_root, repo=repo, rebase_merges=True
         )
 
     build_dir = api.path["start_dir"].join("bloaty_build")
@@ -76,7 +65,7 @@ def RunSteps(api, repository, revision, platform):
     with api.goma.build_with_goma():
         env = {"RUSTC": cipd_dir.join("bin", "rustc")}
         with api.macos_sdk(), api.context(cwd=build_dir, env=env):
-            cmake(api, cipd_dir, src_dir, target_platform)
+            cmake(api, cipd_dir, checkout_root, target_platform)
             api.step("build", [cipd_dir.join("ninja"), "-j%d" % api.goma.jobs])
             api.step("test", [cipd_dir.join("ninja"), "test"])
 
@@ -86,14 +75,14 @@ def RunSteps(api, repository, revision, platform):
             pkg_root=build_dir,
             pkg_paths=[api.upload.FilePath(build_dir.join("bloaty"))],
             search_tag={"git_revision": revision},
-            repository=repository,
+            repository=repo,
         )
 
 
 def platform_sysroot(api, cipd_dir, platform):
     if platform.startswith("linux"):
         return cipd_dir.join("sysroot")
-    elif platform.startswith("mac"):  # pragma: no cover
+    elif platform.startswith("mac"):
         # TODO(fxbug.dev/3043): Eventually use our own hermetic sysroot as for Linux.
         step_result = api.step(
             "xcrun",
@@ -104,14 +93,14 @@ def platform_sysroot(api, cipd_dir, platform):
             ),
         )
         return step_result.stdout.strip()
-    assert False, "unsupported platform"  # pragma: no cover
-    return None  # pragma: no cover
+    else:
+        assert False, "unsupported platform"  # pragma: no cover
 
 
-def cmake(api, cipd_dir, src_dir, platform, step_name="cmake"):
+def cmake(api, cipd_dir, checkout_root, platform, step_name="cmake"):
     platform_sysroot(api, cipd_dir, platform)
-    if platform.startswith("linux"):
-        options = (
+    options = (
+        [
             "-DCMAKE_LINKER=%s" % cipd_dir.join("bin", "ld.lld"),
             "-DCMAKE_NM=%s" % cipd_dir.join("bin", "llvm-nm"),
             "-DCMAKE_OBJCOPY=%s" % cipd_dir.join("bin", "llvm-objcopy"),
@@ -119,9 +108,10 @@ def cmake(api, cipd_dir, src_dir, platform, step_name="cmake"):
             "-DCMAKE_RANLIB=%s" % cipd_dir.join("bin", "llvm-ranlib"),
             "-DCMAKE_STRIP=%s" % cipd_dir.join("bin", "llvm-strip"),
             "-DCMAKE_EXE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread",
-        )
-    else:
-        options = ()
+        ]
+        if platform.startswith("linux")
+        else []
+    )
 
     target = PLATFORM_TO_TRIPLE[platform]
     return api.step(
@@ -139,8 +129,8 @@ def cmake(api, cipd_dir, src_dir, platform, step_name="cmake"):
             "-DCMAKE_CXX_COMPILER_TARGET=%s" % target,
             "-DRUST_TOOLCHAIN_PREFIX=%s" % cipd_dir.join("bin"),
         ]
-        + list(options)
-        + [src_dir],
+        + options
+        + [checkout_root],
     )
 
 
