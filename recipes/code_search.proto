@@ -18,4 +18,8 @@ message InputProperties {
 
   // Don't push changes.
   bool dry_run = 4;
+
+  // If the root of the Jiri workspace is itself a Git repository, use that
+  // repository as the root of the submodule workspace.
+  bool preserve_root = 5;
 }
