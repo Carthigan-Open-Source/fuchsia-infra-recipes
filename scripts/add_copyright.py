@@ -37,9 +37,10 @@ def ensure_copyright(path):
     add_copyright = False
     copyright_line_index = 0
     if orig_lines:
-        # shebangs must come on the first line, so make sure to not insert
-        # copyright notices ahead of a shebang.
-        if orig_lines[0].startswith("#!"):
+        # Shebangs and Python 2 encoding lines must come on the first line, so
+        # make sure to not insert copyright notices ahead of those types of
+        # lines.
+        if orig_lines[0].startswith(("#!", "# -*- coding")):
             copyright_line_index = 1
         if len(orig_lines) <= 1 or not orig_lines[copyright_line_index].startswith(
             "# Copyright"
