@@ -586,6 +586,7 @@
     "cmd": [
       "git",
       "add",
+      "--force",
       ".gitmodules"
     ],
     "cwd": "[START_DIR]/fuchsia/super",
@@ -616,6 +617,10 @@
       "git",
       "push",
       "--dry-run",
+      "--push-option",
+      "nokeycheck",
+      "--push-option",
+      "skip-validation",
       "origin",
       "HEAD:main"
     ],

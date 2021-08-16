@@ -72,13 +72,17 @@ def RunSteps(api, props):
         api.step("run %s" % GENERATE_SCRIPT, [generate_script_path])
         api.file.remove("remove %s" % GENERATE_SCRIPT, generate_script_path)
 
-        api.git.add(pathspec=".gitmodules")
+        api.git.add(pathspec=".gitmodules", force=True)
         # Only commit and push if we have a diff, otherwise commit fails.
         if api.git.diff(
             ref_base=None, cached=True, exit_code=True, ok_ret="any"
         ).retcode:
             api.git.commit(message="Update submodules based on jiri manifest")
-            api.git.push("HEAD:main", dryrun=props.dry_run)
+            api.git.push(
+                "HEAD:main",
+                options=["nokeycheck", "skip-validation"],
+                dryrun=props.dry_run,
+            )
 
 
 def GenTests(api):

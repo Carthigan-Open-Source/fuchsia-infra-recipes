@@ -586,6 +586,7 @@
     "cmd": [
       "git",
       "add",
+      "--force",
       ".gitmodules"
     ],
     "cwd": "[START_DIR]/fuchsia/super",
