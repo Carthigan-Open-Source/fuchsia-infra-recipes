@@ -375,7 +375,7 @@ def GenTests(api):
         test += api.properties(
             manifest="manifest",
             remote="https://fuchsia.googlesource.com/fuchsia",
-            fint_params_path="specs/zbi_test-arm64.fint.textproto",
+            fint_params_path="fint_params/zbi_test-arm64.textproto",
             ninja_targets=["bundles:infratools"],
             allowed_device_types=["QEMU"],
             test_pool="fuchsia.tests",

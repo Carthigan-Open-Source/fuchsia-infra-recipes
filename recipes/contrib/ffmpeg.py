@@ -119,11 +119,11 @@ def GenTests(api):
             builds=[
                 {
                     "target": "arm64",
-                    "fint_params_path": "specs/ffmpeg-arm64.fint.textproto",
+                    "fint_params_path": "fint_params/ffmpeg-arm64.textproto",
                 },
                 {
                     "target": "x64",
-                    "fint_params_path": "specs/ffmpeg-x64.fint.textproto",
+                    "fint_params_path": "fint_params/ffmpeg-x64.textproto",
                 },
             ],
         )

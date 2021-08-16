@@ -650,7 +650,7 @@ def GenTests(api):
         cipd_root="fuchsia",
         is_release_version=False,
         subbuild_collect_timeout_secs=3600,
-        fint_params_path="specs/sdk.fint.textproto",
+        fint_params_path="fint_params/sdk.textproto",
     )
 
     topaz_properties = default_properties + api.properties(

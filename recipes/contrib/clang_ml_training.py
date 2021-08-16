@@ -358,8 +358,8 @@ def GenTests(api):
             manifest="fuchsia",
             remote="https://fuchsia.googlesource.com/fuchsia",
             fint_params_paths={
-                "arm64": "specs/clang-ml-training-arm64.fint.textproto",
-                "x64": "specs/clang-ml-training-x64.fint.textproto",
+                "arm64": "fint_params/clang-ml-training-arm64.textproto",
+                "x64": "fint_params/clang-ml-training-x64.textproto",
             },
         )
     )

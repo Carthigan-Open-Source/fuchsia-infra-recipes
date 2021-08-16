@@ -711,7 +711,7 @@ def GenTests(api):
     properties = {
         "manifest": "minimal",
         "remote": "https://fuchsia.googlesource.com/manifest",
-        "fint_params_path": "specs/coverage.fint.textproto",
+        "fint_params_path": "fint_params/coverage.textproto",
         "coverage_builders": {
             "coverage-builder": [".cc"],
             "coverage-builder2": [".h", ".c"],

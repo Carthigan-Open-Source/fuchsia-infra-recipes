@@ -95,7 +95,7 @@ def GenTests(api):
         "manifest": "minimal",
         "project": "integration",
         "remote": "https://fuchsia.googlesource.com/manifest",
-        "fint_params_path": "specs/core.fint.textproto",
+        "fint_params_path": "fint_params/core.textproto",
     }
 
     # Test case for deterministic builds.

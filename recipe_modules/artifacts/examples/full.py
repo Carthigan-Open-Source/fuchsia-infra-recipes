@@ -24,7 +24,7 @@ def RunSteps(api):
     )
     build_results = api.build.with_options(
         checkout=checkout,
-        fint_params_path="specs/builder.fint.textproto",
+        fint_params_path="fint_params/builder.textproto",
     )
 
     api.artifacts.gcs_bucket = "fuchsia-artifacts"

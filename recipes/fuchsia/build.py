@@ -553,7 +553,7 @@ def GenTests(api):
                     upload_results=bool(gcs_bucket),
                     stats_gcs_bucket=gcs_bucket,
                     timeout_secs=build_timeout_secs,
-                    fint_params_path="specs/core.fint.textproto",
+                    fint_params_path="fint_params/core.textproto",
                     incremental=incremental,
                 ),
                 test=test_spec,

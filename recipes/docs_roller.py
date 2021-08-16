@@ -114,8 +114,8 @@ def GenTests(api):
             manifest="fuchsia",
             remote="https://fuchsia.googlesource.com/fuchsia",
             fint_params_paths={
-                "arm64": "specs/docs-roller-arm64.fint.textproto",
-                "x64": "specs/docs-roller-x64.fint.textproto",
+                "arm64": "fint_params/docs-roller-arm64.textproto",
+                "x64": "fint_params/docs-roller-x64.textproto",
             },
         )
         + api.auto_roller.success()

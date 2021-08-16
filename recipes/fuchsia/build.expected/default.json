@@ -36,7 +36,7 @@
       "@@@STEP_LOG_LINE@properties@      \"manifest\": \"minimal\"@@@",
       "@@@STEP_LOG_LINE@properties@    }, @@@",
       "@@@STEP_LOG_LINE@properties@    \"build\": {@@@",
-      "@@@STEP_LOG_LINE@properties@      \"fint_params_path\": \"specs/core.fint.textproto\", @@@",
+      "@@@STEP_LOG_LINE@properties@      \"fint_params_path\": \"fint_params/core.textproto\", @@@",
       "@@@STEP_LOG_LINE@properties@      \"stats_gcs_bucket\": \"fuchsia-infra\", @@@",
       "@@@STEP_LOG_LINE@properties@      \"run_tests\": true, @@@",
       "@@@STEP_LOG_LINE@properties@      \"upload_results\": true@@@",
@@ -548,7 +548,7 @@
       "@@@STEP_LOG_END@fint_params@@@",
       "@@@STEP_LOG_END@some_cmd_stdout@@@",
       "@@@SET_BUILD_PROPERTY@fint_params@\"field: \\\"value\\\"\"@@@",
-      "@@@SET_BUILD_PROPERTY@fint_params_path@\"specs/core.fint.textproto\"@@@",
+      "@@@SET_BUILD_PROPERTY@fint_params_path@\"fint_params/core.textproto\"@@@",
       "@@@SET_BUILD_PROPERTY@ninja_duration_seconds@900@@@"
     ]
   },
@@ -560,15 +560,15 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/fuchsia/specs/core.fint.textproto",
+      "[START_DIR]/fuchsia/fint_params/core.textproto",
       "/path/to/tmp/"
     ],
     "infra_step": true,
     "name": "build.read fint params",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@core.fint.textproto@field: \"value\"@@@",
-      "@@@STEP_LOG_END@core.fint.textproto@@@"
+      "@@@STEP_LOG_LINE@core.textproto@field: \"value\"@@@",
+      "@@@STEP_LOG_END@core.textproto@@@"
     ]
   },
   {
@@ -588,7 +588,7 @@
       "[CLEANUP]/fint_tmp_1/fint",
       "set",
       "-static",
-      "[START_DIR]/fuchsia/specs/core.fint.textproto",
+      "[START_DIR]/fuchsia/fint_params/core.textproto",
       "-context",
       "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n"
     ],
@@ -710,7 +710,7 @@
       "[CLEANUP]/fint_tmp_1/fint",
       "build",
       "-static",
-      "[START_DIR]/fuchsia/specs/core.fint.textproto",
+      "[START_DIR]/fuchsia/fint_params/core.textproto",
       "-context",
       "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n"
     ],

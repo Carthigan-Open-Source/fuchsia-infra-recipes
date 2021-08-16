@@ -217,7 +217,7 @@ index e684c1e..a76a10e 100644
         if cipd_packages:
             defaults["cipd_packages"] = cipd_packages
         else:
-            defaults.update(fint_params_path="specs/tricium.fint.textproto")
+            defaults.update(fint_params_path="fint_params/tricium.textproto")
         defaults.update(kwargs)
         return api.properties(**defaults)
 

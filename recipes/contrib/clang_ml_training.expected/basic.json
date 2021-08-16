@@ -1190,7 +1190,7 @@
       "@@@STEP_LOG_END@fint_params@@@",
       "@@@STEP_LOG_END@some_cmd_stdout@@@",
       "@@@SET_BUILD_PROPERTY@fint_params@\"field: \\\"value\\\"\"@@@",
-      "@@@SET_BUILD_PROPERTY@fint_params_path@\"specs/clang-ml-training-arm64.fint.textproto\"@@@",
+      "@@@SET_BUILD_PROPERTY@fint_params_path@\"fint_params/clang-ml-training-arm64.textproto\"@@@",
       "@@@SET_BUILD_PROPERTY@ninja_duration_seconds@900@@@"
     ]
   },
@@ -1202,15 +1202,15 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/fuchsia/specs/clang-ml-training-arm64.fint.textproto",
+      "[START_DIR]/fuchsia/fint_params/clang-ml-training-arm64.textproto",
       "/path/to/tmp/"
     ],
     "infra_step": true,
     "name": "corpus.arm64.build.read fint params",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@clang-ml-training-arm64.fint.textproto@field: \"value\"@@@",
-      "@@@STEP_LOG_END@clang-ml-training-arm64.fint.textproto@@@"
+      "@@@STEP_LOG_LINE@clang-ml-training-arm64.textproto@field: \"value\"@@@",
+      "@@@STEP_LOG_END@clang-ml-training-arm64.textproto@@@"
     ]
   },
   {
@@ -1230,7 +1230,7 @@
       "[CLEANUP]/fint_tmp_1/fint",
       "set",
       "-static",
-      "[START_DIR]/fuchsia/specs/clang-ml-training-arm64.fint.textproto",
+      "[START_DIR]/fuchsia/fint_params/clang-ml-training-arm64.textproto",
       "-context",
       "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/arm64\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\ncache_dir: \"[CACHE]\"\nclang_toolchain_dir: \"[START_DIR]/llvm/install\"\ngoma_job_count: 80\n"
     ],
@@ -1413,7 +1413,7 @@
       "[CLEANUP]/fint_tmp_1/fint",
       "build",
       "-static",
-      "[START_DIR]/fuchsia/specs/clang-ml-training-arm64.fint.textproto",
+      "[START_DIR]/fuchsia/fint_params/clang-ml-training-arm64.textproto",
       "-context",
       "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/arm64\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\ncache_dir: \"[CACHE]\"\nclang_toolchain_dir: \"[START_DIR]/llvm/install\"\ngoma_job_count: 80\n"
     ],
@@ -1977,7 +1977,7 @@
       "@@@STEP_LOG_END@fint_params@@@",
       "@@@STEP_LOG_END@some_cmd_stdout@@@",
       "@@@SET_BUILD_PROPERTY@fint_params@\"field: \\\"value\\\"\"@@@",
-      "@@@SET_BUILD_PROPERTY@fint_params_path@\"specs/clang-ml-training-x64.fint.textproto\"@@@"
+      "@@@SET_BUILD_PROPERTY@fint_params_path@\"fint_params/clang-ml-training-x64.textproto\"@@@"
     ]
   },
   {
@@ -1988,15 +1988,15 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/fuchsia/specs/clang-ml-training-x64.fint.textproto",
+      "[START_DIR]/fuchsia/fint_params/clang-ml-training-x64.textproto",
       "/path/to/tmp/"
     ],
     "infra_step": true,
     "name": "corpus.x64.build.read fint params",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@clang-ml-training-x64.fint.textproto@field: \"value\"@@@",
-      "@@@STEP_LOG_END@clang-ml-training-x64.fint.textproto@@@"
+      "@@@STEP_LOG_LINE@clang-ml-training-x64.textproto@field: \"value\"@@@",
+      "@@@STEP_LOG_END@clang-ml-training-x64.textproto@@@"
     ]
   },
   {
@@ -2004,7 +2004,7 @@
       "[CLEANUP]/fint_tmp_1/fint",
       "set",
       "-static",
-      "[START_DIR]/fuchsia/specs/clang-ml-training-x64.fint.textproto",
+      "[START_DIR]/fuchsia/fint_params/clang-ml-training-x64.textproto",
       "-context",
       "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/x64\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_2\"\ncache_dir: \"[CACHE]\"\nclang_toolchain_dir: \"[START_DIR]/llvm/install\"\ngoma_job_count: 80\n"
     ],
@@ -2187,7 +2187,7 @@
       "[CLEANUP]/fint_tmp_1/fint",
       "build",
       "-static",
-      "[START_DIR]/fuchsia/specs/clang-ml-training-x64.fint.textproto",
+      "[START_DIR]/fuchsia/fint_params/clang-ml-training-x64.textproto",
       "-context",
       "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/x64\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_2\"\ncache_dir: \"[CACHE]\"\nclang_toolchain_dir: \"[START_DIR]/llvm/install\"\ngoma_job_count: 80\n"
     ],

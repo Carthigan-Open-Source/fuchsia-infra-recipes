@@ -125,7 +125,7 @@
       "@@@STEP_LOG_LINE@properties@      \"manifest\": \"minimal\"@@@",
       "@@@STEP_LOG_LINE@properties@    }, @@@",
       "@@@STEP_LOG_LINE@properties@    \"build\": {@@@",
-      "@@@STEP_LOG_LINE@properties@      \"fint_params_path\": \"specs/core.fint.textproto\", @@@",
+      "@@@STEP_LOG_LINE@properties@      \"fint_params_path\": \"fint_params/core.textproto\", @@@",
       "@@@STEP_LOG_LINE@properties@      \"run_tests\": true@@@",
       "@@@STEP_LOG_LINE@properties@    }@@@",
       "@@@STEP_LOG_LINE@properties@  }, @@@",

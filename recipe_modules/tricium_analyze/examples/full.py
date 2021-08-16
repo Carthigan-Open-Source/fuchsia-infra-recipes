@@ -63,7 +63,7 @@ def RunSteps(api, enabled_analyzers, suggest_fx):
         # Re-analyzing another C++ file shouldn't re-run the analysis.
         api.tricium_analyze(
             filenames,
-            fint_params_path="specs/tricium.fint.textproto",
+            fint_params_path="fint_params/tricium.textproto",
             enabled_analyzers=enabled_analyzers,
             enabled_luci_analyzers=["Spellchecker"],
         )

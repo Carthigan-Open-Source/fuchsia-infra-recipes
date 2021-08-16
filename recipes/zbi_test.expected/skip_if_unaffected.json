@@ -484,7 +484,7 @@
       "@@@STEP_LOG_LINE@fint_params@field: \"value\"@@@",
       "@@@STEP_LOG_END@fint_params@@@",
       "@@@SET_BUILD_PROPERTY@fint_params@\"field: \\\"value\\\"\"@@@",
-      "@@@SET_BUILD_PROPERTY@fint_params_path@\"specs/zbi_test-arm64.fint.textproto\"@@@"
+      "@@@SET_BUILD_PROPERTY@fint_params_path@\"fint_params/zbi_test-arm64.textproto\"@@@"
     ]
   },
   {
@@ -495,15 +495,15 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/fuchsia/specs/zbi_test-arm64.fint.textproto",
+      "[START_DIR]/fuchsia/fint_params/zbi_test-arm64.textproto",
       "/path/to/tmp/"
     ],
     "infra_step": true,
     "name": "build.read fint params",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@zbi_test-arm64.fint.textproto@field: \"value\"@@@",
-      "@@@STEP_LOG_END@zbi_test-arm64.fint.textproto@@@"
+      "@@@STEP_LOG_LINE@zbi_test-arm64.textproto@field: \"value\"@@@",
+      "@@@STEP_LOG_END@zbi_test-arm64.textproto@@@"
     ]
   },
   {
@@ -573,7 +573,7 @@
       "[CLEANUP]/fint_tmp_1/fint",
       "set",
       "-static",
-      "[START_DIR]/fuchsia/specs/zbi_test-arm64.fint.textproto",
+      "[START_DIR]/fuchsia/fint_params/zbi_test-arm64.textproto",
       "-context",
       "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nchanged_files {\n  path: \"fuchsia/foo.cc\"\n}\nchanged_files {\n  path: \"fuchsia/bar.cc\"\n}\ncache_dir: \"[CACHE]\"\ngoma_job_count: 80\n"
     ],
