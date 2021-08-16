@@ -86,6 +86,7 @@ def RunSteps(api, platform):
             "--cmake_option",
             "ANDROIDSTUDIO=OFF",
             "--no-qtwebengine",
+            "--no-tests",
             "--minbuild",
             "--dist",
             install_dir,

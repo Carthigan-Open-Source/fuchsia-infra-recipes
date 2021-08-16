@@ -224,6 +224,7 @@
       "--cmake_option",
       "ANDROIDSTUDIO=OFF",
       "--no-qtwebengine",
+      "--no-tests",
       "--minbuild",
       "--dist",
       "[START_DIR]/aemu/install",
