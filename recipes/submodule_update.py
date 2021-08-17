@@ -30,10 +30,6 @@ def RunSteps(api, props):
     )
     revision = str(api.buildbucket.build.input.gitiles_commit.id)
     api.step("print commit id", ["echo", revision])
-    last_build = api.buildbucket_util.last_build()
-    if last_build:
-        last_revision = str(last_build.input.gitiles_commit.id)
-        api.step("print previous commit id", ["echo", last_revision])
 
     with api.step.nest("checkout super project"):
         super_project_path = api.path["start_dir"].join("super_project")
@@ -71,15 +67,6 @@ def GenTests(api):
         api.buildbucket_util.test("basic", repo="fuchsia")
         + api.properties(**properties)
         + api.post_check(lambda check, steps: check("print commit id" in steps))
-    )
-
-    yield (
-        api.buildbucket_util.test("previous_commit")
-        + api.properties(**properties)
-        + api.buildbucket.simulated_search_results([api.buildbucket.ci_build_message()])
-        + api.post_check(
-            lambda check, steps: check("print previous commit id" in steps)
-        )
     )
 
     yield (
