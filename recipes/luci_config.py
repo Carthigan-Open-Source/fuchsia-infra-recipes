@@ -6,11 +6,11 @@
 import re
 
 from recipe_engine import post_process
-from recipe_engine.recipe_api import Property
 
 from PB.go.chromium.org.luci.buildbucket.proto import builder as builder_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import project_config as bb_pb2
 from PB.go.chromium.org.luci.cq.api.config.v2 import cq as cq_pb2
+from PB.recipes.fuchsia.luci_config import InputProperties
 
 DEPS = [
     "fuchsia/buildbucket_util",
@@ -26,36 +26,7 @@ DEPS = [
     "recipe_engine/step",
 ]
 
-PROPERTIES = {
-    "config_project": Property(
-        kind=str, help="Jiri remote manifest project containing the luci configs"
-    ),
-    "manifest": Property(kind=str, help="Jiri manifest to use"),
-    "remote": Property(kind=str, help="Remote manifest repository"),
-    "starlark_paths": Property(kind=list, help="Starlark file paths to validate"),
-    "lucicfg_ensure_file": Property(
-        kind=str,
-        help=(
-            "CIPD ensure file containing the pinned lucicfg tool version, relative to "
-            "the config project"
-        ),
-    ),
-    "lucicfg_path": Property(
-        kind=str,
-        default="lucicfg",
-        help=(
-            "Relative path of the downloaded lucicfg tool as specified in the "
-            "CIPD ensure file."
-        ),
-    ),
-    "generated_dir": Property(
-        kind=str,
-        help=(
-            "Relative directory within the checkout containing generated files for all "
-            "projects"
-        ),
-    ),
-}
+PROPERTIES = InputProperties
 
 NEW_BUILDERS_IN_CQ_MSG = """\
 The following builder(s) are referenced in commit-queue.cfg but aren't yet
@@ -70,48 +41,41 @@ deleting them.
 """
 
 
-def RunSteps(
-    api,
-    config_project,
-    manifest,
-    remote,
-    starlark_paths,
-    lucicfg_ensure_file,
-    lucicfg_path,
-    generated_dir,
-):
-    assert starlark_paths, "starlark_paths must not be empty"
+def RunSteps(api, props):
+    assert props.starlark_paths, "starlark_paths must not be empty"
 
     checkout_root = api.path["start_dir"]
     with api.context(infra_steps=True):
         api.checkout.with_options(
             path=checkout_root,
-            manifest=manifest,
-            remote=remote,
-            project=config_project,
+            manifest=props.manifest,
+            remote=props.remote,
+            project=props.config_project,
         )
 
     config_dir = checkout_root.join(
-        api.checkout.project(config_project, checkout_root)["path"]
+        api.checkout.project(props.config_project, checkout_root)["path"]
     )
 
     lucicfg_dir = api.path.mkdtemp("lucicfg")
     api.cipd.ensure(
-        lucicfg_dir, config_dir.join(lucicfg_ensure_file), "install lucicfg"
+        lucicfg_dir, config_dir.join(props.lucicfg_ensure_file), "install lucicfg"
     )
-    lucicfg_path = lucicfg_dir.join(lucicfg_path)
+    lucicfg_path = lucicfg_dir.join(props.lucicfg_path or "lucicfg")
 
     with api.step.nest("validate"), api.step.defer_results():
-        for relative_path in starlark_paths:
+        for relative_path in props.starlark_paths:
             abs_path = config_dir.join(relative_path)
             api.step(
                 relative_path,
                 [lucicfg_path, "validate", "-strict", "-fail-on-warnings", abs_path],
             )
 
-    if generated_dir:
+    if props.generated_dir:
         with api.step.nest("check for config deployment race conditions"):
-            check_for_deployment_race_conditions(api, config_dir.join(generated_dir))
+            check_for_deployment_race_conditions(
+                api, config_dir.join(props.generated_dir)
+            )
 
 
 def check_for_deployment_race_conditions(api, generated_dir):
@@ -234,12 +198,14 @@ def nonexistent_cq_builders(cq_config, all_known_builders):
 
 def GenTests(api):
     properties = api.properties(
-        config_project="integration",
-        manifest="manifest/infra",
-        remote="https://fuchsia.googlesource.com/manifest",
-        starlark_paths=["main.star", "dev.star"],
-        lucicfg_ensure_file="cipd.ensure",
-        generated_dir="generated",
+        InputProperties(
+            config_project="integration",
+            manifest="manifest/infra",
+            remote="https://fuchsia.googlesource.com/manifest",
+            starlark_paths=["main.star", "dev.star"],
+            lucicfg_ensure_file="cipd.ensure",
+            generated_dir="generated",
+        )
     )
 
     nesting = "check for config deployment race conditions"

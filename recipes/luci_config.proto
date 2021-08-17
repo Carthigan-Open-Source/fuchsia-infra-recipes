@@ -1,0 +1,33 @@
+// Copyright 2021 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.luci_config;
+
+message InputProperties {
+  // Jiri remote manifest project containing the luci configs.
+  string config_project = 1;
+
+  // Jiri manifest to use.
+  string manifest = 2;
+
+  // Remote manifest repository.
+  string remote = 3;
+
+  // Starlark file paths to validate.
+  repeated string starlark_paths = 4;
+
+  // CIPD ensure file containing the pinned lucicfg tool version, relative to
+  // the config project.
+  string lucicfg_ensure_file = 5;
+
+  // Relative path of the downloaded lucicfg tool as specified in the
+  // CIPD ensure file.
+  string lucicfg_path = 6;
+
+  // Relative directory within the checkout containing generated files for all
+  // projects.
+  string generated_dir = 7;
+}
