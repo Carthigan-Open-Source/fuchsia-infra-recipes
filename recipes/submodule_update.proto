@@ -12,4 +12,8 @@ message InputProperties {
 
   // Remote manifest repository.
   string remote = 2;
+
+  // Super manifest project to update.
+  string super_project = 3;
+
 }
