@@ -619,52 +619,6 @@
     "name": "is ancestor"
   },
   {
-    "cmd": [
-      "git",
-      "checkout",
-      "2d72510e447ab60a9728aeea2362d8be2cbd7789"
-    ],
-    "cwd": "[START_DIR]/super_project/integration",
-    "name": "git checkout"
-  },
-  {
-    "cmd": [
-      "git",
-      "show",
-      "2d72510e447ab60a9728aeea2362d8be2cbd7789",
-      "--format=%B",
-      "--no-patch"
-    ],
-    "cwd": "[START_DIR]/super_project/integration",
-    "name": "get commit msg",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@commit message@[foo] bar@@@",
-      "@@@STEP_LOG_LINE@commit message@baz@@@",
-      "@@@STEP_LOG_END@commit message@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "commit",
-      "-m",
-      "[foo] bar\nbaz",
-      "-a"
-    ],
-    "cwd": "[START_DIR]/super_project/integration",
-    "name": "git commit"
-  },
-  {
-    "cmd": [
-      "git",
-      "push",
-      "origin",
-      "main"
-    ],
-    "cwd": "[START_DIR]/super_project/integration",
-    "name": "git push"
-  },
-  {
     "name": "$result"
   }
 ]

@@ -45,7 +45,7 @@ def RunSteps(api, props):
             api.git.update_submodule(paths=["integration"])
 
     with api.context(cwd=super_project_path.join("integration")):
-        if not api.git.is_ancestor(commit_1=revision):
+        if api.git.is_ancestor(commit_1=revision):
             return result.RawResult(
                 summary_markdown="commit already exists: %s" % revision,
                 status=common.SUCCESS,
@@ -71,6 +71,13 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test("commit_already_exists")
+        + api.properties(**properties)
+        + api.step_data("is ancestor", retcode=0)
+        + api.post_check(post_process.StatusSuccess)
+    )
+
+    yield (
+        api.buildbucket_util.test("push_change")
         + api.properties(**properties)
         + api.step_data("is ancestor", retcode=1)
         + api.post_check(post_process.StatusSuccess)
