@@ -55,7 +55,7 @@ def RunSteps(api, props):
 
     with api.context(cwd=super_project_path):
         api.git.commit(message=message, all_tracked=True)
-        api.git.push("main")
+        api.git.push("HEAD:refs/heads/main")
 
 
 def GenTests(api):

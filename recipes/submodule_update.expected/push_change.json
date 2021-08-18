@@ -659,7 +659,7 @@
       "git",
       "push",
       "origin",
-      "main"
+      "HEAD:refs/heads/main"
     ],
     "cwd": "[START_DIR]/super_project",
     "name": "git push"
