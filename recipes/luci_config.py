@@ -14,9 +14,10 @@ from PB.recipes.fuchsia.luci_config import InputProperties
 
 DEPS = [
     "fuchsia/buildbucket_util",
-    "fuchsia/git",
+    "fuchsia/checkout",
     "fuchsia/luci_config",
-    "fuchsia/sso",
+    "fuchsia/status_check",
+    "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -39,44 +40,32 @@ cr-buildbucket.cfg. Remove the builder(s) from CQ in a separate change before
 deleting them.
 """
 
-# lucicfg version used when the `lucicfg_ensure_file` property is not set.
-# TODO(olivernewman): Convert each repository that uses this recipe to declare a
-# compatible lucicfg version in a cipd.ensure checked into the repo that this
-# recipe can use. Then remove support for installing a default version.
-DEFAULT_LUCICFG_VERSION = "git_revision:9d907c02124facf5467d89e64092350a8c983ed5"
-LUCICFG_CIPD_PACKAGE = "infra/tools/luci/lucicfg/${platform}"
-
 
 def RunSteps(api, props):
     assert props.starlark_paths, "starlark_paths must not be empty"
 
     checkout_root = api.path["start_dir"]
-    with api.step.nest("checkout"), api.context(infra_steps=True):
-        api.git.checkout(api.sso.sso_to_https(props.remote), path=checkout_root)
+    with api.context(infra_steps=True):
+        api.checkout.with_options(
+            path=checkout_root,
+            manifest=props.manifest,
+            remote=props.remote,
+            project=props.config_project,
+        )
 
-    if props.lucicfg_ensure_file:
-        # TODO(olivernewman): The cleanup directory is supposed to already
-        # exist, so we shouldn't need to re-ensure it in order to call
-        # `mkdtemp()`. Figure out why the cleanup directory doesn't already
-        # exist, and remove this step if possible.
-        api.file.ensure_directory("ensure cleanup dir", api.path["cleanup"])
-        lucicfg_dir = api.path.mkdtemp("lucicfg")
-        api.cipd.ensure(
-            lucicfg_dir,
-            checkout_root.join(props.lucicfg_ensure_file),
-            "install lucicfg",
-        )
-        # Assumes that the ensure file installs lucicfg in the root of the CIPD
-        # directory.
-        lucicfg_path = lucicfg_dir.join("lucicfg")
-    else:
-        lucicfg_path = api.cipd.ensure_tool(
-            LUCICFG_CIPD_PACKAGE, DEFAULT_LUCICFG_VERSION
-        )
+    config_dir = checkout_root.join(
+        api.checkout.project(props.config_project, checkout_root)["path"]
+    )
+
+    lucicfg_dir = api.path.mkdtemp("lucicfg")
+    api.cipd.ensure(
+        lucicfg_dir, config_dir.join(props.lucicfg_ensure_file), "install lucicfg"
+    )
+    lucicfg_path = lucicfg_dir.join(props.lucicfg_path or "lucicfg")
 
     with api.step.nest("validate"), api.step.defer_results():
         for relative_path in props.starlark_paths:
-            abs_path = checkout_root.join(relative_path)
+            abs_path = config_dir.join(relative_path)
             api.step(
                 relative_path,
                 [lucicfg_path, "validate", "-strict", "-fail-on-warnings", abs_path],
@@ -85,7 +74,7 @@ def RunSteps(api, props):
     if props.generated_dir:
         with api.step.nest("check for config deployment race conditions"):
             check_for_deployment_race_conditions(
-                api, checkout_root.join(props.generated_dir)
+                api, config_dir.join(props.generated_dir)
             )
 
 
@@ -208,15 +197,16 @@ def nonexistent_cq_builders(cq_config, all_known_builders):
 
 
 def GenTests(api):
-    def properties(**kwargs):
-        return api.properties(
-            InputProperties(
-                remote="https://fuchsia.googlesource.com/infra/config",
-                starlark_paths=["main.star", "dev.star"],
-                generated_dir="generated",
-                **kwargs
-            )
+    properties = api.properties(
+        InputProperties(
+            config_project="integration",
+            manifest="manifest/infra",
+            remote="https://fuchsia.googlesource.com/manifest",
+            starlark_paths=["main.star", "dev.star"],
+            lucicfg_ensure_file="cipd.ensure",
+            generated_dir="generated",
         )
+    )
 
     nesting = "check for config deployment race conditions"
 
@@ -237,10 +227,9 @@ def GenTests(api):
         )
 
     yield (
-        api.buildbucket_util.test("starlark")
-        # Cover the logic for installing lucicfg from a checked-in CIPD ensure
-        # file.
-        + properties(lucicfg_ensure_file="cipd.ensure")
+        api.status_check.test("starlark")
+        + api.buildbucket.try_build(project="fuchsia")
+        + properties
         # Cover the logic that reads builder names from cr-buildbucket.cfg.
         + api.luci_config.mock_local_config(
             "fuchsia",
@@ -259,15 +248,17 @@ def GenTests(api):
 
     # The second file should be validated even if the first one fails.
     yield (
-        api.buildbucket_util.test("first_file_invalid", tryjob=True, status="failure")
-        + properties()
+        api.status_check.test("first_file_invalid", status="failure")
+        + api.buildbucket.try_build(project="fuchsia")
+        + properties
         + api.step_data("validate.main.star", retcode=1)
         + api.post_process(post_process.MustRun, "validate.dev.star")
     )
 
     yield (
-        api.buildbucket_util.test("cq_new_builder", tryjob=True, status="failure")
-        + properties()
+        api.status_check.test("cq_new_builder", status="failure")
+        + api.buildbucket.try_build(project="fuchsia")
+        + properties
         + api.luci_config.mock_local_config(
             "fuchsia",
             "commit-queue.cfg",
@@ -280,8 +271,9 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("deleting_cq_builder", tryjob=True, status="failure")
-        + properties()
+        api.status_check.test("deleting_cq_builder", status="failure")
+        + api.buildbucket.try_build(project="fuchsia")
+        + properties
         + api.luci_config.mock_config(
             "fuchsia",
             "commit-queue.cfg",
@@ -293,11 +285,12 @@ def GenTests(api):
         )
     )
 
-    # It should be considered safe to delete an includable_only builder even if
-    # it's still referenced in commit-queue.cfg.
     yield (
-        api.buildbucket_util.test("deleting_includable_only_builder", tryjob=True)
-        + properties()
+        # It should be considered safe to delete an includable_only builder even
+        # if it's still referenced in commit-queue.cfg.
+        api.status_check.test("deleting_includable_only_builder")
+        + api.buildbucket.try_build(project="fuchsia")
+        + properties
         + api.luci_config.mock_config(
             "fuchsia",
             "commit-queue.cfg",
