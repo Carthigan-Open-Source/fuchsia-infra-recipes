@@ -52,6 +52,8 @@ def RunSteps(api, props):
             )
         api.git.raw_checkout(ref=revision)
         message = api.git.get_commit_message(commit=revision)
+
+    with api.context(cwd=super_project_path):
         api.git.commit(message=message, all_tracked=True)
         api.git.push("main")
 
