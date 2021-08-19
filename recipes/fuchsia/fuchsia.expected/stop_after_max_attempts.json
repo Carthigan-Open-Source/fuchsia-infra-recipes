@@ -894,7 +894,7 @@
     "infra_step": true,
     "name": "launch/collect.0.process results.Shard1.symbolize infra_and_test_std_and_klog.txt",
     "stdin": "hello world!",
-    "timeout": 1800,
+    "timeout": 300,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1274,7 +1274,7 @@
     "infra_step": true,
     "name": "launch/collect.1.process results.Shard1.symbolize infra_and_test_std_and_klog.txt",
     "stdin": "hello world!",
-    "timeout": 1800,
+    "timeout": 300,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1488,7 +1488,7 @@
     "infra_step": true,
     "name": "launch/collect.2.process results.Shard2.symbolize infra_and_test_std_and_klog.txt",
     "stdin": "hello world!",
-    "timeout": 1800,
+    "timeout": 300,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]

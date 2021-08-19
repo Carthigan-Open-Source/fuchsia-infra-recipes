@@ -64,12 +64,10 @@ class SymbolizeApi(recipe_api.RecipeApi):
                 stdout=self.m.raw_io.output(leak_to=symbolizer_output),
                 step_test_data=lambda: self.m.raw_io.test_api.stream_output(data),
                 infra_step=True,
-                # Very lenient timeout, just to ensure that we get a step
-                # failure and can obtain logs in case the symbolizer encounters
-                # a hang.
-                timeout=30 * 60,
+                # 5 minutes should be long enough for symbol downloading & symbolizing.
+                timeout=5 * 60,
             ).stdout
-        except self.m.step.StepFailure:
+        except self.m.step.StepFailure as e:
             step = self.m.step.active_result
             # Log stdin and stdout for easier debugging.
             step.presentation.logs["stdin"] = data.splitlines()
@@ -78,4 +76,7 @@ class SymbolizeApi(recipe_api.RecipeApi):
             # supported for input placeholders, so stdout and stdin would be
             # logged in different ways.
             step.presentation.logs["stdout"] = step.stdout.splitlines()
-            raise
+            # If there are too many crashes in the input, the symbolizer might take arbitrary long
+            # time to symbolize all crashes. Do not consider it as a failure.
+            if not e.had_timeout:
+                raise

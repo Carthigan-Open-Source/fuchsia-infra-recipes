@@ -19,7 +19,7 @@
     "infra_step": true,
     "name": "nest.symbolize logs",
     "stdin": "blah\nblah\n",
-    "timeout": 1800,
+    "timeout": 300,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@stdin@blah@@@",

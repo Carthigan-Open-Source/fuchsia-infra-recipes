@@ -801,7 +801,7 @@
     "infra_step": true,
     "name": "launch/collect.0.process results.fuchsia-0000.symbolize infra_and_test_std_and_klog.txt",
     "stdin": "hello world!",
-    "timeout": 1800,
+    "timeout": 300,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -817,7 +817,7 @@
     "infra_step": true,
     "name": "launch/collect.0.process results.fuchsia-0000.symbolize syslog.txt",
     "stdin": "extra log contents",
-    "timeout": 1800,
+    "timeout": 300,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@stdin@extra log contents@@@",

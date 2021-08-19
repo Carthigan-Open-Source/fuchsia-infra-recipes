@@ -2229,7 +2229,7 @@
     "infra_step": true,
     "name": "launch/collect.0.process results.zbi-test-arm64 - AEMU.symbolize infra_and_test_std_and_klog.txt",
     "stdin": "not success",
-    "timeout": 1800,
+    "timeout": 300,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -2252,7 +2252,7 @@
     "infra_step": true,
     "name": "launch/collect.0.process results.zbi-test-arm64 - DEVICE_TYPE.symbolize infra_and_test_std_and_klog.txt",
     "stdin": "not success",
-    "timeout": 1800,
+    "timeout": 300,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -2275,7 +2275,7 @@
     "infra_step": true,
     "name": "launch/collect.0.process results.zbi-test-arm64 - QEMU.symbolize infra_and_test_std_and_klog.txt",
     "stdin": "not success",
-    "timeout": 1800,
+    "timeout": 300,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -3089,7 +3089,7 @@
     "infra_step": true,
     "name": "launch/collect.1.process results.zbi-test-arm64 - AEMU.symbolize infra_and_test_std_and_klog.txt",
     "stdin": "purple monkey dishwasher",
-    "timeout": 1800,
+    "timeout": 300,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -3122,7 +3122,7 @@
     "infra_step": true,
     "name": "launch/collect.1.process results.zbi-test-arm64 - AEMU.symbolize serial_log.txt",
     "stdin": "[00004.791] 00000.01025> CPU  1: 01:00:02:02:02:02",
-    "timeout": 1800,
+    "timeout": 300,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -3145,7 +3145,7 @@
     "infra_step": true,
     "name": "launch/collect.1.process results.zbi-test-arm64 - DEVICE_TYPE.symbolize infra_and_test_std_and_klog.txt",
     "stdin": "purple monkey dishwasher",
-    "timeout": 1800,
+    "timeout": 300,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -3178,7 +3178,7 @@
     "infra_step": true,
     "name": "launch/collect.1.process results.zbi-test-arm64 - DEVICE_TYPE.symbolize serial_log.txt",
     "stdin": "[00004.791] 00000.01025> CPU  1: 01:00:02:02:02:02",
-    "timeout": 1800,
+    "timeout": 300,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -3201,7 +3201,7 @@
     "infra_step": true,
     "name": "launch/collect.1.process results.zbi-test-arm64 - QEMU.symbolize infra_and_test_std_and_klog.txt",
     "stdin": "purple monkey dishwasher",
-    "timeout": 1800,
+    "timeout": 300,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -3234,7 +3234,7 @@
     "infra_step": true,
     "name": "launch/collect.1.process results.zbi-test-arm64 - QEMU.symbolize serial_log.txt",
     "stdin": "[00004.791] 00000.01025> CPU  1: 01:00:02:02:02:02",
-    "timeout": 1800,
+    "timeout": 300,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
