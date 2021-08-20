@@ -104,7 +104,7 @@ INCLUSIVE_WORD_REPLACEMENTS = {
     "master": ["main", "primary"],
     "masters": ["mains", "primaries"],
     "native": ["core", "built-in", "machine code", "platform-specific"],
-    "pow": ["meeting", "huddle", "talk", "summit"],
+    "pow-wow": ["meeting", "huddle", "talk", "summit"],
     "powwow": ["meeting", "huddle", "talk", "summit"],
     "primitive": ["alpha", "nascent"],
     "redline": ["priority line", "memory limit", "maximum"],
