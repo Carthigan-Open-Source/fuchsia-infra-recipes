@@ -1277,8 +1277,8 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@proto.output@{@@@",
-      "@@@STEP_LOG_LINE@proto.output@  \"current_revision\": \"foo\", @@@",
-      "@@@STEP_LOG_LINE@proto.output@  \"number\": \"123456\", @@@",
+      "@@@STEP_LOG_LINE@proto.output@  \"current_revision\": \"foo\",@@@",
+      "@@@STEP_LOG_LINE@proto.output@  \"number\": \"123456\",@@@",
       "@@@STEP_LOG_LINE@proto.output@  \"revisions\": {@@@",
       "@@@STEP_LOG_LINE@proto.output@    \"foo\": {@@@",
       "@@@STEP_LOG_LINE@proto.output@      \"number\": 1@@@",

@@ -415,7 +415,7 @@
       "@@@STEP_LOG_LINE@step.sub_build@    \"properties\": {@@@",
       "@@@STEP_LOG_LINE@step.sub_build@      \"output_property\": \"foo\"@@@",
       "@@@STEP_LOG_LINE@step.sub_build@    }@@@",
-      "@@@STEP_LOG_LINE@step.sub_build@  }, @@@",
+      "@@@STEP_LOG_LINE@step.sub_build@  },@@@",
       "@@@STEP_LOG_LINE@step.sub_build@  \"status\": \"SUCCESS\"@@@",
       "@@@STEP_LOG_LINE@step.sub_build@}@@@",
       "@@@STEP_LOG_END@step.sub_build@@@"

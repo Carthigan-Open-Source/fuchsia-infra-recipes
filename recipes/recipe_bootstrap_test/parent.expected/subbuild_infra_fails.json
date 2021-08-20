@@ -412,7 +412,7 @@
     "~followup_annotations": [
       "@@@STEP_TEXT@checkout failed@@@",
       "@@@STEP_LOG_LINE@step.sub_build@{@@@",
-      "@@@STEP_LOG_LINE@step.sub_build@  \"status\": \"INFRA_FAILURE\", @@@",
+      "@@@STEP_LOG_LINE@step.sub_build@  \"status\": \"INFRA_FAILURE\",@@@",
       "@@@STEP_LOG_LINE@step.sub_build@  \"summary_markdown\": \"checkout failed\"@@@",
       "@@@STEP_LOG_LINE@step.sub_build@}@@@",
       "@@@STEP_LOG_END@step.sub_build@@@",
