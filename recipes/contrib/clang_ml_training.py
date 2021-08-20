@@ -8,13 +8,14 @@ from recipe_engine.recipe_api import Property
 import re
 
 DEPS = [
-    "fuchsia/archive",
     "fuchsia/build",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "fuchsia/git",
     "fuchsia/jiri",
     "fuchsia/upload",
+    "recipe_engine/buildbucket",
+    "recipe_engine/cas",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -22,20 +23,36 @@ DEPS = [
     "recipe_engine/properties",
     "recipe_engine/python",
     "recipe_engine/raw_io",
+    "recipe_engine/scheduler",
     "recipe_engine/step",
 ]
 
 PROPERTIES = {
-    "manifest": Property(kind=str, help="Jiri manifest to use", default=None),
-    "remote": Property(kind=str, help="Manifest project remote", default=None),
+    "manifest": Property(kind=str, help="Jiri manifest to use"),
+    "remote": Property(kind=str, help="Manifest project remote"),
+    "revision": Property(kind=str, help="Manifest project remote", default=None),
     "fint_params_paths": Property(
         kind=dict, help="Mapping from target arch to fint parameter file path"
     ),
+    "clang_cas_digest": Property(kind=str, help="Clang CAS digest", default=None),
+    "corpus_cas_digest": Property(
+        kind=str, help="The Fuchsia corpus CAS digest", default=None
+    ),
+    "warmstart_cas_digest": Property(
+        kind=str, help="The warmstart model CAS digest", default=None
+    ),
+    "model_cas_digest": Property(
+        kind=str, help="The optimized model CAS digest", default=None
+    ),
+    "iterations": Property(kind=int, help="Number of iterations", default=None),
+    "step_iterations": Property(kind=int, help="Number of iterations", default=None),
+    "total_iterations": Property(kind=int, help="Number of iterations", default=None),
 }
 
 PLATFORM_TO_TARGET = {
     "linux-amd64": "x86_64-unknown-linux-gnu",
-    "linux-arm64": "aarch64-unknown-linux-gnu",
+    # TODO(phosek): linux-arm64 will only be supported in TensorFlow 2.6.0.
+    # "linux-arm64": "aarch64-unknown-linux-gnu",
     "mac-amd64": "x86_64-apple-darwin",
     "windows-amd64": "x86_64-pc-windows-msvc",
 }
@@ -45,152 +62,16 @@ def RunSteps(
     api,
     manifest,
     remote,
+    revision,
     fint_params_paths,
+    clang_cas_digest,
+    corpus_cas_digest,
+    warmstart_cas_digest,
+    model_cas_digest,
+    iterations,
+    step_iterations,
+    total_iterations,
 ):
-    checkout = api.checkout.fuchsia_with_options(
-        manifest=manifest,
-        remote=remote,
-    )
-
-    with api.context(cwd=checkout.root_dir):
-        project_data = api.jiri.project(["fuchsia"]).json.output
-        assert len(project_data) == 1
-        revision = project_data[0]["revision"]
-
-        package_data = api.jiri.package(
-            ["fuchsia/third_party/clang/${platform}"],
-            test_data=[
-                {
-                    "name": "fuchsia/third_party/clang/${platform}",
-                    "manifest": str(checkout.root_dir.join("integration", "prebuilts")),
-                    "path": str(
-                        checkout.root_dir.join(
-                            "prebuilt", "third_party", "clang", "linux-x64"
-                        )
-                    ),
-                    "platforms": [
-                        "linux-amd64",
-                        "linux-arm64",
-                        "mac-amd64",
-                        "windows-amd64",
-                    ],
-                    "version": "git_revision:f52666985d7011b539f26f54e09a5c89b62dad56",
-                }
-            ],
-        ).json.output
-        assert len(package_data) == 1
-        clang_version = package_data[0]["version"].split(":", 1)[1]
-
-    with api.step.nest("llvm"):
-        llvm_dir = api.path["start_dir"].join("llvm")
-        llvm_project_dir = llvm_dir.join("llvm-project")
-
-        with api.step.nest("git"), api.context(infra_steps=True):
-            revision = api.git.checkout(
-                "https://llvm.googlesource.com/llvm-project",
-                path=llvm_project_dir,
-                ref=clang_version,
-            )
-
-        cipd_dir = api.path["start_dir"].join("cipd")
-        pkgs = api.cipd.EnsureFile()
-        pkgs.add_package("fuchsia/sdk/core/linux-amd64", "latest", "sdk")
-        pkgs.add_package(
-            "fuchsia/third_party/sysroot/linux",
-            "tp7-Zyo4pv2SVEoK_eaU6yuKmyxJWcR54vtJKTWpTIYC",
-            "linux",
-        )
-        pkgs.add_package(
-            "fuchsia/third_party/libtensorflow/${platform}",
-            "version:1.15.0",
-            "libtensorflow",
-        )
-        pkgs.add_package(
-            "fuchsia/third_party/cmake/${platform}",
-            "git_revision:fab301bb9d6d7d1c92db077fcd4789c0eb03203f",
-        )
-        pkgs.add_package(
-            "fuchsia/third_party/ninja/${platform}",
-            "git_revision:0ccc7886fd4694ae1372d29b4954e2dd3be118be",
-        )
-        api.cipd.ensure(cipd_dir, pkgs)
-        sdk_dir = cipd_dir.join("sdk")
-        sysroot_dir = cipd_dir.join("linux")
-
-        build_dir = llvm_dir.join("build")
-        api.step(
-            "configure",
-            [
-                cipd_dir.join("bin", "cmake"),
-                "-G",
-                "Ninja",
-                "-DCMAKE_MAKE_PROGRAM=%s" % cipd_dir.join("ninja"),
-                "-DCMAKE_INSTALL_PREFIX=",
-                "-DLLVM_ENABLE_LTO=OFF",
-                "-DCMAKE_TOOLCHAIN_FILE=%s"
-                % checkout.root_dir.join("scripts", "clang", "ToolChain.cmake"),
-                "-DLINUX_x86_64-unknown-linux-gnu_SYSROOT=%s" % sysroot_dir,
-                "-DLINUX_aarch64-unknown-linux-gnu_SYSROOT=%s" % sysroot_dir,
-                "-DFUCHSIA_SDK=%s" % cipd_dir.join("sdk"),
-                "-DTENSORFLOW_C_LIB_PATH=%s" % cipd_dir.join("libtensorflow"),
-                "-DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON",
-                "-DCMAKE_FIND_ROOT_PATH=%s" % cipd_dir.join("libtensorflow"),
-                "-C",
-                llvm_project_dir.join(
-                    "clang",
-                    "cmake",
-                    "caches",
-                    "Fuchsia-stage2.cmake",
-                ),
-                "-S",
-                llvm_project_dir.join("llvm"),
-                "-B",
-                build_dir,
-            ],
-        )
-        api.step(
-            "build",
-            [
-                cipd_dir.join("ninja"),
-                "-C",
-                build_dir,
-                "distribution",
-            ],
-        )
-        install_dir = llvm_dir.join("install")
-        with api.context(env={"DESTDIR": install_dir}):
-            api.step(
-                "install",
-                [
-                    cipd_dir.join("ninja"),
-                    "-C",
-                    build_dir,
-                    "install-distribution",
-                ],
-            )
-        for f in api.file.listdir(
-            "tensorflow libraries",
-            cipd_dir.join("libtensorflow", "lib"),
-            test_data=["libtensorflow.so"],
-        ):
-            api.file.copy("copy %s" % f, f, install_dir.join("lib"))
-        api.python(
-            "generate runtimes.json",
-            checkout.root_dir.join("scripts", "clang", "generate_runtimes.py"),
-            args=[
-                "--clang-prefix=%s" % install_dir,
-                "--sdk-dir=%s" % sdk_dir,
-                "--build-id-dir=%s" % install_dir.join("lib", ".build-id"),
-            ],
-            venv=api.resource("tensorflow.vpython"),
-            stdout=api.raw_io.output(
-                leak_to=install_dir.join("lib", "runtime.json"), add_output_log=True
-            ),
-        )
-
-        # Use the just built Clang to build Fuchsia.
-        api.build.clang_toolchain_dir = install_dir
-
     with api.step.nest("ml-compiler-opt"):
         ml_compiler_opt_dir = api.path["start_dir"].join("ml-compiler-opt")
 
@@ -198,116 +79,344 @@ def RunSteps(
             api.git.checkout(
                 "https://github.com/google/ml-compiler-opt",
                 path=ml_compiler_opt_dir,
-                ref="b235539ce2e5c6e5fddd1ad77638f433f5ac8689",
+                ref="d619f5a83779ea60beb2f2fd2ef0aec9b45d0664",
             )
 
-    with api.step.nest("corpus"):
         compiler_opt_dir = ml_compiler_opt_dir.join("compiler_opt")
+
+    if clang_cas_digest and corpus_cas_digest and warmstart_cas_digest:
+        clang_dir = api.path["start_dir"].join("clang")
+        api.cas.download("download clang", clang_cas_digest, clang_dir)
         corpus_dir = api.path["start_dir"].join("corpus")
-
-        for target_arch, fint_params_path in fint_params_paths.items():
-            with api.step.nest(target_arch):
-                # Build Fuchsia for each target architecture...
-                build_result = api.build.with_options(
-                    checkout=checkout,
-                    fint_params_path=fint_params_path,
-                    build_dir=checkout.root_dir.join("out", target_arch),
-                )
-
-                # ...and extract IR from the generated object files.
-                api.python(
-                    "extract ir",
-                    compiler_opt_dir.join("tools", "extract_ir.py"),
-                    args=[
-                        "--cmd_filter=^-Oz$",
-                        "--input=%s" % build_result.compdb_path,
-                        "--input_type=json",
-                        "--llvm_objcopy_path=%s" % build_result.tool("llvm-objcopy"),
-                        "--output_dir=%s" % corpus_dir.join(target_arch),
-                    ],
-                    venv=api.resource("tensorflow.vpython"),
-                )
-
-        # Combine IR from both builds into a single training corpus.
-        api.python(
-            "combine training corpus",
-            compiler_opt_dir.join("tools", "combine_training_corpus.py"),
-            args=[
-                "--root_dir=%s" % corpus_dir,
-            ],
-            venv=api.resource("tensorflow.vpython"),
+        api.cas.download("download corpus", corpus_cas_digest, corpus_dir)
+        warmstart_dir = api.path["start_dir"].join("warmstart")
+        api.cas.download("download warmstart", warmstart_cas_digest, warmstart_dir)
+    else:
+        checkout = api.checkout.fuchsia_with_options(
+            path=api.path["start_dir"].join("fuchsia"),
+            manifest=manifest,
+            remote=remote,
+            # TODO(phosek): We should be able to do the following.
+            # snapshot=snapshot_file,
         )
+
+        with api.context(cwd=checkout.root_dir):
+            project_data = api.jiri.project(["fuchsia"]).json.output
+            assert len(project_data) == 1
+            revision = project_data[0]["revision"]
+
+            package_data = api.jiri.package(
+                ["fuchsia/third_party/clang/${platform}"],
+                test_data=[
+                    {
+                        "name": "fuchsia/third_party/clang/${platform}",
+                        "manifest": str(
+                            checkout.root_dir.join("integration", "prebuilts")
+                        ),
+                        "path": str(
+                            checkout.root_dir.join(
+                                "prebuilt", "third_party", "clang", "linux-x64"
+                            )
+                        ),
+                        "platforms": [
+                            "linux-amd64",
+                            "linux-arm64",
+                            "mac-amd64",
+                            "windows-amd64",
+                        ],
+                        "version": "git_revision:f52666985d7011b539f26f54e09a5c89b62dad56",
+                    }
+                ],
+            ).json.output
+            assert len(package_data) == 1
+            clang_version = package_data[0]["version"].split(":", 1)[1]
+
+        with api.step.nest("llvm"):
+            llvm_dir = api.path["start_dir"].join("llvm")
+            llvm_project_dir = llvm_dir.join("llvm-project")
+
+            with api.step.nest("git"), api.context(infra_steps=True):
+                revision = api.git.checkout(
+                    "https://llvm.googlesource.com/llvm-project",
+                    path=llvm_project_dir,
+                    ref=clang_version,
+                )
+
+            cipd_dir = api.path["start_dir"].join("cipd")
+            pkgs = api.cipd.EnsureFile()
+            pkgs.add_package("fuchsia/sdk/core/linux-amd64", "latest", "sdk")
+            pkgs.add_package(
+                "fuchsia/third_party/sysroot/linux",
+                "tp7-Zyo4pv2SVEoK_eaU6yuKmyxJWcR54vtJKTWpTIYC",
+                "linux",
+            )
+            pkgs.add_package(
+                "fuchsia/third_party/libtensorflow/${platform}",
+                "version:1.15.0",
+                "libtensorflow",
+            )
+            pkgs.add_package(
+                "fuchsia/third_party/cmake/${platform}",
+                "git_revision:fab301bb9d6d7d1c92db077fcd4789c0eb03203f",
+            )
+            pkgs.add_package(
+                "fuchsia/third_party/ninja/${platform}",
+                "git_revision:0ccc7886fd4694ae1372d29b4954e2dd3be118be",
+            )
+            api.cipd.ensure(cipd_dir, pkgs)
+            sdk_dir = cipd_dir.join("sdk")
+            sysroot_dir = cipd_dir.join("linux")
+
+            # Run CMake to configure Clang build.
+            build_dir = llvm_dir.join("build")
+            api.step(
+                "configure",
+                [
+                    cipd_dir.join("bin", "cmake"),
+                    "-G",
+                    "Ninja",
+                    "-DCMAKE_MAKE_PROGRAM=%s" % cipd_dir.join("ninja"),
+                    "-DCMAKE_INSTALL_PREFIX=",
+                    "-DLLVM_ENABLE_LTO=OFF",
+                    "-DCMAKE_TOOLCHAIN_FILE=%s"
+                    % checkout.root_dir.join("scripts", "clang", "ToolChain.cmake"),
+                    "-DLINUX_x86_64-unknown-linux-gnu_SYSROOT=%s" % sysroot_dir,
+                    "-DLINUX_aarch64-unknown-linux-gnu_SYSROOT=%s" % sysroot_dir,
+                    "-DFUCHSIA_SDK=%s" % cipd_dir.join("sdk"),
+                    "-DTENSORFLOW_C_LIB_PATH=%s" % cipd_dir.join("libtensorflow"),
+                    "-DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON",
+                    "-DCMAKE_FIND_ROOT_PATH=%s" % cipd_dir.join("libtensorflow"),
+                    "-C",
+                    llvm_project_dir.join(
+                        "clang",
+                        "cmake",
+                        "caches",
+                        "Fuchsia-stage2.cmake",
+                    ),
+                    "-S",
+                    llvm_project_dir.join("llvm"),
+                    "-B",
+                    build_dir,
+                ],
+            )
+
+            # Build the Clang distribution.
+            api.step(
+                "build",
+                [
+                    cipd_dir.join("ninja"),
+                    "-C",
+                    build_dir,
+                    "distribution",
+                ],
+            )
+
+            # Create the Clang toolchain.
+            clang_dir = api.path["start_dir"].join("clang")
+            with api.context(env={"DESTDIR": clang_dir}):
+                api.step(
+                    "install",
+                    [
+                        cipd_dir.join("ninja"),
+                        "-C",
+                        build_dir,
+                        "install-distribution",
+                    ],
+                )
+            files = [clang_dir.join("bin", "clang"), clang_dir.join("bin", "llvm-size")]
+            api.python(
+                "generate runtimes.json",
+                checkout.root_dir.join("scripts", "clang", "generate_runtimes.py"),
+                args=[
+                    "--clang-prefix=%s" % clang_dir,
+                    "--sdk-dir=%s" % sdk_dir,
+                    "--build-id-dir=%s" % clang_dir.join("lib", ".build-id"),
+                ],
+                venv=api.resource("tensorflow.vpython"),
+                stdout=api.raw_io.output(
+                    leak_to=clang_dir.join("lib", "runtime.json"), add_output_log=True
+                ),
+            )
+            for f in api.file.listdir(
+                "tensorflow libraries",
+                cipd_dir.join("libtensorflow", "lib"),
+                test_data=["libtensorflow.so"],
+            ):
+                api.file.copy("copy %s" % f, f, clang_dir.join("lib"))
+                files.append(clang_dir.join("lib", api.path.basename(f)))
+
+            # Use the just built Clang toolchain to build Fuchsia.
+            api.build.clang_toolchain_dir = clang_dir
+
+            # Upload the Clang binaries to CAS.
+            clang_cas_digest = api.cas.archive("archive clang", clang_dir, *files)
+
+        with api.step.nest("corpus"):
+            corpus_dir = api.path["start_dir"].join("corpus")
+
+            for target_arch, fint_params_path in fint_params_paths.items():
+                with api.step.nest(target_arch):
+                    # Build Fuchsia for each target architecture...
+                    build_result = api.build.with_options(
+                        checkout=checkout,
+                        fint_params_path=fint_params_path,
+                        build_dir=checkout.root_dir.join("out", target_arch),
+                    )
+
+                    # ...and extract IR from the generated object files.
+                    api.python(
+                        "extract ir",
+                        compiler_opt_dir.join("tools", "extract_ir.py"),
+                        args=[
+                            "--cmd_filter=^-Oz$",
+                            "--input=%s" % build_result.compdb_path,
+                            "--input_type=json",
+                            "--llvm_objcopy_path=%s"
+                            % build_result.tool("llvm-objcopy"),
+                            "--output_dir=%s" % corpus_dir.join(target_arch),
+                        ],
+                        venv=api.resource("tensorflow.vpython"),
+                    )
+
+            # Combine IR from both builds into a single training corpus.
+            api.python(
+                "combine training corpus",
+                compiler_opt_dir.join("tools", "combine_training_corpus.py"),
+                args=[
+                    "--root_dir=%s" % corpus_dir,
+                ],
+                venv=api.resource("tensorflow.vpython"),
+            )
+
+            # Upload the corpus to CAS.
+            corpus_cas_digest = api.cas.archive("archive corpus", corpus_dir)
+
+        with api.step.nest("train"), api.context(
+            env_prefixes={"PYTHONPATH": [ml_compiler_opt_dir]}
+        ):
+            default_trace_dir = api.path["start_dir"].join("default_trace")
+
+            # Collect traces from the default heuristic, to kick off the training
+            # process.
+            api.python(
+                "generate default trace",
+                compiler_opt_dir.join("tools", "generate_default_trace.py"),
+                args=[
+                    "--data_path=%s" % corpus_dir,
+                    "--output_path=%s" % default_trace_dir,
+                    "--compile_task=inlining",
+                    "--clang_path=%s" % clang_dir.join("bin", "clang"),
+                    "--llvm_size_path=%s" % clang_dir.join("bin", "llvm-size"),
+                    "--sampling_rate=0.2",
+                ],
+                venv=api.resource("tensorflow.vpython"),
+            )
+
+            warmstart_dir = api.path["start_dir"].join("warmstart")
+
+            # Train a behavioral cloning model based on the above trace, that mimics
+            # default inlining behavior. This is the 'warmstart' model.
+            api.python(
+                "train bc",
+                compiler_opt_dir.join("rl", "train_bc.py"),
+                args=[
+                    "--root_dir=%s" % warmstart_dir,
+                    "--data_path=%s" % default_trace_dir,
+                    "--gin_files=%s"
+                    % compiler_opt_dir.join(
+                        "rl",
+                        "inlining",
+                        "gin_configs",
+                        "behavioral_cloning_nn_agent.gin",
+                    ),
+                ],
+                venv=api.resource("tensorflow.vpython"),
+            )
+
+            # Upload the warmstart model to CAS.
+            warmstart_cas_digest = api.cas.archive("archive warmstart", warmstart_dir)
+
+            api.scheduler.emit_trigger(
+                api.scheduler.BuildbucketTrigger(
+                    properties={
+                        "manifest": manifest,
+                        "remote": remote,
+                        "revision": revision,
+                        "fint_params_paths": fint_params_paths,
+                        "clang_cas_digest": clang_cas_digest,
+                        "corpus_cas_digest": corpus_cas_digest,
+                        "warmstart_cas_digest": warmstart_cas_digest,
+                        "iterations": 0,
+                        # TODO(phosek): this should default to 100 but use lower number for testing.
+                        "step_iterations": 5,
+                        # TODO(phosek): this should default to 300 but use lower number for testing.
+                        "total_iterations": 15,
+                    }
+                ),
+                project=api.buildbucket.build.builder.project,
+                jobs=["clang_ml_training"],
+            )
+
+            return
 
     with api.step.nest("train"), api.context(
         env_prefixes={"PYTHONPATH": [ml_compiler_opt_dir]}
     ):
-        default_trace_dir = api.path["start_dir"].join("default_trace")
+        model_dir = api.path["start_dir"].join("model")
+        api.cas.download("download model", model_cas_digest, model_dir)
 
-        # Collect traces from the default heuristic, to kick off the training
-        # process.
-        api.python(
-            "generate default trace",
-            compiler_opt_dir.join("tools", "generate_default_trace.py"),
-            args=[
-                "--data_path=%s" % corpus_dir,
-                "--output_path=%s" % default_trace_dir,
-                "--compile_task=inlining",
-                "--clang_path=%s" % install_dir.join("bin", "clang"),
-                "--llvm_size_path=%s" % install_dir.join("bin", "llvm-size"),
-                "--sampling_rate=0.2",
-            ],
-            venv=api.resource("tensorflow.vpython"),
-        )
-
-        warmstart_output_dir = api.path["start_dir"].join("warmstart")
-
-        # Train a behavioral cloning model based on the above trace, that mimics
-        # default inlining behavior. This is the 'warmstart' model.
-        api.python(
-            "train bc",
-            compiler_opt_dir.join("rl", "train_bc.py"),
-            args=[
-                "--root_dir=%s" % warmstart_output_dir,
-                "--data_path=%s" % default_trace_dir,
-                "--gin_files=%s"
-                % compiler_opt_dir.join(
-                    "rl",
-                    "inlining",
-                    "gin_configs",
-                    "behavioral_cloning_nn_agent.gin",
-                ),
-            ],
-            venv=api.resource("tensorflow.vpython"),
-        )
-
-        model_output_dir = api.path["start_dir"].join("model")
+        iterations += step_iterations
 
         # Starting from the 'warmstart' model, train the optimized model.
         api.python(
             "train locally",
             compiler_opt_dir.join("rl", "train_locally.py"),
             args=[
-                "--root_dir=%s" % model_output_dir,
+                "--root_dir=%s" % model_dir,
                 "--data_path=%s" % corpus_dir,
-                "--clang_path=%s" % install_dir.join("bin", "clang"),
-                "--llvm_size_path=%s" % install_dir.join("bin", "llvm-size"),
+                "--clang_path=%s" % clang_dir.join("bin", "clang"),
+                "--llvm_size_path=%s" % clang_dir.join("bin", "llvm-size"),
                 "--num_modules=100",
                 "--gin_files=%s"
                 % compiler_opt_dir.join(
                     "rl", "inlining", "gin_configs", "ppo_nn_agent.gin"
                 ),
                 '--gin_bindings=train_eval.warmstart_policy_dir="%s"'
-                % warmstart_output_dir.join("saved_policy"),
+                % warmstart_dir.join("saved_policy"),
+                "--gin_bindings=train_eval.num_iterations=%d" % iterations,
             ],
             venv=api.resource("tensorflow.vpython"),
         )
 
-        api.archive.upload(model_output_dir, output_property="isolated")
+        # Upload the model into CAS...
+        model_cas_digest = api.cas.archive("archive model", model_dir)
+
+        if iterations < total_iterations:
+            api.scheduler.emit_trigger(
+                api.scheduler.BuildbucketTrigger(
+                    properties={
+                        "manifest": manifest,
+                        "remote": remote,
+                        "revision": revision,
+                        "fint_params_paths": fint_params_paths,
+                        "clang_cas_digest": clang_cas_digest,
+                        "corpus_cas_digest": corpus_cas_digest,
+                        "warmstart_cas_digest": warmstart_cas_digest,
+                        "model_cas_digest": model_cas_digest,
+                        "iterations": iterations,
+                        "step_iterations": step_iterations,
+                        "total_iterations": total_iterations,
+                    }
+                ),
+                project=api.buildbucket.build.builder.project,
+                jobs=["clang_ml_training"],
+            )
+            return
 
         api.upload.cipd_package(
             "fuchsia/model/inlining",
-            model_output_dir,
-            [api.upload.DirectoryPath(model_output_dir)],
+            model_dir,
+            [api.upload.DirectoryPath(model_dir)],
             {"git_revision": revision},
         )
 
@@ -326,15 +435,19 @@ def RunSteps(
             tensorflow_aot_path + "/../../../../bin/saved_model_cli"
         )
 
-        for platform in package_data[0]["platforms"]:
+        # TODO(phosek): We would ideally read the targets from Jiri manifest as:
+        # for platform in package_data[0]["platforms"]:
+        #     if not platform in PLATFORM_TO_TARGET:
+        #         continue
+        for platform in PLATFORM_TO_TARGET.keys():
             inliner_model_dir = api.path["start_dir"].join("inliner_model", platform)
             api.step(
-                "aot_compile %s" % platform,
+                "aot_compile for %s" % platform,
                 [
                     tensorflow_aot_compiler,
                     "aot_compile_cpu",
                     "--multithreading=false",
-                    "--dir=%s" % model_output_dir,
+                    "--dir=%s" % model_dir.join("saved_policy"),
                     "--tag_set=serve",
                     "--signature_def_key=action",
                     "--output_prefix=%s" % inliner_model_dir.join("InlinerSizeModel"),
@@ -342,6 +455,8 @@ def RunSteps(
                     "--target_triple=%s" % PLATFORM_TO_TARGET[platform],
                 ],
             )
+
+            api.cas.archive("archive %s" % platform, inliner_model_dir)
 
             api.upload.cipd_package(
                 "fuchsia/model/inlining/%s" % platform,
@@ -353,13 +468,53 @@ def RunSteps(
 
 def GenTests(api):
     yield (
-        api.buildbucket_util.test("basic")
+        api.buildbucket_util.test("bootstrap")
         + api.properties(
             manifest="fuchsia",
             remote="https://fuchsia.googlesource.com/fuchsia",
             fint_params_paths={
+                "arm64": "specs/clang-ml-training-arm64.fint.textproto",
+                "x64": "specs/clang-ml-training-x64.fint.textproto",
+            },
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test("first")
+        + api.properties(
+            manifest="fuchsia",
+            remote="https://fuchsia.googlesource.com/fuchsia",
+            revision="a" * 40,
+            fint_params_paths={
+                "arm64": "specs/clang-ml-training-arm64.fint.textproto",
+                "x64": "specs/clang-ml-training-x64.fint.textproto",
+            },
+            clang_cas_digest="e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750",
+            corpus_cas_digest="e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750",
+            warmstart_cas_digest="e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750",
+            model_cas_digest="e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750",
+            iterations=0,
+            step_iterations=100,
+            total_iterations=300,
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test("last")
+        + api.properties(
+            manifest="fuchsia",
+            remote="https://fuchsia.googlesource.com/fuchsia",
+            revision="a" * 40,
+            fint_params_paths={
                 "arm64": "fint_params/clang-ml-training-arm64.textproto",
                 "x64": "fint_params/clang-ml-training-x64.textproto",
             },
+            clang_cas_digest="e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750",
+            corpus_cas_digest="e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750",
+            warmstart_cas_digest="e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750",
+            model_cas_digest="e753d52dc007dca2c5cc6db29fa8e261bb62003a962c222e74c6a092926fc368/4750",
+            iterations=200,
+            step_iterations=100,
+            total_iterations=300,
         )
     )
