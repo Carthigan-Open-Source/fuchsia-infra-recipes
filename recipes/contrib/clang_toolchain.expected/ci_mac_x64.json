@@ -977,6 +977,7 @@
       "-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang",
       "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang++",
       "-DCMAKE_ASM_COMPILER=[START_DIR]/cipd/bin/clang",
+      "-DLLVM_LIT_ARGS=--resultdb-output=results.json",
       "-DCMAKE_C_COMPILER_LAUNCHER=[CACHE]/goma/client/gomacc",
       "-DCMAKE_CXX_COMPILER_LAUNCHER=[CACHE]/goma/client/gomacc",
       "-DCMAKE_ASM_COMPILER_LAUNCHER=[CACHE]/goma/client/gomacc",
@@ -1477,6 +1478,7 @@
       "-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang",
       "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang++",
       "-DCMAKE_ASM_COMPILER=[START_DIR]/cipd/bin/clang",
+      "-DLLVM_LIT_ARGS=--resultdb-output=results.json",
       "-DCMAKE_C_COMPILER_LAUNCHER=[CACHE]/goma/client/gomacc",
       "-DCMAKE_CXX_COMPILER_LAUNCHER=[CACHE]/goma/client/gomacc",
       "-DCMAKE_ASM_COMPILER_LAUNCHER=[CACHE]/goma/client/gomacc",
@@ -1642,6 +1644,7 @@
       "-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang",
       "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang++",
       "-DCMAKE_ASM_COMPILER=[START_DIR]/cipd/bin/clang",
+      "-DLLVM_LIT_ARGS=--resultdb-output=results.json",
       "-DCMAKE_C_COMPILER_LAUNCHER=[CACHE]/goma/client/gomacc",
       "-DCMAKE_CXX_COMPILER_LAUNCHER=[CACHE]/goma/client/gomacc",
       "-DCMAKE_ASM_COMPILER_LAUNCHER=[CACHE]/goma/client/gomacc",
@@ -1731,6 +1734,59 @@
       "GOMA_USE_LOCAL": "False"
     },
     "name": "clang.test",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "glob",
+      "[START_DIR]/staging/llvm_build",
+      "**/results.json"
+    ],
+    "cwd": "[START_DIR]/staging/llvm_build",
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "infra_step": true,
+    "name": "clang.collect results.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@glob@[START_DIR]/staging/llvm_build/[START_DIR]/staging/llvm_build/results.json@@@",
+      "@@@STEP_LOG_LINE@glob@[START_DIR]/staging/llvm_build/[START_DIR]/staging/llvm_build/test/results.json@@@",
+      "@@@STEP_LOG_END@glob@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "rdb",
+      "stream",
+      "-var",
+      "bucket:ci",
+      "-var",
+      "builder:builder",
+      "-new",
+      "-realm",
+      "fuchsia:ci",
+      "-include",
+      "--",
+      "vpython",
+      "RECIPE[fuchsia::contrib/clang_toolchain].resources/resultdb.py",
+      "--json=[START_DIR]/staging/llvm_build/[START_DIR]/staging/llvm_build/results.json",
+      "--json=[START_DIR]/staging/llvm_build/[START_DIR]/staging/llvm_build/test/results.json"
+    ],
+    "cwd": "[START_DIR]/staging/llvm_build",
+    "env": {
+      "GOMA_TMP_DIR": "[CLEANUP]/goma",
+      "GOMA_USE_LOCAL": "False"
+    },
+    "name": "clang.resultdb",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 """Recipe for building Clang toolchain."""
 
+from contextlib import contextmanager
 from recipe_engine.recipe_api import Property
 from recipe_engine.config import Enum
 from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
@@ -31,6 +32,7 @@ DEPS = [
     "recipe_engine/properties",
     "recipe_engine/python",
     "recipe_engine/raw_io",
+    "recipe_engine/resultdb",
     "recipe_engine/step",
 ]
 
@@ -69,7 +71,9 @@ PROPERTIES = {
     "enable_assertions": Property(kind=bool, help="Enable assertions", default=None),
     "enable_tensorflow": Property(kind=bool, help="Enable TensorFlow", default=None),
     "builders": Property(
-        kind=dict, help="Mapping from platform name to list of builders to trigger"
+        kind=dict,
+        help="Mapping from platform name to list of builders to trigger",
+        default=None,
     ),
 }
 
@@ -105,6 +109,38 @@ def build_zlib(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest)
                 "install",
                 [cipd_dir.join("ninja"), "install"],
             )
+
+
+@contextmanager
+def resultdb_context(api, build_dir):
+    try:
+        yield
+    finally:
+        if not api.resultdb.enabled:
+            return  # pragma: no cover
+        results_paths = api.file.glob_paths(
+            "collect results.json",
+            build_dir,
+            "**/results.json",
+            test_data=[
+                build_dir.join("results.json"),
+                build_dir.join("test", "results.json"),
+            ],
+        )
+        if not results_paths:
+            return  # pragma: no cover
+        resultdb_base_variant = {
+            "bucket": api.buildbucket.build.builder.bucket,
+            "builder": api.buildbucket.build.builder.builder,
+        }
+        cmd = ["vpython", api.resource("resultdb.py")]
+        cmd.extend("--json=%s" % p for p in results_paths)
+        api.step(
+            "resultdb",
+            api.resultdb.wrap(
+                cmd, base_variant=resultdb_base_variant.copy(), include=True
+            ),
+        )
 
 
 def build_libxml2(api, options, arguments, destdir, ninja_jobs, cipd_dir, manifest):
@@ -380,6 +416,7 @@ def RunSteps(
             "-DCMAKE_C_COMPILER={cc}",
             "-DCMAKE_CXX_COMPILER={cxx}",
             "-DCMAKE_ASM_COMPILER={cc}",
+            "-DLLVM_LIT_ARGS=--resultdb-output=results.json",
         ]
         if use_goma:
             options.extend(
@@ -695,14 +732,15 @@ def RunSteps(
                 and not do_2stage
             ):
                 projects += ["runtimes-" + host_triple]
-            api.step(
-                "test",
-                [cipd_dir.join("ninja"), "-j%d" % api.goma.jobs]
-                + [
-                    ("{stage2_}check-" + project).format(**arguments)
-                    for project in projects
-                ],
-            )
+            with resultdb_context(api, build_dir):
+                api.step(
+                    "test",
+                    [cipd_dir.join("ninja"), "-j%d" % api.goma.jobs]
+                    + [
+                        ("{stage2_}check-" + project).format(**arguments)
+                        for project in projects
+                    ],
+                )
             with api.context(env={"DESTDIR": pkg_dir}):
                 api.step(
                     "install",
