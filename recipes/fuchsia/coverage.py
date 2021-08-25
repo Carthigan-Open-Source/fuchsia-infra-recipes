@@ -234,6 +234,17 @@ def process_coverage(
     report_dir = api.path["cleanup"].join("metadata")
     temp_dir = api.path.mkdtemp("covargs")
 
+    # TODO(fxbug.dev/83126): This is the last Clang toolchain that had
+    # llvm-profdata which supports raw profile version 5 that is still used by
+    # Clang. This would be ideally supplied by the Rust toolchain.
+    cipd_dir = api.path["start_dir"].join("clang")
+    pkgs = api.cipd.EnsureFile()
+    pkgs.add_package(
+        "fuchsia/third_party/clang/${platform}",
+        "git_revision:f5603aa050cefff9052e9085920f3aa2d1d31b86",
+    )
+    ensured = api.cipd.ensure(cipd_dir, pkgs)
+
     cmd = [
         covargs_path,
         "-level",
@@ -244,6 +255,8 @@ def process_coverage(
         ),
         "-output-dir",
         llvm_output_dir,
+        "-llvm-profdata",
+        "%s=%d" % (cipd_dir.join("bin", "llvm-profdata"), 5),
         "-llvm-profdata",
         llvm_profdata,
         "-llvm-cov",

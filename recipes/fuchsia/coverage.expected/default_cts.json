@@ -1362,6 +1362,35 @@
   },
   {
     "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/clang",
+      "-ensure-file",
+      "fuchsia/third_party/clang/${platform} git_revision:f5603aa050cefff9052e9085920f3aa2d1d31b86",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "cwd": "[START_DIR]/fuchsia/out/not-default",
+    "name": "ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:f56\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/clang/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[CLEANUP]/test-orchestration-inputs_tmp_1/covargs",
       "-level",
       "debug",
@@ -1369,6 +1398,8 @@
       "[CLEANUP]/covargs_tmp_1/covargs-output.json",
       "-output-dir",
       "[CLEANUP]/coverage/coverage/coverage/coverage/coverage",
+      "-llvm-profdata",
+      "[START_DIR]/clang/bin/llvm-profdata=5",
       "-llvm-profdata",
       "[CLEANUP]/test-orchestration-inputs_tmp_1/llvm-profdata",
       "-llvm-cov",
